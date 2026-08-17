@@ -1,0 +1,14 @@
+sideword/1  astropy/timeseries/binned.py  13 records  ~1220 tok
+<module>                                                  lead  1L
+BinnedTimeSeries                                          doc   52L
+BinnedTimeSeries.__init__#if:data is None and time_bin_start is None and time_bin_end is None and time_bin_size is None and n_bins is None lead  3L
+BinnedTimeSeries.__init__#if:'time_bin_start' in self.colnames lead  3L
+BinnedTimeSeries.__init__#if:time_bin_start.isscalar/if:time_bin_size is None lead  3L
+BinnedTimeSeries.__init__#if:time_bin_start.isscalar/assign:time_delta~2 lead  1L
+BinnedTimeSeries.__init__#if:time_bin_start.isscalar/assign:time_bin_start lead  1L
+BinnedTimeSeries.time_bin_start                           doc   3L
+BinnedTimeSeries.time_bin_center                          doc   3L
+BinnedTimeSeries.time_bin_end                             doc   3L
+BinnedTimeSeries.time_bin_size                            doc   3L
+BinnedTimeSeries.read#try/return                          lead  1L
+BinnedTimeSeries.read#try/except:TypeError/if:time_bin_start_column is None lead  1L

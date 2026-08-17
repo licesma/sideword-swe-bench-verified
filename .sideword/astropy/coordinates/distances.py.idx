@@ -1,0 +1,12 @@
+sideword/1  astropy/coordinates/distances.py  11 records  ~610 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+Distance.__new__#if:value is None/assign:copy             lead   2L
+Distance.__new__#if:z is not None/elif:distmod is not None/if:unit is None/assign:meanlogval lead   2L
+Distance.__new__#if:z is not None/elif:distmod is not None/if:unit is None/if:meanlogval > 6/elif:meanlogval < -3 trail  1L
+Distance.__new__#assign:distance                          lead   1L
+Distance.__new__#with:np.errstate(invalid='ignore')       lead   2L
+Distance.z                                                doc    1L
+Distance.compute_z                                        doc    31L
+Distance.distmod                                          doc    1L
+Distance.parallax                                         doc    1L

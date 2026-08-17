@@ -1,0 +1,16 @@
+sideword/1  astropy/visualization/wcsaxes/transforms.py  15 records  ~580 tok
+<module>                                                  lead  1L
+<module>#import:abc                                       lead  4L
+CurvedTransform                                           doc   3L
+CurvedTransform.transform_path                            doc   13L
+CoordinateTransform.transform                             doc   3L
+CoordinateTransform.transform#with:np.errstate(all='ignore') lead  3L
+CoordinateTransform.inverted                              doc   3L
+World2PixelTransform                                      doc   3L
+World2PixelTransform.input_dims                           doc   3L
+World2PixelTransform.transform                            doc   6L
+World2PixelTransform.inverted                             doc   3L
+Pixel2WorldTransform                                      doc   3L
+Pixel2WorldTransform.output_dims                          doc   3L
+Pixel2WorldTransform.transform                            doc   5L
+Pixel2WorldTransform.inverted                             doc   3L

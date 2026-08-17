@@ -1,0 +1,20 @@
+sideword/1  astropy/cosmology/funcs/optimize.py  19 records  ~910 tok
+<module>                                                  lead    1L
+<module>                                                  doc     3L
+_z_at_scalar_value                                        doc     4L
+_z_at_scalar_value#if:str(method).lower() == 'bounded'    lead    2L
+_z_at_scalar_value#assign:fval_zmin, fval_zmax            lead    4L
+_z_at_scalar_value.f                                      lead    1L
+_z_at_scalar_value#if:not res.success                     lead    3L
+z_at_value#assign:fval                                    lead    3L
+z_at_value#assign:unit/arg:fval                           trail   1L
+z_at_value#assign:zmin/arg:zmin                           trail   1L
+z_at_value#if:not isinstance(bracket, np.ndarray)         lead    2L
+z_at_value#if:not isinstance(bracket, np.ndarray)         trail   1L
+z_at_value#if:not isinstance(bracket, np.ndarray)/if:bracket is not None and len(bracket) not in (2, 3)/else trail   1L
+z_at_value#with:np.nditer( [fval, zmin, zmax, ztol, maxfun, bracket, None], flags=['refs_ok'], op_flags=[*[['readonly']] * 6, ['writeonly', 'allocate', 'no_subtype']], op_dtypes=(*(None,)*6, fval.dtype), casting="no", ) lead~1  1L
+z_at_value#with:np.nditer( [fval, zmin, zmax, ztol, maxfun, bracket, None], flags=['refs_ok'], op_flags=[*[['readonly']] * 6, ['writeonly', 'allocate', 'no_subtype']], op_dtypes=(*(None,)*6, fval.dtype), casting="no", ) lead~2  1L
+z_at_value#with:np.nditer( [fval, zmin, zmax, ztol, maxfun, bracket, None], flags=['refs_ok'], op_flags=[*[['readonly']] * 6, ['writeonly', 'allocate', 'no_subtype']], op_dtypes=(*(None,)*6, fval.dtype), casting="no", )/for:fv, zmn, zmx, zt, mfe, bkt, zs in it trail   1L
+z_at_value#with:np.nditer( [fval, zmin, zmax, ztol, maxfun, bracket, None], flags=['refs_ok'], op_flags=[*[['readonly']] * 6, ['writeonly', 'allocate', 'no_subtype']], op_dtypes=(*(None,)*6, fval.dtype), casting="no", )/for:fv, zmn, zmx, zt, mfe, bkt, zs in it/assign:zs[...]/arg:method lead    1L
+z_at_value#with:np.nditer( [fval, zmin, zmax, ztol, maxfun, bracket, None], flags=['refs_ok'], op_flags=[*[['readonly']] * 6, ['writeonly', 'allocate', 'no_subtype']], op_dtypes=(*(None,)*6, fval.dtype), casting="no", )/assign:result lead    2L
+z_at_value#with:np.nditer( [fval, zmin, zmax, ztol, maxfun, bracket, None], flags=['refs_ok'], op_flags=[*[['readonly']] * 6, ['writeonly', 'allocate', 'no_subtype']], op_dtypes=(*(None,)*6, fval.dtype), casting="no", )/assign:result trail   1L

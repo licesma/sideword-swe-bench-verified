@@ -1,0 +1,9 @@
+sideword/1  astropy/io/ascii/misc.py  8 records  ~640 tok
+<module>                                                  doc    7L
+first_true_index                                          doc    1L
+first_true_index#assign:ii/arg:filter(func, enumerate(iterable))/arg:enumerate(iterable)/arg:iterable trail  1L
+first_false_index                                         doc    1L
+sortmore                                                  doc    47L
+sortmore#if:key is None/if:globalkey/assign:key           lead   1L
+sortmore#if:key is None/if:globalkey/else/assign:key      trail  1L
+groupmore                                                 doc    1L

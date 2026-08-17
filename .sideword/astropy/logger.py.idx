@@ -1,0 +1,47 @@
+sideword/1  astropy/logger.py  46 records  ~2400 tok
+<module>                                                  lead  1L
+<module>                                                  doc   8L
+logging_levels                                            lead  2L
+log                                                       lead  1L
+LoggingError                                              doc   4L
+_AstLogIPYExc                                             doc   6L
+Conf                                                      doc   3L
+_init_log                                                 doc   3L
+_teardown_log                                             doc   6L
+_teardown_log#try                                         lead  1L
+AstropyLogger                                             doc   9L
+AstropyLogger._showwarning#if:not isinstance(args[0], AstropyWarning) lead  1L
+AstropyLogger._showwarning#if:type(warning) not in (AstropyWarning, AstropyUserWarning) lead  4L
+AstropyLogger._showwarning#assign:mod_name                lead  3L
+AstropyLogger._showwarning#for:name, mod in list(sys.modules.items())/try/assign:path lead  2L
+AstropyLogger.enable_warnings_logging                     doc   9L
+AstropyLogger.disable_warnings_logging                    doc   8L
+AstropyLogger._excepthook#if:len(value.args) > 0          lead  1L
+AstropyLogger.exception_logging_enabled                   doc   8L
+AstropyLogger.enable_exception_logging                    doc   8L
+AstropyLogger.enable_exception_logging#if:ip is None/assign:self._excepthook_orig lead  1L
+AstropyLogger.enable_exception_logging#if:ip is None/assign:sys.excepthook post  1L
+AstropyLogger.enable_exception_logging.ipy_exc_handler    lead  2L
+AstropyLogger.enable_exception_logging.ipy_exc_handler#call:self._excepthook lead  1L
+AstropyLogger.enable_exception_logging.ipy_exc_handler#call:ipyshell.showtraceback lead  1L
+AstropyLogger.enable_exception_logging#if:ip is None/else/call:ip.set_custom_exc lead  3L
+AstropyLogger.enable_exception_logging#if:ip is None/else/assign:self._excepthook_orig lead  1L
+AstropyLogger.disable_exception_logging                   doc   8L
+AstropyLogger.disable_exception_logging#if:ip is None/if:sys.excepthook != self._excepthook lead  1L
+AstropyLogger.disable_exception_logging#if:ip is None/else/call:ip.set_custom_exc lead  1L
+AstropyLogger.enable_color                                doc   3L
+AstropyLogger.disable_color                               doc   3L
+AstropyLogger.log_to_file                                 doc   34L
+AstropyLogger.log_to_list                                 doc   32L
+AstropyLogger._set_defaults                               doc   3L
+AstropyLogger._set_defaults#if:self.warnings_logging_enabled() lead  1L
+AstropyLogger._set_defaults#for:handler in self.handlers[:] lead  1L
+AstropyLogger._set_defaults#call:self.setLevel            lead  1L
+AstropyLogger._set_defaults#assign:sh                     lead  1L
+AstropyLogger._set_defaults#if:conf.log_to_file           lead  2L
+AstropyLogger._set_defaults#if:conf.log_to_file/try~1     lead  1L
+StreamHandler                                             doc   5L
+StreamHandler.emit                                        doc   3L
+StreamHandler.emit#if:record.levelno < logging.DEBUG or not _conf.use_color/else/import:.utils.console lead  2L
+FilterOrigin                                              doc   1L
+ListHandler                                               doc   1L

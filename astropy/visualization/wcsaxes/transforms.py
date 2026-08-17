@@ -1,10 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
-# Note: This file includes code derived from pywcsgrid2
-#
-# This file contains Matplotlib transformation objects (e.g. from pixel to world
-# coordinates, but also world-to-world).
 
 import abc
 
@@ -23,28 +18,12 @@ __all__ = ['CurvedTransform', 'CoordinateTransform',
 
 
 class CurvedTransform(Transform, metaclass=abc.ABCMeta):
-    """
-    Abstract base class for non-affine curved transforms
-    """
 
     input_dims = 2
     output_dims = 2
     is_separable = False
 
     def transform_path(self, path):
-        """
-        Transform a Matplotlib Path
-
-        Parameters
-        ----------
-        path : :class:`~matplotlib.path.Path`
-            The path to transform
-
-        Returns
-        -------
-        path : :class:`~matplotlib.path.Path`
-            The resulting path
-        """
         return Path(self.transform(path.vertices), path.codes)
 
     transform_path_non_affine = transform_path
@@ -102,9 +81,6 @@ class CoordinateTransform(CurvedTransform):
         self._same_frames = same_frames
 
     def transform(self, input_coords):
-        """
-        Transform one set of coordinates to another
-        """
         if self.same_frames:
             return input_coords
 
@@ -114,9 +90,6 @@ class CoordinateTransform(CurvedTransform):
         c_in = SkyCoord(UnitSphericalRepresentation(x_in, y_in),
                         frame=self.input_system)
 
-        # We often need to transform arrays that contain NaN values, and filtering
-        # out the NaN values would have a performance hit, so instead we just pass
-        # on all values and just ignore Numpy warnings
         with np.errstate(all='ignore'):
             c_out = c_in.transform_to(self.output_system)
 
@@ -128,16 +101,10 @@ class CoordinateTransform(CurvedTransform):
     transform_non_affine = transform
 
     def inverted(self):
-        """
-        Return the inverse of the transform
-        """
         return CoordinateTransform(self._output_system_name, self._input_system_name)
 
 
 class World2PixelTransform(CurvedTransform, metaclass=abc.ABCMeta):
-    """
-    Base transformation from world to pixel coordinates
-    """
 
     has_inverse = True
     frame_in = None
@@ -145,30 +112,18 @@ class World2PixelTransform(CurvedTransform, metaclass=abc.ABCMeta):
     @property
     @abc.abstractmethod
     def input_dims(self):
-        """
-        The number of input world dimensions
-        """
+        pass
 
     @abc.abstractmethod
     def transform(self, world):
-        """
-        Transform world to pixel coordinates. You should pass in a NxM array
-        where N is the number of points to transform, and M is the number of
-        dimensions. This then returns the (x, y) pixel coordinates
-        as a Nx2 array.
-        """
+        pass
 
     @abc.abstractmethod
     def inverted(self):
-        """
-        Return the inverse of the transform
-        """
+        pass
 
 
 class Pixel2WorldTransform(CurvedTransform, metaclass=abc.ABCMeta):
-    """
-    Base transformation from pixel to world coordinates
-    """
 
     has_inverse = True
     frame_out = None
@@ -176,20 +131,12 @@ class Pixel2WorldTransform(CurvedTransform, metaclass=abc.ABCMeta):
     @property
     @abc.abstractmethod
     def output_dims(self):
-        """
-        The number of output world dimensions
-        """
+        pass
 
     @abc.abstractmethod
     def transform(self, pixel):
-        """
-        Transform pixel to world coordinates. You should pass in a Nx2 array
-        of (x, y) pixel coordinates to transform to world coordinates. This
-        will then return an NxM array where M is the number of dimensions.
-        """
+        pass
 
     @abc.abstractmethod
     def inverted(self):
-        """
-        Return the inverse of the transform
-        """
+        pass

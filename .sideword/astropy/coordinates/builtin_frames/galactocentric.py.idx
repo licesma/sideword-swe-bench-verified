@@ -1,0 +1,38 @@
+sideword/1  astropy/coordinates/builtin_frames/galactocentric.py  37 records  ~2120 tok
+<module>                                                  lead   1L
+_ROLL0                                                    lead   4L
+_StateProxy                                               doc    5L
+_StateProxy._mappingproxy#arg:self._mapping               trail  1L
+_StateProxy.__getitem__                                   doc    1L
+galactocentric_frame_defaults._state                      trail  1L
+galactocentric_frame_defaults._registry                   lead   1L
+galactocentric_frame_defaults.parameters#decorator:classproperty trail  1L
+galactocentric_frame_defaults.references#decorator:classproperty trail  1L
+galactocentric_frame_defaults.get_from_registry           doc    24L
+galactocentric_frame_defaults.get_from_registry#if:name == 'latest' lead   2L
+galactocentric_frame_defaults.get_from_registry#assign:state lead   4L
+galactocentric_frame_defaults.get_from_registry#assign:state/arg:cls._registry[name] trail  1L
+galactocentric_frame_defaults.get_solar_params_from_string doc    16L
+galactocentric_frame_defaults.validate#if:isinstance(value, str)/elif:isinstance(value, Galactocentric)/assign:parameters lead   1L
+galactocentric_frame_defaults.register                    doc    15L
+galactocentric_frame_defaults.register#assign:must_have   lead   1L
+galactocentric_frame_defaults.register#assign:references  trail  1L
+galactocentric_frame_defaults.register#call:state.update/arg:meta trail  1L
+Galactocentric                                            doc    36L
+Galactocentric.galcen_coord                               lead   1L
+Galactocentric.__init__#assign:default_params             lead   2L
+Galactocentric.__init__#for:k in default_params/if:k in kwargs/call:self.frame_attribute_references.pop lead   1L
+Galactocentric.__init__#for:k in default_params/assign:kwargs[k] lead   2L
+Galactocentric.get_roll0                                  doc    6L
+Galactocentric.get_roll0#return                           lead   3L
+get_matrix_vectors                                        lead   1L
+get_matrix_vectors                                        doc    4L
+get_matrix_vectors#assign:gcf                             lead   1L
+get_matrix_vectors#assign:mat1                            lead   1L
+get_matrix_vectors#assign:mat0                            lead   1L
+get_matrix_vectors#assign:R                               lead   1L
+get_matrix_vectors#assign:translation                     lead   2L
+get_matrix_vectors#assign:A                               lead   1L
+get_matrix_vectors#assign:offset                          lead   2L
+get_matrix_vectors#if:inverse/assign:A                    lead   2L
+<module>#call:frame_transform_graph._add_merged_transform lead   1L

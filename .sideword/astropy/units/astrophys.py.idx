@@ -1,0 +1,21 @@
+sideword/1  astropy/units/astrophys.py  20 records  ~640 tok
+<module>                              lead    1L
+<module>                              doc     4L
+<module>#call:set_enabled_units       lead    1L
+<module>#call:def_unit~1              lead    2L
+<module>#call:def_unit~4/arg:format   lead    1L
+<module>#call:def_unit~5/arg:format   lead    1L
+<module>#call:def_unit~8              lead    2L
+<module>#call:def_unit~9/arg:format   lead    1L
+<module>#call:def_unit~10/arg:format  lead    1L
+<module>#call:def_unit~11             lead~1  2L
+<module>#call:def_unit~11             lead~2  4L
+<module>#call:def_unit~12             lead    2L
+<module>#call:def_unit~13             lead    2L
+<module>#call:def_unit~16             lead    2L
+<module>#call:def_unit~19             lead~1  2L
+<module>#call:def_unit~19             lead~2  4L
+<module>#del:UnitBase                 lead    2L
+<module>#import:.utils                lead~1  2L
+<module>#import:.utils                lead~2  2L
+__getattr__                           lead    1L

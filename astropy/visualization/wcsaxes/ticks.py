@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from collections import defaultdict
 
@@ -10,34 +9,6 @@ from matplotlib import rcParams
 
 
 class Ticks(Line2D):
-    """
-    Ticks are derived from Line2D, and note that ticks themselves
-    are markers. Thus, you should use set_mec, set_mew, etc.
-
-    To change the tick size (length), you need to use
-    set_ticksize. To change the direction of the ticks (ticks are
-    in opposite direction of ticklabels by default), use
-    set_tick_out(False).
-
-    Note that Matplotlib's defaults dictionary :data:`~matplotlib.rcParams`
-    contains default settings (color, size, width) of the form `xtick.*` and
-    `ytick.*`. In a WCS projection, there may not be a clear relationship
-    between axes of the projection and 'x' or 'y' axes. For this reason,
-    we read defaults from `xtick.*`. The following settings affect the
-    default appearance of ticks:
-
-    * `xtick.direction`
-    * `xtick.major.size`
-    * `xtick.major.width`
-    * `xtick.minor.size`
-    * `xtick.color`
-
-    Attributes
-    ----------
-    ticks_locs : dict
-        This is set when the ticks are drawn, and is a mapping from axis to
-        the locations of the ticks for that axis.
-    """
 
     def __init__(self, ticksize=None, tick_out=None, **kwargs):
         if ticksize is None:
@@ -60,39 +31,21 @@ class Ticks(Line2D):
         return self._display_minor_ticks
 
     def set_tick_out(self, tick_out):
-        """
-        set True if tick need to be rotated by 180 degree.
-        """
         self._tick_out = tick_out
 
     def get_tick_out(self):
-        """
-        Return True if the tick will be rotated by 180 degree.
-        """
         return self._tick_out
 
     def set_ticksize(self, ticksize):
-        """
-        set length of the ticks in points.
-        """
         self._ticksize = ticksize
 
     def get_ticksize(self):
-        """
-        Return length of the ticks in points.
-        """
         return self._ticksize
 
     def set_minor_ticksize(self, ticksize):
-        """
-        set length of the minor ticks in points.
-        """
         self._minor_ticksize = ticksize
 
     def get_minor_ticksize(self):
-        """
-        Return length of the minor ticks in points.
-        """
         return self._minor_ticksize
 
     @property
@@ -143,9 +96,6 @@ class Ticks(Line2D):
     _tickvert_path = Path([[0., 0.], [1., 0.]])
 
     def draw(self, renderer):
-        """
-        Draw the ticks.
-        """
         self.ticks_locs = defaultdict(list)
 
         if not self.get_visible():
@@ -158,9 +108,6 @@ class Ticks(Line2D):
             self._draw_ticks(renderer, self.minor_pixel, self.minor_angle, offset)
 
     def _draw_ticks(self, renderer, pixel_array, angle_array, offset):
-        """
-        Draw the minor ticks.
-        """
         path_trans = self.get_transform()
 
         gc = renderer.new_gc()
@@ -181,15 +128,12 @@ class Ticks(Line2D):
 
             for loc, angle in zip(pixel_array[axis], angle_array[axis]):
 
-                # Set the rotation for this tick
                 marker_rotation.rotate_deg(initial_angle + angle)
 
-                # Draw the markers
                 locs = path_trans.transform_non_affine(np.array([loc, loc]))
                 renderer.draw_markers(gc, self._tickvert_path, marker_transform,
                                       Path(locs), path_trans.get_affine())
 
-                # Reset the tick rotation before moving to the next tick
                 marker_rotation.clear()
 
                 self.ticks_locs[axis].append(locs)

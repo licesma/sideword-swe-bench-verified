@@ -1,0 +1,9 @@
+sideword/1  examples/io/fits-tables.py  8 records  ~510 tok
+<module>                            doc   20L
+<module>#import:astropy.utils.data  lead  4L
+event_filename                      lead  2L
+<module>#call:fits.info             lead  2L
+events                              lead  5L
+<module>#call:print~1               lead  2L
+<module>#call:print~2               lead  3L
+<module>#call:print~3               lead  2L

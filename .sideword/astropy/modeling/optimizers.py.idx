@@ -1,0 +1,22 @@
+sideword/1  astropy/modeling/optimizers.py  21 records  ~730 tok
+<module>                        lead  1L
+<module>                        doc   3L
+DEFAULT_MAXITER                 lead  1L
+DEFAULT_EPS                     lead  1L
+DEFAULT_ACC                     lead  1L
+Optimization                    doc   15L
+Optimization.maxiter~1          doc   1L
+Optimization.maxiter~2          doc   1L
+Optimization.eps~1              doc   1L
+Optimization.eps~2              doc   1L
+Optimization.acc~1              doc   1L
+Optimization.acc~2              doc   1L
+Optimization.opt_method         doc   1L
+SLSQP                           doc   11L
+SLSQP.__call__                  doc   15L
+SLSQP.__call__#assign:disp      lead  1L
+SLSQP.__call__#assign:model     lead  1L
+SLSQP.__call__#assign:bounds~3  lead  1L
+Simplex                         doc   11L
+Simplex.__call__                doc   15L
+Simplex.__call__#assign:disp    lead  1L

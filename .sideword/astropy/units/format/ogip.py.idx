@@ -1,0 +1,19 @@
+sideword/1  astropy/units/format/ogip.py  18 records  ~750 tok
+<module>                                                  lead~1  1L
+<module>                                                  lead~2  9L
+<module>                                                  doc     5L
+OGIP                                                      doc     5L
+OGIP._generate_unit_names#assign:Crab                     lead    2L
+OGIP._generate_unit_names#assign:functions                lead    3L
+OGIP._make_lexer.t_UFLOAT                                 lead    2L
+OGIP._make_lexer.t_X                                      trail   1L
+OGIP._make_lexer#assign:t_ignore                          lead    1L
+OGIP._make_lexer.t_error                                  lead    1L
+OGIP._make_parser                                         doc     8L
+OGIP._make_parser.p_unit_expression#assign:p1_str         lead    4L
+OGIP._make_parser.p_scale_factor#if:math.log10(p[0]) % 1.0 != 0.0 lead    1L
+OGIP.parse#try/return                                     lead    2L
+OGIP.to_string#assign:unit                                lead    1L
+OGIP.to_string#if:isinstance(unit, core.CompositeUnit)/if:math.log10(unit.scale) % 1.0 != 0.0 lead    1L
+OGIP._to_decomposed_alternative#assign:unit               lead    1L
+OGIP._to_decomposed_alternative#if:isinstance(unit, core.CompositeUnit)/if:math.log10(unit.scale) % 1.0 != 0.0 lead    1L

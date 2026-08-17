@@ -16,8 +16,6 @@ class DaskColumn(da.Array):
     info = DaskInfo()
 
     def copy(self):
-        # Array hard-codes the resulting copied array as Array, so need to
-        # overload this since Table tries to copy the array.
         return as_dask_column(self, info=self.info)
 
     def __getitem__(self, item):

@@ -1,0 +1,17 @@
+sideword/1  astropy/visualization/wcsaxes/wcsapi.py  16 records  ~690 tok
+<module>                                                  lead   1L
+transform_coord_meta_from_wcs#for:idx in range(wcs.world_n_dim)/if:is_fits_wcs lead   2L
+transform_coord_meta_from_wcs#assign:fallback_labels      lead   1L
+transform_coord_meta_from_wcs#if:frame_class is RectangularFrame/for:i, spine_name in enumerate('bltr')/if:inv_all_corr[i % 2] lead   3L
+transform_coord_meta_from_wcs#if:frame_class is RectangularFrame/if:len(world_map) == 2 lead   3L
+transform_coord_meta_from_wcs#if:frame_class is RectangularFrame/elif:frame_class is RectangularFrame1D/for:i, spine_name in enumerate('bt')/assign:pos~1 lead   3L
+transform_coord_meta_from_wcs#if:frame_class is RectangularFrame/elif:frame_class is RectangularFrame1D/for:i, spine_name in enumerate('bt')/assign:order/arg:derivs[pos] trail  1L
+transform_coord_meta_from_wcs#if:frame_class is RectangularFrame/elif:frame_class is RectangularFrame1D/if:len(world_map) == 1 lead   3L
+apply_slices                                              doc    4L
+apply_slices#assign:world_map                             lead   2L
+WCSWorld2PixelTransform                                   doc    3L
+WCSWorld2PixelTransform.transform#assign:world            lead   1L
+WCSWorld2PixelTransform.inverted                          doc    3L
+WCSPixel2WorldTransform                                   doc    3L
+WCSPixel2WorldTransform.transform#assign:pixel            lead   1L
+WCSPixel2WorldTransform.inverted                          doc    3L

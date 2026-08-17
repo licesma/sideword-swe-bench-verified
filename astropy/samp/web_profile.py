@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 from urllib.parse import parse_qs
@@ -16,9 +15,6 @@ CLIENT_ACCESS_POLICY = get_pkg_data_contents('data/clientaccesspolicy.xml')
 
 
 class WebProfileRequestHandler(SAMPSimpleXMLRPCRequestHandler):
-    """
-    Handler of XMLRPC requests performed through the Web Profile.
-    """
 
     def _send_CORS_header(self):
 
@@ -26,7 +22,6 @@ class WebProfileRequestHandler(SAMPSimpleXMLRPCRequestHandler):
 
             method = self.headers.get('Access-Control-Request-Method')
             if method and self.command == "OPTIONS":
-                # Preflight method
                 self.send_header('Content-Length', '0')
                 self.send_header('Access-Control-Allow-Origin',
                                  self.headers.get('Origin'))
@@ -34,7 +29,6 @@ class WebProfileRequestHandler(SAMPSimpleXMLRPCRequestHandler):
                 self.send_header('Access-Control-Allow-Headers', 'Content-Type')
                 self.send_header('Access-Control-Allow-Credentials', 'true')
             else:
-                # Simple method
                 self.send_header('Access-Control-Allow-Origin',
                                  self.headers.get('Origin'))
                 self.send_header('Access-Control-Allow-Headers', 'Content-Type')
@@ -50,7 +44,6 @@ class WebProfileRequestHandler(SAMPSimpleXMLRPCRequestHandler):
 
         if self.path == "/crossdomain.xml":
 
-            # Adobe standard
             response = CROSS_DOMAIN
 
             self.send_response(200, 'OK')
@@ -63,7 +56,6 @@ class WebProfileRequestHandler(SAMPSimpleXMLRPCRequestHandler):
 
         elif self.path == "/clientaccesspolicy.xml":
 
-            # Microsoft standard
             response = CLIENT_ACCESS_POLICY
 
             self.send_response(200, 'OK')
@@ -105,7 +97,6 @@ class WebProfileRequestHandler(SAMPSimpleXMLRPCRequestHandler):
         split_path = self.path.split('?')
 
         if split_path[0] in [f'/translator/{clid}' for clid in self.server.clients]:
-            # Request of a file proxying
             urlpath = parse_qs(split_path[1])
             try:
                 proxyfile = urlopen(urlpath["ref"][0])
@@ -128,9 +119,6 @@ class WebProfileRequestHandler(SAMPSimpleXMLRPCRequestHandler):
 
 
 class WebProfileXMLRPCServer(ThreadingXMLRPCServer):
-    """
-    XMLRPC server supporting the SAMP Web Profile.
-    """
 
     def __init__(self, addr, log=None, requestHandler=WebProfileRequestHandler,
                  logRequests=True, allow_none=True, encoding=None):
@@ -146,9 +134,6 @@ class WebProfileXMLRPCServer(ThreadingXMLRPCServer):
         try:
             self.clients.remove(client_id)
         except ValueError:
-            # No warning here because this method gets called for all clients,
-            # not just web clients, and we expect it to fail for non-web
-            # clients.
             pass
 
 
@@ -157,7 +142,6 @@ def web_profile_text_dialog(request, queue):
     samp_name = "unknown"
 
     if isinstance(request[0], str):
-        # To support the old protocol version
         samp_name = request[0]
     else:
         samp_name = request[0]["samp.name"]

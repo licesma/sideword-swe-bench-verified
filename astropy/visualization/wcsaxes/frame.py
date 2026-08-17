@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import abc
@@ -15,12 +14,6 @@ __all__ = ['RectangularFrame1D', 'Spine', 'BaseFrame', 'RectangularFrame', 'Elli
 
 
 class Spine:
-    """
-    A single side of an axes.
-
-    This does not need to be a straight line, but represents a 'side' when
-    determining which part of the frame to put labels and ticks on.
-    """
 
     def __init__(self, parent_axes, transform):
 
@@ -78,36 +71,23 @@ class Spine:
             self._update_normal()
 
     def _update_normal(self):
-        # Find angle normal to border and inwards, in display coordinate
         dx = self.pixel[1:, 0] - self.pixel[:-1, 0]
         dy = self.pixel[1:, 1] - self.pixel[:-1, 1]
         self.normal_angle = np.degrees(np.arctan2(dx, -dy))
 
     def _halfway_x_y_angle(self):
-        """
-        Return the x, y, normal_angle values halfway along the spine
-        """
         x_disp, y_disp = self.pixel[:, 0], self.pixel[:, 1]
-        # Get distance along the path
         d = np.hstack([0., np.cumsum(np.sqrt(np.diff(x_disp) ** 2 + np.diff(y_disp) ** 2))])
         xcen = np.interp(d[-1] / 2., d, x_disp)
         ycen = np.interp(d[-1] / 2., d, y_disp)
 
-        # Find segment along which the mid-point lies
         imin = np.searchsorted(d, d[-1] / 2.) - 1
 
-        # Find normal of the axis label facing outwards on that segment
         normal_angle = self.normal_angle[imin] + 180.
         return xcen, ycen, normal_angle
 
 
 class SpineXAligned(Spine):
-    """
-    A single side of an axes, aligned with the X data axis.
-
-    This does not need to be a straight line, but represents a 'side' when
-    determining which part of the frame to put labels and ticks on.
-    """
 
     @property
     def data(self):
@@ -142,10 +122,6 @@ class SpineXAligned(Spine):
 
 
 class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
-    """
-    Base class for frames, which are collections of
-    :class:`~astropy.visualization.wcsaxes.frame.Spine` instances.
-    """
 
     spine_class = Spine
 
@@ -220,28 +196,12 @@ class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
         return spines
 
     def set_color(self, color):
-        """
-        Sets the color of the frame.
-
-        Parameters
-        ----------
-        color : str
-            The color of the frame.
-        """
         self._color = color
 
     def get_color(self):
         return self._color
 
     def set_linewidth(self, linewidth):
-        """
-        Sets the linewidth of the frame.
-
-        Parameters
-        ----------
-        linewidth : float
-            The linewidth of the frame in points.
-        """
         self._linewidth = linewidth
 
     def get_linewidth(self):
@@ -253,9 +213,6 @@ class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
 
 
 class RectangularFrame1D(BaseFrame):
-    """
-    A classic rectangular frame.
-    """
 
     spine_names = 'bt'
     spine_class = SpineXAligned
@@ -298,9 +255,6 @@ class RectangularFrame1D(BaseFrame):
 
 
 class RectangularFrame(BaseFrame):
-    """
-    A classic rectangular frame.
-    """
 
     spine_names = 'brtl'
 
@@ -316,9 +270,6 @@ class RectangularFrame(BaseFrame):
 
 
 class EllipticalFrame(BaseFrame):
-    """
-    An elliptical frame.
-    """
 
     spine_names = 'chv'
 
@@ -342,8 +293,6 @@ class EllipticalFrame(BaseFrame):
                                    np.linspace(ymin, ymax, 1000)]).transpose()
 
     def _update_patch_path(self):
-        """Override path patch to include only the outer ellipse,
-        not the major and minor axes in the middle."""
 
         self.update_spines()
         vertices = self['c'].data
@@ -354,11 +303,6 @@ class EllipticalFrame(BaseFrame):
             self._path.vertices = vertices
 
     def draw(self, renderer):
-        """Override to draw only the outer ellipse,
-        not the major and minor axes in the middle.
-
-        FIXME: we may want to add a general method to give the user control
-        over which spines are drawn."""
         axis = 'c'
         x, y = self[axis].pixel[:, 0], self[axis].pixel[:, 1]
         line = Line2D(x, y, linewidth=self._linewidth, color=self._color, zorder=1000)

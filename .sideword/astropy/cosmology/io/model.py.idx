@@ -1,0 +1,35 @@
+sideword/1  astropy/cosmology/io/model.py  34 records  ~1260 tok
+<module>                                                  lead   1L
+<module>                                                  doc    7L
+__all__                                                   trail  1L
+_CosmologyModel                                           doc    18L
+_CosmologyModel._cosmology_class                          doc    1L
+_CosmologyModel._method_name                              doc    1L
+_CosmologyModel.cosmology_class                           doc    1L
+_CosmologyModel.cosmology                                 doc    1L
+_CosmologyModel.method_name                               doc    1L
+_CosmologyModel.evaluate                                  lead   1L
+_CosmologyModel.evaluate                                  doc    23L
+_CosmologyModel.evaluate#assign:ba                        lead   2L
+_CosmologyModel.evaluate#for:k in self.param_names        lead   1L
+_CosmologyModel.evaluate#for:k in self.param_names/if:np.shape(ba.arguments[k]) lead   2L
+_CosmologyModel.evaluate#for:k in self.param_names/if:np.shape(ba.arguments[k]) trail  1L
+_CosmologyModel.evaluate#for:k in self.param_names/if:np.shape(ba.arguments[k])/if:k == "m_nu" and len(ba.arguments[k].shape) == 1 lead   1L
+_CosmologyModel.evaluate#assign:cosmo                     lead   1L
+_CosmologyModel.evaluate#assign:result                    lead   1L
+from_model                                                lead   1L
+from_model#assign:params                                  lead   1L
+from_model#for:n in model.param_names/assign:meta[p.name] lead   1L
+to_model#if:not hasattr(cosmology, method)                lead   1L
+to_model#assign:n_inputs                                  lead   1L
+to_model#assign:attrs                                     trail  1L
+to_model#assign:params                                    trail  1L
+to_model#for:n in cosmology.__parameters__/assign:v/arg:cosmology trail  1L
+to_model#for:n in cosmology.__parameters__/if:v is None   trail  1L
+to_model#for:n in cosmology.__parameters__/assign:params[n] lead   1L
+to_model#assign:clsname                                   lead   1L
+to_model#assign:CosmoModel                                lead   1L
+to_model#call:setattr                                     lead   1L
+to_model#assign:ps                                        lead   1L
+model_identify                                            doc    6L
+<module>#call:convert_registry.register_reader            lead   2L

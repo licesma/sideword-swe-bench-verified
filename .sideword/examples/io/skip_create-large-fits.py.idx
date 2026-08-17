@@ -1,0 +1,12 @@
+sideword/1  examples/io/skip_create-large-fits.py  11 records  ~1040 tok
+<module>                                                  doc     14L
+<module>#import:os                                        lead    2L
+<module>#call:hdu.writeto                                 lead    3L
+<module>#assign:data~2                                    lead    21L
+<module>#while:len(header) < (36 * 4 - 1)/call:header.append trail   1L
+<module>#assign:header['NAXIS1']                          lead    7L
+<module>#with:open('large.fits', 'rb+')~1                 lead    5L
+<module>#with:open('large.fits', 'rb+')~1/call:fobj.seek  lead    6L
+shape                                                     lead    2L
+<module>#call:os.remove                                   lead~1  10L
+<module>#call:os.remove                                   lead~2  2L

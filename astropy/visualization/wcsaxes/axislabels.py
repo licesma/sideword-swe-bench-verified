@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import numpy as np
@@ -14,7 +13,6 @@ class AxisLabels(Text):
 
     def __init__(self, frame, minpad=1, *args, **kwargs):
 
-        # Use rcParams if the following parameters were not specified explicitly
         if 'weight' not in kwargs:
             kwargs['weight'] = rcParams['axes.labelweight']
         if 'size' not in kwargs:
@@ -66,7 +64,6 @@ class AxisLabels(Text):
             return
 
         text_size = renderer.points_to_pixels(self.get_size())
-        # Flatten the bboxes for all coords and all axes
         ticklabels_bbox_list = []
         for bbcoord in ticklabels_bbox.values():
             for bbaxis in bbcoord.values():
@@ -82,9 +79,6 @@ class AxisLabels(Text):
 
             padding = text_size * self.get_minpad(axis)
 
-            # Find position of the axis label. For now we pick the mid-point
-            # along the path but in future we could allow this to be a
-            # parameter.
             x, y, normal_angle = self._frame[axis]._halfway_x_y_angle()
 
             label_angle = (normal_angle - 90.) % 360.
@@ -92,10 +86,6 @@ class AxisLabels(Text):
                 label_angle += 180
             self.set_rotation(label_angle)
 
-            # Find label position by looking at the bounding box of ticks'
-            # labels and the image. It sets the default padding at 1 times the
-            # axis label font size which can also be changed by setting
-            # the minpad parameter.
 
             if isinstance(self._frame, RectangularFrame):
 
@@ -126,7 +116,7 @@ class AxisLabels(Text):
                         y = coord_ticklabels_bbox[axis][0].y1
                     y = y + padding
 
-            else:  # arbitrary axis
+            else:
                 x = x + np.cos(np.radians(normal_angle)) * (padding + text_size * 1.5)
                 y = y + np.sin(np.radians(normal_angle)) * (padding + text_size * 1.5)
 

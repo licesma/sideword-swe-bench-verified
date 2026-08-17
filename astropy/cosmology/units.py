@@ -1,16 +1,11 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""Cosmological units and equivalencies.
-"""  # (newline needed for unit summary)
 
 import astropy.units as u
 from astropy.units.utils import generate_unit_summary as _generate_unit_summary
 
 __all__ = ["littleh", "redshift",
-           # redshift equivalencies
            "dimensionless_redshift", "with_redshift",
            "redshift_distance", "redshift_hubble", "redshift_temperature",
-           # other equivalencies
            "with_H0"]
 
 __doctest_requires__ = {('with_redshift', 'redshift_distance'): ['scipy']}
@@ -18,36 +13,18 @@ __doctest_requires__ = {('with_redshift', 'redshift_distance'): ['scipy']}
 _ns = globals()
 
 
-###############################################################################
-# Cosmological Units
 
-# This is not formally a unit, but is used in that way in many contexts, and
-# an appropriate equivalency is only possible if it's treated as a unit.
 redshift = u.def_unit(['redshift'], prefixes=False, namespace=_ns,
                       doc="Cosmological redshift.", format={'latex': r''})
 
-# This is not formally a unit, but is used in that way in many contexts, and
-# an appropriate equivalency is only possible if it's treated as a unit (see
-# https://arxiv.org/pdf/1308.4150.pdf for more)
-# Also note that h or h100 or h_100 would be a better name, but they either
-# conflict or have numbers in them, which is disallowed
 littleh = u.def_unit(['littleh'], namespace=_ns, prefixes=False,
                      doc='Reduced/"dimensionless" Hubble constant',
                      format={'latex': r'h_{100}'})
 
 
-###############################################################################
-# Equivalencies
 
 
 def dimensionless_redshift():
-    """Allow redshift to be 1-to-1 equivalent to dimensionless.
-
-    It is special compared to other equivalency pairs in that it
-    allows this independent of the power to which the redshift is raised,
-    and independent of whether it is part of a more complicated unit.
-    It is similar to u.dimensionless_angles() in this respect.
-    """
     return u.Equivalency([(redshift, None)], "dimensionless_redshift")
 
 
@@ -87,9 +64,8 @@ def redshift_distance(cosmology=None, kind="comoving", **atzkw):
     """
     from astropy.cosmology import default_cosmology, z_at_value
 
-    # get cosmology: None -> default and process str / class
     cosmology = cosmology if cosmology is not None else default_cosmology.get()
-    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+    with default_cosmology.set(cosmology):
         cosmology = default_cosmology.get()
 
     allowed_kinds = ('comoving', 'lookback', 'luminosity')
@@ -99,11 +75,9 @@ def redshift_distance(cosmology=None, kind="comoving", **atzkw):
     method = getattr(cosmology, kind + "_distance")
 
     def z_to_distance(z):
-        """Redshift to distance."""
         return method(z)
 
     def distance_to_z(d):
-        """Distance to redshift."""
         return z_at_value(method, d << u.Mpc, **atzkw)
 
     return u.Equivalency([(redshift, u.Mpc, z_to_distance, distance_to_z)],
@@ -148,25 +122,20 @@ def redshift_hubble(cosmology=None, **atzkw):
     """
     from astropy.cosmology import default_cosmology, z_at_value
 
-    # get cosmology: None -> default and process str / class
     cosmology = cosmology if cosmology is not None else default_cosmology.get()
-    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+    with default_cosmology.set(cosmology):
         cosmology = default_cosmology.get()
 
     def z_to_hubble(z):
-        """Redshift to Hubble parameter."""
         return cosmology.H(z)
 
     def hubble_to_z(H):
-        """Hubble parameter to redshift."""
         return z_at_value(cosmology.H, H << (u.km / u.s / u.Mpc), **atzkw)
 
     def z_to_littleh(z):
-        """Redshift to :math:`h`-unit Quantity."""
         return z_to_hubble(z).to_value(u.km / u.s / u.Mpc) / 100 * littleh
 
     def littleh_to_z(h):
-        """:math:`h`-unit Quantity to redshift."""
         return hubble_to_z(h * 100)
 
     return u.Equivalency([(redshift, u.km / u.s / u.Mpc, z_to_hubble, hubble_to_z),
@@ -207,9 +176,8 @@ def redshift_temperature(cosmology=None, **atzkw):
     """
     from astropy.cosmology import default_cosmology, z_at_value
 
-    # get cosmology: None -> default and process str / class
     cosmology = cosmology if cosmology is not None else default_cosmology.get()
-    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+    with default_cosmology.set(cosmology):
         cosmology = default_cosmology.get()
 
     def z_to_Tcmb(z):
@@ -286,52 +254,30 @@ def with_redshift(cosmology=None, *,
     """
     from astropy.cosmology import default_cosmology
 
-    # get cosmology: None -> default and process str / class
     cosmology = cosmology if cosmology is not None else default_cosmology.get()
-    with default_cosmology.set(cosmology):  # if already cosmo, passes through
+    with default_cosmology.set(cosmology):
         cosmology = default_cosmology.get()
 
     atzkw = atzkw if atzkw is not None else {}
-    equivs = []  # will append as built
+    equivs = []
 
-    # Hubble <-> Redshift
     if hubble:
         equivs.extend(redshift_hubble(cosmology, **atzkw))
 
-    # CMB Temperature <-> Redshift
     if Tcmb:
         equivs.extend(redshift_temperature(cosmology, **atzkw))
 
-    # Distance <-> Redshift, but need to choose which distance
     if distance is not None:
         equivs.extend(redshift_distance(cosmology, kind=distance, **atzkw))
 
-    # -----------
     return u.Equivalency(equivs, "with_redshift",
                          {'cosmology': cosmology,
                           'distance': distance, 'hubble': hubble, 'Tcmb': Tcmb})
 
 
-# ===================================================================
 
 
 def with_H0(H0=None):
-    """
-    Convert between quantities with little-h and the equivalent physical units.
-
-    Parameters
-    ----------
-    H0 : None or `~astropy.units.Quantity` ['frequency']
-        The value of the Hubble constant to assume. If a
-        `~astropy.units.Quantity`, will assume the quantity *is* ``H0``. If
-        `None` (default), use the ``H0`` attribute from
-        :mod:`~astropy.cosmology.default_cosmology`.
-
-    References
-    ----------
-    For an illuminating discussion on why you may or may not want to use
-    little-h at all, see https://arxiv.org/pdf/1308.4150.pdf
-    """
     if H0 is None:
         from .realizations import default_cosmology
 
@@ -342,17 +288,10 @@ def with_H0(H0=None):
     return u.Equivalency([(h100_val_unit, None)], "with_H0", kwargs={"H0": H0})
 
 
-# ===================================================================
-# Enable the set of default equivalencies.
-# If the cosmology package is imported, this is added to the list astropy-wide.
 
 u.add_enabled_equivalencies(dimensionless_redshift())
 
 
-# =============================================================================
-# DOCSTRING
 
-# This generates a docstring for this module that describes all of the
-# standard units defined here.
 if __doc__ is not None:
     __doc__ += _generate_unit_summary(_ns)

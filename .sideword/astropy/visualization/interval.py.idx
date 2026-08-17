@@ -1,0 +1,27 @@
+sideword/1  astropy/visualization/interval.py  26 records  ~1510 tok
+<module>                                                  lead  1L
+<module>                                                  doc   4L
+BaseInterval                                              doc   5L
+BaseInterval.get_limits                                   doc   14L
+BaseInterval.__call__                                     doc   19L
+ManualInterval                                            doc   12L
+ManualInterval.get_limits#assign:values~1                 lead  1L
+ManualInterval.get_limits#assign:values~2                 lead  1L
+MinMaxInterval                                            doc   3L
+MinMaxInterval.get_limits#assign:values~1                 lead  1L
+MinMaxInterval.get_limits#assign:values~2                 lead  1L
+AsymmetricPercentileInterval                              doc   15L
+AsymmetricPercentileInterval.get_limits#assign:values~1   lead  1L
+AsymmetricPercentileInterval.get_limits#if:self.n_samples is not None and values.size > self.n_samples lead  2L
+AsymmetricPercentileInterval.get_limits#assign:values~2   lead  1L
+AsymmetricPercentileInterval.get_limits#assign:vmin, vmax lead  1L
+PercentileInterval                                        doc   13L
+ZScaleInterval                                            doc   34L
+ZScaleInterval.get_limits#assign:values~1                 lead  1L
+ZScaleInterval.get_limits#assign:minpix                   lead  1L
+ZScaleInterval.get_limits#assign:badpix                   lead  1L
+ZScaleInterval.get_limits#assign:ngrow                    lead  1L
+ZScaleInterval.get_limits#for:_ in range(self.max_iterations)/assign:flat lead  1L
+ZScaleInterval.get_limits#for:_ in range(self.max_iterations)/assign:threshold lead  1L
+ZScaleInterval.get_limits#for:_ in range(self.max_iterations)/assign:badpix[(flat < - threshold) | (flat > threshold)] lead  2L
+ZScaleInterval.get_limits#for:_ in range(self.max_iterations)/assign:badpix lead  1L

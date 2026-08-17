@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import astropy.config as _config
 from astropy.utils.compat import optional_deps
@@ -15,9 +14,6 @@ __all__ = ['BST', 'Column', 'ColumnGroups', 'ColumnInfo', 'Conf',
 
 
 class Conf(_config.ConfigNamespace):  # noqa
-    """
-    Configuration parameters for `astropy.table`.
-    """
 
     auto_colname = _config.ConfigItem(
         'col{0}',
@@ -58,12 +54,9 @@ from .sorted_array import SortedArray  # noqa: E402
 from .soco import SCEngine  # noqa: E402
 from .serialize import SerializedColumn, represent_mixins_as_columns  # noqa: E402
 
-# Finally import the formats for the read and write method but delay building
-# the documentation until all are loaded. (#5275)
 from astropy.io import registry  # noqa: E402
 
 with registry.delay_doc_updates(Table):
-    # Import routines that connect readers/writers to astropy.table
     from .jsviewer import JSViewer
     import astropy.io.ascii.connect
     import astropy.io.fits.connect

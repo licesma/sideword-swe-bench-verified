@@ -1,0 +1,117 @@
+sideword/1  astropy/coordinates/transformations.py  116 records  ~9860 tok
+<module>                                                  lead   1L
+<module>                                                  doc    13L
+frame_attrs_from_set                                      doc    7L
+frame_comps_from_set                                      doc    7L
+TransformGraph                                            doc    3L
+TransformGraph.__init__#call:self.invalidate_cache        trail  1L
+TransformGraph.frame_set                                  doc    3L
+TransformGraph.frame_attributes                           doc    4L
+TransformGraph.frame_component_names                      doc    4L
+TransformGraph.invalidate_cache                           doc    6L
+TransformGraph.add_transform                              doc    20L
+TransformGraph.add_transform#assign:attrs                 lead   3L
+TransformGraph.remove_transform                           doc    18L
+TransformGraph.remove_transform#if:fromsys is None or tosys is None/for:a in self._graph lead   1L
+TransformGraph.remove_transform#if:fromsys is None or tosys is None/for:a in self._graph/if:fromsys lead   1L
+TransformGraph.remove_transform#if:self._graph[fromsys] == {} lead   1L
+TransformGraph.find_shortest_path                         doc    22L
+TransformGraph.find_shortest_path#if:tosys is fromsys     lead   1L
+TransformGraph.find_shortest_path#if:tosys is fromsys/if:tosys not in self._graph[fromsys]/return lead   1L
+TransformGraph.find_shortest_path#if:tosys in self._graph[fromsys]/assign:t lead   2L
+TransformGraph.find_shortest_path#if:fromsys in self._shortestpaths lead   1L
+TransformGraph.find_shortest_path#if:fromsys in self._shortestpaths/assign:fpaths lead   1L
+TransformGraph.find_shortest_path#assign:nodes            lead   1L
+TransformGraph.find_shortest_path#for:a in self._graph~1  lead   1L
+TransformGraph.find_shortest_path#if:fromsys not in nodes or tosys not in nodes/return lead   2L
+TransformGraph.find_shortest_path#for:a in self._graph~2  lead   2L
+TransformGraph.find_shortest_path#assign:q                lead   3L
+TransformGraph.find_shortest_path#assign:result           lead   1L
+TransformGraph.find_shortest_path#while:len(q) > 0        lead   2L
+TransformGraph.find_shortest_path#while:len(q) > 0/if:d == inf/assign:result[n] lead   2L
+TransformGraph.find_shortest_path#while:len(q) > 0/if:d == inf/else/if:n not in edgeweights/continue lead   1L
+TransformGraph.find_shortest_path#while:len(q) > 0/if:d == inf/else/for:n2 in edgeweights[n]/if:n2 not in result trail  1L
+TransformGraph.find_shortest_path#while:len(q) > 0/if:d == inf/else/for:n2 in edgeweights[n]/if:n2 not in result/for:i in range(len(q)) lead   1L
+TransformGraph.find_shortest_path#assign:self._shortestpaths[fromsys] lead   1L
+TransformGraph.get_transform                              doc    27L
+TransformGraph.get_transform#for:p in path[1:]            trail  1L
+TransformGraph.lookup_name                                doc    14L
+TransformGraph.get_names                                  doc    9L
+TransformGraph.to_dot_graph                               doc    36L
+TransformGraph.to_dot_graph#for:a in self._graph~1        lead   1L
+TransformGraph.to_dot_graph#for:a in self._graph~2        lead   1L
+TransformGraph.to_dot_graph#assign:lines                  lead   1L
+TransformGraph.to_networkx_graph                          doc    12L
+TransformGraph.to_networkx_graph#for:a in self._graph~1   lead   1L
+TransformGraph.to_networkx_graph#for:a in self._graph~2   lead   1L
+TransformGraph.transform                                  doc    54L
+TransformGraph.transform.deco#call:transcls               lead   3L
+TransformGraph._add_merged_transform                      doc    41L
+TransformGraph.impose_finite_difference_dt                doc    14L
+CoordinateTransform                                       lead   1L
+CoordinateTransform                                       doc    19L
+CoordinateTransform.__init__#if:register_graph/call:self.register lead   1L
+CoordinateTransform.__init__#if:hasattr(fromsys, 'get_frame_attr_names') and hasattr(tosys, 'get_frame_attr_names')/for:from_nm in fromsys.frame_attributes.keys() lead   2L
+CoordinateTransform.register                              doc    9L
+CoordinateTransform.unregister                            doc    14L
+CoordinateTransform.__call__                              doc    20L
+FunctionTransform                                         doc    31L
+FunctionTransformWithFiniteDifference                     doc    39L
+FunctionTransformWithFiniteDifference.__call__#assign:supcall post   1L
+FunctionTransformWithFiniteDifference.__call__#if:fromcoord.data.differentials/assign:fromcoord_cart lead   2L
+FunctionTransformWithFiniteDifference.__call__#if:fromcoord.data.differentials/assign:attrname lead   2L
+BaseAffineTransform                                       doc    11L
+BaseAffineTransform._apply_transform#if:matrix is None and offset is None lead   1L
+BaseAffineTransform._apply_transform#assign:_unit_diffs   lead   1L
+BaseAffineTransform._apply_transform#if:isinstance(data, UnitSphericalRepresentation) and offset is not None lead   2L
+BaseAffineTransform._apply_transform#if:isinstance(data, UnitSphericalRepresentation) and offset is not None/elif:has_velocity and (unit_vel_diff or rad_vel_diff) and offset is not None and 's' in offset.differentials/raise:TypeError lead   2L
+BaseAffineTransform._apply_transform#if:isinstance(data, UnitSphericalRepresentation) and offset is not None/elif:len(data.differentials) > 1/raise:ValueError lead   3L
+BaseAffineTransform._apply_transform#if:has_velocity and isinstance(data, UnitSphericalRepresentation) and not unit_vel_diff and not rad_vel_diff lead   5L
+BaseAffineTransform._apply_transform#if:has_velocity and isinstance(data, UnitSphericalRepresentation) and not unit_vel_diff and not rad_vel_diff/assign:unit_diff lead   1L
+BaseAffineTransform._apply_transform#if:has_velocity and isinstance(data, UnitSphericalRepresentation) and not unit_vel_diff and not rad_vel_diff/assign:data/arg:{'s': unit_diff}/key:s trail  1L
+BaseAffineTransform._apply_transform#if:has_velocity and isinstance(data, UnitSphericalRepresentation) and not unit_vel_diff and not rad_vel_diff/elif:rad_vel_diff lead   4L
+BaseAffineTransform._apply_transform#assign:rep~1         lead   2L
+BaseAffineTransform._apply_transform#if:matrix is not None lead   2L
+BaseAffineTransform._apply_transform#if:matrix is not None/assign:rep lead   1L
+BaseAffineTransform._apply_transform#if:offset is not None lead   2L
+BaseAffineTransform._apply_transform#if:has_velocity and not rad_vel_diff lead   2L
+BaseAffineTransform._apply_transform#if:has_velocity and not rad_vel_diff/assign:veldiff trail  1L
+BaseAffineTransform._apply_transform#if:isinstance(fromcoord.data, UnitSphericalRepresentation)/if:has_velocity and not unit_vel_diff and not rad_vel_diff lead   3L
+BaseAffineTransform._apply_transform#if:isinstance(fromcoord.data, UnitSphericalRepresentation)/if:has_velocity and not unit_vel_diff and not rad_vel_diff/assign:newdiff~1 lead   3L
+BaseAffineTransform._apply_transform#if:isinstance(fromcoord.data, UnitSphericalRepresentation)/assign:newrep~1/arg:fromcoord.data.__class__ trail  1L
+BaseAffineTransform._apply_transform#if:isinstance(fromcoord.data, UnitSphericalRepresentation)/elif:has_velocity and unit_vel_diff/assign:diff_cls lead   8L
+BaseAffineTransform._apply_transform#if:has_velocity and rad_vel_diff lead   4L
+AffineTransform                                           doc    33L
+StaticMatrixTransform                                     doc    31L
+DynamicMatrixTransform                                    doc    30L
+CompositeTransform                                        doc    28L
+CompositeTransform._combine_statics                       doc    4L
+CompositeTransform.__call__#for:t in self.transforms/assign:frattrs lead   5L
+CompositeTransform.__call__#return                        lead   2L
+CompositeTransform._as_single_transform                   doc    12L
+CompositeTransform._as_single_transform#assign:transforms lead   1L
+CompositeTransform._as_single_transform#if:all([isinstance(t, BaseAffineTransform) for t in transforms])/assign:fixed_origin lead   1L
+CompositeTransform._as_single_transform.single_transform~1 lead   1L
+CompositeTransform._as_single_transform.single_transform~1#if:from_coo.is_equivalent_frame(to_frame) trail  1L
+CompositeTransform._as_single_transform.single_transform~1#assign:merged_attr lead   3L
+CompositeTransform._as_single_transform.single_transform~1#for:i, t in enumerate(transforms) lead   1L
+CompositeTransform._as_single_transform.single_transform~1#for:i, t in enumerate(transforms)/if:i == 0 lead   1L
+CompositeTransform._as_single_transform.single_transform~1#for:i, t in enumerate(transforms)/if:i == 0/assign:a_attr lead   1L
+CompositeTransform._as_single_transform.single_transform~1#for:i, t in enumerate(transforms)/assign:b_attr lead   1L
+CompositeTransform._as_single_transform.single_transform~1#for:i, t in enumerate(transforms)/assign:next_affine_params lead   5L
+CompositeTransform._as_single_transform.single_transform~1#for:i, t in enumerate(transforms)/assign:affine_params lead   1L
+CompositeTransform._as_single_transform.single_transform~1#return lead   1L
+CompositeTransform._as_single_transform#if:all([isinstance(t, BaseAffineTransform) for t in transforms])/assign:transform_type lead   1L
+CompositeTransform._as_single_transform.single_transform~2 lead   1L
+CompositeTransform._as_single_transform.single_transform~2#if:from_coo.is_equivalent_frame(to_frame) trail  1L
+_combine_affine_params                                    doc    7L
+_combine_affine_params#if:M is not None and next_M is not None lead   1L
+_combine_affine_params#if:vec is not None/if:next_M is not None lead   1L
+_combine_affine_params#if:vec is not None/if:next_vec is not None lead   1L
+_combine_affine_params#if:vec is not None/if:next_vec is not None/if:'s' in vec.differentials and 's' in next_vec.differentials/assign:new_vec_velocity lead   2L
+trans_to_color                                            lead   1L
+<module>#assign:trans_to_color[AffineTransform]           trail  1L
+<module>#assign:trans_to_color[FunctionTransform]         trail  1L
+<module>#assign:trans_to_color[FunctionTransformWithFiniteDifference] trail  1L
+<module>#assign:trans_to_color[StaticMatrixTransform]     trail  1L
+<module>#assign:trans_to_color[DynamicMatrixTransform]    trail  1L

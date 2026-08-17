@@ -1,12 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module contains standard functions for earth orientation, such as
-precession and nutation.
-
-This module is (currently) not intended to be part of the public API, but
-is instead primarily for internal use in `coordinates`
-"""
 
 
 import numpy as np
@@ -22,24 +14,6 @@ _asecperrad = u.radian.to(u.arcsec)
 
 
 def eccentricity(jd):
-    """
-    Eccentricity of the Earth's orbit at the requested Julian Date.
-
-    Parameters
-    ----------
-    jd : scalar or array-like
-        Julian date at which to compute the eccentricity
-
-    Returns
-    -------
-    eccentricity : scalar or array
-        The eccentricity (or array of eccentricities)
-
-    References
-    ----------
-    * Explanatory Supplement to the Astronomical Almanac: P. Kenneth
-      Seidelmann (ed), University Science Books (1992).
-    """
     T = (jd - jd1950) / 36525.0
 
     p = (-0.000000126, - 0.00004193, 0.01673011)
@@ -48,25 +22,6 @@ def eccentricity(jd):
 
 
 def mean_lon_of_perigee(jd):
-    """
-    Computes the mean longitude of perigee of the Earth's orbit at the
-    requested Julian Date.
-
-    Parameters
-    ----------
-    jd : scalar or array-like
-        Julian date at which to compute the mean longitude of perigee
-
-    Returns
-    -------
-    mean_lon_of_perigee : scalar or array
-        Mean longitude of perigee in degrees (or array of mean longitudes)
-
-    References
-    ----------
-    * Explanatory Supplement to the Astronomical Almanac: P. Kenneth
-      Seidelmann (ed), University Science Books (1992).
-    """
     T = (jd - jd1950) / 36525.0
 
     p = (0.012, 1.65, 6190.67, 1015489.951)
@@ -75,33 +30,6 @@ def mean_lon_of_perigee(jd):
 
 
 def obliquity(jd, algorithm=2006):
-    """
-    Computes the obliquity of the Earth at the requested Julian Date.
-
-    Parameters
-    ----------
-    jd : scalar or array-like
-        Julian date at which to compute the obliquity
-    algorithm : int
-        Year of algorithm based on IAU adoption. Can be 2006, 2000 or 1980. The
-        2006 algorithm is mentioned in Circular 179, but the canonical reference
-        for the IAU adoption is apparently Hilton et al. 06 is composed of the
-        1980 algorithm with a precession-rate correction due to the 2000
-        precession models, and a description of the 1980 algorithm can be found
-        in the Explanatory Supplement to the Astronomical Almanac.
-
-    Returns
-    -------
-    obliquity : scalar or array
-        Mean obliquity in degrees (or array of obliquities)
-
-    References
-    ----------
-    * Hilton, J. et al., 2006, Celest.Mech.Dyn.Astron. 94, 351. 2000
-    * USNO Circular 179
-    * Explanatory Supplement to the Astronomical Almanac: P. Kenneth
-      Seidelmann (ed), University Science Books (1992).
-    """
     T = (jd - jd2000) / 36525.0
 
     if algorithm == 2006:
@@ -119,29 +47,7 @@ def obliquity(jd, algorithm=2006):
     return (np.polyval(p, T) + corr) / 3600.
 
 
-# TODO: replace this with SOFA equivalent
 def precession_matrix_Capitaine(fromepoch, toepoch):
-    """
-    Computes the precession matrix from one Julian epoch to another.
-    The exact method is based on Capitaine et al. 2003, which should
-    match the IAU 2006 standard.
-
-    Parameters
-    ----------
-    fromepoch : `~astropy.time.Time`
-        The epoch to precess from.
-    toepoch : `~astropy.time.Time`
-        The epoch to precess to.
-
-    Returns
-    -------
-    pmatrix : 3x3 array
-        Precession matrix to get from ``fromepoch`` to ``toepoch``
-
-    References
-    ----------
-    USNO Circular 179
-    """
     mat_fromto2000 = matrix_transpose(
         _precess_from_J2000_Capitaine(fromepoch.jyear))
     mat_2000toto = _precess_from_J2000_Capitaine(toepoch.jyear)
@@ -150,19 +56,7 @@ def precession_matrix_Capitaine(fromepoch, toepoch):
 
 
 def _precess_from_J2000_Capitaine(epoch):
-    """
-    Computes the precession matrix from J2000 to the given Julian Epoch.
-    Expression from from Capitaine et al. 2003 as expressed in the USNO
-    Circular 179.  This should match the IAU 2006 standard from SOFA.
-
-    Parameters
-    ----------
-    epoch : scalar
-        The epoch as a Julian year number (e.g. J2000 is 2000.0)
-
-    """
     T = (epoch - 2000.0) / 100.0
-    # from USNO circular
     pzeta = (-0.0000003173, -0.000005971, 0.01801828, 0.2988499, 2306.083227, 2.650545)
     pz = (-0.0000002904, -0.000028596, 0.01826837, 1.0927348, 2306.077181, -2.650545)
     ptheta = (-0.0000001274, -0.000007089, -0.04182264, -0.4294934, 2004.191903, 0)
@@ -176,13 +70,6 @@ def _precess_from_J2000_Capitaine(epoch):
 
 
 def _precession_matrix_besselian(epoch1, epoch2):
-    """
-    Computes the precession matrix from one Besselian epoch to another using
-    Newcomb's method.
-
-    ``epoch1`` and ``epoch2`` are in Besselian year numbers.
-    """
-    # tropical years
     t1 = (epoch1 - 1850.0) / 1000.0
     t2 = (epoch2 - 1850.0) / 1000.0
     dt = t2 - t1
@@ -211,11 +98,6 @@ def _precession_matrix_besselian(epoch1, epoch2):
 
 
 def _load_nutation_data(datastr, seriestype):
-    """
-    Loads nutation series from data stored in string form.
-
-    Seriestype can be 'lunisolar' or 'planetary'
-    """
 
     if seriestype == 'lunisolar':
         dtypes = [('nl', int),
@@ -343,68 +225,35 @@ _nut_data_00b = """
 """[1:-1]
 _nut_data_00b = _load_nutation_data(_nut_data_00b, 'lunisolar')
 
-# TODO: replace w/SOFA equivalent
 
 
 def nutation_components2000B(jd):
-    """
-    Computes nutation components following the IAU 2000B specification
-
-    Parameters
-    ----------
-    jd : scalar
-        epoch at which to compute the nutation components as a JD
-
-    Returns
-    -------
-    eps : float
-        epsilon in radians
-    dpsi : float
-        dpsi in radians
-    deps : float
-        depsilon in raidans
-    """
     epsa = np.radians(obliquity(jd, 2000))
     t = (jd - jd2000) / 36525
 
-    # Fundamental (Delaunay) arguments from Simon et al. (1994) via SOFA
-    # Mean anomaly of moon
     el = ((485868.249036 + 1717915923.2178 * t) % 1296000) / _asecperrad
-    # Mean anomaly of sun
     elp = ((1287104.79305 + 129596581.0481 * t) % 1296000) / _asecperrad
-    # Mean argument of the latitude of Moon
     F = ((335779.526232 + 1739527262.8478 * t) % 1296000) / _asecperrad
-    # Mean elongation of the Moon from Sun
     D = ((1072260.70369 + 1602961601.2090 * t) % 1296000) / _asecperrad
-    # Mean longitude of the ascending node of Moon
     Om = ((450160.398036 + -6962890.5431 * t) % 1296000) / _asecperrad
 
-    # compute nutation series using array loaded from data directory
     dat = _nut_data_00b
     arg = dat.nl * el + dat.nlp * elp + dat.nF * F + dat.nD * D + dat.nOm * Om
     sarg = np.sin(arg)
     carg = np.cos(arg)
 
-    p1u_asecperrad = _asecperrad * 1e7  # 0.1 microasrcsecperrad
+    p1u_asecperrad = _asecperrad * 1e7
     dpsils = np.sum((dat.ps + dat.pst * t) * sarg + dat.pc * carg) / p1u_asecperrad
     depsls = np.sum((dat.ec + dat.ect * t) * carg + dat.es * sarg) / p1u_asecperrad
-    # fixed offset in place of planetary tersm
-    m_asecperrad = _asecperrad * 1e3  # milliarcsec per rad
+    m_asecperrad = _asecperrad * 1e3
     dpsipl = -0.135 / m_asecperrad
     depspl = 0.388 / m_asecperrad
 
-    return epsa, dpsils + dpsipl, depsls + depspl  # all in radians
+    return epsa, dpsils + dpsipl, depsls + depspl
 
 
 def nutation_matrix(epoch):
-    """
-    Nutation matrix generated from nutation components.
-
-    Matrix converts from mean coordinate to true coordinate as
-    r_true = M * r_mean
-    """
-    # TODO: implement higher precision 2006/2000A model if requested/needed
-    epsa, dpsi, deps = nutation_components2000B(epoch.jd)  # all in radians
+    epsa, dpsi, deps = nutation_components2000B(epoch.jd)
 
     return matrix_product(rotation_matrix(-(epsa + deps), 'x', False),
                           rotation_matrix(-dpsi, 'z', False),

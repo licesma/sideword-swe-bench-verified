@@ -1,0 +1,30 @@
+sideword/1  astropy/table/meta.py  29 records  ~1590 tok
+ColumnOrderList                                           doc    4L
+ColumnOrderList.sort#del:self[:]                          lead   1L
+ColumnDict                                                doc    5L
+ColumnDict.items                                          doc    4L
+_repr_pairs                                               doc    8L
+_repr_column_dict                                         doc    7L
+_get_variable_length_array_shape                          doc    24L
+_get_variable_length_array_shape.ConvertError             doc    1L
+_get_variable_length_array_shape#assign:np_classes        lead   1L
+_get_variable_length_array_shape#try/except:ConvertError/assign:dtype lead   3L
+_get_datatype_from_dtype                                  doc    1L
+_get_datatype_from_dtype#if:datatype.endswith('_')/assign:datatype trail  1L
+_get_col_attributes                                       doc    14L
+_get_col_attributes#assign:dtype                          trail  1L
+_get_col_attributes#assign:subtype                        trail  1L
+_get_col_attributes#assign:shape                          trail  1L
+_get_col_attributes#if:dtype.name == 'object'/if:shape == ()/assign:dtype lead   1L
+_get_col_attributes#if:dtype.name == 'object'/if:shape == ()/else/assign:dtype lead   1L
+_get_col_attributes#if:dtype.name == 'object'/elif:shape/assign:dtype lead   1L
+_get_col_attributes#assign:attrs                          lead   1L
+_get_col_attributes#if:subtype/if:attrs['subtype'] == 'object' lead   1L
+get_yaml_from_table                                       doc    13L
+get_yaml_from_header                                      doc    21L
+get_yaml_from_header.TableDumper                          doc    3L
+get_yaml_from_header.TableDumper.represent_mapping        doc    7L
+get_yaml_from_header#assign:header/arg:header             trail  1L
+get_header_from_yaml                                      doc    20L
+get_header_from_yaml.TableLoader                          doc    5L
+get_header_from_yaml#assign:header_yaml                   lead   1L

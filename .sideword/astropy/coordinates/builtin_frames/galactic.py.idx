@@ -1,0 +1,7 @@
+sideword/1  astropy/coordinates/builtin_frames/galactic.py  6 records  ~360 tok
+<module>              lead    1L
+<module>#import:.fk5  lead    1L
+Galactic              doc     11L
+Galactic._ngp_B1950   lead~1  2L
+Galactic._ngp_B1950   lead~2  1L
+Galactic._ngp_J2000   lead    9L

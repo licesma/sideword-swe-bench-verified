@@ -1,0 +1,10 @@
+sideword/1  astropy/io/fits/scripts/fitsdiff.py  9 records  ~300 tok
+<module>#import:argparse                                  lead  1L
+StoreListAction.__call__#if:values and values[0] == '@'   lead  2L
+handle_options#if:len(options.fits_files) != 2            lead  1L
+setup_logging.LevelFilter                                 doc   1L
+setup_logging#if:outfile is not None/else/call:output_handler.addFilter lead  2L
+match_files#if:os.path.isfile(paths[0]) and os.path.isfile(paths[1])/return lead  1L
+main#if:opts.exact_comparisons/assign:opts.ignore_keywords lead  1L
+main#try/for:a, b in files/assign:diff                    lead  1L
+main#try/finally/for:handler in log.handlers              lead  2L

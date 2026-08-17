@@ -1,0 +1,11 @@
+sideword/1  astropy/coordinates/builtin_frames/ecliptic.py  10 records  ~1120 tok
+<module>                   lead  1L
+BaseEclipticFrame          doc   10L
+GeocentricMeanEcliptic     doc   12L
+GeocentricTrueEcliptic     doc   12L
+BarycentricMeanEcliptic    doc   9L
+BarycentricTrueEcliptic    doc   9L
+HeliocentricMeanEcliptic   doc   13L
+HeliocentricTrueEcliptic   doc   13L
+HeliocentricEclipticIAU76  doc   14L
+CustomBarycentricEcliptic  doc   9L

@@ -1,0 +1,11 @@
+sideword/1  astropy/units/format/latex.py  10 records  ~510 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+Latex                                                     doc    6L
+Latex._latex_escape#return                                lead   3L
+Latex._format_unit_list#for:base, power in units/if:power == 1/else/if:re.match(r".*\^{[^}]*}$", base_latex) lead   4L
+Latex._format_unit_list#for:base, power in units/if:power == 1/else/if:re.match(r".*\^{[^}]*}$", base_latex) trail  1L
+Latex.format_exponential_notation                         doc    16L
+Latex.format_exponential_notation#if:np.isfinite(val)/else/if:np.isnan(val)/elif:val > 0/return lead   1L
+Latex.format_exponential_notation#if:np.isfinite(val)/else/if:np.isnan(val)/else/return lead   1L
+LatexInline                                               doc    9L

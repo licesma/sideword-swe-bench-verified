@@ -1,0 +1,9 @@
+sideword/1  examples/io/modify-fits-header.py  8 records  ~540 tok
+<module>                                      doc   15L
+<module>#import:astropy.utils.data            lead  2L
+<module>#call:fits.info                       lead  2L
+<module>#call:print~1                         lead  2L
+<module>#call:fits.setval~1                   lead  9L
+<module>#call:fits.setval~2                   lead  4L
+<module>#call:fits.setval~3                   lead  3L
+<module>#with:fits.open(fits_file, 'update')  lead  5L

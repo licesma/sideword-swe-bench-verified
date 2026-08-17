@@ -1,0 +1,11 @@
+sideword/1  astropy/visualization/wcsaxes/utils.py  10 records  ~480 tok
+<module>                                                  lead  1L
+select_step_degree#if:dv > 1. * u.arcsec                  lead  1L
+transform_contour_set_inplace                             doc   10L
+transform_contour_set_inplace#assign:all_paths            lead  6L
+transform_contour_set_inplace#for:collection in cset.collections/assign:pos lead  3L
+transform_contour_set_inplace#assign:pos_level~2          lead  1L
+transform_contour_set_inplace#assign:vertices~1           lead  1L
+transform_contour_set_inplace#assign:vertices~2           lead  1L
+transform_contour_set_inplace#assign:vertices~3           lead  1L
+transform_contour_set_inplace#for:ilevel, vert in enumerate(vertices) lead  1L

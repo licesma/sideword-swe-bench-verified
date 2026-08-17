@@ -1,0 +1,12 @@
+sideword/1  docs/wcs/examples/programmatic.py  11 records  ~360 tok
+<module>                                                 lead  2L
+w                                                        lead  2L
+<module>#assign:w.wcs.crpix                              lead  2L
+pixcrd                                                   lead  6L
+world                                                    lead  3L
+pixcrd2                                                  lead  1L
+<module>#assert:np.max(np.abs(pixcrd - pixcrd2)) < 1e-6  lead  2L
+x                                                        lead  3L
+header                                                   lead  1L
+hdu                                                      lead  2L
+hdu#arg:header                                           post  2L

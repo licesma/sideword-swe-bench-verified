@@ -1,0 +1,118 @@
+sideword/1  astropy/extern/ply/lex.py  117 records  ~4260 tok
+<module>                                                  lead    32L
+<module>#try                                              lead    1L
+StringTypes                                               lead    1L
+<module>#try/except:AttributeError/assign:StringTypes     lead    1L
+_is_identifier                                            lead    1L
+LexError                                                  lead    2L
+LexToken                                                  lead    1L
+PlyLogger                                                 lead    2L
+NullLogger                                                lead    1L
+Lexer                                                     lead    13L
+Lexer.lexre                                               trail   1L
+Lexer.lexre                                               post    3L
+Lexer.lexretext                                           trail   1L
+Lexer.lexstatere                                          trail   1L
+Lexer.lexstateretext                                      trail   1L
+Lexer.lexstaterenames                                     trail   1L
+Lexer.lexstate                                            trail   1L
+Lexer.lexstatestack                                       trail   1L
+Lexer.lexstateinfo                                        trail   1L
+Lexer.lexstateignore                                      trail   1L
+Lexer.lexstateerrorf                                      trail   1L
+Lexer.lexstateeoff                                        trail   1L
+Lexer.lexreflags                                          trail   1L
+Lexer.lexdata                                             trail   1L
+Lexer.lexpos                                              trail   1L
+Lexer.lexlen                                              trail   1L
+Lexer.lexerrorf                                           trail   1L
+Lexer.lexeoff                                             trail   1L
+Lexer.lextokens                                           trail   1L
+Lexer.lexignore                                           trail   1L
+Lexer.lexliterals                                         trail   1L
+Lexer.lexmodule                                           trail   1L
+Lexer.lineno                                              trail   1L
+Lexer.lexoptimize                                         trail   1L
+Lexer.clone#if:object                                     lead    3L
+Lexer.writetab                                            lead    3L
+Lexer.writetab#with:open(filename, 'w')/assign:tabre      lead    1L
+Lexer.readtab                                             lead    3L
+Lexer.input                                               lead    3L
+Lexer.input#assign:c                                      lead    1L
+Lexer.begin                                               lead    3L
+Lexer.push_state                                          lead    3L
+Lexer.pop_state                                           lead    3L
+Lexer.current_state                                       lead    3L
+Lexer.skip                                                lead    3L
+Lexer.token                                               lead    7L
+Lexer.token#assign:lexpos                                 lead    1L
+Lexer.token#while:lexpos < lexlen/if:lexdata[lexpos] in lexignore lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/assign:tok lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/if:not func/if:tok.type lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/assign:tok.lexer lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/assign:tok.lexer trail   1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/if:not newtok lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/if:not newtok/assign:lexpos trail   1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/if:not newtok/assign:lexignore trail   1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/if:not self.lexoptimize lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/else/if:lexdata[lexpos] in self.lexliterals lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/else/if:self.lexerrorf lead    1L
+Lexer.token#while:lexpos < lexlen/for:lexre, lexindexfunc in self.lexre/else/if:self.lexerrorf/if:lexpos == self.lexpos/raise:LexError lead    1L
+Lexer.__iter__                                            lead    1L
+_get_regex                                                lead~1  6L
+_get_regex                                                lead~2  6L
+get_caller_module_dict                                    lead    7L
+_funcs_to_names                                           lead    6L
+_names_to_funcs                                           lead    6L
+_form_master_re                                           lead    7L
+_form_master_re#try/assign:lexindexfunc                   lead    1L
+_statetoken                                               lead    8L
+LexerReflect                                              lead    6L
+LexerReflect.get_all                                      lead    1L
+LexerReflect.validate_all                                 lead    1L
+LexerReflect.get_tokens                                   lead    1L
+LexerReflect.validate_tokens                              lead    1L
+LexerReflect.get_literals                                 lead    1L
+LexerReflect.validate_literals                            lead    1L
+LexerReflect.get_states#if:self.states                    lead    1L
+LexerReflect.get_rules                                    lead    2L
+LexerReflect.toknames                                     lead    1L
+LexerReflect.toknames                                     trail   1L
+LexerReflect.funcsym                                      trail   1L
+LexerReflect.strsym                                       trail   1L
+LexerReflect.ignore                                       trail   1L
+LexerReflect.errorf                                       trail   1L
+LexerReflect.eoff                                         trail   1L
+LexerReflect.get_rules#for:f in self.funcsym.values()     lead    1L
+LexerReflect.get_rules#for:s in self.strsym.values()      lead    1L
+LexerReflect.validate_rules                               lead    1L
+LexerReflect.validate_rules#param:self                    post    1L
+LexerReflect.validate_rules#for:state in self.stateinfo/for:name, r in self.strsym[state] lead    1L
+LexerReflect.validate_rules#for:state in self.stateinfo/assign:efunc lead    1L
+LexerReflect.validate_module                              lead    7L
+lex                                                       lead    5L
+lex#if:object                                             lead    1L
+lex#if:module                                             lead    1L
+lex#if:module/if:'__file__' not in ldict                  lead    1L
+lex#assign:pkg                                            lead    2L
+lex#assign:linfo                                          lead    1L
+lex#if:debug~2                                            lead    1L
+lex#assign:lexobj.lextokens                               lead    1L
+lex#if:isinstance(linfo.literals, (list, tuple))          lead    1L
+lex#assign:stateinfo~2                                    lead    1L
+lex#for:state in stateinfo                                lead    1L
+lex#for:state in stateinfo/for:fname, f in linfo.funcsym[state] lead    1L
+lex#for:state in stateinfo/for:name, r in linfo.strsym[state] lead    1L
+lex#if:debug~3                                            lead    1L
+lex#for:state, stype in stateinfo.items()                 lead    1L
+lex#assign:lexobj.lexstateignore                          lead    1L
+lex#assign:lexobj.lexstateerrorf                          lead    1L
+lex#assign:lexobj.lexstateeoff                            lead    1L
+lex#for:s, stype in stateinfo.items()                     lead    1L
+lex#assign:token                                          lead    1L
+lex#if:lextab and optimize                                lead    1L
+lex#if:lextab and optimize/if:outputdir is None/if:isinstance(lextab, types.ModuleType) lead    4L
+runmain                                                   lead    5L
+TOKEN                                                     lead    6L
+Token                                                     lead    1L

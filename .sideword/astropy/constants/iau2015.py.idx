@@ -1,0 +1,21 @@
+sideword/1  astropy/constants/iau2015.py  20 records  ~270 tok
+<module>  lead    1L
+<module>  doc     4L
+IAU2015   lead    1L
+au        lead~1  1L
+au        lead~2  1L
+pc        lead    1L
+kpc       lead    1L
+L_bol0    lead    1L
+L_sun     lead~1  1L
+L_sun     lead~2  1L
+GM_sun    lead    1L
+M_sun     lead    1L
+R_sun     lead    1L
+GM_jup    lead~1  1L
+GM_jup    lead~2  1L
+M_jup     lead    1L
+R_jup     lead    1L
+GM_earth  lead    1L
+M_earth   lead    1L
+R_earth   lead    1L

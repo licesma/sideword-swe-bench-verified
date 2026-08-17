@@ -1,0 +1,6 @@
+sideword/1  astropy/modeling/math_functions.py  5 records  ~120 tok
+<module>#import:numpy  lead  1L
+<module>               doc   3L
+alias_ufuncs           lead  3L
+_make_class_name       doc   1L
+ufunc_model            doc   1L

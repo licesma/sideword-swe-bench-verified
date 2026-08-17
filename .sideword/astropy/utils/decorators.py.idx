@@ -1,0 +1,45 @@
+sideword/1  astropy/utils/decorators.py  44 records  ~2850 tok
+<module>                                                  lead    1L
+<module>                                                  doc     1L
+deprecated                                                doc     47L
+deprecated.deprecate_doc                                  doc     4L
+deprecated.deprecate_doc#if:not old_doc~2/assign:new_doc  lead    2L
+deprecated.get_function                                   doc     4L
+deprecated.deprecate_function                             doc     4L
+deprecated.deprecate_function#if:type(func) is not type(str.__dict__['__add__']) lead    4L
+deprecated.deprecate_class                                doc     14L
+deprecated_attribute                                      doc     48L
+deprecated_renamed_argument#if:isinstance(old_name, cls_iter)/if:not isinstance(arg_in_kwargs, cls_iter) lead    4L
+deprecated_renamed_argument#if:isinstance(old_name, cls_iter)/else/assign:n lead    1L
+deprecated_renamed_argument.decorator#assign:arguments    lead    1L
+deprecated_renamed_argument.decorator#for:i in range(n)/if:arg_in_kwargs[i] lead    1L
+deprecated_renamed_argument.decorator#for:i in range(n)/if:arg_in_kwargs[i]/else/if:new_name[i] is None/else lead    5L
+deprecated_renamed_argument.decorator#for:i in range(n)/if:arg_in_kwargs[i]/else/if:param.kind == param.POSITIONAL_OR_KEYWORD lead~1  1L
+deprecated_renamed_argument.decorator#for:i in range(n)/if:arg_in_kwargs[i]/else/if:param.kind == param.POSITIONAL_OR_KEYWORD lead~2  1L
+deprecated_renamed_argument.decorator#for:i in range(n)/if:arg_in_kwargs[i]/else/if:param.kind == param.POSITIONAL_OR_KEYWORD/elif:param.kind == param.KEYWORD_ONLY lead    1L
+deprecated_renamed_argument.decorator#for:i in range(n)/if:arg_in_kwargs[i]/else/if:param.kind == param.POSITIONAL_OR_KEYWORD/elif:param.kind == param.KEYWORD_ONLY/assign:position[i] lead    1L
+deprecated_renamed_argument.decorator#for:i in range(n)/if:arg_in_kwargs[i]/else/if:param.kind == param.POSITIONAL_OR_KEYWORD/else lead    2L
+deprecated_renamed_argument.decorator.wrapper#for:i in range(n)/if:old_name[i] in kwargs lead    3L
+deprecated_renamed_argument.decorator.wrapper#for:i in range(n)/if:old_name[i] in kwargs/if:not pending[i] lead    2L
+deprecated_renamed_argument.decorator.wrapper#for:i in range(n)/if:old_name[i] in kwargs/assign:newarg_in_args lead    1L
+deprecated_renamed_argument.decorator.wrapper#for:i in range(n)/if:old_name[i] in kwargs/if:newarg_in_args or newarg_in_kwargs/if:not pending[i]/if:relax[i] lead    2L
+deprecated_renamed_argument.decorator.wrapper#for:i in range(n)/if:old_name[i] in kwargs/if:newarg_in_args or newarg_in_kwargs/else/if:new_name[i] is not None lead    2L
+deprecated_renamed_argument.decorator.wrapper#for:i in range(n)/if:old_name[i] in kwargs/if:newarg_in_args or newarg_in_kwargs/else/if:new_name[i] is not None/else lead    2L
+deprecated_renamed_argument.decorator.wrapper#for:i in range(n)/if:old_name[i] in kwargs/elif:not pending[i] and not new_name[i] and position[i] and len(args) > position[i] lead    2L
+classproperty                                             lead    3L
+classproperty.__new__.wrapper                             lead    2L
+classproperty._lock                                       trail   1L
+classproperty.__init__#if:doc is not None                 lead    5L
+classproperty.__get__#if:self._lazy/if:val is _NotFound/with:self._lock/assign:val lead    1L
+classproperty.__get__#if:self._lazy/else/assign:val       lead    3L
+classproperty._wrap_fget.fget#decorator:functools.wraps   lead    2L
+lazyproperty                                              lead    2L
+lazyproperty.__get__#try/if:val is _NotFound/with:self._lock/assign:val lead    1L
+lazyproperty.__set__#if:self.fset/if:ret is not None and obj_dict.get(self._key) is ret/return lead    3L
+lazyproperty.__delete__#call:obj.__dict__.pop/arg:self._key trail   1L
+format_doc.set_docstring#if:docstring is None/assign:doc  lead    1L
+format_doc.set_docstring#if:docstring is None/assign:obj.__doc__ lead    2L
+format_doc.set_docstring#if:docstring is None/elif:isinstance(docstring, str)/assign:doc lead    1L
+format_doc.set_docstring#if:docstring is None/else/assign:doc lead    1L
+format_doc.set_docstring#if:not doc/raise:ValueError      lead    1L
+format_doc.set_docstring#assign:kwargs['__doc__']         lead    2L

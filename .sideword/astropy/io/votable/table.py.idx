@@ -1,0 +1,14 @@
+sideword/1  astropy/io/votable/table.py  13 records  ~1890 tok
+<module>                                                  lead  1L
+<module>                                                  doc   4L
+<module>#import:io                                        lead  1L
+<module>#import:.~1                                       lead  1L
+parse                                                     doc   82L
+parse#if:verify is None/if:conf_verify_lowercase in ['false', 'true'] lead  3L
+parse_single_table                                        doc   11L
+writeto                                                   doc   17L
+validate                                                  doc   31L
+from_table                                                doc   17L
+is_votable                                                doc   14L
+reset_vo_warnings                                         doc   7L
+reset_vo_warnings#for:module in (converters, exceptions, tree, xmlutil) lead  6L

@@ -1,0 +1,80 @@
+sideword/1  astropy/visualization/wcsaxes/coordinate_helpers.py  79 records  ~5400 tok
+<module>                                                  lead    1L
+<module>                                                  doc     4L
+LINES_TO_PATCHES_LINESTYLE                                lead    2L
+wrap_angle_at#with:np.errstate(invalid='ignore')          lead    2L
+CoordinateHelper                                          doc     30L
+CoordinateHelper.parent_axes                              lead    1L
+CoordinateHelper.__init__#if:issubclass(self.parent_axes.frame_class, EllipticalFrame) lead    2L
+CoordinateHelper.dpi_transform                            lead    1L
+CoordinateHelper.ticklabels                               lead    1L
+CoordinateHelper.ticklabels#arg:transform                 trail   1L
+CoordinateHelper.axislabels                               lead    1L
+CoordinateHelper.axislabels#arg:transform                 trail   1L
+CoordinateHelper.grid_lines                               lead    1L
+CoordinateHelper.grid_lines_kwargs                        lead    2L
+CoordinateHelper.grid                                     doc     20L
+CoordinateHelper.set_coord_type                           doc     10L
+CoordinateHelper.set_coord_type#if:coord_type == 'scalar' lead    1L
+CoordinateHelper.set_major_formatter                      doc     8L
+CoordinateHelper.set_major_formatter#if:isinstance(formatter, Formatter)/raise:NotImplementedError trail   1L
+CoordinateHelper.format_coord                             doc     13L
+CoordinateHelper.format_coord#if:not hasattr(self, "_fl_spacing")/return trail   1L
+CoordinateHelper.format_coord#if:isinstance(fl, AngleFormatterLocator)/if:self._coord_scale_to_deg is not None lead    1L
+CoordinateHelper.set_separator                            doc     9L
+CoordinateHelper.set_format_unit                          doc     14L
+CoordinateHelper.get_format_unit                          doc     3L
+CoordinateHelper.set_ticks                                doc     23L
+CoordinateHelper.set_ticks_position                       doc     11L
+CoordinateHelper.set_ticks_visible                        doc     9L
+CoordinateHelper.set_ticklabel                            doc     16L
+CoordinateHelper.set_ticklabel_position                   doc     11L
+CoordinateHelper.set_ticklabel_visible                    doc     9L
+CoordinateHelper.set_axislabel                            doc     14L
+CoordinateHelper.set_axislabel#if:minpad is None          lead    3L
+CoordinateHelper.get_axislabel                            doc     8L
+CoordinateHelper.set_auto_axislabel                       doc     8L
+CoordinateHelper.get_auto_axislabel                       doc     8L
+CoordinateHelper.set_axislabel_position                   doc     11L
+CoordinateHelper.set_axislabel_visibility_rule            doc     11L
+CoordinateHelper.get_axislabel_visibility_rule            doc     3L
+CoordinateHelper._draw_ticks                              doc     3L
+CoordinateHelper._draw_axislabels#if:self._auto_axislabel and not self.get_axislabel() lead    1L
+CoordinateHelper._update_ticks#assign:coord_range         lead~1  1L
+CoordinateHelper._update_ticks#assign:coord_range         lead~2  4L
+CoordinateHelper._update_ticks#assign:coord_range         lead~3  1L
+CoordinateHelper._update_ticks#assign:tick_world_coordinates, self._fl_spacing lead    1L
+CoordinateHelper._update_ticks#import:.                   lead    2L
+CoordinateHelper._update_ticks#assign:transData           lead    4L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/if:not isinstance(self.frame, RectangularFrame1D)/assign:pixel0 lead    2L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/if:not isinstance(self.frame, RectangularFrame1D)/assign:pixel1~1 lead    1L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/if:not isinstance(self.frame, RectangularFrame1D)/assign:pixel2~1 lead    1L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/if:not isinstance(self.frame, RectangularFrame1D)/assign:dx, dy lead    1L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/if:not isinstance(self.frame, RectangularFrame1D)/if:self.coord_type == 'longitude'/assign:dx lead    2L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/assign:w1 lead    3L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/call:self._compute_ticks lead    4L
+CoordinateHelper._update_ticks#assign:text                lead    1L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/with:np.errstate(invalid='ignore') lead    4L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/if:t - w2[-1] == 0 lead    1L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/for:imin in intersections lead    2L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/for:imin in intersections/if:np.allclose(w1[imin], w2[imin], rtol=1.e-13, atol=1.e-13)/continue trail   1L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/for:imin in intersections/if:ticks == 'major'/call:self.lblinfo.append lead    3L
+CoordinateHelper.display_minor_ticks                      doc     8L
+CoordinateHelper.set_minor_frequency                      doc     8L
+CoordinateHelper._update_grid_lines#if:self.coord_index is None lead    7L
+CoordinateHelper._update_grid_lines#assign:pixel          lead~1  3L
+CoordinateHelper._update_grid_lines#assign:pixel          lead~2  1L
+CoordinateHelper._update_grid_lines#assign:xy_world_round lead    1L
+CoordinateHelper._update_grid_contour#assign:tick_world_coordinates_values lead    1L
+CoordinateHelper._update_grid_contour#if:self.coord_type == 'longitude'/assign:mid lead    2L
+CoordinateHelper._update_grid_contour#if:self.coord_type == 'longitude'/with:np.errstate(invalid='ignore') lead    1L
+CoordinateHelper.tick_params                              doc     50L
+CoordinateHelper.tick_params#if:'colors' in kwargs        lead~1  1L
+CoordinateHelper.tick_params#if:'colors' in kwargs        lead~2  1L
+CoordinateHelper.tick_params#if:which == 'minor'          lead    3L
+CoordinateHelper.tick_params#call:self.set_ticks          lead~1  1L
+CoordinateHelper.tick_params#call:self.set_ticks          lead~2  1L
+CoordinateHelper.tick_params#assign:position~1            lead    1L
+CoordinateHelper.tick_params#call:self.set_ticklabel      lead    1L
+CoordinateHelper.tick_params#assign:position~2            lead    1L
+CoordinateHelper.tick_params#if:'grid_color' in kwargs    lead    1L

@@ -1,0 +1,22 @@
+sideword/1  astropy/units/format/generic.py  21 records  ~1040 tok
+<module>                                                  lead~1  1L
+<module>                                                  lead~2  9L
+<module>                                                  doc     3L
+Generic                                                   doc     7L
+Generic._make_lexer.t_UFLOAT                              lead    2L
+Generic._make_lexer.t_FUNCNAME                            lead    2L
+Generic._make_lexer.t_error                               lead    1L
+Generic._make_parser                                      doc     12L
+Generic._make_parser.p_main#if:isinstance(p[1], tuple)/assign:p[0] lead    2L
+Generic._make_parser.p_structured_subunit#assign:p[0]     lead    3L
+Generic._make_parser.p_structured_unit#for:subunit in inputs/if:isinstance(subunit, tuple)/assign:units lead    2L
+Generic._make_parser.p_structured_unit#for:subunit in inputs/if:isinstance(subunit, tuple)/elif:isinstance(subunit, StructuredUnit)/assign:units lead    2L
+Generic._make_parser.p_structured_unit#for:subunit in inputs/if:isinstance(subunit, tuple)/else/assign:units lead    1L
+Generic._make_parser.p_function#if:p[1] == 'sqrt'/elif:p[1] in ('mag', 'dB', 'dex')/if:callable(function_unit) lead    2L
+Generic.parse#if:not isinstance(s, str)/elif:not s.isascii()/assign:s~1 lead    4L
+Generic.parse#if:not isinstance(s, str)/elif:not s.isascii()/assign:s~2 lead    2L
+Generic.parse#if:not isinstance(s, str)/elif:not s.isascii()/assign:s~3 lead    3L
+Generic.parse#if:not isinstance(s, str)/elif:not s.isascii()/assign:s~4 lead    1L
+Generic.parse#assign:n_slashes                            lead    1L
+Generic._do_parse#try/return                              lead    2L
+Unscaled                                                  doc     6L

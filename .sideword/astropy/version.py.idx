@@ -1,0 +1,4 @@
+sideword/1  astropy/version.py  3 records  ~100 tok
+<module>#try                lead   3L
+split_version               lead   1L
+<module>#del:split_version  trail  1L

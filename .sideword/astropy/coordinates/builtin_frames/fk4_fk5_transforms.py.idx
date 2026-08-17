@@ -1,0 +1,12 @@
+sideword/1  astropy/coordinates/builtin_frames/fk4_fk5_transforms.py  11 records  ~350 tok
+<module>                                                  lead  1L
+_B1950_TO_J2000_M                                         lead  2L
+_fk4_B_matrix                                             doc   4L
+_fk4_B_matrix#assign:T                                    lead  1L
+_fk4_B_matrix#if:getattr(T, 'shape', ())/assign:T.shape   lead  1L
+fk4_no_e_to_fk5#decorator:frame_transform_graph.transform lead  1L
+fk4_no_e_to_fk5#assign:B                                  lead  1L
+fk4_no_e_to_fk5#assign:pmat1                              lead  2L
+fk5_to_fk4_no_e#decorator:frame_transform_graph.transform lead  1L
+fk5_to_fk4_no_e#assign:B                                  lead  2L
+fk5_to_fk4_no_e#assign:pmat1                              lead  2L

@@ -1,0 +1,11 @@
+sideword/1  examples/io/split-jpeg-to-fits.py  10 records  ~440 tok
+<module>                              doc    18L
+<module>#import:matplotlib.pyplot     lead   2L
+image                                 lead   2L
+<module>#assign:r, g, b               lead   3L
+r_data#arg:r.getdata()                trail  1L
+<module>#assign:r_data~2              lead   2L
+<module>#assign:r_data~2/arg:ysize    trail  1L
+red                                   lead   3L
+<module>#assign:red.header['LATOBS']  trail  1L
+<module>#import:os                    lead   2L

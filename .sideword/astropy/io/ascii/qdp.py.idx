@@ -1,0 +1,19 @@
+sideword/1  astropy/io/ascii/qdp.py  18 records  ~1030 tok
+<module>#import:re                                        lead  1L
+<module>                                                  doc   5L
+_interpret_err_lines#if:err_specs is None/else/assign:err_specs lead  1L
+_get_tables_from_qdp_file                                 doc   20L
+_get_tables_from_qdp_file#for:line, datatype in zip(lines, contents)/if:datatype == "comment" lead  1L
+_get_tables_from_qdp_file#for:line, datatype in zip(lines, contents)/if:datatype == "command"/if:command_lines == "" lead  2L
+_get_tables_from_qdp_file#for:line, datatype in zip(lines, contents)/if:datatype.startswith("data")/if:err_specs == {} and command_lines != "" lead  1L
+_get_tables_from_qdp_file#for:line, datatype in zip(lines, contents)/if:datatype.startswith("data")/if:err_specs == {} and command_lines != ""/for:cline in command_lines.strip().split('\n')/if:len(command) < 3 lead  1L
+_get_tables_from_qdp_file#for:line, datatype in zip(lines, contents)/if:datatype.startswith("data")/for:v in line.split(delimiter)/if:v == "NO"/else/try lead  1L
+_get_tables_from_qdp_file#for:line, datatype in zip(lines, contents)/if:datatype == "new"/if:current_rows is not None lead  1L
+_get_tables_from_qdp_file#for:line, datatype in zip(lines, contents)/if:datatype == "new"/if:current_rows is not None/assign:comment_text lead  1L
+_get_tables_from_qdp_file#if:current_rows is not None     lead  2L
+_understand_err_col#for:i, col in enumerate(colnames)/if:col.endswith("_err")/call:serr.append lead  2L
+_read_table_qdp                                           doc   25L
+_write_table_qdp                                          doc   16L
+QDPSplitter                                               doc   3L
+QDPHeader                                                 doc   3L
+QDPData                                                   doc   3L

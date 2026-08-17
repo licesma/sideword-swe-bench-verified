@@ -1,0 +1,22 @@
+sideword/1  astropy/time/utils.py  21 records  ~1290 tok
+<module>#import:decimal                        lead   1L
+<module>                                       doc    9L
+day_frac                                       doc    24L
+day_frac#assign:sum12, err12                   lead   3L
+day_frac#if:divisor is not None/assign:q2      trail  1L
+day_frac#assign:day~1                          lead   1L
+day_frac#assign:excess                         lead   2L
+quantity_day_frac                              doc    19L
+quantity_day_frac#if:val2 is not None/return   lead   1L
+quantity_day_frac#try/except:Exception/return  lead   2L
+two_sum                                        doc    14L
+two_sum#assign:eb~1                            trail  1L
+two_sum#assign:ea~1                            trail  1L
+two_sum#assign:eb~2                            trail  1L
+two_sum#assign:ea~2                            trail  1L
+two_product                                    doc    14L
+split                                          doc    8L
+split#assign:c                                 trail  1L
+_enough_decimal_places                         trail  1L
+longdouble_to_twoval#assign:i, f               lead   2L
+twoval_to_string1#if:val2 == 0./return         lead   2L

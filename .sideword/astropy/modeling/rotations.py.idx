@@ -1,0 +1,31 @@
+sideword/1  astropy/modeling/rotations.py  30 records  ~1710 tok
+<module>                                                  lead  1L
+<module>                                                  doc   18L
+RotationSequence3D.inverse                                doc   1L
+RotationSequence3D.evaluate                               doc   3L
+RotationSequence3D.evaluate#assign:orig_shape             lead  2L
+SphericalRotationSequence                                 doc   13L
+_EulerRotation                                            doc   3L
+_EulerRotation.input_units                                doc   1L
+_EulerRotation.return_units                               doc   1L
+EulerAngleRotation                                        doc   16L
+_SkyRotation                                              doc   3L
+RotateNative2Celestial                                    doc   18L
+RotateNative2Celestial.input_units                        doc   1L
+RotateNative2Celestial.return_units                       doc   1L
+RotateNative2Celestial.evaluate                           doc   17L
+RotateNative2Celestial.evaluate#if:isinstance(lon, u.Quantity) lead  1L
+RotateNative2Celestial.evaluate#assign:phi                lead  1L
+RotateNative2Celestial.inverse#return                     lead  1L
+RotateCelestial2Native                                    doc   18L
+RotateCelestial2Native.input_units                        doc   1L
+RotateCelestial2Native.return_units                       doc   1L
+RotateCelestial2Native.inputs                             lead  1L
+RotateCelestial2Native.outputs                            lead  1L
+RotateCelestial2Native.evaluate                           doc   17L
+RotateCelestial2Native.evaluate#assign:phi                lead  1L
+Rotation2D                                                doc   10L
+Rotation2D.inverse                                        doc   1L
+Rotation2D.evaluate                                       doc   12L
+Rotation2D.evaluate#assign:x_unit                         lead  1L
+Rotation2D.evaluate#assign:orig_shape                     lead  2L

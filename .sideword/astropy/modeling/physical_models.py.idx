@@ -1,0 +1,80 @@
+sideword/1  astropy/modeling/physical_models.py  79 records  ~3670 tok
+<module>                                                  lead    1L
+<module>                                                  doc     3L
+BlackBody.temperature                                     lead    1L
+BlackBody._input_units_allow_dimensionless                lead    4L
+BlackBody.input_units_equivalencies                       lead    1L
+BlackBody._native_units                                   lead    1L
+BlackBody._native_output_units                            lead    3L
+BlackBody.__init__#if:hasattr(scale, 'unit') and not scale.unit.is_equivalent(u.dimensionless_unscaled) lead    2L
+BlackBody.evaluate                                        doc     38L
+BlackBody.evaluate#if:not isinstance(x, u.Quantity)/assign:in_x lead    2L
+BlackBody.evaluate#with:u.add_enabled_equivalencies(u.spectral() + u.temperature()) lead    1L
+BlackBody.evaluate#if:np.any(temp < 0)                    lead    1L
+BlackBody.evaluate#assign:bb_nu                           lead    1L
+BlackBody.evaluate#if:self.scale.unit is not None/if:not hasattr(scale, 'unit') lead    1L
+BlackBody.evaluate#if:self.scale.unit is not None/if:not hasattr(scale, 'unit')/assign:scale lead    3L
+BlackBody.evaluate#assign:y                               lead    1L
+BlackBody.evaluate#if:hasattr(temperature, "unit")        lead    3L
+BlackBody.input_units#if:self._output_units.is_equivalent(self._native_output_units['SNU']) lead    2L
+BlackBody.input_units#if:self._output_units.is_equivalent(self._native_output_units['SNU'])/else/return lead    1L
+BlackBody.bolometric_flux                                 doc     1L
+BlackBody.bolometric_flux#if:self.scale.unit is not None/assign:scale lead    1L
+BlackBody.bolometric_flux#assign:native_bolflux           lead    1L
+BlackBody.bolometric_flux#return                          lead    1L
+BlackBody.lambda_max                                      doc     1L
+BlackBody.nu_max                                          doc     1L
+Drude1D                                                   doc     40L
+Drude1D.evaluate                                          doc     3L
+Drude1D.fit_deriv                                         doc     3L
+Drude1D.x_0                                               doc     1L
+Drude1D.bounding_box                                      doc     8L
+Plummer1D                                                 doc     21L
+Plummer1D.evaluate                                        doc     3L
+Plummer1D.fit_deriv                                       doc     3L
+NFW                                                       doc     42L
+NFW.mass                                                  lead~1  1L
+NFW.mass                                                  lead~2  1L
+NFW.concentration                                         lead    1L
+NFW.redshift                                              lead    1L
+NFW._input_units_allow_dimensionless                      lead    2L
+NFW.__init__#if:cosmo is None                             lead    1L
+NFW.__init__#if:cosmo is None/import:astropy.cosmology    lead    1L
+NFW.__init__#call:self._density_delta                     lead    1L
+NFW.__init__#if:not isinstance(mass, u.Quantity)          lead    1L
+NFW.__init__#call:self._radius_s                          lead    1L
+NFW.__init__#call:self._density_s                         lead    1L
+NFW.evaluate                                              doc     26L
+NFW.evaluate#if:hasattr(r, "unit")                        lead    1L
+NFW.evaluate#assign:radius_reduced                        lead    2L
+NFW.evaluate#assign:density                               lead    3L
+NFW._density_delta                                        doc     3L
+NFW._density_delta#if:isinstance(massfactor, tuple)       lead    1L
+NFW._density_delta#if:isinstance(massfactor, tuple)/if:massfactor[0].lower() == "virial" lead    4L
+NFW._density_delta#if:isinstance(massfactor, tuple)/if:massfactor[0].lower() == "virial"/assign:delta lead    1L
+NFW._density_delta#if:isinstance(massfactor, tuple)/if:massfactor[0].lower() == "virial"/elif:massfactor[0].lower() == "critical"/assign:delta lead    1L
+NFW._density_delta#if:isinstance(massfactor, tuple)/if:massfactor[0].lower() == "virial"/elif:massfactor[0].lower() == "mean"/assign:delta lead    1L
+NFW._density_delta#if:isinstance(massfactor, tuple)/else/try/if:massfactor.lower() == "virial" lead    4L
+NFW._density_delta#if:isinstance(massfactor, tuple)/else/try/if:massfactor.lower() == "virial"/assign:delta lead    1L
+NFW._density_delta#if:isinstance(massfactor, tuple)/else/try/if:massfactor.lower() == "virial"/elif:massfactor[-1].lower() == 'c' or massfactor[-1].lower() == 'm'/assign:delta lead    1L
+NFW._density_delta#if:masstype == "virial"                lead    1L
+NFW.A_NFW                                                 doc     11L
+NFW._density_s                                            doc     3L
+NFW._density_s#if:not isinstance(mass, u.Quantity)        lead    1L
+NFW.density_s                                             lead    2L
+NFW.rho_scale                                             doc     3L
+NFW._radius_s                                             doc     3L
+NFW._radius_s#if:not isinstance(mass, u.Quantity)         lead    1L
+NFW.radius_s                                              lead    4L
+NFW._radius_s#return                                      lead    2L
+NFW.r_s                                                   doc     3L
+NFW.r_virial                                              doc     3L
+NFW.r_max                                                 doc     3L
+NFW.v_max                                                 doc     3L
+NFW.circular_velocity                                     doc     27L
+NFW.circular_velocity#if:hasattr(r, "unit")               lead    1L
+NFW.circular_velocity#assign:v_profile                    lead    1L
+NFW.circular_velocity#assign:reduced_radius               lead    1L
+NFW.circular_velocity#assign:velocity                     lead    3L
+NFW.input_units#return                                    lead    1L
+NFW.return_units#param:self                               post    1L

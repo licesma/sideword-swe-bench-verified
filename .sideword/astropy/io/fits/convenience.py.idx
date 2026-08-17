@@ -1,0 +1,59 @@
+sideword/1  astropy/io/fits/convenience.py  58 records  ~6210 tok
+<module>                                                  lead  1L
+<module>                                                  doc   53L
+getheader                                                 doc   20L
+getdata                                                   doc   79L
+getdata#try/if:data is None/if:len(hdulist) == 1          lead  1L
+getdata#assign:trans                                      lead  1L
+getdata#if:trans/if:data.dtype.names is None/return       lead  1L
+getdata#if:trans/if:data.dtype.descr[0][0] == ''/return   lead  1L
+getdata#if:isinstance(view, type) and issubclass(view, np.ndarray) lead  2L
+getval                                                    doc   26L
+setval                                                    doc   53L
+delval                                                    doc   24L
+writeto                                                   doc   33L
+table_to_hdu                                              doc   18L
+table_to_hdu#import:.connect                              lead  1L
+table_to_hdu#assign:hdr                                   lead  1L
+table_to_hdu#if:table.has_mixin_columns                   lead  1L
+table_to_hdu#if:table.has_mixin_columns/import:astropy.table.column lead  2L
+table_to_hdu#if:table.has_mixin_columns/assign:unsupported_cols lead  2L
+table_to_hdu#assign:tarray                                lead  1L
+table_to_hdu#if:isinstance(tarray, np.ma.MaskedArray)/assign:default_fill_value lead  6L
+table_to_hdu#if:isinstance(tarray, np.ma.MaskedArray)/for:colname, (coldtype, _) in tarray.dtype.fields.items()/if:np.all(tarray.fill_value[colname] == default_fill_value[colname])/assign:coltype lead  2L
+table_to_hdu#if:isinstance(tarray, np.ma.MaskedArray)/assign:table_hdu lead  2L
+table_to_hdu#if:isinstance(tarray, np.ma.MaskedArray)/for:col in table_hdu.columns/assign:int_formats lead  3L
+table_to_hdu#for:col in table_hdu.columns                 lead  1L
+table_to_hdu#for:col in table_hdu.columns/if:table[col.name].info.format is not None/assign:logical lead  1L
+table_to_hdu#for:col in table_hdu.columns/if:unit is not None/import:astropy.units lead  2L
+table_to_hdu#for:col in table_hdu.columns/if:unit is not None/try/except:ValueError/assign:warning lead  3L
+table_to_hdu#for:col in table_hdu.columns/if:unit is not None/try/else/call:Unit lead  2L
+table_to_hdu#assign:coord_meta                            lead  1L
+table_to_hdu#for:col_name, col_info in coord_meta.items()/for:attr in 'coord_type', 'coord_unit' lead  2L
+table_to_hdu#for:key, value in table.meta.items()/if:key == 'comments' lead  1L
+append                                                    doc   39L
+append#if:noexist_or_empty/call:writeto                   lead  5L
+append#if:noexist_or_empty/else/if:verify or not closed/try/assign:hdu._output_checksum lead  2L
+update                                                    doc   34L
+update#if:args and isinstance(args[0], Header)            lead  3L
+update#assign:header                                      lead  2L
+info                                                      doc   21L
+info#if:'ignore_missing_end' not in kwargs                lead  1L
+printdiff                                                 doc   59L
+printdiff#assign:extension                                lead  1L
+printdiff#if:isinstance(inputa, str) and has_extensions/assign:modea, closeda lead  2L
+printdiff#if:isinstance(inputa, str) and has_extensions/try~1 lead  1L
+printdiff#if:isinstance(inputa, str) and has_extensions/try~2/call:print lead  1L
+printdiff#if:isinstance(inputa, str) and has_extensions/elif:isinstance(inputa, _ValidHDU) and has_extensions lead  2L
+printdiff#if:isinstance(inputa, str) and has_extensions/else lead  2L
+tabledump#assign:mode, closed                             lead  3L
+tabledump#try                                             lead  1L
+tabledump#try/call:f[ext].dump                            lead  1L
+_getext                                                   doc   6L
+_getext#if:len(args) == 1                                 lead  3L
+_getext#if:len(args) == 1/if:_is_int(args[0]) or (isinstance(ext, tuple) and len(ext) == 2) lead  2L
+_getext#if:len(args) == 1/if:_is_int(args[0]) or (isinstance(ext, tuple) and len(ext) == 2)/elif:isinstance(args[0], str)/if:ext is not None or extname is not None lead  2L
+_getext#if:len(args) == 1/if:_is_int(args[0]) or (isinstance(ext, tuple) and len(ext) == 2)/else/assign:ext lead  2L
+_getext#if:len(args) == 1/elif:len(args) == 2/if:ext is not None or extname is not None or extver is not None lead  1L
+_makehdu#if:hdu.__class__ in (_BaseHDU, _ValidHDU)/if:(isinstance(data, np.ndarray) and data.dtype.fields is not None) or isinstance(data, np.recarray) lead  2L
+_get_file_mode                                            doc   5L

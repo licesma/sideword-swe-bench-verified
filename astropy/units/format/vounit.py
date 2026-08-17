@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Handles the "VOUnit" unit format.
-"""
 
 
 import copy
@@ -14,12 +10,6 @@ from . import core, generic, utils
 
 
 class VOUnit(generic.Generic):
-    """
-    The IVOA standard for units used by the VO.
-
-    This is an implementation of `Units in the VO 1.0
-    <http://www.ivoa.net/documents/VOUnits/>`_.
-    """
     _explicit_custom_unit_regex = re.compile(
         r"^[YZEPTGMkhdcmunpfazy]?'((?!\d)\w)+'$")
     _custom_unit_regex = re.compile(r"^((?!\d)\w)+$")
@@ -85,7 +75,6 @@ class VOUnit(generic.Generic):
             return None
         if s == '':
             return core.dimensionless_unscaled
-        # Check for excess solidi, but exclude fractional exponents (allowed)
         if (s.count('/') > 1 and
                 s.count('/') - len(re.findall(r'\(\d+/\d+\)', s)) > 1):
             raise core.UnitsError(
@@ -132,8 +121,6 @@ class VOUnit(generic.Generic):
 
     @classmethod
     def _get_unit_name(cls, unit):
-        # The da- and d- prefixes are discouraged.  This has the
-        # effect of adding a scale to value in the result.
         if isinstance(unit, core.PrefixUnit):
             if unit._represents.scale == 10.0:
                 raise ValueError(
@@ -212,7 +199,6 @@ class VOUnit(generic.Generic):
     def to_string(cls, unit):
         from astropy.units import core
 
-        # Remove units that aren't known to the format
         unit = utils.decompose_to_known_units(unit, cls._get_unit_name)
 
         if isinstance(unit, core.CompositeUnit):

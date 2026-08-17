@@ -1,0 +1,4 @@
+sideword/1  astropy/timeseries/core.py  3 records  ~180 tok
+<module>                                lead  1L
+autocheck_required_columns              doc   6L
+BaseTimeSeries._required_columns_relax  lead  4L

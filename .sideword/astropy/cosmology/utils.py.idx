@@ -1,0 +1,17 @@
+sideword/1  astropy/cosmology/utils.py  16 records  ~540 tok
+<module>                                                  lead   1L
+__all__                                                   trail  1L
+vectorize_redshift_method                                 doc    16L
+vectorize_redshift_method#if:func is None                 lead   1L
+vectorize_redshift_method.wrapper                         doc    4L
+vectorize_redshift_method.wrapper#assign:zs               lead   2L
+vectorize_redshift_method.wrapper#if:all(isinstance(z, (Number, np.generic)) for z in zs) lead   1L
+vectorize_redshift_method.wrapper#return                  lead   1L
+vectorize_redshift_method#assign:wrapper.__vectorized__/arg:func trail  1L
+vectorize_redshift_method#assign:wrapper.__vectorized__/arg:func post   1L
+aszarr                                                    doc    4L
+aszarr#if:isinstance(z, (Number, np.generic))             trail  1L
+aszarr#if:isinstance(z, (Number, np.generic))/elif:hasattr(z, "shape") trail  1L
+aszarr#if:isinstance(z, (Number, np.generic))/elif:hasattr(z, "shape")/if:hasattr(z, "unit") trail  1L
+aszarr#if:isinstance(z, (Number, np.generic))/elif:hasattr(z, "shape")/if:hasattr(z, "unit")/return trail  1L
+aszarr#return                                             lead   1L

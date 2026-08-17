@@ -1,0 +1,22 @@
+sideword/1  astropy/units/physical.py  21 records  ~1220 tok
+<module>                                                  lead    1L
+<module>                                                  doc     1L
+_attrname_physical_mapping                                lead    1L
+_physical_type_from_str                                   doc     4L
+_physical_type_from_str#if:name == "unknown"/elif:name in _attrname_physical_mapping/return trail   1L
+_replace_temperatures_with_kelvin                         doc     10L
+_standardize_physical_type_names                          doc     9L
+PhysicalType.__getattr__#param:self                       post    2L
+PhysicalType.__getattr__#if:attr == '_physical_type_list' lead    1L
+PhysicalType.__getattr__#if:hasattr(str(self), attr)/else/call:super().__getattribute__/arg:attr trail   1L
+PhysicalType.__eq__                                       doc     4L
+PhysicalType._dimensionally_compatible_unit               doc     9L
+PhysicalType.__array__                                    lead    5L
+def_physical_type                                         doc     23L
+def_physical_type#for:ptype_name in physical_type_names/assign:attr_name lead    1L
+<module>#for:unit, physical_type in _units_and_physical_types lead~1  2L
+<module>#for:unit, physical_type in _units_and_physical_types lead~2  1L
+__getattr__                                               lead    1L
+__getattr__                                               doc     21L
+__dir__                                                   doc     1L
+<module>#if:__doc__ is not None                           lead    2L

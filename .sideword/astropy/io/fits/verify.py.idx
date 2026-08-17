@@ -1,0 +1,18 @@
+sideword/1  astropy/io/fits/verify.py  17 records  ~680 tok
+<module>                                                  lead  1L
+VerifyError                                               doc   3L
+VerifyWarning                                             doc   3L
+_Verify                                                   doc   3L
+_Verify.run_option                                        doc   3L
+_Verify.run_option#if:option in ['warn', 'exception']/elif:not fixable lead  1L
+_Verify.verify                                            doc   12L
+_Verify.verify#if:'+' in opt                              lead  2L
+_Verify.verify#if:'+' in opt/elif:opt in ['fix', 'silentfix']/assign:fix_opt, report_opt lead  2L
+_Verify.verify#if:fix_opt == 'silentfix' and report_opt == 'ignore'/return lead  1L
+_Verify.verify#if:fix_opt == 'silentfix'/assign:line_filter lead  2L
+_Verify.verify#if:fix_opt == 'silentfix'/elif:fix_opt == 'fix' and report_opt == 'ignore'/assign:line_filter lead  3L
+_ErrList                                                  doc   5L
+_ErrList.iter_lines                                       doc   4L
+_ErrList.iter_lines#for:item in self~1                    lead  2L
+_ErrList.iter_lines#for:item in self~2                    lead  2L
+_ErrList.iter_lines#for:item in self~2/if:isinstance(item, _ErrList)/if:first_line is not None/if:self.unit/yield lead  2L

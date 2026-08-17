@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import warnings
@@ -7,7 +6,6 @@ import numpy as np
 
 from astropy import units as u
 
-# Algorithm inspired by PGSBOX from WCSLIB by M. Calabretta
 
 LONLAT = {'longitude', 'latitude'}
 
@@ -20,27 +18,6 @@ def wrap_180(values):
 
 
 def find_coordinate_range(transform, extent, coord_types, coord_units, coord_wraps):
-    """
-    Find the range of coordinates to use for ticks/grids
-
-    Parameters
-    ----------
-    transform : func
-        Function to transform pixel to world coordinates. Should take two
-        values (the pixel coordinates) and return two values (the world
-        coordinates).
-    extent : iterable
-        The range of the image viewport in pixel coordinates, given as [xmin,
-        xmax, ymin, ymax].
-    coord_types : list of str
-        Whether each coordinate is a ``'longitude'``, ``'latitude'``, or
-        ``'scalar'`` value.
-    coord_units : list of `astropy.units.Unit`
-        The units for each coordinate.
-    coord_wraps : list of float
-        The wrap angles for longitudes.
-    """
-    # Sample coordinates on a NX x NY grid.
     from . import conf
     if len(extent) == 4:
         nx = ny = conf.coordinate_range_samples
@@ -66,7 +43,6 @@ def find_coordinate_range(transform, extent, coord_types, coord_units, coord_wra
             unit = coord_units[coord_index]
             xw = xw * unit.to(u.deg)
 
-            # Iron out coordinates along first row
             wjump = xw[0, 1:] - xw[0, :-1]
             with np.errstate(invalid='ignore'):
                 reset = np.abs(wjump) > 180.
@@ -75,7 +51,6 @@ def find_coordinate_range(transform, extent, coord_types, coord_units, coord_wra
                 wjump = 360. * (wjump / 360.).astype(int)
                 xw[0, 1:][reset] -= wjump[reset]
 
-            # Now iron out coordinates along all columns, starting with first row.
             wjump = xw[1:] - xw[:1]
             with np.errstate(invalid='ignore'):
                 reset = np.abs(wjump) > 180.
@@ -89,7 +64,6 @@ def find_coordinate_range(transform, extent, coord_types, coord_units, coord_wra
             xw_min = np.nanmin(xw)
             xw_max = np.nanmax(xw)
 
-        # Check if range is smaller when normalizing to the range 0 to 360
 
         if coord_type in LONLAT:
 
@@ -102,7 +76,6 @@ def find_coordinate_range(transform, extent, coord_types, coord_units, coord_wra
                 xw_min = xw_min_check
                 xw_max = xw_max_check
 
-        # Check if range is smaller when normalizing to the range -180 to 180
 
         if coord_type in LONLAT:
 

@@ -1,0 +1,9 @@
+sideword/1  astropy/units/required_by_vounit.py  8 records  ~390 tok
+<module>                     lead    1L
+<module>                     doc     10L
+_initialize_module#import:.  lead    1L
+<module>#import:.utils~1     lead~1  2L
+<module>#import:.utils~1     lead~2  2L
+_enable                      doc     6L
+_enable#import:inspect       lead    2L
+<module>#call:_enable        lead    2L

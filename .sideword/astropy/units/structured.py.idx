@@ -1,0 +1,35 @@
+sideword/1  astropy/units/structured.py  34 records  ~2000 tok
+<module>                                                  lead  1L
+<module>                                                  doc   3L
+<module>#import:operator                                  lead  1L
+_names_from_dtype                                         doc   1L
+_normalize_names                                          doc   7L
+StructuredUnit.__new__#if:not isinstance(units, tuple)/if:isinstance(units, StructuredUnit)/if:names is None or units.field_names == names lead  2L
+StructuredUnit.__new__#if:not isinstance(units, tuple)/if:isinstance(units, StructuredUnit)/assign:units lead  1L
+StructuredUnit.__new__#if:not isinstance(units, tuple)/if:isinstance(units, StructuredUnit)/else/assign:units lead  1L
+StructuredUnit.__new__#for:unit, name in zip(units, names)/if:isinstance(name, list)/assign:unit lead  2L
+StructuredUnit.__new__#for:unit, name in zip(units, names)/if:isinstance(name, list)/else/assign:unit lead  1L
+StructuredUnit._units                                     lead  1L
+StructuredUnit.__getnewargs__                             doc   1L
+StructuredUnit.field_names                                doc   1L
+StructuredUnit.__len__                                    lead  1L
+StructuredUnit.__getitem__#return                         lead  1L
+StructuredUnit._recursively_apply                         lead  1L
+StructuredUnit._recursively_apply                         doc   11L
+StructuredUnit._recursively_apply#assign:result           lead  1L
+StructuredUnit._recursively_get_dtype                     doc   11L
+StructuredUnit._recursively_get_dtype#for:(name, unit), part in zip(self.items(), value)/if:isinstance(unit, StructuredUnit)/else/assign:part lead  2L
+StructuredUnit.si                                         doc   1L
+StructuredUnit.cgs                                        doc   1L
+StructuredUnit._get_physical_type_id                      lead  1L
+StructuredUnit.physical_type                              doc   1L
+StructuredUnit.decompose                                  doc   16L
+StructuredUnit.is_equivalent                              doc   15L
+StructuredUnit._get_converter.converter#return            lead  1L
+StructuredUnit.to                                         doc   30L
+StructuredUnit.to#if:value is np._NoValue/assign:value    lead  2L
+StructuredUnit.to_string                                  doc   16L
+StructuredUnit.to_string#if:format.startswith('latex')/assign:parts lead  1L
+StructuredUnit.__mul__#try                                lead  1L
+Structure                                                 doc   8L
+Structure.__eq__                                          lead  4L

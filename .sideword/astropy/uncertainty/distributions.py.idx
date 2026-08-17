@@ -1,0 +1,9 @@
+sideword/1  astropy/uncertainty/distributions.py  8 records  ~930 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+normal                                                    doc    33L
+poisson                                                   doc    21L
+poisson#assign:has_unit                                   lead   1L
+poisson#if:has_unit/assign:samples                        lead   1L
+uniform                                                   doc    34L
+uniform#if:lower.shape == tuple() and upper.shape == tuple()/assign:width trail  1L

@@ -1,0 +1,30 @@
+sideword/1  astropy/table/serialize.py  29 records  ~2240 tok
+<module>#import:importlib                                 lead  1L
+__construct_mixin_classes                                 lead  11L
+SerializedColumnInfo                                      doc   5L
+SerializedColumnInfo._represent_as_dict#return            lead  1L
+SerializedColumn                                          doc   7L
+SerializedColumn.shape                                    doc   5L
+_represent_mixin_as_column                                doc   21L
+_represent_mixin_as_column#if:not obj_attrs or col.__class__ in exclude_classes lead  2L
+_represent_mixin_as_column#assign:info                    lead  8L
+_represent_mixin_as_column#assign:data_attrs              lead  5L
+_represent_mixin_as_column#for:data_attr in data_attrs/assign:is_primary lead  6L
+_represent_mixin_as_column#for:data_attr in data_attrs/if:not has_info_class(data, MixinInfo)/if:is_primary/assign:info lead  2L
+_represent_mixin_as_column#for:data_attr in data_attrs/call:_represent_mixin_as_column lead  4L
+_represent_mixin_as_column#for:attr in col.info.attrs_from_parent lead  2L
+_represent_mixin_as_column#if:not isinstance(col, SerializedColumn) lead  1L
+represent_mixins_as_columns#assign:mixin_cols             lead  2L
+represent_mixins_as_columns#assign:new_cols               lead  2L
+represent_mixins_as_columns#for:col in tbl.itercols()     lead  2L
+represent_mixins_as_columns#if:mixin_cols                 lead  1L
+represent_mixins_as_columns#for:col in out.itercols()/if:not isinstance(col, Column) and col.__class__ not in exclude_classes/raise:TypeError lead  3L
+_construct_mixin_from_obj_attrs_and_info#assign:cls_full_name lead  3L
+_construct_mixin_from_obj_attrs_and_info#if:cls_full_name is None/assign:mixin lead  2L
+_TableLite                                                doc   10L
+_construct_mixin_from_columns#for:name, val in obj_attrs.items()/if:isinstance(val, SerializedColumn)/if:'name' in val and isinstance(val['name'], str) lead  4L
+_construct_mixin_from_columns#assign:names                lead  3L
+_construct_mixin_from_columns#for:name in names           lead  4L
+_construct_mixin_from_columns#if:len(names) == 1/assign:col lead  3L
+_construct_mixin_from_columns#if:len(names) == 1/for:attr, nontrivial in (('unit', lambda x: x not in (None, '')), ('format', lambda x: x is not None), ('description', lambda x: x is not None), ('meta', lambda x: x)) lead  1L
+_construct_mixins_from_columns#assign:has_quantities      lead  4L

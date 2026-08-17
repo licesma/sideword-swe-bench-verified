@@ -1,0 +1,4 @@
+sideword/1  astropy/coordinates/builtin_frames/galactic_transforms.py  3 records  ~80 tok
+<module>                                              lead  1L
+fk5_to_gal#decorator:frame_transform_graph.transform  lead  2L
+fk5_to_gal#assign:pmat                                lead  1L

@@ -1,0 +1,18 @@
+sideword/1  astropy/visualization/wcsaxes/patches.py  17 records  ~1200 tok
+<module>                                                  lead  1L
+<module>#assign:Polygon.__init__.__doc__~1                lead  2L
+_rotate_polygon                                           doc   6L
+_rotate_polygon#assign:polygon~1                          lead  1L
+_rotate_polygon#assign:m1                                 lead  2L
+_rotate_polygon#assign:polygon~2                          lead  1L
+SphericalCircle                                           doc   30L
+SphericalCircle.__init__#if:isinstance(center, SkyCoord)  lead  3L
+SphericalCircle.__init__#assign:lon~1                     lead  1L
+SphericalCircle.__init__#assign:lon~2                     lead  1L
+SphericalCircle.__init__#assign:vertices                  lead  1L
+Quadrangle                                                doc   32L
+Quadrangle.__init__#assign:longitude, latitude            lead  2L
+Quadrangle.__init__#assign:width                          lead  1L
+Quadrangle.__init__#assign:lon_seq                        lead  1L
+Quadrangle.__init__#assign:lon                            lead  1L
+Quadrangle.__init__#assign:vertices                       lead  1L

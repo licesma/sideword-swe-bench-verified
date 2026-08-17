@@ -1,12 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""An extensible ASCII table reader and writer.
-
-fixedwidth.py:
-  Read or write a table with fixed width columns.
-
-:Copyright: Smithsonian Astrophysical Observatory (2011)
-:Author: Tom Aldcroft (aldcroft@head.cfa.harvard.edu)
-"""
 
 
 from . import core
@@ -15,21 +6,6 @@ from . import basic
 
 
 class FixedWidthSplitter(core.BaseSplitter):
-    """
-    Split line based on fixed start and end positions for each ``col`` in
-    ``self.cols``.
-
-    This class requires that the Header class will have defined ``col.start``
-    and ``col.end`` for each column.  The reference to the ``header.cols`` gets
-    put in the splitter object by the base Reader.read() function just in time
-    for splitting data lines by a ``data`` object.
-
-    Note that the ``start`` and ``end`` positions are defined in the pythonic
-    style so line[start:end] is the desired substring for a column.  This splitter
-    class does not have a hook for ``process_lines`` since that is generally not
-    useful for fixed-width input.
-
-    """
     delimiter_pad = ''
     bookend = False
     delimiter = '|'
@@ -57,17 +33,13 @@ class FixedWidthSplitter(core.BaseSplitter):
 
 
 class FixedWidthHeaderSplitter(DefaultSplitter):
-    '''Splitter class that splits on ``|``.'''
     delimiter = '|'
 
 
 class FixedWidthHeader(basic.BasicHeader):
-    """
-    Fixed width table header reader.
-    """
     splitter_class = FixedWidthHeaderSplitter
     """ Splitter class for splitting data lines into columns """
-    position_line = None   # secondary header line position
+    position_line = None
     """ row index of line that specifies position (default = 1) """
     set_of_position_line_characters = set(r'`~!#$%^&*-_+=\|":' + "'")
 
@@ -75,37 +47,19 @@ class FixedWidthHeader(basic.BasicHeader):
         for i, line in enumerate(self.process_lines(lines)):
             if i == index:
                 break
-        else:  # No header line matching
+        else:
             raise InconsistentTableError('No header line found in table')
         return line
 
     def get_cols(self, lines):
-        """
-        Initialize the header Column objects from the table ``lines``.
 
-        Based on the previously set Header attributes find or create the column names.
-        Sets ``self.cols`` with the list of Columns.
-
-        Parameters
-        ----------
-        lines : list
-            List of table lines
-
-        """
-
-        # See "else" clause below for explanation of start_line and position_line
         start_line = core._get_line_index(self.start_line, self.process_lines(lines))
         position_line = core._get_line_index(self.position_line, self.process_lines(lines))
 
-        # If start_line is none then there is no header line.  Column positions are
-        # determined from first data line and column names are either supplied by user
-        # or auto-generated.
         if start_line is None:
             if position_line is not None:
                 raise ValueError("Cannot set position_line without also setting header_start")
 
-            # data.data_lines attribute already set via self.data.get_data_lines(lines)
-            # in BaseReader.read().  This includes slicing for data_start / data_end.
             data_lines = self.data.data_lines
 
             if not data_lines:
@@ -117,30 +71,13 @@ class FixedWidthHeader(basic.BasicHeader):
                           for i in range(1, len(vals) + 1)]
 
         else:
-            # This bit of code handles two cases:
-            # start_line = <index> and position_line = None
-            #    Single header line where that line is used to determine both the
-            #    column positions and names.
-            # start_line = <index> and position_line = <index2>
-            #    Two header lines where the first line defines the column names and
-            #    the second line defines the column positions
 
             if position_line is not None:
-                # Define self.col_starts and self.col_ends so that the call to
-                # get_fixedwidth_params below will use those to find the header
-                # column names.  Note that get_fixedwidth_params returns Python
-                # slice col_ends but expects inclusive col_ends on input (for
-                # more intuitive user interface).
                 line = self.get_line(lines, position_line)
                 if len(set(line) - {self.splitter.delimiter, ' '}) != 1:
                     raise InconsistentTableError(
                         'Position line should only contain delimiters and '
                         'one other character, e.g. "--- ------- ---".')
-                    # The line above lies. It accepts white space as well.
-                    # We don't want to encourage using three different
-                    # characters, because that can cause ambiguities, but white
-                    # spaces are so common everywhere that practicality beats
-                    # purity here.
                 charset = self.set_of_position_line_characters.union(
                     {self.splitter.delimiter, ' '})
                 if not set(line).issubset(charset):
@@ -149,7 +86,6 @@ class FixedWidthHeader(basic.BasicHeader):
                 vals, self.col_starts, col_ends = self.get_fixedwidth_params(line)
                 self.col_ends = [x - 1 if x is not None else None for x in col_ends]
 
-            # Get the header column names and column positions
             line = self.get_line(lines, start_line)
             vals, starts, ends = self.get_fixedwidth_params(line)
 
@@ -157,49 +93,19 @@ class FixedWidthHeader(basic.BasicHeader):
 
         self._set_cols_from_names()
 
-        # Set column start and end positions.
         for i, col in enumerate(self.cols):
             col.start = starts[i]
             col.end = ends[i]
 
     def get_fixedwidth_params(self, line):
-        """
-        Split ``line`` on the delimiter and determine column values and
-        column start and end positions.  This might include null columns with
-        zero length (e.g. for ``header row = "| col1 || col2 | col3 |"`` or
-        ``header2_row = "----- ------- -----"``).  The null columns are
-        stripped out.  Returns the values between delimiters and the
-        corresponding start and end positions.
 
-        Parameters
-        ----------
-        line : str
-            Input line
-
-        Returns
-        -------
-        vals : list
-            List of values.
-        starts : list
-            List of starting indices.
-        ends : list
-            List of ending indices.
-
-        """
-
-        # If column positions are already specified then just use those.
-        # If neither column starts or ends are given, figure out positions
-        # between delimiters. Otherwise, either the starts or the ends have
-        # been given, so figure out whichever wasn't given.
         if self.col_starts is not None and self.col_ends is not None:
-            starts = list(self.col_starts)  # could be any iterable, e.g. np.array
-            # user supplies inclusive endpoint
+            starts = list(self.col_starts)
             ends = [x + 1 if x is not None else None for x in self.col_ends]
             if len(starts) != len(ends):
                 raise ValueError('Fixed width col_starts and col_ends must have the same length')
             vals = [line[start:end].strip() for start, end in zip(starts, ends)]
         elif self.col_starts is None and self.col_ends is None:
-            # There might be a cleaner way to do this but it works...
             vals = line.split(self.splitter.delimiter)
             starts = [0]
             ends = []
@@ -214,27 +120,21 @@ class FixedWidthHeader(basic.BasicHeader):
             if len(vals) != len(starts) or len(vals) != len(ends):
                 raise InconsistentTableError('Error parsing fixed width header')
         else:
-            # exactly one of col_starts or col_ends is given...
             if self.col_starts is not None:
                 starts = list(self.col_starts)
-                ends = starts[1:] + [None]  # Assume each col ends where the next starts
-            else:  # self.col_ends is not None
+                ends = starts[1:] + [None]
+            else:
                 ends = [x + 1 for x in self.col_ends]
-                starts = [0] + ends[:-1]  # Assume each col starts where the last ended
+                starts = [0] + ends[:-1]
             vals = [line[start:end].strip() for start, end in zip(starts, ends)]
 
         return vals, starts, ends
 
     def write(self, lines):
-        # Header line not written until data are formatted.  Until then it is
-        # not known how wide each column will be for fixed width.
         pass
 
 
 class FixedWidthData(basic.BasicData):
-    """
-    Base table data reader.
-    """
     splitter_class = FixedWidthSplitter
     """ Splitter class for splitting data lines into columns """
 
@@ -309,12 +209,10 @@ class FixedWidth(basic.Basic):
 
 
 class FixedWidthNoHeaderHeader(FixedWidthHeader):
-    '''Header reader for fixed with tables with no header line'''
     start_line = None
 
 
 class FixedWidthNoHeaderData(FixedWidthData):
-    '''Data reader for fixed width tables with no header line'''
     start_line = 0
 
 
@@ -356,22 +254,14 @@ class FixedWidthNoHeader(FixedWidth):
 
 
 class FixedWidthTwoLineHeader(FixedWidthHeader):
-    '''Header reader for fixed width tables splitting on whitespace.
-
-    For fixed width tables with several header lines, there is typically
-    a white-space delimited format line, so splitting on white space is
-    needed.
-    '''
     splitter_class = DefaultSplitter
 
 
 class FixedWidthTwoLineDataSplitter(FixedWidthSplitter):
-    '''Splitter for fixed width tables splitting on ``' '``.'''
     delimiter = ' '
 
 
 class FixedWidthTwoLineData(FixedWidthData):
-    '''Data reader for fixed with tables with two header lines.'''
     splitter_class = FixedWidthTwoLineDataSplitter
 
 

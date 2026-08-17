@@ -1,0 +1,18 @@
+sideword/1  astropy/wcs/setup_package.py  17 records  ~800 tok
+<module>                                                  lead   1L
+determine_64_bit_int                                      doc    9L
+write_wcsconfig_h                                         doc    3L
+generate_c_docstrings                                     lead   2L
+get_wcslib_cfg#if:(int(os.environ.get('ASTROPY_USE_SYSTEM_WCSLIB', 0)) or int(os.environ.get('ASTROPY_USE_SYSTEM_ALL', 0))) and not sys.platform == 'win32'/else/assign:wcslib_path/arg:"cextern" trail  1L
+get_wcslib_cfg#if:(int(os.environ.get('ASTROPY_USE_SYSTEM_WCSLIB', 0)) or int(os.environ.get('ASTROPY_USE_SYSTEM_ALL', 0))) and not sys.platform == 'win32'/else/assign:wcslib_cpath/arg:wcslib_path trail  1L
+get_wcslib_cfg#if:debug/else/call:cfg['define_macros'].append lead   2L
+get_wcslib_cfg#if:sys.platform == 'win32'/call:cfg['define_macros'].extend lead   2L
+get_wcslib_cfg#if:sys.platform == 'win32'/call:cfg['define_macros'].extend/arg:[ ('YY_NO_UNISTD_H', None), ('_CRT_SECURE_NO_WARNINGS', None), ('_NO_OLDNAMES', None), ('NO_OLDNAMES', None), ('__STDC__', None) ]/item:('_NO_OLDNAMES', None)/item:'_NO_OLDNAMES' trail  1L
+get_wcslib_cfg#if:sys.platform == 'win32'/call:cfg['define_macros'].extend/arg:[ ('YY_NO_UNISTD_H', None), ('_CRT_SECURE_NO_WARNINGS', None), ('_NO_OLDNAMES', None), ('NO_OLDNAMES', None), ('__STDC__', None) ]/item:('NO_OLDNAMES', None)/item:'NO_OLDNAMES' trail  1L
+get_wcslib_cfg#if:sys.platform == 'win32'/call:cfg['define_macros'].extend/arg:[ ('YY_NO_UNISTD_H', None), ('_CRT_SECURE_NO_WARNINGS', None), ('_NO_OLDNAMES', None), ('NO_OLDNAMES', None), ('__STDC__', None) ]/item:('__STDC__', None)/item:'__STDC__' trail  1L
+get_wcslib_cfg#if:get_compiler() == 'unix'                lead   1L
+get_wcslib_cfg#if:get_compiler() in ('unix', 'mingw32')   lead   1L
+get_extensions#assign:cfg~1                               lead   2L
+get_extensions#assign:wcslib_files                        lead   1L
+get_extensions#assign:astropy_wcs_files                   lead   1L
+get_extensions#assign:wcslib_headers                      lead   4L

@@ -1,0 +1,133 @@
+sideword/1  astropy/coordinates/sky_coordinate.py  132 records  ~12940 tok
+SkyCoordInfo                                              doc    5L
+SkyCoordInfo.attrs_from_parent#item:'unit'                trail  1L
+SkyCoordInfo._represent_as_dict#if:isinstance(sc.data, UnitSphericalRepresentation) lead   1L
+SkyCoordInfo._represent_as_dict#if:diff is not None/if:isinstance(diff, RadialDifferential) lead   1L
+SkyCoordInfo._represent_as_dict#if:diff is not None/if:isinstance(diff, RadialDifferential)/elif:isinstance(diff, (UnitSphericalDifferential, UnitSphericalCosLatDifferential)) lead   1L
+SkyCoordInfo._represent_as_dict#assign:out['frame']       post   3L
+SkyCoordInfo.new_like                                     doc    30L
+SkyCoordInfo.new_like#assign:attrs                        lead   1L
+SkyCoordInfo.new_like#assign:indexes                      lead   4L
+SkyCoordInfo.new_like#for:skycoord in skycoords[1:]       lead   1L
+SkyCoordInfo.new_like#for:attr in ('name', 'meta', 'description') lead   1L
+SkyCoord.info                                             lead   2L
+SkyCoord._extra_frameattr_names                           lead   2L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord)) lead   5L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord))/if:isinstance(coords, SkyCoord)/for:attr_name in self._extra_frameattr_names lead   1L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord))/if:isinstance(coords, SkyCoord)/for:attr_name in self._extra_frameattr_names/call:setattr lead   1L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord))/else/assign:frame_cls, frame_kwargs lead   3L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord))/else/assign:args lead   3L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord))/else/assign:args/arg:args trail  1L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord))/else/for:attr in skycoord_kwargs lead   4L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord))/else/for:attr in skycoord_kwargs/call:setattr lead   1L
+SkyCoord.__init__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], (BaseCoordinateFrame, SkyCoord))/else/call:frame_kwargs.update lead   1L
+SkyCoord.representation~1#decorator:property              lead   1L
+SkyCoord.__eq__                                           doc    6L
+SkyCoord.__eq__#for:attr in self._extra_frameattr_names | value._extra_frameattr_names lead   1L
+SkyCoord._apply                                           doc    24L
+SkyCoord._apply#assign:new                                lead   1L
+SkyCoord._apply#for:attr in self._extra_frameattr_names/if:getattr(value, 'shape', ())/elif:method == 'copy' or method == 'flatten'/assign:value lead   3L
+SkyCoord._apply#if:'info' in self.__dict__                lead   3L
+SkyCoord.__setitem__                                      doc    15L
+SkyCoord.__setitem__#for:attr in self._extra_frameattr_names | value._extra_frameattr_names lead   1L
+SkyCoord.__setitem__#assign:self._sky_coord_frame[item]   lead   2L
+SkyCoord.insert                                           doc    28L
+SkyCoord.insert#try                                       lead   2L
+SkyCoord.insert#if:idx0 < 0                               lead   1L
+SkyCoord.insert#assign:out                                lead   2L
+SkyCoord.insert#assign:out[:idx0]                         lead   2L
+SkyCoord.is_transformable_to                              doc    31L
+SkyCoord.is_transformable_to#assign:new_frame             lead   1L
+SkyCoord.transform_to                                     doc    38L
+SkyCoord.transform_to#try                                 lead   1L
+SkyCoord.transform_to#if:isinstance(frame, SkyCoord)/assign:frame trail  1L
+SkyCoord.transform_to#if:isinstance(frame, BaseCoordinateFrame)/for:attr in frame_transform_graph.frame_attributes lead   2L
+SkyCoord.transform_to#assign:trans                        lead   1L
+SkyCoord.transform_to#assign:generic_frame                lead   3L
+SkyCoord.transform_to#assign:new_coord                    lead   2L
+SkyCoord.transform_to#for:attr in (set(new_coord.get_frame_attr_names()) & set(frame_kwargs.keys()) lead   2L
+SkyCoord.transform_to#call:frame_kwargs.pop               lead   5L
+SkyCoord.apply_space_motion                               doc    29L
+SkyCoord.apply_space_motion#if:'s' not in self.frame.data.differentials lead   1L
+SkyCoord.apply_space_motion#if:new_obstime is not None and self.obstime is None/raise:ValueError lead   3L
+SkyCoord.apply_space_motion#assign:t1~1                   lead   2L
+SkyCoord.apply_space_motion#if:dt is None/assign:t2       lead   2L
+SkyCoord.apply_space_motion#if:dt is None/else/if:t1 is None lead   1L
+SkyCoord.apply_space_motion#if:dt is None/else/if:t1 is None/assign:t1 lead   4L
+SkyCoord.apply_space_motion#if:dt is None/else/if:t1 is None/assign:new_obstime trail  1L
+SkyCoord.apply_space_motion#assign:t1~2                   lead   1L
+SkyCoord.apply_space_motion#assign:icrsrep                lead   3L
+SkyCoord.apply_space_motion#try~1/except:u.UnitConversionError trail  1L
+SkyCoord.apply_space_motion#try~2/except:u.UnitConversionError trail  1L
+SkyCoord.apply_space_motion#assign:frattrs                lead   2L
+SkyCoord.apply_space_motion#assign:result.differential_type lead   2L
+SkyCoord._is_name                                         doc    3L
+SkyCoord.__getattr__                                      doc    4L
+SkyCoord.__getattr__#if:'_sky_coord_frame' in self.__dict__/if:self._is_name(attr)/return trail  1L
+SkyCoord.__getattr__#if:'_sky_coord_frame' in self.__dict__/if:attr in frame_transform_graph.frame_attributes lead   3L
+SkyCoord.__getattr__#if:'_sky_coord_frame' in self.__dict__/if:not attr.startswith('_') and hasattr(self._sky_coord_frame, attr) lead   2L
+SkyCoord.__getattr__#if:'_sky_coord_frame' in self.__dict__/assign:frame_cls lead   1L
+SkyCoord.__getattr__#raise:AttributeError                 lead   1L
+SkyCoord.__setattr__#if:'_sky_coord_frame' in self.__dict__ lead   1L
+SkyCoord.__setattr__#if:attr in frame_transform_graph.frame_attributes/call:super().__setattr__ lead   2L
+SkyCoord.__setattr__#if:attr in frame_transform_graph.frame_attributes/call:frame_transform_graph.frame_attributes[attr].__get__ lead   1L
+SkyCoord.__setattr__#if:attr in frame_transform_graph.frame_attributes/assign:self._extra_frameattr_names lead   1L
+SkyCoord.__setattr__#if:attr in frame_transform_graph.frame_attributes/else/call:super().__setattr__ lead   1L
+SkyCoord.__delattr__#if:'_sky_coord_frame' in self.__dict__ lead   1L
+SkyCoord.__delattr__#if:attr in frame_transform_graph.frame_attributes/call:super().__delattr__ lead   2L
+SkyCoord.__delattr__#if:attr in frame_transform_graph.frame_attributes/assign:self._extra_frameattr_names lead   1L
+SkyCoord.__delattr__#if:attr in frame_transform_graph.frame_attributes/else/call:super().__delattr__ lead   1L
+SkyCoord.__dir__                                          doc    5L
+SkyCoord.__dir__#assign:dir_values                        lead   1L
+SkyCoord.__dir__#call:dir_values.update~1                 lead   1L
+SkyCoord.__dir__#call:dir_values.update~2                 lead   1L
+SkyCoord.to_string                                        doc    26L
+SkyCoord.to_table#for:key, value in self_as_dict.items()  lead   3L
+SkyCoord.is_equivalent_frame                              doc    24L
+SkyCoord.is_equivalent_frame#if:isinstance(other, BaseCoordinateFrame)/else/raise:TypeError lead   1L
+SkyCoord.separation                                       lead   1L
+SkyCoord.separation                                       doc    32L
+SkyCoord.separation#assign:sep                            lead   1L
+SkyCoord.separation_3d                                    doc    22L
+SkyCoord.spherical_offsets_to                             doc    41L
+SkyCoord.spherical_offsets_by                             doc    35L
+SkyCoord.directional_offset_by                            doc    35L
+SkyCoord.match_to_catalog_sky                             doc    48L
+SkyCoord.match_to_catalog_3d                              doc    50L
+SkyCoord.search_around_sky                                doc    53L
+SkyCoord.search_around_3d                                 doc    53L
+SkyCoord.skyoffset_frame                                  doc    15L
+SkyCoord.get_constellation                                doc    31L
+SkyCoord.get_constellation#assign:extra_frameattrs        lead   3L
+SkyCoord.get_constellation#return/arg:novel               post   2L
+SkyCoord.to_pixel                                         lead   1L
+SkyCoord.to_pixel                                         doc    23L
+SkyCoord.from_pixel                                       doc    27L
+SkyCoord.contained_by                                     doc    19L
+SkyCoord.contained_by#with:warnings.catch_warnings()/call:warnings.simplefilter lead   1L
+SkyCoord.radial_velocity_correction#import:.solar_system  lead   1L
+SkyCoord.radial_velocity_correction#assign:timeloc        lead   1L
+SkyCoord.radial_velocity_correction#assign:coo_at_rv_obstime lead   1L
+SkyCoord.radial_velocity_correction#assign:coo_at_rv_obstime trail  1L
+SkyCoord.radial_velocity_correction#if:obstime is None/elif:self.obstime is not None and self.frame.data.differentials/assign:coo_at_rv_obstime lead   1L
+SkyCoord.radial_velocity_correction#if:obstime is None/elif:self.obstime is None/if:'s' in self.data.differentials lead   1L
+SkyCoord.radial_velocity_correction#assign:icrs_cart      lead   2L
+SkyCoord.radial_velocity_correction#if:self.data.__class__ is UnitSphericalRepresentation/else/assign:obs_icrs_cart lead   1L
+SkyCoord.radial_velocity_correction#if:kind == 'barycentric'~2/assign:zb~1 lead   2L
+SkyCoord.radial_velocity_correction#if:kind == 'barycentric'~2/if:icrs_cart.differentials lead   1L
+SkyCoord.radial_velocity_correction#if:kind == 'barycentric'~2/if:icrs_cart.differentials/try/assign:ro~2 lead   1L
+SkyCoord.radial_velocity_correction#if:kind == 'barycentric'~2/else/return lead   3L
+SkyCoord.guess_from_table#decorator:classmethod           lead   1L
+SkyCoord.guess_from_table                                 doc    44L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/assign:starts_with_comp lead   3L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/assign:ends_with_comp lead   2L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/assign:rex lead   1L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/assign:matches lead   1L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/if:len(matches) == 0 lead   2L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/if:len(matches) == 0 trail  1L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/if:len(matches) == 0/elif:len(matches) == 1 trail  1L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/if:len(matches) == 0/else trail  1L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/if:len(matches) == 0/else/assign:matches lead   1L
+SkyCoord.guess_from_table#for:comp_name in representation_component_names/if:len(matches) == 0/else/if:len(matches) == 1 lead   1L
+SkyCoord.from_name#decorator:classmethod                  lead   1L
+SkyCoord.from_name                                        doc    32L

@@ -1,0 +1,37 @@
+sideword/1  astropy/units/quantity_helper/helpers.py  36 records  ~1270 tok
+<module>                                                  lead    3L
+<module>                                                  doc     5L
+get_converter                                             doc     2L
+get_converters_and_unit#if:unit2 is None                  lead    3L
+get_converters_and_unit#if:unit2 is None/if:unit1 is None/return lead    1L
+get_converters_and_unit#if:unit2 is None/assign:unit2     lead    1L
+get_converters_and_unit#if:unit2 is None/elif:unit2 is unit1/return lead    1L
+get_converters_and_unit#if:unit1 is None                  lead    1L
+get_converters_and_unit#if:unit1 is None/try/except:UnitsError/assign:converters[1-changeable] lead    1L
+helper_onearg_test                                        lead    7L
+one_half                                                  trail   1L
+helper_multiplication                                     lead    6L
+helper_power#if:unit2 is None                             lead    2L
+helper_copysign#if:unit1 is None                          lead    1L
+helper_twoarg_invariant                                   lead    2L
+helper_clip#assign:converters                             lead    1L
+helper_clip#if:unit1 is None/else/for:unit in unit2, unit3/try/except:UnitsError/if:unit is None/call:converters.append lead    1L
+<module>#assign:UNSUPPORTED_UFUNCS                        lead    2L
+onearg_test_ufuncs                                        lead~1  1L
+onearg_test_ufuncs                                        lead~2  2L
+invariant_ufuncs                                          lead    1L
+dimensionless_to_dimensionless_ufuncs                     lead    1L
+<module>#if:isinstance(getattr(np.core.umath, 'erf', None), np.ufunc) lead    3L
+dimensionless_to_radian_ufuncs                            lead    1L
+degree_to_radian_ufuncs                                   lead    1L
+radian_to_degree_ufuncs                                   lead    1L
+radian_to_dimensionless_ufuncs                            lead    1L
+<module>#assign:UFUNC_HELPERS[np.sqrt]                    lead    1L
+two_arg_dimensionless_ufuncs                              lead~1  1L
+two_arg_dimensionless_ufuncs                              lead~2  2L
+twoarg_invariant_ufuncs                                   lead    1L
+twoarg_comparison_ufuncs                                  lead    1L
+twoarg_invtrig_ufuncs                                     lead    1L
+<module>#if:isinstance(getattr(np.core.umath, '_arg', None), np.ufunc) lead    1L
+<module>#assign:UFUNC_HELPERS[np.multiply]                lead    1L
+<module>#if:isinstance(getattr(np.core.umath, 'clip', None), np.ufunc) lead    1L

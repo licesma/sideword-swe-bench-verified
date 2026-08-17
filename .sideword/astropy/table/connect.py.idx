@@ -1,0 +1,5 @@
+sideword/1  astropy/table/connect.py  4 records  ~160 tok
+<module>                                                lead  1L
+TableRead.__init__#call:super().__init__/arg:instance   post  1L
+TableRead.__call__#if:cls is not out.__class__          lead  5L
+TableWrite.__init__#call:super().__init__/arg:instance  post  1L

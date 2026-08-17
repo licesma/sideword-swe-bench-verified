@@ -1,0 +1,45 @@
+sideword/1  astropy/io/misc/parquet.py  44 records  ~2300 tok
+<module>                                                  lead   1L
+<module>                                                  doc    6L
+<module>#import:astropy.utils.exceptions                  lead   2L
+__all__                                                   trail  1L
+parquet_identify                                          doc    16L
+parquet_identify#if:fileobj is not None/try               trail  1L
+parquet_identify#if:fileobj is not None/try/assign:pos    trail  1L
+parquet_identify#if:fileobj is not None/assign:signature/arg:4 trail  1L
+parquet_identify#if:fileobj is not None/call:fileobj.seek/arg:pos trail  1L
+read_table_parquet                                        doc    56L
+read_table_parquet#if:not isinstance(input, (str, os.PathLike))/if:not hasattr(input, 'read') lead   2L
+read_table_parquet#if:schema.metadata is not None         lead   2L
+read_table_parquet#assign:meta_dict                       lead   1L
+read_table_parquet#assign:full_table_columns              lead   1L
+read_table_parquet#if:include_names is not None           lead   1L
+read_table_parquet#assign:use_names~2                     lead   2L
+read_table_parquet#assign:names_to_read                   lead   2L
+read_table_parquet#if:has_serialized_columns              lead   1L
+read_table_parquet#if:not schema_only~1                   lead   1L
+read_table_parquet#if:not schema_only~1/assign:pa_table   lead   1L
+read_table_parquet#assign:dtype                           lead   1L
+read_table_parquet#for:name in names_to_read/if:schema.field(name).type not in (pa.string(), pa.binary()) lead   2L
+read_table_parquet#for:name in names_to_read/if:schema.field(name).type not in (pa.string(), pa.binary())/call:dtype.append lead   2L
+read_table_parquet#for:name in names_to_read/assign:md_name lead   1L
+read_table_parquet#for:name in names_to_read/if:md_name in md/assign:strlen lead   1L
+read_table_parquet#for:name in names_to_read/if:md_name in md/elif:schema_only trail  1L
+read_table_parquet#for:name in names_to_read/if:md_name in md/elif:schema_only/assign:strlen lead   2L
+read_table_parquet#assign:data                            lead   1L
+read_table_parquet#if:not schema_only~2/for:name in names_to_read lead   1L
+read_table_parquet#if:meta_hdr is not None/assign:header_cols lead   2L
+read_table_parquet#assign:table~2                         lead   2L
+write_table_parquet                                       doc    15L
+write_table_parquet#with:serialize_context_as('parquet')  lead   2L
+write_table_parquet#assign:meta_yaml                      lead   1L
+write_table_parquet#for:name, col in encode_table.columns.items()/if:col.dtype.type is np.str_ lead   3L
+write_table_parquet#assign:metadata_encode                lead   2L
+write_table_parquet#assign:type_list                      lead   2L
+write_table_parquet#if:os.path.exists(output)/if:overwrite/call:os.remove lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version) lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version)/assign:arrays lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version)/assign:pa_table lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version)/call:writer.write_table lead   1L
+_get_names                                                doc    12L
+register_parquet                                          doc    3L

@@ -1,0 +1,4 @@
+sideword/1  astropy/stats/lombscargle/__init__.py  3 records  ~180 tok
+<module>                  lead  1L
+<module>#import:warnings  lead  6L
+LombScargle               doc   6L

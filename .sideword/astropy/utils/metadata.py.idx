@@ -1,0 +1,29 @@
+sideword/1  astropy/utils/metadata.py  28 records  ~1540 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+common_dtype                                              doc    16L
+common_dtype#if:len(uniq_types) > 1/assign:incompat_types lead   1L
+common_dtype#for:i, arr in enumerate(arrs)                lead   2L
+MergeStrategyMeta                                         doc    4L
+MergeStrategyMeta.__new__#if:'merge' in members and isinstance(members['merge'], classmethod) lead   2L
+MergeStrategyMeta.__new__#if:'types' in members           lead   1L
+MergeStrategy.enabled                                     lead   2L
+MergeStrategy.enabled                                     post   1L
+MergePlus                                                 doc    4L
+MergeNpConcatenate                                        doc    7L
+MergeNpConcatenate.merge#call:common_dtype/arg:[left, right]/item:left trail  1L
+merge                                                     doc    5L
+merge#for:key, val in right.items()/if:key not in out     lead   1L
+merge#for:key, val in right.items()/if:_both_isinstance(left[key], right[key], dict) lead   1L
+merge#for:key, val in right.items()/if:_both_isinstance(left[key], right[key], dict)/else/try/except:MergeConflictError/if:left[key] is None lead   4L
+merge#for:key, val in right.items()/if:_both_isinstance(left[key], right[key], dict)/else/try/except:MergeConflictError/if:left[key] is None/assign:out[key] lead   3L
+MetaData                                                  doc    20L
+MetaAttribute                                             doc    28L
+MetaAttribute.__get__#if:instance is None                 lead   2L
+MetaAttribute.__get__#if:self.default is None and self.name not in instance.meta.get('__attributes__', {}) lead   4L
+MetaAttribute.__get__#assign:attributes                   lead   1L
+MetaAttribute.__get__#try/except:KeyError/assign:value    lead   1L
+MetaAttribute.__set__#assign:attributes                   lead   1L
+MetaAttribute.__delete__#if:'__attributes__' in instance.meta lead   1L
+MetaAttribute.__delete__#if:'__attributes__' in instance.meta/if:not attrs lead   1L
+MetaAttribute.__set_name__#if:name in params or hasattr(owner.__mro__[1], name) lead   1L

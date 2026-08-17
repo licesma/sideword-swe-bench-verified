@@ -1,0 +1,16 @@
+sideword/1  astropy/coordinates/builtin_frames/skyoffset.py  15 records  ~830 tok
+<module>#import:astropy                                   lead  1L
+make_skyoffset_cls                                        doc   26L
+make_skyoffset_cls#assign:name                            lead  1L
+make_skyoffset_cls#assign:_SkyOffsetFramecls/arg:{'origin': CoordinateAttribute(frame=framecls, default=None), '_default_representation': framecls._default_representation, '_default_differential': framecls._default_differential, '__doc__': SkyOffsetFrame.__doc__, }/key:_default_representation lead  2L
+make_skyoffset_cls.skyoffset_to_skyoffset                 doc   1L
+make_skyoffset_cls.skyoffset_to_skyoffset#assign:intermediate_from lead  2L
+make_skyoffset_cls.reference_to_skyoffset                 doc   1L
+make_skyoffset_cls.reference_to_skyoffset#assign:origin   lead  2L
+make_skyoffset_cls.skyoffset_to_reference                 doc   1L
+make_skyoffset_cls.skyoffset_to_reference#assign:R        lead  1L
+make_skyoffset_cls.skyoffset_to_reference#return          lead  1L
+SkyOffsetFrame.__new__#if:not (issubclass(cls, SkyOffsetFrame) and cls is not SkyOffsetFrame) lead  2L
+SkyOffsetFrame.__new__#if:not (issubclass(cls, SkyOffsetFrame) and cls is not SkyOffsetFrame)/try lead  1L
+SkyOffsetFrame.__new__#if:super().__new__ is object.__new__ lead  4L
+SkyOffsetFrame.represent_as                               doc   4L

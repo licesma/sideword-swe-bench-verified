@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 from asdf.tags.core import NDArrayType
 
 from astropy.coordinates.spectral_coordinate import SpectralCoord
@@ -10,9 +9,6 @@ __all__ = ['SpectralCoordType']
 
 
 class SpectralCoordType(AstropyType):
-    """
-    ASDF tag implementation used to serialize/derialize SpectralCoord objects
-    """
     name = 'coordinates/spectralcoord'
     types = [SpectralCoord]
     version = '1.0.0'

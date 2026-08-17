@@ -1,0 +1,7 @@
+sideword/1  astropy/units/format/base.py  6 records  ~170 tok
+<module>                                              lead  1L
+Base                                                  doc   3L
+Base.__new__#return                                   lead  3L
+Base.__init_subclass__#if:'name' not in cls.__dict__  lead  2L
+Base.parse                                            doc   3L
+Base.to_string                                        doc   3L

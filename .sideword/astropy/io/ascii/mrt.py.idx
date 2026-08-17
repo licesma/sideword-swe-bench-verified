@@ -1,0 +1,77 @@
+sideword/1  astropy/io/ascii/mrt.py  76 records  ~4350 tok
+<module>                                                  lead   1L
+<module>                                                  doc    8L
+MrtSplitter                                               doc    4L
+MrtHeader._split_float_format                             doc    21L
+MrtHeader._set_column_val_limits                          doc    4L
+MrtHeader.column_float_formatter                          doc    15L
+MrtHeader.column_float_formatter#assign:maxsize, maxprec, maxent, maxdec lead   4L
+MrtHeader.column_float_formatter#for:val in col.str_vals  lead   1L
+MrtHeader.column_float_formatter#for:val in col.str_vals/if:val is None or val == '' lead   1L
+MrtHeader.column_float_formatter#for:val in col.str_vals/assign:fmt lead   1L
+MrtHeader.column_float_formatter#for:val in col.str_vals/if:fmt[4] is True lead   1L
+MrtHeader.column_float_formatter#for:val in col.str_vals/if:fmt[4] is True/if:fformat == 'F' lead   2L
+MrtHeader.column_float_formatter#for:val in col.str_vals/if:fmt[4] is True/assign:fformat lead   1L
+MrtHeader.column_float_formatter#for:val in col.str_vals/if:fmt[4] is True/else/if:fformat == 'E' lead   4L
+MrtHeader.column_float_formatter#if:fformat == 'E'/if:getattr(col, 'formatted_width', None) is None trail  1L
+MrtHeader.column_float_formatter#if:fformat == 'E'/assign:col.fortran_format lead   2L
+MrtHeader.column_float_formatter#if:fformat == 'E'/else/if:getattr(col, 'formatted_width', None) is None trail  1L
+MrtHeader.column_float_formatter#if:fformat == 'E'/else/if:getattr(col, 'formatted_width', None) is None/elif:col.format.startswith('0')/assign:lead lead   2L
+MrtHeader.write_byte_by_byte                              doc    35L
+MrtHeader.write_byte_by_byte#assign:vals_list             lead   1L
+MrtHeader.write_byte_by_byte#assign:startb                trail  1L
+MrtHeader.write_byte_by_byte#assign:byte_count_width      lead   3L
+MrtHeader.write_byte_by_byte#assign:singlebfmt~1          lead   1L
+MrtHeader.write_byte_by_byte#assign:singlebfmt~2          lead   1L
+MrtHeader.write_byte_by_byte#assign:max_label_width, max_descrip_size lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2 lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/assign:col.has_null lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:np.issubdtype(col.dtype, np.integer) lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:np.issubdtype(col.dtype, np.integer)/call:self._set_column_val_limits lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:np.issubdtype(col.dtype, np.integer)/if:getattr(col, 'formatted_width', None) is None trail  1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:np.issubdtype(col.dtype, np.integer)/elif:np.issubdtype(col.dtype, np.dtype(float).type)/call:self._set_column_val_limits lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:np.issubdtype(col.dtype, np.integer)/else/assign:dtype lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:np.issubdtype(col.dtype, np.integer)/else/if:getattr(col, 'formatted_width', None) is None trail  1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:col.name is None lead   4L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:col.description is not None lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/assign:nullflag lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:col.unit is not None lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:col.unit is not None/elif:col.name.lower().find("magnitude") > -1/assign:col_unit lead   6L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/assign:lim_vals lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:col.min and col.max and not any(x in col.name for x in ['RA', 'DE', 'LON', 'LAT', 'PLN', 'PLT'])/if:col.fortran_format[0] == 'I' lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:len(col.name) > max_label_width lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/if:col.name == 'DEd' lead   1L
+MrtHeader.write_byte_by_byte#for:i, col in enumerate(self.cols)~2/call:bbb.add_row lead   1L
+MrtHeader.write_byte_by_byte#assign:bbblines~1            lead   1L
+MrtHeader.write_byte_by_byte#assign:bbblines~2            lead   1L
+MrtHeader.write_byte_by_byte#assign:nsplit                lead   4L
+MrtHeader.write_byte_by_byte#assign:buff~1                lead   1L
+MrtHeader.linewidth                                       lead   1L
+MrtHeader.write_byte_by_byte#assign:buff~2                lead   1L
+MrtHeader.write                                           doc    4L
+MrtHeader.write#assign:coord_systems                      lead   1L
+MrtHeader.write#assign:coord_systems/key:ecliptic/item:'ELAT' trail  1L
+MrtHeader.write#assign:coord_systems/key:heliographic/item:'HLAT' trail  1L
+MrtHeader.write#assign:to_pop                             lead   1L
+MrtHeader.write#for:i, col in enumerate(self.cols)        lead   2L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:not isinstance(col, SkyCoord) and isinstance(col[0], SkyCoord) lead   3L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:not isinstance(col, SkyCoord) and isinstance(col[0], SkyCoord)/try/except:(ValueError, TypeError)/if:not isinstance(col, Column) lead   4L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord) lead   2L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/if:'ra' in col.representation_component_names.keys() and len(set(eqtnames) - set(self.colnames)) == 6 lead   2L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/if:'ra' in col.representation_component_names.keys() and len(set(eqtnames) - set(self.colnames)) == 6/for:coord, name, coord_unit, descrip in zip( coords, eqtnames, coord_units, coord_descrip)/if:name in ['DEm', 'DEs'] lead   1L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/if:'ra' in col.representation_component_names.keys() and len(set(eqtnames) - set(self.colnames)) == 6/for:coord, name, coord_unit, descrip in zip( coords, eqtnames, coord_units, coord_descrip)/if:name == 'RAs' lead   2L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/if:'ra' in col.representation_component_names.keys() and len(set(eqtnames) - set(self.colnames)) == 6/call:to_pop.append/arg:i trail  1L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/if:'ra' in col.representation_component_names.keys() and len(set(eqtnames) - set(self.colnames)) == 6/else lead   2L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/if:'ra' in col.representation_component_names.keys() and len(set(eqtnames) - set(self.colnames)) == 6/else/for:frame, latlon in coord_systems.items()/if:frame in col.name and len(set(latlon[:2]) - set(self.colnames)) == 2/call:to_pop.append/arg:i trail  1L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/if:i not in to_pop lead   8L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/if:i not in to_pop/call:to_pop.append/arg:i trail  1L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/elif:not isinstance(col, Column) lead   2L
+MrtHeader.write#for:i, col in enumerate(self.cols)/if:isinstance(col, SkyCoord)/elif:not isinstance(col, Column)/if:np.issubdtype(col.dtype, np.dtype(object).type) lead   1L
+MrtHeader.write#for:i in to_pop[::-1]                     lead   1L
+MrtHeader.write#if:any(x in self.colnames for x in ['RAh', 'DEd', 'ELON', 'GLAT']) lead   1L
+MrtHeader.write#if:any(x in self.colnames for x in ['RAh', 'DEd', 'ELON', 'GLAT'])/for:i, col in enumerate(self.cols) lead   3L
+MrtHeader.write#assign:bbb_template                       lead   1L
+MrtHeader.write#assign:rm_template                        lead   1L
+MrtData                                                   doc    2L
+Mrt.write#if:len(table) == 0                              lead   1L
+Mrt.write#assign:table                                    lead   2L

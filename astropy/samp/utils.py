@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Utility functions and classes
-"""
 
 
 import queue
@@ -33,9 +29,6 @@ __doctest_skip__ = ['.']
 
 
 def getattr_recursive(variable, attribute):
-    """
-    Get attributes recursively.
-    """
     if '.' in attribute:
         top, remaining = attribute.split('.', 1)
         return getattr_recursive(getattr(variable, top), remaining)
@@ -45,8 +38,6 @@ def getattr_recursive(variable, attribute):
 
 class _ServerProxyPoolMethod:
 
-    # some magic to bind an XML-RPC method to an RPC server.
-    # supports "nested" methods (e.g. examples.getStateName)
 
     def __init__(self, proxies, name):
         self.__proxies = proxies
@@ -68,9 +59,6 @@ class _ServerProxyPoolMethod:
 
 
 class ServerProxyPool:
-    """
-    A thread-safe pool of `xmlrpc.ServerProxy` objects.
-    """
 
     def __init__(self, size, proxy_class, *args, **keywords):
 
@@ -79,33 +67,19 @@ class ServerProxyPool:
             self._proxies.put(proxy_class(*args, **keywords))
 
     def __getattr__(self, name):
-        # magic method dispatcher
         return _ServerProxyPoolMethod(self._proxies, name)
 
     def shutdown(self):
-        """Shut down the proxy pool by closing all active connections."""
 
         while True:
             try:
                 proxy = self._proxies.get_nowait()
             except queue.Empty:
                 break
-            # An undocumented but apparently supported way to call methods on
-            # an ServerProxy that are not dispatched to the remote server
             proxy('close')
 
 
 class SAMPMsgReplierWrapper:
-    """
-    Function decorator that allows to automatically grab errors and returned
-    maps (if any) from a function bound to a SAMP call (or notify).
-
-    Parameters
-    ----------
-    cli : :class:`~astropy.samp.SAMPIntegratedClient` or :class:`~astropy.samp.SAMPClient`
-        SAMP client instance. Decorator initialization, accepting the instance
-        of the client that receives the call or notification.
-    """
 
     def __init__(self, cli):
         self.cli = cli
@@ -114,11 +88,11 @@ class SAMPMsgReplierWrapper:
 
         def wrapped_f(*args):
 
-            if get_num_args(f) == 5 or args[2] is None:  # notification
+            if get_num_args(f) == 5 or args[2] is None:
 
                 f(*args)
 
-            else:  # call
+            else:
 
                 try:
                     result = f(*args)
@@ -143,7 +117,6 @@ class _HubAsClient:
         self._handler = handler
 
     def __getattr__(self, name):
-        # magic method dispatcher
         return _HubAsClientMethod(self._handler, name)
 
 
@@ -161,9 +134,6 @@ class _HubAsClientMethod:
 
 
 def get_num_args(f):
-    """
-    Find the number of arguments a function or method takes (excluding ``self``).
-    """
     if inspect.ismethod(f):
         return f.__func__.__code__.co_argcount - 1
     elif inspect.isfunction(f):

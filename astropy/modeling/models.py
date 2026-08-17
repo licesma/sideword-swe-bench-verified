@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Creates a common namespace for all pre-defined models.
-"""
 
 # pylint: disable=unused-wildcard-import, unused-import, wildcard-import
 
@@ -18,8 +14,6 @@ from .rotations import *  # noqa: F401, F403
 from .spline import *  # noqa: F401, F403
 from .tabular import *  # noqa: F401, F403
 
-# Attach a docstring explaining constraints to all models which support them.
-# Note: add new models to this list
 
 CONSTRAINTS_DOC = """
     Other Parameters

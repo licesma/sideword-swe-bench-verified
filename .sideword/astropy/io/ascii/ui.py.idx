@@ -1,0 +1,95 @@
+sideword/1  astropy/io/ascii/ui.py  94 records  ~5520 tok
+<module>                                                  lead    1L
+<module>                                                  doc     8L
+_GUESS                                                    lead    1L
+_probably_html                                            doc     4L
+_probably_html#if:not isinstance(table, str)/try/expr:table[0] lead    3L
+_probably_html#if:isinstance(table, str)/assign:table     lead    1L
+_probably_html#if:isinstance(table, str)/if:re.match(r'( http[s]? | ftp | file ) :// .+ \.htm[l]?$', table, re.IGNORECASE | re.VERBOSE) lead    1L
+_probably_html#if:isinstance(table, str)/if:re.search(r'\.htm[l]?$', table[-5:], re.IGNORECASE) and os.path.exists(os.path.expanduser(table)) lead    1L
+_probably_html#if:isinstance(table, str)/if:re.match(r'\s* <! \s* DOCTYPE \s* HTML', table, re.IGNORECASE | re.VERBOSE) lead    1L
+_probably_html#if:isinstance(table, str)/if:all(re.search(fr'< \s* {element} [^>]* >', table, re.IGNORECASE | re.VERBOSE) for element in ('table', 'tr', 'td')) lead    1L
+set_guess                                                 doc     9L
+get_reader                                                doc     51L
+get_reader#if:Reader is None                              lead    2L
+get_reader#if:Reader is None/assign:fast_reader           lead    1L
+_get_fast_reader_dict                                     doc     3L
+_validate_read_write_kwargs                               doc     1L
+_validate_read_write_kwargs.is_ducktype                   doc     7L
+_validate_read_write_kwargs.is_ducktype#if:cls == 'list-like'/else/if:not ok/try lead    1L
+_validate_read_write_kwargs#for:arg, val in kwargs.items()/if:arg not in kwarg_types or val is None lead    3L
+_validate_read_write_kwargs#for:arg, val in kwargs.items()/assign:types lead    1L
+_validate_read_write_kwargs#for:arg, val in kwargs.items()/if:not isinstance(types, tuple) lead    1L
+_expand_user_if_path#if:isinstance(argument, (str, bytes, os.PathLike))/assign:is_str_data lead    4L
+_expand_user_if_path#if:isinstance(argument, (str, bytes, os.PathLike))/if:not is_str_data/assign:ex_user lead    1L
+read#assign:dat                                           lead    2L
+read#del:_read_trace[:]                                   lead    1L
+read#assign:kwargs                                        lead    1L
+read#assign:fast_reader                                   lead    2L
+read#if:'Outputter' in kwargs                             lead    1L
+read#if:'Outputter' in kwargs                             trail   1L
+read#assign:new_kwargs                                    lead    2L
+read#assign:Reader                                        lead    1L
+read#if:'format' in new_kwargs                            lead    1L
+read#if:guess/assign:new_kwargs['guess_html']             lead    5L
+read#if:guess/if:'readme' not in new_kwargs               lead    6L
+read#if:guess/if:'readme' not in new_kwargs/try/except:ValueError trail   1L
+read#if:guess/if:'readme' not in new_kwargs/try/else/if:not re.search(r'[\r\n]', table) lead    5L
+read#if:guess/if:'readme' not in new_kwargs/try/else/if:not new_kwargs['guess_html'] lead    3L
+read#if:guess/assign:dat                                  lead    4L
+read#if:not guess/if:fast_reader['enable'] and f'fast_{format}' in core.FAST_CLASSES lead    3L
+read#if:not guess/if:fast_reader['enable'] and f'fast_{format}' in core.FAST_CLASSES/try/except:(core.ParameterError, cparser.CParserError, UnicodeEncodeError)/if:fast_reader['enable'] == 'force' lead    1L
+read#if:not guess/if:fast_reader['enable'] and f'fast_{format}' in core.FAST_CLASSES/try/except:(core.ParameterError, cparser.CParserError, UnicodeEncodeError)/assign:reader lead    1L
+read#if:dat is None                                       lead    2L
+_guess                                                    doc     23L
+_guess#assign:failed_kwargs                               lead    1L
+_guess#assign:full_list_guess                             lead    2L
+_guess#if:fast_reader['enable'] and format is not None and f'fast_{format}' in core.FAST_CLASSES lead    1L
+_guess#assign:filtered_guess_kwargs                       lead    2L
+_guess#for:guess_kwargs in full_list_guess/if:fast_reader['enable'] is False and guess_kwargs['Reader'] in core.FAST_CLASSES.values() lead    1L
+_guess#for:guess_kwargs in full_list_guess/if:fast_reader['enable'] == 'force' and guess_kwargs['Reader'] not in core.FAST_CLASSES.values() lead    1L
+_guess#for:guess_kwargs in full_list_guess/assign:guess_kwargs_ok trail   1L
+_guess#for:guess_kwargs in full_list_guess/for:key, val in read_kwargs.items()/if:key not in guess_kwargs lead    2L
+_guess#for:guess_kwargs in full_list_guess/if:not guess_kwargs_ok/continue lead    3L
+_guess#for:guess_kwargs in full_list_guess/if:guess_kwargs not in filtered_guess_kwargs lead    1L
+_guess#if:len(filtered_guess_kwargs) <= 1                 lead    4L
+_guess#assign:guess_exception_classes                     lead    3L
+_guess#for:guess_kwargs in filtered_guess_kwargs          lead    3L
+_guess#for:guess_kwargs in filtered_guess_kwargs/try/if:'Reader' not in read_kwargs lead    1L
+_guess#for:guess_kwargs in filtered_guess_kwargs/else/try lead    1L
+_get_guess_kwargs_list                                    doc     25L
+_get_guess_kwargs_list#if:read_kwargs.pop('guess_html', None) lead    2L
+_get_guess_kwargs_list#call:guess_kwargs_list.append      lead    2L
+_get_guess_kwargs_list#for:reader in (fixedwidth.FixedWidthTwoLine, rst.RST, fastbasic.FastBasic, basic.Basic, fastbasic.FastRdb, basic.Rdb, fastbasic.FastTab, basic.Tab, cds.Cds, mrt.Mrt, daophot.Daophot, sextractor.SExtractor, ipac.Ipac, latex.Latex, latex.AASTex) lead    4L
+_get_guess_kwargs_list#for:Reader in (fastbasic.FastCommentedHeader, basic.CommentedHeader, fastbasic.FastBasic, basic.Basic, fastbasic.FastNoHeader, basic.NoHeader) lead    2L
+_read_in_chunks                                           doc     4L
+_read_in_chunks#assign:fast_reader['parallel']            trail   1L
+_read_in_chunks#assign:out_cols~1                         lead    1L
+_read_in_chunks#for:tbl in tbl_chunks/assign:masked       post    1L
+_read_in_chunks#for:tbl in tbl_chunks/for:name, col in tbl.columns.items()/assign:col1, col2 lead    4L
+_read_in_chunks#for:tbl in tbl_chunks/for:name, col in tbl.columns.items()/assign:concatenate lead    1L
+_read_in_chunks#assign:out_cols~2                         lead    1L
+_read_in_chunks_generator                                 doc     4L
+_read_in_chunks_generator.passthrough_fileobj             doc     2L
+_read_in_chunks_generator#if:isinstance(table, str) and ('\n' in table or '\r' in table) lead~1  2L
+_read_in_chunks_generator#if:isinstance(table, str) and ('\n' in table or '\r' in table) lead~2  2L
+_read_in_chunks_generator#if:isinstance(table, str) and ('\n' in table or '\r' in table)/else/assign:fileobj_context lead    1L
+_read_in_chunks_generator#assign:kwargs['fast_reader']['return_header_chars'] lead    1L
+_read_in_chunks_generator#assign:header                   trail   1L
+_read_in_chunks_generator#assign:prev_chunk_chars         trail   1L
+_read_in_chunks_generator#assign:first_chunk              trail   1L
+_read_in_chunks_generator#with:fileobj_context(table, encoding=kwargs.get('encoding'))/while:True/assign:final_chunk lead    1L
+_read_in_chunks_generator#with:fileobj_context(table, encoding=kwargs.get('encoding'))/while:True/if:final_chunk and not re.search(r'\S', chunk) lead    1L
+_read_in_chunks_generator#with:fileobj_context(table, encoding=kwargs.get('encoding'))/while:True/for:idx in range(len(chunk) - 1, -1, -1) lead    1L
+_read_in_chunks_generator#with:fileobj_context(table, encoding=kwargs.get('encoding'))/while:True/assign:complete_chunk lead    2L
+_read_in_chunks_generator#with:fileobj_context(table, encoding=kwargs.get('encoding'))/while:True/assign:tbl lead    1L
+_read_in_chunks_generator#with:fileobj_context(table, encoding=kwargs.get('encoding'))/while:True/if:first_chunk lead    3L
+get_writer                                                doc     32L
+get_writer#if:isinstance(writer, (basic.CommentedHeader, fastbasic.FastCommentedHeader)) and not isinstance(kwargs.get('comment', ''), str) lead    6L
+write#param:overwrite                                     post    1L
+write#assign:names                                        lead    1L
+write#if:isinstance(table, Table)/assign:table            lead    2L
+write#if:isinstance(table, Table)/else/assign:table       lead    1L
+write#assign:outstr                                       lead    1L
+write#if:not hasattr(output, 'write')/assign:output       lead    4L
+get_read_trace                                            doc     13L

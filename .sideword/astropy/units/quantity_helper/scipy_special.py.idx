@@ -1,0 +1,9 @@
+sideword/1  astropy/units/quantity_helper/scipy_special.py  8 records  ~290 tok
+<module>#import:numpy                                     lead  1L
+<module>                                                  doc   5L
+dimensionless_to_dimensionless_sps_ufuncs                 lead  1L
+degree_to_dimensionless_sps_ufuncs                        lead  1L
+two_arg_dimensionless_sps_ufuncs                          lead  4L
+<module>#assign:scipy_special_ufuncs~4                    lead  1L
+get_scipy_special_helpers#for:name in dimensionless_to_dimensionless_sps_ufuncs/assign:ufunc lead  1L
+get_scipy_special_helpers#assign:SCIPY_HELPERS[sps.cbrt]  lead  1L

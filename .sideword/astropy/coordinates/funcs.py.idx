@@ -1,0 +1,21 @@
+sideword/1  astropy/coordinates/funcs.py  20 records  ~1990 tok
+<module>                                                  lead   1L
+<module>                                                  doc    7L
+cartesian_to_spherical                                    doc    34L
+spherical_to_cartesian                                    doc    33L
+get_sun                                                   doc    24L
+get_sun#assign:earth_p                                    lead   2L
+get_sun#assign:earth_v~2                                  lead   1L
+_constellation_data                                       lead   1L
+get_constellation                                         doc    28L
+get_constellation#if:not _constellation_data              lead   1L
+get_constellation#with:warnings.catch_warnings()          lead   6L
+get_constellation#assign:notided                          trail  1L
+_concatenate_components                                   doc    4L
+_concatenate_components#for:name in names/assign:data_vals lead   1L
+concatenate_representations                               doc    20L
+concatenate_representations#assign:rep_type               lead   2L
+concatenate_representations#assign:values                 lead   2L
+concatenate                                               doc    20L
+concatenate#for:sc in scs[1:]                             lead   1L
+concatenate#return                                        lead   2L

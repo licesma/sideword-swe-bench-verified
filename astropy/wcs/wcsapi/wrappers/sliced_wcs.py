@@ -13,13 +13,8 @@ __all__ = ['sanitize_slices', 'SlicedLowLevelWCS']
 
 
 def sanitize_slices(slices, ndim):
-    """
-    Given a slice as input sanitise it to an easier to parse format.format
 
-    This function returns a list ``ndim`` long containing slice objects (or ints).
-    """
-
-    if not isinstance(slices, (tuple, list)):  # We just have a single int
+    if not isinstance(slices, (tuple, list)):
         slices = (slices,)
 
     if len(slices) > ndim:
@@ -36,7 +31,6 @@ def sanitize_slices(slices, ndim):
         if slices.count(Ellipsis) > 1:
             raise IndexError("an index can only have a single ellipsis ('...')")
 
-        # Replace the Ellipsis with the correct number of slice(None)s
         e_ind = slices.index(Ellipsis)
         slices.remove(Ellipsis)
         n_e = ndim - len(slices)
@@ -59,11 +53,6 @@ def sanitize_slices(slices, ndim):
 
 
 def combine_slices(slice1, slice2):
-    """
-    Given two slices that can be applied to a 1-d array, find the resulting
-    slice that corresponds to the combination of both slices. We assume that
-    slice2 can be an integer, but slice1 cannot.
-    """
 
     if isinstance(slice1, slice) and slice1.step is not None:
         raise ValueError('Only slices with steps of 1 are supported')
@@ -103,29 +92,11 @@ def combine_slices(slice1, slice2):
 
 
 class SlicedLowLevelWCS(BaseWCSWrapper):
-    """
-    A Low Level WCS wrapper which applies an array slice to a WCS.
-
-    This class does not modify the underlying WCS object and can therefore drop
-    coupled dimensions as it stores which pixel and world dimensions have been
-    sliced out (or modified) in the underlying WCS and returns the modified
-    results on all the Low Level WCS methods.
-
-    Parameters
-    ----------
-    wcs : `~astropy.wcs.wcsapi.BaseLowLevelWCS`
-        The WCS to slice.
-    slices : `slice` or `tuple` or `int`
-        A valid array slice to apply to the WCS.
-
-    """
     def __init__(self, wcs, slices):
 
         slices = sanitize_slices(slices, wcs.pixel_n_dim)
 
         if isinstance(wcs, SlicedLowLevelWCS):
-            # Here we combine the current slices with the previous slices
-            # to avoid ending up with many nested WCSes
             self._wcs = wcs._wcs
             slices_original = wcs._slices_array.copy()
             for ipixel in range(wcs.pixel_n_dim):
@@ -140,12 +111,9 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
 
         self._slices_pixel = self._slices_array[::-1]
 
-        # figure out which pixel dimensions have been kept, then use axis correlation
-        # matrix to figure out which world dims are kept
         self._pixel_keep = np.nonzero([not isinstance(self._slices_pixel[ip], numbers.Integral)
                                        for ip in range(self._wcs.pixel_n_dim)])[0]
 
-        # axis_correlation_matrix[world, pixel]
         self._world_keep = np.nonzero(
             self._wcs.axis_correlation_matrix[:, self._pixel_keep].any(axis=1))[0]
 
@@ -155,9 +123,6 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
 
     @lazyproperty
     def dropped_world_dimensions(self):
-        """
-        Information describing the dropped world dimensions.
-        """
         world_coords = self._pixel_to_world_values_all(*[0]*len(self._pixel_keep))
         dropped_info = defaultdict(list)
 
@@ -229,14 +194,11 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
     def pixel_to_world_values(self, *pixel_arrays):
         world_arrays = self._pixel_to_world_values_all(*pixel_arrays)
 
-        # Detect the case of a length 0 array
         if isinstance(world_arrays, np.ndarray) and not world_arrays.shape:
             return world_arrays
 
         if self._wcs.world_n_dim > 1:
-            # Select the dimensions of the original WCS we are keeping.
             world_arrays = [world_arrays[iw] for iw in self._world_keep]
-            # If there is only one world dimension (after slicing) we shouldn't return a tuple.
             if self.world_n_dim == 1:
                 world_arrays = world_arrays[0]
 
@@ -260,7 +222,6 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
             if isinstance(self._slices_pixel[ipixel], slice) and self._slices_pixel[ipixel].start is not None:
                 pixel_arrays[ipixel] -= self._slices_pixel[ipixel].start
 
-        # Detect the case of a length 0 array
         if isinstance(pixel_arrays, np.ndarray) and not pixel_arrays.shape:
             return pixel_arrays
         pixel = tuple(pixel_arrays[ip] for ip in self._pixel_keep)

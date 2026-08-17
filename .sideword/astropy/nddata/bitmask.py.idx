@@ -1,0 +1,9 @@
+sideword/1  astropy/nddata/bitmask.py  8 records  ~300 tok
+<module>                                                  doc   5L
+_is_bit_flag                                              doc   16L
+InvalidBitFlag                                            doc   1L
+BitFlag                                                   doc   1L
+interpret_bit_flags#if:_is_int(bit_flags)/elif:isinstance(bit_flags, str)/assign:bitflip_pos lead  2L
+interpret_bit_flags#if:_is_int(bit_flags)/elif:isinstance(bit_flags, str)/while:True lead  1L
+bitfield_to_boolean_mask#assign:ignore_mask~2             lead  1L
+bitfield_to_boolean_mask#assign:ignore_mask~3             lead  1L

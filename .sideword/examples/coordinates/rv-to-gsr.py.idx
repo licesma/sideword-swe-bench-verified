@@ -1,0 +1,11 @@
+sideword/1  examples/coordinates/rv-to-gsr.py  10 records  ~910 tok
+<module>                                               doc   22L
+<module>#import:astropy.units                          lead  3L
+<module>#call:coord.galactocentric_frame_defaults.set  lead  2L
+icrs                                                   lead  4L
+v_sun                                                  lead  7L
+gal                                                    lead  4L
+v_proj                                                 lead  2L
+rv_gsr                                                 lead  3L
+rv_to_gsr                                              lead  3L
+rv_to_gsr                                              doc   21L

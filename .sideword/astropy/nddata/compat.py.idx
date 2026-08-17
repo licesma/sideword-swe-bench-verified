@@ -1,0 +1,23 @@
+sideword/1  astropy/nddata/compat.py  22 records  ~1440 tok
+<module>                                                  lead  2L
+NDDataArray                                               doc   60L
+NDDataArray.__init__#call:super().__init__                lead  1L
+NDDataArray.__init__#assign:self.uncertainty              lead  3L
+NDDataArray.__init__#assign:self.mask                     lead  1L
+NDDataArray.__init__#if:isinstance(data, NDDataArray)     lead  2L
+NDDataArray.uncertainty~1#decorator:property              lead  2L
+NDDataArray.uncertainty~2#if:value is not None/if:isinstance(value, NDUncertainty)/if:not self.unit and value._unit/raise:ValueError lead  1L
+NDDataArray.unit~1#decorator:property                     lead  1L
+NDDataArray.unit~2#try/except:AttributeError/pass         lead  2L
+NDDataArray.mask~1#decorator:property                     lead  1L
+NDDataArray.mask~2#if:(value is not None) and (value is not np.ma.nomask) lead  1L
+NDDataArray.mask~2#if:(value is not None) and (value is not np.ma.nomask)/else/assign:self._mask lead  1L
+NDDataArray.shape                                         doc   3L
+NDDataArray.size                                          doc   3L
+NDDataArray.dtype                                         doc   3L
+NDDataArray.ndim                                          doc   3L
+NDDataArray.__array__                                     doc   4L
+NDDataArray.__array_prepare__                             doc   3L
+NDDataArray.convert_unit_to                               doc   24L
+NDDataArray.convert_unit_to#if:self.uncertainty is not None/assign:uncertainty lead  1L
+NDDataArray.convert_unit_to#assign:result                 lead  1L

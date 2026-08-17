@@ -1,0 +1,11 @@
+sideword/1  astropy/utils/exceptions.py  10 records  ~420 tok
+<module>                                   lead  1L
+<module>                                   doc   5L
+<module>#import:erfa                       lead  3L
+AstropyWarning                             doc   5L
+AstropyUserWarning                         doc   5L
+AstropyDeprecationWarning                  doc   3L
+AstropyPendingDeprecationWarning           doc   3L
+AstropyBackwardsIncompatibleChangeWarning  doc   7L
+DuplicateRepresentationWarning             doc   3L
+_NoValue                                   doc   6L

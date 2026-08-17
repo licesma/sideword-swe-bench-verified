@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import numpy as np
 from numpy.testing import assert_array_equal
 
@@ -33,7 +32,6 @@ class ShiftType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, modeling.models.Shift) and
                 isinstance(b, modeling.models.Shift))
@@ -61,7 +59,6 @@ class ScaleType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, modeling.models.Scale) and
                 isinstance(b, modeling.models.Scale))
@@ -85,7 +82,6 @@ class MultiplyType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, modeling.models.Multiply) and
                 isinstance(b, modeling.models.Multiply))
@@ -153,9 +149,6 @@ class PolynomialTypeBase(TransformType):
         ndim = (typeindex % 2) + 1
 
         if cls.version >= PolynomialTypeBase.DOMAIN_WINDOW_MIN_VERSION:
-            # Schema versions prior to 1.2 included an unrelated "domain"
-            # property.  We can't serialize the new domain values with those
-            # versions because they don't validate.
             if ndim == 1:
                 if model.domain is not None:
                     node['domain'] = model.domain
@@ -171,15 +164,12 @@ class PolynomialTypeBase(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, (modeling.models.Polynomial1D, modeling.models.Polynomial2D)) and
                 isinstance(b, (modeling.models.Polynomial1D, modeling.models.Polynomial2D)))
         assert_array_equal(a.parameters, b.parameters)
 
         if cls.version > PolynomialTypeBase.DOMAIN_WINDOW_MIN_VERSION:
-            # Schema versions prior to 1.2 are known not to serialize
-            # domain or window.
             if isinstance(a, modeling.models.Polynomial1D):
                 assert a.domain == b.domain
                 assert a.window == b.window
@@ -281,8 +271,6 @@ class OrthoPolynomialType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
-        # There should be a more elegant way of doing this
         TransformType.assert_equal(a, b)
         assert ((isinstance(a, (modeling.models.Legendre1D,   modeling.models.Legendre2D)) and
                  isinstance(b, (modeling.models.Legendre1D,   modeling.models.Legendre2D))) or
@@ -314,7 +302,6 @@ class Linear1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, modeling.models.Linear1D) and
                 isinstance(b, modeling.models.Linear1D))

@@ -1,0 +1,14 @@
+sideword/1  astropy/cosmology/realizations.py  13 records  ~530 tok
+<module>                                                  lead  1L
+<module>#import:pathlib                                   lead  1L
+<module>#import:astropy.utils.data                        lead  1L
+__getattr__                                               doc   8L
+__getattr__#call:setattr                                  lead  1L
+__dir__                                                   doc   1L
+default_cosmology                                         lead  3L
+default_cosmology.get_cosmology_from_string               doc   1L
+default_cosmology.validate                                doc   15L
+default_cosmology.validate#if:value is None               lead  1L
+default_cosmology.validate#if:isinstance(value, str)      lead  1L
+default_cosmology.validate#if:isinstance(value, str)/if:value == "no_default" lead  1L
+default_cosmology._get_from_registry                      doc   19L

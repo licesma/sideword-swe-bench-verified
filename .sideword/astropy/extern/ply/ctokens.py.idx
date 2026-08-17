@@ -1,0 +1,26 @@
+sideword/1  astropy/extern/ply/ctokens.py  25 records  ~360 tok
+<module>                 lead  6L
+tokens                   lead  1L
+tokens#item:'ID'         lead  1L
+tokens#item:'PLUS'       lead  1L
+tokens#item:'EQUALS'     lead  1L
+tokens#item:'INCREMENT'  lead  1L
+tokens#item:'ARROW'      lead  1L
+tokens#item:'TERNARY'    lead  1L
+tokens#item:'LPAREN'     lead  1L
+tokens#item:'ELLIPSIS'   lead  1L
+t_PLUS                   lead  1L
+t_EQUALS                 lead  1L
+t_INCREMENT              lead  1L
+t_ARROW                  lead  1L
+t_TERNARY                lead  1L
+t_LPAREN                 lead  1L
+t_ID                     lead  1L
+t_INTEGER                lead  1L
+t_FLOAT                  lead  1L
+t_STRING                 lead  1L
+t_CHARACTER              lead  1L
+t_COMMENT                lead  1L
+t_COMMENT                doc   1L
+t_CPPCOMMENT             lead  1L
+t_CPPCOMMENT             doc   1L

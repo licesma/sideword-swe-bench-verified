@@ -1,0 +1,26 @@
+---
+style: plain
+---
+
+## <module> {lead}
+Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+## AxisLabels.__init__#if:'weight' not in kwargs {lead}
+Use rcParams if the following parameters were not specified explicitly
+
+## AxisLabels.draw#assign:ticklabels_bbox_list {lead}
+Flatten the bboxes for all coords and all axes
+
+## AxisLabels.draw#for:axis in self.get_visible_axes()/assign:x, y, normal_angle {lead}
+Find position of the axis label. For now we pick the mid-point
+along the path but in future we could allow this to be a
+parameter.
+
+## AxisLabels.draw#for:axis in self.get_visible_axes()/if:isinstance(self._frame, RectangularFrame) {lead}
+Find label position by looking at the bounding box of ticks'
+labels and the image. It sets the default padding at 1 times the
+axis label font size which can also be changed by setting
+the minpad parameter.
+
+## AxisLabels.draw#for:axis in self.get_visible_axes()/if:isinstance(self._frame, RectangularFrame)/else {trail}
+arbitrary axis

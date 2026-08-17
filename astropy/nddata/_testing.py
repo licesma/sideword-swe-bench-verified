@@ -1,14 +1,9 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""Testing utilities. Not part of the public API!"""
 
 from astropy.wcs import WCS
 from astropy.wcs.wcsapi import BaseHighLevelWCS
 
 
 def assert_wcs_seem_equal(wcs1, wcs2):
-    """Just checks a few attributes to make sure wcs instances seem to be
-    equal.
-    """
     if wcs1 is None and wcs2 is None:
         return
     assert wcs1 is not None

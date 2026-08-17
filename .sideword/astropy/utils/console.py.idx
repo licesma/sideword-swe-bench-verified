@@ -1,0 +1,54 @@
+sideword/1  astropy/utils/console.py  53 records  ~4620 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+<module>#import:time                                      post   2L
+_IPython                                                  doc    1L
+_get_stdout                                               doc    8L
+isatty                                                    doc    7L
+isatty#if:getattr(file, 'name', None) == 'stdout'         lead   3L
+isatty#if:hasattr(file, 'stream')/try                     lead   5L
+terminal_size                                             doc    8L
+terminal_size#try/except:Exception/try/return             lead   1L
+terminal_size#try/except:Exception/try/except:TypeError/assign:lines lead   2L
+_color_text                                               doc    19L
+_color_text#if:sys.platform == 'win32' and _IPython.OutStream is None/return lead   1L
+_decode_preferred_encoding                                doc    5L
+_write_with_fallback                                      doc    5L
+_write_with_fallback#try~1/except:UnicodeEncodeError/pass lead   1L
+_write_with_fallback#call:write                           lead   1L
+color_print                                               doc    29L
+color_print#if:isatty(file) and conf.use_color/for:i in range(0, len(args), 2)/assign:write lead   3L
+strip_ansi_codes                                          doc    3L
+human_time                                                doc    25L
+human_file_size                                           doc    21L
+human_file_size#if:hasattr(size, 'unit')/import:astropy   lead   2L
+_mapfunc                                                  doc    3L
+ProgressBar                                               doc    14L
+ProgressBar.__init__                                      doc    18L
+ProgressBar.update                                        doc    3L
+ProgressBar.update#if:value is None                       lead   1L
+ProgressBar.update#if:self._ipython_widget                lead   1L
+ProgressBar._update_console                               doc    4L
+ProgressBar._update_ipython_widget                        doc    6L
+ProgressBar._update_ipython_widget#if:not hasattr(self, '_widget') lead   2L
+ProgressBar._update_ipython_widget#if:not hasattr(self, '_widget')/import:IPython lead   1L
+ProgressBar._update_ipython_widget#assign:frac            lead   1L
+ProgressBar.map                                           doc    50L
+ProgressBar.map_unordered                                 doc    51L
+ProgressBar.map_unordered#import:concurrent.futures       lead   2L
+Spinner                                                   doc    9L
+Spinner.__init__                                          doc    25L
+Spinner._iterator#while:True/try/except:UnicodeError/assign:chars lead   2L
+Spinner._iterator#while:True/try/except:UnicodeError/assign:try_fallback trail  1L
+Spinner.update                                            doc    8L
+ProgressBarOrSpinner                                      doc    17L
+ProgressBarOrSpinner.__init__                             doc    25L
+ProgressBarOrSpinner.update                               doc    4L
+print_code_line                                           doc    36L
+Getch                                                     lead   5L
+Getch                                                     doc    6L
+_GetchUnix.__init__#import:termios                        lead   2L
+_GetchMacCarbon                                           doc    6L
+_GetchMacCarbon.__init__#expr:Carbon.Evt                  trail  1L
+_GetchMacCarbon.__call__#if:Carbon.Evt.EventAvail(0x0008)[0] == 0 trail  1L
+_GetchMacCarbon.__call__#if:Carbon.Evt.EventAvail(0x0008)[0] == 0/else/assign:(what, msg, when, where, mod) lead   9L

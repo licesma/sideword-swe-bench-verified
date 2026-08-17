@@ -1,0 +1,14 @@
+sideword/1  astropy/coordinates/sites.py  13 records  ~720 tok
+<module>                                                  lead   1L
+<module>                                                  doc    10L
+SiteRegistry                                              doc    8L
+SiteRegistry._lowercase_names_to_locations                lead   1L
+SiteRegistry._names                                       lead   1L
+SiteRegistry.__getitem__                                  doc    13L
+SiteRegistry.__getitem__#if:site_name.lower() not in self._lowercase_names_to_locations/assign:close_names~1 lead   1L
+SiteRegistry.names                                        doc    10L
+SiteRegistry.add_site                                     doc    10L
+SiteRegistry.from_json#for:site in jsondb/assign:location.info.meta trail  1L
+get_builtin_sites                                         doc    4L
+get_downloaded_sites                                      doc    3L
+get_downloaded_sites#if:jsonurl is None                   lead   2L

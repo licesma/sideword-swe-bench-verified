@@ -1,0 +1,20 @@
+sideword/1  astropy/nddata/decorators.py  19 records  ~1870 tok
+<module>                                                  lead  1L
+SUPPORTED_PROPERTIES                                      lead  1L
+support_nddata                                            doc   101L
+support_nddata#if:(returns is not None or keeps is not None) and not repack/else/if:returns is None lead  2L
+support_nddata#assign:attr_arg_map                        lead  1L
+support_nddata.support_nddata_decorator#assign:func_args, func_kwargs lead  1L
+support_nddata.support_nddata_decorator#for:param_name, param in sig.items()/try/except:ValueError lead  4L
+support_nddata.support_nddata_decorator#if:not func_args or func_args[0] != attr_arg_map.get('data', 'data') lead  1L
+support_nddata.support_nddata_decorator.wrapper#if:unpack lead  2L
+support_nddata.support_nddata_decorator.wrapper#if:unpack/for:prop in islice(SUPPORTED_PROPERTIES, 1, None) lead  1L
+support_nddata.support_nddata_decorator.wrapper#if:unpack/for:prop in islice(SUPPORTED_PROPERTIES, 1, None)/try lead  2L
+support_nddata.support_nddata_decorator.wrapper#if:unpack/for:prop in islice(SUPPORTED_PROPERTIES, 1, None)/if:prop == 'meta' and not value lead  1L
+support_nddata.support_nddata_decorator.wrapper#if:unpack/for:prop in islice(SUPPORTED_PROPERTIES, 1, None)/assign:propmatch lead  1L
+support_nddata.support_nddata_decorator.wrapper#if:unpack/for:prop in islice(SUPPORTED_PROPERTIES, 1, None)/if:propmatch in bound_args.arguments lead  2L
+support_nddata.support_nddata_decorator.wrapper#if:unpack/for:prop in islice(SUPPORTED_PROPERTIES, 1, None)/if:propmatch in bound_args.arguments/if:propmatch in func_args or (propmatch in func_kwargs and (bound_args.arguments[propmatch] is not sig[propmatch].default)) lead  13L
+support_nddata.support_nddata_decorator.wrapper#if:unpack/for:prop in islice(SUPPORTED_PROPERTIES, 1, None)/assign:kwargs[propmatch] lead  1L
+support_nddata.support_nddata_decorator.wrapper#if:unpack/assign:data lead  1L
+support_nddata.support_nddata_decorator.wrapper#if:unpack and repack/if:len(returns) > 1 lead  4L
+support_nddata#if:_func is not None                       lead  3L

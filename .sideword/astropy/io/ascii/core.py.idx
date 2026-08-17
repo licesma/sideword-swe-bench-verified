@@ -1,0 +1,146 @@
+sideword/1  astropy/io/ascii/core.py  145 records  ~7770 tok
+<module>                                                  lead   1L
+<module>                                                  doc    8L
+FORMAT_CLASSES                                            lead   1L
+FAST_CLASSES                                              lead   1L
+_check_multidim_table                                     doc    5L
+_check_multidim_table#if:max_ndim is None                 lead   1L
+_check_multidim_table#assign:nd_names                     lead   1L
+CsvWriter.replace_sentinel                                lead   4L
+CsvWriter.temp_out                                        lead   1L
+CsvWriter.writerow                                        doc    4L
+CsvWriter.writerow#if:self.quote_empty                    lead   2L
+CsvWriter.writerows                                       doc    4L
+CsvWriter.writerows#if:self.quote_empty                   lead   2L
+CsvWriter._writerow                                       doc    5L
+CsvWriter._writerow#call:self.temp_out.seek               lead   2L
+CsvWriter._writerow#if:self.csvfile                       lead   3L
+MaskedConstant                                            doc    10L
+MaskedConstant.__hash__                                   doc    1L
+MaskedConstant.__hash__#return                            lead   1L
+MaskedConstant.__copy__                                   doc    1L
+InconsistentTableError                                    doc    6L
+OptionalTableImportError                                  doc    7L
+ParameterError                                            doc    7L
+FastOptionsError                                          doc    4L
+NoType                                                    doc    6L
+StrType                                                   doc    3L
+NumType                                                   doc    3L
+FloatType                                                 doc    3L
+BoolType                                                  doc    3L
+IntType                                                   doc    3L
+AllType                                                   doc    6L
+Column                                                    doc    13L
+Column.type                                               trail  1L
+Column.dtype                                              trail  1L
+BaseInputter                                              doc    4L
+BaseInputter.get_lines                                    doc    22L
+BaseInputter.get_lines#try/except:TypeError/try/expr:table[0] lead   1L
+BaseInputter.get_lines#try/except:TypeError/try/if:len(table) > 1/else/if:newline is None lead   1L
+BaseInputter.process_lines                                doc    9L
+BaseSplitter                                              doc    18L
+BaseSplitter.process_line                                 doc    2L
+BaseSplitter.process_val                                  doc    1L
+DefaultSplitter                                           doc    12L
+DefaultSplitter.process_line                              doc    3L
+DefaultSplitter.process_val                               doc    1L
+DefaultSplitter.__call__                                  doc    14L
+_replace_tab_with_space                                   doc    16L
+_get_line_index                                           doc    3L
+BaseHeader                                                doc    3L
+BaseHeader.update_meta                                    doc    5L
+BaseHeader.get_cols                                       doc    11L
+BaseHeader.get_cols#if:start_line is None/try             lead   2L
+BaseHeader.get_cols#if:start_line is None/else/for:i, line in enumerate(self.process_lines(lines))/else trail  1L
+BaseHeader.process_lines                                  doc    1L
+BaseHeader.process_lines#for:line in lines                lead   1L
+BaseHeader.colnames                                       doc    1L
+BaseHeader.remove_columns                                 doc    8L
+BaseHeader.rename_column                                  doc    10L
+BaseHeader.rename_column#if:isinstance(col, Column)       lead   2L
+BaseHeader.check_column_names                             doc    17L
+BaseHeader.check_column_names#if:strict_names/assign:bads lead   1L
+BaseHeader.check_column_names#if:guessing and len(self.colnames) <= 1 and self.__class__.__name__ != 'EcsvHeader' lead   2L
+BaseData                                                  doc    3L
+BaseData.__init__#assign:self.fill_values                 lead   4L
+BaseData.process_lines                                    doc    14L
+BaseData.get_data_lines                                   doc    2L
+BaseData.get_data_lines#if:start_line is not None or end_line is not None/else trail  1L
+BaseData.get_str_vals                                     doc    2L
+BaseData.masks                                            doc    6L
+BaseData._set_fill_values                                 doc    7L
+BaseData._set_fill_values#if:self.fill_values/for:col in cols lead   2L
+BaseData._set_fill_values#if:self.fill_values/with:suppress(TypeError) lead   1L
+BaseData._set_fill_values#if:self.fill_values/assign:colnames lead   2L
+BaseData._set_fill_values#if:self.fill_values/for:replacement in reversed(self.fill_values) lead   3L
+BaseData._set_masks                                       doc    1L
+BaseData._replace_vals                                    doc    1L
+BaseData.str_vals                                         doc    11L
+BaseData.write                                            doc    7L
+BaseData._set_col_formats                                 doc    1L
+convert_numpy                                             doc    26L
+convert_numpy#assign:type_name                            lead   1L
+convert_numpy.bool_converter                              doc    4L
+convert_numpy.bool_converter#if:len(vals) > 10000         lead   1L
+BaseOutputter                                             doc    3L
+BaseOutputter.converters                                  lead   2L
+BaseOutputter._validate_and_copy#decorator:staticmethod   lead   1L
+BaseOutputter._validate_and_copy                          doc    3L
+BaseOutputter._validate_and_copy#try~1                    lead   2L
+BaseOutputter._validate_and_copy#try~1/assert:type(converters) is type lead   1L
+BaseOutputter._convert_vals#for:col in cols/assign:last_err lead   4L
+BaseOutputter._convert_vals#for:col in cols/while:not hasattr(col, 'data')/if:not col.converters lead   2L
+BaseOutputter._convert_vals#for:col in cols/while:not hasattr(col, 'data')/try/except:OverflowError/call:warnings.warn lead   3L
+_deduplicate_names                                        doc    5L
+_deduplicate_names#for:name in names/while:name in existing_names/assign:name lead   1L
+TableOutputter                                            doc    3L
+TableOutputter.__call__#call:self._convert_vals           lead   2L
+_apply_include_exclude_names                              doc    18L
+_apply_include_exclude_names.rename_columns#assign:xxxs   lead   3L
+BaseReader.max_ndim                                       lead   2L
+BaseReader.__init__#assign:self.data.header               lead   3L
+BaseReader.meta                                           lead   3L
+BaseReader._check_multidim_table                          doc    16L
+BaseReader.read                                           doc    23L
+BaseReader.read#with:suppress(TypeError)                  lead   3L
+BaseReader.read#with:suppress(TypeError)/if:os.linesep not in table + '' lead   1L
+BaseReader.read#if:self.header.splitter.delimiter == '\n' lead   2L
+BaseReader.lines                                          lead   1L
+BaseReader.read#call:self.data.get_data_lines             lead   1L
+BaseReader.read#call:self.header.update_meta              lead   1L
+BaseReader.read#call:self.header.get_cols                 lead   1L
+BaseReader.read#call:self.header.check_column_names       lead   1L
+BaseReader.read#for:i, str_vals in enumerate(self.data.get_str_vals())/if:len(str_vals) != n_cols/if:str_vals is None lead   1L
+BaseReader.read#for:i, str_vals in enumerate(self.data.get_str_vals())/if:len(str_vals) != n_cols/if:len(str_vals) != n_cols lead   1L
+BaseReader.inconsistent_handler                           doc    24L
+BaseReader.inconsistent_handler#return                    lead   1L
+BaseReader.comment_lines                                  doc    1L
+BaseReader.update_table_data                              doc    17L
+BaseReader.write                                          doc    14L
+BaseReader.write#assign:self.header.cols~1                lead   1L
+BaseReader.write#call:_apply_include_exclude_names        lead   3L
+BaseReader.write#assign:table                             lead   3L
+BaseReader.write#call:self._check_multidim_table          lead   2L
+BaseReader.write#assign:new_cols                          lead   1L
+BaseReader.write#assign:self.header.cols~2                lead   1L
+BaseReader.write#assign:lines                             lead   1L
+ContinuationLinesInputter                                 doc    9L
+ContinuationLinesInputter.no_continue                     lead   3L
+WhitespaceSplitter.process_line                           doc    1L
+_get_reader                                               doc    4L
+_get_reader#if:issubclass(Reader, FastBasic)              trail  1L
+_get_reader#if:'fast_reader' in kwargs                    lead   2L
+_get_reader#if:'fast_reader' in kwargs/if:kwargs['fast_reader']['enable'] == 'force'/else/del:kwargs['fast_reader'] trail  1L
+_get_reader#try                                           lead   2L
+_get_reader#try/except:TypeError                          trail  1L
+_get_reader#if:'delimiter' in kwargs                      lead   2L
+_get_reader#if:'header_start' in kwargs/if:reader.header.start_line is not None/if:('data_start' not in kwargs) and (default_header_length is not None) and reader._format_name not in ['fixed_width_two_line', 'commented_header'] lead   3L
+_get_reader#if:'header_start' in kwargs/if:reader.header.start_line is not None/elif:kwargs['header_start'] is not None/raise:ValueError lead   1L
+_get_reader#if:'strict_names' in kwargs                   lead   4L
+_get_writer                                               doc    3L
+_get_writer#if:'fill_values' in kwargs and kwargs['fill_values'] is None lead   4L
+_get_writer#if:issubclass(Writer, FastBasic)              trail  1L
+_get_writer#if:issubclass(Writer, FastBasic)/elif:fast_writer and f'fast_{Writer._format_name}' in FAST_CLASSES/assign:kwargs['fast_writer'] lead   1L
+_get_writer#if:'strip_whitespace' in kwargs/if:kwargs['strip_whitespace']/assign:writer.data.splitter.process_val lead   3L
+_get_writer#if:'fill_values' in kwargs/with:suppress(TypeError, IndexError) lead   1L
+_get_writer#if:'fill_values' in kwargs/with:suppress(TypeError, IndexError)/expr:kwargs['fill_values'][1] + '' lead   2L

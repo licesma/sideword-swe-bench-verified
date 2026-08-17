@@ -1,24 +1,15 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module handles the conversion of various VOTABLE datatypes
-to/from TABLEDATA_ and BINARY_ formats.
-"""
 
 
-# STDLIB
 import re
 import sys
 from struct import unpack as _struct_unpack
 from struct import pack as _struct_pack
 
-# THIRD-PARTY
 import numpy as np
 from numpy import ma
 
-# ASTROPY
 from astropy.utils.xml.writer import xml_escape_cdata
 
-# LOCAL
 from .exceptions import (vo_raise, vo_warn, warn_or_raise, W01,
     W30, W31, W39, W46, W47, W49, W51, W55, E01, E02, E03, E04,
     E05, E06, E24)
@@ -58,13 +49,6 @@ else:
 
 
 def _make_masked_array(data, mask):
-    """
-    Masked arrays of zero length that also have a mask of zero length
-    cause problems in Numpy (at least in 1.6.2).  This function
-    creates a masked array from data and a mask, unless it is zero
-    length.
-    """
-    # np.ma doesn't like setting mask to []
     if len(data):
         return ma.array(
             np.array(data),
@@ -74,23 +58,6 @@ def _make_masked_array(data, mask):
 
 
 def bitarray_to_bool(data, length):
-    """
-    Converts a bit array (a string of bits in a bytes object) to a
-    boolean Numpy array.
-
-    Parameters
-    ----------
-    data : bytes
-        The bit array.  The most significant byte is read first.
-
-    length : int
-        The number of bits to read.  The least significant bits in the
-        data bytes beyond length will be ignored.
-
-    Returns
-    -------
-    array : numpy bool array
-    """
     results = []
     for byte in data:
         for bit_no in range(7, -1, -1):
@@ -106,21 +73,6 @@ def bitarray_to_bool(data, length):
 
 
 def bool_to_bitarray(value):
-    """
-    Converts a numpy boolean array to a bit array (a string of bits in
-    a bytes object).
-
-    Parameters
-    ----------
-    value : numpy bool array
-
-    Returns
-    -------
-    bit_array : bytes
-        The first value in the input array will be the most
-        significant bit in the result.  The length will be `floor((N +
-        7) / 8)` where `N` is the length of `value`.
-    """
     value = value.flat
     bit_no = 7
     byte = 0
@@ -141,24 +93,6 @@ def bool_to_bitarray(value):
 
 
 class Converter:
-    """
-    The base class for all converters.  Each subclass handles
-    converting a specific VOTABLE data type to/from the TABLEDATA_ and
-    BINARY_ on-disk representations.
-
-    Parameters
-    ----------
-    field : `~astropy.io.votable.tree.Field`
-        object describing the datatype
-
-    config : dict
-        The parser configuration dictionary
-
-    pos : tuple
-        The position in the XML file where the FIELD object was
-        found.  Used for error messages.
-
-    """
 
     def __init__(self, field, config=None, pos=None):
         pass
@@ -172,127 +106,29 @@ class Converter:
         return struct_pack(">I", int(length))
 
     def supports_empty_values(self, config):
-        """
-        Returns True when the field can be completely empty.
-        """
         return config.get('version_1_3_or_later')
 
     def parse(self, value, config=None, pos=None):
-        """
-        Convert the string *value* from the TABLEDATA_ format into an
-        object with the correct native in-memory datatype and mask flag.
-
-        Parameters
-        ----------
-        value : str
-            value in TABLEDATA format
-
-        Returns
-        -------
-        native : tuple
-            A two-element tuple of: value, mask.
-            The value as a Numpy array or scalar, and *mask* is True
-            if the value is missing.
-        """
         raise NotImplementedError(
             "This datatype must implement a 'parse' method.")
 
     def parse_scalar(self, value, config=None, pos=None):
-        """
-        Parse a single scalar of the underlying type of the converter.
-        For non-array converters, this is equivalent to parse.  For
-        array converters, this is used to parse a single
-        element of the array.
-
-        Parameters
-        ----------
-        value : str
-            value in TABLEDATA format
-
-        Returns
-        -------
-        native : (2,) tuple
-            (value, mask)
-            The value as a Numpy array or scalar, and *mask* is True
-            if the value is missing.
-        """
         return self.parse(value, config, pos)
 
     def output(self, value, mask):
-        """
-        Convert the object *value* (in the native in-memory datatype)
-        to a unicode string suitable for serializing in the TABLEDATA_
-        format.
-
-        Parameters
-        ----------
-        value
-            The value, the native type corresponding to this converter
-
-        mask : bool
-            If `True`, will return the string representation of a
-            masked value.
-
-        Returns
-        -------
-        tabledata_repr : unicode
-        """
         raise NotImplementedError(
             "This datatype must implement a 'output' method.")
 
     def binparse(self, read):
-        """
-        Reads some number of bytes from the BINARY_ format
-        representation by calling the function *read*, and returns the
-        native in-memory object representation for the datatype
-        handled by *self*.
-
-        Parameters
-        ----------
-        read : function
-            A function that given a number of bytes, returns a byte
-            string.
-
-        Returns
-        -------
-        native : (2,) tuple
-            (value, mask). The value as a Numpy array or scalar, and *mask* is
-            True if the value is missing.
-        """
         raise NotImplementedError(
             "This datatype must implement a 'binparse' method.")
 
     def binoutput(self, value, mask):
-        """
-        Convert the object *value* in the native in-memory datatype to
-        a string of bytes suitable for serialization in the BINARY_
-        format.
-
-        Parameters
-        ----------
-        value
-            The value, the native type corresponding to this converter
-
-        mask : bool
-            If `True`, will return the string representation of a
-            masked value.
-
-        Returns
-        -------
-        bytes : bytes
-            The binary representation of the value, suitable for
-            serialization in the BINARY_ format.
-        """
         raise NotImplementedError(
             "This datatype must implement a 'binoutput' method.")
 
 
 class Char(Converter):
-    """
-    Handles the char datatype. (7-bit unsigned characters)
-
-    Missing values are not handled for string or unicode types.
-    """
     default = _empty_bytes
 
     def __init__(self, field, config=None, pos=None):
@@ -331,7 +167,6 @@ class Char(Converter):
         if self.arraysize != '*' and len(value) > self.arraysize:
             vo_warn(W46, ('char', self.arraysize), config, pos)
 
-        # Warn about non-ascii characters if warnings are enabled.
         try:
             value.encode('ascii')
         except UnicodeEncodeError:
@@ -342,20 +177,15 @@ class Char(Converter):
         if mask:
             return ''
 
-        # The output methods for Char assume that value is either str or bytes.
-        # This method needs to return a str, but needs to warn if the str contains
-        # non-ASCII characters.
         try:
             if isinstance(value, str):
                 value.encode('ascii')
             else:
-                # Check for non-ASCII chars in the bytes object.
                 value = value.decode('ascii')
         except (ValueError, UnicodeEncodeError):
             warn_or_raise(E24, UnicodeEncodeError, (value, self.field_name))
         finally:
             if isinstance(value, bytes):
-                # Convert the bytes to str regardless of non-ASCII chars.
                 value = value.decode('utf-8')
 
         return xml_escape_cdata(value)
@@ -394,11 +224,6 @@ class Char(Converter):
 
 
 class UnicodeChar(Converter):
-    """
-    Handles the unicodeChar data type. UTF-16-BE.
-
-    Missing values are not handled for string or unicode types.
-    """
     default = ''
 
     def __init__(self, field, config=None, pos=None):
@@ -458,9 +283,6 @@ class UnicodeChar(Converter):
 
 
 class Array(Converter):
-    """
-    Handles both fixed and variable-lengths arrays.
-    """
 
     def __init__(self, field, config=None, pos=None):
         if config is None:
@@ -486,9 +308,6 @@ class Array(Converter):
 
 
 class VarArray(Array):
-    """
-    Handles variable lengths arrays (i.e. where *arraysize* is '*').
-    """
     format = 'O'
 
     def __init__(self, field, base, arraysize, config=None, pos=None):
@@ -528,10 +347,6 @@ class VarArray(Array):
 
 
 class ArrayVarArray(VarArray):
-    """
-    Handles an array of variable-length arrays, i.e. where *arraysize*
-    ends in '*'.
-    """
 
     def parse(self, value, config=None, pos=None):
         if value.strip() == '':
@@ -553,9 +368,6 @@ class ArrayVarArray(VarArray):
 
 
 class ScalarVarArray(VarArray):
-    """
-    Handles a variable-length array of numeric scalars.
-    """
 
     def parse(self, value, config=None, pos=None):
         if value.strip() == '':
@@ -575,9 +387,6 @@ class ScalarVarArray(VarArray):
 
 
 class NumericArray(Array):
-    """
-    Handles a fixed-length array of numeric scalars.
-    """
     vararray_type = ArrayVarArray
 
     def __init__(self, field, base, arraysize, config=None, pos=None):
@@ -637,7 +446,7 @@ class NumericArray(Array):
         mask = np.asarray(mask)
         if mask.size <= 1:
             func = np.broadcast
-        else:  # When mask is already array but value is scalar, this prevents broadcast
+        else:
             func = zip
         return ' '.join(base_output(x, m) for x, m in
                         func(value.flat, mask.flat))
@@ -655,9 +464,6 @@ class NumericArray(Array):
 
 
 class Numeric(Converter):
-    """
-    The base class for all numeric data types.
-    """
     array_type = NumericArray
     vararray_type = ScalarVarArray
     null = None
@@ -684,9 +490,6 @@ class Numeric(Converter):
 
 
 class FloatingPoint(Numeric):
-    """
-    The base class for floating-point datatypes.
-    """
     default = np.nan
 
     def __init__(self, field, config=None, pos=None):
@@ -748,8 +551,6 @@ class FloatingPoint(Numeric):
             f = float(value)
             return f, self.is_null(f)
         except ValueError:
-            # IRSA VOTables use the word 'null' to specify empty values,
-            # but this is not defined in the VOTable spec.
             if value.strip() != '':
                 vo_warn(W30, value, config, pos)
             return self.null, True
@@ -777,7 +578,6 @@ class FloatingPoint(Numeric):
             return '+InF'
         elif np.isneginf(value):
             return '-InF'
-        # Should never raise
         vo_raise(f"Invalid floating point value '{value}'")
 
     def binoutput(self, value, mask):
@@ -795,24 +595,14 @@ class FloatingPoint(Numeric):
 
 
 class Double(FloatingPoint):
-    """
-    Handles the double datatype.  Double-precision IEEE
-    floating-point.
-    """
     format = 'f8'
 
 
 class Float(FloatingPoint):
-    """
-    Handles the float datatype.  Single-precision IEEE floating-point.
-    """
     format = 'f4'
 
 
 class Integer(Numeric):
-    """
-    The base class for all the integral datatypes.
-    """
     default = 0
 
     def __init__(self, field, config=None, pos=None):
@@ -886,45 +676,30 @@ class Integer(Numeric):
 
 
 class UnsignedByte(Integer):
-    """
-    Handles the unsignedByte datatype.  Unsigned 8-bit integer.
-    """
     format = 'u1'
     val_range = (0, 255)
     bit_size = '8-bit unsigned'
 
 
 class Short(Integer):
-    """
-    Handles the short datatype.  Signed 16-bit integer.
-    """
     format = 'i2'
     val_range = (-32768, 32767)
     bit_size = '16-bit'
 
 
 class Int(Integer):
-    """
-    Handles the int datatype.  Signed 32-bit integer.
-    """
     format = 'i4'
     val_range = (-2147483648, 2147483647)
     bit_size = '32-bit'
 
 
 class Long(Integer):
-    """
-    Handles the long datatype.  Signed 64-bit integer.
-    """
     format = 'i8'
     val_range = (-9223372036854775808, 9223372036854775807)
     bit_size = '64-bit'
 
 
 class ComplexArrayVarArray(VarArray):
-    """
-    Handles an array of variable-length arrays of complex numbers.
-    """
 
     def parse(self, value, config=None, pos=None):
         if value.strip() == '':
@@ -946,9 +721,6 @@ class ComplexArrayVarArray(VarArray):
 
 
 class ComplexVarArray(VarArray):
-    """
-    Handles a variable-length array of complex numbers.
-    """
 
     def parse(self, value, config=None, pos=None):
         if value.strip() == '':
@@ -969,9 +741,6 @@ class ComplexVarArray(VarArray):
 
 
 class ComplexArray(NumericArray):
-    """
-    Handles a fixed-size array of complex numbers.
-    """
     vararray_type = ComplexArrayVarArray
 
     def __init__(self, field, base, arraysize, config=None, pos=None):
@@ -1003,9 +772,6 @@ class ComplexArray(NumericArray):
 
 
 class Complex(FloatingPoint, Array):
-    """
-    The base class for complex numbers.
-    """
     array_type = ComplexArray
     vararray_type = ComplexVarArray
     default = np.nan
@@ -1047,25 +813,14 @@ class Complex(FloatingPoint, Array):
 
 
 class FloatComplex(Complex):
-    """
-    Handle floatComplex datatype.  Pair of single-precision IEEE
-    floating-point numbers.
-    """
     format = 'c8'
 
 
 class DoubleComplex(Complex):
-    """
-    Handle doubleComplex datatype.  Pair of double-precision IEEE
-    floating-point numbers.
-    """
     format = 'c16'
 
 
 class BitArray(NumericArray):
-    """
-    Handles an array of bits.
-    """
     vararray_type = ArrayVarArray
 
     def __init__(self, field, base, arraysize, config=None, pos=None):
@@ -1105,9 +860,6 @@ class BitArray(NumericArray):
 
 
 class Bit(Converter):
-    """
-    Handles the bit datatype.
-    """
     format = 'b1'
     array_type = BitArray
     vararray_type = ScalarVarArray
@@ -1152,9 +904,6 @@ class Bit(Converter):
 
 
 class BooleanArray(NumericArray):
-    """
-    Handles an array of boolean values.
-    """
     vararray_type = ArrayVarArray
 
     def binparse(self, read):
@@ -1182,9 +931,6 @@ class BooleanArray(NumericArray):
 
 
 class Boolean(Converter):
-    """
-    Handles the boolean datatype.
-    """
     format = 'b1'
     array_type = BooleanArray
     vararray_type = ScalarVarArray
@@ -1265,23 +1011,6 @@ converter_mapping = {
 
 
 def get_converter(field, config=None, pos=None):
-    """
-    Get an appropriate converter instance for a given field.
-
-    Parameters
-    ----------
-    field : astropy.io.votable.tree.Field
-
-    config : dict, optional
-        Parser configuration dictionary
-
-    pos : tuple
-        Position in the input XML file.  Used for error messages.
-
-    Returns
-    -------
-    converter : astropy.io.votable.converters.Converter
-    """
     if config is None:
         config = {}
 
@@ -1293,8 +1022,6 @@ def get_converter(field, config=None, pos=None):
 
     arraysize = field.arraysize
 
-    # With numeric datatypes, special things need to happen for
-    # arrays.
     if (field.datatype not in ('char', 'unicodeChar') and
         arraysize is not None):
         if arraysize[-1] == '*':
@@ -1360,22 +1087,6 @@ def _all_matching_dtype(column):
 
 
 def numpy_to_votable_dtype(dtype, shape):
-    """
-    Converts a numpy dtype and shape to a dictionary of attributes for
-    a VOTable FIELD element and correspond to that type.
-
-    Parameters
-    ----------
-    dtype : Numpy dtype instance
-
-    shape : tuple
-
-    Returns
-    -------
-    attributes : dict
-        A dict containing 'datatype' and 'arraysize' keys that can be
-        set on a VOTable FIELD element.
-    """
     if dtype.num not in numpy_dtype_to_field_mapping:
         raise TypeError(
             f"{dtype!r} can not be represented in VOTable")
@@ -1396,40 +1107,6 @@ def numpy_to_votable_dtype(dtype, shape):
 
 
 def table_column_to_votable_datatype(column):
-    """
-    Given a `astropy.table.Column` instance, returns the attributes
-    necessary to create a VOTable FIELD element that corresponds to
-    the type of the column.
-
-    This necessarily must perform some heuristics to determine the
-    type of variable length arrays fields, since they are not directly
-    supported by Numpy.
-
-    If the column has dtype of "object", it performs the following
-    tests:
-
-       - If all elements are byte or unicode strings, it creates a
-         variable-length byte or unicode field, respectively.
-
-       - If all elements are numpy arrays of the same dtype and with a
-         consistent shape in all but the first dimension, it creates a
-         variable length array of fixed sized arrays.  If the dtypes
-         match, but the shapes do not, a variable length array is
-         created.
-
-    If the dtype of the input is not understood, it sets the data type
-    to the most inclusive: a variable length unicodeChar array.
-
-    Parameters
-    ----------
-    column : `astropy.table.Column` instance
-
-    Returns
-    -------
-    attributes : dict
-        A dict containing 'datatype' and 'arraysize' keys that can be
-        set on a VOTable FIELD element.
-    """
     votable_string_dtype = None
     if column.info.meta is not None:
         votable_string_dtype = column.info.meta.get('_votable_string_dtype')
@@ -1446,11 +1123,8 @@ def table_column_to_votable_datatype(column):
                     result['arraysize'] += '*'
                 return result
 
-        # All bets are off, do the most generic thing
         return {'datatype': 'unicodeChar', 'arraysize': '*'}
 
-    # For fixed size string columns, datatype here will be unicodeChar,
-    # but honor the original FIELD datatype if present.
     result = numpy_to_votable_dtype(column.dtype, column.shape[1:])
     if result['datatype'] == 'unicodeChar' and votable_string_dtype == 'char':
         result['datatype'] = 'char'

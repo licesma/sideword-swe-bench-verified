@@ -1,0 +1,8 @@
+sideword/1  astropy/io/misc/asdf/tags/table/table.py  7 records  ~400 tok
+<module>#import:numpy                 lead  1L
+TableType                             doc   8L
+TableType.from_tree#assign:meta       lead  1L
+TableType.from_tree#if:cls._compat    lead  2L
+TableType.to_tree#if:not cls._compat  lead  2L
+AstropyTableType                      doc   7L
+AsdfTableType                         doc   6L

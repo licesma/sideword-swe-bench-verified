@@ -1,0 +1,5 @@
+sideword/1  astropy/wcs/__init__.py  4 records  ~320 tok
+<module>                                                  lead   1L
+<module>                                                  doc    23L
+<module>#import:.wcs~2/item:InvalidTabularParametersError trail  1L
+get_include                                               doc    3L

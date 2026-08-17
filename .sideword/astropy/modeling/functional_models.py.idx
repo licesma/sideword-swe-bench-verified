@@ -1,0 +1,163 @@
+sideword/1  astropy/modeling/functional_models.py  162 records  ~12540 tok
+<module>                                                  lead   1L
+<module>                                                  doc    1L
+GAUSSIAN_SIGMA_TO_FWHM                                    lead   3L
+Gaussian1D.stddev                                         lead   2L
+Gaussian1D.fwhm                                           doc    1L
+Gaussian1D.evaluate                                       doc    3L
+Gaussian1D.fit_deriv                                      doc    3L
+Gaussian2D                                                doc    84L
+Gaussian2D.__init__#if:cov_matrix is None/else/assign:cov_matrix lead   1L
+Gaussian2D.__init__#call:kwargs.setdefault                lead   4L
+Gaussian2D.x_fwhm                                         doc    1L
+Gaussian2D.y_fwhm                                         doc    1L
+Gaussian2D.evaluate                                       doc    1L
+Gaussian2D.fit_deriv                                      doc    1L
+Gaussian2D._parameter_units_for_data_units#if:inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]] lead   3L
+Shift                                                     doc    8L
+Shift.inverse                                             doc    1L
+Shift.evaluate                                            doc    1L
+Shift.sum_of_implicit_terms                               doc    1L
+Shift.fit_deriv                                           doc    1L
+Scale                                                     doc    15L
+Scale.inverse                                             doc    1L
+Scale.evaluate                                            doc    1L
+Scale.fit_deriv                                           doc    1L
+Multiply                                                  doc    8L
+Multiply.inverse                                          doc    1L
+Multiply.evaluate                                         doc    1L
+Multiply.fit_deriv                                        doc    1L
+RedshiftScaleFactor                                       doc    14L
+RedshiftScaleFactor.evaluate                              doc    1L
+RedshiftScaleFactor.fit_deriv                             doc    1L
+RedshiftScaleFactor.inverse                               doc    1L
+Sersic1D                                                  doc    62L
+Sersic1D.evaluate                                         doc    1L
+_Trigonometric1D                                          doc    12L
+Sine1D                                                    doc    44L
+Sine1D.evaluate                                           doc    1L
+Sine1D.evaluate#assign:argument                           lead   5L
+Sine1D.fit_deriv                                          doc    1L
+Sine1D.inverse                                            doc    1L
+Cosine1D                                                  doc    44L
+Cosine1D.evaluate                                         doc    1L
+Cosine1D.evaluate#assign:argument                         lead   5L
+Cosine1D.fit_deriv                                        doc    1L
+Cosine1D.inverse                                          doc    1L
+Tangent1D                                                 doc    53L
+Tangent1D.evaluate                                        doc    1L
+Tangent1D.evaluate#assign:argument                        lead   5L
+Tangent1D.fit_deriv                                       doc    1L
+Tangent1D.inverse                                         doc    1L
+Tangent1D.bounding_box                                    doc    4L
+_InverseTrigonometric1D                                   doc    3L
+ArcSine1D                                                 doc    51L
+ArcSine1D.evaluate                                        doc    1L
+ArcSine1D.evaluate#param:x                                post   5L
+ArcSine1D.fit_deriv                                       doc    1L
+ArcSine1D.bounding_box                                    doc    4L
+ArcSine1D.inverse                                         doc    1L
+ArcCosine1D                                               doc    51L
+ArcCosine1D.evaluate                                      doc    1L
+ArcCosine1D.evaluate#param:x                              post   5L
+ArcCosine1D.fit_deriv                                     doc    1L
+ArcCosine1D.bounding_box                                  doc    4L
+ArcCosine1D.inverse                                       doc    1L
+ArcTangent1D                                              doc    45L
+ArcTangent1D.evaluate                                     doc    1L
+ArcTangent1D.evaluate#param:x                             post   5L
+ArcTangent1D.fit_deriv                                    doc    1L
+ArcTangent1D.inverse                                      doc    1L
+Linear1D                                                  doc    21L
+Linear1D.evaluate                                         doc    1L
+Linear1D.fit_deriv                                        doc    1L
+Planar2D                                                  doc    20L
+Planar2D.evaluate                                         doc    1L
+Planar2D.fit_deriv                                        doc    1L
+Lorentz1D                                                 doc    51L
+Lorentz1D.evaluate                                        doc    1L
+Lorentz1D.fit_deriv                                       doc    1L
+Lorentz1D.bounding_box                                    doc    12L
+Voigt1D                                                   doc    49L
+Voigt1D._wrap_wofz                                        doc    2L
+Voigt1D.evaluate                                          doc    1L
+Voigt1D.evaluate#return                                   lead   2L
+Voigt1D.fit_deriv                                         doc    1L
+Voigt1D.fit_deriv#assign:w                                lead   1L
+Voigt1D.fit_deriv#assign:dwdz                             lead   1L
+Voigt1D._hum2zpf16c                                       doc    10L
+Voigt1D._hum2zpf16c#assign:AA                             lead   1L
+Voigt1D._hum2zpf16c#assign:AA/arg:[+46236.3358828121, -147726.58393079657j, -206562.80451354137, 281369.1590631087j, +183092.74968253175, -184787.96830696272j, -66155.39578477248, 57778.05827983565j, +11682.770904216826, -9442.402767960672j, -1052.8438624933142, 814.0996198624186j, +45.94499030751872, -34.59751573708725j, -0.7616559377907136, 0.5641895835476449j]/item:-0.7616559377907136 trail  1L
+Voigt1D._hum2zpf16c#if:np.any(z.imag < s)/assign:mask     trail  1L
+Voigt1D._hum2zpf16c#if:np.any(z.imag < s)/assign:Z        lead   1L
+Const1D                                                   doc    39L
+Const1D.evaluate                                          doc    1L
+Const1D.evaluate#if:amplitude.size == 1/assign:x          lead   1L
+Const1D.evaluate#if:amplitude.size == 1/else/assign:x     lead   2L
+Const1D.fit_deriv                                         doc    1L
+Const2D                                                   doc    18L
+Const2D.evaluate                                          doc    1L
+Const2D.evaluate#if:amplitude.size == 1/assign:x          lead   1L
+Const2D.evaluate#if:amplitude.size == 1/else/assign:x     lead   2L
+Ellipse2D                                                 doc    69L
+Ellipse2D.evaluate                                        doc    1L
+Ellipse2D.bounding_box                                    doc    5L
+Ellipse2D._parameter_units_for_data_units#if:inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]] lead   3L
+Disk2D                                                    doc    31L
+Disk2D.evaluate                                           doc    1L
+Disk2D.bounding_box                                       doc    5L
+Disk2D._parameter_units_for_data_units#if:inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]] lead   3L
+Ring2D                                                    doc    37L
+Ring2D.evaluate                                           doc    1L
+Ring2D.bounding_box                                       doc    5L
+Ring2D._parameter_units_for_data_units#if:inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]] lead   3L
+Box1D                                                     doc    51L
+Box1D.evaluate                                            doc    1L
+Box1D.bounding_box                                        doc    5L
+Box2D                                                     doc    35L
+Box2D.evaluate                                            doc    1L
+Box2D.bounding_box                                        doc    5L
+Trapezoid1D                                               doc    40L
+Trapezoid1D.evaluate                                      doc    1L
+Trapezoid1D.evaluate#assign:x2                            lead   2L
+Trapezoid1D.evaluate#assign:range_a                       lead   1L
+Trapezoid1D.bounding_box                                  doc    5L
+TrapezoidDisk2D                                           doc    20L
+TrapezoidDisk2D.evaluate                                  doc    1L
+TrapezoidDisk2D.bounding_box                              doc    5L
+TrapezoidDisk2D._parameter_units_for_data_units#if:inputs_unit['x'] != inputs_unit['y'] lead   3L
+RickerWavelet1D                                           doc    53L
+RickerWavelet1D.evaluate                                  doc    1L
+RickerWavelet1D.bounding_box                              doc    9L
+RickerWavelet2D                                           doc    35L
+RickerWavelet2D.evaluate                                  doc    1L
+RickerWavelet2D._parameter_units_for_data_units#if:inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]] lead   3L
+AiryDisk2D                                                doc    43L
+AiryDisk2D.evaluate                                       doc    1L
+AiryDisk2D.evaluate#if:isinstance(r, Quantity)/assign:r   lead   1L
+AiryDisk2D.evaluate#assign:z~1                            lead   2L
+AiryDisk2D.evaluate#if:isinstance(amplitude, Quantity)/assign:z lead   1L
+AiryDisk2D._parameter_units_for_data_units#if:inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]] lead   3L
+Moffat1D                                                  doc    48L
+Moffat1D.fwhm                                             doc    6L
+Moffat1D.evaluate                                         doc    1L
+Moffat1D.fit_deriv                                        doc    1L
+Moffat2D                                                  doc    29L
+Moffat2D.fwhm                                             doc    6L
+Moffat2D.evaluate                                         doc    1L
+Moffat2D.fit_deriv                                        doc    1L
+Moffat2D._parameter_units_for_data_units#if:inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]] lead   3L
+Sersic2D                                                  doc    75L
+Sersic2D.evaluate                                         doc    1L
+Sersic2D._parameter_units_for_data_units#if:inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]] lead   3L
+KingProjectedAnalytic1D                                   doc    58L
+KingProjectedAnalytic1D.concentration                     doc    1L
+KingProjectedAnalytic1D.evaluate                          doc    3L
+KingProjectedAnalytic1D.evaluate#assign:bounds            lead   1L
+KingProjectedAnalytic1D.fit_deriv                         doc    3L
+KingProjectedAnalytic1D.fit_deriv#assign:bounds           lead   1L
+KingProjectedAnalytic1D.bounding_box                      doc    7L
+Logarithmic1D                                             doc    12L
+Exponential1D                                             doc    12L
+Exponential1D.fit_deriv                                   doc    1L
+Exponential1D.tau                                         doc    1L

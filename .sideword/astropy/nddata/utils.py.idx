@@ -1,0 +1,33 @@
+sideword/1  astropy/nddata/utils.py  32 records  ~2160 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+NoOverlapError                                            doc    1L
+PartialOverlapError                                       doc    1L
+overlap_slices                                            doc    46L
+overlap_slices#assign:indices_min                         lead   1L
+overlap_slices#assign:slices_large                        lead   1L
+extract_array#if:(extracted_array.shape != shape) and (mode == 'partial') lead   1L
+add_array#if:all(large_shape >= small_shape for (large_shape, small_shape) in zip(array_large.shape, array_small.shape)) lead   1L
+subpixel_indices#assign:fractions                         lead   1L
+Cutout2D.__init__#if:isinstance(position, SkyCoord)/assign:position/arg:position trail  1L
+Cutout2D.__init__#if:isinstance(size, u.Quantity)         lead   1L
+Cutout2D.__init__#for:axis, side in enumerate(size)       lead   2L
+Cutout2D.__init__#for:axis, side in enumerate(size)/if:not isinstance(side, u.Quantity)/assign:shape[axis]/arg:np.round(size[axis])/arg:size[axis] trail  1L
+Cutout2D.__init__#assign:pos_yx                           lead   2L
+Cutout2D.input_position_cutout                            trail  1L
+Cutout2D._origin_original_true                            lead   2L
+Cutout2D.to_original_position                             doc    15L
+Cutout2D.to_cutout_position                               doc    15L
+Cutout2D.plot_on_original                                 doc    23L
+Cutout2D._calc_center                                     doc    6L
+Cutout2D._calc_bbox                                       doc    6L
+Cutout2D._calc_bbox#return                                lead   1L
+Cutout2D.origin_original                                  doc    6L
+Cutout2D.origin_cutout                                    doc    5L
+Cutout2D._round                                           doc    7L
+Cutout2D.position_original                                doc    4L
+Cutout2D.position_cutout                                  doc    4L
+Cutout2D.center_original                                  doc    5L
+Cutout2D.center_cutout                                    doc    5L
+Cutout2D.bbox_original                                    doc    6L
+Cutout2D.bbox_cutout                                      doc    6L

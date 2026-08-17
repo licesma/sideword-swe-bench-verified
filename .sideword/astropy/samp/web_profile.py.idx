@@ -1,0 +1,11 @@
+sideword/1  astropy/samp/web_profile.py  10 records  ~360 tok
+<module>                                                  lead  1L
+WebProfileRequestHandler                                  doc   3L
+WebProfileRequestHandler._send_CORS_header#if:self.headers.get('Origin') is not None/if:method and self.command == "OPTIONS"/call:self.send_header~1 lead  1L
+WebProfileRequestHandler._send_CORS_header#if:self.headers.get('Origin') is not None/if:method and self.command == "OPTIONS"/else/call:self.send_header~1 lead  1L
+WebProfileRequestHandler._serve_cross_domain_xml#if:self.path == "/crossdomain.xml"/assign:response lead  1L
+WebProfileRequestHandler._serve_cross_domain_xml#if:self.path == "/crossdomain.xml"/elif:self.path == "/clientaccesspolicy.xml"/assign:response lead  1L
+WebProfileRequestHandler.do_GET#if:split_path[0] in [f'/translator/{clid}' for clid in self.server.clients]/assign:urlpath lead  1L
+WebProfileXMLRPCServer                                    doc   3L
+WebProfileXMLRPCServer.remove_client#try/except:ValueError/pass lead  3L
+web_profile_text_dialog#if:isinstance(request[0], str)/assign:samp_name lead  1L

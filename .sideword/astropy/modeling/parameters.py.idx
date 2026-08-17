@@ -1,0 +1,51 @@
+sideword/1  astropy/modeling/parameters.py  50 records  ~2570 tok
+<module>                                                  lead   1L
+<module>                                                  doc    6L
+ParameterError                                            doc    1L
+InputParameterError                                       doc    1L
+ParameterDefinitionError                                  doc    1L
+_tofloat                                                  doc    1L
+_tofloat#if:isiterable(value)/try/except:(TypeError, ValueError)/raise:InputParameterError lead   2L
+_tofloat#if:isiterable(value)/elif:isinstance(value, Quantity)/pass lead   1L
+_tofloat#if:isiterable(value)/elif:isinstance(value, np.ndarray)/assign:value lead   1L
+_binary_arithmetic_operation                              lead   1L
+Parameter                                                 doc    68L
+Parameter.__init__#if:isinstance(default, Quantity)       lead   1L
+Parameter._internal_unit                                  lead   4L
+Parameter.__init__#if:bounds is not None                  lead   3L
+Parameter.__getitem__#if:len(value.shape) == 0/assign:value lead   2L
+Parameter.__setitem__#assign:oldvalue                     lead   2L
+Parameter.__setitem__#if:isinstance(key, slice)/else/try/except:IndexError/raise:InputParameterError trail  1L
+Parameter.__repr__#for:cons in self.constraints/if:val not in (None, False, (None, None))/assign:args lead   2L
+Parameter.name                                            doc    1L
+Parameter.default                                         doc    1L
+Parameter.value~1                                         doc    1L
+Parameter.value~1#if:self._getter is None and self._setter is None/else/if:self.internal_unit lead   5L
+Parameter.unit~1                                          doc    7L
+Parameter.internal_unit~1                                 doc    3L
+Parameter.internal_unit~2                                 doc    4L
+Parameter.quantity~1                                      doc    3L
+Parameter.shape~1                                         doc    1L
+Parameter.size                                            doc    1L
+Parameter.std~1                                           doc    1L
+Parameter.fixed~1                                         doc    3L
+Parameter.fixed~2                                         doc    1L
+Parameter.tied~1                                          doc    5L
+Parameter.tied~2                                          doc    1L
+Parameter.bounds~1                                        doc    1L
+Parameter.bounds~2                                        doc    1L
+Parameter.min~1                                           doc    1L
+Parameter.min~2                                           doc    1L
+Parameter.max~1                                           doc    1L
+Parameter.max~2                                           doc    1L
+Parameter.validator                                       doc    11L
+Parameter.validate                                        doc    1L
+Parameter.copy                                            doc    13L
+Parameter.copy#for:key, value in kwargs.items()/if:value is None/if:key in ('min', 'max') lead   2L
+Parameter.model~1                                         doc    1L
+Parameter._raw_value                                      doc    10L
+Parameter._create_value_wrapper                           doc    6L
+Parameter._create_value_wrapper#if:isinstance(wrapper, np.ufunc)/elif:wrapper is None/return lead   1L
+Parameter._create_value_wrapper#if:isinstance(wrapper, np.ufunc)/else/if:nargs == 1/elif:nargs == 2/if:model is not None/assign:model_arg lead   2L
+Parameter.__array__#assign:arr                            lead   1L
+param_repr_oneline                                        doc    4L

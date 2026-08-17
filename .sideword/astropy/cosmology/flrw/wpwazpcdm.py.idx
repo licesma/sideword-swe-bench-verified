@@ -1,0 +1,6 @@
+sideword/1  astropy/cosmology/flrw/wpwazpcdm.py  5 records  ~460 tok
+<module>                             lead   1L
+wpwaCDM.__init__#assign:apiv         lead   2L
+wpwaCDM.w                            doc    21L
+wpwaCDM.de_density_scale             doc    25L
+wpwaCDM.de_density_scale#assign:zp1  trail  1L

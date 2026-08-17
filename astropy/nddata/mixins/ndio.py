@@ -1,5 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-# This module implements the I/O mixin to the NDData class.
 
 
 from astropy.io import registry
@@ -53,7 +51,6 @@ class NDDataRead(registry.UnifiedReadWrite):
 
     def __init__(self, instance, cls):
         super().__init__(instance, cls, 'read', registry=None)
-        # uses default global registry
 
     def __call__(self, *args, **kwargs):
         return self.registry.read(self._cls, *args, **kwargs)
@@ -97,17 +94,11 @@ class NDDataWrite(registry.UnifiedReadWrite):
 
     def __init__(self, instance, cls):
         super().__init__(instance, cls, 'write', registry=None)
-        # uses default global registry
 
     def __call__(self, *args, **kwargs):
         self.registry.write(self._instance, *args, **kwargs)
 
 
 class NDIOMixin:
-    """
-    Mixin class to connect NDData to the astropy input/output registry.
-
-    This mixin adds two methods to its subclasses, ``read`` and ``write``.
-    """
     read = registry.UnifiedReadWriteMethod(NDDataRead)
     write = registry.UnifiedReadWriteMethod(NDDataWrite)

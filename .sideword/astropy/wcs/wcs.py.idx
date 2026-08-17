@@ -1,0 +1,132 @@
+sideword/1  astropy/wcs/wcs.py  131 records  ~12350 tok
+<module>                                                  lead    1L
+<module>#import:copy                                      lead~1  26L
+<module>#import:copy                                      lead~2  1L
+<module>#import:packaging.version                         lead    1L
+<module>#import:astropy~1                                 lead    1L
+<module>#import:.wcsapi.fitswcs                           lead    1L
+<module>#if:_wcs is not None/for:key, val in _wcs.__dict__.items() lead    1L
+_load_tab_bintable                                        lead    1L
+WCSHDO_SIP                                                lead    1L
+SIP_KW                                                    lead    4L
+NoConvergence                                             doc     33L
+FITSFixedWarning                                          doc     4L
+WCS                                                       doc     143L
+WCS._init_kwargs                                          lead    1L
+WCS.__init__#if:header is None/assign:det2im              lead    1L
+WCS.__init__#if:header is None/else/if:isinstance(header, (str, bytes))/elif:not isinstance(header, fits.Header)/try/assign:orig_header lead    1L
+WCS.__init__#if:header is None/else/if:isinstance(header_string, str)~1 lead    2L
+WCS.__init__#if:header is None/else/try~2/except:_wcs.NoWcsKeywordsFoundError/if:colsel is None lead    3L
+WCS.copy                                                  doc     10L
+WCS.deepcopy                                              doc     6L
+WCS.sub#assign:cname_uuid                                 lead    4L
+WCS.sub#assign:copy.wcs                                   lead    1L
+WCS.sub#assign:keep                                       lead    2L
+WCS.sub#assign:copy.wcs.cname~2                           lead    1L
+WCS.sub#if:self.pixel_shape                               lead    1L
+WCS._fix_scamp                                            doc     9L
+WCS._fix_scamp#if:self.wcs is None                        lead    1L
+WCS._fix_scamp#assign:pv~1                                lead    1L
+WCS._fix_scamp#if:self.sip is None                        lead    1L
+WCS._fix_scamp#assign:pv~2                                lead    5L
+WCS._fix_scamp#for:i in set(pv[:, 0])                     lead    1L
+WCS._fix_scamp#for:i in set(pv[:, 0])/assign:js           lead    1L
+WCS._fix_scamp#for:i in set(pv[:, 0])/assign:max_j        lead    1L
+WCS.fix                                                   doc     37L
+WCS.calc_footprint                                        doc     32L
+WCS.calc_footprint#if:axes is not None/else/if:header is None/try/assign:naxis1, naxis2 lead    2L
+WCS._read_det2im_kw                                       doc     4L
+WCS._write_det2im                                         doc     4L
+WCS._read_distortion_kw                                   doc     8L
+WCS._write_distortion_kw                                  doc     4L
+WCS._remove_sip_kw                                        doc     3L
+WCS._remove_sip_kw#for:key in {m.group() for m in map(SIP_KW.match, list(header)) if m is not None} lead    2L
+WCS._read_sip_kw                                          doc     6L
+WCS._read_sip_kw#if:isinstance(header, (str, bytes))/return lead    1L
+WCS._write_sip_kw                                         doc     4L
+WCS._denormalize_sky#if:self.wcs.naxis == 2/if:self.wcs.lng == 0 and self.wcs.lat == 1/elif:self.wcs.lng == 1 and self.wcs.lat == 0/return lead    1L
+WCS._normalize_sky#if:self.wcs.naxis == 2/if:self.wcs.lng == 0 and self.wcs.lat == 1/elif:self.wcs.lng == 1 and self.wcs.lat == 0/return lead    1L
+WCS._array_converter                                      doc     4L
+WCS._all_world2pix#param:detect_divergence                post    201L
+WCS._all_world2pix#assign:pix0                            lead~1  3L
+WCS._all_world2pix#assign:pix0                            lead~2  1L
+WCS._all_world2pix#if:not self.has_distortion             lead    4L
+WCS._all_world2pix#if:not self.has_distortion/return      lead    2L
+WCS._all_world2pix#assign:pix~1                           trail   1L
+WCS._all_world2pix#assign:dpix                            lead    1L
+WCS._all_world2pix#assign:pix~2                           lead    1L
+WCS._all_world2pix#assign:dn                              lead    1L
+WCS._all_world2pix#assign:dnprev                          trail   1L
+WCS._all_world2pix#assign:k                               lead    1L
+WCS._all_world2pix#assign:old_invalid                     lead    1L
+WCS._all_world2pix#if:not adaptive                        lead    3L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter lead    1L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/assign:dpix lead    1L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/assign:dn lead    1L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/if:detect_divergence lead    3L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/if:detect_divergence/if:np.any(divergent)/assign:slowconv lead    1L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/if:detect_divergence/if:np.any(divergent)/if:inddiv.shape[0] > 0/assign:conv lead    2L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/if:detect_divergence/if:np.any(divergent)/if:inddiv.shape[0] > 0/assign:dpixgood lead    1L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/if:detect_divergence/if:np.any(divergent)/if:inddiv.shape[0] > 0/assign:ind, lead    3L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/if:detect_divergence/if:np.any(divergent)/if:inddiv.shape[0] > 0/assign:adaptive lead    1L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/if:detect_divergence/assign:dnprev lead    1L
+WCS._all_world2pix#if:not adaptive/while:np.nanmax(dn) >= tol2 and k < maxiter/assign:pix lead    1L
+WCS._all_world2pix#if:adaptive                            lead    3L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter lead    1L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/assign:dpixnew lead    1L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/assign:dnnew lead    1L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/assign:dnprev[ind] lead    1L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/if:detect_divergence/assign:conv lead    1L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/if:detect_divergence/assign:dpixgood lead    1L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/if:detect_divergence/assign:subind, lead    3L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/if:detect_divergence/else/assign:pix[ind] lead    1L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/if:detect_divergence/else/assign:subind, lead    2L
+WCS._all_world2pix#if:adaptive/while:ind.shape[0] > 0 and k < maxiter/assign:ind lead    1L
+WCS._all_world2pix#assign:invalid                         lead    5L
+WCS._all_world2pix#assign:inddiv,~2                       lead    3L
+WCS._all_world2pix#if:k >= maxiter                        lead    2L
+WCS._all_world2pix#call:np.seterr~2                       lead    1L
+WCS._all_world2pix#if:(ind is not None or inddiv is not None) and not quiet lead    4L
+WCS.proj_plane_pixel_scales                               doc     28L
+WCS.proj_plane_pixel_scales#import:astropy.wcs.utils/item:proj_plane_pixel_scales trail   1L
+WCS.proj_plane_pixel_scales#return                        trail   1L
+WCS.proj_plane_pixel_area                                 doc     41L
+WCS.proj_plane_pixel_area#import:astropy.wcs.utils/item:proj_plane_pixel_area trail   1L
+WCS.proj_plane_pixel_area#assign:unit                     trail   1L
+WCS.to_fits                                               doc     31L
+WCS.to_header                                             doc     73L
+WCS.to_header#assign:precision                            lead    1L
+WCS.to_header#if:self.wcs is not None/if:_WCS_TPD_WARN_LT71 lead    1L
+WCS.to_header#if:not do_sip and self.wcs is not None and any(self.wcs.ctype) and self.sip is not None/assign:header lead    2L
+WCS.to_header#if:display_warning/if:any(self.wcs.ctype) and self.sip is not None lead    2L
+WCS.to_header#if:key is not None                          lead    1L
+WCS._fix_ctype                                            doc     16L
+WCS._fix_ctype#for:i in range(1, self.naxis+1)/assign:kw  lead    1L
+WCS.to_header_string                                      doc     4L
+WCS.footprint_to_file                                     doc     21L
+WCS.__repr__                                              doc     4L
+WCS.get_axis_types                                        doc     58L
+WCS.__reduce__                                            doc     4L
+WCS.dropaxis                                              doc     16L
+WCS.dropaxis#return                                       lead    3L
+WCS.swapaxes                                              doc     18L
+WCS.reorient_celestial_first                              doc     5L
+WCS.slice                                                 doc     22L
+WCS.slice#if:hasattr(view, '__len__') and len(view) > self.wcs.naxis/elif:not hasattr(view, '__len__') trail   1L
+WCS.slice#if:not all(isinstance(x, slice) for x in view)/return lead    3L
+WCS.slice#assign:wcs_new                                  lead    4L
+WCS.slice#for:i, iview in enumerate(view)/if:iview.step is not None and iview.start is None/assign:iview lead    3L
+WCS.slice#for:i, iview in enumerate(view)/if:iview.start is not None/if:iview.step not in (None, 1)/assign:crp lead    3L
+WCS.slice#for:i, iview in enumerate(view)/try/assign:nitems lead    2L
+WCS.__getitem__#return                                    lead    4L
+WCS.__iter__#raise:TypeError                              lead    3L
+WCS.axis_type_names                                       doc     8L
+WCS.celestial                                             doc     3L
+WCS.spectral                                              doc     3L
+WCS.temporal                                              doc     3L
+WCS.has_distortion                                        doc     3L
+WCS.pixel_scale_matrix#try/except:InconsistentAxisTypesError/try~1/with:warnings.catch_warnings() lead    1L
+WCS.footprint_contains                                    doc     15L
+__WCS_unpickle__                                          doc     3L
+find_all_wcs                                              doc     55L
+validate                                                  doc     18L

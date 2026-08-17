@@ -1,0 +1,5 @@
+sideword/1  astropy/io/votable/validator/html.py  4 records  ~65 tok
+<module>                                  lead  1L
+<module>#import:contextlib                lead  1L
+<module>#import:astropy.utils.xml.writer  lead  1L
+<module>#import:astropy.io.votable        lead  1L

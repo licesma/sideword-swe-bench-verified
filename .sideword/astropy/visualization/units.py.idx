@@ -1,0 +1,5 @@
+sideword/1  astropy/visualization/units.py  4 records  ~190 tok
+<module>                                                  lead  1L
+quantity_support#import:astropy.coordinates               lead  5L
+quantity_support.all_issubclass                           lead  2L
+quantity_support.MplQuantityConverter._original_converter lead  2L

@@ -1,0 +1,8 @@
+sideword/1  docs/nddata/examples/cutout2d_tofits.py  7 records  ~180 tok
+<module>#import:astropy.io                         lead  2L
+download_image_save_cutout#assign:filename         lead  1L
+download_image_save_cutout#assign:hdu              lead  1L
+download_image_save_cutout#assign:cutout           lead  1L
+download_image_save_cutout#assign:hdu.data         lead  1L
+download_image_save_cutout#call:hdu.header.update  lead  1L
+download_image_save_cutout#assign:cutout_filename  lead  1L

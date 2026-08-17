@@ -1,0 +1,6 @@
+sideword/1  astropy/samp/constants.py  5 records  ~100 tok
+<module>             lead  1L
+<module>             doc   3L
+SAMP_STATUS_OK       lead  1L
+SAMP_STATUS_WARNING  lead  1L
+SAMP_STATUS_ERROR    lead  1L

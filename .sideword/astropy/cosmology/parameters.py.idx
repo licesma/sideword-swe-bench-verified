@@ -1,0 +1,8 @@
+sideword/1  astropy/cosmology/parameters.py  7 records  ~760 tok
+<module>                       lead  1L
+<module>                       doc   56L
+<module>#import:sys            lead  1L
+<module>#import:.realizations  lead  1L
+__getattr__                    doc   3L
+__getattr__#call:setattr       lead  1L
+__dir__                        doc   1L

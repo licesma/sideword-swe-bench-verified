@@ -1,0 +1,232 @@
+sideword/1  astropy/time/core.py  231 records  ~15410 tok
+<module>                                                  lead    1L
+<module>                                                  doc     6L
+<module>#import:.formats~2                                lead    2L
+SCALE_OFFSETS                                             lead    9L
+SIDEREAL_TIME_MODELS                                      lead    1L
+_LeapSecondsCheck.NOT_STARTED                             trail   1L
+_LeapSecondsCheck.RUNNING                                 trail   1L
+_LeapSecondsCheck.DONE                                    trail   1L
+TimeInfoBase                                              doc     7L
+TimeInfoBase._represent_as_dict_extra_attrs               lead    2L
+TimeInfoBase._represent_as_dict_primary_data              lead    1L
+TimeInfoBase.__init__#if:bound                            lead    2L
+TimeInfoBase.serialize_method                             lead    3L
+TimeInfoBase.get_sortable_arrays                          doc     8L
+TimeInfoBase.info_summary_stats                           post    2L
+TimeInfoBase._construct_from_dict#if:'jd1' in map and 'jd2' in map/assign:format lead    1L
+TimeInfoBase.new_like                                     doc     26L
+TimeInfoBase.new_like#assign:attrs                        lead    1L
+TimeInfoBase.new_like#call:attrs.pop/arg:'dtype'          trail   1L
+TimeInfoBase.new_like#for:col in cols[1:]                 lead    1L
+TimeInfoBase.new_like#for:col in cols[1:]/try             lead    4L
+TimeInfoBase.new_like#assign:shape                        lead    1L
+TimeInfoBase.new_like#assign:jd2000                       trail   1L
+TimeInfoBase.new_like#for:attr, value in attrs.items()    lead    1L
+TimeInfo                                                  doc     5L
+TimeInfo._represent_as_dict                               doc     4L
+TimeInfo._represent_as_dict#if:self._serialize_context == 'ecsv' and map['format'] == 'datetime64' and 'value' in map lead~1  1L
+TimeInfo._represent_as_dict#if:self._serialize_context == 'ecsv' and map['format'] == 'datetime64' and 'value' in map lead~2  3L
+TimeInfo._represent_as_dict#if:map['format'] == 'datetime' and 'value' in map lead    1L
+TimeInfo._construct_from_dict#if:map['format'] == 'datetime64' and 'value' in map and map['value'].dtype.kind == 'U' lead    3L
+TimeInfo._construct_from_dict#if:map['format'] == 'datetime' and 'value' in map lead    1L
+TimeDeltaInfo                                             doc     5L
+TimeDeltaInfo.new_like                                    doc     26L
+TimeDeltaInfo.new_like#assign:attrs                       lead    1L
+TimeDeltaInfo.new_like#call:attrs.pop/arg:'dtype'         trail   1L
+TimeDeltaInfo.new_like#assign:shape                       lead    1L
+TimeDeltaInfo.new_like#for:attr, value in attrs.items()   lead    1L
+TimeBase                                                  doc     1L
+TimeBase.__array_priority__                               lead    2L
+TimeBase._astropy_column_attrs                            lead    2L
+TimeBase._init_from_vals                                  doc     5L
+TimeBase._init_from_vals#assign:val                       lead    1L
+TimeBase._init_from_vals#if:val2 is not None              lead    1L
+TimeBase._init_from_vals#assign:mask, val, val2           lead    2L
+TimeBase._time                                            lead    1L
+TimeBase._init_from_vals#if:hasattr(self._time, '_location') lead    3L
+TimeBase._init_from_vals#if:mask is not False             lead    3L
+TimeBase._init_from_vals#if:mask is not False/assign:self._time.jd1[mask] trail   1L
+TimeBase._get_time_fmt                                    doc     8L
+TimeBase._get_time_fmt#if:format is None and (val.dtype.kind in ('S', 'U', 'O', 'M') or val.dtype.names)/assign:formats lead    3L
+TimeBase._get_time_fmt#if:format is None and (val.dtype.kind in ('S', 'U', 'O', 'M') or val.dtype.names)/call:formats.append lead    2L
+TimeBase._get_time_fmt#for:name, cls in formats/try/except:(ValueError, TypeError)/if:len(formats) == 1 lead    3L
+TimeBase.format~2                                         doc     1L
+TimeBase.format~2#assign:self._time                       lead    3L
+TimeBase.scale                                            doc     1L
+TimeBase._set_scale                                       doc     4L
+TimeBase._set_scale#if:scale == 'utc' or self.scale == 'utc'/call:_check_leapsec lead    2L
+TimeBase._set_scale#assign:xform                          lead    4L
+TimeBase._set_scale#if:xform_sort != xform                lead    1L
+TimeBase._set_scale#assign:jd1, jd2~1                     lead    1L
+TimeBase._set_scale#for:sys1, sys2 in zip(xforms[:-1], xforms[1:])/assign:args lead    5L
+TimeBase.precision~1                                      doc     4L
+TimeBase.in_subfmt~1                                      doc     4L
+TimeBase.out_subfmt~1                                     doc     3L
+TimeBase.out_subfmt~2#assign:self._time.out_subfmt        lead    1L
+TimeBase.shape~1                                          doc     19L
+TimeBase.shape~2#assign:reshaped                          lead    3L
+TimeBase.shape~2#for:obj, attr in ((self._time, 'jd1'), (self._time, 'jd2'), (self, '_delta_ut1_utc'), (self, '_delta_tdb_tt'), (self, 'location')) lead    4L
+TimeBase._shaped_like_input#if:self._time.jd1.shape/else/if:isinstance(value, np.ndarray) and not value.shape and not np.ma.is_masked(value) lead    1L
+TimeBase._shaped_like_input#if:self._time.jd1.shape/else/if:isinstance(value, np.ndarray) and not value.shape and not np.ma.is_masked(value)/if:value.dtype.kind == 'M'/return lead    1L
+TimeBase._shaped_like_input#if:self._time.jd1.shape/else/if:isinstance(value, np.ndarray) and not value.shape and not np.ma.is_masked(value)/if:value.dtype.kind == 'M'/elif:value.dtype.fields/return lead    2L
+TimeBase.jd1                                              doc     3L
+TimeBase.jd2                                              doc     3L
+TimeBase.to_value                                         doc     33L
+TimeBase.to_value#if:format not in self.FORMATS           lead    2L
+TimeBase.to_value#assign:key                              lead    1L
+TimeBase.to_value#if:key not in cache/assign:kwargs       lead    5L
+TimeBase.to_value#if:key not in cache/try/except:TypeError/call:tm._time._select_subfmts lead    5L
+TimeBase.to_value#if:key not in cache/try/except:TypeError/if:"unexpected keyword argument 'out_subfmt'" in str(exc) lead    2L
+TimeBase.to_value#if:key not in cache/try/except:TypeError/if:"unexpected keyword argument 'out_subfmt'" in str(exc)/else/raise lead    1L
+TimeBase.value                                            doc     1L
+TimeBase.insert                                           doc     30L
+TimeBase.insert#try                                       lead    2L
+TimeBase.insert#if:idx0 < 0                               lead    1L
+TimeBase.insert#if:not isinstance(values, self.__class__) lead    2L
+TimeBase.insert#assign:out                                lead    2L
+TimeBase.insert#assign:out[idx0:idx0 + n_values]          lead    1L
+TimeBase.__setitem__#del:self.cache                       lead    1L
+TimeBase.__setitem__#for:attr in ('_delta_tdb_tt', '_delta_ut1_utc') lead    1L
+TimeBase.__setitem__#if:self.scale is not None            lead    1L
+TimeBase.isclose                                          doc     16L
+TimeBase.isclose#if:atol is None/assign:atol              lead    3L
+TimeBase.isclose#try/assign:dt~1                          lead    1L
+TimeBase.copy                                             doc     22L
+TimeBase.replicate                                        doc     28L
+TimeBase._apply                                           doc     30L
+TimeBase._apply#assign:tm                                 lead    1L
+TimeBase._apply#for:attr in ('_delta_ut1_utc', '_delta_tdb_tt', 'location') lead    1L
+TimeBase._apply#for:attr in ('_delta_ut1_utc', '_delta_tdb_tt', 'location')/if:apply_method/if:getattr(val, 'shape', ()) lead    3L
+TimeBase._apply#for:attr in ('_delta_ut1_utc', '_delta_tdb_tt', 'location')/if:apply_method/if:getattr(val, 'shape', ())/elif:method == 'copy' or method == 'flatten'/assign:val lead    3L
+TimeBase._apply#if:'info' in self.__dict__                lead    4L
+TimeBase._apply#if:new_format not in tm.FORMATS           lead    3L
+TimeBase.__copy__                                         doc     5L
+TimeBase.__deepcopy__                                     doc     5L
+TimeBase._advanced_index                                  doc     28L
+TimeBase.argmin                                           doc     6L
+TimeBase.argmin#assign:jd1, jd2                           lead    1L
+TimeBase.argmin#assign:dt                                 lead    8L
+TimeBase.argmax                                           doc     6L
+TimeBase.argmax#assign:jd1, jd2                           lead    1L
+TimeBase.argsort                                          doc     7L
+TimeBase.argsort#assign:jd1, jd2                          lead    1L
+TimeBase.min                                              doc     10L
+TimeBase.max                                              doc     10L
+TimeBase.ptp                                              doc     10L
+TimeBase.sort                                             doc     13L
+TimeBase.cache~1                                          doc     3L
+TimeBase.__getattr__                                      doc     3L
+TimeBase.__getattr__#if:attr in self.SCALES and self.scale is not None/if:attr not in cache/if:attr == self.scale/else/if:tm.shape/assign:tm.writeable lead    1L
+TimeBase.__getattr__#if:attr in self.SCALES and self.scale is not None/elif:attr in TIME_SCALES trail   1L
+TimeBase.__getattr__#if:attr in self.SCALES and self.scale is not None/else/return lead    1L
+TimeBase._match_shape                                     doc     4L
+TimeBase._match_shape#assign:val/arg:val                  trail   1L
+TimeBase._match_shape#if:val.size > 1 and val.shape != self.shape/try/assign:val lead    1L
+TimeBase._time_comparison                                 doc     3L
+TimeBase._time_comparison#if:other.__class__ is not self.__class__/try/except:Exception/return lead    1L
+TimeBase._time_comparison#if:self.scale is not None and self.scale not in other.SCALES or other.scale is not None and other.scale not in self.SCALES/raise:TypeError lead    2L
+TimeBase.__eq__                                           doc     5L
+TimeBase.__ne__                                           doc     5L
+Time.__init__#if:isinstance(val, Time)/if:precision is not None lead    1L
+Time.__init__#if:self.location is not None and (self.location.size > 1 and self.location.shape != self.shape)/try/assign:self.location lead    1L
+Time._make_value_equivalent                               doc     1L
+Time._make_value_equivalent#if:self.location is not None and self.location.shape lead    2L
+Time._make_value_equivalent#if:isinstance(value, Time)/if:self_location is None and value.location is None lead    2L
+Time.now                                                  doc     16L
+Time.now#assign:dtnow                                     lead    1L
+Time.strftime                                             doc     17L
+Time.light_travel_time                                    doc     33L
+Time.light_travel_time#if:not skycoord.is_transformable_to(ICRS()) lead    1L
+Time.light_travel_time#try                                lead    1L
+Time.light_travel_time#with:solar_system_ephemeris.set(ephemeris)/if:kind.lower() == 'heliocentric'/assign:cpos lead    1L
+Time.light_travel_time#with:solar_system_ephemeris.set(ephemeris)/if:kind.lower() == 'heliocentric'/else/assign:gcrs_coo lead    2L
+Time.light_travel_time#with:solar_system_ephemeris.set(ephemeris)/if:kind.lower() == 'heliocentric'/else/assign:cpos lead    1L
+Time.light_travel_time#assign:spos~1                      lead    1L
+Time.light_travel_time#assign:cpos                        lead    1L
+Time.light_travel_time#assign:tcor_val                    lead    1L
+Time.earth_rotation_angle                                 doc     40L
+Time.sidereal_time                                        doc     51L
+Time._sid_time_or_earth_rot_ang                           doc     22L
+Time._sid_time_or_earth_rot_ang#if:longitude is None/else/assign:longitude lead    1L
+Time._sid_time_or_earth_rot_ang#if:include_tio/assign:sp  lead    2L
+Time._sid_time_or_earth_rot_ang#if:include_tio/assign:r   lead    1L
+Time._sid_time_or_earth_rot_ang#if:include_tio/assign:angle lead    1L
+Time._call_erfa#assign:erfa_parameters                    lead    1L
+Time._get_delta_ut1_utc                                   lead    1L
+Time._get_delta_ut1_utc                                   doc     6L
+Time._get_delta_ut1_utc#if:not hasattr(self, '_delta_ut1_utc') lead    2L
+Time._get_delta_ut1_utc#if:not hasattr(self, '_delta_ut1_utc')/if:jd1 is None lead    2L
+Time._get_delta_ut1_utc#if:not hasattr(self, '_delta_ut1_utc')/assign:delta lead    1L
+Time._get_delta_ut1_utc#if:not hasattr(self, '_delta_ut1_utc')/if:scale == 'ut1' lead    2L
+Time._get_delta_ut1_utc#if:not hasattr(self, '_delta_ut1_utc')/if:scale == 'ut1'/assign:jd1_utc, jd2_utc lead    2L
+Time._get_delta_ut1_utc#if:not hasattr(self, '_delta_ut1_utc')/if:scale == 'ut1'/assign:delta lead    1L
+Time._set_delta_ut1_utc#if:hasattr(val, 'to')             trail   1L
+Time.delta_ut1_utc                                        lead    2L
+Time._get_delta_tdb_tt                                    lead    1L
+Time._get_delta_tdb_tt#if:not hasattr(self, '_delta_tdb_tt')/if:jd1 is None or jd2 is None lead    3L
+Time._get_delta_tdb_tt#if:not hasattr(self, '_delta_tdb_tt')/assign:njd1, njd2~1 lead    4L
+Time._get_delta_tdb_tt#if:not hasattr(self, '_delta_tdb_tt')/assign:ut lead    1L
+Time._delta_tdb_tt                                        lead    1L
+Time._get_delta_tdb_tt#if:not hasattr(self, '_delta_tdb_tt')/if:self.location is None/else/assign:lon lead    1L
+Time._set_delta_tdb_tt#if:hasattr(val, 'to')              trail   1L
+Time.delta_tdb_tt                                         lead    2L
+Time.__sub__#assign:other_is_delta                        lead    2L
+Time.__sub__#if:other_is_delta~1                          trail   1L
+Time.__sub__#if:other_is_delta~1/if:not isinstance(other, TimeDelta) lead    1L
+Time.__sub__#if:other_is_delta~1/assign:out               lead    2L
+Time.__sub__#if:other_is_delta~1/for:attr in ('_delta_ut1_utc', '_delta_tdb_tt') lead    1L
+Time.__sub__#if:other_is_delta~1/else                     trail   1L
+Time.__sub__#if:other_is_delta~1/else/if:other.scale not in self.SCALES lead    1L
+Time.__sub__#if:other_is_delta~1/else/assign:out          lead    1L
+Time.__sub__#if:other_is_delta~2/call:out._set_scale      lead    1L
+Time.__add__#if:isinstance(other, Time)                   lead    2L
+Time.__add__#if:not isinstance(other, TimeDelta)          lead    1L
+Time.__add__#assign:out                                   lead    3L
+Time.__add__#for:attr in ('_delta_ut1_utc', '_delta_tdb_tt') lead    1L
+Time.__add__#call:out._set_scale                          lead    1L
+Time.__radd__                                             lead    2L
+Time.__array_function__                                   doc     17L
+Time.to_datetime#assign:tm                                lead    2L
+TimeDeltaMissingUnitWarning                               doc     1L
+TimeDelta.to_datetime                                     doc     3L
+TimeDelta._set_scale                                      doc     4L
+TimeDelta._set_scale#assign:scale_offset                  lead    2L
+TimeDelta._add_sub                                        doc     1L
+TimeDelta._add_sub#if:not isinstance(other, TimeDelta)    lead    1L
+TimeDelta._add_sub#if:self.scale is not None and self.scale not in other.SCALES or other.scale is not None and other.scale not in self.SCALES lead    1L
+TimeDelta._add_sub#if:self.scale is not None or other.scale is None lead    1L
+TimeDelta.__add__#if:isinstance(other, Time)              lead    1L
+TimeDelta.__sub__#if:isinstance(other, Time)              lead    1L
+TimeDelta.__neg__                                         doc     1L
+TimeDelta.__abs__                                         doc     1L
+TimeDelta.__mul__                                         doc     1L
+TimeDelta.__mul__#if:isinstance(other, Time)              lead    2L
+TimeDelta.__mul__#try                                     lead    2L
+TimeDelta.__mul__#try/except:Exception/try                lead    2L
+TimeDelta.__mul__#try/except:Exception/try/except:Exception/return lead    2L
+TimeDelta.__rmul__                                        doc     1L
+TimeDelta.__truediv__                                     doc     1L
+TimeDelta.__truediv__#if:(isinstance(other, u.UnitBase) and other == u.dimensionless_unscaled) or (isinstance(other, str) and other == '') lead    1L
+TimeDelta.__truediv__#try                                 lead    2L
+TimeDelta.__truediv__#try/except:Exception/try            lead    2L
+TimeDelta.__truediv__#try/except:Exception/try/except:Exception/return lead    2L
+TimeDelta.__rtruediv__                                    doc     1L
+TimeDelta.__rtruediv__#return                             lead    2L
+TimeDelta.to                                              doc     22L
+TimeDelta.to_value                                        doc     64L
+TimeDelta.to_value#if:'format' in kwargs or (args != () and (args[0] is None or args[0] in self.FORMATS)) lead    3L
+TimeDelta.to_value#if:'format' in kwargs or (args != () and (args[0] is None or args[0] in self.FORMATS))/return lead    1L
+TimeDelta.to_value#if:args                                lead    2L
+TimeDelta._make_value_equivalent                          doc     1L
+TimeDelta.isclose                                         doc     18L
+_make_array                                               doc     9L
+_make_array#if:val.dtype.kind == "f" and val.dtype.itemsize >= np.dtype(np.float64).itemsize lead    3L
+_check_for_masked_and_fill                                doc     23L
+_check_for_masked_and_fill.get_as_filled_ndarray          doc     7L
+_check_for_masked_and_fill.get_as_filled_ndarray#if:np.any(val.mask)/assign:mask lead    1L
+_check_for_masked_and_fill.get_as_filled_ndarray#if:np.any(val.mask)/assign:val_unmasked lead    4L
+_check_for_masked_and_fill.get_as_filled_ndarray#if:np.any(val.mask)/assign:val_unmasked trail   1L
+_check_for_masked_and_fill.get_as_filled_ndarray#assign:val lead    2L
+_check_leapsec#if:_LEAP_SECONDS_CHECK != _LeapSecondsCheck.DONE/with:_LEAP_SECONDS_LOCK/if:_LEAP_SECONDS_CHECK == _LeapSecondsCheck.NOT_STARTED lead    7L
+update_leap_seconds                                       doc     21L

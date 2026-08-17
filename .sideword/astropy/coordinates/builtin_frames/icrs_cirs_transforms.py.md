@@ -1,0 +1,122 @@
+---
+style: plain
+---
+
+## <module> {lead}
+Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+## <module> {doc}
+
+Contains the transformation functions for getting from ICRS/HCRS to CIRS and
+anything in between (currently that means GCRS)
+
+
+## icrs_to_cirs#decorator:frame_transform_graph.transform {lead}
+First the ICRS/CIRS related transforms
+
+## icrs_to_cirs#assign:astrom {lead}
+first set up the astrometry context for ICRS<->CIRS
+
+## icrs_to_cirs#if:icrs_coo.data.get_name() == 'unitspherical' or icrs_coo.data.to_cartesian().x.unit == u.one/assign:srepr {lead}
+if no distance, just do the infinite-distance/no parallax calculation
+
+## icrs_to_cirs#if:icrs_coo.data.get_name() == 'unitspherical' or icrs_coo.data.to_cartesian().x.unit == u.one/else/assign:astrom_eb {lead}
+When there is a distance,  we first offset for parallax to get the
+astrometric coordinate direction and *then* run the ERFA transform for
+no parallax/PM. This ensures reversibility and is more sensible for
+inside solar system objects
+
+## cirs_to_icrs#assign:astrom {lead}
+set up the astrometry context for ICRS<->cirs and then convert to
+astrometric coordinate direction
+
+## cirs_to_icrs#if:cirs_coo.data.get_name() == 'unitspherical' or cirs_coo.data.to_cartesian().x.unit == u.one/assign:newrep {lead}
+if no distance, just use the coordinate direction to yield the
+infinite-distance/no parallax answer
+
+## cirs_to_icrs#if:cirs_coo.data.get_name() == 'unitspherical' or cirs_coo.data.to_cartesian().x.unit == u.one/assign:newrep {post}
+When there is a distance, apply the parallax/offset to the SSB as the
+last step - ensures round-tripping with the icrs_to_cirs transform
+
+## cirs_to_icrs#if:cirs_coo.data.get_name() == 'unitspherical' or cirs_coo.data.to_cartesian().x.unit == u.one/else/assign:intermedrep {lead}
+the distance in intermedrep is *not* a real distance as it does not
+include the offset back to the SSB
+
+## icrs_to_gcrs#decorator:frame_transform_graph.transform {lead}
+Now the GCRS-related transforms to/from ICRS
+
+## icrs_to_gcrs#assign:astrom {lead}
+first set up the astrometry context for ICRS<->GCRS.
+
+## icrs_to_gcrs#if:icrs_coo.data.get_name() == 'unitspherical' or icrs_coo.data.to_cartesian().x.unit == u.one/assign:srepr {lead}
+if no distance, just do the infinite-distance/no parallax calculation
+
+## icrs_to_gcrs#if:icrs_coo.data.get_name() == 'unitspherical' or icrs_coo.data.to_cartesian().x.unit == u.one/else/assign:astrom_eb {lead}
+When there is a distance,  we first offset for parallax to get the
+BCRS coordinate direction and *then* run the ERFA transform for no
+parallax/PM. This ensures reversibility and is more sensible for
+inside solar system objects
+
+## gcrs_to_icrs#assign:astrom {lead}
+set up the astrometry context for ICRS<->GCRS and then convert to BCRS
+coordinate direction
+
+## gcrs_to_icrs#if:gcrs_coo.data.get_name() == 'unitspherical' or gcrs_coo.data.to_cartesian().x.unit == u.one/assign:newrep {lead}
+if no distance, just use the coordinate direction to yield the
+infinite-distance/no parallax answer
+
+## gcrs_to_icrs#if:gcrs_coo.data.get_name() == 'unitspherical' or gcrs_coo.data.to_cartesian().x.unit == u.one/assign:newrep {post}
+When there is a distance, apply the parallax/offset to the SSB as the
+last step - ensures round-tripping with the icrs_to_gcrs transform
+
+## gcrs_to_icrs#if:gcrs_coo.data.get_name() == 'unitspherical' or gcrs_coo.data.to_cartesian().x.unit == u.one/else/assign:intermedrep {lead}
+the distance in intermedrep is *not* a real distance as it does not
+include the offset back to the SSB
+
+## gcrs_to_hcrs#if:np.any(gcrs_coo.obstime != hcrs_frame.obstime)/assign:frameattrs {lead}
+if they GCRS obstime and HCRS obstime are not the same, we first
+have to move to a GCRS where they are.
+
+## gcrs_to_hcrs#assign:astrom {lead}
+set up the astrometry context for ICRS<->GCRS and then convert to ICRS
+coordinate direction
+
+## gcrs_to_hcrs#assign:i_ra {lead}
+convert to Quantity objects
+
+## gcrs_to_hcrs#if:gcrs_coo.data.get_name() == 'unitspherical' or gcrs_coo.data.to_cartesian().x.unit == u.one/assign:newrep {lead}
+if no distance, just use the coordinate direction to yield the
+infinite-distance/no parallax answer
+
+## gcrs_to_hcrs#if:gcrs_coo.data.get_name() == 'unitspherical' or gcrs_coo.data.to_cartesian().x.unit == u.one/assign:newrep/arg:lat {post}
+When there is a distance, apply the parallax/offset to the
+Heliocentre as the last step to ensure round-tripping with the
+hcrs_to_gcrs transform
+
+## gcrs_to_hcrs#if:gcrs_coo.data.get_name() == 'unitspherical' or gcrs_coo.data.to_cartesian().x.unit == u.one/else/assign:intermedrep {lead}
+Note that the distance in intermedrep is *not* a real distance as it
+does not include the offset back to the Heliocentre
+
+## gcrs_to_hcrs#if:gcrs_coo.data.get_name() == 'unitspherical' or gcrs_coo.data.to_cartesian().x.unit == u.one/else/assign:eh~1 {lead}
+astrom['eh'] and astrom['em'] contain Sun to observer unit vector,
+and distance, respectively. Shapes are (X) and (X,3), where (X) is the
+shape resulting from broadcasting the shape of the times object
+against the shape of the pv array.
+broadcast em to eh and scale eh
+
+## hcrs_to_icrs#if:isinstance(hcrs_coo.data, UnitSphericalRepresentation) {lead}
+this is just an origin translation so without a distance it cannot go ahead
+
+## icrs_to_hcrs#if:isinstance(icrs_coo.data, UnitSphericalRepresentation) {lead}
+this is just an origin translation so without a distance it cannot go ahead
+
+## <module>#call:frame_transform_graph._add_merged_transform~1 {lead}
+Create loopback transformations
+
+## <module>#call:frame_transform_graph._add_merged_transform~2 {lead}
+The CIRS<-> CIRS transform going through ICRS has a
+subtle implication that a point in CIRS is uniquely determined
+by the corresponding astrometric ICRS coordinate *at its
+current time*.  This has some subtle implications in terms of GR, but
+is sort of glossed over in the current scheme because we are dropping
+distances anyway.

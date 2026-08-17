@@ -1,0 +1,14 @@
+sideword/1  astropy/table/soco.py  13 records  ~360 tok
+<module>               lead  1L
+<module>               doc   4L
+SCEngine               doc   14L
+SCEngine.add           doc   3L
+SCEngine.find          doc   3L
+SCEngine.remove        doc   3L
+SCEngine.shift_left    doc   3L
+SCEngine.shift_right   doc   3L
+SCEngine.items         doc   3L
+SCEngine.sort          doc   3L
+SCEngine.sorted_data   doc   3L
+SCEngine.range         doc   3L
+SCEngine.replace_rows  doc   3L

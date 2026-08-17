@@ -1,0 +1,8 @@
+sideword/1  astropy/table/ndarray_mixin.py  7 records  ~280 tok
+<module>                                                  lead  1L
+NdarrayMixinInfo._represent_as_dict                       doc   1L
+NdarrayMixinInfo._construct_from_dict                     doc   1L
+NdarrayMixin                                              doc   5L
+NdarrayMixin.__array_finalize__#if:'info' in getattr(obj, '__dict__', ()) lead  3L
+NdarrayMixin.__reduce__#param:self                        post  2L
+NdarrayMixin.__setstate__#param:self                      post  2L

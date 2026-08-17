@@ -1,0 +1,224 @@
+sideword/1  astropy/io/fits/column.py  223 records  ~13020 tok
+<module>                                                  lead    1L
+FITS2NUMPY                                                lead    11L
+NUMPY2FITS                                                lead    1L
+<module>#assign:NUMPY2FITS['b1']                          lead    2L
+<module>#assign:NUMPY2FITS['u2']                          lead    1L
+<module>#assign:NUMPY2FITS['f2']                          lead    2L
+FORMATORDER                                               lead    2L
+FITSUPCONVERTERS                                          lead    1L
+ASCII2NUMPY                                               lead    7L
+ASCII2STR                                                 lead    2L
+ASCII_DEFAULT_WIDTHS                                      lead    2L
+TDISP_RE_DICT                                             lead    1L
+TDISP_FMT_DICT                                            lead    20L
+KEYWORD_NAMES                                             lead    4L
+TFORMAT_RE                                                lead~1  1L
+TFORMAT_RE                                                lead~2  1L
+TFORMAT_ASCII_RE                                          lead    3L
+TDEF_RE                                                   lead    1L
+TDIM_RE                                                   lead    1L
+ASCIITNULL                                                lead    2L
+DEFAULT_ASCII_TNULL                                       lead    2L
+Delayed                                                   doc     1L
+Delayed.__getitem__#return                                lead    4L
+_BaseColumnFormat                                         doc     4L
+_BaseColumnFormat.dtype                                   doc     3L
+_BaseColumnFormat.from_column_format                      doc     6L
+_ColumnFormat                                             doc     7L
+_ColumnFormat.__new__#if:self.format in ('P', 'Q')/if:self.format == 'P' lead    2L
+_ColumnFormat.p_format                                    lead    1L
+_ColumnFormat.from_recformat                              doc     1L
+_ColumnFormat.recformat                                   doc     1L
+_ColumnFormat.canonical                                   doc     7L
+_AsciiColumnFormat                                        doc     15L
+_AsciiColumnFormat.__new__#if:format == self.format       lead    1L
+_AsciiColumnFormat._pseudo_logical                        lead    2L
+_AsciiColumnFormat.from_column_format#if:format.format == 'L' lead    1L
+_AsciiColumnFormat.from_recformat                         doc     1L
+_AsciiColumnFormat.recformat                              doc     1L
+_AsciiColumnFormat.canonical                              doc     8L
+_FormatX                                                  doc     1L
+_FormatX.__new__#assign:obj                               lead    1L
+_FormatP                                                  lead    3L
+_FormatP                                                  doc     1L
+_FormatP._format_re_template                              lead    2L
+_FormatQ                                                  doc     5L
+ColumnAttribute                                           doc     29L
+ColumnAttribute._attr                                     lead    4L
+ColumnAttribute.__call__                                  doc     6L
+Column                                                    doc     4L
+Column.__init__                                           doc     72L
+Column.__init__#assign:kwargs                             lead    2L
+Column.__init__#for:attr in KEYWORD_ATTRIBUTES~1/assign:value trail   1L
+Column.__init__#assign:recformat                          lead    4L
+Column._dims                                              lead    2L
+Column._pseudo_unsigned_ints                              lead    2L
+Column.__init__#if:not isinstance(array, (np.ndarray, chararray.chararray, Delayed)) lead    4L
+Column.__init__#if:not isinstance(array, (np.ndarray, chararray.chararray, Delayed))/try trail   1L
+Column.__init__#if:not isinstance(array, (np.ndarray, chararray.chararray, Delayed))/try/except:Exception/try trail   1L
+Column.__init__#if:not isinstance(array, (np.ndarray, chararray.chararray, Delayed))/try/except:Exception/try/except:ValueError/if:isinstance(recformat, _FormatP) lead    2L
+Column.__init__#if:isinstance(array, np.ndarray)          lead    3L
+Column.__eq__                                             doc     4L
+Column.__eq__#assign:a                                    lead    1L
+Column.__hash__                                           doc     5L
+Column.array~1                                            doc     10L
+Column.array~1#if:'array' in self.__dict__                lead~1  4L
+Column.array~1#if:'array' in self.__dict__                lead~2  46L
+Column.array~1#if:'array' in self.__dict__                lead~3  3L
+Column.array~2#assign:base                                lead    8L
+Column.array~2#while:True/if:hasattr(base, '_coldefs') and isinstance(base._coldefs, ColDefs)/for:col in base._coldefs/if:col is self and self._parent_fits_rec is None/if:'array' in self.__dict__ lead    2L
+Column.name#if:name is None/return                        lead    2L
+Column.name#if:isinstance(name, str) and not TTYPE_RE.match(name) lead    2L
+Column.name#if:not isinstance(name, str) or len(str(Card('TTYPE', name))) != CARD_LENGTH lead    2L
+Column.ascii                                              doc     1L
+Column.copy                                               doc     3L
+Column.copy#assign:tmp/arg:format                         trail   1L
+Column._convert_format                                    doc     6L
+Column._convert_format#if:isinstance(format, _BaseColumnFormat) lead    2L
+Column._convert_format#if:format in NUMPY2FITS/with:suppress(VerifyError)/assign:recformat lead    1L
+Column._convert_format#try/assign:format                  lead    1L
+Column._verify_keywords                                   doc     9L
+Column._verify_keywords#for:k, v in [('name', name), ('unit', unit), ('bscale', bscale), ('bzero', bzero)] lead    3L
+Column._verify_keywords#if:null is not None and null != '' lead    3L
+Column._verify_keywords#if:null is not None and null != ''/if:isinstance(format, _AsciiColumnFormat)/else/if:not _is_int(null)/assign:msg lead    2L
+Column._verify_keywords#if:null is not None and null != ''/if:isinstance(format, _AsciiColumnFormat)/else/if:not _is_int(null)/elif:not (format.format in tnull_formats or (format.format in ('P', 'Q') and format.p_format in tnull_formats))/assign:msg lead    2L
+Column._verify_keywords#if:disp is not None and disp != '' lead    2L
+Column._verify_keywords#if:disp is not None and disp != ''/if:not isinstance(disp, str)/elif:isinstance(format, _AsciiColumnFormat) and disp[0].upper() == 'L'/assign:msg lead    2L
+Column._verify_keywords#if:start is not None and start != '' lead    1L
+Column._verify_keywords#if:start is not None and start != ''/if:not isinstance(format, _AsciiColumnFormat)/assign:msg lead    1L
+Column._verify_keywords#if:dim is not None and dim != ''  lead    4L
+Column._verify_keywords#if:dim is not None and dim != ''/if:isinstance(format, _AsciiColumnFormat) lead    3L
+Column._determine_formats                                 doc     10L
+Column._determine_formats#if:isinstance(format, np.dtype) lead    3L
+Column._determine_formats#if:ascii is None and not isinstance(format, _BaseColumnFormat) lead    1L
+Column._determine_formats#if:ascii is None and not isinstance(format, _BaseColumnFormat)/assign:format, recformat lead    4L
+Column._determine_formats#if:ascii is None and not isinstance(format, _BaseColumnFormat)/else/assign:recformat lead    1L
+Column._guess_format#if:start and dim/raise:ValueError    lead    1L
+Column._guess_format#if:start and dim/elif:start/assign:guess_format lead    1L
+Column._guess_format#if:start and dim/elif:dim/assign:guess_format lead    1L
+Column._guess_format#if:start and dim/else/with:suppress(VerifyError) lead    5L
+Column._guess_format#if:start and dim/else/assign:guess_format lead    2L
+Column._guess_format#try/except:VerifyError/assign:guess_format lead    3L
+Column._guess_format#try/except:VerifyError/assign:format, recformat lead    2L
+Column._convert_to_valid_data_type#if:isinstance(array, Delayed) lead    1L
+Column._convert_to_valid_data_type#if:isinstance(array, Delayed)/else/if:'P' in format or 'Q' in format/elif:'A' in format/if:array.dtype.char in 'SU'/if:dims/assign:fsize lead    3L
+Column._convert_to_valid_data_type#if:isinstance(array, Delayed)/else/if:'P' in format or 'Q' in format/elif:'L' in format/if:array.dtype == np.dtype('bool') lead    1L
+Column._convert_to_valid_data_type#if:isinstance(array, Delayed)/else/if:'P' in format or 'Q' in format/else/assign:numpy_format lead    1L
+Column._convert_to_valid_data_type#if:isinstance(array, Delayed)/else/if:'P' in format or 'Q' in format/else/assign:bzeros lead    4L
+Column._convert_to_valid_data_type#if:isinstance(array, Delayed)/else/if:'P' in format or 'Q' in format/else/if:array.dtype.kind == 'u' and array.dtype.itemsize in bzeros and self.bscale in (1, None, '') and self.bzero == bzeros[array.dtype.itemsize]/assign:numpy_format lead    4L
+Column._convert_to_valid_data_type#if:isinstance(array, Delayed)/else/if:'P' in format or 'Q' in format/else/assign:dtype lead    3L
+ColDefs                                                   doc     8L
+ColDefs.__new__#if:ascii                                  trail   1L
+ColDefs.__init__                                          doc     12L
+ColDefs.__init__#if:isinstance(input, ColDefs)/elif:isinstance(input, FITS_rec) and hasattr(input, '_coldefs') and input._coldefs/call:self._init_from_coldefs lead    3L
+ColDefs.__init__#if:isinstance(input, ColDefs)/elif:isinstance(input, np.ndarray) and input.dtype.fields is not None/call:self._init_from_array lead    1L
+ColDefs.__init__#if:isinstance(input, ColDefs)/elif:isiterable(input)/call:self._init_from_sequence lead    1L
+ColDefs.__init__#if:isinstance(input, ColDefs)/elif:isinstance(input, _TableBaseHDU)/call:self._init_from_table lead    1L
+ColDefs.__init__#for:col in self.columns                  lead    1L
+ColDefs._init_from_coldefs                                doc     3L
+ColDefs._init_from_array#for:idx in range(len(array.dtype))/assign:dim lead    1L
+ColDefs._init_from_array#for:idx in range(len(array.dtype))/if:dim and (len(dim) > 0 or 'A' in format)/if:'A' in format/assign:dimel lead    1L
+ColDefs._init_from_array#for:idx in range(len(array.dtype))/if:dim and (len(dim) > 0 or 'A' in format)/if:'A' in format/assign:dim lead    2L
+ColDefs._init_from_array#for:idx in range(len(array.dtype))/assign:bzero lead    1L
+ColDefs._init_from_table#assign:col_keywords              lead    2L
+ColDefs._init_from_table#for:keyword in hdr/try/except:Exception/continue trail   1L
+ColDefs._init_from_table#for:keyword in hdr/if:label in KEYWORD_NAMES/if:0 < col <= nfields/if:attr == 'format'/assign:value lead    2L
+ColDefs._init_from_table#for:idx, kwargs in enumerate(col_keywords) lead    2L
+ColDefs._init_from_table#for:idx, kwargs in enumerate(col_keywords)/del:valid_kwargs['recformat'] lead    2L
+ColDefs._init_from_table#for:col in range(nfields)        lead    1L
+ColDefs._init_from_table#assign:self.columns              lead    1L
+ColDefs._init_from_table#call:self._add_listener          lead    3L
+ColDefs._copy_column                                      doc     4L
+ColDefs._copy_column#if:isinstance(column.format, self._col_format_cls)/return lead    2L
+ColDefs._copy_column#assign:new_column.format             lead    5L
+ColDefs._copy_column#if:not isinstance(new_column.format, _AsciiColumnFormat) lead    5L
+ColDefs._copy_column#if:not isinstance(new_column.format, _AsciiColumnFormat)/assign:new_column.start lead    1L
+ColDefs._copy_column#if:not isinstance(new_column.format, _AsciiColumnFormat)/if:new_column.null is not None/assign:new_column.null lead    3L
+ColDefs._copy_column#if:not isinstance(new_column.format, _AsciiColumnFormat)/else/if:new_column.null is not None lead    1L
+ColDefs._copy_column#if:not isinstance(new_column.format, _AsciiColumnFormat)/else/if:new_column.disp is not None and new_column.disp.upper().startswith('L')/assign:new_column.disp lead    4L
+ColDefs.__getattr__                                       doc     6L
+ColDefs.dtype#assign:formats                              lead    6L
+ColDefs.dtype#for:format_, dim in zip(self.formats, self._dims)/if:len(offsets) < len(self.formats)/call:offsets.append lead    4L
+ColDefs._dims                                             doc     1L
+ColDefs.__repr__#if:hasattr(self, 'columns') and self.columns/assign:rep~1 lead    2L
+ColDefs._update_column_attribute_changed                  doc     9L
+ColDefs.add_col                                           doc     3L
+ColDefs.add_col#call:self._notify~1                       lead    1L
+ColDefs.add_col#del:self.dtype                            lead    1L
+ColDefs.add_col#call:column._add_listener                 lead    1L
+ColDefs.add_col#call:self._notify~2                       lead    2L
+ColDefs.del_col                                           doc     6L
+ColDefs.del_col#call:self._notify~1                       lead    1L
+ColDefs.del_col#del:self.dtype                            lead    1L
+ColDefs.del_col#call:self._notify~2                       lead    4L
+ColDefs.change_attrib                                     doc     14L
+ColDefs.change_name                                       doc     11L
+ColDefs.change_unit                                       doc     11L
+ColDefs.info                                              doc     21L
+_AsciiColDefs                                             doc     1L
+_AsciiColDefs.__init__#if:not isinstance(input, _AsciiColDefs) lead    1L
+_AsciiColDefs.spans                                       doc     1L
+_AsciiColDefs._recformats#call:widths.append              lead    3L
+_AsciiColDefs._update_field_metrics                       doc     4L
+_AsciiColDefs._update_field_metrics#assign:end_col        trail   1L
+_AsciiColDefs._update_field_metrics#for:idx, col in enumerate(self.columns)/if:not col.start lead    3L
+_VLF                                                      lead    1L
+_VLF                                                      doc     1L
+_VLF.__new__                                              doc     6L
+_VLF.__new__#if:dtype == 'a'/try/assign:input             lead    2L
+_VLF.__setitem__                                          doc     4L
+_get_index                                                doc     21L
+_get_index#if:_is_int(key)/elif:isinstance(key, str)/try  lead    1L
+_get_index#if:_is_int(key)/elif:isinstance(key, str)/try/except:ValueError/assign:_key lead    1L
+_get_index#if:_is_int(key)/elif:isinstance(key, str)/try/except:ValueError/assign:count/arg:_key trail   1L
+_get_index#if:_is_int(key)/elif:isinstance(key, str)/try/except:ValueError/if:count == 1/else trail   1L
+_unwrapx                                                  doc     14L
+_wrapx                                                    doc     14L
+_wrapx#assign:output[...]                                 trail   1L
+_wrapx#call:np.left_shift                                 lead    1L
+_makep                                                    doc     24L
+_makep#assign:_offset                                     lead    2L
+_parse_tformat                                            doc     3L
+_parse_tformat#try/except:Exception/raise:VerifyError     lead    3L
+_parse_ascii_tformat                                      doc     5L
+_parse_ascii_tformat#assign:format                        lead    1L
+_parse_ascii_tformat#if:format is None/assign:format      lead    1L
+_parse_ascii_tformat#if:format is None/else/if:width is None/if:strict/else/assign:width lead    1L
+_parse_ascii_tformat#if:width and precision/assign:width, precision lead    1L
+_parse_ascii_tformat#if:width and precision/elif:width/assign:width lead    1L
+_parse_ascii_tformat#if:width and precision/else/assign:width, precision lead    1L
+_parse_tdim                                               doc     3L
+_parse_tdim#return                                        lead    1L
+_scalar_to_format                                         doc     5L
+_scalar_to_format#for:type_ in (int, float, complex)      lead    2L
+_scalar_to_format#assign:numpy_dtype_str~2                trail   1L
+_cmp_recformats                                           doc     3L
+_convert_fits2record                                      doc     3L
+_convert_fits2record#if:dtype in FITS2NUMPY/if:dtype == 'A'/if:format.lstrip()[0] == 'A' and option != '' lead    5L
+_convert_fits2record#if:dtype in FITS2NUMPY/if:dtype == 'A'/if:format.lstrip()[0] == 'A' and option != ''/assign:output_format lead    1L
+_convert_record2fits                                      doc     3L
+_convert_record2fits#if:dtype.char == 'U' or (dtype.subdtype is not None and dtype.subdtype[0].char == 'U')/assign:itemsize lead    3L
+_convert_record2fits#if:kind == 'a'/assign:ntot           lead    4L
+_convert_record2fits#if:kind == 'a'/elif:recformat in NUMPY2FITS trail   1L
+_dtype_to_recformat                                       doc     9L
+_convert_format                                           doc     4L
+_convert_ascii_format                                     doc     1L
+_convert_ascii_format#if:reverse/if:kind == 'a'/elif:NUMPY2FITS.get(recformat) == 'L'/return lead    3L
+_convert_ascii_format#if:reverse/if:kind == 'a'/elif:kind == 'i'/assign:width~1 lead    3L
+_convert_ascii_format#if:reverse/if:kind == 'a'/elif:kind == 'f'/if:itemsize >= 8 lead    2L
+_convert_ascii_format#if:reverse/if:kind == 'a'/elif:kind == 'f' post    4L
+_convert_ascii_format#if:reverse/else/assign:recformat    lead    2L
+_convert_ascii_format#if:reverse/else/if:format == 'I'    lead    4L
+_parse_tdisp_format                                       doc     23L
+_parse_tdisp_format#assign:tdisp                          lead    1L
+_parse_tdisp_format#if:tdisp[0] in ('I', 'B', 'O', 'Z', 'F', 'E', 'G', 'D') lead    1L
+_parse_tdisp_format#return                                lead    1L
+_fortran_to_python_format                                 doc     16L
+python_to_tdisp                                           doc     17L
+python_to_tdisp#if:format_string[0] == '{' and format_string != "{}" lead    1L
+python_to_tdisp#if:fmt_str[-1].isdigit() and fmt_str[0] == '>' and fmt_str[1] != '0' lead    1L
+python_to_tdisp#if:fmt_str[-1].isdigit() and fmt_str[0] == '>' and fmt_str[1] != '0'/elif:fmt_str[-1].isalpha() and len(fmt_str) > 1 and fmt_str[0] != '0' lead    1L
+python_to_tdisp#if:fmt_str[-1].isdigit() and fmt_str[0] == '>' and fmt_str[1] != '0'/elif:fmt_str[-1].isalpha() and len(fmt_str) > 1 and fmt_str[0] != '0'/if:'.' in fmt_str lead    1L
+python_to_tdisp#if:fmt_str[-1].isdigit() and fmt_str[0] == '>' and fmt_str[1] != '0'/elif:fmt_str[-1].isalpha() and len(fmt_str) > 1 and fmt_str[0] != '0'/if:'.' in fmt_str/else lead    1L
+python_to_tdisp#if:logical_dtype                          lead    1L

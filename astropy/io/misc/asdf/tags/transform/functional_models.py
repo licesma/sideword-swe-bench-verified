@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 from numpy.testing import assert_array_equal
 
 from astropy.modeling import functional_models
@@ -40,7 +39,6 @@ class AiryDisk2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.AiryDisk2D) and
                 isinstance(b, functional_models.AiryDisk2D))
@@ -70,7 +68,6 @@ class Box1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Box1D) and
                 isinstance(b, functional_models.Box1D))
@@ -103,7 +100,6 @@ class Box2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Box2D) and
                 isinstance(b, functional_models.Box2D))
@@ -137,7 +133,6 @@ class Disk2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Disk2D) and
                 isinstance(b, functional_models.Disk2D))
@@ -174,7 +169,6 @@ class Ellipse2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Ellipse2D) and
                 isinstance(b, functional_models.Ellipse2D))
@@ -204,7 +198,6 @@ class Exponential1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Exponential1D) and
                 isinstance(b, functional_models.Exponential1D))
@@ -232,7 +225,6 @@ class Gaussian1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Gaussian1D) and
                 isinstance(b, functional_models.Gaussian1D))
@@ -268,7 +260,6 @@ class Gaussian2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Gaussian2D) and
                 isinstance(b, functional_models.Gaussian2D))
@@ -302,7 +293,6 @@ class KingProjectedAnalytic1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.KingProjectedAnalytic1D) and
                 isinstance(b, functional_models.KingProjectedAnalytic1D))
@@ -329,7 +319,6 @@ class Logarithmic1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Logarithmic1D) and
                 isinstance(b, functional_models.Logarithmic1D))
@@ -357,7 +346,6 @@ class Lorentz1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Lorentz1D) and
                 isinstance(b, functional_models.Lorentz1D))
@@ -388,7 +376,6 @@ class Moffat1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Moffat1D) and
                 isinstance(b, functional_models.Moffat1D))
@@ -422,7 +409,6 @@ class Moffat2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Moffat2D) and
                 isinstance(b, functional_models.Moffat2D))
@@ -453,7 +439,6 @@ class Planar2D(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Planar2D) and
                 isinstance(b, functional_models.Planar2D))
@@ -478,7 +463,6 @@ class RedshiftScaleFactorType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.RedshiftScaleFactor) and
                 isinstance(b, functional_models.RedshiftScaleFactor))
@@ -505,7 +489,6 @@ class RickerWavelet1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.RickerWavelet1D) and
                 isinstance(b, functional_models.RickerWavelet1D))
@@ -536,7 +519,6 @@ class RickerWavelet2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.RickerWavelet2D) and
                 isinstance(b, functional_models.RickerWavelet2D))
@@ -570,7 +552,6 @@ class Ring2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Ring2D) and
                 isinstance(b, functional_models.Ring2D))
@@ -601,7 +582,6 @@ class Sersic1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Sersic1D) and
                 isinstance(b, functional_models.Sersic1D))
@@ -640,7 +620,6 @@ class Sersic2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Sersic2D) and
                 isinstance(b, functional_models.Sersic2D))
@@ -671,7 +650,6 @@ class Trigonometric1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, cls._model) and
                 isinstance(b, cls._model))
@@ -750,7 +728,6 @@ class Trapezoid1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Trapezoid1D) and
                 isinstance(b, functional_models.Trapezoid1D))
@@ -784,7 +761,6 @@ class TrapezoidDisk2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.TrapezoidDisk2D) and
                 isinstance(b, functional_models.TrapezoidDisk2D))
@@ -817,7 +793,6 @@ class Voigt1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, functional_models.Voigt1D) and
                 isinstance(b, functional_models.Voigt1D))

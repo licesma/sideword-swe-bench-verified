@@ -1,0 +1,8 @@
+---
+style: plain
+---
+
+## <module> {lead}
+Licensed under a 3-clause BSD style license - see LICENSE.rst
+This file connects any readers/writers defined in io.misc to the
+astropy.table.Table class

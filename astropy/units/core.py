@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Core units classes and functions
-"""
 
 
 import inspect
@@ -33,10 +29,6 @@ UNITY = 1.0
 
 
 def _flatten_units_collection(items):
-    """
-    Given a list of sequences, modules or dictionaries of units, or
-    single units, return a flat set of all the units found.
-    """
     if not isinstance(items, list):
         items = [items]
 
@@ -62,19 +54,6 @@ def _flatten_units_collection(items):
 
 
 def _normalize_equivalencies(equivalencies):
-    """
-    Normalizes equivalencies, ensuring each is a 4-tuple of the form::
-
-    (from_unit, to_unit, forward_func, backward_func)
-
-    Parameters
-    ----------
-    equivalencies : list of equivalency pairs
-
-    Raises
-    ------
-    ValueError if an equivalency cannot be interpreted
-    """
     if equivalencies is None:
         return []
 
@@ -104,24 +83,15 @@ def _normalize_equivalencies(equivalencies):
 
 
 class _UnitRegistry:
-    """
-    Manages a registry of the enabled units.
-    """
 
     def __init__(self, init=[], equivalencies=[], aliases={}):
 
         if isinstance(init, _UnitRegistry):
-            # If passed another registry we don't need to rebuild everything.
-            # but because these are mutable types we don't want to create
-            # conflicts so everything needs to be copied.
             self._equivalencies = init._equivalencies.copy()
             self._aliases = init._aliases.copy()
             self._all_units = init._all_units.copy()
             self._registry = init._registry.copy()
             self._non_prefix_units = init._non_prefix_units.copy()
-            # The physical type is a dictionary containing sets as values.
-            # All of these must be copied otherwise we could alter the old
-            # registry.
             self._by_physical_type = {k: v.copy() for k, v in
                                       init._by_physical_type.items()}
 
@@ -158,45 +128,13 @@ class _UnitRegistry:
         return self._non_prefix_units
 
     def set_enabled_units(self, units):
-        """
-        Sets the units enabled in the unit registry.
-
-        These units are searched when using
-        `UnitBase.find_equivalent_units`, for example.
-
-        Parameters
-        ----------
-        units : list of sequence, dict, or module
-            This is a list of things in which units may be found
-            (sequences, dicts or modules), or units themselves.  The
-            entire set will be "enabled" for searching through by
-            methods like `UnitBase.find_equivalent_units` and
-            `UnitBase.compose`.
-        """
         self._reset_units()
         return self.add_enabled_units(units)
 
     def add_enabled_units(self, units):
-        """
-        Adds to the set of units enabled in the unit registry.
-
-        These units are searched when using
-        `UnitBase.find_equivalent_units`, for example.
-
-        Parameters
-        ----------
-        units : list of sequence, dict, or module
-            This is a list of things in which units may be found
-            (sequences, dicts or modules), or units themselves.  The
-            entire set will be added to the "enabled" set for
-            searching through by methods like
-            `UnitBase.find_equivalent_units` and `UnitBase.compose`.
-        """
         units = _flatten_units_collection(units)
 
         for unit in units:
-            # Loop through all of the names first, to ensure all of them
-            # are new, then add them all as a single "transaction" below.
             for st in unit._names:
                 if (st in self._registry and unit != self._registry[st]):
                     raise ValueError(
@@ -215,14 +153,6 @@ class _UnitRegistry:
             self._by_physical_type.setdefault(hash, set()).add(unit)
 
     def get_units_with_physical_type(self, unit):
-        """
-        Get all units in the registry with the same physical type as
-        the given unit.
-
-        Parameters
-        ----------
-        unit : UnitBase instance
-        """
         return self._by_physical_type.get(unit._get_physical_type_id(), set())
 
     @property
@@ -230,41 +160,10 @@ class _UnitRegistry:
         return list(self._equivalencies)
 
     def set_enabled_equivalencies(self, equivalencies):
-        """
-        Sets the equivalencies enabled in the unit registry.
-
-        These equivalencies are used if no explicit equivalencies are given,
-        both in unit conversion and in finding equivalent units.
-
-        This is meant in particular for allowing angles to be dimensionless.
-        Use with care.
-
-        Parameters
-        ----------
-        equivalencies : list of tuple
-            List of equivalent pairs, e.g., as returned by
-            `~astropy.units.equivalencies.dimensionless_angles`.
-        """
         self._reset_equivalencies()
         return self.add_enabled_equivalencies(equivalencies)
 
     def add_enabled_equivalencies(self, equivalencies):
-        """
-        Adds to the set of equivalencies enabled in the unit registry.
-
-        These equivalencies are used if no explicit equivalencies are given,
-        both in unit conversion and in finding equivalent units.
-
-        This is meant in particular for allowing angles to be dimensionless.
-        Use with care.
-
-        Parameters
-        ----------
-        equivalencies : list of tuple
-            List of equivalent pairs, e.g., as returned by
-            `~astropy.units.equivalencies.dimensionless_angles`.
-        """
-        # pre-normalize list to help catch mistakes
         equivalencies = _normalize_equivalencies(equivalencies)
         self._equivalencies |= set(equivalencies)
 
@@ -273,40 +172,10 @@ class _UnitRegistry:
         return self._aliases
 
     def set_enabled_aliases(self, aliases):
-        """
-        Set aliases for units.
-
-        Parameters
-        ----------
-        aliases : dict of str, Unit
-            The aliases to set. The keys must be the string aliases, and values
-            must be the `astropy.units.Unit` that the alias will be mapped to.
-
-        Raises
-        ------
-        ValueError
-            If the alias already defines a different unit.
-
-        """
         self._reset_aliases()
         self.add_enabled_aliases(aliases)
 
     def add_enabled_aliases(self, aliases):
-        """
-        Add aliases for units.
-
-        Parameters
-        ----------
-        aliases : dict of str, Unit
-            The aliases to add. The keys must be the string aliases, and values
-            must be the `astropy.units.Unit` that the alias will be mapped to.
-
-        Raises
-        ------
-        ValueError
-            If the alias already defines a different unit.
-
-        """
         for alias, unit in aliases.items():
             if alias in self._registry and unit != self._registry[alias]:
                 raise ValueError(
@@ -386,10 +255,8 @@ def set_enabled_units(units):
       solRad       | 6.957e+08 m     | R_sun, Rsun                      ,
     ]
     """
-    # get a context with a new registry, using equivalencies of the current one
     context = _UnitContext(
         equivalencies=get_current_unit_registry().equivalencies)
-    # in this new current registry, enable the units requested
     get_current_unit_registry().set_enabled_units(units)
     return context
 
@@ -443,9 +310,7 @@ def add_enabled_units(units):
       yd           | 0.9144 m        | yard                             ,
     ]
     """
-    # get a context with a new registry, which is a copy of the current one
     context = _UnitContext(get_current_unit_registry())
-    # in this new current registry, enable the further units requested
     get_current_unit_registry().add_enabled_units(units)
     return context
 
@@ -477,33 +342,13 @@ def set_enabled_equivalencies(equivalencies):
         ...     np.exp(1j*phase)  # doctest: +FLOAT_CMP
         <Quantity -1.+1.2246468e-16j>
     """
-    # get a context with a new registry, using all units of the current one
     context = _UnitContext(get_current_unit_registry())
-    # in this new current registry, enable the equivalencies requested
     get_current_unit_registry().set_enabled_equivalencies(equivalencies)
     return context
 
 
 def add_enabled_equivalencies(equivalencies):
-    """
-    Adds to the equivalencies enabled in the unit registry.
-
-    These equivalencies are used if no explicit equivalencies are given,
-    both in unit conversion and in finding equivalent units.
-
-    This is meant in particular for allowing angles to be dimensionless.
-    Since no equivalencies are enabled by default, generally it is recommended
-    to use `set_enabled_equivalencies`.
-
-    Parameters
-    ----------
-    equivalencies : list of tuple
-        list of equivalent pairs, e.g., as returned by
-        `~astropy.units.equivalencies.dimensionless_angles`.
-    """
-    # get a context with a new registry, which is a copy of the current one
     context = _UnitContext(get_current_unit_registry())
-    # in this new current registry, enable the further equivalencies requested
     get_current_unit_registry().add_enabled_equivalencies(equivalencies)
     return context
 
@@ -536,9 +381,7 @@ def set_enabled_aliases(aliases):
         True
 
     """
-    # get a context with a new registry, which is a copy of the current one
     context = _UnitContext(get_current_unit_registry())
-    # in this new current registry, enable the further equivalencies requested
     get_current_unit_registry().set_enabled_aliases(aliases)
     return context
 
@@ -574,87 +417,46 @@ def add_enabled_aliases(aliases):
         True
 
     """
-    # get a context with a new registry, which is a copy of the current one
     context = _UnitContext(get_current_unit_registry())
-    # in this new current registry, enable the further equivalencies requested
     get_current_unit_registry().add_enabled_aliases(aliases)
     return context
 
 
 class UnitsError(Exception):
-    """
-    The base class for unit-specific exceptions.
-    """
+    pass
 
 
 class UnitScaleError(UnitsError, ValueError):
-    """
-    Used to catch the errors involving scaled units,
-    which are not recognized by FITS format.
-    """
     pass
 
 
 class UnitConversionError(UnitsError, ValueError):
-    """
-    Used specifically for errors related to converting between units or
-    interpreting units in terms of other units.
-    """
+    pass
 
 
 class UnitTypeError(UnitsError, TypeError):
-    """
-    Used specifically for errors in setting to units not allowed by a class.
-
-    E.g., would be raised if the unit of an `~astropy.coordinates.Angle`
-    instances were set to a non-angular unit.
-    """
+    pass
 
 
 class UnitsWarning(AstropyWarning):
-    """
-    The base class for unit-specific warnings.
-    """
+    pass
 
 
 class UnitBase:
-    """
-    Abstract base class for units.
-
-    Most of the arithmetic operations on units are defined in this
-    base class.
-
-    Should not be instantiated by users directly.
-    """
-    # Make sure that __rmul__ of units gets called over the __mul__ of Numpy
-    # arrays to avoid element-wise multiplication.
     __array_priority__ = 1000
 
     _hash = None
 
     def __deepcopy__(self, memo):
-        # This may look odd, but the units conversion will be very
-        # broken after deep-copying if we don't guarantee that a given
-        # physical unit corresponds to only one instance
         return self
 
     def _repr_latex_(self):
-        """
-        Generate latex representation of unit name.  This is used by
-        the IPython notebook to print a unit with a nice layout.
-
-        Returns
-        -------
-        Latex string
-        """
         return unit_format.Latex.to_string(self)
 
     def __bytes__(self):
-        """Return string representation for unit"""
         return unit_format.Generic.to_string(self).encode('unicode_escape')
 
     def __str__(self):
-        """Return string representation for unit"""
         return unit_format.Generic.to_string(self)
 
     def __repr__(self):
@@ -663,83 +465,47 @@ class UnitBase:
         return f'Unit("{string}")'
 
     def _get_physical_type_id(self):
-        """
-        Returns an identifier that uniquely identifies the physical
-        type of this unit.  It is comprised of the bases and powers of
-        this unit, without the scale.  Since it is hashable, it is
-        useful as a dictionary key.
-        """
         unit = self.decompose()
         r = zip([x.name for x in unit.bases], unit.powers)
-        # bases and powers are already sorted in a unique way
-        # r.sort()
         r = tuple(r)
         return r
 
     @property
     def names(self):
-        """
-        Returns all of the names associated with this unit.
-        """
         raise AttributeError(
             "Can not get names from unnamed units. "
             "Perhaps you meant to_string()?")
 
     @property
     def name(self):
-        """
-        Returns the canonical (short) name associated with this unit.
-        """
         raise AttributeError(
             "Can not get names from unnamed units. "
             "Perhaps you meant to_string()?")
 
     @property
     def aliases(self):
-        """
-        Returns the alias (long) names for this unit.
-        """
         raise AttributeError(
             "Can not get aliases from unnamed units. "
             "Perhaps you meant to_string()?")
 
     @property
     def scale(self):
-        """
-        Return the scale of the unit.
-        """
         return 1.0
 
     @property
     def bases(self):
-        """
-        Return the bases of the unit.
-        """
         return [self]
 
     @property
     def powers(self):
-        """
-        Return the powers of the unit.
-        """
         return [1]
 
     def to_string(self, format=unit_format.Generic):
-        """
-        Output the unit in the given format as a string.
-
-        Parameters
-        ----------
-        format : `astropy.units.format.Base` instance or str
-            The name of a format or a formatter object.  If not
-            provided, defaults to the generic format.
-        """
 
         f = unit_format.get_format(format)
         return f.to_string(self)
 
     def __format__(self, format_spec):
-        """Try to format units using a formatter."""
         try:
             return self.to_string(format=format_spec)
         except ValueError:
@@ -747,25 +513,6 @@ class UnitBase:
 
     @staticmethod
     def _normalize_equivalencies(equivalencies):
-        """
-        Normalizes equivalencies, ensuring each is a 4-tuple of the form::
-
-        (from_unit, to_unit, forward_func, backward_func)
-
-        Parameters
-        ----------
-        equivalencies : list of equivalency pairs, or None
-
-        Returns
-        -------
-        A normalized list, including possible global defaults set by, e.g.,
-        `set_enabled_equivalencies`, except when `equivalencies`=`None`,
-        in which case the returned list is always empty.
-
-        Raises
-        ------
-        ValueError if an equivalency cannot be interpreted
-        """
         normalized = _normalize_equivalencies(equivalencies)
         if equivalencies is not None:
             normalized += get_current_unit_registry().equivalencies
@@ -786,7 +533,6 @@ class UnitBase:
             return CompositeUnit(1, [self, m], [1, -1], _error_check=False)
 
         try:
-            # Cannot handle this as Unit, re-try as Quantity
             from .quantity import Quantity
             return Quantity(1, self) / m
         except TypeError:
@@ -797,9 +543,6 @@ class UnitBase:
             return Unit(m) / self
 
         try:
-            # Cannot handle this as Unit.  Here, m cannot be a Quantity,
-            # so we make it into one, fasttracking when it does not have a
-            # unit, for the common case of <array> / <unit>.
             from .quantity import Quantity
             if hasattr(m, 'unit'):
                 result = Quantity(m)
@@ -821,7 +564,6 @@ class UnitBase:
                 return m
             return CompositeUnit(1, [self, m], [1, 1], _error_check=False)
 
-        # Cannot handle this as Unit, re-try as Quantity.
         try:
             from .quantity import Quantity
             return Quantity(1, unit=self) * m
@@ -832,9 +574,6 @@ class UnitBase:
         if isinstance(m, (bytes, str)):
             return Unit(m) * self
 
-        # Cannot handle this as Unit.  Here, m cannot be a Quantity,
-        # so we make it into one, fasttracking when it does not have a unit
-        # for the common case of <array> * <unit>.
         try:
             from .quantity import Quantity
             if hasattr(m, 'unit'):
@@ -868,8 +607,6 @@ class UnitBase:
         return self._hash
 
     def __getstate__(self):
-        # If we get pickled, we should *not* store the memoized hash since
-        # hashes of strings vary between sessions.
         state = self.__dict__.copy()
         state.pop('_hash', None)
         return state
@@ -883,8 +620,6 @@ class UnitBase:
         except (ValueError, UnitsError, TypeError):
             return NotImplemented
 
-        # Other is unit-like, but the test below requires it is a UnitBase
-        # instance; if it is not, give up (so that other can try).
         if not isinstance(other, UnitBase):
             return NotImplemented
 
@@ -914,26 +649,6 @@ class UnitBase:
         return self * -1.
 
     def is_equivalent(self, other, equivalencies=[]):
-        """
-        Returns `True` if this unit is equivalent to ``other``.
-
-        Parameters
-        ----------
-        other : `~astropy.units.Unit`, str, or tuple
-            The unit to convert to. If a tuple of units is specified, this
-            method returns true if the unit matches any of those in the tuple.
-
-        equivalencies : list of tuple
-            A list of equivalence pairs to try if the units are not
-            directly convertible.  See :ref:`astropy:unit_equivalencies`.
-            This list is in addition to possible global defaults set by, e.g.,
-            `set_enabled_equivalencies`.
-            Use `None` to turn off all equivalencies.
-
-        Returns
-        -------
-        bool
-        """
         equivalencies = self._normalize_equivalencies(equivalencies)
 
         if isinstance(other, tuple):
@@ -945,11 +660,6 @@ class UnitBase:
         return self._is_equivalent(other, equivalencies)
 
     def _is_equivalent(self, other, equivalencies=[]):
-        """Returns `True` if this unit is equivalent to `other`.
-        See `is_equivalent`, except that a proper Unit object should be
-        given (i.e., no string) and that the equivalency list should be
-        normalized using `_normalize_equivalencies`.
-        """
         if isinstance(other, UnrecognizedUnit):
             return False
 
@@ -961,8 +671,6 @@ class UnitBase:
             other = other.decompose()
             for a, b, forward, backward in equivalencies:
                 if b is None:
-                    # after canceling, is what's left convertible
-                    # to dimensionless (according to the equivalency)?
                     try:
                         (other/unit).decompose([a])
                         return True
@@ -976,10 +684,6 @@ class UnitBase:
         return False
 
     def _apply_equivalencies(self, unit, other, equivalencies):
-        """
-        Internal function (used from `_get_converter`) to apply
-        equivalence pairs.
-        """
         def make_converter(scale1, func, scale2):
             def convert(v):
                 return func(_condition_arg(v) / scale1) * scale2
@@ -1023,14 +727,7 @@ class UnitBase:
             f"{unit_str} and {other_str} are not convertible")
 
     def _get_converter(self, other, equivalencies=[]):
-        """Get a converter for values in ``self`` to ``other``.
 
-        If no conversion is necessary, returns ``unit_scale_converter``
-        (which is used as a check in quantity helpers).
-
-        """
-
-        # First see if it is just a scaling.
         try:
             scale = self._to(other)
         except UnitsError:
@@ -1041,14 +738,10 @@ class UnitBase:
             else:
                 return lambda val: scale * _condition_arg(val)
 
-        # if that doesn't work, maybe we can do it with equivalencies?
         try:
             return self._apply_equivalencies(
                 self, other, self._normalize_equivalencies(equivalencies))
         except UnitsError as exc:
-            # Last hope: maybe other knows how to do it?
-            # We assume the equivalencies have the unit itself as first item.
-            # TODO: maybe better for other to have a `_back_converter` method?
             if hasattr(other, 'equivalencies'):
                 for funit, tunit, a, b in other.equivalencies:
                     if other is funit:
@@ -1061,30 +754,13 @@ class UnitBase:
             raise exc
 
     def _to(self, other):
-        """
-        Returns the scale to the specified unit.
-
-        See `to`, except that a Unit object should be given (i.e., no
-        string), and that all defaults are used, i.e., no
-        equivalencies and value=1.
-        """
-        # There are many cases where we just want to ensure a Quantity is
-        # of a particular unit, without checking whether it's already in
-        # a particular unit.  If we're being asked to convert from a unit
-        # to itself, we can short-circuit all of this.
         if self is other:
             return 1.0
 
-        # Don't presume decomposition is possible; e.g.,
-        # conversion to function units is through equivalencies.
         if isinstance(other, UnitBase):
             self_decomposed = self.decompose()
             other_decomposed = other.decompose()
 
-            # Check quickly whether equivalent.  This is faster than
-            # `is_equivalent`, because it doesn't generate the entire
-            # physical type list of both units.  In other words it "fails
-            # fast".
             if(self_decomposed.powers == other_decomposed.powers and
                all(self_base is other_base for (self_base, other_base)
                    in zip(self_decomposed.bases, other_decomposed.bases))):
@@ -1094,36 +770,6 @@ class UnitBase:
             f"'{self!r}' is not a scaled version of '{other!r}'")
 
     def to(self, other, value=UNITY, equivalencies=[]):
-        """
-        Return the converted values in the specified unit.
-
-        Parameters
-        ----------
-        other : unit-like
-            The unit to convert to.
-
-        value : int, float, or scalar array-like, optional
-            Value(s) in the current unit to be converted to the
-            specified unit.  If not provided, defaults to 1.0
-
-        equivalencies : list of tuple
-            A list of equivalence pairs to try if the units are not
-            directly convertible.  See :ref:`astropy:unit_equivalencies`.
-            This list is in addition to possible global defaults set by, e.g.,
-            `set_enabled_equivalencies`.
-            Use `None` to turn off all equivalencies.
-
-        Returns
-        -------
-        values : scalar or array
-            Converted value(s). Input value sequences are returned as
-            numpy arrays.
-
-        Raises
-        ------
-        UnitsError
-            If units are inconsistent
-        """
         if other is self and value is UNITY:
             return UNITY
         else:
@@ -1131,37 +777,15 @@ class UnitBase:
                                        equivalencies=equivalencies)(value)
 
     def in_units(self, other, value=1.0, equivalencies=[]):
-        """
-        Alias for `to` for backward compatibility with pynbody.
-        """
         return self.to(
             other, value=value, equivalencies=equivalencies)
 
     def decompose(self, bases=set()):
-        """
-        Return a unit object composed of only irreducible units.
-
-        Parameters
-        ----------
-        bases : sequence of UnitBase, optional
-            The bases to decompose into.  When not provided,
-            decomposes down to any irreducible units.  When provided,
-            the decomposed result will only contain the given units.
-            This will raises a `UnitsError` if it's not possible
-            to do so.
-
-        Returns
-        -------
-        unit : `~astropy.units.CompositeUnit`
-            New object containing only irreducible unit objects.
-        """
         raise NotImplementedError()
 
     def _compose(self, equivalencies=[], namespace=[], max_depth=2, depth=0,
                  cached_results=None):
         def is_final_result(unit):
-            # Returns True if this result contains only the expected
-            # units
             for base in unit.bases:
                 if base not in namespace:
                     return False
@@ -1176,13 +800,10 @@ class UnitBase:
                 raise cached
             return cached
 
-        # Prevent too many levels of recursion
-        # And special case for dimensionless unit
         if depth >= max_depth:
             cached_results[key] = [unit]
             return [unit]
 
-        # Make a list including all of the equivalent units
         units = [unit]
         for funit, tunit, a, b in equivalencies:
             if tunit is not None:
@@ -1196,10 +817,7 @@ class UnitBase:
                 if self._is_equivalent(funit):
                     units.append(Unit(unit.scale))
 
-        # Store partial results
         partial_results = []
-        # Store final results that reduce to a single unit or pair of
-        # units
         if len(unit.bases) == 0:
             final_results = [{unit}, set()]
         else:
@@ -1208,11 +826,6 @@ class UnitBase:
         for tunit in namespace:
             tunit_decomposed = tunit.decompose()
             for u in units:
-                # If the unit is a base unit, look for an exact match
-                # to one of the bases of the target unit.  If found,
-                # factor by the same power as the target unit's base.
-                # This allows us to factor out fractional powers
-                # without needing to do an exhaustive search.
                 if len(tunit_decomposed.bases) == 1:
                     for base, power in zip(u.bases, u.powers):
                         if tunit_decomposed._is_equivalent(base):
@@ -1229,7 +842,6 @@ class UnitBase:
                     partial_results.append(
                         (len_bases, composed, tunit))
 
-        # Do we have any minimal results?
         for final_result in final_results:
             if len(final_result):
                 results = final_results[0].union(final_results[1])
@@ -1238,7 +850,6 @@ class UnitBase:
 
         partial_results.sort(key=operator.itemgetter(0))
 
-        # ...we have to recurse and try to further compose
         results = []
         for len_bases, composed, tunit in partial_results:
             try:
@@ -1281,54 +892,11 @@ class UnitBase:
 
     def compose(self, equivalencies=[], units=None, max_depth=2,
                 include_prefix_units=None):
-        """
-        Return the simplest possible composite unit(s) that represent
-        the given unit.  Since there may be multiple equally simple
-        compositions of the unit, a list of units is always returned.
-
-        Parameters
-        ----------
-        equivalencies : list of tuple
-            A list of equivalence pairs to also list.  See
-            :ref:`astropy:unit_equivalencies`.
-            This list is in addition to possible global defaults set by, e.g.,
-            `set_enabled_equivalencies`.
-            Use `None` to turn off all equivalencies.
-
-        units : set of `~astropy.units.Unit`, optional
-            If not provided, any known units may be used to compose
-            into.  Otherwise, ``units`` is a dict, module or sequence
-            containing the units to compose into.
-
-        max_depth : int, optional
-            The maximum recursion depth to use when composing into
-            composite units.
-
-        include_prefix_units : bool, optional
-            When `True`, include prefixed units in the result.
-            Default is `True` if a sequence is passed in to ``units``,
-            `False` otherwise.
-
-        Returns
-        -------
-        units : list of `CompositeUnit`
-            A list of candidate compositions.  These will all be
-            equally simple, but it may not be possible to
-            automatically determine which of the candidates are
-            better.
-        """
-        # if units parameter is specified and is a sequence (list|tuple),
-        # include_prefix_units is turned on by default.  Ex: units=[u.kpc]
         if include_prefix_units is None:
             include_prefix_units = isinstance(units, (list, tuple))
 
-        # Pre-normalize the equivalencies list
         equivalencies = self._normalize_equivalencies(equivalencies)
 
-        # The namespace of units to compose into should be filtered to
-        # only include units with bases in common with self, otherwise
-        # they can't possibly provide useful results.  Having too many
-        # destination units greatly increases the search space.
 
         def has_bases_in_common(a, b):
             if len(a.bases) == 0 and len(b.bases) == 0:
@@ -1385,11 +953,6 @@ class UnitBase:
             if not len(results):
                 return []
 
-            # Sort the results so the simplest ones appear first.
-            # Simplest is defined as "the minimum sum of absolute
-            # powers" (i.e. the fewest bases), and preference should
-            # be given to results where the sum of powers is positive
-            # and the scale is exactly equal to 1.0
             results = list(results)
             results.sort(key=lambda x: np.abs(x.scale))
             results.sort(key=lambda x: np.sum(np.abs(x.powers)))
@@ -1410,34 +973,9 @@ class UnitBase:
             max_depth=max_depth, depth=0, cached_results={}))
 
     def to_system(self, system):
-        """
-        Converts this unit into ones belonging to the given system.
-        Since more than one result may be possible, a list is always
-        returned.
-
-        Parameters
-        ----------
-        system : module
-            The module that defines the unit system.  Commonly used
-            ones include `astropy.units.si` and `astropy.units.cgs`.
-
-            To use your own module it must contain unit objects and a
-            sequence member named ``bases`` containing the base units of
-            the system.
-
-        Returns
-        -------
-        units : list of `CompositeUnit`
-            The list is ranked so that units containing only the base
-            units of that system will appear first.
-        """
         bases = set(system.bases)
 
         def score(compose):
-            # In case that compose._bases has no elements we return
-            # 'np.inf' as 'score value'.  It does not really matter which
-            # number we would return. This case occurs for instance for
-            # dimensionless quantities:
             compose_bases = compose.bases
             if len(compose_bases) == 0:
                 return np.inf
@@ -1456,18 +994,12 @@ class UnitBase:
 
     @lazyproperty
     def si(self):
-        """
-        Returns a copy of the current `Unit` instance in SI units.
-        """
 
         from . import si
         return self.to_system(si)[0]
 
     @lazyproperty
     def cgs(self):
-        """
-        Returns a copy of the current `Unit` instance with CGS units.
-        """
         from . import cgs
         return self.to_system(cgs)[0]
 
@@ -1510,24 +1042,6 @@ class UnitBase:
         return physical.get_physical_type(self)
 
     def _get_units_with_same_physical_type(self, equivalencies=[]):
-        """
-        Return a list of registered units with the same physical type
-        as this unit.
-
-        This function is used by Quantity to add its built-in
-        conversions to equivalent units.
-
-        This is a private method, since end users should be encouraged
-        to use the more powerful `compose` and `find_equivalent_units`
-        methods (which use this under the hood).
-
-        Parameters
-        ----------
-        equivalencies : list of tuple
-            A list of equivalence pairs to also pull options from.
-            See :ref:`astropy:unit_equivalencies`.  It must already be
-            normalized using `_normalize_equivalencies`.
-        """
         unit_registry = get_current_unit_registry()
         units = set(unit_registry.get_units_with_physical_type(self))
         for funit, tunit, a, b in equivalencies:
@@ -1544,13 +1058,9 @@ class UnitBase:
         return units
 
     class EquivalentUnitsList(list):
-        """
-        A class to handle pretty-printing the result of
-        `find_equivalent_units`.
-        """
 
         HEADING_NAMES = ('Primary name', 'Unit definition', 'Aliases')
-        ROW_LEN = 3  # len(HEADING_NAMES), but hard-code since it is constant
+        ROW_LEN = 3
         NO_EQUIV_UNITS_MSG = 'There are no equivalent units'
 
         def __repr__(self):
@@ -1573,20 +1083,14 @@ class UnitBase:
                 return '\n'.join(lines)
 
         def _repr_html_(self):
-            """
-            Outputs a HTML table representation within Jupyter notebooks.
-            """
             if len(self) == 0:
                 return f"<p>{self.NO_EQUIV_UNITS_MSG}</p>"
             else:
-                # HTML tags to use to compose the table in HTML
                 blank_table = '<table style="width:50%">{}</table>'
                 blank_row_container = "<tr>{}</tr>"
                 heading_row_content = "<th>{}</th>" * self.ROW_LEN
                 data_row_content = "<td>{}</td>" * self.ROW_LEN
 
-                # The HTML will be rendered & the table is simple, so don't
-                # bother to include newlines & indentation for the HTML code.
                 heading_row = blank_row_container.format(
                     heading_row_content.format(*self.HEADING_NAMES))
                 data_rows = self._process_equivalent_units(self)
@@ -1599,9 +1103,6 @@ class UnitBase:
 
         @staticmethod
         def _process_equivalent_units(equiv_units_data):
-            """
-            Extract attributes, and sort, the equivalent units pre-formatting.
-            """
             processed_equiv_units = []
             for u in equiv_units_data:
                 irred = u.decompose().to_string()
@@ -1614,33 +1115,6 @@ class UnitBase:
 
     def find_equivalent_units(self, equivalencies=[], units=None,
                               include_prefix_units=False):
-        """
-        Return a list of all the units that are the same type as ``self``.
-
-        Parameters
-        ----------
-        equivalencies : list of tuple
-            A list of equivalence pairs to also list.  See
-            :ref:`astropy:unit_equivalencies`.
-            Any list given, including an empty one, supersedes global defaults
-            that may be in effect (as set by `set_enabled_equivalencies`)
-
-        units : set of `~astropy.units.Unit`, optional
-            If not provided, all defined units will be searched for
-            equivalencies.  Otherwise, may be a dict, module or
-            sequence containing the units to search for equivalencies.
-
-        include_prefix_units : bool, optional
-            When `True`, include prefixed units in the result.
-            Default is `False`.
-
-        Returns
-        -------
-        units : list of `UnitBase`
-            A list of unit objects that match ``u``.  A subclass of
-            `list` (``EquivalentUnitsList``) is returned that
-            pretty-prints the list of units when output.
-        """
         results = self.compose(
             equivalencies=equivalencies, units=units, max_depth=1,
             include_prefix_units=include_prefix_units)
@@ -1648,51 +1122,10 @@ class UnitBase:
         return self.EquivalentUnitsList(results)
 
     def is_unity(self):
-        """
-        Returns `True` if the unit is unscaled and dimensionless.
-        """
         return False
 
 
 class NamedUnit(UnitBase):
-    """
-    The base class of units that have a name.
-
-    Parameters
-    ----------
-    st : str, list of str, 2-tuple
-        The name of the unit.  If a list of strings, the first element
-        is the canonical (short) name, and the rest of the elements
-        are aliases.  If a tuple of lists, the first element is a list
-        of short names, and the second element is a list of long
-        names; all but the first short name are considered "aliases".
-        Each name *should* be a valid Python identifier to make it
-        easy to access, but this is not required.
-
-    namespace : dict, optional
-        When provided, inject the unit, and all of its aliases, in the
-        given namespace dictionary.  If a unit by the same name is
-        already in the namespace, a ValueError is raised.
-
-    doc : str, optional
-        A docstring describing the unit.
-
-    format : dict, optional
-        A mapping to format-specific representations of this unit.
-        For example, for the ``Ohm`` unit, it might be nice to have it
-        displayed as ``\\Omega`` by the ``latex`` formatter.  In that
-        case, `format` argument should be set to::
-
-            {'latex': r'\\Omega'}
-
-    Raises
-    ------
-    ValueError
-        If any of the given unit names are already in the registry.
-
-    ValueError
-        If any of the given unit names are not valid Python tokens.
-    """
 
     def __init__(self, st, doc=None, format=None, namespace=None):
 
@@ -1733,11 +1166,6 @@ class NamedUnit(UnitBase):
         self._inject(namespace)
 
     def _generate_doc(self):
-        """
-        Generate a docstring for the unit if the user didn't supply
-        one.  This is only used from the constructor and may be
-        overridden in subclasses.
-        """
         names = self.names
         if len(self.names) > 1:
             return "{1} ({0})".format(*names[:2])
@@ -1745,70 +1173,32 @@ class NamedUnit(UnitBase):
             return names[0]
 
     def get_format_name(self, format):
-        """
-        Get a name for this unit that is specific to a particular
-        format.
-
-        Uses the dictionary passed into the `format` kwarg in the
-        constructor.
-
-        Parameters
-        ----------
-        format : str
-            The name of the format
-
-        Returns
-        -------
-        name : str
-            The name of the unit for the given format.
-        """
         return self._format.get(format, self.name)
 
     @property
     def names(self):
-        """
-        Returns all of the names associated with this unit.
-        """
         return self._names
 
     @property
     def name(self):
-        """
-        Returns the canonical (short) name associated with this unit.
-        """
         return self._names[0]
 
     @property
     def aliases(self):
-        """
-        Returns the alias (long) names for this unit.
-        """
         return self._names[1:]
 
     @property
     def short_names(self):
-        """
-        Returns all of the short names associated with this unit.
-        """
         return self._short_names
 
     @property
     def long_names(self):
-        """
-        Returns all of the long names associated with this unit.
-        """
         return self._long_names
 
     def _inject(self, namespace=None):
-        """
-        Injects the unit, and all of its aliases, in the given
-        namespace dictionary.
-        """
         if namespace is None:
             return
 
-        # Loop through all of the names first, to ensure all of them
-        # are new, then add them all as a single "transaction" below.
         for name in self._names:
             if name in namespace and self != namespace[name]:
                 raise ValueError(
@@ -1821,41 +1211,20 @@ class NamedUnit(UnitBase):
 
 
 def _recreate_irreducible_unit(cls, names, registered):
-    """
-    This is used to reconstruct units when passed around by
-    multiprocessing.
-    """
     registry = get_current_unit_registry().registry
     if names[0] in registry:
-        # If in local registry return that object.
         return registry[names[0]]
     else:
-        # otherwise, recreate the unit.
         unit = cls(names)
         if registered:
-            # If not in local registry but registered in origin registry,
-            # enable unit in local registry.
             get_current_unit_registry().add_enabled_units([unit])
 
         return unit
 
 
 class IrreducibleUnit(NamedUnit):
-    """
-    Irreducible units are the units that all other units are defined
-    in terms of.
-
-    Examples are meters, seconds, kilograms, amperes, etc.  There is
-    only once instance of such a unit per type.
-    """
 
     def __reduce__(self):
-        # When IrreducibleUnit objects are passed to other processes
-        # over multiprocessing, they need to be recreated to be the
-        # ones already in the subprocesses' namespace, not new
-        # objects, or they will be considered "unconvertible".
-        # Therefore, we have a custom pickler/unpickler that
-        # understands how to recreate the Unit on the other side.
         registry = get_current_unit_registry().registry
         return (_recreate_irreducible_unit,
                 (self.__class__, list(self.names), self.name in registry),
@@ -1863,10 +1232,6 @@ class IrreducibleUnit(NamedUnit):
 
     @property
     def represents(self):
-        """The unit that this named unit represents.
-
-        For an irreducible unit, that is always itself.
-        """
         return self
 
     def decompose(self, bases=set()):
@@ -1890,19 +1255,6 @@ class IrreducibleUnit(NamedUnit):
 
 
 class UnrecognizedUnit(IrreducibleUnit):
-    """
-    A unit that did not parse correctly.  This allows for
-    round-tripping it as a string, but no unit operations actually work
-    on it.
-
-    Parameters
-    ----------
-    st : str
-        The name of the unit.
-    """
-    # For UnrecognizedUnits, we want to use "standard" Python
-    # pickling, not the special case that is used for
-    # IrreducibleUnits.
     __reduce__ = object.__reduce__
 
     def __repr__(self):
@@ -1954,21 +1306,13 @@ class UnrecognizedUnit(IrreducibleUnit):
 
 
 class _UnitMetaClass(type):
-    """
-    This metaclass exists because the Unit constructor should
-    sometimes return instances that already exist.  This "overrides"
-    the constructor before the new instance is actually created, so we
-    can return an existing one.
-    """
 
     def __call__(self, s="", represents=None, format=None, namespace=None,
                  doc=None, parse_strict='raise'):
 
-        # Short-circuit if we're already a unit
         if hasattr(s, '_get_physical_type_id'):
             return s
 
-        # turn possible Quantity input for s or represents into a Unit
         from .quantity import Quantity
 
         if isinstance(represents, Quantity):
@@ -1990,20 +1334,15 @@ class _UnitMetaClass(type):
                                   powers=s.unit.powers,
                                   _error_check=False)
 
-        # now decide what we really need to do; define derived Unit?
         if isinstance(represents, UnitBase):
-            # This has the effect of calling the real __new__ and
-            # __init__ on the Unit class.
             return super().__call__(
                 s, represents, format=format, namespace=namespace, doc=doc)
 
-        # or interpret a Quantity (now became unit), string or number?
         if isinstance(s, UnitBase):
             return s
 
         elif isinstance(s, (bytes, str)):
             if len(s.strip()) == 0:
-                # Return the NULL unit
                 return dimensionless_unscaled
 
             if format is None:
@@ -2021,8 +1360,6 @@ class _UnitMetaClass(type):
                 if parse_strict == 'silent':
                     pass
                 else:
-                    # Deliberately not issubclass here. Subclasses
-                    # should use their name.
                     if f is not unit_format.Generic:
                         format_clause = f.name + ' '
                     else:
@@ -2059,90 +1396,6 @@ class _UnitMetaClass(type):
 
 
 class Unit(NamedUnit, metaclass=_UnitMetaClass):
-    """
-    The main unit class.
-
-    There are a number of different ways to construct a Unit, but
-    always returns a `UnitBase` instance.  If the arguments refer to
-    an already-existing unit, that existing unit instance is returned,
-    rather than a new one.
-
-    - From a string::
-
-        Unit(s, format=None, parse_strict='silent')
-
-      Construct from a string representing a (possibly compound) unit.
-
-      The optional `format` keyword argument specifies the format the
-      string is in, by default ``"generic"``.  For a description of
-      the available formats, see `astropy.units.format`.
-
-      The optional ``parse_strict`` keyword controls what happens when an
-      unrecognized unit string is passed in.  It may be one of the following:
-
-         - ``'raise'``: (default) raise a ValueError exception.
-
-         - ``'warn'``: emit a Warning, and return an
-           `UnrecognizedUnit` instance.
-
-         - ``'silent'``: return an `UnrecognizedUnit` instance.
-
-    - From a number::
-
-        Unit(number)
-
-      Creates a dimensionless unit.
-
-    - From a `UnitBase` instance::
-
-        Unit(unit)
-
-      Returns the given unit unchanged.
-
-    - From no arguments::
-
-        Unit()
-
-      Returns the dimensionless unit.
-
-    - The last form, which creates a new `Unit` is described in detail
-      below.
-
-    See also: https://docs.astropy.org/en/stable/units/
-
-    Parameters
-    ----------
-    st : str or list of str
-        The name of the unit.  If a list, the first element is the
-        canonical (short) name, and the rest of the elements are
-        aliases.
-
-    represents : UnitBase instance
-        The unit that this named unit represents.
-
-    doc : str, optional
-        A docstring describing the unit.
-
-    format : dict, optional
-        A mapping to format-specific representations of this unit.
-        For example, for the ``Ohm`` unit, it might be nice to have it
-        displayed as ``\\Omega`` by the ``latex`` formatter.  In that
-        case, `format` argument should be set to::
-
-            {'latex': r'\\Omega'}
-
-    namespace : dict, optional
-        When provided, inject the unit (and all of its aliases) into
-        the given namespace.
-
-    Raises
-    ------
-    ValueError
-        If any of the given unit names are already in the registry.
-
-    ValueError
-        If any of the given unit names are not valid Python tokens.
-    """
 
     def __init__(self, st, represents=None, doc=None,
                  format=None, namespace=None):
@@ -2155,7 +1408,6 @@ class Unit(NamedUnit, metaclass=_UnitMetaClass):
 
     @property
     def represents(self):
-        """The unit that this named unit represents."""
         return self._represents
 
     def decompose(self, bases=set()):
@@ -2171,7 +1423,6 @@ class Unit(NamedUnit, metaclass=_UnitMetaClass):
 
     @classmethod
     def _from_physical_type_id(cls, physical_type_id):
-        # get string bases and powers from the ID tuple
         bases = [cls(base) for base, _ in physical_type_id]
         powers = [power for _, power in physical_type_id]
 
@@ -2185,46 +1436,14 @@ class Unit(NamedUnit, metaclass=_UnitMetaClass):
 
 
 class PrefixUnit(Unit):
-    """
-    A unit that is simply a SI-prefixed version of another unit.
-
-    For example, ``mm`` is a `PrefixUnit` of ``.001 * m``.
-
-    The constructor is the same as for `Unit`.
-    """
+    pass
 
 
 class CompositeUnit(UnitBase):
-    """
-    Create a composite unit using expressions of previously defined
-    units.
-
-    Direct use of this class is not recommended. Instead use the
-    factory function `Unit` and arithmetic operators to compose
-    units.
-
-    Parameters
-    ----------
-    scale : number
-        A scaling factor for the unit.
-
-    bases : sequence of `UnitBase`
-        A sequence of units this unit is composed of.
-
-    powers : sequence of numbers
-        A sequence of powers (in parallel with ``bases``) for each
-        of the base units.
-    """
     _decomposed_cache = None
 
     def __init__(self, scale, bases, powers, decompose=False,
                  decompose_bases=set(), _error_check=True):
-        # There are many cases internal to astropy.units where we
-        # already know that all the bases are Unit objects, and the
-        # powers have been validated.  In those cases, we can skip the
-        # error checking for performance reasons.  When the private
-        # kwarg `_error_check` is False, the error checking is turned
-        # off.
         if _error_check:
             for base in bases:
                 if not isinstance(base, UnitBase):
@@ -2233,9 +1452,6 @@ class CompositeUnit(UnitBase):
             powers = [validate_power(p) for p in powers]
 
         if not decompose and len(bases) == 1 and powers[0] >= 0:
-            # Short-cut; with one unit there's nothing to expand and gather,
-            # as that has happened already when creating the unit.  But do only
-            # positive powers, since for negative powers we need to re-sort.
             unit = bases[0]
             power = powers[0]
             if power == 1:
@@ -2253,8 +1469,6 @@ class CompositeUnit(UnitBase):
 
             self._scale = sanitize_scale(scale)
         else:
-            # Regular case: use inputs as preliminary scale, bases, and powers,
-            # then "expand and gather" identical bases, sanitize the scale, &c.
             self._scale = scale
             self._bases = bases
             self._powers = powers
@@ -2272,23 +1486,14 @@ class CompositeUnit(UnitBase):
 
     @property
     def scale(self):
-        """
-        Return the scale of the composite unit.
-        """
         return self._scale
 
     @property
     def bases(self):
-        """
-        Return the bases of the composite unit.
-        """
         return self._bases
 
     @property
     def powers(self):
-        """
-        Return the powers of the composite unit.
-        """
         return self._powers
 
     def _expand_and_gather(self, decompose=False, bases=set()):
@@ -2333,9 +1538,6 @@ class CompositeUnit(UnitBase):
         self._scale = sanitize_scale(scale)
 
     def __copy__(self):
-        """
-        For compatibility with python copy module.
-        """
         return CompositeUnit(self._scale, self._bases[:], self._powers[:])
 
     def decompose(self, bases=set()):
@@ -2397,26 +1599,6 @@ binary_prefixes = [
 
 
 def _add_prefixes(u, excludes=[], namespace=None, prefixes=False):
-    """
-    Set up all of the standard metric prefixes for a unit.  This
-    function should not be used directly, but instead use the
-    `prefixes` kwarg on `def_unit`.
-
-    Parameters
-    ----------
-    excludes : list of str, optional
-        Any prefixes to exclude from creation to avoid namespace
-        collisions.
-
-    namespace : dict, optional
-        When provided, inject the unit (and all of its aliases) into
-        the given namespace dictionary.
-
-    prefixes : list, optional
-        When provided, it is a list of prefix definitions of the form:
-
-            (short_names, long_tables, factor)
-    """
     if prefixes is True:
         prefixes = si_prefixes
     elif prefixes is False:
@@ -2432,8 +1614,6 @@ def _add_prefixes(u, excludes=[], namespace=None, prefixes=False):
             for alias in u.short_names:
                 names.append(prefix + alias)
 
-                # This is a hack to use Greek mu as a prefix
-                # for some formatters.
                 if prefix == 'u':
                     format['latex'] = r'\mu ' + u.get_format_name('latex')
                     format['unicode'] = '\N{MICRO SIGN}' + u.get_format_name('unicode')
@@ -2456,61 +1636,6 @@ def _add_prefixes(u, excludes=[], namespace=None, prefixes=False):
 
 def def_unit(s, represents=None, doc=None, format=None, prefixes=False,
              exclude_prefixes=[], namespace=None):
-    """
-    Factory function for defining new units.
-
-    Parameters
-    ----------
-    s : str or list of str
-        The name of the unit.  If a list, the first element is the
-        canonical (short) name, and the rest of the elements are
-        aliases.
-
-    represents : UnitBase instance, optional
-        The unit that this named unit represents.  If not provided,
-        a new `IrreducibleUnit` is created.
-
-    doc : str, optional
-        A docstring describing the unit.
-
-    format : dict, optional
-        A mapping to format-specific representations of this unit.
-        For example, for the ``Ohm`` unit, it might be nice to
-        have it displayed as ``\\Omega`` by the ``latex``
-        formatter.  In that case, `format` argument should be set
-        to::
-
-            {'latex': r'\\Omega'}
-
-    prefixes : bool or list, optional
-        When `True`, generate all of the SI prefixed versions of the
-        unit as well.  For example, for a given unit ``m``, will
-        generate ``mm``, ``cm``, ``km``, etc.  When a list, it is a list of
-        prefix definitions of the form:
-
-            (short_names, long_tables, factor)
-
-        Default is `False`.  This function always returns the base
-        unit object, even if multiple scaled versions of the unit were
-        created.
-
-    exclude_prefixes : list of str, optional
-        If any of the SI prefixes need to be excluded, they may be
-        listed here.  For example, ``Pa`` can be interpreted either as
-        "petaannum" or "Pascal".  Therefore, when defining the
-        prefixes for ``a``, ``exclude_prefixes`` should be set to
-        ``["P"]``.
-
-    namespace : dict, optional
-        When provided, inject the unit (and all of its aliases and
-        prefixes), into the given namespace dictionary.
-
-    Returns
-    -------
-    unit : `~astropy.units.UnitBase`
-        The newly-defined unit, or a matching unit that was already
-        defined.
-    """
 
     if represents is not None:
         result = Unit(s, represents, namespace=namespace, doc=doc,
@@ -2526,25 +1651,6 @@ def def_unit(s, represents=None, doc=None, format=None, prefixes=False,
 
 
 def _condition_arg(value):
-    """
-    Validate value is acceptable for conversion purposes.
-
-    Will convert into an array if not a scalar, and can be converted
-    into an array
-
-    Parameters
-    ----------
-    value : int or float value, or sequence of such values
-
-    Returns
-    -------
-    Scalar value or numpy array
-
-    Raises
-    ------
-    ValueError
-        If value is not as expected
-    """
     if isinstance(value, (np.ndarray, float, int, complex, np.void)):
         return value
 
@@ -2556,18 +1662,10 @@ def _condition_arg(value):
 
 
 def unit_scale_converter(val):
-    """Function that just multiplies the value by unity.
-
-    This is a separate function so it can be recognized and
-    discarded in unit conversion.
-    """
     return 1. * _condition_arg(val)
 
 
 dimensionless_unscaled = CompositeUnit(1, [], [], _error_check=False)
-# Abbreviation of the above, see #1980
 one = dimensionless_unscaled
 
-# Maintain error in old location for backward compatibility
-# TODO: Is this still needed? Should there be a deprecation warning?
 unit_format.fits.UnitScaleError = UnitScaleError

@@ -1,0 +1,78 @@
+sideword/1  astropy/convolution/convolve.py  77 records  ~4940 tok
+<module>                                                  lead    1L
+<module>#try/with:warnings.catch_warnings()/call:warnings.simplefilter lead    2L
+_convolveNd_c                                             lead~1  2L
+_convolveNd_c                                             lead~2  2L
+<module>#assign:_convolveNd_c.argtypes/item:ndpointer(ctypes.c_double, flags={"C_CONTIGUOUS", "WRITEABLE"})/arg:flags/item:"C_CONTIGUOUS" trail   1L
+<module>#assign:_convolveNd_c.argtypes/item:ndpointer(ctypes.c_double, flags="C_CONTIGUOUS")~1/arg:ctypes.c_double trail   1L
+<module>#assign:_convolveNd_c.argtypes/item:ctypes.c_uint~1 trail   1L
+<module>#assign:_convolveNd_c.argtypes/item:ndpointer(ctypes.c_size_t, flags="C_CONTIGUOUS")~1 lead    4L
+<module>#assign:_convolveNd_c.argtypes/item:ndpointer(ctypes.c_double, flags="C_CONTIGUOUS")~2/arg:ctypes.c_double trail   1L
+<module>#assign:_convolveNd_c.argtypes/item:ndpointer(ctypes.c_size_t, flags="C_CONTIGUOUS")~2/arg:ctypes.c_size_t trail   1L
+<module>#assign:_convolveNd_c.argtypes/item:ctypes.c_bool~1 trail   1L
+<module>#assign:_convolveNd_c.argtypes/item:ctypes.c_bool~2 trail   1L
+<module>#assign:_convolveNd_c.argtypes/item:ctypes.c_uint~2 trail   1L
+_good_sizes                                               lead    1L
+__doctest_requires__                                      lead    1L
+_next_fast_lengths                                        doc     6L
+_copy_input_if_needed#assign:input                        lead    1L
+_copy_input_if_needed#if:hasattr(input, 'unit')           lead    1L
+_copy_input_if_needed#try                                 lead    1L
+_copy_input_if_needed#try/if:nan_treatment == 'fill' or np.ma.is_masked(input) or mask is not None lead    3L
+_copy_input_if_needed#try/if:nan_treatment == 'fill' or np.ma.is_masked(input) or mask is not None/if:np.ma.is_masked(input)/assign:output~1 lead    7L
+_copy_input_if_needed#try/if:nan_treatment == 'fill' or np.ma.is_masked(input) or mask is not None/if:np.ma.is_masked(input)/else/assign:output lead    2L
+_copy_input_if_needed#try/if:nan_treatment == 'fill' or np.ma.is_masked(input) or mask is not None/if:mask is not None/assign:output[mask != 0] lead    1L
+_copy_input_if_needed#try/if:nan_treatment == 'fill' or np.ma.is_masked(input) or mask is not None/else/assign:output lead    4L
+convolve                                                  doc     74L
+convolve#assign:n_threads                                 lead    2L
+convolve#assign:passed_kernel                             lead    1L
+convolve#assign:array_internal                            lead~1  12L
+convolve#assign:array_internal                            lead~2  1L
+convolve#assign:kernel_internal                           lead    1L
+convolve#if:has_even_axis(kernel_internal)                lead    1L
+convolve#if:isinstance(passed_array, Kernel) and isinstance(passed_kernel, Kernel) lead    4L
+convolve#if:array_internal.ndim == 0                      lead~1  6L
+convolve#if:array_internal.ndim == 0                      lead~2  1L
+convolve#if:boundary is None and not np.all(array_shape > 2*pad_width) lead    10L
+convolve#assign:nan_interpolate                           lead    4L
+convolve#if:normalize_kernel or nan_interpolate           lead    1L
+convolve#if:preserve_nan or nan_treatment == 'fill'       lead    2L
+convolve#assign:result                                    lead    2L
+convolve#if:boundary in ('fill', 'extend', 'wrap')/if:boundary == 'fill'/assign:array_to_convolve lead    1L
+convolve#if:boundary in ('fill', 'extend', 'wrap')/if:boundary == 'fill'/if:array_internal.ndim == 1 lead    2L
+convolve#if:normalize_kernel                              lead    3L
+convolve#assign:array_unit                                lead    1L
+convolve#if:isinstance(passed_array, Kernel)/elif:array_dtype.kind == 'f'/try lead    2L
+convolve_fft#if:isinstance(kernel, Kernel)                lead~1  3L
+convolve_fft#if:isinstance(kernel, Kernel)                lead~2  1L
+convolve_fft#assign:array_unit                            lead    1L
+convolve_fft#assign:array                                 lead    2L
+convolve_fft#if:array.ndim != kernel.ndim                 lead    1L
+convolve_fft#assign:nanmaskarray                          lead    1L
+convolve_fft#if:normalize_kernel is True/assign:kernel_scale~2 trail   1L
+convolve_fft#if:normalize_kernel is True/elif:normalize_kernel/assign:kernel_scale lead    2L
+convolve_fft#if:normalize_kernel is True/else/if:np.abs(kernel_scale) < normalization_zero_tol/if:nan_treatment == 'interpolate'/else/assign:kernel_scale lead    1L
+convolve_fft#if:normalize_kernel is True/else/if:np.abs(kernel_scale) < normalization_zero_tol/else/assign:normalized_kernel lead    2L
+convolve_fft#if:boundary is None/elif:boundary == 'fill'/if:psf_pad is False lead    1L
+convolve_fft#if:boundary is None/elif:boundary == 'fill'/if:fft_pad is None/assign:fft_pad lead    1L
+convolve_fft#if:boundary is None/elif:boundary == 'wrap'/assign:fill_value trail   1L
+convolve_fft#if:psf_pad                                   lead    1L
+convolve_fft#if:psf_pad                                   trail   1L
+convolve_fft#if:psf_pad/assign:newshape                   lead    1L
+convolve_fft#if:psf_pad/else/assign:newshape              lead    1L
+convolve_fft#if:dealias/assign:newshape                   lead    1L
+convolve_fft#if:fft_pad                                   lead    1L
+convolve_fft#if:fft_pad                                   trail   1L
+convolve_fft#if:fft_pad/assign:newshape                   lead    1L
+convolve_fft#assign:array_size_C                          lead    1L
+convolve_fft#assign:arrayslices~1                         lead~1  13L
+convolve_fft#assign:arrayslices~1                         lead~2  2L
+convolve_fft#assign:kernfft                               lead    1L
+convolve_fft#if:interpolate_nan~1/assign:wtfftmult        lead    1L
+convolve_fft#if:interpolate_nan~1/assign:bigimwt[arrayslices]~2 lead    2L
+convolve_fft#if:np.isnan(fftmult).any()/raise:ValueError  lead    1L
+convolve_fft#if:interpolate_nan~2/with:np.errstate(divide='ignore', invalid='ignore')/assign:rifft lead    2L
+convolve_fft#if:interpolate_nan~2/if:not np.isscalar(bigimwt)/if:min_wt > 0./else/assign:rifft[bigimwt < 10 * np.finfo(bigimwt.dtype).eps] lead    2L
+interpolate_replace_nans                                  doc     25L
+convolve_models                                           doc     22L
+convolve_models_fft                                       doc     28L

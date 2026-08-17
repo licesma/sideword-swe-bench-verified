@@ -1,0 +1,27 @@
+sideword/1  astropy/stats/biweight.py  26 records  ~750 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+biweight_location#if:axis is not None~1/assign:M/arg:M    trail  1L
+biweight_location#assign:d                                lead   1L
+biweight_location#assign:mad                              lead   1L
+biweight_location#if:axis is None and (mad == 0. or np.isnan(mad)) lead   2L
+biweight_location#if:axis is not None~2/assign:mad/arg:mad trail  1L
+biweight_location#with:np.errstate(invalid='ignore')      lead   2L
+biweight_location#with:np.errstate(divide='ignore', invalid='ignore')~2 lead   3L
+biweight_location#with:np.errstate(divide='ignore', invalid='ignore')~2/if:isinstance(data, np.ma.MaskedArray)/assign:where_func trail  1L
+biweight_midvariance#if:axis is not None/assign:M/arg:M   trail  1L
+biweight_midvariance#assign:d                             lead   1L
+biweight_midvariance#assign:mad                           lead   1L
+biweight_midvariance#if:axis is None/if:mad == 0. or np.isnan(mad) lead   2L
+biweight_midvariance#if:axis is None/if:mad == 0. or np.isnan(mad)/return trail  1L
+biweight_midvariance#if:axis is None/else/assign:mad/arg:mad trail  1L
+biweight_midvariance#with:np.errstate(invalid='ignore')   lead   2L
+biweight_midvariance#if:isinstance(mask, np.ma.MaskedArray)/assign:mask/arg:fill_value trail  1L
+biweight_midvariance#if:modify_sample_size/else/assign:include_mask lead   1L
+biweight_midvariance#with:np.errstate(divide='ignore', invalid='ignore')~2 lead   3L
+biweight_midvariance#with:np.errstate(divide='ignore', invalid='ignore')~2/if:isinstance(data, np.ma.MaskedArray)/assign:where_func trail  1L
+biweight_midcovariance#if:data.ndim == 1                  lead   1L
+biweight_midcovariance#if:M is None                       lead   1L
+biweight_midcovariance#assign:d                           lead   1L
+biweight_midcovariance#assign:mad                         lead   1L
+biweight_midcovariance#with:np.errstate(invalid='ignore') lead   2L

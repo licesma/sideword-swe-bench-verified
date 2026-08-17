@@ -1,28 +1,10 @@
-# Licensed under a 3-clause BSD style license - see PYFITS.rst
 
-"""
-A package for reading and writing FITS files and manipulating their
-contents.
-
-A module for reading and writing Flexible Image Transport System
-(FITS) files.  This file format was endorsed by the International
-Astronomical Union in 1999 and mandated by NASA as the standard format
-for storing high energy astrophysics data.  For details of the FITS
-standard, see the NASA/Science Office of Standards and Technology
-publication, NOST 100-2.0.
-"""
 
 from astropy import config as _config
 
-# Set module-global boolean variables
-# TODO: Make it possible to set these variables via environment variables
-# again, once support for that is added to Astropy
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy.io.fits`.
-    """
 
     enable_record_valued_keyword_cards = _config.ConfigItem(
         True,
@@ -62,9 +44,6 @@ class Conf(_config.ConfigNamespace):
 conf = Conf()
 
 
-# Public API compatibility imports
-# These need to come after the global config variables, as some of the
-# submodules use them
 from . import card
 from . import column
 from . import convenience

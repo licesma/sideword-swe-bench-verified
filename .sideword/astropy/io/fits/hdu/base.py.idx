@@ -1,0 +1,136 @@
+sideword/1  astropy/io/fits/hdu/base.py  135 records  ~8320 tok
+<module>                                                  lead   1L
+__all__#item:"InvalidHDUException"                        lead   1L
+InvalidHDUException                                       doc    5L
+_hdu_class_from_header                                    doc    15L
+_hdu_class_from_header#assign:klass                       trail  1L
+_hdu_class_from_header#if:header/for:c in reversed(list(itersubclasses(cls)))/try/if:not (c.__module__.startswith('astropy.io.fits.') or c in cls._hdu_registry) lead   2L
+_BaseHDU                                                  lead   2L
+_BaseHDU                                                  doc    1L
+_BaseHDU._standard                                        lead   1L
+_BaseHDU._padding_byte                                    lead   1L
+_BaseHDU._header                                          lead   2L
+_BaseHDU._data_replaced                                   lead   4L
+_BaseHDU.__init_subclass__#assign:data_prop               lead   4L
+_BaseHDU.__init_subclass__.data                           lead   2L
+_BaseHDU.__init_subclass__.data#if:self._file is not None and self._data_loaded lead   1L
+_BaseHDU.__init_subclass__.data#if:self._file is not None and self._data_loaded/del:self.__dict__['data'] lead   2L
+_BaseHDU.__init_subclass__.data#if:self._file is not None and self._data_loaded/if:data_refcount == 2 lead   5L
+_BaseHDU.name~1#return                                    lead   2L
+_BaseHDU.fromstring                                       doc    31L
+_BaseHDU.readfrom                                         doc    20L
+_BaseHDU.readfrom#if:not isinstance(fileobj, _File)       lead   2L
+_BaseHDU.readfrom#call:fileobj.seek                       lead   2L
+_BaseHDU.writeto                                          doc    27L
+_BaseHDU._from_data                                       doc    4L
+_BaseHDU._readfrom_internal                               doc    7L
+_BaseHDU._readfrom_internal#if:isinstance(data, _File)/if:header is None/try/assign:header_str, header lead   4L
+_BaseHDU._readfrom_internal#if:isinstance(data, _File)/if:header is None/try/except:Exception/call:data.seek lead   4L
+_BaseHDU._readfrom_internal#if:isinstance(data, _File)/assign:data_offset trail  1L
+_BaseHDU._readfrom_internal#if:isinstance(data, _File)/else/try/call:np.ndarray lead   2L
+_BaseHDU._readfrom_internal#assign:cls                    lead   3L
+_BaseHDU._readfrom_internal#if:Parameter.VAR_KEYWORD not in (x.kind for x in sig.parameters.values())/for:key in kwargs lead   3L
+_BaseHDU._readfrom_internal#try/except:TypeError/if:isinstance(header, _BasicHeader) lead   6L
+_BaseHDU._readfrom_internal#assign:hdu._file              lead   2L
+_BaseHDU._readfrom_internal#assign:hdu._header_offset     trail  1L
+_BaseHDU._readfrom_internal#assign:hdu._data_offset       trail  1L
+_BaseHDU._readfrom_internal#assign:size                   lead   1L
+_BaseHDU._readfrom_internal#if:isinstance(hdu._header, _BasicHeader)/del:hdu._header lead   7L
+_BaseHDU._readfrom_internal#if:checksum and checksum != 'remove' and isinstance(hdu, _ValidHDU) lead   1L
+_BaseHDU._get_raw_data                                    doc    4L
+_BaseHDU._prewriteto                                      lead   4L
+_BaseHDU._prewriteto#call:self._update_checksum           lead   1L
+_BaseHDU._update_pseudo_int_scale_keywords                doc    4L
+_BaseHDU._update_pseudo_int_scale_keywords#if:self._has_data and self._standard and _is_pseudo_integer(self.data.dtype)/if:'TFIELDS' in self._header lead   2L
+_BaseHDU._update_checksum                                 doc    5L
+_BaseHDU._update_checksum#assign:modified                 lead   2L
+_BaseHDU._postwriteto#if:self._has_data and self._standard and _is_pseudo_integer(self.data.dtype) lead   2L
+_BaseHDU._writedata#if:self._data_loaded or self._data_needs_rescale/if:size > 0 and _pad_length(size) > 0 lead   3L
+_BaseHDU._writedata#if:self._data_loaded or self._data_needs_rescale/if:size > 0 and _pad_length(size) > 0/call:fileobj.write lead   4L
+_BaseHDU._writedata#if:self._data_loaded or self._data_needs_rescale/else/assign:size lead   3L
+_BaseHDU._writedata#call:fileobj.flush~2                  lead   1L
+_BaseHDU._writedata#return                                lead   1L
+_BaseHDU._writedata_internal                              doc    7L
+_BaseHDU._writedata_direct_copy                           doc    9L
+_BaseHDU._writeto                                         lead   4L
+_BaseHDU._writeto_internal#if:not inplace or self._new    lead   1L
+_BaseHDU._writeto_internal#if:not inplace or self._new/if:self._new lead   1L
+_BaseHDU._writeto_internal#if:self._header._modified/call:self._file.seek lead   1L
+_BaseHDU._writeto_internal#if:self._header._modified/assign:hdrloc, hdrsize lead   1L
+_BaseHDU._writeto_internal#if:self._header._modified/assign:datloc lead   3L
+_BaseHDU._writeto_internal#if:self._header._modified/elif:copy/call:self._file.seek lead   1L
+_BaseHDU._writeto_internal#if:self._header._modified/elif:copy/assign:hdrloc lead   2L
+_BaseHDU._writeto_internal#if:self._header._modified/elif:copy/assign:datloc lead   2L
+_BaseHDU._writeto_internal#if:self._data_loaded/if:self.data is not None/if:copy or self._data_replaced lead   3L
+_BaseHDU._writeto_internal#if:self._data_loaded/if:self.data is not None/if:copy or self._data_replaced/assign:array_mmap lead   3L
+_BaseHDU._close#if:closed and self._data_loaded and _get_array_mmap(self.data) is not None lead   4L
+_AllHDU                                                   lead   2L
+register_hdu                                              lead   3L
+_CorruptedHDU                                             doc    15L
+_CorruptedHDU.size                                        doc    3L
+_CorruptedHDU.size#if:self._buffer is not None            lead   2L
+_NonstandardHDU                                           doc    13L
+_NonstandardHDU.match_header                              doc    4L
+_NonstandardHDU.match_header#assign:card                  lead   1L
+_NonstandardHDU.match_header#if:card.keyword == 'SIMPLE'  lead   2L
+_NonstandardHDU.size                                      doc    3L
+_NonstandardHDU._writedata                                doc    5L
+_NonstandardHDU._writedata#if:self.data is not None/call:fileobj.flush lead   1L
+_NonstandardHDU._writedata#return                         lead   1L
+_NonstandardHDU.data                                      doc    3L
+_NonstandardHDU._verify#for:card in self._header.cards    lead   1L
+_ValidHDU                                                 doc    3L
+_ValidHDU.__init__#if:header is not None and not isinstance(header, (Header, _BasicHeader))/raise:ValueError lead   3L
+_ValidHDU._checksum                                       lead   2L
+_ValidHDU.match_header                                    doc    8L
+_ValidHDU.size                                            doc    3L
+_ValidHDU.filebytes                                       doc    4L
+_ValidHDU.filebytes#return                                lead   1L
+_ValidHDU.fileinfo                                        doc    26L
+_ValidHDU.copy                                            doc    3L
+_ValidHDU._verify#if:isinstance(self, ExtensionHDU)       lead   3L
+_ValidHDU._verify#if:naxis < 1000/for:keyword in self._header lead   1L
+_ValidHDU._verify#if:'EXTNAME' in self._header            lead   1L
+_ValidHDU._verify#for:card in self._header.cards          lead   1L
+_ValidHDU.req_cards                                       lead   2L
+_ValidHDU.req_cards                                       doc    49L
+_ValidHDU.req_cards#if:_is_int(pos)                       lead   2L
+_ValidHDU.req_cards#if:index is None                      lead   1L
+_ValidHDU.req_cards#if:index is None/if:fixable/assign:card lead   2L
+_ValidHDU.req_cards#if:index is None/else/if:pos is not None lead   1L
+_ValidHDU.req_cards#if:index is None/else/if:test         lead   1L
+_ValidHDU.add_datasum                                     doc    26L
+_ValidHDU.add_checksum                                    doc    29L
+_ValidHDU.add_checksum#if:not override_datasum/assign:data_cs lead   1L
+_ValidHDU.add_checksum#if:not override_datasum/else/assign:data_cs lead   1L
+_ValidHDU.add_checksum#if:datasum_keyword in self._header lead   1L
+_ValidHDU.verify_datasum                                  doc    11L
+_ValidHDU.verify_datasum#if:'DATASUM' in self._header/if:datasum == int(self._header['DATASUM'])/else/return lead   1L
+_ValidHDU.verify_checksum                                 doc    11L
+_ValidHDU.verify_checksum#if:'CHECKSUM' in self._header/if:checksum == self._header['CHECKSUM']/else/return lead   1L
+_ValidHDU._verify_checksum_datasum                        doc    4L
+_ValidHDU._get_timestamp                                  doc    6L
+_ValidHDU._calculate_datasum                              doc    3L
+_ValidHDU._calculate_datasum#if:not self._data_loaded/if:self.size > 0 lead   3L
+_ValidHDU._calculate_checksum                             doc    3L
+_ValidHDU._calculate_checksum#assign:s~1                  lead   1L
+_ValidHDU._calculate_checksum#assign:cs                   lead   1L
+_ValidHDU._calculate_checksum#assign:s~2                  lead   1L
+_ValidHDU._calculate_checksum#assign:self._header[checksum_keyword]~2 lead   1L
+_ValidHDU._compute_checksum                               doc    15L
+_ValidHDU._compute_checksum#for:i in range(0, len(data), blocklen)/assign:length/arg:blocklen trail  1L
+_ValidHDU._compute_hdu_checksum                           doc    9L
+_ValidHDU._MASK                                           lead   2L
+_ValidHDU._encode_byte                                    doc    3L
+_ValidHDU._char_encode                                    doc    13L
+ExtensionHDU                                              doc    6L
+ExtensionHDU.match_header                                 doc    5L
+ExtensionHDU.writeto                                      doc    5L
+ExtensionHDU._verify#assign:naxis                         lead   1L
+_ExtensionHDU                                             lead   2L
+NonstandardExtHDU                                         doc    10L
+NonstandardExtHDU.match_header                            doc    4L
+NonstandardExtHDU.match_header#assign:standard_xtensions  lead   3L
+NonstandardExtHDU.match_header#return                     lead   2L
+NonstandardExtHDU.data                                    doc    3L
+_NonstandardExtHDU                                        lead   1L

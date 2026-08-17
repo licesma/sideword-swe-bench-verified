@@ -1,0 +1,5 @@
+sideword/1  astropy/table/__init__.py  4 records  ~120 tok
+<module>                                                  lead  1L
+Conf                                                      doc   3L
+<module>#import:astropy.io                                lead  2L
+<module>#with:registry.delay_doc_updates(Table)/import:.jsviewer lead  1L

@@ -1,0 +1,450 @@
+sideword/1  astropy/extern/ply/yacc.py  449 records  ~18950 tok
+<module>                                                  lead    60L
+yaccdebug                                                 lead    5L
+yaccdebug                                                 trail   1L
+yaccdebug                                                 post    1L
+debug_file                                                trail   1L
+tab_module                                                trail   1L
+default_lr                                                trail   1L
+error_count                                               trail   1L
+yaccdevel                                                 trail   1L
+yaccdevel                                                 post    1L
+resultlimit                                               trail   1L
+pickle_protocol                                           trail   1L
+<module>#if:sys.version_info[0] < 3                       lead    1L
+PlyLogger                                                 lead    5L
+NullLogger                                                lead    1L
+YaccError                                                 lead    1L
+format_result                                             lead    1L
+format_stack_entry                                        lead    1L
+_errok                                                    lead    2L
+call_errorfunc                                            lead    1L
+YaccSymbol                                                lead~1  7L
+YaccSymbol                                                lead~2  8L
+YaccProduction                                            lead    8L
+LRParser                                                  lead    5L
+LRParser.set_defaulted_states                             lead    8L
+LRParser.parsedebug                                       lead    13L
+LRParser.parsedebug#assign:lookahead                      lead    1L
+LRParser.parsedebug#assign:lookahead                      trail   1L
+LRParser.parsedebug#assign:lookaheadstack                 trail   1L
+LRParser.parsedebug#assign:actions                        trail   1L
+LRParser.parsedebug#assign:goto                           trail   1L
+LRParser.parsedebug#assign:prod                           trail   1L
+LRParser.parsedebug#assign:defaulted_states               trail   1L
+LRParser.parsedebug#assign:pslice/arg:None                trail   1L
+LRParser.parsedebug#assign:errorcount                     trail   1L
+LRParser.parsedebug#call:debug.info                       lead    1L
+LRParser.parsedebug#call:debug.info/arg:'PLY: PARSE DEBUG START' post    1L
+LRParser.parsedebug#if:not lexer                          lead    1L
+LRParser.parsedebug#assign:pslice.lexer                   lead    1L
+LRParser.parsedebug#if:input is not None                  lead    1L
+LRParser.parsedebug#if:tokenfunc is None/assign:get_token lead    1L
+LRParser.token                                            lead    1L
+LRParser.parsedebug#assign:statestack                     lead    1L
+LRParser.parsedebug#assign:statestack                     trail   1L
+LRParser.parsedebug#assign:symstack                       trail   1L
+LRParser.parsedebug#assign:pslice.stack                   trail   1L
+LRParser.parsedebug#assign:errtoken                       trail   1L
+LRParser.parsedebug#call:statestack.append                lead    1L
+LRParser.parsedebug#assign:state                          post    3L
+LRParser.parsedebug#while:True/call:debug.debug~1         lead    1L
+LRParser.parsedebug#while:True/call:debug.debug~2/arg:'State : %s' post    1L
+LRParser.parsedebug#while:True/if:state not in defaulted_states/if:not lookahead/if:not lookaheadstack/assign:lookahead trail   1L
+LRParser.parsedebug#while:True/if:state not in defaulted_states/assign:ltype lead    1L
+LRParser.parsedebug#while:True/if:state not in defaulted_states/else/call:debug.debug lead    1L
+LRParser.parsedebug#while:True/if:state not in defaulted_states/else/call:debug.debug/arg:'Defaulted state %s: Reduce using %d' post    1L
+LRParser.parsedebug#while:True/call:debug.debug~3         lead    1L
+LRParser.parsedebug#while:True/call:debug.debug~3         post    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t > 0/call:statestack.append lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t > 0/call:debug.debug lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t > 0/call:debug.debug/arg:'Action : Shift and goto state %s' post    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t > 0/if:errorcount lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/assign:p lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/assign:sym lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/assign:sym.type trail   1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~1 lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2 lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/if:tracking lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/if:tracking post    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/assign:pslice.slice lead    4L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/try/del:symstack[-plen:] lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/try/call:debug.info lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/try/call:symstack.append lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/try/except:SyntaxError/call:lookaheadstack.append lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/try/except:SyntaxError/call:lookaheadstack.append/arg:lookahead trail   1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/try/except:SyntaxError/call:symstack.extend/arg:targ[1:-1] trail   1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/try/except:SyntaxError/call:statestack.pop trail   1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/continue post    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/if:tracking lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/if:tracking post    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/assign:pslice.slice lead    4L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/try/assign:self.state lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/try/call:debug.info lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/try/call:symstack.append lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/try/except:SyntaxError/call:lookaheadstack.append lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/try/except:SyntaxError/call:lookaheadstack.append/arg:lookahead trail   1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/try/except:SyntaxError/call:statestack.pop trail   1L
+LRParser.parsedebug#while:True/if:t is not None/if:t < 0/if:plen~2/else/continue post    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t == 0/call:debug.info~1 lead    1L
+LRParser.parsedebug#while:True/if:t is not None/if:t == 0/return lead    1L
+LRParser.parsedebug#while:True/if:t is None/call:debug.error lead    1L
+LRParser.parsedebug#while:True/if:t is None/call:debug.error post    1L
+LRParser.parsedebug#while:True/if:t is None/if:errorcount == 0 or self.errorok lead    10L
+LRParser.parsedebug#while:True/if:t is None/if:errorcount == 0 or self.errorok/if:errtoken.type == '$end'/assign:errtoken trail   1L
+LRParser.parsedebug#while:True/if:t is None/if:errorcount == 0 or self.errorok/if:self.errorfunc/if:self.errorok/assign:lookahead lead    3L
+LRParser.parsedebug#while:True/if:t is None/if:len(statestack) <= 1 and lookahead.type != '$end' lead    3L
+LRParser.parsedebug#while:True/if:t is None/if:len(statestack) <= 1 and lookahead.type != '$end'/del:lookaheadstack[:] lead    1L
+LRParser.parsedebug#while:True/if:t is None/if:lookahead.type == '$end' lead~1  2L
+LRParser.parsedebug#while:True/if:t is None/if:lookahead.type == '$end' lead~2  1L
+LRParser.parsedebug#while:True/if:t is None/if:lookahead.type == '$end'/return lead    1L
+LRParser.parsedebug#while:True/if:t is None/if:lookahead.type != 'error'/if:sym.type == 'error'/if:tracking lead    3L
+LRParser.parsedebug#while:True/if:t is None/if:lookahead.type != 'error'/if:sym.type == 'error'/assign:lookahead lead    1L
+LRParser.parsedebug#while:True/if:t is None/if:lookahead.type != 'error'/assign:t lead    1L
+LRParser.parsedebug#while:True/if:t is None/if:lookahead.type != 'error'/else/if:tracking lead    1L
+LRParser.parsedebug#while:True/if:t is None/if:lookahead.type != 'error'/else/call:statestack.pop lead    1L
+LRParser.parsedebug#while:True/raise:RuntimeError         lead    1L
+LRParser.parsedebug#while:True                            post    1L
+LRParser.parseopt                                         lead    7L
+LRParser.parseopt#assign:lookahead                        lead    1L
+LRParser.parseopt#assign:lookahead                        trail   1L
+LRParser.parseopt#assign:lookaheadstack                   trail   1L
+LRParser.parseopt#assign:actions                          trail   1L
+LRParser.parseopt#assign:goto                             trail   1L
+LRParser.parseopt#assign:prod                             trail   1L
+LRParser.parseopt#assign:defaulted_states                 trail   1L
+LRParser.parseopt#assign:pslice/arg:None                  trail   1L
+LRParser.parseopt#assign:errorcount                       trail   1L
+LRParser.parseopt#if:not lexer                            lead    1L
+LRParser.parseopt#assign:pslice.lexer                     lead    1L
+LRParser.parseopt#if:input is not None                    lead    1L
+LRParser.parseopt#if:tokenfunc is None/assign:get_token   lead    1L
+LRParser.parseopt#assign:self.token                       lead    1L
+LRParser.parseopt#assign:statestack                       lead    1L
+LRParser.parseopt#assign:statestack                       trail   1L
+LRParser.parseopt#assign:symstack                         trail   1L
+LRParser.parseopt#assign:pslice.stack                     trail   1L
+LRParser.parseopt#assign:errtoken                         trail   1L
+LRParser.parseopt#call:statestack.append                  lead    1L
+LRParser.parseopt#assign:state                            post    3L
+LRParser.parseopt#while:True/if:state not in defaulted_states/if:not lookahead/if:not lookaheadstack/assign:lookahead trail   1L
+LRParser.parseopt#while:True/if:state not in defaulted_states/assign:ltype lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t > 0/call:statestack.append lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t > 0/if:errorcount lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/assign:p lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/assign:sym lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/assign:sym.type trail   1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/if:tracking lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/if:tracking post    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/assign:pslice.slice lead    4L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/try/del:symstack[-plen:] lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/try/except:SyntaxError/call:lookaheadstack.append lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/try/except:SyntaxError/call:lookaheadstack.append/arg:lookahead trail   1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/try/except:SyntaxError/call:symstack.extend/arg:targ[1:-1] trail   1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/try/except:SyntaxError/call:statestack.pop trail   1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/continue post    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/else/if:tracking lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/else/if:tracking post    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/else/assign:pslice.slice lead    4L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/else/try/assign:self.state lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/else/try/except:SyntaxError/call:lookaheadstack.append lead    1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/else/try/except:SyntaxError/call:lookaheadstack.append/arg:lookahead trail   1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/else/try/except:SyntaxError/call:statestack.pop trail   1L
+LRParser.parseopt#while:True/if:t is not None/if:t < 0/if:plen/else/continue post    1L
+LRParser.parseopt#while:True/if:t is None/if:errorcount == 0 or self.errorok lead    10L
+LRParser.parseopt#while:True/if:t is None/if:errorcount == 0 or self.errorok/if:errtoken.type == '$end'/assign:errtoken trail   1L
+LRParser.parseopt#while:True/if:t is None/if:errorcount == 0 or self.errorok/if:self.errorfunc/if:self.errorok/assign:lookahead lead    3L
+LRParser.parseopt#while:True/if:t is None/if:len(statestack) <= 1 and lookahead.type != '$end' lead    3L
+LRParser.parseopt#while:True/if:t is None/if:len(statestack) <= 1 and lookahead.type != '$end'/del:lookaheadstack[:] lead    1L
+LRParser.parseopt#while:True/if:t is None/if:lookahead.type == '$end' lead~1  2L
+LRParser.parseopt#while:True/if:t is None/if:lookahead.type == '$end' lead~2  1L
+LRParser.parseopt#while:True/if:t is None/if:lookahead.type == '$end'/return lead    1L
+LRParser.parseopt#while:True/if:t is None/if:lookahead.type != 'error'/if:sym.type == 'error'/if:tracking lead    3L
+LRParser.parseopt#while:True/if:t is None/if:lookahead.type != 'error'/if:sym.type == 'error'/assign:lookahead lead    1L
+LRParser.parseopt#while:True/if:t is None/if:lookahead.type != 'error'/assign:t lead    1L
+LRParser.parseopt#while:True/if:t is None/if:lookahead.type != 'error'/else/if:tracking lead    1L
+LRParser.parseopt#while:True/if:t is None/if:lookahead.type != 'error'/else/call:statestack.pop lead    1L
+LRParser.parseopt#while:True/raise:RuntimeError           lead    1L
+LRParser.parseopt#while:True                              post    1L
+LRParser.parseopt_notrack                                 lead    7L
+LRParser.parseopt_notrack#assign:lookahead                lead    1L
+LRParser.parseopt_notrack#assign:lookahead                trail   1L
+LRParser.parseopt_notrack#assign:lookaheadstack           trail   1L
+LRParser.parseopt_notrack#assign:actions                  trail   1L
+LRParser.parseopt_notrack#assign:goto                     trail   1L
+LRParser.parseopt_notrack#assign:prod                     trail   1L
+LRParser.parseopt_notrack#assign:defaulted_states         trail   1L
+LRParser.parseopt_notrack#assign:pslice/arg:None          trail   1L
+LRParser.parseopt_notrack#assign:errorcount               trail   1L
+LRParser.parseopt_notrack#if:not lexer                    lead    1L
+LRParser.parseopt_notrack#assign:pslice.lexer             lead    1L
+LRParser.parseopt_notrack#if:input is not None            lead    1L
+LRParser.parseopt_notrack#if:tokenfunc is None/assign:get_token lead    1L
+LRParser.parseopt_notrack#assign:self.token               lead    1L
+LRParser.parseopt_notrack#assign:statestack               lead    1L
+LRParser.parseopt_notrack#assign:statestack               trail   1L
+LRParser.parseopt_notrack#assign:symstack                 trail   1L
+LRParser.parseopt_notrack#assign:pslice.stack             trail   1L
+LRParser.parseopt_notrack#assign:errtoken                 trail   1L
+LRParser.parseopt_notrack#call:statestack.append          lead    1L
+LRParser.parseopt_notrack#assign:state                    post    3L
+LRParser.parseopt_notrack#while:True/if:state not in defaulted_states/if:not lookahead/if:not lookaheadstack/assign:lookahead trail   1L
+LRParser.parseopt_notrack#while:True/if:state not in defaulted_states/assign:ltype lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t > 0/call:statestack.append lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t > 0/if:errorcount lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/assign:p lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/assign:sym lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/assign:sym.type trail   1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/assign:pslice.slice lead    4L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/try/del:symstack[-plen:] lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/try/except:SyntaxError/call:lookaheadstack.append lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/try/except:SyntaxError/call:lookaheadstack.append/arg:lookahead trail   1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/try/except:SyntaxError/call:symstack.extend/arg:targ[1:-1] trail   1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/try/except:SyntaxError/call:statestack.pop trail   1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/continue post    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/else/assign:pslice.slice lead    4L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/else/try/assign:self.state lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/else/try/except:SyntaxError/call:lookaheadstack.append lead    1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/else/try/except:SyntaxError/call:lookaheadstack.append/arg:lookahead trail   1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/else/try/except:SyntaxError/call:statestack.pop trail   1L
+LRParser.parseopt_notrack#while:True/if:t is not None/if:t < 0/if:plen/else/continue post    1L
+LRParser.parseopt_notrack#while:True/if:t is None/if:errorcount == 0 or self.errorok lead    10L
+LRParser.parseopt_notrack#while:True/if:t is None/if:errorcount == 0 or self.errorok/if:errtoken.type == '$end'/assign:errtoken trail   1L
+LRParser.parseopt_notrack#while:True/if:t is None/if:errorcount == 0 or self.errorok/if:self.errorfunc/if:self.errorok/assign:lookahead lead    3L
+LRParser.parseopt_notrack#while:True/if:t is None/if:len(statestack) <= 1 and lookahead.type != '$end' lead    3L
+LRParser.parseopt_notrack#while:True/if:t is None/if:len(statestack) <= 1 and lookahead.type != '$end'/del:lookaheadstack[:] lead    1L
+LRParser.parseopt_notrack#while:True/if:t is None/if:lookahead.type == '$end' lead~1  2L
+LRParser.parseopt_notrack#while:True/if:t is None/if:lookahead.type == '$end' lead~2  1L
+LRParser.parseopt_notrack#while:True/if:t is None/if:lookahead.type == '$end'/return lead    1L
+LRParser.parseopt_notrack#while:True/if:t is None/if:lookahead.type != 'error'/if:sym.type == 'error'/assign:lookahead lead    2L
+LRParser.parseopt_notrack#while:True/if:t is None/if:lookahead.type != 'error'/assign:t lead    1L
+LRParser.parseopt_notrack#while:True/raise:RuntimeError   lead    1L
+LRParser.parseopt_notrack#while:True                      post    1L
+_is_identifier                                            lead~1  6L
+_is_identifier                                            lead~2  1L
+Production                                                lead    23L
+Production.len                                            lead    1L
+Production.len#arg:self.prod                              trail   1L
+Production.usyms                                          lead    1L
+Production.lr_items                                       lead    1L
+Production.__init__#if:self.prod                          lead    1L
+Production.lr_item                                        lead    1L
+Production.lr_item#try~1                                  lead    1L
+Production.bind                                           lead    1L
+MiniProduction                                            lead    4L
+MiniProduction.bind                                       lead    1L
+LRItem                                                    lead    23L
+rightmost_terminal                                        lead    5L
+GrammarError                                              lead    7L
+Grammar.Productions#item:None                             trail   1L
+Grammar.Productions#item:None                             post    2L
+Grammar.Prodnames                                         trail   1L
+Grammar.Prodnames                                         post    1L
+Grammar.Prodmap                                           trail   1L
+Grammar.Prodmap                                           post    1L
+Grammar.Terminals                                         trail   1L
+Grammar.Terminals                                         post    1L
+Grammar.Nonterminals                                      trail   1L
+Grammar.Nonterminals                                      post    1L
+Grammar.First                                             trail   1L
+Grammar.Follow                                            trail   1L
+Grammar.Precedence                                        trail   1L
+Grammar.Precedence                                        post    1L
+Grammar.UsedPrecedence                                    trail   1L
+Grammar.UsedPrecedence                                    post    2L
+Grammar.Start                                             trail   1L
+Grammar.set_precedence                                    lead    7L
+Grammar.add_production                                    lead    16L
+Grammar.add_production#for:n, s in enumerate(syms)        lead    1L
+Grammar.add_production#if:'%prec' in syms                 lead    1L
+Grammar.add_production#if:'%prec' in syms/del:syms[-2:]   trail   1L
+Grammar.add_production#if:'%prec' in syms/else/assign:precname lead    1L
+Grammar.add_production#assign:map                         lead    1L
+Grammar.add_production#assign:pnumber                     lead    1L
+Grammar.add_production#for:t in syms                      lead    1L
+Grammar.add_production#assign:p                           lead    1L
+Grammar.add_production#try                                lead    1L
+Grammar.set_start                                         lead    6L
+Grammar.find_unreachable                                  lead    6L
+Grammar.find_unreachable.mark_reachable_from              lead    1L
+Grammar.infinite_cycles                                   lead    7L
+Grammar.infinite_cycles#for:t in self.Terminals           lead    1L
+Grammar.infinite_cycles#for:n in self.Nonterminals        lead~1  1L
+Grammar.infinite_cycles#for:n in self.Nonterminals        lead~2  1L
+Grammar.infinite_cycles#while:True                        lead    1L
+Grammar.infinite_cycles#while:True/for:(n, pl) in self.Prodnames.items()/for:p in pl lead    1L
+Grammar.infinite_cycles#while:True/for:(n, pl) in self.Prodnames.items()/for:p in pl/for:s in p.prod lead    1L
+Grammar.infinite_cycles#while:True/for:(n, pl) in self.Prodnames.items()/for:p in pl/for:s in p.prod/if:not terminates[s]/assign:p_terminates lead    2L
+Grammar.infinite_cycles#while:True/for:(n, pl) in self.Prodnames.items()/for:p in pl/for:s in p.prod/else/assign:p_terminates lead    3L
+Grammar.infinite_cycles#while:True/for:(n, pl) in self.Prodnames.items()/for:p in pl/if:p_terminates/if:not terminates[n] lead    1L
+Grammar.infinite_cycles#while:True/for:(n, pl) in self.Prodnames.items()/for:p in pl/if:p_terminates/break lead    1L
+Grammar.infinite_cycles#for:(s, term) in terminates.items()/if:not term/if:s not in self.Prodnames and s not in self.Terminals and s != 'error'/pass lead    2L
+Grammar.undefined_symbols                                 lead    7L
+Grammar.unused_terminals                                  lead    6L
+Grammar.unused_rules                                      lead    6L
+Grammar.unused_precedence                                 lead    8L
+Grammar._first                                            lead    8L
+Grammar._first#assign:result                              lead    1L
+Grammar._first#for:x in beta/for:f in self.First[x]       lead    1L
+Grammar._first#for:x in beta/if:x_produces_empty/pass     lead    2L
+Grammar._first#for:x in beta/if:x_produces_empty/else/break lead    1L
+Grammar._first#for:x in beta/else/call:result.append      lead    3L
+Grammar.compute_first                                     lead    5L
+Grammar.compute_first#for:t in self.Terminals             lead    1L
+Grammar.compute_first#for:n in self.Nonterminals          lead~1  1L
+Grammar.compute_first#for:n in self.Nonterminals          lead~2  1L
+Grammar.compute_first#while:True                          lead    1L
+Grammar.compute_follow                                    lead    7L
+Grammar.compute_follow#if:self.Follow                     lead    1L
+Grammar.compute_follow#if:not self.First                  lead    1L
+Grammar.compute_follow#for:k in self.Nonterminals         lead    1L
+Grammar.compute_follow#while:True/for:p in self.Productions[1:]/for:i, B in enumerate(p.prod) lead    1L
+Grammar.compute_follow#while:True/for:p in self.Productions[1:]/for:i, B in enumerate(p.prod)/if:B in self.Nonterminals/assign:fst lead    1L
+Grammar.compute_follow#while:True/for:p in self.Productions[1:]/for:i, B in enumerate(p.prod)/if:B in self.Nonterminals/if:hasempty or i == (len(p.prod)-1)/for:f in self.Follow[p.name] lead    1L
+Grammar.build_lritems                                     lead    14L
+Grammar.build_lritems#for:p in self.Productions/while:True/if:i > len(p)/else/try~1 lead    1L
+VersionError                                              lead    7L
+LRTable.bind_callables                                    lead    1L
+digraph                                                   lead~1  6L
+digraph                                                   lead~2  16L
+traverse#assign:F[x]/arg:x                                trail   1L
+traverse#assign:rel/arg:x                                 trail   1L
+LRGeneratedTable                                          lead    6L
+LRGeneratedTable.__init__#if:not log                      lead    1L
+LRGeneratedTable.lr_action                                lead    1L
+LRGeneratedTable.lr_action                                trail   1L
+LRGeneratedTable.lr_goto                                  trail   1L
+LRGeneratedTable.lr_productions                           trail   1L
+LRGeneratedTable.lr_goto_cache                            trail   1L
+LRGeneratedTable.lr0_cidhash                              trail   1L
+LRGeneratedTable._add_count                               trail   1L
+LRGeneratedTable.sr_conflict                              lead    1L
+LRGeneratedTable.conflicts                                trail   1L
+LRGeneratedTable.__init__#call:self.grammar.build_lritems lead    1L
+LRGeneratedTable.lr0_closure                              lead    1L
+LRGeneratedTable.lr0_closure#assign:J                     lead    1L
+LRGeneratedTable.lr0_closure#while:didadd/for:j in J/for:x in j.lr_after/call:J.append lead    1L
+LRGeneratedTable.lr0_goto                                 lead    6L
+LRGeneratedTable.lr0_goto#assign:g~1                      lead    1L
+LRGeneratedTable.lr0_goto#assign:s                        lead    2L
+LRGeneratedTable.lr0_items                                lead    1L
+LRGeneratedTable.lr0_items#assign:i~2                     lead    1L
+LRGeneratedTable.lr0_items#while:i < len(C)/assign:asyms  lead    1L
+LRGeneratedTable.compute_nullable_nonterminals            lead~1  20L
+LRGeneratedTable.compute_nullable_nonterminals            lead~2  6L
+LRGeneratedTable.find_nonterminal_transitions             lead    10L
+LRGeneratedTable.dr_relation                              lead    8L
+LRGeneratedTable.dr_relation#if:state == 0 and N == self.grammar.Productions[0].prod[0] lead    1L
+LRGeneratedTable.reads_relation                           lead    5L
+LRGeneratedTable.reads_relation#assign:rel                lead    1L
+LRGeneratedTable.compute_lookback_includes                lead    27L
+LRGeneratedTable.compute_lookback_includes#assign:lookdict trail   1L
+LRGeneratedTable.compute_lookback_includes#assign:includedict trail   1L
+LRGeneratedTable.compute_lookback_includes#assign:dtrans  lead    1L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans lead    1L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/assign:lr_index lead    2L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/while:lr_index < p.len - 1/if:(j, t) in dtrans lead    1L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/while:lr_index < p.len - 1/if:(j, t) in dtrans/assign:li lead    3L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/while:lr_index < p.len - 1/if:(j, t) in dtrans/while:li < p.len/if:p.prod[li] in self.grammar.Terminals/break trail   1L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/while:lr_index < p.len - 1/if:(j, t) in dtrans/while:li < p.len/else/call:includes.append lead    1L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/while:lr_index < p.len - 1/assign:g/arg:C[j] trail   1L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/while:lr_index < p.len - 1/assign:j/arg:id(g)/arg:g trail   1L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/for:r in C[j] lead    1L
+LRGeneratedTable.compute_lookback_includes#for:state, N in trans/for:p in C[state]/for:r in C[j]/while:i < r.lr_index lead    1L
+LRGeneratedTable.compute_read_sets                        lead    11L
+LRGeneratedTable.compute_follow_sets                      lead    15L
+LRGeneratedTable.add_lookaheads                           lead    11L
+LRGeneratedTable.add_lookaheads#for:trans, lb in lookbacks.items()/for:state, p in lb lead    1L
+LRGeneratedTable.add_lalr_lookaheads                      lead    6L
+LRGeneratedTable.add_lalr_lookaheads#assign:nullable      lead    1L
+LRGeneratedTable.add_lalr_lookaheads#assign:trans         lead    1L
+LRGeneratedTable.add_lalr_lookaheads#assign:readsets      lead    1L
+LRGeneratedTable.add_lalr_lookaheads#assign:lookd, included lead    1L
+LRGeneratedTable.add_lalr_lookaheads#assign:followsets    lead    1L
+LRGeneratedTable.add_lalr_lookaheads#call:self.add_lookaheads lead    1L
+LRGeneratedTable.lr_parse_table                           lead    5L
+LRGeneratedTable.lr_parse_table#assign:goto               trail   1L
+LRGeneratedTable.lr_parse_table#assign:action             trail   1L
+LRGeneratedTable.lr_parse_table#assign:log                trail   1L
+LRGeneratedTable.lr_parse_table#assign:actionp            trail   1L
+LRGeneratedTable.lr_parse_table#assign:C                  lead    2L
+LRGeneratedTable.lr_parse_table#assign:st                 lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/assign:actlist lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/assign:actlist trail   1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/assign:st_action['$end'] lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/else/if:self.lr_method == 'LALR' lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/else/for:a in laheads/if:r is not None/if:r > 0 lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/else/for:a in laheads/assign:r/arg:a post    3L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/else/for:a in laheads/if:r is not None/if:r > 0/assign:sprec, slevel lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/else/for:a in laheads/if:r is not None/if:r > 0/assign:rprec, rlevel lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/else/for:a in laheads/if:r is not None/if:r > 0/if:(slevel < rlevel) or ((slevel == rlevel) and (rprec == 'left'))/assign:st_action[a] lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/else/for:a in laheads/if:r is not None/if:r > 0/if:(slevel < rlevel) or ((slevel == rlevel) and (rprec == 'left'))/else/if:not rlevel lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/if:p.name == "S'"/else/for:a in laheads/if:r is not None/if:r > 0/elif:r < 0/assign:oldp lead    2L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/else/assign:a trail   1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/else/if:a in self.grammar.Terminals/if:j >= 0/call:actlist.append lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/else/if:a in self.grammar.Terminals/if:j >= 0/if:r is not None/if:r > 0 lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/else/if:a in self.grammar.Terminals/if:j >= 0/if:r is not None/if:r > 0/if:r != j post    4L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/else/if:a in self.grammar.Terminals/if:j >= 0/if:r is not None/if:r > 0/elif:r < 0/assign:sprec, slevel lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/else/if:a in self.grammar.Terminals/if:j >= 0/if:r is not None/if:r > 0/elif:r < 0/assign:rprec, rlevel lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/else/if:a in self.grammar.Terminals/if:j >= 0/if:r is not None/if:r > 0/elif:r < 0/if:(slevel > rlevel) or ((slevel == rlevel) and (rprec == 'right'))/assign:Productions[st_actionp[a].number].reduced lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/for:p in I~2/if:p.len == p.lr_index + 1/else/if:a in self.grammar.Terminals/if:j >= 0/if:r is not None/if:r > 0/elif:r < 0/if:(slevel > rlevel) or ((slevel == rlevel) and (rprec == 'right'))/else/if:not slevel and not rlevel lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/assign:_actprint lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/assign:not_used lead    1L
+LRGeneratedTable.lr_parse_table#for:I in C/assign:nkeys   lead    1L
+LRGeneratedTable.write_table                              lead    5L
+LRGeneratedTable.write_table#try/assign:smaller           lead    1L
+LRGeneratedTable.write_table#try/if:smaller~1             lead    1L
+LRGeneratedTable.write_table#try/if:smaller~2/assign:items lead    1L
+LRGeneratedTable.write_table#try/call:f.write~2           lead    1L
+LRGeneratedTable.pickle_table                             lead    5L
+get_caller_module_dict                                    lead~1  6L
+get_caller_module_dict                                    lead~2  7L
+parse_grammar                                             lead    5L
+parse_grammar#assign:pstrings                             lead    1L
+parse_grammar#for:ps in pstrings/try/if:p[0] == '|'/if:not lastp lead    1L
+ParserReflect                                             lead    7L
+ParserReflect.get_all                                     lead    1L
+ParserReflect.validate_all                                lead    1L
+ParserReflect.signature                                   lead    1L
+ParserReflect.validate_modules                            lead    10L
+ParserReflect.validate_modules#assign:fre                 lead    1L
+ParserReflect.get_start                                   lead    1L
+ParserReflect.validate_start                              lead    1L
+ParserReflect.get_error_func                              lead    1L
+ParserReflect.validate_error_func                         lead    1L
+ParserReflect.get_tokens                                  lead    1L
+ParserReflect.validate_tokens                             lead    1L
+ParserReflect.validate_tokens#if:'error' in self.tokens   lead    1L
+ParserReflect.get_precedence                              lead    1L
+ParserReflect.validate_precedence                         lead    1L
+ParserReflect.get_pfunctions                              lead    1L
+ParserReflect.get_pfunctions#call:p_functions.sort        lead    3L
+ParserReflect.validate_pfunctions                         lead    1L
+ParserReflect.validate_pfunctions#if:len(self.pfuncs) == 0 lead    1L
+ParserReflect.validate_pfunctions#for:line, module, name, doc in self.pfuncs/if:func.__code__.co_argcount > reqargs/else/call:self.modules.add lead    2L
+ParserReflect.validate_pfunctions#for:n, v in self.pdict.items() lead    2L
+yacc                                                      lead    5L
+yacc#global:parse                                         lead    1L
+yacc#if:picklefile~1                                      lead    1L
+yacc#if:module                                            lead    1L
+yacc#if:module/if:'__file__' not in pdict                 lead    2L
+yacc#if:outputdir is None/if:isinstance(tabmodule, types.ModuleType) lead    4L
+yacc#assign:pkg                                           lead    2L
+yacc#if:start is not None                                 lead    1L
+yacc#assign:pinfo                                         lead    1L
+yacc#assign:signature                                     lead    1L
+yacc#try~1                                                lead    1L
+yacc#if:pinfo.validate_all()                              lead    1L
+yacc#assign:grammar                                       lead    1L
+yacc#for:term, assoc, level in pinfo.preclist             lead    1L
+yacc#for:funcname, gram in pinfo.grammar                  lead    1L
+yacc#try~2                                                lead    1L
+yacc#assign:undefined_symbols                             lead    1L
+yacc#if:debug~1                                           lead    1L
+yacc#assign:unused_rules                                  lead    1L
+yacc#if:debug~3                                           lead    1L
+yacc#if:debug~4/if:num_sr == 1                            lead    1L
+yacc#if:debug and (lr.sr_conflicts or lr.rr_conflicts)    lead    1L
+yacc#if:write_tables                                      lead    1L
+yacc#if:picklefile~2                                      lead    1L
+yacc#call:lr.bind_callables                               lead    1L

@@ -1,0 +1,54 @@
+sideword/1  astropy/utils/data_info.py  53 records  ~3300 tok
+<module>                                                  lead   1L
+<module>                                                  doc    8L
+<module>#import:os                                        lead   3L
+IGNORE_WARNINGS                                           lead   1L
+serialize_context_as                                      doc    11L
+dtype_info_name                                           doc    25L
+_get_obj_attrs_map                                        doc    6L
+_get_data_attribute                                       doc    3L
+InfoAttribute.__set__#if:instance is None/raise:ValueError lead   1L
+ParentAttribute.__set__#if:instance is None/raise:ValueError lead   1L
+DataInfoMeta.__new__#call:dct.setdefault                  lead   2L
+DataInfoMeta.__init__#for:attr in cls.attr_names          lead   1L
+DataInfoMeta.__init__#for:attr in cls.attr_names/if:attr not in dct/assign:cls_attr lead   3L
+DataInfoMeta.__init__#for:attr in cls.attr_names/if:attr not in dct/if:attr in cls.attrs_from_parent/if:'attrs_from_parent' in dct and not isinstance(cls_attr, ParentAttribute) lead   3L
+DataInfoMeta.__init__#for:attr in cls.attr_names/if:attr not in dct/if:attr in cls.attrs_from_parent/elif:not cls_attr or isinstance(cls_attr, ParentAttribute)/call:setattr lead   4L
+DataInfo                                                  doc    16L
+DataInfo._represent_as_dict_attrs                         lead   7L
+DataInfo._construct_from_dict_args                        lead   4L
+DataInfo._represent_as_dict_primary_data                  lead   5L
+DataInfo.__init__#if:bound                                lead   3L
+DataInfo._parent_cls                                      lead   1L
+DataInfo.__get__#assign:info._parent_ref                  lead   3L
+DataInfo.__set__#if:instance is None/raise:ValueError     lead   1L
+DataInfo.__set__#if:isinstance(value, DataInfo)/if:value.__class__ is self.__class__/assign:attr_names lead   3L
+DataInfo.__set__#if:isinstance(value, DataInfo)/if:value.__class__ is self.__class__/assign:attr_names trail  1L
+DataInfo.__set__#if:isinstance(value, DataInfo)/if:value.__class__ is self.__class__/else/assign:attr_names lead   1L
+DataInfo._represent_as_dict                               doc    4L
+DataInfo.info_summary_stats                               lead   1L
+BaseColumnInfo                                            doc    10L
+BaseColumnInfo._serialize_context                         lead   6L
+BaseColumnInfo.__init__#if:bound                          lead   2L
+BaseColumnInfo.__set__#try                                lead   1L
+BaseColumnInfo.iter_str_vals                              doc    3L
+BaseColumnInfo.indices~1#return                           lead   4L
+BaseColumnInfo.adjust_indices                             doc    15L
+BaseColumnInfo.adjust_indices#if:isinstance(index, slice)/assign:t lead   1L
+BaseColumnInfo.adjust_indices#if:isinstance(index, slice)/elif:isinstance(index, np.ndarray) and index.dtype.kind == 'b'/assign:keys lead   1L
+BaseColumnInfo.adjust_indices#if:isinstance(index, slice)/else trail  1L
+BaseColumnInfo.adjust_indices#assign:value/arg:value      trail  1L
+BaseColumnInfo.adjust_indices#if:value.size == 1/assign:value lead   1L
+BaseColumnInfo.slice_indices                              doc    14L
+BaseColumnInfo.slice_indices#if:not getattr(self, '_copy_indices', True)/assign:col_slice.info.indices lead   1L
+BaseColumnInfo.slice_indices#if:not getattr(self, '_copy_indices', True)/elif:self.indices/if:isinstance(item, np.ndarray) and item.dtype.kind == 'b'/assign:item lead   1L
+BaseColumnInfo.slice_indices#if:not getattr(self, '_copy_indices', True)/elif:self.indices/assign:small lead   4L
+BaseColumnInfo.merge_cols_attributes                      doc    25L
+BaseColumnInfo.merge_cols_attributes#assign:out['dtype']  lead   1L
+BaseColumnInfo.merge_cols_attributes#assign:uniq_shapes   lead   1L
+BaseColumnInfo.merge_cols_attributes#if:name is not None  lead   1L
+BaseColumnInfo.get_sortable_arrays                        doc    10L
+MixinInfo.name~2#if:self.parent_table is not None         lead   3L
+MixinInfo.groups#import:astropy.table                     lead   4L
+ParentDtypeInfo                                           doc    1L
+ParentDtypeInfo.attrs_from_parent#item:'dtype'            trail  1L

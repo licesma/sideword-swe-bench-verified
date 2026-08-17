@@ -1,0 +1,6 @@
+sideword/1  astropy/utils/compat/optional_deps.py  5 records  ~160 tok
+<module>#import:importlib            lead   1L
+<module>                             doc    3L
+_optional_deps                       lead   4L
+_formerly_optional_deps#item:'yaml'  trail  1L
+<module>#assign:_deps['PLT']         lead   1L

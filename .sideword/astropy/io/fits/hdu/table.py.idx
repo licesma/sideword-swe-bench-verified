@@ -1,0 +1,137 @@
+sideword/1  astropy/io/fits/hdu/table.py  136 records  ~8120 tok
+<module>                                                  lead   1L
+<module>#import:astropy.io.fits.column                    lead   3L
+FITSTableDumpDialect                                      doc    3L
+_TableLikeHDU                                             doc    5L
+_TableLikeHDU._uint                                       lead   2L
+_TableLikeHDU.match_header                                doc    5L
+_TableLikeHDU.from_columns                                doc    49L
+_TableLikeHDU.columns                                     doc    3L
+_TableLikeHDU.columns#return                              lead   2L
+_TableLikeHDU._nrows                                      doc    6L
+_TableLikeHDU._get_tbdata                                 doc    1L
+_TableLikeHDU._get_tbdata#if:any(type(r) in (_FormatP, _FormatQ) for r in columns._recformats) and self._data_size is not None and self._data_size > self._theap lead   3L
+_TableLikeHDU._get_tbdata#if:any(type(r) in (_FormatP, _FormatQ) for r in columns._recformats) and self._data_size is not None and self._data_size > self._theap/assign:raw_data lead   1L
+_TableLikeHDU._get_tbdata#if:any(type(r) in (_FormatP, _FormatQ) for r in columns._recformats) and self._data_size is not None and self._data_size > self._theap/else/if:raw_data is None/assign:raw_data lead   3L
+_TableLikeHDU._init_tbdata#assign:data._uint              lead   1L
+_TableLikeHDU._init_tbdata#assign:data._heapoffset        lead   1L
+_TableLikeHDU._init_tbdata#for:idx, col in enumerate(columns) lead   1L
+_TableLikeHDU._init_tbdata#for:idx, col in enumerate(columns)/assign:col.array lead   1L
+_TableLikeHDU._init_tbdata#del:columns._arrays            lead   2L
+_TableLikeHDU._update_load_data                           doc    1L
+_TableLikeHDU._update_column_added                        doc    4L
+_TableLikeHDU.data                                        lead   1L
+_TableLikeHDU._update_column_removed                      doc    4L
+_TableLikeHDU._update_column_removed#assign:self.data     lead   1L
+_TableBaseHDU                                             doc    27L
+_TableBaseHDU.__init__#if:data is DELAYED/if:header is None lead   1L
+_TableBaseHDU.__init__#if:data is DELAYED/if:header is None/else lead   2L
+_TableBaseHDU.__init__#if:data is DELAYED/else/assign:cards lead   1L
+_TableBaseHDU.__init__#if:data is DELAYED/else/if:header is not None/assign:hcopy lead   2L
+_TableBaseHDU.__init__#if:data is DELAYED/else/if:isinstance(data, np.ndarray) and data.dtype.fields is not None/if:isinstance(data, self._data_type) lead   1L
+_TableBaseHDU.__init__#if:data is DELAYED/else/if:isinstance(data, np.ndarray) and data.dtype.fields is not None/if:header is not None lead   5L
+_TableBaseHDU.__init__#if:data is DELAYED/else/if:isinstance(data, np.ndarray) and data.dtype.fields is not None/if:header is not None/for:keyword in header.keys()/try/except:Exception/continue trail  1L
+_TableBaseHDU.__init__#if:data is DELAYED/else/if:isinstance(data, np.ndarray) and data.dtype.fields is not None/assign:self._header['NAXIS1'] lead   4L
+_TableBaseHDU.__init__#if:data is DELAYED/else/if:isinstance(data, np.ndarray) and data.dtype.fields is not None/with:suppress(TypeError, AttributeError)/for:idx, col in enumerate(self.columns) lead   3L
+_TableBaseHDU.__init__#if:data is DELAYED/else/if:isinstance(data, np.ndarray) and data.dtype.fields is not None/with:suppress(TypeError, AttributeError)/del:self.columns._arrays lead   2L
+_TableBaseHDU.__init__#if:name                            lead   2L
+_TableBaseHDU.match_header                                doc    5L
+_TableBaseHDU.columns                                     doc    3L
+_TableBaseHDU.data~1#del:self.columns                     lead   1L
+_TableBaseHDU.data~2#if:data is None and self.columns/assign:formats lead   1L
+_TableBaseHDU.data~2#if:isinstance(data, np.ndarray) and data.dtype.fields is not None/assign:data lead   3L
+_TableBaseHDU.data~2#if:isinstance(data, np.ndarray) and data.dtype.fields is not None/if:not isinstance(data.columns, self._columns_type)/assign:new_columns lead   3L
+_TableBaseHDU.data~2#if:isinstance(data, np.ndarray) and data.dtype.fields is not None/with:suppress(TypeError, AttributeError)/for:idx, col in enumerate(self.columns) lead   3L
+_TableBaseHDU.data~2#if:isinstance(data, np.ndarray) and data.dtype.fields is not None/with:suppress(TypeError, AttributeError)/del:self.columns._arrays lead   2L
+_TableBaseHDU.data~2#return                               lead   2L
+_TableBaseHDU.update                                      lead   3L
+_TableBaseHDU.update                                      doc    3L
+_TableBaseHDU.copy                                        doc    3L
+_TableBaseHDU.copy#return                                 lead   2L
+_TableBaseHDU._prewriteto#if:self._has_data/assign:self._header['TFIELDS'] lead   1L
+_TableBaseHDU._prewriteto#if:self._has_data/assign:tbsize lead   1L
+_TableBaseHDU._prewriteto#if:self._has_data/call:self._populate_table_keywords lead   1L
+_TableBaseHDU._prewriteto#if:self._has_data/for:idx in range(self.data._nfields) lead   1L
+_TableBaseHDU._prewriteto#if:self._has_data/for:idx in range(self.data._nfields)/if:isinstance(format, _FormatP)/assign:format_cls lead   1L
+_TableBaseHDU._verify                                     doc    3L
+_TableBaseHDU._summary                                    doc    3L
+_TableBaseHDU._summary#if:self._data_loaded               lead   1L
+_TableBaseHDU._summary#if:self._data_loaded/else          lead   1L
+_TableBaseHDU._update_column_removed#call:self._clear_table_keywords lead   1L
+_TableBaseHDU._update_column_attribute_changed            doc    3L
+_TableBaseHDU._update_column_attribute_changed#assign:base_keyword lead   2L
+_TableBaseHDU._update_column_attribute_changed#if:keyword in self._header/if:new_value is None/del:self._header[keyword] lead   3L
+_TableBaseHDU._update_column_attribute_changed#if:keyword in self._header/else/for:before_keyword in reversed(KEYWORD_NAMES[:keyword_idx]) lead   2L
+_TableBaseHDU._update_column_attribute_changed#if:keyword in self._header/else/for:before_keyword in reversed(KEYWORD_NAMES[:keyword_idx])/else/for:after_keyword in KEYWORD_NAMES[keyword_idx + 1:]/else/assign:self._header[keyword] lead   1L
+_TableBaseHDU._clear_table_keywords                       doc    7L
+_TableBaseHDU._clear_table_keywords#assign:table_keywords lead   4L
+_TableBaseHDU._clear_table_keywords#for:idx, keyword in enumerate(self._header.keys())/try/except:Exception/continue trail  1L
+_TableBaseHDU._clear_table_keywords#for:idx, keyword in enumerate(self._header.keys())/if:base_keyword in KEYWORD_TO_ATTRIBUTE/if:base_keyword in {'TCTYP', 'TCUNI', 'TCRPX', 'TCRVL', 'TCDLT', 'TRPOS'} lead   4L
+_TableBaseHDU._clear_table_keywords#for:idx, keyword in enumerate(self._header.keys())/if:base_keyword in KEYWORD_TO_ATTRIBUTE/assign:num trail  1L
+_TableBaseHDU._clear_table_keywords#assign:rev_sorted_idx_0 lead   1L
+_TableBaseHDU._clear_table_keywords#if:index is not None  lead   1L
+_TableBaseHDU._clear_table_keywords#if:index is not None/if:'TFIELDS' in self._header lead   1L
+_TableBaseHDU._populate_table_keywords                    doc    1L
+TableHDU                                                  doc    22L
+TableHDU._get_tbdata#assign:dup                           lead   2L
+TableHDU._get_tbdata#assign:itemsize                      lead   3L
+TableHDU._get_tbdata#for:idx in range(len(columns))/if:idx == len(columns) - 1/if:self._header['NAXIS1'] > itemsize lead   1L
+TableHDU._calculate_datasum                               doc    3L
+TableHDU._calculate_datasum#if:self._has_data/assign:bytes_array lead   3L
+TableHDU._calculate_datasum#if:self._has_data/else/return lead   4L
+TableHDU._verify                                          doc    3L
+BinTableHDU                                               doc    24L
+BinTableHDU._calculate_datasum_with_heap                  doc    3L
+BinTableHDU._calculate_datasum_with_heap#with:_binary_table_byte_swap(self.data)/if:data._get_raw_data() is None lead   3L
+BinTableHDU._calculate_datasum_with_heap#with:_binary_table_byte_swap(self.data)/if:data._get_raw_data() is None/for:idx in range(data._nfields) lead   5L
+BinTableHDU._calculate_datasum_with_heap#with:_binary_table_byte_swap(self.data)/if:data._get_raw_data() is None/for:idx in range(data._nfields)/if:isinstance(data.columns._recformats[idx], _FormatP)/for:coldata in data.field(idx)/if:not len(coldata) lead   2L
+BinTableHDU._calculate_datasum                            doc    3L
+BinTableHDU._calculate_datasum#if:self._has_data/return   lead   3L
+BinTableHDU._calculate_datasum#if:self._has_data/else/return lead   4L
+BinTableHDU._writedata_internal#with:_binary_table_byte_swap(self.data)/if:_has_unicode_fields(data)/call:self._writedata_by_row lead   3L
+BinTableHDU._writedata_internal#with:_binary_table_byte_swap(self.data)/if:_has_unicode_fields(data)/else/if:data._gap > 0 lead   4L
+BinTableHDU._writedata_internal#with:_binary_table_byte_swap(self.data)/if:not self._manages_own_heap/for:idx in range(data._nfields) lead   4L
+BinTableHDU._writedata_by_row#for:idx in range(len(self.data)) lead   3L
+BinTableHDU._writedata_by_row#for:idx in range(len(self.data))/for:field in fields/if:field.dtype.kind == 'U'/assign:i lead   1L
+BinTableHDU._writedata_by_row#for:idx in range(len(self.data))/for:field in fields/if:field_width is not None/assign:padding lead   1L
+BinTableHDU.dump                                          doc    32L
+BinTableHDU.dump#assign:exist                             lead   1L
+BinTableHDU.dump#call:self._dump_data                     lead   1L
+BinTableHDU.dump#if:cdfile                                lead   1L
+BinTableHDU.dump#if:hfile                                 lead   1L
+BinTableHDU.load                                          doc    49L
+BinTableHDU.load#if:header is None                        lead   1L
+BinTableHDU.load#if:cdfile                                lead   1L
+BinTableHDU.load#assign:data                              lead   1L
+BinTableHDU.load#assign:hdu                               lead   1L
+BinTableHDU#assign:load/arg:load                          post   2L
+BinTableHDU._dump_data                                    doc    4L
+BinTableHDU._dump_data.format_value                       lead   1L
+BinTableHDU._dump_data.format_value#if:format[0] == 'S'/elif:format in np.typecodes['AllInteger']/return lead   1L
+BinTableHDU._dump_data.format_value#if:format[0] == 'S'/elif:format in np.typecodes['Float']/return lead   1L
+BinTableHDU._dump_data#for:row in self.data/assign:line   trail  1L
+BinTableHDU._dump_data#for:row in self.data/for:column in self.columns lead   1L
+BinTableHDU._dump_data#for:row in self.data/for:column in self.columns/assign:vla_format lead   2L
+BinTableHDU._dump_data#for:row in self.data/for:column in self.columns/if:isinstance(format, _FormatP)/call:line.append~1 lead   3L
+BinTableHDU._dump_data#for:row in self.data/for:column in self.columns/if:vla_format/for:val in row[column.name].flat lead   1L
+BinTableHDU._dump_data#for:row in self.data/for:column in self.columns/if:vla_format/else/assign:dtype lead   1L
+BinTableHDU._dump_coldefs                                 doc    4L
+BinTableHDU._dump_coldefs#for:column in self.columns      lead   2L
+BinTableHDU._load_data                                    doc    3L
+BinTableHDU._load_data#assign:initialpos                  trail  1L
+BinTableHDU._load_data#assign:vla_lengths                 lead   4L
+BinTableHDU._load_data#for:row in linereader              lead   1L
+BinTableHDU._load_data#for:idx, length in enumerate(vla_lengths)~1 lead   1L
+BinTableHDU._load_data#assign:hdu                         lead   3L
+BinTableHDU._load_data#assign:data                        lead   2L
+BinTableHDU._load_data#for:idx, length in enumerate(vla_lengths)~2/if:length is not None/assign:recformats[idx] lead   4L
+BinTableHDU._load_data.format_value#if:recformats[col] == FITS2NUMPY['L'] lead   1L
+BinTableHDU._load_data.format_value#if:recformats[col] == FITS2NUMPY['L']/elif:recformats[col] == FITS2NUMPY['M']/return lead   4L
+BinTableHDU._load_data#call:fileobj.seek                  lead   1L
+BinTableHDU._load_data#for:row, line in enumerate(linereader)/while:idx < len(line)/if:line[idx] == 'VLA_Length='/elif:dtype[col].shape/assign:array_size lead   1L
+BinTableHDU._load_data#for:row, line in enumerate(linereader)/while:idx < len(line)/if:slice_ is None/assign:data[row][col] lead   1L
+BinTableHDU._load_coldefs                                 doc    4L
+_binary_table_byte_swap                                   doc    9L
+_binary_table_byte_swap#for:idx, name in enumerate(orig_dtype.names)/if:field.itemsize > 1 and field_dtype.base.str[0] in swap_types lead   3L
+_binary_table_byte_swap#for:idx, name in enumerate(orig_dtype.names)/if:field.itemsize > 1 and field_dtype.base.str[0] in swap_types/assign:formats[-1] lead   2L
+_binary_table_byte_swap#for:idx, name in enumerate(orig_dtype.names)/assign:recformat lead   1L

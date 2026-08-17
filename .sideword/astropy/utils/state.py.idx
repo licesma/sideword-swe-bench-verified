@@ -1,0 +1,10 @@
+sideword/1  astropy/utils/state.py  9 records  ~350 tok
+<module>                                                doc   4L
+_ScienceStateContext.__repr__#assign:value_repr, lb, _  lead  2L
+ScienceState                                            doc   19L
+ScienceState.get                                        doc   3L
+ScienceState.set                                        doc   1L
+ScienceState.set#assign:ctx                             lead  1L
+ScienceState.set#assign:value                           lead  1L
+ScienceState.set#return                                 lead  1L
+ScienceState.validate                                   doc   4L

@@ -1,0 +1,266 @@
+sideword/1  astropy/modeling/core.py  265 records  ~15880 tok
+<module>                                                  lead    1L
+<module>                                                  doc     12L
+_model_oper                                               doc     5L
+ModelDefinitionError                                      doc     1L
+_ModelMeta                                                doc     6L
+_ModelMeta.__new__                                        lead    2L
+_ModelMeta.__new__#if:'_is_dynamic' not in members        lead    1L
+_ModelMeta.__new__#for:base in bases                      lead    1L
+_ModelMeta.__new__#for:base in bases/for:tbase in base.__mro__/if:issubclass(tbase, Model)/assign:param_names lead    1L
+_ModelMeta.__new__#assign:param_names~2                   lead    1L
+_ModelMeta.__new__#if:cls._parameters_/if:hasattr(cls, '_param_names')/assign:cls._param_names lead    3L
+_ModelMeta.__repr__                                       doc     3L
+_ModelMeta._repr_pretty_                                  doc     6L
+_ModelMeta.__reduce__#if:not cls._is_dynamic/return       lead    2L
+_ModelMeta.__reduce__#for:key in list(members)            lead    2L
+_ModelMeta.__reduce__#for:key in ('__init__', '__call__') lead    1L
+_ModelMeta.name                                           doc     6L
+_ModelMeta._is_concrete                                   doc     5L
+_ModelMeta._create_inverse_property#if:inverse is None or cls.__bases__[0] is object/return lead    3L
+_ModelMeta._create_inverse_property#if:isinstance(inverse, property)/assign:inverse lead    3L
+_ModelMeta._create_inverse_property#assign:cls._inverse   lead    2L
+_ModelMeta._create_bounding_box_property                  doc     5L
+_ModelMeta._create_bounding_box_property#assign:bounding_box lead    3L
+_ModelMeta._create_bounding_box_property#if:not callable(bounding_box)/try lead    2L
+_ModelMeta._create_bounding_box_property#if:not callable(bounding_box)/else/if:len(sig.parameters) > 1 lead    5L
+_ModelMeta._create_bounding_box_property#assign:cls._bounding_box lead    2L
+_ModelMeta._create_bounding_box_subclass                  doc     9L
+_ModelMeta._create_bounding_box_subclass.__call__         lead    11L
+_ModelMeta._create_bounding_box_subclass#for:idx, param in enumerate(sig.parameters.values())/if:idx == 0/continue lead    1L
+_ModelMeta._handle_special_methods.update_wrapper         lead    1L
+_ModelMeta._handle_special_methods.update_wrapper#assign:wrapper.__module__ lead    4L
+_ModelMeta._handle_special_methods.__call__               lead    3L
+_ModelMeta._handle_special_methods.__call__               doc     1L
+_ModelMeta._handle_special_methods#if:'__call__' not in members and 'n_inputs' in members and isinstance(members['n_inputs'], int) and members['n_inputs'] > 0/assign:args lead    11L
+_ModelMeta._handle_special_methods#if:'__call__' not in members and 'n_inputs' in members and isinstance(members['n_inputs'], int) and members['n_inputs'] > 0/call:update_wrapper lead    2L
+_ModelMeta._handle_special_methods#if:'__init__' not in members and not inspect.isabstract(cls) and cls._parameters_/if:all(p.default is not None for p in pdict.values()) lead~1  1L
+_ModelMeta._handle_special_methods#if:'__init__' not in members and not inspect.isabstract(cls) and cls._parameters_/if:all(p.default is not None for p in pdict.values()) lead~2  3L
+_ModelMeta._handle_special_methods#if:'__init__' not in members and not inspect.isabstract(cls) and cls._parameters_/if:all(p.default is not None for p in pdict.values())/for:param_name, param_val in pdict.items()/if:unit is not None lead    3L
+_ModelMeta.__add__                                        lead    1L
+_ModelMeta._format_cls_repr                               lead    1L
+_ModelMeta._format_cls_repr                               doc     7L
+_ModelMeta._format_cls_repr#assign:parts                  lead    2L
+_ModelMeta._format_cls_repr#try/except:Exception/return   lead    2L
+Model._inverse                                            lead    5L
+Model._n_models                                           lead    2L
+Model._input_units_strict                                 lead    2L
+Model._input_units_allow_dimensionless                    lead    5L
+Model.input_units_equivalencies                           lead    3L
+Model._cov_matrix                                         lead    2L
+Model.__init__#assign:mro                                 lead    1L
+Model.__init__#call:self._initialize_parameters           lead    3L
+Model._default_inputs_outputs#if:self.n_inputs == 1 and self.n_outputs == 1/else/try/except:TypeError/assign:self._inputs lead    3L
+Model._initialize_setters                                 doc     4L
+Model.n_inputs#if:hasattr(self.__class__, 'n_inputs') and isinstance(self.__class__.n_inputs, property) lead    2L
+Model.n_outputs#if:hasattr(self.__class__, 'n_outputs') and isinstance(self.__class__.n_outputs, property) lead    2L
+Model._calculate_separability_matrix                      doc     6L
+Model._initialize_unit_support                            doc     5L
+Model.input_units_strict                                  doc     7L
+Model.input_units_allow_dimensionless                     doc     7L
+Model.uses_quantity                                       doc     7L
+Model.__setattr__#if:param_names is not None and attr in self.param_names/assign:eshape lead    1L
+Model._pre_evaluate                                       doc     3L
+Model._pre_evaluate#assign:inputs, broadcasted_shapes     lead    1L
+Model._pre_evaluate#assign:parameters                     lead    1L
+Model.get_bounding_box                                    doc     11L
+Model._argnames                                           doc     1L
+Model._validate_input_shape                               doc     6L
+Model._validate_input_shape#if:input_shape and check_model_set_axis lead    2L
+Model._validate_input_shape#if:input_shape and check_model_set_axis/if:len(input_shape) < model_set_axis + 1 lead    1L
+Model._validate_input_shape#if:input_shape and check_model_set_axis/if:input_shape[model_set_axis] != self._n_models/try/except:IndexError/assign:argname lead    1L
+Model._validate_input_shapes                              doc     8L
+Model.input_shape                                         doc     1L
+Model._generic_evaluate                                   doc     4L
+Model._generic_evaluate#assign:bbox                       lead    2L
+Model._post_evaluate                                      doc     3L
+Model.__call__                                            doc     4L
+Model.__call__#assign:args, kwargs                        lead    1L
+Model.__call__#assign:with_bbox                           lead    1L
+Model.__call__#assign:evaluate, inputs, broadcasted_shapes, kwargs lead    1L
+Model.__call__#return                                     lead    1L
+Model._get_renamed_inputs_as_positional._keyword2positional#param:kwargs post    8L
+Model._get_renamed_inputs_as_positional._keyword2positional#assign:keys lead    1L
+Model._get_renamed_inputs_as_positional._keyword2positional#assign:allkeys lead    1L
+Model._get_renamed_inputs_as_positional._keyword2positional#for:key in allkeys lead    2L
+Model._get_renamed_inputs_as_positional#if:n_args == 0/assign:new_args lead    1L
+Model._get_renamed_inputs_as_positional#if:n_args == 0/elif:n_args != self.n_inputs/assign:args lead    1L
+Model._get_renamed_inputs_as_positional#if:n_args == 0/elif:n_args != self.n_inputs/assign:new_args lead    1L
+Model.name~1#decorator:property                           lead    1L
+Model.name~1                                              doc     1L
+Model.name~2                                              doc     1L
+Model.model_set_axis                                      doc     8L
+Model.param_sets                                          doc     7L
+Model.parameters~1                                        doc     5L
+Model.parameters~1#if:not self.param_names                lead    4L
+Model.parameters~1#if:not self.param_names/return         lead    1L
+Model.parameters~2                                        doc     4L
+Model.sync_constraints~1                                  doc     6L
+Model.fixed                                               doc     3L
+Model.bounds                                              doc     4L
+Model.tied                                                doc     3L
+Model.eqcons                                              doc     1L
+Model.ineqcons                                            doc     1L
+Model.has_inverse                                         doc     4L
+Model.inverse~1                                           doc     20L
+Model.inverse~3                                           doc     4L
+Model.has_user_inverse                                    doc     4L
+Model.bounding_box~1#if:self._user_bounding_box is not None/elif:isinstance(self._bounding_box, ModelBoundingBox)/return lead    2L
+Model.bounding_box~1#if:self._user_bounding_box is not None/else/assign:bounding_box lead    5L
+Model.bounding_box~2                                      doc     3L
+Model.bounding_box~2#if:bounding_box is None/assign:bounding_box lead    2L
+Model.has_user_bounding_box                               doc     5L
+Model.cov_matrix~1                                        doc     3L
+Model.cov_matrix~2#if:type(cov) == list                   trail   1L
+Model.stds~1                                              doc     3L
+Model.separable                                           doc     1L
+Model.without_units_for_data                              lead    1L
+Model.without_units_for_data                              doc     24L
+Model.output_units                                        doc     19L
+Model.with_units_from_data                                doc     22L
+Model.with_units_from_data#for:name, unit in parameter_units.items() lead    3L
+Model._has_units#for:param in self.param_names            lead    1L
+Model._supports_unit_fitting#return                       lead    3L
+Model.evaluate                                            doc     1L
+Model.sum_of_implicit_terms                               doc     11L
+Model.render                                              doc     40L
+Model.render#if:ndim == 1                                 lead    1L
+Model.render#if:coords is not None/assert:len(coords) == ndim lead    1L
+Model.render#if:bbox is not None/assign:pd                lead    2L
+Model.input_units                                         doc     10L
+Model.input_units#if:hasattr(self, '_input_units')/elif:hasattr(self.evaluate, '__annotations__')/if:annotations/return lead    1L
+Model.input_units#if:hasattr(self, '_input_units')/else/return lead    1L
+Model.return_units                                        doc     10L
+Model.return_units#if:hasattr(self, '_return_units')/else/return lead    1L
+Model._prepare_inputs_single_model#for:idx, _input in enumerate(inputs)/if:not input_shape lead    3L
+Model._prepare_inputs_single_model#if:self.n_outputs > self.n_inputs/if:not broadcasts/call:broadcasts.append lead    3L
+Model._remove_axes_from_shape                             doc     5L
+Model._prepare_inputs_model_set#assign:model_set_axis_param trail   1L
+Model._prepare_inputs_model_set#for:idx, _input in enumerate(inputs)/if:self._n_models > 1 and model_set_axis_input is not False/assign:input_shape lead    1L
+Model._prepare_inputs_model_set#for:idx, _input in enumerate(inputs)/assign:input_ndim lead    2L
+Model._prepare_inputs_model_set#for:idx, _input in enumerate(inputs)/if:model_set_axis_input is False/if:len(max_param_shape) > input_ndim/assign:n_new_axes lead    1L
+Model.prepare_inputs                                      doc     8L
+Model.prepare_inputs#if:model_set_axis is None            lead    3L
+Model.prepare_inputs#if:model_set_axis is None/assign:model_set_axis lead    3L
+Model.prepare_inputs#if:self._n_models == 1               lead    3L
+Model._validate_input_units#assign:name                   post    1L
+Model._validate_input_units#if:self.input_units is not None/if:inputs_map lead    3L
+Model._validate_input_units#if:self.input_units is not None/assign:input_units_equivalencies lead    2L
+Model._validate_input_units#if:self.input_units is not None/for:i in range(len(inputs)) lead    2L
+Model._validate_input_units#if:self.input_units is not None/for:i in range(len(inputs))/if:isinstance(inputs[i], Quantity)/if:inputs[i].unit.is_equivalent( input_unit, equivalencies=input_units_equivalencies[input_name]) lead    2L
+Model._validate_input_units#if:self.input_units is not None/for:i in range(len(inputs))/if:isinstance(inputs[i], Quantity)/if:inputs[i].unit.is_equivalent( input_unit, equivalencies=input_units_equivalencies[input_name])/if:len(input_units_equivalencies) > 0 or self.input_units_strict[input_name] lead    6L
+Model._validate_input_units#if:self.input_units is not None/for:i in range(len(inputs))/if:isinstance(inputs[i], Quantity)/if:inputs[i].unit.is_equivalent( input_unit, equivalencies=input_units_equivalencies[input_name])/else/if:input_unit is dimensionless_unscaled lead    2L
+Model._validate_input_units#if:self.input_units is not None/for:i in range(len(inputs))/if:isinstance(inputs[i], Quantity)/else/if:not self.input_units_allow_dimensionless[input_name] and input_unit is not dimensionless_unscaled and input_unit is not None lead    3L
+Model._process_output_units#if:self.return_units and inputs_are_quantity/if:self.n_outputs == 1 and not isiterable(self.return_units) lead    1L
+Model._prepare_outputs_model_set#if:model_set_axis is None or model_set_axis is False lead    2L
+Model.copy                                                doc     6L
+Model.deepcopy                                            doc     4L
+Model.rename                                              doc     3L
+Model.n_submodels                                         doc     4L
+Model._initialize_constraints                             doc     4L
+Model._initialize_constraints#for:constraint in self.parameter_constraints lead    1L
+Model._initialize_parameters                              doc     6L
+Model._initialize_parameters#if:model_set_axis is None/if:n_models is not None and n_models > 1/assign:model_set_axis lead    1L
+Model._initialize_parameters#if:model_set_axis is None/if:n_models is not None and n_models > 1/else/assign:model_set_axis lead    1L
+Model._initialize_parameters#assign:params                lead    3L
+Model._initialize_parameters#for:idx, arg in enumerate(args)/if:arg is None/continue lead    1L
+Model._initialize_parameters#for:idx, arg in enumerate(args)/assign:param_name lead    3L
+Model._initialize_parameters#for:param_name in self.param_names~1 lead    2L
+Model._initialize_parameters#for:param_name in self.param_names~1/if:param_name in kwargs/assign:value~2 lead    3L
+Model._initialize_parameters#for:param_name in self.param_names~2 lead    1L
+Model._initialize_parameters#if:kwargs/for:kwarg in kwargs lead    3L
+Model._initialize_parameters#if:kwargs/for:kwarg in kwargs/raise:TypeError lead    1L
+Model._initialize_parameters#if:model_set_axis is not False and n_models != 1 and params lead    5L
+Model._initialize_parameters#if:model_set_axis is not False and n_models != 1 and params/for:name in self.param_names/if:n_models is None/assign:n_models lead    2L
+Model._initialize_parameters#for:name in params           lead    1L
+Model._initialize_parameter_value                         doc     1L
+Model._initialize_parameter_value#if:value is None        lead    1L
+Model._initialize_parameter_value#if:value is None/if:default is None/raise:TypeError lead    3L
+Model._parameters_to_array#assign:param_metrics           lead    2L
+Model._parameters_to_array#for:name in self.param_names   post    3L
+Model._check_param_broadcast                              doc     9L
+Model._check_param_broadcast#for:name in self.param_names/if:max_ndim is not None and param_ndim < max_ndim/assign:new_axes lead    7L
+Model._check_param_broadcast#for:name in self.param_names/if:max_ndim is not None and param_ndim < max_ndim/if:model_set_axis < 0/assign:broadcast_shape lead    1L
+Model._check_param_broadcast#try                          lead    1L
+Model._param_sets                                         doc     12L
+Model._param_sets#for:name in self.param_names/if:len(self) == 1/assign:value lead    3L
+Model._param_sets#if:len(set(shapes)) != 1 or units/assign:psets lead    8L
+Model._format_repr                                        doc     7L
+Model._format_str                                         doc     7L
+Model._format_str#if:columns/for:name in self.param_names lead    1L
+FittableModel                                             doc     4L
+FittableModel.fit_deriv                                   lead    1L
+FittableModel.col_fit_deriv                               lead    2L
+Fittable1DModel                                           doc     6L
+Fittable2DModel                                           doc     6L
+_make_arithmetic_operator.op                              lead    6L
+_composition_operator#return                              lead    6L
+_join_operator#return                                     lead    6L
+CompoundModel                                             doc     6L
+CompoundModel.__init__#if:op != 'fix_inputs' and ((left.model_set_axis != right.model_set_axis) or left.model_set_axis) trail   1L
+CompoundModel.__init__#if:op in ['+', '-', '*', '/', '**'] or op in SPECIAL_OPERATORS/elif:op == 'fix_inputs'/assign:self.n_inputs lead    2L
+CompoundModel._outputs                                    lead    2L
+CompoundModel.__init__#if:op in ['+', '-', '*', '/', '**'] or op in SPECIAL_OPERATORS/elif:op == 'fix_inputs'/for:key in keys/if:np.issubdtype(type(key), np.integer)/elif:isinstance(key, str)/assign:ind lead    2L
+CompoundModel.__init__#if:op in ['+', '-', '*', '/', '**'] or op in SPECIAL_OPERATORS/elif:op == 'fix_inputs'/call:input_ind.sort lead    1L
+CompoundModel.__init__#if:op in ['+', '-', '*', '/', '**'] or op in SPECIAL_OPERATORS/elif:op == 'fix_inputs'/try lead    3L
+CompoundModel._get_right_inputs_from_args#if:op == '&'/return lead    1L
+CompoundModel._get_left_params_from_args#if:op == '&'/assign:n_inputs lead    1L
+CompoundModel._get_right_params_from_args#if:op == '&'/return lead    1L
+CompoundModel._get_kwarg_model_parameters_as_positional#param:self post    1L
+CompoundModel._get_kwarg_model_parameters_as_positional#if:self.op == "&" lead    1L
+CompoundModel.submodel_names                              doc     1L
+CompoundModel.both_inverses_exist                         doc     3L
+CompoundModel._pre_evaluate                               doc     9L
+CompoundModel._pre_evaluate#if:'equivalencies' in kwargs  lead    4L
+CompoundModel._pre_evaluate#if:'equivalencies' in kwargs/assign:kwargs['inputs_map'] lead    1L
+CompoundModel._pre_evaluate.evaluate                      lead    1L
+CompoundModel._argnames                                   doc     1L
+CompoundModel._post_evaluate                              doc     8L
+CompoundModel._evaluate#if:op != 'fix_inputs'/else/assign:kwind lead    2L
+CompoundModel._evaluate#if:op != 'fix_inputs'/else/if:kwind lead    2L
+CompoundModel._evaluate#if:op != 'fix_inputs'/else/if:subinds/for:ind, val in subargs lead    2L
+CompoundModel.param_names                                 doc     1L
+CompoundModel.__getattr__                                 doc     5L
+CompoundModel.__getattr__#if:name == '__setstate__'       lead    2L
+CompoundModel.__getitem__#if:isinstance(index, slice)/if:stop == start lead    1L
+CompoundModel.__getitem__#if:isinstance(index, slice)/if:stop == start trail   1L
+CompoundModel._str_index_to_int#assign:found              lead    1L
+CompoundModel.n_inputs~1                                  doc     1L
+CompoundModel.n_outputs~1                                 doc     1L
+CompoundModel.traverse_postorder                          doc     1L
+CompoundModel.fittable                                    doc     1L
+CompoundModel._map_parameters                             doc     21L
+CompoundModel._map_parameters#if:self._parameters is not None/return lead    1L
+CompoundModel.inputs_map                                  doc     3L
+CompoundModel.inputs_map#if:not isinstance(self.op, str)  trail   1L
+CompoundModel.inputs_map#if:not isinstance(self.op, str)/elif:self.op == '&'/for:i, inp in enumerate(self.inputs)/if:i < len(self.left.inputs) trail   1L
+CompoundModel.inputs_map#if:not isinstance(self.op, str)/elif:self.op == '&'/for:i, inp in enumerate(self.inputs)/if:i < len(self.left.inputs)/else trail   1L
+CompoundModel.outputs_map                                 doc     3L
+CompoundModel.outputs_map#if:not isinstance(self.op, str) trail   1L
+CompoundModel.outputs_map#if:not isinstance(self.op, str)/elif:self.op == '&'/for:i, out in enumerate(self.outputs)/if:i < len(self.left.outputs) trail   1L
+CompoundModel.outputs_map#if:not isinstance(self.op, str)/elif:self.op == '&'/for:i, out in enumerate(self.outputs)/if:i < len(self.left.outputs)/else trail   1L
+CompoundModel.has_user_bounding_box                       doc     5L
+CompoundModel.render                                      doc     40L
+CompoundModel.render#if:ndim == 1                         lead    1L
+CompoundModel.render#if:coords is not None/assert:len(coords) == ndim lead    1L
+CompoundModel.render#if:bbox is not None/assign:pd        lead    2L
+CompoundModel.replace_submodel                            doc     15L
+CompoundModel.replace_submodel#if:submodels/if:old_model.n_inputs != model.n_inputs or old_model.n_outputs != model.n_outputs lead    2L
+CompoundModel._set_sub_models_and_parameter_units         doc     5L
+CompoundModel.without_units_for_data                      doc     21L
+CompoundModel.with_units_from_data                        doc     17L
+_get_submodel_path                                        doc     2L
+binary_operation                                          doc     3L
+get_ops                                                   doc     3L
+make_subtree_dict                                         doc     10L
+make_subtree_dict#if:not hasattr(tree, 'isleaf')          lead    1L
+bind_bounding_box                                         doc     15L
+bind_compound_bounding_box                                doc     25L
+_custom_model_inputs                                      doc     19L
+_custom_model_wrapper                                     doc     9L
+render_model                                              doc     27L
+render_model#if:model.n_inputs == 1                       lead    1L
+render_model#if:arr is not None/if:arr.ndim != model.n_inputs lead    1L
+render_model#if:coords is not None/assign:coords          lead    1L
+render_model#if:bbox is not None/assign:pd                lead    1L
+hide_inverse                                              doc     17L

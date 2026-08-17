@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see PYFITS.rst
 
 import os
 import sys
@@ -27,9 +26,6 @@ def _get_compression_extension():
             cfg[k].extend(v)
     else:
         if get_compiler() == 'msvc':
-            # These come from the CFITSIO vcc makefile, except the last
-            # which ensures on windows we do not include unistd.h (in regular
-            # compilation of cfitsio, an empty file would be generated)
             cfg['extra_compile_args'].extend(
                 ['/D', 'WIN32',
                  '/D', '_WINDOWS',
@@ -45,16 +41,13 @@ def _get_compression_extension():
             cfg['define_macros'].append(('HAVE_UNISTD_H', None))
 
             if not debug:
-                # these switches are to silence warnings from compiling CFITSIO
-                # For full silencing, some are added that only are used in
-                # later versions of gcc (versions approximate; see #6474)
                 cfg['extra_compile_args'].extend([
                     '-Wno-strict-prototypes',
                     '-Wno-unused',
                     '-Wno-uninitialized',
-                    '-Wno-unused-result',  # gcc >~4.8
-                    '-Wno-misleading-indentation',  # gcc >~7.2
-                    '-Wno-format-overflow',  # gcc >~7.2
+                    '-Wno-unused-result',
+                    '-Wno-misleading-indentation',
+                    '-Wno-format-overflow',
                 ])
 
         cfitsio_lib_path = os.path.join('cextern', 'cfitsio', 'lib')

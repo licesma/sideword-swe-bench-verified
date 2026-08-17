@@ -1,0 +1,35 @@
+sideword/1  astropy/stats/bayesian_blocks.py  34 records  ~2460 tok
+<module>                                                  lead  1L
+<module>                                                  doc   43L
+__all__                                                   lead  1L
+FitnessFunc                                               doc   35L
+FitnessFunc.validate_input                                doc   16L
+FitnessFunc.validate_input#assign:t~1                     lead  1L
+FitnessFunc.validate_input#assign:t~2                     lead  1L
+FitnessFunc.validate_input#if:x is None                   lead  1L
+FitnessFunc.validate_input#if:x is None/else              lead  1L
+FitnessFunc.validate_input#if:x is None/else/assign:x~1   lead  1L
+FitnessFunc.validate_input#if:sigma is None               lead  1L
+FitnessFunc.p0_prior                                      doc   8L
+FitnessFunc._fitness_args#decorator:property              lead  2L
+FitnessFunc.compute_ncp_prior                             doc   4L
+FitnessFunc.fit                                           doc   16L
+FitnessFunc.fit#if:'a_k' in self._fitness_args            lead  1L
+FitnessFunc.fit#assign:edges                              lead  1L
+FitnessFunc.fit#assign:N                                  lead  1L
+FitnessFunc.fit#if:self.ncp_prior is None                 lead  1L
+FitnessFunc.fit#for:R in range(N)                         lead  3L
+FitnessFunc.fit#for:R in range(N)/assign:kwds             lead  1L
+FitnessFunc.fit#for:R in range(N)/if:'T_k' in self._fitness_args lead  1L
+FitnessFunc.fit#for:R in range(N)/if:'N_k' in self._fitness_args lead  1L
+FitnessFunc.fit#for:R in range(N)/if:'a_k' in self._fitness_args lead  1L
+FitnessFunc.fit#for:R in range(N)/if:'b_k' in self._fitness_args lead  1L
+FitnessFunc.fit#for:R in range(N)/if:'c_k' in self._fitness_args lead  1L
+FitnessFunc.fit#for:R in range(N)/assign:fit_vec          lead  1L
+FitnessFunc.fit#assign:change_points~1                    lead  3L
+Events                                                    doc   23L
+Events.fitness#return                                     lead  1L
+RegularEvents                                             doc   20L
+RegularEvents.fitness#assign:M_k                          lead  1L
+PointMeasures                                             doc   14L
+PointMeasures.fitness#return                              lead  1L

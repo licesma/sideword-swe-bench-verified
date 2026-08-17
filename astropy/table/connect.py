@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from astropy.io import registry
 
@@ -52,7 +51,6 @@ class TableRead(registry.UnifiedReadWrite):
 
     def __init__(self, instance, cls):
         super().__init__(instance, cls, 'read', registry=None)
-        # uses default global registry
 
     def __call__(self, *args, **kwargs):
         cls = self._cls
@@ -61,11 +59,6 @@ class TableRead(registry.UnifiedReadWrite):
 
         out = self.registry.read(cls, *args, **kwargs)
 
-        # For some readers (e.g., ascii.ecsv), the returned `out` class is not
-        # guaranteed to be the same as the desired output `cls`.  If so,
-        # try coercing to desired class without copying (io.registry.read
-        # would normally do a copy).  The normal case here is swapping
-        # Table <=> QTable.
         if cls is not out.__class__:
             try:
                 out = cls(out, copy=False)
@@ -121,7 +114,6 @@ class TableWrite(registry.UnifiedReadWrite):
 
     def __init__(self, instance, cls):
         super().__init__(instance, cls, 'write', registry=None)
-        # uses default global registry
 
     def __call__(self, *args, serialize_method=None, **kwargs):
         instance = self._instance

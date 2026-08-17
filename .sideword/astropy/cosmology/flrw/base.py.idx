@@ -1,0 +1,125 @@
+sideword/1  astropy/cosmology/flrw/base.py  124 records  ~9770 tok
+<module>                                                  lead    1L
+_H0units_to_invs                                          lead~1  2L
+_H0units_to_invs                                          lead~2  2L
+_critdens_const                                           lead    1L
+_radian_in_arcsec                                         lead    1L
+_a_B_c2                                                   lead    1L
+_kB_evK                                                   lead    1L
+_FLRWT                                                    lead    1L
+FLRW                                                      lead    1L
+FLRW                                                      doc     58L
+FLRW.__init__#assign:self.H0                              lead    1L
+FLRW.__init__#assign:self.m_nu                            trail   1L
+FLRW.__init__#assign:self.Ob0                             trail   1L
+FLRW._Odm0                                                lead    2L
+FLRW._h                                                   lead    1L
+FLRW._hubble_distance                                     lead    1L
+FLRW.__init__#assign:H0_s                                 lead    1L
+FLRW._hubble_time                                         lead    1L
+FLRW.__init__#assign:cd0value                             lead    1L
+FLRW._Ogamma0                                             lead    1L
+FLRW._Tnu0                                                lead    3L
+FLRW.__init__#if:self._m_nu is None                       lead    1L
+FLRW.__init__#if:self._m_nu is None/else/assign:self._neff_per_nu lead    6L
+FLRW.__init__#if:self._m_nu is None/else/assign:massive   lead    4L
+FLRW.__init__#if:self._massivenu                          lead    4L
+FLRW.__init__#if:self._massivenu                          trail   1L
+FLRW.__init__#if:self._massivenu/else/assign:self._Onu0   lead    3L
+FLRW._Ok0                                                 lead    1L
+FLRW._inv_efunc_scalar                                    lead    2L
+FLRW.Ob0#decorator:Ob0.validator                          lead    2L
+FLRW.Ob0                                                  doc     1L
+FLRW.m_nu                                                 doc     6L
+FLRW.m_nu#if:(nneutrinos := floor(self._Neff)) == 0 or self._Tcmb0.value == 0 lead    1L
+FLRW.m_nu#if:(nneutrinos := floor(self._Neff)) == 0 or self._Tcmb0.value == 0/return trail   1L
+FLRW.m_nu#assign:value                                    lead    1L
+FLRW.m_nu#if:value.shape not in ((), (nneutrinos,))       lead    1L
+FLRW.m_nu#if:value.isscalar                               lead    1L
+FLRW.is_flat#decorator:property                           lead    2L
+FLRW.is_flat                                              doc     1L
+FLRW.Otot0                                                doc     1L
+FLRW.Odm0                                                 doc     1L
+FLRW.Ok0                                                  doc     1L
+FLRW.Tnu0                                                 doc     1L
+FLRW.has_massive_nu                                       doc     1L
+FLRW.h                                                    doc     1L
+FLRW.hubble_time                                          doc     1L
+FLRW.hubble_distance                                      doc     1L
+FLRW.critical_density0                                    doc     1L
+FLRW.Ogamma0                                              doc     1L
+FLRW.Onu0                                                 doc     1L
+FLRW.w#decorator:abstractmethod                           lead    1L
+FLRW.w                                                    doc     22L
+FLRW.Otot                                                 doc     13L
+FLRW.Om                                                   doc     21L
+FLRW.Ob                                                   doc     19L
+FLRW.Odm                                                  doc     24L
+FLRW.Ok                                                   doc     14L
+FLRW.Ok#if:self._Ok0 == 0                                 trail   1L
+FLRW.Ode                                                  doc     14L
+FLRW.Ode#if:self._Ode0 == 0                               trail   1L
+FLRW.Ogamma                                               doc     14L
+FLRW.Onu                                                  doc     17L
+FLRW.Onu#if:self._Onu0 == 0                               trail   1L
+FLRW.Tcmb                                                 doc     12L
+FLRW.Tnu                                                  doc     12L
+FLRW.nu_relative_density                                  doc     38L
+FLRW.nu_relative_density#param:self                       post    3L
+FLRW.nu_relative_density#assign:prefac                    lead    4L
+FLRW.nu_relative_density#assign:prefac                    trail   1L
+FLRW.nu_relative_density#assign:z                         lead    2L
+FLRW.nu_relative_density#assign:p                         lead    1L
+FLRW.nu_relative_density#assign:invp                      trail   1L
+FLRW._w_integrand                                         doc     13L
+FLRW.de_density_scale                                     doc     34L
+FLRW.de_density_scale#assign:z                            lead    6L
+FLRW.de_density_scale#if:not isinstance(z, (Number, np.generic)) trail   1L
+FLRW.de_density_scale#if:not isinstance(z, (Number, np.generic))/else trail   1L
+FLRW.efunc                                                doc     19L
+FLRW.efunc#assign:zp1                                     trail   1L
+FLRW.inv_efunc                                            doc     13L
+FLRW.inv_efunc#assign:Or                                  lead    1L
+FLRW.inv_efunc#assign:zp1                                 trail   1L
+FLRW._lookback_time_integrand_scalar                      doc     17L
+FLRW.lookback_time_integrand                              doc     17L
+FLRW._abs_distance_integrand_scalar                       doc     17L
+FLRW.abs_distance_integrand                               doc     17L
+FLRW.H                                                    doc     12L
+FLRW.scale_factor                                         doc     15L
+FLRW.lookback_time                                        doc     19L
+FLRW._lookback_time                                       doc     15L
+FLRW._integral_lookback_time                              doc     16L
+FLRW.lookback_distance                                    doc     16L
+FLRW.age                                                  doc     16L
+FLRW._age                                                 doc     14L
+FLRW._integral_age                                        doc     19L
+FLRW.critical_density                                     doc     12L
+FLRW.comoving_distance                                    doc     15L
+FLRW._comoving_distance_z1z2                              doc     17L
+FLRW._integral_comoving_distance_z1z2_scalar              doc     18L
+FLRW._integral_comoving_distance_z1z2                     doc     16L
+FLRW.comoving_transverse_distance                         doc     21L
+FLRW._comoving_transverse_distance_z1z2                   doc     21L
+FLRW.angular_diameter_distance                            doc     22L
+FLRW.luminosity_distance                                  doc     23L
+FLRW.angular_diameter_distance_z1z2                       doc     19L
+FLRW.absorption_distance                                  doc     23L
+FLRW.distmod                                              doc     19L
+FLRW.distmod#assign:val                                   lead    4L
+FLRW.comoving_volume                                      doc     16L
+FLRW.comoving_volume#assign:dh                            trail   1L
+FLRW.differential_comoving_volume                         doc     19L
+FLRW.kpc_comoving_per_arcmin                              doc     15L
+FLRW.kpc_proper_per_arcmin                                doc     15L
+FLRW.arcsec_per_kpc_comoving                              doc     15L
+FLRW.arcsec_per_kpc_proper                                doc     15L
+FlatFLRWMixin                                             doc     9L
+FlatFLRWMixin.Ode0#arg:derived                            trail   1L
+FlatFLRWMixin.__init__#call:super().__init__/arg:*args    trail   1L
+FlatFLRWMixin._Ok0                                        lead    1L
+FlatFLRWMixin.nonflat#assign:ba                           lead    2L
+FlatFLRWMixin.nonflat#assign:inst                         lead    1L
+FlatFLRWMixin.nonflat#for:n in inst.__all_parameters__ + ("Ok0", ) lead    1L
+FlatFLRWMixin.Otot0                                       doc     1L
+FlatFLRWMixin.Otot                                        doc     12L

@@ -1,4 +1,3 @@
-# Define the astropy.wcs.WCS object using a Python dictionary as input
 
 import astropy.wcs
 wcs_dict = {

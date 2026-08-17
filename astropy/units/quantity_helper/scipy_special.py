@@ -1,9 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""Quantity helpers for the scipy.special ufuncs.
-
-Available ufuncs in this module are at
-https://docs.scipy.org/doc/scipy/reference/special.html
-"""
 import numpy as np
 
 from astropy.units.core import UnitsError, UnitTypeError, dimensionless_unscaled
@@ -12,7 +6,6 @@ from . import UFUNC_HELPERS
 from .helpers import (
     get_converter, helper_cbrt, helper_dimensionless_to_dimensionless, helper_two_arg_dimensionless)
 
-# ufuncs that require dimensionless input and give dimensionless output.
 dimensionless_to_dimensionless_sps_ufuncs = (
     'erf', 'erfc', 'erfcx', 'erfi', 'erfinv', 'erfcinv',
     'gamma', 'gammaln', 'loggamma', 'gammasgn', 'psi', 'rgamma', 'digamma',
@@ -23,18 +16,12 @@ dimensionless_to_dimensionless_sps_ufuncs = (
 
 
 scipy_special_ufuncs = dimensionless_to_dimensionless_sps_ufuncs
-# ufuncs that require input in degrees and give dimensionless output.
 degree_to_dimensionless_sps_ufuncs = ('cosdg', 'sindg', 'tandg', 'cotdg')
 scipy_special_ufuncs += degree_to_dimensionless_sps_ufuncs
-# ufuncs that require 2 dimensionless inputs and give dimensionless output.
-# note: 'jv' and 'jn' are aliases in some scipy versions, which will
-# cause the same key to be written twice, but since both are handled by the
-# same helper there is no harm done.
 two_arg_dimensionless_sps_ufuncs = (
     'jv', 'jn', 'jve', 'yn', 'yv', 'yve', 'kn', 'kv', 'kve', 'iv', 'ive',
     'hankel1', 'hankel1e', 'hankel2', 'hankel2e')
 scipy_special_ufuncs += two_arg_dimensionless_sps_ufuncs
-# ufuncs handled as special cases
 scipy_special_ufuncs += ('cbrt', 'radian')
 
 
@@ -64,7 +51,6 @@ def get_scipy_special_helpers():
     import scipy.special as sps
     SCIPY_HELPERS = {}
     for name in dimensionless_to_dimensionless_sps_ufuncs:
-        # In SCIPY_LT_1_5, erfinv and erfcinv are not ufuncs.
         ufunc = getattr(sps, name, None)
         if isinstance(ufunc, np.ufunc):
             SCIPY_HELPERS[ufunc] = helper_dimensionless_to_dimensionless
@@ -75,7 +61,6 @@ def get_scipy_special_helpers():
     for ufunc in two_arg_dimensionless_sps_ufuncs:
         SCIPY_HELPERS[getattr(sps, ufunc)] = helper_two_arg_dimensionless
 
-    # ufuncs handled as special cases
     SCIPY_HELPERS[sps.cbrt] = helper_cbrt
     SCIPY_HELPERS[sps.radian] = helper_degree_minute_second_to_radian
     return SCIPY_HELPERS

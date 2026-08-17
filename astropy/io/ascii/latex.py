@@ -1,12 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""An extensible ASCII table reader and writer.
-
-latex.py:
-  Classes to read and write LaTeX tables
-
-:Copyright: Smithsonian Astrophysical Observatory (2011)
-:Author: Tom Aldcroft (aldcroft@head.cfa.harvard.edu)
-"""
 
 
 import re
@@ -29,20 +20,10 @@ latexdicts = {'AA': {'tabletype': 'table',
               }
 
 
-RE_COMMENT = re.compile(r'(?<!\\)%')  # % character but not \%
+RE_COMMENT = re.compile(r'(?<!\\)%')
 
 
 def add_dictval_to_list(adict, key, alist):
-    '''
-    Add a value from a dictionary to a list
-
-    Parameters
-    ----------
-    adict : dictionary
-    key : hashable
-    alist : list
-        List where value should be added
-    '''
     if key in adict:
         if isinstance(adict[key], str):
             alist.append(adict[key])
@@ -51,22 +32,6 @@ def add_dictval_to_list(adict, key, alist):
 
 
 def find_latex_line(lines, latex):
-    '''
-    Find the first line which matches a patters
-
-    Parameters
-    ----------
-    lines : list
-        List of strings
-    latex : str
-        Search pattern
-
-    Returns
-    -------
-    line_num : int, None
-        Line number. Returns None, if no match was found
-
-    '''
     re_string = re.compile(latex.replace('\\', '\\\\'))
     for i, line in enumerate(lines):
         if re_string.match(line):
@@ -82,8 +47,6 @@ class LatexInputter(core.BaseInputter):
 
 
 class LatexSplitter(core.BaseSplitter):
-    '''Split LaTeX table date. Default delimiter is `&`.
-    '''
     delimiter = '&'
 
     def __call__(self, lines):
@@ -94,8 +57,6 @@ class LatexSplitter(core.BaseSplitter):
         return super().__call__(lines)
 
     def process_line(self, line):
-        """Remove whitespace at the beginning or end of line. Also remove
-        \\ at end of line"""
         line = RE_COMMENT.split(line)[0]
         line = line.strip()
         if line.endswith(r'\\'):
@@ -105,20 +66,17 @@ class LatexSplitter(core.BaseSplitter):
         return line
 
     def process_val(self, val):
-        """Remove whitespace and {} at the beginning or end of value."""
         val = val.strip()
         if val and (val[0] == '{') and (val[-1] == '}'):
             val = val[1:-1]
         return val
 
     def join(self, vals):
-        '''Join values together and add a few extra spaces for readability'''
         delimiter = ' ' + self.delimiter + ' '
         return delimiter.join(x.strip() for x in vals) + r' \\'
 
 
 class LatexHeader(core.BaseHeader):
-    '''Class to read the header of Latex Tables'''
     header_start = r'\begin{tabular}'
     splitter_class = LatexSplitter
 
@@ -164,7 +122,6 @@ class LatexHeader(core.BaseHeader):
 
 
 class LatexData(core.BaseData):
-    '''Class to read the data in LaTeX tables'''
     data_start = None
     data_end = r'\end{tabular}'
     splitter_class = LatexSplitter
@@ -310,12 +267,6 @@ class Latex(core.BaseReader):
     data_class = LatexData
     inputter_class = LatexInputter
 
-    # Strictly speaking latex only supports 1-d columns so this should inherit
-    # the base max_ndim = 1. But as reported in #11695 this causes a strange
-    # problem with Jupyter notebook, which displays a table by first calling
-    # _repr_latex_. For a multidimensional table this issues a stack traceback
-    # before moving on to _repr_html_. Here we prioritize fixing the issue with
-    # Jupyter displaying a Table with multidimensional columns.
     max_ndim = None
 
     def __init__(self,
@@ -326,8 +277,6 @@ class Latex(core.BaseReader):
         super().__init__()
 
         self.latex = {}
-        # The latex dict drives the format of the table and needs to be shared
-        # with data and header
         self.header.latex = self.latex
         self.data.latex = self.latex
         self.latex['tabletype'] = 'table'
@@ -349,19 +298,11 @@ class Latex(core.BaseReader):
 
 
 class AASTexHeaderSplitter(LatexSplitter):
-    r'''Extract column names from a `deluxetable`_.
-
-    This splitter expects the following LaTeX code **in a single line**:
-
-        \tablehead{\colhead{col1} & ... & \colhead{coln}}
-    '''
 
     def __call__(self, lines):
         return super(LatexSplitter, self).__call__(lines)
 
     def process_line(self, line):
-        """extract column names from tablehead
-        """
         line = line.split('%')[0]
         line = line.replace(r'\tablehead', '')
         line = line.strip()
@@ -376,12 +317,6 @@ class AASTexHeaderSplitter(LatexSplitter):
 
 
 class AASTexHeader(LatexHeader):
-    r'''In a `deluxetable
-    <http://fits.gsfc.nasa.gov/standard30/deluxetable.sty>`_ some header
-    keywords differ from standard LaTeX.
-
-    This header is modified to take that into account.
-    '''
     header_start = r'\tablehead'
     splitter_class = AASTexHeaderSplitter
 
@@ -411,8 +346,6 @@ class AASTexHeader(LatexHeader):
 
 
 class AASTexData(LatexData):
-    r'''In a `deluxetable`_ the data is enclosed in `\startdata` and `\enddata`
-    '''
     data_start = r'\startdata'
     data_end = r'\enddata'
 
@@ -423,8 +356,6 @@ class AASTexData(LatexData):
         lines.append(self.data_start)
         lines_length_initial = len(lines)
         core.BaseData.write(self, lines)
-        # To remove extra space(s) and // appended which creates an extra new line
-        # in the end.
         if len(lines) > lines_length_initial:
             lines[-1] = re.sub(r'\s* \\ \\ \s* $', '', lines[-1],
                                flags=re.VERBOSE)
@@ -447,7 +378,7 @@ class AASTex(Latex):
 
     _format_name = 'aastex'
     _io_registry_format_aliases = ['aastex']
-    _io_registry_suffix = ''  # AASTex inherits from Latex, so override this class attr
+    _io_registry_suffix = ''
     _description = 'AASTeX deluxetable used for AAS journals'
 
     header_class = AASTexHeader
@@ -455,6 +386,5 @@ class AASTex(Latex):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        # check if tabletype was explicitly set by the user
         if not (('latexdict' in kwargs) and ('tabletype' in kwargs['latexdict'])):
             self.latex['tabletype'] = 'deluxetable'

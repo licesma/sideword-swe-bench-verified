@@ -1,0 +1,113 @@
+sideword/1  astropy/io/fits/hdu/image.py  112 records  ~6560 tok
+<module>                                                  lead    1L
+_ImageBaseHDU                                             doc     10L
+_ImageBaseHDU.__init__#if:data is DELAYED~1/if:header is None lead    2L
+_ImageBaseHDU.__init__#if:data is DELAYED~1/if:header is None/raise:ValueError lead    1L
+_ImageBaseHDU.__init__#if:data is DELAYED~1/else/if:isinstance(self, ExtensionHDU) lead    3L
+_ImageBaseHDU.__init__#assign:bzero_in_header             lead    3L
+_ImageBaseHDU._axes                                       lead    2L
+_ImageBaseHDU._bitpix                                     lead    3L
+_ImageBaseHDU._orig_bzero                                 lead    2L
+_ImageBaseHDU.__init__#if:'name' in kwargs and kwargs['name'] lead    3L
+_ImageBaseHDU._modified                                   lead    2L
+_ImageBaseHDU._data_needs_rescale                         lead    2L
+_ImageBaseHDU.__init__#if:data is DELAYED~2/else/assign:self.data lead    3L
+_ImageBaseHDU.__init__#if:data is DELAYED~2/else/assign:self._bitpix lead    3L
+_ImageBaseHDU.__init__#if:data is DELAYED~2/else/assign:self._bzero lead    4L
+_ImageBaseHDU.__init__#if:not bzero_in_header             lead    2L
+_ImageBaseHDU.match_header                                doc     4L
+_ImageBaseHDU.section                                     doc     12L
+_ImageBaseHDU.shape                                       doc     3L
+_ImageBaseHDU.shape#return                                lead    1L
+_ImageBaseHDU.data~1                                      doc     12L
+_ImageBaseHDU.data~2#if:data is not None and not isinstance(data, np.ndarray) and not _is_dask_array(data)/try lead    2L
+_ImageBaseHDU.data~2#if:self.data is None/else/assign:self._bitpix lead    2L
+_ImageBaseHDU.data~2#call:self.update_header              lead    3L
+_ImageBaseHDU.data~2#assign:self._orig_bitpix             lead~1  5L
+_ImageBaseHDU.data~2#assign:self._orig_bitpix             lead~2  3L
+_ImageBaseHDU.data~2#return                               lead    2L
+_ImageBaseHDU.update_header                               doc     3L
+_ImageBaseHDU.update_header#if:not (self._modified or self._header._modified or (self._has_data and self.shape != self.data.shape))/return lead    1L
+_ImageBaseHDU.update_header#call:self._header.set~1       lead    2L
+_ImageBaseHDU.update_header#if:self._has_data and self.shape != self.data.shape lead    3L
+_ImageBaseHDU.update_header#if:'NAXIS' in self._header    lead    2L
+_ImageBaseHDU.update_header#for:idx, axis in enumerate(self._axes) lead    4L
+_ImageBaseHDU.update_header#for:idx in range(len(self._axes) + 1, old_naxis + 1) lead    1L
+_ImageBaseHDU.update_header#call:self._update_pseudo_int_scale_keywords lead    1L
+_ImageBaseHDU._update_header_scale_info                   doc     3L
+_ImageBaseHDU._update_header_scale_info#if:self._do_not_scale_image_data or (self._orig_bzero == 0 and self._orig_bscale == 1) lead~1  5L
+_ImageBaseHDU._update_header_scale_info#if:self._do_not_scale_image_data or (self._orig_bzero == 0 and self._orig_bscale == 1) lead~2  8L
+_ImageBaseHDU._update_header_scale_info#if:dtype is not None and dtype.kind == 'u' and (self._scale_back or self._scale_back is None)/return lead    3L
+_ImageBaseHDU._update_header_scale_info#for:keyword in ['BSCALE', 'BZERO']/try/call:self._header.append lead    3L
+_ImageBaseHDU.scale                                       doc     25L
+_ImageBaseHDU.scale#call:self._scale_internal             lead    1L
+_ImageBaseHDU._scale_internal                             doc     14L
+_ImageBaseHDU._scale_internal#if:type is None             lead    1L
+_ImageBaseHDU._scale_internal#if:bscale is not None and bzero is not None lead    2L
+_ImageBaseHDU._scale_internal#if:bscale is not None and bzero is not None/elif:option == 'minmax' and not issubclass(_type, np.floating)/if:_type == np.uint8 trail   1L
+_ImageBaseHDU._scale_internal#if:bscale is not None and bzero is not None/elif:option == 'minmax' and not issubclass(_type, np.floating)/if:_type == np.uint8/else/assign:nbytes lead    1L
+_ImageBaseHDU._scale_internal#if:_zero != 0               lead    1L
+_ImageBaseHDU._scale_internal#if:_zero != 0/if:_is_dask_array(self.data)/else/call:np.add lead    4L
+_ImageBaseHDU._scale_internal#if:blank is not None and issubclass(_type, np.integer) lead    1L
+_ImageBaseHDU._scale_internal#if:blank is not None and issubclass(_type, np.integer)/assign:self.data[np.isnan(self.data)] lead    2L
+_ImageBaseHDU._scale_internal#assign:self._bitpix         lead    1L
+_ImageBaseHDU._scale_internal#assign:self._orig_bitpix    lead    3L
+_ImageBaseHDU._verify#call:self.update_header             lead    2L
+_ImageBaseHDU._verify_blank#if:self._blank is None        lead    3L
+_ImageBaseHDU._verify_blank#if:not _is_int(self._blank)   lead    2L
+_ImageBaseHDU._prewriteto#if:not inplace and self._data_needs_rescale/assign:_ lead    2L
+_ImageBaseHDU._writedata_internal#if:self.data is None/else/if:sys.byteorder == 'little' lead    2L
+_ImageBaseHDU._writedata_internal#if:self.data is None/else/if:_is_pseudo_integer(self.data.dtype) lead    1L
+_ImageBaseHDU._writedata_internal#if:self.data is None/else/if:_is_pseudo_integer(self.data.dtype)/assign:output lead    1L
+_ImageBaseHDU._writedata_internal#if:self.data is None/else/if:should_swap/if:output.flags.writeable/else/call:fileobj.writearray lead    2L
+_ImageBaseHDU._writeinternal_dask#if:_is_pseudo_integer(self.data.dtype) lead    1L
+_ImageBaseHDU._writeinternal_dask#if:should_swap/assign:output lead    3L
+_ImageBaseHDU._writeinternal_dask#call:fileobj.seek~1     lead    1L
+_ImageBaseHDU._writeinternal_dask#if:fileobj.fileobj_mode not in ('rb+', 'wb+', 'ab+')/assign:fp lead    2L
+_ImageBaseHDU._writeinternal_dask#call:fileobj.seek~2     lead    3L
+_ImageBaseHDU._dtype_for_bitpix                           doc     5L
+_ImageBaseHDU._dtype_for_bitpix#if:self._uint and self._orig_bscale == 1 lead    1L
+_ImageBaseHDU._dtype_for_bitpix#if:bitpix > 16            trail   1L
+_ImageBaseHDU._dtype_for_bitpix#if:bitpix > 16/elif:bitpix > 0 trail   1L
+_ImageBaseHDU._convert_pseudo_integer                     doc     8L
+_ImageBaseHDU._convert_pseudo_integer#if:dtype is not None and dtype.kind == 'u' lead    2L
+_ImageBaseHDU._convert_pseudo_integer#if:dtype is not None and dtype.kind == 'u'/assign:bits lead    4L
+_ImageBaseHDU._get_scaled_image_data                      doc     5L
+_ImageBaseHDU._get_scaled_image_data#if:self._do_not_scale_image_data or ( self._orig_bzero == 0 and self._orig_bscale == 1 and self._blank is None)/return lead    1L
+_ImageBaseHDU._get_scaled_image_data#try/except:AttributeError trail   1L
+_ImageBaseHDU._get_scaled_image_data#if:data is None/assign:blanks lead    5L
+_ImageBaseHDU._get_scaled_image_data#if:data is None/if:self._blank is not None and self._bitpix > 0/if:blanks.sum() < len(blanks) / 8 lead    5L
+_ImageBaseHDU._get_scaled_image_data#if:data is None/if:new_dtype is not None/else trail   1L
+_ImageBaseHDU._get_scaled_image_data#if:data is None/if:new_dtype is not None/else/if:self._file is not None and self._file.memmap/elif:not raw_data.flags.writeable/assign:data lead    1L
+_ImageBaseHDU._get_scaled_image_data#if:data is None/if:new_dtype is not None/else/if:self._file is not None and self._file.memmap/else lead    1L
+_ImageBaseHDU._summary                                    doc     3L
+_ImageBaseHDU._summary#if:self._data_loaded               lead    1L
+_ImageBaseHDU._summary#if:self._data_loaded/else/if:self.shape and all(self.shape)/assign:format lead    2L
+_ImageBaseHDU._summary#assign:shape                       lead    1L
+_ImageBaseHDU._calculate_datasum                          doc     3L
+_ImageBaseHDU._calculate_datasum#if:self._has_data/assign:d lead    1L
+_ImageBaseHDU._calculate_datasum#if:self._has_data/if:_is_pseudo_integer(self.data.dtype) lead    2L
+_ImageBaseHDU._calculate_datasum#if:self._has_data/if:d.dtype.str[0] != '>' lead    2L
+_ImageBaseHDU._calculate_datasum#if:self._has_data/if:d.dtype.str[0] != '>'/if:d.flags.writeable/else/assign:d lead    2L
+_ImageBaseHDU._calculate_datasum#if:self._has_data/if:byteswapped and not _is_pseudo_integer(self.data.dtype) lead    2L
+_ImageBaseHDU._calculate_datasum#if:self._has_data/else/return lead    4L
+Section                                                   doc     12L
+Section.__getitem__#if:not any(k is Ellipsis for k in key)/assign:key lead    2L
+Section.__getitem__#assign:idx                            lead    1L
+Section.__getitem__#for:idx in range(naxis)               lead    1L
+Section.__getitem__#for:jdx in range(idx + 1, naxis)/if:indx.npts == axis and indx.contiguous/assign:offset lead    1L
+Section._getdata#for:idx, (key, axis) in enumerate(zip(keys, self.hdu.shape))/if:isinstance(key, slice)/elif:isiterable(key)/assign:ks lead    1L
+Section._getdata#for:idx, (key, axis) in enumerate(zip(keys, self.hdu.shape))/if:isinstance(key, slice)/elif:isiterable(key) post    1L
+Section._getdata#if:any(isinstance(key, slice) or isiterable(key) for key in keys[idx + 1:])/return lead    1L
+Section._getdata#if:any(isinstance(key, slice) or isiterable(key) for key in keys[idx + 1:])/else/return lead    1L
+PrimaryHDU                                                doc     3L
+PrimaryHDU.__init__                                       doc     37L
+PrimaryHDU.__init__#if:header is None                     lead    1L
+PrimaryHDU.match_header#return                            lead    2L
+PrimaryHDU.update_header#if:'EXTEND' in self._header      lead    1L
+PrimaryHDU._verify#if:'EXTEND' in self._header            lead    4L
+ImageHDU                                                  doc     3L
+ImageHDU.__init__                                         doc     42L
+ImageHDU.__init__#call:super().__init__                   lead    2L
+ImageHDU._verify                                          doc     3L
+ImageHDU._verify#call:self.req_cards                      lead    3L

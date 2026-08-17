@@ -1,0 +1,10 @@
+sideword/1  astropy/coordinates/builtin_frames/cirs_observed_transforms.py  9 records  ~270 tok
+<module>                                                  lead  1L
+<module>                                                  doc   3L
+cirs_to_observed#assign:is_unitspherical                  lead  1L
+cirs_to_observed#assign:usrepr                            lead  2L
+cirs_to_observed#assign:astrom                            lead  1L
+cirs_to_observed#if:is_unitspherical/else/assign:rep      lead  1L
+observed_to_cirs#if:isinstance(observed_coo, AltAz)/assign:coord_type lead  1L
+observed_to_cirs#assign:astrom                            lead  1L
+observed_to_cirs#return                                   lead  1L

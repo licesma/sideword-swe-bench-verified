@@ -1,0 +1,21 @@
+sideword/1  astropy/io/ascii/latex.py  20 records  ~750 tok
+<module>                                                  lead   1L
+<module>                                                  doc    8L
+RE_COMMENT#arg:r'(?<!\\)%'                                trail  1L
+add_dictval_to_list                                       doc    10L
+find_latex_line                                           doc    16L
+LatexSplitter                                             doc    2L
+LatexSplitter.process_line                                doc    2L
+LatexSplitter.process_val                                 doc    1L
+LatexSplitter.join                                        doc    1L
+LatexHeader                                               doc    1L
+LatexData                                                 doc    1L
+Latex.max_ndim                                            lead   6L
+Latex.__init__#assign:self.header.latex                   lead   2L
+AASTexHeaderSplitter                                      doc    6L
+AASTexHeaderSplitter.process_line                         doc    2L
+AASTexHeader                                              doc    6L
+AASTexData                                                doc    2L
+AASTexData.write#if:len(lines) > lines_length_initial     lead   2L
+AASTex._io_registry_suffix                                trail  1L
+AASTex.__init__#if:not (('latexdict' in kwargs) and ('tabletype' in kwargs['latexdict'])) lead   1L

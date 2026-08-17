@@ -1,0 +1,37 @@
+sideword/1  astropy/nddata/ccddata.py  36 records  ~3320 tok
+<module>                                                  lead    1L
+<module>                                                  doc     1L
+_config_ccd_requires_unit                                 lead    3L
+_arithmetic                                               doc     19L
+_arithmetic.decorator.inner#assign:_config_ccd_requires_unit~2 lead    1L
+CCDData.__init__#if:_config_ccd_requires_unit and self.unit is None lead    2L
+CCDData._slice_wcs                                        doc     4L
+CCDData.to_hdu                                            doc     46L
+CCDData.to_hdu#if:isinstance(self.header, fits.Header)/assign:header lead    2L
+CCDData.to_hdu#if:isinstance(self.header, fits.Header)/else/assign:dummy_ccd lead    5L
+CCDData.to_hdu#if:self.wcs/assign:wcs_header              lead    12L
+CCDData.to_hdu#if:hdu_mask and self.mask is not None/if:not hasattr(self.mask, 'shape') lead    2L
+CCDData.to_hdu#if:hdu_mask and self.mask is not None/assign:hduMask lead    1L
+CCDData.to_hdu#if:hdu_uncertainty and self.uncertainty is not None/assign:uncertainty_cls lead    3L
+CCDData.to_hdu#if:hdu_uncertainty and self.uncertainty is not None/if:hasattr(self.uncertainty, 'unit') and self.uncertainty.unit is not None lead    4L
+CCDData.copy                                              doc     3L
+CCDData._insert_in_metadata_fits_safe                     doc     22L
+CCDData.known_invalid_fits_unit_strings                   lead    1L
+_KEEP_THESE_KEYWORDS_IN_HEADER                            lead    1L
+_generate_wcs_and_update_header                           doc     14L
+_generate_wcs_and_update_header#try                       lead    1L
+_generate_wcs_and_update_header#try/except:Exception/call:log.info lead    2L
+_generate_wcs_and_update_header#if:not wcs.wcs.ctype[0]   lead    2L
+_generate_wcs_and_update_header#assign:new_hdr            post    2L
+_generate_wcs_and_update_header#if:(_PCs & set(wcs_header)) and (_CDs & set(new_hdr)) lead    2L
+_generate_wcs_and_update_header#if:(_PCs & set(wcs_header)) and (_CDs & set(new_hdr))/for:cd in _CDs lead    2L
+_generate_wcs_and_update_header#if:wcs.sip is not None    lead~1  9L
+_generate_wcs_and_update_header#if:wcs.sip is not None    lead~2  2L
+fits_ccddata_reader                                       doc     52L
+fits_ccddata_reader#with:fits.open(filename, **kwd)/if:hdu_uncertainty is not None and hdu_uncertainty in hdus/assign:unc_type lead    3L
+fits_ccddata_reader#with:fits.open(filename, **kwd)/if:hdu_mask is not None and hdu_mask in hdus/assign:mask lead    1L
+fits_ccddata_reader#with:fits.open(filename, **kwd)/if:hdu == 0 and hdus[hdu].data is None lead    2L
+fits_ccddata_reader#with:fits.open(filename, **kwd)/if:hdu == 0 and hdus[hdu].data is None/for:i in range(len(hdus))/if:hdus.info(hdu)[i][3] == 'ImageHDU' and hdus.fileinfo(i)['datSpan'] > 0/call:comb_hdr.extend lead    2L
+fits_ccddata_reader#with:fits.open(filename, **kwd)/if:'bunit' in hdr/if:fits_unit_string.strip().lower() == 'adu' lead    2L
+fits_ccddata_reader#with:fits.open(filename, **kwd)/if:fits_unit_string/if:unit is None/try lead    2L
+fits_ccddata_writer                                       doc     43L

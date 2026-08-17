@@ -1,0 +1,5 @@
+sideword/1  astropy/coordinates/builtin_frames/fk5.py  4 records  ~270 tok
+<module>                                              lead  1L
+FK5                                                   doc   8L
+FK5._precession_matrix                                doc   16L
+fk5_to_fk5#decorator:frame_transform_graph.transform  lead  2L

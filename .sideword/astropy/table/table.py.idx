@@ -1,0 +1,238 @@
+sideword/1  astropy/table/table.py  237 records  ~15450 tok
+<module>#import:.index~1                                  lead    1L
+TableReplaceWarning                                       doc     7L
+descr                                                     doc     5L
+has_info_class                                            doc     1L
+has_info_class#return                                     lead    3L
+_get_names_from_list_of_dict                              doc     5L
+TableColumns                                              lead    2L
+TableColumns                                              doc     15L
+TableColumns.__init__#if:isinstance(cols, (list, tuple))/assign:newcols lead    2L
+TableColumns.__getitem__                                  doc     9L
+TableColumns.__setitem__                                  doc     10L
+TableColumns._rename_column#assign:parent_table           lead    1L
+TableColumns.__delitem__#assign:parent_table              lead    2L
+TableColumns.__delitem__#if:parent_table is not None/call:parent_table.pprint_exclude_names._remove lead    1L
+TableColumns.isinstance                                   doc     13L
+TableColumns.not_isinstance                               doc     13L
+PprintIncludeExclude                                      doc     8L
+PprintIncludeExclude.__get__                              doc     5L
+PprintIncludeExclude.__get__#if:instance is None          lead    1L
+PprintIncludeExclude.__get__#assign:value                 lead    2L
+PprintIncludeExclude.__get__#assign:value._instance_ref   lead    3L
+PprintIncludeExclude.__set__                              doc     9L
+PprintIncludeExclude.__set__#if:names is None/call:delattr lead    2L
+PprintIncludeExclude.__set__#if:names is None/else/return lead    1L
+PprintIncludeExclude.__call__                             doc     7L
+PprintIncludeExclude.__call__#assign:instance             lead    1L
+PprintIncludeExclude._add_remove_setup                    doc     6L
+PprintIncludeExclude._add_remove_setup#assign:instance    lead    1L
+PprintIncludeExclude.add                                  doc     7L
+PprintIncludeExclude.remove                               doc     7L
+PprintIncludeExclude._remove                              doc     1L
+PprintIncludeExclude._remove#if:not raise_exc and '__attributes__' not in instance.meta lead    1L
+PprintIncludeExclude._remove#for:name in names            lead    1L
+PprintIncludeExclude._remove#for:name in names/if:name in value/call:value.remove/arg:name trail   1L
+PprintIncludeExclude._remove#assign:value                 lead    1L
+PprintIncludeExclude._rename                              doc     1L
+PprintIncludeExclude.set                                  doc     7L
+Table                                                     doc     42L
+Table.Row                                                 lead    2L
+Table.read                                                lead    1L
+Table.as_array                                            doc     21L
+Table.as_array#for:col in cols~2/assign:data[col.info.name] lead    3L
+Table.as_array#for:col in cols~2/if:masked and has_info_class(col, MixinInfo) and hasattr(col, 'mask') lead    1L
+Table.__init__#call:self._set_masked                      lead    1L
+Table._copy_indices                                       trail   1L
+Table._init_indices                                       trail   1L
+Table.__init__#if:not copy and dtype is not None          lead    1L
+Table.__init__#assign:names_from_list_of_dict             lead    2L
+Table.__init__#if:rows is not None                        lead    3L
+Table.__init__#if:rows is not None/if:isinstance(rows, types.GeneratorType)/assign:rows lead    1L
+Table.__init__#if:rows is not None/assign:names_from_list_of_dict lead    1L
+Table.__init__#assign:default_names                       lead    2L
+Table.__init__#assign:meta_table_attrs                    lead    6L
+Table.__init__#if:hasattr(data, '__astropy_table__')/assign:data lead    4L
+Table.__init__#if:isinstance(data, (list, tuple))/assign:names_from_list_of_dict lead    2L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, np.ndarray)/if:data.dtype.names/assign:init_func trail   1L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, np.ndarray)/if:data.dtype.names/else/assign:init_func trail   1L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, Table)/if:meta is None and data.meta lead    1L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, Table)/if:meta is None and data.meta/assign:meta lead    4L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, Table)/assign:self.primary_key lead    2L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, Table)/assign:default_names lead    2L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:data is None/if:names is None/if:dtype is None/assign:names lead    4L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:data is None/if:names is None/if:dtype is None/else/try/assign:dtype~1 lead    2L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:data is None/assign:init_func lead    1L
+Table.__init__#if:dtype is None                           lead    4L
+Table.__init__#if:dtype is None/elif:isinstance(dtype, np.dtype)/assign:dtype lead    1L
+Table.__init__#call:init_func                             lead    1L
+Table.__init__#if:meta is not None                        lead    2L
+Table.__init__#if:meta_table_attrs                        lead    2L
+Table.__init__#if:self.masked not in (None, True, False)  lead    1L
+Table._set_column_attribute                               doc     4L
+Table._set_column_attribute#if:isinstance(values, Row)/assign:values lead    1L
+Table._set_column_attribute#if:not isinstance(values, Mapping)/if:len(values) != len(self.columns) lead    1L
+Table._set_column_attribute#for:name, value in values.items()/if:attr == 'unit' and isinstance(value, str) lead    1L
+Table.mask~1#if:self.masked or self.has_masked_columns or self.has_masked_values lead    1L
+Table.mask~1#if:self.masked or self.has_masked_columns or self.has_masked_values/assign:mask_table._setitem_inplace lead    3L
+Table._mask                                               doc     3L
+Table.filled                                              doc     17L
+Table.filled#if:self.masked or self.has_masked_columns or self.has_masked_values/assign:data lead    2L
+Table.filled#if:self.masked or self.has_masked_columns or self.has_masked_values/else/return lead    1L
+Table.indices                                             doc     4L
+Table.indices#for:column in self.columns.values()/for:index in column.info.indices/if:sum(index is x for x in lst) == 0 trail   1L
+Table.loc                                                 doc     5L
+Table.loc_indices                                         doc     4L
+Table.iloc                                                doc     4L
+Table.add_index                                           doc     16L
+Table.add_index#for:col in columns~1                      lead    1L
+Table.remove_indices                                      doc     11L
+Table.index_mode                                          doc     18L
+Table.__array__                                           doc     5L
+Table.__array__#assign:out                                lead    7L
+Table._check_names_dtype                                  doc     3L
+Table._init_from_list_of_dicts                            doc     1L
+Table._init_from_list_of_dicts#assign:MISSING             lead    2L
+Table._init_from_list_of_dicts#assign:names_from_data     lead    1L
+Table._init_from_list_of_dicts#assign:cols                lead~1  2L
+Table._init_from_list_of_dicts#assign:cols                lead~2  2L
+Table._init_from_list_of_dicts#if:missing_indexes~1       lead    1L
+Table._init_from_list_of_dicts#if:all(name is None for name in names) lead    1L
+Table._init_from_list_of_dicts#if:missing_indexes~2       lead    2L
+Table._init_from_list_of_dicts#if:missing_indexes~2/for:name, indexes in missing_indexes.items()/if:isinstance(col, Column) and not isinstance(col, MaskedColumn) lead    3L
+Table._init_from_list_of_dicts#if:missing_indexes~2/for:name, indexes in missing_indexes.items()/assign:self[name][indexes] lead    1L
+Table._init_from_list                                     doc     3L
+Table._init_from_list#if:n_cols == 0                      lead    2L
+Table._convert_data_to_col                                doc     37L
+Table._convert_data_to_col#try~1/except:Exception/assign:data0_is_mixin lead    1L
+Table._convert_data_to_col#if:(handler := get_mixin_handler(data)) is not None lead    3L
+Table._convert_data_to_col#if:not name                    lead    2L
+Table._convert_data_to_col#if:isinstance(data, Column)/assign:col_cls lead    6L
+Table._convert_data_to_col#if:isinstance(data, Column)/elif:data_is_mixin/assign:col lead    2L
+Table._convert_data_to_col#if:isinstance(data, Column)/elif:data0_is_mixin/try lead    1L
+Table._convert_data_to_col#if:isinstance(data, Column)/elif:data0_is_mixin/try/except:Exception/assign:data lead    1L
+Table._convert_data_to_col#if:isinstance(data, Column)/elif:isinstance(data, (np.ma.MaskedArray, Masked))/assign:col_cls lead    3L
+Table._convert_data_to_col#if:isinstance(data, Column)/elif:data is None/assign:data lead    4L
+Table._convert_data_to_col#if:isinstance(data, Column)/elif:not hasattr(data, 'dtype')/assign:data lead    7L
+Table._convert_data_to_col#if:isinstance(data, Column)/elif:not hasattr(data, 'dtype')/assign:copy trail   1L
+Table._convert_data_to_col#try~2/except:Exception/raise:ValueError lead    1L
+Table._init_from_ndarray                                  doc     1L
+Table._init_from_dict                                     doc     1L
+Table._get_col_cls_for_table                              doc     9L
+Table._convert_col_for_table                              doc     6L
+Table._init_from_cols                                     doc     1L
+Table._init_from_cols#assign:newcols                      lead    3L
+Table._init_from_cols#assign:index_dict                   lead    4L
+Table._new_from_slice                                     doc     1L
+Table._new_from_slice#if:self.meta/assign:table.meta      trail   1L
+Table._new_from_slice#for:col in self.columns.values()/if:(col if isinstance(col, Column) else col.info).indices lead    3L
+Table._new_from_slice#for:col in self.columns.values()/if:(col if isinstance(col, Column) else col.info).indices/assign:col.info._copy_indices~1 lead    3L
+Table._new_from_slice#for:col in self.columns.values()/if:(col if isinstance(col, Column) else col.info).indices/assign:col.info._copy_indices~2 lead    4L
+Table._make_table_from_cols                               doc     3L
+Table._make_table_from_cols#if:verify                     lead    3L
+Table._set_col_parent_table_and_mask                      doc     4L
+Table._set_col_parent_table_and_mask#assign:col_info      lead    2L
+Table._set_col_parent_table_and_mask#if:self.masked and not hasattr(col, 'mask') lead    1L
+Table._repr_html_#assign:out~2                            lead    2L
+Table.has_mixin_columns                                   doc     4L
+Table.has_masked_columns                                  doc     6L
+Table.has_masked_values                                   doc     5L
+Table._is_mixin_for_table                                 doc     4L
+Table._is_mixin_for_table#return                          lead    2L
+Table.pprint                                              doc     13L
+Table.pprint_all                                          doc     8L
+Table.show_in_notebook                                    doc     38L
+Table.show_in_browser                                     doc     40L
+Table.show_in_browser#assign:tmpdir                       lead    2L
+Table.pformat                                             doc     14L
+Table.pformat_all                                         doc     14L
+Table.more                                                doc     33L
+Table.__getitem__#if:isinstance(item, str)/elif:self._is_list_or_tuple_of_str(item)/assign:out.meta trail   1L
+Table.__getitem__#if:isinstance(item, str)/elif:(isinstance(item, np.ndarray) and item.size == 0) or (isinstance(item, (tuple, list)) and not item)/return lead    1L
+Table.__getitem__#if:isinstance(item, str)/elif:isinstance(item, slice) or isinstance(item, np.ndarray) or isinstance(item, list) or isinstance(item, tuple) and all(isinstance(x, np.ndarray) for x in item)/return lead    3L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames lead    2L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/else/if:isinstance(item, str)/if:not getattr(self, '_setitem_inplace', False) and not conf.replace_inplace lead    3L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/else/if:isinstance(item, str)/elif:isinstance(item, slice) or isinstance(item, np.ndarray) or isinstance(item, list) or (isinstance(item, tuple) and all(isinstance(x, np.ndarray) for x in item)) lead    1L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/else/if:isinstance(item, str)/elif:isinstance(item, slice) or isinstance(item, np.ndarray) or isinstance(item, list) or (isinstance(item, tuple) and all(isinstance(x, np.ndarray) for x in item))/if:isinstance(value, Table)/else trail   1L
+Table.field                                               doc     1L
+Table._set_masked                                         doc     8L
+Table._is_list_or_tuple_of_str                            doc     1L
+Table.__len__#try                                         lead    4L
+Table._first_colname                                      lead    1L
+Table.add_column#assign:col                               lead    3L
+Table.add_column#if:col.shape == () and len(self) == 0    lead    2L
+Table.add_column#if:col.shape == () and len(self) == 0/elif:(col.shape == () or col.shape[0] == 1) and len(self) > 0 lead    2L
+Table.add_column#if:col.shape == () and len(self) == 0/elif:(col.shape == () or col.shape[0] == 1) and len(self) > 0/assign:col lead    2L
+Table.add_column#if:len(self.columns) > 0 and len(col) != len(self) lead    1L
+Table.add_column#if:rename_duplicate/while:name in self.columns/assign:name lead    1L
+Table.add_column#call:self._set_col_parent_table_and_mask lead    1L
+Table.add_column#assign:self.columns[name]                lead    1L
+Table.add_column#if:index is not None/assign:move_names   lead    1L
+Table._replace_column_warnings                            doc     3L
+Table._replace_column_warnings#call:self.replace_column   lead    2L
+Table._replace_column_warnings#if:'slice' in warns/try/if:isinstance(old_col.base, old_col.__class__) lead    3L
+Table._replace_column_warnings#if:'refcount' in warns/assign:new_refcount lead    1L
+Table._replace_column_warnings#if:'attributes' in warns/assign:changed_attrs lead    1L
+Table._replace_column_warnings#if:'attributes' in warns/for:attr in DataInfo.attr_names lead    1L
+Table.replace_column#if:len(self.columns) > 1 and len(col) != len(self[name]) lead    2L
+Table.remove_row#if:not isinstance(index, (int, np.integer)) lead    1L
+Table.remove_rows#for:index in self.indices               lead    1L
+Table.remove_rows#if:hasattr(self, '_groups')             lead    1L
+Table._set_of_names_in_colnames                           doc     6L
+Table._convert_string_dtype                               doc     10L
+Table._convert_string_dtype#for:col in self.itercols()/if:col.dtype.kind == in_kind/try/assign:newcol lead    2L
+Table._convert_string_dtype#for:col in self.itercols()/if:col.dtype.kind == in_kind/try/except:(UnicodeEncodeError, UnicodeDecodeError)/for:attr in col.info.attr_names - col.info._attrs_no_copy - {'dtype'} lead    3L
+Table.convert_bytestring_to_unicode                       doc     9L
+Table.convert_unicode_to_bytestring                       doc     7L
+Table._set_row#assign:orig_vals                           lead    2L
+Table._set_row#try~2/except:Exception/for:name, val in zip(colnames, orig_vals[:-1]) lead    1L
+Table.insert_row                                          doc     25L
+Table.insert_row#if:isinstance(vals, Mapping) or vals is None/if:mask is not None and not isinstance(mask, Mapping) lead    2L
+Table.insert_row#if:isinstance(vals, Mapping) or vals is None/if:mask is not None and set(vals.keys()) != set(mask.keys()) lead    2L
+Table.insert_row#if:isinstance(vals, Mapping) or vals is None/for:name in colnames/if:vals and name in vals/else/if:hasattr(col, 'dtype')/call:vals_list.append lead    3L
+Table.insert_row#if:isinstance(vals, Mapping) or vals is None/for:name in colnames/if:vals and name in vals/else/if:hasattr(col, 'dtype')/call:mask_list.append lead    1L
+Table.insert_row#assign:columns                           lead    1L
+Table.insert_row#for:name, col, val, mask_ in zip(colnames, self.columns.values(), vals, mask)/try/if:mask_ and isinstance(col, Column) and not isinstance(col, MaskedColumn) lead    3L
+Table.insert_row#for:name, col, val, mask_ in zip(colnames, self.columns.values(), vals, mask)/try/if:mask_ lead    1L
+Table.insert_row#if:hasattr(self, '_groups')              lead    1L
+Table.argsort                                             doc     20L
+Table.argsort#if:keys is not None                         lead    1L
+Table.argsort#if:keys/if:len(keys) > 1                    lead    6L
+Table.argsort#if:keys/else/assign:data                    lead    1L
+Table.argsort#assign:idx                                  lead    2L
+Table.sort#with:self.index_mode('freeze')/for:name, col in self.columns.items()/assign:new_col lead    2L
+Table.sort#with:self.index_mode('freeze')/for:name, col in self.columns.items()/try lead    4L
+Table.sort#with:self.index_mode('freeze')/for:name, col in self.columns.items()/try/except:Exception/assign:self[col.info.name] lead    2L
+Table.reverse#for:col in self.columns.values()/assign:new_col lead    4L
+Table.reverse#for:col in self.columns.values()/try/except:Exception/assign:self[col.info.name] lead    2L
+Table.round#for:colname, decimal in zip(column_names, decimal_values)/if:np.issubdtype(col.info.dtype, np.number)/try/except:TypeError/assign:col[()] lead    1L
+Table.copy                                                doc     10L
+Table.copy#if:hasattr(self, '_groups')                    lead    1L
+Table._rows_equal#if:self.has_masked_columns/if:isinstance(other, np.ma.MaskedArray)/else/assign:false_mask lead    2L
+Table._rows_equal#if:self.has_masked_columns/else/if:isinstance(other, np.ma.MaskedArray)/assign:false_mask lead    2L
+Table.values_equal#if:isinstance(other, Table)/else/try/except:Exception/assign:names lead    3L
+Table.values_equal#if:set(self.colnames) != set(names)    lead    1L
+Table.values_equal#for:name in names/try/call:np.broadcast/arg:self[name] trail   1L
+Table.values_equal#for:name in names/try/with:warnings.catch_warnings(record=True) lead    4L
+Table.values_equal#for:name in names/if:not (isinstance(eq, np.ndarray) and eq.dtype is np.dtype('bool') and len(eq) == len(self)) lead    2L
+Table.group_by                                            doc     24L
+Table.to_pandas#if:index is not False/if:index in (None, True)/if:self.primary_key and len(self.primary_key) == 1 lead    1L
+Table.to_pandas._encode_mixins                            doc     3L
+Table.to_pandas._encode_mixins#assign:time_cols           lead    1L
+Table.to_pandas._encode_mixins#if:time_cols/assign:new_cols lead    1L
+Table.to_pandas._encode_mixins#if:time_cols/for:col in tbl.itercols()~2 lead    2L
+Table.to_pandas._encode_mixins#if:time_cols/for:col in time_cols/if:isinstance(col, TimeDelta)/assign:new_col lead    1L
+Table.to_pandas._encode_mixins#assign:encode_tbl          lead    1L
+Table.to_pandas#for:name, column in tbl.columns.items()/if:isinstance(column, MaskedColumn) and np.any(column.mask)/if:column.dtype.kind in ['i', 'u']/if:use_nullable_int/assign:pd_dtype lead    1L
+Table.to_pandas#for:name, column in tbl.columns.items()/if:isinstance(column, MaskedColumn) and np.any(column.mask)/if:column.dtype.kind in ['i', 'u']/if:column.dtype.kind != out[name].dtype.kind lead    1L
+Table.to_pandas#if:index~1/for:v in out.values()          lead    2L
+Table.to_pandas#if:index~2/assign:df.index.name           lead    2L
+Table.from_pandas#for:name, column, data, mask, unit in zip(names, columns, datas, masks, units)/if:column.dtype.kind in ['u', 'i'] and np.any(mask)/assign:np_dtype lead    1L
+Table.from_pandas#for:name, column, data, mask, unit in zip(names, columns, datas, masks, units)/if:data.dtype.kind == 'O'/assign:string_types lead    2L
+Table.from_pandas#for:name, column, data, mask, unit in zip(names, columns, datas, masks, units)/if:data.dtype.kind == 'O'/if:all(isinstance(x, string_types) or x is nan for x in data)/assign:data[mask] lead    2L
+Table.from_pandas#for:name, column, data, mask, unit in zip(names, columns, datas, masks, units)/if:data.dtype.kind == 'O'/if:all(isinstance(x, string_types) or x is nan for x in data)/assign:data lead    2L
+Table.from_pandas#for:name, column, data, mask, unit in zip(names, columns, datas, masks, units)/if:data.dtype.kind == 'M' lead    1L
+Table.from_pandas#for:name, column, data, mask, unit in zip(names, columns, datas, masks, units)/if:data.dtype.kind == 'M'/elif:data.dtype.kind == 'm' lead    1L
+QTable                                                    doc     36L
+QTable._is_mixin_for_table                                doc     4L
+QTable._convert_col_for_table#if:isinstance(col, Column) and getattr(col, 'unit', None) is not None/assign:q_cls lead    2L

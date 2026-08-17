@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from astropy.cosmology import units as cu
 from astropy.io import registry as io_registry
@@ -9,8 +8,6 @@ __all__ = ["CosmologyRead", "CosmologyWrite",
 __doctest_skip__ = __all__
 
 
-# ==============================================================================
-# Read / Write
 
 readwrite_registry = io_registry.UnifiedIORegistry()
 
@@ -64,13 +61,8 @@ class CosmologyRead(io_registry.UnifiedReadWrite):
     def __call__(self, *args, **kwargs):
         from astropy.cosmology.core import Cosmology
 
-        # so subclasses can override, also pass the class as a kwarg.
-        # allows for `FlatLambdaCDM.read` and
-        # `Cosmology.read(..., cosmology=FlatLambdaCDM)`
         if self._cls is not Cosmology:
-            kwargs.setdefault("cosmology", self._cls)  # set, if not present
-            # check that it is the correct cosmology, can be wrong if user
-            # passes in e.g. `w0wzCDM.read(..., cosmology=FlatLambdaCDM)`
+            kwargs.setdefault("cosmology", self._cls)
             valid = (self._cls, self._cls.__qualname__)
             if kwargs["cosmology"] not in valid:
                 raise ValueError(
@@ -121,9 +113,6 @@ class CosmologyWrite(io_registry.UnifiedReadWrite):
         self.registry.write(self._instance, *args, **kwargs)
 
 
-# ==============================================================================
-# Format Interchange
-# for transforming instances, e.g. Cosmology <-> dict
 
 convert_registry = io_registry.UnifiedIORegistry()
 
@@ -180,13 +169,8 @@ class CosmologyFromFormat(io_registry.UnifiedReadWrite):
     def __call__(self, obj, *args, format=None, **kwargs):
         from astropy.cosmology.core import Cosmology
 
-        # so subclasses can override, also pass the class as a kwarg.
-        # allows for `FlatLambdaCDM.read` and
-        # `Cosmology.read(..., cosmology=FlatLambdaCDM)`
         if self._cls is not Cosmology:
-            kwargs.setdefault("cosmology", self._cls)  # set, if not present
-            # check that it is the correct cosmology, can be wrong if user
-            # passes in e.g. `w0wzCDM.read(..., cosmology=FlatLambdaCDM)`
+            kwargs.setdefault("cosmology", self._cls)
             valid = (self._cls, self._cls.__qualname__)
             if kwargs["cosmology"] not in valid:
                 raise ValueError(

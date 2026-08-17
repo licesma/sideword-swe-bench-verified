@@ -1,0 +1,17 @@
+sideword/1  astropy/timeseries/periodograms/lombscargle/core.py  16 records  ~3730 tok
+<module>                                                  doc   1L
+LombScargle.__init__#if:isinstance(t, TimeDelta)          lead  3L
+LombScargle.t                                             lead  3L
+LombScargle._validate_inputs#if:dy is None                lead  1L
+LombScargle._validate_inputs#if:any(has_units(arr) for arr in (t, y, dy)) lead  1L
+LombScargle.autofrequency                                 doc   36L
+LombScargle.autopower                                     doc   45L
+LombScargle.power                                         doc   41L
+LombScargle._as_relative_time                             doc   5L
+LombScargle.model                                         doc   24L
+LombScargle.offset                                        doc   15L
+LombScargle.model_parameters                              doc   28L
+LombScargle.design_matrix                                 doc   23L
+LombScargle.distribution                                  doc   26L
+LombScargle.false_alarm_probability                       doc   48L
+LombScargle.false_alarm_level                             doc   50L

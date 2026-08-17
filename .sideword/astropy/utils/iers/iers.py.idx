@@ -1,0 +1,103 @@
+sideword/1  astropy/utils/iers/iers.py  102 records  ~7150 tok
+<module>                                                  lead   1L
+<module>                                                  doc    9L
+IERS_A_FILE                                               lead   1L
+IERS_B_FILE                                               lead   1L
+IERS_LEAP_SECOND_FILE                                     lead   1L
+FROM_IERS_B                                               lead   1L
+IERSWarning                                               doc    3L
+IERSDegradedAccuracyWarning                               doc    4L
+IERSStaleWarning                                          doc    3L
+download_file                                             doc    6L
+_none_to_float                                            doc    4L
+Conf                                                      doc    3L
+IERSRangeError                                            doc    3L
+IERS                                                      doc    5L
+IERS.open                                                 doc    33L
+IERS.open#if:file is not None or cls.iers_table is None/if:cls is IERS lead   5L
+IERS.close                                                doc    5L
+IERS.mjd_utc                                              doc    17L
+IERS.mjd_utc#try                                          trail  1L
+IERS.ut1_utc                                              doc    26L
+IERS.dcip_xy                                              doc    27L
+IERS.pm_xy                                                doc    28L
+IERS._check_interpolate_indices                           doc    5L
+IERS._check_interpolate_indices#if:np.any(indices_orig != indices_clipped)/if:conf.iers_degraded_accuracy == 'error'/elif:conf.iers_degraded_accuracy == 'warn'/assign:msg lead   1L
+IERS._check_interpolate_indices#if:np.any(indices_orig != indices_clipped)/if:conf.iers_degraded_accuracy == 'error'/elif:conf.iers_degraded_accuracy == 'warn' post   1L
+IERS._interpolate#assign:is_scalar                        lead   1L
+IERS._interpolate#if:is_scalar/elif:mjd.size == 0/return  lead   1L
+IERS._interpolate#assign:i                                lead   3L
+IERS._interpolate#assign:i1                               lead   2L
+IERS._interpolate#for:column in columns/if:column == 'UT1_UTC'/assign:d_val lead   2L
+IERS._interpolate#for:column in columns/assign:val        lead   4L
+IERS._interpolate#for:column in columns/assign:val[i == 0] lead   1L
+IERS._interpolate#if:source/assign:status                 lead   1L
+IERS._interpolate#if:source/assign:status[i == 0]         lead   1L
+IERS._refresh_table_as_needed                             doc    5L
+IERS.ut1_utc_source                                       doc    1L
+IERS.dcip_source                                          doc    1L
+IERS.pm_source                                            doc    1L
+IERS.time_now                                             doc    4L
+IERS._convert_col_for_table#if:getattr(col, 'unit', None) is not None and isinstance(col, MaskedColumn) lead   4L
+IERS_A                                                    doc    11L
+IERS_A._combine_a_b_columns                               doc    3L
+IERS_A._combine_a_b_columns#assign:table~1                lead   3L
+IERS_A._combine_a_b_columns#assign:table~2                lead   2L
+IERS_A._combine_a_b_columns#assign:b_bad~1                lead   1L
+IERS_A._combine_a_b_columns#assign:b_bad~2                lead   1L
+IERS_A._combine_a_b_columns#assign:p_index                lead   8L
+IERS_A._substitute_iers_b#return                          lead   1L
+IERS_A.read                                               doc    15L
+IERS_A.read#assign:table                                  lead   1L
+IERS_A.ut1_utc_source                                     doc    1L
+IERS_A.dcip_source                                        doc    1L
+IERS_A.pm_source                                          doc    1L
+IERS_B                                                    doc    9L
+IERS_B.read                                               doc    17L
+IERS_B.ut1_utc_source                                     doc    1L
+IERS_B.dcip_source                                        doc    1L
+IERS_B.pm_source                                          doc    1L
+IERS_Auto                                                 doc    4L
+IERS_Auto.open                                            doc    21L
+IERS_Auto.open#if:cls.iers_table is not None/if:cls.iers_table.meta.get('data_url') in all_urls lead   2L
+IERS_Auto.open#for:url in all_urls/else/call:warn         lead   3L
+IERS_Auto._check_interpolate_indices                      doc    6L
+IERS_Auto._check_interpolate_indices#assign:auto_max_age  lead   1L
+IERS_Auto._refresh_table_as_needed                        doc    13L
+IERS_Auto._refresh_table_as_needed#assign:fpi             lead   2L
+IERS_Auto._refresh_table_as_needed#assign:auto_max_age    lead   1L
+IERS_Auto._refresh_table_as_needed#if:auto_max_age < 10   lead   2L
+IERS_Auto._refresh_table_as_needed#if:max_input_mjd > predictive_mjd and (now_mjd - predictive_mjd) > auto_max_age/try lead   1L
+IERS_Auto._refresh_table_as_needed#if:max_input_mjd > predictive_mjd and (now_mjd - predictive_mjd) > auto_max_age/try/except:Exception/call:warn lead   3L
+IERS_Auto._refresh_table_as_needed#if:max_input_mjd > predictive_mjd and (now_mjd - predictive_mjd) > auto_max_age/if:new_table['MJD'][-1] > self['MJD'][-1] lead   1L
+IERS_Auto._refresh_table_as_needed#if:max_input_mjd > predictive_mjd and (now_mjd - predictive_mjd) > auto_max_age/if:new_table['MJD'][-1] > self['MJD'][-1]/assign:new_fpi lead   3L
+IERS_Auto._refresh_table_as_needed#if:max_input_mjd > predictive_mjd and (now_mjd - predictive_mjd) > auto_max_age/if:new_table['MJD'][-1] > self['MJD'][-1]/if:new_table['MJD'][new_fpi + n_replace] - self['MJD'][-1] != 1.0 * u.d lead   1L
+IERS_Auto._refresh_table_as_needed#if:max_input_mjd > predictive_mjd and (now_mjd - predictive_mjd) > auto_max_age/if:new_table['MJD'][-1] > self['MJD'][-1]/for:row in new_table[new_fpi + n_replace:] lead   1L
+IERS_Auto._substitute_iers_b                              doc    7L
+IERS_Auto._substitute_iers_b#assign:mjd_b                 lead   1L
+IERS_Auto._substitute_iers_b#if:n_iers_b > 0              lead   1L
+IERS_Auto._substitute_iers_b#if:n_iers_b > 0/if:not u.allclose(table['MJD'][:n_iers_b], iers_b['MJD']) lead   1L
+IERS_Auto._substitute_iers_b#if:n_iers_b > 0/assign:table['UT1_UTC_B'][:n_iers_b] lead   1L
+LeapSeconds                                               doc    21L
+LeapSeconds._re_expires                                   lead   2L
+LeapSeconds.open                                          doc    29L
+LeapSeconds.open#try                                      lead   1L
+LeapSeconds._today#assign:s                               lead   2L
+LeapSeconds.auto_open                                     doc    29L
+LeapSeconds.auto_open#if:files is None/assign:files       lead   2L
+LeapSeconds.auto_open#assign:files                        lead   1L
+LeapSeconds.auto_open#assign:trials                       lead   3L
+LeapSeconds.auto_open#if:conf.auto_download               lead   2L
+LeapSeconds.auto_open#for:f, allow_cache in trials        lead   2L
+LeapSeconds.expires                                       doc    1L
+LeapSeconds._read_leap_seconds                            doc    1L
+LeapSeconds._read_leap_seconds#with:get_readable_fileobj(file) lead   1L
+LeapSeconds.from_iers_leap_seconds                        doc    14L
+LeapSeconds.from_leap_seconds_list                        doc    14L
+LeapSeconds.from_leap_seconds_list#import:astropy.io.ascii/item:convert_numpy trail  1L
+LeapSeconds.from_leap_seconds_list#assign:self            lead   2L
+LeapSeconds.from_leap_seconds_list#assign:isot            lead   1L
+LeapSeconds.from_erfa                                     doc    9L
+LeapSeconds.from_erfa#try/call:erfa.leap_seconds.set/arg:None trail  1L
+LeapSeconds.update_erfa_leap_seconds                      doc    32L
+LeapSeconds.update_erfa_leap_seconds#if:initialize_erfa == 'empty'/call:erfa.leap_seconds.set lead   1L

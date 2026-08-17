@@ -1,0 +1,47 @@
+sideword/1  astropy/io/fits/scripts/fitsheader.py  46 records  ~2400 tok
+<module>                                                  lead   1L
+<module>                                                  doc    61L
+ExtensionNotFoundException                                doc    1L
+HeaderFormatter                                           doc    20L
+HeaderFormatter.parse                                     doc    24L
+HeaderFormatter.parse#if:extensions is None               lead   1L
+HeaderFormatter.parse#if:extensions is None/assign:hdukeys/arg:len(self._hdulist)/arg:self._hdulist trail  1L
+HeaderFormatter.parse#if:extensions is None/else/for:ext in extensions/try/call:hdukeys.append lead   1L
+HeaderFormatter.parse#if:extensions is None/else/for:ext in extensions/try/except:ValueError/assign:parts lead   1L
+HeaderFormatter.parse#return                              lead   1L
+HeaderFormatter._parse_internal                           doc    2L
+HeaderFormatter._parse_internal#for:idx, hdu in enumerate(hdukeys)/if:idx > 0 trail  1L
+HeaderFormatter._get_cards                                doc    22L
+HeaderFormatter._get_cards#try                            lead   1L
+HeaderFormatter._get_cards#try/if:compressed/assign:header lead   2L
+HeaderFormatter._get_cards#if:not keywords                trail  1L
+HeaderFormatter._get_cards#if:not keywords/else           trail  1L
+HeaderFormatter._get_cards#if:not keywords/else/for:kw in keywords/try/if:isinstance(crd, fits.card.Card) trail  1L
+HeaderFormatter._get_cards#if:not keywords/else/for:kw in keywords/try/if:isinstance(crd, fits.card.Card)/else trail  1L
+HeaderFormatter._get_cards#if:not keywords/else/for:kw in keywords/try/except:KeyError trail  1L
+TableHeaderFormatter                                      doc    6L
+TableHeaderFormatter._parse_internal                      doc    1L
+print_headers_traditional                                 doc    7L
+print_headers_traditional#for:idx, filename in enumerate(args.filename) trail  1L
+print_headers_traditional#for:idx, filename in enumerate(args.filename)/if:idx > 0 and not args.keyword/call:print trail  1L
+print_headers_as_table                                    doc    7L
+print_headers_as_table#for:filename in args.filename      lead   1L
+print_headers_as_table#for:filename in args.filename      trail  1L
+print_headers_as_table#for:filename in args.filename/try/except:OSError/call:log.error/arg:str(e)/arg:e trail  1L
+print_headers_as_table#if:len(tables) == 0                lead   1L
+print_headers_as_table#call:resulting_table.write         lead   1L
+print_headers_as_comparison                               doc    9L
+print_headers_as_comparison#for:filename in args.filename lead   1L
+print_headers_as_comparison#for:filename in args.filename trail  1L
+print_headers_as_comparison#for:filename in args.filename/try/if:tbl/assign:tbl lead   1L
+print_headers_as_comparison#for:filename in args.filename/try/except:OSError/call:log.error/arg:str(e)/arg:e trail  1L
+print_headers_as_comparison#if:len(tables) == 0           lead   1L
+print_headers_as_comparison#assign:hdus                   lead   1L
+print_headers_as_comparison#assign:final_tables           lead   1L
+print_headers_as_comparison#if:args.sort                  lead   1L
+print_headers_as_comparison#call:final_table.pprint       lead   1L
+main                                                      doc    1L
+main#if:args.table is None                                lead   2L
+main#if:args.sort/if:not args.fitsort/call:sys.exit       lead   1L
+main#try                                                  lead   1L
+main#try/except:OSError/pass                              lead   2L

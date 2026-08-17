@@ -1,0 +1,9 @@
+sideword/1  astropy/visualization/wcsaxes/coordinates_map.py  8 records  ~880 tok
+<module>                                                  lead  1L
+CoordinatesMap                                            doc   33L
+CoordinatesMap._coords                                    lead  1L
+CoordinatesMap.__init__#for:index in range(len(coord_meta['type']))/assign:coord_type lead  1L
+CoordinatesMap.__init__#for:index in range(len(coord_meta['type']))/if:isinstance(name, tuple) lead  1L
+CoordinatesMap.__init__#for:index in range(len(coord_meta['type']))/if:isinstance(name, tuple)/for:nm in name/if:nm not in self._aliases lead  2L
+CoordinatesMap.grid                                       doc   20L
+CoordinatesMap._as_table#import:astropy.table             lead  2L

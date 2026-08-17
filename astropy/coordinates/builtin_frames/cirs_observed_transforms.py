@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Contains the transformation functions for getting to "observed" systems from CIRS.
-"""
 
 import numpy as np
 import erfa
@@ -27,16 +23,12 @@ def cirs_to_observed(cirs_coo, observed_frame):
         cirs_coo = cirs_coo.transform_to(CIRS(obstime=observed_frame.obstime,
                                               location=observed_frame.location))
 
-    # if the data are UnitSphericalRepresentation, we can skip the distance calculations
     is_unitspherical = (isinstance(cirs_coo.data, UnitSphericalRepresentation) or
                         cirs_coo.cartesian.x.unit == u.one)
 
-    # We used to do "astrometric" corrections here, but these are no longer necesssary
-    # CIRS has proper topocentric behaviour
     usrepr = cirs_coo.represent_as(UnitSphericalRepresentation)
     cirs_ra = usrepr.lon.to_value(u.radian)
     cirs_dec = usrepr.lat.to_value(u.radian)
-    # first set up the astrometry context for CIRS<->observed
     astrom = erfa_astrom.get().apio(observed_frame)
 
     if isinstance(observed_frame, AltAz):
@@ -50,7 +42,6 @@ def cirs_to_observed(cirs_coo, observed_frame):
                                           lon=u.Quantity(lon, u.radian, copy=False),
                                           copy=False)
     else:
-        # since we've transformed to CIRS at the observatory location, just use CIRS distance
         rep = SphericalRepresentation(lat=u.Quantity(lat, u.radian, copy=False),
                                       lon=u.Quantity(lon, u.radian, copy=False),
                                       distance=cirs_coo.distance,
@@ -66,13 +57,11 @@ def observed_to_cirs(observed_coo, cirs_frame):
     lat = usrepr.lat.to_value(u.radian)
 
     if isinstance(observed_coo, AltAz):
-        # the 'A' indicates zen/az inputs
         coord_type = 'A'
         lat = PIOVER2 - lat
     else:
         coord_type = 'H'
 
-    # first set up the astrometry context for ICRS<->CIRS at the observed_coo time
     astrom = erfa_astrom.get().apio(observed_coo)
 
     cirs_ra, cirs_dec = erfa.atoiq(coord_type, lon, lat, astrom) << u.radian
@@ -85,5 +74,4 @@ def observed_to_cirs(observed_coo, cirs_frame):
                            obstime=observed_coo.obstime,
                            location=observed_coo.location)
 
-    # this final transform may be a no-op if the obstimes and locations are the same
     return cirs_at_aa_time.transform_to(cirs_frame)

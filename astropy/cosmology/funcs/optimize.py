@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Convenience functions for `astropy.cosmology`.
-"""
 
 import warnings
 
@@ -19,15 +15,9 @@ __doctest_requires__ = {'*': ['scipy']}
 
 def _z_at_scalar_value(func, fval, zmin=1e-8, zmax=1000, ztol=1e-8, maxfun=500,
                        method='Brent', bracket=None, verbose=False):
-    """
-    Find the redshift ``z`` at which ``func(z) = fval``.
-    See :func:`astropy.cosmology.funcs.z_at_value`.
-    """
     from scipy.optimize import minimize_scalar
 
     opt = {'maxiter': maxfun}
-    # Assume custom methods support the same options as default; otherwise user
-    # will see warnings.
     if str(method).lower() == 'bounded':
         opt['xatol'] = ztol
         if bracket is not None:
@@ -36,10 +26,6 @@ def _z_at_scalar_value(func, fval, zmin=1e-8, zmax=1000, ztol=1e-8, maxfun=500,
     else:
         opt['xtol'] = ztol
 
-    # fval falling inside the interval of bracketing function values does not
-    # guarantee it has a unique solution, but for Standard Cosmological
-    # quantities normally should (being monotonic or having a single extremum).
-    # In these cases keep solver from returning solutions outside of bracket.
     fval_zmin, fval_zmax = func(zmin), func(zmax)
     nobracket = False
     if np.sign(fval - fval_zmin) != np.sign(fval_zmax - fval):
@@ -64,7 +50,6 @@ def _z_at_scalar_value(func, fval, zmin=1e-8, zmax=1000, ztol=1e-8, maxfun=500,
     else:
         val = fval
 
-    # 'Brent' and 'Golden' ignore `bounds`, force solution inside zlim
     def f(z):
         if z > zmax:
             return 1.e300 * (1.0 + z - zmax)
@@ -78,9 +63,6 @@ def _z_at_scalar_value(func, fval, zmin=1e-8, zmax=1000, ztol=1e-8, maxfun=500,
     res = minimize_scalar(f, method=method, bounds=(zmin, zmax),
                           bracket=bracket, options=opt)
 
-    # Scipy docs state that `OptimizeResult` always has 'status' and 'message'
-    # attributes, but only `_minimize_scalar_bounded()` seems to have really
-    # implemented them.
     if not res.success:
         warnings.warn(f"Solver returned {res.get('status')}: {res.get('message', 'Unsuccessful')}\n"
                       f"Precision {res.fun} reached after {res.nfev} function calls.",
@@ -325,41 +307,32 @@ def z_at_value(func, fval, zmin=1e-8, zmax=1000, ztol=1e-8, maxfun=500,
     ...            bracket=bracket)  # doctest: +SKIP
     <Quantity [0.68044452, 3.7823268] redshift>
     """
-    # `fval` can be a Quantity, which isn't (yet) compatible w/ `numpy.nditer`
-    # so we strip it of units for broadcasting and restore the units when
-    # passing the elements to `_z_at_scalar_value`.
     fval = np.asanyarray(fval)
-    unit = getattr(fval, 'unit', 1)  # can be unitless
-    zmin = Quantity(zmin, cu.redshift).value  # must be unitless
+    unit = getattr(fval, 'unit', 1)
+    zmin = Quantity(zmin, cu.redshift).value
     zmax = Quantity(zmax, cu.redshift).value
 
-    # bracket must be an object array (assumed to be correct) or a 'scalar'
-    # bracket: 2 or 3 elt sequence
-    if not isinstance(bracket, np.ndarray):  # 'scalar' bracket
+    if not isinstance(bracket, np.ndarray):
         if bracket is not None and len(bracket) not in (2, 3):
             raise ValueError("`bracket` is not an array "
                              "nor a 2 (or 3) element sequence.")
-        else:  # munge bracket into a 1-elt object array
+        else:
             bracket = np.array([bracket, ()], dtype=object)[:1].squeeze()
     if bracket.dtype != np.object_:
         raise TypeError(f"`bracket` has dtype {bracket.dtype}, not 'O'")
 
-    # make multi-dimensional iterator for all but `method`, `verbose`
     with np.nditer(
         [fval, zmin, zmax, ztol, maxfun, bracket, None],
         flags=['refs_ok'],
-        op_flags=[*[['readonly']] * 6,  # ← inputs  output ↓
+        op_flags=[*[['readonly']] * 6,
                   ['writeonly', 'allocate', 'no_subtype']],
         op_dtypes=(*(None,)*6, fval.dtype),
         casting="no",
     ) as it:
-        for fv, zmn, zmx, zt, mfe, bkt, zs in it:  # ← eltwise unpack & eval ↓
+        for fv, zmn, zmx, zt, mfe, bkt, zs in it:
             zs[...] = _z_at_scalar_value(func, fv * unit, zmin=zmn, zmax=zmx,
                                          ztol=zt, maxfun=mfe, bracket=bkt.item(),
-                                         # not broadcasted
                                          method=method, verbose=verbose)
-        # since bracket is an object array, the output will be too, so it is
-        # cast to the same type as the function value.
-        result = it.operands[-1]  # zs
+        result = it.operands[-1]
 
     return result << cu.redshift

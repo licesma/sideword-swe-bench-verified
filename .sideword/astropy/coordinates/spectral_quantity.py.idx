@@ -1,0 +1,16 @@
+sideword/1  astropy/coordinates/spectral_quantity.py  15 records  ~1490 tok
+__doctest_skip__                                          lead  1L
+SpectralQuantity                                          doc   23L
+SpectralQuantity.__new__#if:doppler_rest is None          lead  2L
+SpectralQuantity.__quantity_subclass__#if:unit is self.unit lead  4L
+SpectralQuantity.__array_ufunc__#assign:result            lead  1L
+SpectralQuantity.doppler_rest~1                           doc   9L
+SpectralQuantity.doppler_rest~2                           doc   8L
+SpectralQuantity.doppler_convention~1                     doc   9L
+SpectralQuantity.doppler_convention~2                     doc   17L
+SpectralQuantity.to                                       doc   33L
+SpectralQuantity.to#assign:unit                           lead  1L
+SpectralQuantity.to#if:equivalencies is None              lead  2L
+SpectralQuantity.to#if:doppler_rest is None               lead  2L
+SpectralQuantity.to#if:self.unit.is_equivalent(KMS) and unit.is_equivalent(KMS)/if:doppler_convention is not None and self._doppler_convention is None lead  3L
+SpectralQuantity.to#assign:result                         lead  5L

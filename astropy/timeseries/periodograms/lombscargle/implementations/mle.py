@@ -2,29 +2,6 @@ import numpy as np
 
 
 def design_matrix(t, frequency, dy=None, bias=True, nterms=1):
-    """Compute the Lomb-Scargle design matrix at the given frequency
-
-    This is the matrix X such that the periodic model at the given frequency
-    can be expressed :math:`\\hat{y} = X \\theta`.
-
-    Parameters
-    ----------
-    t : array-like, shape=(n_times,)
-        times at which to compute the design matrix
-    frequency : float
-        frequency for the design matrix
-    dy : float or array-like, optional
-        data uncertainties: should be broadcastable with `t`
-    bias : bool (default=True)
-        If true, include a bias column in the matrix
-    nterms : int (default=1)
-        Number of Fourier terms to include in the model
-
-    Returns
-    -------
-    X : ndarray, shape=(n_times, n_parameters)
-        The design matrix, where n_parameters = bool(bias) + 2 * nterms
-    """
     t = np.asarray(t)
     frequency = np.asarray(frequency)
 
@@ -54,28 +31,6 @@ def design_matrix(t, frequency, dy=None, bias=True, nterms=1):
 
 def periodic_fit(t, y, dy, frequency, t_fit,
                  center_data=True, fit_mean=True, nterms=1):
-    """Compute the Lomb-Scargle model fit at a given frequency
-
-    Parameters
-    ----------
-    t, y, dy : float or array-like
-        The times, observations, and uncertainties to fit
-    frequency : float
-        The frequency at which to compute the model
-    t_fit : float or array-like
-        The times at which the fit should be computed
-    center_data : bool (default=True)
-        If True, center the input data before applying the fit
-    fit_mean : bool (default=True)
-        If True, include the bias as part of the model
-    nterms : int (default=1)
-        The number of Fourier terms to include in the fit
-
-    Returns
-    -------
-    y_fit : ndarray
-        The model fit evaluated at each value of t_fit
-    """
     t, y, frequency = map(np.asarray, (t, y, frequency))
     if dy is None:
         dy = np.ones_like(y)

@@ -1,0 +1,18 @@
+sideword/1  astropy/modeling/utils.py  17 records  ~1250 tok
+<module>                                          lead   1L
+<module>                                          doc    3L
+AliasDict.__iter__                                doc    4L
+AliasDict.__repr__#assign:store_copy              lead   1L
+poly_map_domain                                   doc    12L
+comb                                              doc    11L
+array_repr_oneline                                doc    3L
+combine_labels                                    doc    8L
+ellipse_extent                                    doc    50L
+ellipse_extent#import:.parameters/item:Parameter  trail  1L
+get_inputs_and_params                             doc    13L
+_combine_equivalency_dict#assign:eq               lead   3L
+_to_radian                                        doc    1L
+_to_orig_unit                                     doc    1L
+_ConstraintsDict                                  doc    4L
+_SpecialOperatorsDict                             doc    19L
+_SpecialOperatorsDict.add                         doc    16L

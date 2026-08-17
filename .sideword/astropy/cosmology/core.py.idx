@@ -1,0 +1,66 @@
+sideword/1  astropy/cosmology/core.py  65 records  ~2640 tok
+<module>                                                  lead    1L
+__all__                                                   lead~1  3L
+__all__                                                   lead~2  2L
+__doctest_requires__                                      trail   1L
+_COSMOLOGY_CLASSES                                        lead~1  2L
+_COSMOLOGY_CLASSES                                        lead~2  1L
+_CosmoT                                                   lead    1L
+CosmologyError                                            lead    1L
+Cosmology                                                 doc     22L
+Cosmology.from_format                                     lead    1L
+Cosmology.read                                            lead    1L
+Cosmology.__parameters__                                  lead    1L
+Cosmology.__init_subclass__                               lead    1L
+Cosmology.__init_subclass__#assign:parameters~1           lead~1  2L
+Cosmology.__init_subclass__#assign:parameters~1           lead~2  1L
+Cosmology.__init_subclass__#for:n, v in cls.__dict__.items() lead    1L
+Cosmology.__init_subclass__#assign:ordered                lead    1L
+Cosmology.__init_subclass__#assign:parameters~2           trail   1L
+Cosmology.__init_subclass__#assign:_COSMOLOGY_CLASSES[cls.__qualname__] lead    2L
+Cosmology._init_signature                                 doc     1L
+Cosmology._init_signature#assign:sig~1                    lead    1L
+Cosmology.__init__                                        lead    1L
+Cosmology.name                                            doc     1L
+Cosmology.is_flat                                         doc     4L
+Cosmology.clone#if:meta is None and not kwargs            lead    1L
+Cosmology.clone#assign:_modname                           lead    2L
+Cosmology.clone#assign:meta                               lead    1L
+Cosmology.clone#assign:new_init                           lead    1L
+Cosmology.clone#assign:ba                                 lead    2L
+Cosmology.clone#assign:cloned                             lead    1L
+Cosmology.clone#if:(cloned.name == _modname) and not meta and cloned.is_equivalent(self) lead    2L
+Cosmology._init_arguments#assign:kw                       lead    1L
+Cosmology._init_arguments#assign:kw["name"]               lead    1L
+Cosmology.is_equivalent                                   lead    2L
+Cosmology.is_equivalent#try/except:Exception/return       lead    3L
+Cosmology.__equiv__                                       doc     15L
+Cosmology.__equiv__#if:other.__class__ is not self.__class__/return trail   1L
+Cosmology.__equiv__#assign:params_eq                      lead    2L
+Cosmology.__eq__                                          doc     14L
+Cosmology.__eq__#if:other.__class__ is not self.__class__/return trail   1L
+Cosmology.__eq__#assign:eq                                lead~1  1L
+Cosmology.__eq__#assign:eq                                lead~2  3L
+Cosmology.__repr__                                        lead    1L
+Cosmology.__repr__#assign:fmtps                           lead    1L
+Cosmology.__astropy_table__                               doc     17L
+FlatCosmologyMixin                                        doc     7L
+FlatCosmologyMixin.__init_subclass__#expr:cls.__nonflatclass__ lead    2L
+FlatCosmologyMixin._get_nonflat_cls#decorator:classmethod lead    1L
+FlatCosmologyMixin._get_nonflat_cls#decorator:classmethod trail   1L
+FlatCosmologyMixin._get_nonflat_cls                       doc     22L
+FlatCosmologyMixin._get_nonflat_cls#assign:nonflat~1      lead    1L
+FlatCosmologyMixin._get_nonflat_cls#if:not nonflat~1      trail   1L
+FlatCosmologyMixin._get_nonflat_cls#if:not nonflat~2      trail   1L
+FlatCosmologyMixin.is_flat#decorator:property             lead    1L
+FlatCosmologyMixin.is_flat                                doc     1L
+FlatCosmologyMixin.nonflat                                doc     1L
+FlatCosmologyMixin.__equiv__                              lead    1L
+FlatCosmologyMixin.__equiv__                              doc     20L
+FlatCosmologyMixin.__equiv__#if:isinstance(other, FlatCosmologyMixin)/return/arg:other trail   1L
+FlatCosmologyMixin.__equiv__#if:not issubclass(other.__class__, self.__nonflatclass__) lead    3L
+FlatCosmologyMixin.__equiv__#assign:params_eq             lead~1  2L
+FlatCosmologyMixin.__equiv__#assign:params_eq             lead~2  1L
+FlatCosmologyMixin.__equiv__#assign:params_eq             lead~3  1L
+FlatCosmologyMixin.__equiv__#assign:params_eq             lead~4  1L
+__getattr__                                               lead    1L

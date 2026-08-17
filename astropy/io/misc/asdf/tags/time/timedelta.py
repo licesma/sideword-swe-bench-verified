@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import functools
 
 import numpy as np
@@ -10,9 +9,9 @@ __all__ = ['TimeDeltaType']
 
 allclose_jd = functools.partial(np.allclose, rtol=2. ** -52, atol=0)
 allclose_jd2 = functools.partial(np.allclose, rtol=2. ** -52,
-                                 atol=2. ** -52)  # 20 ps atol
+                                 atol=2. ** -52)
 allclose_sec = functools.partial(np.allclose, rtol=2. ** -52,
-                                 atol=2. ** -52 * 24 * 3600)  # 20 ps atol
+                                 atol=2. ** -52 * 24 * 3600)
 
 
 class TimeDeltaType(AstropyType):

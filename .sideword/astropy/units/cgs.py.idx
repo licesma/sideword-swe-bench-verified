@@ -1,0 +1,17 @@
+sideword/1  astropy/units/cgs.py  16 records  ~470 tok
+<module>                   lead    1L
+<module>                   doc     5L
+<module>#call:def_unit~2   lead    2L
+<module>#call:def_unit~3   lead~1  2L
+<module>#call:def_unit~3   lead~2  1L
+<module>#call:def_unit~4   lead    2L
+<module>#call:def_unit~5   lead    2L
+<module>#call:def_unit~6   lead    2L
+<module>#call:def_unit~7   lead    2L
+<module>#call:def_unit~8   lead    2L
+<module>#call:def_unit~9   lead    2L
+<module>#call:def_unit~14  lead    2L
+bases                      lead    2L
+<module>#del:UnitBase      lead    2L
+<module>#import:.utils     lead~1  2L
+<module>#import:.utils     lead~2  2L

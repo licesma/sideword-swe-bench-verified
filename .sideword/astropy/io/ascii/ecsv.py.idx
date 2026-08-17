@@ -1,0 +1,53 @@
+sideword/1  astropy/io/ascii/ecsv.py  52 records  ~2860 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+ECSV_DATATYPES#item:'float128'                            trail  1L
+InvalidEcsvDatatypeWarning                                doc    3L
+EcsvHeader                                                doc    3L
+EcsvHeader.process_lines                                  doc    2L
+EcsvHeader.process_lines#for:line in lines/if:match/else/return lead   1L
+EcsvHeader.write                                          doc    16L
+EcsvHeader.write#assign:header                            lead   1L
+EcsvHeader.write#if:self.splitter.delimiter != ' '        lead   1L
+EcsvHeader.write_comments                                 doc    4L
+EcsvHeader.update_meta                                    doc    4L
+EcsvHeader.get_cols                                       doc    9L
+EcsvHeader.get_cols#assign:raw_lines                      lead   1L
+EcsvHeader.get_cols#assign:lines                          lead   1L
+EcsvHeader.get_cols#assign:ecsv_header_re                 lead   1L
+EcsvHeader.get_cols#assign:header_cols                    lead   1L
+EcsvHeader.get_cols#assign:header_line                    lead   2L
+EcsvHeader.get_cols#if:header_names != self.names         lead   1L
+EcsvHeader.get_cols#call:self._set_cols_from_names        lead   2L
+EcsvHeader.get_cols#for:col in self.cols                  lead   2L
+EcsvHeader.get_cols#for:col in self.cols/if:col.dtype not in ECSV_DATATYPES lead   3L
+EcsvHeader.get_cols#for:col in self.cols/assign:subtype   lead   2L
+EcsvHeader.get_cols#for:col in self.cols/for:attr in ('dtype', 'subtype') lead   1L
+EcsvHeader.get_cols#for:col in self.cols/if:col.subtype == 'json' lead   1L
+EcsvOutputter                                             doc    6L
+EcsvOutputter.__call__#assign:out~1                       lead   1L
+EcsvOutputter.__call__#assign:out~2                       lead   5L
+EcsvOutputter._convert_vals                               doc    7L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object' lead   1L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape and col.shape[-1] is None lead   3L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape and col.shape[-1] is None/if:hasattr(col, 'mask') lead   3L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape and col.shape[-1] is None/assign:col_vals lead   2L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape and col.shape[-1] is None/for:str_val in col.str_vals/assign:obj_val/arg:str_val trail  1L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape and col.shape[-1] is None/for:str_val in col.str_vals/try/except:TypeError/assign:data lead   3L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape and col.shape[-1] is None/for:str_val in col.str_vals/try/except:TypeError/assign:mask lead   1L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape and col.shape[-1] is None/assign:col.data lead   1L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape lead   2L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape/if:hasattr(col, 'mask') lead   5L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape/assign:data lead   2L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape/if:not np.any(mask)/assign:col.data lead   1L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape/if:not np.any(mask)/else/assign:kind lead   1L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/elif:col.shape/if:not np.any(mask)/else/assign:col.data lead   1L
+EcsvOutputter._convert_vals#for:col in cols/try/if:col.subtype == 'object'/else lead   1L
+EcsvData._set_fill_values                                 doc    11L
+EcsvData._set_fill_values#try                             lead   2L
+EcsvData._set_fill_values#for:col in cols                 lead   3L
+EcsvData._set_fill_values#for:col in cols/if:col.dtype == 'str' and col.name in scs and scs[col.name]['__class__'] == 'astropy.table.column.MaskedColumn'/assign:col.fill_values trail  1L
+EcsvData.str_vals                                         doc    9L
+EcsvData.str_vals#for:col in self.cols/if:hasattr(col, 'mask') and col.ndim == 1 lead   2L
+Ecsv.max_ndim                                             trail  1L
+Ecsv.update_table_data                                    doc    17L

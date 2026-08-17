@@ -1,0 +1,4 @@
+sideword/1  astropy/io/ascii/rst.py  3 records  ~65 tok
+<module>                                               lead  1L
+<module>                                               doc   3L
+SimpleRSTHeader.get_fixedwidth_params#assign:ends[-1]  lead  1L

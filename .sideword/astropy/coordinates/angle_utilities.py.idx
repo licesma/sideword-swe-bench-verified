@@ -1,0 +1,21 @@
+sideword/1  astropy/coordinates/angle_utilities.py  20 records  ~1400 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+<module>#import:numpy                                     lead   1L
+<module>#import:astropy.units                             lead   1L
+angular_separation                                        doc    24L
+position_angle                                            doc    17L
+offset_by                                                 doc    18L
+offset_by#assign:cos_a                                    lead   6L
+offset_by#assign:cos_b                                    lead   1L
+offset_by#assign:xsin_A                                   lead   5L
+offset_by#assign:xcos_A                                   lead   1L
+offset_by#assign:small_sin_c                              lead   1L
+offset_by#if:small_sin_c.any()/assign:A_pole              lead   1L
+offset_by#if:small_sin_c.any()/if:A.shape/assign:small_sin_c lead   2L
+golden_spiral_grid                                        doc    17L
+uniform_spherical_random_surface                          doc    12L
+uniform_spherical_random_surface#assign:rng               trail  1L
+uniform_spherical_random_volume                           doc    15L
+uniform_spherical_random_volume#assign:rng                trail  1L
+<module>#import:astropy.utils.decorators                  lead   1L

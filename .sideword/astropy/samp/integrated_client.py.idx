@@ -1,0 +1,22 @@
+sideword/1  astropy/samp/integrated_client.py  21 records  ~1040 tok
+<module>                                              lead  1L
+SAMPIntegratedClient                                  doc   33L
+SAMPIntegratedClient.is_connected#decorator:property  lead  1L
+SAMPIntegratedClient.is_connected                     doc   8L
+SAMPIntegratedClient.connect                          doc   18L
+SAMPIntegratedClient.connect#assign:self.client       lead  5L
+SAMPIntegratedClient.disconnect                       doc   4L
+SAMPIntegratedClient.ping                             lead  1L
+SAMPIntegratedClient.ping                             doc   3L
+SAMPIntegratedClient.declare_metadata                 doc   3L
+SAMPIntegratedClient.get_metadata                     doc   3L
+SAMPIntegratedClient.get_subscriptions                doc   3L
+SAMPIntegratedClient.get_registered_clients           doc   5L
+SAMPIntegratedClient.get_subscribed_clients           doc   3L
+SAMPIntegratedClient.notify                           doc   3L
+SAMPIntegratedClient.notify_all                       doc   3L
+SAMPIntegratedClient.call                             doc   3L
+SAMPIntegratedClient.call_all                         doc   3L
+SAMPIntegratedClient.call_and_wait                    doc   3L
+SAMPIntegratedClient.reply                            doc   3L
+SAMPIntegratedClient.receive_notification             lead  1L

@@ -1,0 +1,7 @@
+sideword/1  astropy/units/photometric.py  6 records  ~250 tok
+<module>                lead    1L
+<module>                doc     6L
+zero_point_flux         doc     9L
+<module>#del:UnitBase   lead    2L
+<module>#import:.utils  lead~1  2L
+<module>#import:.utils  lead~2  2L
