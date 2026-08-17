@@ -1,0 +1,36 @@
+sideword/1  sympy/functions/elementary/piecewise.py  35 records  ~1590 tok
+ExprCondPair                                              doc    1L
+ExprCondPair.expr                                         doc    3L
+ExprCondPair.cond                                         doc    3L
+ExprCondPair.free_symbols                                 doc    3L
+ExprCondPair.free_symbols#assign:result                   lead   1L
+Piecewise.__new__#assign:newargs                          lead   1L
+Piecewise.__new__#for:ec in args/assign:pair              lead   1L
+Piecewise.eval#assign:all_conds_evaled                    lead   4L
+Piecewise.eval#assign:all_conds_evaled                    trail  1L
+Piecewise.eval#assign:piecewise_again                     trail  1L
+Piecewise.eval#for:expr, cond in args/if:isinstance(expr, Piecewise) lead   8L
+Piecewise.eval#for:expr, cond in args/if:isinstance(expr, Piecewise)/for:e, c in expr.args/if:c == cond and (or1 == or2 or cond != true) lead   2L
+Piecewise.doit                                            doc    3L
+Piecewise._eval_interval                                  doc    1L
+Piecewise._eval_interval#param:self                       post   5L
+Piecewise._eval_interval#if:a is None or b is None/return lead   1L
+Piecewise._eval_interval#assign:int_expr                  lead   1L
+Piecewise._eval_interval#assign:ret_fun                   lead   1L
+Piecewise._eval_interval#for:int_a, int_b, expr in int_expr/if:isinstance(expr, Piecewise)/assign:ret_fun lead   3L
+Piecewise._sort_expr_cond                                 doc    13L
+Piecewise._sort_expr_cond#for:expr, cond in expr_cond/if:sym not in cond.free_symbols/else/assign:lower, upper/item:cond.lts trail  1L
+Piecewise._sort_expr_cond#for:expr, cond in expr_cond/if:sym not in cond.free_symbols/else/if:cond.lts == sym trail  1L
+Piecewise._sort_expr_cond#for:expr, cond in expr_cond/if:sym not in cond.free_symbols/else/if:cond.lts == sym/assign:lower trail  1L
+Piecewise._sort_expr_cond#for:expr, cond in expr_cond/if:sym not in cond.free_symbols/else/if:cond.lts == sym/elif:cond.gts == sym trail  1L
+Piecewise._sort_expr_cond#for:expr, cond in expr_cond/if:sym not in cond.free_symbols/else/if:cond.lts == sym/elif:cond.gts == sym/assign:upper trail  1L
+Piecewise._sort_expr_cond#for:expr, cond in expr_cond/assign:lower, upper lead   1L
+Piecewise._sort_expr_cond#for:expr, cond in expr_cond/for:n in range(len(int_expr))/if:self.__eval_cond(lower < int_expr[n][1]) and self.__eval_cond(lower >= int_expr[n][0]) lead   3L
+Piecewise._sort_expr_cond#for:expr, cond in expr_cond/if:self.__eval_cond(lower >= upper) != True trail  1L
+Piecewise._sort_expr_cond#assign:holes                    lead   2L
+Piecewise._eval_subs#assign:args                          lead   5L
+Piecewise.__eval_cond                                     doc    1L
+Piecewise._eval_rewrite_as_ITE#for:i, (b, c) in enumerate(args)/for:c in c.args if isinstance(c, Or) else [c] lead   1L
+Piecewise._eval_rewrite_as_ITE#for:i, (b, c) in enumerate(args)/for:c in c.args if isinstance(c, Or) else [c]/if:byfree[x] in (S.UniversalSet, S.Reals)/assign:args[i] lead   1L
+Piecewise._eval_rewrite_as_ITE#assign:last, _             trail  1L
+piecewise_fold#if:isinstance(expr, (ExprCondPair, Piecewise))/for:e, c in expr.args/assert:not c.has(Piecewise) lead   3L

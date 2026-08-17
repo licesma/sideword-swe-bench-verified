@@ -1,0 +1,31 @@
+sideword/1  sympy/geometry/polygon.py  30 records  ~1010 tok
+Polygon.__new__#if:kwargs.get('n', 0)/if:len(args) == 2   lead   1L
+Polygon.__new__#if:kwargs.get('n', 0)/if:len(args) == 2   trail  1L
+Polygon.__new__#if:kwargs.get('n', 0)/if:len(args) == 2/elif:len(args) == 3 trail  1L
+Polygon.__new__#assign:nodup                              lead   1L
+Polygon.__new__#if:len(nodup) > 1 and nodup[-1] == nodup[0]/call:nodup.pop trail  1L
+Polygon.__new__#assign:got                                lead   1L
+Polygon.__new__#try                                       lead   8L
+Polygon.__new__#if:not convex/for:i, si in enumerate(sides)/for:j in range(1 if i == len(sides) - 1 else 0, i - 1) lead   1L
+Polygon.__new__#if:not convex/for:i, si in enumerate(sides)/for:j in range(1 if i == len(sides) - 1 else 0, i - 1)/if:sj.p1 not in pts and sj.p2 not in pts/if:all(i.is_number for i in hit.args) lead   6L
+Polygon.angles#assign:args                                lead   1L
+Polygon.bounds                                            doc    4L
+Polygon.is_convex#assign:args                             lead   1L
+Polygon.encloses_point#assign:lit                         lead   1L
+Polygon.encloses_point#for:v in self.vertices/call:lit.append/arg:v - p trail  1L
+Polygon.encloses_point#assign:args                        lead   3L
+Polygon._svg                                              doc    10L
+Polygon.__eq__#assign:args                                lead   2L
+RegularPolygon.__new__#if:n.is_Number/call:as_int/arg:n   trail  1L
+RegularPolygon.encloses_point#if:d >= self.radius/else/return lead   1L
+RegularPolygon.rotate#assign:r/arg:self                   trail  1L
+RegularPolygon.reflect#assign:ang                         lead   1L
+Triangle.__new__#assign:nodup                             lead   1L
+Triangle.__new__#if:len(nodup) > 1 and nodup[-1] == nodup[0]/call:nodup.pop trail  1L
+Triangle.__new__#assign:i                                 lead   1L
+Triangle.is_similar#return                                lead   1L
+rad                                                       doc    1L
+deg                                                       doc    1L
+_asa                                                      doc    1L
+_sss                                                      doc    1L
+_sas                                                      doc    1L

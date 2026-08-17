@@ -1,0 +1,77 @@
+---
+style: plain
+---
+
+## Symbol._sanitize {doc}
+Remove None, covert values to bool, check commutativity *in place*.
+        
+
+## Symbol._sanitize#assign:is_commutative {lead}
+be strict about commutativity: cannot be None
+
+## Symbol._sanitize#for:key in list(assumptions.keys()) {lead}
+sanitize other assumptions so 1 -> True and 0 -> False
+
+## Symbol.__new_stage2__#assign:tmp_asm_copy {lead}
+TODO: Issue #8873: Forcing the commutative assumption here means
+later code such as ``srepr()`` cannot tell whether the user
+specified ``commutative=True`` or omitted it.  To workaround this,
+we keep a copy of the assumptions dict, then create the StdFactKB,
+and finally overwrite its ``._generator`` with the dict copy.  This
+is a bit of a hack because we assume StdFactKB merely copies the
+given dict as ``._generator``, but future modification might, e.g.,
+compute a minimal equivalent assumption set.
+
+## Symbol.__new_stage2__#assign:is_commutative {lead}
+be strict about commutativity
+
+## Symbol.__new_stage2__#assign:obj._assumptions._generator {trail}
+Issue #8873
+
+## Symbol.__xnew__#arg:__new_stage2__ {trail}
+never cached (e.g. dummy)
+
+## Symbol.__xnew_cached_#arg:cacheit(__new_stage2__)/arg:__new_stage2__ {trail}
+symbols are always cached
+
+## Symbol._hashable_content#return {lead}
+Note: user-specified assumptions not hashed, just derived ones
+
+## Symbol.as_dummy {doc}
+Return a Dummy having the same name and same assumptions as self.
+
+## Symbol.binary_symbols {trail}
+in this case, not always
+
+## Dummy._count {lead}
+In the rare event that a Dummy object needs to be recreated, both the
+`name` and `dummy_index` should be passed.  This is used by `srepr` for
+example:
+>>> d1 = Dummy()
+>>> d2 = eval(srepr(d1))
+>>> d2 == d1
+True
+
+If a new session is started between `srepr` and `eval`, there is a very
+small chance that `d2` will be equal to a previously-created Dummy.
+
+## Wild.matches {lead}
+TODO add check against another Wild
+
+## symbols#if:isinstance(names, string_types)/assign:names~2 {lead}
+split on commas
+
+## symbols#if:isinstance(names, string_types)/for:i in range(len(names) - 1, -1, -1) {lead}
+split on spaces
+
+## symbols#if:isinstance(names, string_types)/for:name in names/for:i in range(len(split) - 1) {lead}
+remove 1 layer of bounding parentheses around ranges
+
+## symbols#if:isinstance(names, string_types)/for:name in names/for:i, s in enumerate(split)/if:':' in s/if:b[-1] in string.digits/else/assign:split[i] {trail}
+inclusive
+
+## var.traverse {doc}
+Recursively inject symbols to the global namespace. 
+
+## var#try/finally/del:frame {trail}
+break cyclic dependencies as stated in inspect docs

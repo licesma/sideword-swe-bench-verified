@@ -1,0 +1,42 @@
+sideword/1  sympy/stats/crv.py  41 records  ~1540 tok
+<module>                                                  doc    9L
+ContinuousDomain                                          doc    5L
+SingleContinuousDomain                                    doc    5L
+SingleContinuousDomain.integrate#return                   lead   1L
+ProductContinuousDomain                                   doc    3L
+ConditionalContinuousDomain                               doc    4L
+ConditionalContinuousDomain.integrate#assign:fullintgrl   lead   1L
+ConditionalContinuousDomain.integrate#assign:integrand, limits lead   1L
+ConditionalContinuousDomain.integrate#while:conditions/if:cond.is_Boolean/elif:cond.is_Relational/if:cond.is_Equality/assign:integrand lead   1L
+ConditionalContinuousDomain.integrate#while:conditions/if:cond.is_Boolean/elif:cond.is_Relational/if:cond.is_Equality/else/if:len(symbols) != 1 trail  1L
+ConditionalContinuousDomain.integrate#while:conditions/if:cond.is_Boolean/elif:cond.is_Relational/if:cond.is_Equality/else/assign:symbol lead   1L
+ConditionalContinuousDomain.integrate#while:conditions/if:cond.is_Boolean/elif:cond.is_Relational/if:cond.is_Equality/else/for:i, limit in enumerate(limits) lead   1L
+ConditionalContinuousDomain.integrate#while:conditions/if:cond.is_Boolean/elif:cond.is_Relational/if:cond.is_Equality/else/for:i, limit in enumerate(limits)/if:limit[0] == symbol/assign:cintvl lead   1L
+ConditionalContinuousDomain.integrate#while:conditions/if:cond.is_Boolean/elif:cond.is_Relational/if:cond.is_Equality/else/for:i, limit in enumerate(limits)/if:limit[0] == symbol/assign:lintvl lead   1L
+ConditionalContinuousDomain.integrate#while:conditions/if:cond.is_Boolean/elif:cond.is_Relational/if:cond.is_Equality/else/for:i, limit in enumerate(limits)/if:limit[0] == symbol/assign:intvl lead   1L
+ConditionalContinuousDomain.integrate#while:conditions/if:cond.is_Boolean/elif:cond.is_Relational/if:cond.is_Equality/else/for:i, limit in enumerate(limits)/if:limit[0] == symbol/assign:limits[i] lead   1L
+SingleContinuousDistribution                              doc    12L
+SingleContinuousDistribution.sample                       doc    1L
+SingleContinuousDistribution._inverse_cdf_expression      doc    4L
+SingleContinuousDistribution._inverse_cdf_expression#try  lead   1L
+SingleContinuousDistribution.compute_cdf                  doc    4L
+SingleContinuousDistribution.compute_cdf#assign:pdf       lead   1L
+SingleContinuousDistribution.compute_cdf#assign:cdf~2     lead   1L
+SingleContinuousDistribution.cdf                          doc    1L
+SingleContinuousDistribution.expectation                  doc    1L
+ContinuousPSpace                                          doc    6L
+ContinuousPSpace.compute_density#if:expr in self.values   lead   1L
+ContinuousPSpace.compute_density#if:expr in self.values/assign:randomsymbols lead   1L
+ContinuousPSpace.compute_cdf#assign:cdf~1                 lead   1L
+ContinuousPSpace.compute_cdf#assign:cdf~2                 lead   1L
+ContinuousPSpace.probability#try                          lead   1L
+ContinuousPSpace.probability#try/assign:pdf               lead   1L
+ContinuousPSpace.probability#try/if:domain.set is S.EmptySet lead   1L
+ContinuousPSpace.probability#try/return                   lead   1L
+ContinuousPSpace.probability#try/except:NotImplementedError lead   2L
+ContinuousPSpace.probability#try/except:NotImplementedError/assign:space lead   1L
+ContinuousPSpace.conditional_space#if:normalize/assign:replacement lead   5L
+SingleContinuousPSpace                                    doc    8L
+SingleContinuousPSpace.sample                             doc    5L
+SingleContinuousPSpace.compute_density#if:expr == self.value lead   1L
+ProductContinuousPSpace                                   doc    3L

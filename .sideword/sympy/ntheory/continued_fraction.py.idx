@@ -1,0 +1,2 @@
+sideword/1  sympy/ntheory/continued_fraction.py  1 record  ~35 tok
+continued_fraction_periodic#if:d < 0/elif:d == 0 or sd.is_integer/return lead  1L

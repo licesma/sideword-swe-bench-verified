@@ -1,0 +1,7 @@
+sideword/1  sympy/strategies/traverse.py  6 records  ~100 tok
+<module>        doc  1L
+top_down        doc  1L
+bottom_up       doc  1L
+top_down_once   doc  1L
+bottom_up_once  doc  1L
+sall            doc  1L

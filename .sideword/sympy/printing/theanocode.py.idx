@@ -1,0 +1,9 @@
+sideword/1  sympy/printing/theanocode.py  8 records  ~170 tok
+mapping#key:sympy.Max                       trail  1L
+mapping#key:sympy.Min                       trail  1L
+mapping#key:sympy.MatAdd                    lead   1L
+TheanoPrinter                               doc    1L
+TheanoPrinter.doprint                       doc    1L
+dim_handling                                doc    6L
+theano_function                             doc    1L
+theano_function#if:sys.version_info < (3,)  lead   1L

@@ -1,0 +1,32 @@
+sideword/1  sympy/polys/factortools.py  31 records  ~1330 tok
+<module>                                                  doc   1L
+dup_trial_division                                        doc   1L
+dmp_trial_division                                        doc   1L
+dup_zz_mignotte_bound                                     doc   1L
+dmp_zz_mignotte_bound                                     doc   1L
+dup_zz_hensel_step                                        doc   27L
+dup_zz_hensel_lift                                        doc   22L
+dup_zz_zassenhaus                                         doc   1L
+dup_zz_zassenhaus#for:px in range(3, bound + 1)           lead  3L
+dup_zz_zassenhaus#while:2*s <= len(T)/for:S in subsets(sorted_T, s)/if:b == 1~1 lead  3L
+dup_zz_irreducible_p                                      doc   1L
+dup_zz_cyclotomic_poly                                    doc   1L
+dup_zz_cyclotomic_factor                                  doc   17L
+dup_zz_factor_sqf                                         doc   1L
+dmp_zz_wang_non_divisors                                  doc   1L
+dmp_zz_wang_test_points                                   doc   1L
+dmp_zz_wang_lead_coeffs                                   doc   1L
+dup_zz_diophantine                                        doc   1L
+dmp_zz_diophantine                                        doc   1L
+dmp_zz_wang_hensel_lifting                                doc   1L
+dmp_zz_wang                                               doc   29L
+dup_ext_factor                                            doc   1L
+dmp_ext_factor                                            doc   1L
+dup_gf_factor                                             doc   1L
+dmp_gf_factor                                             doc   1L
+dup_factor_list                                           doc   1L
+dup_factor_list_include                                   doc   1L
+dmp_factor_list                                           doc   1L
+dmp_factor_list_include                                   doc   1L
+dup_irreducible_p                                         doc   1L
+dmp_irreducible_p                                         doc   1L

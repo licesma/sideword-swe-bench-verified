@@ -1,7 +1,3 @@
-"""
-This module provides convenient functions to transform sympy expressions to
-lambda functions which can be used to calculate numerical values very fast.
-"""
 
 from __future__ import print_function, division
 
@@ -13,7 +9,6 @@ from sympy.core.compatibility import (exec_, is_sequence, iterable,
     NotIterable, string_types, range, builtins, integer_types)
 from sympy.utilities.decorator import doctest_depends_on
 
-# These are the namespaces the lambda functions will use.
 MATH = {}
 MPMATH = {}
 NUMPY = {}
@@ -21,10 +16,6 @@ TENSORFLOW = {}
 SYMPY = {}
 NUMEXPR = {}
 
-# Default namespaces, letting us define translations that can't be defined
-# by simple variable maps, like I => 1j
-# These are separate from the names above because the above names are modified
-# throughout this file, whereas these should remain unmodified.
 MATH_DEFAULT = {}
 MPMATH_DEFAULT = {}
 NUMPY_DEFAULT = {"I": 1j}
@@ -32,7 +23,6 @@ TENSORFLOW_DEFAULT = {}
 SYMPY_DEFAULT = {}
 NUMEXPR_DEFAULT = {}
 
-# Mappings between sympy and other modules function names.
 MATH_TRANSLATIONS = {
     "ceiling": "ceil",
     "E": "e",
@@ -51,9 +41,7 @@ MPMATH_TRANSLATIONS = {
     "E": "e",
     "I": "j",
     "ln": "log",
-    #"lowergamma":"lower_gamma",
     "oo": "inf",
-    #"uppergamma":"upper_gamma",
     "LambertW": "lambertw",
     "MutableDenseMatrix": "matrix",
     "ImmutableDenseMatrix": "matrix",
@@ -80,7 +68,6 @@ TENSORFLOW_TRANSLATIONS = {
 
 NUMEXPR_TRANSLATIONS = {}
 
-# Available modules:
 MODULES = {
     "math": (MATH, MATH_DEFAULT, MATH_TRANSLATIONS, ("from math import *",)),
     "mpmath": (MPMATH, MPMATH_DEFAULT, MPMATH_TRANSLATIONS, ("from mpmath import *",)),
@@ -96,14 +83,6 @@ MODULES = {
 
 
 def _import(module, reload="False"):
-    """
-    Creates a global translation dictionary for module.
-
-    The argument module has to be one of the following strings: "math",
-    "mpmath", "numpy", "sympy", "tensorflow".
-    These dictionaries map names of python functions to their equivalent in
-    other modules.
-    """
     from sympy.external import import_module
     try:
         namespace, namespace_default, translations, import_commands = MODULES[
@@ -112,9 +91,7 @@ def _import(module, reload="False"):
         raise NameError(
             "'%s' module can't be used for lambdification" % module)
 
-    # Clear namespace or exit
     if namespace != namespace_default:
-        # The namespace was already generated, don't do it again if not forced.
         if reload:
             namespace.clear()
             namespace.update(namespace_default)
@@ -138,17 +115,9 @@ def _import(module, reload="False"):
         raise ImportError(
             "can't import '%s' with '%s' command" % (module, import_command))
 
-    # Add translated names to namespace
     for sympyname, translation in translations.items():
         namespace[sympyname] = namespace[translation]
 
-    # For computing the modulus of a sympy expression we use the builtin abs
-    # function, instead of the previously used fabs function for all
-    # translation modules. This is because the fabs function in the math
-    # module does not accept complex valued arguments. (see issue 9474). The
-    # only exception, where we don't use the builtin abs function is the
-    # mpmath translation module, because mpmath.fabs returns mpf objects in
-    # contrast to abs().
     if 'Abs' not in namespace:
         namespace['Abs'] = abs
 
@@ -324,7 +293,6 @@ def lambdify(args, expr, modules=None, printer=None, use_imps=True,
     from sympy.core.symbol import Symbol
     from sympy.utilities.iterables import flatten
 
-    # If the user hasn't specified any modules, use what is available.
     module_provided = True
     if modules is None:
         module_provided = False
@@ -332,35 +300,25 @@ def lambdify(args, expr, modules=None, printer=None, use_imps=True,
         try:
             _import("numpy")
         except ImportError:
-            # Use either numpy (if available) or python.math where possible.
-            # XXX: This leads to different behaviour on different systems and
-            #      might be the reason for irreproducible errors.
             modules = ["math", "mpmath", "sympy"]
         else:
             modules = ["numpy"]
 
-    # Get the needed namespaces.
     namespaces = []
-    # First find any function implementations
     if use_imps:
         namespaces.append(_imp_namespace(expr))
-    # Check for dict before iterating
     if isinstance(modules, (dict, str)) or not hasattr(modules, '__iter__'):
         namespaces.append(modules)
     else:
-        # consistency check
         if _module_present('numexpr', modules) and len(modules) > 1:
             raise TypeError("numexpr must be the only item in 'modules'")
         namespaces += list(modules)
-    # fill namespace with first having highest priority
     namespace = {}
     for m in namespaces[::-1]:
         buf = _get_namespace(m)
         namespace.update(buf)
 
     if hasattr(expr, "atoms"):
-        #Try if you can extract symbols from the expression.
-        #Move on if expr.atoms in not implemented.
         syms = expr.atoms(Symbol)
         for term in syms:
             namespace.update({str(term): term})
@@ -386,26 +344,21 @@ def lambdify(args, expr, modules=None, printer=None, use_imps=True,
         printer = Printer({'fully_qualified_modules': False, 'inline': True,
                            'user_functions': user_functions})
 
-    # Get the names of the args, for creating a docstring
     if not iterable(args):
         args = (args,)
     names = []
-    # Grab the callers frame, for getting the names by inspection (if needed)
     callers_local_vars = inspect.currentframe().f_back.f_locals.items()
     for n, var in enumerate(args):
         if hasattr(var, 'name'):
             names.append(var.name)
         else:
-            # It's an iterable. Try to get name by inspection of calling frame.
             name_list = [var_name for var_name, var_val in callers_local_vars
                     if var_val is var]
             if len(name_list) == 1:
                 names.append(name_list[0])
             else:
-                # Cannot infer name with certainty. arg_# will have to do.
                 names.append('arg_' + str(n))
 
-    # Create lambda function.
     lstr = lambdastr(args, expr, printer=printer, dummify=dummify)
     flat = '__flatten_args__'
     imp_mod_lines = []
@@ -419,12 +372,9 @@ def lambdify(args, expr, modules=None, printer=None, use_imps=True,
     if flat in lstr:
         namespace.update({flat: flatten})
 
-    # Provide lambda expression with builtins, and compatible implementation of range
     namespace.update({'builtins':builtins, 'range':range})
 
     func = eval(lstr, namespace)
-    # For numpy lambdify, wrap all input arguments in arrays.
-    # This is a fix for gh-11306.
     if module_provided and _module_present('numpy',namespaces):
         def array_wrap(funcarg):
             @wraps(funcarg)
@@ -435,7 +385,6 @@ def lambdify(args, expr, modules=None, printer=None, use_imps=True,
                 return funcarg(*newargs, **kwargsx)
             return wrapper
         func = array_wrap(func)
-    # Apply the docstring
     sig = "func({0})".format(", ".join(str(i) for i in names))
     sig = textwrap.fill(sig, subsequent_indent=' '*8)
     expr_str = str(expr)
@@ -463,9 +412,6 @@ def _module_present(modname, modlist):
 
 
 def _get_namespace(m):
-    """
-    This is used by _lambdify to parse its arguments.
-    """
     if isinstance(m, str):
         _import(m)
         return MODULES[m][0]
@@ -498,7 +444,6 @@ def lambdastr(args, expr, printer=None, dummify=False):
     >>> lambdastr((x, (y, z)), x + y)
     'lambda _0,_1: (lambda x,y,z: (x + y))(*list(__flatten_args__([_0,_1])))'
     """
-    # Transforming everything to strings.
     from sympy.matrices import DeferredVector
     from sympy import Dummy, sympify, Symbol, Function, flatten
 
@@ -511,7 +456,6 @@ def lambdastr(args, expr, printer=None, dummify=False):
             else:
                 lambdarepr = lambda expr: printer.doprint(expr)
     else:
-        #XXX: This has to be done here because of circular imports
         from sympy.printing.lambdarepr import lambdarepr
 
     def sub_args(args, dummies_dict):
@@ -523,7 +467,6 @@ def lambdastr(args, expr, printer=None, dummify=False):
             dummies = flatten([sub_args(a, dummies_dict) for a in args])
             return ",".join(str(a) for a in dummies)
         else:
-            #Sub in dummy variables for functions or symbols
             if isinstance(args, (Function, Symbol)):
                 dummies = Dummy()
                 dummies_dict.update({args : dummies})
@@ -547,7 +490,6 @@ def lambdastr(args, expr, printer=None, dummify=False):
                 expr = [sub_expr(sympify(a), dummies_dict) for a in expr]
         return expr
 
-    # Transform args
     def isiter(l):
         return iterable(l, exclude=(str, DeferredVector, NotIterable))
 
@@ -574,7 +516,6 @@ def lambdastr(args, expr, printer=None, dummify=False):
         elif iterable(args, exclude=DeferredVector):
             args = ",".join(str(a) for a in args)
 
-    # Transform expr
     if dummify:
         if isinstance(expr, str):
             pass
@@ -619,22 +560,18 @@ def _imp_namespace(expr, namespace=None):
     >>> sorted(namespace.keys())
     ['f', 'g']
     """
-    # Delayed import to avoid circular imports
     from sympy.core.function import FunctionClass
     if namespace is None:
         namespace = {}
-    # tuples, lists, dicts are valid expressions
     if is_sequence(expr):
         for arg in expr:
             _imp_namespace(arg, namespace)
         return namespace
     elif isinstance(expr, dict):
         for key, val in expr.items():
-            # functions can be in dictionary keys
             _imp_namespace(key, namespace)
             _imp_namespace(val, namespace)
         return namespace
-    # sympy expressions may be Functions themselves
     func = getattr(expr, 'func', None)
     if isinstance(func, FunctionClass):
         imp = getattr(func, '_imp_', None)
@@ -645,7 +582,6 @@ def _imp_namespace(expr, namespace=None):
                                  'implementation with name '
                                  '"%s"' % name)
             namespace[name] = imp
-    # and / or they may take Functions as arguments
     if hasattr(expr, 'args'):
         for arg in expr.args:
             _imp_namespace(arg, namespace)
@@ -689,16 +625,12 @@ def implemented_function(symfunc, implementation):
     >>> lam_f(4)
     5
     """
-    # Delayed import to avoid circular imports
     from sympy.core.function import UndefinedFunction
-    # if name, create function to hold implementation
     _extra_kwargs = {}
     if isinstance(symfunc, UndefinedFunction):
         _extra_kwargs = symfunc._extra_kwargs
         symfunc = symfunc.__name__
     if isinstance(symfunc, string_types):
-        # Keyword arguments to UndefinedFunction are added as attributes to
-        # the created class.
         symfunc = UndefinedFunction(symfunc, _imp_=staticmethod(implementation), **_extra_kwargs)
     elif not isinstance(symfunc, UndefinedFunction):
         raise ValueError('symfunc should be either a string or'

@@ -1,0 +1,38 @@
+sideword/1  sympy/functions/elementary/hyperbolic.py  37 records  ~1200 tok
+HyperbolicFunction                                        lead   3L
+HyperbolicFunction                                        doc    8L
+sinh                                                      doc    10L
+sinh.fdiff                                                doc    3L
+sinh.inverse                                              doc    3L
+sinh.taylor_term                                          doc    3L
+sinh.as_real_imag                                         doc    3L
+sinh._eval_expand_trig#if:arg.is_Add                      trail  1L
+cosh                                                      doc    10L
+cosh._eval_expand_trig#if:arg.is_Add                      trail  1L
+tanh                                                      doc    10L
+tanh.inverse                                              doc    3L
+tanh.eval#if:arg.is_Number/else/if:arg.is_Add/if:m/if:tanhm is S.ComplexInfinity/else trail  1L
+coth                                                      doc    5L
+coth.inverse                                              doc    3L
+coth.eval#if:arg.is_Number/else/if:arg.is_Add/if:m/if:cothm is S.ComplexInfinity/else trail  1L
+ReciprocalHyperbolicFunction                              doc    1L
+ReciprocalHyperbolicFunction._reciprocal_of               lead   1L
+ReciprocalHyperbolicFunction._call_reciprocal#assign:o    lead   1L
+ReciprocalHyperbolicFunction._calculate_reciprocal#assign:t lead   2L
+ReciprocalHyperbolicFunction._rewrite_reciprocal#assign:t lead   2L
+csch                                                      doc    10L
+csch.fdiff                                                doc    3L
+csch.taylor_term                                          doc    3L
+sech                                                      doc    10L
+InverseHyperbolicFunction                                 lead   3L
+InverseHyperbolicFunction                                 doc    1L
+asinh                                                     doc    10L
+asinh.inverse                                             doc    3L
+acosh                                                     doc    10L
+acosh.inverse                                             doc    3L
+atanh                                                     doc    10L
+atanh.inverse                                             doc    3L
+acoth                                                     doc    5L
+acoth.inverse                                             doc    3L
+asech.inverse                                             doc    3L
+acsch.inverse                                             doc    3L

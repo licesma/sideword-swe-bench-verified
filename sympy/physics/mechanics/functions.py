@@ -27,8 +27,6 @@ __all__ = ['inertia',
            'msubs',
            'find_dynamicsymbols']
 
-# These are functions that we've moved and renamed during extracting the
-# basic vector calculus code from the mechanics packages.
 
 mprint = vprint
 msprint = vsprint
@@ -37,10 +35,6 @@ mlatex = vlatex
 
 
 def mechanics_printing(**kwargs):
-    """
-    Initializes time derivative printing for all SymPy objects in
-    mechanics module.
-    """
 
     init_vprinting(**kwargs)
 
@@ -478,7 +472,6 @@ def msubs(expr, *sub_dicts, **kwargs):
 
 
 def _crawl(expr, func, *args, **kwargs):
-    """Crawl the expression tree, and apply func to every node."""
     val = func(expr, *args, **kwargs)
     if val is not None:
         return val
@@ -487,7 +480,6 @@ def _crawl(expr, func, *args, **kwargs):
 
 
 def _sub_func(expr, sub_dict):
-    """Perform direct matching substitution, ignoring derivatives."""
     if expr in sub_dict:
         return sub_dict[expr]
     elif not expr.args or expr.is_Derivative:
@@ -495,7 +487,6 @@ def _sub_func(expr, sub_dict):
 
 
 def _tan_repl_func(expr):
-    """Replace tan with sin/cos."""
     if isinstance(expr, tan):
         return sin(*expr.args) / cos(*expr.args)
     elif not expr.args or expr.is_Derivative:
@@ -503,34 +494,17 @@ def _tan_repl_func(expr):
 
 
 def _smart_subs(expr, sub_dict):
-    """Performs subs, checking for conditions that may result in `nan` or
-    `oo`, and attempts to simplify them out.
-
-    The expression tree is traversed twice, and the following steps are
-    performed on each expression node:
-    - First traverse:
-        Replace all `tan` with `sin/cos`.
-    - Second traverse:
-        If node is a fraction, check if the denominator evaluates to 0.
-        If so, attempt to simplify it out. Then if node is in sub_dict,
-        sub in the corresponding value."""
     expr = _crawl(expr, _tan_repl_func)
 
     def _recurser(expr, sub_dict):
-        # Decompose the expression into num, den
         num, den = _fraction_decomp(expr)
         if den != 1:
-            # If there is a non trivial denominator, we need to handle it
             denom_subbed = _recurser(den, sub_dict)
             if denom_subbed.evalf() == 0:
-                # If denom is 0 after this, attempt to simplify the bad expr
                 expr = simplify(expr)
             else:
-                # Expression won't result in nan, find numerator
                 num_subbed = _recurser(num, sub_dict)
                 return num_subbed / denom_subbed
-        # We have to crawl the tree manually, because `expr` may have been
-        # modified in the simplify step. First, perform subs as normal:
         val = _sub_func(expr, sub_dict)
         if val is not None:
             return val
@@ -540,7 +514,6 @@ def _smart_subs(expr, sub_dict):
 
 
 def _fraction_decomp(expr):
-    """Return num, den such that expr = num/den"""
     if not isinstance(expr, Mul):
         return expr, 1
     num = []
@@ -558,15 +531,6 @@ def _fraction_decomp(expr):
 
 
 def _f_list_parser(fl, ref_frame):
-    """Parses the provided forcelist composed of items
-    of the form (obj, force).
-    Returns a tuple containing:
-        vel_list: The velocity (ang_vel for Frames, vel for Points) in
-                the provided reference frame.
-        f_list: The forces.
-
-    Used internally in the KanesMethod and LagrangesMethod classes.
-    """
     def flist_iter():
         for pair in fl:
             obj, force = pair

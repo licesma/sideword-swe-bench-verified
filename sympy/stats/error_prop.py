@@ -1,4 +1,3 @@
-"""Tools for arithmetic error propogation."""
 from __future__ import print_function, division
 from itertools import repeat, combinations
 
@@ -85,6 +84,5 @@ def variance_prop(expr, consts=(), include_covar=False):
     elif isinstance(expr, exp):
         var_expr = simplify(var_args[0] * expr**2)
     else:
-        # unknown how to proceed, return variance of whole expr.
         var_expr = Variance(expr)
     return var_expr

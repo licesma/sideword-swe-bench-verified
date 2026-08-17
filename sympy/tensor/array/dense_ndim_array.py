@@ -125,14 +125,10 @@ class DenseNDimArray(NDimArray):
         if new_total_size != self._loop_size:
             raise ValueError("Invalid reshape parameters " + newshape)
 
-        # there is no `.func` as this class does not subtype `Basic`:
         return type(self)(self._array, newshape)
 
 
 class ImmutableDenseNDimArray(DenseNDimArray, ImmutableNDimArray):
-    """
-
-    """
 
     def __new__(cls, iterable=None, shape=None, **kwargs):
         return cls._new(iterable, shape, **kwargs)

@@ -1,0 +1,13 @@
+sideword/1  sympy/printing/preview.py  12 records  ~350 tok
+preview#if:viewer is None/if:output == "png"/else/assign:candidates lead   3L
+preview#try/try/if:os.name == 'nt'                        lead   2L
+preview#try/try/if:os.name == 'nt'/assign:creation_flag   trail  1L
+preview#try/try/if:os.name == 'nt'/else/assign:creation_flag trail  1L
+preview#try/if:output != "dvi"/try~2/if:os.name == 'nt'   lead   2L
+preview#try/if:output != "dvi"/try~2/if:os.name == 'nt'/assign:creation_flag trail  1L
+preview#try/if:output != "dvi"/try~2/if:os.name == 'nt'/else/assign:creation_flag trail  1L
+preview#try/if:viewer == "file"/else/try/if:os.name == 'nt' lead   2L
+preview#try/if:viewer == "file"/else/try/if:os.name == 'nt'/assign:creation_flag trail  1L
+preview#try/if:viewer == "file"/else/try/if:os.name == 'nt'/else/assign:creation_flag trail  1L
+preview#try/finally/try/call:shutil.rmtree/arg:workdir    trail  1L
+preview#try/finally/try/except:OSError/if:e.errno != 2    trail  1L

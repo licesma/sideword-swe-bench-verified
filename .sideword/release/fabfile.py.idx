@@ -1,0 +1,113 @@
+sideword/1  release/fabfile.py  112 records  ~4350 tok
+<module>                                                  doc     33L
+<module>#try~1/assign:env.colorize_errors                 lead    1L
+<module>#try~3/import:fabvenv                             lead    1L
+<module>#try~3/import:fabvenv/item:virtualenv             post    2L
+<module>#assign:env.use_ssh_config                        lead    6L
+full_path_split                                           doc     3L
+full_path_split#assign:rest, tail                         lead    1L
+use_venv                                                  doc     5L
+prepare                                                   doc     8L
+prepare_apt                                               doc     7L
+prepare_apt#call:sudo~3                                   lead    1L
+prepare_apt#call:sudo~5                                   lead    1L
+prepare_apt#call:sudo~6                                   lead    1L
+prepare_apt#call:sudo~7                                   lead    1L
+remove_userspace                                          doc     5L
+checkout_cache                                            doc     7L
+gitrepos                                                  doc     11L
+gitrepos#if:not branch/assign:branch                      lead    1L
+get_sympy_version                                         doc     3L
+get_sympy_short_version                                   doc     4L
+get_sympy_short_version#return/arg:non_rc_parts           trail   1L
+test_sympy                                                doc     3L
+test_tarball                                              doc     4L
+test_tarball#if:release not in {'2', '3'}                 trail   1L
+release                                                   doc     11L
+release#call:local                                        lead    2L
+source_tarball                                            doc     3L
+build_docs                                                doc     3L
+copy_release_files                                        doc     3L
+show_files                                                doc     11L
+show_files#if:file == 'source'                            lead    2L
+show_files#if:file == 'source'/elif:file == 'win'/raise:NotImplementedError lead    1L
+git_whitelist                                             lead~1  3L
+git_whitelist                                             lead~2  2L
+git_whitelist                                             lead~3  1L
+git_whitelist                                             lead~4  1L
+git_whitelist#item:'.gitattributes'                       lead    1L
+git_whitelist#item:'.travis.yml'                          lead    1L
+git_whitelist#item:'CODE_OF_CONDUCT.md'                   lead    1L
+git_whitelist#item:'bin/adapt_paths.py'                   lead    4L
+git_whitelist#item:'examples/advanced/identitysearch_example.ipynb' lead    3L
+git_whitelist#item:'release/.gitignore'                   lead    1L
+git_whitelist#item:'setupegg.py'                          lead    2L
+git_whitelist#item:'tox.ini.sample'                       lead    1L
+tarball_whitelist                                         lead    1L
+tarball_whitelist#item:"PKG-INFO"                         lead    1L
+tarball_whitelist#item:'setup.cfg'                        lead    1L
+compare_tar_against_git                                   doc     3L
+compare_tar_against_git#for:file in tar_output_orig/assign:split_path lead    2L
+compare_tar_against_git#for:file in tar_output_orig/if:split_path[-1]/call:tar_output.add lead    1L
+compare_tar_against_git#assign:fail                       lead    2L
+md5                                                       doc     3L
+md5#assign:out~2                                          lead    2L
+size                                                      doc     3L
+table                                                     doc     5L
+table#assign:tarball_formatter_dict                       lead    1L
+table.tag#decorator:contextmanager                        lead    3L
+get_tarball_name                                          doc     15L
+get_tarball_name#if:file in {'source-orig', 'source'}/elif:file in {'html', 'pdf', 'html-nozip'}/if:file == 'html-nozip'/assign:file lead    2L
+tarball_formatter                                         lead    2L
+get_previous_version_tag                                  doc     3L
+get_previous_version_tag#returns                          post    3L
+get_previous_version_tag#assign:shortversion              lead    6L
+get_previous_version_tag#with:cd("/home/vagrant/repos/sympy")/while:True/if:shortversion in curtag/assign:parents lead    3L
+get_previous_version_tag#with:cd("/home/vagrant/repos/sympy")/while:True/if:shortversion in curtag/assert:len(parents) == 2 lead    3L
+get_previous_version_tag#with:cd("/home/vagrant/repos/sympy")/while:True/if:shortversion in curtag/assign:curcommit trail   1L
+get_authors                                               doc     11L
+get_authors.lastnamekey                                   doc     8L
+get_authors.lastnamekey#param:name                        post    4L
+get_authors.lastnamekey#assign:text                       lead    2L
+get_authors.lastnamekey#return                            lead    1L
+print_authors                                             doc     3L
+check_tag_exists                                          doc     3L
+update_websites#decorator:task                            lead    2L
+update_websites                                           doc     5L
+get_location                                              doc     3L
+update_docs                                               doc     3L
+update_docs#call:local~1                                  lead    1L
+update_docs#assign:current_version                        lead    2L
+update_sympy_org                                          doc     5L
+update_sympy_org#call:local~1                             lead    1L
+update_sympy_org#with:open(os.path.join(website_location, "templates", "index.html"), 'r')/try lead    1L
+update_sympy_org#with:open(os.path.join(website_location, "templates", "index.html"), 'r')/call:lines.insert/arg:news + 2 trail   1L
+update_sympy_org#with:open(os.path.join(website_location, "templates", "index.html"), 'r')/call:lines.insert/arg:r""" <span class="date">{{ datetime(""" + release_year + """, """ + release_month + """, """ + release_day + """) }}</span> {% trans v='""" + version + """' %}Version {{ v }} released{% endtrans %} (<a href="https://github.com/sympy/sympy/wiki/Release-Notes-for-""" + version + """">{% trans %}changes{% endtrans %}</a>)<br/> </p><p>""" lead    1L
+upload#decorator:task                                     lead    2L
+upload                                                    doc     4L
+distutils_check                                           doc     3L
+pypi_register                                             doc     6L
+pypi_upload                                               doc     3L
+test_pypi                                                 doc     4L
+test_pypi#param:release                                   post    1L
+test_pypi#if:release not in {'2', '3'}                    trail   1L
+GitHub_release_text                                       doc     3L
+GitHub_release                                            doc     6L
+GitHub_release#if:not check_tag_exists()                  lead    5L
+GitHub_release#assign:post                                lead    2L
+GitHub_release#for:key in descriptions                    lead    1L
+GitHub_release#for:key in descriptions                    post    1L
+GitHub_check_authentication                               doc     3L
+URLs                                                      doc     3L
+URLs.__init__                                             doc     1L
+query_GitHub                                              doc     6L
+vagrant#decorator:task                                    lead    2L
+vagrant                                                   doc     3L
+vagrant#assign:env.user                                   lead    1L
+vagrant#assign:env.hosts                                  lead    1L
+vagrant#assign:env.key_filename                           lead    1L
+vagrant#assign:env.forward_agent                          lead    1L
+get_vagrant_config                                        doc     4L
+restart_network                                           doc     3L
+uname#decorator:task                                      lead    2L
+uname                                                     doc     3L

@@ -1,0 +1,8 @@
+sideword/1  sympy/integrals/rubi/rubi.py  7 records  ~450 tok
+rubi_object                                               doc   8L
+rubi_object#import:sympy.integrals.rubi.rules.piecewise_linear lead  2L
+rubi_object#import:sympy.integrals.rubi.rules.piecewise_linear/item:piecewise_linear post  1L
+rubi_object#assign:rubi~2                                 lead  1L
+rubi_object#assign:rubi~4/arg:rubi                        post  13L
+rubi_integrate                                            doc   13L
+get_matching_rule_definition                              doc   8L

@@ -10,14 +10,12 @@ from sympy.physics.quantum.represent import represent
 from sympy.physics.quantum.dagger import Dagger
 
 __all__ = [
-    # Public interfaces
     'generate_gate_rules',
     'generate_equivalent_ids',
     'GateIdentity',
     'bfs_identity_search',
     'random_identity_search',
 
-    # "Private" functions
     'is_scalar_sparse_matrix',
     'is_scalar_nonsparse_matrix',
     'is_degenerate',
@@ -29,26 +27,6 @@ scipy = import_module('scipy', __import__kwargs={'fromlist': ['sparse']})
 
 
 def is_scalar_sparse_matrix(circuit, nqubits, identity_only, eps=1e-11):
-    """Checks if a given scipy.sparse matrix is a scalar matrix.
-
-    A scalar matrix is such that B = bI, where B is the scalar
-    matrix, b is some scalar multiple, and I is the identity
-    matrix.  A scalar matrix would have only the element b along
-    it's main diagonal and zeroes elsewhere.
-
-    Parameters
-    ==========
-
-    circuit : Gate tuple
-        Sequence of quantum gates representing a quantum circuit
-    nqubits : int
-        Number of qubits in the circuit
-    identity_only : bool
-        Check for only identity matrices
-    eps : number
-        The tolerance value for zeroing out elements in the matrix.
-        Values in the range [-eps, +eps] will be changed to a zero.
-    """
 
     if not np or not scipy:
         pass
@@ -56,59 +34,34 @@ def is_scalar_sparse_matrix(circuit, nqubits, identity_only, eps=1e-11):
     matrix = represent(Mul(*circuit), nqubits=nqubits,
                        format='scipy.sparse')
 
-    # In some cases, represent returns a 1D scalar value in place
-    # of a multi-dimensional scalar matrix
     if (isinstance(matrix, int)):
         return matrix == 1 if identity_only else True
 
-    # If represent returns a matrix, check if the matrix is diagonal
-    # and if every item along the diagonal is the same
     else:
-        # Due to floating pointing operations, must zero out
-        # elements that are "very" small in the dense matrix
-        # See parameter for default value.
 
-        # Get the ndarray version of the dense matrix
         dense_matrix = matrix.todense().getA()
-        # Since complex values can't be compared, must split
-        # the matrix into real and imaginary components
-        # Find the real values in between -eps and eps
         bool_real = np.logical_and(dense_matrix.real > -eps,
                                    dense_matrix.real < eps)
-        # Find the imaginary values between -eps and eps
         bool_imag = np.logical_and(dense_matrix.imag > -eps,
                                    dense_matrix.imag < eps)
-        # Replaces values between -eps and eps with 0
         corrected_real = np.where(bool_real, 0.0, dense_matrix.real)
         corrected_imag = np.where(bool_imag, 0.0, dense_matrix.imag)
-        # Convert the matrix with real values into imaginary values
         corrected_imag = corrected_imag * np.complex(1j)
-        # Recombine the real and imaginary components
         corrected_dense = corrected_real + corrected_imag
 
-        # Check if it's diagonal
         row_indices = corrected_dense.nonzero()[0]
         col_indices = corrected_dense.nonzero()[1]
-        # Check if the rows indices and columns indices are the same
-        # If they match, then matrix only contains elements along diagonal
         bool_indices = row_indices == col_indices
         is_diagonal = bool_indices.all()
 
         first_element = corrected_dense[0][0]
-        # If the first element is a zero, then can't rescale matrix
-        # and definitely not diagonal
         if (first_element == 0.0 + 0.0j):
             return False
 
-        # The dimensions of the dense matrix should still
-        # be 2^nqubits if there are elements all along the
-        # the main diagonal
         trace_of_corrected = (corrected_dense/first_element).trace()
         expected_trace = pow(2, nqubits)
         has_correct_trace = trace_of_corrected == expected_trace
 
-        # If only looking for identity matrices
-        # first element must be a 1
         real_is_one = abs(first_element.real - 1.0) < eps
         imag_is_zero = abs(first_element.imag) < eps
         is_one = real_is_one and imag_is_zero
@@ -117,36 +70,14 @@ def is_scalar_sparse_matrix(circuit, nqubits, identity_only, eps=1e-11):
 
 
 def is_scalar_nonsparse_matrix(circuit, nqubits, identity_only):
-    """Checks if a given circuit, in matrix form, is equivalent to
-    a scalar value.
-
-    Parameters
-    ==========
-
-    circuit : Gate tuple
-        Sequence of quantum gates representing a quantum circuit
-    nqubits : int
-        Number of qubits in the circuit
-    identity_only : bool
-        Check for only identity matrices
-
-    Note: Used in situations when is_scalar_sparse_matrix has bugs
-    """
 
     matrix = represent(Mul(*circuit), nqubits=nqubits)
 
-    # In some cases, represent returns a 1D scalar value in place
-    # of a multi-dimensional scalar matrix
     if (isinstance(matrix, Number)):
         return matrix == 1 if identity_only else True
 
-    # If represent returns a matrix, check if the matrix is diagonal
-    # and if every item along the diagonal is the same
     else:
-        # Added up the diagonal elements
         matrix_trace = matrix.trace()
-        # Divide the trace by the first element in the matrix
-        # if matrix is not required to be the identity matrix
         adjusted_matrix_trace = (matrix_trace/matrix[0]
                                  if not identity_only
                                  else matrix_trace)
@@ -155,8 +86,6 @@ def is_scalar_nonsparse_matrix(circuit, nqubits, identity_only):
 
         has_correct_trace = adjusted_matrix_trace == pow(2, nqubits)
 
-        # The matrix is scalar if it's diagonal and the adjusted trace
-        # value is equal to 2^nqubits
         return bool(
             matrix.is_diagonal() and has_correct_trace and is_identity)
 
@@ -214,11 +143,8 @@ def ll_op(left, right):
             (Dagger(ll_gate), ll_gate), _get_min_qubits(ll_gate), True)
 
     if (len(left) > 0 and ll_gate_is_unitary):
-        # Get the new left side w/o the leftmost gate
         new_left = left[1:len(left)]
-        # Add the leftmost gate to the left position on the right side
         new_right = (Dagger(ll_gate),) + right
-        # Return the new gate rule
         return (new_left, new_right)
 
     return None
@@ -265,11 +191,8 @@ def lr_op(left, right):
             (Dagger(lr_gate), lr_gate), _get_min_qubits(lr_gate), True)
 
     if (len(left) > 0 and lr_gate_is_unitary):
-        # Get the new left side w/o the rightmost gate
         new_left = left[0:len(left) - 1]
-        # Add the rightmost gate to the right position on the right side
         new_right = right + (Dagger(lr_gate),)
-        # Return the new gate rule
         return (new_left, new_right)
 
     return None
@@ -316,11 +239,8 @@ def rl_op(left, right):
             (Dagger(rl_gate), rl_gate), _get_min_qubits(rl_gate), True)
 
     if (len(right) > 0 and rl_gate_is_unitary):
-        # Get the new right side w/o the leftmost gate
         new_right = right[1:len(right)]
-        # Add the leftmost gate to the left position on the left side
         new_left = (Dagger(rl_gate),) + left
-        # Return the new gate rule
         return (new_left, new_right)
 
     return None
@@ -367,11 +287,8 @@ def rr_op(left, right):
             (Dagger(rr_gate), rr_gate), _get_min_qubits(rr_gate), True)
 
     if (len(right) > 0 and rr_gate_is_unitary):
-        # Get the new right side w/o the rightmost gate
         new_right = right[0:len(right) - 1]
-        # Add the rightmost gate to the right position on the right side
         new_left = left + (Dagger(rr_gate),)
-        # Return the new gate rule
         return (new_left, new_right)
 
     return None
@@ -468,17 +385,8 @@ def generate_gate_rules(gate_seq, return_as_muls=False):
     elif isinstance(gate_seq, Mul):
         gate_seq = gate_seq.args
 
-    # Each item in queue is a 3-tuple:
-    #     i)   first item is the left side of an equality
-    #    ii)   second item is the right side of an equality
-    #   iii)   third item is the number of operations performed
-    # The argument, gate_seq, will start on the left side, and
-    # the right side will be empty, implying the presence of an
-    # identity.
     queue = deque()
-    # A set of gate rules
     rules = set()
-    # Maximum number of operations to perform
     max_ops = len(gate_seq)
 
     def process_new_rule(new_rule, ops):
@@ -487,7 +395,6 @@ def generate_gate_rules(gate_seq, return_as_muls=False):
 
             if new_rule not in rules and (new_right, new_left) not in rules:
                 rules.add(new_rule)
-            # If haven't reached the max limit on operations
             if ops + 1 < max_ops:
                 queue.append(new_rule + (ops + 1,))
 
@@ -497,21 +404,16 @@ def generate_gate_rules(gate_seq, return_as_muls=False):
     while len(queue) > 0:
         left, right, ops = queue.popleft()
 
-        # Do a LL
         new_rule = ll_op(left, right)
         process_new_rule(new_rule, ops)
-        # Do a LR
         new_rule = lr_op(left, right)
         process_new_rule(new_rule, ops)
-        # Do a RL
         new_rule = rl_op(left, right)
         process_new_rule(new_rule, ops)
-        # Do a RR
         new_rule = rr_op(left, right)
         process_new_rule(new_rule, ops)
 
     if return_as_muls:
-        # Convert each rule as tuples into a rule as muls
         mul_rules = set()
         for rule in rules:
             left, right = rule
@@ -580,10 +482,7 @@ def generate_equivalent_ids(gate_seq, return_as_muls=False):
     elif isinstance(gate_seq, Mul):
         gate_seq = gate_seq.args
 
-    # Filter through the gate rules and keep the rules
-    # with an empty tuple either on the left or right side
 
-    # A set of equivalent gate identities
     eq_ids = set()
 
     gate_rules = generate_gate_rules(gate_seq)
@@ -633,7 +532,6 @@ class GateIdentity(Basic):
     """
 
     def __new__(cls, *args):
-        # args should be a tuple - a variable length argument list
         obj = Basic.__new__(cls, *args)
         obj._circuit = Mul(*args)
         obj._rules = generate_gate_rules(args)
@@ -658,7 +556,6 @@ class GateIdentity(Basic):
         return self.args
 
     def __str__(self):
-        """Returns the string of gates in a tuple."""
         return str(self.circuit)
 
 
@@ -693,8 +590,6 @@ def is_degenerate(identity_set, gate_identity):
     False
     """
 
-    # For now, just iteratively go through the set and check if the current
-    # gate_identity is a permutation of an identity in the set
     for an_id in identity_set:
         if (gate_identity in an_id.equivalent_ids):
             return True
@@ -740,12 +635,10 @@ def is_reducible(circuit, nqubits, begin, end):
     """
 
     current_circuit = ()
-    # Start from the gate at "end" and go down to almost the gate at "begin"
     for ndx in reversed(range(begin, end)):
         next_gate = circuit[ndx]
         current_circuit = (next_gate,) + current_circuit
 
-        # If a circuit as a matrix is equivalent to a scalar value
         if (is_scalar_matrix(current_circuit, nqubits, False)):
             return True
 
@@ -799,25 +692,19 @@ def bfs_identity_search(gate_list, nqubits, max_depth=None,
 
     id_only = identity_only
 
-    # Start with an empty sequence (implicitly contains an IdentityGate)
     queue = deque([()])
 
-    # Create an empty set of gate identities
     ids = set()
 
-    # Begin searching for gate identities in given space.
     while (len(queue) > 0):
         current_circuit = queue.popleft()
 
         for next_gate in gate_list:
             new_circuit = current_circuit + (next_gate,)
 
-            # Determines if a (strict) subcircuit is a scalar matrix
             circuit_reducible = is_reducible(new_circuit, nqubits,
                                              1, len(new_circuit))
 
-            # In many cases when the matrix is a scalar value,
-            # the evaluated matrix will actually be an integer
             if (is_scalar_matrix(new_circuit, nqubits, id_only) and
                 not is_degenerate(ids, new_circuit) and
                     not circuit_reducible):
@@ -831,12 +718,6 @@ def bfs_identity_search(gate_list, nqubits, max_depth=None,
 
 
 def random_identity_search(gate_list, numgates, nqubits):
-    """Randomly selects numgates from gate_list and checks if it is
-    a gate identity.
-
-    If the circuit is a gate identity, the circuit is returned;
-    Otherwise, None is returned.
-    """
 
     gate_size = len(gate_list)
     circuit = ()

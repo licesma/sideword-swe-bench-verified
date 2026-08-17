@@ -597,7 +597,6 @@ def miscellaneous_trig(rubi):
         d = FreeFactors(cot(v), x)
         return Dist(-d/Coefficient(v, x, S(1)), Subst(Int(SubstFor(1/(d**S(2)*x**S(2) + S(1)), cot(v)/d, u, x), x), x, cot(v)/d), x)
     rule135 = ReplacementRule(pattern135, lambda u, x : With135(u, x))
-    #rubi.add(rule135)
 
     pattern136 = Pattern(Integral(u_, x_), CustomConstraint(lambda x, u, d, v: Not(FalseQ(v)) and TryPureTanSubst(ActivateTrig(u), x) and FunctionOfQ(NonfreeFactors(tan(v), x), u, x, True)))
     def With136(u, x):
@@ -607,7 +606,6 @@ def miscellaneous_trig(rubi):
 
         return Dist(d/Coefficient(v, x, S(1)), Subst(Int(SubstFor(1/(d**S(2)*x**S(2) + S(1)), tan(v)/d, u, x), x), x, tan(v)/d), x)
     rule136 = ReplacementRule(pattern136, lambda u, x : With136(u, x))
-    #rubi.add(rule136)
 
     pattern137 = Pattern(Integral(F_**(x_*WC('b', S(1)) + WC('a', S(0)))*G_**(x_*WC('d', S(1)) + WC('c', S(0))), x_), CustomConstraint(lambda a, x: FreeQ(a, x)), CustomConstraint(lambda b, x: FreeQ(b, x)), CustomConstraint(lambda c, x: FreeQ(c, x)), CustomConstraint(lambda d, x: FreeQ(d, x)), CustomConstraint(lambda F: SameQ(F, cos) | SameQ(F, sin)), CustomConstraint(lambda G: SameQ(G, cos) | SameQ(G, sin)), CustomConstraint(lambda q, p: PositiveIntegerQ(p, q)))
     rule137 = ReplacementRule(pattern137, lambda G, q, F, a, d, p, b, x, c : Int(ExpandTrigReduce(ActivateTrig(F(a + b*x)**p*G(c + d*x)**q), x), x))
@@ -707,7 +705,6 @@ def miscellaneous_trig(rubi):
         d = FreeFactors(sin(v), x)
         return Dist(d/Coefficient(v, x, S(1)), Subst(Int(SubstFor(S(1), sin(v)/d, u/cos(v), x), x), x, sin(v)/d), x)
     rule151 = ReplacementRule(pattern151, lambda u, x : With151(u, x))
-    #rubi.add(rule151)
 
     pattern152 = Pattern(Integral(u_, x_), CustomConstraint(lambda x, u, d, v: Not(FalseQ(v)) & FunctionOfQ(NonfreeFactors(cos(v), x), u/sin(v), x)))
     def With152(u, x):
@@ -715,7 +712,6 @@ def miscellaneous_trig(rubi):
         d = FreeFactors(cos(v), x)
         return Dist(-d/Coefficient(v, x, S(1)), Subst(Int(SubstFor(S(1), cos(v)/d, u/sin(v), x), x), x, cos(v)/d), x)
     rule152 = ReplacementRule(pattern152, lambda u, x : With152(u, x))
-    #rubi.add(rule152)
 
     pattern153 = Pattern(Integral((WC('a', S(0)) + WC('b', S(1))*cos(x_*WC('e', S(1)) + WC('d', S(0)))**S(2) + WC('c', S(1))*sin(x_*WC('e', S(1)) + WC('d', S(0)))**S(2))**WC('p', S(1))*WC('u', S(1)), x_), CustomConstraint(lambda a, x: FreeQ(a, x)), CustomConstraint(lambda b, x: FreeQ(b, x)), CustomConstraint(lambda c, x: FreeQ(c, x)), CustomConstraint(lambda d, x: FreeQ(d, x)), CustomConstraint(lambda e, x: FreeQ(e, x)), CustomConstraint(lambda p, x: FreeQ(p, x)), CustomConstraint(lambda b, c: ZeroQ(b - c)))
     rule153 = ReplacementRule(pattern153, lambda u, a, d, x, p, b, e, c : (a + c)**p*Int(ActivateTrig(u), x))
@@ -777,7 +773,6 @@ def miscellaneous_trig(rubi):
         d = FreeFactors(tan(v), x)
         return Dist(d/Coefficient(v, x, S(1)), Subst(Int(SubstFor(1/(d**S(2)*x**S(2) + S(1)), tan(v)/d, u, x), x), x, tan(v)/d), x)
     rule162 = ReplacementRule(pattern162, lambda u, x : With162(u, x))
-    #rubi.add(rule162)
 
     pattern163 = Pattern(Integral((WC('a', S(1))*tan(x_*WC('d', S(1)) + WC('c', S(0)))**WC('n', S(1)) + WC('b', S(1))*sec(x_*WC('d', S(1)) + WC('c', S(0)))**WC('n', S(1)))**p_*WC('u', S(1)), x_), CustomConstraint(lambda a, x: FreeQ(a, x)), CustomConstraint(lambda b, x: FreeQ(b, x)), CustomConstraint(lambda c, x: FreeQ(c, x)), CustomConstraint(lambda d, x: FreeQ(d, x)), CustomConstraint(lambda n, p: IntegersQ(n, p)))
     rule163 = ReplacementRule(pattern163, lambda u, a, d, n, p, b, x, c : Int((a*sin(c + d*x)**n + b)**p*ActivateTrig(u)*sec(c + d*x)**(n*p), x))

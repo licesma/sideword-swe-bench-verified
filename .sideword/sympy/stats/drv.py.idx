@@ -1,0 +1,13 @@
+sideword/1  sympy/stats/drv.py  12 records  ~350 tok
+SingleDiscreteDistribution                              doc   9L
+SingleDiscreteDistribution.sample                       doc   1L
+SingleDiscreteDistribution._inverse_cdf_expression      doc   4L
+SingleDiscreteDistribution._inverse_cdf_expression#try  lead  1L
+SingleDiscreteDistribution.compute_cdf                  doc   4L
+SingleDiscreteDistribution.compute_cdf#assign:pdf       lead  1L
+SingleDiscreteDistribution.compute_cdf#assign:cdf~2     lead  1L
+SingleDiscreteDistribution.cdf                          doc   1L
+SingleDiscreteDistribution.expectation                  doc   1L
+SingleDiscreteDistribution.expectation#if:evaluate      lead  1L
+SingleDiscretePSpace                                    doc   1L
+SingleDiscretePSpace.sample                             doc   5L

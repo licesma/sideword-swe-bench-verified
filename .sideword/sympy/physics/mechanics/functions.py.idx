@@ -1,0 +1,14 @@
+sideword/1  sympy/physics/mechanics/functions.py  13 records  ~530 tok
+mprint                                                    lead  2L
+mechanics_printing                                        doc   4L
+_crawl                                                    doc   1L
+_sub_func                                                 doc   1L
+_tan_repl_func                                            doc   1L
+_smart_subs                                               doc   11L
+_smart_subs._recurser#assign:num, den                     lead  1L
+_smart_subs._recurser#if:den != 1/assign:denom_subbed     lead  1L
+_smart_subs._recurser#if:den != 1/if:denom_subbed.evalf() == 0/assign:expr lead  1L
+_smart_subs._recurser#if:den != 1/if:denom_subbed.evalf() == 0/else/assign:num_subbed lead  1L
+_smart_subs._recurser#assign:val                          lead  2L
+_fraction_decomp                                          doc   1L
+_f_list_parser                                            doc   9L

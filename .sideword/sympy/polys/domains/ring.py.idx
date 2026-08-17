@@ -1,0 +1,12 @@
+sideword/1  sympy/polys/domains/ring.py  11 records  ~180 tok
+<module>       doc  1L
+Ring           doc  1L
+Ring.get_ring  doc  1L
+Ring.exquo     doc  1L
+Ring.quo       doc  1L
+Ring.rem       doc  1L
+Ring.div       doc  1L
+Ring.invert    doc  1L
+Ring.revert    doc  1L
+Ring.numer     doc  1L
+Ring.denom     doc  1L

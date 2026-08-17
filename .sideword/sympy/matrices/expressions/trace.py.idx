@@ -1,0 +1,2 @@
+sideword/1  sympy/matrices/expressions/trace.py  1 record  ~35 tok
+Trace.doit#if:kwargs.get('deep', True)/else/if:isinstance(self.arg, MatrixBase) lead  1L

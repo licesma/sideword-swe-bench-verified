@@ -1,0 +1,7 @@
+sideword/1  sympy/assumptions/assume.py  6 records  ~200 tok
+AssumptionsContext.add                                    doc    1L
+AppliedPredicate.is_Atom                                  trail  1L
+Predicate.eval                                            doc    5L
+Predicate.eval#for:handler in self.handlers/for:subclass in mro/if:res is None lead   2L
+Predicate.eval#for:handler in self.handlers/for:subclass in mro/if:_res is None/elif:res is None/assign:res lead   1L
+Predicate.eval#for:handler in self.handlers/for:subclass in mro/if:_res is None/else/if:_res != res lead   1L

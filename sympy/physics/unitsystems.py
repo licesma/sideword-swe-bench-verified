@@ -1,8 +1,4 @@
-"""
-Deprecated: use ``sympy.physics.units``
-"""
 
-# DEPRECATED: use `units`
 from sympy.utilities.exceptions import SymPyDeprecationWarning
 
 exec("from sympy.physics.units import *")

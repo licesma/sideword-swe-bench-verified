@@ -1,0 +1,89 @@
+sideword/1  sympy/sets/sets.py  88 records  ~3200 tok
+Set                                                       doc     10L
+Set._infimum_key                                          doc     3L
+Set.intersection                                          doc     3L
+Set._intersect                                            doc     11L
+Set.isdisjoint                                            doc     3L
+Set._union                                                doc     11L
+Set._complement#if:isinstance(other, ProductSet)          lead    1L
+Set._complement#param:self                                post    5L
+Set._complement#if:isinstance(other, ProductSet)/assign:switch_sets lead    3L
+Set._complement#if:isinstance(other, ProductSet)/return   lead    1L
+Set.issubset                                              doc     3L
+Set.issuperset                                            doc     3L
+Set.is_open#return                                        lead    1L
+ProductSet._contains#try/except:TypeError                 trail   1L
+ProductSet._intersect                                     doc     5L
+ProductSet.__iter__                                       doc     5L
+Interval.__new__#if:not all(i.is_real is not False or i in inftys for i in (start, end)) lead    1L
+Interval.__new__#if:(end < start) == True                 lead    1L
+Interval.__new__#if:start == S.NegativeInfinity           lead    1L
+Interval.open                                             doc     1L
+Interval.Lopen                                            doc     1L
+Interval.Ropen                                            doc     1L
+Interval._intersect                                       doc     5L
+Interval._intersect#if:not other.is_Interval              lead    1L
+Interval._intersect#assign:infty                          lead    1L
+Interval._intersect#if:not self._is_comparable(other)     lead    1L
+Interval._intersect#if:self.start <= other.end and other.start <= self.end/if:self.start < other.start lead    1L
+Interval._union                                           doc     5L
+Interval._union#if:other.is_Interval and self._is_comparable(other)/assign:end lead    1L
+Interval._union#assign:open_left_in_other_and_finite      lead    3L
+Interval._union#if:open_left_in_other_and_finite or open_right_in_other_and_finite/assign:open_left lead    1L
+Interval._eval_imageset#import:sympy.calculus.singularities/item:singularities post    2L
+Interval._eval_imageset#if:expr.is_Piecewise/for:(p_expr, p_cond) in expr.args/assign:domain_set lead    1L
+Interval._eval_imageset#if:len(sing) == 0/if:_start <= _end/if:start == _start and start not in solns lead    3L
+Interval.is_left_unbounded                                doc     1L
+Interval.is_right_unbounded                               doc     1L
+Interval.as_relational                                    doc     1L
+Union.__new__#assign:args~1                               lead    1L
+Union.__new__.flatten#if:iterable(arg)                    trail   1L
+Union.__new__#if:len(args) == 0                           lead    1L
+Union.__new__#if:evaluate                                 lead    1L
+Union.reduce                                              doc     9L
+Union.reduce#assign:finite_sets                           lead    2L
+Union.reduce#assign:args                                  lead    2L
+Union.reduce#while:new_args/for:s in args/for:t in args - set((s,))/if:new_set is not None lead    2L
+Union._complement#return                                  lead    1L
+Union._inf#import:sympy.functions.elementary.miscellaneous lead    2L
+Union._sup#import:sympy.functions.elementary.miscellaneous lead    2L
+Union._measure#param:self                                 post    3L
+Union._measure#assign:sets                                lead~1  4L
+Union._measure#assign:sets                                lead~2  2L
+Union._measure#while:sets/assign:measure                  lead    1L
+Union._measure#while:sets/assign:sets~1                   lead    2L
+Union._measure#while:sets/assign:sets~2                   lead    1L
+Union._measure#while:sets/assign:sos_list                 lead    1L
+Union._measure#while:sets/assign:parity                   lead    1L
+Union._boundary.boundary_of_set                           doc     1L
+Union.as_relational                                       doc     1L
+Union.__iter__.roundrobin                                 lead    2L
+Union.__iter__.roundrobin                                 doc     1L
+Union.__iter__.roundrobin#assign:pending                  lead    1L
+Intersection.__new__#assign:args~1                        lead    1L
+Intersection.__new__.flatten#if:iterable(arg)             trail   1L
+Intersection.__new__#if:'Partition' not in [type(a).__name__ for a in args] lead    1L
+Intersection.__new__#if:evaluate                          lead    1L
+Intersection._handle_finite_sets#for:x in s/if:c/else/pass trail   1L
+Intersection._handle_finite_sets#if:unk/while:fs_args/if:all(i == j for i, j in zip_longest( symbolic_s_list, (x for x in v if x.has(Symbol))))/for:x in non_symbolic_s lead    4L
+Intersection._handle_finite_sets#if:unk/while:fs_args/if:all(i == j for i, j in zip_longest( symbolic_s_list, (x for x in v if x.has(Symbol))))/else/assign:contained lead    3L
+Intersection._handle_finite_sets#if:unk/while:fs_args/if:all(i == j for i, j in zip_longest( symbolic_s_list, (x for x in v if x.has(Symbol))))/else/if:contained != symbolic_s_list/else/pass trail   1L
+Intersection._handle_finite_sets#if:unk/if:not other_sets/return trail   1L
+Intersection.reduce                                       doc     9L
+Intersection.reduce#if:any(s.is_EmptySet for s in args)   lead    2L
+Intersection.reduce#assign:rv                             lead    1L
+Intersection.reduce#for:s in args~1                       lead    1L
+Intersection.reduce#assign:args                           lead~1  2L
+Intersection.reduce#assign:args                           lead~2  2L
+Intersection.reduce#while:new_args/for:s in args/for:t in args - set((s,))/if:new_set is not None lead    2L
+Intersection.as_relational                                doc     1L
+Complement.reduce                                         doc     4L
+FiniteSet._intersect                                      doc     5L
+FiniteSet._complement#if:isinstance(other, Interval)/if:other == S.Reals and nums != []/assign:syms post    1L
+FiniteSet._complement#if:isinstance(other, Interval)/if:other == S.Reals and nums != []/assign:intervals~1 trail   1L
+FiniteSet._complement#if:isinstance(other, Interval)/if:other == S.Reals and nums != []/for:a, b in zip(nums[:-1], nums[1:])/call:intervals.append/arg:Interval(a, b, True, True)/arg:a trail   1L
+FiniteSet._union                                          doc     5L
+FiniteSet._union#if:any(sympify(other.contains(x)) is S.true for x in self) lead    1L
+FiniteSet._contains#for:e in self._elements/assign:t      lead    2L
+FiniteSet.as_relational                                   doc     1L
+imageset#if:len(args) == 3/elif:len(args) == 2/if:isinstance(f, Lambda)/elif:isinstance(f, FunctionClass) or func_name(f) == '<lambda>' lead    1L

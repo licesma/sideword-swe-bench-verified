@@ -1,0 +1,8 @@
+sideword/1  doc/generate_logos.py  7 records  ~220 tok
+<module>                                        doc   7L
+svg_sizes                                       lead  1L
+versions                                        lead  1L
+convert_to_ico#call:convert_to_png              lead  2L
+convert_to_ico#for:ver in svgs/assign:pngs      lead  1L
+convert_to_ico#for:ver in svgs/assign:fn_out~1  lead  1L
+searchElementById                               doc   5L

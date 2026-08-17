@@ -1,4 +1,3 @@
-"""Algorithms for computing symbolic roots of polynomials. """
 
 from __future__ import print_function, division
 
@@ -33,7 +32,6 @@ from sympy.core.compatibility import reduce, range
 
 
 def roots_linear(f):
-    """Returns a list of roots of a linear polynomial."""
     r = -f.nth(0)/f.nth(1)
     dom = f.get_domain()
 
@@ -47,20 +45,11 @@ def roots_linear(f):
 
 
 def roots_quadratic(f):
-    """Returns a list of roots of a quadratic polynomial. If the domain is ZZ
-    then the roots will be sorted with negatives coming before positives.
-    The ordering will be the same for any numerical coefficients as long as
-    the assumptions tested are correct, otherwise the ordering will not be
-    sorted (but will be canonical).
-    """
 
     a, b, c = f.all_coeffs()
     dom = f.get_domain()
 
     def _sqrt(d):
-        # remove squares from square root since both will be represented
-        # in the results; a similar thing is happening in roots() but
-        # must be duplicated here because not all quadratics are binomials
         co = []
         other = []
         for di in Mul.make_args(d):
@@ -116,13 +105,6 @@ def roots_quadratic(f):
 
 
 def roots_cubic(f, trig=False):
-    """Returns a list of roots of a cubic polynomial.
-
-    References
-    ==========
-    [1] https://en.wikipedia.org/wiki/Cubic_function, General formula for roots,
-    (accessed November 17, 2014).
-    """
     if trig:
         a, b, c, d = f.all_coeffs()
         p = (3*a*c - b**2)/3/a**2
@@ -226,7 +208,6 @@ def _roots_quartic_euler(p, q, r, a):
     >>> _roots_quartic_euler(p, q, r, S(0))[0]
     -sqrt(32*sqrt(5)/125 + 16/5) + 4*sqrt(5)/5
     """
-    # solve the resolvent equation
     x = Symbol('x')
     eq = 64*x**3 + 32*p*x**2 + (4*p**2 - 16*r)*x - q**2
     xsols = list(roots(Poly(eq, x), cubics=False).keys())
@@ -322,11 +303,9 @@ def roots_quartic(f):
             y = [S.Zero] + roots([1, 0, e, f], multiple=True)
             return [tmp - aon4 for tmp in y]
         else:
-            # Descartes-Euler method, see [7]
             sols = _roots_quartic_euler(e, f, g, aon4)
             if sols:
                 return sols
-            # Ferrari method, see [1, 2]
             a2 = a**2
             e = b - 3*a2/8
             f = c + a*(a2/8 - b/2)
@@ -346,31 +325,22 @@ def roots_quartic(f):
                         ans.append((s*w - t*root)/2 - aon4)
                 return ans
 
-            # p == 0 case
             y1 = -5*e/6 - q**TH
             if p.is_zero:
                 return _ans(y1)
 
-            # if p != 0 then u below is not 0
             root = sqrt(q**2/4 + p**3/27)
-            r = -q/2 + root  # or -q/2 - root
-            u = r**TH  # primary root of solve(x**3 - r, x)
+            r = -q/2 + root
+            u = r**TH
             y2 = -5*e/6 + u - p/u/3
             if fuzzy_not(p.is_zero):
                 return _ans(y2)
 
-            # sort it out once they know the values of the coefficients
             return [Piecewise((a1, Eq(p, 0)), (a2, True))
                 for a1, a2 in zip(_ans(y1), _ans(y2))]
 
 
 def roots_binomial(f):
-    """Returns a list of roots of a binomial polynomial. If the domain is ZZ
-    then the roots will be sorted with negatives coming before positives.
-    The ordering will be the same for any numerical coefficients as long as
-    the assumptions tested are correct, otherwise the ordering will not be
-    sorted (but will be canonical).
-    """
     n = f.degree()
 
     a, b = f.nth(n), f.nth(0)
@@ -380,10 +350,6 @@ def roots_binomial(f):
     if alpha.is_number:
         alpha = alpha.expand(complex=True)
 
-    # define some parameters that will allow us to order the roots.
-    # If the domain is ZZ this is guaranteed to return roots sorted
-    # with reals before non-real roots and non-real sorted according
-    # to real part and imaginary part, e.g. -1, 1, -1 + I, 2 - I
     neg = base.is_negative
     even = n % 2 == 0
     if neg:
@@ -392,8 +358,6 @@ def roots_binomial(f):
         else:
             big = False
 
-    # get the indices in the right order so the computed
-    # roots will be sorted when the domain is ZZ
     ks = []
     imax = n//2
     if even:
@@ -413,7 +377,6 @@ def roots_binomial(f):
                 pair = ks[i: i + 2]
                 pair = list(reversed(pair))
 
-    # compute the roots
     roots, d = [], 2*I*pi/n
     for k in ks:
         zeta = exp(k*d).expand(complex=True)
@@ -468,7 +431,6 @@ def _inv_totient_estimate(m):
 
 
 def roots_cyclotomic(f, factor=False):
-    """Compute roots of cyclotomic polynomials. """
     L, U = _inv_totient_estimate(f.degree())
 
     for n in range(L, U + 1):
@@ -482,8 +444,6 @@ def roots_cyclotomic(f, factor=False):
     roots = []
 
     if not factor:
-        # get the indices in the right order so the computed
-        # roots will be sorted
         h = n//2
         ks = [i for i in range(1, n + 1) if igcd(i, n) == 1]
         ks.sort(key=lambda x: (x, -1) if x <= h else (abs(x - n), 1))
@@ -500,13 +460,9 @@ def roots_cyclotomic(f, factor=False):
 
 
 def roots_quintic(f):
-    """
-    Calulate exact roots of a solvable quintic
-    """
     result = []
     coeff_5, coeff_4, p, q, r, s = f.all_coeffs()
 
-    # Eqn must be of the form x^5 + px^3 + qx^2 + rx + s
     if coeff_4:
         return result
 
@@ -517,23 +473,19 @@ def roots_quintic(f):
         f = Poly(f/coeff_5)
     quintic = PolyQuintic(f)
 
-    # Eqn standardized. Algo for solving starts here
     if not f.is_irreducible:
         return result
 
     f20 = quintic.f20
-    # Check if f20 has linear factors over domain Z
     if f20.is_irreducible:
         return result
 
-    # Now, we know that f is solvable
     for _factor in f20.factor_list()[1]:
         if _factor[0].is_linear:
             theta = _factor[0].root(0)
             break
     d = discriminant(f)
     delta = sqrt(d)
-    # zeta = a fifth root of unity
     zeta1, zeta2, zeta3, zeta4 = quintic.zeta
     T = quintic.T(theta, d)
     tol = S(1e-10)
@@ -555,11 +507,9 @@ def roots_quintic(f):
 
     order = quintic.order(theta, d)
     test = (order*delta.n()) - ( (l1.n() - l4.n())*(l2.n() - l3.n()) )
-    # Comparing floats
     if not comp(test, 0, tol):
         l2, l3 = l3, l2
 
-    # Now we have correct order of l's
     R1 = l0 + l1*zeta1 + l2*zeta2 + l3*zeta3 + l4*zeta4
     R2 = l0 + l3*zeta1 + l1*zeta2 + l4*zeta3 + l2*zeta4
     R3 = l0 + l2*zeta1 + l4*zeta2 + l1*zeta3 + l3*zeta4
@@ -569,14 +519,11 @@ def roots_quintic(f):
     Res_n = [None, [None]*5, [None]*5, [None]*5, [None]*5]
     sol = Symbol('sol')
 
-    # Simplifying improves performace a lot for exact expressions
     R1 = _quintic_simplify(R1)
     R2 = _quintic_simplify(R2)
     R3 = _quintic_simplify(R3)
     R4 = _quintic_simplify(R4)
 
-    # Solve imported here. Causing problems if imported as 'solve'
-    # and hence the changed name
     from sympy.solvers.solvers import solve as _solve
     a, b = symbols('a b', cls=Dummy)
     _sol = _solve( sol**5 - a - I*b, sol)
@@ -608,22 +555,16 @@ def roots_quintic(f):
     u, v = quintic.uv(theta, d)
     sqrt5 = math.sqrt(5)
 
-    # Now we have various Res values. Each will be a list of five
-    # values. We have to pick one r value from those five for each Res
     u, v = quintic.uv(theta, d)
     testplus = (u + v*delta*sqrt(5)).n()
     testminus = (u - v*delta*sqrt(5)).n()
 
-    # Evaluated numbers suffixed with _n
-    # We will use evaluated numbers for calculation. Much faster.
     r4_n = r4.n()
     r2 = r3 = None
 
     for i in range(5):
         r2temp_n = Res_n[2][i]
         for j in range(5):
-            # Again storing away the exact number and using
-            # evaluated numbers in computations
             r3temp_n = Res_n[3][j]
             if (comp((r1_n*r2temp_n**2 + r4_n*r3temp_n**2 - testplus).n(), 0, tol) and
                 comp((r3temp_n*r1_n**2 + r2temp_n*r4_n**2 - testminus).n(), 0, tol)):
@@ -633,7 +574,6 @@ def roots_quintic(f):
         if r2:
             break
 
-    # Now, we have r's so we can get roots
     x1 = (r1 + r2 + r3 + r4)/5
     x2 = (r1*zeta4 + r2*zeta3 + r3*zeta2 + r4*zeta1)/5
     x3 = (r1*zeta3 + r2*zeta1 + r3*zeta4 + r4*zeta2)/5
@@ -641,14 +581,11 @@ def roots_quintic(f):
     x5 = (r1*zeta1 + r2*zeta2 + r3*zeta3 + r4*zeta4)/5
     result = [x1, x2, x3, x4, x5]
 
-    # Now check if solutions are distinct
 
     saw = set()
     for r in result:
         r = r.n(2)
         if r in saw:
-            # Roots were identical. Abort, return []
-            # and fall back to usual solve
             return []
         saw.add(r)
     return result
@@ -718,7 +655,6 @@ def _integer_basis(poly):
 
 
 def preprocess_roots(poly):
-    """Try to get rid of symbolic coefficients from ``poly``. """
     coeff = S.One
 
     try:
@@ -729,7 +665,6 @@ def preprocess_roots(poly):
     poly = poly.primitive()[1]
     poly = poly.retract()
 
-    # TODO: This is fragile. Figure out how to make this independent of construct_domain().
     if poly.get_domain().is_Poly and all(c.is_term for c in poly.rep.coeffs()):
         poly = poly.inject()
 
@@ -876,7 +811,6 @@ def roots(f, *gens, **flags):
         try:
             f = Poly(f, *gens, **flags)
             if f.length == 2 and f.degree() != 1:
-                # check for foo**n factors in the constant
                 n = f.degree()
                 npow_bases = []
                 expr = f.as_expr()
@@ -912,7 +846,6 @@ def roots(f, *gens, **flags):
             result[root] = k
 
     def _try_decompose(f):
-        """Find roots using functional decomposition. """
         factors, roots = f.decompose(), []
 
         for root in _try_heuristics(factors[0]):
@@ -930,7 +863,6 @@ def roots(f, *gens, **flags):
         return roots
 
     def _try_heuristics(f):
-        """Find roots using formulas and some tricks. """
         if f.is_ground:
             return []
         if f.is_monomial:

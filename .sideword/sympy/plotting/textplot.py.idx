@@ -1,0 +1,6 @@
+sideword/1  sympy/plotting/textplot.py  5 records  ~130 tok
+textplot                                              doc   10L
+textplot#assign:y                                     lead  1L
+textplot#assign:ma                                    lead  1L
+textplot#for:h in range(H - 1, -1, -1)/if:h == H - 1  lead  1L
+textplot#assign:bottom~1                              lead  1L

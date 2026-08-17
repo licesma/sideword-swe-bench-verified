@@ -3,9 +3,6 @@ from __future__ import print_function, division
 from sympy.core.function import Function, ArgumentIndexError
 from sympy.functions.special.gamma_functions import gamma, digamma
 
-###############################################################################
-############################ COMPLETE BETA  FUNCTION ##########################
-###############################################################################
 
 class beta(Function):
     r"""
@@ -88,10 +85,8 @@ class beta(Function):
     def fdiff(self, argindex):
         x, y = self.args
         if argindex == 1:
-            # Diff wrt x
             return beta(x, y)*(digamma(x) - digamma(x + y))
         elif argindex == 2:
-            # Diff wrt y
             return beta(x, y)*(digamma(y) - digamma(x + y))
         else:
             raise ArgumentIndexError(self, argindex)

@@ -1,0 +1,21 @@
+sideword/1  sympy/plotting/pygletplot/plot_mode_base.py  20 records  ~640 tok
+PlotModeBase                                              doc~1   6L
+PlotModeBase#expr:""" The following attributes are meant to be set at the class level, and serve as parameters to the plot mode registry (in PlotMode). See plot_modes.py for concrete examples. """ lead    3L
+PlotModeBase                                              doc~2   7L
+PlotModeBase                                              doc~3   11L
+PlotModeBase._get_evaluator                               lead~1  3L
+PlotModeBase._get_evaluator                               lead~2  1L
+PlotModeBase.__init__                                     lead    1L
+PlotModeBase.push_wireframe                               doc     5L
+PlotModeBase.push_wireframe#if:len(self._draw_wireframe) > self._max_render_stack_size/del:self._draw_wireframe[1] trail   1L
+PlotModeBase.push_solid                                   doc     5L
+PlotModeBase.push_solid#if:len(self._draw_solid) > self._max_render_stack_size/del:self._draw_solid[1] trail   1L
+PlotModeBase._render_stack_top#if:top == -1/return        trail   1L
+PlotModeBase._render_stack_top#if:top == -1/elif:callable(top)/return trail   1L
+PlotModeBase._render_stack_top#if:top == -1/elif:len(top) == 2/if:GL_TRUE == glIsList(top[0])/return trail   1L
+PlotModeBase._render_stack_top#if:top == -1/elif:len(top) == 2/return trail   1L
+PlotModeBase.draw#if:style & 2                            lead    1L
+PlotModeBase.draw#if:style & 1                            lead    1L
+PlotModeBase._calculate_cverts#while:self._calculating_cverts.isSet()/call:sleep/arg:0 trail   1L
+PlotModeBase._get_style                                   lead    1L
+PlotModeBase.__str__                                      lead    1L

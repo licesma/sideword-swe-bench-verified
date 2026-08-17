@@ -1,0 +1,14 @@
+sideword/1  sympy/physics/units/quantities.py  13 records  ~380 tok
+<module>                                                  doc     3L
+Quantity                                                  doc     3L
+Quantity.__new__#assign:scale_factor~2                    lead    1L
+Quantity.__new__#assign:scale_factor~3                    lead    1L
+Quantity.abbrev                                           doc     5L
+Quantity.scale_factor                                     doc     3L
+Quantity._eval_Abs#return                                 lead    1L
+Quantity._collect_factor_and_dimension                    doc     1L
+Quantity.free_symbols                                     doc     1L
+_Quantity_constructor_postprocessor_Add#param:expr        post    3L
+_Quantity_constructor_postprocessor_Add#assign:deset      lead~1  1L
+_Quantity_constructor_postprocessor_Add#assign:deset      lead~2  1L
+_Quantity_constructor_postprocessor_Add#if:len(deset) > 1 lead    2L

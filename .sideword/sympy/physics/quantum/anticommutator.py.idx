@@ -1,0 +1,6 @@
+sideword/1  sympy/physics/quantum/anticommutator.py  5 records  ~140 tok
+<module>                                  doc   1L
+AntiCommutator                            lead  3L
+AntiCommutator.eval#assign:ca, nca        lead  1L
+AntiCommutator.eval#if:a.compare(b) == 1  lead  2L
+AntiCommutator.doit                       doc   1L

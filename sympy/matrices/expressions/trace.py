@@ -46,7 +46,6 @@ class Trace(Expr):
             except (AttributeError, NotImplementedError):
                 return Trace(arg)
         else:
-            # _eval_trace would go too deep here
             if isinstance(self.arg, MatrixBase):
                 return trace(self.arg)
             else:

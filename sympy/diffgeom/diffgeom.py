@@ -13,21 +13,10 @@ from sympy.core.compatibility import reduce
 from sympy.combinatorics import Permutation
 
 
-# TODO you are a bit excessive in the use of Dummies
-# TODO dummy point, literal field
-# TODO too often one needs to call doit or simplify on the output, check the
-# tests and find out why
 from sympy.tensor.array import ImmutableDenseNDimArray
 
 
 class Manifold(Basic):
-    """Object representing a mathematical manifold.
-
-    The only role that this object plays is to keep a list of all patches
-    defined on the manifold. It does not provide any means to study the
-    topological characteristics of the manifold that it represents.
-
-    """
     def __new__(cls, name, dim):
         name = sympify(name)
         dim = sympify(dim)
@@ -35,8 +24,6 @@ class Manifold(Basic):
         obj.name = name
         obj.dim = dim
         obj.patches = []
-        # The patches list is necessary if a Patch instance needs to enumerate
-        # other Patch instance on the same manifold.
         return obj
 
     def _latex(self, printer, *args):
@@ -66,8 +53,6 @@ class Patch(Basic):
     True
 
     """
-    # Contains a reference to the parent manifold in order to be able to access
-    # other patches.
     def __new__(cls, name, manifold):
         name = sympify(name)
         obj = Basic.__new__(cls, name, manifold)
@@ -75,8 +60,6 @@ class Patch(Basic):
         obj.manifold = manifold
         obj.manifold.patches.append(obj)
         obj.coord_systems = []
-        # The list of coordinate systems is necessary for an instance of
-        # CoordSystem to enumerate other coord systems on the patch.
         return obj
 
     @property
@@ -177,12 +160,8 @@ class CoordSystem(Basic):
     (x, e_x, dx)
 
     """
-    #  Contains a reference to the parent patch in order to be able to access
-    # other coordinate system charts.
     def __new__(cls, name, patch, names=None):
         name = sympify(name)
-        # names is not in args because it is related only to printing, not to
-        # identifying the CoordSystem instance.
         if not names:
             names = ['%s_%d' % (name, i) for i in range(patch.dim)]
         if isinstance(names, Tuple):
@@ -195,13 +174,6 @@ class CoordSystem(Basic):
         obj.patch = patch
         obj.patch.coord_systems.append(obj)
         obj.transforms = {}
-        # All the coordinate transformation logic is in this dictionary in the
-        # form of:
-        #  key = other coordinate system
-        #  value = tuple of  # TODO make these Lambda instances
-        #          - list of `Dummy` coordinates in this coordinate system
-        #          - list of expressions as a function of the Dummies giving
-        #          the coordinates in another coordinate system
         obj._dummies = [Dummy(str(n)) for n in names]
         obj._dummy = Dummy()
         return obj
@@ -210,30 +182,8 @@ class CoordSystem(Basic):
     def dim(self):
         return self.patch.dim
 
-    ##########################################################################
-    # Coordinate transformations.
-    ##########################################################################
 
     def connect_to(self, to_sys, from_coords, to_exprs, inverse=True, fill_in_gaps=False):
-        """Register the transformation used to switch to another coordinate system.
-
-        Parameters
-        ==========
-
-        to_sys
-            another instance of ``CoordSystem``
-        from_coords
-            list of symbols in terms of which ``to_exprs`` is given
-        to_exprs
-            list of the expressions of the new coordinate tuple
-        inverse
-            try to deduce and register the inverse transformation
-        fill_in_gaps
-            try to deduce other transformation that are made
-            possible by composing the present transformation with other already
-            registered transformation
-
-        """
         from_coords, to_exprs = dummyfy(from_coords, to_exprs)
         self.transforms[to_sys] = Matrix(from_coords), Matrix(to_exprs)
 
@@ -245,9 +195,6 @@ class CoordSystem(Basic):
 
     @staticmethod
     def _inv_transf(from_coords, to_exprs):
-        # TODO, check for results, get solve to return results in definite
-        # format instead of wondering dict/tuple/whatever.
-        # As it is at the moment this is an ugly hack for changing the format
         inv_from = [i.as_dummy() for i in from_coords]
         inv_to = solve(
             [t[0] - t[1] for t in zip(inv_from, to_exprs)], list(from_coords))
@@ -260,12 +207,8 @@ class CoordSystem(Basic):
     @staticmethod
     def _fill_gaps_in_transformations():
         raise NotImplementedError
-        # TODO
 
     def coord_tuple_transform_to(self, to_sys, coords):
-        """Transform ``coords`` to coord system ``to_sys``.
-
-        See the docstring of ``CoordSystem`` for examples."""
         coords = Matrix(coords)
         if self != to_sys:
             transf = self.transforms[to_sys]
@@ -273,78 +216,36 @@ class CoordSystem(Basic):
         return coords
 
     def jacobian(self, to_sys, coords):
-        """Return the jacobian matrix of a transformation."""
         with_dummies = self.coord_tuple_transform_to(
             to_sys, self._dummies).jacobian(self._dummies)
         return with_dummies.subs(list(zip(self._dummies, coords)))
 
-    ##########################################################################
-    # Base fields.
-    ##########################################################################
 
     def coord_function(self, coord_index):
-        """Return a ``BaseScalarField`` that takes a point and returns one of the coords.
-
-        Takes a point and returns its coordinate in this coordinate system.
-
-        See the docstring of ``CoordSystem`` for examples."""
         return BaseScalarField(self, coord_index)
 
     def coord_functions(self):
-        """Returns a list of all coordinate functions.
-
-        For more details see the ``coord_function`` method of this class."""
         return [self.coord_function(i) for i in range(self.dim)]
 
     def base_vector(self, coord_index):
-        """Return a basis vector field.
-
-        The basis vector field for this coordinate system. It is also an
-        operator on scalar fields.
-
-        See the docstring of ``CoordSystem`` for examples."""
         return BaseVectorField(self, coord_index)
 
     def base_vectors(self):
-        """Returns a list of all base vectors.
-
-        For more details see the ``base_vector`` method of this class."""
         return [self.base_vector(i) for i in range(self.dim)]
 
     def base_oneform(self, coord_index):
-        """Return a basis 1-form field.
-
-        The basis one-form field for this coordinate system. It is also an
-        operator on vector fields.
-
-        See the docstring of ``CoordSystem`` for examples."""
         return Differential(self.coord_function(coord_index))
 
     def base_oneforms(self):
-        """Returns a list of all base oneforms.
-
-        For more details see the ``base_oneform`` method of this class."""
         return [self.base_oneform(i) for i in range(self.dim)]
 
-    ##########################################################################
-    # Points.
-    ##########################################################################
 
     def point(self, coords):
-        """Create a ``Point`` with coordinates given in this coord system.
-
-        See the docstring of ``CoordSystem`` for examples."""
         return Point(self, coords)
 
     def point_to_coords(self, point):
-        """Calculate the coordinates of a point in this coord system.
-
-        See the docstring of ``CoordSystem`` for examples."""
         return point.coords(self)
 
-    ##########################################################################
-    # Printing.
-    ##########################################################################
 
     def _latex(self, printer, *args):
         return r'\mathrm{%s}^{\mathrm{%s}}_{%s}' % (
@@ -396,10 +297,6 @@ class Point(Basic):
         self._args = self._coord_sys, self._coords
 
     def coords(self, to_sys=None):
-        """Coordinates of the point in a given coordinate system.
-
-        If ``to_sys`` is ``None`` it returns the coordinates in the system in
-        which the point was defined."""
         if to_sys:
             return self._coord_sys.coord_tuple_transform_to(to_sys, self._coords)
         else:
@@ -473,22 +370,12 @@ class BaseScalarField(AtomicExpr):
         return obj
 
     def __call__(self, *args):
-        """Evaluating the field at a point or doing nothing.
-
-        If the argument is a ``Point`` instance, the field is evaluated at that
-        point. The field is returned itself if the argument is any other
-        object. It is so in order to have working recursive calling mechanics
-        for all fields (check the ``__call__`` method of ``Expr``).
-        """
         point = args[0]
         if len(args) != 1 or not isinstance(point, Point):
             return self
         coords = point.coords(self._coord_sys)
-        # XXX Calling doit  is necessary with all the Subs expressions
-        # XXX Calling simplify is necessary with all the trig expressions
         return simplify(coords[self._index]).doit()
 
-    # XXX Workaround for limitations on the content of args
     free_symbols = set()
 
     def doit(self):
@@ -565,13 +452,6 @@ class BaseVectorField(AtomicExpr):
         return obj
 
     def __call__(self, scalar_field):
-        """Apply on a scalar field.
-
-        The action of a vector field on a scalar field is a directional
-        differentiation.
-
-        If the argument is not a scalar field an error is raised.
-        """
         if covariant_order(scalar_field) or contravariant_order(scalar_field):
             raise ValueError('Only scalar fields can be supplied as arguments to vector fields.')
 
@@ -580,15 +460,12 @@ class BaseVectorField(AtomicExpr):
 
         base_scalars = list(scalar_field.atoms(BaseScalarField))
 
-        # First step: e_x(x+r**2) -> e_x(x) + 2*r*e_x(r)
         d_var = self._coord_sys._dummy
-        # TODO: you need a real dummy function for the next line
         d_funcs = [Function('_#_%s' % i)(d_var) for i,
                    b in enumerate(base_scalars)]
         d_result = scalar_field.subs(list(zip(base_scalars, d_funcs)))
         d_result = d_result.diff(d_var)
 
-        # Second step: e_x(x) -> 1 and e_x(r) -> cos(atan2(x, y))
         coords = self._coord_sys._dummies
         d_funcs_deriv = [f.diff(d_var) for f in d_funcs]
         d_funcs_deriv_sub = []
@@ -597,10 +474,9 @@ class BaseVectorField(AtomicExpr):
             d_funcs_deriv_sub.append(jac[b._index, self._index])
         d_result = d_result.subs(list(zip(d_funcs_deriv, d_funcs_deriv_sub)))
 
-        # Remove the dummies
         result = d_result.subs(list(zip(d_funcs, base_scalars)))
         result = result.subs(list(zip(coords, self._coord_sys.coord_functions())))
-        return result.doit()  # XXX doit for the Subs instances
+        return result.doit()
 
 
 class Commutator(Expr):
@@ -646,8 +522,6 @@ class Commutator(Expr):
             return Zero()
         coord_sys = set().union(*[v.atoms(CoordSystem) for v in (v1, v2)])
         if len(coord_sys) == 1:
-            # Only one coordinate systems is used, hence it is easy enough to
-            # actually evaluate the commutator.
             if all(isinstance(v, BaseVectorField) for v in (v1, v2)):
                 return Zero()
             bases_1, bases_2 = [list(v.atoms(BaseVectorField))
@@ -669,10 +543,6 @@ class Commutator(Expr):
         self._v2 = v2
 
     def __call__(self, scalar_field):
-        """Apply on a scalar field.
-
-        If the argument is not a scalar field an error is raised.
-        """
         return self._v1(self._v2(scalar_field)) - self._v2(self._v1(scalar_field))
 
 
@@ -742,24 +612,6 @@ class Differential(Expr):
         self._args = (self._form_field, )
 
     def __call__(self, *vector_fields):
-        """Apply on a list of vector_fields.
-
-        If the number of vector fields supplied is not equal to 1 + the order of
-        the form field inside the differential the result is undefined.
-
-        For 1-forms (i.e. differentials of scalar fields) the evaluation is
-        done as `df(v)=v(f)`. However if `v` is ``None`` instead of a vector
-        field, the differential is returned unchanged. This is done in order to
-        permit partial contractions for higher forms.
-
-        In the general case the evaluation is done by applying the form field
-        inside the differential on a list with one less elements than the number
-        of elements in the original list. Lowering the number of vector fields
-        is achieved through replacing each pair of fields by their
-        commutator.
-
-        If the arguments are not vectors or ``None``s an error is raised.
-        """
         if any((contravariant_order(a) != 1 or covariant_order(a)) and a is not None
                 for a in vector_fields):
             raise ValueError('The arguments supplied to Differential should be vector fields or Nones.')
@@ -769,11 +621,6 @@ class Differential(Expr):
                 return vector_fields[0].rcall(self._form_field)
             return self
         else:
-            # For higher form it is more complicated:
-            # Invariant formula:
-            # http://en.wikipedia.org/wiki/Exterior_derivative#Invariant_formula
-            # df(v1, ... vn) = +/- vi(f(v1..no i..vn))
-            #                  +/- f([vi,vj],v1..no i, no j..vn)
             f = self._form_field
             v = vector_fields
             ret = 0
@@ -782,8 +629,7 @@ class Differential(Expr):
                 ret += (-1)**i*t
                 for j in range(i + 1, k):
                     c = Commutator(v[i], v[j])
-                    if c:  # TODO this is ugly - the Commutator can be Zero and
-                        # this causes the next line to fail
+                    if c:
                         t = f.rcall(*(c,) + v[:i] + v[i + 1:j] + v[j + 1:])
                         ret += (-1)**(i + j)*t
             return ret
@@ -854,16 +700,6 @@ class TensorProduct(Expr):
         self._args = args
 
     def __call__(self, *fields):
-        """Apply on a list of fields.
-
-        If the number of input fields supplied is not equal to the order of
-        the tensor product field, the list of arguments is padded with ``None``'s.
-
-        The list of arguments is divided in sublists depending on the order of
-        the forms inside the tensor product. The sublists are provided as
-        arguments to these forms and the resulting expressions are given to the
-        constructor of ``TensorProduct``.
-        """
         tot_order = covariant_order(self) + contravariant_order(self)
         tot_args = len(fields)
         if tot_args != tot_order:
@@ -909,12 +745,7 @@ class WedgeProduct(TensorProduct):
     0
 
     """
-    # TODO the calculation of signatures is slow
-    # TODO you do not need all these permutations (neither the prefactor)
     def __call__(self, *fields):
-        """Apply on a list of vector_fields.
-
-        The expression is rewritten internally in terms of tensor products and evaluated."""
         orders = (covariant_order(e) + contravariant_order(e) for e in self.args)
         mul = 1/Mul(*(factorial(o) for o in orders))
         perms = permutations(fields)
@@ -1011,13 +842,6 @@ class BaseCovarDerivativeOp(Expr):
         self._args = self._coord_sys, self._index, self._christoffel
 
     def __call__(self, field):
-        """Apply on a scalar field.
-
-        The action of a vector field on a scalar field is a directional
-        differentiation.
-
-        If the argument is not a scalar field the behaviour is undefined.
-        """
         if covariant_order(field) != 0:
             raise NotImplementedError()
 
@@ -1027,18 +851,13 @@ class BaseCovarDerivativeOp(Expr):
         wrt_scalar = self._coord_sys.coord_function(self._index)
         vectors = list(field.atoms(BaseVectorField))
 
-        # First step: replace all vectors with something susceptible to
-        # derivation and do the derivation
-        # TODO: you need a real dummy function for the next line
         d_funcs = [Function('_#_%s' % i)(wrt_scalar) for i,
                    b in enumerate(vectors)]
         d_result = field.subs(list(zip(vectors, d_funcs)))
         d_result = wrt_vector(d_result)
 
-        # Second step: backsubstitute the vectors in
         d_result = d_result.subs(list(zip(d_funcs, vectors)))
 
-        # Third step: evaluate the derivatives of the vectors
         derivs = []
         for v in vectors:
             d = Add(*[(self._christoffel[k, wrt_vector._index, v._index]
@@ -1048,7 +867,7 @@ class BaseCovarDerivativeOp(Expr):
         to_subs = [wrt_vector(d) for d in d_funcs]
         result = d_result.subs(list(zip(to_subs, derivs)))
 
-        return result  # TODO .doit() # XXX doit for the Subs instances
+        return result
 
 
 class CovarDerivativeOp(Expr):
@@ -1093,9 +912,6 @@ class CovarDerivativeOp(Expr):
         return r'\mathbb{\nabla}_{%s}' % printer._print(self._wrt)
 
 
-###############################################################################
-# Integral curves on vector fields
-###############################################################################
 def intcurve_series(vector_field, param, start_point, n=6, coord_sys=None, coeffs=False):
     r"""Return the series expansion for an integral curve of the field.
 
@@ -1196,11 +1012,9 @@ def intcurve_series(vector_field, param, start_point, n=6, coord_sys=None, coeff
         raise ValueError('The supplied field was not a vector field.')
 
     def iter_vfield(scalar_field, i):
-        """Return ``vector_field`` called `i` times on ``scalar_field``."""
         return reduce(lambda s, v: v.rcall(s), [vector_field, ]*i, scalar_field)
 
     def taylor_terms_per_coord(coord_function):
-        """Return the series for one of the coordinates."""
         return [param**i*iter_vfield(coord_function, i).rcall(start_point)/factorial(i)
                 for i in range(n)]
     coord_sys = coord_sys if coord_sys else start_point._coord_sys
@@ -1295,19 +1109,12 @@ def intcurve_diffequ(vector_field, param, start_point, coord_sys=None):
     return equations, init_cond
 
 
-###############################################################################
-# Helpers
-###############################################################################
 def dummyfy(args, exprs):
-    # TODO Is this a good idea?
     d_args = Matrix([s.as_dummy() for s in args])
     d_exprs = Matrix([sympify(expr).subs(list(zip(args, d_args))) for expr in exprs])
     return d_args, d_exprs
 
 
-###############################################################################
-# Helpers
-###############################################################################
 def contravariant_order(expr, _strict=False):
     """Return the contravariant order of an expression.
 
@@ -1325,8 +1132,6 @@ def contravariant_order(expr, _strict=False):
     1
 
     """
-    # TODO move some of this to class methods.
-    # TODO rewrite using the .as_blah_blah methods
     if isinstance(expr, Add):
         orders = [contravariant_order(e) for e in expr.args]
         if len(set(orders)) != 1:
@@ -1349,7 +1154,7 @@ def contravariant_order(expr, _strict=False):
         return sum(contravariant_order(a) for a in expr.args)
     elif not _strict or expr.atoms(BaseScalarField):
         return 0
-    else:  # If it does not contain anything related to the diffgeom module and it is _strict
+    else:
         return -1
 
 
@@ -1370,8 +1175,6 @@ def covariant_order(expr, _strict=False):
     1
 
     """
-    # TODO move some of this to class methods.
-    # TODO rewrite using the .as_blah_blah methods
     if isinstance(expr, Add):
         orders = [covariant_order(e) for e in expr.args]
         if len(set(orders)) != 1:
@@ -1394,13 +1197,10 @@ def covariant_order(expr, _strict=False):
         return sum(covariant_order(a) for a in expr.args)
     elif not _strict or expr.atoms(BaseScalarField):
         return 0
-    else:  # If it does not contain anything related to the diffgeom module and it is _strict
+    else:
         return -1
 
 
-###############################################################################
-# Coordinate transformation functions
-###############################################################################
 def vectors_in_basis(expr, to_sys):
     """Transform all base vectors in base vectors of a specified coord basis.
 
@@ -1427,9 +1227,6 @@ def vectors_in_basis(expr, to_sys):
     return expr.subs(list(zip(vectors, new_vectors)))
 
 
-###############################################################################
-# Coordinate-dependent functions
-###############################################################################
 def twoform_to_matrix(expr):
     """Return the matrix representing the twoform.
 
@@ -1526,9 +1323,6 @@ def metric_to_Christoffel_2nd(expr):
     ch_1st = metric_to_Christoffel_1st(expr)
     coord_sys = expr.atoms(CoordSystem).pop()
     indices = list(range(coord_sys.dim))
-    # XXX workaround, inverting a matrix does not work if it contains non
-    # symbols
-    #matrix = twoform_to_matrix(expr).inv()
     matrix = twoform_to_matrix(expr)
     s_fields = set()
     for e in matrix:
@@ -1536,7 +1330,6 @@ def metric_to_Christoffel_2nd(expr):
     s_fields = list(s_fields)
     dums = coord_sys._dummies
     matrix = matrix.subs(list(zip(s_fields, dums))).inv().subs(list(zip(dums, s_fields)))
-    # XXX end of workaround
     christoffel = [[[Add(*[matrix[i, l]*ch_1st[l, j, k] for l in indices])
                      for k in indices]
                     for j in indices]

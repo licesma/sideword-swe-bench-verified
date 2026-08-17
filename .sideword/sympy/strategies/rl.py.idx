@@ -1,0 +1,11 @@
+sideword/1  sympy/strategies/rl.py  10 records  ~210 tok
+<module>                                                  doc    4L
+rm_id                                                     lead   1L
+rm_id.ident_remove                                        doc    1L
+rm_id.ident_remove#if:sum(ids) == 0                       trail  1L
+rm_id.ident_remove#if:sum(ids) == 0/elif:sum(ids) != len(ids) trail  1L
+glom.conglomerate                                         doc    1L
+subs                                                      doc    1L
+unpack                                                    lead   1L
+flatten                                                   doc    1L
+rebuild                                                   doc    6L

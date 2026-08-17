@@ -1,0 +1,51 @@
+sideword/1  sympy/utilities/autowrap.py  50 records  ~1920 tok
+CodeWrapper                                               doc    1L
+CodeWrapper.__init__                                      doc    3L
+CodeWrapper.wrap_code#try/finally/if:not self.filepath/try/except:OSError/pass lead   1L
+DummyWrapper                                              doc    1L
+DummyWrapper._generate_code#with:open('%s.py' % self.module_name, 'w')/assign:args lead   1L
+CythonCodeWrapper                                         doc    1L
+CythonCodeWrapper.__init__                                doc    31L
+CythonCodeWrapper._prepare_files#assign:pyxfilename       lead   1L
+CythonCodeWrapper._prepare_files#with:open(pyxfilename, 'w') lead   1L
+CythonCodeWrapper._prepare_files#assign:ext_args          lead   1L
+CythonCodeWrapper.dump_pyx                                doc    15L
+CythonCodeWrapper.dump_pyx#for:routine in routines/call:headers.append lead   1L
+CythonCodeWrapper.dump_pyx#for:routine in routines/assign:py_rets, py_args, py_loc, py_inf lead   1L
+CythonCodeWrapper.dump_pyx#for:routine in routines/assign:name lead   1L
+CythonCodeWrapper.dump_pyx#for:routine in routines/assign:local_decs lead   1L
+CythonCodeWrapper.dump_pyx#for:routine in routines/assign:args_c lead   1L
+CythonCodeWrapper.dump_pyx#if:self._need_numpy            lead   1L
+CythonCodeWrapper.dump_pyx#if:self._need_numpy/call:f.write lead   1L
+CythonCodeWrapper._partition_args                         doc    1L
+CythonCodeWrapper._partition_args#for:arg in args~1/if:isinstance(arg, (InputArgument, InOutArgument)) and arg.dimensions lead   2L
+CythonCodeWrapper._partition_args#assign:py_args~2        lead   1L
+F2PyCodeWrapper                                           doc    1L
+_lang_lookup                                              lead   3L
+_lang_lookup#key:DUMMY/item:'F95'                         trail  1L
+_infer_language                                           doc    1L
+_validate_backend_language                                doc    1L
+autowrap#try/except:CodeGenArgumentListError/assign:new_args lead   3L
+_ufunc_top                                                lead   3L
+UfuncifyCodeWrapper                                       doc    1L
+UfuncifyCodeWrapper.wrap_code#assign:helpers              lead   4L
+UfuncifyCodeWrapper.wrap_code#assign:funcname             lead   1L
+UfuncifyCodeWrapper.wrap_code#try/finally/if:not self.filepath/try/pass trail  1L
+UfuncifyCodeWrapper.wrap_code#try/finally/if:not self.filepath/try/except:OSError/pass lead   1L
+UfuncifyCodeWrapper._prepare_files#assign:codefilename    lead   1L
+UfuncifyCodeWrapper._prepare_files#with:open('setup.py', 'w') lead   1L
+UfuncifyCodeWrapper.dump_c                                doc    15L
+UfuncifyCodeWrapper.dump_c#assign:r_index                 lead   2L
+UfuncifyCodeWrapper.dump_c#assign:form~1                  lead   1L
+UfuncifyCodeWrapper.dump_c#assign:form~2                  lead   1L
+UfuncifyCodeWrapper.dump_c#assign:form~3                  lead   1L
+UfuncifyCodeWrapper.dump_c#assign:form~4                  lead   1L
+UfuncifyCodeWrapper.dump_c#assign:n_types                 lead   1L
+UfuncifyCodeWrapper.dump_c#assign:docstring               lead   1L
+UfuncifyCodeWrapper.dump_c#call:function_creation.append  lead   1L
+UfuncifyCodeWrapper.dump_c#assign:init_form               lead   1L
+UfuncifyCodeWrapper._partition_args                       doc    1L
+ufuncify#if:backend.upper() == 'NUMPY'/assign:maxargs     lead   3L
+ufuncify#if:backend.upper() == 'NUMPY'/else/assign:y      lead   2L
+ufuncify#if:backend.upper() == 'NUMPY'/else/assign:indexed_args lead   1L
+ufuncify#if:backend.upper() == 'NUMPY'/else/assign:args   lead   1L

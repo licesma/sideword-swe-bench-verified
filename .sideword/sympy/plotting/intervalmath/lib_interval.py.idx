@@ -1,0 +1,60 @@
+sideword/1  sympy/plotting/intervalmath/lib_interval.py  59 records  ~1320 tok
+exp                                                       lead  1L
+exp                                                       doc   1L
+log                                                       lead  1L
+log                                                       doc   1L
+log10                                                     lead  1L
+log10                                                     doc   1L
+atan                                                      lead  1L
+atan                                                      doc   1L
+sin                                                       lead  1L
+sin                                                       doc   1L
+sin#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:nb - na > 4/else/if:(na - 1) // 4 != (nb - 1) // 4/assign:end lead  1L
+sin#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:nb - na > 4/else/if:(na - 3) // 4 != (nb - 3) // 4/assign:start lead  1L
+cos                                                       lead  1L
+cos                                                       doc   1L
+cos#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:nb - na > 4/return lead  1L
+cos#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:nb - na > 4/elif:na == nb/return lead  1L
+cos#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:nb - na > 4/else/if:(na) // 4 != (nb) // 4/assign:end lead  1L
+cos#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:nb - na > 4/else/if:(na - 2) // 4 != (nb - 2) // 4/assign:start lead  1L
+tan                                                       doc   1L
+sqrt                                                      lead  1L
+sqrt                                                      doc   1L
+sqrt#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.end < 0 lead  1L
+sqrt#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.end < 0/elif:x.start < 0 lead  1L
+imin                                                      doc   1L
+imax                                                      doc   1L
+sinh                                                      lead  1L
+sinh                                                      doc   1L
+cosh                                                      doc   1L
+cosh#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.start < 0 and x.end > 0 lead  1L
+cosh#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.start < 0 and x.end > 0/else/assign:start lead  1L
+tanh                                                      lead  1L
+tanh                                                      doc   1L
+asin                                                      doc   1L
+asin#if:isinstance(x, (int, float))/if:abs(x) > 1         lead  1L
+asin#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False or x.start > 1 or x.end < -1 lead  1L
+asin#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False or x.start > 1 or x.end < -1/elif:x.start < -1 or x.end > 1 lead  1L
+acos                                                      doc   1L
+acos#if:isinstance(x, (int, float))/if:abs(x) > 1/return  lead  1L
+acos#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False or x.start > 1 or x.end < -1 lead  1L
+acos#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False or x.start > 1 or x.end < -1/elif:x.start < -1 or x.end > 1 lead  1L
+ceil                                                      doc   1L
+ceil#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False/else/if:start == end lead  1L
+ceil#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False/else/if:start == end/else/return lead  1L
+floor                                                     doc   1L
+floor#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False/else/if:start == end lead  1L
+floor#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False/else/if:start == end/else/return lead  1L
+acosh                                                     doc   1L
+acosh#if:isinstance(x, (int, float))/if:x < 1             lead  1L
+acosh#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.end < 1 lead  1L
+acosh#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.end < 1/elif:x.start < 1 lead  1L
+asinh                                                     lead  1L
+asinh                                                     doc   1L
+atanh                                                     doc   1L
+atanh#if:isinstance(x, (int, float))/if:abs(x) >= 1       lead  1L
+atanh#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False or x.start >= 1 or x.end <= -1 lead  1L
+atanh#if:isinstance(x, (int, float))/elif:isinstance(x, interval)/if:x.is_valid is False or x.start >= 1 or x.end <= -1/elif:x.start <= -1 or x.end >= 1 lead  1L
+And                                                       lead  1L
+And                                                       doc   2L
+Or                                                        doc   2L

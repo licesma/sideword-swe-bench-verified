@@ -1,0 +1,59 @@
+---
+style: plain
+---
+
+## <module> {doc}
+
+A Printer for generating readable representation of most sympy classes.
+
+
+## StrPrinter._print_GeometryEntity#return {lead}
+GeometryEntity is special -- it's base is tuple
+
+## StrPrinter._print_Mul#assign:a~1 {trail}
+items in the numerator
+
+## StrPrinter._print_Mul#assign:b {trail}
+items that are in the denominator (if any)
+
+## StrPrinter._print_Mul#if:self.order not in ('old', 'none')/else/assign:args {lead}
+use make_args in case expr was something like -x -> x
+
+## StrPrinter._print_Mul#for:item in args {lead}
+Gather args for numerator/denominator
+
+## StrPrinter._print_Permutation#if:Permutation.print_cyclic/assign:s~1 {lead}
+before taking Cycle notation, see if the last element is
+a singleton and move it to the head of the string
+
+## StrPrinter._print_Pow#if:expr.is_commutative/if:-expr.exp is S.Half and not rational/return {lead}
+Note: Don't test "expr.exp == -S.Half" here, because that will
+match -0.5, which we don't want.
+
+## StrPrinter._print_Pow#if:expr.is_commutative/if:expr.exp is -S.One/return {lead}
+Similarly to the S.Half case, don't test with "==" here.
+
+## StrPrinter._print_Pow#if:self.printmethod == '_sympyrepr' and expr.exp.is_Rational and expr.exp.q != 1/if:e.startswith('(Rational') {lead}
+the parenthesized exp should be '(Rational(a, b))' so strip parens,
+but just check to be sure.
+
+## StrPrinter._print_Float#if:rv.startswith('+')/assign:rv {lead}
+e.g., +inf -> inf
+
+## StrPrinter._print_DMP#try/if:p.ring is not None/return {lead}
+TODO incorporate order
+
+## StrPrinter._print_Tr#return {lead}
+TODO : Handle indices
+
+## StrReprPrinter {doc}
+(internal) -- see sstrrepr
+
+## sstrrepr {doc}
+return expr in mixed str/repr form
+
+       i.e. strings are returned in repr form with quotes, and everything else
+       is returned in str form.
+
+       This function could be useful for hooking into sys.displayhook
+    

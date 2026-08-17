@@ -1,0 +1,62 @@
+sideword/1  sympy/stats/rv.py  61 records  ~2140 tok
+<module>                                                  doc    13L
+RandomDomain                                              doc    8L
+SingleDomain                                              doc    8L
+ConditionalDomain                                         doc    8L
+PSpace                                                    doc    12L
+SinglePSpace                                              doc    4L
+RandomSymbol                                              doc    24L
+RandomSymbol.__new__#if:pspace is None/assign:pspace      lead   1L
+ProductPSpace                                             doc    6L
+ProductPSpace.__new__#if:len(symbols) < sum(len(space.symbols) for space in spaces) lead   1L
+ProductDomain                                             doc    8L
+ProductDomain.__new__#assign:domains2~1                   lead   1L
+ProductDomain.__contains__#for:domain in self.domains     lead   1L
+ProductDomain.__contains__#for:domain in self.domains/assign:elem lead   1L
+ProductDomain.__contains__#for:domain in self.domains/if:elem not in domain lead   1L
+ProductDomain.__contains__#return                         lead   1L
+random_symbols                                            doc    3L
+pspace#if:all(rv.pspace == rvs[0].pspace for rv in rvs)   lead   1L
+pspace#return                                             lead   1L
+sumsets                                                   doc    3L
+rs_swap                                                   doc    12L
+given#assign:fullspace                                    lead   1L
+given#assign:space                                        lead   1L
+given#assign:swapdict                                     lead   2L
+given#assign:expr                                         lead   1L
+expectation#if:not random_symbols(expr)                   trail  1L
+expectation#if:numsamples                                 trail  1L
+expectation#if:condition is not None                      lead   1L
+expectation#if:condition is not None                      trail  1L
+expectation#if:expr.is_Add                                lead   1L
+expectation#if:expr.is_Add                                trail  1L
+expectation#assign:result                                 lead   1L
+probability#if:given_condition is not None                trail  1L
+probability#if:given_condition is not None/return         lead   1L
+probability#assign:result                                 lead   1L
+Density.doit#if:condition is not None/assign:expr         lead   1L
+cdf#if:condition is not None                              trail  1L
+cdf#if:condition is not None/return                       lead   1L
+cdf#assign:result                                         lead   1L
+where#if:given_condition is not None                      trail  1L
+where#if:given_condition is not None/return               lead   1L
+where#return                                              lead   1L
+sample_iter#try                                           lead   1L
+sample_iter#try/except:TypeError                          lead   1L
+sample_iter_lambdify                                      doc    5L
+sample_iter_lambdify#try                                  lead   2L
+sample_iter_lambdify#try/assign:d                         trail  1L
+sample_iter_lambdify.return_generator#while:count < numsamples/assign:d trail  1L
+sample_iter_lambdify.return_generator#while:count < numsamples/if:condition trail  1L
+sample_iter_lambdify.return_generator#while:count < numsamples/if:condition/if:not gd trail  1L
+sample_iter_subs                                          doc    5L
+sample_iter_subs#while:count < numsamples/assign:d        trail  1L
+sample_iter_subs#while:count < numsamples/if:condition is not None trail  1L
+sample_iter_subs#while:count < numsamples/if:condition is not None/if:not gd trail  1L
+sampling_P                                                doc    9L
+sampling_E                                                doc    9L
+sampling_density                                          doc    9L
+dependent#return                                          lead   2L
+pspace_independent                                        doc    11L
+rv_subs                                                   doc    5L
+_value_check                                              doc    5L

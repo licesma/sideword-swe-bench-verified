@@ -1,0 +1,18 @@
+sideword/1  sympy/functions/combinatorial/factorials.py  17 records  ~700 tok
+CombinatorialFunction                                     doc   1L
+CombinatorialFunction._eval_simplify#assign:expr          lead  2L
+factorial                                                 lead  3L
+factorial.eval#if:n.is_Number/if:n is S.Zero/elif:n.is_Integer/if:n.is_negative/else/if:n < 20/elif:HAS_GMPY lead  1L
+factorial2.eval#param:cls                                 post  1L
+factorial2.eval#if:arg.is_Number/if:arg.is_nonnegative    lead  2L
+factorial2._eval_is_even#assign:n                         lead  1L
+factorial2._eval_is_integer#assign:n                      lead  2L
+factorial2._eval_is_odd#assign:n                          lead  2L
+factorial2._eval_is_positive#assign:n                     lead  3L
+RisingFactorial                                           lead  3L
+binomial                                                  lead  3L
+binomial.fdiff#if:argindex == 1/assign:n, k               lead  1L
+binomial.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, k lead  1L
+binomial._eval#import:sympy.functions.elementary.exponential lead  1L
+binomial._eval#if:k.is_Integer/if:n.is_Integer and n >= 0/if:prime_count_estimate < k lead  2L
+binomial._eval_expand_func                                doc   5L

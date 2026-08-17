@@ -1,4 +1,3 @@
-"""Miscellaneous stuff that doesn't really fit anywhere else."""
 
 from __future__ import print_function, division
 
@@ -11,19 +10,10 @@ from sympy.core.compatibility import get_function_name, range
 
 
 class Undecidable(ValueError):
-    # an error to be raised when a decision cannot be made definitively
-    # where a definitive answer is needed
     pass
 
 
 def filldedent(s, w=70):
-    """
-    Strips leading and trailing empty lines from a copy of `s`, then dedents,
-    fills and returns it.
-
-    Empty line stripping serves to deal with docstrings like this one that
-    start with a newline after the initial triple quote, inserting an empty
-    line at the beginning of the string."""
     return '\n' + fill(dedent(str(s)).strip('\n'), width=w)
 
 
@@ -88,7 +78,6 @@ def rawlines(s):
     triple = ["'''" in s, '"""' in s]
     if any(li.endswith(' ') for li in lines) or '\\' in s or all(triple):
         rv = ["("]
-        # add on the newlines
         trailing = s.endswith('\n')
         last = len(lines) - 1
         for i, li in enumerate(lines):
@@ -105,7 +94,7 @@ def rawlines(s):
             return "dedent('''\\\n    %s''')" % rv
 
 size = getattr(sys, "maxint", None)
-if size is None:  # Python 3 doesn't have maxint
+if size is None:
     size = sys.maxsize
 if size > 2**32:
     ARCH = "64-bit"
@@ -113,16 +102,12 @@ else:
     ARCH = "32-bit"
 
 
-# XXX: PyPy doesn't support hash randomization
 HASH_RANDOMIZATION = getattr(sys.flags, 'hash_randomization', False)
 
 _debug_tmp = []
 _debug_iter = 0
 
 def debug_decorator(func):
-    """If SYMPY_DEBUG is True, it will print a nice execution tree with
-    arguments and results of all decorated functions, else do nothing.
-    """
     from sympy import SYMPY_DEBUG
 
     if not SYMPY_DEBUG:
@@ -155,12 +140,6 @@ def debug_decorator(func):
             f.append(indent(subtrees[-1], 2))
             return ''.join(f)
 
-        # If there is a bug and the algorithm enters an infinite loop, enable the
-        # following lines. It will print the names and parameters of all major functions
-        # that are called, *before* they are called
-        #from sympy.core.compatibility import reduce
-        #print("%s%s %s%s" % (_debug_iter, reduce(lambda x, y: x + y, \
-        #    map(lambda x: '-', range(1, 2 + _debug_iter))), get_function_name(f), args))
 
         r = f(*args, **kw)
 
@@ -182,28 +161,18 @@ def debug_decorator(func):
 
 
 def debug(*args):
-    """
-    Print ``*args`` if SYMPY_DEBUG is True, else do nothing.
-    """
     from sympy import SYMPY_DEBUG
     if SYMPY_DEBUG:
         print(*args, file=sys.stderr)
 
 
 def find_executable(executable, path=None):
-    """Try to find 'executable' in the directories listed in 'path' (a
-    string listing directories separated by 'os.pathsep'; defaults to
-    os.environ['PATH']).  Returns the complete filename or None if not
-    found
-    """
     if path is None:
         path = os.environ['PATH']
     paths = path.split(os.pathsep)
     extlist = ['']
     if os.name == 'os2':
         (base, ext) = os.path.splitext(executable)
-        # executable files on OS/2 can have an arbitrary extension, but
-        # .exe is automatically appended if no dot is present in the name
         if not ext:
             executable = executable + ".exe"
     elif sys.platform == 'win32':
@@ -398,8 +367,6 @@ def translate(s, a, b=None, c=None):
         s = replace(s, mr)
         return s.translate(maketrans(a, b))
     else:
-        # when support for Python 2 is dropped, this if-else-block
-        # can be replaced with the if-clause
         if c:
             c = list(c)
             rem = {}
@@ -419,7 +386,6 @@ def translate(s, a, b=None, c=None):
                 b = ''.join(b)
         s = replace(s, mr)
         table = maketrans(a, b)
-        # s may have become unicode which uses the py3 syntax for translate
         if type(table) is str and type(s) is str:
             s = s.translate(table)
         else:

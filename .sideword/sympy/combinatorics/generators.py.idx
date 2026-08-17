@@ -1,0 +1,29 @@
+sideword/1  sympy/combinatorics/generators.py  28 records  ~620 tok
+rubik_cube_generators                          doc     3L
+rubik                                          doc     7L
+rubik.getr                                     lead    1L
+rubik.cw                                       lead    1L
+rubik.fcw                                      lead    3L
+rubik.FCW                                      lead    1L
+rubik.UCW                                      lead    1L
+rubik#assign:U, F, R, B, L, D                  lead    1L
+rubik#assign:faces                             lead    1L
+rubik.perm                                     lead    2L
+rubik.perm#assign:p                            lead    1L
+rubik#assign:g                                 trail   1L
+rubik#assign:I/arg:range(6*n**2)/arg:6*n**2    trail   1L
+rubik#for:i in range(n - 1)~1                  lead~1  3L
+rubik#for:i in range(n - 1)~1                  lead~2  1L
+rubik#for:i in range(n - 1)~1/call:fccw/arg:i  trail   1L
+rubik#call:UCW~1                               lead    2L
+rubik#for:i in range(n - 1)~2/call:UCCW        lead    1L
+rubik#for:i in range(n - 1)~2/call:perm        lead    1L
+rubik#for:i in range(n - 1)~2/call:UCW         lead    2L
+rubik#call:UCCW~1                              lead    1L
+rubik#call:FCW~1                               lead    2L
+rubik#for:i in range(n - 1)~3/call:fcw         lead    1L
+rubik#for:i in range(n - 1)~3/call:FCW~1       lead    1L
+rubik#for:i in range(n - 1)~3/call:perm        lead    1L
+rubik#for:i in range(n - 1)~3/call:FCW~2       lead    2L
+rubik#for:i in range(n - 1)~3/call:fccw        lead    1L
+rubik#call:FCW~2                               lead    1L

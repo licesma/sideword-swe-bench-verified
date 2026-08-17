@@ -1,4 +1,3 @@
-"""Simple tools for timing functions' execution, when IPython is not available. """
 
 from __future__ import print_function, division
 
@@ -12,7 +11,6 @@ _units = [u's', u'ms', u'\N{GREEK SMALL LETTER MU}s', u'ns']
 
 
 def timed(func, setup="pass", limit=None):
-    """Adaptively measure execution time of a function. """
     timer = timeit.Timer(func, setup=setup)
     repeat, number = 3, 1
 
@@ -34,7 +32,6 @@ def timed(func, setup="pass", limit=None):
     return (number, time, time*_scales[order], _units[order])
 
 
-# Code for doing inline timings of recursive algorithms.
 
 def __do_timings():
     import os

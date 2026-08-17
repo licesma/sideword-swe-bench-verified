@@ -1,0 +1,5 @@
+sideword/1  sympy/tensor/indexed.py  4 records  ~360 tok
+<module>#import:__future__                                lead  17L
+Indexed._diff_wrt                                         doc   1L
+IndexedBase.__getitem__#if:is_sequence(indices)/if:self.shape and len(self.shape) != len(indices) lead  1L
+IndexedBase.strides                                       doc   12L

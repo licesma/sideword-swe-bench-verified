@@ -1,0 +1,8 @@
+sideword/1  sympy/physics/quantum/fermion.py  7 records  ~230 tok
+<module>                                                  doc   1L
+FermionOp._eval_commutator_FermionOp#if:'independent' in hints and hints['independent']/return lead  1L
+FermionOp._eval_anticommutator_FermionOp#if:self.name == other.name/if:not self.is_annihilation and other.is_annihilation lead  1L
+FermionOp._eval_anticommutator_FermionOp#if:self.name == other.name/elif:'independent' in hints and hints['independent']/return lead  1L
+FermionOp._eval_anticommutator_BosonOp#return             lead  1L
+FermionFockKet                                            doc   9L
+FermionFockBra                                            doc   9L

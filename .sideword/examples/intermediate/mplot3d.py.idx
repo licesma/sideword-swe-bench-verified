@@ -1,0 +1,6 @@
+sideword/1  examples/intermediate/mplot3d.py  5 records  ~130 tok
+<module>                                           doc   4L
+mplot3d                                            doc   3L
+mplot3d#assign:p3                                  lead  1L
+mplot3d#call:ax.plot_wireframe                     lead  1L
+main#call:mplot3d/arg:(x, -10.0, 10.0, 20)/item:x  post  2L

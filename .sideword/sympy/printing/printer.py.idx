@@ -1,0 +1,11 @@
+sideword/1  sympy/printing/printer.py  10 records  ~1840 tok
+<module>                                                  doc   68L
+Printer                                                   doc   108L
+Printer._print_level                                      lead  2L
+Printer.set_global_settings                               doc   1L
+Printer.doprint                                           doc   1L
+Printer._print                                            doc   7L
+Printer._print#try/if:self.printmethod and hasattr(expr, self.printmethod) and not isinstance(expr, BasicMeta) lead  3L
+Printer._print#try/for:cls in type(expr).__mro__          lead  2L
+Printer._print#try/return                                 lead  1L
+Printer._as_ordered_terms                                 doc   1L

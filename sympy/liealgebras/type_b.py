@@ -26,12 +26,6 @@ class TypeB(Standard_Cartan):
         return self.n
 
     def basic_root(self, i, j):
-        """
-        This is a method just to generate roots
-        with a 1 iin the ith position and a -1
-        in the jth postion.
-
-        """
         root = [0]*self.n
         root[i] = 1
         root[j] = -1
@@ -111,9 +105,6 @@ class TypeB(Standard_Cartan):
         return posroots
 
     def roots(self):
-        """
-        Returns the total number of roots for B_n"
-        """
 
         n = self.n
         return 2*(n**2)
@@ -153,17 +144,11 @@ class TypeB(Standard_Cartan):
         return m
 
     def basis(self):
-        """
-        Returns the number of independent generators of B_n
-        """
 
         n = self.n
         return (n**2 - n)/2
 
     def lie_algebra(self):
-        """
-        Returns the Lie algebra associated with B_n
-        """
 
         n = self.n
         return "so(" + str(2*n) + ")"

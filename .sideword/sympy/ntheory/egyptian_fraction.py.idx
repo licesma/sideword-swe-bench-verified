@@ -1,0 +1,5 @@
+sideword/1  sympy/ntheory/egyptian_fraction.py  4 records  ~180 tok
+egypt_graham_jewett#while:len(l) != len(set(l))           lead   3L
+egypt_graham_jewett#while:len(l) != len(set(l))/call:l.sort trail  1L
+egypt_graham_jewett#while:len(l) != len(set(l))/assign:l[i + 1] lead   3L
+egypt_graham_jewett#while:len(l) != len(set(l))/call:l.append lead   1L

@@ -1,10 +1,5 @@
 # -*- coding: utf-8 -*-
 
-"""
-This file contains some classical ciphers and routines
-implementing a linear-feedback shift register (LFSR)
-and the Diffie-Hellman key exchange.
-"""
 
 from __future__ import print_function
 
@@ -160,7 +155,6 @@ def cycle_list(k, n):
     return list(range(k, n)) + list(range(k))
 
 
-######## shift cipher examples ############
 
 
 def encipher_shift(msg, key, symbols=None):
@@ -250,61 +244,9 @@ def decipher_shift(msg, key, symbols=None):
     return encipher_shift(msg, -key, symbols)
 
 
-######## affine cipher examples ############
 
 
 def encipher_affine(msg, key, symbols=None, _inverse=False):
-    r"""
-    Performs the affine cipher encryption on plaintext ``msg``, and
-    returns the ciphertext.
-
-    Encryption is based on the map `x \rightarrow ax+b` (mod `N`)
-    where ``N`` is the number of characters in the alphabet.
-    Decryption is based on the map `x \rightarrow cx+d` (mod `N`),
-    where `c = a^{-1}` (mod `N`) and `d = -a^{-1}b` (mod `N`).
-    In particular, for the map to be invertible, we need
-    `\mathrm{gcd}(a, N) = 1` and an error will be raised if this is
-    not true.
-
-    Notes
-    =====
-
-    This is a straightforward generalization of the shift cipher with
-    the added complexity of requiring 2 characters to be deciphered in
-    order to recover the key.
-
-    ALGORITHM:
-
-        INPUT:
-
-            ``msg``: string of characters that appear in ``symbols``
-
-            ``a, b``: a pair integers, with ``gcd(a, N) = 1``
-            (the secret key)
-
-            ``symbols``: string of characters (default = uppercase
-            letters). When no symbols are given, ``msg`` is converted
-            to upper case letters and all other charactes are ignored.
-
-        OUTPUT:
-
-            ``ct``: string of characters (the ciphertext message)
-
-        STEPS:
-            0. Number the letters of the alphabet from 0, ..., N
-            1. Compute from the string ``msg`` a list ``L1`` of
-               corresponding integers.
-            2. Compute from the list ``L1`` a new list ``L2``, given by
-               replacing ``x`` by ``a*x + b (mod N)``, for each element
-               ``x`` in ``L1``.
-            3. Compute from the list ``L2`` a string ``ct`` of
-               corresponding letters.
-
-    See Also
-    ========
-    decipher_affine
-
-    """
     msg, _, A = _prep(msg, '', symbols)
     N = len(A)
     a, b = key
@@ -340,7 +282,6 @@ def decipher_affine(msg, key, symbols=None):
     return encipher_affine(msg, key, symbols, _inverse=True)
 
 
-#################### substitution cipher ###########################
 
 
 def encipher_substitution(msg, old, new=None):
@@ -396,9 +337,6 @@ def encipher_substitution(msg, old, new=None):
     return translate(msg, old, new)
 
 
-######################################################################
-#################### Vigenère cipher examples ########################
-######################################################################
 
 def encipher_vigenere(msg, key, symbols=None):
     """
@@ -583,7 +521,7 @@ def decipher_vigenere(msg, key, symbols=None):
     """
     msg, key, A = _prep(msg, key, symbols)
     map = {c: i for i, c in enumerate(A)}
-    N = len(A)   # normally, 26
+    N = len(A)
     K = [map[c] for c in key]
     n = len(K)
     C = [map[c] for c in msg]
@@ -591,76 +529,9 @@ def decipher_vigenere(msg, key, symbols=None):
     return rv
 
 
-#################### Hill cipher  ########################
 
 
 def encipher_hill(msg, key, symbols=None, pad="Q"):
-    r"""
-    Return the Hill cipher encryption of ``msg``.
-
-    Notes
-    =====
-
-    The Hill cipher [1]_, invented by Lester S. Hill in the 1920's [2]_,
-    was the first polygraphic cipher in which it was practical
-    (though barely) to operate on more than three symbols at once.
-    The following discussion assumes an elementary knowledge of
-    matrices.
-
-    First, each letter is first encoded as a number starting with 0.
-    Suppose your message `msg` consists of `n` capital letters, with no
-    spaces. This may be regarded an `n`-tuple M of elements of
-    `Z_{26}` (if the letters are those of the English alphabet). A key
-    in the Hill cipher is a `k x k` matrix `K`, all of whose entries
-    are in `Z_{26}`, such that the matrix `K` is invertible (i.e., the
-    linear transformation `K: Z_{N}^k \rightarrow Z_{N}^k`
-    is one-to-one).
-
-    ALGORITHM:
-
-        INPUT:
-
-            ``msg``: plaintext message of `n` upper-case letters
-
-            ``key``: a `k x k` invertible matrix `K`, all of whose
-            entries are in `Z_{26}` (or whatever number of symbols
-            are being used).
-
-            ``pad``: character (default "Q") to use to make length
-            of text be a multiple of ``k``
-
-        OUTPUT:
-
-            ``ct``: ciphertext of upper-case letters
-
-        STEPS:
-            0. Number the letters of the alphabet from 0, ..., N
-            1. Compute from the string ``msg`` a list ``L`` of
-               corresponding integers. Let ``n = len(L)``.
-            2. Break the list ``L`` up into ``t = ceiling(n/k)``
-               sublists ``L_1``, ..., ``L_t`` of size ``k`` (with
-               the last list "padded" to ensure its size is
-               ``k``).
-            3. Compute new list ``C_1``, ..., ``C_t`` given by
-               ``C[i] = K*L_i`` (arithmetic is done mod N), for each
-               ``i``.
-            4. Concatenate these into a list ``C = C_1 + ... + C_t``.
-            5. Compute from ``C`` a string ``ct`` of corresponding
-               letters. This has length ``k*t``.
-
-    References
-    ==========
-
-    .. [1] en.wikipedia.org/wiki/Hill_cipher
-    .. [2] Lester S. Hill, Cryptography in an Algebraic Alphabet,
-       The American Mathematical Monthly Vol.36, June-July 1929,
-       pp.306-312.
-
-    See Also
-    ========
-    decipher_hill
-
-    """
     assert key.is_square
     assert len(pad) == 1
     msg, pad, A = _prep(msg, pad, symbols)
@@ -743,37 +614,9 @@ def decipher_hill(msg, key, symbols=None):
     return rv
 
 
-#################### Bifid cipher  ########################
 
 
 def encipher_bifid(msg, key, symbols=None):
-    r"""
-    Performs the Bifid cipher encryption on plaintext ``msg``, and
-    returns the ciphertext.
-
-    This is the version of the Bifid cipher that uses an `n \times n`
-    Polybius square.
-
-        INPUT:
-
-            ``msg``: plaintext string
-
-            ``key``: short string for key; duplicate characters are
-            ignored and then it is padded with the characters in
-            ``symbols`` that were not in the short key
-
-            ``symbols``: `n \times n` characters defining the alphabet
-            (default is string.printable)
-
-        OUTPUT:
-
-            ciphertext (using Bifid5 cipher without spaces)
-
-    See Also
-    ========
-    decipher_bifid, encipher_bifid5, encipher_bifid6
-
-    """
     msg, key, A = _prep(msg, key, symbols, bifid10)
     long_key = ''.join(uniq(key)) or A
 
@@ -785,7 +628,6 @@ def encipher_bifid(msg, key, symbols=None):
     if len(long_key) < N**2:
       long_key = list(long_key) + [x for x in A if x not in long_key]
 
-    # the fractionalization
     row_col = dict([(ch, divmod(i, N))
         for i, ch in enumerate(long_key)])
     r, c = zip(*[row_col[x] for x in msg])
@@ -876,7 +718,6 @@ def decipher_bifid(msg, key, symbols=None):
     if len(long_key) < N**2:
         long_key = list(long_key) + [x for x in A if x not in long_key]
 
-    # the reverse fractionalization
     row_col = dict(
         [(ch, divmod(i, N)) for i, ch in enumerate(long_key)])
     rc = [i for c in msg for i in row_col[c]]
@@ -1088,30 +929,6 @@ def bifid5_square(key=None):
 
 
 def encipher_bifid6(msg, key):
-    r"""
-    Performs the Bifid cipher encryption on plaintext ``msg``, and
-    returns the ciphertext.
-
-    This is the version of the Bifid cipher that uses the `6 \times 6`
-    Polybius square.
-
-    INPUT:
-
-        ``msg``: plaintext string (digits okay)
-
-        ``key``: short string for key (digits okay). If ``key`` is
-        less than 36 characters long, the square will be filled with
-        letters A through Z and digits 0 through 9.
-
-    OUTPUT:
-
-        ciphertext from Bifid cipher (all caps, no spaces)
-
-    See Also
-    ========
-    decipher_bifid6, encipher_bifid
-
-    """
     msg, key, _ = _prep(msg.upper(), key.upper(), None, bifid6)
     key = padded_key(key, bifid6)
     return encipher_bifid(msg, '', key)
@@ -1183,7 +1000,6 @@ def bifid6_square(key=None):
     return bifid_square(key)
 
 
-#################### RSA  #############################
 
 
 def rsa_public_key(p, q, e):
@@ -1279,7 +1095,6 @@ def decipher_rsa(i, key):
     return pow(i, d, n)
 
 
-#################### kid krypto (kid RSA) #############################
 
 
 def kid_rsa_public_key(a, b, A, B):
@@ -1384,7 +1199,6 @@ def decipher_kid_rsa(msg, key):
     return (msg*d) % n
 
 
-#################### Morse Code ######################################
 
 morse_char = {
     ".-": "A", "-...": "B",
@@ -1442,9 +1256,7 @@ def encode_morse(msg, sep='|', mapping=None):
     mapping[" "] = word_sep
     suffix = msg and msg[-1] in whitespace
 
-    # normalize whitespace
     msg = (' ' if word_sep else '').join(msg.split())
-    # omit unmapped chars
     chars = set(''.join(msg.split()))
     ok = set(mapping.keys())
     msg = translate(msg, None, ''.join(chars - ok))
@@ -1497,7 +1309,6 @@ def decode_morse(msg, sep='|', mapping=None):
     return rv
 
 
-#################### LFSRs  ##########################################
 
 
 def lfsr_sequence(key, fill, n):
@@ -1596,7 +1407,7 @@ def lfsr_sequence(key, fill, n):
         s = s[1:k]
         x = sum([int(key[i]*s0[i]) for i in range(k)])
         s.append(F(x))
-    return L       # use [x.to_int() for x in L] for int version
+    return L
 
 
 def lfsr_autocorrelation(L, P, k):
@@ -1636,7 +1447,7 @@ def lfsr_autocorrelation(L, P, k):
         raise TypeError("L (=%s) must be a list" % L)
     P = int(P)
     k = int(k)
-    L0 = L[:P]     # slices makes a copy
+    L0 = L[:P]
     L1 = L0 + L0[:k]
     L2 = [(-1)**(L1[i].to_int() + L1[i + k].to_int()) for i in range(P)]
     tot = sum(L2)
@@ -1696,7 +1507,6 @@ def lfsr_connection_polynomial(s):
     x**3 + x + 1
 
     """
-    # Initialization:
     p = s[0].mod
     F = FF(p)
     x = Symbol("x")
@@ -1738,7 +1548,6 @@ def lfsr_connection_polynomial(s):
         if coeffsC[i] is not None])
 
 
-#################### ElGamal  #############################
 
 
 def elgamal_private_key(digit=10, seed=None):
@@ -1904,7 +1713,6 @@ def decipher_elgamal(msg, key):
     return u * c2 % p
 
 
-################ Diffie-Hellman Key Exchange  #########################
 
 def dh_private_key(digit=10, seed=None):
     r"""

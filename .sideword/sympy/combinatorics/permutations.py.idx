@@ -1,0 +1,30 @@
+sideword/1  sympy/combinatorics/permutations.py  29 records  ~850 tok
+_af_pow#if:n == 1/else/assign:b                           lead   1L
+Cycle.__missing__                                         doc    1L
+Permutation.__new__#assign:ok                             lead   7L
+Permutation.__new__#if:not args                           trail  1L
+Permutation.__new__#if:not args/elif:len(args) > 1        trail  1L
+Permutation.__new__#if:len(args) == 1/if:isinstance(a, cls) trail  1L
+Permutation.__new__#if:len(args) == 1/if:isinstance(a, Cycle) trail  1L
+Permutation.__new__#if:len(args) == 1/if:not is_sequence(a) trail  1L
+Permutation.__new__#assign:args                           lead   2L
+Permutation.__new__#if:is_cycle~1                         trail  1L
+Permutation.__new__#if:is_cycle~1/else                    trail  1L
+Permutation.__new__#assign:temp~1                         lead   4L
+Permutation.__new__#if:is_cycle~2/assign:c                lead   2L
+Permutation.__new__#if:size and size > len(aform)/call:aform.extend lead   3L
+Permutation._hashable_content#return                      lead   2L
+Permutation.__repr__#if:Permutation.print_cyclic/assign:s lead   2L
+Permutation.list#if:size is not None/if:size > self.size/else/assign:i lead   1L
+Permutation.__sub__                                       doc    7L
+Permutation.rmul_with_af                                  doc    4L
+Permutation.mul_inv                                       doc    3L
+Permutation.__rmul__                                      doc    1L
+Permutation.__mul__#assign:b                              lead   1L
+Permutation.__call__#if:len(i) == 1                       lead   3L
+Permutation.__call__#if:len(i) == 1/try/return            lead   1L
+Permutation.__call__#if:len(i) == 1/try/except:TypeError/try/return lead   1L
+Permutation.__call__#if:len(i) == 1/else/return           lead   1L
+Permutation.cycle_structure#return/arg:rv                 trail  1L
+Permutation.print_cyclic                                  lead   3L
+_merge                                                    doc    6L

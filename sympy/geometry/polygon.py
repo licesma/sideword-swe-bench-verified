@@ -118,25 +118,22 @@ class Polygon(GeometrySet):
         if kwargs.get('n', 0):
             n = kwargs.pop('n')
             args = list(args)
-            # return a virtual polygon with n sides
-            if len(args) == 2:  # center, radius
+            if len(args) == 2:
                 args.append(n)
-            elif len(args) == 3:  # center, radius, rotation
+            elif len(args) == 3:
                 args.insert(2, n)
             return RegularPolygon(*args, **kwargs)
 
         vertices = [Point(a, dim=2, **kwargs) for a in args]
 
-        # remove consecutive duplicates
         nodup = []
         for p in vertices:
             if nodup and p == nodup[-1]:
                 continue
             nodup.append(p)
         if len(nodup) > 1 and nodup[-1] == nodup[0]:
-            nodup.pop()  # last point was same as first
+            nodup.pop()
 
-        # remove collinear points unless they are shared points
         got = set()
         shared = set()
         for p in nodup:
@@ -166,14 +163,6 @@ class Polygon(GeometrySet):
         else:
             return Point(*vertices, **kwargs)
 
-        # reject polygons that have intersecting sides unless the
-        # intersection is a shared point or a generalized intersection.
-        # A self-intersecting polygon is easier to detect than a
-        # random set of segments since only those sides that are not
-        # part of the convex hull can possibly intersect with other
-        # sides of the polygon...but for now we use the n**2 algorithm
-        # and check if any side intersects with any preceding side,
-        # excluding the ones it is connected to
         try:
             convex = rv.is_convex()
         except ValueError:
@@ -182,7 +171,6 @@ class Polygon(GeometrySet):
             sides = rv.sides
             for i, si in enumerate(sides):
                 pts = si.args
-                # exclude the sides connected to si
                 for j in range(1 if i == len(sides) - 1 else 0, i - 1):
                     sj = sides[j]
                     if sj.p1 not in pts and sj.p2 not in pts:
@@ -190,12 +178,6 @@ class Polygon(GeometrySet):
                         if not hit:
                             continue
                         hit = hit[0]
-                        # don't complain unless the intersection is definite;
-                        # if there are symbols present then the intersection
-                        # might not occur; this may not be necessary since if
-                        # the convex test passed, this will likely pass, too.
-                        # But we are about to raise an error anyway so it
-                        # won't matter too much.
                         if all(i.is_number for i in hit.args):
                             raise GeometryError(
                                 "Polygon has intersecting sides.")
@@ -288,7 +270,6 @@ class Polygon(GeometrySet):
 
         """
 
-        # Determine orientation of points
         args = self.vertices
         cw = self._isright(args[-1], args[0], args[1])
 
@@ -444,10 +425,6 @@ class Polygon(GeometrySet):
 
     @property
     def bounds(self):
-        """Return a tuple (xmin, ymin, xmax, ymax) representing the bounding
-        rectangle for the geometric figure.
-
-        """
 
         verts = self.vertices
         xs = [p.x for p in verts]
@@ -482,7 +459,6 @@ class Polygon(GeometrySet):
 
         """
 
-        # Determine orientation of points
         args = self.vertices
         cw = self._isright(args[-2], args[-1], args[0])
         for i in range(1, len(args)):
@@ -538,18 +514,14 @@ class Polygon(GeometrySet):
         if p in self.vertices or any(p in s for s in self.sides):
             return False
 
-        # move to p, checking that the result is numeric
         lit = []
         for v in self.vertices:
-            lit.append(v - p)  # the difference is simplified
+            lit.append(v - p)
             if lit[-1].free_symbols:
                 return None
 
         poly = Polygon(*lit)
 
-        # polygon closure is assumed in the following test but Polygon removes duplicate pts so
-        # the last point has to be added so all sides are computed. Using Polygon.sides is
-        # not good since Segments are unordered.
         args = poly.args
         indices = list(range(-len(args), 1))
 
@@ -951,16 +923,6 @@ class Polygon(GeometrySet):
         return min_dist
 
     def _svg(self, scale_factor=1., fill_color="#66cc99"):
-        """Returns SVG path element for the Polygon.
-
-        Parameters
-        ==========
-
-        scale_factor : float
-            Multiplication factor for the SVG stroke-width.  Default is 1.
-        fill_color : str, optional
-            Hex string for fill color. Default is "#66cc99".
-        """
 
         from sympy.core.evalf import N
 
@@ -976,8 +938,6 @@ class Polygon(GeometrySet):
         if not isinstance(o, Polygon) or len(self.args) != len(o.args):
             return False
 
-        # See if self can ever be traversed (cw or ccw) from any of its
-        # vertices to match all points of o
         args = self.args
         oargs = o.args
         n = len(args)
@@ -1116,7 +1076,7 @@ class RegularPolygon(Polygon):
         if not isinstance(r, Expr):
             raise GeometryError("r must be an Expr object, not %s" % r)
         if n.is_Number:
-            as_int(n)  # let an error raise if necessary
+            as_int(n)
             if n < 3:
                 raise GeometryError("n must be a >= 3, not %s" % n)
 
@@ -1520,7 +1480,6 @@ class RegularPolygon(Polygon):
         elif d < self.inradius:
             return True
         else:
-            # now enumerate the RegularPolygon like a general polygon.
             return Polygon.encloses_point(self, p)
 
     def spin(self, angle):
@@ -1564,7 +1523,7 @@ class RegularPolygon(Polygon):
 
         """
 
-        r = type(self)(*self.args)  # need a copy or else changes are in-place
+        r = type(self)(*self.args)
         r._rot += angle
         return GeometryEntity.rotate(r, angle, pt)
 
@@ -1608,7 +1567,6 @@ class RegularPolygon(Polygon):
         cc = c.reflect(line)
         v = self.vertices[0]
         vv = v.reflect(line)
-        # see how much it must get spun at the new center
         ang = Segment(cc, vv).angle_between(Segment(c, v))
         rot = (rot + ang + pi) % (2*pi/n)
         return self.func(cc, -r, n, rot)
@@ -1727,16 +1685,14 @@ class Triangle(Polygon):
 
         vertices = [Point(a, dim=2, **kwargs) for a in args]
 
-        # remove consecutive duplicates
         nodup = []
         for p in vertices:
             if nodup and p == nodup[-1]:
                 continue
             nodup.append(p)
         if len(nodup) > 1 and nodup[-1] == nodup[0]:
-            nodup.pop()  # last point was same as first
+            nodup.pop()
 
-        # remove collinear points
         i = -3
         while i < len(nodup) - 3 and len(nodup) > 2:
             a, b, c = sorted(
@@ -1828,7 +1784,6 @@ class Triangle(Polygon):
             e3 = simplify(u3/v3)
             return bool(e1 == e2) and bool(e2 == e3)
 
-        # There's only 6 permutations, so write them out
         return _are_similar(s1_1, s1_2, s1_3, *s2) or \
             _are_similar(s1_1, s1_3, s1_2, *s2) or \
             _are_similar(s1_2, s1_1, s1_3, *s2) or \
@@ -2393,12 +2348,10 @@ class Triangle(Polygon):
         return Line(self.orthocenter, self.circumcenter)
 
 def rad(d):
-    """Return the radian value for the given degrees (pi = 180 degrees)."""
     return d*pi/180
 
 
 def deg(r):
-    """Return the degree value for the given radians (pi = 180 degrees)."""
     return r/pi*180
 
 
@@ -2408,14 +2361,12 @@ def _slope(d):
 
 
 def _asa(d1, l, d2):
-    """Return triangle having side with length l on the x-axis."""
     xy = Line((0, 0), slope=_slope(d1)).intersection(
         Line((l, 0), slope=_slope(180 - d2)))[0]
     return Triangle((0, 0), (l, 0), xy)
 
 
 def _sss(l1, l2, l3):
-    """Return triangle having side of length l1 on the x-axis."""
     c1 = Circle((0, 0), l3)
     c2 = Circle((l1, 0), l2)
     inter = [a for a in c1.intersection(c2) if a.y.is_nonnegative]
@@ -2426,7 +2377,6 @@ def _sss(l1, l2, l3):
 
 
 def _sas(l1, d, l2):
-    """Return triangle having side with length l2 on the x-axis."""
     p1 = Point(0, 0)
     p2 = Point(l2, 0)
     p3 = Point(cos(rad(d))*l1, sin(rad(d))*l1)

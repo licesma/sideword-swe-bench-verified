@@ -1,0 +1,39 @@
+sideword/1  sympy/physics/quantum/qexpr.py  38 records  ~1870 tok
+QuantumError                                              lead    3L
+__qsympify_sequence_helper                                doc     4L
+__qsympify_sequence_helper#if:not is_sequence(seq)        lead    1L
+__qsympify_sequence_helper#if:isinstance(seq, QExpr)      lead    2L
+__qsympify_sequence_helper#assign:result                  lead    1L
+QExpr                                                     lead    3L
+QExpr                                                     doc     1L
+QExpr.__slots__                                           lead~1  3L
+QExpr.__slots__                                           lead~2  1L
+QExpr._label_separator                                    lead    1L
+QExpr.__new__#assign:args                                 lead    1L
+QExpr.__new__#assign:inst.hilbert_space                   lead    1L
+QExpr._new_rawargs                                        doc     8L
+QExpr.label#decorator:property                            lead    3L
+QExpr.label                                               doc     7L
+QExpr.label#if:len(self.args) == 0                        trail   1L
+QExpr.default_args                                        doc     6L
+QExpr._eval_adjoint                                       lead    3L
+QExpr._eval_args                                          doc     4L
+QExpr._eval_hilbert_space                                 doc     2L
+QExpr._print_sequence                                     lead~1  3L
+QExpr._print_sequence                                     lead~2  1L
+QExpr._print_subscript_pretty                             lead    1L
+QExpr._print_label                                        lead    1L
+QExpr._print_label                                        doc     6L
+QExpr._print_contents                                     lead    1L
+QExpr._print_contents                                     doc     7L
+QExpr._sympystr                                           lead    1L
+QExpr._sympystr                                           doc     9L
+QExpr.doit                                                lead    3L
+QExpr._eval_rewrite#if:pattern is None or isinstance(self, pattern) lead    3L
+QExpr._represent_default_basis                            lead    3L
+QExpr._represent                                          doc     33L
+QExpr._represent#assign:format                            lead    1L
+split_commutative_parts                                   doc     1L
+split_qexpr_parts                                         doc     1L
+dispatch_method                                           doc     1L
+dispatch_method#if:hasattr(self, method_name)/assign:result lead    1L

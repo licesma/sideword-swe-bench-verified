@@ -1,0 +1,17 @@
+sideword/1  sympy/assumptions/handlers/matrices.py  16 records  ~390 tok
+<module>                                                  doc   4L
+AskSquareHandler                                          doc   3L
+AskSymmetricHandler                                       doc   3L
+AskSymmetricHandler.MatMul#if:ask(Q.diagonal(expr), assumptions) lead  2L
+AskSymmetricHandler.MatrixSymbol#if:ask(Q.diagonal(expr), assumptions) lead  2L
+AskSymmetricHandler.MatrixSlice#if:ask(Q.diagonal(expr), assumptions) lead  2L
+AskInvertibleHandler                                      doc   3L
+AskOrthogonalHandler                                      doc   3L
+AskUnitaryHandler                                         doc   3L
+AskFullRankHandler                                        doc   3L
+AskPositiveDefiniteHandler                                doc   3L
+AskUpperTriangularHandler                                 doc   3L
+AskLowerTriangularHandler                                 doc   3L
+AskDiagonalHandler                                        doc   3L
+BM_elements                                               doc   1L
+MS_elements                                               doc   1L

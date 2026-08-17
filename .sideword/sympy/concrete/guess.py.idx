@@ -1,0 +1,24 @@
+sideword/1  sympy/concrete/guess.py  23 records  ~760 tok
+<module>                                                  doc    1L
+find_simple_recurrence_vector#while:len(q2) <= z/while:m[-1]==0/call:m.pop trail  1L
+guess_generating_function_rational#assign:q               lead   1L
+guess_generating_function_rational#assign:p               lead   1L
+guess_generating_function#if:'all' in types               lead   1L
+guess_generating_function#if:'ogf' in types               lead   1L
+guess_generating_function#if:'ogf' in types/assign:t      lead   1L
+guess_generating_function#if:'egf' in types               lead   1L
+guess_generating_function#if:'egf' in types/assign:w, f   lead   1L
+guess_generating_function#if:'egf' in types/assign:t      lead   1L
+guess_generating_function#if:'lgf' in types               lead   1L
+guess_generating_function#if:'lgf' in types/assign:w, f   lead   1L
+guess_generating_function#if:'lgf' in types/assign:t      lead   1L
+guess_generating_function#if:'hlgf' in types              lead   1L
+guess_generating_function#if:'hlgf' in types/assign:w     lead   1L
+guess_generating_function#if:'hlgf' in types/assign:t     lead   1L
+guess_generating_function#if:v[0] != 0 and ('lgdogf' in types or ('ogf' in types and 'ogf' not in result)) lead   1L
+guess_generating_function#if:v[0] != 0 and ('lgdogf' in types or ('ogf' in types and 'ogf' not in result))/assign:a, w lead   2L
+guess_generating_function#if:v[0] != 0 and ('lgdogf' in types or ('ogf' in types and 'ogf' not in result))/assign:t lead   1L
+guess_generating_function#if:v[0] != 0 and ('lgdegf' in types or ('egf' in types and 'egf' not in result)) lead   1L
+guess_generating_function#if:v[0] != 0 and ('lgdegf' in types or ('egf' in types and 'egf' not in result))/assign:z, f lead   1L
+guess_generating_function#if:v[0] != 0 and ('lgdegf' in types or ('egf' in types and 'egf' not in result))/assign:a, w lead   2L
+guess_generating_function#if:v[0] != 0 and ('lgdegf' in types or ('egf' in types and 'egf' not in result))/assign:t lead   1L

@@ -1,0 +1,94 @@
+---
+style: plain
+---
+
+## <module> {doc}
+
+Generating and counting primes.
+
+
+
+## <module>#import:array {lead}
+Using arrays for sieving instead of lists greatly reduces
+memory consumption
+
+## Sieve._list {lead}
+data shared (and updated) by all Sieve instances
+
+## Sieve._reset {doc}
+Return sieve to its initial state for testing purposes.
+        
+
+## Sieve.extend#assign:maxbase {lead}
+We need to sieve against all bases up to sqrt(n).
+This is a recursive call that will do nothing if there are enough
+known bases already.
+
+## Sieve.extend#assign:begin {lead}
+Create a new sieve starting from sqrt(n)
+
+## Sieve.extend#for:p in self.primerange(2, maxbase) {lead}
+Now eliminate all multiples of primes in [2, sqrt(n)]
+
+## Sieve.extend#for:p in self.primerange(2, maxbase)/assign:startindex {lead}
+Start counting at a multiple of p, offsetting
+the index to account for the new sieve's base index
+
+## Sieve.extend#assign:self._list {lead}
+Merge the sieves
+
+## Sieve.primerange#assign:a {lead}
+wrapping ceiling in int will raise an error if there was a problem
+determining whether the expression was exactly an integer or not
+
+## Sieve.search#assign:test {lead}
+wrapping ceiling in int will raise an error if there was a problem
+determining whether the expression was exactly an integer or not
+
+## Sieve.__getitem__ {doc}
+Return the nth prime number
+
+## sieve {lead}
+Generate a global object for repeated use in trial division etc
+
+## prime#assign:a {trail}
+Lower bound for binary search
+
+## prime#assign:b/arg:n*(log(n) + log(log(n))) {trail}
+Upper bound for the search.
+
+## primepi#for:i in range(2, lim + 1)/if:arr1[i] == arr1[i - 1] {lead}
+Presently, arr1[k]=phi(k,i - 1),
+arr2[k] = phi(n // k,i - 1)
+
+## prevprime#assign:n {lead}
+wrapping ceiling in int will raise an error if there was a problem
+determining whether the expression was exactly an integer or not
+
+## primerange#if:b <= sieve._list[-1] {lead}
+if we already have the range, return it
+
+## primerange#if:b <= sieve._list[-1] {post}
+otherwise compute, without storing, the desired range.
+
+## primerange#assign:a {lead}
+wrapping ceiling in int will raise an error if there was a problem
+determining whether the expression was exactly an integer or not
+
+## cycle_length#assign:power {lead}
+main phase: search successive powers of two
+
+## cycle_length#assign:tortoise, hare/item:f(x0)/arg:x0 {trail}
+f(x0) is the element/node next to x0.
+
+## cycle_length#while:tortoise != hare and (not nmax or i < nmax)/if:power == lam {trail}
+time to start a new power of two?
+
+## cycle_length#if:not values/assign:mu {lead}
+Find the position of the first repetition of length lambda
+
+## composite#assign:a {trail}
+Lower bound for binary search
+
+## composite#assign:b/arg:n*(log(n) + log(log(n))) {trail}
+Upper bound for the search.

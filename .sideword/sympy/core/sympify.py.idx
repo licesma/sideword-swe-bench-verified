@@ -1,0 +1,20 @@
+sideword/1  sympy/core/sympify.py  19 records  ~510 tok
+<module>                                                  doc    1L
+converter                                                 trail  1L
+_convert_numpy_types                                      doc    3L
+sympify#try~1/except:TypeError                            trail  1L
+sympify#try~2/except:AttributeError                       trail  1L
+sympify#if:type(a).__module__ == 'numpy'                  lead   2L
+sympify#try~5/return/arg:a.flat                           trail  1L
+sympify#if:iterable(a)/try/except:TypeError/pass          lead   1L
+sympify#if:isinstance(a, dict)/try/except:TypeError/pass  lead   1L
+sympify#try~6                                             lead   8L
+kernS#if:'(' in s/assign:s~1                              lead   1L
+kernS#if:'(' in s/assign:kern2                            lead   1L
+kernS#if:'(' in s/assign:target                           lead   1L
+kernS#if:'(' in s/assign:i                                lead   2L
+kernS#if:'(' in s/assign:s~3                              lead   2L
+kernS#for:i in range(2)/try/except:*                      trail  1L
+kernS#for:i in range(2)/try/except:*/if:hit/assign:s      trail  1L
+kernS#for:i in range(2)/try/except:*/assign:expr/arg:s    trail  1L
+kernS#return                                              lead   1L

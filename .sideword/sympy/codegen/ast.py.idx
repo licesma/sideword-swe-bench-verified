@@ -1,0 +1,51 @@
+sideword/1  sympy/codegen/ast.py  50 records  ~1950 tok
+<module>                                                  doc     60L
+Assignment.__new__#assign:assignable                      lead    1L
+Assignment.__new__#assign:lhs_is_mat                      lead    3L
+Assignment.__new__#if:lhs_is_mat                          lead    1L
+<module>#assign:Relational.ValidRelationOperator[':=']    lead    1L
+AugmentedAssignment                                       doc     3L
+CodeBlock.topological_sort#import:sympy.utilities.iterables/item:topological_sort post    3L
+CodeBlock.topological_sort#assign:A                       lead~1  1L
+CodeBlock.topological_sort#assign:A                       lead~2  2L
+CodeBlock.topological_sort#assign:A                       lead~3  3L
+CodeBlock.topological_sort#assign:A                       lead~4  5L
+CodeBlock.topological_sort#assign:var_map                 lead    2L
+CodeBlock.topological_sort#assign:E                       lead    1L
+CodeBlock.topological_sort#for:i in A~2/for:x in i[1].rhs.free_symbols/if:x not in var_map/raise:ValueError lead    1L
+CodeBlock.topological_sort#return                         lead    1L
+CodeBlock.cse#import:sympy.simplify.cse_main              lead    1L
+CodeBlock.cse#if:not all(isinstance(i, Assignment) for i in self.args)/raise:NotImplementedError lead    1L
+For.__new__#if:isinstance(iter, list)/assign:iter         lead    1L
+For.target                                                doc     5L
+For.iterable                                              doc     5L
+For.body                                                  doc     5L
+Token                                                     doc     4L
+Type.cast_check#if:abs(delta) > tol(val)                  trail   1L
+IntBaseType                                               doc     1L
+FloatType.max_exponent                                    doc     1L
+FloatType.max_exponent#return                             lead    1L
+FloatType.min_exponent                                    doc     1L
+FloatType.min_exponent#return                             lead    1L
+FloatType.max                                             doc     1L
+FloatType.tiny                                            doc     1L
+FloatType.tiny#return                                     lead    3L
+FloatType.eps                                             doc     1L
+FloatType.dig                                             doc     5L
+FloatType.decimal_dig                                     doc     7L
+ComplexType                                               doc     1L
+intc                                                      lead    1L
+float16#arg:'float16'                                     trail   1L
+float32#arg:'float32'                                     trail   1L
+float64#arg:'float64'                                     trail   1L
+float80#arg:'float80'                                     trail   1L
+float128#arg:'float128'                                   trail   1L
+float256#arg:'float256'                                   trail   1L
+real                                                      lead    1L
+Attribute                                                 doc     1L
+Variable.nargs#item:2                                     trail   1L
+Variable.value_const                                      doc     1L
+Pointer                                                   doc     1L
+Pointer.pointer_const                                     doc     1L
+Declaration.variable                                      doc     1L
+Declaration.value                                         doc     1L

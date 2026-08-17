@@ -6,9 +6,7 @@ from sympy.utilities import default_sort_key
 
 
 def _is_scalar(e):
-    """ Helper method used in Tr"""
 
-    # sympify to set proper attributes
     e = sympify(e)
     if isinstance(e, Expr):
         if (e.is_Integer or e.is_Float or
@@ -21,14 +19,6 @@ def _is_scalar(e):
 
 
 def _cycle_permute(l):
-    """ Cyclic permutations based on canonical ordering
-
-    This method does the sort based ascii values while
-    a better approach would be to used lexicographic sort.
-    TODO: Handle condition such as symbols have subscripts/superscripts
-    in case of lexicographic sort
-
-    """
 
     if len(l) == 1:
         return l
@@ -37,19 +27,13 @@ def _cycle_permute(l):
     indices = [i for i, x in enumerate(l) if x == min_item]
 
     le = list(l)
-    le.extend(l)  # duplicate and extend string for easy processing
+    le.extend(l)
 
-    # adding the first min_item index back for easier looping
     indices.append(len(l) + indices[0])
 
-    # create sublist of items with first item as min_item and last_item
-    # in each of the sublist is item just before the next occurence of
-    # minitem in the cycle formed.
     sublist = [[le[indices[i]:indices[i + 1]]] for i in
                range(len(indices) - 1)]
 
-    # we do comparison of strings by comparing elements
-    # in each sublist
     idx = sublist.index(min(sublist))
     ordered_l = le[indices[idx]:indices[idx] + len(l)]
 
@@ -57,10 +41,6 @@ def _cycle_permute(l):
 
 
 def _rearrange_args(l):
-    """ this just moves the last arg to first position
-     to enable expansion of args
-     A,B,A ==> A**2,B
-    """
     if len(l) == 1:
         return l
 
@@ -101,16 +81,7 @@ class Tr(Expr):
 
     """
     def __new__(cls, *args):
-        """ Construct a Trace object.
 
-        Parameters
-        ==========
-        args = sympy expression
-        indices = tuple/list if indices, optional
-
-        """
-
-        # expect no indices,int or a tuple/list/Tuple
         if (len(args) == 2):
             if not isinstance(args[1], (list, Tuple, tuple)):
                 indices = Tuple(args[1])
@@ -128,7 +99,6 @@ class Tr(Expr):
         if isinstance(expr, Matrix):
             return expr.trace()
         elif hasattr(expr, 'trace') and callable(expr.trace):
-            #for any objects that have trace() defined e.g numpy
             return expr.trace()
         elif isinstance(expr, Add):
             return Add(*[Tr(arg, indices) for arg in expr.args])
@@ -138,8 +108,6 @@ class Tr(Expr):
                 return Mul(*c_part)
             else:
                 obj = Expr.__new__(cls, Mul(*nc_part), indices )
-                #this check is needed to prevent cached instances
-                #being returned even if len(c_part)==0
                 return Mul(*c_part)*obj if len(c_part) > 0 else obj
         elif isinstance(expr, Pow):
             if (_is_scalar(expr.args[0]) and
@@ -173,11 +141,8 @@ class Tr(Expr):
 
     @property
     def is_number(self):
-        # TODO : improve this implementation
         return True
 
-    #TODO: Review if the permute method is needed
-    # and if it needs to return a new instance
     def permute(self, pos):
         """ Permute the arguments cyclically.
 

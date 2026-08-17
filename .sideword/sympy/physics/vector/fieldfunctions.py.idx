@@ -1,0 +1,12 @@
+sideword/1  sympy/physics/vector/fieldfunctions.py  11 records  ~310 tok
+curl#assign:vectx                                         lead  1L
+is_conservative#if:field == Vector(0)                     lead  3L
+is_solenoidal#if:field == Vector(0)                       lead  3L
+scalar_potential#if:not is_conservative(field)            lead  1L
+scalar_potential#call:_check_frame                        lead  2L
+scalar_potential#assign:dimensions                        lead  1L
+scalar_potential#assign:temp_function                     lead  1L
+scalar_potential_difference#if:isinstance(field, Vector)/assign:scalar_fn lead  1L
+scalar_potential_difference#if:isinstance(field, Vector)/else/assign:scalar_fn lead  1L
+scalar_potential_difference#assign:position1              lead  1L
+scalar_potential_difference#assign:subs_dict1             lead  1L

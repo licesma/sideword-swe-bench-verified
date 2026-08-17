@@ -14,7 +14,6 @@ __all__ = ['vprint', 'vsstrrepr', 'vsprint', 'vpprint', 'vlatex',
 
 
 class VectorStrPrinter(StrPrinter):
-    """String Printer for vector expressions. """
 
     def _print_Derivative(self, e):
         from sympy.physics.vector.functions import dynamicsymbols
@@ -37,13 +36,11 @@ class VectorStrPrinter(StrPrinter):
 
 
 class VectorStrReprPrinter(VectorStrPrinter):
-    """String repr printer for vector expressions."""
     def _print_str(self, s):
         return repr(s)
 
 
 class VectorLatexPrinter(LatexPrinter):
-    """Latex Printer for vector expressions. """
 
     def _print_Function(self, expr, exp=None):
         from sympy.physics.vector.functions import dynamicsymbols
@@ -75,19 +72,14 @@ class VectorLatexPrinter(LatexPrinter):
             return r"%s" % (name + supers + subs)
         else:
             args = [str(self._print(arg)) for arg in expr.args]
-            # How inverse trig functions should be displayed, formats are:
-            # abbreviated: asin, full: arcsin, power: sin^-1
             inv_trig_style = self._settings['inv_trig_style']
-            # If we are dealing with a power-style inverse trig function
             inv_trig_power_case = False
-            # If it is applicable to fold the argument brackets
             can_fold_brackets = self._settings['fold_func_brackets'] and \
                 len(args) == 1 and \
                 not self._needs_function_brackets(expr.args[0])
 
             inv_trig_table = ["asin", "acos", "atan", "acot"]
 
-            # If the function is an inverse trig function, handle the style
             if func in inv_trig_table:
                 if inv_trig_style == "abbreviated":
                     func = func
@@ -97,7 +89,6 @@ class VectorLatexPrinter(LatexPrinter):
                     func = func[1:]
                     inv_trig_power_case = True
 
-                    # Can never fold brackets if we're raised to a power
                     if exp is not None:
                         can_fold_brackets = False
 
@@ -120,12 +111,10 @@ class VectorLatexPrinter(LatexPrinter):
 
     def _print_Derivative(self, der_expr):
         from sympy.physics.vector.functions import dynamicsymbols
-        # make sure it is in the right form
         der_expr = der_expr.doit()
         if not isinstance(der_expr, Derivative):
             return r"\left(%s\right)" % self.doprint(der_expr)
 
-        # check if expr is a dynamicsymbol
         from sympy.core.function import AppliedUndef
         t = dynamicsymbols._t
         expr = der_expr.expr
@@ -136,7 +125,6 @@ class VectorLatexPrinter(LatexPrinter):
         if test1 or test2:
             return LatexPrinter().doprint(der_expr)
 
-        # done checking
         dots = len(syms)
         base = self._print_Function(expr)
         base_split = base.split('_', 1)
@@ -160,11 +148,9 @@ class VectorLatexPrinter(LatexPrinter):
 
 
 class VectorPrettyPrinter(PrettyPrinter):
-    """Pretty Printer for vectorialexpressions. """
 
     def _print_Derivative(self, deriv):
         from sympy.physics.vector.functions import dynamicsymbols
-        # XXX use U('PARTIAL DIFFERENTIAL') here ?
         t = dynamicsymbols._t
         dot_i = 0
         can_break = True
@@ -183,8 +169,6 @@ class VectorPrettyPrinter(PrettyPrinter):
                 return super(VectorPrettyPrinter, self)._print_Derivative(deriv)
         else:
             pform = self._print_Function(deriv.expr)
-        # the following condition would happen with some sort of non-standard
-        # dynamic symbol I guess, so we'll just print the SymPy way
         if len(pform.picture) > 1:
             return super(VectorPrettyPrinter, self)._print_Derivative(deriv)
 
@@ -210,14 +194,10 @@ class VectorPrettyPrinter(PrettyPrinter):
     def _print_Function(self, e):
         from sympy.physics.vector.functions import dynamicsymbols
         t = dynamicsymbols._t
-        # XXX works only for applied functions
         func = e.func
         args = e.args
         func_name = func.__name__
         pform = self._print_Symbol(Symbol(func_name))
-        # If this function is an Undefined function of t, it is probably a
-        # dynamic symbol, so we'll skip the (t). The rest of the code is
-        # identical to the normal PrettyPrinter code
         if not (isinstance(func, UndefinedFunction) and (args == (t,))):
             return super(VectorPrettyPrinter, self)._print_Function(e)
         return pform
@@ -259,18 +239,6 @@ def vprint(expr, **settings):
 
 
 def vsstrrepr(expr, **settings):
-    """Function for displaying expression representation's with vector
-    printing enabled.
-
-    Parameters
-    ==========
-
-    expr : valid SymPy object
-        SymPy expression to print.
-    settings : args
-        Same as the settings accepted by SymPy's sstrrepr().
-
-    """
     p = VectorStrReprPrinter(settings)
     return p.doprint(expr)
 
@@ -307,29 +275,10 @@ def vsprint(expr, **settings):
 
 
 def vpprint(expr, **settings):
-    r"""Function for pretty printing of expressions generated in the
-    sympy.physics vector package.
-
-    Mainly used for expressions not inside a vector; the output of running
-    scripts and generating equations of motion. Takes the same options as
-    SymPy's pretty_print(); see that function for more information.
-
-    Parameters
-    ==========
-
-    expr : valid SymPy object
-        SymPy expression to pretty print
-    settings : args
-        Same as those accepted by SymPy's pretty_print.
-
-
-    """
 
     pp = VectorPrettyPrinter(settings)
 
-    # Note that this is copied from sympy.printing.pretty.pretty_print:
 
-    # XXX: this is an ugly hack, but at least it works
     use_unicode = pp._settings['use_unicode']
     from sympy.printing.pretty.pretty_symbology import pretty_use_unicode
     uflag = pretty_use_unicode(use_unicode)

@@ -1,0 +1,4 @@
+sideword/1  sympy/physics/quantum/qasm.py  3 records  ~90 tok
+fixcommand                                                doc    5L
+stripquotes#assign:s~1/arg:'"'                            trail  1L
+Qasm.add#for:line in nonblank(lines)/if:self.defs.get(command) trail  1L

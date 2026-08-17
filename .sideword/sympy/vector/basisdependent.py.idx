@@ -1,0 +1,25 @@
+sideword/1  sympy/vector/basisdependent.py  24 records  ~790 tok
+BasisDependent                                            doc   6L
+BasisDependent.evalf                                      doc   7L
+BasisDependent.simplify                                   doc   7L
+BasisDependent.trigsimp                                   doc   7L
+BasisDependent.as_numer_denom                             doc   7L
+BasisDependent.factor                                     doc   8L
+BasisDependent.as_coeff_Mul                               doc   1L
+BasisDependent.as_coeff_add                               doc   1L
+BasisDependent.diff                                       doc   7L
+BasisDependent.doit                                       doc   1L
+BasisDependentAdd                                         doc   4L
+BasisDependentAdd.__new__#for:i, arg in enumerate(args)   lead  1L
+BasisDependentAdd.__new__#for:i, arg in enumerate(args)/if:arg == cls.zero lead  1L
+BasisDependentAdd.__new__#for:i, arg in enumerate(args)/if:hasattr(arg, "components") lead  1L
+BasisDependentAdd.__new__#if:len(components) == 0         lead  1L
+BasisDependentAdd.__new__#assign:newargs                  lead  1L
+BasisDependentMul                                         doc   3L
+BasisDependentMul.__new__#for:arg in args                 lead  3L
+BasisDependentMul.__new__#if:count > 1                    lead  1L
+BasisDependentMul.__new__#if:zeroflag                     lead  1L
+BasisDependentMul.__new__#if:isinstance(expr, cls._add_func) lead  2L
+BasisDependentZero                                        doc   3L
+BasisDependentZero.__new__#assign:obj._hash               lead  2L
+BasisDependentZero.normalize                              doc   3L

@@ -1,0 +1,29 @@
+sideword/1  sympy/combinatorics/free_groups.py  28 records  ~1170 tok
+_free_group_cache                                         lead    3L
+FreeGroup                                                 doc     18L
+FreeGroup.__new__#if:obj is None/assign:obj.dtype         lead    1L
+FreeGroup.__contains__                                    doc     1L
+FreeGroup.__eq__                                          doc     2L
+FreeGroup.elements#if:self.rank == 0/return               lead    1L
+FreeGroup.rank                                            doc     8L
+FreeGroup.identity                                        doc     1L
+FreeGroup.center                                          doc     1L
+FreeGroupElement                                          lead    3L
+FreeGroupElement                                          doc     5L
+FreeGroupElement.letter_form_elm                          doc     2L
+FreeGroupElement.ext_rep                                  doc     2L
+FreeGroupElement.__pow__#return                           lead    2L
+FreeGroupElement.commutator                               doc     4L
+FreeGroupElement.eliminate_words                          doc     5L
+FreeGroupElement.__lt__#if:l < m                          lead    1L
+FreeGroupElement.is_independent                           doc     7L
+FreeGroupElement.substituted_word                         doc     14L
+FreeGroupElement.substituted_word#if:from_i == 0 and to_j == lw lead~1  1L
+FreeGroupElement.substituted_word#if:from_i == 0 and to_j == lw lead~2  1L
+FreeGroupElement.substituted_word#if:from_i == 0 and to_j == lw/elif:from_i == 0 trail   1L
+FreeGroupElement.substituted_word#if:from_i == 0 and to_j == lw/elif:to_j == lw trail   1L
+FreeGroupElement.substituted_word#if:from_i == 0 and to_j == lw/else trail   1L
+FreeGroupElement.power_of#if:l == 1/assign:gens           lead    1L
+FreeGroupElement.power_of#assign:reduced, r1              lead    3L
+letter_form_to_array_form                                 doc     8L
+zero_mul_simp                                             doc     1L

@@ -51,7 +51,6 @@ class SparseNDimArray(NDimArray):
         if syindex is not None:
             return syindex
 
-        # `index` is a tuple with one or more slices:
         if isinstance(index, tuple) and any([isinstance(i, slice) for i in index]):
 
             def slice_expand(s, dim):
@@ -66,21 +65,16 @@ class SparseNDimArray(NDimArray):
             nshape = [len(el) for i, el in enumerate(sl_factors) if isinstance(index[i], slice)]
             return type(self)(array, nshape)
         else:
-            # `index` is a single slice:
             if isinstance(index, slice):
                 start, stop, step = index.indices(self._loop_size)
                 retvec = [self._sparse_array.get(ind, S.Zero) for ind in range(start, stop, step)]
                 return retvec
-            # `index` is a number or a tuple without any slice:
             else:
                 index = self._parse_index(index)
                 return self._sparse_array.get(index, S.Zero)
 
     @classmethod
     def zeros(cls, *shape):
-        """
-        Return a sparse N-dim array of zeros.
-        """
         return cls({}, shape)
 
     def tomatrix(self):
@@ -132,7 +126,6 @@ class ImmutableSparseNDimArray(SparseNDimArray, ImmutableNDimArray):
         shape = Tuple(*map(_sympify, shape))
         loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 0
 
-        # Sparse array:
         if isinstance(flat_list, (dict, Dict)):
             sparse_array = Dict(flat_list)
         else:
@@ -166,7 +159,6 @@ class MutableSparseNDimArray(MutableNDimArray, SparseNDimArray):
         self._rank = len(shape)
         self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 0
 
-        # Sparse array:
         if isinstance(flat_list, (dict, Dict)):
             self._sparse_array = dict(flat_list)
             return self

@@ -1,0 +1,143 @@
+sideword/1  sympy/integrals/prde.py  142 records  ~9020 tok
+<module>                                                  doc     16L
+prde_normal_denom                                         doc     9L
+real_imag                                                 doc     9L
+prde_special_denom                                        doc     16L
+prde_special_denom#if:case == 'auto'                      lead    1L
+prde_special_denom#if:not nb/if:case == 'exp'             lead    1L
+prde_special_denom#if:not nb/if:case == 'exp'/with:DecrementLevel(DE) trail   1L
+prde_special_denom#if:not nb/if:case == 'exp'/assign:dcoeff/arg:Poly(DE.t, DE.t)/arg:DE.t~1 post    1L
+prde_special_denom#if:not nb/if:case == 'exp'/elif:case == 'tan'/with:DecrementLevel(DE) trail   1L
+prde_special_denom#if:not nb/if:case == 'exp'/elif:case == 'tan'/assign:dcoeff/arg:Poly(DE.t**2 + 1, DE.t)/arg:DE.t**2 + 1 post    1L
+prde_special_denom#if:not nb/if:case == 'exp'/elif:case == 'tan'/with:DecrementLevel(DE)/if:recognize_log_derivative(2*betaa, betad, DE)/if:A is not None and B is not None/if:a == 1 lead    1L
+prde_special_denom#assign:pn                              trail   1L
+prde_special_denom#return                                 lead    1L
+prde_linear_constraints                                   doc     13L
+prde_linear_constraints#if:not all([ri.is_zero for _, ri in Q])/else/assign:M/arg:0 trail   1L
+poly_linear_constraints                                   doc     7L
+poly_linear_constraints#if:not all([ri.is_zero for ri in r])/else/assign:M/arg:0 trail   1L
+constant_system                                           doc     18L
+constant_system#assign:Au~2/arg:simplify                  post    20L
+constant_system#for:j in range(A.cols)/for:i in range(A.rows)/if:A[i, j].has(*DE.T)/assign:Ri lead    1L
+constant_system#for:j in range(A.cols)/for:i in range(A.rows)/if:A[i, j].has(*DE.T)/assign:Rm1~1 lead    1L
+constant_system#for:j in range(A.cols)/for:i in range(A.rows)/if:A[i, j].has(*DE.T)/for:s in range(A.rows)/assign:Asj lead    1L
+constant_system#for:j in range(A.cols)/for:i in range(A.rows)/if:A[i, j].has(*DE.T)/for:s in range(A.rows)/call:u.row_op lead    1L
+prde_spde                                                 doc     10L
+prde_no_cancel_b_large                                    doc     10L
+prde_no_cancel_b_large#for:N in range(n, -1, -1)          trail   1L
+prde_no_cancel_b_small                                    doc     10L
+prde_no_cancel_b_small#for:N in range(n, 0, -1)           trail   1L
+prde_no_cancel_b_small#assign:t                           lead    1L
+prde_no_cancel_b_small#if:DE.case != 'base'/with:DecrementLevel(DE)/assign:t0 trail   1L
+prde_no_cancel_b_small#if:DE.case != 'base'/with:DecrementLevel(DE)/assign:f, B/arg:ba post    7L
+prde_no_cancel_b_small#if:DE.case != 'base'/assign:f      lead    3L
+prde_no_cancel_b_small#if:DE.case != 'base'/assign:f      post    4L
+prde_no_cancel_b_small#if:DE.case != 'base'/else/assign:f/item:Poly(1, t, field=True)/arg:1 trail   1L
+prde_no_cancel_b_small#if:DE.case != 'base'/else/assign:B/arg:[[qi.TC() for qi in Q] + [S(0)]]/item:[qi.TC() for qi in Q] + [S(0)] post    3L
+prde_no_cancel_b_small#assign:d                           lead    1L
+prde_no_cancel_b_small#if:d > 0/else/assign:A             lead    1L
+prde_no_cancel_b_small#assign:r                           lead~1  5L
+prde_no_cancel_b_small#assign:r                           lead~2  1L
+prde_cancel_liouvillian                                   doc     3L
+prde_cancel_liouvillian#if:DE.case == 'primitive'         lead    2L
+prde_cancel_liouvillian#for:i in range(n, -1, -1)/if:DE.case == 'exp' trail   1L
+prde_cancel_liouvillian#for:i in range(n, -1, -1)/for:j in range(ri) lead    1L
+prde_cancel_liouvillian#for:i in range(n, -1, -1)/for:j in range(ri)/assign:Fi[j] lead    1L
+prde_cancel_liouvillian#for:i in range(n, -1, -1)/assign:Q lead    2L
+param_poly_rischDE                                        doc     10L
+param_poly_rischDE#if:n < 0/if:all([qi.is_zero for qi in q]) lead    2L
+param_poly_rischDE#if:n < 0/if:all([qi.is_zero for qi in q])/return/item:zeros(1, m)/arg:1 trail   1L
+param_poly_rischDE#if:a.is_ground/assign:a                lead    1L
+param_poly_rischDE#if:a.is_ground/if:not b.is_zero and (DE.case == 'base' or b.degree() > max(0, DE.d.degree() - 1))/else/if:DE.case == 'primitive' or DE.case == 'exp' lead    1L
+param_poly_rischDE#assign:alpha, beta                     lead~1  1L
+param_poly_rischDE#assign:alpha, beta                     lead~2  2L
+param_poly_rischDE#while:n >= 0                           trail   1L
+param_poly_rischDE#while:n >= 0/assign:d                  lead    2L
+param_poly_rischDE#assign:qq, M                           lead    2L
+param_poly_rischDE#assign:qq, M/arg:q                     post    5L
+param_poly_rischDE#assign:A, _/arg:zeros(M.rows, 1)/arg:M.rows post    4L
+param_poly_rischDE#assign:V                               post    10L
+param_poly_rischDE#if:not V                               trail   1L
+param_poly_rischDE#if:not V/return/item:eye(m)/arg:m      trail   1L
+param_poly_rischDE#if:not V/return/item:eye(m)/arg:m      post    1L
+param_poly_rischDE#assign:Mqq/arg:[qq]/item:qq            trail   1L
+param_poly_rischDE#assign:r                               trail   1L
+param_poly_rischDE#assign:Mbeta                           lead    4L
+param_poly_rischDE#assign:f                               trail   1L
+param_poly_rischDE#assign:g, B                            lead    3L
+param_poly_rischDE#assign:h                               lead~1  7L
+param_poly_rischDE#assign:h                               lead~2  1L
+param_poly_rischDE#assign:A~1                             lead    1L
+param_rischDE                                             doc     13L
+param_rischDE#assign:gamma~1                              lead    2L
+param_rischDE#assign:gamma~2                              lead    2L
+param_rischDE#assign:gamma~3                              lead    2L
+param_rischDE#assign:q, M                                 lead    2L
+param_rischDE#assign:M, _                                 lead    6L
+param_rischDE#assign:M, _/arg:zeros(M.rows, 1)/arg:M.rows post    4L
+param_rischDE#assign:V                                    lead    1L
+param_rischDE#assign:V                                    post    8L
+param_rischDE#if:not V                                    trail   1L
+param_rischDE#assign:Mq/arg:[q]/item:q                    trail   1L
+param_rischDE#assign:r                                    trail   1L
+param_rischDE#try                                         lead    2L
+param_rischDE#try/assign:n                                lead    2L
+param_rischDE#try/except:NotImplementedError/assign:n     lead    3L
+param_rischDE#assign:A~1                                  lead~1  7L
+param_rischDE#assign:A~1                                  lead~2  1L
+param_rischDE#assign:W                                    lead    1L
+param_rischDE#assign:v                                    lead    8L
+param_rischDE#assign:M/arg:[wl[:m] + wl[-v:] for wl in W] trail   1L
+param_rischDE#assign:N                                    post    3L
+param_rischDE#assign:C/arg:[ni[:] for ni in N]            trail   1L
+limited_integrate_reduce                                  doc     17L
+limited_integrate_reduce#assign:c/arg:lambda i, j: i.lcm(j) trail   1L
+limited_integrate_reduce#if:DE.case in ['base', 'primitive', 'exp', 'tan'] lead    2L
+limited_integrate_reduce#if:DE.case in ['base', 'primitive', 'exp', 'tan']/assign:hs/arg:lambda i, j: i.lcm(j) trail   1L
+limited_integrate_reduce#if:DE.case in ['base', 'primitive', 'exp', 'tan']/assign:N lead    3L
+limited_integrate_reduce#if:DE.case in ['base', 'primitive', 'exp', 'tan']/else/raise:NotImplementedError lead    1L
+limited_integrate                                         doc     3L
+limited_integrate#assign:Fa                               lead    2L
+limited_integrate#if:not V/else/assign:c0                 lead    1L
+limited_integrate#if:not V/else/assign:v                  lead    1L
+parametric_log_deriv_heu                                  doc     14L
+parametric_log_deriv_heu#assign:c1                        lead    1L
+parametric_log_deriv_heu#if:q.degree(DE.t) > B/if:not s or not s[c1].is_Rational/return lead    1L
+parametric_log_deriv_heu#if:q.degree(DE.t) > B/assign:N, M~1 trail   1L
+parametric_log_deriv_heu#if:q.degree(DE.t) > B/if:Qv is None/return lead    1L
+parametric_log_deriv_heu#if:not z.has(DE.t)/return        lead    2L
+parametric_log_deriv_heu#assign:u1, r1/arg:z              trail   1L
+parametric_log_deriv_heu#assign:u2, r2/arg:z              trail   1L
+parametric_log_deriv_heu#if:not s or not s[c1].is_Rational/return lead    1L
+parametric_log_deriv_heu#if:Qv is None/return             lead    1L
+parametric_log_deriv#assign:A                             lead~1  1L
+parametric_log_deriv#assign:A                             lead~2  1L
+parametric_log_deriv#return                               lead    1L
+parametric_log_deriv#assign:A/arg:fa                      post    4L
+is_deriv_k                                                doc     56L
+is_deriv_k#assign:dfa, dfd~1                              lead    1L
+is_deriv_k#if:len(DE.exts) != len(DE.D)                   lead    1L
+is_deriv_k#if:len(DE.exts) != len(DE.D)/raise:NotImplementedError lead    1L
+is_deriv_k#if:not all(derivation(i, DE, basic=True).is_zero for i in u) or not A/return lead~1  2L
+is_deriv_k#if:not all(derivation(i, DE, basic=True).is_zero for i in u) or not A/return lead~2  1L
+is_deriv_k#if:not all(derivation(i, DE, basic=True).is_zero for i in u) or not A/else/if:not all(i.is_Rational for i in u)/else/for:i, j in zip(argterms, u)/assign:i, d lead    3L
+is_log_deriv_k_t_radical                                  doc     56L
+is_log_deriv_k_t_radical#if:len(DE.exts) != len(DE.D)     lead    1L
+is_log_deriv_k_t_radical#if:len(DE.exts) != len(DE.D)/raise:NotImplementedError lead    1L
+is_log_deriv_k_t_radical#assign:A, u/arg:lhs              post    2L
+is_log_deriv_k_t_radical#if:not all(derivation(i, DE, basic=True).is_zero for i in u) or not A/return lead    1L
+is_log_deriv_k_t_radical#if:not all(derivation(i, DE, basic=True).is_zero for i in u) or not A/else/if:not all(i.is_Rational for i in u)/raise:NotImplementedError lead    3L
+is_log_deriv_k_t_radical#if:not all(derivation(i, DE, basic=True).is_zero for i in u) or not A/else/if:not all(i.is_Rational for i in u)/else/assign:argterms lead    2L
+is_log_deriv_k_t_radical_in_field                         doc     22L
+is_log_deriv_k_t_radical_in_field#assign:n, s             lead    1L
+is_log_deriv_k_t_radical_in_field#if:not b/return         lead    5L
+is_log_deriv_k_t_radical_in_field#if:not all(len(j) == i.degree() and all(k.is_Rational for k in j) for i, j in roots)/return lead    2L
+is_log_deriv_k_t_radical_in_field#assign:respolys, residues lead    2L
+is_log_deriv_k_t_radical_in_field#assign:residueterms~1   lead    2L
+is_log_deriv_k_t_radical_in_field#assign:p~1              lead    1L
+is_log_deriv_k_t_radical_in_field#if:p is None/return     lead    1L
+is_log_deriv_k_t_radical_in_field#if:case == 'exp'/elif:case == 'base'/if:not fd.is_sqf or fa.degree() >= fd.degree() lead    1L
+is_log_deriv_k_t_radical_in_field#if:case == 'exp'/elif:case == 'base'/if:not fd.is_sqf or fa.degree() >= fd.degree()/return lead    3L
+is_log_deriv_k_t_radical_in_field#if:case == 'exp'/elif:case == 'base'/assign:n lead    2L
+is_log_deriv_k_t_radical_in_field#if:case == 'exp'/elif:case in ['other_linear', 'other_nonlinear']/raise:ValueError lead    1L
+is_log_deriv_k_t_radical_in_field#if:common_denom != n*m  trail   1L

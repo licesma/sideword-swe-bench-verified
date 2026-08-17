@@ -1,0 +1,35 @@
+sideword/1  sympy/physics/quantum/matrixutils.py  34 records  ~820 tok
+<module>                                                  doc   1L
+np                                                        lead  2L
+<module>#if:not scipy/else/if:hasattr(sparse, 'base')     lead  1L
+<module>#if:not scipy/else/if:hasattr(sparse, 'base')/assign:scipy_sparse_matrix lead  1L
+<module>#if:not scipy/else/if:hasattr(sparse, 'base')/elif:hasattr(sparse, 'sparse')/assign:scipy_sparse_matrix lead  1L
+sympy_to_numpy                                            doc   1L
+sympy_to_scipy_sparse                                     doc   1L
+scipy_sparse_to_sympy                                     doc   1L
+numpy_to_sympy                                            doc   1L
+to_sympy                                                  doc   1L
+to_numpy                                                  doc   1L
+to_scipy_sparse                                           doc   1L
+flatten_scalar                                            doc   1L
+matrix_dagger                                             doc   1L
+_sympy_tensor_product                                     lead  1L
+_sympy_tensor_product#if:not all(isinstance(m, Matrix) for m in matrices) lead  1L
+_sympy_tensor_product#assign:matrix_expansion             lead  1L
+_sympy_tensor_product#for:mat in reversed(matrices[:-1])  lead  1L
+_sympy_tensor_product#for:mat in reversed(matrices[:-1])/for:i in range(rows) lead  2L
+_sympy_tensor_product#for:mat in reversed(matrices[:-1])/for:i in range(rows)/for:j in range(cols - 1) lead  1L
+_sympy_tensor_product#for:mat in reversed(matrices[:-1])/for:i in range(rows)/if:i == 0 lead  2L
+_numpy_tensor_product                                     doc   1L
+_scipy_sparse_tensor_product                              doc   1L
+_scipy_sparse_tensor_product#return                       lead  2L
+matrix_tensor_product                                     doc   1L
+_numpy_eye                                                doc   1L
+_scipy_sparse_eye                                         doc   1L
+matrix_eye                                                doc   1L
+_numpy_zeros                                              doc   1L
+_scipy_sparse_zeros                                       doc   1L
+matrix_zeros                                              doc   1L
+_numpy_matrix_to_zero                                     doc   1L
+_scipy_sparse_matrix_to_zero                              doc   1L
+matrix_to_zero                                            doc   1L

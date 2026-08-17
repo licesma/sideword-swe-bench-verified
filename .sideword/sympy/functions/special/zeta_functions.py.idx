@@ -1,0 +1,10 @@
+sideword/1  sympy/functions/special/zeta_functions.py  9 records  ~430 tok
+<module>                                                  doc   1L
+lerchphi                                                  lead  3L
+lerchphi._eval_expand_func#if:a.is_Rational/assign:add    lead  5L
+lerchphi._eval_expand_func#if:a.is_Rational/if:a > 1      lead  1L
+lerchphi._eval_expand_func#if:isinstance(z, exp) and (z.args[0]/(pi*I)).is_Rational or z in [-1, I, -I] lead  1L
+lerchphi._eval_expand_func#if:isinstance(z, exp) and (z.args[0]/(pi*I)).is_Rational or z in [-1, I, -I]/if:z == -1 lead  1L
+polylog                                                   lead  3L
+zeta                                                      lead  3L
+zeta.eval#if:a.is_Number/if:a is S.NaN/elif:a is S.One and a_ is not None post  1L

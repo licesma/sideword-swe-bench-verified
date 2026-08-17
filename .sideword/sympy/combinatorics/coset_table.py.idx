@@ -1,0 +1,78 @@
+sideword/1  sympy/combinatorics/coset_table.py  77 records  ~4140 tok
+CosetTable                                                lead    3L
+CosetTable.coset_table_max_limit                          lead~1  11L
+CosetTable                                                doc     21L
+CosetTable.coset_table_max_limit                          lead~2  2L
+CosetTable.max_stack_size                                 lead    2L
+CosetTable.p                                              lead    1L
+CosetTable.A                                              lead    1L
+CosetTable.table                                          lead    1L
+CosetTable.deduction_stack                                lead    3L
+CosetTable.omega                                          doc     1L
+CosetTable.copy                                           doc     4L
+CosetTable.n                                              doc     4L
+CosetTable.is_complete                                    lead    1L
+CosetTable.is_complete                                    doc     6L
+CosetTable.define                                         lead    1L
+CosetTable.define                                         doc     16L
+CosetTable.define#if:len_table >= self.coset_table_max_limit/raise:ValueError lead    1L
+CosetTable.define#assign:beta                             lead    1L
+CosetTable.define_c                                       doc     11L
+CosetTable.define_c#if:len_table >= self.coset_table_max_limit/raise:ValueError lead    1L
+CosetTable.define_c#assign:beta                           lead    1L
+CosetTable.define_c#call:self.deduction_stack.append      lead    1L
+CosetTable.scan_c                                         doc     9L
+CosetTable.scan_c#assign:A_dict                           lead    4L
+CosetTable.scan_c#while:i <= j and table[f][A_dict[word[i]]] is not None lead    1L
+CosetTable.scan_c#if:j < i/call:self.coincidence_c        lead    2L
+CosetTable.scan_c#if:j < i/elif:j == i/assign:table[f][A_dict[word[i]]] lead    1L
+CosetTable.scan_c#if:j < i/elif:j == i                    post    1L
+CosetTable.coincidence_c                                  lead    2L
+CosetTable.coincidence_c                                  doc     11L
+CosetTable.coincidence_c#assign:q                         lead    1L
+CosetTable.coincidence_c#while:len(q) > 0/for:x in A_dict/if:delta is not None/call:self.deduction_stack.append lead    1L
+CosetTable.scan                                           doc     30L
+CosetTable.scan#assign:A_dict                             lead    4L
+CosetTable.scan#if:j < i/call:self.coincidence            lead    2L
+CosetTable.scan#if:j < i/elif:j == i/assign:table[f][A_dict[word[i]]] lead    1L
+CosetTable.scan#if:j < i/elif:j == i                      post    1L
+CosetTable.scan_check                                     lead    1L
+CosetTable.scan_check                                     doc     12L
+CosetTable.scan_check#assign:A_dict                       lead    4L
+CosetTable.scan_check#if:j < i/return                     lead    2L
+CosetTable.scan_check#if:j < i/elif:j == i/assign:table[f][A_dict[word[i]]] lead    1L
+CosetTable.merge                                          doc     20L
+CosetTable.rep                                            doc     36L
+CosetTable.coincidence                                    lead    2L
+CosetTable.coincidence                                    doc     17L
+CosetTable.coincidence#assign:q                           lead    1L
+CosetTable.scan_and_fill                                  lead    1L
+CosetTable.scan_and_fill                                  doc     9L
+CosetTable.scan_and_fill#while:True                       lead    1L
+CosetTable.scan_and_fill#while:True/while:i <= j and table[f][A_dict[word[i]]] is not None lead    1L
+CosetTable.scan_and_fill#while:True/while:j >= i and table[b][A_dict_inv[word[j]]] is not None lead    1L
+CosetTable.scan_and_fill_c                                doc     11L
+CosetTable.scan_and_fill_c#while:True                     lead    1L
+CosetTable.scan_and_fill_c#while:True/while:i <= j and table[f][A_dict[word[i]]] is not None lead    1L
+CosetTable.scan_and_fill_c#while:True/while:j >= i and table[b][A_dict_inv[word[j]]] is not None lead    1L
+CosetTable.look_ahead                                     lead    1L
+CosetTable.look_ahead                                     doc     8L
+CosetTable.look_ahead#for:beta in self.omega              lead    2L
+CosetTable.process_deductions                             lead    1L
+CosetTable.process_deductions                             doc     9L
+CosetTable.process_deductions_check                       doc     9L
+CosetTable.switch                                         doc     8L
+CosetTable.compress                                       lead    1L
+CosetTable.compress                                       doc     4L
+CosetTable.compress#for:alpha in self.omega/if:gamma != alpha/for:x in A lead    1L
+CosetTable.compress#assign:self.p                         lead    1L
+CosetTable.compress#del:table[len(self.p):]               lead    1L
+CosetTable.compress#for:row in table                      lead    1L
+coset_enumeration_r                                       lead~1  3L
+coset_enumeration_r                                       lead~2  1L
+coset_enumeration_r#assign:C                              lead    1L
+coset_enumeration_r#while:alpha < C.n/if:p[alpha] == alpha/try/for:w in R/if:p[alpha] < alpha lead    1L
+coset_enumeration_c                                       lead    2L
+coset_enumeration_c#assign:X                              lead    1L
+coset_enumeration_c#assign:R_cyc_red                      lead    1L
+coset_enumeration_c#assign:R_c_list                       lead    1L

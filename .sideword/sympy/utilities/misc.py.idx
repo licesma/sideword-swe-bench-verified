@@ -1,0 +1,14 @@
+sideword/1  sympy/utilities/misc.py  13 records  ~550 tok
+<module>                                                  doc    1L
+Undecidable#pass                                          lead   2L
+filldedent                                                doc    7L
+rawlines#if:any(li.endswith(' ') for li in lines) or '\\' in s or all(triple)/assign:trailing lead   1L
+<module>#if:size is None                                  trail  1L
+HASH_RANDOMIZATION                                        lead   1L
+debug_decorator                                           doc    3L
+debug_decorator.maketree#assign:r                         lead   6L
+debug                                                     doc    3L
+find_executable                                           doc    5L
+find_executable#if:os.name == 'os2'/if:not ext            lead   2L
+translate#if:PY3/else/if:c                                lead   2L
+translate#if:PY3/else/if:type(table) is str and type(s) is str lead   1L

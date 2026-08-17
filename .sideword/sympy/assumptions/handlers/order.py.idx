@@ -1,0 +1,10 @@
+sideword/1  sympy/assumptions/handlers/order.py  9 records  ~360 tok
+<module>                                            doc   3L
+AskNegativeHandler._number#if:not i                 lead  4L
+AskNegativeHandler.Add                              doc   4L
+AskNegativeHandler.Pow                              doc   5L
+AskNonZeroHandler                                   doc   4L
+AskNonZeroHandler.Basic#if:expr.is_number/assign:i  lead  1L
+AskZeroHandler.Mul#return                           lead  1L
+AskPositiveHandler                                  doc   4L
+AskPositiveHandler._number#if:not i                 lead  4L

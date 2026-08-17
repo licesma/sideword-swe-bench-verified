@@ -1,0 +1,32 @@
+sideword/1  sympy/parsing/sympy_tokenize.py  31 records  ~1550 tok
+<module>                                                  doc    23L
+Single                                                    lead   1L
+Double                                                    lead   1L
+Single3                                                   lead   1L
+Double3                                                   lead   1L
+String                                                    lead   1L
+Operator                                                  lead   3L
+ContStr                                                   lead   1L
+printtoken                                                trail  1L
+tokenize                                                  doc    12L
+tokenize_loop                                             lead   1L
+Untokenizer.compat#for:tok in iterable/if:toknum == STRING lead   1L
+untokenize                                                doc    19L
+generate_tokens                                           doc    16L
+generate_tokens#while:1                                   trail  1L
+generate_tokens#while:1/if:contstr                        trail  1L
+generate_tokens#while:1/if:contstr/elif:parenlev == 0 and not continued trail  1L
+generate_tokens#while:1/if:contstr/elif:parenlev == 0 and not continued/while:pos < max trail  1L
+generate_tokens#while:1/if:contstr/elif:parenlev == 0 and not continued/if:line[pos] in '#\r\n' trail  1L
+generate_tokens#while:1/if:contstr/elif:parenlev == 0 and not continued/if:column > indents[-1] trail  1L
+generate_tokens#while:1/if:contstr/else                   trail  1L
+generate_tokens#while:1/while:pos < max/if:pseudomatch    trail  1L
+generate_tokens#while:1/while:pos < max/if:pseudomatch/if:initial in numchars or (initial == '.' and token != '.') trail  1L
+generate_tokens#while:1/while:pos < max/if:pseudomatch/if:initial in numchars or (initial == '.' and token != '.')/elif:token in triple_quoted/if:endmatch trail  1L
+generate_tokens#while:1/while:pos < max/if:pseudomatch/if:initial in numchars or (initial == '.' and token != '.')/elif:token in triple_quoted/if:endmatch/else/assign:strstart/item:lnum trail  1L
+generate_tokens#while:1/while:pos < max/if:pseudomatch/if:initial in numchars or (initial == '.' and token != '.')/elif:initial in single_quoted or token[:2] in single_quoted or token[:3] in single_quoted/if:token[-1] == '\n' trail  1L
+generate_tokens#while:1/while:pos < max/if:pseudomatch/if:initial in numchars or (initial == '.' and token != '.')/elif:initial in single_quoted or token[:2] in single_quoted or token[:3] in single_quoted/if:token[-1] == '\n'/else trail  1L
+generate_tokens#while:1/while:pos < max/if:pseudomatch/if:initial in numchars or (initial == '.' and token != '.')/elif:initial in namechars trail  1L
+generate_tokens#while:1/while:pos < max/if:pseudomatch/if:initial in numchars or (initial == '.' and token != '.')/elif:initial == '\\' trail  1L
+generate_tokens#for:indent in indents[1:]                 trail  1L
+<module>#if:__name__ == '__main__'                        trail  1L

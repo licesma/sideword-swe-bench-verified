@@ -80,9 +80,9 @@ def heuristics(e, z, z0, dir):
             if l.has(S.Infinity) and l.is_finite is None:
                 if isinstance(e, Add):
                     m = factor_terms(e)
-                    if not isinstance(m, Mul): # try together
+                    if not isinstance(m, Mul):
                         m = together(m)
-                    if not isinstance(m, Mul): # try factor if the previous methods failed
+                    if not isinstance(m, Mul):
                         m = factor(e)
                     if isinstance(m, Mul):
                         return heuristics(m, z, z0, dir)
@@ -155,7 +155,6 @@ class Limit(Expr):
 
 
     def doit(self, **hints):
-        """Evaluates limit"""
         from sympy.series.limitseq import limit_seq
         from sympy.functions import RisingFactorial
 
@@ -172,10 +171,6 @@ class Limit(Expr):
         if not e.has(z):
             return e
 
-        # gruntz fails on factorials but works with the gamma function
-        # If no factorial term is present, e should remain unchanged.
-        # factorial is defined to be zero for negative inputs (which
-        # differs from gamma) so only rewrite for positive z0.
         if z0.is_positive:
             e = e.rewrite([factorial, RisingFactorial], gamma)
 
@@ -212,7 +207,6 @@ class Limit(Expr):
             if r is None:
                 return self
         except NotImplementedError:
-            # Trying finding limits of sequences
             if hints.get('sequence', True) and z0 is S.Infinity:
                 trials = hints.get('trials', 5)
                 r = limit_seq(e, z, trials)

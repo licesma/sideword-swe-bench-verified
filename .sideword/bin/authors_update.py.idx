@@ -1,0 +1,17 @@
+sideword/1  bin/authors_update.py  16 records  ~310 tok
+<module>                                doc    5L
+<module>#assign:git_people~2            lead   1L
+<module>#call:move~1                    lead   1L
+<module>#call:move~1/arg:git_people     trail  1L
+<module>#call:move~2/arg:git_people     trail  1L
+<module>#call:move~3/arg:git_people     trail  1L
+<module>#call:move~4/arg:git_people     trail  1L
+<module>#call:git_people.pop~1/arg:12   trail  1L
+<module>#call:move~5/arg:git_people     trail  1L
+<module>#call:move~6/arg:git_people     trail  1L
+<module>#call:move~7/arg:git_people     trail  1L
+<module>#call:move~8/arg:git_people     trail  1L
+<module>#call:move~9/arg:git_people     trail  1L
+<module>#call:move~10/arg:git_people    trail  1L
+<module>#call:move~11/arg:git_people    trail  1L
+<module>#call:git_people.pop~2/arg:226  trail  1L

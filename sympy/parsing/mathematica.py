@@ -9,8 +9,6 @@ def mathematica(s):
 
 
 class _Parse(object):
-    '''An instance of this class converts basic Mathematica expression to
-    Python.'''
 
     replaces1 = (
         (' ', ''),
@@ -23,7 +21,6 @@ class _Parse(object):
     )
 
     rules1 = (
-        # 'Arc' to 'a'
         (r'''
                 (               # group1
                 .*              # any characters
@@ -37,7 +34,6 @@ class _Parse(object):
                 ''',
          lambda m: m.group(1) + 'a' + m.group(2)),
 
-        # 'Arc' (at the top) to 'a'
         (r'''
                 \AArc           # detect 'Arc' at the top of the string
                 (               # group1
@@ -47,7 +43,6 @@ class _Parse(object):
                 ''',
          lambda m: 'a' + m.group(1)),
 
-        # Add omitted '*' character
         (r'''
                 (               # group1
                 .*              # any characters
@@ -60,7 +55,6 @@ class _Parse(object):
                 ''',
          lambda m: m.group(1) + '*' + m.group(2)),
 
-        # Add omitted '*' character (variable letter preceding)
         (r'''
                 (               # group1
                 .*              # any characters
@@ -73,7 +67,6 @@ class _Parse(object):
     )
 
     rules2 = (
-        # 'mod' to 'Mod'
         (r'''
                 (               # group1
                 .*              # any characters
@@ -84,7 +77,6 @@ class _Parse(object):
                 ''',
          lambda m: m.group(1) + 'Mod' + m.group(2)),
 
-        # 'mod' (at the top) to 'Mod'
         (r'''
                 \Amod           # detect 'mod' at the top of the string
                 (.*)            # group1, any characters
@@ -101,7 +93,7 @@ class _Parse(object):
     @staticmethod
     def _apply_rules(s, rules):
         for rule, action in rules:
-            pat = re.compile(rule, re.VERBOSE)  # VERBOSE: for readable code
+            pat = re.compile(rule, re.VERBOSE)
             while True:
                 m = re.search(pat, s)
                 if m:
@@ -111,23 +103,17 @@ class _Parse(object):
         return s
 
     def __call__(self, s):
-        # '^' to '**' and remove Whitespace(s)
         s = self._replace(s, self.replaces1)
 
-        # 'Arc' to 'a' and add omitted '*' character
         s = self._apply_rules(s, self.rules1)
 
-        # convert to lower letters
         s = s.lower()
 
-        # 'mod' to 'Mod'
         s = self._apply_rules(s, self.rules2)
 
-        # '[', ']' to '(', ')', respectively
         s = self._replace(s, self.replaces2)
 
         return s
 
 
-# instantiate _Parse
 parse = _Parse()

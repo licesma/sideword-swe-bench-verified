@@ -1,7 +1,3 @@
-"""
-This module implements Holonomic Functions and
-various operations on them.
-"""
 
 from __future__ import print_function, division
 
@@ -105,9 +101,7 @@ class DifferentialOperatorAlgebra(object):
     """
 
     def __init__(self, base, generator):
-        # the base polynomial ring for the algebra
         self.base = base
-        # the operator representing differentiation i.e. `Dx`
         self.derivative_operator = DifferentialOperator(
             [base.zero, base.one], self)
 
@@ -171,25 +165,10 @@ class DifferentialOperator(object):
     _op_priority = 20
 
     def __init__(self, list_of_poly, parent):
-        """
-        Parameters
-        ==========
 
-        list_of_poly:
-            List of polynomials belonging to the base ring of the algebra.
-        parent:
-            Parent algebra of the operator.
-        """
-
-        # the parent ring for this operator
-        # must be an DifferentialOperatorAlgebra object
         self.parent = parent
         base = self.parent.base
         self.x = base.gens[0] if isinstance(base.gens[0], Symbol) else base.gens[0][0]
-        # sequence of polynomials in x for each power of Dx
-        # the list should not have trailing zeroes
-        # represents the operator
-        # convert the expressions into ring elements using from_sympy
         for i, j in enumerate(list_of_poly):
             if not isinstance(j, base.dtype):
                 list_of_poly[i] = base.from_sympy(sympify(j))
@@ -197,15 +176,9 @@ class DifferentialOperator(object):
                 list_of_poly[i] = base.from_sympy(base.to_sympy(j))
 
         self.listofpoly = list_of_poly
-        # highest power of `Dx`
         self.order = len(self.listofpoly) - 1
 
     def __mul__(self, other):
-        """
-        Multiplies two DifferentialOperator and returns another
-        DifferentialOperator instance using the commutation rule
-        Dx*a = a*Dx + a'
-        """
 
         listofself = self.listofpoly
 
@@ -218,7 +191,6 @@ class DifferentialOperator(object):
         else:
             listofother = other.listofpoly
 
-        # multiplies a polynomial `b` with a list of polynomials
         def _mul_dmp_diffop(b, listofother):
             if isinstance(listofother, list):
                 sol = []
@@ -230,7 +202,6 @@ class DifferentialOperator(object):
 
         sol = _mul_dmp_diffop(listofself[0], listofother)
 
-        # compute Dx^i * b
         def _mul_Dxi_b(b):
             sol1 = [self.parent.base.zero]
             sol2 = []
@@ -246,9 +217,7 @@ class DifferentialOperator(object):
             return _add_lists(sol1, sol2)
 
         for i in range(1, len(listofself)):
-            # find Dx^i * b in ith iteration
             listofother = _mul_Dxi_b(listofother)
-            # solution = solution + listofself[i] * (Dx^i * b)
             sol = _add_lists(sol, _mul_dmp_diffop(listofself[i], listofother))
 
         return DifferentialOperator(sol, self.parent)
@@ -306,7 +275,6 @@ class DifferentialOperator(object):
         if n == 0:
             return DifferentialOperator([self.parent.base.one], self.parent)
 
-        # if self is `Dx`
         if self.listofpoly == self.parent.derivative_operator.listofpoly:
             sol = []
             for i in range(0, n):
@@ -314,7 +282,6 @@ class DifferentialOperator(object):
             sol.append(self.parent.base.one)
             return DifferentialOperator(sol, self.parent)
 
-        # the general case
         else:
             if n % 2 == 1:
                 powreduce = self**(n - 1)
@@ -364,9 +331,6 @@ class DifferentialOperator(object):
                 return False
 
     def is_singular(self, x0):
-        """
-        Checks if the differential equation is singular at x0.
-        """
 
         base = self.parent.base
         return x0 in roots(base.to_sympy(self.listofpoly[-1]), self.x)
@@ -439,31 +403,9 @@ class HolonomicFunction(object):
     _op_priority = 20
 
     def __init__(self, annihilator, x, x0=0, y0=None):
-        """
 
-        Parameters
-        ==========
-
-        annihilator:
-            Annihilator of the Holonomic Function, represented by a
-            `DifferentialOperator` object.
-        x:
-            Variable of the function.
-        x0:
-            The point at which initial conditions are stored.
-            Generally an integer.
-        y0:
-            The initial condition. The proper format for the initial condition
-            is described in class docstring. To make the function unique,
-            length of the vector `y0` should be equal to or greater than the
-            order of differential equation.
-        """
-
-        # initial condition
         self.y0 = y0
-        # the point for initial conditions, defualt is zero.
         self.x0 = x0
-        # differential operator L such that L.f = 0
         self.annihilator = annihilator
         self.x = x
 
@@ -480,10 +422,6 @@ class HolonomicFunction(object):
     __repr__ = __str__
 
     def unify(self, other):
-        """
-        Unifies the base polynomial ring of a given two Holonomic
-        Functions.
-        """
 
         R1 = self.annihilator.parent.base
         R2 = other.annihilator.parent.base
@@ -510,15 +448,6 @@ class HolonomicFunction(object):
         return (sol1, sol2)
 
     def is_singularics(self):
-        """
-        Returns True if the function have singular initial condition
-        in the dictionary format.
-
-        Returns False if the function have ordinary initial condition
-        in the list format.
-
-        Returns None for all other cases.
-        """
 
         if isinstance(self.y0, dict):
             return True
@@ -526,15 +455,9 @@ class HolonomicFunction(object):
             return False
 
     def _have_init_cond(self):
-        """
-        Checks if the function have initial condition.
-        """
         return bool(self.y0)
 
     def _singularics_to_ord(self):
-        """
-        Converts a singular initial condition to ordinary if possible.
-        """
         a = list(self.y0)[0]
         b = self.y0[a]
 
@@ -548,7 +471,6 @@ class HolonomicFunction(object):
             return HolonomicFunction(self.annihilator, self.x, self.x0, y0)
 
     def __add__(self, other):
-        # if the ground domains are different
         if self.annihilator.parent.base != other.annihilator.parent.base:
             a, b = self.unify(other)
             return a + b
@@ -563,7 +485,6 @@ class HolonomicFunction(object):
         rowsother = [other.annihilator]
         gen = self.annihilator.parent.derivative_operator
 
-        # constructing annihilators up to order dim
         for i in range(dim - deg1):
             diff1 = (gen * rowsself[-1])
             rowsself.append(diff1)
@@ -574,7 +495,6 @@ class HolonomicFunction(object):
 
         row = rowsself + rowsother
 
-        # constructing the matrix of the ansatz
         r = []
 
         for expr in row:
@@ -591,12 +511,9 @@ class HolonomicFunction(object):
         homosys = [[S(0) for q in range(dim + 1)]]
         homosys = NewMatrix(homosys).transpose()
 
-        # solving the linear system using gauss jordan solver
         solcomp = r.gauss_jordan_solve(homosys)
         sol = solcomp[0]
 
-        # if a solution is not obtained then increasing the order by 1 in each
-        # iteration
         while sol.is_zero:
             dim += 1
 
@@ -627,32 +544,23 @@ class HolonomicFunction(object):
             solcomp = r.gauss_jordan_solve(homosys)
             sol = solcomp[0]
 
-        # taking only the coefficients needed to multiply with `self`
-        # can be also be done the other way by taking R.H.S and multiplying with
-        # `other`
         sol = sol[:dim + 1 - deg1]
         sol1 = _normalize(sol, self.annihilator.parent)
-        # annihilator of the solution
         sol = sol1 * (self.annihilator)
         sol = _normalize(sol.listofpoly, self.annihilator.parent, negative=False)
 
         if not (self._have_init_cond() and other._have_init_cond()):
             return HolonomicFunction(sol, self.x)
 
-        # both the functions have ordinary initial conditions
         if self.is_singularics() == False and other.is_singularics() == False:
 
-            # directly add the corresponding value
             if self.x0 == other.x0:
-                # try to extended the initial conditions
-                # using the annihilator
                 y1 = _extend_y0(self, sol.order)
                 y2 = _extend_y0(other, sol.order)
                 y0 = [a + b for a, b in zip(y1, y2)]
                 return HolonomicFunction(sol, self.x, self.x0, y0)
 
             else:
-                # change the intiial conditions to a same point
                 selfat0 = self.annihilator.is_singular(0)
                 otherat0 = other.annihilator.is_singular(0)
 
@@ -675,12 +583,10 @@ class HolonomicFunction(object):
         if self.x0 != other.x0:
             return HolonomicFunction(sol, self.x)
 
-        # if the functions have singular_ics
         y1 = None
         y2 = None
 
         if self.is_singularics() == False and other.is_singularics() == True:
-            # convert the ordinary initial condition to singular.
             _y0 = [j / factorial(i) for i, j in enumerate(self.y0)]
             y1 = {S(0): _y0}
             y2 = other.y0
@@ -692,12 +598,8 @@ class HolonomicFunction(object):
             y1 = self.y0
             y2 = other.y0
 
-        # computing singular initial condition for the result
-        # taking union of the series terms of both functions
         y0 = {}
         for i in y1:
-            # add corresponding initial terms if the power
-            # on `x` is same
             if i in y2:
                 y0[i] = [a + b for a, b in zip(y1[i], y2[i])]
             else:
@@ -725,18 +627,14 @@ class HolonomicFunction(object):
         HolonomicFunction((1)*Dx + (1)*Dx**3, x, 0, [0, 1, 0])
         """
 
-        # to get the annihilator, just multiply by Dx from right
         D = self.annihilator.parent.derivative_operator
 
-        # if the function have initial conditions of the series format
         if self.is_singularics() == True:
 
             r = self._singularics_to_ord()
             if r:
                 return r.integrate(limits, initcond=initcond)
 
-            # computing singular initial condition for the function
-            # produced after integration.
             y0 = {}
             for i in self.y0:
                 c = self.y0[i]
@@ -745,8 +643,6 @@ class HolonomicFunction(object):
                     if c[j] == 0:
                         c2.append(S(0))
 
-                    # if power on `x` is -1, the integration becomes log(x)
-                    # TODO: Implement this case
                     elif i + j + 1 == 0:
                         raise NotImplementedError("logarithmic terms in the series are not supported")
                     else:
@@ -758,15 +654,11 @@ class HolonomicFunction(object):
 
             return HolonomicFunction(self.annihilator * D, self.x, self.x0, y0)
 
-        # if no initial conditions are available for the function
         if not self._have_init_cond():
             if initcond:
                 return HolonomicFunction(self.annihilator * D, self.x, self.x0, [S(0)])
             return HolonomicFunction(self.annihilator * D, self.x)
 
-        # definite integral
-        # initial conditions for the answer will be stored at point `a`,
-        # where `a` is the lower limit of the integrand
         if hasattr(limits, "__iter__"):
 
             if len(limits) == 3 and limits[0] == self.x:
@@ -786,7 +678,6 @@ class HolonomicFunction(object):
         if not definite:
             return indefinite_integral
 
-        # use evalf to get the values at `a`
         if x0 != a:
             try:
                 indefinite_expr = indefinite_integral.to_expr()
@@ -815,11 +706,9 @@ class HolonomicFunction(object):
                 return upper - lower
 
 
-        # if the upper limit is `x`, the answer will be a function
         if b == self.x:
             return HolonomicFunction(self.annihilator * D, self.x, a, y0)
 
-        # if the upper limits is a Number, a numerical value will be returned
         elif S(b).is_Number:
             try:
                 s = HolonomicFunction(self.annihilator * D, self.x, a,\
@@ -869,39 +758,30 @@ class HolonomicFunction(object):
         ann = self.annihilator
         dx = ann.parent.derivative_operator
 
-        # if the function is constant.
         if ann.listofpoly[0] == ann.parent.base.zero and ann.order == 1:
             return S(0)
 
-        # if the coefficient of y in the differential equation is zero.
-        # a shifting is done to compute the answer in this case.
         elif ann.listofpoly[0] == ann.parent.base.zero:
 
             sol = DifferentialOperator(ann.listofpoly[1:], ann.parent)
 
             if self._have_init_cond():
-                # if ordinary initial condition
                 if self.is_singularics() == False:
                     return HolonomicFunction(sol, self.x, self.x0, self.y0[1:])
-                # TODO: support for singular initial condition
                 return HolonomicFunction(sol, self.x)
             else:
                 return HolonomicFunction(sol, self.x)
 
-        # the general algorithm
         R = ann.parent.base
         K = R.get_field()
 
         seq_dmf = [K.new(i.rep) for i in ann.listofpoly]
 
-        # -y = a1*y'/a0 + a2*y''/a0 ... + an*y^n/a0
         rhs = [i / seq_dmf[0] for i in seq_dmf[1:]]
         rhs.insert(0, K.zero)
 
-        # differentiate both lhs and rhs
         sol = _derivate_diff_eq(rhs)
 
-        # add the term y' in lhs to rhs
         sol = _add_lists(sol, [K.zero, K.one])
 
         sol = _normalize(sol[1:], self.annihilator.parent, negative=False)
@@ -968,16 +848,13 @@ class HolonomicFunction(object):
         for j in ann_other.listofpoly:
             list_other.append(K.new(j.rep))
 
-        # will be used to reduce the degree
         self_red = [-list_self[i] / list_self[a] for i in range(a)]
 
         other_red = [-list_other[i] / list_other[b] for i in range(b)]
 
-        # coeff_mull[i][j] is the coefficient of Dx^i(f).Dx^j(g)
         coeff_mul = [[S(0) for i in range(b + 1)] for j in range(a + 1)]
         coeff_mul[0][0] = S(1)
 
-        # making the ansatz
         lin_sys = [[coeff_mul[i][j] for i in range(a) for j in range(b)]]
 
         homo_sys = [[S(0) for q in range(a * b)]]
@@ -985,10 +862,8 @@ class HolonomicFunction(object):
 
         sol = (NewMatrix(lin_sys).transpose()).gauss_jordan_solve(homo_sys)
 
-        # until a non trivial solution is found
         while sol[0].is_zero:
 
-            # updating the coefficents Dx^i(f).Dx^j(g) for next degree
             for i in range(a - 1, -1, -1):
                 for j in range(b - 1, -1, -1):
                     coeff_mul[i][j + 1] += coeff_mul[i][j]
@@ -998,7 +873,6 @@ class HolonomicFunction(object):
                     else:
                         coeff_mul[i][j] = coeff_mul[i][j].diff(self.x)
 
-            # reduce the terms to lower power using annihilators of f, g
             for i in range(a + 1):
                 if not coeff_mul[i][b] == S(0):
                     for j in range(b):
@@ -1006,7 +880,6 @@ class HolonomicFunction(object):
                             coeff_mul[i][b]
                     coeff_mul[i][b] = S(0)
 
-            # not d2 + 1, as that is already covered in previous loop
             for j in range(b):
                 if not coeff_mul[a][j] == 0:
                     for i in range(a):
@@ -1027,16 +900,12 @@ class HolonomicFunction(object):
 
         if self.is_singularics() == False and other.is_singularics() == False:
 
-            # if both the conditions are at same point
             if self.x0 == other.x0:
 
-                # try to find more inital conditions
                 y0_self = _extend_y0(self, sol_ann.order)
                 y0_other = _extend_y0(other, sol_ann.order)
-                # h(x0) = f(x0) * g(x0)
                 y0 = [y0_self[0] * y0_other[0]]
 
-                # coefficient of Dx^j(f)*Dx^i(g) in Dx^i(fg)
                 for i in range(1, min(len(y0_self), len(y0_other))):
                     coeff = [[0 for i in range(i + 1)] for j in range(i + 1)]
                     for j in range(i + 1):
@@ -1053,7 +922,6 @@ class HolonomicFunction(object):
 
                 return HolonomicFunction(sol_ann, self.x, self.x0, y0)
 
-            # if the points are different, consider one
             else:
 
                 selfat0 = self.annihilator.is_singular(0)
@@ -1078,7 +946,6 @@ class HolonomicFunction(object):
         if self.x0 != other.x0:
             return HolonomicFunction(sol_ann, self.x)
 
-        # if the functions have singular_ics
         y1 = None
         y2 = None
 
@@ -1095,7 +962,6 @@ class HolonomicFunction(object):
             y2 = other.y0
 
         y0 = {}
-        # multiply every possible pair of the series terms
         for i in y1:
             for j in y2:
                 k = min(len(y1[i]), len(y2[j]))
@@ -1162,9 +1028,6 @@ class HolonomicFunction(object):
                 return powreduce * powreduce
 
     def degree(self):
-        """
-        Returns the highest power of `x` in the annihilator.
-        """
         sol = [i.degree() for i in self.annihilator.listofpoly]
         return max(sol)
 
@@ -1205,7 +1068,7 @@ class HolonomicFunction(object):
 
         r = listofpoly[a].subs({self.x:expr})
         subs = [-listofpoly[i].subs({self.x:expr}) / r for i in range (a)]
-        coeffs = [S(0) for i in range(a)]  # coeffs[i] == coeff of (D^i f)(a) in D^k (f(a))
+        coeffs = [S(0) for i in range(a)]
         coeffs[0] = S(1)
         system = [coeffs]
         homogeneous = Matrix([[S(0) for i in range(a)]]).transpose()
@@ -1220,7 +1083,6 @@ class HolonomicFunction(object):
                 coeffs_next[i] += (coeffs[-1] * subs[i] * diff)
             coeffs = coeffs_next
 
-            # check for linear relations
             system.append(coeffs)
             sol, taus = (Matrix(system).transpose()
                 ).gauss_jordan_solve(homogeneous)
@@ -1229,7 +1091,6 @@ class HolonomicFunction(object):
         sol = sol.subs(tau, 1)
         sol = _normalize(sol[0:], R, negative=False)
 
-        # if initial conditions are given for the resulting function
         if args:
             return HolonomicFunction(sol, self.x, args[0], args[1])
         return HolonomicFunction(sol, self.x)
@@ -1286,7 +1147,6 @@ class HolonomicFunction(object):
         if self.x0 != 0:
             return self.shift_x(self.x0).to_sequence()
 
-        # check whether a power series exists if the point is singular
         if self.annihilator.is_singular(self.x0):
             return self._frobenius(lb=lb)
 
@@ -1295,10 +1155,6 @@ class HolonomicFunction(object):
         dom = self.annihilator.parent.base.dom
         R, _ = RecurrenceOperators(dom.old_poly_ring(n), 'Sn')
 
-        # substituting each term of the form `x^k Dx^j` in the
-        # annihilator, according to the formula below:
-        # x^k Dx^j = Sum(rf(n + 1 - k, j) * a(n + j - k) * x^n, (n, k, oo))
-        # for explanation see [2].
         for i, j in enumerate(self.annihilator.listofpoly):
 
             listofdmp = j.all_coeffs()
@@ -1323,14 +1179,11 @@ class HolonomicFunction(object):
         upper = max(keylist)
         degree = self.degree()
 
-        # the recurrence relation holds for all values of
-        # n greater than smallest_n, i.e. n >= smallest_n
         smallest_n = lower + degree
         dummys = {}
         eqs = []
         unknowns = []
 
-        # an appropriate shift of the recurrence
         for j in range(lower, upper + 1):
             if j in keylist:
                 temp = S(0)
@@ -1341,10 +1194,8 @@ class HolonomicFunction(object):
             else:
                 sol.append(S(0))
 
-        # the recurrence relation
         sol = RecurrenceOperator(sol, R)
 
-        # computing the initial conditions for recurrence
         order = sol.order
         all_roots = roots(R.base.to_sympy(sol.listofpoly[-1]), n, filter='Z')
         all_roots = all_roots.keys()
@@ -1357,14 +1208,9 @@ class HolonomicFunction(object):
         y0 = _extend_y0(self, order)
         u0 = []
 
-        # u(n) = y^n(0)/factorial(n)
         for i, j in enumerate(y0):
             u0.append(j / factorial(i))
 
-        # if sufficient conditions can't be computed then
-        # try to use the series method i.e.
-        # equate the coefficients of x^k in the equation formed by
-        # substituting the series in differential equation, to zero.
         if len(u0) < order:
 
             for i in range(degree):
@@ -1387,7 +1233,6 @@ class HolonomicFunction(object):
 
                 eqs.append(eq)
 
-            # solve the system of equations formed
             soleqs = solve(eqs, *unknowns)
 
             if isinstance(soleqs, dict):
@@ -1426,7 +1271,6 @@ class HolonomicFunction(object):
         return [HolonomicSequence(sol, u0)]
 
     def _frobenius(self, lb=True):
-        # compute the roots of indicial equation
         indicialroots = self._indicial()
 
         reals = []
@@ -1438,14 +1282,12 @@ class HolonomicFunction(object):
                 a, b = i.as_real_imag()
                 compl.extend([(i, a, b)] * indicialroots[i])
 
-        # sort the roots for a fixed ordering of solution
         compl.sort(key=lambda x : x[1])
         compl.sort(key=lambda x : x[2])
         reals.sort()
 
         x = self.x
 
-        # grouping the roots, roots differ by an integer are put in the same group.
         grp = []
 
         for i in reals:
@@ -1461,15 +1303,11 @@ class HolonomicFunction(object):
             if not intdiff:
                 grp.append([i])
 
-        # True if none of the roots differ by an integer i.e.
-        # each element in group have only one member
         independent = True if all(len(i) == 1 for i in grp) else False
 
         allpos = all(i >= 0 for i in reals)
         allint = all(int(i) == i for i in reals)
 
-        # if initial conditions are provided
-        # then use them.
         if self.is_singularics() == True:
             rootstoconsider = []
             for i in ordered(self.y0.keys()):
@@ -1550,10 +1388,8 @@ class HolonomicFunction(object):
                 else:
                     sol.append(S(0))
 
-            # the recurrence relation
             sol = RecurrenceOperator(sol, R)
 
-            # computing the initial conditions for recurrence
             order = sol.order
             all_roots = roots(R.base.to_sympy(sol.listofpoly[-1]), n, filter='Z')
             all_roots = all_roots.keys()
@@ -1570,7 +1406,6 @@ class HolonomicFunction(object):
 
             elif self.is_singularics() == False and p >= 0 and int(p) == p and len(rootstoconsider) == 1:
                 y0 = _extend_y0(self, order + int(p))
-                # u(n) = y^n(0)/factorial(n)
                 if len(y0) > int(p):
                     for i in range(int(p), len(y0)):
                         u0.append(y0[i] / factorial(i))
@@ -1597,7 +1432,6 @@ class HolonomicFunction(object):
 
                     eqs.append(eq)
 
-                # solve the system of equations formed
                 soleqs = solve(eqs, *unknowns)
 
                 if isinstance(soleqs, dict):
@@ -1711,7 +1545,6 @@ class HolonomicFunction(object):
         if l + 1 >= n:
             pass
         else:
-            # use the initial conditions to find the next term
             for i in range(l + 1 - k, n - k):
                 coeff = S(0)
                 for j in range(k):
@@ -1732,9 +1565,6 @@ class HolonomicFunction(object):
         return ser
 
     def _indicial(self):
-        """
-        Computes roots of the Indicial equation.
-        """
 
         if self.x0 != 0:
             return self.shift_x(self.x0)._indicial()
@@ -1817,7 +1647,6 @@ class HolonomicFunction(object):
         from sympy.holonomic.numerical import _evalf
         lp = False
 
-        # if a point `b` is given instead of a mesh
         if not hasattr(points, "__iter__"):
             lp = True
             b = S(points)
@@ -1844,10 +1673,6 @@ class HolonomicFunction(object):
         return _evalf(self, points, method=method, derivatives=derivatives)
 
     def change_x(self, z):
-        """
-        Changes only the variable of Holonomic Function, for internal
-        purposes. For composition use HolonomicFunction.composition()
-        """
 
         dom = self.annihilator.parent.base.dom
         R = dom.old_poly_ring(z)
@@ -1859,9 +1684,6 @@ class HolonomicFunction(object):
         return HolonomicFunction(sol, z, self.x0, self.y0)
 
     def shift_x(self, a):
-        """
-        Substitute `x + a` for `x`.
-        """
 
         x = self.x
         listaftershift = self.annihilator.listofpoly
@@ -1938,10 +1760,8 @@ class HolonomicFunction(object):
         x = self.x
         x0 = self.x0
 
-        # order of the recurrence relation
         m = r.order
 
-        # when no recurrence exists, and the power series have finite terms
         if m == 0:
             nonzeroterms = roots(r.parent.base.to_sympy(r.listofpoly[0]), recurrence.n, filter='R')
 
@@ -1975,7 +1795,6 @@ class HolonomicFunction(object):
         if smallest_n + m > len(u0):
             raise NotImplementedError("Can't compute sufficient Initial Conditions")
 
-        # check if the recurrence represents a hypergeometric series
         is_hyper = True
 
         for i in range(1, len(r.listofpoly)-1):
@@ -1989,7 +1808,6 @@ class HolonomicFunction(object):
         a = r.listofpoly[0]
         b = r.listofpoly[-1]
 
-        # the constant multiple of argument of hypergeometric function
         if isinstance(a.rep[0], (PolyElement, FracElement)):
             c = - (S(a.rep[0].as_expr()) * m**(a.degree())) / (S(b.rep[0].as_expr()) * m**(b.degree()))
         else:
@@ -2000,20 +1818,10 @@ class HolonomicFunction(object):
         arg1 = roots(r.parent.base.to_sympy(a), recurrence.n)
         arg2 = roots(r.parent.base.to_sympy(b), recurrence.n)
 
-        # iterate thorugh the initial conditions to find
-        # the hypergeometric representation of the given
-        # function.
-        # The answer will be a linear combination
-        # of different hypergeometric series which satisfies
-        # the recurrence.
         if as_list:
             listofsol = []
         for i in range(smallest_n + m):
 
-            # if the recurrence relation doesn't hold for `n = i`,
-            # then a Hypergeometric representation doesn't exist.
-            # add the algebraic term a * x**i to the solution,
-            # where a is u0[i]
             if i < smallest_n:
                 if as_list:
                     listofsol.append(((S(u0[i]) * x**(i+constantpower)).subs(x, x-x0), ))
@@ -2021,23 +1829,18 @@ class HolonomicFunction(object):
                     sol += S(u0[i]) * x**i
                 continue
 
-            # if the coefficient u0[i] is zero, then the
-            # independent hypergeomtric series starting with
-            # x**i is not a part of the answer.
             if S(u0[i]) == 0:
                 continue
 
             ap = []
             bq = []
 
-            # substitute m * n + i for n
             for k in ordered(arg1.keys()):
                 ap.extend([nsimplify((i - k) / m)] * arg1[k])
 
             for k in ordered(arg2.keys()):
                 bq.extend([nsimplify((i - k) / m)] * arg2[k])
 
-            # convention of (k + 1) in the denominator
             if 1 in bq:
                 bq.remove(1)
             else:
@@ -2131,7 +1934,6 @@ class HolonomicFunction(object):
         to_hyper()
         """
 
-        # convert to hypergeometric first
         rep = self.to_hyper(as_list=True)
         sol = S(0)
 
@@ -2167,7 +1969,6 @@ def from_hyper(func, x0=0, evalf=False):
     x = z.atoms(Symbol).pop()
     R, Dx = DifferentialOperators(QQ.old_poly_ring(x), 'Dx')
 
-    # generalized hypergeometric differential equation
     r1 = 1
     for i in range(len(a)):
         r1 = r1 * (x * Dx + a[i])
@@ -2188,20 +1989,15 @@ def from_hyper(func, x0=0, evalf=False):
                 val = simp.subs(x, x0).evalf()
             else:
                 val = simp.subs(x, x0)
-            # return None if it is Infinite or NaN
             if (val.is_finite is not None and not val.is_finite) or isinstance(val, NaN):
                 return None
             y0.append(val)
             simp = simp.diff(x)
         return y0
 
-    # if the function is known symbolically
     if not isinstance(simp, hyper):
         y0 = _find_conditions(simp, x, x0, sol.order)
         while not y0:
-            # if values don't exist at 0, then try to find initial
-            # conditions at 1. If it doesn't exist at 1 too then
-            # try 2 and so on.
             x0 += 1
             y0 = _find_conditions(simp, x, x0, sol.order)
 
@@ -2209,7 +2005,6 @@ def from_hyper(func, x0=0, evalf=False):
 
     if isinstance(simp, hyper):
         x0 = 1
-        # use evalf if the function can't be simpified
         y0 = _find_conditions(simp, x, x0, sol.order, evalf)
         while not y0:
             x0 += 1
@@ -2244,8 +2039,6 @@ def from_meijerg(func, x0=0, evalf=False, initcond=True, domain=QQ):
     x = z.atoms(Symbol).pop()
     R, Dx = DifferentialOperators(domain.old_poly_ring(x), 'Dx')
 
-    # compute the differential equation satisfied by the
-    # Meijer G-function.
     mnp = (-1)**(m + n - p)
     r1 = x * mnp
 
@@ -2280,7 +2073,6 @@ def from_meijerg(func, x0=0, evalf=False, initcond=True, domain=QQ):
             simp = simp.diff(x)
         return y0
 
-    # computing initial conditions
     if not isinstance(simp, meijerg):
         y0 = _find_conditions(simp, x, x0, sol.order)
         while not y0:
@@ -2369,12 +2161,10 @@ def expr_to_holonomic(func, x=None, x0=0, y0=None, lenics=None, domain=None, ini
         if len(extra_syms) != 0:
             domain = domain[extra_syms].get_field()
 
-    # try to convert if the function is polynomial or rational
     solpoly = _convert_poly_rat_alg(func, x, x0=x0, y0=y0, lenics=lenics, domain=domain, initcond=initcond)
     if solpoly:
         return solpoly
 
-    # create the lookup table
     global _lookup_table, domain_for_table
     if not _lookup_table:
         domain_for_table = domain
@@ -2385,7 +2175,6 @@ def expr_to_holonomic(func, x=None, x0=0, y0=None, lenics=None, domain=None, ini
         _lookup_table = {}
         _create_table(_lookup_table, domain=domain)
 
-    # use the table directly to convert to Holonomic
     if func.is_Function:
         f = func.subs(x, x_1)
         t = _mytype(f, x_1)
@@ -2424,7 +2213,6 @@ def expr_to_holonomic(func, x=None, x0=0, y0=None, lenics=None, domain=None, ini
             _y0 = _find_conditions(func, x, x0, lenics)
         return sol.composition(func.args[0], x0, _y0)
 
-    # iterate through the expression recursively
     args = func.args
     f = func.func
     from sympy.core import Add, Mul, Pow
@@ -2470,12 +2258,8 @@ def expr_to_holonomic(func, x=None, x0=0, y0=None, lenics=None, domain=None, ini
     return HolonomicFunction(sol.annihilator, x, x0, _y0)
 
 
-## Some helper functions ##
 
 def _normalize(list_of, parent, negative=True):
-    """
-    Normalize a given annihilator
-    """
 
     num = []
     denom = []
@@ -2484,8 +2268,6 @@ def _normalize(list_of, parent, negative=True):
     lcm_denom = base.from_sympy(S(1))
     list_of_coeff = []
 
-    # convert polynomials to the elements of associated
-    # fraction field
     for i, j in enumerate(list_of):
         if isinstance(j, base.dtype):
             list_of_coeff.append(K.new(j.rep))
@@ -2494,13 +2276,10 @@ def _normalize(list_of, parent, negative=True):
         else:
             list_of_coeff.append(j)
 
-        # corresponding numerators of the sequence of polynomials
         num.append(list_of_coeff[i].numer())
 
-        # corresponding denominators
         denom.append(list_of_coeff[i].denom())
 
-    # lcm of denominators in the coefficients
     for i in denom:
         lcm_denom = i.lcm(lcm_denom)
 
@@ -2509,19 +2288,16 @@ def _normalize(list_of, parent, negative=True):
 
     lcm_denom = K.new(lcm_denom.rep)
 
-    # multiply the coefficients with lcm
     for i, j in enumerate(list_of_coeff):
         list_of_coeff[i] = j * lcm_denom
 
     gcd_numer = base((list_of_coeff[-1].numer() / list_of_coeff[-1].denom()).rep)
 
-    # gcd of numerators in the coefficients
     for i in num:
         gcd_numer = i.gcd(gcd_numer)
 
     gcd_numer = K.new(gcd_numer.rep)
 
-    # divide all the coefficients by the gcd
     for i, j in enumerate(list_of_coeff):
         frac_ans = j / gcd_numer
         list_of_coeff[i] = base((frac_ans.numer() / frac_ans.denom()).rep)
@@ -2530,13 +2306,6 @@ def _normalize(list_of, parent, negative=True):
 
 
 def _derivate_diff_eq(listofpoly):
-    """
-    Let a differential equation a0(x)y(x) + a1(x)y'(x) + ... = 0
-    where a0, a1,... are polynomials or rational functions. The function
-    returns b0, b1, b2... such that the differential equation
-    b0(x)y(x) + b1(x)y'(x) +... = 0 is formed after differentiating the
-    former equation.
-    """
 
     sol = []
     a = len(listofpoly) - 1
@@ -2550,9 +2319,6 @@ def _derivate_diff_eq(listofpoly):
 
 
 def _hyper_to_meijerg(func):
-    """
-    Converts a `hyper` to meijerg.
-    """
     ap = func.ap
     bq = func.bq
 
@@ -2565,7 +2331,6 @@ def _hyper_to_meijerg(func):
 
     z = func.args[2]
 
-    # paramters of the `meijerg` function.
     an = (1 - i for i in ap)
     anp = ()
     bm = (S(0), )
@@ -2583,9 +2348,6 @@ def _hyper_to_meijerg(func):
 
 
 def _add_lists(list1, list2):
-    """Takes polynomial sequences of two annihilators a and b and returns
-    the list of polynomials of sum of a and b.
-    """
     if len(list1) <= len(list2):
         sol = [a + b for a, b in zip(list1, list2)] + list2[len(list1):]
     else:
@@ -2594,10 +2356,6 @@ def _add_lists(list1, list2):
 
 
 def _extend_y0(Holonomic, n):
-    """
-    Tries to find more initial conditions by substituting the initial
-    value point in the differential equation.
-    """
 
     if Holonomic.annihilator.is_singular(Holonomic.x0) or Holonomic.is_singularics() == True:
         return Holonomic.y0
@@ -2644,7 +2402,6 @@ def _extend_y0(Holonomic, n):
 
 
 def DMFdiff(frac):
-    # differentiate a DMF object represented as p/q
     if not isinstance(frac, DMF):
         return frac.diff()
 
@@ -2657,7 +2414,6 @@ def DMFdiff(frac):
 
 
 def DMFsubs(frac, x0, mpm=False):
-    # substitute the point x0 in DMF object of the form p/q
     if not isinstance(frac, DMF):
         return frac
 
@@ -2688,9 +2444,6 @@ def DMFsubs(frac, x0, mpm=False):
 
 
 def _convert_poly_rat_alg(func, x, x0=0, y0=None, lenics=None, domain=QQ, initcond=True):
-    """
-    Converts polynomials, rationals and algebraic functions to holonomic.
-    """
 
     ispoly = func.is_polynomial()
     if not ispoly:
@@ -2716,17 +2469,14 @@ def _convert_poly_rat_alg(func, x, x0=0, y0=None, lenics=None, domain=QQ, initco
     R = domain.old_poly_ring(x)
     _, Dx = DifferentialOperators(R, 'Dx')
 
-    # if the function is constant
     if not func.has(x):
         return HolonomicFunction(Dx, x, 0, [func])
 
     if ispoly:
-        # differential equation satisfied by polynomial
         sol = func * Dx - func.diff(x)
         sol = _normalize(sol.listofpoly, sol.parent, negative=False)
         is_singular = sol.is_singular(x0)
 
-        # try to compute the conditions for singular points
         if y0 == None and x0 == 0 and is_singular:
             rep = R.from_sympy(func).rep
             for i, j in enumerate(reversed(rep)):
@@ -2744,7 +2494,6 @@ def _convert_poly_rat_alg(func, x, x0=0, y0=None, lenics=None, domain=QQ, initco
     elif israt:
         order = 1
         p, q = func.as_numer_denom()
-        # differential equation satisfied by rational
         sol = p * q * Dx + p * q.diff(x) - q * p.diff(x)
         sol = _normalize(sol.listofpoly, sol.parent, negative=False)
 
@@ -2753,7 +2502,6 @@ def _convert_poly_rat_alg(func, x, x0=0, y0=None, lenics=None, domain=QQ, initco
         sol = HolonomicFunction(sol, x).composition(basepoly).annihilator
         is_singular = sol.is_singular(x0)
 
-        # try to compute the conditions for singular points
         if y0 == None and x0 == 0 and is_singular and \
             (lenics == None or lenics <= 1):
             rep = R.from_sympy(basepoly).rep
@@ -2803,14 +2551,12 @@ def _convert_meijerint(func, x, initcond=True, domain=QQ):
     else:
         return None
 
-    # lists for sum of meijerg functions
     fac_list = [fac * i[0] for i in g]
     t = po.as_base_exp()
     s = t[1] if t[0] is x else S(0)
     po_list = [s + i[1] for i in g]
     G_list = [i[2] for i in g]
 
-    # finds meijerg representation of x**s * meijerg(a1 ... ap, b1 ... bq, z)
     def _shift(func, s):
         z = func.args[-1]
         if z.has(I):
@@ -2833,7 +2579,6 @@ def _convert_meijerint(func, x, initcond=True, domain=QQ):
     coeff, m = _shift(G_list[0], po_list[0])
     sol = fac_list[0] * coeff * from_meijerg(m, initcond=initcond, domain=domain)
 
-    # add all the meijerg functions after converting to holonomic
     for i in range(1, len(G_list)):
         coeff, m = _shift(G_list[i], po_list[i])
         sol += fac_list[i] * coeff * from_meijerg(m, initcond=initcond, domain=domain)
@@ -2842,15 +2587,8 @@ def _convert_meijerint(func, x, initcond=True, domain=QQ):
 
 
 def _create_table(table, domain=QQ):
-    """
-    Creates the look-up table. For a similar implementation
-    see meijerint._create_lookup_table.
-    """
 
     def add(formula, annihilator, arg, x0=0, y0=[]):
-        """
-        Adds a formula in the dictionary
-        """
         table.setdefault(_mytype(formula, x_1), []).append((formula,
             HolonomicFunction(annihilator, arg, x0, y0)))
 
@@ -2860,7 +2598,6 @@ def _create_table(table, domain=QQ):
     from sympy import (sin, cos, exp, log, erf, sqrt, pi,
         sinh, cosh, sinc, erfc, Si, Ci, Shi, erfi)
 
-    # add some basic functions
     add(sin(x_1), Dx**2 + 1, x_1, 0, [0, 1])
     add(cos(x_1), Dx**2 + 1, x_1, 0, [1, 0])
     add(exp(x_1), Dx - 1, x_1, 0, 1)

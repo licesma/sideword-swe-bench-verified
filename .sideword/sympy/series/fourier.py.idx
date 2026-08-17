@@ -1,0 +1,5 @@
+sideword/1  sympy/series/fourier.py  4 records  ~130 tok
+<module>         doc  1L
+fourier_cos_seq  doc  1L
+fourier_sin_seq  doc  1L
+FourierSeries    doc  13L

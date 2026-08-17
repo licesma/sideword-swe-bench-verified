@@ -25,7 +25,6 @@ class SphinxDocString(NumpyDocString):
         self.use_plots = config.get('use_plots', False)
         self.class_members_toctree = config.get('class_members_toctree', True)
 
-    # string conversion routines
     def _str_header(self, name, symbol='`'):
         return ['.. rubric:: ' + name, '']
 
@@ -94,11 +93,6 @@ class SphinxDocString(NumpyDocString):
         return None
 
     def _str_member_list(self, name):
-        """
-        Generate a member listing, autosummary:: table where possible,
-        and a table where not.
-
-        """
         out = []
         if self[name]:
             out += ['.. rubric:: %s' % name, '']
@@ -107,33 +101,18 @@ class SphinxDocString(NumpyDocString):
             if prefix:
                 prefix = '~%s.' % prefix
 
-            # Lines that are commented out are used to make the
-            # autosummary:: table. Since SymPy does not use the
-            # autosummary:: functionality, it is easiest to just comment it
-            # out.
-            # autosum = []
             others = []
             for param, param_type, desc in self[name]:
                 param = param.strip()
 
-                # Check if the referenced member can have a docstring or not
                 param_obj = getattr(self._obj, param, None)
                 if not (callable(param_obj)
                         or isinstance(param_obj, property)
                         or inspect.isgetsetdescriptor(param_obj)):
                     param_obj = None
 
-                # if param_obj and (pydoc.getdoc(param_obj) or not desc):
-                #     # Referenced object has a docstring
-                #     autosum += ["   %s%s" % (prefix, param)]
-                # else:
                 others.append((param, param_type, desc))
 
-            # if autosum:
-            #     out += ['.. autosummary::']
-            #     if self.class_members_toctree:
-            #         out += ['   :toctree:']
-            #     out += [''] + autosum
 
             if others:
                 maxlen_0 = max(3, max([len(x[0]) for x in others]))
@@ -198,8 +177,6 @@ class SphinxDocString(NumpyDocString):
                 self['References'] = [self['References']]
             out.extend(self['References'])
             out += ['']
-            # Latex collects all references to a separate bibliography,
-            # so we need to insert links to it
             if sphinx.__version__ >= "0.6":
                 out += ['.. only:: latex', '']
             else:

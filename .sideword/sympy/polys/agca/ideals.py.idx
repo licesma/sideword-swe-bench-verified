@@ -1,0 +1,26 @@
+sideword/1  sympy/polys/agca/ideals.py  25 records  ~540 tok
+<module>                                   doc     1L
+Ideal._contains_elem                       doc     1L
+Ideal._contains_ideal                      doc     1L
+Ideal._quotient                            doc     1L
+Ideal._intersect                           doc     1L
+Ideal.is_whole_ring                        doc     1L
+Ideal.is_zero                              doc     1L
+Ideal._equals                              doc     1L
+Ideal.is_prime                             doc     1L
+Ideal.is_maximal                           doc     1L
+Ideal.is_radical                           doc     1L
+Ideal.is_primary                           doc     1L
+Ideal.is_principal                         doc     1L
+Ideal.radical                              doc     1L
+Ideal.depth                                doc     1L
+Ideal.height                               doc     1L
+Ideal.__init__                             lead~1  1L
+Ideal.__init__                             lead~2  1L
+Ideal._check_ideal                         doc     1L
+Ideal.saturate                             doc     6L
+Ideal.saturate#raises:NotImplementedError  post    1L
+Ideal.reduce_element                       doc     6L
+Ideal.__pow__#return                       lead    1L
+ModuleImplementedIdeal                     doc     7L
+ModuleImplementedIdeal._product            lead    1L

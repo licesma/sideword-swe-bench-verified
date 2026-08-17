@@ -97,7 +97,6 @@ class CodeWrapError(Exception):
 
 
 class CodeWrapper(object):
-    """Base Class for code wrappers"""
     _filename = "wrapped_code"
     _module_basename = "wrapper_module"
     _module_counter = 0
@@ -111,9 +110,6 @@ class CodeWrapper(object):
         return "%s_%s" % (self._module_basename, CodeWrapper._module_counter)
 
     def __init__(self, generator, filepath=None, flags=[], verbose=False):
-        """
-        generator -- the code generator to use
-        """
         self.generator = generator
         self.filepath = filepath
         self.flags = flags
@@ -156,7 +152,6 @@ class CodeWrapper(object):
                 try:
                     shutil.rmtree(workdir)
                 except OSError:
-                    # Could be some issues on Windows
                     pass
 
         return self._get_wrapped_function(mod, routine.name)
@@ -175,7 +170,6 @@ class CodeWrapper(object):
 
 
 class DummyWrapper(CodeWrapper):
-    """Class used for testing independent of backends """
 
     template = """# dummy module for testing of SymPy
 def %(name)s():
@@ -191,7 +185,6 @@ def %(name)s():
         with open('%s.py' % self.module_name, 'w') as f:
             printed = ", ".join(
                 [str(res.expr) for res in routine.result_variables])
-            # convert OutputArguments to return value like f2py
             args = filter(lambda x: not isinstance(
                 x, OutputArgument), routine.arguments)
             retvals = []
@@ -217,7 +210,6 @@ def %(name)s():
 
 
 class CythonCodeWrapper(CodeWrapper):
-    """Wrapper that uses Cython"""
 
     setup_template = """\
 try:
@@ -257,37 +249,6 @@ setup(ext_modules=cythonize(ext_mods, **cy_opts))
     std_compile_flag = '-std=c99'
 
     def __init__(self, *args, **kwargs):
-        """Instantiates a Cython code wrapper.
-
-        The following optional parameters get passed to ``distutils.Extension``
-        for building the Python extension module. Read its documentation to
-        learn more.
-
-        Parameters
-        ==========
-        include_dirs : [list of strings]
-            A list of directories to search for C/C++ header files (in Unix
-            form for portability).
-        library_dirs : [list of strings]
-            A list of directories to search for C/C++ libraries at link time.
-        libraries : [list of strings]
-            A list of library names (not filenames or paths) to link against.
-        extra_compile_args : [list of strings]
-            Any extra platform- and compiler-specific information to use when
-            compiling the source files in 'sources'.  For platforms and
-            compilers where "command line" makes sense, this is typically a
-            list of command-line arguments, but for other platforms it could be
-            anything. Note that the attribute ``std_compile_flag`` will be
-            appended to this list.
-        extra_link_args : [list of strings]
-            Any extra platform- and compiler-specific information to use when
-            linking object files together to create the extension (or to create
-            a new static Python interpreter). Similar interpretation as for
-            'extra_compile_args'.
-        cythonize_options : [dictionary]
-            Keyword arguments passed on to cythonize.
-
-        """
 
         self._include_dirs = kwargs.pop('include_dirs', [])
         self._library_dirs = kwargs.pop('library_dirs', [])
@@ -307,15 +268,12 @@ setup(ext_modules=cythonize(ext_mods, **cy_opts))
         return command
 
     def _prepare_files(self, routine, build_dir=os.curdir):
-        # NOTE : build_dir is used for testing purposes.
         pyxfilename = self.module_name + '.pyx'
         codefilename = "%s.%s" % (self.filename, self.generator.code_extension)
 
-        # pyx
         with open(pyxfilename, 'w') as f:
             self.dump_pyx([routine], f, self.filename)
 
-        # setup.py
         ext_args = [repr(self.module_name), repr([pyxfilename, codefilename])]
         if self._need_numpy:
             np_import = 'import numpy as np\n'
@@ -342,38 +300,19 @@ setup(ext_modules=cythonize(ext_mods, **cy_opts))
         return getattr(mod, name + '_c')
 
     def dump_pyx(self, routines, f, prefix):
-        """Write a Cython file with python wrappers
-
-        This file contains all the definitions of the routines in c code and
-        refers to the header file.
-
-        Arguments
-        ---------
-        routines
-            List of Routine instances
-        f
-            File-like object to write the file to
-        prefix
-            The filename prefix, used to refer to the proper header file.
-            Only the basename of the prefix is used.
-        """
         headers = []
         functions = []
         for routine in routines:
             prototype = self.generator.get_prototype(routine)
 
-            # C Function Header Import
             headers.append(self.pyx_header.format(header_file=prefix,
                                                   prototype=prototype))
 
-            # Partition the C function arguments into categories
             py_rets, py_args, py_loc, py_inf = self._partition_args(routine.arguments)
 
-            # Function prototype
             name = routine.name
             arg_string = ", ".join(self._prototype_arg(arg) for arg in py_args)
 
-            # Local Declarations
             local_decs = []
             for arg, val in py_inf.items():
                 proto = self._prototype_arg(arg)
@@ -384,7 +323,6 @@ setup(ext_modules=cythonize(ext_mods, **cy_opts))
             if declarations:
                 declarations = declarations + "\n"
 
-            # Function Body
             args_c = ", ".join([self._call_arg(a) for a in routine.arguments])
             rets = ", ".join([str(r.name) for r in py_rets])
             if routine.results:
@@ -398,15 +336,12 @@ setup(ext_modules=cythonize(ext_mods, **cy_opts))
             functions.append(self.pyx_func.format(name=name, arg_string=arg_string,
                     declarations=declarations, body=body))
 
-        # Write text to file
         if self._need_numpy:
-            # Only import numpy if required
             f.write(self.pyx_imports)
         f.write('\n'.join(headers))
         f.write('\n'.join(functions))
 
     def _partition_args(self, args):
-        """Group function arguments into categories."""
         py_args = []
         py_returns = []
         py_locals = []
@@ -420,8 +355,6 @@ setup(ext_modules=cythonize(ext_mods, **cy_opts))
                 py_args.append(arg)
             else:
                 py_args.append(arg)
-        # Find arguments that are array dimensions. These can be inferred
-        # locally in the Cython code.
             if isinstance(arg, (InputArgument, InOutArgument)) and arg.dimensions:
                 dims = [d[1] + 1 for d in arg.dimensions]
                 sym_dims = [(i, d) for (i, d) in enumerate(dims) if
@@ -431,7 +364,6 @@ setup(ext_modules=cythonize(ext_mods, **cy_opts))
         for arg in args:
             if arg.name in py_inferred:
                 py_inferred[arg] = py_inferred.pop(arg.name)
-        # Filter inferred arguments from py_args
         py_args = [a for a in py_args if a not in py_inferred]
         return py_returns, py_args, py_locals, py_inferred
 
@@ -467,7 +399,6 @@ setup(ext_modules=cythonize(ext_mods, **cy_opts))
 
 
 class F2PyCodeWrapper(CodeWrapper):
-    """Wrapper that uses f2py"""
 
     def __init__(self, *args, **kwargs):
 
@@ -498,17 +429,13 @@ class F2PyCodeWrapper(CodeWrapper):
         return getattr(mod, name)
 
 
-# Here we define a lookup of backends -> tuples of languages. For now, each
-# tuple is of length 1, but if a backend supports more than one language,
-# the most preferable language is listed first.
 _lang_lookup = {'CYTHON': ('C99', 'C89', 'C'),
                 'F2PY': ('F95',),
                 'NUMPY': ('C99', 'C89', 'C'),
-                'DUMMY': ('F95',)}     # Dummy here just for testing
+                'DUMMY': ('F95',)}
 
 
 def _infer_language(backend):
-    """For a given backend, return the top choice of language"""
     langs = _lang_lookup.get(backend.upper(), False)
     if not langs:
         raise ValueError("Unrecognized backend: " + backend)
@@ -516,7 +443,6 @@ def _infer_language(backend):
 
 
 def _validate_backend_language(backend, language):
-    """Throws error if backend and language are incompatible"""
     langs = _lang_lookup.get(backend.upper(), False)
     if not langs:
         raise ValueError("Unrecognized backend: " + backend)
@@ -621,9 +547,6 @@ def autowrap(expr, language=None, backend='f2py', tempdir=None, args=None,
     try:
         routine = code_gen.routine('autofunc', expr, args)
     except CodeGenArgumentListError as e:
-        # if all missing arguments are for pure output, we simply attach them
-        # at the end and try again, because the wrappers will silently convert
-        # them to return values anyway.
         new_args = []
         for missing in e.missing_args:
             if not isinstance(missing, OutputArgument):
@@ -667,9 +590,6 @@ def binary_function(symfunc, expr, **kwargs):
     binary = autowrap(expr, **kwargs)
     return implemented_function(symfunc, binary)
 
-#################################################################
-#                           UFUNCIFY                            #
-#################################################################
 
 _ufunc_top = Template("""\
 #include "Python.h"
@@ -770,7 +690,6 @@ if __name__ == "__main__":
 
 
 class UfuncifyCodeWrapper(CodeWrapper):
-    """Wrapper for Ufuncify"""
 
     def __init__(self, *args, **kwargs):
 
@@ -792,12 +711,7 @@ class UfuncifyCodeWrapper(CodeWrapper):
         return command
 
     def wrap_code(self, routines, helpers=None):
-        # This routine overrides CodeWrapper because we can't assume funcname == routines[0].name
-        # Therefore we have to break the CodeWrapper private API.
-        # There isn't an obvious way to extend multi-expr support to
-        # the other autowrap backends, so we limit this change to ufuncify.
         helpers = helpers if helpers is not None else []
-        # We just need a consistent name
         funcname = 'wrapped_' + str(id(routines) + id(helpers))
 
         workdir = self.filepath or tempfile.mkdtemp("_sympy_compile")
@@ -817,9 +731,8 @@ class UfuncifyCodeWrapper(CodeWrapper):
             os.chdir(oldwork)
             if not self.filepath:
                 try:
-                    pass # shutil.rmtree(workdir)
+                    pass
                 except OSError:
-                    # Could be some issues on Windows
                     pass
 
         return self._get_wrapped_function(mod, funcname)
@@ -832,12 +745,10 @@ class UfuncifyCodeWrapper(CodeWrapper):
 
     def _prepare_files(self, routines, funcname):
 
-        # C
         codefilename = self.module_name + '.c'
         with open(codefilename, 'w') as f:
             self.dump_c(routines, f, self.filename, funcname=funcname)
 
-        # setup.py
         with open('setup.py', 'w') as f:
             self.dump_setup(f)
 
@@ -851,21 +762,6 @@ class UfuncifyCodeWrapper(CodeWrapper):
         f.write(setup)
 
     def dump_c(self, routines, f, prefix, funcname=None):
-        """Write a C file with python wrappers
-
-        This file contains all the definitions of the routines in c code.
-
-        Arguments
-        ---------
-        routines
-            List of Routine instances
-        f
-            File-like object to write the file to
-        prefix
-            The filename prefix, used to name the imported module.
-        funcname
-            Name of the main function to be returned.
-        """
         if (funcname is None) and (len(routines) == 1):
             funcname = routines[0].name
         elif funcname is None:
@@ -880,46 +776,36 @@ class UfuncifyCodeWrapper(CodeWrapper):
 
         name = funcname
 
-        # Partition the C function arguments into categories
-        # Here we assume all routines accept the same arguments
         r_index = 0
         py_in, _ = self._partition_args(routines[0].arguments)
         n_in = len(py_in)
         n_out = len(routines)
 
-        # Declare Args
         form = "char *{0}{1} = args[{2}];"
         arg_decs = [form.format('in', i, i) for i in range(n_in)]
         arg_decs.extend([form.format('out', i, i+n_in) for i in range(n_out)])
         declare_args = '\n    '.join(arg_decs)
 
-        # Declare Steps
         form = "npy_intp {0}{1}_step = steps[{2}];"
         step_decs = [form.format('in', i, i) for i in range(n_in)]
         step_decs.extend([form.format('out', i, i+n_in) for i in range(n_out)])
         declare_steps = '\n    '.join(step_decs)
 
-        # Call Args
         form = "*(double *)in{0}"
         call_args = ', '.join([form.format(a) for a in range(n_in)])
 
-        # Step Increments
         form = "{0}{1} += {0}{1}_step;"
         step_incs = [form.format('in', i) for i in range(n_in)]
         step_incs.extend([form.format('out', i, i) for i in range(n_out)])
         step_increments = '\n        '.join(step_incs)
 
-        # Types
         n_types = n_in + n_out
         types = "{" + ', '.join(["NPY_DOUBLE"]*n_types) + "};"
 
-        # Docstring
         docstring = '"Created in SymPy with Ufuncify"'
 
-        # Function Creation
         function_creation.append("PyObject *ufunc{0};".format(r_index))
 
-        # Ufunc initialization
         init_form = _ufunc_init_form.substitute(module=module,
                                                 funcname=name,
                                                 docstring=docstring,
@@ -950,7 +836,6 @@ class UfuncifyCodeWrapper(CodeWrapper):
         f.write('\n\n'.join(text))
 
     def _partition_args(self, args):
-        """Group function arguments into categories."""
         py_in = []
         py_out = []
         for arg in args:
@@ -1062,9 +947,6 @@ def ufuncify(args, expr, language=None, backend='numpy', tempdir=None,
     flags = flags if flags else ()
 
     if backend.upper() == 'NUMPY':
-        # maxargs is set by numpy compile-time constant NPY_MAXARGS
-        # If a future version of numpy modifies or removes this restriction
-        # this variable should be changed or removed
         maxargs = 32
         helps = []
         for name, expr, args in helpers:
@@ -1083,16 +965,12 @@ def ufuncify(args, expr, language=None, backend='numpy', tempdir=None,
                     idx, exprx in enumerate(expr)]
         return code_wrapper.wrap_code(routines, helpers=helps)
     else:
-        # Dummies are used for all added expressions to prevent name clashes
-        # within the original expression.
         y = IndexedBase(Dummy('y'))
         m = Dummy('m', integer=True)
         i = Idx(Dummy('i', integer=True), m)
         f_dummy = Dummy('f')
         f = implemented_function('%s_%d' % (f_dummy.name, f_dummy.dummy_index), Lambda(args, expr))
-        # For each of the args create an indexed version.
         indexed_args = [IndexedBase(Dummy(str(a))) for a in args]
-        # Order the arguments (out, args, dim)
         args = [y] + indexed_args + [m]
         args_with_indices = [a[i] for a in indexed_args]
         return autowrap(Eq(y[i], f(*args_with_indices)), language, backend,

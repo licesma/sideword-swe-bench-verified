@@ -1,0 +1,9 @@
+sideword/1  sympy/utilities/decorator.py  8 records  ~470 tok
+<module>                                                  doc   1L
+threaded_factory                                          doc   1L
+threaded                                                  doc   16L
+xthreaded                                                 doc   16L
+conserve_mpmath_dps                                       doc   2L
+doctest_depends_on                                        doc   2L
+doctest_depends_on.depends_on_deco#if:inspect.isclass(fn) lead  2L
+memoize_property                                          doc   1L

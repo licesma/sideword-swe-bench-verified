@@ -1,0 +1,25 @@
+sideword/1  sympy/printing/pycode.py  24 records  ~740 tok
+_kw_py2and3#item:'with'                           trail   1L
+_known_functions_math                             trail   1L
+_known_constants_math                             lead~1  1L
+_known_constants_math                             lead~2  3L
+PythonCodePrinter.modules                         trail   1L
+MpmathPrinter                                     doc     3L
+MpmathPrinter._print_Float#param:self             post    3L
+MpmathPrinter._print_Float#assign:args            lead    1L
+MpmathPrinter._print_uppergamma                   trail   1L
+MpmathPrinter._print_lowergamma                   trail   1L
+NumPyPrinter                                      doc     4L
+NumPyPrinter._print_seq                           doc     1L
+NumPyPrinter._print_seq#return                    lead    2L
+NumPyPrinter._print_MatMul                        doc     1L
+NumPyPrinter._print_DotProduct#assign:arg1, arg2  lead    2L
+NumPyPrinter._print_Piecewise                     doc     1L
+NumPyPrinter._print_Piecewise#return              lead    4L
+NumPyPrinter._print_Relational                    doc     1L
+NumPyPrinter._print_And                           doc     1L
+NumPyPrinter._print_And#return                    lead    3L
+NumPyPrinter._print_Or                            doc     1L
+NumPyPrinter._print_Or#return                     lead    3L
+NumPyPrinter._print_Not                           doc     1L
+NumPyPrinter._print_Not#return                    lead    3L

@@ -1,33 +1,17 @@
 #!/usr/bin/env python
 
-"""Quantum field theory example
-
-* http://en.wikipedia.org/wiki/Quantum_field_theory
-
-This particular example is a work in progress. Currently it calculates the
-scattering amplitude of the process:
-
-    electron + positron -> photon -> electron + positron
-
-in QED (http://en.wikipedia.org/wiki/Quantum_electrodynamics). The aim
-is to be able to do any kind of calculations in QED or standard model in
-SymPy, but that's a long journey.
-
-"""
 
 from sympy import Basic, exp, Symbol, sin, Rational, I, Mul, Matrix, \
     ones, sqrt, pprint, simplify, Eq, sympify
 
 from sympy.physics import msigma, mgamma
 
-# gamma^mu
 gamma0 = mgamma(0)
 gamma1 = mgamma(1)
 gamma2 = mgamma(2)
 gamma3 = mgamma(3)
 gamma5 = mgamma(5)
 
-# sigma_i
 sigma1 = msigma(1)
 sigma2 = msigma(2)
 sigma3 = msigma(3)
@@ -37,7 +21,6 @@ m = Symbol("m", real=True)
 
 
 def u(p, r):
-    """ p = (p1, p2, p3); r = 0,1 """
     if r not in [1, 2]:
         raise ValueError("Value of r should lie between 1 and 2")
     p1, p2, p3 = p
@@ -53,7 +36,6 @@ def u(p, r):
 
 
 def v(p, r):
-    """ p = (p1, p2, p3); r = 0,1 """
     if r not in [1, 2]:
         raise ValueError("Value of r should lie between 1 and 2")
     p1, p2, p3 = p
@@ -118,7 +100,7 @@ def main():
     if not isinstance(M, Basic):
         raise TypeError("Invalid type of variable")
 
-    d = Symbol("d", real=True)  # d=E+m
+    d = Symbol("d", real=True)
 
     xprint('M', M)
     print("-"*40)

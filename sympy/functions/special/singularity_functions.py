@@ -8,9 +8,6 @@ from sympy.functions.elementary.complexes import im
 from sympy.functions.elementary.piecewise import Piecewise
 from sympy.functions.special.delta_functions import DiracDelta, Heaviside
 
-###############################################################################
-############################# SINGULARITY FUNCTION ############################
-###############################################################################
 
 
 class SingularityFunction(Function):
@@ -83,17 +80,6 @@ class SingularityFunction(Function):
     is_real = True
 
     def fdiff(self, argindex=1):
-        '''
-        Returns the first derivative of a DiracDelta Function.
-
-        The difference between ``diff()`` and ``fdiff()`` is:-
-        ``diff()`` is the user-level function and ``fdiff()`` is an object method.
-        ``fdiff()`` is just a convenience method available in the ``Function`` class.
-        It returns the derivative of the function without considering the chain rule.
-        ``diff(function, x)`` calls ``Function._eval_derivative`` which in turn calls
-        ``fdiff()`` internally to compute the derivative of the function.
-
-        '''
         if argindex == 1:
             x = sympify(self.args[0])
             a = sympify(self.args[1])
@@ -169,10 +155,6 @@ class SingularityFunction(Function):
                 return S.Infinity
 
     def _eval_rewrite_as_Piecewise(self, *args):
-        '''
-        Converts a Singularity Function expression into its Piecewise form.
-
-        '''
         x = self.args[0]
         a = self.args[1]
         n = sympify(self.args[2])
@@ -183,10 +165,6 @@ class SingularityFunction(Function):
             return Piecewise(((x - a)**n, (x - a) > 0), (0, True))
 
     def _eval_rewrite_as_Heaviside(self, *args):
-        '''
-        Rewrites a Singularity Function expression using Heavisides and DiracDeltas.
-
-        '''
         x = self.args[0]
         a = self.args[1]
         n = sympify(self.args[2])

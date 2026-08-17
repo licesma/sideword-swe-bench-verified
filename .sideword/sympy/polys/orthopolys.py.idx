@@ -1,0 +1,19 @@
+sideword/1  sympy/polys/orthopolys.py  18 records  ~370 tok
+<module>                                                  doc    1L
+dup_jacobi                                                doc    1L
+jacobi_poly                                               doc    1L
+dup_gegenbauer                                            doc    1L
+gegenbauer_poly                                           doc    1L
+dup_chebyshevt                                            doc    1L
+chebyshevt_poly                                           doc    1L
+dup_chebyshevu                                            doc    1L
+chebyshevu_poly                                           doc    1L
+dup_hermite                                               doc    1L
+hermite_poly                                              doc    1L
+dup_legendre                                              doc    1L
+legendre_poly                                             doc    1L
+dup_laguerre                                              doc    1L
+laguerre_poly                                             doc    1L
+laguerre_poly#if:alpha is not None/assign:K, alpha/arg:alpha trail  1L
+dup_spherical_bessel_fn                                   doc    1L
+dup_spherical_bessel_fn_minus                             doc    1L

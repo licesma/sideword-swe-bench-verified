@@ -1,0 +1,97 @@
+sideword/1  sympy/polys/rootisolation.py  96 records  ~2810 tok
+<module>                                               doc    1L
+dup_root_upper_bound                                   doc    9L
+dup_root_lower_bound                                   doc    9L
+_mobius_from_interval                                  doc    1L
+_mobius_to_interval                                    doc    1L
+dup_step_refine_real_root                              doc    1L
+dup_inner_refine_real_root                             doc    1L
+dup_outer_refine_real_root                             doc    1L
+dup_refine_real_root                                   doc    1L
+dup_inner_isolate_real_roots                           doc    10L
+_discard_if_outside_interval                           doc    1L
+dup_inner_isolate_positive_roots                       doc    1L
+dup_inner_isolate_negative_roots                       doc    1L
+_isolate_zero                                          doc    1L
+dup_isolate_real_roots_sqf                             doc    10L
+dup_isolate_real_roots                                 doc    10L
+dup_isolate_real_roots_list                            doc    10L
+_disjoint_p                                            doc    1L
+_real_isolate_and_disjoin                              doc    1L
+dup_count_real_roots                                   doc    1L
+OO                                                     trail  1L
+Q1                                                     trail  1L
+Q2                                                     trail  1L
+Q3                                                     trail  1L
+Q4                                                     trail  1L
+A1                                                     trail  1L
+A2                                                     trail  1L
+A3                                                     trail  1L
+A4                                                     trail  1L
+_rules_simple#key:(Q1, Q1)                             lead   1L
+_rules_simple#key:(A1, Q1)                             lead   1L
+_rules_simple#key:(A1, Q4)                             lead   1L
+_rules_simple#key:(Q1, A2)                             lead   1L
+_rules_simple#key:(Q1, A1)                             lead   1L
+_rules_simple#key:(Q1, Q2)                             lead   1L
+_rules_simple#key:(Q1, Q4)                             lead   1L
+_rules_ambiguous#key:(A1, OO, Q1)                      lead   1L
+_rules_ambiguous#key:(A1, OO, Q4)                      lead   1L
+_rules_ambiguous#key:(Q1, OO, A2)                      lead   1L
+_rules_ambiguous#key:(Q1, OO, A1)                      lead   1L
+_rules_ambiguous#key:(A1, A3)                          lead   1L
+_rules_ambiguous#key:(Q1, Q3)                          lead   1L
+_rules_ambiguous#key:(A1, A2)                          lead   1L
+_rules_ambiguous#key:(A1, A4)                          lead   1L
+_rules_ambiguous#key:(Q1, A3)                          lead   1L
+_rules_ambiguous#key:(Q1, A4)                          lead   1L
+_rules_ambiguous#key:(A1, Q3)                          lead   1L
+_rules_ambiguous#key:(A1, Q2)                          lead   1L
+_rules_ambiguous#key:(Q1, OO, Q2)                      lead   1L
+_rules_ambiguous#key:(Q1, OO, Q4)                      lead   1L
+_rules_ambiguous#key:(A1, OO, A1)                      lead   1L
+_rules_ambiguous#key:(Q1, OO, Q1)                      lead   1L
+_classify_point                                        doc    1L
+_intervals_to_quadrants                                doc    1L
+_traverse_quadrants                                    doc    1L
+_reverse_intervals                                     doc    1L
+_winding_number                                        doc    1L
+dup_count_complex_roots                                doc    1L
+_vertical_bisection                                    doc    1L
+_horizontal_bisection                                  doc    1L
+_depth_first_select                                    doc    1L
+_rectangle_small_p                                     doc    1L
+dup_isolate_complex_roots_sqf                          doc    1L
+dup_isolate_all_roots_sqf                              doc    1L
+dup_isolate_all_roots                                  doc    1L
+RealInterval                                           doc    1L
+RealInterval.__init__                                  doc    1L
+RealInterval.a                                         doc    1L
+RealInterval.b                                         doc    1L
+RealInterval.dx                                        doc    1L
+RealInterval.center                                    doc    1L
+RealInterval.as_tuple                                  doc    1L
+RealInterval.is_disjoint                               doc    1L
+RealInterval._inner_refine                             doc    1L
+RealInterval.refine_disjoint                           doc    1L
+RealInterval.refine_size                               doc    1L
+RealInterval.refine_step                               doc    1L
+RealInterval.refine                                    doc    1L
+ComplexInterval                                        doc    3L
+ComplexInterval.__init__                               doc    1L
+ComplexInterval.__init__#assign:self.a, self.b/item:a  trail  1L
+ComplexInterval.ax                                     doc    1L
+ComplexInterval.ay                                     doc    1L
+ComplexInterval.bx                                     doc    1L
+ComplexInterval.by                                     doc    1L
+ComplexInterval.dx                                     doc    1L
+ComplexInterval.dy                                     doc    1L
+ComplexInterval.center                                 doc    1L
+ComplexInterval.as_tuple                               doc    1L
+ComplexInterval.conjugate                              doc    1L
+ComplexInterval.is_disjoint                            doc    1L
+ComplexInterval._inner_refine                          doc    1L
+ComplexInterval.refine_disjoint                        doc    1L
+ComplexInterval.refine_size                            doc    1L
+ComplexInterval.refine_step                            doc    1L
+ComplexInterval.refine                                 doc    1L

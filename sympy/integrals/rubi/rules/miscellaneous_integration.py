@@ -80,7 +80,6 @@ def miscellaneous_integration(rubi):
         v = SimplifyIntegrand(u, x)
         return Int(v, x)
     rule12 = ReplacementRule(pattern12, lambda x, u : With12(x, u))
-    #rubi.add(rule12)
 
     pattern13 = Pattern(Integral((sqrt(x_**WC('n', S(1))*WC('b', S(1)) + WC('a', S(0)))*WC('e', S(1)) + sqrt(x_**WC('n', S(1))*WC('d', S(1)) + WC('c', S(0)))*WC('f', S(1)))**m_*WC('u', S(1)), x_), CustomConstraint(lambda a, x: FreeQ(a, x)), CustomConstraint(lambda b, x: FreeQ(b, x)), CustomConstraint(lambda c, x: FreeQ(c, x)), CustomConstraint(lambda d, x: FreeQ(d, x)), CustomConstraint(lambda e, x: FreeQ(e, x)), CustomConstraint(lambda f, x: FreeQ(f, x)), CustomConstraint(lambda n, x: FreeQ(n, x)), CustomConstraint(lambda m: NegativeIntegerQ(m)), CustomConstraint(lambda f, b, d, e: ZeroQ(b*e**S(2) - d*f**S(2))))
     rule13 = ReplacementRule(pattern13, lambda u, a, m, d, c, e, x, f, n, b : (a*e**S(2) - c*f**S(2))**m*Int(ExpandIntegrand(u*(e*sqrt(a + b*x**n) - f*sqrt(c + d*x**n))**(-m), x), x))
@@ -268,14 +267,12 @@ def miscellaneous_integration(rubi):
         lst = SubstForFractionalPowerOfLinear(u, x)
         return Part(lst, S(2))*Part(lst, S(4))*Subst(Int(Part(lst, S(1)), x), x, Part(lst, S(3))**(1/Part(lst, S(2))))
     rule40 = ReplacementRule(pattern40, lambda x, u : With40(x, u))
-    #rubi.add(rule40)
 
     pattern41 = Pattern(Integral(u_, x_), CustomConstraint(lambda lst, x: Not(FalseQ(lst))))
     def With41(x, u):
         lst = SubstForFractionalPowerOfQuotientOfLinears(u, x)
         return Part(lst, S(2))*Part(lst, S(4))*Subst(Int(Part(lst, S(1)), x), x, Part(lst, S(3))**(1/Part(lst, S(2))))
     rule41 = ReplacementRule(pattern41, lambda x, u : With41(x, u))
-    #rubi.add(rule41)
 
     pattern42 = Pattern(Integral((v_**WC('m', S(1))*w_**WC('n', S(1))*z_**WC('q', S(1))*WC('a', S(1)))**p_*WC('u', S(1)), x_), CustomConstraint(lambda a, x: FreeQ(a, x)), CustomConstraint(lambda m, x: FreeQ(m, x)), CustomConstraint(lambda n, x: FreeQ(n, x)), CustomConstraint(lambda p, x: FreeQ(p, x)), CustomConstraint(lambda q, x: FreeQ(q, x)), CustomConstraint(lambda p: Not(IntegerQ(p))), CustomConstraint(lambda x, v: NFreeQ(v, x)), CustomConstraint(lambda w, x: NFreeQ(w, x)), CustomConstraint(lambda z, x: NFreeQ(z, x)))
     rule42 = ReplacementRule(pattern42, lambda w, u, a, m, v, q, z, x, p, n : a**IntPart(p)*v**(-m*FracPart(p))*w**(-n*FracPart(p))*z**(-q*FracPart(p))*(a*v**m*w**n*z**q)**FracPart(p)*Int(u*v**(m*p)*w**(n*p)*z**(p*q), x))
@@ -339,7 +336,6 @@ def miscellaneous_integration(rubi):
         lst = FunctionOfLinear(u, x)
         return Dist(1/Part(lst, S(3)), Subst(Int(Part(lst, S(1)), x), x, x*Part(lst, S(3)) + Part(lst, S(2))), x)
     rule54 = ReplacementRule(pattern54, lambda x, u : With54(x, u))
-    #rubi.add(rule54)
 
     pattern55 = Pattern(Integral(u_/x_, x_), CustomConstraint(lambda u: NonsumQ(u)), CustomConstraint(lambda x, u: Not(RationalFunctionQ(u, x))), CustomConstraint(lambda lst, x: Not(FalseQ(lst)) & NonzeroQ(Part(lst, S(2)))))
     def With55(x, u):
@@ -367,7 +363,6 @@ def miscellaneous_integration(rubi):
         lst = FunctionOfSquareRootOfQuadratic(u, x)
         return S(2)*Subst(Int(Part(lst, S(1)), x), x, Part(lst, S(2)))
     rule58 = ReplacementRule(pattern58, lambda x, u : With58(x, u))
-    #rubi.add(rule58)
 
     pattern59 = Pattern(Integral(1/(a_ + v_**S(2)*WC('b', S(1))), x_), CustomConstraint(lambda a, x: FreeQ(a, x)), CustomConstraint(lambda b, x: FreeQ(b, x)))
     rule59 = ReplacementRule(pattern59, lambda b, x, v, a : Int(Rt(-a/b, S(2))/(-v + Rt(-a/b, S(2))), x)/(S(2)*a) + Int(Rt(-a/b, S(2))/(v + Rt(-a/b, S(2))), x)/(S(2)*a))
@@ -412,7 +407,6 @@ def miscellaneous_integration(rubi):
         lst = SubstForFractionalPowerOfLinear(u, x)
         return Part(lst, S(2))*Part(lst, S(4))*Subst(Int(Part(lst, S(1)), x), x, Part(lst, S(3))**(1/Part(lst, S(2))))
     rule67 = ReplacementRule(pattern67, lambda x, u : With67(x, u))
-    #rubi.add(rule67)
 
     pattern68 = Pattern(Integral(u_, x_))
     rule68 = ReplacementRule(pattern68, lambda x, u : u)

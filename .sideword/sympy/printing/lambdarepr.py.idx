@@ -1,0 +1,19 @@
+sideword/1  sympy/printing/lambdarepr.py  18 records  ~570 tok
+<module>#import:.pycode/item:MpmathPrinter                trail  1L
+<module>#import:.pycode/item:NumPyPrinter                 trail  1L
+LambdaPrinter                                             doc    4L
+TensorflowPrinter                                         doc    4L
+TensorflowPrinter._print_And                              doc    1L
+TensorflowPrinter._print_And#return                       lead   3L
+TensorflowPrinter._print_Or                               doc    1L
+TensorflowPrinter._print_Or#return                        lead   3L
+TensorflowPrinter._print_Not                              doc    1L
+TensorflowPrinter._print_Not#return                       lead   3L
+TensorflowPrinter._print_Relational                       doc    1L
+NumExprPrinter                                            lead   2L
+NumExprPrinter.printmethod                                lead   2L
+NumExprPrinter._print_seq#assign:s                        lead   1L
+NumExprPrinter._print_Function#if:nstr is None/if:hasattr(e, '_imp_') lead   1L
+NumExprPrinter#assign:_print_SparseMatrix                 lead   1L
+NumExprPrinter#assign:_print_list                         lead   1L
+lambdarepr                                                doc    3L

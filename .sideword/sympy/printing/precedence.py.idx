@@ -1,0 +1,9 @@
+sideword/1  sympy/printing/precedence.py  8 records  ~270 tok
+<module>                             doc     1L
+PRECEDENCE                           lead    1L
+PRECEDENCE_VALUES                    lead    3L
+precedence_Mul                       lead~1  4L
+precedence_Mul                       lead~2  1L
+precedence                           doc     3L
+precedence_traditional               doc     4L
+precedence_traditional#import:sympy  lead    2L

@@ -1,0 +1,3 @@
+sideword/1  sympy/stats/error_prop.py  2 records  ~50 tok
+<module>                                                  doc   1L
+variance_prop#if:isinstance(expr, Add)/else/assign:var_expr lead  1L

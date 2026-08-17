@@ -1,4 +1,3 @@
-"""Symbolic inner product."""
 
 from __future__ import print_function, division
 
@@ -12,12 +11,6 @@ __all__ = [
 ]
 
 
-# InnerProduct is not an QExpr because it is really just a regular commutative
-# number. We have gone back and forth about this, but we gain a lot by having
-# it subclass Expr. The main challenges were getting Dagger to work
-# (we use _eval_conjugate) and represent (we can use atoms and subs). Having
-# it be an Expr, mean that there are no commutative QExpr subclasses,
-# which simplifies the design of everything.
 
 class InnerProduct(Expr):
     """An unevaluated inner product between a Bra and a Ket [1].
@@ -103,15 +96,12 @@ class InnerProduct(Expr):
         return '%s|%s' % (sbra[:-1], sket[1:])
 
     def _pretty(self, printer, *args):
-        # Print state contents
         bra = self.bra._print_contents_pretty(printer, *args)
         ket = self.ket._print_contents_pretty(printer, *args)
-        # Print brackets
         height = max(bra.height(), ket.height())
         use_unicode = printer._use_unicode
         lbracket, _ = self.bra._pretty_brackets(height, use_unicode)
         cbracket, rbracket = self.ket._pretty_brackets(height, use_unicode)
-        # Build innerproduct
         pform = prettyForm(*bra.left(lbracket))
         pform = prettyForm(*pform.right(cbracket))
         pform = prettyForm(*pform.right(ket))

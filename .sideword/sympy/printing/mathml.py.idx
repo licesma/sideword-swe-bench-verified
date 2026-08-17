@@ -1,0 +1,21 @@
+sideword/1  sympy/printing/mathml.py  20 records  ~620 tok
+<module>                                                  doc    3L
+MathMLPrinter                                             doc    6L
+MathMLPrinter.doprint                                     doc    3L
+MathMLPrinter.mathml_tag                                  doc    1L
+MathMLPrinter.mathml_tag#assign:n                         lead   1L
+MathMLPrinter._print_Mul#if:coeff is S.One and len(terms) == 1/return lead   2L
+MathMLPrinter._print_Add#for:arg in args[1:]/if:_coeff_isneg(arg)/assign:x lead   1L
+MathMLPrinter._print_Add#for:arg in args[1:]/if:_coeff_isneg(arg)/assign:lastProcessed lead   1L
+MathMLPrinter._print_Rational#if:e.q == 1/assign:x        lead   1L
+MathMLPrinter._print_Rational#assign:xnum                 lead   1L
+MathMLPrinter._print_Rational#assign:xdenom               lead   1L
+MathMLPrinter._print_GoldenRatio                          doc    2L
+MathMLPrinter._print_Sum#return                           lead   2L
+MathMLPrinter._print_Symbol#assign:greek_letters          lead   1L
+MathMLPrinter._print_Symbol#assign:greek_letters/arg:greeks trail  1L
+MathMLPrinter._print_Pow#if:e.exp.is_Rational and e.exp.p == 1 lead   1L
+MathMLPrinter._print_list                                 doc    2L
+MathMLPrinter.apply_patch#param:self                      post   6L
+MathMLPrinter.apply_patch.writexml~1#call:writer.write    lead   3L
+mathml                                                    doc    1L

@@ -1,0 +1,4 @@
+sideword/1  sympy/physics/vector/point.py  3 records  ~100 tok
+Point              doc  7L
+Point.__init__     doc  1L
+Point._pdict_list  doc  1L

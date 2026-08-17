@@ -1,0 +1,40 @@
+sideword/1  sympy/assumptions/handlers/sets.py  39 records  ~1700 tok
+<module>                                                  doc    3L
+AskIntegerHandler                                         doc    4L
+AskIntegerHandler._number#try                             lead   1L
+AskIntegerHandler.Add                                     doc    5L
+AskIntegerHandler.Mul                                     doc    6L
+AskIntegerHandler.Rational#return                         lead   2L
+AskRationalHandler                                        doc    4L
+AskRationalHandler.Add                                    doc    5L
+AskRationalHandler.Pow                                    doc    5L
+AskRationalHandler#assign:Rational, Float                 trail  1L
+AskRealHandler                                            doc    4L
+AskRealHandler._number#assign:i                           lead   2L
+AskRealHandler._number#if:i._prec != 1                    post   2L
+AskRealHandler.Add                                        doc    4L
+AskRealHandler.Mul                                        doc    5L
+AskRealHandler.Pow                                        doc    11L
+AskRealHandler.Pow#if:expr.base.func == exp/assign:i      lead   4L
+AskRealHandler.Pow#if:ask(Q.imaginary(expr.exp), assumptions)/if:imlog is not None/return lead   2L
+AskExtendedRealHandler                                    doc    5L
+AskHermitianHandler                                       doc    4L
+AskHermitianHandler.Add                                   doc    4L
+AskHermitianHandler.Mul                                   doc    6L
+AskHermitianHandler.Pow                                   doc    3L
+AskComplexHandler                                         doc    4L
+AskComplexHandler#assign:Number, sin, cos, log, exp, re, im, NumberSymbol, Abs, ImaginaryUnit trail  1L
+AskImaginaryHandler                                       doc    5L
+AskImaginaryHandler._number#assign:r                      lead   2L
+AskImaginaryHandler._number#if:r._prec != 1               post   2L
+AskImaginaryHandler.Add                                   doc    5L
+AskImaginaryHandler.Add#for:arg in expr.args/else/if:reals == 1 or (len(expr.args) == reals)/return lead   1L
+AskImaginaryHandler.Mul                                   doc    4L
+AskImaginaryHandler.Pow                                   doc    10L
+AskImaginaryHandler.Pow#if:ask(Q.imaginary(expr.exp), assumptions)/if:imlog is not None/return trail  1L
+AskImaginaryHandler.log#if:expr.args[0].func == exp       lead   4L
+AskAntiHermitianHandler                                   doc    5L
+AskAntiHermitianHandler.Add                               doc    4L
+AskAntiHermitianHandler.Mul                               doc    6L
+AskAntiHermitianHandler.Pow                               doc    5L
+AskAlgebraicHandler                                       doc    1L

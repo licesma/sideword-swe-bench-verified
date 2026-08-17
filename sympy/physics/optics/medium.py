@@ -1,8 +1,3 @@
-"""
-**Contains**
-
-* Medium
-"""
 
 from __future__ import division
 from sympy.physics.units import second, meter, kilogram, ampere
@@ -177,9 +172,6 @@ class Medium(Symbol):
         return type(self).__name__ + sstr(self.args)
 
     def __lt__(self, other):
-        """
-        Compares based on refractive index of the medium.
-        """
         return self.refractive_index < other.refractive_index
 
     def __gt__(self, other):

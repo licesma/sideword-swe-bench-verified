@@ -1,0 +1,11 @@
+sideword/1  sympy/physics/hydrogen.py  10 records  ~190 tok
+R_nl#assign:n, l, r, Z                    lead   1L
+R_nl#assign:n_r                           lead   1L
+R_nl#assign:a                             lead   1L
+R_nl#assign:a                             trail  1L
+R_nl#assign:C                             lead   1L
+R_nl#return                               lead   3L
+Psi_nlm#assign:n, l, m, r, phi, theta, Z  lead   1L
+Psi_nlm#if:n.is_integer and n<1           lead   1L
+Psi_nlm#return                            lead   1L
+E_nl_dirac#if:spin_up                     lead   1L

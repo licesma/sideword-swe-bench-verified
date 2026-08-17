@@ -1,0 +1,16 @@
+sideword/1  sympy/printing/str.py  15 records  ~470 tok
+<module>                                                  doc    3L
+StrPrinter._print_GeometryEntity#return                   lead   1L
+StrPrinter._print_Mul#assign:a~1                          trail  1L
+StrPrinter._print_Mul#assign:b                            trail  1L
+StrPrinter._print_Mul#if:self.order not in ('old', 'none')/else/assign:args lead   1L
+StrPrinter._print_Mul#for:item in args                    lead   1L
+StrPrinter._print_Permutation#if:Permutation.print_cyclic/assign:s~1 lead   2L
+StrPrinter._print_Pow#if:expr.is_commutative/if:-expr.exp is S.Half and not rational/return lead   2L
+StrPrinter._print_Pow#if:expr.is_commutative/if:expr.exp is -S.One/return lead   1L
+StrPrinter._print_Pow#if:self.printmethod == '_sympyrepr' and expr.exp.is_Rational and expr.exp.q != 1/if:e.startswith('(Rational') lead   2L
+StrPrinter._print_Float#if:rv.startswith('+')/assign:rv   lead   1L
+StrPrinter._print_DMP#try/if:p.ring is not None/return    lead   1L
+StrPrinter._print_Tr#return                               lead   1L
+StrReprPrinter                                            doc    1L
+sstrrepr                                                  doc    7L

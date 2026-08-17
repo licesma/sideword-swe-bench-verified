@@ -1,0 +1,107 @@
+sideword/1  sympy/core/function.py  106 records  ~4780 tok
+_getnargs_old#if:evalargspec.varargs/else/assign:evalargs trail  1L
+_getnargs_old#if:evalargspec.varargs/else/if:evalargspec.defaults/return lead   3L
+FunctionClass                                             doc    6L
+FunctionClass.__init__#assign:nargs                       lead   2L
+FunctionClass.__init__#if:is_sequence(nargs)              lead   1L
+FunctionClass.__signature__                               doc    4L
+FunctionClass.__signature__#try                           lead   2L
+FunctionClass.__signature__#return                        lead   1L
+FunctionClass.nargs#return                                lead   2L
+Application                                               doc    6L
+Application.__new__#call:options.pop                      lead   2L
+Application.__new__#try                                   lead   1L
+Application.__new__#try/if:is_sequence(obj.nargs)         lead   5L
+Application.__new__#try/except:AttributeError/assign:nargs lead   3L
+Application.__new__#try/except:AttributeError/assign:nargs trail  1L
+Application.__new__#assign:obj.nargs                      lead   1L
+Application.eval                                          doc    24L
+Function.__new__#if:cls is Function                       lead   1L
+Function.__new__#if:n not in cls.nargs/assign:temp        lead   5L
+Function._should_evalf                                    doc    9L
+Function.is_commutative                                   doc    3L
+Function._eval_evalf#assign:fname                         lead   1L
+Function._eval_evalf#try~2                                lead   5L
+Function._eval_evalf.bad#if:isinstance(m, mpf)            lead   7L
+Function._eval_evalf#try~2/if:any(bad(a) for a in args)/raise:ValueError trail  1L
+Function._eval_derivative#assign:i                        lead   1L
+Function.as_base_exp                                      doc    3L
+Function._eval_aseries                                    doc    6L
+Function._eval_nseries#if:any(t.is_finite is False for t in args0)/assign:a~1 lead   2L
+Function._eval_nseries#if:any(t.is_finite is False for t in args0)/assign:a~2 lead   6L
+Function._eval_nseries#if:self.func.nargs is S.Naturals0 or (self.func.nargs == FiniteSet(1) and args0[0]) or any(c > 1 for c in self.func.nargs)/if:e == e1/assign:term lead   2L
+Function._eval_nseries#if:self.func.nargs is S.Naturals0 or (self.func.nargs == FiniteSet(1) and args0[0]) or any(c > 1 for c in self.func.nargs)/if:e == e1/for:i in range(n - 1)/if:subs is S.NaN/assign:subs lead   1L
+Function._eval_nseries#assign:nterms                      lead   1L
+Function.fdiff                                            doc    3L
+Function.fdiff#if:self.args[argindex - 1].is_Symbol/for:i in range(len(self.args))/if:self.args[argindex - 1] in self.args[i].free_symbols lead   1L
+Function.fdiff#assign:arg_dummy                           lead   1L
+Function._eval_as_leading_term                            doc    5L
+Function._eval_as_leading_term#if:any(x in a.free_symbols and o.contains(a) for a in args)/raise:NotImplementedError lead   13L
+Function._sage_#if:func is None                           lead   1L
+Function._sage_#if:func is None/if:getattr(sympy, fname,None) is None/return lead   1L
+Function._sage_#if:func is None/if:getattr(sympy, fname,None) is None/else/raise:AttributeError lead   2L
+AppliedUndef                                              doc    4L
+UndefinedFunction                                         doc    3L
+UndefinedFunction.__new__#call:__dict__.update~1          lead   1L
+UndefinedFunction.__new__#call:__dict__.update~2          lead   3L
+UndefinedFunction.__new__#call:__dict__.update~3          lead   1L
+UndefinedFunction.__new__#assign:__dict__['__module__']   trail  1L
+WildFunction.__init__#if:not isinstance(nargs, Set)/if:is_sequence(nargs) lead   1L
+Derivative.__new__#if:not variables                       lead   2L
+Derivative.__new__#assign:variables                       lead   2L
+Derivative.__new__#assign:variable_count                  lead   4L
+Derivative.__new__#while:i < len(variables) - 1           trail  1L
+Derivative.__new__#while:i < len(variables) - 1/if:v._diff_wrt/if:count.is_Integer lead   2L
+Derivative.__new__#while:i < len(variables) - 1/if:i == iwas trail  1L
+Derivative.__new__#if:all_zero                            lead   2L
+Derivative.__new__#assign:evaluate                        lead   2L
+Derivative.__new__#if:evaluate and all(isinstance(sc[0], Symbol) for sc in variable_count) lead   4L
+Derivative.__new__#assign:variablegen                     lead   3L
+Derivative.__new__#if:not (hasattr(expr, '_eval_derivative') and evaluate) and (not isinstance(expr, Derivative)) lead   3L
+Derivative.__new__#if:not (hasattr(expr, '_eval_derivative') and evaluate) and (not isinstance(expr, Derivative))/if:evaluate lead   3L
+Derivative.__new__#if:not (hasattr(expr, '_eval_derivative') and evaluate) and (not isinstance(expr, Derivative))/if:evaluate/assign:variables lead   1L
+Derivative.__new__#if:not (hasattr(expr, '_eval_derivative') and evaluate) and (not isinstance(expr, Derivative))/assign:obj lead   3L
+Derivative.__new__#assign:unhandled_variables             lead   4L
+Derivative.__new__#assign:unhandled_non_symbol            lead   4L
+Derivative.__new__#assign:nderivs                         trail  1L
+Derivative.__new__#for:v in variablegen/if:unhandled_non_symbol/else/if:not is_symbol~2/if:obj is not None/if:not old_v.is_symbol and obj.is_Derivative/assign:obj lead   2L
+Derivative.__new__#if:unhandled_variables/else/if:isinstance(expr, Derivative) lead   2L
+Derivative._eval_derivative#if:v not in self.variables    lead   2L
+Derivative._eval_derivative#if:v not in self.variables/return lead   5L
+Derivative._eval_derivative#return                        lead   3L
+Derivative.doit_numerically                               doc    6L
+Derivative._eval_subs#if:old in self.variables and not new._diff_wrt/return lead   1L
+Derivative._eval_subs#if:old.is_Derivative and old.expr == self.expr lead   2L
+Derivative._eval_subs#if:old.is_Derivative and old.expr == self.expr/assign:old_vars lead   1L
+Derivative._eval_subs._subset                             lead   1L
+Lambda.variables                                          doc    1L
+Lambda.expr                                               doc    1L
+Lambda.__call__#if:n not in self.nargs                    trail  1L
+Lambda.__call__#if:n not in self.nargs/assign:temp        lead   6L
+Lambda.is_identity                                        doc    1L
+Subs.__new__#assign:pre                                   lead   2L
+Subs.__new__#while:1/if:any(r in expr.free_symbols and r in variables and Symbol(pre + mystr(point[variables.index(r)])) != r for _, r in reps) lead   6L
+Subs.variables                                            doc    1L
+Subs.expr                                                 doc    1L
+Subs.point                                                doc    1L
+Subs._eval_nseries#if:x in self.point/assign:apos         lead   1L
+Subs._eval_as_leading_term#if:x in self.variables/return  lead   2L
+Subs._eval_as_leading_term#return                         lead   1L
+expand#assign:hints['power_base']                         lead   1L
+_mexpand                                                  lead   1L
+_mexpand#if:expr is None                                  lead   3L
+expand_mul                                                lead   1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/while:args/if:isinstance(a, string_types) lead   1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/while:args/if:a.is_Rational/if:a is not S.One lead   1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/while:args/if:a.is_Rational/elif:a.is_Mul/if:n.is_Integer/continue trail  1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/while:args/if:a.is_Rational/elif:a.is_Mul/if:n.is_Integer/elif:d is not S.One/continue trail  1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/while:args/if:a.is_Rational/elif:a.is_Add/if:negs == len(aargs) trail  1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/while:args/if:a.is_Rational/elif:a.is_Add/if:negs == len(aargs)/elif:_coeff_isneg(aargs[0]) trail  1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/while:args/if:a.is_Pow and a.exp is S.NegativeOne/call:args.append/arg:a.base trail  1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/while:args/if:a.is_Mul or a.is_Pow or a.is_Function or isinstance(a, Derivative) or isinstance(a, Integral)/if:a.is_Mul or isinstance(a, LatticeOp) lead   1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/else trail  1L
+count_ops#if:isinstance(expr, Expr) and not expr.is_Relational/else/if:not isinstance(expr, Basic)/else/while:args/if:isinstance(a, string_types) lead   1L
+nfloat#if:rv.is_Number/elif:rv.is_number/assign:rv        lead   1L
+nfloat#if:rv.is_Number/elif:rv.is_number/if:rv.is_Number/else/pass trail  1L
+nfloat#assign:rv~2                                        lead   3L
+nfloat#if:not exponent~2/else/assign:rv                   lead   2L

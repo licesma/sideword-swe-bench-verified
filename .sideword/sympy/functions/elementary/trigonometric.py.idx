@@ -1,0 +1,50 @@
+sideword/1  sympy/functions/elementary/trigonometric.py  49 records  ~1810 tok
+TrigonometricFunction                                     lead   3L
+TrigonometricFunction                                     doc    1L
+_pi_coeff#if:arg is S.Pi/elif:arg.is_Mul/if:cx/assign:c, x trail  1L
+_pi_coeff#if:arg is S.Pi/elif:arg.is_Mul/if:cx/if:c.is_Float/assign:f lead   1L
+_pi_coeff#if:arg is S.Pi/elif:arg.is_Mul/if:cx/if:x.is_integer/if:c2 == 1/elif:not c2/if:x.is_even is not None trail  1L
+sin.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational  lead   2L
+sin._eval_expand_trig#if:arg.is_Add                       trail  1L
+sin._eval_expand_trig#if:arg.is_Add/assign:x, y           lead   1L
+sin._eval_expand_trig#if:arg.is_Add/else/if:n.is_Integer  trail  1L
+sin._eval_expand_trig#if:arg.is_Add/else/assign:n, x/arg:rational post   1L
+sin._eval_expand_trig#if:arg.is_Add/else/if:n.is_Integer/if:n.is_odd lead   1L
+cos.eval#if:arg.is_Number/if:arg is S.NaN/elif:arg is S.Infinity or arg is S.NegativeInfinity/return lead   4L
+cos.eval#if:pi_coeff is not None/assign:cst_table_some    lead   7L
+cos.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational/assign:table2 lead   4L
+cos._eval_rewrite_as_sqrt.migcdex#if:len(x) == 1          lead   6L
+cos._eval_rewrite_as_sqrt#if:pi_coeff.is_integer/return   lead   1L
+cos._eval_rewrite_as_sqrt._cospi257                       doc    5L
+cos._eval_rewrite_as_sqrt#assign:cst_table_some           lead   3L
+cos._eval_rewrite_as_sqrt._fermatCoords#assign:primes     lead   3L
+cos._eval_rewrite_as_sqrt#if:not pi_coeff.q % 2           trail  1L
+cos._eval_expand_trig#if:arg.is_Add                       trail  1L
+tan.inverse                                               doc    3L
+tan.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational/assign:cresult, sresult lead   2L
+tan.eval#if:arg.is_Add/if:m/if:tanm is S.ComplexInfinity/else trail  1L
+cot.inverse                                               doc    3L
+cot.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational/assign:cresult, sresult lead   2L
+cot.eval#if:arg.is_Add/if:m/if:cotm is S.ComplexInfinity/else trail  1L
+ReciprocalTrigonometricFunction                           doc    1L
+ReciprocalTrigonometricFunction._reciprocal_of            trail  1L
+ReciprocalTrigonometricFunction._is_even                  lead   3L
+ReciprocalTrigonometricFunction._is_even                  trail  1L
+ReciprocalTrigonometricFunction._is_odd                   trail  1L
+ReciprocalTrigonometricFunction._call_reciprocal#assign:o lead   1L
+ReciprocalTrigonometricFunction._calculate_reciprocal#assign:t lead   2L
+ReciprocalTrigonometricFunction._rewrite_reciprocal#assign:t lead   2L
+sec.taylor_term#import:sympy.functions.combinatorial.numbers lead   2L
+InverseTrigonometricFunction                              lead   3L
+InverseTrigonometricFunction                              doc    1L
+asin.inverse                                              doc    3L
+acos.inverse                                              doc    3L
+atan.inverse                                              doc    3L
+acot                                                      doc    18L
+acot.taylor_term#if:n == 0/return                         trail  1L
+acot.inverse                                              doc    3L
+asec.inverse                                              doc    3L
+acsc.inverse                                              doc    3L
+atan2.eval#if:x is S.NegativeInfinity/if:y.is_zero/return lead   1L
+atan2.fdiff#if:argindex == 1/return                       lead   1L
+atan2.fdiff#if:argindex == 1/elif:argindex == 2/return    lead   1L

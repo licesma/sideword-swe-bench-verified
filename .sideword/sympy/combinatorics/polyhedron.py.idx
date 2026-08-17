@@ -1,0 +1,49 @@
+sideword/1  sympy/combinatorics/polyhedron.py  48 records  ~1280 tok
+Polyhedron                                                doc      16L
+Polyhedron.__new__#assign:obj._corners/arg:corners        trail    1L
+Polyhedron.__new__#assign:obj._pgroup                     lead     1L
+Polyhedron.cyclic_form                                    doc      9L
+Polyhedron.size                                           doc      3L
+Polyhedron.faces                                          doc      3L
+Polyhedron.pgroup                                         doc      3L
+Polyhedron.rotate#if:not isinstance(perm, Perm)/assign:perm post     1L
+_pgroup_calcs._pgroup_of_double#assign:fmap               lead     4L
+_pgroup_calcs._pgroup_of_double#for:i, p in enumerate(pgroup)/assign:reorder~1 lead     2L
+_pgroup_calcs._pgroup_of_double#for:i, p in enumerate(pgroup)/assign:reorder~2 lead     1L
+_pgroup_calcs._pgroup_of_double#for:i, p in enumerate(pgroup)/call:new_pgroup.append lead     2L
+_pgroup_calcs#assign:tetrahedron_faces/item:(0, 1, 2)/item:0 trail    1L
+_pgroup_calcs#assign:tetrahedron_faces/item:(1, 2, 3)/item:1 trail    1L
+_pgroup_calcs#assign:_t_pgroup                            lead     2L
+_pgroup_calcs#assign:_t_pgroup/item:Perm([[1, 2, 3], [0]])/arg:[[1, 2, 3], [0]]/item:[1, 2, 3]/item:1 trail    1L
+_pgroup_calcs#assign:_t_pgroup/item:Perm([[0, 1, 2], [3]])/arg:[[0, 1, 2], [3]]/item:[0, 1, 2]/item:0 trail    1L
+_pgroup_calcs#assign:_t_pgroup/item:Perm([[0, 3, 2], [1]])/arg:[[0, 3, 2], [1]]/item:[0, 3, 2]/item:0 trail    1L
+_pgroup_calcs#assign:_t_pgroup/item:Perm([[0, 3, 1], [2]])/arg:[[0, 3, 1], [2]]/item:[0, 3, 1]/item:0 trail    1L
+_pgroup_calcs#assign:_t_pgroup/item:Perm([[0, 1], [2, 3]])/arg:[[0, 1], [2, 3]]/item:[0, 1]/item:0 trail    1L
+_pgroup_calcs#assign:_t_pgroup/item:Perm([[0, 2], [1, 3]])/arg:[[0, 2], [1, 3]]/item:[0, 2]/item:0 trail    1L
+_pgroup_calcs#assign:_t_pgroup/item:Perm([[0, 3], [1, 2]])/arg:[[0, 3], [1, 2]]/item:[0, 3]/item:0 trail    1L
+_pgroup_calcs#assign:cube_faces/item:(0, 1, 2, 3)/item:0  trail    1L
+_pgroup_calcs#assign:cube_faces/item:(0, 1, 5, 4)/item:0  trail    1L
+_pgroup_calcs#assign:cube_faces/item:(4, 5, 6, 7)/item:4  trail    1L
+_pgroup_calcs#assign:_c_pgroup                            lead~1   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~2   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~3   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~4   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~5   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~6   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~7   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~8   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~9   1L
+_pgroup_calcs#assign:_c_pgroup                            lead~10  1L
+_pgroup_calcs#assign:_c_pgroup                            lead~11  1L
+_pgroup_calcs#assign:_c_pgroup                            lead~12  1L
+_pgroup_calcs#assign:_c_pgroup                            lead~13  1L
+_pgroup_calcs#assign:_c_pgroup                            lead~14  1L
+_pgroup_calcs#assign:octahedron_faces/item:(0, 1, 2)/item:0 trail    1L
+_pgroup_calcs#assign:octahedron_faces/item:(1, 2, 5)/item:1 trail    1L
+_pgroup_calcs#assign:dodecahedron_faces/item:(0, 1, 2, 3, 4)/item:0 trail    1L
+_pgroup_calcs#assign:dodecahedron_faces/item:(0, 1, 6, 10, 5)/item:0 trail    1L
+_pgroup_calcs#assign:dodecahedron_faces/item:(7, 11, 17, 18, 12)/item:12 trail    1L
+_pgroup_calcs#assign:dodecahedron_faces/item:(15, 16, 17, 18, 19)/item:15 trail    1L
+_pgroup_calcs#assign:_f0                                  lead     1L
+_pgroup_calcs#assign:_f1                                  lead     1L
+_pgroup_calcs#assign:_dodeca_pgroup                       lead     3L

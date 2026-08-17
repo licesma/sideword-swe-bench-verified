@@ -1,0 +1,14 @@
+sideword/1  sympy/vector/orienters.py  13 records  ~300 tok
+Orienter                          doc   3L
+Orienter.rotation_matrix          doc   4L
+AxisOrienter                      doc   3L
+AxisOrienter.__init__#pass        lead  1L
+AxisOrienter.rotation_matrix      doc   11L
+ThreeAngleOrienter                doc   3L
+BodyOrienter                      doc   3L
+BodyOrienter.__init__#pass        lead  1L
+SpaceOrienter                     doc   3L
+SpaceOrienter.__init__#pass       lead  1L
+QuaternionOrienter                doc   3L
+QuaternionOrienter.__init__#pass  lead  1L
+_rot                              doc   1L

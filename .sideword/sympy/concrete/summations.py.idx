@@ -1,0 +1,47 @@
+sideword/1  sympy/concrete/summations.py  46 records  ~1540 tok
+Sum._eval_is_zero#if:self.function.is_zero                lead   4L
+Sum.doit#if:hints.get('deep', True)~2/if:not isinstance(f, Piecewise) lead   3L
+Sum.eval_zeta_function                                    doc    5L
+Sum._eval_derivative                                      doc    8L
+Sum._eval_derivative#if:isinstance(x, Symbol) and x not in self.free_symbols lead   4L
+Sum._eval_derivative#assign:f, limits                     lead   1L
+Sum._eval_derivative#if:limits                            trail  1L
+Sum._eval_simplify#assign:terms                           lead   1L
+Sum._eval_simplify#assign:s_t                             trail  1L
+Sum._eval_simplify#assign:o_t                             trail  1L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/assign:subterms lead   3L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/for:subterm in subterms/if:isinstance(subterm, Sum) lead   1L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/for:subterm in subterms/if:isinstance(subterm, Sum)/call:out_terms.append lead   1L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/for:subterm in subterms/if:isinstance(subterm, Sum)/else/call:out_terms.append lead   1L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/call:s_t.append lead   1L
+Sum._eval_simplify#assign:result                          lead   1L
+Sum.is_convergent#if:lower_limit is S.NegativeInfinity    lead   2L
+Sum.is_convergent#if:sequence_term.is_Piecewise           lead   1L
+Sum.is_convergent#if:sequence_term.is_Piecewise/for:func, cond in sequence_term.args/if:cond == True or cond.as_set().sup is S.Infinity lead   1L
+Sum.is_convergent#try~1                                   lead   1L
+Sum.is_convergent#assign:p1_series_test                   lead   1L
+Sum.is_convergent#assign:lim                              lead   1L
+Sum.is_convergent#assign:dict_val                         lead   1L
+Sum.is_convergent#assign:log_test                         lead   2L
+Sum.is_convergent#assign:log_n_test                       lead   1L
+Sum.is_convergent#assign:log_log_n_test                   lead   1L
+Sum.is_convergent#assign:n_log_test                       lead   1L
+Sum.is_convergent#assign:maxima                           lead   1L
+Sum.is_convergent#if:order.expr.is_Mul                    lead   1L
+Sum.euler_maclaurin#if:m/if:not eps or f.is_polynomial(i)/else/if:term/if:test == True/elif:not (test == False)/return lead   1L
+telescopic                                                doc    4L
+telescopic#assign:k                                       lead   3L
+telescopic#if:sol and k in sol/if:not (s.is_Integer and L.subs(i, i + s) == -R)/assign:s lead   1L
+telescopic#if:s is None                                   lead   2L
+eval_sum#if:isinstance(f, Piecewise)~1/if:not any(i in arg.args[1].free_symbols for arg in f.args)/assign:newargs lead   3L
+eval_sum#if:definite and (dif < 100)                      lead   1L
+eval_sum#assign:value                                     lead   3L
+eval_sum#if:definite                                      lead   1L
+eval_sum_symbolic#if:f.is_Mul                             lead   1L
+eval_sum_symbolic#if:f.is_Mul/try/assign:f/arg:f          trail  1L
+eval_sum_symbolic#assign:n                                lead   1L
+eval_sum_symbolic#if:not (a.has(S.Infinity, S.NegativeInfinity) or b.has(S.Infinity, S.NegativeInfinity))/assign:c1 lead   1L
+_eval_sum_hyper                                           doc    1L
+_eval_sum_hyper#assign:ap                                 lead   2L
+eval_sum_hyper#if:(b - a).is_Integer/return               lead   1L
+eval_sum_hyper#assign:res                                 lead   1L

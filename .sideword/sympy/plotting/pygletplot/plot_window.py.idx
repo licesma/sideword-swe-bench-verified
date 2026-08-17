@@ -1,0 +1,3 @@
+sideword/1  sympy/plotting/pygletplot/plot_window.py  2 records  ~120 tok
+PlotWindow.__init__                                       doc   11L
+PlotWindow.draw#for:r in self.plot._functions.itervalues()/if:should_update_caption lead  4L

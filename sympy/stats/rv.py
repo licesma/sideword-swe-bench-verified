@@ -1,16 +1,3 @@
-"""
-Main Random Variables Module
-
-Defines abstract random variable type.
-Contains interfaces for probability space object (PSpace) as well as standard
-operators, P, E, sample, density, where
-
-See Also
-========
-sympy.stats.crv
-sympy.stats.frv
-sympy.stats.rv_interface
-"""
 
 from __future__ import print_function, division
 
@@ -25,14 +12,6 @@ from sympy.abc import x
 
 
 class RandomDomain(Basic):
-    """
-    Represents a set of variables and the values which they can take
-
-    See Also
-    ========
-    sympy.stats.crv.ContinuousDomain
-    sympy.stats.frv.FiniteDomain
-    """
 
     is_ProductDomain = False
     is_Finite = False
@@ -58,14 +37,6 @@ class RandomDomain(Basic):
 
 
 class SingleDomain(RandomDomain):
-    """
-    A single variable and its domain
-
-    See Also
-    ========
-    sympy.stats.crv.SingleContinuousDomain
-    sympy.stats.frv.SingleFiniteDomain
-    """
     def __new__(cls, symbol, set):
         assert symbol.is_Symbol
         return Basic.__new__(cls, symbol, set)
@@ -86,14 +57,6 @@ class SingleDomain(RandomDomain):
 
 
 class ConditionalDomain(RandomDomain):
-    """
-    A RandomDomain with an attached condition
-
-    See Also
-    ========
-    sympy.stats.crv.ConditionalContinuousDomain
-    sympy.stats.frv.ConditionalFiniteDomain
-    """
     def __new__(cls, fulldomain, condition):
         condition = condition.xreplace(dict((rs, rs.symbol)
             for rs in random_symbols(condition)))
@@ -120,18 +83,6 @@ class ConditionalDomain(RandomDomain):
 
 
 class PSpace(Basic):
-    """
-    A Probability Space
-
-    Probability Spaces encode processes that equal different values
-    probabilistically. These underly Random Symbols which occur in SymPy
-    expressions and contain the mechanics to evaluate statistical statements.
-
-    See Also
-    ========
-    sympy.stats.crv.ContinuousPSpace
-    sympy.stats.frv.FinitePSpace
-    """
 
     is_Finite = None
     is_Continuous = None
@@ -170,10 +121,6 @@ class PSpace(Basic):
 
 
 class SinglePSpace(PSpace):
-    """
-    Represents the probabilities of a set of random events that can be
-    attributed to a single variable/symbol.
-    """
     def __new__(cls, s, distribution):
         if isinstance(s, string_types):
             s = Symbol(s)
@@ -199,34 +146,9 @@ class SinglePSpace(PSpace):
 
 
 class RandomSymbol(Expr):
-    """
-    Random Symbols represent ProbabilitySpaces in SymPy Expressions
-    In principle they can take on any value that their symbol can take on
-    within the associated PSpace with probability determined by the PSpace
-    Density.
-
-    Random Symbols contain pspace and symbol properties.
-    The pspace property points to the represented Probability Space
-    The symbol is a standard SymPy Symbol that is used in that probability space
-    for example in defining a density.
-
-    You can form normal SymPy expressions using RandomSymbols and operate on
-    those expressions with the Functions
-
-    E - Expectation of a random expression
-    P - Probability of a condition
-    density - Probability Density of an expression
-    given - A new random expression (with new random symbols) given a condition
-
-    An object of the RandomSymbol type should almost never be created by the
-    user. They tend to be created instead by the PSpace class's value method.
-    Traditionally a user doesn't even do this but instead calls one of the
-    convenience functions Normal, Exponential, Coin, Die, FiniteRV, etc....
-    """
 
     def __new__(cls, symbol, pspace=None):
         if pspace is None:
-            # Allow single arg, representing pspace == PSpace()
             pspace = PSpace()
         if not isinstance(symbol, Symbol):
             raise TypeError("symbol should be of type Symbol")
@@ -266,12 +188,6 @@ class RandomSymbol(Expr):
 
 
 class ProductPSpace(PSpace):
-    """
-    A probability space resulting from the merger of two independent probability
-    spaces.
-
-    Often created using the function, pspace
-    """
 
     def __new__(cls, *spaces):
         rs_space_dict = {}
@@ -281,7 +197,6 @@ class ProductPSpace(PSpace):
 
         symbols = FiniteSet(*[val.symbol for val in rs_space_dict.keys()])
 
-        # Overlapping symbols
         if len(symbols) < sum(len(space.symbols) for space in spaces):
             raise ValueError("Overlapping Random Variables")
 
@@ -337,20 +252,11 @@ class ProductPSpace(PSpace):
 
 
 class ProductDomain(RandomDomain):
-    """
-    A domain resulting from the merger of two independent domains
-
-    See Also
-    ========
-    sympy.stats.crv.ProductContinuousDomain
-    sympy.stats.frv.ProductFiniteDomain
-    """
     is_ProductDomain = True
 
     def __new__(cls, *domains):
         symbols = sumsets([domain.symbols for domain in domains])
 
-        # Flatten any product of products
         domains2 = []
         for domain in domains:
             if not domain.is_ProductDomain:
@@ -387,16 +293,12 @@ class ProductDomain(RandomDomain):
         return ProductSet(domain.set for domain in self.domains)
 
     def __contains__(self, other):
-        # Split event into each subdomain
         for domain in self.domains:
-            # Collect the parts of this event which associate to this domain
             elem = frozenset([item for item in other
                               if sympify(domain.symbols.contains(item[0]))
                               is S.true])
-            # Test this sub-event
             if elem not in domain:
                 return False
-        # All subevents passed
         return True
 
     def as_boolean(self):
@@ -404,9 +306,6 @@ class ProductDomain(RandomDomain):
 
 
 def random_symbols(expr):
-    """
-    Returns all RandomSymbols within a SymPy Expression.
-    """
     try:
         return list(expr.atoms(RandomSymbol))
     except AttributeError:
@@ -433,33 +332,16 @@ def pspace(expr):
     rvs = random_symbols(expr)
     if not rvs:
         raise ValueError("Expression containing Random Variable expected, not %s" % (expr))
-    # If only one space present
     if all(rv.pspace == rvs[0].pspace for rv in rvs):
         return rvs[0].pspace
-    # Otherwise make a product space
     return ProductPSpace(*[rv.pspace for rv in rvs])
 
 
 def sumsets(sets):
-    """
-    Union of sets
-    """
     return frozenset().union(*sets)
 
 
 def rs_swap(a, b):
-    """
-    Build a dictionary to swap RandomSymbols based on their underlying symbol.
-
-    i.e.
-    if    ``X = ('x', pspace1)``
-    and   ``Y = ('x', pspace2)``
-    then ``X`` and ``Y`` match and the key, value pair
-    ``{X:Y}`` will appear in the result
-
-    Inputs: collections a and b of random variables which share common symbols
-    Output: dict mapping RVs in a to RVs in b
-    """
     d = {}
     for rsa in a:
         d[rsa] = [rsb for rsb in b if rsa.symbol == rsb.symbol][0]
@@ -518,14 +400,9 @@ def given(expr, condition=None, **kwargs):
 
         return sum(expr.subs(rv, res) for res in results)
 
-    # Get full probability space of both the expression and the condition
     fullspace = pspace(Tuple(expr, condition))
-    # Build new space given the condition
     space = fullspace.conditional_space(condition, **kwargs)
-    # Dictionary to swap out RandomSymbols in expr with new RandomSymbols
-    # That point to the new conditional space
     swapdict = rs_swap(fullspace.values, space.values)
-    # Swap random variables in the expression
     expr = expr.xreplace(swapdict)
     return expr
 
@@ -562,22 +439,19 @@ def expectation(expr, condition=None, numsamples=None, evaluate=True, **kwargs):
     5
     """
 
-    if not random_symbols(expr):  # expr isn't random?
+    if not random_symbols(expr):
         return expr
-    if numsamples:  # Computing by monte carlo sampling?
+    if numsamples:
         return sampling_E(expr, condition, numsamples=numsamples)
 
-    # Create new expr and recompute E
-    if condition is not None:  # If there is a condition
+    if condition is not None:
         return expectation(given(expr, condition), evaluate=evaluate)
 
-    # A few known statements for efficiency
 
-    if expr.is_Add:  # We know that E is Linear
+    if expr.is_Add:
         return Add(*[expectation(arg, evaluate=evaluate)
                      for arg in expr.args])
 
-    # Otherwise case is simple, pass work off to the ProbabilitySpace
     result = pspace(expr).integrate(expr)
     if evaluate and hasattr(result, 'doit'):
         return result.doit(**kwargs)
@@ -637,11 +511,9 @@ def probability(condition, given_condition=None, numsamples=None,
     if numsamples:
         return sampling_P(condition, given_condition, numsamples=numsamples,
                 **kwargs)
-    if given_condition is not None:  # If there is a condition
-        # Recompute on new conditional expr
+    if given_condition is not None:
         return probability(given(condition, given_condition, **kwargs), **kwargs)
 
-    # Otherwise pass work off to the ProbabilitySpace
     result = pspace(condition).probability(condition, **kwargs)
     if evaluate and hasattr(result, 'doit'):
         return result.doit()
@@ -662,7 +534,6 @@ class Density(Basic):
     def doit(self, evaluate=True, **kwargs):
         expr, condition = self.expr, self.condition
         if condition is not None:
-            # Recompute on new conditional expr
             expr = given(expr, condition, **kwargs)
         if not random_symbols(expr):
             return Lambda(x, DiracDelta(x - expr))
@@ -752,11 +623,9 @@ def cdf(expr, condition=None, evaluate=True, **kwargs):
     >>> cdf(X)
     Lambda(_z, erf(sqrt(2)*_z/2)/2 + 1/2)
     """
-    if condition is not None:  # If there is a condition
-        # Recompute on new conditional expr
+    if condition is not None:
         return cdf(given(expr, condition, **kwargs), **kwargs)
 
-    # Otherwise pass work off to the ProbabilitySpace
     result = pspace(expr).compute_cdf(expr, **kwargs)
 
     if evaluate and hasattr(result, 'doit'):
@@ -788,11 +657,9 @@ def where(condition, given_condition=None, **kwargs):
     >>> where(And(D1<=D2 , D2<3))
     Domain: (Eq(a, 1) & Eq(b, 1)) | (Eq(a, 1) & Eq(b, 2)) | (Eq(a, 2) & Eq(b, 2))
     """
-    if given_condition is not None:  # If there is a condition
-        # Recompute on new conditional expr
+    if given_condition is not None:
         return where(given(condition, given_condition, **kwargs), **kwargs)
 
-    # Otherwise pass work off to the ProbabilitySpace
     return pspace(condition).where(condition, **kwargs)
 
 
@@ -837,20 +704,13 @@ def sample_iter(expr, condition=None, numsamples=S.Infinity, **kwargs):
     sample_iter_lambdify
     sample_iter_subs
     """
-    # lambdify is much faster but not as robust
     try:
         return sample_iter_lambdify(expr, condition, numsamples, **kwargs)
-    # use subs when lambdify fails
     except TypeError:
         return sample_iter_subs(expr, condition, numsamples, **kwargs)
 
 
 def sample_iter_lambdify(expr, condition=None, numsamples=S.Infinity, **kwargs):
-    """
-    See sample_iter
-
-    Uses lambdify for computation. This is fast but does not always work.
-    """
     if condition:
         ps = pspace(Tuple(expr, condition))
     else:
@@ -861,10 +721,8 @@ def sample_iter_lambdify(expr, condition=None, numsamples=S.Infinity, **kwargs):
     if condition:
         given_fn = lambdify(rvs, condition, **kwargs)
 
-    # Check that lambdify can handle the expression
-    # Some operations like Sum can prove difficult
     try:
-        d = ps.sample()  # a dictionary that maps RVs to values
+        d = ps.sample()
         args = [d[rv] for rv in rvs]
         fn(*args)
         if condition:
@@ -875,15 +733,15 @@ def sample_iter_lambdify(expr, condition=None, numsamples=S.Infinity, **kwargs):
     def return_generator():
         count = 0
         while count < numsamples:
-            d = ps.sample()  # a dictionary that maps RVs to values
+            d = ps.sample()
             args = [d[rv] for rv in rvs]
 
-            if condition:  # Check that these values satisfy the condition
+            if condition:
                 gd = given_fn(*args)
                 if gd != True and gd != False:
                     raise ValueError(
                         "Conditions must not contain free symbols")
-                if not gd:  # If the values don't satisfy then try again
+                if not gd:
                     continue
 
             yield fn(*args)
@@ -892,11 +750,6 @@ def sample_iter_lambdify(expr, condition=None, numsamples=S.Infinity, **kwargs):
 
 
 def sample_iter_subs(expr, condition=None, numsamples=S.Infinity, **kwargs):
-    """
-    See sample_iter
-
-    Uses subs for computation. This is slow but almost always works.
-    """
     if condition is not None:
         ps = pspace(Tuple(expr, condition))
     else:
@@ -904,13 +757,13 @@ def sample_iter_subs(expr, condition=None, numsamples=S.Infinity, **kwargs):
 
     count = 0
     while count < numsamples:
-        d = ps.sample()  # a dictionary that maps RVs to values
+        d = ps.sample()
 
-        if condition is not None:  # Check that these values satisfy the condition
+        if condition is not None:
             gd = condition.xreplace(d)
             if gd != True and gd != False:
                 raise ValueError("Conditions must not contain free symbols")
-            if not gd:  # If the values don't satisfy then try again
+            if not gd:
                 continue
 
         yield expr.xreplace(d)
@@ -919,15 +772,6 @@ def sample_iter_subs(expr, condition=None, numsamples=S.Infinity, **kwargs):
 
 def sampling_P(condition, given_condition=None, numsamples=1,
                evalf=True, **kwargs):
-    """
-    Sampling version of P
-
-    See Also
-    ========
-    P
-    sampling_E
-    sampling_density
-    """
 
     count_true = 0
     count_false = 0
@@ -953,15 +797,6 @@ def sampling_P(condition, given_condition=None, numsamples=1,
 
 def sampling_E(expr, given_condition=None, numsamples=1,
                evalf=True, **kwargs):
-    """
-    Sampling version of E
-
-    See Also
-    ========
-    P
-    sampling_P
-    sampling_density
-    """
 
     samples = sample_iter(expr, given_condition,
                           numsamples=numsamples, **kwargs)
@@ -973,15 +808,6 @@ def sampling_E(expr, given_condition=None, numsamples=1,
         return result
 
 def sampling_density(expr, given_condition=None, numsamples=1, **kwargs):
-    """
-    Sampling version of density
-
-    See Also
-    ========
-    density
-    sampling_P
-    sampling_E
-    """
 
     results = {}
     for result in sample_iter(expr, given_condition,
@@ -1020,8 +846,6 @@ def dependent(a, b):
         return False
 
     z = Symbol('z', real=True)
-    # Dependent if density is unchanged when one is given information about
-    # the other
     return (density(a, Eq(b, z)) != density(a) or
             density(b, Eq(a, z)) != density(b))
 
@@ -1056,17 +880,6 @@ def independent(a, b):
 
 
 def pspace_independent(a, b):
-    """
-    Tests for independence between a and b by checking if their PSpaces have
-    overlapping symbols. This is a sufficient but not necessary condition for
-    independence and is intended to be used internally.
-
-    Notes
-    =====
-
-    pspace_independent(a, b) implies independent(a, b)
-    independent(a, b) does not imply pspace_independent(a, b)
-    """
     a_symbols = set(pspace(b).symbols)
     b_symbols = set(pspace(a).symbols)
 
@@ -1076,11 +889,6 @@ def pspace_independent(a, b):
 
 
 def rv_subs(expr, symbols=None):
-    """
-    Given a random expression replace all random variables with their symbols.
-
-    If symbols keyword is given restrict the swap to only the symbols listed.
-    """
     if symbols is None:
         symbols = random_symbols(expr)
     if not symbols:
@@ -1099,10 +907,5 @@ class NamedArgsMixin(object):
                 type(self).__name__, attr))
 
 def _value_check(condition, message):
-    """
-    Check a condition on input value.
-
-    Raises ValueError with message if condition is not True
-    """
     if condition == False:
         raise ValueError(message)

@@ -1,0 +1,40 @@
+sideword/1  sympy/physics/units/dimensions.py  39 records  ~1800 tok
+<module>                                                  doc   11L
+Dimension.is_positive                                     lead  1L
+Dimension.__str__                                         doc   3L
+Dimension._register_as_base_dim#assign:d                  lead  1L
+Dimension.__add__                                         doc   5L
+Dimension.__sub__#return                                  lead  2L
+Dimension.is_dimensionless                                doc   5L
+Dimension.has_integer_powers                              doc   7L
+length                                                    lead  1L
+current                                                   lead  1L
+temperature                                               lead  1L
+velocity                                                  lead  1L
+voltage                                                   lead  1L
+information                                               lead  1L
+DimensionSystem                                           lead  3L
+DimensionSystem                                           doc   14L
+DimensionSystem.__new__#assign:dimensional_dependencies~2 lead  1L
+DimensionSystem.__new__#for:dim in derived_dims/if:dim.name not in dimensional_dependencies/assign:dimensional_dependencies[dim] lead  1L
+DimensionSystem._get_dimensional_dependencies_for_name#if:name.is_Function/if:isinstance(result, Dimension) post  2L
+DimensionSystem.sort_dims                                 doc   10L
+DimensionSystem.__getitem__                               doc   7L
+DimensionSystem.__getitem__#if:d is None                  lead  1L
+DimensionSystem.__call__                                  doc   7L
+DimensionSystem.is_dimensionless                          doc   5L
+DimensionSystem.list_can_dims                             doc   7L
+DimensionSystem.inv_can_transf_matrix                     doc   16L
+DimensionSystem.can_transf_matrix                         doc   10L
+DimensionSystem.can_transf_matrix#return                  lead  2L
+DimensionSystem.dim_can_vector                            doc   7L
+DimensionSystem.dim_vector                                doc   8L
+DimensionSystem.print_dim_base                            doc   3L
+DimensionSystem.dim                                       doc   9L
+DimensionSystem.is_consistent                             doc   7L
+DimensionSystem.is_consistent#return                      lead  3L
+dimsys_MKS#arg:[ length, mass, time, ]/item:length        lead  1L
+dimsys_MKS#arg:dimensional_dependencies/arg:velocity      lead  1L
+dimsys_MKSA#arg:[ current, ]/item:current                 lead  1L
+dimsys_MKSA#arg:new_dim_deps/arg:voltage                  lead  1L
+dimsys_SI#arg:[ temperature, amount_of_substance, luminous_intensity, ]/item:temperature lead  1L

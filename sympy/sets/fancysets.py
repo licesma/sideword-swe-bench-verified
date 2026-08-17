@@ -73,14 +73,6 @@ class Naturals(with_metaclass(Singleton, Set)):
 
 
 class Naturals0(Naturals):
-    """Represents the whole numbers which are all the non-negative integers,
-    inclusive of zero.
-
-    See Also
-    ========
-    Naturals : positive integers; does not include 0
-    Integers : also includes the negative integers
-    """
     _inf = S.Zero
 
     def _contains(self, other):
@@ -130,7 +122,7 @@ class Integers(with_metaclass(Singleton, Set)):
             return self
         elif other.is_Interval:
             s = Range(ceiling(other.left), floor(other.right) + 1)
-            return s.intersect(other)  # take out endpoints if open interval
+            return s.intersect(other)
         return None
 
     def _contains(self, other):
@@ -178,8 +170,6 @@ class Integers(with_metaclass(Singleton, Set)):
 
         n = f.variables[0]
 
-        # f(x) + c and f(-x) + c cover the same integers
-        # so choose the form that has the fewest negatives
         c = f(0)
         fx = f(n) - c
         f_x = f(-n) - c
@@ -191,7 +181,6 @@ class Integers(with_metaclass(Singleton, Set)):
         b = Wild('b', exclude=[n])
         match = expr.match(a*n + b)
         if match and match[a]:
-            # canonical shift
             expr = match[a]*n + match[b] % match[a]
 
         if expr != f.expr:
@@ -310,9 +299,6 @@ class ImageSet(Set):
         solns = None
         if self._is_multivariate():
             if not is_sequence(L.expr):
-                # exprs -> (numer, denom) and check again
-                # XXX this is a bad idea -- make the user
-                # remap self to desired form
                 return other.as_numer_denom() in self.func(
                     Lambda(L.variables, L.expr.as_numer_denom()), self.base_set)
             eqs = [expr - val for val, expr in zip(other, L.expr)]
@@ -345,14 +331,12 @@ class ImageSet(Set):
         else:
             x = L.variables[0]
             if isinstance(L.expr, Expr):
-                # scalar -> scalar mapping
                 solnsSet = solveset(L.expr - other, x)
                 if solnsSet.is_FiniteSet:
                     solns = list(solnsSet)
                 else:
                     msgset = solnsSet
             else:
-                # scalar -> vector
                 for e, o in zip(L.expr, other):
                     solns = solveset(e - o, x)
                     if solns is S.EmptySet:
@@ -360,12 +344,12 @@ class ImageSet(Set):
                     for soln in solns:
                         try:
                             if soln in self.base_set:
-                                break  # check next pair
+                                break
                         except TypeError:
                             if self.base_set.contains(soln.evalf()):
                                 break
                     else:
-                        return S.false  # never broke so there was no True
+                        return S.false
                 return S.true
 
         if solns is None:
@@ -396,10 +380,6 @@ class ImageSet(Set):
             if g is not None:
                 f = self.lamda.expr
                 n = self.lamda.variables[0]
-                # Diophantine sorts the solutions according to the alphabetic
-                # order of the variable names, since the result should not depend
-                # on the variable name, they are replaced by the dummy variables
-                # below
                 a, b = Dummy('a'), Dummy('b')
                 f, g = f.subs(n, a), g.subs(m, b)
                 solns_set = diophantine(f - g)
@@ -410,7 +390,6 @@ class ImageSet(Set):
                 if len(solns) != 1:
                     return
 
-                # since 'a' < 'b', select soln for n
                 nsol = solns[0][0]
                 t = nsol.free_symbols.pop()
                 return imageset(Lambda(n, f.subs(a, nsol.subs(t, n))), S.Integers)
@@ -459,10 +438,7 @@ class ImageSet(Set):
                 if g2 == n:
                     if len(h2) == 1:
                         new_sup = h2.args[0]
-                # TODO: Design a technique to handle multiple-inverse
-                # functions
 
-                # Any of the new boundary values cannot be determined
                 if any(i is None for i in (new_sup, new_inf)):
                     return
 
@@ -470,8 +446,6 @@ class ImageSet(Set):
                 range_set = S.EmptySet
 
                 if all(i.is_real for i in (new_sup, new_inf)):
-                    # this assumes continuity of underlying function
-                    # however fixes the case when it is decreasing
                     if new_inf > new_sup:
                         new_inf, new_sup = new_sup, new_inf
                     new_interval = Interval(new_inf, new_sup, new_lopen, new_ropen)
@@ -564,9 +538,8 @@ class Range(Set):
         from sympy.functions.elementary.integers import ceiling
         if len(args) == 1:
             if isinstance(args[0], range if PY3 else xrange):
-                args = args[0].__reduce__()[1]  # use pickle method
+                args = args[0].__reduce__()[1]
 
-        # expand range
         slc = slice(*args)
 
         if slc.step == 0:
@@ -590,7 +563,6 @@ class Range(Set):
 
         if all(i.is_infinite for i in  (start, stop)):
             if start == stop:
-                # canonical null handled below
                 start = stop = S.One
             else:
                 raise ValueError(filldedent('''
@@ -602,7 +574,6 @@ class Range(Set):
             ref = start if start.is_finite else stop
             n = ceiling((stop - ref)/step)
             if n <= 0:
-                # null Range
                 start = end = 0
                 step = 1
             else:
@@ -643,12 +614,9 @@ class Range(Set):
             if not all(i.is_number for i in other.args[:2]):
                 return
 
-            # In case of null Range, return an EmptySet.
             if self.size == 0:
                 return S.EmptySet
 
-            # trim down to self's size, and represent
-            # as a Range with step 1.
             start = ceiling(max(other.inf, self.inf))
             if start not in other:
                 start += 1
@@ -661,7 +629,6 @@ class Range(Set):
             from sympy.solvers.diophantine import diop_linear
             from sympy.core.numbers import ilcm
 
-            # non-overlap quick exits
             if not other:
                 return S.EmptySet
             if not self:
@@ -671,7 +638,6 @@ class Range(Set):
             if other.inf > self.sup:
                 return S.EmptySet
 
-            # work with finite end at the start
             r1 = self
             if r1.start.is_infinite:
                 r1 = r1.reversed
@@ -679,53 +645,32 @@ class Range(Set):
             if r2.start.is_infinite:
                 r2 = r2.reversed
 
-            # this equation represents the values of the Range;
-            # it's a linear equation
             eq = lambda r, i: r.start + i*r.step
 
-            # we want to know when the two equations might
-            # have integer solutions so we use the diophantine
-            # solver
             a, b = diop_linear(eq(r1, Dummy()) - eq(r2, Dummy()))
 
-            # check for no solution
             no_solution = a is None and b is None
             if no_solution:
                 return S.EmptySet
 
-            # there is a solution
-            # -------------------
 
-            # find the coincident point, c
             a0 = a.as_coeff_Add()[0]
             c = eq(r1, a0)
 
-            # find the first point, if possible, in each range
-            # since c may not be that point
             def _first_finite_point(r1, c):
                 if c == r1.start:
                     return c
-                # st is the signed step we need to take to
-                # get from c to r1.start
                 st = sign(r1.start - c)*step
-                # use Range to calculate the first point:
-                # we want to get as close as possible to
-                # r1.start; the Range will not be null since
-                # it will at least contain c
                 s1 = Range(c, r1.start + st, st)[-1]
                 if s1 == r1.start:
                     pass
                 else:
-                    # if we didn't hit r1.start then, if the
-                    # sign of st didn't match the sign of r1.step
-                    # we are off by one and s1 is not in r1
                     if sign(r1.step) != sign(st):
                         s1 -= st
                 if s1 not in r1:
                     return
                 return s1
 
-            # calculate the step size of the new Range
             step = abs(ilcm(r1.step, r2.step))
             s1 = _first_finite_point(r1, c)
             if s1 is None:
@@ -734,10 +679,6 @@ class Range(Set):
             if s2 is None:
                 return S.EmptySet
 
-            # replace the corresponding start or stop in
-            # the original Ranges with these points; the
-            # result must have at least one point since
-            # we know that s1 and s2 are in the Ranges
             def _updated_range(r, first):
                 st = sign(r.step)*step
                 if r.start.is_finite:
@@ -748,14 +689,11 @@ class Range(Set):
             r1 = _updated_range(self, s1)
             r2 = _updated_range(other, s2)
 
-            # work with them both in the increasing direction
             if sign(r1.step) < 0:
                 r1 = r1.reversed
             if sign(r2.step) < 0:
                 r2 = r2.reversed
 
-            # return clipped Range with positive step; it
-            # can't be empty at this point
             start = max(r1.start, r2.start)
             stop = min(r1.stop, r2.stop)
             return Range(start, stop, step)
@@ -770,7 +708,7 @@ class Range(Set):
         if not other.is_integer:
             return other.is_integer
         ref = self.start if self.start.is_finite else self.stop
-        if (ref - other) % self.step:  # off sequence
+        if (ref - other) % self.step:
             return S.false
         return _sympify(other >= self.inf and other <= self.sup)
 
@@ -813,9 +751,6 @@ class Range(Set):
         from sympy.functions.elementary.integers import ceiling
         ooslice = "cannot slice from the end with an infinite value"
         zerostep = "slice step cannot be zero"
-        # if we had to take every other element in the following
-        # oo, ..., 6, 4, 2, 0
-        # we might get oo, ..., 4, 0 or oo, ..., 6, 2
         ambiguous = "cannot unambiguously re-stride from the end " + \
             "with an infinite value"
         if isinstance(i, slice):
@@ -828,88 +763,74 @@ class Range(Set):
                 end = canonical_stop - step
                 ss = step*self.step
                 return Range(self[start], self[end] + ss, ss)
-            else:  # infinite Range
+            else:
                 start = i.start
                 stop = i.stop
                 if i.step == 0:
                     raise ValueError(zerostep)
                 step = i.step or 1
                 ss = step*self.step
-                #---------------------
-                # handle infinite on right
-                #   e.g. Range(0, oo) or Range(0, -oo, -1)
-                # --------------------
                 if self.stop.is_infinite:
-                    # start and stop are not interdependent --
-                    # they only depend on step --so we use the
-                    # equivalent reversed values
                     return self.reversed[
                         stop if stop is None else -stop + 1:
                         start if start is None else -start:
                         step].reversed
-                #---------------------
-                # handle infinite on the left
-                #   e.g. Range(oo, 0, -1) or Range(-oo, 0)
-                # --------------------
-                # consider combinations of
-                # start/stop {== None, < 0, == 0, > 0} and
-                # step {< 0, > 0}
                 if start is None:
                     if stop is None:
                         if step < 0:
                             return Range(self[-1], self.start, ss)
                         elif step > 1:
                             raise ValueError(ambiguous)
-                        else:  # == 1
+                        else:
                             return self
                     elif stop < 0:
                         if step < 0:
                             return Range(self[-1], self[stop], ss)
-                        else:  # > 0
+                        else:
                             return Range(self.start, self[stop], ss)
                     elif stop == 0:
                         if step > 0:
                             return Range(0)
-                        else:  # < 0
+                        else:
                             raise ValueError(ooslice)
                     elif stop == 1:
                         if step > 0:
-                            raise ValueError(ooslice)  # infinite singleton
-                        else:  # < 0
                             raise ValueError(ooslice)
-                    else:  # > 1
+                        else:
+                            raise ValueError(ooslice)
+                    else:
                         raise ValueError(ooslice)
                 elif start < 0:
                     if stop is None:
                         if step < 0:
                             return Range(self[start], self.start, ss)
-                        else:  # > 0
+                        else:
                             return Range(self[start], self.stop, ss)
                     elif stop < 0:
                         return Range(self[start], self[stop], ss)
                     elif stop == 0:
                         if step < 0:
                             raise ValueError(ooslice)
-                        else:  # > 0
+                        else:
                             return Range(0)
                     elif stop > 0:
                         raise ValueError(ooslice)
                 elif start == 0:
                     if stop is None:
                         if step < 0:
-                            raise ValueError(ooslice)  # infinite singleton
+                            raise ValueError(ooslice)
                         elif step > 1:
                             raise ValueError(ambiguous)
-                        else:  # == 1
+                        else:
                             return self
                     elif stop < 0:
                         if step > 1:
                             raise ValueError(ambiguous)
                         elif step == 1:
                             return Range(self.start, self[stop], ss)
-                        else:  # < 0
+                        else:
                             return Range(0)
-                    else:  # >= 0
+                    else:
                         raise ValueError(ooslice)
                 elif start > 0:
                     raise ValueError(ooslice)
@@ -940,11 +861,10 @@ class Range(Set):
 
         x = f.variables[0]
         expr = f.expr
-        # handle f that is linear in f's variable
         if x not in expr.free_symbols or x in expr.diff(x).free_symbols:
             return
         if self.start.is_finite:
-            F = f(self.step*x + self.start)  # for i in range(len(self))
+            F = f(self.step*x + self.start)
         else:
             F = f(-self.step*x + self[-1])
         F = expand_mul(F)
@@ -1021,7 +941,6 @@ def normalize_theta_set(theta):
 
     if theta.is_Interval:
         interval_len = theta.measure
-        # one complete circle
         if interval_len >= 2*S.Pi:
             if interval_len == 2*S.Pi and theta.left_open and theta.right_open:
                 k = coeff(theta.start)
@@ -1151,13 +1070,9 @@ class ComplexRegion(Set):
         I = S.ImaginaryUnit
         polar = sympify(polar)
 
-        # Rectangular Form
         if polar == False:
             if all(_a.is_FiniteSet for _a in sets.args) and (len(sets.args) == 2):
 
-                # ** ProductSet of FiniteSets in the Complex Plane. **
-                # For Cases like ComplexRegion({2, 4}*{3}), It
-                # would return {2 + 3*I, 4 + 3*I}
                 complex_num = []
                 for x in sets.args[0]:
                     for y in sets.args[1]:
@@ -1168,17 +1083,13 @@ class ComplexRegion(Set):
             obj._variables = (x, y)
             obj._expr = x + I*y
 
-        # Polar Form
         elif polar == True:
             new_sets = []
-            # sets is Union of ProductSets
             if not sets.is_ProductSet:
                 for k in sets.args:
                     new_sets.append(k)
-            # sets is ProductSets
             else:
                 new_sets.append(sets)
-            # Normalize input theta
             for k, v in enumerate(new_sets):
                 from sympy.sets import ProductSet
                 new_sets[k] = ProductSet(v.args[0],
@@ -1385,10 +1296,8 @@ class ComplexRegion(Set):
         if isTuple and len(other) != 2:
             raise ValueError('expecting Tuple of length 2')
 
-        # If the other is not an Expression, and neither a Tuple
         if not isinstance(other, Expr) and not isinstance(other, Tuple):
             return S.false
-        # self in rectangular form
         if not self.polar:
             re, im = other if isTuple else other.as_real_imag()
             for element in self.psets:
@@ -1397,7 +1306,6 @@ class ComplexRegion(Set):
                     return True
             return False
 
-        # self in polar form
         elif self.polar:
             if isTuple:
                 r, theta = other
@@ -1414,18 +1322,15 @@ class ComplexRegion(Set):
     def _intersect(self, other):
 
         if other.is_ComplexRegion:
-            # self in rectangular form
             if (not self.polar) and (not other.polar):
                 return ComplexRegion(Intersection(self.sets, other.sets))
 
-            # self in polar form
             elif self.polar and other.polar:
                 r1, theta1 = self.a_interval, self.b_interval
                 r2, theta2 = other.a_interval, other.b_interval
                 new_r_interval = Intersection(r1, r2)
                 new_theta_interval = Intersection(theta1, theta2)
 
-                # 0 and 2*Pi means the same
                 if ((2*S.Pi in theta1 and S.Zero in theta2) or
                    (2*S.Pi in theta2 and S.Zero in theta1)):
                     new_theta_interval = Union(new_theta_interval,
@@ -1438,7 +1343,6 @@ class ComplexRegion(Set):
             new_interval = []
             x = symbols("x", cls=Dummy, real=True)
 
-            # self in rectangular form
             if not self.polar:
                 for element in self.psets:
                     if S.Zero in element.args[1]:
@@ -1446,7 +1350,6 @@ class ComplexRegion(Set):
                 new_interval = Union(*new_interval)
                 return Intersection(new_interval, other)
 
-            # self in polar form
             elif self.polar:
                 for element in self.psets:
                     if S.Zero in element.args[1]:
@@ -1461,16 +1364,13 @@ class ComplexRegion(Set):
     def _union(self, other):
 
         if other.is_subset(S.Reals):
-            # treat a subset of reals as a complex region
             other = ComplexRegion.from_real(other)
 
         if other.is_ComplexRegion:
 
-            # self in rectangular form
             if (not self.polar) and (not other.polar):
                 return ComplexRegion(Union(self.sets, other.sets))
 
-            # self in polar form
             elif self.polar and other.polar:
                 return ComplexRegion(Union(self.sets, other.sets), polar=True)
 

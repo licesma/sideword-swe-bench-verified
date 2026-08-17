@@ -1,23 +1,9 @@
-"""
-Utility functions for plotting sympy functions.
-
-See examples\mplot2d.py and examples\mplot3d.py for usable 2d and 3d
-graphing functions using matplotlib.
-"""
 
 from sympy.core.sympify import sympify, SympifyError
 from sympy.external import import_module
 np = import_module('numpy')
 
 def sample2d(f, x_args):
-    """
-    Samples a 2d function f over specified intervals and returns two
-    arrays (X, Y) suitable for plotting with matlab (matplotlib)
-    syntax. See examples\mplot2d.py.
-
-    f is a function of one variable, such as x**2.
-    x_args is an interval given in the form (var, min, max, n)
-    """
     try:
         f = sympify(f)
     except SympifyError:
@@ -41,14 +27,6 @@ def sample2d(f, x_args):
 
 
 def sample3d(f, x_args, y_args):
-    """
-    Samples a 3d function f over specified intervals and returns three
-    2d arrays (X, Y, Z) suitable for plotting with matlab (matplotlib)
-    syntax. See examples\mplot3d.py.
-
-    f is a function of two variables, such as x**2 + y**2.
-    x_args and y_args are intervals given in the form (var, min, max, n)
-    """
     x, x_min, x_max, x_n = None, None, None, None
     y, y_min, y_max, y_n = None, None, None, None
     try:
@@ -70,9 +48,6 @@ def sample3d(f, x_args, y_args):
     y_a = np.arange(float(y_min), float(y_max) + y_d, y_d)
 
     def meshgrid(x, y):
-        """
-        Taken from matplotlib.mlab.meshgrid.
-        """
         x = np.array(x)
         y = np.array(y)
         numRows, numCols = len(y), len(x)
@@ -96,14 +71,6 @@ def sample3d(f, x_args, y_args):
 
 
 def sample(f, *var_args):
-    """
-    Samples a 2d or 3d function over specified intervals and returns
-    a dataset suitable for plotting with matlab (matplotlib) syntax.
-    Wrapper for sample2d and sample3d.
-
-    f is a function of one or two variables, such as x**2.
-    var_args are intervals for each variable given in the form (var, min, max, n)
-    """
     if len(var_args) == 1:
         return sample2d(f, var_args[0])
     elif len(var_args) == 2:

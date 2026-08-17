@@ -3,7 +3,6 @@ from contextlib import contextmanager
 
 
 class _global_function(list):
-    """ The cache must be cleared whenever _global_function is changed. """
 
     def __setitem__(self, key, value):
         if (self[key] != value):

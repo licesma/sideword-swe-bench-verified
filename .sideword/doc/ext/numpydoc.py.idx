@@ -1,0 +1,9 @@
+sideword/1  doc/ext/numpydoc.py  8 records  ~340 tok
+<module>                                                  doc    18L
+mangle_docstrings#if:what == 'module'/assign:pattern      lead   1L
+mangle_docstrings#assign:references                       lead   1L
+mangle_docstrings#call:references.sort                    lead   1L
+mangle_signature#if:inspect.isclass(obj) and (not hasattr(obj, '__init__') or 'initializes x; see ' in pydoc.getdoc(obj.__init__)) lead   1L
+setup#if:not hasattr(app, 'add_config_value')/return      trail  1L
+setup#call:app.add_domain~1                               lead   1L
+<module>#import:docutils.statemachine                     lead   3L

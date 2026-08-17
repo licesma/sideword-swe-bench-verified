@@ -13,10 +13,6 @@ import random
 
 
 def _trivial_gcd(f, g):
-    """
-    Compute the GCD of two polynomials in trivial cases, i.e. when one
-    or both polynomials are zero.
-    """
     ring = f.ring
 
     if not (f or g):
@@ -35,9 +31,6 @@ def _trivial_gcd(f, g):
 
 
 def _gf_gcd(fp, gp, p):
-    r"""
-    Compute the GCD of two univariate polynomials in `\mathbb{Z}_p[x]`.
-    """
     dom = fp.ring.domain
 
     while gp:
@@ -58,24 +51,6 @@ def _gf_gcd(fp, gp, p):
 
 
 def _degree_bound_univariate(f, g):
-    r"""
-    Compute an upper bound for the degree of the GCD of two univariate
-    integer polynomials `f` and `g`.
-
-    The function chooses a suitable prime `p` and computes the GCD of
-    `f` and `g` in `\mathbb{Z}_p[x]`. The choice of `p` guarantees that
-    the degree in `\mathbb{Z}_p[x]` is greater than or equal to the degree
-    in `\mathbb{Z}[x]`.
-
-    Parameters
-    ==========
-
-    f : PolyElement
-        univariate integer polynomial
-    g : PolyElement
-        univariate integer polynomial
-
-    """
     gamma = f.ring.domain.gcd(f.LC, g.LC)
     p = 1
 
@@ -447,9 +422,6 @@ def _LC(f):
 
 
 def _swap(f, i):
-    """
-    Make the variable `x_i` the leading one in a multivariate polynomial `f`.
-    """
     ring = f.ring
     k = ring.ngens
     fswap = ring.zero
@@ -460,47 +432,6 @@ def _swap(f, i):
 
 
 def _degree_bound_bivariate(f, g):
-    r"""
-    Compute upper degree bounds for the GCD of two bivariate
-    integer polynomials `f` and `g`.
-
-    The GCD is viewed as a polynomial in `\mathbb{Z}[y][x]` and the
-    function returns an upper bound for its degree and one for the degree
-    of its content. This is done by choosing a suitable prime `p` and
-    computing the GCD of the contents of `f \; \mathrm{mod} \, p` and
-    `g \; \mathrm{mod} \, p`. The choice of `p` guarantees that the degree
-    of the content in `\mathbb{Z}_p[y]` is greater than or equal to the
-    degree in `\mathbb{Z}[y]`. To obtain the degree bound in the variable
-    `x`, the polynomials are evaluated at `y = a` for a suitable
-    `a \in \mathbb{Z}_p` and then their GCD in `\mathbb{Z}_p[x]` is
-    computed. If no such `a` exists, i.e. the degree in `\mathbb{Z}_p[x]`
-    is always smaller than the one in `\mathbb{Z}[y][x]`, then the bound is
-    set to the minimum of the degrees of `f` and `g` in `x`.
-
-    Parameters
-    ==========
-
-    f : PolyElement
-        bivariate integer polynomial
-    g : PolyElement
-        bivariate integer polynomial
-
-    Returns
-    =======
-
-    xbound : Integer
-        upper bound for the degree of the GCD of the polynomials `f` and
-        `g` in the variable `x`
-    ycontbound : Integer
-        upper bound for the degree of the content of the GCD of the
-        polynomials `f` and `g` in the variable `y`
-
-    References
-    ==========
-
-    1. [Monagan00]_
-
-    """
     ring = f.ring
 
     gamma1 = ring.domain.gcd(f.LC, g.LC)
@@ -516,10 +447,9 @@ def _degree_bound_bivariate(f, g):
     gp = g.trunc_ground(p)
     contfp, fp = _primitive(fp, p)
     contgp, gp = _primitive(gp, p)
-    conthp = _gf_gcd(contfp, contgp, p) # polynomial in Z_p[y]
+    conthp = _gf_gcd(contfp, contgp, p)
     ycontbound = conthp.degree()
 
-    # polynomial in Z_p[y]
     delta = _gf_gcd(_LC(fp), _LC(gp), p)
 
     for a in range(p):
@@ -633,44 +563,6 @@ def _chinese_remainder_reconstruction_multivariate(hp, hq, p, q):
 
 
 def _interpolate_multivariate(evalpoints, hpeval, ring, i, p, ground=False):
-    r"""
-    Reconstruct a polynomial `h_p` in `\mathbb{Z}_p[x_0, \ldots, x_{k-1}]`
-    from a list of evaluation points in `\mathbb{Z}_p` and a list of
-    polynomials in
-    `\mathbb{Z}_p[x_0, \ldots, x_{i-1}, x_{i+1}, \ldots, x_{k-1}]`, which
-    are the images of `h_p` evaluated in the variable `x_i`.
-
-    It is also possible to reconstruct a parameter of the ground domain,
-    i.e. if `h_p` is a polynomial over `\mathbb{Z}_p[x_0, \ldots, x_{k-1}]`.
-    In this case, one has to set ``ground=True``.
-
-    Parameters
-    ==========
-
-    evalpoints : list of Integer objects
-        list of evaluation points in `\mathbb{Z}_p`
-    hpeval : list of PolyElement objects
-        list of polynomials in (resp. over)
-        `\mathbb{Z}_p[x_0, \ldots, x_{i-1}, x_{i+1}, \ldots, x_{k-1}]`,
-        images of `h_p` evaluated in the variable `x_i`
-    ring : PolyRing
-        `h_p` will be an element of this ring
-    i : Integer
-        index of the variable which has to be reconstructed
-    p : Integer
-        prime number, modulus of `h_p`
-    ground : Boolean
-        indicates whether `x_i` is in the ground domain, default is
-        ``False``
-
-    Returns
-    =======
-
-    hp : PolyElement
-        interpolated polynomial in (resp. over)
-        `\mathbb{Z}_p[x_0, \ldots, x_{k-1}]`
-
-    """
     hp = ring.zero
 
     if ground:
@@ -795,7 +687,6 @@ def modgcd_bivariate(f, g):
     if ybound == xcontbound == 0:
         return ring(ch), f.mul_ground(cf // ch), g.mul_ground(cg // ch)
 
-    # TODO: to improve performance, choose the main variable here
 
     gamma1 = ring.domain.gcd(f.LC, g.LC)
     gamma2 = ring.domain.gcd(fswap.LC, gswap.LC)
@@ -812,7 +703,7 @@ def modgcd_bivariate(f, g):
         gp = g.trunc_ground(p)
         contfp, fp = _primitive(fp, p)
         contgp, gp = _primitive(gp, p)
-        conthp = _gf_gcd(contfp, contgp, p) # monic polynomial in Z_p[y]
+        conthp = _gf_gcd(contfp, contgp, p)
         degconthp = conthp.degree()
 
         if degconthp > ycontbound:
@@ -822,7 +713,6 @@ def modgcd_bivariate(f, g):
             ycontbound = degconthp
             continue
 
-        # polynomial in Z_p[y]
         delta = _gf_gcd(_LC(fp), _LC(gp), p)
 
         degcontfp = contfp.degree()
@@ -847,7 +737,7 @@ def modgcd_bivariate(f, g):
 
             fpa = fp.evaluate(1, a).trunc_ground(p)
             gpa = gp.evaluate(1, a).trunc_ground(p)
-            hpa = _gf_gcd(fpa, gpa, p) # monic polynomial in Z_p[x]
+            hpa = _gf_gcd(fpa, gpa, p)
             deghpa = hpa.degree()
 
             if deghpa > xbound:
@@ -910,53 +800,6 @@ def modgcd_bivariate(f, g):
 
 
 def _modgcd_multivariate_p(f, g, p, degbound, contbound):
-    r"""
-    Compute the GCD of two polynomials in
-    `\mathbb{Z}_p[x0, \ldots, x{k-1}]`.
-
-    The algorithm reduces the problem step by step by evaluating the
-    polynomials `f` and `g` at `x_{k-1} = a` for suitable
-    `a \in \mathbb{Z}_p` and then calls itself recursively to compute the GCD
-    in `\mathbb{Z}_p[x_0, \ldots, x_{k-2}]`. If these recursive calls are
-    succsessful for enough evaluation points, the GCD in `k` variables is
-    interpolated, otherwise the algorithm returns ``None``. Every time a GCD
-    or a content is computed, their degrees are compared with the bounds. If
-    a degree greater then the bound is encountered, then the current call
-    returns ``None`` and a new evaluation point has to be chosen. If at some
-    point the degree is smaller, the correspondent bound is updated and the
-    algorithm fails.
-
-    Parameters
-    ==========
-
-    f : PolyElement
-        multivariate integer polynomial with coefficients in `\mathbb{Z}_p`
-    g : PolyElement
-        multivariate integer polynomial with coefficients in `\mathbb{Z}_p`
-    p : Integer
-        prime number, modulus of `f` and `g`
-    degbound : list of Integer objects
-        ``degbound[i]`` is an upper bound for the degree of the GCD of `f`
-        and `g` in the variable `x_i`
-    contbound : list of Integer objects
-        ``contbound[i]`` is an upper bound for the degree of the content of
-        the GCD in `\mathbb{Z}_p[x_i][x_0, \ldots, x_{i-1}]`,
-        ``contbound[0]`` is not used can therefore be chosen
-        arbitrarily.
-
-    Returns
-    =======
-
-    h : PolyElement
-        GCD of the polynomials `f` and `g` or ``None``
-
-    References
-    ==========
-
-    1. [Monagan00]_
-    2. [Brown71]_
-
-    """
     ring = f.ring
     k = ring.ngens
 
@@ -978,7 +821,7 @@ def _modgcd_multivariate_p(f, g, p, degbound, contbound):
     contf, f = _primitive(f, p)
     contg, g = _primitive(g, p)
 
-    conth = _gf_gcd(contf, contg, p) # polynomial in Z_p[y]
+    conth = _gf_gcd(contf, contg, p)
 
     degcontf = contf.degree()
     degcontg = contg.degree()
@@ -993,7 +836,7 @@ def _modgcd_multivariate_p(f, g, p, degbound, contbound):
     lcf = _LC(f)
     lcg = _LC(g)
 
-    delta = _gf_gcd(lcf, lcg, p) # polynomial in Z_p[y]
+    delta = _gf_gcd(lcf, lcg, p)
 
     evaltest = delta
 
@@ -1026,7 +869,6 @@ def _modgcd_multivariate_p(f, g, p, degbound, contbound):
         fa = f.evaluate(k-1, a).trunc_ground(p)
         ga = g.evaluate(k-1, a).trunc_ground(p)
 
-        # polynomials in Z_p[x_0, ..., x_{k-2}]
         ha = _modgcd_multivariate_p(fa, ga, p, degbound, contbound)
 
         if ha is None:
@@ -1149,7 +991,6 @@ def modgcd_multivariate(f, g):
     ring = f.ring
     k = ring.ngens
 
-    # divide out integer content
     cf, f = f.primitive()
     cg, g = g.primitive()
     ch = ring.domain.gcd(cf, cg)
@@ -1175,7 +1016,6 @@ def modgcd_multivariate(f, g):
         gp = g.trunc_ground(p)
 
         try:
-            # monic GCD of fp, gp in Z_p[x_0, ..., x_{k-2}, y]
             hp = _modgcd_multivariate_p(fp, gp, p, degbound, contbound)
         except ModularGCDFailed:
             m = 1
@@ -1210,52 +1050,12 @@ def modgcd_multivariate(f, g):
 
 
 def _gf_div(f, g, p):
-    r"""
-    Compute `\frac f g` modulo `p` for two univariate polynomials over
-    `\mathbb Z_p`.
-    """
     ring = f.ring
     densequo, denserem = gf_div(f.to_dense(), g.to_dense(), p, ring.domain)
     return ring.from_dense(densequo), ring.from_dense(denserem)
 
 
 def _rational_function_reconstruction(c, p, m):
-    r"""
-    Reconstruct a rational function `\frac a b` in `\mathbb Z_p(t)` from
-
-    .. math::
-
-        c = \frac a b \; \mathrm{mod} \, m,
-
-    where `c` and `m` are polynomials in `\mathbb Z_p[t]` and `m` has
-    positive degree.
-
-    The algorithm is based on the Euclidean Algorithm. In general, `m` is
-    not irreducible, so it is possible that `b` is not invertible modulo
-    `m`. In that case ``None`` is returned.
-
-    Parameters
-    ==========
-
-    c : PolyElement
-        univariate polynomial in `\mathbb Z[t]`
-    p : Integer
-        prime number
-    m : PolyElement
-        modulus, not necessarily irreducible
-
-    Returns
-    =======
-
-    frac : FracElement
-        either `\frac a b` in `\mathbb Z(t)` or ``None``
-
-    References
-    ==========
-
-    1. [Hoeij04]_
-
-    """
     ring = c.ring
     domain = ring.domain
     M = m.degree()
@@ -1286,51 +1086,6 @@ def _rational_function_reconstruction(c, p, m):
 
 
 def _rational_reconstruction_func_coeffs(hm, p, m, ring, k):
-    r"""
-    Reconstruct every coefficient `c_h` of a polynomial `h` in
-    `\mathbb Z_p(t_k)[t_1, \ldots, t_{k-1}][x, z]` from the corresponding
-    coefficient `c_{h_m}` of a polynomial `h_m` in
-    `\mathbb Z_p[t_1, \ldots, t_k][x, z] \cong \mathbb Z_p[t_k][t_1, \ldots, t_{k-1}][x, z]`
-    such that
-
-    .. math::
-
-        c_{h_m} = c_h \; \mathrm{mod} \, m,
-
-    where `m \in \mathbb Z_p[t]`.
-
-    The reconstruction is based on the Euclidean Algorithm. In general, `m`
-    is not irreducible, so it is possible that this fails for some
-    coefficient. In that case ``None`` is returned.
-
-    Parameters
-    ==========
-
-    hm : PolyElement
-        polynomial in `\mathbb Z[t_1, \ldots, t_k][x, z]`
-    p : Integer
-        prime number, modulus of `\mathbb Z_p`
-    m : PolyElement
-        modulus, polynomial in `\mathbb Z[t]`, not necessarily irreducible
-    ring : PolyRing
-        `\mathbb Z(t_k)[t_1, \ldots, t_{k-1}][x, z]`, `h` will be an
-        element of this ring
-    k : Integer
-        index of the parameter `t_k` which will be reconstructed
-
-    Returns
-    =======
-
-    h : PolyElement
-        reconstructed polynomial in
-        `\mathbb Z(t_k)[t_1, \ldots, t_{k-1}][x, z]` or ``None``
-
-    See also
-    ========
-
-    _rational_function_reconstruction
-
-    """
     h = ring.zero
 
     for monom, coeff in hm.iterterms():
@@ -1356,43 +1111,12 @@ def _rational_reconstruction_func_coeffs(hm, p, m, ring, k):
 
 
 def _gf_gcdex(f, g, p):
-    r"""
-    Extended Euclidean Algorithm for two univariate polynomials over
-    `\mathbb Z_p`.
-
-    Returns polynomials `s, t` and `h`, such that `h` is the GCD of `f` and
-    `g` and `sf + tg = h \; \mathrm{mod} \, p`.
-
-    """
     ring = f.ring
     s, t, h = gf_gcdex(f.to_dense(), g.to_dense(), p, ring.domain)
     return ring.from_dense(s), ring.from_dense(t), ring.from_dense(h)
 
 
 def _trunc(f, minpoly, p):
-    r"""
-    Compute the reduced representation of a polynomial `f` in
-    `\mathbb Z_p[z] / (\check m_{\alpha}(z))[x]`
-
-    Parameters
-    ==========
-
-    f : PolyElement
-        polynomial in `\mathbb Z[x, z]`
-    minpoly : PolyElement
-        polynomial `\check m_{\alpha} \in \mathbb Z[z]`, not necessarily
-        irreducible
-    p : Integer
-        prime number, modulus of `\mathbb Z_p`
-
-    Returns
-    =======
-
-    ftrunc : PolyElement
-        polynomial in `\mathbb Z[x, z]`, reduced modulo
-        `\check m_{\alpha}(z)` and `p`
-
-    """
     ring = f.ring
     minpoly = minpoly.set_ring(ring)
     p_ = ring.ground_new(p)
@@ -1401,33 +1125,6 @@ def _trunc(f, minpoly, p):
 
 
 def _euclidean_algorithm(f, g, minpoly, p):
-    r"""
-    Compute the monic GCD of two univariate polynomials in
-    `\mathbb{Z}_p[z]/(\check m_{\alpha}(z))[x]` with the Euclidean
-    Algorithm.
-
-    In general, `\check m_{\alpha}(z)` is not irreducible, so it is possible
-    that some leading coefficient is not invertible modulo
-    `\check m_{\alpha}(z)`. In that case ``None`` is returned.
-
-    Parameters
-    ==========
-
-    f, g : PolyElement
-        polynomials in `\mathbb Z[x, z]`
-    minpoly : PolyElement
-        polynomial in `\mathbb Z[z]`, not necessarily irreducible
-    p : Integer
-        prime number, modulus of `\mathbb Z_p`
-
-    Returns
-    =======
-
-    h : PolyElement
-        GCD of `f` and `g` in `\mathbb Z[z, x]` or ``None``, coefficients
-        are in `\left[ -\frac{p-1} 2, \frac{p-1} 2 \right]`
-
-    """
     ring = f.ring
 
     f = _trunc(f, minpoly, p)
@@ -1435,14 +1132,14 @@ def _euclidean_algorithm(f, g, minpoly, p):
 
     while g:
         rem = f
-        deg = g.degree(0) # degree in x
+        deg = g.degree(0)
         lcinv, _, gcd = _gf_gcdex(ring.dmp_LC(g), minpoly, p)
 
         if not gcd == 1:
             return None
 
         while True:
-            degrem = rem.degree(0) # degree in x
+            degrem = rem.degree(0)
             if degrem < deg:
                 break
             quo = (lcinv * ring.dmp_LC(rem)).set_ring(ring)
@@ -1457,38 +1154,6 @@ def _euclidean_algorithm(f, g, minpoly, p):
 
 
 def _trial_division(f, h, minpoly, p=None):
-    r"""
-    Check if `h` divides `f` in
-    `\mathbb K[t_1, \ldots, t_k][z]/(m_{\alpha}(z))`, where `\mathbb K` is
-    either `\mathbb Q` or `\mathbb Z_p`.
-
-    This algorithm is based on pseudo division and does not use any
-    fractions. By default `\mathbb K` is `\mathbb Q`, if a prime number `p`
-    is given, `\mathbb Z_p` is chosen instead.
-
-    Parameters
-    ==========
-
-    f, h : PolyElement
-        polynomials in `\mathbb Z[t_1, \ldots, t_k][x, z]`
-    minpoly : PolyElement
-        polynomial `m_{\alpha}(z)` in `\mathbb Z[t_1, \ldots, t_k][z]`
-    p : Integer or None
-        if `p` is given, `\mathbb K` is set to `\mathbb Z_p` instead of
-        `\mathbb Q`, default is ``None``
-
-    Returns
-    =======
-
-    rem : PolyElement
-        remainder of `\frac f h`
-
-    References
-    ==========
-
-    1. [Hoeij02]_
-
-    """
     ring = f.ring
     domain = ring.domain
 
@@ -1506,7 +1171,6 @@ def _trial_division(f, h, minpoly, p=None):
     lcm = minpoly.LC
 
     while rem and degrem >= degh:
-        # polynomial in Z[t_1, ..., t_k][z]
         lcrem = _LC(rem).set_ring(ring)
         rem = rem*lch - h.mul_monom((degrem - degh, 0))*lcrem
         if p:
@@ -1514,7 +1178,6 @@ def _trial_division(f, h, minpoly, p=None):
         degrem = rem.degree(1)
 
         while rem and degrem >= degm:
-            # polynomial in Z[t_1, ..., t_k][x]
             lcrem = _LC(rem.set_ring(zxring)).set_ring(ring)
             rem = rem.mul_ground(lcm) - minpoly.mul_monom((0, degrem - degm))*lcrem
             if p:
@@ -1527,10 +1190,6 @@ def _trial_division(f, h, minpoly, p=None):
 
 
 def _evaluate_ground(f, i, a):
-    r"""
-    Evaluate a polynomial `f` at `a` in the `i`-th variable of the ground
-    domain.
-    """
     ring = f.ring.clone(domain=f.ring.domain.ring.drop(i))
     fa = ring.zero
 
@@ -1541,49 +1200,8 @@ def _evaluate_ground(f, i, a):
 
 
 def _func_field_modgcd_p(f, g, minpoly, p):
-    r"""
-    Compute the GCD of two polynomials `f` and `g` in
-    `\mathbb Z_p(t_1, \ldots, t_k)[z]/(\check m_\alpha(z))[x]`.
-
-    The algorithm reduces the problem step by step by evaluating the
-    polynomials `f` and `g` at `t_k = a` for suitable `a \in \mathbb Z_p`
-    and then calls itself recursively to compute the GCD in
-    `\mathbb Z_p(t_1, \ldots, t_{k-1})[z]/(\check m_\alpha(z))[x]`. If these
-    recursive calls are successful, the GCD over `k` variables is
-    interpolated, otherwise the algorithm returns ``None``. After
-    interpolation, Rational Function Reconstruction is used to obtain the
-    correct coefficients. If this fails, a new evaluation point has to be
-    chosen, otherwise the desired polynomial is obtained by clearing
-    denominators. The result is verified with a fraction free trial
-    division.
-
-    Parameters
-    ==========
-
-    f, g : PolyElement
-        polynomials in `\mathbb Z[t_1, \ldots, t_k][x, z]`
-    minpoly : PolyElement
-        polynomial in `\mathbb Z[t_1, \ldots, t_k][z]`, not necessarily
-        irreducible
-    p : Integer
-        prime number, modulus of `\mathbb Z_p`
-
-    Returns
-    =======
-
-    h : PolyElement
-        primitive associate in `\mathbb Z[t_1, \ldots, t_k][x, z]` of the
-        GCD of the polynomials `f` and `g`  or ``None``, coefficients are
-        in `\left[ -\frac{p-1} 2, \frac{p-1} 2 \right]`
-
-    References
-    ==========
-
-    1. [Hoeij04]_
-
-    """
     ring = f.ring
-    domain = ring.domain # Z[t_1, ..., t_k]
+    domain = ring.domain
 
     if isinstance(domain, PolynomialRing):
         k = domain.ngens
@@ -1596,14 +1214,12 @@ def _func_field_modgcd_p(f, g, minpoly, p):
         qdomain = domain.ring.drop_to_ground(k - 1)
         qdomain = qdomain.clone(domain=qdomain.domain.ring.to_field())
 
-    qring = ring.clone(domain=qdomain) # = Z(t_k)[t_1, ..., t_{k-1}][x, z]
+    qring = ring.clone(domain=qdomain)
 
     n = 1
     d = 1
 
-    # polynomial in Z_p[t_1, ..., t_k][z]
     gamma = ring.dmp_LC(f) * ring.dmp_LC(g)
-    # polynomial in Z_p[t_1, ..., t_k]
     delta = minpoly.LC
 
     evalpoints = []
@@ -1632,7 +1248,6 @@ def _func_field_modgcd_p(f, g, minpoly, p):
         fa = _evaluate_ground(f, k-1, a)
         ga = _evaluate_ground(g, k-1, a)
 
-        # polynomial in Z_p[x, t_1, ..., t_{k-1}, z]/(minpoly)
         ha = _func_field_modgcd_p(fa, ga, minpolya, p)
 
         if ha is None:
@@ -1671,10 +1286,8 @@ def _func_field_modgcd_p(f, g, minpoly, p):
         LMlist.append(LM)
         n += 1
 
-        # polynomial in Z_p[t_1, ..., t_k][x, z]
         h = _interpolate_multivariate(evalpoints_a, heval_a, ring, k-1, p, ground=True)
 
-        # polynomial in Z_p(t_k)[t_1, ..., t_{k-1}][x, z]
         h = _rational_reconstruction_func_coeffs(h, p, m, qring, k-1)
 
         if h is None:
@@ -1707,48 +1320,13 @@ def _func_field_modgcd_p(f, g, minpoly, p):
 
 
 def _integer_rational_reconstruction(c, m, domain):
-    r"""
-    Reconstruct a rational number `\frac a b` from
-
-    .. math::
-
-        c = \frac a b \; \mathrm{mod} \, m,
-
-    where `c` and `m` are integers.
-
-    The algorithm is based on the Euclidean Algorithm. In general, `m` is
-    not a prime number, so it is possible that `b` is not invertible modulo
-    `m`. In that case ``None`` is returned.
-
-    Parameters
-    ==========
-
-    c : Integer
-        `c = \frac a b \; \mathrm{mod} \, m`
-    m : Integer
-        modulus, not necessarily prime
-    domain : IntegerRing
-        `a, b, c` are elements of ``domain``
-
-    Returns
-    =======
-
-    frac : Rational
-        either `\frac a b` in `\mathbb Q` or ``None``
-
-    References
-    ==========
-
-    1. [Wang81]_
-
-    """
     if c < 0:
         c += m
 
     r0, s0 = m, domain.zero
     r1, s1 = c, domain.one
 
-    bound = sqrt(m / 2) # still correct if replaced by ZZ.sqrt(m // 2) ?
+    bound = sqrt(m / 2)
 
     while r1 >= bound:
         quo = r0 // r1
@@ -1771,46 +1349,6 @@ def _integer_rational_reconstruction(c, m, domain):
 
 
 def _rational_reconstruction_int_coeffs(hm, m, ring):
-    r"""
-    Reconstruct every rational coefficient `c_h` of a polynomial `h` in
-    `\mathbb Q[t_1, \ldots, t_k][x, z]` from the corresponding integer
-    coefficient `c_{h_m}` of a polynomial `h_m` in
-    `\mathbb Z[t_1, \ldots, t_k][x, z]` such that
-
-    .. math::
-
-        c_{h_m} = c_h \; \mathrm{mod} \, m,
-
-    where `m \in \mathbb Z`.
-
-    The reconstruction is based on the Euclidean Algorithm. In general,
-    `m` is not a prime number, so it is possible that this fails for some
-    coefficient. In that case ``None`` is returned.
-
-    Parameters
-    ==========
-
-    hm : PolyElement
-        polynomial in `\mathbb Z[t_1, \ldots, t_k][x, z]`
-    m : Integer
-        modulus, not necessarily prime
-    ring : PolyRing
-        `\mathbb Q[t_1, \ldots, t_k][x, z]`, `h` will be an element of this
-        ring
-
-    Returns
-    =======
-
-    h : PolyElement
-        reconstructed polynomial in `\mathbb Q[t_1, \ldots, t_k][x, z]` or
-        ``None``
-
-    See also
-    ========
-
-    _integer_rational_reconstruction
-
-    """
     h = ring.zero
 
     if isinstance(ring.domain, PolynomialRing):
@@ -1911,9 +1449,7 @@ def _func_field_modgcd_m(f, g, minpoly):
     cf, f = f.primitive()
     cg, g = g.primitive()
 
-    # polynomial in Z[t_1, ..., t_k][z]
     gamma = ring.dmp_LC(f) * ring.dmp_LC(g)
-    # polynomial in Z[t_1, ..., t_k]
     delta = minpoly.LC
 
     p = 1
@@ -1978,7 +1514,6 @@ def _func_field_modgcd_m(f, g, minpoly):
                 den = domain.domain.lcm(den, coeff.clear_denoms()[0])
             h = hm.mul_ground(den)
 
-        # convert back to Z[t_1, ..., t_k][x, z] from Q[t_1, ..., t_k][x, z]
         h = h.set_ring(ring)
         h = h.primitive()[1]
 
@@ -1988,30 +1523,6 @@ def _func_field_modgcd_m(f, g, minpoly):
 
 
 def _to_ZZ_poly(f, ring):
-    r"""
-    Compute an associate of a polynomial
-    `f \in \mathbb Q(\alpha)[x_0, \ldots, x_{n-1}]` in
-    `\mathbb Z[x_1, \ldots, x_{n-1}][z] / (\check m_{\alpha}(z))[x_0]`,
-    where `\check m_{\alpha}(z) \in \mathbb Z[z]` is the primitive associate
-    of the minimal polynomial `m_{\alpha}(z)` of `\alpha` over
-    `\mathbb Q`.
-
-    Parameters
-    ==========
-
-    f : PolyElement
-        polynomial in `\mathbb Q(\alpha)[x_0, \ldots, x_{n-1}]`
-    ring : PolyRing
-        `\mathbb Z[x_1, \ldots, x_{n-1}][x_0, z]`
-
-    Returns
-    =======
-
-    f_ : PolyElement
-        associate of `f` in
-        `\mathbb Z[x_1, \ldots, x_{n-1}][x_0, z]`
-
-    """
     f_ = ring.zero
 
     if isinstance(ring.domain, PolynomialRing):
@@ -2046,29 +1557,6 @@ def _to_ZZ_poly(f, ring):
 
 
 def _to_ANP_poly(f, ring):
-    r"""
-    Convert a polynomial
-    `f \in \mathbb Z[x_1, \ldots, x_{n-1}][z]/(\check m_{\alpha}(z))[x_0]`
-    to a polynomial in `\mathbb Q(\alpha)[x_0, \ldots, x_{n-1}]`,
-    where `\check m_{\alpha}(z) \in \mathbb Z[z]` is the primitive associate
-    of the minimal polynomial `m_{\alpha}(z)` of `\alpha` over
-    `\mathbb Q`.
-
-    Parameters
-    ==========
-
-    f : PolyElement
-        polynomial in `\mathbb Z[x_1, \ldots, x_{n-1}][x_0, z]`
-    ring : PolyRing
-        `\mathbb Q(\alpha)[x_0, \ldots, x_{n-1}]`
-
-    Returns
-    =======
-
-    f_ : PolyElement
-        polynomial in `\mathbb Q(\alpha)[x_0, \ldots, x_{n-1}]`
-
-    """
     domain = ring.domain
     f_ = ring.zero
 
@@ -2097,10 +1585,6 @@ def _to_ANP_poly(f, ring):
 
 
 def _minpoly_from_dense(minpoly, ring):
-    r"""
-    Change representation of the minimal polynomial from ``DMP`` to
-    ``PolyElement`` for a given ring.
-    """
     minpoly_ = ring.zero
 
     for monom, coeff in minpoly.terms():
@@ -2110,11 +1594,6 @@ def _minpoly_from_dense(minpoly, ring):
 
 
 def _primitive_in_x0(f):
-    r"""
-    Compute the content in `x_0` and the primitive part of a polynomial `f`
-    in
-    `\mathbb Q(\alpha)[x_0, x_1, \ldots, x_{n-1}] \cong \mathbb Q(\alpha)[x_1, \ldots, x_{n-1}][x_0]`.
-    """
     fring = f.ring
     ring = fring.drop_to_ground(*range(1, fring.ngens))
     dom = ring.domain.ring
@@ -2129,7 +1608,6 @@ def _primitive_in_x0(f):
     return cont, f.quo(cont.set_ring(fring))
 
 
-# TODO: add support for algebraic function fields
 def func_field_modgcd(f, g):
     r"""
     Compute the GCD of two polynomials `f` and `g` in
@@ -2257,7 +1735,6 @@ def func_field_modgcd(f, g):
         h = _to_ANP_poly(h, ring)
 
     else:
-        # contx0f in Q(a)[x_1, ..., x_{n-1}], f in Q(a)[x_0, ..., x_{n-1}]
         contx0f, f = _primitive_in_x0(f)
         contx0g, g = _primitive_in_x0(g)
         contx0h = func_field_modgcd(contx0f, contx0g)[0]

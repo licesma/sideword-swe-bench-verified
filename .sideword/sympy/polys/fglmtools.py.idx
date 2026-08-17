@@ -1,0 +1,10 @@
+sideword/1  sympy/polys/fglmtools.py  9 records  ~330 tok
+<module>                                                  doc    1L
+matrix_fglm                                               doc    12L
+matrix_fglm#assign:S                                      lead   1L
+matrix_fglm#assign:L                                      trail  1L
+matrix_fglm#while:True/if:all(_lambda[i] == domain.zero for i in range(s, len(old_basis)))/assign:lt lead   1L
+matrix_fglm#while:True/if:all(_lambda[i] == domain.zero for i in range(s, len(old_basis)))/else/assign:P lead   1L
+_update                                                   doc    3L
+_representing_matrices                                    doc    4L
+_basis                                                    doc    5L

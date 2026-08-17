@@ -1,0 +1,28 @@
+sideword/1  sympy/integrals/manualintegrate.py  27 records  ~1180 tok
+<module>                                                  doc    18L
+Rule.__eq__                                               lead   1L
+manual_diff                                               doc    7L
+find_substitutions                                        lead   2L
+find_substitutions.test_subterm#if:symbol not in substituted.free_symbols~1/return lead   1L
+rewriter                                                  doc    1L
+proxy_rewriter                                            doc    1L
+multiplexer                                               doc    1L
+alternatives                                              doc    1L
+inverse_trig_rule#assign:possibilities~1                  lead   1L
+mul_rule#assign:coeff, f                                  lead   1L
+_parts_rule.pull_out_algebraic                            lead   2L
+_parts_rule#if:isinstance(integrand, (sympy.log, sympy.atan, sympy.asin, sympy.acos)) lead   1L
+_parts_rule#for:index, rule in enumerate(liate_rules)/if:result/if:symbol not in u.free_symbols and not u.has(dummy) lead   1L
+_parts_rule#for:index, rule in enumerate(liate_rules)/if:result/for:rule in liate_rules[index + 1:]/if:r and sympy.simplify(r[0].subs(dummy, 1)) == sympy.simplify(dv) lead   1L
+trig_rule#if:isinstance(integrand, sympy.sin) or isinstance(integrand, sympy.cos)/if:not isinstance(arg, sympy.Symbol)/return trail  1L
+trig_substitution_rule#for:expr in matches/if:a_positive and b_positive/assign:x_func lead   1L
+trig_substitution_rule#for:expr in matches/if:a_positive and b_positive/assign:restriction lead   3L
+trig_substitution_rule#for:expr in matches/if:a_positive and b_positive/elif:a_positive and b_negative/assign:constant lead   1L
+trig_substitution_rule#for:expr in matches/if:a_positive and b_positive/elif:a_negative and b_positive/assign:constant lead   1L
+trig_substitution_rule#for:expr in matches/if:x_func/assign:substitutions lead   2L
+heaviside_rule#if:match and 0 != match[g]/assign:v_step   lead   1L
+cancel_rule#arg:lambda integrand, symbol: True            lead   2L
+_integral_cache                                           lead   1L
+integral_steps#if:cachekey in _integral_cache/if:_integral_cache[cachekey] is None/return lead   1L
+eval_derivativerule#if:len(integrand.args) == 2           lead   1L
+eval_heaviside#return                                     lead   4L

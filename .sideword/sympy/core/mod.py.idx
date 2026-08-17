@@ -1,0 +1,14 @@
+sideword/1  sympy/core/mod.py  13 records  ~340 tok
+Mod.eval.doit                                             doc   3L
+Mod.eval.doit#assign:r                                    lead  1L
+Mod.eval.doit#assign:d                                    lead  2L
+Mod.eval#if:isinstance(p, cls)                            lead  1L
+Mod.eval#if:isinstance(p, cls)/if:qinner % q == 0/elif:(qinner*(q - qinner)).is_nonnegative/return lead  1L
+Mod.eval#if:isinstance(p, cls)/elif:isinstance(-p, cls)/if:qinner % q == 0/elif:(qinner*(q + qinner)).is_nonpositive/return lead  1L
+Mod.eval#if:isinstance(p, cls)/elif:isinstance(-p, cls)   post  1L
+Mod.eval#assign:G                                         lead  1L
+Mod.eval#if:p.is_Add                                      lead  2L
+Mod.eval#if:p.is_Add/else/assign:cp, p                    lead  3L
+Mod.eval#if:p.could_extract_minus_sign() and q.could_extract_minus_sign() lead  1L
+Mod.eval#assign:rv~2                                      lead  1L
+Mod.eval#if:G.is_Float and G == 1                         lead  1L

@@ -1,0 +1,49 @@
+sideword/1  sympy/physics/hep/gamma_matrices.py  48 records  ~2280 tok
+LorentzIndex                                              lead    1L
+extract_type_tens                                         doc     10L
+extract_type_tens#assign:new_expr                         lead    1L
+simplify_gpgp._simplify_gpgp#while:hit/for:i, ai in enumerate(a[:-1])/if:len(a) == 2/assign:tx trail   1L
+simplify_gpgp._simplify_gpgp#if:tv/return                 lead    1L
+simplify_gpgp#while:1                                     lead    1L
+_trace_single_line._trace_single_line1#assign:hit         lead    1L
+_trace_single_line._trace_single_line1#if:numG % 2 == 1/elif:numG > 4/assign:a lead    1L
+_gamma_trace1#assign:gctr                                 trail   1L
+_gamma_trace1#if:n%2 == 1/return                          lead    1L
+kahane_simplify#assign:free                               post    1L
+kahane_simplify#assign:dum~1                              lead    6L
+kahane_simplify#if:len(dum) == 0                          trail   1L
+kahane_simplify#if:len(dum) == 0/return                   lead    1L
+kahane_simplify#assign:first_dum_pos                      lead    5L
+kahane_simplify#assign:total_number                       lead    6L
+kahane_simplify#assign:index_is_free                      lead    2L
+kahane_simplify#assign:links                              lead    5L
+kahane_simplify#assign:cum_sign                           lead    1L
+kahane_simplify#assign:cum_sign_list                      lead    1L
+kahane_simplify#assign:resulting_coeff~1                  lead    2L
+kahane_simplify#assign:resulting_indices                  lead    3L
+kahane_simplify#assign:connected_components               lead    2L
+kahane_simplify#for:i, is_free in enumerate(index_is_free) lead    3L
+kahane_simplify#for:i, is_free in enumerate(index_is_free)/if:i < first_dum_pos lead    3L
+kahane_simplify#for:i, is_free in enumerate(index_is_free)/if:is_free/if:block_free_count > 1 lead    1L
+kahane_simplify#for:i, is_free in enumerate(index_is_free)/if:is_free/else/assign:cum_sign lead    2L
+kahane_simplify#for:i, is_free in enumerate(index_is_free)/if:is_free/else/if:block_free_count == 0 and i != first_dum_pos/if:cum_sign == -1 lead    8L
+kahane_simplify#for:i in dum                              lead    7L
+kahane_simplify#for:i in dum/assign:pos1                  lead    1L
+kahane_simplify#for:i in dum/call:links[pos1].append      lead    2L
+kahane_simplify#for:i in dum/assign:linkpos1              lead~1  2L
+kahane_simplify#for:i in dum/assign:linkpos1              lead~2  1L
+kahane_simplify#for:i in dum/if:linkpos1 >= total_number  lead~1  1L
+kahane_simplify#for:i in dum/if:linkpos1 >= total_number  lead~2  1L
+kahane_simplify#for:i in dum/if:linkpos1 < first_dum_pos  lead    1L
+kahane_simplify#for:i in dum/if:(-1-linkpos1) in links    lead    2L
+kahane_simplify#for:i in dum/if:linkpos1 >= 0 and not index_is_free[linkpos1] lead    1L
+kahane_simplify#for:i in dum/if:linkpos2 not in links[linkpos1] lead    1L
+kahane_simplify#assign:pointer                            lead    4L
+kahane_simplify#while:links                               lead~1  7L
+kahane_simplify#while:links                               lead~2  6L
+kahane_simplify#while:links/assign:prepend_indices        lead    3L
+kahane_simplify#while:links/if:len(prepend_indices) == 0  lead    3L
+kahane_simplify#while:links/if:len(prepend_indices) == 0/else lead    2L
+kahane_simplify#assign:resulting_coeff~2                  lead    1L
+kahane_simplify#assign:resulting_coeff~3                  lead    1L
+kahane_simplify#for:i in range(0, first_dum_pos)          lead    2L

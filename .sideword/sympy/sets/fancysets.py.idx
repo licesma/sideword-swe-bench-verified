@@ -1,0 +1,74 @@
+sideword/1  sympy/sets/fancysets.py  73 records  ~2720 tok
+Naturals0                                                 doc     8L
+Integers._intersect#if:other is Interval(S.NegativeInfinity, S.Infinity) or other is S.Reals/elif:other.is_Interval/return/arg:other trail   1L
+Integers._eval_imageset#assign:c                          lead    2L
+Integers._eval_imageset#if:match and match[a]/assign:expr lead    1L
+ImageSet._contains#if:self._is_multivariate()/if:not is_sequence(L.expr)/return lead    3L
+ImageSet._contains#if:self._is_multivariate()/else/if:isinstance(L.expr, Expr)/assign:solnsSet lead    1L
+ImageSet._contains#if:self._is_multivariate()/else/if:isinstance(L.expr, Expr)/else/for:e, o in zip(L.expr, other) lead    1L
+ImageSet._contains#if:self._is_multivariate()/else/if:isinstance(L.expr, Expr)/else/for:e, o in zip(L.expr, other)/for:soln in solns/try/if:soln in self.base_set/break trail   1L
+ImageSet._contains#if:self._is_multivariate()/else/if:isinstance(L.expr, Expr)/else/for:e, o in zip(L.expr, other)/for:soln in solns/else/return trail   1L
+ImageSet._intersect#if:self.base_set is S.Integers/if:g is not None/assign:a, b lead    4L
+ImageSet._intersect#if:self.base_set is S.Integers/if:g is not None/assign:nsol lead    1L
+ImageSet._intersect#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:g2 == n post    2L
+ImageSet._intersect#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:any(i is None for i in (new_sup, new_inf)) lead    1L
+ImageSet._intersect#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:all(i.is_real for i in (new_sup, new_inf))/if:new_inf > new_sup lead    2L
+Range.__new__#if:len(args) == 1/if:isinstance(args[0], range if PY3 else xrange)/assign:args trail   1L
+Range.__new__#assign:slc                                  lead    1L
+Range.__new__#if:all(i.is_infinite for i in (start, stop))/if:start == stop/assign:start lead    1L
+Range.__new__#if:start.is_infinite/else/if:n <= 0/assign:start lead    1L
+Range._intersect#if:other.is_Interval/if:self.size == 0   lead    1L
+Range._intersect#if:other.is_Interval/assign:start        lead    2L
+Range._intersect#if:isinstance(other, Range)/if:not other lead    1L
+Range._intersect#if:isinstance(other, Range)/assign:r1~1  lead    1L
+Range._intersect#if:isinstance(other, Range)/assign:eq    lead    2L
+Range._intersect#if:isinstance(other, Range)/assign:a, b  lead    3L
+Range._intersect#if:isinstance(other, Range)/assign:no_solution lead    1L
+Range._intersect#if:isinstance(other, Range)/assign:a0    lead~1  2L
+Range._intersect#if:isinstance(other, Range)/assign:a0    lead~2  1L
+Range._intersect._first_finite_point                      lead    2L
+Range._intersect._first_finite_point#assign:st            lead    2L
+Range._intersect._first_finite_point#assign:s1            lead    4L
+Range._intersect._first_finite_point#if:s1 == r1.start/else/if:sign(r1.step) != sign(st) lead    3L
+Range._intersect#if:isinstance(other, Range)/assign:step  lead    1L
+Range._intersect._updated_range                           lead    4L
+Range._intersect#if:isinstance(other, Range)/if:sign(r1.step) < 0 lead    1L
+Range._intersect#if:isinstance(other, Range)/assign:start lead    2L
+Range._contains#if:(ref - other) % self.step              trail   1L
+Range.__getitem__#assign:ambiguous                        lead    3L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:self.stop.is_infinite lead    4L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:self.stop.is_infinite/return lead    3L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None lead    7L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop < 0/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 0/if:step > 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 1/if:step > 0/raise:ValueError trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 1/if:step > 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start < 0/if:stop is None/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start < 0/if:stop is None/elif:stop == 0/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/if:step < 0/raise:ValueError trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/elif:stop < 0/if:step > 1/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/else trail   1L
+Range._eval_imageset#if:x not in expr.free_symbols or x in expr.diff(x).free_symbols lead    1L
+Range._eval_imageset#if:self.start.is_finite/assign:F/arg:self.step*x + self.start trail   1L
+normalize_theta_set#if:theta.is_Interval/if:interval_len >= 2*S.Pi lead    1L
+ComplexRegion.__new__#if:polar == False                   lead    1L
+ComplexRegion.__new__#if:polar == False/if:all(_a.is_FiniteSet for _a in sets.args) and (len(sets.args) == 2)/assign:complex_num lead    3L
+ComplexRegion.__new__#if:polar == False/elif:polar == True lead    1L
+ComplexRegion.__new__#if:polar == False/elif:polar == True/if:not sets.is_ProductSet lead    1L
+ComplexRegion.__new__#if:polar == False/elif:polar == True/if:not sets.is_ProductSet/else lead    1L
+ComplexRegion.__new__#if:polar == False/elif:polar == True/for:k, v in enumerate(new_sets) lead    1L
+ComplexRegion._contains#if:not isinstance(other, Expr) and not isinstance(other, Tuple) lead    1L
+ComplexRegion._contains#if:not self.polar                 lead    1L
+ComplexRegion._contains#if:not self.polar/elif:self.polar lead    1L
+ComplexRegion._intersect#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar) lead    1L
+ComplexRegion._intersect#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar)/elif:self.polar and other.polar lead    1L
+ComplexRegion._intersect#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar)/elif:self.polar and other.polar/if:(2*S.Pi in theta1 and S.Zero in theta2) or (2*S.Pi in theta2 and S.Zero in theta1) lead    1L
+ComplexRegion._intersect#if:other.is_subset(S.Reals)/if:not self.polar lead    1L
+ComplexRegion._intersect#if:other.is_subset(S.Reals)/if:not self.polar/elif:self.polar lead    1L
+ComplexRegion._union#if:other.is_subset(S.Reals)/assign:other lead    1L
+ComplexRegion._union#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar) lead    1L
+ComplexRegion._union#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar)/elif:self.polar and other.polar lead    1L

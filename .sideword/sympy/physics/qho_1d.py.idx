@@ -1,0 +1,4 @@
+sideword/1  sympy/physics/qho_1d.py  3 records  ~100 tok
+psi_n#assign:n, x, m, omega  lead  1L
+psi_n#assign:C               lead  1L
+coherent_state               doc   9L

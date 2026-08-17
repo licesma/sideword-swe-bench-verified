@@ -1,0 +1,10 @@
+sideword/1  sympy/polys/domains/field.py  9 records  ~150 tok
+<module>         doc  1L
+Field            doc  1L
+Field.get_ring   doc  1L
+Field.get_field  doc  1L
+Field.exquo      doc  1L
+Field.quo        doc  1L
+Field.rem        doc  1L
+Field.div        doc  1L
+Field.revert     doc  1L

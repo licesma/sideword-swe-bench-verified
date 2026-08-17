@@ -1,10 +1,5 @@
 # -*- coding: utf-8 -*-
 
-"""
-MKS unit system.
-
-MKS stands for "meter, kilogram, second, ampere".
-"""
 
 from __future__ import division
 
@@ -18,7 +13,6 @@ from sympy.physics.units.systems.mks import MKS, _mks_dim
 dims = (voltage, impedance, conductance, capacitance, inductance, charge,
         magnetic_density, magnetic_flux)
 
-# dimension system
 _mksa_dim = dimsys_MKSA
 
 

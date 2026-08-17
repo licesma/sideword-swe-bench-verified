@@ -1,0 +1,53 @@
+sideword/1  sympy/physics/quantum/state.py  52 records  ~2120 tok
+<module>                                                  doc     1L
+_lbracket                                                 lead~1  3L
+_lbracket                                                 lead~2  1L
+_lbracket_ucode                                           lead    2L
+_straight_bracket_ucode                                   lead    1L
+StateBase                                                 lead~1  1L
+StateBase                                                 lead~2  3L
+StateBase                                                 lead~3  3L
+StateBase                                                 lead~4  2L
+StateBase                                                 doc     9L
+StateBase._operators_to_state                             doc     7L
+StateBase._state_to_operators                             doc     9L
+StateBase.operators                                       doc     1L
+StateBase.operators#import:.operatorset/item:state_to_operators trail   1L
+StateBase.dual#decorator:property                         lead    3L
+StateBase.dual                                            doc     1L
+StateBase.dual_class                                      doc     1L
+StateBase._eval_adjoint                                   doc     1L
+StateBase._pretty_brackets                                lead    3L
+StateBase._pretty_brackets#param:self                     post    2L
+StateBase._pretty_brackets#if:use_unicode                 lead    1L
+StateBase._pretty_brackets#if:height == 1                 lead    1L
+StateBase._pretty_brackets#assign:height                  lead    1L
+StateBase._pretty_brackets#for:bracket in lbracket, rbracket/if:bracket in {_lbracket, _lbracket_ucode} lead    1L
+StateBase._pretty_brackets#for:bracket in lbracket, rbracket/if:bracket in {_lbracket, _lbracket_ucode}/elif:bracket in {_rbracket, _rbracket_ucode} lead    1L
+StateBase._pretty_brackets#for:bracket in lbracket, rbracket/if:bracket in {_lbracket, _lbracket_ucode}/elif:bracket in {_straight_bracket, _straight_bracket_ucode} lead    1L
+StateBase._pretty#assign:pform~1                          lead    1L
+StateBase._pretty#assign:pform~2                          lead    1L
+StateBase._latex#return                                   lead    2L
+KetBase                                                   doc     6L
+KetBase.__mul__                                           doc     1L
+KetBase.__rmul__                                          doc     1L
+KetBase._eval_innerproduct                                lead    3L
+KetBase._eval_innerproduct                                doc     11L
+KetBase._apply_operator                                   doc     18L
+BraBase                                                   doc     6L
+BraBase.__mul__                                           doc     1L
+BraBase.__rmul__                                          doc     1L
+BraBase._represent                                        doc     1L
+State                                                     doc     1L
+TimeDepState                                              lead    3L
+TimeDepState                                              doc     15L
+TimeDepState.default_args#decorator:classmethod           lead    3L
+TimeDepState.label#decorator:property                     lead    3L
+TimeDepState.label                                        doc     1L
+TimeDepState.time                                         doc     1L
+TimeDepState._print_time                                  lead    3L
+Wavefunction.__new__                                      lead    3L
+Wavefunction.__call__#for:v in var                        lead    1L
+Wavefunction.__call__#for:v in var/if:isinstance(args[ct], Expr) and not (lower in args[ct].free_symbols or upper in args[ct].free_symbols) lead    3L
+Wavefunction.__call__#for:symbol in list(expr.free_symbols) lead    1L
+Wavefunction.is_commutative                               doc     4L

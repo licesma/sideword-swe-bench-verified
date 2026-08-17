@@ -48,7 +48,7 @@ class MatMul(MatrixExpr):
     def _entry(self, i, j, expand=True):
         coeff, matrices = self.as_coeff_matrices()
 
-        if len(matrices) == 1:  # situation like 2*X, matmul is just X
+        if len(matrices) == 1:
             return coeff * matrices[0][i, j]
 
         head, tail = matrices[0], matrices[1:]
@@ -66,7 +66,6 @@ class MatMul(MatrixExpr):
         result = Sum(coeff*X[i, k]*Y[k, j], (k, 0, X.cols - 1))
         try:
             if not X.cols.is_number:
-                # Don't waste time in result.doit() if the sum bounds are symbolic
                 expand = False
         except AttributeError:
             pass
@@ -120,23 +119,18 @@ class MatMul(MatrixExpr):
             args = self.args
         return canonicalize(MatMul(*args))
 
-    # Needed for partial compatibility with Mul
     def args_cnc(self, **kwargs):
         coeff, matrices = self.as_coeff_matrices()
-        # I don't know how coeff could have noncommutative factors, but this
-        # handles it.
         coeff_c, coeff_nc = coeff.args_cnc(**kwargs)
 
         return coeff_c, coeff_nc + matrices
 
 def validate(*matrices):
-    """ Checks for valid shapes for args of MatMul """
     for i in range(len(matrices)-1):
         A, B = matrices[i:i+2]
         if A.cols != B.rows:
             raise ShapeError("Matrices %s and %s are not aligned"%(A, B))
 
-# Rules
 
 
 def newmul(*args):
@@ -194,35 +188,22 @@ def merge_explicit(matmul):
     return MatMul(*newargs)
 
 def xxinv(mul):
-    """ Y * X * X.I -> Y """
     factor, matrices = mul.as_coeff_matrices()
     for i, (X, Y) in enumerate(zip(matrices[:-1], matrices[1:])):
         try:
             if X.is_square and Y.is_square and X == Y.inverse():
                 I = Identity(X.rows)
                 return newmul(factor, *(matrices[:i] + [I] + matrices[i+2:]))
-        except ValueError:  # Y might not be invertible
+        except ValueError:
             pass
 
     return mul
 
 def remove_ids(mul):
-    """ Remove Identities from a MatMul
-
-    This is a modified version of sympy.strategies.rm_id.
-    This is necesssary because MatMul may contain both MatrixExprs and Exprs
-    as args.
-
-    See Also
-    --------
-        sympy.strategies.rm_id
-    """
-    # Separate Exprs from MatrixExprs in args
     factor, mmul = mul.as_coeff_mmul()
-    # Apply standard rm_id for MatMuls
     result = rm_id(lambda x: x.is_Identity is True)(mmul)
     if result != mmul:
-        return newmul(factor, *result.args)  # Recombine and return
+        return newmul(factor, *result.args)
     else:
         return mul
 
@@ -238,7 +219,6 @@ rules = (any_zeros, remove_ids, xxinv, unpack, rm_id(lambda x: x == 1),
 canonicalize = exhaust(typed({MatMul: do_one(*rules)}))
 
 def only_squares(*matrices):
-    """ factor matrices only if they are square """
     if matrices[0].rows != matrices[-1].cols:
         raise RuntimeError("Invalid matrices being multiplied")
     out = []

@@ -1,0 +1,9 @@
+sideword/1  sympy/matrices/expressions/matexpr.py  8 records  ~260 tok
+_sympifyit.deco                                           lead  1L
+MatrixExpr._iterable                                      lead  3L
+MatrixExpr.__neg__                                        lead  1L
+MatrixExpr.__rdiv__#raises:NotImplementedError            post  1L
+MatrixExpr.as_coeff_Mul                                   doc   1L
+MatrixExpr.__getitem__#if:isinstance(key, tuple) and len(key) == 2/elif:isinstance(key, (SYMPY_INTS, Integer))/assign:rows, cols lead  1L
+MatrixExpr.__getitem__#if:isinstance(key, tuple) and len(key) == 2/elif:isinstance(key, (SYMPY_INTS, Integer))/if:not isinstance(cols, Integer) lead  1L
+MatrixSymbol._eval_subs#assign:shape                      lead  1L

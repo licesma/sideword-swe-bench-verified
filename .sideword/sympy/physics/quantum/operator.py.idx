@@ -1,0 +1,14 @@
+sideword/1  sympy/physics/quantum/operator.py  13 records  ~520 tok
+<module>                                                  doc   10L
+Operator                                                  lead  3L
+Operator._label_separator                                 lead  3L
+Operator._eval_commutator                                 lead  3L
+Operator._eval_commutator                                 doc   1L
+Operator._eval_anticommutator                             doc   1L
+Operator._apply_operator                                  lead  3L
+OuterProduct.__new__#if:isinstance(ket_expr, (KetBase, Mul)) and isinstance(bra_expr, (BraBase, Mul))/assign:obj lead  2L
+OuterProduct.ket                                          doc   1L
+OuterProduct.bra                                          doc   1L
+OuterProduct._eval_trace#param:self                       post  2L
+DifferentialOperator.free_symbols                         doc   3L
+DifferentialOperator._print                               lead  3L

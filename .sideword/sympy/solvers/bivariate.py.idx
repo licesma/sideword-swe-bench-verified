@@ -1,0 +1,20 @@
+sideword/1  sympy/solvers/bivariate.py  19 records  ~980 tok
+_lambert                                                  doc    6L
+_lambert#if:not mainlog/return                            trail  1L
+_lambert#if:isinstance(-other, log)/if:not isinstance(mainlog, log)/return trail  1L
+_lambert#if:not x in other.free_symbols/return            trail  1L
+_lambert#if:a is None or x in a.free_symbols/return       trail  1L
+_lambert#if:X1 != X2/return                               trail  1L
+_lambert#for:k in [-1, 0]                                 lead   1L
+_lambert#for:k in [-1, 0]/if:k and not l.is_real          lead   2L
+_solve_lambert                                            doc    31L
+_solve_lambert#assign:r                                   lead   1L
+_solve_lambert#assign:soln                                lead   14L
+_solve_lambert#if:not soln~1/if:mainlog/if:lhs.is_Mul and rhs != 0/elif:lhs.is_Add/if:other and not other.is_Add and [ tmp for tmp in other.atoms(Pow) if symbol in tmp.free_symbols]/else/assign:soln lead   1L
+_solve_lambert#if:not soln~2                              lead   11L
+_solve_lambert#if:not soln~2/if:mainexp/if:lhs.is_Mul and rhs != 0/elif:lhs.is_Add/assign:other lead   1L
+_solve_lambert#if:not soln~3                              lead   3L
+_solve_lambert#if:not soln~3/if:mainpow and symbol in mainpow.exp.free_symbols/if:lhs.is_Mul and rhs != 0/elif:lhs.is_Add/assign:other lead   1L
+bivariate_type#assign:args                                lead   1L
+bivariate_type#assign:new~2                               lead   1L
+bivariate_type#assign:new~3                               lead   1L

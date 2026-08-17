@@ -7,34 +7,18 @@ from sympy.core.logic import fuzzy_not
 from sympy.utilities.iterables import (has_dups, default_sort_key)
 from sympy.core.compatibility import range, SYMPY_INTS
 
-###############################################################################
-###################### Kronecker Delta, Levi-Civita etc. ######################
-###############################################################################
 
 
 def Eijk(*args, **kwargs):
-    """
-    Represent the Levi-Civita symbol.
-
-    This is just compatibility wrapper to ``LeviCivita()``.
-
-    See Also
-    ========
-
-    LeviCivita
-
-    """
     return LeviCivita(*args, **kwargs)
 
 
 def eval_levicivita(*args):
-    """Evaluate Levi-Civita symbol."""
     from sympy import factorial
     n = len(args)
     return prod(
         prod(args[j] - args[i] for j in range(i + 1, n))
         / factorial(i) for i in range(n))
-    # converting factorial(i) to int is slightly faster
 
 
 class LeviCivita(Function):
@@ -167,9 +151,6 @@ class KroneckerDelta(Function):
         if j.assumptions0.get("below_fermi") and \
                 i.assumptions0.get("above_fermi"):
             return S.Zero
-        # to make KroneckerDelta canonical
-        # following lines will check if inputs are in order
-        # if not, will return KroneckerDelta with correct order
         if i is not min(i, j, key=default_sort_key):
             return cls(j, i)
 
@@ -341,7 +322,6 @@ class KroneckerDelta(Function):
                 and self.args[1].assumptions0.get("above_fermi")):
             return True
 
-        # if both indices are general we are True, else false
         return self.is_below_fermi and self.is_above_fermi
 
     @property
@@ -418,12 +398,6 @@ class KroneckerDelta(Function):
             return self.args[1]
 
     def _get_preferred_index(self):
-        """
-        Returns the index which is preferred to keep in the final expression.
-
-        The preferred index is the index with more information regarding fermi
-        level.  If indices contain same information, index 0 is returned.
-        """
         if not self.is_above_fermi:
             if self.args[0].assumptions0.get("below_fermi"):
                 return 0

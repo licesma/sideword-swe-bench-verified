@@ -12,7 +12,6 @@ from sympy.utilities.misc import func_name, filldedent
 
 
 class ExprCondPair(Tuple):
-    """Represents an expression, condition pair."""
 
     def __new__(cls, expr, cond):
         expr = as_Basic(expr)
@@ -33,24 +32,14 @@ class ExprCondPair(Tuple):
 
     @property
     def expr(self):
-        """
-        Returns the expression of this pair.
-        """
         return self.args[0]
 
     @property
     def cond(self):
-        """
-        Returns the condition of this pair.
-        """
         return self.args[1]
 
     @property
     def free_symbols(self):
-        """
-        Return the free symbols of this pair.
-        """
-        # Overload Basic.free_symbols because self.args[1] may contain non-Basic
         result = self.expr.free_symbols
         if hasattr(self.cond, 'free_symbols'):
             result |= self.cond.free_symbols
@@ -126,10 +115,8 @@ class Piecewise(Function):
     is_Piecewise = True
 
     def __new__(cls, *args, **options):
-        # (Try to) sympify args first
         newargs = []
         for ec in args:
-            # ec could be a ExprCondPair or a tuple
             pair = ExprCondPair(*getattr(ec, 'args', ec))
             cond = pair.cond
             if cond is false:
@@ -150,28 +137,14 @@ class Piecewise(Function):
 
     @classmethod
     def eval(cls, *args):
-        # Check for situations where we can evaluate the Piecewise object.
-        # 1) Hit an unevaluable cond (e.g. x<1) -> keep object
-        # 2) Hit a true condition -> return that expr
-        # 3) Remove false conditions, if no conditions left -> raise ValueError
-        all_conds_evaled = True    # Do all conds eval to a bool?
-        piecewise_again = False    # Should we pass args to Piecewise again?
+        all_conds_evaled = True
+        piecewise_again = False
         non_false_ecpairs = []
         or1 = Or(*[cond for (_, cond) in args if cond != true])
         for expr, cond in args:
-            # Check here if expr is a Piecewise and collapse if one of
-            # the conds in expr matches cond. This allows the collapsing
-            # of Piecewise((Piecewise(x,x<0),x<0)) to Piecewise((x,x<0)).
-            # This is important when using piecewise_fold to simplify
-            # multiple Piecewise instances having the same conds.
-            # Eventually, this code should be able to collapse Piecewise's
-            # having different intervals, but this will probably require
-            # using the new assumptions.
             if isinstance(expr, Piecewise):
                 or2 = Or(*[c for (_, c) in expr.args if c != true])
                 for e, c in expr.args:
-                    # Don't collapse if cond is "True" as this leads to
-                    # incorrect simplifications with nested Piecewises.
                     if c == cond and (or1 == or2 or cond != true):
                         expr = e
                         piecewise_again = True
@@ -197,9 +170,6 @@ class Piecewise(Function):
         return None
 
     def doit(self, **hints):
-        """
-        Evaluate this piecewise function.
-        """
         newargs = []
         for e, c in self.args:
             if hints.get('deep', True):
@@ -232,15 +202,8 @@ class Piecewise(Function):
         return self.func(*[(integrate(e, x), c) for e, c in self.args])
 
     def _eval_interval(self, sym, a, b):
-        """Evaluates the function along the sym in a given interval ab"""
-        # FIXME: Currently complex intervals are not supported.  A possible
-        # replacement algorithm, discussed in issue 5227, can be found in the
-        # following papers;
-        #     http://portal.acm.org/citation.cfm?id=281649
-        #     http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.70.4127&rep=rep1&type=pdf
 
         if a is None or b is None:
-            # In this case, it is just simple substitution
             return piecewise_fold(
                 super(Piecewise, self)._eval_interval(sym, a, b))
 
@@ -300,16 +263,11 @@ class Piecewise(Function):
                             And(rep >= intervals[i][0], rep <= intervals[i][1])))
             return self.func(*newargs)
 
-        # Determine what intervals the expr,cond pairs affect.
         int_expr = self._sort_expr_cond(sym, a, b)
 
-        # Finally run through the intervals and sum the evaluation.
         ret_fun = 0
         for int_a, int_b, expr in int_expr:
             if isinstance(expr, Piecewise):
-                # If we still have a Piecewise by now, _sort_expr_cond would
-                # already have determined that its conditions are independent
-                # of the integration variable, thus we just use substitution.
                 ret_fun += piecewise_fold(
                     super(Piecewise, expr)._eval_interval(sym, Max(a, int_a), Min(b, int_b)))
             else:
@@ -317,19 +275,6 @@ class Piecewise(Function):
         return mul * ret_fun
 
     def _sort_expr_cond(self, sym, a, b, targetcond=None):
-        """Determine what intervals the expr, cond pairs affect.
-
-        1) If cond is True, then log it as default
-        1.1) Currently if cond can't be evaluated, throw NotImplementedError.
-        2) For each inequality, if previous cond defines part of the interval
-           update the new conds interval.
-           -  eg x < 1, x < 3 -> [oo,1],[1,3] instead of [oo,1],[oo,3]
-        3) Sort the intervals to make it easier to find correct exprs
-
-        Under normal use, we return the expr,cond pairs in increasing order
-        along the real axis corresponding to the symbol sym.  If targetcond
-        is given, we return a list of (lowerbound, upperbound) pairs for
-        this condition."""
         from sympy.solvers.inequalities import _solve_inequality
         default = None
         int_expr = []
@@ -372,22 +317,18 @@ class Piecewise(Function):
             else:
                 if sym not in [cond.lts, cond.gts]:
                     cond = _solve_inequality(cond, sym)
-                lower, upper = cond.lts, cond.gts  # part 1: initialize with givens
-                if cond.lts == sym:                # part 1a: expand the side ...
-                    lower = S.NegativeInfinity   # e.g. x <= 0 ---> -oo <= 0
-                elif cond.gts == sym:            # part 1a: ... that can be expanded
-                    upper = S.Infinity           # e.g. x >= 0 --->  oo >= 0
+                lower, upper = cond.lts, cond.gts
+                if cond.lts == sym:
+                    lower = S.NegativeInfinity
+                elif cond.gts == sym:
+                    upper = S.Infinity
                 else:
                     raise NotImplementedError(
                         "Unable to handle interval evaluation of expression.")
 
-            # part 1b: Reduce (-)infinity to what was passed in.
             lower, upper = Max(a, lower), Min(b, upper)
 
             for n in range(len(int_expr)):
-                # Part 2: remove any interval overlap.  For any conflicts, the
-                # iterval already there wins, and the incoming interval updates
-                # its bounds accordingly.
                 if self.__eval_cond(lower < int_expr[n][1]) and \
                         self.__eval_cond(lower >= int_expr[n][0]):
                     lower = int_expr[n][1]
@@ -411,7 +352,7 @@ class Piecewise(Function):
                         self.__eval_cond(upper < int_expr[n][1]):
                     int_expr[n][0] = Max(upper, int_expr[n][0])
 
-            if self.__eval_cond(lower >= upper) != True:  # Is it still an interval?
+            if self.__eval_cond(lower >= upper) != True:
                 int_expr.append([lower, upper, expr])
             if orig_cond == targetcond:
                 return [(lower, upper, None)]
@@ -440,8 +381,6 @@ class Piecewise(Function):
                         int_expr[n + 1][0] = newval
                     int_expr[n][1] = newval
 
-        # Add holes to list of intervals if there is a default value,
-        # otherwise raise a ValueError.
         holes = []
         curr_low = a
         for int_a, int_b, expr in int_expr:
@@ -474,11 +413,6 @@ class Piecewise(Function):
         return self.func(*[(e**s, c) for e, c in self.args])
 
     def _eval_subs(self, old, new):
-        # this is strictly not necessary, but we can keep track
-        # of whether True or False conditions arise and be
-        # somewhat more efficient by avoiding other substitutions
-        # and avoiding invalid conditions that appear after a
-        # True condition
         args = list(self.args)
         for i, (e, c) in enumerate(args):
             c = c._subs(old, new)
@@ -529,7 +463,6 @@ class Piecewise(Function):
 
     @classmethod
     def __eval_cond(cls, cond):
-        """Return the truth value of the condition."""
         from sympy.solvers.solvers import checksol
         if cond == True:
             return True
@@ -579,7 +512,6 @@ class Piecewise(Function):
                     ''' % func_name(b)))
             if c == True:
                 break
-            # loop over independent conditions for this b
             for c in c.args if isinstance(c, Or) else [c]:
                 free = c.free_symbols
                 x = free.pop()
@@ -597,7 +529,6 @@ class Piecewise(Function):
                             like `(foo, True)` were given.
                             ''' % c))
                 if byfree[x] in (S.UniversalSet, S.Reals):
-                    # collapse the ith condition to True and break
                     args[i] = list(args[i])
                     c = args[i][1] = True
                     break
@@ -608,7 +539,7 @@ class Piecewise(Function):
                 Conditions must cover all reals or a final default
                 condition `(foo, True)` must be given.
                 '''))
-        last, _ = args[i]  # ignore all past ith arg
+        last, _ = args[i]
         for a, c in reversed(args[:i]):
             last = ITE(c, a, last)
         return _canonical(last)
@@ -642,9 +573,6 @@ def piecewise_fold(expr):
         for e, c in expr.args:
             if not isinstance(e, Piecewise):
                 e = piecewise_fold(e)
-            # we don't keep Piecewise in condition because
-            # it has to be checked to see that it's complete
-            # and we convert it to ITE at that time
             assert not c.has(Piecewise)  # pragma: no cover
             if isinstance(c, ITE):
                 c = c.to_nnf()

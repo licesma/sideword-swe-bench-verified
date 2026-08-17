@@ -1,10 +1,3 @@
-"""Module for SymPy containers
-
-    (SymPy objects that store other SymPy objects)
-
-    The containers implemented in this module are subclassed to Basic.
-    They are supposed to work seamlessly within the SymPy framework.
-"""
 
 from __future__ import print_function, division
 
@@ -113,27 +106,10 @@ class Tuple(Basic):
     def __le__(self, other):
         return sympify(self.args <= other.args)
 
-    # XXX: Basic defines count() as something different, so we can't
-    # redefine it here. Originally this lead to cse() test failure.
     def tuple_count(self, value):
-        """T.count(value) -> integer -- return number of occurrences of value"""
         return self.args.count(value)
 
     def index(self, value, start=None, stop=None):
-        """T.index(value, [start, [stop]]) -> integer -- return first index of value.
-           Raises ValueError if the value is not present."""
-        # XXX: One would expect:
-        #
-        # return self.args.index(value, start, stop)
-        #
-        # here. Any trouble with that? Yes:
-        #
-        # >>> (1,).index(1, None, None)
-        # Traceback (most recent call last):
-        #   File "<stdin>", line 1, in <module>
-        # TypeError: slice indices must be integers or None or have an __index__ method
-        #
-        # See: http://bugs.python.org/issue13340
 
         if start is None and stop is None:
             return self.args.index(value)
@@ -217,11 +193,10 @@ class Dict(Basic):
         elements = frozenset(items)
         obj = Basic.__new__(cls, elements)
         obj.elements = elements
-        obj._dict = dict(items)  # In case Tuple decides it wants to sympify
+        obj._dict = dict(items)
         return obj
 
     def __getitem__(self, key):
-        """x.__getitem__(y) <==> x[y]"""
         return self._dict[sympify(key)]
 
     def __setitem__(self, key, value):
@@ -232,31 +207,24 @@ class Dict(Basic):
         return tuple(self.elements)
 
     def items(self):
-        '''D.items() -> list of D's (key, value) pairs, as 2-tuples'''
         return self._dict.items()
 
     def keys(self):
-        '''D.keys() -> list of D's keys'''
         return self._dict.keys()
 
     def values(self):
-        '''D.values() -> list of D's values'''
         return self._dict.values()
 
     def __iter__(self):
-        '''x.__iter__() <==> iter(x)'''
         return iter(self._dict)
 
     def __len__(self):
-        '''x.__len__() <==> len(x)'''
         return self._dict.__len__()
 
     def get(self, key, default=None):
-        '''D.get(k[,d]) -> D[k] if k in D, else d.  d defaults to None.'''
         return self._dict.get(sympify(key), default)
 
     def __contains__(self, key):
-        '''D.__contains__(k) -> True if D has a key k, else False'''
         return sympify(key) in self._dict
 
     def __lt__(self, other):

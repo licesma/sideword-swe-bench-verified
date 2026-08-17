@@ -1,0 +1,6 @@
+sideword/1  examples/intermediate/sample.py  5 records  ~320 tok
+<module>           doc  6L
+sample2d           doc  8L
+sample3d           doc  8L
+sample3d.meshgrid  doc  3L
+sample             doc  8L

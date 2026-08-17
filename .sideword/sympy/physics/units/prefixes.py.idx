@@ -1,0 +1,7 @@
+sideword/1  sympy/physics/units/prefixes.py  6 records  ~330 tok
+<module>                                                  doc   6L
+Prefix                                                    doc   18L
+Prefix.__str__#if:self.base == 10                         lead  1L
+Prefix.__mul__#if:fact == 1/elif:isinstance(other, Prefix)/for:p in PREFIXES lead  1L
+PREFIXES                                                  lead  1L
+BIN_PREFIXES                                              lead  1L

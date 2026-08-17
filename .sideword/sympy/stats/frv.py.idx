@@ -1,0 +1,19 @@
+sideword/1  sympy/stats/frv.py  18 records  ~720 tok
+<module>                                                  doc   9L
+FiniteDensity                                             doc   3L
+FiniteDensity.__call__                                    doc   7L
+FiniteDensity.dict                                        doc   3L
+FiniteDomain                                              doc   5L
+SingleFiniteDomain                                        doc   5L
+ProductFiniteDomain                                       doc   5L
+ConditionalFiniteDomain                                   doc   6L
+ConditionalFiniteDomain.__new__                           doc   3L
+ConditionalFiniteDomain.__new__#if:not cond.free_symbols.issubset(domain.free_symbols) lead  3L
+ConditionalFiniteDomain._test                             doc   5L
+FinitePSpace                                              lead  3L
+FinitePSpace                                              doc   5L
+FinitePSpace.sample                                       doc   5L
+FinitePSpace.sample#for:value, cum_prob in cdf            lead  2L
+FinitePSpace.sample#for:value, cum_prob in cdf/if:x < cum_prob/return lead  1L
+SingleFinitePSpace                                        doc   9L
+ProductFinitePSpace                                       doc   3L

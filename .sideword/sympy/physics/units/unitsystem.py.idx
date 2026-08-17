@@ -1,0 +1,12 @@
+sideword/1  sympy/physics/units/unitsystem.py  11 records  ~460 tok
+<module>                              doc   3L
+UnitSystem                            doc   8L
+UnitSystem.__init__#assign:base_dims  lead  1L
+UnitSystem.__init__#assign:base_dict  lead  3L
+UnitSystem._base_units                lead  2L
+UnitSystem.__str__                    doc   6L
+UnitSystem.extend                     doc   6L
+UnitSystem.print_unit_base            doc   9L
+UnitSystem.dim                        doc   5L
+UnitSystem.is_consistent              doc   3L
+UnitSystem.is_consistent#return       lead  1L

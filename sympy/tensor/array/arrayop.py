@@ -51,7 +51,6 @@ def tensorproduct(*args):
     if len(args) > 2:
         return tensorproduct(tensorproduct(args[0], args[1]), *args[2:])
 
-    # length of args is 2:
     a, b = map(_arrayfy, args)
 
     if not isinstance(a, NDimArray) or not isinstance(b, NDimArray):
@@ -100,7 +99,6 @@ def tensorcontraction(array, *contraction_axes):
     """
     array = _arrayfy(array)
 
-    # Verify contraction_axes:
     taken_dims = set([])
     for axes_group in contraction_axes:
         if not isinstance(axes_group, collections.Iterable):
@@ -124,17 +122,11 @@ def tensorcontraction(array, *contraction_axes):
         cum_shape[rank - i - 1] = _cumul
         _cumul *= int(array.shape[rank - i - 1])
 
-    # DEFINITION: by absolute position it is meant the position along the one
-    # dimensional array containing all the tensor components.
 
-    # Possible future work on this module: move computation of absolute
-    # positions to a class method.
 
-    # Determine absolute positions of the uncontracted indices:
     remaining_indices = [[cum_shape[i]*j for j in range(array.shape[i])]
                          for i in range(rank) if i not in taken_dims]
 
-    # Determine absolute positions of the contracted indices:
     summed_deltas = []
     for axes_group in contraction_axes:
         lidx = []
@@ -142,14 +134,6 @@ def tensorcontraction(array, *contraction_axes):
             lidx.append(sum([cum_shape[ig] * js for ig in axes_group]))
         summed_deltas.append(lidx)
 
-    # Compute the contracted array:
-    #
-    # 1. external for loops on all uncontracted indices.
-    #    Uncontracted indices are determined by the combinatorial product of
-    #    the absolute positions of the remaining indices.
-    # 2. internal loop on all contracted indices.
-    #    It sum the values of the absolute contracted index and the absolute
-    #    uncontracted index for the external loop.
     contracted_array = []
     for icontrib in itertools.product(*remaining_indices):
         index_base_position = sum(icontrib)
@@ -261,7 +245,6 @@ def permutedims(expr, perm):
     if perm.size != expr.rank():
         raise ValueError("wrong permutation size")
 
-    # Get the inverse permutation:
     iperm = ~perm
 
     indices_span = perm([range(i) for i in expr.shape])

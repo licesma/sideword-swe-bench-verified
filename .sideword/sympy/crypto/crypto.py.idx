@@ -1,0 +1,26 @@
+sideword/1  sympy/crypto/crypto.py  25 records  ~1830 tok
+<module>                             doc    5L
+encipher_shift                       lead   1L
+encipher_affine                      lead   1L
+encipher_affine                      doc    51L
+encipher_substitution                lead   1L
+encipher_vigenere                    lead   3L
+decipher_vigenere#assign:N/arg:A     trail  1L
+encipher_hill                        lead   1L
+encipher_hill                        doc    66L
+encipher_bifid                       lead   1L
+encipher_bifid                       doc    27L
+encipher_bifid#assign:row_col        lead   1L
+decipher_bifid#assign:row_col        lead   1L
+encipher_bifid6                      doc    24L
+rsa_public_key                       lead   1L
+kid_rsa_public_key                   lead   1L
+morse_char                           lead   1L
+encode_morse#assign:msg~1            lead   1L
+encode_morse#assign:chars            lead   1L
+lfsr_sequence                        lead   1L
+lfsr_sequence#return                 trail  1L
+lfsr_autocorrelation#assign:L0       trail  1L
+lfsr_connection_polynomial#assign:p  lead   1L
+elgamal_private_key                  lead   1L
+dh_private_key                       lead   1L

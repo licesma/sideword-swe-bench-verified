@@ -1,6 +1,3 @@
-"""
-Extract reference documentation from the NumPy source tree.
-"""
 from __future__ import division, absolute_import, print_function
 
 import inspect
@@ -12,21 +9,11 @@ import sys
 
 
 class Reader(object):
-    """
-    A line-based string reader.
-    """
     def __init__(self, data):
-        """
-        Parameters
-        ----------
-        data : str
-           String with lines separated by '\n'.
-
-        """
         if isinstance(data, list):
             self._str = data
         else:
-            self._str = data.split('\n')  # store string as list of lines
+            self._str = data.split('\n')
 
         self.reset()
 
@@ -34,7 +21,7 @@ class Reader(object):
         return self._str[n]
 
     def reset(self):
-        self._l = 0  # current line nr
+        self._l = 0
 
     def read(self):
         if not self.eof():
@@ -136,12 +123,12 @@ class NumpyDocString(collections.Mapping):
         if self._doc.eof():
             return False
 
-        l1 = self._doc.peek().strip()  # e.g. Parameters
+        l1 = self._doc.peek().strip()
 
         if l1.startswith('.. index::'):
             return True
 
-        l2 = self._doc.peek(1).strip()  # ---------- or ==========
+        l2 = self._doc.peek(1).strip()
         return l2.startswith('-'*len(l1)) or l2.startswith('='*len(l1))
 
     def _strip(self, doc):
@@ -161,7 +148,7 @@ class NumpyDocString(collections.Mapping):
         section = self._doc.read_to_next_empty_line()
 
         while not self._is_at_section() and not self._doc.eof():
-            if not self._doc.peek(-1).strip():  # previous line was empty
+            if not self._doc.peek(-1).strip():
                 section += ['']
 
             section += self._doc.read_to_next_empty_line()
@@ -173,7 +160,7 @@ class NumpyDocString(collections.Mapping):
             data = self._read_to_next_section()
             name = data[0].strip()
 
-            if name.startswith('..'):  # index section
+            if name.startswith('..'):
                 yield name, data[1:]
             elif len(data) < 2:
                 yield StopIteration
@@ -201,17 +188,9 @@ class NumpyDocString(collections.Mapping):
                            r" (?P<name2>[a-zA-Z0-9_.-]+))\s*", re.X)
 
     def _parse_see_also(self, content):
-        """
-        func_name : Descriptive text
-            continued text
-        another_func_name : Descriptive text
-        func_name1, func_name2, :meth:`func_name`, func_name3
-
-        """
         items = []
 
         def parse_item_name(text):
-            """Match ':role:`name`' or 'name'"""
             m = self._name_rgx.match(text)
             if m:
                 g = m.groups()
@@ -257,11 +236,6 @@ class NumpyDocString(collections.Mapping):
         return items
 
     def _parse_index(self, section, content):
-        """
-        .. index: default
-           :refguide: something, else, and more
-
-        """
         def strip_each_in(lst):
             return [s.strip() for s in lst]
 
@@ -276,11 +250,9 @@ class NumpyDocString(collections.Mapping):
         return out
 
     def _parse_summary(self):
-        """Grab signature (if given) and summary"""
         if self._is_at_section():
             return
 
-        # If several signatures present, take the last one
         while True:
             summary = self._doc.read_to_next_empty_line()
             summary_str = " ".join([s.strip() for s in summary]).strip()
@@ -305,7 +277,6 @@ class NumpyDocString(collections.Mapping):
 
         has_returns = 'Returns' in section_names
         has_yields = 'Yields' in section_names
-        # We could do more tests, but we are not. Arbitrarily.
         if has_returns and has_yields:
             msg = 'Docstring contains both a Returns and Yields section.'
             raise ValueError(msg)
@@ -325,7 +296,6 @@ class NumpyDocString(collections.Mapping):
             else:
                 self[section] = content
 
-    # string conversion routines
 
     def _str_header(self, name, symbol='-'):
         return [name, len(name)*symbol]
@@ -438,7 +408,6 @@ def indent(str, indent=4):
 
 
 def dedent_lines(lines):
-    """Deindent a list of lines maximally"""
     return textwrap.dedent("\n".join(lines)).split("\n")
 
 
@@ -449,7 +418,7 @@ def header(text, style='-'):
 class FunctionDoc(NumpyDocString):
     def __init__(self, func, role='func', doc=None, config={}):
         self._f = func
-        self._role = role  # e.g. "func" or "meth"
+        self._role = role
 
         if doc is None:
             if func is None:
@@ -460,7 +429,6 @@ class FunctionDoc(NumpyDocString):
         if not self['Signature'] and func is not None:
             func, func_name = self.get_func()
             try:
-                # try to read signature
                 if sys.version_info[0] >= 3:
                     argspec = inspect.getfullargspec(func)
                 else:
@@ -539,7 +507,7 @@ class ClassDoc(NumpyDocString):
                             doc_item = pydoc.getdoc(getattr(self._cls, name))
                             doc_list.append((name, '', splitlines_x(doc_item)))
                         except AttributeError:
-                            pass  # method doesn't exist
+                            pass
                     self[field] = doc_list
 
     @property
@@ -559,15 +527,7 @@ class ClassDoc(NumpyDocString):
                 if not name.startswith('_') and func is None]
 
 
-# This function was taken verbatim from Python 2.7 inspect.getmembers() from
-# the standard library. The difference from Python < 2.7 is that there is the
-# try/except AttributeError clause added, which catches exceptions like this
-# one: https://gist.github.com/1471949
 def inspect_getmembers(object, predicate=None):
-    """
-    Return all members of an object as (name, value) pairs sorted by name.
-    Optionally, only return members that satisfy a given predicate.
-    """
     results = []
     for key in dir(object):
         try:
@@ -581,7 +541,7 @@ def inspect_getmembers(object, predicate=None):
 
     def _is_show_member(self, name):
         if self.show_inherited_members:
-            return True  # show all class members
+            return True
         if name not in self._cls.__dict__:
-            return False  # class member is inherited, we do not show it
+            return False
         return True

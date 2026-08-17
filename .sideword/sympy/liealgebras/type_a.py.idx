@@ -1,0 +1,7 @@
+sideword/1  sympy/liealgebras/type_a.py  6 records  ~160 tok
+TypeA               doc  5L
+TypeA.basic_root    doc  6L
+TypeA.highest_root  doc  3L
+TypeA.roots         doc  3L
+TypeA.basis         doc  3L
+TypeA.lie_algebra   doc  3L

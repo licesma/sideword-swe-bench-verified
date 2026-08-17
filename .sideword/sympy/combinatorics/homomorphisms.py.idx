@@ -1,0 +1,21 @@
+sideword/1  sympy/combinatorics/homomorphisms.py  20 records  ~1110 tok
+GroupHomomorphism                                         doc   8L
+GroupHomomorphism._invs                                   doc   6L
+GroupHomomorphism.invert                                  doc   10L
+GroupHomomorphism.invert#if:isinstance(g, (Permutation, FreeGroupElement))/for:i in range(len(gens)) lead  6L
+GroupHomomorphism.kernel                                  doc   4L
+GroupHomomorphism.image                                   doc   4L
+GroupHomomorphism._apply                                  doc   4L
+GroupHomomorphism.is_injective                            doc   4L
+GroupHomomorphism.is_surjective                           doc   4L
+GroupHomomorphism.is_isomorphism                          doc   4L
+GroupHomomorphism.is_trivial                              doc   5L
+GroupHomomorphism.restrict_to                             doc   5L
+GroupHomomorphism.invert_subgroup                         doc   5L
+homomorphism                                              doc   15L
+_check_homomorphism._image#if:r.is_identity/else/while:i < len(r) lead  8L
+_check_homomorphism#for:r in rels/if:isinstance(codomain, FpGroup)/if:s is None/assign:success lead  3L
+orbit_homomorphism                                        doc   5L
+block_homomorphism                                        doc   8L
+block_homomorphism#assign:m                               lead  4L
+block_homomorphism#assign:identity                        lead  1L

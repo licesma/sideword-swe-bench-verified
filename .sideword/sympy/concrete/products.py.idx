@@ -1,0 +1,3 @@
+sideword/1  sympy/concrete/products.py  2 records  ~80 tok
+Product._eval_is_zero#return                              lead  1L
+Product._eval_product#if:dif.is_Integer/elif:term.is_Add/if:q.is_Number/assign:p lead  3L

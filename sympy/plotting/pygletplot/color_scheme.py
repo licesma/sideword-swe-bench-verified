@@ -42,7 +42,7 @@ class ColorGradient(object):
         c = self._interpolate_axis
         return c(0, r), c(1, g), c(2, b)
 
-default_color_schemes = {}  # defined at the bottom of this file
+default_color_schemes = {}
 
 
 class ColorScheme(object):
@@ -72,14 +72,12 @@ class ColorScheme(object):
         s = self._pop_symbol_list(lists)
         s = self._fill_in_vars(s)
 
-        # prepare the error message for lambdification failure
         f_str = ', '.join(str(fa) for fa in atoms)
         s_str = (str(sa) for sa in s)
         s_str = ', '.join(sa for sa in s_str if sa.find('unbound') < 0)
         f_error = ValueError("Could not interpret arguments "
                              "%s as functions of %s." % (f_str, s_str))
 
-        # try to lambdify args
         if len(atoms) == 1:
             fv = atoms[0]
             try:
@@ -98,7 +96,6 @@ class ColorScheme(object):
             raise ValueError("A ColorScheme must provide 1 or 3 "
                              "functions in x, y, z, u, and/or v.")
 
-        # try to intrepret any given color information
         if len(lists) == 0:
             gargs = []
 
@@ -170,33 +167,23 @@ class ColorScheme(object):
         for s in args:
             if s is not None and not isinstance(s, Symbol):
                 raise v_error
-        # when vars are given explicitly, any vars
-        # not given are marked 'unbound' as to not
-        # be accidentally used in an expression
         vars = [Symbol('unbound%i' % (i)) for i in range(1, 6)]
-        # interpret as t
         if len(args) == 1:
             vars[3] = args[0]
-        # interpret as u,v
         elif len(args) == 2:
             if args[0] is not None:
                 vars[3] = args[0]
             if args[1] is not None:
                 vars[4] = args[1]
-        # interpret as x,y,z
         elif len(args) >= 3:
-            # allow some of x,y,z to be
-            # left unbound if not given
             if args[0] is not None:
                 vars[0] = args[0]
             if args[1] is not None:
                 vars[1] = args[1]
             if args[2] is not None:
                 vars[2] = args[2]
-            # interpret the rest as t
             if len(args) >= 4:
                 vars[3] = args[3]
-                # ...or u,v
                 if len(args) >= 5:
                     vars[4] = args[4]
         return vars
@@ -223,7 +210,7 @@ class ColorScheme(object):
         except AssertionError as ae:
             raise ValueError("Color function needs to return 3-tuple r,g,b.")
         except Exception as ie:
-            pass  # color function probably not valid at 0,0,0,0,0
+            pass
 
     def __call__(self, x, y, z, u, v):
         try:
@@ -232,17 +219,10 @@ class ColorScheme(object):
             return None
 
     def apply_to_curve(self, verts, u_set, set_len=None, inc_pos=None):
-        """
-        Apply this color scheme to a
-        set of vertices over a single
-        independent variable u.
-        """
         bounds = create_bounds()
         cverts = list()
         if callable(set_len):
             set_len(len(u_set)*2)
-        # calculate f() = r,g,b for each vert
-        # and find the min and max for r,g,b
         for _u in range(len(u_set)):
             if verts[_u] is None:
                 cverts.append(None)
@@ -256,31 +236,21 @@ class ColorScheme(object):
                 cverts.append(c)
             if callable(inc_pos):
                 inc_pos()
-        # scale and apply gradient
         for _u in range(len(u_set)):
             if cverts[_u] is not None:
                 for _c in range(3):
-                    # scale from [f_min, f_max] to [0,1]
                     cverts[_u][_c] = rinterpolate(bounds[_c][0], bounds[_c][1],
                                                   cverts[_u][_c])
-                # apply gradient
                 cverts[_u] = self.gradient(*cverts[_u])
             if callable(inc_pos):
                 inc_pos()
         return cverts
 
     def apply_to_surface(self, verts, u_set, v_set, set_len=None, inc_pos=None):
-        """
-        Apply this color scheme to a
-        set of vertices over two
-        independent variables u and v.
-        """
         bounds = create_bounds()
         cverts = list()
         if callable(set_len):
             set_len(len(u_set)*len(v_set)*2)
-        # calculate f() = r,g,b for each vert
-        # and find the min and max for r,g,b
         for _u in range(len(u_set)):
             column = list()
             for _v in range(len(v_set)):
@@ -297,15 +267,12 @@ class ColorScheme(object):
                 if callable(inc_pos):
                     inc_pos()
             cverts.append(column)
-        # scale and apply gradient
         for _u in range(len(u_set)):
             for _v in range(len(v_set)):
                 if cverts[_u][_v] is not None:
-                    # scale from [f_min, f_max] to [0,1]
                     for _c in range(3):
                         cverts[_u][_v][_c] = rinterpolate(bounds[_c][0],
                                              bounds[_c][1], cverts[_u][_v][_c])
-                    # apply gradient
                     cverts[_u][_v] = self.gradient(*cverts[_u][_v])
                 if callable(inc_pos):
                     inc_pos()

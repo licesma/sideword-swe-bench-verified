@@ -1,4 +1,3 @@
-"""Utilities to deal with sympy.Matrix, numpy and scipy.sparse."""
 
 from __future__ import print_function, division
 
@@ -23,8 +22,6 @@ __all__ = [
     'matrix_zeros'
 ]
 
-# Conditionally define the base classes for numpy and scipy.sparse arrays
-# for use in isinstance tests.
 
 np = import_module('numpy')
 if not np:
@@ -40,17 +37,13 @@ if not scipy:
     sparse = None
 else:
     sparse = scipy.sparse
-    # Try to find spmatrix.
     if hasattr(sparse, 'base'):
-        # Newer versions have it under scipy.sparse.base.
         scipy_sparse_matrix = sparse.base.spmatrix
     elif hasattr(sparse, 'sparse'):
-        # Older versions have it under scipy.sparse.sparse.
         scipy_sparse_matrix = sparse.sparse.spmatrix
 
 
 def sympy_to_numpy(m, **options):
-    """Convert a sympy Matrix/complex number to a numpy matrix or scalar."""
     if not np:
         raise ImportError
     dtype = options.get('dtype', 'complex')
@@ -63,7 +56,6 @@ def sympy_to_numpy(m, **options):
 
 
 def sympy_to_scipy_sparse(m, **options):
-    """Convert a sympy Matrix/complex number to a numpy matrix or scalar."""
     if not np or not sparse:
         raise ImportError
     dtype = options.get('dtype', 'complex')
@@ -76,17 +68,14 @@ def sympy_to_scipy_sparse(m, **options):
 
 
 def scipy_sparse_to_sympy(m, **options):
-    """Convert a scipy.sparse matrix to a sympy matrix."""
     return Matrix(m.todense())
 
 
 def numpy_to_sympy(m, **options):
-    """Convert a numpy matrix to a sympy matrix."""
     return Matrix(m)
 
 
 def to_sympy(m, **options):
-    """Convert a numpy/scipy.sparse matrix to a sympy matrix."""
     if isinstance(m, Matrix):
         return m
     elif isinstance(m, numpy_ndarray):
@@ -99,7 +88,6 @@ def to_sympy(m, **options):
 
 
 def to_numpy(m, **options):
-    """Convert a sympy/scipy.sparse matrix to a numpy matrix."""
     dtype = options.get('dtype', 'complex')
     if isinstance(m, (Matrix, Expr)):
         return sympy_to_numpy(m, dtype=dtype)
@@ -111,7 +99,6 @@ def to_numpy(m, **options):
 
 
 def to_scipy_sparse(m, **options):
-    """Convert a sympy/numpy matrix to a scipy.sparse matrix."""
     dtype = options.get('dtype', 'complex')
     if isinstance(m, (Matrix, Expr)):
         return sympy_to_scipy_sparse(m, dtype=dtype)
@@ -125,7 +112,6 @@ def to_scipy_sparse(m, **options):
 
 
 def flatten_scalar(e):
-    """Flatten a 1x1 matrix to a scalar, return larger matrices unchanged."""
     if isinstance(e, Matrix):
         if e.shape == (1, 1):
             e = e[0]
@@ -136,7 +122,6 @@ def flatten_scalar(e):
 
 
 def matrix_dagger(e):
-    """Return the dagger of a sympy/numpy/scipy.sparse matrix."""
     if isinstance(e, Matrix):
         return e.H
     elif isinstance(e, (numpy_ndarray, scipy_sparse_matrix)):
@@ -144,7 +129,6 @@ def matrix_dagger(e):
     raise TypeError('Expected sympy/numpy/scipy.sparse matrix, got: %r' % e)
 
 
-# TODO: Move this into sympy.matricies.
 def _sympy_tensor_product(*matrices):
     """Compute the tensor product of a sequence of sympy Matrices.
 
@@ -188,29 +172,21 @@ def _sympy_tensor_product(*matrices):
 
     [1] http://en.wikipedia.org/wiki/Kronecker_product
     """
-    # Make sure we have a sequence of Matrices
     if not all(isinstance(m, Matrix) for m in matrices):
         raise TypeError(
             'Sequence of Matrices expected, got: %s' % repr(matrices)
         )
 
-    # Pull out the first element in the product.
     matrix_expansion = matrices[-1]
-    # Do the tensor product working from right to left.
     for mat in reversed(matrices[:-1]):
         rows = mat.rows
         cols = mat.cols
-        # Go through each row appending tensor product to.
-        # running matrix_expansion.
         for i in range(rows):
             start = matrix_expansion*mat[i*cols]
-            # Go through each column joining each item
             for j in range(cols - 1):
                 start = start.row_join(
                     matrix_expansion*mat[i*cols + j + 1]
                 )
-            # If this is the first element, make it the start of the
-            # new row.
             if i == 0:
                 next = start
             else:
@@ -220,7 +196,6 @@ def _sympy_tensor_product(*matrices):
 
 
 def _numpy_tensor_product(*product):
-    """numpy version of tensor product of multiple arguments."""
     if not np:
         raise ImportError
     answer = product[0]
@@ -230,19 +205,15 @@ def _numpy_tensor_product(*product):
 
 
 def _scipy_sparse_tensor_product(*product):
-    """scipy.sparse version of tensor product of multiple arguments."""
     if not sparse:
         raise ImportError
     answer = product[0]
     for item in product[1:]:
         answer = sparse.kron(answer, item)
-    # The final matrices will just be multiplied, so csr is a good final
-    # sparse format.
     return sparse.csr_matrix(answer)
 
 
 def matrix_tensor_product(*product):
-    """Compute the matrix tensor product of sympy/numpy/scipy.sparse matrices."""
     if isinstance(product[0], Matrix):
         return _sympy_tensor_product(*product)
     elif isinstance(product[0], numpy_ndarray):
@@ -252,21 +223,18 @@ def matrix_tensor_product(*product):
 
 
 def _numpy_eye(n):
-    """numpy version of complex eye."""
     if not np:
         raise ImportError
     return np.matrix(np.eye(n, dtype='complex'))
 
 
 def _scipy_sparse_eye(n):
-    """scipy.sparse version of complex eye."""
     if not sparse:
         raise ImportError
     return sparse.eye(n, n, dtype='complex')
 
 
 def matrix_eye(n, **options):
-    """Get the version of eye and tensor_product for a given format."""
     format = options.get('format', 'sympy')
     if format == 'sympy':
         return eye(n)
@@ -278,7 +246,6 @@ def matrix_eye(n, **options):
 
 
 def _numpy_zeros(m, n, **options):
-    """numpy verson of zeros."""
     dtype = options.get('dtype', 'float64')
     if not np:
         raise ImportError
@@ -286,7 +253,6 @@ def _numpy_zeros(m, n, **options):
 
 
 def _scipy_sparse_zeros(m, n, **options):
-    """scipy.sparse verson of zeros."""
     spmatrix = options.get('spmatrix', 'csr')
     dtype = options.get('dtype', 'float64')
     if not sparse:
@@ -298,7 +264,6 @@ def _scipy_sparse_zeros(m, n, **options):
 
 
 def matrix_zeros(m, n, **options):
-    """"Get a zeros matrix for a given format."""
     format = options.get('format', 'sympy')
     dtype = options.get('dtype', 'float64')
     spmatrix = options.get('spmatrix', 'csr')
@@ -312,7 +277,6 @@ def matrix_zeros(m, n, **options):
 
 
 def _numpy_matrix_to_zero(e):
-    """Convert a numpy zero matrix to the zero scalar."""
     if not np:
         raise ImportError
     test = np.zeros_like(e)
@@ -323,7 +287,6 @@ def _numpy_matrix_to_zero(e):
 
 
 def _scipy_sparse_matrix_to_zero(e):
-    """Convert a scipy.sparse zero matrix to the zero scalar."""
     if not np:
         raise ImportError
     edense = e.todense()
@@ -335,7 +298,6 @@ def _scipy_sparse_matrix_to_zero(e):
 
 
 def matrix_to_zero(e):
-    """Convert a zero matrix to the scalar zero."""
     if isinstance(e, Matrix):
         if zeros(*e.shape) == e:
             e = Integer(0)

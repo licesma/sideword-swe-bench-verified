@@ -1,0 +1,23 @@
+sideword/1  sympy/plotting/plot_implicit.py  22 records  ~940 tok
+<module>                                                  doc    24L
+ImplicitSeries                                            doc    1L
+ImplicitSeries.has_equality                               trail  1L
+ImplicitSeries.has_equality                               post   1L
+ImplicitSeries._get_raster_interval                       doc    1L
+ImplicitSeries._get_raster_interval#assign:np             lead   1L
+ImplicitSeries._get_raster_interval#assign:jitterx        lead   3L
+ImplicitSeries._get_raster_interval.refine_pixels         lead   2L
+ImplicitSeries._get_raster_interval.refine_pixels         doc    2L
+ImplicitSeries._get_raster_interval.refine_pixels#for:intervals in interval_list/assign:intervalx lead   1L
+ImplicitSeries._get_raster_interval.refine_pixels#for:intervals in interval_list/if:func_eval[1] is False or func_eval[0] is False lead   2L
+ImplicitSeries._get_raster_interval.refine_pixels#for:intervals in interval_list/if:func_eval[1] is False or func_eval[0] is False/elif:func_eval[1] is None or func_eval[0] is None/assign:avgx lead   1L
+ImplicitSeries._get_raster_interval#if:self.has_equality  lead   4L
+ImplicitSeries._get_meshes_grid                           doc    5L
+plot_implicit#assign:has_equality                         trail  1L
+plot_implicit#assign:has_equality                         post   1L
+plot_implicit.arg_expand                                  doc    3L
+plot_implicit#if:isinstance(expr, BooleanFunction)/if:any(isinstance(e, (Equality, GreaterThan, LessThan)) for e in arg_list) lead   1L
+plot_implicit#assign:default_range                        lead   1L
+plot_implicit#if:depth > 4                                lead   1L
+plot_implicit#assign:kwargs['xlim']                       lead   1L
+plot_implicit#call:kwargs.setdefault~1                    lead   1L

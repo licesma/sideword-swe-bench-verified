@@ -162,10 +162,6 @@ class Sum(AddWithLimits, ExprWithIntLimits):
         return obj
 
     def _eval_is_zero(self):
-        # a Sum is only zero if its function is zero or if all terms
-        # cancel out. This only answers whether the summand is zero; if
-        # not then None is returned since we don't analyze whether all
-        # terms cancel out.
         if self.function.is_zero:
             return True
 
@@ -197,20 +193,12 @@ class Sum(AddWithLimits, ExprWithIntLimits):
             f = newf
 
         if hints.get('deep', True):
-            # eval_sum could return partially unevaluated
-            # result with Piecewise.  In this case we won't
-            # doit() recursively.
             if not isinstance(f, Piecewise):
                 return f.doit(**hints)
 
         return f
 
     def eval_zeta_function(self, f, limits):
-        """
-        Check whether the function matches with the zeta function.
-        If it matches, then return a `Piecewise` expression because
-        zeta function does not converge unless `s > 1` and `q > 0`
-        """
         i, a, b = limits
         w, y, z = Wild('w', exclude=[i]), Wild('y', exclude=[i]), Wild('z', exclude=[i])
         result = f.match((w * i + y) ** (-z))
@@ -221,28 +209,15 @@ class Sum(AddWithLimits, ExprWithIntLimits):
             return Piecewise((coeff * zeta(s, q), And(q > 0, s > 1)), (self, True))
 
     def _eval_derivative(self, x):
-        """
-        Differentiate wrt x as long as x is not in the free symbols of any of
-        the upper or lower limits.
 
-        Sum(a*b*x, (x, 1, a)) can be differentiated wrt x or b but not `a`
-        since the value of the sum is discontinuous in `a`. In a case
-        involving a limit variable, the unevaluated derivative is returned.
-        """
-
-        # diff already confirmed that x is in the free symbols of self, but we
-        # don't want to differentiate wrt any free symbol in the upper or lower
-        # limits
-        # XXX remove this test for free_symbols when the default _eval_derivative is in
         if isinstance(x, Symbol) and x not in self.free_symbols:
             return S.Zero
 
-        # get limits and the function
         f, limits = self.function, list(self.limits)
 
         limit = limits.pop(-1)
 
-        if limits:  # f is the argument to a Sum
+        if limits:
             f = self.func(f, *limits)
 
         if len(limit) == 3:
@@ -271,33 +246,24 @@ class Sum(AddWithLimits, ExprWithIntLimits):
         from sympy.core.function import expand
         from sympy.core.mul import Mul
 
-        # split the function into adds
         terms = Add.make_args(expand(self.function))
-        s_t = [] # Sum Terms
-        o_t = [] # Other Terms
+        s_t = []
+        o_t = []
 
         for term in terms:
             if term.has(Sum):
-                # if there is an embedded sum here
-                # it is of the form x * (Sum(whatever))
-                # hence we make a Mul out of it, and simplify all interior sum terms
                 subterms = Mul.make_args(expand(term))
                 out_terms = []
                 for subterm in subterms:
-                    # go through each term
                     if isinstance(subterm, Sum):
-                        # if it's a sum, simplify it
                         out_terms.append(subterm._eval_simplify())
                     else:
-                        # otherwise, add it as is
                         out_terms.append(subterm)
 
-                # turn it back into a Mul
                 s_t.append(Mul(*out_terms))
             else:
                 o_t.append(term)
 
-        # next try to combine any interior sums for further simplification
         result = Add(sum_combine(s_t), *o_t)
 
         return factor_sum(result, limits=self.limits)
@@ -391,8 +357,6 @@ class Sum(AddWithLimits, ExprWithIntLimits):
         if lower_limit.is_finite and upper_limit.is_finite:
             return S.true
 
-        # transform sym -> -sym and swap the upper_limit = S.Infinity
-        # and lower_limit = - upper_limit
         if lower_limit is S.NegativeInfinity:
             if upper_limit is S.Infinity:
                 return Sum(sequence_term, (sym, 0, S.Infinity)).is_convergent() and \
@@ -403,16 +367,13 @@ class Sum(AddWithLimits, ExprWithIntLimits):
 
         interval = Interval(lower_limit, upper_limit)
 
-        # Piecewise function handle
         if sequence_term.is_Piecewise:
             for func, cond in sequence_term.args:
-                # see if it represents something going to oo
                 if cond == True or cond.as_set().sup is S.Infinity:
                     s = Sum(func, (sym, lower_limit, upper_limit))
                     return s.is_convergent()
             return S.true
 
-        ###  -------- Divergence test ----------- ###
         try:
             lim_val = limit(sequence_term, sym, upper_limit)
             if lim_val.is_number and lim_val is not S.Zero:
@@ -429,7 +390,6 @@ class Sum(AddWithLimits, ExprWithIntLimits):
 
         order = O(sequence_term, (sym, S.Infinity))
 
-        ### --------- p-series test (1/n**p) ---------- ###
         p1_series_test = order.expr.match(sym**p)
         if p1_series_test is not None:
             if p1_series_test[p] < -1:
@@ -444,7 +404,6 @@ class Sum(AddWithLimits, ExprWithIntLimits):
             if p2_series_test[p] < 1:
                 return S.false
 
-        ### ----------- root test ---------------- ###
         lim = Limit(abs(sequence_term)**(1/sym), sym, S.Infinity)
         lim_evaluated = lim.doit()
         if lim_evaluated.is_number:
@@ -453,39 +412,32 @@ class Sum(AddWithLimits, ExprWithIntLimits):
             if lim_evaluated > 1:
                 return S.false
 
-        ### ------------- alternating series test ----------- ###
         dict_val = sequence_term.match((-1)**(sym + p)*q)
         if not dict_val[p].has(sym) and is_decreasing(dict_val[q], interval):
             return S.true
 
-        ### ------------- comparison test ------------- ###
-        # (1/log(n)**p) comparison
         log_test = order.expr.match(1/(log(sym)**p))
         if log_test is not None:
             return S.false
 
-        # (1/(n*log(n)**p)) comparison
         log_n_test = order.expr.match(1/(sym*(log(sym))**p))
         if log_n_test is not None:
             if log_n_test[p] > 1:
                 return S.true
             return S.false
 
-        # (1/(n*log(n)*log(log(n))*p)) comparison
         log_log_n_test = order.expr.match(1/(sym*(log(sym)*log(log(sym))**p)))
         if log_log_n_test is not None:
             if log_log_n_test[p] > 1:
                 return S.true
             return S.false
 
-        # (1/(n**p*log(n))) comparison
         n_log_test = order.expr.match(1/(sym**p*log(sym)))
         if n_log_test is not None:
             if n_log_test[p] > 1:
                 return S.true
             return S.false
 
-        ### ------------- integral test -------------- ###
         maxima = solveset(sequence_term.diff(sym), sym, interval)
         if not maxima:
             check_interval = interval
@@ -503,7 +455,6 @@ class Sum(AddWithLimits, ExprWithIntLimits):
                 except NotImplementedError:
                     pass
 
-        ### -------------- Dirichlet tests -------------- ###
         if order.expr.is_Mul:
             a_n, b_n = order.expr.args[0], order.expr.args[1]
             m = Dummy('m', integer=True)
@@ -629,7 +580,6 @@ class Sum(AddWithLimits, ExprWithIntLimits):
                     if test == True:
                         return s, abs(term)
                     elif not (test == False):
-                        # a symbolic Relational class, can't go further
                         return term, S.Zero
                 s += term
                 for k in range(1, m):
@@ -812,17 +762,10 @@ def telescopic_direct(L, R, n, limits):
 
 
 def telescopic(L, R, limits):
-    '''Tries to perform the summation using the telescopic property
-
-    return None if not possible
-    '''
     (i, a, b) = limits
     if L.is_Add or R.is_Add:
         return None
 
-    # We want to solve(L.subs(i, i + m) + R, m)
-    # First we try a simple match since this does things that
-    # solve doesn't do, e.g. solve(f(k+m)-f(k), m) fails
 
     k = Wild("k")
     sol = (-R).match(L.subs(i, i + k))
@@ -830,11 +773,8 @@ def telescopic(L, R, limits):
     if sol and k in sol:
         s = sol[k]
         if not (s.is_Integer and L.subs(i, i + s) == -R):
-            # sometimes match fail(f(x+2).match(-f(x+k))->{k: -2 - 2x}))
             s = None
 
-    # But there are things that match doesn't do that solve
-    # can do, e.g. determine that 1/(x + m) = 1/(1 - x) when m = 1
 
     if s is None:
         m = Dummy('m')
@@ -867,9 +807,6 @@ def eval_sum(f, limits):
         return f.subs(i, a)
     if isinstance(f, Piecewise):
         if not any(i in arg.args[1].free_symbols for arg in f.args):
-            # Piecewise conditions do not depend on the dummy summation variable,
-            # therefore we can fold:     Sum(Piecewise((e, c), ...), limits)
-            #                        --> Piecewise((Sum(e, limits), c), ...)
             newargs = []
             for arg in f.args:
                 newexpr = eval_sum(arg.expr, limits)
@@ -883,18 +820,13 @@ def eval_sum(f, limits):
 
     dif = b - a
     definite = dif.is_Integer
-    # Doing it directly may be faster if there are very few terms.
     if definite and (dif < 100):
         return eval_sum_direct(f, (i, a, b))
     if isinstance(f, Piecewise):
         return None
-    # Try to do it symbolically. Even when the number of terms is known,
-    # this can save time when b-a is big.
-    # We should try to transform to partial fractions
     value = eval_sum_symbolic(f.expand(), (i, a, b))
     if value is not None:
         return value
-    # Do it directly
     if definite:
         return eval_sum_direct(f, (i, a, b))
 
@@ -915,7 +847,6 @@ def eval_sum_symbolic(f, limits):
     if not f.has(i):
         return f*(b - a + 1)
 
-    # Linearity
     if f.is_Mul:
         L, R = f.as_two_terms()
 
@@ -930,7 +861,7 @@ def eval_sum_symbolic(f, limits):
                 return R*sL
 
         try:
-            f = apart(f, i)  # see if it becomes an Add
+            f = apart(f, i)
         except PolynomialError:
             pass
 
@@ -949,7 +880,6 @@ def eval_sum_symbolic(f, limits):
             if not r is S.NaN:
                 return r
 
-    # Polynomial terms with Faulhaber's formula
     n = Wild('n')
     result = f.match(i**n)
 
@@ -970,7 +900,6 @@ def eval_sum_symbolic(f, limits):
 
     if not (a.has(S.Infinity, S.NegativeInfinity) or
             b.has(S.Infinity, S.NegativeInfinity)):
-        # Geometric terms
         c1 = Wild('c1', exclude=[i])
         c2 = Wild('c2', exclude=[i])
         c3 = Wild('c3', exclude=[i])
@@ -995,7 +924,6 @@ def eval_sum_symbolic(f, limits):
 
 
 def _eval_sum_hyper(f, i, a):
-    """ Returns (res, cond). Sums from a to oo. """
     from sympy.functions import hyper
     from sympy.simplify import hyperexpand, hypersimp, fraction, simplify
     from sympy.polys.polytools import Poly, factor
@@ -1038,8 +966,6 @@ def _eval_sum_hyper(f, i, a):
             ab[k] *= m**mul
             params[k] += [n/m]*mul
 
-    # Add "1" to numerator parameters, to account for implicit n! in
-    # hypergeometric series.
     ap = params[0] + [1]
     bq = params[1]
     x = ab[0]/ab[1]
@@ -1054,7 +980,6 @@ def eval_sum_hyper(f, i_a_b):
     i, a, b = i_a_b
 
     if (b - a).is_Integer:
-        # We are never going to do better than doing the sum in the obvious way
         return None
 
     old_sum = Sum(f, (i, a, b))
@@ -1087,7 +1012,6 @@ def eval_sum_hyper(f, i_a_b):
             return None
         return Piecewise((res1 + res2, cond), (old_sum, True))
 
-    # Now b == oo, a != -oo
     res = _eval_sum_hyper(f, i, a)
     if res is not None:
         r, c = res

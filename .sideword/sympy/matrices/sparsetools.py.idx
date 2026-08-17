@@ -1,0 +1,4 @@
+sideword/1  sympy/matrices/sparsetools.py  3 records  ~170 tok
+_doktocsr                                                 doc    12L
+_doktocsr#for:i, r in enumerate(row)/call:IA.extend/arg:[i]*(r - row[i - 1]) trail  1L
+_csrtodok                                                 doc    1L

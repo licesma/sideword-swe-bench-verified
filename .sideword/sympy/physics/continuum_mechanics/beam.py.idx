@@ -1,0 +1,7 @@
+sideword/1  sympy/physics/continuum_mechanics/beam.py  6 records  ~320 tok
+<module>                doc  5L
+Beam.__init__           doc  18L
+Beam.reaction_loads     doc  1L
+Beam.length~1           doc  1L
+Beam.elastic_modulus~1  doc  1L
+Beam.second_moment~1    doc  1L

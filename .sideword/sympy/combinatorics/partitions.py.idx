@@ -1,0 +1,4 @@
+sideword/1  sympy/combinatorics/partitions.py  3 records  ~300 tok
+Partition                           doc   11L
+Partition.__new__#assign:partition  lead  1L
+IntegerPartition                    doc   20L

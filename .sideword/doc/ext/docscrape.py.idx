@@ -1,0 +1,25 @@
+sideword/1  doc/ext/docscrape.py  24 records  ~720 tok
+<module>                                                  doc    3L
+Reader                                                    doc    3L
+Reader.__init__                                           doc    7L
+Reader.__init__#if:isinstance(data, list)/else/assign:self._str/arg:'\n' trail  1L
+Reader._l                                                 trail  1L
+NumpyDocString._is_at_section#assign:l1                   trail  1L
+NumpyDocString._is_at_section#assign:l2/arg:1             trail  1L
+NumpyDocString._read_to_next_section#while:not self._is_at_section() and not self._doc.eof()/if:not self._doc.peek(-1).strip() trail  1L
+NumpyDocString._read_sections#while:not self._doc.eof()/if:name.startswith('..') trail  1L
+NumpyDocString._parse_see_also                            doc    7L
+NumpyDocString._parse_see_also.parse_item_name            doc    1L
+NumpyDocString._parse_index                               doc    5L
+NumpyDocString._parse_summary                             doc    1L
+NumpyDocString._parse_summary#while:True                  lead   1L
+NumpyDocString._parse#if:has_returns and has_yields       lead   1L
+NumpyDocString._str_header                                lead   1L
+dedent_lines                                              doc    1L
+FunctionDoc._role                                         trail  1L
+FunctionDoc.__init__#if:not self['Signature'] and func is not None/try/if:sys.version_info[0] >= 3 lead   1L
+ClassDoc.__init__#if:config.get('show_class_members', True)/for:field, items in [('Methods', self.methods), ('Attributes', self.properties)]/if:not self[field]/for:name in sorted(items)/try/except:AttributeError/pass trail  1L
+inspect_getmembers                                        lead   4L
+inspect_getmembers                                        doc    4L
+inspect_getmembers._is_show_member#if:self.show_inherited_members/return trail  1L
+inspect_getmembers._is_show_member#if:name not in self._cls.__dict__/return trail  1L

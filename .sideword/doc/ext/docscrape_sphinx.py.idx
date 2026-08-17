@@ -1,0 +1,8 @@
+sideword/1  doc/ext/docscrape_sphinx.py  7 records  ~330 tok
+SphinxDocString._str_header                               lead  1L
+SphinxDocString._str_member_list                          doc   5L
+SphinxDocString._str_member_list#if:self[name]/assign:others lead  5L
+SphinxDocString._str_member_list#if:self[name]/for:param, param_type, desc in self[name]/assign:param_obj lead  1L
+SphinxDocString._str_member_list#if:self[name]/for:param, param_type, desc in self[name]/call:others.append lead  4L
+SphinxDocString._str_member_list#if:self[name]/if:others  lead  5L
+SphinxDocString._str_references#if:self['References']/if:sphinx.__version__ >= "0.6" lead  2L

@@ -1,0 +1,7 @@
+sideword/1  sympy/polys/solvers.py  6 records  ~170 tok
+<module>                              doc   1L
+eqs_to_matrix                         doc   1L
+solve_lin_sys                         doc   7L
+solve_lin_sys#assign:matrix           lead  1L
+solve_lin_sys#assign:echelon, pivots  lead  1L
+solve_lin_sys#assign:keys             lead  1L

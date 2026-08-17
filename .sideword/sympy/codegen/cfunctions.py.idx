@@ -1,0 +1,15 @@
+sideword/1  sympy/codegen/cfunctions.py  14 records  ~330 tok
+<module>                        doc    7L
+restrict#arg:'restrict'         trail  1L
+expm1.fdiff                     doc    3L
+log1p.fdiff                     doc    3L
+log1p.eval#if:not arg.is_Float  trail  1L
+exp2.fdiff                      doc    3L
+log2.fdiff                      doc    3L
+fma.fdiff                       doc    3L
+log10.fdiff                     doc    3L
+Sqrt                            trail  1L
+Sqrt.fdiff                      doc    3L
+Cbrt                            trail  1L
+Cbrt.fdiff                      doc    3L
+hypot.fdiff                     doc    3L

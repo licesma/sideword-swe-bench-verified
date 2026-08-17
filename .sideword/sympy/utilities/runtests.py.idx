@@ -1,0 +1,155 @@
+sideword/1  sympy/utilities/runtests.py  154 records  ~7770 tok
+<module>                                                  doc     13L
+<module>#import:doctest~1                                 trail   1L
+SPLIT_DENSITY                                             lead    18L
+future_flags                                              lead    1L
+_indent                                                   doc     6L
+_indent#if:not PY3                                        lead    1L
+_indent#return                                            lead    1L
+_report_failure                                           lead    1L
+_report_failure                                           doc     3L
+convert_to_native_paths                                   doc     5L
+convert_to_native_paths#for:i, rv in enumerate(lst)/if:sys.platform == "win32" lead    1L
+get_sympy_dir                                             doc     4L
+sys_normcase#if:sys_case_insensitive                      trail   1L
+setup_pprint#call:pprint_use_unicode                      lead    1L
+setup_pprint#call:init_printing                           lead    1L
+run_in_subprocess_with_hash_randomization#assign:p        lead~1  2L
+run_in_subprocess_with_hash_randomization#assign:p        lead~2  2L
+run_in_subprocess_with_hash_randomization#assign:commandstring lead    1L
+run_in_subprocess_with_hash_randomization#try/finally/if:hash_seed is None lead    2L
+run_all_tests#try/if:not test(*test_args, **test_kwargs)  lead    1L
+run_all_tests#try/if:not test(*test_args, **test_kwargs)/assign:tests_successful lead    2L
+run_all_tests#try/call:print~1                            lead    1L
+run_all_tests#try/call:print~2                            lead    1L
+run_all_tests#try/import:all/item:run_examples            trail   1L
+run_all_tests#try/if:sys.platform != "win32" and not PY3 and os.path.exists("bin/test") lead    1L
+run_all_tests#try/if:sys.platform != "win32" and not PY3 and os.path.exists("bin/test")/assign:dev_null lead    4L
+run_all_tests#try/if:tests_successful/else/call:sys.exit  lead    1L
+test#assign:print_counter                                 lead    1L
+test#if:subprocess/for:i in range(rerun, -1, -1)          lead    1L
+test#if:subprocess/for:i in range(rerun, -1, -1)/if:not val or i == 0 lead    1L
+test#for:i in range(rerun, -1, -1)                        lead    1L
+_test                                                     doc     9L
+_test#if:isinstance(kw, str)                              lead    1L
+_test#if:ON_TRAVIS and timeout is False/assign:timeout    lead    1L
+_test#import:sympy.external                               lead    1L
+_test#import:warnings                                     lead    1L
+doctest#assign:print_counter                              lead    1L
+doctest#if:subprocess/for:i in range(rerun, -1, -1)       lead    1L
+doctest#if:subprocess/for:i in range(rerun, -1, -1)/if:not val or i == 0 lead    1L
+doctest#for:i in range(rerun, -1, -1)                     lead    1L
+_doctest                                                  doc     9L
+_doctest#call:blacklist.extend~1/arg:[ "doc/src/modules/plotting.rst", "sympy/physics/gaussopt.py", "sympy/galgebra.py", "sympy/matrices/densearith.py", "sympy/matrices/densesolve.py", "sympy/matrices/densetools.py", "sympy/physics/unitsystems.py", ]/item:"doc/src/modules/plotting.rst" trail   1L
+_doctest#call:blacklist.extend~1/arg:[ "doc/src/modules/plotting.rst", "sympy/physics/gaussopt.py", "sympy/galgebra.py", "sympy/matrices/densearith.py", "sympy/matrices/densesolve.py", "sympy/matrices/densetools.py", "sympy/physics/unitsystems.py", ]/item:"sympy/physics/gaussopt.py" trail   1L
+_doctest#call:blacklist.extend~1/arg:[ "doc/src/modules/plotting.rst", "sympy/physics/gaussopt.py", "sympy/galgebra.py", "sympy/matrices/densearith.py", "sympy/matrices/densesolve.py", "sympy/matrices/densetools.py", "sympy/physics/unitsystems.py", ]/item:"sympy/galgebra.py" trail   1L
+_doctest#call:blacklist.extend~1/arg:[ "doc/src/modules/plotting.rst", "sympy/physics/gaussopt.py", "sympy/galgebra.py", "sympy/matrices/densearith.py", "sympy/matrices/densesolve.py", "sympy/matrices/densetools.py", "sympy/physics/unitsystems.py", ]/item:"sympy/matrices/densearith.py" trail   1L
+_doctest#call:blacklist.extend~1/arg:[ "doc/src/modules/plotting.rst", "sympy/physics/gaussopt.py", "sympy/galgebra.py", "sympy/matrices/densearith.py", "sympy/matrices/densesolve.py", "sympy/matrices/densetools.py", "sympy/physics/unitsystems.py", ]/item:"sympy/matrices/densesolve.py" trail   1L
+_doctest#call:blacklist.extend~1/arg:[ "doc/src/modules/plotting.rst", "sympy/physics/gaussopt.py", "sympy/galgebra.py", "sympy/matrices/densearith.py", "sympy/matrices/densesolve.py", "sympy/matrices/densetools.py", "sympy/physics/unitsystems.py", ]/item:"sympy/matrices/densetools.py" trail   1L
+_doctest#call:blacklist.extend~1/arg:[ "doc/src/modules/plotting.rst", "sympy/physics/gaussopt.py", "sympy/galgebra.py", "sympy/matrices/densearith.py", "sympy/matrices/densesolve.py", "sympy/matrices/densetools.py", "sympy/physics/unitsystems.py", ]/item:"sympy/physics/unitsystems.py" trail   1L
+_doctest#if:import_module('numpy') is None/else/if:import_module('matplotlib') is None/else/import:matplotlib lead    1L
+_doctest#if:import_module('numpy') is None/else/if:import_module('matplotlib') is None/else/import:sympy.plotting.plot lead    1L
+_doctest#call:blacklist.extend~2                          lead    1L
+_doctest#call:blacklist.extend~3                          lead    1L
+_doctest#import:sympy.external                            lead    1L
+_doctest#import:warnings                                  lead    1L
+_doctest#if:len(paths) == 0~1/else/assign:paths           lead    2L
+_doctest#if:t._testfiles                                  lead    1L
+_doctest#assign:test_files~2                              lead    8L
+_doctest#if:len(paths) == 0~2/else/assign:matched         lead    4L
+_doctest#for:rst_file in matched/try/finally/assign:sys.displayhook lead    2L
+_doctest#for:rst_file in matched/if:tested/assign:file_id lead    1L
+_doctest#for:rst_file in matched/if:tested/call:print~1/arg:file_id post    1L
+_doctest#for:rst_file in matched/if:tested/assign:wid     trail   1L
+_doctest#if:not first_report and failed                   lead    3L
+split_list#assign:tot                                     lead    1L
+split_list.density_inv                                    doc     2L
+split_list.density_inv#assign:cumm                        lead    2L
+sympytestfile                                             doc     76L
+sympytestfile#if:not PY3                                  lead    1L
+sympytestfile#if:name is None                             lead    1L
+sympytestfile#if:globs is None                            lead    1L
+sympytestfile#assign:test                                 lead    1L
+SymPyTests.__init__#if:fast_threshold                     lead    5L
+SymPyTests.test                                           doc     5L
+SymPyTests.test_file#try/if:not disabled/assign:funcs~1   lead    3L
+SymPyTests.test_file#try/if:not disabled/for:f in gl/if:f.startswith("test_") and (inspect.isfunction(gl[f]) or inspect.ismethod(gl[f]))/while:hasattr(func, '__wrapped__') lead    1L
+SymPyTests.test_file#try/if:not disabled/call:funcs.sort  lead    1L
+SymPyTests.test_file#try/if:not disabled/while:i < len(funcs)/if:inspect.isgeneratorfunction(funcs[i])/assign:f lead    2L
+SymPyTests.test_file#try/if:not disabled/assign:funcs~2   lead    1L
+SymPyTests.test_file#for:f in funcs/try/except:Exception/if:timeout/call:signal.alarm/arg:0 trail   1L
+SymPyTests._timeout#call:signal.alarm~1/arg:timeout       trail   1L
+SymPyTests._timeout#call:signal.alarm~2/arg:0             trail   1L
+SymPyTests.matches                                        doc     5L
+SymPyTests.get_test_files                                 doc     4L
+SymPyDocTests.test                                        doc     3L
+SymPyDocTests.test_file#if:rel_name.startswith("examples")/call:sys.path.insert lead    2L
+SymPyDocTests.test_file#if:rel_name.startswith("examples")/assign:module trail   1L
+SymPyDocTests.test_file#call:tests.sort                   lead    5L
+SymPyDocTests.test_file#for:test in tests/if:'_doctest_depends_on' in test.globs lead    1L
+SymPyDocTests.test_file#for:test in tests/if:'_doctest_depends_on' in test.globs/if:has_dependencies is not True/call:self._reporter.test_skip lead    1L
+SymPyDocTests.test_file#for:test in tests/if:not self._normal lead    6L
+SymPyDocTests.test_file#for:test in tests/if:not self._normal/assign:test.globs post    3L
+SymPyDocTests.get_test_files                              doc     6L
+SymPyDocTests.get_test_files.importable                   doc     10L
+SymPyDocTests.get_test_files#if:init_only/assign:g        lead    1L
+SymPyDocTests._process_dependencies                       doc     4L
+SymPyDocTests._process_dependencies#if:executables is not None lead    1L
+SymPyDocTests._process_dependencies#if:moduledeps is not None/for:extmod in moduledeps/if:extmod == 'matplotlib'/else/assign:mod lead    1L
+SymPyDocTests._process_dependencies#if:viewers is not None/for:viewer in viewers/call:os.chmod lead    1L
+SymPyDocTests._process_dependencies#if:pyglet/import:pyglet lead    2L
+SymPyDocTestFinder                                        doc     13L
+SymPyDocTestFinder._find                                  doc     4L
+SymPyDocTestFinder._find#if:id(obj) in seen               lead    1L
+SymPyDocTestFinder._find#if:inspect.isclass(obj)~1        lead    2L
+SymPyDocTestFinder._find#assign:test                      lead    1L
+SymPyDocTestFinder._find#if:inspect.ismodule(obj)         lead    1L
+SymPyDocTestFinder._find#if:inspect.ismodule(obj)/for:rawname, val in obj.__dict__.items()/if:inspect.isfunction(val) or inspect.isclass(val) lead    1L
+SymPyDocTestFinder._find#if:inspect.ismodule(obj)/for:rawname, val in obj.__dict__.items()/if:inspect.isfunction(val) or inspect.isclass(val)/if:val.__module__ != module.__name__ lead    2L
+SymPyDocTestFinder._find#if:inspect.ismodule(obj)/for:valname, val in getattr(obj, '__test__', {}).items() lead    1L
+SymPyDocTestFinder._find#if:inspect.isclass(obj)~2        lead    1L
+SymPyDocTestFinder._find#if:inspect.isclass(obj)~2/for:valname, val in obj.__dict__.items()/if:isinstance(val, staticmethod) lead    1L
+SymPyDocTestFinder._find#if:inspect.isclass(obj)~2/for:valname, val in obj.__dict__.items()/if:inspect.isfunction(val) or inspect.isclass(val) or isinstance(val, property) lead    1L
+SymPyDocTestFinder._find#if:inspect.isclass(obj)~2/for:valname, val in obj.__dict__.items()/if:inspect.isfunction(val) or inspect.isclass(val) or isinstance(val, property)/if:isinstance(val, property) lead    2L
+SymPyDocTestFinder._get_test                              doc     4L
+SymPyDocTestFinder._get_test#if:isinstance(obj, string_types) lead    2L
+SymPyDocTestFinder._get_test#if:isinstance(obj, string_types)/assign:docstring lead    4L
+SymPyDocTestFinder._get_test#if:isinstance(obj, string_types)/assign:lineno lead    2L
+SymPyDocTestFinder._get_test#if:self._exclude_empty and not docstring lead    1L
+SymPyDocTestFinder._get_test#if:isinstance(obj, property) lead    2L
+SymPyDocTestFinder._get_test#if:lineno is None~1          lead    1L
+SymPyDocTestFinder._get_test#if:lineno is None~1/if:hasattr(obj, 'func_closure') and obj.func_closure is not None lead    2L
+SymPyDocTestFinder._get_test#if:module is None            lead    1L
+SymPyDocTestRunner                                        doc     11L
+SymPyDocTestRunner.run                                    doc     19L
+SymPyDocTestRunner.run#assign:save_set_trace              lead    5L
+SymPyDocTestRunner.save_linecache_getlines                lead    2L
+<module>#assign:SymPyDocTestRunner._SymPyDocTestRunner__patched_linecache_getlines lead    1L
+SymPyOutputChecker                                        doc     5L
+SymPyOutputChecker.__init__#param:self                    post    2L
+SymPyOutputChecker.__init__#assign:want_floats            lead    1L
+SymPyOutputChecker.check_output                           doc     9L
+SymPyOutputChecker.check_output#if:got == want            lead    2L
+SymPyOutputChecker.check_output#assign:matches~1          lead    3L
+SymPyOutputChecker.check_output#assign:numbers_got        trail   1L
+SymPyOutputChecker.check_output#assign:numbers_want       trail   1L
+SymPyOutputChecker.check_output#if:not (optionflags & pdoctest.DONT_ACCEPT_BLANKLINE) lead    2L
+SymPyOutputChecker.check_output#if:not (optionflags & pdoctest.DONT_ACCEPT_BLANKLINE)/assign:want lead    1L
+SymPyOutputChecker.check_output#if:not (optionflags & pdoctest.DONT_ACCEPT_BLANKLINE)/assign:got lead    2L
+SymPyOutputChecker.check_output#if:optionflags & pdoctest.NORMALIZE_WHITESPACE lead    3L
+SymPyOutputChecker.check_output#if:optionflags & pdoctest.ELLIPSIS lead    2L
+SymPyOutputChecker.check_output#return                    lead    1L
+Reporter                                                  doc     3L
+PyTestReporter                                            doc     3L
+PyTestReporter.slow_test_functions                        lead    1L
+PyTestReporter._write_pos                                 lead    2L
+PyTestReporter.terminal_width.findout_terminal_width#returns post    4L
+PyTestReporter.terminal_width.findout_terminal_width#if:hasattr(sys.stdout, 'isatty') and not sys.stdout.isatty()/return trail   1L
+PyTestReporter.terminal_width.findout_terminal_width#try/except:(OSError, IOError)/pass post    5L
+PyTestReporter.write                                      doc     15L
+PyTestReporter.write#if:align == "right"/if:self._write_pos + len(text) > width/call:self.write lead    1L
+PyTestReporter.write#if:not self._force_colors and hasattr(sys.stdout, 'isatty') and not sys.stdout.isatty()/assign:color lead    4L
+PyTestReporter.write#if:not self._force_colors and hasattr(sys.stdout, 'isatty') and not sys.stdout.isatty()/elif:sys.platform == "win32"/assign:color lead    1L
+PyTestReporter.write#if:PY3 and IS_WINDOWS                lead    1L
+PyTestReporter.write_exception#assign:t~2                 lead    1L
+PyTestReporter.doctest_fail#assign:error_msg              lead    1L

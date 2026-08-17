@@ -1,0 +1,17 @@
+sideword/1  sympy/plotting/pygletplot/plot.py  16 records  ~480 tok
+<module>#try                                              lead   1L
+PygletPlot.show                                           lead   1L
+PygletPlot.show                                           doc    4L
+PygletPlot.close                                          doc    3L
+PygletPlot.saveimage                                      doc    10L
+PygletPlot.clear                                          lead   1L
+PygletPlot.clear                                          doc    3L
+PygletPlot.__getitem__                                    doc    4L
+PygletPlot.__setitem__                                    doc    4L
+PygletPlot.__setitem__#if:isinstance(args, PlotObject)/else/if:len(args) == 0/return trail  1L
+PygletPlot.__delitem__                                    doc    4L
+PygletPlot.firstavailableindex                            doc    3L
+PygletPlot.append                                         doc    4L
+PygletPlot.__len__                                        doc    3L
+PygletPlot.__iter__                                       doc    3L
+PygletPlot.__str__                                        doc    4L

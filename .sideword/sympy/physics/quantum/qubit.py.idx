@@ -1,0 +1,56 @@
+sideword/1  sympy/physics/quantum/qubit.py  55 records  ~2520 tok
+<module>                                                  doc    7L
+QubitState                                                lead   3L
+QubitState                                                doc    1L
+QubitState._eval_args#decorator:classmethod               lead   3L
+QubitState._eval_args#if:len(args) == 1 and isinstance(args[0], QubitState) lead   2L
+QubitState._eval_args#if:len(args) == 1 and isinstance(args[0], string_types) lead   1L
+QubitState._eval_args#for:element in args                 lead   1L
+QubitState.dimension#decorator:property                   lead   3L
+QubitState.dimension                                      doc    1L
+QubitState.qubit_values                                   doc    1L
+QubitState.__len__                                        lead   3L
+QubitState.flip                                           lead   3L
+QubitState.flip                                           doc    1L
+Qubit._represent_ZGate                                    doc    2L
+Qubit._eval_trace#assign:sorted_idx                       lead   2L
+Qubit._eval_trace#assign:new_mat                          lead   1L
+Qubit._eval_trace#for:i in range(len(sorted_idx) - 1, -1, -1)/assign:new_mat lead   1L
+Qubit._eval_trace#if:len(sorted_idx) == self.nqubits/return lead   1L
+Qubit._reduced_density                                    doc    4L
+Qubit._reduced_density#assign:new_size                    lead   1L
+QubitBra                                                  doc    17L
+IntQubitState                                             doc    1L
+IntQubitState._eval_args#if:len(args) == 1 and isinstance(args[0], QubitState) lead   1L
+IntQubitState._eval_args#if:len(args) == 1 and args[0] > 1 lead   2L
+IntQubitState._eval_args#if:len(args) == 1 and args[0] > 1/assign:rvalues lead   1L
+IntQubitState._eval_args#if:len(args) == 1 and args[0] > 1/elif:len(args) == 2 and args[1] > 1 lead   2L
+IntQubitState.as_int                                      doc    1L
+IntQubitBra                                               doc    1L
+matrix_to_qubit                                           lead   3L
+matrix_to_qubit#assign:format                             lead   1L
+matrix_to_qubit#if:matrix.shape[0] == 1                   lead   2L
+matrix_to_qubit#assign:result                             lead   2L
+matrix_to_qubit#for:i in range(mlistlen)/if:element != 0.0/assign:qubit_array lead   2L
+matrix_to_qubit#if:isinstance(result, (Mul, Add, Pow))    lead   1L
+matrix_to_density                                         doc    5L
+qubit_to_matrix                                           doc    5L
+measure_all                                               lead   3L
+measure_all#if:format == 'sympy'/assign:size/arg:m.shape  trail  1L
+measure_partial#if:format == 'sympy'/assign:output        lead   1L
+measure_partial#if:format == 'sympy'/for:outcome in possible_outcomes/assign:prob_of_outcome~1 lead   2L
+measure_partial#if:format == 'sympy'/for:outcome in possible_outcomes/if:prob_of_outcome != 0 lead   2L
+measure_partial_oneshot                                   doc    25L
+measure_partial_oneshot#if:format == 'sympy'/assign:random_number lead   1L
+measure_partial_oneshot#if:format == 'sympy'/for:outcome in possible_outcomes/assign:total_prob lead   2L
+_get_possible_outcomes                                    doc    16L
+_get_possible_outcomes#assign:size                        lead   1L
+_get_possible_outcomes#assign:size/arg:m.shape            trail  1L
+_get_possible_outcomes#assign:nqubits/arg:math.log(size, 2) + .1 trail  1L
+_get_possible_outcomes#assign:output_matrices             lead   5L
+_get_possible_outcomes#assign:bit_masks                   lead   3L
+_get_possible_outcomes#for:i in range(2**nqubits)         lead   1L
+_get_possible_outcomes#for:i in range(2**nqubits)/assign:trueness trail  1L
+_get_possible_outcomes#for:i in range(2**nqubits)/for:j in range(len(bit_masks)) lead   1L
+_get_possible_outcomes#for:i in range(2**nqubits)/assign:output_matrices[trueness][i] lead   1L
+measure_all_oneshot                                       doc    23L

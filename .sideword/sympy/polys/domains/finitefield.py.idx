@@ -1,0 +1,15 @@
+sideword/1  sympy/polys/domains/finitefield.py  14 records  ~270 tok
+<module>                    doc  1L
+FiniteField                 doc  1L
+FiniteField.__eq__          doc  1L
+FiniteField.characteristic  doc  1L
+FiniteField.get_field       doc  1L
+FiniteField.to_sympy        doc  1L
+FiniteField.from_sympy      doc  1L
+FiniteField.from_FF_python  doc  1L
+FiniteField.from_ZZ_python  doc  1L
+FiniteField.from_QQ_python  doc  1L
+FiniteField.from_FF_gmpy    doc  1L
+FiniteField.from_ZZ_gmpy    doc  1L
+FiniteField.from_QQ_gmpy    doc  1L
+FiniteField.from_RealField  doc  1L

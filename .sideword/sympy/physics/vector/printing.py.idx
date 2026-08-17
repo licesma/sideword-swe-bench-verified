@@ -1,0 +1,21 @@
+sideword/1  sympy/physics/vector/printing.py  20 records  ~810 tok
+VectorStrPrinter                                          doc     1L
+VectorStrReprPrinter                                      doc     1L
+VectorLatexPrinter                                        doc     1L
+VectorLatexPrinter._print_Function#if:hasattr(self, '_print_' + func)/else/assign:inv_trig_style lead    2L
+VectorLatexPrinter._print_Function#if:hasattr(self, '_print_' + func)/else/assign:inv_trig_power_case lead    1L
+VectorLatexPrinter._print_Function#if:hasattr(self, '_print_' + func)/else/assign:can_fold_brackets lead    1L
+VectorLatexPrinter._print_Function#if:hasattr(self, '_print_' + func)/else/if:func in inv_trig_table lead    1L
+VectorLatexPrinter._print_Function#if:hasattr(self, '_print_' + func)/else/if:func in inv_trig_table/if:inv_trig_style == "abbreviated"/elif:inv_trig_style == "power"/if:exp is not None lead    1L
+VectorLatexPrinter._print_Derivative#assign:der_expr      lead    1L
+VectorLatexPrinter._print_Derivative#import:sympy.core.function lead    1L
+VectorLatexPrinter._print_Derivative#assign:dots          lead    1L
+VectorPrettyPrinter                                       doc     1L
+VectorPrettyPrinter._print_Derivative#assign:t            lead    1L
+VectorPrettyPrinter._print_Derivative#if:len(pform.picture) > 1 lead    2L
+VectorPrettyPrinter._print_Function#assign:func           lead    1L
+VectorPrettyPrinter._print_Function#if:not (isinstance(func, UndefinedFunction) and (args == (t,))) lead    3L
+vsstrrepr                                                 doc     12L
+vpprint                                                   doc     17L
+vpprint#assign:use_unicode                                lead~1  1L
+vpprint#assign:use_unicode                                lead~2  1L

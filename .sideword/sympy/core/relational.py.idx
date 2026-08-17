@@ -1,0 +1,40 @@
+sideword/1  sympy/core/relational.py  39 records  ~1410 tok
+_canonical                                                lead   2L
+_canonical#try                                            lead   1L
+Relational.__new__                                        lead   2L
+Relational.__new__#if:cls is not Relational               lead   1L
+Relational.__new__#try                                    lead   2L
+Relational.__new__#try/if:isinstance(rv, (Eq, Ne))        lead   3L
+Relational.__new__#try/if:isinstance(rv, (Eq, Ne))/elif:isinstance(rv, Relational) trail  1L
+Relational.__new__#try/return                             lead   1L
+Relational.lhs                                            doc    1L
+Relational.rhs                                            doc    1L
+Relational.equals                                         doc    4L
+Relational._eval_simplify#if:r.is_Relational/assign:v     lead   2L
+Relational._eval_simplify#if:r.is_Relational/if:dif.is_comparable/elif:dif.equals(0) trail  1L
+Relational._eval_as_set#import:sympy.solvers.inequalities lead   1L
+Relational.binary_symbols#return                          lead   1L
+Equality.__new__#if:evaluate/if:hasattr(lhs, '_eval_Eq')  lead   1L
+Equality.__new__#if:evaluate/if:lhs == rhs                lead   1L
+Equality.__new__#if:evaluate/if:lhs == rhs/return         trail  1L
+Equality.__new__#if:evaluate/if:lhs == rhs/elif:all(isinstance(i, BooleanAtom) for i in (rhs, lhs))/return trail  1L
+Equality.__new__#if:evaluate/if:lhs == rhs/elif:not (lhs.is_Symbol or rhs.is_Symbol) and ( isinstance(lhs, Boolean) != isinstance(rhs, Boolean))/return trail  1L
+Equality.__new__#if:evaluate/assign:fin                   lead   1L
+Equality.__new__#if:evaluate/if:None not in fin/if:L is False/if:lhs == -rhs trail  1L
+Equality.__new__#if:evaluate/if:all(isinstance(i, Expr) for i in (lhs, rhs))/assign:dif lead   1L
+Equality.__new__#if:evaluate/if:all(isinstance(i, Expr) for i in (lhs, rhs))/if:z is not None/if:z is False and dif.is_commutative trail  1L
+Equality.__new__#if:evaluate/if:all(isinstance(i, Expr) for i in (lhs, rhs))/assign:n2 lead   1L
+Equality.__new__#if:evaluate/if:all(isinstance(i, Expr) for i in (lhs, rhs))/assign:n, d lead   1L
+Equality.__new__#if:evaluate/if:all(isinstance(i, Expr) for i in (lhs, rhs))/if:n.is_zero/elif:n.is_finite/if:d.is_infinite/elif:n.is_zero is False/if:rv is None/assign:l, r lead   2L
+Equality.__new__#if:evaluate/if:all(isinstance(i, Expr) for i in (lhs, rhs))/if:n.is_zero/elif:any(a.is_infinite for a in Add.make_args(n)) trail  1L
+_Inequality                                               doc    6L
+_Inequality.__new__#if:evaluate/assign:r                  lead   8L
+_Inequality.__new__#if:evaluate/if:r is not None          post   3L
+_Inequality.__new__#return                                lead   1L
+_Greater                                                  doc    6L
+_Less                                                     doc    6L
+GreaterThan._eval_relation#return                         lead   1L
+LessThan._eval_relation#return                            lead   1L
+StrictGreaterThan._eval_relation#return                   lead   1L
+StrictLessThan._eval_relation#return                      lead   1L
+<module>#assign:Relational.ValidRelationOperator          lead   3L

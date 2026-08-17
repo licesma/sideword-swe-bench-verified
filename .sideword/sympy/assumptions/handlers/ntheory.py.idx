@@ -1,0 +1,13 @@
+sideword/1  sympy/assumptions/handlers/ntheory.py  12 records  ~420 tok
+<module>                                                  doc   3L
+AskPrimeHandler                                           doc   6L
+AskPrimeHandler._number#try                               lead  1L
+AskPrimeHandler.Basic#if:expr.is_number                   lead  3L
+AskPrimeHandler.Pow                                       doc   3L
+AskCompositeHandler.Basic#if:_positive/if:_integer/if:expr.equals(1) lead  2L
+AskEvenHandler._number#try                                lead  1L
+AskEvenHandler.Mul                                        doc   9L
+AskEvenHandler.Mul#for:arg in expr.args/if:ask(Q.integer(arg), assumptions) lead  1L
+AskEvenHandler.Mul#for:arg in expr.args/if:ask(Q.integer(arg), assumptions)/elif:ask(Q.irrational(arg), assumptions)/if:irrational lead  2L
+AskEvenHandler.Add                                        doc   6L
+AskOddHandler                                             doc   4L

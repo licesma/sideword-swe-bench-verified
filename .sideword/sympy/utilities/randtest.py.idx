@@ -1,0 +1,5 @@
+sideword/1  sympy/utilities/randtest.py  4 records  ~110 tok
+<module>                                                  doc    1L
+random_complex_number                                     doc    6L
+_randrange#if:seed is None/elif:is_sequence(seed)/assign:seed/arg:seed trail  1L
+_randint#if:seed is None/elif:is_sequence(seed)/assign:seed/arg:seed trail  1L

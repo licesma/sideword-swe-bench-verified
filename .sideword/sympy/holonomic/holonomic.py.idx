@@ -1,0 +1,146 @@
+sideword/1  sympy/holonomic/holonomic.py  145 records  ~4820 tok
+<module>                                                  doc    4L
+DifferentialOperatorAlgebra.base                          lead   1L
+DifferentialOperatorAlgebra.derivative_operator           lead   1L
+DifferentialOperator.__init__                             doc    9L
+DifferentialOperator.parent                               lead   2L
+DifferentialOperator.__init__#for:i, j in enumerate(list_of_poly) lead   4L
+DifferentialOperator.order                                lead   1L
+DifferentialOperator.__mul__                              doc    5L
+DifferentialOperator.__mul__._mul_dmp_diffop              lead   1L
+DifferentialOperator.__mul__._mul_Dxi_b                   lead   1L
+DifferentialOperator.__mul__#for:i in range(1, len(listofself))/assign:listofother lead   1L
+DifferentialOperator.__mul__#for:i in range(1, len(listofself))/assign:sol lead   1L
+DifferentialOperator.__pow__#if:self.listofpoly == self.parent.derivative_operator.listofpoly lead   1L
+DifferentialOperator.__pow__#if:self.listofpoly == self.parent.derivative_operator.listofpoly/else lead   1L
+DifferentialOperator.is_singular                          doc    3L
+HolonomicFunction.__init__                                doc    19L
+HolonomicFunction.y0                                      lead   1L
+HolonomicFunction.x0                                      lead   1L
+HolonomicFunction.annihilator                             lead   1L
+HolonomicFunction.unify                                   doc    4L
+HolonomicFunction.is_singularics                          doc    9L
+HolonomicFunction._have_init_cond                         doc    3L
+HolonomicFunction._singularics_to_ord                     doc    3L
+HolonomicFunction.__add__#if:self.annihilator.parent.base != other.annihilator.parent.base lead   1L
+HolonomicFunction.__add__#for:i in range(dim - deg1)      lead   1L
+HolonomicFunction.__add__#assign:r~1                      lead   1L
+HolonomicFunction.__add__#assign:solcomp                  lead   1L
+HolonomicFunction.__add__#while:sol.is_zero               lead   2L
+HolonomicFunction.__add__#assign:sol~2                    lead   3L
+HolonomicFunction.__add__#assign:sol~3                    lead   1L
+HolonomicFunction.__add__#if:self.is_singularics() == False and other.is_singularics() == False lead   1L
+HolonomicFunction.__add__#if:self.is_singularics() == False and other.is_singularics() == False/if:self.x0 == other.x0 lead   1L
+HolonomicFunction.__add__#if:self.is_singularics() == False and other.is_singularics() == False/if:self.x0 == other.x0/assign:y1 lead   2L
+HolonomicFunction.__add__#if:self.is_singularics() == False and other.is_singularics() == False/if:self.x0 == other.x0/else/assign:selfat0 lead   1L
+HolonomicFunction.__add__#assign:y1                       lead   1L
+HolonomicFunction.__add__#if:self.is_singularics() == False and other.is_singularics() == True/assign:_y0 lead   1L
+HolonomicFunction.__add__#assign:y0                       lead   2L
+HolonomicFunction.__add__#for:i in y1/if:i in y2          lead   2L
+HolonomicFunction.integrate#assign:D                      lead   1L
+HolonomicFunction.integrate#if:self.is_singularics() == True lead   1L
+HolonomicFunction.integrate#if:self.is_singularics() == True/assign:y0 lead   2L
+HolonomicFunction.integrate#if:self.is_singularics() == True/for:i in self.y0/for:j in range(len(c))/if:c[j] == 0/elif:i + j + 1 == 0 lead   2L
+HolonomicFunction.integrate#if:not self._have_init_cond() lead   1L
+HolonomicFunction.integrate#if:hasattr(limits, "__iter__") lead   3L
+HolonomicFunction.integrate#if:x0 != a                    lead   1L
+HolonomicFunction.integrate#if:b == self.x                lead   1L
+HolonomicFunction.integrate#if:b == self.x/elif:S(b).is_Number lead   1L
+HolonomicFunction.diff#if:ann.listofpoly[0] == ann.parent.base.zero and ann.order == 1 lead   1L
+HolonomicFunction.diff#if:ann.listofpoly[0] == ann.parent.base.zero and ann.order == 1/elif:ann.listofpoly[0] == ann.parent.base.zero lead   2L
+HolonomicFunction.diff#if:ann.listofpoly[0] == ann.parent.base.zero and ann.order == 1/elif:ann.listofpoly[0] == ann.parent.base.zero/if:self._have_init_cond()/if:self.is_singularics() == False lead   1L
+HolonomicFunction.diff#if:ann.listofpoly[0] == ann.parent.base.zero and ann.order == 1/elif:ann.listofpoly[0] == ann.parent.base.zero/if:self._have_init_cond()/return lead   1L
+HolonomicFunction.diff#assign:R                           lead   1L
+HolonomicFunction.diff#assign:rhs                         lead   1L
+HolonomicFunction.diff#assign:sol~1                       lead   1L
+HolonomicFunction.diff#assign:sol~2                       lead   1L
+HolonomicFunction.__mul__#assign:self_red                 lead   1L
+HolonomicFunction.__mul__#assign:coeff_mul                lead   1L
+HolonomicFunction.__mul__#assign:lin_sys                  lead   1L
+HolonomicFunction.__mul__#while:sol[0].is_zero            lead   1L
+HolonomicFunction.__mul__#while:sol[0].is_zero/for:i in range(a - 1, -1, -1) lead   1L
+HolonomicFunction.__mul__#while:sol[0].is_zero/for:i in range(a + 1) lead   1L
+HolonomicFunction.__mul__#while:sol[0].is_zero/for:j in range(b) lead   1L
+HolonomicFunction.__mul__#if:self.is_singularics() == False and other.is_singularics() == False/if:self.x0 == other.x0 lead   1L
+HolonomicFunction.__mul__#if:self.is_singularics() == False and other.is_singularics() == False/if:self.x0 == other.x0/assign:y0_self lead   1L
+HolonomicFunction.__mul__#if:self.is_singularics() == False and other.is_singularics() == False/if:self.x0 == other.x0/assign:y0 lead   1L
+HolonomicFunction.__mul__#if:self.is_singularics() == False and other.is_singularics() == False/if:self.x0 == other.x0/for:i in range(1, min(len(y0_self), len(y0_other))) lead   1L
+HolonomicFunction.__mul__#if:self.is_singularics() == False and other.is_singularics() == False/if:self.x0 == other.x0/else lead   1L
+HolonomicFunction.__mul__#assign:y1                       lead   1L
+HolonomicFunction.__mul__#for:i in y1                     lead   1L
+HolonomicFunction.degree                                  doc    3L
+HolonomicFunction.composition#assign:coeffs               trail  1L
+HolonomicFunction.composition#while:sol.is_zero/call:system.append lead   1L
+HolonomicFunction.composition#if:args                     lead   1L
+HolonomicFunction.to_sequence#if:self.annihilator.is_singular(self.x0) lead   1L
+HolonomicFunction.to_sequence#for:i, j in enumerate(self.annihilator.listofpoly) lead   4L
+HolonomicFunction.to_sequence#assign:smallest_n           lead   2L
+HolonomicFunction.to_sequence#for:j in range(lower, upper + 1) lead   1L
+HolonomicFunction.to_sequence#assign:sol~2                lead   1L
+HolonomicFunction.to_sequence#assign:order~1              lead   1L
+HolonomicFunction.to_sequence#for:i, j in enumerate(y0)   lead   1L
+HolonomicFunction.to_sequence#if:len(u0) < order          lead   4L
+HolonomicFunction.to_sequence#if:len(u0) < order/assign:soleqs lead   1L
+HolonomicFunction._frobenius#assign:indicialroots         lead   1L
+HolonomicFunction._frobenius#call:compl.sort~1            lead   1L
+HolonomicFunction._frobenius#assign:grp                   lead   1L
+HolonomicFunction._frobenius#assign:independent           lead   2L
+HolonomicFunction._frobenius#if:self.is_singularics() == True lead   2L
+HolonomicFunction._frobenius#for:p in rootstoconsider/assign:sol~2 lead   1L
+HolonomicFunction._frobenius#for:p in rootstoconsider/assign:order~1 lead   1L
+HolonomicFunction._frobenius#for:p in rootstoconsider/if:self.is_singularics() == True/elif:self.is_singularics() == False and p >= 0 and int(p) == p and len(rootstoconsider) == 1/if:len(y0) > int(p) lead   1L
+HolonomicFunction._frobenius#for:p in rootstoconsider/if:len(u0) < order/assign:soleqs lead   1L
+HolonomicFunction.series#if:l + 1 >= n/else/for:i in range(l + 1 - k, n - k) lead   1L
+HolonomicFunction._indicial                               doc    3L
+HolonomicFunction.evalf#if:not hasattr(points, "__iter__") lead   1L
+HolonomicFunction.change_x                                doc    4L
+HolonomicFunction.shift_x                                 doc    3L
+HolonomicFunction.to_hyper#assign:m                       lead   1L
+HolonomicFunction.to_hyper#if:m == 0                      lead   1L
+HolonomicFunction.to_hyper#assign:is_hyper                lead   1L
+HolonomicFunction.to_hyper#if:isinstance(a.rep[0], (PolyElement, FracElement)) lead   1L
+HolonomicFunction.to_hyper#if:as_list~1                   lead   6L
+HolonomicFunction.to_hyper#for:i in range(smallest_n + m)/if:i < smallest_n lead   4L
+HolonomicFunction.to_hyper#for:i in range(smallest_n + m)/if:S(u0[i]) == 0 lead   3L
+HolonomicFunction.to_hyper#for:i in range(smallest_n + m)/for:k in ordered(arg1.keys()) lead   1L
+HolonomicFunction.to_hyper#for:i in range(smallest_n + m)/if:1 in bq lead   1L
+HolonomicFunction.to_meijerg#assign:rep                   lead   1L
+from_hyper#assign:r1                                      lead   1L
+from_hyper._find_conditions#for:i in range(order)/if:(val.is_finite is not None and not val.is_finite) or isinstance(val, NaN) lead   1L
+from_hyper#if:not isinstance(simp, hyper)                 lead   1L
+from_hyper#if:not isinstance(simp, hyper)/while:not y0/assign:x0 lead   3L
+from_hyper#if:isinstance(simp, hyper)/assign:y0           lead   1L
+from_meijerg#assign:mnp                                   lead   2L
+from_meijerg#if:not isinstance(simp, meijerg)             lead   1L
+expr_to_holonomic#assign:solpoly                          lead   1L
+expr_to_holonomic#global:_lookup_table                    lead   1L
+expr_to_holonomic#if:func.is_Function                     lead   1L
+expr_to_holonomic#assign:args                             lead   1L
+_normalize                                                lead   1L
+_normalize                                                doc    3L
+_normalize#for:i, j in enumerate(list_of)                 lead   2L
+_normalize#for:i, j in enumerate(list_of)/call:num.append lead   1L
+_normalize#for:i, j in enumerate(list_of)/call:denom.append lead   1L
+_normalize#for:i in denom                                 lead   1L
+_normalize#for:i, j in enumerate(list_of_coeff)~1         lead   1L
+_normalize#for:i in num                                   lead   1L
+_normalize#for:i, j in enumerate(list_of_coeff)~2         lead   1L
+_derivate_diff_eq                                         doc    7L
+_hyper_to_meijerg                                         doc    3L
+_hyper_to_meijerg#assign:an                               lead   1L
+_add_lists                                                doc    3L
+_extend_y0                                                doc    4L
+DMFdiff#if:not isinstance(frac, DMF)                      lead   1L
+DMFsubs#if:not isinstance(frac, DMF)                      lead   1L
+_convert_poly_rat_alg                                     doc    3L
+_convert_poly_rat_alg#if:not func.has(x)                  lead   1L
+_convert_poly_rat_alg#if:ispoly/assign:sol~1              lead   1L
+_convert_poly_rat_alg#if:ispoly/if:y0 == None and x0 == 0 and is_singular lead   1L
+_convert_poly_rat_alg#if:ispoly/elif:israt/assign:sol~1   lead   1L
+_convert_poly_rat_alg#if:ispoly/elif:is_alg/if:y0 == None and x0 == 0 and is_singular and (lenics == None or lenics <= 1) lead   1L
+_convert_meijerint#assign:fac_list                        lead   1L
+_convert_meijerint._shift                                 lead   1L
+_convert_meijerint#for:i in range(1, len(G_list))         lead   1L
+_create_table                                             doc    4L
+_create_table.add                                         doc    3L
+_create_table#call:add~1                                  lead   1L

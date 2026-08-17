@@ -1,6 +1,3 @@
-"""
-A MathML printer.
-"""
 
 from __future__ import print_function, division
 
@@ -14,12 +11,6 @@ from .conventions import split_super_sub, requires_partial
 
 
 class MathMLPrinter(Printer):
-    """Prints an expression to the MathML markup language
-
-    Whenever possible tries to use Content markup and not Presentation markup.
-
-    References: https://www.w3.org/TR/MathML3/
-    """
     printmethod = "_mathml"
     _default_settings = {
         "order": None,
@@ -32,9 +23,6 @@ class MathMLPrinter(Printer):
         self.dom = Document()
 
     def doprint(self, expr):
-        """
-        Prints the expression as MathML.
-        """
         mathML = Printer._print(self, expr)
         unistr = mathML.toxml()
         xmlbstr = unistr.encode('ascii', 'xmlcharrefreplace')
@@ -42,7 +30,6 @@ class MathMLPrinter(Printer):
         return res
 
     def mathml_tag(self, e):
-        """Returns the MathML tag for an expression."""
         translate = {
             'Add': 'plus',
             'Mul': 'times',
@@ -78,7 +65,6 @@ class MathMLPrinter(Printer):
             n = cls.__name__
             if n in translate:
                 return translate[n]
-        # Not found in the MRO set
         n = e.__class__.__name__
         return n.lower()
 
@@ -102,8 +88,6 @@ class MathMLPrinter(Printer):
 
         coeff, terms = expr.as_coeff_mul()
         if coeff is S.One and len(terms) == 1:
-            # XXX since the negative coefficient has been handled, I don't
-            # think a coeff of 1 can remain
             return self._print(terms[0])
 
         if self.order != 'old':
@@ -123,12 +107,10 @@ class MathMLPrinter(Printer):
         plusNodes = []
         for arg in args[1:]:
             if _coeff_isneg(arg):
-                # use minus
                 x = self.dom.createElement('apply')
                 x.appendChild(self.dom.createElement('minus'))
                 x.appendChild(lastProcessed)
                 x.appendChild(self._print(-arg))
-                # invert expression since this is now minused
                 lastProcessed = x
                 if(arg == args[-1]):
                     plusNodes.append(lastProcessed)
@@ -156,16 +138,13 @@ class MathMLPrinter(Printer):
 
     def _print_Rational(self, e):
         if e.q == 1:
-            # don't divide
             x = self.dom.createElement('cn')
             x.appendChild(self.dom.createTextNode(str(e.p)))
             return x
         x = self.dom.createElement('apply')
         x.appendChild(self.dom.createElement('divide'))
-        # numerator
         xnum = self.dom.createElement('cn')
         xnum.appendChild(self.dom.createTextNode(str(e.p)))
-        # denominator
         xdenom = self.dom.createElement('cn')
         xdenom.appendChild(self.dom.createTextNode(str(e.q)))
         x.appendChild(xnum)
@@ -193,8 +172,6 @@ class MathMLPrinter(Printer):
         return self.dom.createElement('eulergamma')
 
     def _print_GoldenRatio(self, e):
-        """We use unicode #x3c6 for Greek letter phi as defined here
-        http://www.w3.org/2003/entities/2007doc/isogrk1.html"""
         x = self.dom.createElement('cn')
         x.appendChild(self.dom.createTextNode(u"\N{GREEK SMALL LETTER PHI}"))
         return x
@@ -244,8 +221,6 @@ class MathMLPrinter(Printer):
         return lime_recur(limits)
 
     def _print_Sum(self, e):
-        # Printer can be shared because Sum and Integral have the
-        # same internal representation.
         return self._print_Integral(e)
 
     def _print_Symbol(self, sym):
@@ -268,8 +243,7 @@ class MathMLPrinter(Printer):
                 mi.appendChild(self.dom.createTextNode(items[0]))
                 return mi
 
-        # translate name, supers and subs to unicode characters
-        greek_letters = set(greeks) # make a copy
+        greek_letters = set(greeks)
         def translate(s):
             if s in greek_unicode:
                 return greek_unicode.get(s)
@@ -306,7 +280,6 @@ class MathMLPrinter(Printer):
         return ci
 
     def _print_Pow(self, e):
-        # Here we use root instead of power if the exponent is the reciprocal of an integer
         if e.exp.is_Rational and e.exp.p == 1:
             x = self.dom.createElement('apply')
             x.appendChild(self.dom.createElement('root'))
@@ -375,8 +348,6 @@ class MathMLPrinter(Printer):
         return x
 
     def _print_list(self, seq):
-        """MathML reference for the <list> element:
-        http://www.w3.org/TR/MathML2/chapter4.html#contm.list"""
         dom_element = self.dom.createElement('list')
         for item in seq:
             dom_element.appendChild(self._print(item))
@@ -388,19 +359,10 @@ class MathMLPrinter(Printer):
         return dom_element
 
     def apply_patch(self):
-        # Applying the patch of xml.dom.minidom bug
-        # Date: 2011-11-18
-        # Description: http://ronrothman.com/public/leftbraned/xml-dom-minidom-\
-        #                   toprettyxml-and-silly-whitespace/#best-solution
-        # Issue: http://bugs.python.org/issue4147
-        # Patch: http://hg.python.org/cpython/rev/7262f8f276ff/
 
         from xml.dom.minidom import Element, Text, Node, _write_data
 
         def writexml(self, writer, indent="", addindent="", newl=""):
-            # indent = current indentation
-            # addindent = indentation to add to higher levels
-            # newl = newline string
             writer.write(indent + "<" + self.tagName)
 
             attrs = self._get_attributes()
@@ -440,7 +402,6 @@ class MathMLPrinter(Printer):
 
 
 def mathml(expr, **settings):
-    """Returns the MathML representation of expr"""
     return MathMLPrinter(settings).doprint(expr)
 
 

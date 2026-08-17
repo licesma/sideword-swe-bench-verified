@@ -1,0 +1,12 @@
+sideword/1  sympy/functions/special/delta_functions.py  11 records  ~520 tok
+DiracDelta                                                lead  3L
+DiracDelta.fdiff#if:argindex == 1/assign:k                lead  1L
+DiracDelta.eval#if:c and c[0] == -1/if:k % 2 == 1         lead  2L
+DiracDelta._eval_expand_diracdelta#try/for:r, m in argroots.items()/if:r.is_real is not False and m == 1/else/assign:valid lead  3L
+DiracDelta._eval_rewrite_as_SingularityFunction           doc   4L
+DiracDelta._eval_rewrite_as_SingularityFunction#if:len(free) == 1/else/raise:TypeError lead  2L
+Heaviside                                                 lead  3L
+Heaviside.fdiff#if:argindex == 1/return                   lead  1L
+Heaviside._eval_rewrite_as_SingularityFunction            doc   4L
+Heaviside._eval_rewrite_as_SingularityFunction#if:len(free) == 1/return/arg:solve(args, x)[0]/arg:args post  3L
+Heaviside._eval_rewrite_as_SingularityFunction#if:len(free) == 1/else/raise:TypeError lead  2L

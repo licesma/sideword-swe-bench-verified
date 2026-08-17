@@ -1,0 +1,22 @@
+sideword/1  sympy/physics/quantum/cg.py  21 records  ~940 tok
+<module>                                                  lead  4L
+<module>                                                  doc   1L
+Wigner3j                                                  lead  3L
+Wigner3j._pretty                                          lead  1L
+Wigner6j                                                  doc   8L
+Wigner6j._pretty                                          lead  1L
+Wigner9j                                                  doc   8L
+Wigner9j._pretty                                          lead  1L
+_cg_simp_add#assign:cg_part                               lead  1L
+_cg_simp_add                                              doc   8L
+_check_varsh_871_1#assign:a, alpha, b, lt                 lead  1L
+_check_varsh_871_2#assign:a, alpha, c, lt                 lead  1L
+_check_varsh_872_9#assign:a, alpha, alphap, b, beta, betap, c, gamma, lt lead  1L
+_check_varsh_872_9#assign:a, alpha, alphap, b, beta, betap, c, gamma, lt/arg:( 'a', 'alpha', 'alphap', 'b', 'beta', 'betap', 'c', 'gamma', 'lt') post  1L
+_check_varsh_872_9#assign:expr~1                          lead  1L
+_check_varsh_872_9#assign:x~2                             lead  1L
+_check_varsh_872_9#assign:expr~2                          lead  3L
+_check_varsh_872_9#assign:x~4                             lead  1L
+_check_cg_simp                                            doc   40L
+_check_cg                                                 doc   1L
+_check_cg#assign:matches                                  lead  1L

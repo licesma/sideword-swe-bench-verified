@@ -1,6 +1,3 @@
-"""
-This module adds several functions for interactive source code inspection.
-"""
 
 from __future__ import print_function, division
 
@@ -8,20 +5,11 @@ import inspect
 
 
 def source(object):
-    """
-    Prints the source code of a given object.
-    """
     print('In file: %s' % inspect.getsourcefile(object))
     print(inspect.getsource(object))
 
 
 def get_class(lookup_view):
-    """
-    Convert a string version of a class name to the object.
-
-    For example, get_class('sympy.core.Basic') will return
-    class Basic located in module sympy.core
-    """
     if isinstance(lookup_view, str):
         mod_name, func_name = get_mod_func(lookup_view)
         if func_name != '':

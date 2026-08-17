@@ -1,0 +1,4 @@
+sideword/1  sympy/deprecated/class_registry.py  3 records  ~210 tok
+ClassRegistry                                             doc   9L
+ClassRegistry.__delattr__#if:cls not in self.__class__.__dict__.itervalues() lead  2L
+ClassRegistry._sympy_#raise:NameError                     lead  4L

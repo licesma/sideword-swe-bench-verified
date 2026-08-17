@@ -1,4 +1,3 @@
-"""Configuration utilities for polynomial manipulation algorithms. """
 
 from __future__ import print_function, division
 
@@ -36,7 +35,6 @@ def using(**kwargs):
         setup(k)
 
 def setup(key, value=None):
-    """Assign a value to (or reset) a configuration item. """
     key = key.upper()
 
     if value is not None:
@@ -46,12 +44,10 @@ def setup(key, value=None):
 
 
 def query(key):
-    """Ask for a value of the given configuration item. """
     return _current_config.get(key.upper(), None)
 
 
 def configure():
-    """Initialized configuration of polys module. """
     from os import getenv
 
     for key, default in _default_config.items():

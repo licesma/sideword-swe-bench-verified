@@ -1,6 +1,3 @@
-"""
-Handlers for keys related to number theory: prime, even, odd, etc.
-"""
 from __future__ import print_function, division
 
 from sympy.assumptions import Q, ask
@@ -10,12 +7,6 @@ from sympy.core import S, Float
 
 
 class AskPrimeHandler(CommonHandler):
-    """
-    Handler for key 'prime'
-    Test that an expression represents a prime number. When the
-    expression is a number the result, when True, is subject to
-    the limitations of isprime() which is used to return the result.
-    """
 
     @staticmethod
     def Expr(expr, assumptions):
@@ -23,7 +14,6 @@ class AskPrimeHandler(CommonHandler):
 
     @staticmethod
     def _number(expr, assumptions):
-        # helper method
         try:
             i = int(expr.round())
             if not (expr - i).equals(0):
@@ -34,9 +24,6 @@ class AskPrimeHandler(CommonHandler):
 
     @staticmethod
     def Basic(expr, assumptions):
-        # Just use int(expr) once
-        # https://github.com/sympy/sympy/issues/4561
-        # is solved
         if expr.is_number:
             return AskPrimeHandler._number(expr, assumptions)
 
@@ -53,9 +40,6 @@ class AskPrimeHandler(CommonHandler):
 
     @staticmethod
     def Pow(expr, assumptions):
-        """
-        Integer**Integer     -> !Prime
-        """
         if expr.is_number:
             return AskPrimeHandler._number(expr, assumptions)
         if ask(Q.integer(expr.exp), assumptions) and \
@@ -92,8 +76,6 @@ class AskCompositeHandler(CommonHandler):
                 _prime = ask(Q.prime(expr), assumptions)
                 if _prime is None:
                     return
-                # Positive integer which is not prime is not
-                # necessarily composite
                 if expr.equals(1):
                     return False
                 return not _prime
@@ -111,7 +93,6 @@ class AskEvenHandler(CommonHandler):
 
     @staticmethod
     def _number(expr, assumptions):
-        # helper method
         try:
             i = int(expr.round())
             if not (expr - i).equals(0):
@@ -129,20 +110,10 @@ class AskEvenHandler(CommonHandler):
 
     @staticmethod
     def Mul(expr, assumptions):
-        """
-        Even * Integer    -> Even
-        Even * Odd        -> Even
-        Integer * Odd     -> ?
-        Odd * Odd         -> Odd
-        Even * Even       -> Even
-        Integer * Integer -> Even if Integer + Integer = Odd
-                          -> ? otherwise
-        """
         if expr.is_number:
             return AskEvenHandler._number(expr, assumptions)
         even, odd, irrational, acc = False, 0, False, 1
         for arg in expr.args:
-            # check for all integers and at least one even
             if ask(Q.integer(arg), assumptions):
                 if ask(Q.even(arg), assumptions):
                     even = True
@@ -152,8 +123,6 @@ class AskEvenHandler(CommonHandler):
                     if ask(Q.odd(acc + arg), assumptions):
                         even = True
             elif ask(Q.irrational(arg), assumptions):
-                # one irrational makes the result False
-                # two makes it undefined
                 if irrational:
                     break
                 irrational = True
@@ -170,12 +139,6 @@ class AskEvenHandler(CommonHandler):
 
     @staticmethod
     def Add(expr, assumptions):
-        """
-        Even + Odd  -> Odd
-        Even + Even -> Even
-        Odd  + Odd  -> Even
-
-        """
         if expr.is_number:
             return AskEvenHandler._number(expr, assumptions)
         _result = True
@@ -228,10 +191,6 @@ class AskEvenHandler(CommonHandler):
 
 
 class AskOddHandler(CommonHandler):
-    """
-    Handler for key 'odd'
-    Test that an expression represents an odd number
-    """
 
     @staticmethod
     def Expr(expr, assumptions):

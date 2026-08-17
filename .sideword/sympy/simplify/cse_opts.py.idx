@@ -1,0 +1,6 @@
+sideword/1  sympy/simplify/cse_opts.py  5 records  ~110 tok
+<module>                         doc   3L
+sub_pre                          doc   2L
+sub_pre#call:reps.sort           lead  1L
+sub_pre#if:isinstance(e, Basic)  lead  2L
+sub_post                         doc   2L

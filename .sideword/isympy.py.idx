@@ -1,0 +1,7 @@
+sideword/1  isympy.py  6 records  ~270 tok
+<module>                                                  lead   4L
+main                                                      lead   2L
+main#if:'-h' in sys.argv or '--help' in sys.argv/call:print lead   3L
+main#if:'-h' in sys.argv or '--help' in sys.argv/call:print/arg:__doc__ trail  1L
+main#if:'--version' in sys.argv/import:sympy              lead   4L
+main#assign:parser                                        lead   3L

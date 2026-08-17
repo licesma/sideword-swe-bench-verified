@@ -32,17 +32,6 @@ def smith_normal_form(m, domain = None):
     return smf
 
 def invariant_factors(m, domain = None):
-    '''
-    Return the tuple of abelian invariants for a matrix `m`
-    (as in the Smith-Normal form)
-
-    References
-    ==========
-
-    [1] https://en.wikipedia.org/wiki/Smith_normal_form#Algorithm
-    [2] http://sierra.nmsu.edu/morandi/notes/SmithNormalForm.pdf
-
-    '''
     if not domain:
         if not (hasattr(m, "ring") and m.ring.is_PID):
             raise ValueError(
@@ -56,23 +45,18 @@ def invariant_factors(m, domain = None):
     m = m[:, :]
 
     def add_rows(m, i, j, a, b, c, d):
-        # replace m[i, :] by a*m[i, :] + b*m[j, :]
-        # and m[j, :] by c*m[i, :] + d*m[j, :]
         for k in range(m.cols):
             e = m[i, k]
             m[i, k] = a*e + b*m[j, k]
             m[j, k] = c*e + d*m[j, k]
 
     def add_columns(m, i, j, a, b, c, d):
-        # replace m[:, i] by a*m[:, i] + b*m[:, j]
-        # and m[:, j] by c*m[:, i] + d*m[:, j]
         for k in range(m.rows):
             e = m[k, i]
             m[k, i] = a*e + b*m[k, j]
             m[k, j] = c*e + d*m[k, j]
 
     def clear_column(m):
-        # make m[1:, 0] zero by row and column operations
         if m[0,0] == 0:
             return m
         pivot = m[0, 0]
@@ -91,7 +75,6 @@ def invariant_factors(m, domain = None):
         return m
 
     def clear_row(m):
-        # make m[0, 1:] zero by row and column operations
         if m[0] == 0:
             return m
         pivot = m[0, 0]
@@ -109,7 +92,6 @@ def invariant_factors(m, domain = None):
                 pivot = g
         return m
 
-    # permute the rows and columns until m[0,0] is non-zero if possible
     ind = [i for i in range(m.rows) if m[i,0] != 0]
     if ind:
         m = m.permute_rows([[0, ind[0]]])
@@ -118,7 +100,6 @@ def invariant_factors(m, domain = None):
         if ind:
             m = m.permute_cols([[0, ind[0]]])
 
-    # make the first row and column except m[0,0] zero
     while (any([m[0,i] != 0 for i in range(1,m.cols)]) or
            any([m[i,0] != 0 for i in range(1,m.rows)])):
         m = clear_column(m)
@@ -132,7 +113,6 @@ def invariant_factors(m, domain = None):
     if m[0,0]:
         result = [m[0,0]]
         result.extend(invs)
-        # in case m[0] doesn't divide the invariants of the rest of the matrix
         for i in range(len(result)-1):
             if result[i] and domain.div(result[i+1], result[i])[1] != 0:
                 g = domain.gcd(result[i+1], result[i])

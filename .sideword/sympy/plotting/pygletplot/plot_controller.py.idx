@@ -1,0 +1,11 @@
+sideword/1  sympy/plotting/pygletplot/plot_controller.py  10 records  ~190 tok
+PlotController.action#key:left                lead  1L
+PlotController.action#key:up                  lead  1L
+PlotController.action#key:spin_left           lead  1L
+PlotController.action#key:rotate_z_neg        lead  1L
+PlotController.action#key:reset_camera        lead  1L
+PlotController.action#key:zoom_in             lead  1L
+PlotController.action#key:modify_sensitivity  lead  1L
+PlotController.action#key:rot_preset_xy       lead  1L
+PlotController.action#key:toggle_axes         lead  1L
+PlotController.action#key:save_image          lead  1L

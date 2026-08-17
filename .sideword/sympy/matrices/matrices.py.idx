@@ -1,0 +1,246 @@
+sideword/1  sympy/matrices/matrices.py  245 records  ~14230 tok
+_iszero                                                   doc     1L
+MatrixDeterminant                                         doc     2L
+MatrixDeterminant._eval_berkowitz_toeplitz_matrix         doc     2L
+MatrixDeterminant._eval_berkowitz_toeplitz_matrix#if:self.rows == 0 and self.cols == 0 lead    1L
+MatrixDeterminant._eval_berkowitz_toeplitz_matrix#assign:a, R lead    4L
+MatrixDeterminant._eval_berkowitz_toeplitz_matrix#assign:diags~1 lead~1  9L
+MatrixDeterminant._eval_berkowitz_toeplitz_matrix#assign:diags~1 lead~2  4L
+MatrixDeterminant._eval_berkowitz_vector                  doc     33L
+MatrixDeterminant._eval_berkowitz_vector#if:self.rows == 0 and self.cols == 0 lead    1L
+MatrixDeterminant._eval_det_bareiss                       doc     10L
+MatrixDeterminant._eval_det_bareiss._find_pivot           lead    1L
+MatrixDeterminant._eval_det_bareiss.bareiss               lead    2L
+MatrixDeterminant._eval_det_bareiss.bareiss#assign:pivot_pos, pivot_val, _, _ lead    2L
+MatrixDeterminant._eval_det_bareiss.bareiss#assign:sign   lead    2L
+MatrixDeterminant._eval_det_bareiss.bareiss#assign:rows   lead    1L
+MatrixDeterminant._eval_det_berkowitz                     doc     1L
+MatrixDeterminant._eval_det_lu                            doc     13L
+MatrixDeterminant._eval_det_lu#if:self.rows == 0/return   post    3L
+MatrixDeterminant._eval_det_lu#assign:lu, row_swaps/arg:iszerofunc post    5L
+MatrixDeterminant._eval_det_lu#if:iszerofunc(lu[lu.rows-1, lu.rows-1]) lead    4L
+MatrixDeterminant._eval_det_lu#assign:det                 lead    1L
+MatrixDeterminant._eval_det_lu#for:k in range(lu.rows)    lead    3L
+MatrixDeterminant._eval_det_lu#return                     lead    1L
+MatrixDeterminant._eval_determinant                       doc     2L
+MatrixDeterminant.adjugate                                doc     12L
+MatrixDeterminant.cofactor                                doc     9L
+MatrixDeterminant.cofactor_matrix                         doc     10L
+MatrixDeterminant.det                                     doc     10L
+MatrixDeterminant.det#assign:method                       lead    1L
+MatrixDeterminant.det#if:self.rows != self.cols           lead    3L
+MatrixDeterminant.minor                                   doc     11L
+MatrixDeterminant.minor_submatrix                         doc     9L
+MatrixReductions                                          doc     2L
+MatrixReductions._eval_echelon_form                       doc     2L
+MatrixReductions._normalize_op_args                       doc     2L
+MatrixReductions._normalize_op_args#if:op == "n->kn"      lead    1L
+MatrixReductions._normalize_op_args#if:op == "n<->m"/assign:cols lead    3L
+MatrixReductions._normalize_op_args#if:op == "n<->m"/if:len(cols) > 2/assign:cols lead    1L
+MatrixReductions._permute_complexity_right                doc     8L
+MatrixReductions._permute_complexity_right.complexity#return lead    2L
+MatrixReductions._row_reduce                              doc     21L
+MatrixReductions._row_reduce.cross_cancel                 doc     1L
+MatrixReductions._row_reduce#while:piv_col < cols and piv_row < rows lead    1L
+MatrixReductions._row_reduce#while:piv_col < cols and piv_row < rows/for:(offset, val) in newly_determined lead    2L
+MatrixReductions._row_reduce#while:piv_col < cols and piv_row < rows/if:normalize_last is False lead    2L
+MatrixReductions._row_reduce#while:piv_col < cols and piv_row < rows/if:normalize_last is False/assign:pivot_val lead    1L
+MatrixReductions._row_reduce#while:piv_col < cols and piv_row < rows/for:row in range(rows) lead    1L
+MatrixReductions._row_reduce#while:piv_col < cols and piv_row < rows/for:row in range(rows)/if:row == piv_row lead    1L
+MatrixReductions._row_reduce#while:piv_col < cols and piv_row < rows/for:row in range(rows)/if:zero_above is False and row < piv_row lead    1L
+MatrixReductions._row_reduce#while:piv_col < cols and piv_row < rows/for:row in range(rows)/assign:val lead    1L
+MatrixReductions._row_reduce#if:normalize_last is True and normalize is True lead    1L
+MatrixReductions.echelon_form                             doc     4L
+MatrixReductions.elementary_col_op                        doc     18L
+MatrixReductions.elementary_col_op#if:op == "n->kn"       lead    1L
+MatrixReductions.elementary_row_op                        doc     18L
+MatrixReductions.elementary_row_op#if:op == "n->kn"       lead    1L
+MatrixReductions.is_echelon                               doc     3L
+MatrixReductions.rank#if:self.rows <= 0 or self.cols <= 0 lead    3L
+MatrixSubspaces                                           doc     2L
+MatrixSubspaces.nullspace#for:free_var in free_vars/assign:vec lead    2L
+MatrixSubspaces.rowspace                                  doc     1L
+MatrixSubspaces.orthogonalize                             doc     10L
+MatrixSubspaces.orthogonalize.perp_to_subspace            doc     2L
+MatrixSubspaces.orthogonalize#while:len(vecs) > 0 and vecs[0].is_zero lead    1L
+MatrixEigen                                               doc     2L
+MatrixEigen.eigenvals                                     doc     14L
+MatrixEigen.eigenvals#call:flags.pop/arg:'simplify'       trail   1L
+MatrixEigen.eigenvals#if:error_when_incomplete and sum(m for m in eigs.values()) != self.cols lead    2L
+MatrixEigen.eigenvects                                    doc     21L
+MatrixEigen.eigenvects#call:flags.pop/arg:'multiple'      trail   1L
+MatrixEigen.eigenvects#assign:has_floats                  lead    1L
+MatrixEigen.eigenvects.eigenspace                         doc     1L
+MatrixEigen.eigenvects.eigenspace#if:len(ret) == 0 and simplify lead    3L
+MatrixEigen.eigenvects.denom_clean                        lead    2L
+MatrixEigen.eigenvects#if:has_floats~2/assign:ret         lead    1L
+MatrixEigen.is_diagonalizable.cleanup                     doc     1L
+MatrixEigen.is_diagonalizable#if:self._cache_is_diagonalizable is not None lead    1L
+MatrixEigen.is_diagonalizable#if:all(e.is_real for e in self) and self.is_symmetric()/assign:self._cache_is_diagonalizable lead    1L
+MatrixEigen.is_diagonalizable#for:val, mult, basis in self._cache_eigenvects/if:reals_only and not val.is_real lead    1L
+MatrixEigen.is_diagonalizable#for:val, mult, basis in self._cache_eigenvects/if:mult != len(basis) lead    1L
+MatrixEigen.jordan_form.restore_floats                    doc     2L
+MatrixEigen.jordan_form#assign:mat_cache                  lead    1L
+MatrixEigen.jordan_form.eig_mat                           doc     2L
+MatrixEigen.jordan_form.nullity_chain                     lead    1L
+MatrixEigen.jordan_form.nullity_chain                     doc     2L
+MatrixEigen.jordan_form.nullity_chain#assign:cols         lead    2L
+MatrixEigen.jordan_form.blocks_from_nullity_chain         doc     5L
+MatrixEigen.jordan_form.blocks_from_nullity_chain#assign:mid lead    1L
+MatrixEigen.jordan_form.blocks_from_nullity_chain#assign:end lead    2L
+MatrixEigen.jordan_form.pick_vec                          doc     2L
+MatrixEigen.jordan_form#if:has_floats                     lead    1L
+MatrixEigen.jordan_form#assign:eigs                       lead    1L
+MatrixEigen.jordan_form#if:sum(m for m in eigs.values()) != mat.cols lead    2L
+MatrixEigen.jordan_form#if:len(eigs.keys()) == mat.cols   lead    3L
+MatrixEigen.jordan_form#for:eig in sorted(eigs.keys(), key=default_sort_key)~1/assign:size_nums lead    4L
+MatrixEigen.jordan_form#for:eig in sorted(eigs.keys(), key=default_sort_key)~1/call:size_nums.reverse lead    1L
+MatrixEigen.jordan_form#assign:jordan_basis               lead    11L
+MatrixEigen.jordan_form#for:eig in sorted(eigs.keys(), key=default_sort_key)~2/for:block_eig, size in block_structure/assign:vec lead    4L
+MatrixEigen.singular_values#assign:valmultpairs           lead    1L
+MatrixEigen.singular_values#assign:vals                   lead    1L
+MatrixEigen.singular_values#for:k, v in valmultpairs.items()/assign:vals trail   1L
+MatrixEigen.singular_values#call:vals.sort                lead    1L
+MatrixCalculus                                            doc     1L
+MatrixCalculus.jacobian#if:self.shape[0] == 1             lead    2L
+MatrixCalculus.jacobian#return                            lead    2L
+MatrixDeprecated                                          lead    1L
+MatrixDeprecated                                          doc     1L
+MatrixDeprecated.berkowitz_det                            doc     8L
+MatrixDeprecated.berkowitz_eigenvals                      doc     7L
+MatrixDeprecated.berkowitz_minors                         doc     7L
+MatrixDeprecated.det_bareiss                              doc     16L
+MatrixDeprecated.det_LU_decomposition                     doc     18L
+MatrixDeprecated.permuteBkwd                              doc     1L
+MatrixDeprecated.permuteFwd                               doc     1L
+MatrixBase                                                doc     1L
+MatrixBase.__array_priority__                             lead    1L
+MatrixBase.__hash__                                       trail   1L
+MatrixBase.__len__                                        doc     4L
+MatrixBase.__ne__                                         lead    1L
+MatrixBase._matrix_pow_by_jordan_blocks#assign:jordan_cells~2 lead    1L
+MatrixBase._format_str#if:self.rows == 0 or self.cols == 0 lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/if:isinstance(args[0], SparseMatrix) lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/if:isinstance(args[0], SparseMatrix)/elif:isinstance(args[0], MatrixBase) lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/if:isinstance(args[0], SparseMatrix)/elif:isinstance(args[0], Basic) and args[0].is_Matrix lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/if:isinstance(args[0], SparseMatrix)/elif:hasattr(args[0], "__array__") lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/if:isinstance(args[0], SparseMatrix)/elif:hasattr(args[0], "__array__")/assign:arr lead    3L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/if:isinstance(args[0], SparseMatrix)/elif:is_sequence(args[0]) and not isinstance(args[0], DeferredVector) lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/if:isinstance(args[0], SparseMatrix)/elif:is_sequence(args[0]) and not isinstance(args[0], DeferredVector)/for:row in args[0]/if:isinstance(row, MatrixBase)/if:row.cols or row.rows trail   1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/elif:len(args) == 3/if:len(args) == 3 and isinstance(args[2], collections.Callable) lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/elif:len(args) == 3/if:len(args) == 3 and isinstance(args[2], collections.Callable)/elif:len(args) == 3 and is_sequence(args[2]) lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/elif:len(args) == 0 lead    1L
+MatrixBase._handle_creation_inputs#if:len(args) == 1/elif:len(args) == 0/assign:rows lead    1L
+MatrixBase.add                                            doc     1L
+MatrixBase.cholesky_solve                                 doc     17L
+MatrixBase.cross                                          doc     18L
+MatrixBase.D#if:self.rows != 4/raise:AttributeError       lead    4L
+MatrixBase.dual                                           doc     11L
+MatrixBase.exp                                            doc     1L
+MatrixBase.exp._jblock_exponential#assign:nr              lead    1L
+MatrixBase.exp._jblock_exponential#if:nr == 1/else/assign:d lead    1L
+MatrixBase.exp._jblock_exponential#if:nr == 1/else/assign:n lead    1L
+MatrixBase.exp._jblock_exponential#if:nr == 1/else/assign:nex lead    1L
+MatrixBase.exp._jblock_exponential#if:nr == 1/else/assign:res lead    1L
+MatrixBase.exp#assign:ret                                 lead    1L
+MatrixBase.gauss_jordan_solve#assign:A, pivots            lead    1L
+MatrixBase.gauss_jordan_solve#assign:permutation          lead    1L
+MatrixBase.gauss_jordan_solve#if:not v[rank:, 0].is_zero  lead    2L
+MatrixBase.gauss_jordan_solve#assign:free_var_index       lead    1L
+MatrixBase.gauss_jordan_solve#assign:free_var_index       trail   1L
+MatrixBase.gauss_jordan_solve#assign:name                 lead    2L
+MatrixBase.gauss_jordan_solve#assign:V                    lead    1L
+MatrixBase.gauss_jordan_solve#assign:sol                  lead    1L
+MatrixBase.inverse_ADJ                                    doc     9L
+MatrixBase.inverse_ADJ#if:zero is None/assign:ok          lead    1L
+MatrixBase.inverse_GE                                     doc     9L
+MatrixBase.inverse_LU                                     doc     9L
+MatrixBase.inv                                            doc     57L
+MatrixBase.key2bounds                                     doc     9L
+MatrixBase.key2ij                                         doc     9L
+MatrixBase.lower_triangular_solve                         doc     14L
+MatrixBase.LUdecomposition.entry_L                        lead    7L
+MatrixBase.LUdecomposition.entry_L#if:i < j/return        lead    1L
+MatrixBase.LUdecomposition.entry_L#return                 lead    2L
+MatrixBase.LUdecomposition_Simple                         doc     78L
+MatrixBase.LUdecomposition_Simple#if:rankcheck/pass       lead    1L
+MatrixBase.LUdecomposition_Simple#if:self.rows == 0 or self.cols == 0/return lead    2L
+MatrixBase.LUdecomposition_Simple#assign:pivot_col        post    9L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/while:pivot_col != self.cols and iszeropivot/if:iszeropivot/assign:pivot_col lead    2L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:rankcheck and pivot_col != pivot_row/raise:ValueError lead    5L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:candidate_pivot_row is None and iszeropivot/return lead    5L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/for:offset, val in ind_simplified_pairs lead    1L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_row != candidate_pivot_row/call:row_swaps.append lead    5L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_row != candidate_pivot_row/assign:lu[pivot_row, 0:pivot_row], lu[candidate_pivot_row, 0:pivot_row] lead    1L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_row != candidate_pivot_row/assign:lu[pivot_row, pivot_col:lu.cols], lu[candidate_pivot_row, pivot_col:lu.cols] lead    1L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/assign:start_col lead    5L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/for:row in range(pivot_row + 1, lu.rows)/assign:lu[row, pivot_row] lead    2L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/for:row in range(pivot_row + 1, lu.rows)/for:c in range(start_col, lu.cols) lead    6L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_row != pivot_col/for:row in range(pivot_row + 1, lu.rows) lead    4L
+MatrixBase.LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_col == lu.cols/return lead    2L
+MatrixBase.LUdecompositionFF                              doc     18L
+MatrixBase.LUsolve                                        doc     18L
+MatrixBase.LUsolve#for:i in range(n)                      lead    1L
+MatrixBase.LUsolve#for:i in range(n - 1, -1, -1)          lead    1L
+MatrixBase.multiply                                       doc     9L
+MatrixBase.normalized                                     doc     7L
+MatrixBase.norm#assign:vals                               lead    1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/if:ord == 2 or ord is None trail   1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/if:ord == 2 or ord is None/elif:ord == 1 trail   1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/if:ord == 2 or ord is None/elif:ord == S.Infinity trail   1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/if:ord == 2 or ord is None/elif:ord == S.NegativeInfinity trail   1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/try   lead    2L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/else  lead    1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/else/if:ord == 1 trail   1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/else/if:ord == 1/elif:ord == 2 trail   1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/else/if:ord == 1/elif:ord == 2/return lead    1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/else/if:ord == 1/elif:ord == -2/return lead    1L
+MatrixBase.norm#if:self.rows == 1 or self.cols == 1/else/if:ord == 1/elif:ord is None or isinstance(ord, string_types) and ord.lower() in ['f', 'fro', 'frobenius', 'vector']/return lead    1L
+MatrixBase.pinv#if:A.is_zero                              lead    1L
+MatrixBase.pinv#try/except:ValueError/raise:NotImplementedError lead    1L
+MatrixBase.QRdecomposition#for:j in range(m)              trail   1L
+MatrixBase.QRdecomposition#for:j in range(m)/assign:tmp/item:: trail   1L
+MatrixBase.QRdecomposition#for:j in range(m)/for:i in range(j)~1/assign:tmp lead    1L
+MatrixBase.QRdecomposition#for:j in range(m)/assign:R[j, j] lead    1L
+MatrixBase.QRsolve                                        doc     28L
+MatrixBase.QRsolve#assign:x                               lead    3L
+MatrixBase.solve                                          doc     4L
+MatrixBase.table#if:self.rows == 0 or self.cols == 0      lead    1L
+MatrixBase.table#assign:res                               lead    1L
+MatrixBase.table#assign:maxlen                            lead    1L
+MatrixBase.table#assign:align                             lead    1L
+MatrixBase.upper_triangular_solve                         doc     14L
+a2idx                                                     doc     1L
+_find_reasonable_pivot                                    doc     16L
+_find_reasonable_pivot#if:all(isinstance(x, (Float, Integer)) for x in col) and any( isinstance(x, Float) for x in col) lead    3L
+_find_reasonable_pivot#if:all(isinstance(x, (Float, Integer)) for x in col) and any( isinstance(x, Float) for x in col)/if:iszerofunc(max_value)/if:max_value != 0 lead    3L
+_find_reasonable_pivot#assign:possible_zeros              lead    1L
+_find_reasonable_pivot#for:i, x in enumerate(col)~1/if:is_zero == False lead    3L
+_find_reasonable_pivot#for:i, x in enumerate(col)~1/if:is_zero == False/return lead    1L
+_find_reasonable_pivot#if:all(possible_zeros)~1           lead    1L
+_find_reasonable_pivot#if:all(possible_zeros)~1/return    lead    2L
+_find_reasonable_pivot#for:i, x in enumerate(col)~2       lead    5L
+_find_reasonable_pivot#if:all(possible_zeros)~2           lead    2L
+_find_reasonable_pivot#if:all(possible_zeros)~2/return    lead    2L
+_find_reasonable_pivot#for:i, x in enumerate(col)~3       lead    4L
+_find_reasonable_pivot#for:i, x in enumerate(col)~3/if:x.equals(S.Zero)/assign:possible_zeros[i] lead    4L
+_find_reasonable_pivot#assign:i                           lead    4L
+_find_reasonable_pivot_naive                              doc     33L
+_find_reasonable_pivot_naive#assign:indeterminates        lead    8L
+_find_reasonable_pivot_naive#for:i, col_val in enumerate(col)/if:col_val_is_zero == False/return lead    1L
+_find_reasonable_pivot_naive#for:i, col_val in enumerate(col)/if:col_val_is_zero == False/elif:col_val_is_zero is None/call:indeterminates.append lead    2L
+_find_reasonable_pivot_naive#if:len(indeterminates) == 0/return lead    2L
+_find_reasonable_pivot_naive#if:simpfunc is None/return   lead    4L
+_find_reasonable_pivot_naive#assign:newly_determined      lead    2L
+_find_reasonable_pivot_naive#for:i, col_val in indeterminates/if:id(col_val) != id(tmp_col_val)/call:newly_determined.append lead    1L
+_find_reasonable_pivot_naive#for:i, col_val in indeterminates/if:id(col_val) != id(tmp_col_val)/if:iszerofunc(tmp_col_val) == False/return lead    1L
+_MinimalMatrix                                            doc     8L
+_MinimalMatrix.__init__#if:isinstance(mat, FunctionType)/assign:mat lead    1L
+_MinimalMatrix.__init__#try~2/if:cols is None and mat is None lead    1L
+_MinimalMatrix.__getitem__._normalize_slices              doc     3L
+_MinimalMatrix.__getitem__._coord_to_index                doc     2L
+_MinimalMatrix.__getitem__#if:isinstance(key, tuple)/if:isinstance(i, slice) or isinstance(j, slice)/assign:i, j lead    2L
+_MinimalMatrix.__getitem__#if:isinstance(key, tuple)/assign:key lead    2L
+_MatrixWrapper                                            doc     6L
+_MatrixWrapper.__getattr__                                doc     2L
+_matrixify                                                doc     3L

@@ -19,7 +19,6 @@ from sympy.functions.elementary.integers import floor
 from sympy.logic.boolalg import And
 
 def _minmax_as_Piecewise(op, *args):
-    # helper for Min/Max rewrite as Piecewise
     from sympy.functions.elementary.piecewise import Piecewise
     ec = []
     for i, a in enumerate(args):
@@ -47,16 +46,12 @@ class IdentityFunction(with_metaclass(Singleton, Lambda)):
     def __new__(cls):
         from sympy.sets.sets import FiniteSet
         x = Dummy('x')
-        #construct "by hand" to avoid infinite loop
         obj = Expr.__new__(cls, Tuple(x), x)
         obj.nargs = FiniteSet(1)
         return obj
 
 Id = S.IdentityFunction
 
-###############################################################################
-############################# ROOT and SQUARE ROOT FUNCTION ###################
-###############################################################################
 
 
 def sqrt(arg):
@@ -123,7 +118,6 @@ def sqrt(arg):
     .. [1] http://en.wikipedia.org/wiki/Square_root
     .. [2] http://en.wikipedia.org/wiki/Principal_value
     """
-    # arg = sympify(arg) is handled by Pow
     return Pow(arg, S.Half)
 
 
@@ -328,9 +322,6 @@ def real_root(arg, n=None):
                       x.exp.p == 1 and x.exp.q % 2)
     return rv.xreplace(n1pow)
 
-###############################################################################
-############################# MINIMUM and MAXIMUM #############################
-###############################################################################
 
 
 class MinMaxBase(Expr, LatticeOp):
@@ -340,18 +331,12 @@ class MinMaxBase(Expr, LatticeOp):
 
         args = (sympify(arg) for arg in args)
 
-        # first standard filter, for cls.zero and cls.identity
-        # also reshape Max(a, Max(b, c)) to Max(a, b, c)
         try:
             _args = frozenset(cls._new_args_filter(args))
         except ShortCircuit:
             return cls.zero
 
-        # second filter
-        # variant I: remove ones which can be removed
-        # args = cls._collapse_arguments(set(_args), **assumptions)
 
-        # variant II: find local zeros
         args = cls._find_localzeros(set(_args), **assumptions)
 
         if not args:
@@ -359,17 +344,12 @@ class MinMaxBase(Expr, LatticeOp):
         elif len(args) == 1:
             return args.pop()
         else:
-            # base creation
-            # XXX should _args be made canonical with sorting?
             _args = frozenset(args)
             obj = Expr.__new__(cls, _args, **assumptions)
             obj._argset = _args
             return obj
 
     def _eval_simplify(self, ratio, measure):
-        # simplify Min(foo, y, Max(foo, x)) to Min(foo, y)
-        # Like And/Or, anything in common between the two
-        # is cause to eliminate the opposite arg.
         cls = self.func
         if cls == Min:
             op = Max
@@ -394,16 +374,8 @@ class MinMaxBase(Expr, LatticeOp):
 
     @classmethod
     def _new_args_filter(cls, arg_sequence):
-        """
-        Generator filtering args.
-
-        first standard filter, for cls.zero and cls.identity.
-        Also reshape Max(a, Max(b, c)) to Max(a, b, c),
-        and check arguments for comparability
-        """
         for arg in arg_sequence:
 
-            # pre-filter, checking comparability of arguments
             if (not isinstance(arg, Expr)) or (arg.is_real is False) or (arg is S.ComplexInfinity):
                 raise ValueError("The argument '%s' is not comparable." % arg)
 
@@ -419,13 +391,6 @@ class MinMaxBase(Expr, LatticeOp):
 
     @classmethod
     def _find_localzeros(cls, values, **options):
-        """
-        Sequentially allocate values to localzeros.
-
-        When a value is identified as being more extreme than another member it
-        replaces that member; if this is never true, then the value is simply
-        appended to the localzeros.
-        """
         localzeros = set()
         for v in values:
             is_newzero = True
@@ -446,9 +411,6 @@ class MinMaxBase(Expr, LatticeOp):
 
     @classmethod
     def _is_connected(cls, x, y):
-        """
-        Check if x and y are connected somehow.
-        """
         from sympy.core.exprtools import factor_terms
         def hit(v, t, f):
             if not v.is_Relational:
@@ -468,15 +430,12 @@ class MinMaxBase(Expr, LatticeOp):
             r = hit(y >= x, Min, Max)
             if r is not None:
                 return r
-            # simplification can be expensive, so be conservative
-            # in what is attempted
             x = factor_terms(x - y)
             y = S.Zero
 
         return False
 
     def _eval_derivative(self, s):
-        # f(x).diff(s) -> x.diff(s) * f.fdiff(1)(s)
         i = 0
         l = []
         for a in self.args:

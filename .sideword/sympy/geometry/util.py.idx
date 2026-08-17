@@ -1,0 +1,17 @@
+sideword/1  sympy/geometry/util.py  16 records  ~590 tok
+<module>                                                  doc    12L
+_ordered_points                                           doc    1L
+are_coplanar#import:sympy.geometry.plane/item:Plane       post   1L
+are_coplanar#for:i in list(e)                             lead   1L
+are_coplanar#if:all(isinstance(i, Point3D) for i in e)/assign:a, b lead   1L
+are_coplanar#if:all(isinstance(i, Point3D) for i in e)/if:not e/else/assign:p lead   1L
+are_coplanar#if:all(isinstance(i, Point3D) for i in e)/else/for:i in e/if:isinstance(i, Point3D)/elif:isinstance(i, GeometryEntity) trail  1L
+are_coplanar#if:all(isinstance(i, Point3D) for i in e)/else/for:i in e/if:isinstance(i, Point3D)/elif:isinstance(i, GeometryEntity)/for:p in i.args lead   1L
+convex_hull#if:any(len(x) != 2 for x in p)                lead   1L
+convex_hull._orientation                                  doc    2L
+convex_hull#assign:U                                      lead   1L
+farthest_points.rotatingCalipers#if:L is None/else/while:i < len(U) - 1 or j > 0/if:i == len(U) - 1 lead   1L
+farthest_points.rotatingCalipers#if:L is None/else/while:i < len(U) - 1 or j > 0/if:i == len(U) - 1/elif:(U[i+1].y - U[i].y) * (L[j].x - L[j-1].x) > (L[j].y - L[j-1].y) * (U[i+1].x - U[i].x) lead   2L
+intersection#assign:entities                              lead   1L
+intersection#if:not pairwise/assign:res                   lead   1L
+intersection#assign:ans                                   lead   1L

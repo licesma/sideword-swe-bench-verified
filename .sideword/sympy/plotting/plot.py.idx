@@ -1,0 +1,78 @@
+sideword/1  sympy/plotting/plot.py  77 records  ~4510 tok
+<module>                                                  doc     23L
+<module>#import:sympy.plotting.textplot                   lead~1  3L
+<module>#import:sympy.plotting.textplot                   lead~2  1L
+_show                                                     lead    2L
+_arity                                                    lead    3L
+_arity                                                    doc     3L
+Plot                                                      doc     84L
+Plot.title                                                lead    3L
+Plot._series                                              lead    2L
+Plot.backend                                              lead    3L
+Plot.__init__#for:key, val in kwargs.items()              lead    1L
+Plot.show#if:hasattr(self, '_backend')                    lead    1L
+BaseSeries                                                lead~1  4L
+BaseSeries                                                lead~2  1L
+BaseSeries                                                doc     13L
+BaseSeries.is_2Dline                                      lead    3L
+BaseSeries.is_2Dline                                      post    5L
+BaseSeries.is_3Dline                                      post    5L
+BaseSeries.is_3Dsurface                                   post    3L
+BaseSeries.is_contour                                     post    3L
+BaseSeries.is_implicit                                    post    6L
+BaseSeries.is_parametric                                  post    3L
+Line2DBaseSeries                                          lead    1L
+Line2DBaseSeries                                          doc     6L
+Line2DBaseSeries.get_color_array#if:hasattr(c, '__call__')/if:arity == 1 and self.is_parametric/else/if:arity == 1/else trail   1L
+List2DSeries                                              doc     1L
+LineOver1DRangeSeries                                     doc     1L
+LineOver1DRangeSeries.get_segments                        doc     13L
+LineOver1DRangeSeries.get_segments.sample                 doc     5L
+LineOver1DRangeSeries.get_segments.sample#assign:random   lead    1L
+LineOver1DRangeSeries.get_segments.sample#if:depth > self.depth lead    1L
+LineOver1DRangeSeries.get_segments.sample#if:depth > self.depth/elif:depth < 6 lead    2L
+LineOver1DRangeSeries.get_segments.sample#if:depth > self.depth/elif:p[1] is None and q[1] is None lead    3L
+LineOver1DRangeSeries.get_segments.sample#if:depth > self.depth/elif:p[1] is None or q[1] is None or new_point[1] is None or not flat(p, new_point, q) lead    2L
+Parametric2DLineSeries                                    doc     2L
+Parametric2DLineSeries.get_segments                       doc     13L
+Parametric2DLineSeries.get_segments.sample                doc     5L
+Parametric2DLineSeries.get_segments.sample#assign:np      lead    1L
+Parametric2DLineSeries.get_segments.sample#if:depth > self.depth lead    1L
+Parametric2DLineSeries.get_segments.sample#if:depth > self.depth/elif:depth < 6 lead    2L
+Parametric2DLineSeries.get_segments.sample#if:depth > self.depth/elif:(p[0] is None and q[1] is None) or (p[1] is None and q[1] is None) lead    3L
+Parametric2DLineSeries.get_segments.sample#if:depth > self.depth/elif:p[0] is None or p[1] is None or q[1] is None or q[0] is None or not flat(p, new_point, q) lead    2L
+Line3DBaseSeries                                          lead    1L
+Line3DBaseSeries                                          doc     3L
+Parametric3DLineSeries                                    doc     2L
+SurfaceBaseSeries                                         lead    1L
+SurfaceBaseSeries                                         doc     1L
+SurfaceOver2DRangeSeries                                  doc     2L
+ParametricSurfaceSeries                                   doc     2L
+ContourSeries                                             lead    1L
+ContourSeries                                             doc     1L
+ContourSeries.is_contour                                  lead    3L
+BaseBackend                                               lead    3L
+MatplotlibBackend                                         lead    2L
+MatplotlibBackend.__init__#if:any(are_3D) and not all(are_3D)/elif:all(are_3D)/assign:mpl_toolkits lead    2L
+MatplotlibBackend.process_series#for:s in self.parent._series/if:s.is_2Dline lead    1L
+MatplotlibBackend.process_series#for:s in self.parent._series/if:s.is_2Dline/elif:s.is_3Dline/assign:mpl_toolkits lead    1L
+MatplotlibBackend.process_series#for:s in self.parent._series/if:s.is_2Dline/elif:s.is_implicit/call:self.ax.spines['left'].set_smart_bounds lead    1L
+MatplotlibBackend.process_series#for:s in self.parent._series/if:s.is_2Dline/elif:s.is_implicit/if:len(points) == 2/assign:x, y lead    1L
+MatplotlibBackend.process_series#for:s in self.parent._series/if:s.is_2Dline/elif:s.is_implicit/if:len(points) == 2/else/assign:ListedColormap lead    3L
+MatplotlibBackend.process_series#for:s in self.parent._series/if:hasattr(s, 'label') lead    2L
+MatplotlibBackend.process_series#for:s in self.parent._series/if:s.is_3Dsurface and s.surface_color/if:self.matplotlib.__version__ < "1.2.0" trail   1L
+MatplotlibBackend.process_series#assign:mpl_toolkits      lead    3L
+MatplotlibBackend.process_series#if:not isinstance(self.ax, Axes3D) or self.matplotlib.__version__ >= '1.2.0' trail   1L
+MatplotlibBackend.show#if:_show                           lead    3L
+centers_of_segments                                       lead    3L
+flat                                                      doc     1L
+flat#assign:vector_a                                      lead    4L
+_matplotlib_list                                          doc     4L
+_matplotlib_list#if:len(interval_list)/else/call:xlist.extend lead    1L
+plot#decorator:doctest_depends_on                         lead~1  1L
+plot#decorator:doctest_depends_on                         lead~2  3L
+check_arguments#if:expr_len > 1 and isinstance(args[0], Expr)/if:len(args) < expr_len lead    3L
+check_arguments#if:expr_len > 1 and isinstance(args[0], Expr)/if:len(args) == expr_len + nb_of_free_symbols/assign:plots lead    1L
+check_arguments#if:isinstance(args[0], Expr) or (isinstance(args[0], Tuple) and len(args[0]) == expr_len and expr_len != 3)/for:i in range(len(args)) lead    3L
+check_arguments#if:isinstance(args[0], Expr) or (isinstance(args[0], Tuple) and len(args[0]) == expr_len and expr_len != 3)/if:len(args) == i + nb_of_free_symbols and isinstance(args[i], Tuple)/else/assign:default_range lead    1L
+check_arguments#if:isinstance(args[0], Expr) or (isinstance(args[0], Tuple) and len(args[0]) == expr_len and expr_len != 3)/elif:isinstance(args[0], Tuple) and len(args[0]) == expr_len + nb_of_free_symbols/for:arg in args lead    1L

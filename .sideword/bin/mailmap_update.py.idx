@@ -1,0 +1,5 @@
+sideword/1  bin/mailmap_update.py  4 records  ~110 tok
+<module>                                                  doc   5L
+authors_skip                                              lead  1L
+<module>#for:name in sorted(set(authors) - set(git_people))/if:name.startswith("*")/assign:predate_git lead  1L
+authors_count                                             lead  1L

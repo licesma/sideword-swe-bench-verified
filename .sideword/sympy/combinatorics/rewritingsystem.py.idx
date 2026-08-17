@@ -1,0 +1,24 @@
+sideword/1  sympy/combinatorics/rewritingsystem.py  23 records  ~900 tok
+RewritingSystem                                           doc    13L
+RewritingSystem.maxeqns                                   lead   1L
+RewritingSystem.maxeqns                                   trail  1L
+RewritingSystem.tidyint                                   trail  1L
+RewritingSystem._max_exceeded                             lead   2L
+RewritingSystem.rules                                     lead   1L
+RewritingSystem.set_max                                   doc    4L
+RewritingSystem.is_confluent                              doc    4L
+RewritingSystem._add_rule                                 doc    5L
+RewritingSystem.add_rule#if:len(s1) - len(s2) < 3         lead   6L
+RewritingSystem.add_rule#while:len(s1) - len(s2) > -1     lead   1L
+RewritingSystem.add_rule#while:len(s1) - len(s2) > -1/if:len(s1) - len(s2) < 0/if:s2 not in self.rules lead   1L
+RewritingSystem.add_rule#while:len(w1) - len(w2) > -1     lead   1L
+RewritingSystem._remove_redundancies                      doc    8L
+RewritingSystem.make_confluent                            doc    5L
+RewritingSystem.make_confluent._process_overlap#if:s != t/if:check/return lead   1L
+RewritingSystem.make_confluent#while:i < len(lhs)/assign:j lead   6L
+RewritingSystem.make_confluent#while:i < len(lhs)/while:j < len(lhs)/for:w in overlaps/if:new_keys/elif:new_keys == False/return lead   2L
+RewritingSystem.make_confluent#while:i < len(lhs)/while:j < len(lhs)/if:added > self.tidyint and not check/assign:r, a lead   1L
+RewritingSystem.make_confluent#while:i < len(lhs)/while:j < len(lhs)/if:added > self.tidyint and not check/if:r/assign:i lead   1L
+RewritingSystem.make_confluent#while:i < len(lhs)/while:j < len(lhs)/if:added > self.tidyint and not check/if:r1 in r/break lead   1L
+RewritingSystem.reduce                                    doc    5L
+RewritingSystem.reduce#assign:again                       lead   3L

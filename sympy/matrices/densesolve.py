@@ -1,9 +1,3 @@
-"""
-Solution of equations using dense matrices.
-
-The dense matrix is stored as a list of lists.
-
-"""
 
 from sympy.matrices.densetools import col, eye, augment
 from sympy.matrices.densetools import rowadd, rowmul, conjugate_transpose

@@ -1,0 +1,7 @@
+sideword/1  sympy/benchmarks/bench_discrete_log.py  6 records  ~120 tok
+data_set_1                           lead  1L
+data_set_1#item:[191, 190, 19]       lead  1L
+data_set_2                           lead  2L
+data_set_2#item:[227, 113, 3]        lead  1L
+data_set_3                           lead  1L
+data_set_3#item:[2**118, 2**116, 3]  lead  1L

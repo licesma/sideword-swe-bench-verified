@@ -1,0 +1,72 @@
+sideword/1  sympy/polys/groebnertools.py  71 records  ~2960 tok
+<module>                                                  doc     1L
+groebner                                                  doc     9L
+_buchberger                                               doc     37L
+_buchberger.select#assign:pr                              lead    2L
+_buchberger.update#assign:h                               lead    2L
+_buchberger.update#assign:C                               lead    1L
+_buchberger.update#while:C/assign:ig                      lead    1L
+_buchberger.update.lcm_divides#assign:m                   lead    1L
+_buchberger.update#while:C/if:monomial_mul(mh, mg) == LCMhg or ( not any(lcm_divides(ipx) for ipx in C) and not any(lcm_divides(pr[1]) for pr in D)) lead    1L
+_buchberger.update#while:D/assign:ih, ig                  lead    1L
+_buchberger.update#assign:B_new~1                         lead    1L
+_buchberger.update#while:B/assign:ig1, ig2                lead    1L
+_buchberger.update#while:B/if:not monomial_div(LCM12, mh) or monomial_lcm(mg1, mh) == LCM12 or monomial_lcm(mg2, mh) == LCM12 lead    1L
+_buchberger.update#assign:G_new                           lead    1L
+_buchberger.update#return/item:G_new                      post    1L
+_buchberger#assign:f1                                     lead    1L
+_buchberger#assign:I                                      trail   1L
+_buchberger#assign:F                                      trail   1L
+_buchberger#assign:G                                      trail   1L
+_buchberger#assign:CP                                     trail   1L
+_buchberger#while:F                                       lead    2L
+_buchberger#while:F/assign:h                              lead    1L
+_buchberger#assign:reductions_to_zero                     lead    1L
+_buchberger#while:CP/assign:G1                            lead    1L
+_buchberger#assign:Gr~1                                   lead    2L
+_buchberger#assign:Gr~3                                   lead    1L
+spoly                                                     doc     4L
+Sign                                                      lead~1  1L
+Sign                                                      lead~2  1L
+sig_cmp                                                   lead    1L
+sig_cmp                                                   doc     10L
+sig_cmp#if:u[1] == v[1]/if:order(u[0]) < order(v[0])      lead    2L
+sig_key                                                   doc     8L
+sig_mult                                                  doc     6L
+lbp_sub                                                   lead    1L
+lbp_sub                                                   doc     6L
+lbp_mul_term                                              doc     6L
+lbp_cmp                                                   doc     10L
+lbp_cmp#if:Sign(f) == Sign(g)/if:Num(f) > Num(g)          post    2L
+lbp_key                                                   doc     3L
+critical_pair                                             lead    1L
+critical_pair                                             doc     12L
+critical_pair#assign:fr                                   lead    2L
+critical_pair#if:lbp_cmp(fr, gr) == -1                    lead    2L
+cp_cmp                                                    doc     13L
+cp_cmp#if:r == 0/if:r == -1                               post    2L
+cp_key                                                    doc     3L
+s_poly                                                    doc     5L
+is_rewritable_or_comparable                               doc     12L
+is_rewritable_or_comparable#for:h in B/if:sign[1] < Sign(h)[1] lead    1L
+is_rewritable_or_comparable#for:h in B/if:sign[1] == Sign(h)[1] lead    1L
+f5_reduce#while:True/for:h in B/if:Polyn(h)/if:monomial_divides(Polyn(h).LM, Polyn(f).LM)/if:sig_cmp(sig_mult(Sign(h), t[0]), Sign(f), order) < 0/assign:hp lead    2L
+_f5b                                                      doc     31L
+_f5b#assign:B~1                                           lead    1L
+_f5b#assign:B~2                                           lead    1L
+_f5b#assign:CP                                            lead    1L
+_f5b#while:len(CP)/if:is_rewritable_or_comparable(cp[0], Num(cp[2]), B) lead    1L
+_f5b#while:len(CP)/if:Polyn(p)/assign:indices             lead    1L
+_f5b#while:len(CP)/if:Polyn(p)/for:g in B                 lead    1L
+_f5b#while:len(CP)/if:Polyn(p)/call:CP.sort               lead    1L
+_f5b#while:len(CP)/if:Polyn(p)/assign:m                   lead    1L
+_f5b#while:len(CP)/if:Polyn(p)/assign:k                   post    1L
+_f5b#assign:H~1                                           lead    1L
+red_groebner                                              doc     6L
+red_groebner.reduction                                    doc     3L
+red_groebner#return                                       lead    1L
+is_groebner                                               doc     3L
+is_minimal                                                doc     3L
+is_reduced                                                doc     3L
+groebner_lcm                                              doc     15L
+groebner_gcd                                              doc     1L

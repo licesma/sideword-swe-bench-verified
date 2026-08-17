@@ -1,4 +1,3 @@
-"""Base class for all the objects in SymPy"""
 from __future__ import print_function, division
 from collections import Mapping, defaultdict
 from itertools import chain
@@ -14,9 +13,6 @@ from inspect import getmro
 
 
 def as_Basic(expr):
-    """Return expr as a Basic instance using strict sympify
-    or raise a TypeError; this is just a wrapper to _sympify,
-    raising a TypeError instead of a SympifyError."""
     from sympy.utilities.misc import func_name
     try:
         return _sympify(expr)
@@ -56,12 +52,11 @@ class Basic(with_metaclass(ManagedProperties)):
         (x,)
 
     """
-    __slots__ = ['_mhash',              # hash value
-                 '_args',               # arguments
+    __slots__ = ['_mhash',
+                 '_args',
                  '_assumptions'
                 ]
 
-    # To be overridden with True in the appropriate subclasses
     is_number = False
     is_Atom = False
     is_Symbol = False
@@ -94,16 +89,15 @@ class Basic(with_metaclass(ManagedProperties)):
     def __new__(cls, *args):
         obj = object.__new__(cls)
         obj._assumptions = cls.default_assumptions
-        obj._mhash = None  # will be set by __hash__ method.
+        obj._mhash = None
 
-        obj._args = args  # all items in args must be Basic objects
+        obj._args = args
         return obj
 
     def copy(self):
         return self.func(*self.args)
 
     def __reduce_ex__(self, proto):
-        """ Pickling support."""
         return type(self), self.__getnewargs__(), self.__getstate__()
 
     def __getnewargs__(self):
@@ -117,8 +111,6 @@ class Basic(with_metaclass(ManagedProperties)):
             setattr(self, k, v)
 
     def __hash__(self):
-        # hash cannot be cached using cache_it because infinite recurrence
-        # occurs as hash is needed for setting cache dictionary keys
         h = self._mhash
         if h is None:
             h = hash((type(self).__name__,) + self._hashable_content())
@@ -126,13 +118,6 @@ class Basic(with_metaclass(ManagedProperties)):
         return h
 
     def _hashable_content(self):
-        """Return a tuple of information about self that can be used to
-        compute the hash. If a class defines additional attributes,
-        like ``name`` in Symbol, then this method should be updated
-        accordingly to return such relevant attributes.
-
-        Defining more than _hashable_content is necessary if __eq__ has
-        been defined by a class. See note about this in Basic.__eq__."""
         return self._args
 
     @property
@@ -185,8 +170,6 @@ class Basic(with_metaclass(ManagedProperties)):
         1
 
         """
-        # all redefinitions of __cmp__ method should start with the
-        # following lines:
         if self is other:
             return 0
         n1 = self.__class__
@@ -194,7 +177,6 @@ class Basic(with_metaclass(ManagedProperties)):
         c = (n1 > n2) - (n1 < n2)
         if c:
             return c
-        #
         st = self._hashable_content()
         ot = other._hashable_content()
         c = (len(st) > len(ot)) - (len(st) < len(ot))
@@ -258,7 +240,6 @@ class Basic(with_metaclass(ManagedProperties)):
 
     @classmethod
     def class_key(cls):
-        """Nice order of classes. """
         return 5, 0, cls.__name__
 
     @cacheit
@@ -281,7 +262,6 @@ class Basic(with_metaclass(ManagedProperties)):
 
         """
 
-        # XXX: remove this when issue 5169 is fixed
         def inner_key(arg):
             if isinstance(arg, Basic):
                 return arg.sort_key(order)
@@ -293,26 +273,6 @@ class Basic(with_metaclass(ManagedProperties)):
         return self.class_key(), args, S.One.sort_key(), S.One
 
     def __eq__(self, other):
-        """Return a boolean indicating whether a == b on the basis of
-        their symbolic trees.
-
-        This is the same as a.compare(b) == 0 but faster.
-
-        Notes
-        =====
-
-        If a class that overrides __eq__() needs to retain the
-        implementation of __hash__() from a parent class, the
-        interpreter must be told this explicitly by setting __hash__ =
-        <ParentClass>.__hash__. Otherwise the inheritance of __hash__()
-        will be blocked, just as if __hash__ had been explicitly set to
-        None.
-
-        References
-        ==========
-
-        from http://docs.python.org/dev/reference/datamodel.html#object.__hash__
-        """
         from sympy import Pow
         if self is other:
             return True
@@ -329,14 +289,6 @@ class Basic(with_metaclass(ManagedProperties)):
         return self._hashable_content() == other._hashable_content()
 
     def __ne__(self, other):
-        """a != b  -> Compare two symbolic trees and see whether they are different
-
-           this is the same as:
-
-             a.compare(b) != 0
-
-           but faster
-        """
         return not self == other
 
     def dummy_eq(self, other, symbol=None):
@@ -386,12 +338,7 @@ class Basic(with_metaclass(ManagedProperties)):
 
         return self.subs(dummy, tmp) == other.subs(symbol, tmp)
 
-    # Note, we always use the default ordering (lex) in __str__ and __repr__,
-    # regardless of the global setting.  See issue 5487.
     def __repr__(self):
-        """Method to return the string representation.
-        Return the expression as a string.
-        """
         from sympy.printing import sstr
         return sstr(self, order=None)
 
@@ -481,17 +428,6 @@ class Basic(with_metaclass(ManagedProperties)):
 
     @property
     def free_symbols(self):
-        """Return from the atoms of self those which are free symbols.
-
-        For most expressions, all symbols are free symbols. For some classes
-        this is not true. e.g. Integrals use Symbols for the dummy variables
-        which are bound variables, so Integral has a method to return all
-        symbols except those. Derivative keeps track of symbols with respect
-        to which it will perform a derivative; those are
-        bound variables, too, so it has its own free_symbols method.
-
-        Any other method that uses bound variables should implement a
-        free_symbols method."""
         return set().union(*[a.free_symbols for a in self.args])
 
     @property
@@ -540,8 +476,6 @@ class Basic(with_metaclass(ManagedProperties)):
 
     @staticmethod
     def _recursive_call(expr_to_call, on_args):
-        """Helper for rcall method.
-        """
         from sympy import Symbol
         def the_call_method_is_overridden(expr):
             for cls in getmro(type(expr)):
@@ -549,8 +483,8 @@ class Basic(with_metaclass(ManagedProperties)):
                     return cls != Basic
 
         if callable(expr_to_call) and the_call_method_is_overridden(expr_to_call):
-            if isinstance(expr_to_call, Symbol):  # XXX When you call a Symbol it is
-                return expr_to_call               # transformed into an UndefFunction
+            if isinstance(expr_to_call, Symbol):
+                return expr_to_call
             else:
                 return expr_to_call(*on_args)
         elif expr_to_call.args:
@@ -602,10 +536,6 @@ class Basic(with_metaclass(ManagedProperties)):
         if not i.is_Number or not n.is_Number:
             return False
         if i:
-            # if _prec = 1 we can't decide and if not,
-            # the answer is False because numbers with
-            # imaginary parts can't be compared
-            # so return False
             return False
         else:
             return n._prec != 1
@@ -670,11 +600,6 @@ class Basic(with_metaclass(ManagedProperties)):
 
     @property
     def _sorted_args(self):
-        """
-        The same as ``args``.  Derived classes which don't fix an
-        order on their arguments should override this method to
-        produce the sorted representation.
-        """
         return self.args
 
 
@@ -707,14 +632,6 @@ class Basic(with_metaclass(ManagedProperties)):
             return None
 
     def as_content_primitive(self, radical=False, clear=True):
-        """A stub to allow Basic args (like Tuple) to be skipped when computing
-        the content and primitive components of an expression.
-
-        See Also
-        ========
-
-        sympy.core.expr.Expr.as_content_primitive
-        """
         return S.One, self
 
     def subs(self, *args, **kwargs):
@@ -863,7 +780,6 @@ class Basic(with_metaclass(ManagedProperties)):
                     if type(si) is str:
                         si = Symbol(si)
                     else:
-                        # if it can't be sympified, skip it
                         sequence[i] = None
                         break
                 s[j] = si
@@ -891,21 +807,18 @@ class Basic(with_metaclass(ManagedProperties)):
                 sequence = sorted([(k, v) for (k, v) in sequence.items()],
                                   key=default_sort_key)
 
-        if kwargs.pop('simultaneous', False):  # XXX should this be the default for dict subs?
+        if kwargs.pop('simultaneous', False):
             reps = {}
             rv = self
             kwargs['hack2'] = True
             m = Dummy()
             for old, new in sequence:
                 d = Dummy(commutative=new.is_commutative)
-                # using d*m so Subs will be used on dummy variables
-                # in things like Derivative(f(x, y), x) in which x
-                # is both free and bound
                 rv = rv._subs(old, d*m, **kwargs)
                 if not isinstance(rv, Basic):
                     break
                 reps[d] = new
-            reps[m] = S.One  # get rid of m
+            reps[m] = S.One
             return rv.xreplace(reps)
         else:
             rv = self
@@ -988,9 +901,6 @@ class Basic(with_metaclass(ManagedProperties)):
         """
 
         def fallback(self, old, new):
-            """
-            Try to replace old with new in any of self's arguments.
-            """
             hit = False
             args = list(self.args)
             for i, arg in enumerate(args):
@@ -1003,7 +913,7 @@ class Basic(with_metaclass(ManagedProperties)):
             if hit:
                 rv = self.func(*args)
                 hack2 = hints.get('hack2', False)
-                if hack2 and self.is_Mul and not rv.is_Mul:  # 2-arg hack
+                if hack2 and self.is_Mul and not rv.is_Mul:
                     coeff = S.One
                     nonnumber = []
                     for i in args:
@@ -1028,11 +938,6 @@ class Basic(with_metaclass(ManagedProperties)):
         return rv
 
     def _eval_subs(self, old, new):
-        """Override this stub if you want to do anything more than
-        attempt a replacement of old with new in the arguments of self.
-
-        See also: _subs
-        """
         return None
 
     def xreplace(self, rule):
@@ -1099,9 +1004,6 @@ class Basic(with_metaclass(ManagedProperties)):
         return value
 
     def _xreplace(self, rule):
-        """
-        Helper for xreplace. Tracks whether a replacement actually occurred.
-        """
         if self in rule:
             return rule[self], True
         elif rule:
@@ -1169,7 +1071,6 @@ class Basic(with_metaclass(ManagedProperties)):
         return any(self._has(pattern) for pattern in patterns)
 
     def _has(self, pattern):
-        """Helper for .has()"""
         from sympy.core.function import UndefinedFunction, Function
         if isinstance(pattern, UndefinedFunction):
             return any(f.func == pattern or f == pattern
@@ -1187,7 +1088,6 @@ class Basic(with_metaclass(ManagedProperties)):
             return any(arg == pattern for arg in preorder_traversal(self))
 
     def _has_matcher(self):
-        """Helper for .has()"""
         return lambda other: self == other
 
     def replace(self, query, value, map=False, simultaneous=True, exact=False):
@@ -1338,13 +1238,6 @@ class Basic(with_metaclass(ManagedProperties)):
         elif isinstance(query, Basic):
             _query = lambda expr: expr.match(query)
 
-            # XXX remove the exact flag and make multi-symbol
-            # patterns use exact=True semantics; to do this the query must
-            # be tested to find out how many Wild symbols are present.
-            # See https://groups.google.com/forum/
-            # ?fromgroups=#!topic/sympy/zPzo5FtRiqI
-            # for a method of inspecting a function to know how many
-            # parameters it has.
             if isinstance(value, Basic):
                 if exact:
                     _value = lambda expr, result: (value.subs(result)
@@ -1352,10 +1245,6 @@ class Basic(with_metaclass(ManagedProperties)):
                 else:
                     _value = lambda expr, result: value.subs(result)
             elif callable(value):
-                # match dictionary keys get the trailing underscore stripped
-                # from them and are then passed as keywords to the callable;
-                # if ``exact`` is True, only accept match if there are no null
-                # values amongst those matched.
                 if exact:
                     _value = lambda expr, result: (value(**dict([(
                         str(key)[:-1], val) for key, val in result.items()]))
@@ -1381,8 +1270,8 @@ class Basic(with_metaclass(ManagedProperties)):
                 "first argument to replace() must be a "
                 "type, an expression or a callable")
 
-        mapping = {}  # changes that took place
-        mask = []  # the dummies that were used as change placeholders
+        mapping = {}
+        mask = []
 
         def rec_replace(expr):
             result = _query(expr)
@@ -1391,7 +1280,6 @@ class Basic(with_metaclass(ManagedProperties)):
                 if new is not None and new != expr:
                     mapping[expr] = new
                     if simultaneous:
-                        # don't let this expression be changed during rebuilding
                         com = getattr(new, 'is_commutative', True)
                         if com is None:
                             com = True
@@ -1404,7 +1292,6 @@ class Basic(with_metaclass(ManagedProperties)):
 
         rv = bottom_up(self, rec_replace, atoms=True)
 
-        # restore original expressions for Dummy symbols
         if simultaneous:
             mask = list(reversed(mask))
             for o, n in mask:
@@ -1415,7 +1302,6 @@ class Basic(with_metaclass(ManagedProperties)):
             return rv
         else:
             if simultaneous:
-                # restore subexpressions in mapping
                 for o, n in mask:
                     r = {o: n}
                     mapping = {k.xreplace(r): v.xreplace(r)
@@ -1423,7 +1309,6 @@ class Basic(with_metaclass(ManagedProperties)):
             return rv, mapping
 
     def find(self, query, group=False):
-        """Find all subexpressions matching a query. """
         query = _make_find_query(query)
         results = list(filter(query, preorder_traversal(self)))
 
@@ -1441,7 +1326,6 @@ class Basic(with_metaclass(ManagedProperties)):
             return groups
 
     def count(self, query):
-        """Count the number of matching subexpressions. """
         query = _make_find_query(query)
         return sum(bool(query(sub)) for sub in preorder_traversal(self))
 
@@ -1524,7 +1408,6 @@ class Basic(with_metaclass(ManagedProperties)):
         return pattern.matches(self, old=old)
 
     def count_ops(self, visual=None):
-        """wrapper for count_ops that returns the operation count."""
         from sympy import count_ops
         return count_ops(self, visual)
 
@@ -1643,13 +1526,7 @@ class Basic(with_metaclass(ManagedProperties)):
 
     @classmethod
     def _exec_constructor_postprocessors(cls, obj):
-        # WARNING: This API is experimental.
 
-        # This is an experimental API that introduces constructor
-        # postprosessors for SymPy Core elements. If an argument of a SymPy
-        # expression has a `_constructor_postprocessor_mapping` attribute, it will
-        # be interpreted as a dictionary containing lists of postprocessing
-        # functions for matching expression node names.
 
         clsname = obj.__class__.__name__
         postprocessors = defaultdict(list)
@@ -1678,15 +1555,6 @@ class Basic(with_metaclass(ManagedProperties)):
 
 
 class Atom(Basic):
-    """
-    A parent class for atomic things. An atom is an expression with no subexpressions.
-
-    Examples
-    ========
-
-    Symbol, Number, Rational, Integer, ...
-    But not: Add, Mul, Pow, ...
-    """
 
     is_Atom = True
 
@@ -1715,10 +1583,6 @@ class Atom(Basic):
 
     @property
     def _sorted_args(self):
-        # this is here as a safeguard against accidentally using _sorted_args
-        # on Atoms -- they cannot be rebuilt as atom.func(*atom._sorted_args)
-        # since there are no args. So the calling routine should be checking
-        # to see that this property is not called for Atoms.
         raise AttributeError('Atoms have no args. It might be necessary'
         ' to make a check for Atoms in the calling code.')
 
@@ -1855,8 +1719,6 @@ class preorder_traversal(Iterator):
             return
         if isinstance(node, Basic):
             if not keys and hasattr(node, '_argset'):
-                # LatticeOp keeps args as a set. We should use this if we
-                # don't care about the order, to prevent unnecessary sorting.
                 args = node._argset
             else:
                 args = node.args
@@ -1902,7 +1764,6 @@ class preorder_traversal(Iterator):
 
 
 def _make_find_query(query):
-    """Convert the argument of Basic.find() into a callable"""
     try:
         query = sympify(query)
     except SympifyError:

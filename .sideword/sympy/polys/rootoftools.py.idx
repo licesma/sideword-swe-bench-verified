@@ -1,0 +1,69 @@
+sideword/1  sympy/polys/rootoftools.py  68 records  ~2520 tok
+<module>                                                  doc    1L
+rootof                                                    doc    17L
+RootOf                                                    doc    5L
+RootOf.__new__                                            doc    1L
+ComplexRootOf                                             doc    7L
+ComplexRootOf.__new__                                     doc    7L
+ComplexRootOf._new                                        doc    1L
+ComplexRootOf.free_symbols#return                         lead   3L
+ComplexRootOf._eval_is_real                               doc    1L
+ComplexRootOf.real_roots                                  doc    1L
+ComplexRootOf.all_roots                                   doc    1L
+ComplexRootOf._get_reals_sqf                              doc    1L
+ComplexRootOf._get_complexes_sqf                          doc    1L
+ComplexRootOf._get_reals                                  doc    1L
+ComplexRootOf._get_complexes                              doc    1L
+ComplexRootOf._reals_sorted                               doc    1L
+ComplexRootOf._separate_imaginary_from_complex.is_imag    doc    4L
+ComplexRootOf._separate_imaginary_from_complex.is_imag#if:f.length() == 2/if:deg == 2/return trail  1L
+ComplexRootOf._separate_imaginary_from_complex.is_imag#if:f.length() == 2/if:deg == 2/elif:_ispow2(deg)/if:f.LC()*f.TC() < 0/return trail  1L
+ComplexRootOf._separate_imaginary_from_complex.is_imag#return trail  1L
+ComplexRootOf._separate_imaginary_from_complex#assign:sifted lead   1L
+ComplexRootOf._separate_imaginary_from_complex#for:f in sifted/while:True/assign:i lead   2L
+ComplexRootOf._separate_imaginary_from_complex#for:f in sifted/while:True/for:i, (u, f, k) in enumerate(mixed) lead   1L
+ComplexRootOf._refine_complexes                           doc    3L
+ComplexRootOf._refine_complexes#while:complexes           trail  1L
+ComplexRootOf._refine_complexes#while:complexes/for:i, (u, f, k) in enumerate(complexes) lead   3L
+ComplexRootOf._refine_complexes#while:complexes/assign:N  lead   6L
+ComplexRootOf._refine_complexes#while:complexes/assign:uu lead   2L
+ComplexRootOf._refine_complexes#while:complexes/if:sum([u[1] <= v[0] or v[1] <= u[0] for v in uu]) < N/for:i, (u, f, k) in enumerate(complexes) lead   1L
+ComplexRootOf._refine_complexes#while:complexes/if:sum([u[1] <= v[0] or v[1] <= u[0] for v in uu]) < N/else/break lead   3L
+ComplexRootOf._complexes_sorted                           doc    1L
+ComplexRootOf._complexes_sorted#assign:imag, complexes    lead   3L
+ComplexRootOf._complexes_sorted.key                       lead   1L
+ComplexRootOf._complexes_sorted.key                       doc    4L
+ComplexRootOf._complexes_sorted#if:complexes              lead   1L
+ComplexRootOf._complexes_sorted#if:complexes/assign:complexes~1 lead   1L
+ComplexRootOf._complexes_sorted#if:complexes/for:i, c in enumerate(reversed(complexes)) lead   1L
+ComplexRootOf._complexes_sorted#for:root, factor, _ in complexes lead   1L
+ComplexRootOf._reals_index                                doc    4L
+ComplexRootOf._complexes_index                            doc    4L
+ComplexRootOf._count_roots                                doc    1L
+ComplexRootOf._indexed_root                               doc    1L
+ComplexRootOf._real_roots                                 doc    1L
+ComplexRootOf._all_roots                                  doc    1L
+ComplexRootOf._roots_trivial                              doc    1L
+ComplexRootOf._preprocess_roots                           doc    1L
+ComplexRootOf._postprocess_root                           doc    1L
+ComplexRootOf._get_roots                                  doc    1L
+ComplexRootOf._get_interval                               doc    1L
+ComplexRootOf._set_interval                               doc    1L
+ComplexRootOf._eval_subs#return                           lead   1L
+ComplexRootOf._eval_evalf                                 doc    1L
+ComplexRootOf._eval_evalf#with:workprec(prec)/if:not self.is_real/assign:ay lead   3L
+ComplexRootOf._eval_evalf#with:workprec(prec)/while:True/if:self.is_real/else/if:ax == bx and ay == by/assign:deg lead   5L
+ComplexRootOf._eval_evalf#with:workprec(prec)/while:True/if:self.is_real/else/if:ax == bx and ay == by/assign:i trail  1L
+ComplexRootOf._eval_evalf#with:workprec(prec)/while:True/try/if:self.is_real lead   14L
+ComplexRootOf._eval_Eq#if:type(self) == type(other)       lead   4L
+ComplexRootOf._eval_Eq#if:z is False                      trail  1L
+ComplexRootOf._eval_Eq#assign:z~1/arg:self.expr.free_symbols.pop() post   1L
+ComplexRootOf._eval_Eq#while:any(need)                    lead   1L
+RootSum                                                   doc    1L
+RootSum.__new__                                           doc    1L
+RootSum._new                                              doc    1L
+RootSum.new                                               doc    1L
+RootSum._transform                                        doc    1L
+RootSum._is_func_rational                                 doc    1L
+RootSum._rational_case                                    doc    1L
+bisect#while:b - a > tol/if:fc == 0/return                trail  1L

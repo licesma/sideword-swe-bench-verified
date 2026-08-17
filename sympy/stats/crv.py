@@ -1,12 +1,3 @@
-"""
-Continuous Random Variables Module
-
-See Also
-========
-sympy.stats.crv_types
-sympy.stats.rv
-sympy.stats.frv
-"""
 
 from __future__ import print_function, division
 
@@ -24,11 +15,6 @@ import random
 
 
 class ContinuousDomain(RandomDomain):
-    """
-    A domain with continuous support
-
-    Represented using symbols and Intervals.
-    """
     is_Continuous = True
 
     def as_boolean(self):
@@ -36,11 +22,6 @@ class ContinuousDomain(RandomDomain):
 
 
 class SingleContinuousDomain(ContinuousDomain, SingleDomain):
-    """
-    A univariate domain with continuous support
-
-    Represented using a single symbol and interval.
-    """
     def integrate(self, expr, variables=None, **kwargs):
         if variables is None:
             variables = self.symbols
@@ -48,7 +29,6 @@ class SingleContinuousDomain(ContinuousDomain, SingleDomain):
             return expr
         if frozenset(variables) != frozenset(self.symbols):
             raise ValueError("Values should be equal")
-        # assumes only intervals
         return Integral(expr, (self.symbol, self.set), **kwargs)
 
     def as_boolean(self):
@@ -56,9 +36,6 @@ class SingleContinuousDomain(ContinuousDomain, SingleDomain):
 
 
 class ProductContinuousDomain(ProductDomain, ContinuousDomain):
-    """
-    A collection of independent domains with continuous support
-    """
 
     def integrate(self, expr, variables=None, **kwargs):
         if variables is None:
@@ -74,19 +51,13 @@ class ProductContinuousDomain(ProductDomain, ContinuousDomain):
 
 
 class ConditionalContinuousDomain(ContinuousDomain, ConditionalDomain):
-    """
-    A domain with continuous support that has been further restricted by a
-    condition such as x > 3
-    """
 
     def integrate(self, expr, variables=None, **kwargs):
         if variables is None:
             variables = self.symbols
         if not variables:
             return expr
-        # Extract the full integral
         fullintgrl = self.fulldomain.integrate(expr, variables)
-        # separate into integrand and limits
         integrand, limits = fullintgrl.function, list(fullintgrl.limits)
 
         conditions = [self.condition]
@@ -99,26 +70,19 @@ class ConditionalContinuousDomain(ContinuousDomain, ConditionalDomain):
                     raise NotImplementedError("Or not implemented here")
             elif cond.is_Relational:
                 if cond.is_Equality:
-                    # Add the appropriate Delta to the integrand
                     integrand *= DiracDelta(cond.lhs - cond.rhs)
                 else:
                     symbols = cond.free_symbols & set(self.symbols)
-                    if len(symbols) != 1:  # Can't handle x > y
+                    if len(symbols) != 1:
                         raise NotImplementedError(
                             "Multivariate Inequalities not yet implemented")
-                    # Can handle x > 0
                     symbol = symbols.pop()
-                    # Find the limit with x, such as (x, -oo, oo)
                     for i, limit in enumerate(limits):
                         if limit[0] == symbol:
-                            # Make condition into an Interval like [0, oo]
                             cintvl = reduce_rational_inequalities_wrap(
                                 cond, symbol)
-                            # Make limit into an Interval like [-oo, oo]
                             lintvl = Interval(limit[1], limit[2])
-                            # Intersect them to get [0, oo]
                             intvl = cintvl.intersect(lintvl)
-                            # Put back into limits list
                             limits[i] = (symbol, intvl.left, intvl.right)
             else:
                 raise TypeError(
@@ -145,18 +109,6 @@ class ContinuousDistribution(Basic):
 
 
 class SingleContinuousDistribution(ContinuousDistribution, NamedArgsMixin):
-    """ Continuous distribution of a single variable
-
-    Serves as superclass for Normal/Exponential/UniformDistribution etc....
-
-    Represented by parameters for each of the specific classes.  E.g
-    NormalDistribution is represented by a mean and standard deviation.
-
-    Provides methods for pdf, cdf, and sampling
-
-    See Also:
-        sympy.stats.crv_types.*
-    """
 
     set = Interval(-oo, oo)
 
@@ -169,18 +121,12 @@ class SingleContinuousDistribution(ContinuousDistribution, NamedArgsMixin):
         pass
 
     def sample(self):
-        """ A random realization from the distribution """
         icdf = self._inverse_cdf_expression()
         return icdf(random.uniform(0, 1))
 
     @cacheit
     def _inverse_cdf_expression(self):
-        """ Inverse of the CDF
-
-        Used by sample
-        """
         x, z = symbols('x, z', real=True, positive=True, cls=Dummy)
-        # Invert CDF
         try:
             inverse_cdf = solveset(self.cdf(x) - z, x, S.Reals)
             if isinstance(inverse_cdf, Intersection) and S.Reals in inverse_cdf.args:
@@ -194,17 +140,11 @@ class SingleContinuousDistribution(ContinuousDistribution, NamedArgsMixin):
 
     @cacheit
     def compute_cdf(self, **kwargs):
-        """ Compute the CDF from the PDF
-
-        Returns a Lambda
-        """
         x, z = symbols('x, z', real=True, finite=True, cls=Dummy)
         left_bound = self.set.start
 
-        # CDF is integral of PDF from left bound to z
         pdf = self.pdf(x)
         cdf = integrate(pdf, (x, left_bound, z), **kwargs)
-        # CDF Ensure that CDF left of left_bound is zero
         cdf = Piecewise((cdf, z >= left_bound), (0, True))
         return Lambda(z, cdf)
 
@@ -212,7 +152,6 @@ class SingleContinuousDistribution(ContinuousDistribution, NamedArgsMixin):
         return None
 
     def cdf(self, x, **kwargs):
-        """ Cumulative density function """
         if len(kwargs) == 0:
             cdf = self._cdf(x)
             if cdf is not None:
@@ -220,7 +159,6 @@ class SingleContinuousDistribution(ContinuousDistribution, NamedArgsMixin):
         return self.compute_cdf(**kwargs)(x)
 
     def expectation(self, expr, var, evaluate=True, **kwargs):
-        """ Expectation of expression over distribution """
         integral = Integral(expr * self.pdf(var), (var, self.set), **kwargs)
         return integral.doit() if evaluate else integral
 
@@ -236,12 +174,6 @@ class ContinuousDistributionHandmade(SingleContinuousDistribution):
 
 
 class ContinuousPSpace(PSpace):
-    """ Continuous Probability Space
-
-    Represents the likelihood of an event space defined over a continuum.
-
-    Represented with a ContinuousDomain and a PDF (Lambda-Like)
-    """
 
     is_Continuous = True
     is_real = True
@@ -272,9 +204,7 @@ class ContinuousPSpace(PSpace):
                 domain_symbols, **kwargs)
 
     def compute_density(self, expr, **kwargs):
-        # Common case Density(X) where X in self.values
         if expr in self.values:
-            # Marginalize all other random symbols out of the density
             randomsymbols = tuple(set(self.values) - frozenset([expr]))
             symbols = tuple(rs.symbol for rs in randomsymbols)
             pdf = self.domain.integrate(self.pdf, symbols, **kwargs)
@@ -293,35 +223,26 @@ class ContinuousPSpace(PSpace):
         x, z = symbols('x, z', real=True, finite=True, cls=Dummy)
         left_bound = self.domain.set.start
 
-        # CDF is integral of PDF from left bound to z
         cdf = integrate(d(x), (x, left_bound, z), **kwargs)
-        # CDF Ensure that CDF left of left_bound is zero
         cdf = Piecewise((cdf, z >= left_bound), (0, True))
         return Lambda(z, cdf)
 
     def probability(self, condition, **kwargs):
         z = Dummy('z', real=True, finite=True)
-        # Univariate case can be handled by where
         try:
             domain = self.where(condition)
             rv = [rv for rv in self.values if rv.symbol == domain.symbol][0]
-            # Integrate out all other random variables
             pdf = self.compute_density(rv, **kwargs)
-            # return S.Zero if `domain` is empty set
             if domain.set is S.EmptySet:
                 return S.Zero
-            # Integrate out the last variable over the special domain
             return Integral(pdf(z), (z, domain.set), **kwargs)
 
-        # Other cases can be turned into univariate case
-        # by computing a density handled by density computation
         except NotImplementedError:
             from sympy.stats.rv import density
             expr = condition.lhs - condition.rhs
             dens = density(expr, **kwargs)
             if not isinstance(dens, ContinuousDistribution):
                 dens = ContinuousDistributionHandmade(dens)
-            # Turn problem into univariate case
             space = SingleContinuousPSpace(z, dens)
             return space.probability(condition.__class__(space.value, 0))
 
@@ -339,11 +260,6 @@ class ContinuousPSpace(PSpace):
         condition = condition.xreplace(dict((rv, rv.symbol) for rv in self.values))
         domain = ConditionalContinuousDomain(self.domain, condition)
         if normalize:
-            # create a clone of the variable to
-            # make sure that variables in nested integrals are different
-            # from the variables outside the integral
-            # this makes sure that they are evaluated separately
-            # and in the correct order
             replacement  = {rv: Dummy(str(rv)) for rv in self.symbols}
             norm = domain.integrate(self.pdf, **kwargs)
             pdf = self.pdf / norm.xreplace(replacement)
@@ -353,14 +269,6 @@ class ContinuousPSpace(PSpace):
 
 
 class SingleContinuousPSpace(ContinuousPSpace, SinglePSpace):
-    """
-    A continuous probability space over a single univariate variable
-
-    These consist of a Symbol and a SingleContinuousDistribution
-
-    This class is normally accessed through the various random variable
-    functions, Normal, Exponential, Uniform, etc....
-    """
 
     @property
     def set(self):
@@ -371,11 +279,6 @@ class SingleContinuousPSpace(ContinuousPSpace, SinglePSpace):
         return SingleContinuousDomain(sympify(self.symbol), self.set)
 
     def sample(self):
-        """
-        Internal sample method
-
-        Returns dictionary mapping RandomSymbol to realization value.
-        """
         return {self.value: self.distribution.sample()}
 
     def integrate(self, expr, rvs=None, **kwargs):
@@ -399,7 +302,6 @@ class SingleContinuousPSpace(ContinuousPSpace, SinglePSpace):
             return ContinuousPSpace.compute_cdf(self, expr, **kwargs)
 
     def compute_density(self, expr, **kwargs):
-        # http://en.wikipedia.org/wiki/Random_variable#Functions_of_random_variables
         if expr == self.value:
             return self.density
         y = Dummy('y')
@@ -417,9 +319,6 @@ class SingleContinuousPSpace(ContinuousPSpace, SinglePSpace):
 
 
 class ProductContinuousPSpace(ProductPSpace, ContinuousPSpace):
-    """
-    A collection of independent continuous probability spaces
-    """
     @property
     def pdf(self):
         p = Mul(*[space.pdf for space in self.spaces])

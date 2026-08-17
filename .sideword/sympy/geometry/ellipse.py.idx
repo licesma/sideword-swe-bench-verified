@@ -1,0 +1,25 @@
+sideword/1  sympy/geometry/ellipse.py  24 records  ~830 tok
+<module>                                                  doc    7L
+Ellipse.__eq__                                            doc    1L
+Ellipse._svg                                              doc    10L
+Ellipse.bounds                                            doc    4L
+Ellipse.encloses_point#if:len(self.foci) == 2/assign:h1, h2 lead   4L
+Ellipse.foci#assign:fd                                    lead   2L
+Ellipse.foci#if:hr == self.minor/return                   lead   1L
+Ellipse.foci#if:hr == self.minor/elif:hr == self.major/return lead   1L
+Ellipse.intersection#assign:x                             lead   1L
+Ellipse.normal_lines#if:True                              lead   3L
+Ellipse.normal_lines#if:True/if:rv/return                 lead   2L
+Ellipse.normal_lines#assign:x, y                          lead   2L
+Ellipse.normal_lines#assign:yis                           lead   1L
+Ellipse.normal_lines#if:len(xeq.free_symbols) == 1/try/assign:xsol lead   1L
+Ellipse.normal_lines#if:len(xeq.free_symbols) == 1/try/except:(DomainError, PolynomialError, NotImplementedError)/assign:xsol lead   1L
+Ellipse.random_point#if:seed is not None                  lead   2L
+Ellipse.random_point#for:i in range(10)                   trail  1L
+Ellipse.random_point#for:i in range(10)/assign:c          lead   1L
+Ellipse.rotate#raise:NotImplementedError                  lead   1L
+Ellipse.tangent_lines#if:p in self/else/assign:x, y       lead   3L
+Ellipse.tangent_lines#if:p in self/else/assign:tangent_points lead   1L
+Ellipse.tangent_lines#if:p in self/else/if:len(tangent_points) == 1 lead   1L
+Ellipse.tangent_lines#if:p in self/else/return            lead   1L
+Circle.__new__#if:len(args) == 3/elif:len(args) == 2/assign:c lead   1L

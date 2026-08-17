@@ -1,4 +1,3 @@
-"""Benchmark of the Groebner bases algorithms. """
 
 from __future__ import print_function, division
 

@@ -1,4 +1,3 @@
-"""Efficient functions for generating orthogonal polynomials. """
 
 from __future__ import print_function, division
 
@@ -20,7 +19,6 @@ from sympy.core.compatibility import range
 
 
 def dup_jacobi(n, a, b, K):
-    """Low-level implementation of Jacobi polynomials. """
     seq = [[K.one], [(a + b + K(2))/K(2), (a - b)/K(2)]]
 
     for i in range(2, n + 1):
@@ -38,7 +36,6 @@ def dup_jacobi(n, a, b, K):
 
 @public
 def jacobi_poly(n, a, b, x=None, **args):
-    """Generates Jacobi polynomial of degree `n` in `x`. """
     if n < 0:
         raise ValueError("can't generate Jacobi polynomial of degree %s" % n)
 
@@ -57,7 +54,6 @@ def jacobi_poly(n, a, b, x=None, **args):
 
 
 def dup_gegenbauer(n, a, K):
-    """Low-level implementation of Gegenbauer polynomials. """
     seq = [[K.one], [K(2)*a, K.zero]]
 
     for i in range(2, n + 1):
@@ -71,7 +67,6 @@ def dup_gegenbauer(n, a, K):
 
 
 def gegenbauer_poly(n, a, x=None, **args):
-    """Generates Gegenbauer polynomial of degree `n` in `x`. """
     if n < 0:
         raise ValueError(
             "can't generate Gegenbauer polynomial of degree %s" % n)
@@ -91,7 +86,6 @@ def gegenbauer_poly(n, a, x=None, **args):
 
 
 def dup_chebyshevt(n, K):
-    """Low-level implementation of Chebyshev polynomials of the 1st kind. """
     seq = [[K.one], [K.one, K.zero]]
 
     for i in range(2, n + 1):
@@ -103,7 +97,6 @@ def dup_chebyshevt(n, K):
 
 @public
 def chebyshevt_poly(n, x=None, **args):
-    """Generates Chebyshev polynomial of the first kind of degree `n` in `x`. """
     if n < 0:
         raise ValueError(
             "can't generate 1st kind Chebyshev polynomial of degree %s" % n)
@@ -122,7 +115,6 @@ def chebyshevt_poly(n, x=None, **args):
 
 
 def dup_chebyshevu(n, K):
-    """Low-level implementation of Chebyshev polynomials of the 2nd kind. """
     seq = [[K.one], [K(2), K.zero]]
 
     for i in range(2, n + 1):
@@ -134,7 +126,6 @@ def dup_chebyshevu(n, K):
 
 @public
 def chebyshevu_poly(n, x=None, **args):
-    """Generates Chebyshev polynomial of the second kind of degree `n` in `x`. """
     if n < 0:
         raise ValueError(
             "can't generate 2nd kind Chebyshev polynomial of degree %s" % n)
@@ -153,7 +144,6 @@ def chebyshevu_poly(n, x=None, **args):
 
 
 def dup_hermite(n, K):
-    """Low-level implementation of Hermite polynomials. """
     seq = [[K.one], [K(2), K.zero]]
 
     for i in range(2, n + 1):
@@ -169,7 +159,6 @@ def dup_hermite(n, K):
 
 @public
 def hermite_poly(n, x=None, **args):
-    """Generates Hermite polynomial of degree `n` in `x`. """
     if n < 0:
         raise ValueError("can't generate Hermite polynomial of degree %s" % n)
 
@@ -187,7 +176,6 @@ def hermite_poly(n, x=None, **args):
 
 
 def dup_legendre(n, K):
-    """Low-level implementation of Legendre polynomials. """
     seq = [[K.one], [K.one, K.zero]]
 
     for i in range(2, n + 1):
@@ -201,7 +189,6 @@ def dup_legendre(n, K):
 
 @public
 def legendre_poly(n, x=None, **args):
-    """Generates Legendre polynomial of degree `n` in `x`. """
     if n < 0:
         raise ValueError("can't generate Legendre polynomial of degree %s" % n)
 
@@ -219,7 +206,6 @@ def legendre_poly(n, x=None, **args):
 
 
 def dup_laguerre(n, alpha, K):
-    """Low-level implementation of Laguerre polynomials. """
     seq = [[K.zero], [K.one]]
 
     for i in range(1, n + 1):
@@ -233,13 +219,12 @@ def dup_laguerre(n, alpha, K):
 
 @public
 def laguerre_poly(n, x=None, alpha=None, **args):
-    """Generates Laguerre polynomial of degree `n` in `x`. """
     if n < 0:
         raise ValueError("can't generate Laguerre polynomial of degree %s" % n)
 
     if alpha is not None:
         K, alpha = construct_domain(
-            alpha, field=True)  # XXX: ground_field=True
+            alpha, field=True)
     else:
         K, alpha = QQ, QQ(0)
 
@@ -257,7 +242,6 @@ def laguerre_poly(n, x=None, alpha=None, **args):
 
 
 def dup_spherical_bessel_fn(n, K):
-    """ Low-level implementation of fn(n, x) """
     seq = [[K.one], [K.one, K.zero]]
 
     for i in range(2, n + 1):
@@ -268,7 +252,6 @@ def dup_spherical_bessel_fn(n, K):
 
 
 def dup_spherical_bessel_fn_minus(n, K):
-    """ Low-level implementation of fn(-n, x) """
     seq = [[K.one, K.zero], [K.zero]]
 
     for i in range(2, n + 1):

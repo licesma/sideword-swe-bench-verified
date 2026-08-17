@@ -1,0 +1,28 @@
+sideword/1  sympy/core/operations.py  27 records  ~1200 tok
+AssocOp                                                   doc    10L
+AssocOp.__slots__                                         lead   2L
+AssocOp._from_args                                        doc    1L
+AssocOp.flatten                                           doc    3L
+AssocOp.flatten#assign:new_seq                            lead   1L
+AssocOp.flatten#while:seq/if:o.__class__ is cls           trail  1L
+AssocOp.flatten#return                                    lead   1L
+AssocOp._matches_commutative#import:.expr                 lead   1L
+AssocOp._matches_commutative#if:self == expr              lead   1L
+AssocOp._matches_commutative#import:.function             lead   1L
+AssocOp._matches_commutative#if:not exact_part/else/if:free and (exact.free_symbols - free)/return lead   3L
+AssocOp._matches_commutative#assign:i                     lead   1L
+AssocOp._matches_commutative#while:expr not in saw/if:i == 0/if:self.is_Mul/if:expr.is_Pow and expr.exp.is_Integer lead   1L
+AssocOp._matches_commutative#while:expr not in saw/if:i == 0/if:self.is_Mul/elif:self.is_Add/assign:c, e lead   1L
+AssocOp._matches_commutative#while:expr not in saw/if:i == 0/if:self.is_Mul/elif:self.is_Add/import:sympy.simplify.radsimp lead   1L
+AssocOp._matches_commutative#while:expr not in saw/if:i == 0/break trail  1L
+AssocOp._has_matcher                                      doc    1L
+AssocOp._has_matcher._ncsplit#assign:cpart, ncpart        lead   3L
+AssocOp._eval_evalf                                       doc    11L
+AssocOp._eval_evalf#if:isinstance(self, (Mul, Add))/if:not (tail is self.identity or isinstance(x, AssocOp) and x.is_Function or x is self.identity and isinstance(tail, AssocOp)) lead   2L
+AssocOp._eval_evalf#if:isinstance(self, (Mul, Add))/if:not (tail is self.identity or isinstance(x, AssocOp) and x.is_Function or x is self.identity and isinstance(tail, AssocOp))/assign:x lead   3L
+AssocOp._eval_evalf#if:isinstance(self, (Mul, Add))/if:not (tail is self.identity or isinstance(x, AssocOp) and x.is_Function or x is self.identity and isinstance(tail, AssocOp))/for:a in tail_args/assign:newa lead   4L
+AssocOp._eval_evalf#assign:args                           lead   2L
+LatticeOp.__new__#try/assign:_args                        lead   4L
+LatticeOp.__new__#if:not _args/else/assign:obj            lead   2L
+LatticeOp._new_args_filter                                doc    1L
+LatticeOp.make_args                                       doc    3L

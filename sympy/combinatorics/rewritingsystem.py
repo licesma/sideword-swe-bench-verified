@@ -4,43 +4,22 @@ from sympy import S
 from sympy.combinatorics.free_groups import FreeGroupElement
 
 class RewritingSystem(object):
-    '''
-    A class implementing rewriting systems for `FpGroup`s.
-
-    References
-    ==========
-    [1] Epstein, D., Holt, D. and Rees, S. (1991).
-        The use of Knuth-Bendix methods to solve the word problem in automatic groups.
-        Journal of Symbolic Computation, 12(4-5), pp.397-414.
-
-    [2] GAP's Manual on its KBMAG package
-        https://www.gap-system.org/Manuals/pkg/kbmag-1.5.3/doc/manual.pdf
-
-    '''
     def __init__(self, group):
         from collections import deque
         self.group = group
         self.alphabet = group.generators
         self._is_confluent = None
 
-        # these values are taken from [2]
-        self.maxeqns = 32767 # max rules
-        self.tidyint = 100 # rules before tidying
+        self.maxeqns = 32767
+        self.tidyint = 100
 
-        # _max_exceeded is True if maxeqns is exceeded
-        # at any point
         self._max_exceeded = False
 
-        # dictionary of reductions
         self.rules = {}
         self.rules_cache = deque([], 50)
         self._init_rules()
 
     def set_max(self, n):
-        '''
-        Set the maximum number of rules that can be defined
-
-        '''
         if self._max_exceeded and n > self.maxeqns:
             self._max_exceeded = False
         self.maxeqns = n
@@ -48,10 +27,6 @@ class RewritingSystem(object):
 
     @property
     def is_confluent(self):
-        '''
-        Return `True` if the system is confluent
-
-        '''
         if self._is_confluent is None:
             self._is_confluent = self._check_confluence()
         return self._is_confluent
@@ -64,11 +39,6 @@ class RewritingSystem(object):
         return
 
     def _add_rule(self, r1, r2):
-        '''
-        Add the rule r1 -> r2 with no checking or futher
-        deductions
-
-        '''
         if len(self.rules) + 1 > self.maxeqns:
             self._is_confluent = self._check_confluence()
             self._max_exceeded = True
@@ -90,12 +60,6 @@ class RewritingSystem(object):
 
         s1, s2 = w1, w2
 
-        # The following is the equivalent of checking
-        # s1 for overlaps with the implicit reductions
-        # {g*g**-1 -> <identity>} and {g**-1*g -> <identity>}
-        # for any generator g without installing the
-        # redundant rules that would result from processing
-        # the overlaps. See [1], Section 3 for details.
 
         if len(s1) - len(s2) < 3:
             if s1 not in self.rules:
@@ -107,13 +71,11 @@ class RewritingSystem(object):
                 if not check:
                     self._add_rule(s2**-1, s1**-1)
 
-        # overlaps on the right
         while len(s1) - len(s2) > -1:
             g = s1[len(s1)-1]
             s1 = s1.subword(0, len(s1)-1)
             s2 = s2*g**-1
             if len(s1) - len(s2) < 0:
-                #print("this", len(s1)-len(s2))
                 if s2 not in self.rules:
                     if not check:
                         self._add_rule(s2, s1)
@@ -122,7 +84,6 @@ class RewritingSystem(object):
                 new = self.add_rule(s1, s2, check)
                 new_keys.update(new)
 
-        # overlaps on the left
         while len(w1) - len(w2) > -1:
             g = w1[0]
             w1 = w1.subword(1, len(w1))
@@ -139,14 +100,6 @@ class RewritingSystem(object):
         return new_keys
 
     def _remove_redundancies(self, changes=False):
-        '''
-        Reduce left- and right-hand sides of reduction rules
-        and remove redundant equations (i.e. those for which
-        lhs == rhs). If `changes` is `True`, return a set
-        containing the removed keys and a set containing the
-        added keys
-
-        '''
         removed = set()
         added = set()
         rules = self.rules.copy()
@@ -169,11 +122,6 @@ class RewritingSystem(object):
         return
 
     def make_confluent(self, check=False):
-        '''
-        Try to make the system confluent using the Knuth-Bendix
-        completion algorithm
-
-        '''
         if self._max_exceeded:
             return self._is_confluent
         lhs = list(self.rules.keys())
@@ -200,7 +148,6 @@ class RewritingSystem(object):
                 t = self.reduce(t)
                 if s != t:
                     if check:
-                        # system not confluent
                         return [0]
                     try:
                         new_keys = self.add_rule(t, s, check)
@@ -214,12 +161,6 @@ class RewritingSystem(object):
         while i < len(lhs):
             r1 = lhs[i]
             i += 1
-            # j could be i+1 to not
-            # check each pair twice but lhs
-            # is extended in the loop and the new
-            # elements have to be checked with the
-            # preceding ones. there is probably a better way
-            # to handle this
             j = 0
             while j < len(lhs):
                 r2 = lhs[j]
@@ -238,21 +179,16 @@ class RewritingSystem(object):
                         lhs.extend(new_keys)
                         added += len(new_keys)
                     elif new_keys == False:
-                        # too many rules were added so the process
-                        # couldn't complete
                         return self._is_confluent
 
                 if added > self.tidyint and not check:
-                    # tidy up
                     r, a = self._remove_redundancies(changes=True)
                     added = 0
                     if r:
-                        # reset i since some elements were removed
                         i = min([lhs.index(s) for s in r])
                     lhs = [l for l in lhs if l not in r]
                     lhs.extend(a)
                     if r1 in r:
-                        # r1 was removed as redundant
                         break
 
         self._is_confluent = True
@@ -264,15 +200,7 @@ class RewritingSystem(object):
         return self.make_confluent(check=True)
 
     def reduce(self, word, exclude=None):
-        '''
-        Apply reduction rules to `word` excluding the reduction rule
-        for the lhs equal to `exclude`
-
-        '''
         rules = {r: self.rules[r] for r in self.rules if r != exclude}
-        # the following is essentially `eliminate_words()` code from the
-        # `FreeGroupElement` class, the only difference being the first
-        # "if" statement
         again = True
         new = word
         while again:

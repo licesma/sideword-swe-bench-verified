@@ -1,0 +1,56 @@
+sideword/1  sympy/core/facts.py  55 records  ~2660 tok
+<module>                                                  doc     47L
+_base_fact                                                doc     4L
+transitive_closure                                        lead    1L
+transitive_closure                                        doc     6L
+deduce_alpha_implications                                 doc     19L
+deduce_alpha_implications#for:a, b in full_implications/if:a == b/continue trail   1L
+deduce_alpha_implications#for:a, impl in res.items()      lead    1L
+apply_beta_to_alpha_route                                 doc     27L
+apply_beta_to_alpha_route#assign:seen_static_extension    lead    2L
+apply_beta_to_alpha_route#while:seen_static_extension/for:bcond, bimpl in beta_rules/for:x, (ximpls, bb) in x_impl.items()/if:bimpl not in x_all and bargs.issubset(x_all) lead    1L
+apply_beta_to_alpha_route#while:seen_static_extension/for:bcond, bimpl in beta_rules/for:x, (ximpls, bb) in x_impl.items()/if:bimpl not in x_all and bargs.issubset(x_all)/assign:bimpl_impl lead    2L
+apply_beta_to_alpha_route#for:bidx, (bcond, bimpl) in enumerate(beta_rules) lead    1L
+apply_beta_to_alpha_route#for:bidx, (bcond, bimpl) in enumerate(beta_rules)/for:x, (ximpls, bb) in x_impl.items()/if:bimpl in x_all lead    1L
+apply_beta_to_alpha_route#for:bidx, (bcond, bimpl) in enumerate(beta_rules)/for:x, (ximpls, bb) in x_impl.items()/if:any(Not(xi) in bargs or Not(xi) == bimpl for xi in x_all) lead    2L
+rules_2prereq                                             doc     22L
+TautologyDetected                                         lead    3L
+TautologyDetected                                         doc     1L
+Prover                                                    doc     27L
+Prover.split_alpha_beta                                   doc     1L
+Prover.split_alpha_beta#assign:rules_alpha                trail   1L
+Prover.split_alpha_beta#assign:rules_beta                 trail   1L
+Prover.process_rule                                       doc     1L
+Prover.process_rule                                       lead    1L
+Prover.process_rule#try                                   lead    1L
+Prover._process_rule#param:self                           post    1L
+Prover._process_rule#if:isinstance(b, And)                lead    2L
+Prover._process_rule#if:isinstance(b, And)/elif:isinstance(b, Or) lead    3L
+Prover._process_rule#if:isinstance(b, And)/elif:isinstance(b, Or)/if:not isinstance(a, Logic) lead    1L
+Prover._process_rule#if:isinstance(b, And)/elif:isinstance(b, Or)/if:not isinstance(a, Logic) trail   1L
+Prover._process_rule#if:isinstance(b, And)/elif:isinstance(b, Or)/if:not isinstance(a, Logic)/if:a in b.args lead    1L
+Prover._process_rule#if:isinstance(b, And)/elif:isinstance(a, And) lead~1  1L
+Prover._process_rule#if:isinstance(b, And)/elif:isinstance(a, And) lead~2  2L
+Prover._process_rule#if:isinstance(b, And)/elif:isinstance(a, And)/call:self.proved_rules.append/arg:(a, b)/item:a post    1L
+Prover._process_rule#if:isinstance(b, And)/else/call:self.proved_rules.append~1 lead    1L
+Prover._process_rule#if:isinstance(b, And)/else/call:self.proved_rules.append~1/arg:(a, b)/item:a trail   1L
+Prover._process_rule#if:isinstance(b, And)/else/call:self.proved_rules.append~2/arg:(Not(b), Not(a))/item:Not(b)/arg:b trail   1L
+FactRules                                                 lead    1L
+FactRules                                                 doc     29L
+FactRules.__init__                                        doc     1L
+FactRules.__init__#assign:P                               lead    1L
+FactRules.__init__#for:rule in rules/assign:a, op, b      lead    1L
+FactRules.beta_rules                                      lead    1L
+FactRules.__init__#assign:impl_a                          lead    1L
+FactRules.__init__#assign:impl_ab                         lead    4L
+FactRules.defined_facts                                   lead    1L
+FactRules.__init__#assign:full_implications               lead    1L
+FactRules.__init__#assign:prereq                          lead    1L
+FactKB                                                    doc     3L
+FactKB._tell                                              doc     4L
+FactKB.deduce_all_facts                                   lead    3L
+FactKB.deduce_all_facts                                   doc     6L
+FactKB.deduce_all_facts#assign:full_implications          lead    2L
+FactKB.deduce_all_facts#while:facts/for:k, v in facts     lead    1L
+FactKB.deduce_all_facts#while:facts/for:k, v in facts/for:key, value in full_implications[k, v] lead    1L
+FactKB.deduce_all_facts#while:facts/assign:facts          lead    1L

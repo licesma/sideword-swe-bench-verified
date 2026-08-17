@@ -1,0 +1,39 @@
+sideword/1  sympy/matrices/sparse.py  38 records  ~1230 tok
+SparseMatrix.__new__#if:len(args) == 3/if:isinstance(args[2], collections.Callable)/elif:isinstance(args[2], (dict, Dict))/for:key in args[2].keys() lead    1L
+SparseMatrix.__new__#if:len(args) == 3/else/assign:r, c, _list lead    1L
+SparseMatrix.__getitem__#if:isinstance(key, tuple)/try/except:(TypeError, IndexError)/if:isinstance(i, slice)/assign:i lead    1L
+SparseMatrix.__getitem__#if:isinstance(key, tuple)/try/except:(TypeError, IndexError)/if:isinstance(j, slice)/assign:j lead    1L
+SparseMatrix.__getitem__#if:isinstance(key, slice)        lead    1L
+SparseMatrix._cholesky_solve#param:self                   post    3L
+SparseMatrix._cholesky_solve#assign:L                     lead    1L
+SparseMatrix._cholesky_sparse                             doc     1L
+SparseMatrix._diagonal_solve                              doc     1L
+SparseMatrix._eval_add                                    doc     2L
+SparseMatrix._eval_col_insert#for:key, val in self._smat.items() lead    1L
+SparseMatrix._eval_col_insert#for:key, val in other._smat.items() lead    1L
+SparseMatrix._eval_extract#if:len(urow)*len(ucol) < len(self._smat)/for:i, r in enumerate(urow) lead    1L
+SparseMatrix._eval_extract#if:len(urow)*len(ucol) < len(self._smat)/else/for:rk, ck in self._smat lead    2L
+SparseMatrix._eval_extract#if:len(rowsList) != len(urow)  lead    2L
+SparseMatrix._eval_has#assign:zhas                        lead    3L
+SparseMatrix._eval_matrix_mul                             doc     1L
+SparseMatrix._eval_matrix_mul#assign:row_lookup           lead    2L
+SparseMatrix._eval_matrix_mul#for:row in row_lookup.keys()/for:col in col_lookup.keys()/assign:indices lead    2L
+SparseMatrix._eval_row_insert#for:key, val in self._smat.items() lead    1L
+SparseMatrix._eval_row_insert#for:key, val in other._smat.items() lead    1L
+SparseMatrix._LDL_solve#param:self                        post    3L
+SparseMatrix._LDL_solve#assign:L, D                       lead    1L
+SparseMatrix._LDL_sparse                                  doc     2L
+SparseMatrix._lower_triangular_solve                      doc     3L
+SparseMatrix._mat                                         doc     2L
+SparseMatrix._upper_triangular_solve                      doc     3L
+SparseMatrix.as_immutable                                 doc     1L
+SparseMatrix.liupc#assign:R                               lead~1  1L
+SparseMatrix.liupc#assign:R                               lead~2  1L
+SparseMatrix.liupc#assign:inf/arg:R                       trail   1L
+SparseMatrix.nnz                                          doc     1L
+SparseMatrix.row_structure_symbolic_cholesky#assign:inf/arg:R trail   1L
+SparseMatrix.scalar_multiply                              doc     1L
+SparseMatrix.solve                                        doc     4L
+MutableSparseMatrix.col_join#if:self.rows == 0 and self.cols != other.cols lead    1L
+MutableSparseMatrix.copyin_matrix#assign:rlo, rhi, clo, chi lead    1L
+MutableSparseMatrix.row_join#if:self.cols == 0 and self.rows != other.rows lead    1L

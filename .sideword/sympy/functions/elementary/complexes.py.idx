@@ -1,0 +1,28 @@
+sideword/1  sympy/functions/elementary/complexes.py  27 records  ~940 tok
+re                                                        lead   3L
+re.unbranched                                             trail  1L
+re.eval#if:arg is S.NaN/else/for:term in args/if:coeff is not None/else/assign:real_imag lead   3L
+re.as_real_imag                                           doc    3L
+im.unbranched                                             trail  1L
+im.eval#if:arg is S.NaN/else/for:term in args/if:coeff is not None/elif:term.has(S.ImaginaryUnit) or not term.is_real/assign:real_imag lead   3L
+sign                                                      lead   3L
+sign.eval#if:arg.is_Mul                                   lead   1L
+sign.eval#if:arg.is_Mul/for:a in args/if:a.is_negative/else/if:a.is_imaginary and ai.is_comparable trail  1L
+sign.eval#if:arg.is_Mul/for:a in args/if:a.is_negative/else/if:a.is_imaginary and ai.is_comparable/if:ai.is_negative/assign:s lead   2L
+sign.eval#if:arg.is_zero                                  trail  1L
+sign.eval#if:arg.is_imaginary/if:arg.is_Pow and arg.exp is S.Half/return lead   2L
+Abs.eval#assign:arg                                       lead   1L
+Abs.eval#assign:conj                                      lead   2L
+Abs._eval_rewrite_as_Heaviside#import:sympy               lead   2L
+transpose                                                 doc    3L
+adjoint                                                   doc    3L
+polar_lift                                                lead   3L
+polar_lift.is_comparable                                  trail  1L
+polar_lift.eval#if:arg.is_number/if:ar in (0, pi/2, -pi/2, pi) lead   4L
+polar_lift._eval_evalf                                    doc    1L
+periodic_argument.eval#import:sympy                       lead   4L
+principal_branch.is_comparable                            trail  1L
+principal_branch._eval_evalf#if:abs(p) > pi or p == -pi/return trail  1L
+_polarify#if:isinstance(eq, Symbol) and not pause and lift/elif:isinstance(eq, Integral)/assign:func lead   1L
+unpolarify#return                                         lead   2L
+<module>#import:sympy.core~2                              lead   1L

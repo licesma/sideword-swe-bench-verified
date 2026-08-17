@@ -1,4 +1,3 @@
-"""Calculus-related methods."""
 
 from .euler import euler_equations
 from .singularities import (singularities, is_increasing,
