@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import numpy as np
 from asdf.versioning import AsdfVersion
 
@@ -46,7 +45,6 @@ class TransformType(AstropyAsdfType):
         model._initialize_constraints(param_and_model_constraints)
 
         if "input_units_equivalencies" in node:
-            # this still writes eqs. for compound, but operates on each sub model
             if not isinstance(model, CompoundModel):
                 model.input_units_equivalencies = node["input_units_equivalencies"]
 
@@ -109,7 +107,6 @@ class TransformType(AstropyAsdfType):
                     for sbbox in bounding_boxes
                 ]
 
-        # model / parameter constraints
         if not isinstance(model, CompoundModel):
             fixed_nondefaults = {k: f for k, f in model.fixed.items() if f}
             if fixed_nondefaults:
@@ -135,10 +132,7 @@ class TransformType(AstropyAsdfType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         assert a.name == b.name
-        # TODO: Assert inverses are the same
-        # assert the bounding_boxes are the same
         assert a.get_bounding_box() == b.get_bounding_box()
         assert a.inputs == b.inputs
         assert a.outputs == b.outputs
@@ -162,7 +156,6 @@ class IdentityType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (
             isinstance(a, mappings.Identity)
@@ -183,8 +176,6 @@ class ConstantType(TransformType):
     @classmethod
     def from_tree_transform(cls, node, ctx):
         if cls.version < AsdfVersion("1.4.0"):
-            # The 'dimensions' property was added in 1.4.0,
-            # previously all values were 1D.
             return functional_models.Const1D(node["value"])
         elif node["dimensions"] == 1:
             return functional_models.Const1D(node["value"])

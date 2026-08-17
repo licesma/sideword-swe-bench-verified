@@ -1,0 +1,12 @@
+sideword/1  astropy/samp/standard_profile.py  11 records  ~460 tok
+<module>                                                  lead   1L
+SAMPSimpleXMLRPCRequestHandler                            doc    3L
+SAMPSimpleXMLRPCRequestHandler.do_POST                    doc    7L
+SAMPSimpleXMLRPCRequestHandler.do_POST#if:not self.is_rpc_path_valid() lead   1L
+SAMPSimpleXMLRPCRequestHandler.do_POST#try/assign:max_chunk_size lead   4L
+SAMPSimpleXMLRPCRequestHandler.do_POST#try/if:data is None/return trail  1L
+SAMPSimpleXMLRPCRequestHandler.do_POST#try/assign:response lead   5L
+SAMPSimpleXMLRPCRequestHandler.do_POST#try/except:Exception/call:self.send_response lead   2L
+SAMPSimpleXMLRPCRequestHandler.do_POST#try/except:Exception/if:hasattr(self.server, "_send_traceback_header") and self.server._send_traceback_header lead   1L
+SAMPSimpleXMLRPCRequestHandler.do_POST#try/else/call:self.send_response lead   1L
+ThreadingXMLRPCServer                                     doc    3L

@@ -1,0 +1,56 @@
+sideword/1  astropy/extern/_strptime.py  55 records  ~3430 tok
+<module>                                                  doc    12L
+<module>#import:time                                      lead   8L
+_getlang#return                                           lead   1L
+LocaleTime                                                doc    17L
+LocaleTime.__init__                                       doc    19L
+LocaleTime.__pad#assign:seq                               lead   1L
+LocaleTime.__calc_weekday#assign:a_weekday                lead   2L
+LocaleTime.__calc_month#assign:a_month                    lead   1L
+LocaleTime.__calc_am_pm#param:self                        post   1L
+LocaleTime.__calc_am_pm#assign:am_pm                      lead   3L
+LocaleTime.__calc_date_time#param:self                    post   2L
+LocaleTime.__calc_date_time#assign:time_tuple             lead   4L
+LocaleTime.__calc_date_time#assign:replacement_pairs/item:('2', '%w') lead   1L
+LocaleTime.__calc_date_time#for:offset,directive in ((0,'%c'), (1,'%x'), (2,'%X'))/for:old, new in replacement_pairs/if:old lead   4L
+LocaleTime.__calc_date_time#for:offset,directive in ((0,'%c'), (1,'%x'), (2,'%X'))/assign:time_tuple lead   3L
+LocaleTime.__calc_timezone#try                            lead   3L
+TimeRE                                                    doc    1L
+TimeRE.__init__                                           doc    5L
+TimeRE.__init__#call:base.__init__/arg:{ 'd': r"(?P<d>3[0-1]|[1-2]\d|0[1-9]|[1-9]| [1-9])", 'f': r"(?P<f>[0-9]{1,6})", 'H': r"(?P<H>2[0-3]|[0-1]\d|\d)", 'I': r"(?P<I>1[0-2]|0[1-9]|[1-9])", 'j': r"(?P<j>36[0-6]|3[0-5]\d|[1-2]\d\d|0[1-9]\d|00[1-9]|[1-9]\d|0[1-9]|[1-9])", 'm': r"(?P<m>1[0-2]|0[1-9]|[1-9])", 'M': r"(?P<M>[0-5]\d|\d)", 'S': r"(?P<S>6[0-1]|[0-5]\d|\d)", 'U': r"(?P<U>5[0-3]|[0-4]\d|\d)", 'w': r"(?P<w>[0-6])", 'y': r"(?P<y>\d\d)", 'Y': r"(?P<Y>\d\d\d\d)", 'z': r"(?P<z>[+-]\d\d[0-5]\d)", 'A': self.__seqToRE(self.locale_time.f_weekday, 'A'), 'a': self.__seqToRE(self.locale_time.a_weekday, 'a'), 'B': self.__seqToRE(self.locale_time.f_month[1:], 'B'), 'b': self.__seqToRE(self.locale_time.a_month[1:], 'b'), 'p': self.__seqToRE(self.locale_time.am_pm, 'p'), 'Z': self.__seqToRE((tz for tz_names in self.locale_time.timezone for tz in tz_names), 'Z'), '%': '%'}/key:d lead   1L
+TimeRE.__init__#call:base.__init__/arg:{ 'd': r"(?P<d>3[0-1]|[1-2]\d|0[1-9]|[1-9]| [1-9])", 'f': r"(?P<f>[0-9]{1,6})", 'H': r"(?P<H>2[0-3]|[0-1]\d|\d)", 'I': r"(?P<I>1[0-2]|0[1-9]|[1-9])", 'j': r"(?P<j>36[0-6]|3[0-5]\d|[1-2]\d\d|0[1-9]\d|00[1-9]|[1-9]\d|0[1-9]|[1-9])", 'm': r"(?P<m>1[0-2]|0[1-9]|[1-9])", 'M': r"(?P<M>[0-5]\d|\d)", 'S': r"(?P<S>6[0-1]|[0-5]\d|\d)", 'U': r"(?P<U>5[0-3]|[0-4]\d|\d)", 'w': r"(?P<w>[0-6])", 'y': r"(?P<y>\d\d)", 'Y': r"(?P<Y>\d\d\d\d)", 'z': r"(?P<z>[+-]\d\d[0-5]\d)", 'A': self.__seqToRE(self.locale_time.f_weekday, 'A'), 'a': self.__seqToRE(self.locale_time.a_weekday, 'a'), 'B': self.__seqToRE(self.locale_time.f_month[1:], 'B'), 'b': self.__seqToRE(self.locale_time.a_month[1:], 'b'), 'p': self.__seqToRE(self.locale_time.am_pm, 'p'), 'Z': self.__seqToRE((tz for tz_names in self.locale_time.timezone for tz in tz_names), 'Z'), '%': '%'}/key:y lead   1L
+TimeRE.__init__#call:base.__init__/arg:{ 'd': r"(?P<d>3[0-1]|[1-2]\d|0[1-9]|[1-9]| [1-9])", 'f': r"(?P<f>[0-9]{1,6})", 'H': r"(?P<H>2[0-3]|[0-1]\d|\d)", 'I': r"(?P<I>1[0-2]|0[1-9]|[1-9])", 'j': r"(?P<j>36[0-6]|3[0-5]\d|[1-2]\d\d|0[1-9]\d|00[1-9]|[1-9]\d|0[1-9]|[1-9])", 'm': r"(?P<m>1[0-2]|0[1-9]|[1-9])", 'M': r"(?P<M>[0-5]\d|\d)", 'S': r"(?P<S>6[0-1]|[0-5]\d|\d)", 'U': r"(?P<U>5[0-3]|[0-4]\d|\d)", 'w': r"(?P<w>[0-6])", 'y': r"(?P<y>\d\d)", 'Y': r"(?P<Y>\d\d\d\d)", 'z': r"(?P<z>[+-]\d\d[0-5]\d)", 'A': self.__seqToRE(self.locale_time.f_weekday, 'A'), 'a': self.__seqToRE(self.locale_time.a_weekday, 'a'), 'B': self.__seqToRE(self.locale_time.f_month[1:], 'B'), 'b': self.__seqToRE(self.locale_time.a_month[1:], 'b'), 'p': self.__seqToRE(self.locale_time.am_pm, 'p'), 'Z': self.__seqToRE((tz for tz_names in self.locale_time.timezone for tz in tz_names), 'Z'), '%': '%'}/key:Y lead   2L
+TimeRE.__seqToRE                                          doc    8L
+TimeRE.pattern                                            doc    6L
+TimeRE.pattern#assign:regex_chars                         lead   3L
+TimeRE.compile                                            doc    1L
+_TimeRE_cache                                             lead   2L
+_CACHE_MAX_SIZE                                           trail  1L
+_calc_julian_from_U_or_W                                  doc    3L
+_calc_julian_from_U_or_W#if:not week_starts_Mon           lead   3L
+_calc_julian_from_U_or_W#assign:week_0_length             lead   2L
+_strptime                                                 doc    3L
+_strptime#with:_cache_lock/if:not format_regex/try/except:KeyError lead   2L
+_strptime#with:_cache_lock/if:not format_regex/try/except:IndexError lead   1L
+_strptime#assign:week_of_year                             lead   2L
+_strptime#assign:weekday                                  lead   2L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y' lead   5L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/if:year <= 68 lead   3L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/elif:group_key == 'I'/if:ampm in ('', locale_time.am_pm[0]) lead   1L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/elif:group_key == 'I'/if:ampm in ('', locale_time.am_pm[0])/if:hour == 12 lead   3L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/elif:group_key == 'I'/if:ampm in ('', locale_time.am_pm[0])/elif:ampm == locale_time.am_pm[1]/if:hour != 12 lead   3L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/elif:group_key == 'f'/assign:s~2 lead   1L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/elif:group_key in ('U', 'W')/if:group_key == 'U'/assign:week_of_year_start lead   1L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/elif:group_key in ('U', 'W')/if:group_key == 'U'/else/assign:week_of_year_start lead   1L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/elif:group_key == 'Z'/assign:found_zone lead   2L
+_strptime#for:group_key in found_dict.keys()/if:group_key == 'y'/elif:group_key == 'Z'/for:value, tz_values in enumerate(locale_time.timezone)/if:found_zone in tz_values/if:time.tzname[0] == time.tzname[1] and time.daylight and found_zone not in ("utc", "gmt") lead   3L
+_strptime#if:year is None and month == 2 and day == 29/assign:year trail  1L
+_strptime#if:julian is None and week_of_year != -1 and weekday is not None lead   2L
+_strptime#if:julian is None                               lead   3L
+_strptime#if:julian is None/assign:julian                 lead   1L
+_strptime#if:julian is None/else                          trail  1L
+_strptime#if:julian is None/assign:julian                 post   1L
+_strptime#assign:tzname                                   lead   1L
+_strptime#if:leap_year_fix/assign:year                    lead   3L
+_strptime_time                                            doc    2L
+_strptime_datetime                                        doc    2L

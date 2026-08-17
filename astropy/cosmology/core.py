@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from __future__ import annotations
 
@@ -23,29 +22,19 @@ from .parameter import Parameter
 if TYPE_CHECKING:  # pragma: no cover
     from astropy.cosmology.funcs.comparison import _FormatType
 
-# Originally authored by Andrew Becker (becker@astro.washington.edu),
-# and modified by Neil Crighton (neilcrighton@gmail.com), Roban Kramer
-# (robanhk@gmail.com), and Nathaniel Starkman (n.starkman@mail.utoronto.ca).
 
-# Many of these adapted from Hogg 1999, astro-ph/9905116
-# and Linder 2003, PRL 90, 91301
 
 __all__ = ["Cosmology", "CosmologyError", "FlatCosmologyMixin"]
 
-__doctest_requires__ = {}  # needed until __getattr__ removed
+__doctest_requires__ = {}
 
 
-##############################################################################
-# Parameters
 
-# registry of cosmology classes with {key=name : value=class}
 _COSMOLOGY_CLASSES = dict()
 
-# typing
 _CosmoT = TypeVar("_CosmoT", bound="Cosmology")
 _FlatCosmoT = TypeVar("_FlatCosmoT", bound="FlatCosmologyMixin")
 
-##############################################################################
 
 
 class CosmologyError(Exception):
@@ -53,52 +42,23 @@ class CosmologyError(Exception):
 
 
 class Cosmology(metaclass=abc.ABCMeta):
-    """Base-class for all Cosmologies.
-
-    Parameters
-    ----------
-    *args
-        Arguments into the cosmology; used by subclasses, not this base class.
-    name : str or None (optional, keyword-only)
-        The name of the cosmology.
-    meta : dict or None (optional, keyword-only)
-        Metadata for the cosmology, e.g., a reference.
-    **kwargs
-        Arguments into the cosmology; used by subclasses, not this base class.
-
-    Notes
-    -----
-    Class instances are static -- you cannot (and should not) change the values
-    of the parameters.  That is, all of the above attributes (except meta) are
-    read only.
-
-    For details on how to create performant custom subclasses, see the
-    documentation on :ref:`astropy-cosmology-fast-integrals`.
-    """
 
     meta = MetaData()
 
-    # Unified I/O object interchange methods
     from_format = UnifiedReadWriteMethod(CosmologyFromFormat)
     to_format = UnifiedReadWriteMethod(CosmologyToFormat)
 
-    # Unified I/O read and write methods
     read = UnifiedReadWriteMethod(CosmologyRead)
     write = UnifiedReadWriteMethod(CosmologyWrite)
 
-    # Parameters
     __parameters__: tuple[str, ...] = ()
     __all_parameters__: tuple[str, ...] = ()
 
-    # ---------------------------------------------------------------
 
     def __init_subclass__(cls):
         super().__init_subclass__()
 
-        # -------------------
-        # Parameters
 
-        # Get parameters that are still Parameters, either in this class or above.
         parameters = []
         derived_parameters = []
         for n in cls.__parameters__:
@@ -106,35 +66,28 @@ class Cosmology(metaclass=abc.ABCMeta):
             if isinstance(p, Parameter):
                 derived_parameters.append(n) if p.derived else parameters.append(n)
 
-        # Add new parameter definitions
         for n, v in cls.__dict__.items():
             if n in parameters or n.startswith("_") or not isinstance(v, Parameter):
                 continue
             derived_parameters.append(n) if v.derived else parameters.append(n)
 
-        # reorder to match signature
         ordered = [
             parameters.pop(parameters.index(n))
             for n in cls._init_signature.parameters.keys()
             if n in parameters
         ]
-        parameters = ordered + parameters  # place "unordered" at the end
+        parameters = ordered + parameters
         cls.__parameters__ = tuple(parameters)
         cls.__all_parameters__ = cls.__parameters__ + tuple(derived_parameters)
 
-        # -------------------
-        # register as a Cosmology subclass
         _COSMOLOGY_CLASSES[cls.__qualname__] = cls
 
     @classproperty(lazy=True)
     def _init_signature(cls):
-        """Initialization signature (without 'self')."""
-        # get signature, dropping "self" by taking arguments [1:]
         sig = inspect.signature(cls.__init__)
         sig = sig.replace(parameters=list(sig.parameters.values())[1:])
         return sig
 
-    # ---------------------------------------------------------------
 
     def __init__(self, name=None, meta=None):
         self._name = str(name) if name is not None else name
@@ -142,16 +95,11 @@ class Cosmology(metaclass=abc.ABCMeta):
 
     @property
     def name(self):
-        """The name of the Cosmology instance."""
         return self._name
 
     @property
     @abc.abstractmethod
     def is_flat(self):
-        """
-        Return bool; `True` if the cosmology is flat.
-        This is abstract and must be defined in subclasses.
-        """
         raise NotImplementedError("is_flat is not implemented")
 
     def clone(self, *, meta=None, **kwargs):
@@ -191,28 +139,18 @@ class Cosmology(metaclass=abc.ABCMeta):
             >>> Planck13.clone(Om0=0.35).name
             'Planck13 (modified)'
         """
-        # Quick return check, taking advantage of the Cosmology immutability.
         if meta is None and not kwargs:
             return self
 
-        # There are changed parameter or metadata values.
-        # The name needs to be changed accordingly, if it wasn't already.
         _modname = self.name + " (modified)"
         kwargs.setdefault("name", (_modname if self.name is not None else None))
 
-        # mix new meta into existing, preferring the former.
         meta = meta if meta is not None else {}
         new_meta = {**self.meta, **meta}
-        # Mix kwargs into initial arguments, preferring the former.
         new_init = {**self._init_arguments, "meta": new_meta, **kwargs}
-        # Create BoundArgument to handle args versus kwargs.
-        # This also handles all errors from mismatched arguments
         ba = self._init_signature.bind_partial(**new_init)
-        # Instantiate, respecting args vs kwargs
         cloned = type(self)(*ba.args, **ba.kwargs)
 
-        # Check if nothing has changed.
-        # TODO! or should return self?
         if (cloned.name == _modname) and not meta and cloned.is_equivalent(self):
             cloned._name = self.name
 
@@ -220,17 +158,13 @@ class Cosmology(metaclass=abc.ABCMeta):
 
     @property
     def _init_arguments(self):
-        # parameters
         kw = {n: getattr(self, n) for n in self.__parameters__}
 
-        # other info
         kw["name"] = self.name
         kw["meta"] = self.meta
 
         return kw
 
-    # ---------------------------------------------------------------
-    # comparison methods
 
     def is_equivalent(self, other: Any, /, *, format: _FormatType = False) -> bool:
         r"""Check equivalence between Cosmologies.
@@ -306,61 +240,23 @@ class Cosmology(metaclass=abc.ABCMeta):
                 self, other, format=(None, format), allow_equivalent=True
             )
         except Exception:
-            # `is_equivalent` allows `other` to be any object and returns False
-            # if `other` cannot be converted to a Cosmology, rather than
-            # raising an Exception.
             return False
 
     def __equiv__(self, other: Any, /) -> bool:
-        """Cosmology equivalence. Use ``.is_equivalent()`` for actual check!
-
-        Parameters
-        ----------
-        other : `~astropy.cosmology.Cosmology` subclass instance, positional-only
-            The object in which to compare.
-
-        Returns
-        -------
-        bool or `NotImplemented`
-            `NotImplemented` if ``other`` is from a different class.
-            `True` if ``other`` is of the same class and has matching parameters
-            and parameter values.
-            `False` otherwise.
-        """
         if other.__class__ is not self.__class__:
-            return NotImplemented  # allows other.__equiv__
+            return NotImplemented
 
-        # Check all parameters in 'other' match those in 'self' and 'other' has
-        # no extra parameters (latter part should never happen b/c same class)
         return set(self.__all_parameters__) == set(other.__all_parameters__) and all(
             np.all(getattr(self, k) == getattr(other, k))
             for k in self.__all_parameters__
         )
 
     def __eq__(self, other: Any, /) -> bool:
-        """Check equality between Cosmologies.
-
-        Checks the Parameters and immutable fields (i.e. not "meta").
-
-        Parameters
-        ----------
-        other : `~astropy.cosmology.Cosmology` subclass instance, positional-only
-            The object in which to compare.
-
-        Returns
-        -------
-        bool
-            `True` if Parameters and names are the same, `False` otherwise.
-        """
         if other.__class__ is not self.__class__:
-            return NotImplemented  # allows other.__eq__
+            return NotImplemented
 
         eq = (
-            # non-Parameter checks: name
             self.name == other.name
-            # check all parameters in 'other' match those in 'self' and 'other'
-            # has no extra parameters (latter part should never happen b/c same
-            # class) TODO! element-wise when there are array cosmologies
             and set(self.__all_parameters__) == set(other.__all_parameters__)
             and all(
                 np.all(getattr(self, k) == getattr(other, k))
@@ -370,46 +266,20 @@ class Cosmology(metaclass=abc.ABCMeta):
 
         return eq
 
-    # ---------------------------------------------------------------
 
     def __repr__(self):
         namelead = f"{self.__class__.__qualname__}("
         if self.name is not None:
             namelead += f'name="{self.name}", '
-        # nicely formatted parameters
         fmtps = (f"{k}={getattr(self, k)}" for k in self.__parameters__)
 
         return namelead + ", ".join(fmtps) + ")"
 
     def __astropy_table__(self, cls, copy, **kwargs):
-        """Return a `~astropy.table.Table` of type ``cls``.
-
-        Parameters
-        ----------
-        cls : type
-            Astropy ``Table`` class or subclass.
-        copy : bool
-            Ignored.
-        **kwargs : dict, optional
-            Additional keyword arguments. Passed to ``self.to_format()``.
-            See ``Cosmology.to_format.help("astropy.table")`` for allowed kwargs.
-
-        Returns
-        -------
-        `astropy.table.Table` or subclass instance
-            Instance of type ``cls``.
-        """
         return self.to_format("astropy.table", cls=cls, **kwargs)
 
 
 class FlatCosmologyMixin(metaclass=abc.ABCMeta):
-    """
-    Mixin class for flat cosmologies. Do NOT instantiate directly.
-    Note that all instances of ``FlatCosmologyMixin`` are flat, but not all
-    flat cosmologies are instances of ``FlatCosmologyMixin``. As example,
-    ``LambdaCDM`` **may** be flat (for the a specific set of parameter values),
-    but ``FlatLambdaCDM`` **will** be flat.
-    """
 
     __all_parameters__: tuple[str, ...]
     __parameters__: tuple[str, ...]
@@ -417,41 +287,15 @@ class FlatCosmologyMixin(metaclass=abc.ABCMeta):
     def __init_subclass__(cls: type[_FlatCosmoT]) -> None:
         super().__init_subclass__()
 
-        # Determine the non-flat class.
-        # This will raise a TypeError if the MRO is inconsistent.
         cls.__nonflatclass__
 
-    # ===============================================================
 
-    @classmethod  # TODO! make metaclass-method
+    @classmethod
     def _get_nonflat_cls(
         cls, kls: type[_CosmoT] | None = None
     ) -> type[Cosmology] | None:
-        """Find the corresponding non-flat class.
-
-        The class' bases are searched recursively.
-
-        Parameters
-        ----------
-        kls : :class:`astropy.cosmology.Cosmology` class or None, optional
-            If `None` (default) this class is searched instead of `kls`.
-
-        Raises
-        ------
-        TypeError
-            If more than one non-flat class is found at the same level of the
-            inheritance. This is similar to the error normally raised by Python
-            for an inconsistent method resolution order.
-
-        Returns
-        -------
-        type
-            A :class:`Cosmology` subclass this class inherits from that is not a
-            :class:`FlatCosmologyMixin` subclass.
-        """
         _kls = cls if kls is None else kls
 
-        # Find non-flat classes
         nonflat: set[type[Cosmology]]
         nonflat = {
             b
@@ -459,7 +303,7 @@ class FlatCosmologyMixin(metaclass=abc.ABCMeta):
             if issubclass(b, Cosmology) and not issubclass(b, FlatCosmologyMixin)
         }
 
-        if not nonflat:  # e.g. subclassing FlatLambdaCDM
+        if not nonflat:
             nonflat = {
                 k for b in _kls.__bases__ if (k := cls._get_nonflat_cls(b)) is not None
             }
@@ -469,7 +313,7 @@ class FlatCosmologyMixin(metaclass=abc.ABCMeta):
                 "cannot create a consistent non-flat class resolution order "
                 f"for {_kls} with bases {nonflat} at the same inheritance level."
             )
-        if not nonflat:  # e.g. FlatFLRWMixin(FlatCosmologyMixin)
+        if not nonflat:
             return None
 
         return nonflat.pop()
@@ -478,16 +322,14 @@ class FlatCosmologyMixin(metaclass=abc.ABCMeta):
         _get_nonflat_cls, lazy=True, doc="Return the corresponding non-flat class."
     )
 
-    # ===============================================================
 
     @property
     def is_flat(self):
-        """Return `True`, the cosmology is flat."""
         return True
 
     @abc.abstractmethod
     def nonflat(self: _FlatCosmoT) -> _CosmoT:
-        """Return the equivalent non-flat-class instance of this cosmology."""
+        pass
 
     def clone(self, *, meta: Mapping | None = None, to_nonflat: bool = False, **kwargs):
         """Returns a copy of this object with updated parameters, as specified.
@@ -541,55 +383,26 @@ class FlatCosmologyMixin(metaclass=abc.ABCMeta):
             return self.nonflat.clone(meta=meta, **kwargs)
         return super().clone(meta=meta, **kwargs)
 
-    # ===============================================================
 
     def __equiv__(self, other):
-        """flat-|Cosmology| equivalence.
-
-        Use `astropy.cosmology.funcs.cosmology_equal` with
-        ``allow_equivalent=True`` for actual checks!
-
-        Parameters
-        ----------
-        other : `~astropy.cosmology.Cosmology` subclass instance
-            The object to which to compare for equivalence.
-
-        Returns
-        -------
-        bool or `NotImplemented`
-            `True` if ``other`` is of the same class / non-flat class (e.g.
-            |FlatLambdaCDM| and |LambdaCDM|) has matching parameters and
-            parameter values.
-            `False` if ``other`` is of the same class but has different
-            parameters.
-            `NotImplemented` otherwise.
-        """
         if isinstance(other, FlatCosmologyMixin):
-            return super().__equiv__(other)  # super gets from Cosmology
+            return super().__equiv__(other)
 
-        # check if `other` is the non-flat version of this class this makes the
-        # assumption that any further subclass of a flat cosmo keeps the same
-        # physics.
         if not issubclass(other.__class__, self.__nonflatclass__):
             return NotImplemented
 
-        # Check if have equivalent parameters and all parameters in `other`
-        # match those in `self`` and `other`` has no extra parameters.
         params_eq = (
-            set(self.__all_parameters__) == set(other.__all_parameters__)  # no extra
-            # equal
+            set(self.__all_parameters__) == set(other.__all_parameters__)
             and all(
                 np.all(getattr(self, k) == getattr(other, k))
                 for k in self.__parameters__
             )
-            # flatness check
             and other.is_flat
         )
 
         return params_eq
 
 
-# -----------------------------------------------------------------------------
 
 
 def __getattr__(attr):

@@ -1,15 +1,9 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Astronomical and physics constants in SI units.  See :mod:`astropy.constants`
-for a complete listing of constants defined in Astropy.
-"""
 
 import numpy as np
 
 from .config import codata
 from .constant import Constant
 
-# ASTRONOMICAL CONSTANTS
 
 
 class IAU2015(Constant):
@@ -18,9 +12,7 @@ class IAU2015(Constant):
     _has_incompatible_units = set()
 
 
-# DISTANCE
 
-# Astronomical Unit (did not change from 2012)
 au = IAU2015(
     "au",
     "Astronomical Unit",
@@ -31,7 +23,6 @@ au = IAU2015(
     system="si",
 )
 
-# Parsec
 
 pc = IAU2015(
     "pc",
@@ -43,7 +34,6 @@ pc = IAU2015(
     system="si",
 )
 
-# Kiloparsec
 kpc = IAU2015(
     "kpc",
     "Kiloparsec",
@@ -54,7 +44,6 @@ kpc = IAU2015(
     system="si",
 )
 
-# Luminosity
 L_bol0 = IAU2015(
     "L_bol0",
     "Luminosity for absolute bolometric magnitude 0",
@@ -66,9 +55,7 @@ L_bol0 = IAU2015(
 )
 
 
-# SOLAR QUANTITIES
 
-# Solar luminosity
 L_sun = IAU2015(
     "L_sun",
     "Nominal solar luminosity",
@@ -79,7 +66,6 @@ L_sun = IAU2015(
     system="si",
 )
 
-# Solar mass parameter
 GM_sun = IAU2015(
     "GM_sun",
     "Nominal solar mass parameter",
@@ -90,7 +76,6 @@ GM_sun = IAU2015(
     system="si",
 )
 
-# Solar mass (derived from mass parameter and gravitational constant)
 M_sun = IAU2015(
     "M_sun",
     "Solar mass",
@@ -101,7 +86,6 @@ M_sun = IAU2015(
     system="si",
 )
 
-# Solar radius
 R_sun = IAU2015(
     "R_sun",
     "Nominal solar radius",
@@ -113,9 +97,7 @@ R_sun = IAU2015(
 )
 
 
-# OTHER SOLAR SYSTEM QUANTITIES
 
-# Jupiter mass parameter
 GM_jup = IAU2015(
     "GM_jup",
     "Nominal Jupiter mass parameter",
@@ -126,7 +108,6 @@ GM_jup = IAU2015(
     system="si",
 )
 
-# Jupiter mass (derived from mass parameter and gravitational constant)
 M_jup = IAU2015(
     "M_jup",
     "Jupiter mass",
@@ -137,7 +118,6 @@ M_jup = IAU2015(
     system="si",
 )
 
-# Jupiter equatorial radius
 R_jup = IAU2015(
     "R_jup",
     "Nominal Jupiter equatorial radius",
@@ -148,7 +128,6 @@ R_jup = IAU2015(
     system="si",
 )
 
-# Earth mass parameter
 GM_earth = IAU2015(
     "GM_earth",
     "Nominal Earth mass parameter",
@@ -159,7 +138,6 @@ GM_earth = IAU2015(
     system="si",
 )
 
-# Earth mass (derived from mass parameter and gravitational constant)
 M_earth = IAU2015(
     "M_earth",
     "Earth mass",
@@ -170,7 +148,6 @@ M_earth = IAU2015(
     system="si",
 )
 
-# Earth equatorial radius
 R_earth = IAU2015(
     "R_earth",
     "Nominal Earth equatorial radius",

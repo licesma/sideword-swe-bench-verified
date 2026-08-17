@@ -1,0 +1,8 @@
+sideword/1  astropy/modeling/statistic.py  7 records  ~1050 tok
+<module>        lead  1L
+<module>        doc   3L
+leastsquare     doc   37L
+leastsquare_1d  lead  1L
+leastsquare_1d  doc   26L
+leastsquare_2d  doc   28L
+leastsquare_3d  doc   30L

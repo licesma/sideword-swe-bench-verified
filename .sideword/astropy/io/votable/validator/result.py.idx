@@ -1,0 +1,9 @@
+sideword/1  astropy/io/votable/validator/result.py  8 records  ~160 tok
+<module>                                                  lead  1L
+<module>                                                  doc   4L
+<module>#import:hashlib                                   lead  1L
+<module>#import:astropy.io.votable                        lead  1L
+Result.load_attributes                                    lead  1L
+Result.download_xml_content                               lead  1L
+Result.validate_vo#if:"xmllint" not in self/try           lead  2L
+Result.validate_vo#if:"xmllint" not in self/try/except:OSError lead  2L

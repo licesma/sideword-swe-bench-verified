@@ -1,0 +1,7 @@
+sideword/1  astropy/utils/xml/unescaper.py  6 records  ~140 tok
+<module>                 lead  1L
+<module>                 doc   1L
+<module>#import:xml.sax  lead  1L
+_bytes_entities          lead  1L
+_str_entities            lead  1L
+unescape_all             doc   15L

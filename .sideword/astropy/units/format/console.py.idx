@@ -1,0 +1,4 @@
+sideword/1  astropy/units/format/console.py  3 records  ~70 tok
+<module>                  lead  1L
+<module>                  doc   3L
+Console.to_string#return  lead  2L

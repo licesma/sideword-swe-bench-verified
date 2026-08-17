@@ -1,0 +1,8 @@
+sideword/1  astropy/coordinates/jparser.py  7 records  ~230 tok
+<module>                                 doc   4L
+_sexagesimal#assign:sign, h, m, s, frac  lead  1L
+search                                   doc   1L
+search#assign:match                      lead  1L
+to_ra_dec_angles                         doc   1L
+to_skycoord                              doc   1L
+shorten                                  doc   15L

@@ -1,0 +1,6 @@
+sideword/1  astropy/constants/__init__.py  5 records  ~110 tok
+<module>                                 lead  1L
+<module>#import:astropy                  lead  1L
+_lines                                   lead  1L
+<module>#with:warnings.catch_warnings()  lead  1L
+<module>#del:find_current_module         lead  1L

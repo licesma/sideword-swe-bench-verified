@@ -1,0 +1,41 @@
+sideword/1  astropy/stats/funcs.py  40 records  ~4280 tok
+<module>                                                  lead   1L
+<module>                                                  doc    9L
+binom_conf_interval#if:interval == "wilson" or interval == "wald"/assign:kappa trail  1L
+binom_conf_interval#if:interval == "wilson" or interval == "wald"/if:interval == "wilson"/assign:conf_interval[conf_interval < 0.0] lead   1L
+binom_conf_interval#if:interval == "wilson" or interval == "wald"/elif:interval == "jeffreys" or interval == "flat"/if:lowerbound.ndim == 0 lead   3L
+binned_binom_proportion#assign:n, bin_edges               lead   2L
+binned_binom_proportion#assign:valid                      lead   1L
+poisson_conf_interval#if:interval == "root-n"/elif:interval == "kraft-burrows-nousek"/if:np.isscalar(n) lead   2L
+median_absolute_deviation#if:func is None/if:isinstance(data, np.ma.MaskedArray) lead   4L
+median_absolute_deviation#if:func is None/if:isinstance(data, np.ma.MaskedArray)/else/assign:func trail  1L
+median_absolute_deviation#assign:data_median              lead   2L
+median_absolute_deviation#if:axis is not None             lead   1L
+median_absolute_deviation#if:axis is None and np.ma.isMaskedArray(result)/assign:result lead   1L
+median_absolute_deviation#if:axis is None and np.ma.isMaskedArray(result)/elif:np.ma.isMaskedArray(result) and not is_masked/assign:result lead   2L
+mad_std#assign:MAD                                        lead   1L
+signal_to_noise_oir_ccd                                   doc    35L
+bootstrap#if:samples < 1 or bootnum < 1                   lead   1L
+bootstrap#if:bootfunc is None/else/try                    lead   2L
+bootstrap#assign:boot                                     lead   1L
+_scipy_kraft_burrows_nousek                               doc    28L
+_scipy_kraft_burrows_nousek#assign:eqn8_res               lead   4L
+_scipy_kraft_burrows_nousek.find_s_min                    doc    8L
+_mpmath_kraft_burrows_nousek                              doc    27L
+_mpmath_kraft_burrows_nousek#assign:N                     lead   2L
+_mpmath_kraft_burrows_nousek.find_s_min                   doc    8L
+_mpmath_kraft_burrows_nousek.find_s_min#if:(B >= N) or (eqn7(0, N, B) >= y_S_max) lead   5L
+_mpmath_kraft_burrows_nousek#assign:s_max_guess           lead   4L
+_kraft_burrows_nousek                                     doc    26L
+kuiper_false_positive_probability                         doc    35L
+kuiper_false_positive_probability#try/except:ImportError/import:scipy.misc lead   2L
+kuiper_false_positive_probability#if:D < 2.0 / N/elif:(D > 0.5 and N % 2 == 0) or (D > (N - 1.0) / (2.0 * N) and N % 2 == 1)/assign:t lead   1L
+kuiper_false_positive_probability#if:D < 2.0 / N/elif:(D > 0.5 and N % 2 == 0) or (D > (N - 1.0) / (2.0 * N) and N % 2 == 1)/assign:term1[(term1 == np.inf) & (term2 == 0)] lead   3L
+kuiper_false_positive_probability#if:D < 2.0 / N/else/assign:ms lead   3L
+kuiper                                                    doc    62L
+kuiper_two                                                doc    21L
+kuiper_two#if:np.isnan(data1[-1]) or np.isnan(data2[-1])  lead   1L
+fold_intervals                                            doc    28L
+cdf_from_intervals                                        doc    20L
+interval_overlap_length                                   doc    13L
+histogram_intervals                                       doc    20L

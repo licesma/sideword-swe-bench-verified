@@ -1,0 +1,7 @@
+sideword/1  astropy/samp/errors.py  6 records  ~110 tok
+<module>         lead  1L
+<module>         doc   3L
+SAMPWarning      doc   3L
+SAMPHubError     doc   3L
+SAMPClientError  doc   3L
+SAMPProxyError   doc   3L

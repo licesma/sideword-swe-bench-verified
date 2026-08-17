@@ -1,0 +1,7 @@
+sideword/1  astropy/timeseries/periodograms/lombscargle/implementations/utils.py  6 records  ~580 tok
+bitceil                          doc   5L
+extirpolate#assign:result        lead  2L
+extirpolate#assign:integers      lead  1L
+extirpolate#assign:ilo           lead  3L
+trig_sum                         doc   42L
+trig_sum#if:use_fft/assign:Nfft  lead  1L

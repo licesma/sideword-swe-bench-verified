@@ -1,0 +1,20 @@
+sideword/1  astropy/coordinates/name_resolve.py  19 records  ~1130 tok
+<module>                                                  lead  1L
+<module>                                                  doc   7L
+<module>#import:os                                        lead  1L
+<module>#import:astropy                                   lead  1L
+sesame_url                                                doc   3L
+sesame_url.validate#return                                lead  1L
+sesame_database                                           doc   6L
+_parse_response                                           doc   16L
+get_icrs_coordinates                                      doc   38L
+get_icrs_coordinates#if:parse                             lead  2L
+get_icrs_coordinates#if:parse/if:jparser.search(name)/else/pass lead  1L
+get_icrs_coordinates#if:parse/if:jparser.search(name)/else/pass post  1L
+get_icrs_coordinates#assign:db                            lead  1L
+get_icrs_coordinates#assign:urls                          lead  1L
+get_icrs_coordinates#for:url in sesame_url.get()/if:domain not in domains lead  1L
+get_icrs_coordinates#for:url in sesame_url.get()/if:domain not in domains/assign:fmt_url~1 lead  1L
+get_icrs_coordinates#for:url in urls/try/except:socket.timeout/assign:e.reason lead  3L
+get_icrs_coordinates#for:url in urls/else                 lead  1L
+get_icrs_coordinates#assign:sc                            lead  1L

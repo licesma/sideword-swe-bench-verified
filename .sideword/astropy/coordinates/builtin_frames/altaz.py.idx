@@ -1,0 +1,6 @@
+sideword/1  astropy/coordinates/builtin_frames/altaz.py  5 records  ~250 tok
+<module>    lead  1L
+AltAz       doc   12L
+AltAz.secz  doc   4L
+AltAz.zen   doc   3L
+<module>    post  1L

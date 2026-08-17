@@ -1,0 +1,26 @@
+sideword/1  astropy/samp/lockfile_helpers.py  25 records  ~980 tok
+<module>                                                  lead    1L
+<module>#import:datetime                                  lead    2L
+read_lockfile                                             doc     3L
+read_lockfile#assign:lockfiledict                         lead    2L
+create_lock_file#call:remove_garbage_lock_files           lead    1L
+create_lock_file#if:"SAMP_HUB" in os.environ              lead    1L
+create_lock_file#if:"SAMP_HUB" in os.environ/if:os.environ["SAMP_HUB"].startswith("std-lockurl:") lead    1L
+create_lock_file#if:"SAMP_HUB" in os.environ/else/if:lockfilename is None lead    1L
+create_lock_file#if:"SAMP_HUB" in os.environ/else/if:lockfilename is None/if:mode == "single"/else/try lead    1L
+create_lock_file#if:"SAMP_HUB" in os.environ/else/if:lockfilename is None/if:mode == "single"/else/try/except:OSError/pass trail   1L
+get_main_running_hub                                      doc     4L
+get_main_running_hub#if:"SAMP_HUB" in os.environ          lead    1L
+get_main_running_hub#if:"SAMP_HUB" in os.environ/if:os.environ["SAMP_HUB"].startswith("std-lockurl:") lead    1L
+get_running_hubs                                          doc     16L
+get_running_hubs#if:"SAMP_HUB" in os.environ              lead~1  1L
+get_running_hubs#if:"SAMP_HUB" in os.environ              lead~2  1L
+get_running_hubs#if:"SAMP_HUB" in os.environ/if:os.environ["SAMP_HUB"].startswith("std-lockurl:") lead    1L
+get_running_hubs#assign:lockfiledir~1                     lead    1L
+check_running_hub                                         doc     15L
+check_running_hub#try                                     lead    1L
+check_running_hub#if:"samp.hub.xmlrpc.url" in lockfiledict/try/except:xmlrpc.ProtocolError/assign:is_running lead    2L
+remove_garbage_lock_files#assign:lockfilename~2           lead    1L
+remove_garbage_lock_files#if:not hub_is_running/if:os.path.isfile(lockfilename) lead    1L
+remove_garbage_lock_files#assign:lockfiledir              lead    1L
+remove_garbage_lock_files#if:os.path.isdir(lockfiledir)/for:filename in os.listdir(lockfiledir)/if:filename.startswith("samp-hub")/if:not hub_is_running/if:os.path.isfile(lockfilename) lead    1L

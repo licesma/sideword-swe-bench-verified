@@ -1,9 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module contains the classes and utility functions for distance and
-cartesian coordinates.
-"""
 
 import warnings
 
@@ -128,8 +123,6 @@ class Distance(u.SpecificTypeQuantity):
             )
 
         if value is None:
-            # If something else but `value` was provided then a new array will
-            # be created anyways and there is no need to copy that.
             copy = False
 
         if z is not None:
@@ -149,14 +142,12 @@ class Distance(u.SpecificTypeQuantity):
         elif distmod is not None:
             value = cls._distmod_to_pc(distmod)
             if unit is None:
-                # if the unit is not specified, guess based on the mean of
-                # the log of the distance
                 meanlogval = np.log10(value.value).mean()
                 if meanlogval > 6:
                     unit = u.Mpc
                 elif meanlogval > 3:
                     unit = u.kpc
-                elif meanlogval < -3:  # ~200 AU
+                elif meanlogval < -3:
                     unit = u.AU
                 else:
                     unit = u.pc
@@ -184,7 +175,6 @@ class Distance(u.SpecificTypeQuantity):
                         "providing the `allow_negative=True` argument."
                     )
 
-        # now we have arguments like for a Quantity, so let it do the work
         distance = super().__new__(
             cls,
             value,
@@ -206,41 +196,9 @@ class Distance(u.SpecificTypeQuantity):
 
     @property
     def z(self):
-        """Short for ``self.compute_z()``."""
         return self.compute_z()
 
     def compute_z(self, cosmology=None, **atzkw):
-        """
-        The redshift for this distance assuming its physical distance is
-        a luminosity distance.
-
-        Parameters
-        ----------
-        cosmology : `~astropy.cosmology.Cosmology` or None
-            The cosmology to assume for this calculation, or `None` to use the
-            current cosmology (see `astropy.cosmology` for details).
-        **atzkw
-            keyword arguments for :func:`~astropy.cosmology.z_at_value`
-
-        Returns
-        -------
-        z : `~astropy.units.Quantity`
-            The redshift of this distance given the provided ``cosmology``.
-
-        Warnings
-        --------
-        This method can be slow for large arrays.
-        The redshift is determined using :func:`astropy.cosmology.z_at_value`,
-        which handles vector inputs (e.g. an array of distances) by
-        element-wise calling of :func:`scipy.optimize.minimize_scalar`.
-        For faster results consider using an interpolation table;
-        :func:`astropy.cosmology.z_at_value` provides details.
-
-        See Also
-        --------
-        :func:`astropy.cosmology.z_at_value` : Find the redshift corresponding to a
-            :meth:`astropy.cosmology.FLRW.luminosity_distance`.
-        """
         from astropy.cosmology import z_at_value
 
         if cosmology is None:
@@ -253,7 +211,6 @@ class Distance(u.SpecificTypeQuantity):
 
     @property
     def distmod(self):
-        """The distance modulus as a `~astropy.units.Quantity`."""
         val = 5.0 * np.log10(self.to_value(u.pc)) - 5.0
         return u.Quantity(val, u.mag, copy=False)
 
@@ -264,5 +221,4 @@ class Distance(u.SpecificTypeQuantity):
 
     @property
     def parallax(self):
-        """The parallax angle as an `~astropy.coordinates.Angle` object."""
         return Angle(self.to(u.milliarcsecond, u.parallax()))

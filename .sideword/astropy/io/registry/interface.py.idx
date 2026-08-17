@@ -1,0 +1,14 @@
+sideword/1  astropy/io/registry/interface.py  13 records  ~930 tok
+<module>                                                  lead   1L
+UnifiedReadWrite                                          lead   1L
+UnifiedReadWrite                                          doc    24L
+UnifiedReadWrite._method_name                             trail  1L
+UnifiedReadWrite.registry                                 doc    1L
+UnifiedReadWrite.help                                     doc    13L
+UnifiedReadWrite.help#assign:get_func                     lead   1L
+UnifiedReadWrite.help#try/else/if:format/assign:header    lead   1L
+UnifiedReadWrite.help#try/else/if:format/else/assign:header lead   1L
+UnifiedReadWrite.list_formats                             doc    5L
+UnifiedReadWriteMethod                                    lead   1L
+UnifiedReadWriteMethod                                    doc    17L
+UnifiedReadWriteMethod.__get__                            lead   7L

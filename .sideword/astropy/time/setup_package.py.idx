@@ -1,0 +1,4 @@
+sideword/1  astropy/time/setup_package.py  3 records  ~85 tok
+<module>                         lead  1L
+<module>#import:os               lead  1L
+get_extensions#assign:_time_ext  lead  2L

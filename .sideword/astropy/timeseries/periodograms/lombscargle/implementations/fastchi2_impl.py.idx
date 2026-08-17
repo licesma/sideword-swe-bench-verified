@@ -1,0 +1,7 @@
+sideword/1  astropy/timeseries/periodograms/lombscargle/implementations/fastchi2_impl.py  6 records  ~600 tok
+lombscargle_fastchi2                             doc   40L
+lombscargle_fastchi2#assign:t, y, dy             lead  1L
+lombscargle_fastchi2#if:f0 < 0                   lead  1L
+lombscargle_fastchi2#if:center_data or fit_mean  lead  1L
+lombscargle_fastchi2#assign:yws                  lead  5L
+lombscargle_fastchi2#assign:order                lead  2L

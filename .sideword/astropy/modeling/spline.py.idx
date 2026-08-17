@@ -1,0 +1,39 @@
+sideword/1  astropy/modeling/spline.py  38 records  ~1230 tok
+<module>                                                  lead  1L
+<module>                                                  doc   1L
+_Spline                                                   doc   1L
+_Spline.__init__#call:self._create_optional_inputs        lead  1L
+_Spline.param_names                                       doc   4L
+_Spline.evaluate                                          doc   1L
+_Spline.evaluate#for:arg in self.optional_inputs/if:arg in kwargs/assign:optional_inputs[arg] lead  1L
+_Spline.evaluate#for:arg in self.optional_inputs/if:arg in kwargs/elif:getattr(self, attribute) is not None/assign:optional_inputs[arg] lead  1L
+_Spline.evaluate#for:arg in self.optional_inputs/if:arg in kwargs/else/assign:optional_inputs[arg] lead  1L
+_Spline.__call__                                          doc   3L
+_Spline.__call__#assign:kwargs                            lead  1L
+_Spline._create_parameter                                 doc   14L
+_Spline._create_parameter#param:self                      post  3L
+_Spline._create_parameter#assign:param.model              lead  2L
+_Spline._create_parameter#assign:self.__dict__[name]      lead  1L
+_Spline._create_parameters                                doc   13L
+_Spline._init_spline#call:self._initialize_parameters     lead  1L
+_Spline._init_spline#assign:_                             lead  2L
+Spline1D.t~1                                              doc   3L
+Spline1D.t_interior                                       doc   3L
+Spline1D.c~1                                              doc   3L
+Spline1D.degree                                           doc   3L
+Spline1D.tck~1                                            doc   3L
+Spline1D.tck~2#assign:_                                   lead  2L
+Spline1D.bspline~1                                        doc   3L
+Spline1D.knots                                            doc   3L
+Spline1D.user_knots~1                                     doc   1L
+Spline1D.coeffs                                           doc   3L
+Spline1D._init_knots#expr:self.bspline                    lead  1L
+Spline1D._init_coeffs#expr:self.bspline                   lead  1L
+Spline1D.evaluate                                         doc   11L
+Spline1D.derivative                                       doc   8L
+Spline1D.antiderivative                                   doc   12L
+_SplineFitter                                             doc   3L
+SplineInterpolateFitter                                   doc   3L
+SplineSmoothingFitter                                     doc   3L
+SplineExactKnotsFitter                                    doc   3L
+SplineSplrepFitter                                        doc   3L

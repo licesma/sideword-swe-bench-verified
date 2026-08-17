@@ -1,0 +1,47 @@
+sideword/1  astropy/io/registry/base.py  46 records  ~2980 tok
+<module>                                                  lead   1L
+IORegistryError                                           doc    1L
+_UnifiedIORegistryBase                                    lead   1L
+_UnifiedIORegistryBase                                    doc    15L
+_UnifiedIORegistryBase._identifiers                       lead   1L
+_UnifiedIORegistryBase._registries                        lead   1L
+_UnifiedIORegistryBase._registries_order#item:"identify"  trail  1L
+_UnifiedIORegistryBase._delayed_docs_classes              lead   3L
+_UnifiedIORegistryBase.available_registries               doc    6L
+_UnifiedIORegistryBase.get_formats                        doc    21L
+_UnifiedIORegistryBase.get_formats#assign:colnames        lead   1L
+_UnifiedIORegistryBase.get_formats#assign:regs            lead   1L
+_UnifiedIORegistryBase.get_formats#assign:format_classes/arg:key/arg:0 post   1L
+_UnifiedIORegistryBase.get_formats#for:fmt, cls in format_classes/if:data_class is not None and not self._is_best_match( data_class, cls, format_classes ) lead   1L
+_UnifiedIORegistryBase.get_formats#for:fmt, cls in format_classes/assign:has_ lead   1L
+_UnifiedIORegistryBase.get_formats#for:fmt, cls in format_classes/assign:ascii_format_class lead   2L
+_UnifiedIORegistryBase.get_formats#for:fmt, cls in format_classes/assign:deprecated lead   1L
+_UnifiedIORegistryBase.get_formats#for:fmt, cls in format_classes/call:rows.append lead   1L
+_UnifiedIORegistryBase.get_formats#if:str(filter_on).lower() in self._registries_order lead   1L
+_UnifiedIORegistryBase.get_formats#if:rows                lead   2L
+_UnifiedIORegistryBase.get_formats#if:rows/assign:data    lead   1L
+_UnifiedIORegistryBase.get_formats#with:warnings.catch_warnings() lead   3L
+_UnifiedIORegistryBase.delay_doc_updates                  doc    21L
+_UnifiedIORegistryBase.register_identifier                lead   2L
+_UnifiedIORegistryBase.register_identifier                doc    48L
+_UnifiedIORegistryBase.unregister_identifier              doc    10L
+_UnifiedIORegistryBase.identify_format                    doc    27L
+_UnifiedIORegistryBase._get_format_table_str              lead   2L
+_UnifiedIORegistryBase._get_format_table_str              doc    1L
+_UnifiedIORegistryBase._is_best_match                     doc    9L
+_UnifiedIORegistryBase._is_best_match#if:issubclass(class1, class2)/for:parent in class1.__mro__/if:parent is class2 trail  1L
+_UnifiedIORegistryBase._is_best_match#if:issubclass(class1, class2)/for:parent in class1.__mro__/if:parent in classes trail  1L
+_UnifiedIORegistryBase._get_valid_format                  doc    4L
+_UnifiedIORegistryBase._get_highest_priority_format       doc    4L
+_UnifiedIORegistryBase._get_highest_priority_format#for:format in valid_formats/try/except:KeyError/assign:priority lead   2L
+_UnifiedIORegistryBase._update__doc__                     doc    5L
+_UnifiedIORegistryBase._update__doc__#if:not hasattr(data_class, readwrite) lead   1L
+_UnifiedIORegistryBase._update__doc__#assign:class_readwrite_func lead   1L
+_UnifiedIORegistryBase._update__doc__#if:not isinstance(class_readwrite_func.__doc__, str)/return lead   2L
+_UnifiedIORegistryBase._update__doc__#assign:sep_indices  lead   1L
+_UnifiedIORegistryBase._update__doc__#if:sep_indices/assign:chop_index lead   1L
+_UnifiedIORegistryBase._update__doc__#assign:matches      lead   1L
+_UnifiedIORegistryBase._update__doc__#assign:format_table lead   2L
+_UnifiedIORegistryBase._update__doc__#assign:new_lines~1  lead   2L
+_UnifiedIORegistryBase._update__doc__#if:"Deprecated" in format_table.colnames lead   1L
+_UnifiedIORegistryBase._update__doc__#if:isinstance(class_readwrite_func, UnifiedReadWrite) lead   2L

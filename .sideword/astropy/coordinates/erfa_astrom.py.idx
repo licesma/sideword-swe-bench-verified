@@ -1,0 +1,37 @@
+sideword/1  astropy/coordinates/erfa_astrom.py  36 records  ~1740 tok
+<module>#import:warnings                                  lead    1L
+<module>                                                  doc     5L
+ErfaAstrom                                                doc     6L
+ErfaAstrom.apco                                           doc     10L
+ErfaAstrom.apco#if:hasattr(frame_or_coord, "pressure")    lead    1L
+ErfaAstrom.apco#if:hasattr(frame_or_coord, "pressure")/assign:refa, refb lead    1L
+ErfaAstrom.apco#if:hasattr(frame_or_coord, "pressure")/else/assign:refa, refb lead    1L
+ErfaAstrom.apcs                                           doc     10L
+ErfaAstrom.apio                                           doc     13L
+ErfaAstrom.apio#assign:sp                                 lead    2L
+ErfaAstrom.apio#assign:theta                              lead    1L
+ErfaAstrom.apio#assign:lon, lat, height                   lead    1L
+ErfaAstrom.apio#assign:xp, yp                             lead    1L
+ErfaAstrom.apio#assign:astrom                             lead    1L
+ErfaAstrom.apio#assign:r                                  lead    1L
+ErfaAstrom.apio#assign:a~1                                lead    1L
+ErfaAstrom.apio#assign:c                                  lead    1L
+ErfaAstrom.apio#assign:astrom["along"]                    lead    1L
+ErfaAstrom.apio#assign:astrom["sphi"]                     lead    1L
+ErfaAstrom.apio#assign:astrom["refa"], astrom["refb"]     lead~1  3L
+ErfaAstrom.apio#assign:astrom["refa"], astrom["refb"]     lead~2  1L
+ErfaAstromInterpolator._get_support_points                doc     8L
+ErfaAstromInterpolator._get_support_points#assign:mjd_u   lead    1L
+ErfaAstromInterpolator._prepare_earth_position_vel        doc     6L
+ErfaAstromInterpolator._prepare_earth_position_vel#assign:earth_pv lead    1L
+ErfaAstromInterpolator._get_c2i                           doc     6L
+ErfaAstromInterpolator._get_cip                           doc     6L
+ErfaAstromInterpolator._get_polar_motion                  doc     6L
+ErfaAstromInterpolator.apco                               doc     10L
+ErfaAstromInterpolator.apco#assign:earth_pv, earth_heliocentric lead    2L
+ErfaAstromInterpolator.apco#if:hasattr(frame_or_coord, "pressure") lead    1L
+ErfaAstromInterpolator.apco#if:hasattr(frame_or_coord, "pressure")/assign:refa, refb lead    1L
+ErfaAstromInterpolator.apco#if:hasattr(frame_or_coord, "pressure")/else/assign:refa, refb lead    1L
+ErfaAstromInterpolator.apcs                               doc     10L
+ErfaAstromInterpolator.apcs#assign:earth_pv, earth_heliocentric lead    2L
+erfa_astrom                                               doc     4L

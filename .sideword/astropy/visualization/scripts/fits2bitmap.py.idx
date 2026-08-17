@@ -1,0 +1,5 @@
+sideword/1  astropy/visualization/scripts/fits2bitmap.py  4 records  ~700 tok
+<module>                       lead  1L
+fits2bitmap                    doc   54L
+fits2bitmap#try~1              lead  1L
+fits2bitmap#assign:out_format  lead  1L

@@ -1,0 +1,78 @@
+sideword/1  astropy/io/fits/diff.py  77 records  ~7890 tok
+<module>#import:fnmatch                                   lead    1L
+<module>                                                  doc     6L
+<module>#import:.hdu.hdulist                              lead    1L
+_COL_ATTRS                                                lead    1L
+_BaseDiff                                                 doc     13L
+_BaseDiff.__init__                                        doc     6L
+_BaseDiff._fileobj                                        lead    1L
+_BaseDiff.__bool__                                        doc     4L
+_BaseDiff.fromdiff#assign:kwargs                          lead    1L
+_BaseDiff.identical                                       doc     8L
+_BaseDiff.report                                          doc     25L
+_BaseDiff.report#assign:self._indent                      trail   1L
+FITSDiff                                                  doc     12L
+FITSDiff.__init__                                         doc     63L
+FITSDiff.ignore_hdus                                      lead    1L
+FITSDiff.ignore_hdu_patterns                              lead    1L
+FITSDiff.filenamea                                        lead    1L
+FITSDiff._diff#for:idx in range(min(len(self.a), len(self.b))) lead~1  2L
+FITSDiff._diff#for:idx in range(min(len(self.a), len(self.b))) lead~2  2L
+FITSDiff._report#for:idx, hdu_diff, extname, extver in self.diff_hdus/if:idx == 0 lead    1L
+HDUDiff                                                   doc     27L
+HDUDiff.__init__                                          doc     57L
+HDUDiff._diff#if:self.a.data is None or self.b.data is None/pass lead    1L
+HDUDiff._diff#if:self.a.data is None or self.b.data is None/elif:self.a.is_image and self.b.is_image/assign:self.diff_data.a lead    2L
+HDUDiff._diff#if:self.a.data is None or self.b.data is None/elif:isinstance(self.a, _TableLikeHDU) and isinstance(self.b, _TableLikeHDU)/assign:self.diff_data lead    1L
+HDUDiff._diff#if:self.a.data is None or self.b.data is None/elif:isinstance(self.a, _TableLikeHDU) and isinstance(self.b, _TableLikeHDU)/assign:self.diff_data.a lead    2L
+HDUDiff._diff#if:self.a.data is None or self.b.data is None/elif:not self.diff_extension_types/assign:self.diff_data lead    2L
+HDUDiff._diff#if:self.a.data is None or self.b.data is None/elif:not self.diff_extension_types/assign:self.diff_data.a lead    2L
+HeaderDiff                                                doc     41L
+HeaderDiff.__init__                                       doc     53L
+HeaderDiff.common_keywords                                lead    1L
+HeaderDiff.diff_keyword_count                             lead    1L
+HeaderDiff.diff_keyword_positions                         lead    3L
+HeaderDiff.diff_keywords                                  lead    2L
+HeaderDiff.diff_duplicate_keywords                        lead    2L
+HeaderDiff.diff_keyword_values                            lead    2L
+HeaderDiff.diff_keyword_comments                          lead    2L
+HeaderDiff._diff                                          lead    3L
+HeaderDiff._diff.get_header_values_comments               lead    1L
+HeaderDiff._diff#assign:keywordsa~1                       lead    2L
+HeaderDiff._diff#assign:keywordsa~2                       lead    1L
+HeaderDiff._diff#if:"*" in self.ignore_keywords/return    lead    1L
+HeaderDiff._diff#for:keyword in self.common_keywords      lead    1L
+HeaderDiff._diff#for:keyword in self.common_keywords/for:a, b in zip(valuesa[keyword], valuesb[keyword]) lead    1L
+HeaderDiff._diff#for:keyword in self.common_keywords/for:a, b in zip(valuesa[keyword], valuesb[keyword])/if:diff_values(a, b, rtol=self.rtol, atol=self.atol)/else/call:self.diff_keyword_values[keyword].append lead    3L
+HeaderDiff._diff#for:keyword in self.common_keywords/if:not any(self.diff_keyword_values[keyword])/del:self.diff_keyword_values[keyword] lead    1L
+ImageDataDiff                                             lead    4L
+ImageDataDiff                                             doc     30L
+ImageDataDiff.__init__                                    doc     35L
+ImageDataDiff.diff_total                                  lead    3L
+ImageDataDiff._diff#if:self.a.shape != self.b.shape/return lead    3L
+ImageDataDiff._diff#if:not ( np.issubdtype(self.a.dtype, np.inexact) or np.issubdtype(self.b.dtype, np.inexact) ) lead    3L
+ImageDataDiff._diff#if:self.diff_total == 0/return        lead    1L
+ImageDataDiff._report#if:self.diff_dimensions/call:self._writeln~4 lead    3L
+RawDataDiff                                               doc     20L
+RawDataDiff.__init__                                      doc     16L
+RawDataDiff._report#if:self.diff_dimensions/call:self._writeln~4 lead    3L
+TableDataDiff                                             doc     46L
+TableDataDiff.__init__                                    doc     39L
+TableDataDiff.diff_rows                                   lead    3L
+TableDataDiff.diff_column_attributes                      lead    2L
+TableDataDiff.diff_column_names                           lead    2L
+TableDataDiff._diff#assign:colsa~1                        lead    2L
+TableDataDiff._diff#assign:colsa~2                        lead    2L
+TableDataDiff._diff#if:"*" in self.ignore_fields/return   lead    2L
+TableDataDiff._diff#assign:ignore_fields                  lead    2L
+TableDataDiff._diff#for:fieldname in ignore_fields        lead    2L
+TableDataDiff._diff#if:len(self.a) != len(self.b)         lead    4L
+TableDataDiff._diff#if:len(self.a) == len(self.b) == 0    lead    2L
+TableDataDiff._diff#for:col in self.common_columns        lead    11L
+TableDataDiff._diff#for:col in self.common_columns/if:self.numdiffs >= 0/if:len(self.diff_values) >= self.numdiffs/continue lead    1L
+TableDataDiff._diff#for:col in self.common_columns/if:self.numdiffs >= 0/assign:max_diffs lead    1L
+TableDataDiff._diff#for:col in self.common_columns/for:idx in islice(diffs[0], 0, max_diffs)/if:idx == last_seen_idx/continue lead    3L
+TableDataDiff._report#if:self.diff_column_names/for:name in self.diff_column_names[0] lead    1L
+TableDataDiff._report#for:col_attr, vals in self.diff_column_attributes lead    2L
+TableDataDiff._report#for:indx, values in self.diff_values lead    1L
+report_diff_keyword_attr                                  doc     4L

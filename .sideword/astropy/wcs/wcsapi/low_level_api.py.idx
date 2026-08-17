@@ -1,0 +1,22 @@
+sideword/1  astropy/wcs/wcsapi/low_level_api.py  21 records  ~3390 tok
+BaseLowLevelWCS                                 doc   6L
+BaseLowLevelWCS.pixel_n_dim                     doc   3L
+BaseLowLevelWCS.world_n_dim                     doc   3L
+BaseLowLevelWCS.world_axis_physical_types       doc   9L
+BaseLowLevelWCS.world_axis_units                doc   9L
+BaseLowLevelWCS.pixel_to_world_values           doc   17L
+BaseLowLevelWCS.array_index_to_world_values     doc   12L
+BaseLowLevelWCS.world_to_pixel_values           doc   16L
+BaseLowLevelWCS.world_to_array_index_values     doc   13L
+BaseLowLevelWCS.world_axis_object_components    doc   29L
+BaseLowLevelWCS.world_axis_object_classes       doc   52L
+BaseLowLevelWCS.array_shape#decorator:property  lead  2L
+BaseLowLevelWCS.array_shape                     doc   11L
+BaseLowLevelWCS.pixel_shape                     doc   16L
+BaseLowLevelWCS.pixel_bounds                    doc   11L
+BaseLowLevelWCS.pixel_axis_names                doc   8L
+BaseLowLevelWCS.world_axis_names                doc   9L
+BaseLowLevelWCS.axis_correlation_matrix         doc   10L
+BaseLowLevelWCS.serialized_classes              doc   4L
+BaseLowLevelWCS._as_mpl_axes                    doc   14L
+validate_physical_types                         doc   3L

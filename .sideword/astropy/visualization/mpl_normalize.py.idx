@@ -1,0 +1,19 @@
+sideword/1  astropy/visualization/mpl_normalize.py  18 records  ~2190 tok
+<module>                                                  doc   4L
+ImageNormalize                                            doc   34L
+ImageNormalize.__init__#call:super().__init__             lead  1L
+ImageNormalize.__init__#if:data is not None               lead  1L
+ImageNormalize._set_limits#if:self.interval is None       lead  1L
+ImageNormalize.__call__                                   doc   20L
+ImageNormalize.__call__#if:np.isscalar(values)            lead  1L
+ImageNormalize.__call__#if:np.isscalar(values)/else/assign:values lead  1L
+ImageNormalize.__call__#call:self._set_limits             lead  1L
+ImageNormalize.__call__#call:np.subtract                  lead  1L
+ImageNormalize.__call__#if:clip                           lead  1L
+ImageNormalize.__call__#if:self.stretch._supports_invalid_kw lead  1L
+ImageNormalize.__call__#return                            lead  1L
+ImageNormalize.inverse#if:self.inverse_stretch._supports_invalid_kw lead  1L
+ImageNormalize.inverse#return                             lead  1L
+simple_norm                                               doc   83L
+_norm_sig                                                 lead  1L
+imshow_norm                                               doc   46L

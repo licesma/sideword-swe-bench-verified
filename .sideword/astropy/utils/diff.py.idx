@@ -1,0 +1,7 @@
+sideword/1  astropy/utils/diff.py  6 records  ~490 tok
+fixed_width_indent                                        lead  1L
+diff_values                                               doc   19L
+report_diff_values                                        doc   26L
+where_not_allclose                                        doc   19L
+where_not_allclose#if:not np.all(np.isfinite(a))          lead  2L
+where_not_allclose#if:atol == 0.0 and rtol == 0.0/return  lead  1L

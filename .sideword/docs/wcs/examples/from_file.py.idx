@@ -1,0 +1,11 @@
+sideword/1  docs/wcs/examples/from_file.py  10 records  ~390 tok
+<module>                                                  lead  2L
+load_wcs_from_file#assign:hdulist                         lead  1L
+load_wcs_from_file#assign:w                               lead  1L
+load_wcs_from_file#call:print~1                           lead  1L
+load_wcs_from_file#call:w.wcs.print_contents              lead  1L
+load_wcs_from_file#assign:pixcrd                          lead  7L
+load_wcs_from_file#assign:world                           lead  3L
+load_wcs_from_file#assign:pixcrd2                         lead  1L
+load_wcs_from_file#assert:np.max(np.abs(pixcrd - pixcrd2)) < 1e-6 lead  2L
+load_wcs_from_file#assign:x                               lead  3L

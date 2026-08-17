@@ -1,14 +1,8 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Astronomical and physics constants in SI units.  See :mod:`astropy.constants`
-for a complete listing of constants defined in Astropy.
-"""
 
 import numpy as np
 
 from .constant import Constant, EMConstant
 
-# PHYSICAL CONSTANTS
 
 
 class CODATA2014(Constant):
@@ -131,8 +125,6 @@ b_wien = CODATA2014(
     system="si",
 )
 
-# cgs constants
-# Only constants that cannot be converted directly from S.I. are defined here.
 
 e_esu = EMCODATA2014(
     e.abbrev,

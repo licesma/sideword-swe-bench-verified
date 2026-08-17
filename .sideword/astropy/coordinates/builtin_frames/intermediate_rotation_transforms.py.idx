@@ -1,0 +1,47 @@
+sideword/1  astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py  46 records  ~1540 tok
+<module>                                                  lead  1L
+<module>                                                  doc   5L
+teme_to_itrs_mat                                          lead  1L
+teme_to_itrs_mat#assign:gst                               lead  3L
+teme_to_itrs_mat#assign:xp, yp                            lead  2L
+teme_to_itrs_mat#return                                   lead  5L
+gcrs_to_cirs_mat#return                                   lead  1L
+cirs_to_itrs_mat#assign:xp, yp                            lead  1L
+cirs_to_itrs_mat#assign:era                               lead  2L
+cirs_to_itrs_mat#return                                   lead  2L
+tete_to_itrs_mat                                          doc   5L
+tete_to_itrs_mat#assign:ujd1, ujd2                        lead  2L
+tete_to_itrs_mat#if:rbpn is None/assign:gast              lead  2L
+tete_to_itrs_mat#return                                   lead  2L
+get_location_gcrs                                         doc   11L
+gcrs_to_tete#decorator:frame_transform_graph.transform    lead  1L
+gcrs_to_tete#assign:rbpn                                  lead  2L
+gcrs_to_tete#assign:loc_gcrs                              lead  1L
+gcrs_to_tete#assign:crepr                                 lead  4L
+tete_to_gcrs#assign:rbpn                                  lead  1L
+tete_to_gcrs#assign:loc_gcrs                              lead  2L
+tete_to_gcrs#return                                       lead  1L
+tete_to_itrs#assign:tete_coo2                             lead  1L
+tete_to_itrs#assign:pmat                                  lead  1L
+itrs_to_tete#assign:pmat                                  lead  1L
+itrs_to_tete#return                                       lead  1L
+gcrs_to_cirs#assign:pmat                                  lead  1L
+gcrs_to_cirs#assign:loc_gcrs                              lead  1L
+gcrs_to_cirs#assign:crepr                                 lead  1L
+cirs_to_gcrs#assign:pmat                                  lead  1L
+cirs_to_gcrs#assign:loc_gcrs                              lead  2L
+cirs_to_gcrs#return                                       lead  1L
+cirs_to_itrs#assign:cirs_coo2                             lead  1L
+cirs_to_itrs#assign:pmat                                  lead  1L
+itrs_to_cirs#assign:pmat                                  lead  1L
+itrs_to_cirs#return                                       lead  1L
+gcrs_to_precessedgeo#decorator:frame_transform_graph.transform lead  4L
+gcrs_to_precessedgeo#assign:gcrs_coo                      lead  1L
+gcrs_to_precessedgeo#assign:pmat                          lead  1L
+precessedgeo_to_gcrs#assign:pmat                          lead  1L
+precessedgeo_to_gcrs#return                               lead  1L
+teme_to_itrs#assign:pmat                                  lead  1L
+teme_to_itrs#return                                       lead  1L
+itrs_to_teme#assign:itrs_coo2                             lead  1L
+itrs_to_teme#assign:pmat                                  lead  1L
+<module>#call:frame_transform_graph._add_merged_transform~1 lead  1L

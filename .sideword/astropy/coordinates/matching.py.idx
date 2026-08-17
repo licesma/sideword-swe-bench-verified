@@ -1,0 +1,37 @@
+sideword/1  astropy/coordinates/matching.py  36 records  ~3630 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+match_coordinates_3d                                      doc    45L
+match_coordinates_3d#if:isinstance(matchcoord, SkyCoord)  lead   1L
+match_coordinates_3d#assign:catunit                       lead   1L
+match_coordinates_3d#if:np.isnan(matchflatxyz.value).any() lead   1L
+match_coordinates_3d#if:nthneighbor > 1                   trail  1L
+match_coordinates_sky                                     doc    47L
+match_coordinates_sky#if:isinstance(matchcoord, SkyCoord) lead   1L
+match_coordinates_sky#assign:match_urepr                  lead   1L
+match_coordinates_sky#assign:storekdtree                  lead   3L
+match_coordinates_sky#if:not ( isinstance(catalogcoord.data, UnitSphericalRepresentation) or isinstance(newmatch.data, UnitSphericalRepresentation) ) lead   2L
+match_coordinates_sky#if:isinstance(storekdtree, str)     lead   1L
+match_coordinates_sky#if:isinstance(storekdtree, str)/elif:storekdtree is True/assign:catalogcoord.cache["kdtree"] lead   1L
+search_around_3d                                          doc    54L
+search_around_3d#if:len(coords1) == 0 or len(coords2) == 0/return lead   1L
+search_around_3d#assign:coords1                           lead   3L
+search_around_3d#assign:d                                 lead   1L
+search_around_sky                                         doc    51L
+search_around_sky#if:len(coords1) == 0 or len(coords2) == 0/if:coords2.distance.unit == u.dimensionless_unscaled lead   1L
+search_around_sky#assign:coords1                          lead   3L
+search_around_sky#assign:urepr1                           lead   1L
+search_around_sky#if:storekdtree and coords2.cache.get(storekdtree)/assign:kdt2 lead   1L
+search_around_sky#if:storekdtree and coords2.cache.get(storekdtree)/else/assign:urepr2 lead   1L
+search_around_sky#if:storekdtree and coords2.cache.get(storekdtree)/else/if:storekdtree/assign:coords2.cache["kdtree" if storekdtree is True else storekdtree] lead   1L
+search_around_sky#assign:r                                lead   1L
+search_around_sky#if:idxs1.size == 0/else/try/except:ValueError/assign:d3ds lead   2L
+_get_cartesian_kdtree                                     doc    23L
+_get_cartesian_kdtree#import:scipy                        lead   1L
+_get_cartesian_kdtree#if:attrname_or_kdt is True          trail  1L
+_get_cartesian_kdtree#if:isinstance(attrname_or_kdt, str) lead   1L
+_get_cartesian_kdtree#if:kdt is None/if:forceunit is None lead   1L
+_get_cartesian_kdtree#if:kdt is None/if:np.isnan(flatxyz.value).any() lead   1L
+_get_cartesian_kdtree#if:kdt is None/try/assign:kdt       lead   3L
+_get_cartesian_kdtree#if:kdt is None/try/except:TypeError/assign:kdt lead   2L
+_get_cartesian_kdtree#if:attrname_or_kdt/assign:coord.cache[attrname_or_kdt] lead   1L

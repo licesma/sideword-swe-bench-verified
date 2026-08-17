@@ -1,0 +1,12 @@
+sideword/1  astropy/timeseries/periodograms/bls/methods.py  11 records  ~970 tok
+<module>                                                  lead  1L
+bls_slow                                                  doc   37L
+bls_fast                                                  doc   37L
+_bls_slow_one                                             doc   1L
+_bls_slow_one#for:dur in duration/assign:d_phase          lead  1L
+_bls_slow_one#for:dur in duration/for:t0 in phase/assign:m_in lead  1L
+_bls_slow_one#for:dur in duration/for:t0 in phase/assign:ivar_in lead  1L
+_bls_slow_one#for:dur in duration/for:t0 in phase/assign:depth lead  1L
+_bls_slow_one#for:dur in duration/for:t0 in phase/assign:loglike~1 lead  1L
+_bls_slow_one#for:dur in duration/for:t0 in phase/if:use_likelihood lead  1L
+_bls_slow_one#for:dur in duration/for:t0 in phase/if:depth > 0 and objective > best[0] lead  1L

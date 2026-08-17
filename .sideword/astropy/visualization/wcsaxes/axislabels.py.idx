@@ -1,0 +1,7 @@
+sideword/1  astropy/visualization/wcsaxes/axislabels.py  6 records  ~250 tok
+<module>                                                  lead   1L
+AxisLabels.__init__#if:"weight" not in kwargs             lead   1L
+AxisLabels.draw#assign:ticklabels_bbox_list               lead   1L
+AxisLabels.draw#for:axis in self.get_visible_axes()/assign:x, y, normal_angle lead   3L
+AxisLabels.draw#for:axis in self.get_visible_axes()/if:isinstance(self._frame, RectangularFrame) lead   4L
+AxisLabels.draw#for:axis in self.get_visible_axes()/if:isinstance(self._frame, RectangularFrame)/else trail  1L

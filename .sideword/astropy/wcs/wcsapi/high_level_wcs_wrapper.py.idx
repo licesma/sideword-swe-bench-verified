@@ -1,0 +1,10 @@
+sideword/1  astropy/wcs/wcsapi/high_level_wcs_wrapper.py  9 records  ~290 tok
+HighLevelWCSWrapper                            doc  4L
+HighLevelWCSWrapper.pixel_n_dim                doc  3L
+HighLevelWCSWrapper.world_n_dim                doc  3L
+HighLevelWCSWrapper.world_axis_physical_types  doc  3L
+HighLevelWCSWrapper.world_axis_units           doc  3L
+HighLevelWCSWrapper.array_shape                doc  3L
+HighLevelWCSWrapper.pixel_bounds               doc  3L
+HighLevelWCSWrapper.axis_correlation_matrix    doc  3L
+HighLevelWCSWrapper._as_mpl_axes               doc  3L

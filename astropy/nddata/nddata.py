@@ -1,5 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-# This module implements the base NDData class.
 
 
 from copy import deepcopy
@@ -119,8 +117,6 @@ class NDData(NDDataBase):
     NDDataArray
     """
 
-    # Instead of a custom property use the MetaData descriptor also used for
-    # Tables. It will check if the meta is dict-like or raise an exception.
     meta = MetaData(doc=_meta_doc, copy=False)
 
     def __init__(
@@ -134,26 +130,10 @@ class NDData(NDDataBase):
         copy=False,
         psf=None,
     ):
-        # Rather pointless since the NDDataBase does not implement any setting
-        # but before the NDDataBase did call the uncertainty
-        # setter. But if anyone wants to alter this behavior again the call
-        # to the superclass NDDataBase should be in here.
         super().__init__()
 
-        # Check if data is any type from which to collect some implicitly
-        # passed parameters.
-        if isinstance(data, NDData):  # don't use self.__class__ (issue #4137)
-            # Of course we need to check the data because subclasses with other
-            # init-logic might be passed in here. We could skip these
-            # tests if we compared for self.__class__ but that has other
-            # drawbacks.
+        if isinstance(data, NDData):
 
-            # Comparing if there is an explicit and an implicit unit parameter.
-            # If that is the case use the explicit one and issue a warning
-            # that there might be a conflict. In case there is no explicit
-            # unit just overwrite the unit parameter with the NDData.unit
-            # and proceed as if that one was given as parameter. Same for the
-            # other parameters.
             if unit is None and data.unit is not None:
                 unit = data.unit
             elif unit is not None and data.unit is not None:
@@ -187,12 +167,9 @@ class NDData(NDDataBase):
             elif data.meta is not None:
                 meta = data.meta
 
-            # get the data attribute as it is, and continue to process it:
             data = data.data
 
-        # if the data is wrapped by astropy.utils.masked.Masked:
         if isinstance(data, Masked):
-            # first get the mask if one is available:
             if hasattr(data, "mask"):
                 if mask is not None:
                     log.info(
@@ -211,11 +188,9 @@ class NDData(NDDataBase):
                     unit = data.unit
                     data = data.value
 
-                # now get the unmasked ndarray:
                 data = np.asarray(data)
 
             if isinstance(data, Quantity):
-                # this is a Quantity:
                 if unit is not None and data.unit != unit:
                     log.info("overwriting Quantity's current unit with specified unit.")
                     data = data.to(unit)
@@ -233,7 +208,6 @@ class NDData(NDDataBase):
             data = data.data
 
         if isinstance(data, Quantity):
-            # this is a Quantity:
             if unit is not None and data.unit != unit:
                 log.info("overwriting Quantity's current unit with specified unit.")
                 data = data.to(unit)
@@ -242,7 +216,6 @@ class NDData(NDDataBase):
             data = data.value
 
         if isinstance(data, np.ndarray):
-            # check for mask from np.ma.masked_ndarray
             if hasattr(data, "mask"):
                 if mask is not None:
                     log.info(
@@ -251,18 +224,12 @@ class NDData(NDDataBase):
                 else:
                     mask = data.mask
 
-        # Quick check on the parameters if they match the requirements.
         if (
             not hasattr(data, "shape")
             or not hasattr(data, "__getitem__")
             or not hasattr(data, "__array__")
         ):
-            # Data doesn't look like a numpy array, try converting it to
-            # one.
             data = np.array(data, subok=True, copy=False)
-        # Another quick check to see if what we got looks like an array
-        # rather than an object (since numpy will convert a
-        # non-numerical/non-string inputs to an array of objects).
         if data.dtype == "O":
             raise TypeError("could not convert data to numpy array.")
 
@@ -270,28 +237,21 @@ class NDData(NDDataBase):
             unit = Unit(unit)
 
         if copy:
-            # Data might have been copied before but no way of validating
-            # without another variable.
             data = deepcopy(data)
             mask = deepcopy(mask)
             wcs = deepcopy(wcs)
             psf = deepcopy(psf)
             meta = deepcopy(meta)
             uncertainty = deepcopy(uncertainty)
-            # Actually - copying the unit is unnecessary but better safe
-            # than sorry :-)
             unit = deepcopy(unit)
 
-        # Store the attributes
         self._data = data
         self.mask = mask
         self._wcs = None
         if wcs is not None:
-            # Validate the wcs
             self.wcs = wcs
-        self.meta = meta  # TODO: Make this call the setter sometime
+        self.meta = meta
         self._unit = unit
-        # Call the setter for uncertainty to further check the uncertainty
         self.uncertainty = uncertainty
         self.psf = psf
 
@@ -310,19 +270,10 @@ class NDData(NDDataBase):
 
     @property
     def data(self):
-        """
-        `~numpy.ndarray`-like : The stored dataset.
-        """
         return self._data
 
     @property
     def mask(self):
-        """
-        any type : Mask for the dataset, if any.
-
-        Masks should follow the ``numpy`` convention that valid data points are
-        marked by ``False`` and invalid ones with ``True``.
-        """
         return self._mask
 
     @mask.setter
@@ -331,16 +282,10 @@ class NDData(NDDataBase):
 
     @property
     def unit(self):
-        """
-        `~astropy.units.Unit` : Unit for the dataset, if any.
-        """
         return self._unit
 
     @property
     def wcs(self):
-        """
-        any type : A world coordinate system (WCS) for the dataset, if any.
-        """
         return self._wcs
 
     @wcs.setter
@@ -369,37 +314,17 @@ class NDData(NDDataBase):
 
     @property
     def uncertainty(self):
-        """
-        any type : Uncertainty in the dataset, if any.
-
-        Should have an attribute ``uncertainty_type`` that defines what kind of
-        uncertainty is stored, such as ``'std'`` for standard deviation or
-        ``'var'`` for variance. A metaclass defining such an interface is
-        `~astropy.nddata.NDUncertainty` but isn't mandatory.
-        """
         return self._uncertainty
 
     @uncertainty.setter
     def uncertainty(self, value):
         if value is not None:
-            # There is one requirements on the uncertainty: That
-            # it has an attribute 'uncertainty_type'.
-            # If it does not match this requirement convert it to an unknown
-            # uncertainty.
             if not hasattr(value, "uncertainty_type"):
                 log.info("uncertainty should have attribute uncertainty_type.")
                 value = UnknownUncertainty(value, copy=False)
 
-            # If it is a subclass of NDUncertainty we must set the
-            # parent_nddata attribute. (#4152)
             if isinstance(value, NDUncertainty):
-                # In case the uncertainty already has a parent create a new
-                # instance because we need to assume that we don't want to
-                # steal the uncertainty from another NDData object
                 if value._parent_nddata is not None:
                     value = value.__class__(value, copy=False)
-                # Then link it to this NDData instance (internally this needs
-                # to be saved as weakref but that's done by NDUncertainty
-                # setter).
                 value.parent_nddata = self
         self._uncertainty = value

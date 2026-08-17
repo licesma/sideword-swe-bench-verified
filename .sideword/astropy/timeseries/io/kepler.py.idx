@@ -1,0 +1,11 @@
+sideword/1  astropy/timeseries/io/kepler.py  10 records  ~260 tok
+<module>#import:warnings                                  lead  1L
+kepler_fits_reader#assign:telescope                       lead  1L
+kepler_fits_reader#if:hdu.header["TIMESYS"] != "TDB"      lead  1L
+kepler_fits_reader#if:"T" in tab.colnames                 lead  1L
+kepler_fits_reader#for:colname in tab.colnames/if:unit and isinstance(tab[colname], MaskedColumn) lead  2L
+kepler_fits_reader#for:colname in tab.colnames/if:unit == "e-/s" lead  1L
+kepler_fits_reader#for:colname in tab.colnames/call:tab.rename_column lead  1L
+kepler_fits_reader#assign:nans                            lead  1L
+kepler_fits_reader#assign:reference_date                  lead  1L
+kepler_fits_reader#call:tab.remove_column                 lead  1L

@@ -1,0 +1,83 @@
+sideword/1  astropy/utils/masked/function_helpers.py  82 records  ~3160 tok
+<module>#import:numpy                                     lead   1L
+<module>                                                  doc    10L
+__all__                                                   lead   3L
+<module>#assign:MASKED_SAFE_FUNCTIONS~2                   lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.can_cast  lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.array_repr lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.linspace  lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.isclose   lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.stack     lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.diff      lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.diag_indices_from lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.dstack    lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.imag      lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.fix       lead   1L
+<module>#assign:MASKED_SAFE_FUNCTIONS~3/item:np.i0        lead   1L
+IGNORED_FUNCTIONS#item:np.save                            lead   1L
+IGNORED_FUNCTIONS#item:np.poly                            lead   1L
+<module>#assign:IGNORED_FUNCTIONS~2/item:np.cov           lead   1L
+<module>#assign:IGNORED_FUNCTIONS~2/item:np.convolve      lead   1L
+<module>#assign:IGNORED_FUNCTIONS~2/item:np.histogram     lead   1L
+<module>#assign:IGNORED_FUNCTIONS~2/item:np.dot           lead   1L
+<module>#assign:IGNORED_FUNCTIONS~3                       lead   1L
+<module>#if:NUMPY_LT_1_23/assign:IGNORED_FUNCTIONS/item:np.asscalar lead   1L
+<module>#assign:UNSUPPORTED_FUNCTIONS~2                   lead   1L
+<module>#assign:UNSUPPORTED_FUNCTIONS~3                   lead   2L
+_get_data_and_masks                                       doc    4L
+datetime_as_string#decorator:dispatched_function          lead   1L
+masked_a_helper#decorator:apply_to_both                   lead   3L
+broadcast_to                                              doc    7L
+empty_like                                                doc    4L
+zeros_like                                                doc    4L
+ones_like                                                 doc    4L
+full_like                                                 doc    6L
+put                                                       doc    5L
+put#call:np.put                                           lead   1L
+putmask                                                   doc    5L
+place                                                     doc    5L
+copyto                                                    doc    5L
+bincount                                                  doc    6L
+bincount#if:isinstance(x, Masked) and x.ndim <= 1/if:weights is not None and weights.ndim == x.ndim lead   1L
+sort_complex#assign:b                                     lead   1L
+block#import:astropy.utils.masked                         lead   7L
+broadcast_arrays                                          doc    7L
+insert                                                    doc    5L
+count_nonzero                                             doc    4L
+_masked_median_1d#assign:unmasked                         lead   1L
+_masked_median#if:axis is None or a.ndim == 1             lead   1L
+_masked_quantile_1d                                       doc    4L
+_masked_quantile#if:axis is None or a.ndim == 1           lead   1L
+_masked_quantile#if:axis is None or a.ndim == 1/else/if:q.ndim != 0 lead   3L
+choose                                                    doc    8L
+choose#if:a_mask is not None and mode == "raise"/assign:a_data lead   1L
+select                                                    doc    6L
+piecewise                                                 doc    6L
+piecewise#assign:n2                                       lead   2L
+piecewise#if:np.isscalar(condlist) or ( not isinstance(condlist[0], (list, np.ndarray)) and x.ndim != 0 ) lead   1L
+piecewise#if:n == n2 - 1                                  trail  1L
+piecewise#assign:y                                        lead   1L
+interp                                                    doc    6L
+interp#if:isinstance(xp, Masked) or isinstance(fp, Masked)/if:xp.ndim == fp.ndim == 1/assign:m lead   1L
+lexsort                                                   doc    5L
+lexsort#import:.core                                      lead   1L
+lexsort#for:key in keys/if:isinstance(key, Masked)/assign:new_key lead   2L
+apply_over_axes#assign:val                                lead   4L
+MaskedFormat                                              doc    7L
+MaskedFormat.__init__#assign:ffs                          lead   3L
+MaskedFormat.__init__#if:ffs/assign:self.format_function.format_functions lead   1L
+MaskedFormat.__init__#if:ff/assign:self.format_function.format_function lead   1L
+MaskedFormat.__call__#if:x.dtype.names/return             lead   3L
+MaskedFormat.__call__#if:x.shape/return                   lead   2L
+MaskedFormat.__call__#assign:string                       lead   2L
+MaskedFormat.__call__#if:x.mask/assign:n                  lead   4L
+_array2string#import:numpy.core.arrayprint                lead   3L
+_array2string#assign:format_function                      lead   1L
+_array2string#assign:next_line_prefix~1                   lead   1L
+_array2string#assign:next_line_prefix~2                   lead   1L
+array2string#import:numpy.core.arrayprint                 lead   1L
+array2string#if:a.size == 0                               lead   1L
+array_str#return                                          lead   1L
+_nanfunc_fill_values                                      lead   1L
+masked_nanfunc#if:fill_value is not None/assign:doc       lead   1L
+<module>#assign:__all__~2                                 lead   3L

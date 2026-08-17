@@ -1,0 +1,32 @@
+sideword/1  astropy/io/misc/hdf5.py  31 records  ~1900 tok
+<module>                                                  lead    1L
+<module>                                                  doc     5L
+<module>#import:astropy.utils.exceptions                  lead    2L
+_find_all_structured_arrays                               doc     3L
+read_table_hdf5                                           doc     20L
+read_table_hdf5#assign:input_save                         lead    5L
+read_table_hdf5#assign:input_save                         post    1L
+read_table_hdf5#if:isinstance(input, (h5py.File, h5py.Group))/if:isinstance(input, h5py.Group) lead    4L
+read_table_hdf5#if:isinstance(input, (h5py.File, h5py.Group))/if:isinstance(input, h5py.Group)/assign:arrays lead    1L
+read_table_hdf5#if:isinstance(input, (h5py.File, h5py.Group))/elif:not isinstance(input, h5py.Dataset)/if:hasattr(input, "read") lead    2L
+read_table_hdf5#if:isinstance(input, (h5py.File, h5py.Group))/elif:not isinstance(input, h5py.Dataset)/assign:f lead    2L
+read_table_hdf5#import:astropy.table                      lead~1  2L
+read_table_hdf5#import:astropy.table                      lead~2  1L
+read_table_hdf5#assign:old_version_meta                   lead    5L
+read_table_hdf5#if:old_version_meta or new_version_meta/if:new_version_meta/else/assign:header lead    1L
+read_table_hdf5#if:old_version_meta or new_version_meta/assign:table lead    2L
+read_table_hdf5#if:old_version_meta or new_version_meta/else/call:table.meta.update lead    1L
+_encode_mixins                                            doc     3L
+_encode_mixins#with:serialize_context_as("hdf5")          lead    2L
+write_table_hdf5                                          doc     36L
+write_table_hdf5#if:path is None/assign:path              lead    1L
+write_table_hdf5#if:isinstance(output, (h5py.File, h5py.Group))/elif:isinstance(output, str)/assign:f lead    1L
+write_table_hdf5#if:isinstance(output, (h5py.File, h5py.Group))/elif:isinstance(output, str)/try lead    1L
+write_table_hdf5#if:name in output_group                  lead    1L
+write_table_hdf5#if:name in output_group/if:append and overwrite/del:output_group[name] lead    1L
+write_table_hdf5#assign:table                             lead    1L
+write_table_hdf5#if:any(col.info.dtype.kind == "U" for col in table.itercols()) lead    3L
+write_table_hdf5#if:serialize_meta is False               lead    3L
+write_table_hdf5#if:compression                           lead    1L
+write_table_hdf5#if:serialize_meta/else/for:key in table.meta lead    4L
+register_hdf5                                             doc     3L

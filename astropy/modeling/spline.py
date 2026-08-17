@@ -1,6 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""Spline models and fitters."""
 # pylint: disable=line-too-long, too-many-lines, too-many-arguments, invalid-name
 
 import abc
@@ -26,7 +24,6 @@ __doctest_requires__ = {"Spline1D": ["scipy"]}
 
 
 class _Spline(FittableModel):
-    """Base class for spline models."""
 
     _knot_names = ()
     _coeff_names = ()
@@ -51,7 +48,6 @@ class _Spline(FittableModel):
         self._user_knots = False
         self._init_tck(degree)
 
-        # Hack to allow an optional model argument
         self._create_optional_inputs()
 
         if knots is not None:
@@ -63,10 +59,6 @@ class _Spline(FittableModel):
 
     @property
     def param_names(self):
-        """
-        Coefficient names generated based on the spline's degree and
-        number of knots.
-        """
         return tuple(list(self._knot_names) + list(self._coeff_names))
 
     @staticmethod
@@ -99,51 +91,26 @@ class _Spline(FittableModel):
         return new_kwargs
 
     def evaluate(self, *args, **kwargs):
-        """Extract the optional kwargs passed to call."""
         optional_inputs = kwargs
         for arg in self.optional_inputs:
             attribute = self._optional_arg(arg)
 
             if arg in kwargs:
-                # Options passed in
                 optional_inputs[arg] = kwargs[arg]
             elif getattr(self, attribute) is not None:
-                # No options passed in and Options set
                 optional_inputs[arg] = getattr(self, attribute)
                 setattr(self, attribute, None)
             else:
-                # No options passed in and No options set
                 optional_inputs[arg] = self.optional_inputs[arg]
 
         return optional_inputs
 
     def __call__(self, *args, **kwargs):
-        """
-        Make model callable to model evaluation.
-        """
-        # Hack to allow an optional model argument
         kwargs = self._intercept_optional_inputs(**kwargs)
 
         return super().__call__(*args, **kwargs)
 
     def _create_parameter(self, name: str, index: int, attr: str, fixed=False):
-        """
-        Create a spline parameter linked to an attribute array.
-
-        Parameters
-        ----------
-        name : str
-            Name for the parameter
-        index : int
-            The index of the parameter in the array
-        attr : str
-            The name for the attribute array
-        fixed : optional, bool
-            If the parameter should be fixed or not
-        """
-        # Hack to allow parameters and attribute array to freely exchange values
-        #   _getter forces reading value from attribute array
-        #   _setter forces setting value to attribute array
 
         def _getter(value, model: "_Spline", index: int, attr: str):
             return getattr(model, attr)[index]
@@ -159,28 +126,12 @@ class _Spline(FittableModel):
         param = Parameter(
             name=name, default=default[index], fixed=fixed, getter=getter, setter=setter
         )
-        # setter/getter wrapper for parameters in this case require the
-        # parameter to have a reference back to its parent model
         param.model = self
         param.value = default[index]
 
-        # Add parameter to model
         self.__dict__[name] = param
 
     def _create_parameters(self, base_name: str, attr: str, fixed=False):
-        """
-        Create a spline parameters linked to an attribute array for all
-        elements in that array.
-
-        Parameters
-        ----------
-        base_name : str
-            Base name for the parameters
-        attr : str
-            The name for the attribute array
-        fixed : optional, bool
-            If the parameters should be fixed or not
-        """
         names = []
         for index in range(len(getattr(self, attr))):
             name = f"{base_name}{index}"
@@ -202,12 +153,9 @@ class _Spline(FittableModel):
         self._init_data(knots, coeffs, bounds)
         self._init_parameters()
 
-        # fill _parameters and related attributes
         self._initialize_parameters((), {})
         self._initialize_slices()
 
-        # Calling this will properly fill the _parameter vector, which is
-        #   used directly sometimes without being properly filled.
         _ = self.parameters
 
     def _init_tck(self, degree):
@@ -317,9 +265,6 @@ class Spline1D(_Spline):
 
     @property
     def t(self):
-        """
-        The knots vector.
-        """
         if self._t is None:
             return np.concatenate(
                 (np.zeros(self._degree + 1), np.ones(self._degree + 1))
@@ -342,16 +287,10 @@ class Spline1D(_Spline):
 
     @property
     def t_interior(self):
-        """
-        The interior knots.
-        """
         return self.t[self.degree + 1 : -(self.degree + 1)]
 
     @property
     def c(self):
-        """
-        The coefficients vector.
-        """
         if self._c is None:
             return np.zeros(len(self.t))
         else:
@@ -372,9 +311,6 @@ class Spline1D(_Spline):
 
     @property
     def degree(self):
-        """
-        The degree of the spline polynomials.
-        """
         return self._degree
 
     @property
@@ -383,9 +319,6 @@ class Spline1D(_Spline):
 
     @property
     def tck(self):
-        """
-        Scipy 'tck' tuple representation.
-        """
         return (self.t, self.c, self.degree)
 
     @tck.setter
@@ -399,15 +332,10 @@ class Spline1D(_Spline):
         else:
             self._init_spline(value[0], value[1])
 
-        # Calling this will properly fill the _parameter vector, which is
-        #   used directly sometimes without being properly filled.
         _ = self.parameters
 
     @property
     def bspline(self):
-        """
-        Scipy bspline object representation.
-        """
         from scipy.interpolate import BSpline
 
         return BSpline(*self.tck)
@@ -423,14 +351,10 @@ class Spline1D(_Spline):
 
     @property
     def knots(self):
-        """
-        Dictionary of knot parameters.
-        """
         return [getattr(self, knot) for knot in self._knot_names]
 
     @property
     def user_knots(self):
-        """If the knots have been supplied by the user."""
         return self._user_knots
 
     @user_knots.setter
@@ -439,9 +363,6 @@ class Spline1D(_Spline):
 
     @property
     def coeffs(self):
-        """
-        Dictionary of coefficient parameters.
-        """
         return [getattr(self, coeff) for coeff in self._coeff_names]
 
     def _init_parameters(self):
@@ -486,7 +407,6 @@ class Spline1D(_Spline):
         else:
             raise ValueError(f"Knots: {knots} must be iterable or value")
 
-        # check that knots form a viable spline
         self.bspline
 
     def _init_coeffs(self, coeffs=None):
@@ -495,7 +415,6 @@ class Spline1D(_Spline):
         else:
             self._c = np.array(coeffs)
 
-        # check that coeffs form a viable spline
         self.bspline
 
     def _init_data(self, knots, coeffs, bounds=None):
@@ -503,17 +422,6 @@ class Spline1D(_Spline):
         self._init_coeffs(coeffs)
 
     def evaluate(self, *args, **kwargs):
-        """
-        Evaluate the spline.
-
-        Parameters
-        ----------
-        x :
-            (positional) The points where the model is evaluating the spline at
-        nu : optional
-            (kwarg) The derivative of the spline for evaluation, 0 <= nu <= degree + 1.
-            Default: 0.
-        """
         kwargs = super().evaluate(*args, **kwargs)
         x = args[0]
 
@@ -527,14 +435,6 @@ class Spline1D(_Spline):
         return self.bspline(x, **kwargs)
 
     def derivative(self, nu=1):
-        """
-        Create a spline that is the derivative of this one.
-
-        Parameters
-        ----------
-        nu : int, optional
-            Derivative order, default is 1.
-        """
         if nu <= self.degree:
             bspline = self.bspline.derivative(nu=nu)
 
@@ -546,18 +446,6 @@ class Spline1D(_Spline):
             raise ValueError(f"Must have nu <= {self.degree}")
 
     def antiderivative(self, nu=1):
-        """
-        Create a spline that is an antiderivative of this one.
-
-        Parameters
-        ----------
-        nu : int, optional
-            Antiderivative order, default is 1.
-
-        Notes
-        -----
-        Assumes constant of integration is 0
-        """
         if (nu + self.degree) <= 5:
             bspline = self.bspline.antiderivative(nu=nu)
 
@@ -573,9 +461,6 @@ class Spline1D(_Spline):
 
 
 class _SplineFitter(abc.ABC):
-    """
-    Base Spline Fitter.
-    """
 
     def __init__(self):
         self.fit_info = {"resid": None, "spline": None}
@@ -607,9 +492,6 @@ class _SplineFitter(abc.ABC):
 
 
 class SplineInterpolateFitter(_SplineFitter):
-    """
-    Fit an interpolating spline.
-    """
 
     def _fit_method(self, model, x, y, **kwargs):
         weights = kwargs.pop("weights", None)
@@ -636,9 +518,6 @@ class SplineInterpolateFitter(_SplineFitter):
 
 
 class SplineSmoothingFitter(_SplineFitter):
-    """
-    Fit a smoothing spline.
-    """
 
     def _fit_method(self, model, x, y, **kwargs):
         s = kwargs.pop("s", None)
@@ -664,9 +543,6 @@ class SplineSmoothingFitter(_SplineFitter):
 
 
 class SplineExactKnotsFitter(_SplineFitter):
-    """
-    Fit a spline using least-squares regression.
-    """
 
     def _fit_method(self, model, x, y, **kwargs):
         t = kwargs.pop("t", None)
@@ -698,9 +574,6 @@ class SplineExactKnotsFitter(_SplineFitter):
 
 
 class SplineSplrepFitter(_SplineFitter):
-    """
-    Fit a spline using the `scipy.interpolate.splrep` function interface.
-    """
 
     def __init__(self):
         super().__init__()

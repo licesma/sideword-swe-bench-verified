@@ -1,0 +1,27 @@
+sideword/1  astropy/io/ascii/cds.py  26 records  ~1280 tok
+<module>                                                  lead    1L
+<module>                                                  doc     8L
+CdsHeader.get_cols                                        doc     10L
+CdsHeader.get_cols#if:self.readme and self.data.table_name lead    2L
+CdsHeader.get_cols#if:self.readme and self.data.table_name/assign:lines lead    1L
+CdsHeader.get_cols#if:self.readme and self.data.table_name/for:line in f/if:in_header/else/if:match/assign:names lead    1L
+CdsHeader.get_cols#if:self.readme and self.data.table_name/for:line in f/if:in_header/else/if:match/for:pattern in names lead    2L
+CdsHeader.get_cols#for:i_col_def, line in enumerate(lines)/if:re.match(r"Byte-by-byte Description", line, re.IGNORECASE)/elif:found_line trail   1L
+CdsHeader.get_cols#for:i_col_def, line in enumerate(lines)/if:re.match(r"Byte-by-byte Description", line, re.IGNORECASE)/elif:found_line/assign:i_col_def trail   1L
+CdsHeader.get_cols#for:line in itertools.islice(lines, i_col_def + 4, None)/if:match/if:unit == "---"/assign:col.unit trail   1L
+CdsHeader.get_cols#for:line in itertools.islice(lines, i_col_def + 4, None)/if:match/assign:match/arg:r"(?P<limits>[\[\]] \S* [\[\]])?" r"\?" r"((?P<equal>=)(?P<nullval> \S*))?" r"(?P<order>[-+]?[=]?)" r"(\s* (?P<descriptiontext> \S.*))?" lead~1  2L
+CdsHeader.get_cols#for:line in itertools.islice(lines, i_col_def + 4, None)/if:match/assign:match/arg:r"(?P<limits>[\[\]] \S* [\[\]])?" r"\?" r"((?P<equal>=)(?P<nullval> \S*))?" r"(?P<order>[-+]?[=]?)" r"(\s* (?P<descriptiontext> \S.*))?" lead~2  1L
+CdsHeader.get_cols#for:line in itertools.islice(lines, i_col_def + 4, None)/if:match/assign:match/arg:r"(?P<limits>[\[\]] \S* [\[\]])?" r"\?" r"((?P<equal>=)(?P<nullval> \S*))?" r"(?P<order>[-+]?[=]?)" r"(\s* (?P<descriptiontext> \S.*))?" lead~3  1L
+CdsHeader.get_cols#for:line in itertools.islice(lines, i_col_def + 4, None)/if:match/assign:match/arg:r"(?P<limits>[\[\]] \S* [\[\]])?" r"\?" r"((?P<equal>=)(?P<nullval> \S*))?" r"(?P<order>[-+]?[=]?)" r"(\s* (?P<descriptiontext> \S.*))?" lead~4  1L
+CdsHeader.get_cols#for:line in itertools.islice(lines, i_col_def + 4, None)/if:match/assign:match/arg:r"(?P<limits>[\[\]] \S* [\[\]])?" r"\?" r"((?P<equal>=)(?P<nullval> \S*))?" r"(?P<order>[-+]?[=]?)" r"(\s* (?P<descriptiontext> \S.*))?" lead~5  2L
+CdsHeader.get_cols#for:line in itertools.islice(lines, i_col_def + 4, None)/if:match/if:match/if:match.group("nullval") == "-"/for:i in [1, 2, 3, 4] lead    2L
+CdsHeader.get_cols#for:line in itertools.islice(lines, i_col_def + 4, None)/if:match/else trail   1L
+CdsData                                                   doc     1L
+CdsData.process_lines                                     doc     1L
+CdsData.process_lines#if:self.header.readme and self.table_name lead    4L
+Cds.write                                                 doc     1L
+Cds.read#if:self.data.start_line == "guess"               lead    2L
+Cds.read#if:self.data.start_line == "guess"/with:suppress(TypeError) lead    2L
+Cds.read#if:self.data.start_line == "guess"/with:suppress(TypeError)/if:os.linesep not in table + "" lead    1L
+Cds.read#if:self.data.start_line == "guess"/assign:lines  lead    1L
+Cds.read#if:self.data.start_line == "guess"/for:data_start in range(len(lines)) lead    3L

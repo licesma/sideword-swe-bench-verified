@@ -1,0 +1,61 @@
+sideword/1  astropy/io/misc/parquet.py  60 records  ~3380 tok
+<module>                                                  lead   1L
+<module>                                                  doc    6L
+<module>#import:astropy.utils.exceptions                  lead   2L
+__all__                                                   trail  1L
+parquet_identify                                          doc    16L
+parquet_identify#if:fileobj is not None/try               trail  1L
+parquet_identify#if:fileobj is not None/try/assign:pos    trail  1L
+parquet_identify#if:fileobj is not None/assign:signature/arg:4 trail  1L
+parquet_identify#if:fileobj is not None/call:fileobj.seek/arg:pos trail  1L
+read_table_parquet                                        doc    56L
+read_table_parquet#if:not isinstance(input, (str, os.PathLike))/if:not hasattr(input, "read") lead   2L
+read_table_parquet#if:schema.metadata is not None         lead   2L
+read_table_parquet#assign:meta_dict                       lead   1L
+read_table_parquet#assign:full_table_columns              lead   1L
+read_table_parquet#if:include_names is not None           lead   1L
+read_table_parquet#assign:use_names~2                     lead   2L
+read_table_parquet#assign:names_to_read                   lead   2L
+read_table_parquet#if:has_serialized_columns              lead   1L
+read_table_parquet#if:not schema_only                     lead   1L
+read_table_parquet#if:not schema_only/assign:pa_table     lead   1L
+read_table_parquet#assign:dtype                           lead   1L
+read_table_parquet#for:name in names_to_read/if:isinstance(t, pa.FixedSizeListType)/assign:value_type lead   1L
+read_table_parquet#for:name in names_to_read/if:isinstance(t, pa.FixedSizeListType)/elif:isinstance(t, pa.ListType)/assign:value_type lead   1L
+read_table_parquet#for:name in names_to_read/if:isinstance(t, pa.FixedSizeListType)/else/assign:value_type lead   1L
+read_table_parquet#for:name in names_to_read/if:value_type not in (pa.string(), pa.binary())/if:shape is None lead   3L
+read_table_parquet#for:name in names_to_read/assign:md_name lead   1L
+read_table_parquet#for:name in names_to_read/if:md_name in md/assign:strlen lead   1L
+read_table_parquet#for:name in names_to_read/if:md_name in md/elif:schema_only trail  1L
+read_table_parquet#for:name in names_to_read/if:md_name in md/elif:schema_only/assign:strlen lead   2L
+read_table_parquet#for:name in names_to_read/if:shape is None lead   1L
+read_table_parquet#if:schema_only/assign:data             lead   1L
+read_table_parquet#if:schema_only/assign:table/arg:data   post   2L
+read_table_parquet#if:schema_only/else/for:name, dt in zip(names_to_read, dtype)/assign:col lead   1L
+read_table_parquet#if:schema_only/else/for:name, dt in zip(names_to_read, dtype)/if:t in (pa.string(), pa.binary())/assign:col lead   1L
+read_table_parquet#if:schema_only/else/for:name, dt in zip(names_to_read, dtype)/if:t in (pa.string(), pa.binary())/elif:isinstance(t, pa.FixedSizeListType)/if:len(col) > 0 lead   3L
+read_table_parquet#if:schema_only/else/for:name, dt in zip(names_to_read, dtype)/if:t in (pa.string(), pa.binary())/elif:isinstance(t, pa.FixedSizeListType)/if:len(col) > 0/if:t.value_type in (pa.string(), pa.binary())/assign:col lead   4L
+read_table_parquet#if:schema_only/else/for:name, dt in zip(names_to_read, dtype)/if:t in (pa.string(), pa.binary())/elif:isinstance(t, pa.FixedSizeListType)/if:len(col) > 0/else/assign:col lead   2L
+read_table_parquet#if:schema_only/else/for:name, dt in zip(names_to_read, dtype)/if:t in (pa.string(), pa.binary())/elif:isinstance(t, pa.ListType)/if:t.value_type in (pa.string(), pa.binary()) lead   2L
+read_table_parquet#if:meta_hdr is not None/assign:header_cols lead   2L
+read_table_parquet#assign:table                           lead   2L
+write_table_parquet                                       doc    31L
+write_table_parquet#with:serialize_context_as("parquet")  lead   2L
+write_table_parquet#assign:meta_yaml                      lead   1L
+write_table_parquet#assign:type_list                      lead   2L
+write_table_parquet#for:name in encode_table.dtype.names/if:dt.type == np.object_/if:len(encode_table) > 0 lead   5L
+write_table_parquet#for:name in encode_table.dtype.names/if:dt.type == np.object_/if:len(encode_table) > 0/for:row in encode_table[name] lead   1L
+write_table_parquet#for:name in encode_table.dtype.names/if:dt.type == np.object_/if:len(encode_table) > 0/assign:arrow_type lead   2L
+write_table_parquet#for:name in encode_table.dtype.names/if:dt.type == np.object_/elif:len(dt.shape) > 0/assign:arrow_type lead   3L
+write_table_parquet#for:name in encode_table.dtype.names/if:dt.type == np.object_/else/assign:arrow_type lead   1L
+write_table_parquet#assign:metadata                       post   3L
+write_table_parquet#for:name, col in encode_table.columns.items()/if:t is np.object_/if:t == np.str_ or t == np.bytes_/assign:itemsize lead   1L
+write_table_parquet#assign:metadata_encode                lead   2L
+write_table_parquet#if:os.path.exists(output)/if:overwrite/call:os.remove lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version) lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version)/assign:arrays lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version)/for:name in encode_table.dtype.names/if:dt.type == np.object_/assign:val lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version)/assign:pa_table lead   1L
+write_table_parquet#with:parquet.ParquetWriter(output, schema, version=writer_version)/call:writer.write_table lead   1L
+_get_names                                                doc    12L
+register_parquet                                          doc    3L

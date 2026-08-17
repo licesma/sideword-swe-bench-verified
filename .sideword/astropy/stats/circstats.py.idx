@@ -1,0 +1,10 @@
+sideword/1  astropy/stats/circstats.py  9 records  ~340 tok
+<module>                        lead  1L
+<module>                        doc   9L
+_components#if:weights is None  lead  2L
+_angle#assign:C, S              lead  1L
+_angle#assign:theta             lead  2L
+_length#assign:C, S             lead  1L
+rayleightest#assign:tmp         lead  1L
+vtest#assign:p_value            lead  1L
+_A1inv#if:0 <= x < 0.53         lead  2L

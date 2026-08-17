@@ -1,0 +1,20 @@
+sideword/1  astropy/__init__.py  19 records  ~760 tok
+<module>                                                  lead  1L
+<module>                                                  doc   6L
+online_docs_root                                          lead  2L
+Conf                                                      doc   3L
+<module>#import:.utils.state                              lead  1L
+base_constants_version                                    doc   3L
+base_constants_version.set                                doc   3L
+physical_constants                                        doc   3L
+physical_constants._value                                 lead  1L
+astronomical_constants                                    doc   3L
+astronomical_constants._value                             lead  1L
+<module>#import:.tests.runner                             lead  1L
+_initialize_astropy                                       lead  2L
+_initialize_astropy#try/except:ImportError/if:(Path(__file__).parent.parent / ".astropy-root").exists() lead  3L
+_initialize_astropy#try/except:ImportError/raise          lead  1L
+_get_bibtex                                               lead  1L
+online_help                                               doc   10L
+<module>#for:varname in dir()                             lead  2L
+<module>#for:varname in dir()/if:not ( (varname.startswith("__") and varname.endswith("__")) or varname in __dir_inc__ or ( varname[0] != "_" and isinstance(locals()[varname], __module_type__) and locals()[varname].__name__.startswith(__name__ + ".") ) )/del:locals()[varname] lead  6L

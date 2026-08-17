@@ -1,0 +1,6 @@
+sideword/1  astropy/units/_typing.py  5 records  ~100 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+<module>#try                                              trail  1L
+<module>#try/except:(ImportError, ModuleNotFoundError)    trail  1L
+<module>#try/except:(ImportError, ModuleNotFoundError)/try/else trail  1L

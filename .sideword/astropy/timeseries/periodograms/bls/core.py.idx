@@ -1,0 +1,42 @@
+sideword/1  astropy/timeseries/periodograms/bls/core.py  41 records  ~4210 tok
+<module>                                                  lead  1L
+BoxLeastSquares.__init__#if:isinstance(t, TimeDelta)      lead  3L
+BoxLeastSquares.t                                         lead  3L
+BoxLeastSquares.autoperiod                                doc   56L
+BoxLeastSquares.autoperiod#assign:df                      lead  5L
+BoxLeastSquares.autoperiod#if:minimum_period is None      lead  3L
+BoxLeastSquares.autoperiod#if:maximum_period is None      lead  2L
+BoxLeastSquares.autoperiod#assign:minimum_frequency       lead  1L
+BoxLeastSquares.autoperiod#assign:nf                      lead  1L
+BoxLeastSquares.autopower                                 doc   7L
+BoxLeastSquares.power                                     doc   38L
+BoxLeastSquares.power#try                                 lead  1L
+BoxLeastSquares.power#if:objective is None                lead  1L
+BoxLeastSquares.power#if:method is None                   lead  1L
+BoxLeastSquares.power#assign:t                            lead  1L
+BoxLeastSquares.power#assign:period_fmt                   lead  1L
+BoxLeastSquares.power#if:method == "fast"                 lead  1L
+BoxLeastSquares.power#assign:results                      lead  1L
+BoxLeastSquares._as_relative_time                         doc   5L
+BoxLeastSquares._as_absolute_time_if_needed               doc   4L
+BoxLeastSquares._as_absolute_time_if_needed#if:self._tstart is not None/assign:reset lead  4L
+BoxLeastSquares.model                                     doc   19L
+BoxLeastSquares.model#assign:hp                           lead  1L
+BoxLeastSquares.model#assign:y_model                      lead  1L
+BoxLeastSquares.compute_stats                             doc   44L
+BoxLeastSquares.compute_stats._compute_depth              lead  2L
+BoxLeastSquares.compute_stats#assign:hp                   lead  2L
+BoxLeastSquares.compute_stats#assign:m_phase              lead  1L
+BoxLeastSquares.compute_stats#assign:m_half               lead  1L
+BoxLeastSquares.compute_stats#assign:transit_id~1         lead  1L
+BoxLeastSquares.compute_stats#assign:ll                   lead  1L
+BoxLeastSquares.compute_stats#assign:A                    lead  1L
+BoxLeastSquares.compute_stats#assign:y_unit               lead  1L
+BoxLeastSquares.transit_mask                              doc   20L
+BoxLeastSquares._validate_inputs                          doc   23L
+BoxLeastSquares._validate_inputs#if:dy is None            lead  1L
+BoxLeastSquares._validate_inputs#if:dy is not None        lead  1L
+BoxLeastSquares._validate_duration                        doc   18L
+BoxLeastSquares._validate_period_and_duration             doc   21L
+BoxLeastSquares._format_results                           doc   14L
+BoxLeastSquaresResults                                    doc   35L

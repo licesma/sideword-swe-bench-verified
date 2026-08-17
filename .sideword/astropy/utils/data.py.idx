@@ -1,0 +1,110 @@
+sideword/1  astropy/utils/data.py  109 records  ~10540 tok
+<module>                                                  lead   1L
+<module>                                                  doc    1L
+<module>#import:sys                                       lead   2L
+certifi                                                   lead   2L
+__all__                                                   lead   1L
+_NonClosingBufferedReader.__del__#try/call:self.detach    lead   2L
+_NonClosingTextIOWrapper.__del__#try/call:self.detach     lead   2L
+Conf                                                      doc    3L
+Conf.compute_hash_block_size#arg:2**16                    trail  1L
+Conf.download_block_size#arg:2**16                        trail  1L
+CacheMissingWarning                                       doc    6L
+is_url                                                    doc    14L
+is_url#return                                             lead   3L
+_is_url                                                   lead   1L
+_requires_fsspec                                          doc    1L
+_is_inside#return                                         lead   4L
+get_readable_fileobj                                      doc    99L
+get_readable_fileobj#param:close_files                    post   6L
+get_readable_fileobj#if:remote_timeout is None/assign:remote_timeout lead   1L
+get_readable_fileobj#if:use_fsspec is None and _requires_fsspec(name_or_obj) lead   2L
+get_readable_fileobj#if:isinstance(name_or_obj, os.PathLike) lead   1L
+get_readable_fileobj#if:isinstance(name_or_obj, str)      lead   1L
+get_readable_fileobj#if:isinstance(name_or_obj, str)/if:use_fsspec lead   1L
+get_readable_fileobj#if:isinstance(name_or_obj, str)/if:use_fsspec/import:fsspec trail  1L
+get_readable_fileobj#if:not hasattr(fileobj, "seek")      lead   4L
+get_readable_fileobj#if:not hasattr(fileobj, "seek")/try/assign:fileobj lead   6L
+get_readable_fileobj#assign:signature                     lead   1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"  trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/try/call:fileobj_new.read/arg:1 trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/try/except:(OSError, EOFError, struct.error) trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"BZh" trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"BZh"/try~2/with:NamedTemporaryFile("wb", delete=False) lead   2L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"BZh"/try~2/call:fileobj_new.read/arg:1 trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"BZh"/try~2/except:OSError trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"BZh"/try~2/except:OSError/call:fileobj_new.close post   1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"\xfd7z" trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"\xfd7z"/try/call:fileobj_new.read/arg:1 trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"\xfd7z"/try/except:(OSError, EOFError) trail  1L
+get_readable_fileobj#if:signature[:3] == b"\x1f\x8b\x08"/elif:signature[:3] == b"\xfd7z"/try/except:(OSError, EOFError)/call:fileobj_new.close post   2L
+get_readable_fileobj#assign:needs_textio_wrapper          lead   5L
+get_readable_fileobj#if:needs_textio_wrapper/try          lead   3L
+get_readable_fileobj#if:needs_textio_wrapper/call:fileobj.seek lead   10L
+get_file_contents                                         doc    10L
+get_pkg_data_fileobj#if:os.path.isdir(datafn)/elif:os.path.isfile(datafn) trail  1L
+get_pkg_data_fileobj#if:os.path.isdir(datafn)/else        trail  1L
+get_pkg_data_fileobj#if:os.path.isdir(datafn)/else/with:get_readable_fileobj( conf.dataurl + data_name, encoding=encoding, cache=cache, sources=[conf.dataurl + data_name, conf.dataurl_mirror + data_name], )/call:fileobj.read lead   1L
+get_pkg_data_filename#if:remote_timeout is None/assign:remote_timeout lead   1L
+get_pkg_data_filename#if:data_name.startswith("hash/")/assign:hashfn lead   1L
+get_pkg_data_filename#if:data_name.startswith("hash/")/else/if:os.path.isdir(datafn)/elif:os.path.isfile(datafn) trail  1L
+get_pkg_data_filename#if:data_name.startswith("hash/")/else/if:os.path.isdir(datafn)/else trail  1L
+get_pkg_data_contents                                     doc    68L
+compute_hash                                              doc    24L
+get_pkg_data_path                                         doc    25L
+get_pkg_data_path#if:package is None/if:module is None/return lead   2L
+get_pkg_data_path#if:package is None/if:not hasattr(module, "__package__") or not module.__package__/if:"." in module.__name__ lead   2L
+get_pkg_data_path#if:package is None/else/assign:module   lead   2L
+get_pkg_data_path#assign:module_path                      lead   1L
+get_pkg_data_path#assign:rootpkgname                      lead   1L
+_find_hash_fn                                             doc    4L
+get_free_space_in_dir                                     doc    20L
+get_free_space_in_dir#if:not os.path.isdir(path)/raise:OSError post   2L
+get_free_space_in_dir#if:unit/if:unit is True             lead   1L
+check_free_space_in_dir                                   doc    17L
+_build_urlopener                                          doc    3L
+_build_urlopener#import:ssl                               lead   1L
+_try_url_open                                             doc    1L
+_try_url_open#import:ssl                                  lead   1L
+_try_url_open#assign:ssl_context                          lead   3L
+_try_url_open#try/except:urllib.error.URLError/if:isinstance(reason, ssl.SSLError) and reason.reason == "CERTIFICATE_VERIFY_FAILED"/if:not allow_insecure/else/assign:urlopener lead   1L
+_download_file_from_source#if:ftp_tls is None and urllib.parse.urlparse(remote_url).scheme == "ftp"/try/except:urllib.error.URLError/if:str(e.reason).lstrip("ftp error: ").startswith(("error_perm", "5")) lead   2L
+_download_file_from_source#with:_try_url_open( source_url, timeout=timeout, http_headers=http_headers, ftp_tls=ftp_tls, ssl_context=ssl_context, allow_insecure=allow_insecure, )/assign:is_tty lead   2L
+download_file                                             doc    102L
+download_file#for:source_url in sources/try/break         lead   1L
+download_file#for:source_url in sources/try/except:urllib.error.URLError/if:hasattr(e, "reason") and hasattr(e.reason, "errno") and e.reason.errno == 8 lead   1L
+download_file#for:source_url in sources/else              trail  1L
+download_file#if:cache~2/try/except:PermissionError/assign:missing_cache lead   1L
+download_file#if:cache~2/try/except:PermissionError       post   1L
+is_url_in_cache                                           doc    26L
+cache_total_size                                          doc    1L
+download_files_in_parallel                                doc    70L
+download_files_in_parallel#if:not cache/call:warn         lead   5L
+download_files_in_parallel#assign:combined_urls           lead   1L
+_tempfilestodel                                           lead   2L
+_deltemps#if:_tempfilestodel is not None/while:len(_tempfilestodel) > 0/if:os.path.isfile(fn)/try/except:OSError/pass lead   2L
+_deltemps#if:_tempfilestodel is not None/while:len(_tempfilestodel) > 0/if:os.path.isfile(fn)/elif:os.path.isdir(fn)/try/except:OSError/pass lead   2L
+clear_download_cache                                      doc    23L
+clear_download_cache#try~1/except:OSError/assign:msg      lead   2L
+clear_download_cache#try~2/if:hashorurl is None/call:_rmtree lead   1L
+clear_download_cache#try~2/if:hashorurl is None/else/assign:filepath lead   1L
+clear_download_cache#try~2/if:hashorurl is None/else/if:d and f in ["contents", "url"]/assign:filepath lead   3L
+clear_download_cache#try~2/if:hashorurl is None/else/if:os.path.exists(filepath)/elif:len(hashorurl) == 2 * hashlib.md5().digest_size and re.match( r"[0-9a-f]+", hashorurl )/assign:filename lead   1L
+_get_download_cache_loc                                   doc    14L
+_url_to_dirname#assign:urlobj                             lead   2L
+CacheDamaged                                              doc    4L
+check_download_cache                                      doc    40L
+_SafeTemporaryDirectory                                   doc    14L
+_rmtree                                                   doc    1L
+_rmtree#with:TemporaryDirectory( prefix="rmtree-", dir=os.path.dirname(os.path.abspath(path)) )/if:replace is not None/try/except:FileExistsError/pass lead   1L
+_rmtree#with:TemporaryDirectory( prefix="rmtree-", dir=os.path.dirname(os.path.abspath(path)) )/if:replace is not None/try/except:OSError/if:e.errno == errno.ENOTEMPTY/pass lead   1L
+import_file_to_cache                                      doc    32L
+import_file_to_cache#with:_SafeTemporaryDirectory(prefix="temp_dir", dir=cache_dir)/call:shutil.copy lead   2L
+import_file_to_cache#with:_SafeTemporaryDirectory(prefix="temp_dir", dir=cache_dir)/if:replace/else/try/except:FileExistsError/pass lead   1L
+import_file_to_cache#with:_SafeTemporaryDirectory(prefix="temp_dir", dir=cache_dir)/if:replace/else/try/except:OSError/if:e.errno == errno.ENOTEMPTY/pass lead   1L
+get_cached_urls                                           doc    24L
+cache_contents                                            doc    9L
+export_download_cache                                     doc    26L
+export_download_cache#with:zipfile.ZipFile(filename_or_obj, "w" if overwrite else "x")/for:u in urls/assign:z_fn lead   2L
+import_download_cache                                     doc    27L
+import_download_cache#with:zipfile.ZipFile(filename_or_obj, "r") as z, TemporaryDirectory()/for:i, zf in enumerate(z.infolist())/if:urls is not None and url not in urls lead   5L

@@ -1,0 +1,30 @@
+sideword/1  astropy/uncertainty/core.py  29 records  ~1790 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+SMAD_SCALE_FACTOR                                         lead   2L
+Distribution                                              doc    17L
+Distribution.__new__#if:new_cls is None/assign:new_name   lead   8L
+Distribution.shape                                        lead   1L
+Distribution.n_samples                                    doc    3L
+Distribution.pdf_mean                                     doc    5L
+Distribution.pdf_std                                      doc    5L
+Distribution.pdf_var                                      doc    5L
+Distribution.pdf_median                                   doc    10L
+Distribution.pdf_mad                                      doc    10L
+Distribution.pdf_smad                                     doc    11L
+Distribution.pdf_percentiles                              doc    18L
+Distribution.pdf_percentiles#if:hasattr(self.distribution, "_new_view") lead   2L
+Distribution.pdf_histogram                                doc    18L
+ScalarDistribution                                        doc    5L
+ArrayDistribution._samples_cls                            lead   3L
+ArrayDistribution.view                                    lead   1L
+ArrayDistribution.view                                    doc    8L
+ArrayDistribution.view#assign:result                      lead   1L
+ArrayDistribution.__getitem__                             lead   1L
+ArrayDistribution.__getitem__#if:isinstance(item, Distribution)/return lead   1L
+ArrayDistribution.__getitem__#if:item == "samples"/return lead   1L
+ArrayDistribution.__setitem__#if:isinstance(item, Distribution)/assign:self.distribution[item.distribution] lead   1L
+ArrayDistribution.__eq__                                  lead   7L
+_DistributionRepr.__repr__#if:reprarr.endswith(">")/assign:reprarr trail  1L
+_DistributionRepr.__repr__#if:reprarr.endswith(">")/else  trail  1L
+<module>#assign:Distribution._generated_subclasses[np.ndarray] lead   1L

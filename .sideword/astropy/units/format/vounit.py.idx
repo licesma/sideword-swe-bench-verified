@@ -1,0 +1,7 @@
+sideword/1  astropy/units/format/vounit.py  6 records  ~190 tok
+<module>                                                  lead  1L
+<module>                                                  doc   3L
+VOUnit                                                    doc   6L
+VOUnit.parse#if:s.count("/") > 1 and s.count("/") - len(re.findall(r"\(\d+/\d+\)", s)) > 1 lead  1L
+VOUnit._get_unit_name#if:isinstance(unit, core.PrefixUnit) lead  2L
+VOUnit.to_string#assign:unit                              lead  1L

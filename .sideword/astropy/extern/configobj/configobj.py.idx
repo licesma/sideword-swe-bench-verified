@@ -1,0 +1,261 @@
+sideword/1  astropy/extern/configobj/configobj.py  260 records  ~10050 tok
+<module>                                                  lead~1  8L
+<module>                                                  lead~2  2L
+<module>#import:os                                        lead    2L
+compiler                                                  lead    1L
+BOMS                                                      lead    3L
+BOM_LIST                                                  lead    3L
+BOM_SET                                                   lead    1L
+squot                                                     lead    1L
+MISSING                                                   lead    1L
+OPTION_DEFAULTS#key:indent_type                           lead    1L
+getObj                                                    lead    2L
+Builder.build_Name#raise:UnknownType                      lead    1L
+unrepr#import:ast                                         lead    1L
+ConfigObjError                                            doc     4L
+NestingError                                              doc     3L
+ParseError                                                doc     5L
+ReloadError                                               doc     4L
+DuplicateError                                            doc     3L
+ConfigspecError                                           doc     3L
+InterpolationError                                        doc     1L
+InterpolationLoopError                                    doc     1L
+RepeatSectionError                                        doc     4L
+MissingInterpolationOption                                doc     1L
+UnreprError                                               doc     1L
+InterpolationEngine                                       doc     6L
+InterpolationEngine._KEYCRE                               lead    1L
+InterpolationEngine.section                               lead    1L
+InterpolationEngine.interpolate#if:not self._cookie in value lead    1L
+InterpolationEngine.interpolate.recursive_interpolate     doc     9L
+InterpolationEngine.interpolate.recursive_interpolate#if:(key, section.name) in backtrail lead    1L
+InterpolationEngine.interpolate.recursive_interpolate#if:(key, section.name) in backtrail/raise:InterpolationLoopError lead    1L
+InterpolationEngine.interpolate.recursive_interpolate#assign:backtrail[(key, section.name)] lead    1L
+InterpolationEngine.interpolate.recursive_interpolate#assign:match lead    1L
+InterpolationEngine.interpolate.recursive_interpolate#while:match/assign:k, v, s lead    2L
+InterpolationEngine.interpolate.recursive_interpolate#while:match/if:k is None/assign:replacement lead    1L
+InterpolationEngine.interpolate.recursive_interpolate#while:match/if:k is None/else/assign:replacement lead    1L
+InterpolationEngine.interpolate.recursive_interpolate#while:match/assign:start, end lead    1L
+InterpolationEngine.interpolate.recursive_interpolate#while:match/assign:match lead    2L
+InterpolationEngine.interpolate.recursive_interpolate#del:backtrail[(key, section.name)] lead    1L
+InterpolationEngine.interpolate#assign:value              lead    2L
+InterpolationEngine._fetch                                doc     4L
+InterpolationEngine._fetch#assign:save_interp             lead    1L
+InterpolationEngine._fetch#assign:current_section         lead    1L
+InterpolationEngine._fetch#while:True/assign:val~1        lead    1L
+InterpolationEngine._fetch#while:True/assign:val~2        lead    1L
+InterpolationEngine._fetch#while:True/if:current_section.parent is current_section lead    2L
+InterpolationEngine._fetch#while:True/if:current_section.parent is current_section/break lead    1L
+InterpolationEngine._fetch#assign:self.section.main.interpolation~2 lead    1L
+InterpolationEngine._parse_match                          doc     15L
+ConfigParserInterpolation                                 doc     1L
+TemplateInterpolation                                     doc     1L
+TemplateInterpolation._parse_match#assign:key             lead    1L
+TemplateInterpolation._parse_match#if:match.group('escaped') is not None lead    1L
+TemplateInterpolation._parse_match#if:match.group('escaped') is not None/return lead    1L
+TemplateInterpolation._parse_match#return                 lead    1L
+__newobj__#return                                         lead    1L
+Section                                                   doc     16L
+Section.__init__                                          doc     6L
+Section.parent                                            lead    1L
+Section.main                                              lead    1L
+Section.depth                                             lead    1L
+Section.name                                              lead    1L
+Section.__init__#call:self._initialise                    lead    0L
+Section.__init__#for:entry, value in indict.items()       lead    2L
+Section.scalars                                           lead    1L
+Section.sections                                          lead    1L
+Section.comments                                          lead    1L
+Section.configspec                                        lead    1L
+Section.defaults                                          lead    1L
+Section._interpolate#try/assign:engine                    lead    1L
+Section._interpolate#try/except:AttributeError/assign:name~1 lead    1L
+Section._interpolate#try/except:AttributeError/if:name == True trail   1L
+Section._interpolate#try/except:AttributeError/if:name == True/assign:name lead    1L
+Section._interpolate#try/except:AttributeError/assign:name~2 trail   1L
+Section._interpolate#try/except:AttributeError/if:class_ is None/assign:self.main.interpolation lead    1L
+Section._interpolate#try/except:AttributeError/if:class_ is None/else/assign:engine lead    1L
+Section._interpolate#return                               lead    1L
+Section.__getitem__                                       doc     1L
+Section.__setitem__                                       doc     13L
+Section.__setitem__#if:key not in self.comments           lead    1L
+Section.__setitem__#if:key in self.defaults               lead    1L
+Section.__setitem__#if:isinstance(value, Section)         lead    0L
+Section.__setitem__#if:isinstance(value, Section)/elif:isinstance(value, Mapping) and not unrepr/if:key not in self lead    2L
+Section.__delitem__                                       doc     1L
+Section.get                                               doc     1L
+Section.update                                            doc     3L
+Section.pop                                               doc     4L
+Section.popitem                                           doc     1L
+Section.clear                                             doc     7L
+Section.setdefault                                        doc     1L
+Section.items                                             doc     1L
+Section.keys                                              doc     1L
+Section.values                                            doc     1L
+Section.iteritems                                         doc     1L
+Section.iterkeys                                          doc     1L
+Section.itervalues                                        doc     1L
+Section.__repr__                                          doc     1L
+Section.dict                                              lead    1L
+Section.dict#for:entry in self/if:isinstance(this_entry, Section)/elif:isinstance(this_entry, list)/assign:this_entry lead    1L
+Section.dict#for:entry in self/if:isinstance(this_entry, Section)/elif:isinstance(this_entry, tuple)/assign:this_entry lead    1L
+Section.rename                                            doc     8L
+Section.rename#assign:val                                 lead    0L
+Section.walk#for:i in range(len(self.scalars))            lead    1L
+Section.walk#for:i in range(len(self.scalars))/try/assign:entry lead    1L
+Section.walk#for:i in range(len(self.sections))           lead    1L
+Section.walk#for:i in range(len(self.sections))/if:call_on_sections/assign:entry lead    1L
+Section.walk#for:i in range(len(self.sections))/assign:out[entry] lead    1L
+Section.as_bool#if:val == True/else/try/if:not isinstance(val, str)/raise:KeyError lead    1L
+Section.restore_default                                   doc     8L
+Section.restore_defaults                                  doc     9L
+ConfigObj                                                 doc     1L
+ConfigObj._valueexp                                       lead    4L
+ConfigObj._listvalueexp                                   lead    1L
+ConfigObj._nolistvalue                                    lead    2L
+ConfigObj._single_line_single                             lead    1L
+ConfigObj._bools                                          lead    1L
+ConfigObj.__init__                                        doc     9L
+ConfigObj.__init__#call:Section.__init__                  lead    1L
+ConfigObj.__init__#if:options is None/else/for:entry in options lead    1L
+ConfigObj.__init__#if:_inspec                             lead    2L
+ConfigObj._load#if:isinstance(infile, str)/if:os.path.isfile(infile)/elif:self.file_error/raise:IOError lead    1L
+ConfigObj._load#if:isinstance(infile, str)/if:os.path.isfile(infile)/else/if:self.create_empty lead    1L
+ConfigObj._load#if:isinstance(infile, str)/if:os.path.isfile(infile)/else/if:self.create_empty/with:open(infile, 'w') lead    2L
+ConfigObj._load#if:isinstance(infile, str)/elif:isinstance(infile, dict)/if:isinstance(infile, ConfigObj) lead    2L
+ConfigObj._load.set_section                               lead    1L
+ConfigObj._load#if:isinstance(infile, str)/elif:getattr(infile, 'read', MISSING) is not MISSING/assign:content lead    1L
+ConfigObj._load#if:isinstance(infile, str)/elif:getattr(infile, 'read', MISSING) is not MISSING/assign:content post    2L
+ConfigObj._load#if:content/assign:content                 lead    1L
+ConfigObj._load#if:content/for:line in content            lead    4L
+ConfigObj._load#if:self._errors                           lead    1L
+ConfigObj._load#if:self._errors/assign:error.errors       lead    2L
+ConfigObj._load#if:self._errors/assign:error.config       lead    1L
+ConfigObj._load#del:self._errors                          lead    1L
+ConfigObj._initialise#assign:self.filename                lead    1L
+ConfigObj._initialise#call:Section._initialise            lead    1L
+ConfigObj._handle_bom                                     doc     21L
+ConfigObj._handle_bom#if:(self.encoding is not None) and (self.encoding.lower() not in BOM_LIST)/return lead    3L
+ConfigObj._handle_bom#if:isinstance(line, str)/return     lead    3L
+ConfigObj._handle_bom#if:self.encoding is not None/assign:enc lead    4L
+ConfigObj._handle_bom#if:self.encoding is not None/if:enc == 'utf_16'/for:BOM, (encoding, final_encoding) in list(BOMS.items()) lead    1L
+ConfigObj._handle_bom#if:self.encoding is not None/if:enc == 'utf_16'/for:BOM, (encoding, final_encoding) in list(BOMS.items())/if:not final_encoding/continue lead    1L
+ConfigObj._handle_bom#if:self.encoding is not None/if:enc == 'utf_16'/for:BOM, (encoding, final_encoding) in list(BOMS.items())/if:infile.startswith(BOM)/return lead    3L
+ConfigObj._handle_bom#if:self.encoding is not None/if:enc == 'utf_16'/return lead    2L
+ConfigObj._handle_bom#if:self.encoding is not None/assign:BOM lead    1L
+ConfigObj._handle_bom#if:self.encoding is not None/if:isinstance(infile, (list, tuple)) lead    1L
+ConfigObj._handle_bom#for:BOM, (encoding, final_encoding) in list(BOMS.items()) lead    1L
+ConfigObj._handle_bom#for:BOM, (encoding, final_encoding) in list(BOMS.items())/if:not isinstance(line, bytes) or not line.startswith(BOM)/continue lead    1L
+ConfigObj._handle_bom#for:BOM, (encoding, final_encoding) in list(BOMS.items())/if:not isinstance(line, bytes) or not line.startswith(BOM)/else/assign:self.encoding lead    1L
+ConfigObj._handle_bom#for:BOM, (encoding, final_encoding) in list(BOMS.items())/if:not isinstance(line, bytes) or not line.startswith(BOM)/else/if:not final_encoding/assign:newline lead    2L
+ConfigObj._handle_bom#for:BOM, (encoding, final_encoding) in list(BOMS.items())/if:not isinstance(line, bytes) or not line.startswith(BOM)/else/if:not final_encoding/if:isinstance(infile, str) lead    1L
+ConfigObj._handle_bom#for:BOM, (encoding, final_encoding) in list(BOMS.items())/if:not isinstance(line, bytes) or not line.startswith(BOM)/else/return lead    1L
+ConfigObj._handle_bom#if:isinstance(infile, bytes)        lead    1L
+ConfigObj._a_to_u                                         doc     1L
+ConfigObj._decode                                         doc     5L
+ConfigObj._decode#if:isinstance(infile, bytes)/if:encoding lead    1L
+ConfigObj._decode#if:encoding/for:i, line in enumerate(infile)/if:isinstance(line, bytes)/assign:infile[i] lead    3L
+ConfigObj._decode_element                                 doc     1L
+ConfigObj._str                                            lead    1L
+ConfigObj._str                                            doc     4L
+ConfigObj._str#if:not isinstance(value, str)/return       lead    2L
+ConfigObj._parse                                          doc     1L
+ConfigObj._parse#while:cur_index < maxline/if:not sline or sline.startswith('#') lead    1L
+ConfigObj._parse#while:cur_index < maxline/if:not done_start/assign:self.initial_comment lead    1L
+ConfigObj._parse#while:cur_index < maxline/assign:mat~1   lead    1L
+ConfigObj._parse#while:cur_index < maxline/if:mat is not None/assign:(indent, sect_open, sect_name, sect_close, comment) lead    1L
+ConfigObj._parse#while:cur_index < maxline/if:mat is not None/if:cur_depth < this_section.depth/try lead    1L
+ConfigObj._parse#while:cur_index < maxline/if:mat is not None/if:cur_depth < this_section.depth/elif:cur_depth == this_section.depth/assign:parent lead    1L
+ConfigObj._parse#while:cur_index < maxline/if:mat is not None/if:cur_depth < this_section.depth/elif:cur_depth == this_section.depth + 1/assign:parent lead    1L
+ConfigObj._parse#while:cur_index < maxline/if:mat is not None/assign:this_section lead    1L
+ConfigObj._parse#while:cur_index < maxline/assign:mat~2   lead    3L
+ConfigObj._parse#while:cur_index < maxline/if:mat is None/else/assign:(indent, key, value) lead    2L
+ConfigObj._parse#while:cur_index < maxline/if:mat is None/else/if:value[:3] in ['"""', "'''"] lead    1L
+ConfigObj._parse#while:cur_index < maxline/if:mat is None/else/if:value[:3] in ['"""', "'''"]/else/if:self.unrepr/else/try lead    1L
+ConfigObj._parse#while:cur_index < maxline/if:mat is None/else/assign:key lead    0L
+ConfigObj._parse#while:cur_index < maxline/if:mat is None/else/call:this_section.__setitem__ lead    3L
+ConfigObj._parse#if:self.indent_type is None              lead    0L
+ConfigObj._parse#if:self.indent_type is None/assign:self.indent_type lead    1L
+ConfigObj._parse#if:not self and not self.initial_comment lead    1L
+ConfigObj._match_depth                                    doc     7L
+ConfigObj._match_depth#while:depth < sect.depth/if:sect is sect.parent/raise:SyntaxError lead    1L
+ConfigObj._match_depth#raise:SyntaxError                  lead    1L
+ConfigObj._handle_error                                   doc     6L
+ConfigObj._handle_error#if:self.raise_errors/raise:error  lead    1L
+ConfigObj._handle_error#call:self._errors.append          lead    2L
+ConfigObj._unquote                                        doc     1L
+ConfigObj._unquote#if:not value/raise:SyntaxError         lead    1L
+ConfigObj._quote                                          doc     18L
+ConfigObj._quote#if:multiline and self.write_empty_values and value == ''/return lead    2L
+ConfigObj._quote#if:not isinstance(value, str)/if:self.stringify/assign:value lead    2L
+ConfigObj._quote#if:check_for_single/if:not self.list_values/assign:quot lead    1L
+ConfigObj._quote#if:check_for_single/if:not self.list_values/elif:'\n' in value lead    1L
+ConfigObj._quote#if:check_for_single/if:not self.list_values/elif:'\n' in value/raise:ConfigObjError lead    1L
+ConfigObj._quote#if:check_for_single/else/assign:quot     lead    1L
+ConfigObj._handle_value                                   doc     4L
+ConfigObj._handle_value#if:self._inspec/return            lead    1L
+ConfigObj._handle_value#if:not self.list_values           lead    1L
+ConfigObj._handle_value#if:not self.list_values/return    lead    1L
+ConfigObj._handle_value#assign:mat                        lead    0L
+ConfigObj._handle_value#if:mat is None/raise:SyntaxError  lead    2L
+ConfigObj._handle_value#if:(list_values == '') and (single is None)/raise:SyntaxError lead    1L
+ConfigObj._handle_value#if:empty_list is not None         lead    2L
+ConfigObj._handle_value#if:empty_list is not None/return  lead    1L
+ConfigObj._handle_value#if:single is not None~1/if:list_values and not single lead    1L
+ConfigObj._handle_value#if:single is not None~1/if:list_values and not single/assign:single lead    2L
+ConfigObj._handle_value#if:list_values == ''/return       lead    1L
+ConfigObj._multiline                                      doc     1L
+ConfigObj._multiline#if:mat is not None/elif:newvalue.find(quot) != -1/raise:SyntaxError lead    1L
+ConfigObj._multiline#while:cur_index < maxline            lead    0L
+ConfigObj._multiline#while:cur_index < maxline/if:line.find(quot) == -1/else/break lead    1L
+ConfigObj._multiline#while:cur_index < maxline/else/raise:SyntaxError lead    1L
+ConfigObj._multiline#if:mat is None/raise:SyntaxError     lead    1L
+ConfigObj._handle_configspec                              doc     1L
+ConfigObj._handle_configspec#if:not isinstance(configspec, ConfigObj) lead    2L
+ConfigObj._handle_configspec#if:not isinstance(configspec, ConfigObj)/try/except:ConfigObjError/raise:ConfigspecError lead    2L
+ConfigObj._set_configspec                                 doc     4L
+ConfigObj._set_configspec#for:entry in configspec.sections/if:entry not in section/if:copy/assign:section.comments[entry] lead    1L
+ConfigObj._set_configspec#for:entry in configspec.sections/if:isinstance(section[entry], Section) lead    1L
+ConfigObj._write_line                                     doc     1L
+ConfigObj._write_line#if:not self.unrepr                  lead    1L
+ConfigObj._write_marker                                   doc     1L
+ConfigObj._handle_comment                                 doc     1L
+ConfigObj.write                                           lead    1L
+ConfigObj.write#if:self.indent_type is None/assign:self.indent_type lead    1L
+ConfigObj.write#for:entry in (section.scalars + section.sections/if:entry in section.defaults/continue lead    1L
+ConfigObj.write#for:entry in (section.scalars + section.sections/if:isinstance(this_entry, Section)/call:out.append lead    1L
+ConfigObj.write#if:(self.filename is None) and (outfile is None)/if:self.encoding lead    3L
+ConfigObj.write#if:(self.filename is None) and (outfile is None)/if:self.BOM and ((self.encoding is None) or (BOM_LIST.get(self.encoding.lower()) == 'utf_8'))/if:not out lead    1L
+ConfigObj.write#assign:newline                            lead    1L
+ConfigObj.write#if:getattr(outfile, 'mode', None) is not None and outfile.mode == 'w' and sys.platform == 'win32' and newline == '\r\n'/assign:newline lead    1L
+ConfigObj.write#if:self.BOM and ((self.encoding is None) or match_utf8(self.encoding))/assign:output_bytes lead    1L
+ConfigObj.validate                                        doc     34L
+ConfigObj.validate#if:section is None/if:preserve_errors/import:.validate lead    2L
+ConfigObj.validate#assign:configspec                      lead    2L
+ConfigObj.validate.validate_entry#try~1/except:(KeyError, AttributeError, validator.baseErrorClass)/pass lead    2L
+ConfigObj.validate.validate_entry#try~2/except:validator.baseErrorClass/if:not preserve_errors or isinstance(e, self._vdtMissingValue)/else/assign:out[entry] lead    1L
+ConfigObj.validate.validate_entry#try~2/else/if:self.stringify or missing/if:not self.stringify lead    2L
+ConfigObj.validate.validate_entry#try~2/else/if:self.stringify or missing/if:not self.stringify/if:isinstance(check, (list, tuple))/assign:check lead    1L
+ConfigObj.validate.validate_entry#try~2/else/if:self.stringify or missing/if:not self.stringify/if:isinstance(check, (list, tuple))/elif:missing and check is None/assign:check lead    1L
+ConfigObj.validate#assign:out                             lead    0L
+ConfigObj.validate#for:entry in configspec.scalars/if:entry in ('__many__', '___many___')/continue lead    1L
+ConfigObj.validate#for:entry in configspec.scalars/if:(not entry in section.scalars) or (entry in section.defaults)/assign:missing lead    2L
+ConfigObj.validate#for:entry in configspec.scalars/if:(not entry in section.scalars) or (entry in section.defaults)/if:copy and entry not in section.scalars/assign:section.comments[entry] lead    1L
+ConfigObj.validate#for:entry in configspec.scalars/if:(not entry in section.scalars) or (entry in section.defaults)/if:copy and entry not in section.scalars post    0L
+ConfigObj.validate#for:entry in section.sections          lead    2L
+ConfigObj.validate#for:entry in section.sections/if:section is self and entry == 'DEFAULT' lead    1L
+ConfigObj.validate#if:preserve_errors and not section._created/assign:ret_false lead    2L
+ConfigObj.validate#if:ret_false and preserve_errors and out lead    0L
+ConfigObj.validate#if:ret_false and preserve_errors and out/assign:ret_false lead    4L
+ConfigObj.reset                                           doc     1L
+ConfigObj.reset#assign:self.configspec                    lead    2L
+ConfigObj.reset#assign:self._original_configspec          lead    1L
+ConfigObj.reload                                          doc     6L
+SimpleVal                                                 doc     10L
+SimpleVal.check                                           doc     1L
+flatten_errors                                            doc     31L
+flatten_errors#if:levels is None/assign:levels            lead    1L
+flatten_errors#for:(key, val) in list(res.items())/if:isinstance(cfg.get(key), Mapping)/call:levels.append lead    1L
+flatten_errors#if:levels                                  lead    2L
+flatten_errors#return                                     lead    0L
+get_extra_values                                          doc     16L

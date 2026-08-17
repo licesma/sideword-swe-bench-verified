@@ -1,0 +1,17 @@
+sideword/1  examples/coordinates/plot_sgr-coordinate-frame.py  16 records  ~1910 tok
+<module>                                                  doc    39L
+<module>#import:matplotlib.pyplot                         lead   3L
+<module>#import:astropy.coordinates~1                     lead   2L
+Sagittarius                                               lead   4L
+Sagittarius                                               doc    27L
+SGR_PHI                                                   lead   19L
+SGR_PHI                                                   trail  1L
+SGR_MATRIX                                                lead   1L
+galactic_to_sgr#decorator:frame_transform_graph.transform lead   4L
+galactic_to_sgr                                           doc    1L
+sgr_to_galactic#decorator:frame_transform_graph.transform lead   8L
+sgr_to_galactic                                           doc    1L
+icrs                                                      lead   6L
+<module>#assign:sgr~2                                     lead   3L
+<module>#assign:fig, axes~1                               lead   2L
+<module>#assign:sgr~3                                     lead   5L

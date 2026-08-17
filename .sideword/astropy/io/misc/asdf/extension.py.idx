@@ -1,0 +1,5 @@
+sideword/1  astropy/io/misc/asdf/extension.py  4 records  ~180 tok
+<module>                                 lead  1L
+<module>#import:.tags.coordinates.angle  lead  4L
+AstropyExtension                         lead  2L
+AstropyAsdfExtension                     lead  2L

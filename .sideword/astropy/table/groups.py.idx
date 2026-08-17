@@ -1,0 +1,30 @@
+sideword/1  astropy/table/groups.py  29 records  ~1590 tok
+<module>                                                  lead   1L
+table_group_by#with:table.index_mode("discard_on_copy")   lead   1L
+_table_group_by                                           doc    14L
+_table_group_by#if:isinstance(keys, str)                  lead   1L
+_table_group_by#if:isinstance(keys, (list, tuple))/assign:table_keys lead   1L
+_table_group_by#if:isinstance(keys, (list, tuple))/assign:table_index lead   1L
+_table_group_by#if:not table_index and isinstance(table_keys, Table) lead   2L
+_table_group_by#try                                       lead   1L
+_table_group_by#try/if:table_index is not None            lead   1L
+_table_group_by#try/except:TypeError/assign:idx_sort      lead   3L
+_table_group_by#assign:table_keys                         lead   1L
+_table_group_by#assign:diffs                              lead   1L
+_table_group_by#if:not stable_sort                        lead   2L
+_table_group_by#assign:out                                lead   2L
+column_group_by                                           doc    14L
+column_group_by#assign:diffs                              lead   1L
+column_group_by#assign:out                                lead   2L
+BaseGroups                                                doc    7L
+BaseGroups.__getitem__#if:isinstance(item, (int, np.integer))/else/for:i0, i1 in zip(i0s, i1s) lead   1L
+ColumnGroups.parent_column                                trail  1L
+ColumnGroups.indices#if:self.parent_table                 lead   1L
+ColumnGroups.keys#if:self.parent_table                    lead   1L
+ColumnGroups.filter                                       doc    26L
+TableGroups.parent_table                                  trail  1L
+TableGroups.key_colnames                                  doc    3L
+TableGroups.key_colnames#assign:grouped_by_table_cols     lead   4L
+TableGroups.aggregate                                     doc    14L
+TableGroups.aggregate#for:col in parent_table.columns.values()/if:col.info.name in self.key_colnames lead   1L
+TableGroups.filter                                        doc    29L

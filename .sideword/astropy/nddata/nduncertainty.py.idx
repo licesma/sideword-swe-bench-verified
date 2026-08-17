@@ -1,0 +1,83 @@
+sideword/1  astropy/nddata/nduncertainty.py  82 records  ~5680 tok
+<module>                                                  lead    1L
+<module>#import:astropy                                   lead    1L
+collapse_to_variance_mapping                              lead    1L
+_move_preserved_axes_first#assign:zeroth_axis_after_reshape lead    6L
+_unravel_preserved_axes#if:collapsed_arr.ndim != len(preserve_axes) lead    7L
+from_variance_for_mean#if:axis is None/assign:denom       lead    1L
+collapse_from_variance_mapping                            lead    1L
+IncompatibleUncertaintiesException                        doc     3L
+MissingDataAssociationException                           doc     3L
+NDUncertainty                                             doc     30L
+NDUncertainty.__init__#if:isinstance(array, NDUncertainty)/if:array.uncertainty_type != self.uncertainty_type lead    2L
+NDUncertainty.__init__#if:isinstance(array, NDUncertainty)/if:unit is not None and unit != array._unit lead    1L
+NDUncertainty.__init__#if:isinstance(array, NDUncertainty)/if:unit is not None and unit != array._unit/call:log.info lead    1L
+NDUncertainty.__init__#if:isinstance(array, NDUncertainty)/elif:isinstance(array, Quantity)/if:unit is not None and array.unit is not None and unit != array.unit lead    1L
+NDUncertainty.__init__#assign:self.parent_nddata          trail   1L
+NDUncertainty.uncertainty_type                            doc     4L
+NDUncertainty.supports_correlated                         doc     4L
+NDUncertainty.array~1                                     doc     1L
+NDUncertainty.unit~1                                      doc     1L
+NDUncertainty.unit~2                                      doc     4L
+NDUncertainty.unit~2#if:value is not None/if:self._parent_nddata is not None lead    2L
+NDUncertainty.unit~2#if:value is not None/if:self._parent_nddata is not None/try/call:self._data_unit_to_uncertainty_unit(parent_unit).to lead    1L
+NDUncertainty.quantity                                    doc     3L
+NDUncertainty.parent_nddata~1                             doc     6L
+NDUncertainty.parent_nddata~1#try/else/if:parent is None/else/if:isinstance(self._parent_nddata, weakref.ref) lead    4L
+NDUncertainty.parent_nddata~2#if:value is not None and not isinstance(value, weakref.ref)/assign:value lead    3L
+NDUncertainty._parent_nddata                              lead    2L
+NDUncertainty.parent_nddata~2#if:value is not None        lead    2L
+NDUncertainty.parent_nddata~2#if:value is not None/assign:parent_data_unit lead    1L
+NDUncertainty.parent_nddata~2#if:value is not None/if:parent_unit is None and parent_data_unit is None/elif:self.unit is None and parent_unit is not None/assign:self.unit lead    1L
+NDUncertainty.parent_nddata~2#if:value is not None/if:parent_unit is None and parent_data_unit is None/elif:parent_data_unit is not None/assign:self.unit lead    1L
+NDUncertainty.parent_nddata~2#if:value is not None/if:parent_unit is None and parent_data_unit is None/else/assign:unit_from_data lead    3L
+NDUncertainty._data_unit_to_uncertainty_unit              doc     5L
+NDUncertainty.__repr__#try/except:AttributeError/assign:body lead    1L
+NDUncertainty.__getstate__#try                            lead    1L
+NDUncertainty.__getstate__#try/except:MissingDataAssociationException/return lead    1L
+NDUncertainty.__getitem__                                 doc     1L
+NDUncertainty.propagate                                   doc     46L
+NDUncertainty.propagate#if:not self.supports_correlated   lead    1L
+NDUncertainty.propagate#if:other_nddata is not None/assign:other_uncert lead    1L
+NDUncertainty.propagate#if:other_nddata is not None/else/assign:result lead    1L
+NDUncertainty._convert_uncertainty                        doc     23L
+NDUncertainty.represent_as                                doc     19L
+UnknownUncertainty                                        doc     10L
+UnknownUncertainty.supports_correlated                    doc     1L
+UnknownUncertainty.uncertainty_type                       doc     3L
+UnknownUncertainty._data_unit_to_uncertainty_unit         doc     3L
+UnknownUncertainty._convert_uncertainty                   doc     3L
+UnknownUncertainty._propagate_add                         doc     1L
+_VariancePropagationMixin                                 doc     5L
+_VariancePropagationMixin._propagate_collapse             doc     18L
+_VariancePropagationMixin._propagate_collapse#if:self.array is not None/if:numpy_op in [np.min, np.max] lead    1L
+_VariancePropagationMixin._propagate_collapse#if:self.array is not None/if:numpy_op in [np.min, np.max]/return lead    2L
+_VariancePropagationMixin._propagate_collapse#if:self.array is not None/if:numpy_op in [np.min, np.max]/else lead    2L
+_VariancePropagationMixin._propagate_collapse#if:self.array is not None/if:numpy_op in [np.min, np.max]/else/assign:to_variance lead    2L
+_VariancePropagationMixin._propagate_collapse#if:self.array is not None/if:numpy_op in [np.min, np.max]/else/if:self.unit is not None and to_variance(self.unit) != self.parent_nddata.unit**2/assign:this lead    2L
+_VariancePropagationMixin._get_err_at_extremum            doc     16L
+_VariancePropagationMixin._get_err_at_extremum#if:axis is not None and not hasattr(axis, "__len__")/assign:axis lead    1L
+_VariancePropagationMixin._get_err_at_extremum#if:axis is None/assign:ind lead    1L
+_VariancePropagationMixin._get_err_at_extremum#assign:preserve_axes lead    1L
+_VariancePropagationMixin._propagate_add_sub              doc     29L
+_VariancePropagationMixin._propagate_add_sub#if:other_uncert.array is not None/if:other_uncert.unit is not None and result_unit_sq != to_variance( other_uncert.unit ) lead    1L
+_VariancePropagationMixin._propagate_add_sub#if:other_uncert.array is not None/if:other_uncert.unit is not None and result_unit_sq != to_variance( other_uncert.unit )/assign:other lead    2L
+_VariancePropagationMixin._propagate_add_sub#if:self.array is not None/if:self.unit is not None and to_variance(self.unit) != self.parent_nddata.unit**2 lead    1L
+_VariancePropagationMixin._propagate_add_sub#if:self.array is not None/if:self.unit is not None and to_variance(self.unit) != self.parent_nddata.unit**2/assign:this lead    2L
+_VariancePropagationMixin._propagate_add_sub#if:isinstance(correlation, np.ndarray) or correlation != 0 lead~1  3L
+_VariancePropagationMixin._propagate_add_sub#if:isinstance(correlation, np.ndarray) or correlation != 0 lead~2  1L
+_VariancePropagationMixin._propagate_multiply_divide      doc     29L
+_VariancePropagationMixin._propagate_multiply_divide#if:isinstance(result_data, Quantity) lead    1L
+_VariancePropagationMixin._propagate_multiply_divide#if:other_uncert.array is not None/if:other_uncert.unit and to_variance(1 * other_uncert.unit) != ((1 * other_uncert.parent_nddata.unit) ** 2).unit lead    3L
+_VariancePropagationMixin._propagate_multiply_divide#if:other_uncert.array is not None/assign:right lead    1L
+_VariancePropagationMixin._propagate_multiply_divide#if:self.array is not None/if:self.unit and to_variance(1 * self.unit) != ((1 * self.parent_nddata.unit) ** 2).unit lead    1L
+_VariancePropagationMixin._propagate_multiply_divide#if:self.array is not None/assign:left lead    1L
+_VariancePropagationMixin._propagate_multiply_divide#if:isinstance(correlation, np.ndarray) or correlation != 0 lead    27L
+StdDevUncertainty.supports_correlated                     doc     6L
+StdDevUncertainty.uncertainty_type                        doc     1L
+StdDevUncertainty._propagate_collapse#return              lead    1L
+VarianceUncertainty.uncertainty_type                      doc     1L
+VarianceUncertainty.supports_correlated                   doc     6L
+_inverse                                                  doc     1L
+InverseVariance.uncertainty_type                          doc     1L
+InverseVariance.supports_correlated                       doc     6L

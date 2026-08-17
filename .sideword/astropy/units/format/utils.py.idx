@@ -1,0 +1,9 @@
+sideword/1  astropy/units/format/utils.py  8 records  ~760 tok
+<module>                  lead  1L
+<module>                  doc   3L
+get_grouped_by_powers     doc   18L
+split_mantissa_exponent   doc   16L
+decompose_to_known_units  doc   18L
+format_power              doc   5L
+did_you_mean_units        doc   25L
+unit_deprecation_warning  doc   19L

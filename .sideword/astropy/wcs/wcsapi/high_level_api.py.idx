@@ -1,0 +1,22 @@
+sideword/1  astropy/wcs/wcsapi/high_level_api.py  21 records  ~1440 tok
+BaseHighLevelWCS                                          doc   6L
+BaseHighLevelWCS.low_level_wcs                            doc   3L
+BaseHighLevelWCS.pixel_to_world                           doc   11L
+BaseHighLevelWCS.array_index_to_world                     doc   11L
+BaseHighLevelWCS.world_to_pixel                           doc   10L
+BaseHighLevelWCS.world_to_array_index                     doc   11L
+high_level_objects_to_values                              doc   18L
+high_level_objects_to_values#assign:serialized_classes    lead  1L
+high_level_objects_to_values#assign:classes               lead  1L
+high_level_objects_to_values#if:len(world_objects) != len(classes) lead  1L
+high_level_objects_to_values#assign:world_by_key          lead  2L
+high_level_objects_to_values#assign:objects               lead  3L
+high_level_objects_to_values#if:unique_match/for:key, (klass, args, kwargs, *rest) in classes.items()/import:astropy.coordinates lead  2L
+high_level_objects_to_values#if:unique_match/else/for:ikey, key in enumerate(classes)/import:astropy.coordinates lead  2L
+high_level_objects_to_values#assign:world                 lead  1L
+values_to_high_level_objects                              doc   18L
+values_to_high_level_objects#assign:components            lead  1L
+values_to_high_level_objects#if:low_level_wcs.serialized_classes lead  1L
+HighLevelWCSMixin                                         doc   5L
+HighLevelWCSMixin.world_to_pixel#assign:pixel_values      lead  1L
+HighLevelWCSMixin.pixel_to_world#assign:world_values      lead  1L

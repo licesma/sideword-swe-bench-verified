@@ -1,0 +1,72 @@
+sideword/1  docs/conf.py  71 records  ~3200 tok
+<module>                                                  lead    10L
+<module>#import:configparser                              lead    14L
+missing_requirements                                      lead    1L
+plot_rcparams                                             lead    1L
+plot_pre_code                                             lead    1L
+needs_sphinx                                              lead~1  1L
+needs_sphinx                                              lead~2  1L
+<module>#del:intersphinx_mapping["astropy"]               lead    4L
+<module>#call:intersphinx_mapping.update                  lead    1L
+<module>#assign:exclude_patterns                          lead    3L
+<module>#if:"templates_path" not in locals()              lead    1L
+<module>#if:"templates_path" not in locals()              trail   1L
+setup_cfg                                                 lead    1L
+<module>#with:open("common_links.txt")                    lead    2L
+IGNORE_OUTPUT                                             lead    2L
+numpydoc_xref_param_type                                  lead    2L
+<module>#call:numpydoc_xref_ignore.update                 lead    3L
+<module>#call:numpydoc_xref_ignore.update/arg:{ "mixin", "Any", "Arguments", "Path", "flag", "bits", }/item:"Any" trail   1L
+<module>#call:numpydoc_xref_ignore.update/arg:{ "mixin", "Any", "Arguments", "Path", "flag", "bits", }/item:"Arguments" lead    1L
+<module>#call:numpydoc_xref_ignore.update/arg:{ "mixin", "Any", "Arguments", "Path", "flag", "bits", }/item:"flag" lead    1L
+<module>#call:numpydoc_xref_aliases.update~1              lead    6L
+<module>#call:numpydoc_xref_aliases.update~1/arg:{ "Any": "`~typing.Any`", "file-like": ":term:`python:file-like object`", "file": ":term:`python:file object`", "path-like": ":term:`python:path-like object`", "module": ":term:`python:module`", "buffer-like": ":term:buffer-like", "hashable": ":term:`python:hashable`", "color": ":term:`color`", "ints": ":class:`python:int`", "number": ":term:`number`", "Representation": ":class:`~astropy.coordinates.BaseRepresentation`", "writable": ":term:`writable file-like object`", "readable": ":term:`readable file-like object`", "BaseHDU": ":doc:`HDU </io/fits/api/hdus>`", }/key:Any lead    1L
+<module>#call:numpydoc_xref_aliases.update~1/arg:{ "Any": "`~typing.Any`", "file-like": ":term:`python:file-like object`", "file": ":term:`python:file object`", "path-like": ":term:`python:path-like object`", "module": ":term:`python:module`", "buffer-like": ":term:buffer-like", "hashable": ":term:`python:hashable`", "color": ":term:`color`", "ints": ":class:`python:int`", "number": ":term:`number`", "Representation": ":class:`~astropy.coordinates.BaseRepresentation`", "writable": ":term:`writable file-like object`", "readable": ":term:`readable file-like object`", "BaseHDU": ":doc:`HDU </io/fits/api/hdus>`", }/key:color lead    1L
+<module>#call:numpydoc_xref_aliases.update~1/arg:{ "Any": "`~typing.Any`", "file-like": ":term:`python:file-like object`", "file": ":term:`python:file object`", "path-like": ":term:`python:path-like object`", "module": ":term:`python:module`", "buffer-like": ":term:buffer-like", "hashable": ":term:`python:hashable`", "color": ":term:`color`", "ints": ":class:`python:int`", "number": ":term:`number`", "Representation": ":class:`~astropy.coordinates.BaseRepresentation`", "writable": ":term:`writable file-like object`", "readable": ":term:`readable file-like object`", "BaseHDU": ":doc:`HDU </io/fits/api/hdus>`", }/key:ints lead    1L
+<module>#call:numpydoc_xref_aliases.update~1/arg:{ "Any": "`~typing.Any`", "file-like": ":term:`python:file-like object`", "file": ":term:`python:file object`", "path-like": ":term:`python:path-like object`", "module": ":term:`python:module`", "buffer-like": ":term:buffer-like", "hashable": ":term:`python:hashable`", "color": ":term:`color`", "ints": ":class:`python:int`", "number": ":term:`number`", "Representation": ":class:`~astropy.coordinates.BaseRepresentation`", "writable": ":term:`writable file-like object`", "readable": ":term:`readable file-like object`", "BaseHDU": ":doc:`HDU </io/fits/api/hdus>`", }/key:number lead    1L
+<module>#call:numpydoc_xref_aliases.update~2              lead    1L
+toc_object_entries                                        lead    1L
+project                                                   lead    1L
+release                                                   lead~1  3L
+release                                                   lead~2  1L
+<module>#assign:version                                   lead    1L
+dev                                                       lead    1L
+modindex_common_prefix                                    lead    1L
+html_title                                                lead~1  1L
+html_title                                                lead~2  2L
+htmlhelp_basename                                         lead    1L
+html_context                                              lead    1L
+html_extra_path                                           lead    3L
+latex_documents                                           lead~1  1L
+latex_documents                                           lead~2  2L
+man_pages                                                 lead~1  1L
+man_pages                                                 lead~2  2L
+github_issues_url                                         lead    1L
+nitpicky                                                  lead    2L
+nitpick_ignore                                            lead    1L
+<module>#try                                              lead    1L
+sphinx_gallery_conf#key:backreferences_dir                trail   1L
+sphinx_gallery_conf#key:filename_pattern                  trail   1L
+sphinx_gallery_conf#key:examples_dirs                     trail   1L
+sphinx_gallery_conf#key:gallery_dirs                      trail   1L
+<module>#try/call:warnings.filterwarnings                 lead    2L
+linkcheck_retry                                           lead    1L
+linkcheck_ignore#item:"https://doi.org/"                  trail   1L
+linkcheck_ignore#item:"https://ui.adsabs.harvard.edu"     trail   1L
+linkcheck_ignore#item:"https://www.tandfonline.com/"      trail   1L
+linkcheck_ignore#item:"https://physics.nist.gov/"         trail   1L
+linkcheck_ignore#item:"https://pyfits.readthedocs.io/en/v3.2.1/" trail   1L
+rstjinja                                                  doc     1L
+rstjinja#if:app.builder.format != "html"                  lead    1L
+resolve_astropy_and_dev_reference                         doc     13L
+resolve_astropy_and_dev_reference#assign:reftarget        lead    1L
+resolve_astropy_and_dev_reference#assign:reftarget/arg:"reftarget" trail   1L
+resolve_astropy_and_dev_reference#if:str(reftarget).startswith("astropy:")/assign:process, replace lead    3L
+resolve_astropy_and_dev_reference#if:process              lead    1L
+resolve_astropy_and_dev_reference#if:process/assign:reftarget lead    3L
+resolve_astropy_and_dev_reference#if:process/if:reftype == "doc" trail   1L
+resolve_astropy_and_dev_reference#if:process/try          lead    1L
+resolve_astropy_and_dev_reference#if:process/try/except:Exception post    1L
+setup#if:sphinx_gallery is None/try/except:AttributeError/import:sphinx.util lead    1L
+setup#call:app.connect~1                                  lead    1L
+setup#call:app.connect~2                                  lead    3L

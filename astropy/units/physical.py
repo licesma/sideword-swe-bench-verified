@@ -1,6 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""Defines the physical types that correspond to different units."""
 
 import numbers
 import warnings
@@ -127,20 +125,15 @@ _units_and_physical_types = [
 _physical_unit_mapping = {}
 _unit_physical_mapping = {}
 _name_physical_mapping = {}
-# mapping from attribute-accessible name (no spaces, etc.) to the actual name.
 _attrname_physical_mapping = {}
 
 
 def _physical_type_from_str(name):
-    """
-    Return the `PhysicalType` instance associated with the name of a
-    physical type.
-    """
     if name == "unknown":
         raise ValueError("cannot uniquely identify an 'unknown' physical type.")
 
     elif name in _attrname_physical_mapping:
-        return _attrname_physical_mapping[name]  # convert attribute-accessible
+        return _attrname_physical_mapping[name]
     elif name in _name_physical_mapping:
         return _name_physical_mapping[name]
     else:
@@ -148,16 +141,6 @@ def _physical_type_from_str(name):
 
 
 def _replace_temperatures_with_kelvin(unit):
-    """
-    If a unit contains a temperature unit besides kelvin, then replace
-    that unit with kelvin.
-
-    Temperatures cannot be converted directly between K, °F, °C, and
-    °Ra, in particular since there would be different conversions for
-    T and ΔT.  However, each of these temperatures each represents the
-    physical type.  Replacing the different temperature units with
-    kelvin allows the physical type to be treated consistently.
-    """
     physical_type_id = unit._get_physical_type_id()
 
     physical_type_id_components = []
@@ -176,15 +159,6 @@ def _replace_temperatures_with_kelvin(unit):
 
 
 def _standardize_physical_type_names(physical_type_input):
-    """
-    Convert a string or `set` of strings into a `set` containing
-    string representations of physical types.
-
-    The strings provided in ``physical_type_input`` can each contain
-    multiple physical types that are separated by a regular slash.
-    Underscores are treated as spaces so that variable names could
-    be identical to physical type names.
-    """
     if isinstance(physical_type_input, str):
         physical_type_input = {physical_type_input}
 
@@ -318,10 +292,7 @@ class PhysicalType:
         yield from self._physical_type_list
 
     def __getattr__(self, attr):
-        # TODO: remove this whole method when accessing str attributes from
-        # physical types is no longer supported
 
-        # short circuit attribute accessed in __str__ to prevent recursion
         if attr == "_physical_type_list":
             super().__getattribute__(attr)
 
@@ -335,13 +306,9 @@ class PhysicalType:
             warnings.warn(warning_message, AstropyDeprecationWarning)
             return self_str_attr
         else:
-            super().__getattribute__(attr)  # to get standard error message
+            super().__getattribute__(attr)
 
     def __eq__(self, other):
-        """
-        Return `True` if ``other`` represents a physical type that is
-        consistent with the physical type of the `PhysicalType` instance.
-        """
         if isinstance(other, PhysicalType):
             return self._physical_type_id == other._physical_type_id
         elif isinstance(other, str):
@@ -369,15 +336,6 @@ class PhysicalType:
 
     @staticmethod
     def _dimensionally_compatible_unit(obj):
-        """
-        Return a unit that corresponds to the provided argument.
-
-        If a unit is passed in, return that unit.  If a physical type
-        (or a `str` with the name of a physical type) is passed in,
-        return a unit that corresponds to that physical type.  If the
-        number equal to ``1`` is passed in, return a dimensionless unit.
-        Otherwise, return `NotImplemented`.
-        """
         if isinstance(obj, core.UnitBase):
             return _replace_temperatures_with_kelvin(obj)
         elif isinstance(obj, PhysicalType):
@@ -421,42 +379,10 @@ class PhysicalType:
     def __len__(self):
         return len(self._physical_type)
 
-    # We need to prevent operations like where a Unit instance left
-    # multiplies a PhysicalType instance from returning a `Quantity`
-    # instance with a PhysicalType as the value.  We can do this by
-    # preventing np.array from casting a PhysicalType instance as
-    # an object array.
     __array__ = None
 
 
 def def_physical_type(unit, name):
-    """
-    Add a mapping between a unit and the corresponding physical type(s).
-
-    If a physical type already exists for a unit, add new physical type
-    names so long as those names are not already in use for other
-    physical types.
-
-    Parameters
-    ----------
-    unit : `~astropy.units.Unit`
-        The unit to be represented by the physical type.
-
-    name : `str` or `set` of `str`
-        A `str` representing the name of the physical type of the unit,
-        or a `set` containing strings that represent one or more names
-        of physical types.
-
-    Raises
-    ------
-    ValueError
-        If a physical type name is already in use for another unit, or
-        if attempting to name a unit as ``"unknown"``.
-
-    Notes
-    -----
-    For a list of physical types, see `astropy.units.physical`.
-    """
     physical_type_id = unit._get_physical_type_id()
     physical_type_names = _standardize_physical_type_names(name)
 
@@ -487,7 +413,6 @@ def def_physical_type(unit, name):
 
     for ptype_name in physical_type_names:
         _name_physical_mapping[ptype_name] = physical_type
-        # attribute-accessible name
         attr_name = ptype_name.replace(" ", "_").replace("(", "").replace(")", "")
         _attrname_physical_mapping[attr_name] = physical_type
 
@@ -563,37 +488,12 @@ def get_physical_type(obj):
         return PhysicalType(unit, "unknown")
 
 
-# ------------------------------------------------------------------------------
-# Script section creating the physical types and the documentation
 
-# define the physical types
 for unit, physical_type in _units_and_physical_types:
     def_physical_type(unit, physical_type)
 
 
-# For getting the physical types.
 def __getattr__(name):
-    """Checks for physical types using lazy import.
-
-    This also allows user-defined physical types to be accessible from the
-    :mod:`astropy.units.physical` module.
-    See `PEP 562 <https://www.python.org/dev/peps/pep-0562/>`_
-
-    Parameters
-    ----------
-    name : str
-        The name of the attribute in this module. If it is already defined,
-        then this function is not called.
-
-    Returns
-    -------
-    ptype : `~astropy.units.physical.PhysicalType`
-
-    Raises
-    ------
-    AttributeError
-        If the ``name`` does not correspond to a physical type
-    """
     if name in _attrname_physical_mapping:
         return _attrname_physical_mapping[name]
 
@@ -601,12 +501,9 @@ def __getattr__(name):
 
 
 def __dir__():
-    """Return contents directory (__all__ + all physical type names)."""
     return list(set(__all__) | set(_attrname_physical_mapping.keys()))
 
 
-# This generates a docstring addition for this module that describes all of the
-# standard physical types defined here.
 if __doc__ is not None:
     doclines = [
         ".. list-table:: Defined Physical Types",

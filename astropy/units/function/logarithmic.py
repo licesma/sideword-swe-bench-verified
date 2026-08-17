@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import numbers
 
 import numpy as np
@@ -33,24 +32,7 @@ __all__ = [
 
 
 class LogUnit(FunctionUnitBase):
-    """Logarithmic unit containing a physical one.
 
-    Usually, logarithmic units are instantiated via specific subclasses
-    such `~astropy.units.MagUnit`, `~astropy.units.DecibelUnit`, and
-    `~astropy.units.DexUnit`.
-
-    Parameters
-    ----------
-    physical_unit : `~astropy.units.Unit` or `string`
-        Unit that is encapsulated within the logarithmic function unit.
-        If not given, dimensionless.
-
-    function_unit :  `~astropy.units.Unit` or `string`
-        By default, the same as the logarithmic unit set by the subclass.
-
-    """
-
-    # the four essential overrides of FunctionUnitBase
     @property
     def _default_function_unit(self):
         return dex
@@ -60,41 +42,16 @@ class LogUnit(FunctionUnitBase):
         return LogQuantity
 
     def from_physical(self, x):
-        """Transformation from value in physical to value in logarithmic units.
-        Used in equivalency.
-        """
         return dex.to(self._function_unit, np.log10(x))
 
     def to_physical(self, x):
-        """Transformation from value in logarithmic to value in physical units.
-        Used in equivalency.
-        """
         return 10 ** self._function_unit.to(dex, x)
 
-    # ^^^^ the four essential overrides of FunctionUnitBase
 
-    # add addition and subtraction, which imply multiplication/division of
-    # the underlying physical units
     def _add_and_adjust_physical_unit(self, other, sign_self, sign_other):
-        """Add/subtract LogUnit to/from another unit, and adjust physical unit.
-
-        self and other are multiplied by sign_self and sign_other, resp.
-
-        We wish to do:   ±lu_1 + ±lu_2  -> lu_f          (lu=logarithmic unit)
-                  and     pu_1^(±1) * pu_2^(±1) -> pu_f  (pu=physical unit)
-
-        Raises
-        ------
-        UnitsError
-            If function units are not equivalent.
-        """
-        # First, insist on compatible logarithmic type. Here, plain u.mag,
-        # u.dex, and u.dB are OK, i.e., other does not have to be LogUnit
-        # (this will indirectly test whether other is a unit at all).
         try:
             getattr(other, "function_unit", other)._to(self._function_unit)
         except AttributeError:
-            # if other is not a unit (i.e., does not have _to).
             return NotImplemented
         except UnitsError:
             raise UnitsError(
@@ -112,8 +69,6 @@ class LogUnit(FunctionUnitBase):
         return self._copy(self.physical_unit ** (-1))
 
     def __add__(self, other):
-        # Only know how to add to a logarithmic unit with compatible type,
-        # be it a plain one (u.mag, etc.,) or another LogUnit
         return self._add_and_adjust_physical_unit(other, +1, +1)
 
     def __radd__(self, other):
@@ -123,24 +78,10 @@ class LogUnit(FunctionUnitBase):
         return self._add_and_adjust_physical_unit(other, +1, -1)
 
     def __rsub__(self, other):
-        # here, in normal usage other cannot be LogUnit; only equivalent one
-        # would be u.mag,u.dB,u.dex.  But might as well use common routine.
         return self._add_and_adjust_physical_unit(other, -1, +1)
 
 
 class MagUnit(LogUnit):
-    """Logarithmic physical units expressed in magnitudes.
-
-    Parameters
-    ----------
-    physical_unit : `~astropy.units.Unit` or `string`
-        Unit that is encapsulated within the magnitude function unit.
-        If not given, dimensionless.
-
-    function_unit :  `~astropy.units.Unit` or `string`
-        By default, this is ``mag``, but this allows one to use an equivalent
-        unit such as ``2 mag``.
-    """
 
     @property
     def _default_function_unit(self):
@@ -152,18 +93,6 @@ class MagUnit(LogUnit):
 
 
 class DexUnit(LogUnit):
-    """Logarithmic physical units expressed in magnitudes.
-
-    Parameters
-    ----------
-    physical_unit : `~astropy.units.Unit` or `string`
-        Unit that is encapsulated within the magnitude function unit.
-        If not given, dimensionless.
-
-    function_unit :  `~astropy.units.Unit` or `string`
-        By default, this is ``dex``, but this allows one to use an equivalent
-        unit such as ``0.5 dex``.
-    """
 
     @property
     def _default_function_unit(self):
@@ -176,7 +105,7 @@ class DexUnit(LogUnit):
     def to_string(self, format="generic"):
         if format == "cds":
             if self.physical_unit == dimensionless_unscaled:
-                return "[-]"  # by default, would get "[---]".
+                return "[-]"
             else:
                 return f"[{self.physical_unit.to_string(format=format)}]"
         else:
@@ -184,18 +113,6 @@ class DexUnit(LogUnit):
 
 
 class DecibelUnit(LogUnit):
-    """Logarithmic physical units expressed in dB.
-
-    Parameters
-    ----------
-    physical_unit : `~astropy.units.Unit` or `string`
-        Unit that is encapsulated within the decibel function unit.
-        If not given, dimensionless.
-
-    function_unit :  `~astropy.units.Unit` or `string`
-        By default, this is ``dB``, but this allows one to use an equivalent
-        unit such as ``2 dB``.
-    """
 
     @property
     def _default_function_unit(self):
@@ -252,16 +169,10 @@ class LogQuantity(FunctionQuantity):
 
     """
 
-    # only override of FunctionQuantity
     _unit_class = LogUnit
 
-    # additions that work just for logarithmic units
     def __add__(self, other):
-        # Add function units, thus multiplying physical units. If no unit is
-        # given, assume dimensionless_unscaled; this will give the appropriate
-        # exception in LogUnit.__add__.
         new_unit = self.unit + getattr(other, "unit", dimensionless_unscaled)
-        # Add actual logarithmic values, rescaling, e.g., dB -> dex.
         result = self._function_view + getattr(other, "_function_view", other)
         return self._new_view(result, new_unit)
 
@@ -270,40 +181,31 @@ class LogQuantity(FunctionQuantity):
 
     def __iadd__(self, other):
         new_unit = self.unit + getattr(other, "unit", dimensionless_unscaled)
-        # Do calculation in-place using _function_view of array.
         function_view = self._function_view
         function_view += getattr(other, "_function_view", other)
         self._set_unit(new_unit)
         return self
 
     def __sub__(self, other):
-        # Subtract function units, thus dividing physical units.
         new_unit = self.unit - getattr(other, "unit", dimensionless_unscaled)
-        # Subtract actual logarithmic values, rescaling, e.g., dB -> dex.
         result = self._function_view - getattr(other, "_function_view", other)
         return self._new_view(result, new_unit)
 
     def __rsub__(self, other):
         new_unit = self.unit.__rsub__(getattr(other, "unit", dimensionless_unscaled))
         result = self._function_view.__rsub__(getattr(other, "_function_view", other))
-        # Ensure the result is in right function unit scale
-        # (with rsub, this does not have to be one's own).
         result = result.to(new_unit.function_unit)
         return self._new_view(result, new_unit)
 
     def __isub__(self, other):
         new_unit = self.unit - getattr(other, "unit", dimensionless_unscaled)
-        # Do calculation in-place using _function_view of array.
         function_view = self._function_view
         function_view -= getattr(other, "_function_view", other)
         self._set_unit(new_unit)
         return self
 
     def __mul__(self, other):
-        # Multiply by a float or a dimensionless quantity
         if isinstance(other, numbers.Number):
-            # Multiplying a log means putting the factor into the exponent
-            # of the unit
             new_physical_unit = self.unit.physical_unit**other
             result = self.view(np.ndarray) * other
             return self._new_view(result, self.unit._copy(new_physical_unit))
@@ -324,10 +226,7 @@ class LogQuantity(FunctionQuantity):
             return super().__imul__(other)
 
     def __truediv__(self, other):
-        # Divide by a float or a dimensionless quantity
         if isinstance(other, numbers.Number):
-            # Dividing a log means putting the denominator into the exponent
-            # of the unit
             new_physical_unit = self.unit.physical_unit ** (1 / other)
             result = self.view(np.ndarray) / other
             return self._new_view(result, self.unit._copy(new_physical_unit))
@@ -345,7 +244,6 @@ class LogQuantity(FunctionQuantity):
             return super().__itruediv__(other)
 
     def __pow__(self, other):
-        # We check if this power is OK by applying it first to the unit.
         try:
             other = float(other)
         except TypeError:
@@ -366,7 +264,6 @@ class LogQuantity(FunctionQuantity):
         try:
             factor = self.unit.physical_unit._to(other.physical_unit)
         except UnitConversionError:
-            # Maybe via equivalencies?  Now we do make a temporary copy.
             try:
                 value = self._to_value(other)
             except UnitConversionError:
@@ -379,9 +276,6 @@ class LogQuantity(FunctionQuantity):
         self._set_unit(other)
         return self
 
-    # Methods that do not work for function units generally but are OK for
-    # logarithmic units as they imply differences and independence of
-    # physical unit.
     def var(self, axis=None, dtype=None, out=None, ddof=0):
         unit = self.unit.function_unit**2
         return self._wrap_function(np.var, axis, dtype, out=out, ddof=ddof, unit=unit)

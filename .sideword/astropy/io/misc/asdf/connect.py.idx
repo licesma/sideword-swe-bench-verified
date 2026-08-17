@@ -1,0 +1,4 @@
+sideword/1  astropy/io/misc/asdf/connect.py  3 records  ~640 tok
+<module>#import:warnings  lead  2L
+read_table                doc   30L
+write_table               doc   27L

@@ -1,0 +1,4 @@
+sideword/1  astropy/timeseries/periodograms/lombscargle/implementations/scipy_impl.py  3 records  ~350 tok
+lombscargle_scipy           doc   32L
+lombscargle_scipy#assign:t  lead  1L
+lombscargle_scipy#assign:p  lead  1L

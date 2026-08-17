@@ -1,0 +1,28 @@
+sideword/1  astropy/io/ascii/fastbasic.py  27 records  ~1100 tok
+<module>                                                  lead   1L
+FastBasic.__init__#if:default_kwargs.get("header_start", 0) is not None and user_kwargs.get("header_start", 0) is None lead   3L
+FastBasic.__init__#assign:kwargs                          lead   4L
+FastBasic.__init__#assign:data_start_default              lead   2L
+FastBasic._read_header#call:self.engine.read_header       lead   2L
+FastBasic.read                                            doc    4L
+FastBasic.read#assign:fast_reader                         lead   2L
+FastBasic.read#assign:self.kwargs["fast_reader"]          lead   1L
+FastBasic.make_table                                      doc    1L
+FastBasic.check_header#if:self.strict_names/assign:bads   lead   1L
+FastBasic.check_header#if:self.guessing and len(names) <= 1 lead   1L
+FastBasic.write                                           doc    4L
+FastBasic._write#call:core._check_multidim_table          lead   1L
+FastBasic._write#call:write_kwargs.update~2               lead   1L
+FastCsv.write                                             doc    4L
+FastNoHeader.write                                        doc    4L
+FastCommentedHeader.__init__#if:"data_start" not in kwargs lead   2L
+FastCommentedHeader.make_table                            doc    5L
+FastCommentedHeader._read_header#for:line in tmp.splitlines()/if:line and line[0] == self.comment trail  1L
+FastCommentedHeader.write                                 doc    4L
+FastRdb._read_header#for:line in tmp.splitlines()/if:not line1 and line.strip() and line.lstrip()[0] != self.comment lead   1L
+FastRdb._read_header#for:line in tmp.splitlines()/else    trail  1L
+FastRdb._read_header#call:self.engine.setup_tokenizer~1   lead   6L
+FastRdb._read_header#if:types == self.engine.get_names()  lead   1L
+FastRdb._read_header#call:self.engine.read_header~2       lead   2L
+FastRdb._read_header#if:len(self.engine.get_names()) != len(types) lead   1L
+FastRdb.write                                             doc    4L

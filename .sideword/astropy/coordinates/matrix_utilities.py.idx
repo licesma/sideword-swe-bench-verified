@@ -1,0 +1,15 @@
+sideword/1  astropy/coordinates/matrix_utilities.py  14 records  ~1290 tok
+<module>                            lead   1L
+<module>                            doc    3L
+matrix_product                      doc    12L
+matrix_transpose                    doc    7L
+rotation_matrix                     doc    22L
+rotation_matrix#try                 lead   1L
+angle_axis                          doc    15L
+is_O3                               doc    25L
+is_O3#assign:I                      lead   1L
+is_rotation                         doc    36L
+is_rotation#assign:is_o3            lead   1L
+is_rotation#if:allow_improper       lead   1L
+is_rotation#if:allow_improper       trail  1L
+is_rotation#if:allow_improper/else  trail  1L

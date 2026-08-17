@@ -1,0 +1,19 @@
+sideword/1  astropy/convolution/kernels.py  18 records  ~5820 tok
+<module>                                     lead  1L
+Gaussian1DKernel                             doc   51L
+Gaussian2DKernel                             doc   59L
+Box1DKernel                                  doc   54L
+Box2DKernel                                  doc   57L
+Tophat2DKernel                               doc   50L
+Ring2DKernel                                 doc   52L
+Trapezoid1DKernel                            doc   49L
+TrapezoidDisk2DKernel                        doc   50L
+RickerWavelet1DKernel                        doc   63L
+RickerWavelet2DKernel                        doc   67L
+AiryDisk2DKernel                             doc   53L
+Moffat2DKernel                               doc   55L
+Moffat2DKernel.__init__#assign:amplitude     lead  2L
+CustomKernel.array~1                         doc   3L
+CustomKernel.array~2                         doc   3L
+CustomKernel.array~2#if:has_even_axis(self)  lead  1L
+CustomKernel.array~2#assign:ones             lead  1L

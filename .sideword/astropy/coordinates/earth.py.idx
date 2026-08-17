@@ -1,0 +1,72 @@
+sideword/1  astropy/coordinates/earth.py  71 records  ~5180 tok
+<module>                                                  lead   1L
+<module>#expr:"""Available ellipsoids (defined in erfam.h, with numbers exposed in erfa).""" post   1L
+_get_json_result#import:.name_resolve                     lead   1L
+_get_json_result#try/assign:resp                          lead   1L
+_get_json_result#try/except:urllib.error.URLError/if:isinstance(e.reason, socket.timeout) lead   2L
+_get_json_result#try/except:socket.timeout/raise:NameResolveError lead   3L
+_get_json_result#if:use_google/else                       trail  1L
+EarthLocationInfo                                         doc    5L
+EarthLocationInfo._construct_from_dict#assign:ellipsoid   lead   2L
+EarthLocationInfo.new_like                                doc    23L
+EarthLocationInfo.new_like#assign:attrs                   lead   3L
+EarthLocationInfo.new_like#call:attrs.pop                 lead   2L
+EarthLocationInfo.new_like#assign:shape                   lead   3L
+EarthLocationInfo.new_like#assign:map                     lead   1L
+EarthLocationInfo.new_like#for:attr, value in attrs.items() lead   1L
+EarthLocation                                             doc    23L
+EarthLocation.__new__#if:len(args) == 1 and len(kwargs) == 0 and isinstance(args[0], EarthLocation) lead   1L
+EarthLocation.from_geocentric                             doc    21L
+EarthLocation.from_geodetic                               doc    31L
+EarthLocation.from_geodetic#assign:lon                    lead   1L
+EarthLocation.from_geodetic#if:not isinstance(height, u.Quantity) lead   1L
+EarthLocation.from_geodetic#assign:geodetic               lead   1L
+EarthLocation.of_address                                  doc    48L
+EarthLocation.of_address#if:not use_google and get_height lead   1L
+EarthLocation.of_address#if:use_google~1                  trail  1L
+EarthLocation.of_address#if:use_google~1/else             trail  1L
+EarthLocation.of_address#assign:err_str                   lead   1L
+EarthLocation.of_address#if:use_google~2/else/assign:lat/arg:loc["lat"] trail  1L
+EarthLocation.get_site_names                              doc    34L
+EarthLocation._get_site_registry                          doc    19L
+EarthLocation._get_site_registry#import:.sites            lead   1L
+EarthLocation.ellipsoid~1                                 doc    1L
+EarthLocation.geodetic                                    doc    1L
+EarthLocation.to_geodetic                                 doc    25L
+EarthLocation.lon                                         doc    1L
+EarthLocation.lat                                         doc    1L
+EarthLocation.height                                      doc    1L
+EarthLocation.geocentric#decorator:property               lead   1L
+EarthLocation.geocentric                                  doc    1L
+EarthLocation.to_geocentric                               doc    1L
+EarthLocation.get_itrs                                    doc    20L
+EarthLocation.get_itrs#if:obstime and self.size == 1 and obstime.shape lead   2L
+EarthLocation.get_itrs#import:.builtin_frames             lead   1L
+EarthLocation.get_itrs#if:location is None/return         lead   1L
+EarthLocation.get_gcrs                                    doc    12L
+EarthLocation.get_gcrs#import:.builtin_frames             lead   1L
+EarthLocation._get_gcrs_posvel                            doc    14L
+EarthLocation._get_gcrs_posvel#assign:ref_to_gcrs         lead   6L
+EarthLocation._get_gcrs_posvel#assign:rot_vec_gcrs        lead   2L
+EarthLocation._get_gcrs_posvel#assign:itrs_cart           lead   2L
+EarthLocation.get_gcrs_posvel                             doc    16L
+EarthLocation.get_gcrs_posvel#import:.builtin_frames.intermediate_rotation_transforms lead   1L
+EarthLocation.get_gcrs_posvel#return                      lead   1L
+EarthLocation.gravitational_redshift                      doc    28L
+EarthLocation.gravitational_redshift#import:.solar_system lead   1L
+EarthLocation.gravitational_redshift#if:"earth" in bodies lead   1L
+EarthLocation.gravitational_redshift#assign:distances     lead   1L
+EarthLocation.gravitational_redshift#call:distances.append lead   1L
+EarthLocation.gravitational_redshift#assign:redshifts     lead   1L
+EarthLocation.gravitational_redshift#return               lead   2L
+EarthLocation.x                                           doc    1L
+EarthLocation.y                                           doc    1L
+EarthLocation.z                                           doc    1L
+EarthLocation._to_value                                   doc    1L
+EarthLocation._to_value#assign:array_view                 lead   3L
+BaseGeodeticRepresentation                                doc    1L
+BaseGeodeticRepresentation.to_cartesian                   doc    4L
+BaseGeodeticRepresentation.from_cartesian                 doc    4L
+WGS84GeodeticRepresentation                               doc    1L
+WGS72GeodeticRepresentation                               doc    1L
+GRS80GeodeticRepresentation                               doc    1L

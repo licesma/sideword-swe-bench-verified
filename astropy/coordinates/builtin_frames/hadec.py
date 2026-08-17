@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from astropy import units as u
 from astropy.coordinates import representation as r
@@ -76,18 +75,6 @@ doc_footer = """
 
 @format_doc(base_doc, components=doc_components, footer=doc_footer)
 class HADec(BaseCoordinateFrame):
-    """
-    A coordinate or frame in the Hour Angle-Declination system (Equatorial
-    coordinates) with respect to the WGS84 ellipsoid.  Hour Angle is oriented
-    with respect to upper culmination such that the hour angle is negative to
-    the East and positive to the West.
-
-    This frame is assumed to *include* refraction effects if the ``pressure``
-    frame attribute is non-zero.
-
-    The frame attributes are listed under **Other Parameters**, which are
-    necessary for transforming from HADec to some other system.
-    """
 
     frame_specific_representation_info = {
         r.SphericalRepresentation: [
@@ -118,13 +105,8 @@ class HADec(BaseCoordinateFrame):
         return data
 
     def represent_as(self, base, s="base", in_frame_units=False):
-        """
-        Ensure the wrap angle for any spherical
-        representations.
-        """
         data = super().represent_as(base, s, in_frame_units=in_frame_units)
         self._set_data_lon_wrap_angle(data)
         return data
 
 
-# self-transform defined in icrs_observed_transforms.py

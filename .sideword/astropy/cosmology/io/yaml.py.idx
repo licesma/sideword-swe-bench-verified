@@ -1,0 +1,25 @@
+sideword/1  astropy/cosmology/io/yaml.py  24 records  ~1320 tok
+<module>                                                  lead    1L
+<module>                                                  doc     7L
+__all__                                                   trail   1L
+yaml_representer                                          lead    5L
+yaml_representer                                          doc     12L
+yaml_representer.representer                              doc     12L
+yaml_representer.representer#assign:map                   lead    1L
+yaml_representer.representer#call:map.pop                 lead    1L
+yaml_representer.representer#assign:map["meta"]           lead    1L
+yaml_constructor                                          doc     12L
+yaml_constructor.constructor                              doc     12L
+yaml_constructor.constructor#assign:map                   lead    1L
+yaml_constructor.constructor#assign:map["meta"]           lead    1L
+yaml_constructor.constructor#assign:cosmology             lead    1L
+yaml_constructor.constructor#return                       lead    1L
+register_cosmology_yaml                                   doc     6L
+register_cosmology_yaml#assign:tag                        trail   1L
+from_yaml                                                 lead    2L
+from_yaml                                                 doc     20L
+from_yaml#if:isinstance(cosmology, str)                   lead    2L
+to_yaml                                                   doc     14L
+<module>#for:cosmo_cls in _COSMOLOGY_CLASSES.values()     lead~1  16L
+<module>#for:cosmo_cls in _COSMOLOGY_CLASSES.values()     lead~2  2L
+<module>#call:convert_registry.register_writer/arg:"yaml" post    1L

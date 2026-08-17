@@ -1,0 +1,19 @@
+sideword/1  astropy/coordinates/builtin_frames/itrs_observed_transforms.py  18 records  ~440 tok
+CELMIN                                                    lead  1L
+NORTH_POLE                                                lead  1L
+itrs_to_altaz_mat#assign:minus_x                          lead  2L
+itrs_to_hadec_mat#assign:minus_y                          lead  2L
+altaz_to_hadec_mat#assign:z180                            lead  1L
+add_refraction#assign:refa, refb                          lead  1L
+add_refraction#assign:norm, uv                            lead  1L
+add_refraction#assign:sel                                 lead  1L
+add_refraction#assign:tan_z                               lead  1L
+add_refraction#assign:cosdel                              lead  1L
+add_refraction#assign:norm2, uv                           lead  1L
+remove_refraction#assign:refa, refb                       lead  1L
+remove_refraction#assign:norm, uv                         lead  1L
+remove_refraction#assign:sel                              lead  1L
+remove_refraction#assign:tan_z                            lead  1L
+remove_refraction#assign:az, el                           lead  1L
+itrs_to_observed#if:np.any(itrs_coo.location != observed_frame.location) or np.any( itrs_coo.obstime != observed_frame.obstime )/assign:itrs_coo lead  1L
+observed_to_itrs#return                                   lead  2L

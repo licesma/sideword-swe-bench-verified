@@ -1,0 +1,33 @@
+sideword/1  astropy/io/fits/_tiled_compression/tiled_compression.py  32 records  ~1950 tok
+<module>                                                  doc   5L
+_decompress_tile                                          doc   12L
+_compress_tile                                            doc   12L
+_header_to_settings                                       doc   3L
+_update_tile_settings                                     doc   3L
+_update_tile_settings#if:compression_type in ("PLIO_1", "RICE_1", "RICE_ONE")/assign:settings["tilesize"] lead  2L
+_update_tile_settings#if:compression_type in ("PLIO_1", "RICE_1", "RICE_ONE")/elif:compression_type == "HCOMPRESS_1"/assign:shape_2d lead  3L
+_finalize_array                                           doc   7L
+_finalize_array#if:algorithm.startswith("GZIP") or algorithm == "NOCOMPRESS"/assign:tile_bytesize lead  2L
+_finalize_array#if:algorithm.startswith("GZIP") or algorithm == "NOCOMPRESS"/if:tile_bytesize == tile_size * 2/else/assign:dtype lead  1L
+_finalize_array#if:algorithm.startswith("GZIP") or algorithm == "NOCOMPRESS"/else/if:algorithm in ("RICE_1", "RICE_ONE", "PLIO_1") and tile_size < len( tile_buffer ) lead  2L
+_finalize_array#if:algorithm.startswith("GZIP") or algorithm == "NOCOMPRESS"/else/if:tile_buffer.data.format == "b"/assign:tile_data lead  1L
+_check_compressed_header#param:header                     post  2L
+_check_compressed_header#for:kw in ["ZNAXIS", "ZVAL1", "ZVAL2", "ZBLANK", "BLANK"] lead  1L
+_check_compressed_header#for:kw in ["ZSCALE", "ZZERO", "TZERO1", "TSCAL1"] lead  1L
+_check_compressed_header#for:kw in ["TFIELDS", "PCOUNT"] + [ f"NAXIS{idx + 1}" for idx in range(header["NAXIS"]) ] lead  1L
+_check_compressed_header#expr:header["ZNAXIS"]            lead  1L
+_get_compression_setting#param:header                     post  4L
+decompress_hdu_section                                    doc   13L
+decompress_hdu_section#assign:compressed_data_column      lead  3L
+decompress_hdu_section#if:tuple(buffer_shape) == tuple(data_shape) lead  1L
+decompress_hdu_section#for:row_index, tile_slices in _iter_array_tiles( data_shape, tile_shape, first_tile_index, last_tile_index )/assign:actual_tile_shape lead  2L
+decompress_hdu_section#for:row_index, tile_slices in _iter_array_tiles( data_shape, tile_shape, first_tile_index, last_tile_index )/if:compressed_data_column[row_index][0] == 0/assign:cdata lead  4L
+decompress_hdu_section#for:row_index, tile_slices in _iter_array_tiles( data_shape, tile_shape, first_tile_index, last_tile_index )/if:compressed_data_column[row_index][0] == 0/else/if:compression_type == "GZIP_2"/assign:tile_data lead  3L
+compress_hdu                                              doc   18L
+compress_hdu#assign:tile_shape                            lead  4L
+compress_hdu#for:irow, tile_slices in _iter_array_tiles(data_shape, tile_shape)/if:data.dtype.kind == "f" and quantize/assign:nan_mask lead  4L
+compress_hdu#for:irow, tile_slices in _iter_array_tiles(data_shape, tile_shape)/if:data.dtype.kind == "f" and quantize/if:any_nan/assign:data lead  1L
+compress_hdu#for:irow, tile_slices in _iter_array_tiles(data_shape, tile_shape)/if:data.dtype.kind == "f" and quantize/try/except:QuantizationFailedException/if:any_nan/assign:data[nan_mask] lead  1L
+compress_hdu#for:irow, tile_slices in _iter_array_tiles(data_shape, tile_shape)/if:data.dtype.kind == "f" and quantize/try/else/if:any_nan/assign:data[nan_mask] lead  5L
+compress_hdu#if:compression_type == "PLIO_1"~1            lead  2L
+compress_hdu#if:compression_type == "PLIO_1"~2            lead  1L

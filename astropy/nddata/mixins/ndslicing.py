@@ -1,5 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-# This module implements the Slicing mixin to the NDData class.
 
 
 from astropy import log
@@ -56,43 +54,18 @@ class NDSlicingMixin:
     """
 
     def __getitem__(self, item):
-        # Abort slicing if the data is a single scalar.
         if self.data.shape == ():
             raise TypeError("scalars cannot be sliced.")
 
-        # Let the other methods handle slicing.
         kwargs = self._slice(item)
         return self.__class__(**kwargs)
 
     def _slice(self, item):
-        """Collects the sliced attributes and passes them back as `dict`.
-
-        It passes uncertainty, mask and wcs to their appropriate ``_slice_*``
-        method, while ``meta`` and ``unit`` are simply taken from the original.
-        The data is assumed to be sliceable and is sliced directly.
-
-        When possible the return should *not* be a copy of the data but a
-        reference.
-
-        Parameters
-        ----------
-        item : slice
-            The slice passed to ``__getitem__``.
-
-        Returns
-        -------
-        dict :
-            Containing all the attributes after slicing - ready to
-            use them to create ``self.__class__.__init__(**kwargs)`` in
-            ``__getitem__``.
-        """
         kwargs = {}
         kwargs["data"] = self.data[item]
-        # Try to slice some attributes
         kwargs["uncertainty"] = self._slice_uncertainty(item)
         kwargs["mask"] = self._slice_mask(item)
         kwargs["wcs"] = self._slice_wcs(item)
-        # Attributes which are copied and not intended to be sliced
         kwargs["unit"] = self.unit
         kwargs["meta"] = self.meta
         return kwargs
@@ -103,8 +76,6 @@ class NDSlicingMixin:
         try:
             return self.uncertainty[item]
         except TypeError:
-            # Catching TypeError in case the object has no __getitem__ method.
-            # But let IndexError raise.
             log.info("uncertainty cannot be sliced.")
         return self.uncertainty
 
@@ -127,7 +98,6 @@ class NDSlicingMixin:
         except Exception as err:
             self._handle_wcs_slicing_error(err, item)
 
-    # Implement this in a method to allow subclasses to customise the error.
     def _handle_wcs_slicing_error(self, err, item):
         raise ValueError(
             f"Slicing the WCS object with the slice '{item}' "

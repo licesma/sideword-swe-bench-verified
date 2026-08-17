@@ -1,0 +1,18 @@
+sideword/1  astropy/table/info.py  17 records  ~980 tok
+<module>                                                  doc     3L
+<module>#import:sys                                       lead    1L
+table_info#if:"class" in info.colnames                    lead    2L
+table_info#if:"class" in info.colnames/assign:uniq_types  lead    2L
+table_info#if:"length" in info.colnames and np.all(info["length"] == len(tbl)) lead    1L
+serialize_method_as                                       doc     28L
+serialize_method_as.get_override_sm                       doc     5L
+serialize_method_as.get_override_sm#if:isinstance(serialize_method, str) lead    1L
+serialize_method_as.get_override_sm#if:col.info.name in serialize_method lead    1L
+serialize_method_as.get_override_sm#for:key in serialize_method lead    1L
+serialize_method_as#assign:original_sms                   lead~1  3L
+serialize_method_as#assign:original_sms                   lead~2  2L
+serialize_method_as#if:serialize_method/for:col in tbl.itercols() lead    2L
+serialize_method_as#if:serialize_method/for:col in tbl.itercols()/if:hasattr(col.info, "serialize_method")/if:override_sm/assign:original_sms[col.info.name] lead    3L
+serialize_method_as#if:serialize_method/for:col in tbl.itercols()/if:hasattr(col.info, "serialize_method")/if:override_sm/assign:col.info.serialize_method lead    5L
+serialize_method_as#try                                   lead    1L
+serialize_method_as#try/finally/if:serialize_method       lead    2L

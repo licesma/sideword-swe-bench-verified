@@ -1,0 +1,5 @@
+sideword/1  astropy/io/misc/asdf/tags/transform/physical_models.py  4 records  ~130 tok
+<module>#import:numpy.testing                             lead  1L
+BlackBody.assert_equal#call:TransformType.assert_equal    lead  1L
+Drude1DType.assert_equal#call:TransformType.assert_equal  lead  1L
+Plummer1DType.assert_equal#call:TransformType.assert_equal lead  1L

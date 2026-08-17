@@ -1,0 +1,141 @@
+sideword/1  astropy/io/fits/header.py  140 records  ~9300 tok
+<module>                                                  lead   1L
+BLOCK_SIZE                                                trail  1L
+HEADER_END_RE                                             lead   6L
+VALID_HEADER_CHARS                                        lead   2L
+Header.__init__                                           doc    20L
+Header.__contains__#if:keyword in self._keyword_indices or keyword in self._rvkc_indices/return lead   4L
+Header.__getitem__#if:isinstance(key, slice)/elif:isinstance(key, str)/if:key.upper() in _commentary_keywords/return lead   1L
+Header.__getitem__#if:card.field_specifier is not None and keyword == card.rawkeyword/return lead   2L
+Header.__setitem__#if:card/else/call:self._update         lead   2L
+Header.__delitem__#if:isinstance(key, slice) or self._haswildcard(key)/if:isinstance(key, slice) lead   6L
+Header.__delitem__#if:isinstance(key, slice) or self._haswildcard(key)/if:isinstance(key, slice)/if:key.step and key.step < 0 lead   2L
+Header.__delitem__#if:isinstance(key, slice) or self._haswildcard(key)/elif:isinstance(key, str)/assign:key lead   1L
+Header.__delitem__#if:isinstance(key, slice) or self._haswildcard(key)/elif:isinstance(key, str)/if:key not in indices/raise:KeyError lead   3L
+Header.__delitem__#if:isinstance(key, slice) or self._haswildcard(key)/elif:isinstance(key, str)/for:idx in reversed(indices[key])/del:self[idx] lead   1L
+Header.__delitem__#if:card.field_specifier is not None    lead   1L
+Header.__delitem__#call:self._updateindices               lead   1L
+Header.__eq__                                             doc    4L
+Header.cards                                              doc    4L
+Header._modified~1                                        doc    5L
+Header._modified~1#if:modified_cards/assign:self.__dict__["_modified"] lead   2L
+Header.fromstring#assign:require_full_cardlength          lead   5L
+Header.fromstring#if:isinstance(data, bytes)/assign:CONTINUE lead   5L
+Header.fromstring#assign:idx                              lead   1L
+Header.fromstring#if:image                                lead   1L
+Header.fromfile                                           doc    31L
+Header.fromfile#if:isinstance(fileobj, path_like)/assign:fileobj lead   7L
+Header._from_blocks                                       doc    14L
+Header._from_blocks#try                                   lead   1L
+Header._from_blocks#if:not is_binary/assign:block         lead   3L
+Header._from_blocks#while:True                            lead   1L
+Header._from_blocks#while:True/assign:end_found, block    lead   1L
+Header._from_blocks#if:not end_found and is_eof and endcard/raise:OSError lead   2L
+Header._find_end_card                                     doc    7L
+Header._find_end_card#for:mo in HEADER_END_RE.finditer(block)/if:mo.start() % card_len != 0 lead   2L
+Header._find_end_card#for:mo in HEADER_END_RE.finditer(block)/if:mo.group("invalid") lead   2L
+Header._find_end_card#for:mo in HEADER_END_RE.finditer(block)/if:mo.group("invalid")/if:trailing/call:warnings.warn lead   1L
+Header._find_end_card#for:mo in HEADER_END_RE.finditer(block)/if:mo.group("invalid")/if:trailing/else/call:warnings.warn lead   1L
+Header._find_end_card#for:mo in HEADER_END_RE.finditer(block)/if:mo.group("invalid")/assign:block lead   2L
+Header.tostring                                           doc    27L
+Header.tostring#for:card in self._cards/while:s           lead   2L
+Header.tofile                                             doc    31L
+Header.clear                                              doc    3L
+Header.copy                                               doc    19L
+Header.fromkeys                                           doc    21L
+Header.get                                                doc    19L
+Header.set#if:len(keyword) <= KEYWORD_LENGTH and Card._keywd_FSC_RE.match(keyword) and keyword not in self._keyword_indices lead   6L
+Header.items                                              doc    1L
+Header.keys                                               doc    4L
+Header.values                                             doc    1L
+Header.pop                                                doc    4L
+Header.popitem                                            doc    1L
+Header.setdefault                                         doc    1L
+Header.append                                             doc    33L
+Header.append#if:not end and card.is_blank/assign:end     lead   1L
+Header.append#if:not end/if:not bottom and card.keyword in _commentary_keywords lead   3L
+Header.append#if:not end/if:useblanks and self._countblanks() lead   1L
+Header.append#if:not end/if:useblanks and self._countblanks()/call:self._useblanks lead   5L
+Header.extend                                             doc    43L
+Header.extend#assign:extend_cards                         lead   4L
+Header.extend#for:idx, card in enumerate(temp.cards)/if:keyword not in _commentary_keywords/if:unique and not update and keyword in self/elif:update/if:idx == 0 and update_first/if:(keyword == "SIMPLE" and first == "XTENSION") or ( keyword == "XTENSION" and first == "SIMPLE" ) lead   3L
+Header.count                                              doc    10L
+Header.count#if:keyword not in self._keyword_indices      lead   2L
+Header.index                                              doc    17L
+Header.insert                                             doc    25L
+Header.insert#if:not isinstance(key, numbers.Integral)/assign:idx lead   4L
+Header.insert#if:idx >= len(self._cards)/call:self.append lead   3L
+Header.insert#if:idx < 0                                  lead   2L
+Header.insert#call:self._updateindices                    lead   1L
+Header.insert#if:count > 1/if:keyword not in _commentary_keywords lead   1L
+Header.insert#if:card.field_specifier is not None/assign:rvkc_indices lead   1L
+Header.remove                                             doc    18L
+Header.rename_keyword                                     doc    16L
+Header.add_history                                        doc    14L
+Header.add_comment                                        doc    14L
+Header.add_blank                                          doc    14L
+Header.strip                                              doc    6L
+Header.strip#param:self                                   post   7L
+Header.data_size                                          doc    3L
+Header.data_size_padded                                   doc    4L
+Header._update                                            doc    8L
+Header._update#assign:keyword                             lead   1L
+Header._update#if:keyword not in _commentary_keywords and keyword in self._keyword_indices/assign:idx lead   1L
+Header._update#if:keyword not in _commentary_keywords and keyword in self._keyword_indices/if:comment is not None/assign:existing_card.comment lead   1L
+Header._update#if:keyword not in _commentary_keywords and keyword in self._keyword_indices/elif:keyword in _commentary_keywords/if:keyword in self._keyword_indices/assign:idx lead   1L
+Header._update#if:keyword not in _commentary_keywords and keyword in self._keyword_indices/else/call:self.append lead   1L
+Header._cardindex                                         doc    1L
+Header._cardindex#if:isinstance(key, str)                 lead   3L
+Header._cardindex#if:isinstance(key, str)/elif:isinstance(key, numbers.Integral)/if:key < 0 lead   1L
+Header._cardindex#assign:indices                          lead   2L
+Header._cardindex#if:keyword and not indices/if:len(keyword) > KEYWORD_LENGTH or "." in keyword/else/assign:indices lead   1L
+Header._keyword_from_index                                doc    9L
+Header._relativeinsert                                    doc    7L
+Header._relativeinsert#if:replace/assign:old_idx          lead   4L
+Header._relativeinsert#if:replace/if:insertion_idx >= len(self._cards) and old_idx == len(self._cards) - 1/return lead   2L
+Header._relativeinsert#assign:idx                         lead   2L
+Header._updateindices                                     doc    4L
+Header._updateindices#if:idx > len(self._cards)/return    lead   1L
+Header._countblanks                                       doc    1L
+Header._haswildcard                                       doc    1L
+Header._wildcardmatch                                     doc    8L
+Header._set_slice                                         doc    3L
+Header._splitcommentary                                   doc    6L
+Header._splitcommentary#assign:maxlen                     lead   3L
+Header._splitcommentary#if:len(valuestr) <= maxlen/assign:cards lead   1L
+Header._splitcommentary#if:len(valuestr) <= maxlen/else/assign:idx lead   2L
+Header._add_commentary                                    doc    7L
+_DelayedHeader                                            doc    4L
+_BasicHeaderCards                                         doc    8L
+_BasicHeaderCards.__getitem__#assign:key                  lead   2L
+_BasicHeaderCards.__getitem__#try                         lead   2L
+_BasicHeader                                              doc    11L
+_BasicHeader._raw_cards                                   lead   1L
+_BasicHeader._cards                                       lead   1L
+_BasicHeader.cards                                        lead   2L
+_BasicHeader.__getitem__#try/except:KeyError/assign:cardstr lead   1L
+_BasicHeader.data_size                                    doc    3L
+_BasicHeader.data_size_padded                             doc    4L
+_BasicHeader.fromfile                                     doc    3L
+_CardAccessor                                             doc    9L
+_CardAccessor.__init__                                    lead   1L
+_CardAccessor.__eq__#if:not isiterable(other) or isinstance(other, str) lead   2L
+_CardAccessor._setslice                                   doc    4L
+_HeaderComments                                           doc    9L
+_HeaderComments.__repr__                                  doc    1L
+_HeaderComments.__getitem__                               doc    4L
+_HeaderComments.__getitem__#if:isinstance(item, _HeaderComments)/return lead   1L
+_HeaderComments.__setitem__                               doc    5L
+_HeaderComments.__setitem__#assign:idx                    lead   2L
+_HeaderCommentaryCards                                    doc    4L
+_HeaderCommentaryCards.__len__                            lead   2L
+_HeaderCommentaryCards.__setitem__                        doc    5L
+_HeaderCommentaryCards.__setitem__#assign:self._header[(self._keyword, item)] lead   2L
+_block_size                                               doc    4L
+_pad_length                                               doc    1L
+_check_padding#if:header_str and header_str[-1] == "\0"   lead   1L
+_check_padding#if:header_str and header_str[-1] == "\0"/if:is_eof and header_str.strip("\0") == ""/call:warnings.warn lead   1L
+_check_padding#if:header_str and header_str[-1] == "\0"/if:is_eof and header_str.strip("\0") == ""/else/call:warnings.warn lead   3L
+_check_padding#if:check_block_size and (len(header_str) % block_size) != 0/assign:actual_len lead   2L
+_check_padding#if:check_block_size and (len(header_str) % block_size) != 0/raise:ValueError lead   1L
+_hdr_data_size                                            doc    1L

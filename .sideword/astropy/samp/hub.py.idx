@@ -1,0 +1,61 @@
+sideword/1  astropy/samp/hub.py  60 records  ~2880 tok
+<module>                                                  lead   1L
+SAMPHubServer                                             doc    63L
+SAMPHubServer._id                                         lead   1L
+SAMPHubServer._is_running                                 lead   1L
+SAMPHubServer._web_profile                                lead   1L
+SAMPHubServer._thread_lock                                lead   1L
+SAMPHubServer._last_activity_time                         lead   1L
+SAMPHubServer._hub_msg_id_counter                         lead   1L
+SAMPHubServer._hub_secret_code_customized                 lead   1L
+SAMPHubServer._hub_public_id                              lead   1L
+SAMPHubServer._private_keys                               lead   2L
+SAMPHubServer._metadata                                   lead   2L
+SAMPHubServer._mtype2ids                                  lead   2L
+SAMPHubServer._id2mtypes                                  lead   2L
+SAMPHubServer._xmlrpc_endpoints                           lead   2L
+SAMPHubServer._sync_msg_ids_heap                          lead   1L
+SAMPHubServer._client_id_counter                          lead   1L
+SAMPHubServer.id                                          doc    3L
+SAMPHubServer._register_standard_api#call:server.register_function~1 lead   1L
+SAMPHubServer._register_standard_api#call:server.register_function~3 lead   1L
+SAMPHubServer._register_web_profile_api#call:server.register_function~1 lead   1L
+SAMPHubServer._register_web_profile_api#call:server.register_function~15 lead   1L
+SAMPHubServer._start_web_profile_server#if:self._web_profile_dialog is not None/assign:self._web_profile_dialog.queue_request lead   1L
+SAMPHubServer._start_web_profile_server#try/except:OSError/assign:self._web_profile_requests_queue lead   1L
+SAMPHubServer._launch_thread#assign:remove                lead   1L
+SAMPHubServer._launch_thread#assign:t                     lead   1L
+SAMPHubServer._launch_thread#call:self._launched_threads.append lead   1L
+SAMPHubServer._timeout_test_hub#while:self._is_running/call:time.sleep/arg:0.05 trail  1L
+SAMPHubServer._timeout_test_client#while:self._is_running/call:time.sleep/arg:0.05 trail  1L
+SAMPHubServer.start                                       doc    14L
+SAMPHubServer.params                                      doc    3L
+SAMPHubServer.params#assign:params["samp.secret"]         lead   1L
+SAMPHubServer.params#assign:params["hub.id"]              lead   1L
+SAMPHubServer.stop                                        doc    3L
+SAMPHubServer.stop#call:self._join_all_threads            lead   2L
+SAMPHubServer._join_all_threads#assign:current_thread     lead   3L
+SAMPHubServer.is_running                                  doc    7L
+SAMPHubServer._serve_forever#while:self._is_running/if:self._web_profile/if:self._web_profile_dialog is None lead   2L
+SAMPHubServer._serve_forever#while:self._is_running/if:self._web_profile/try lead   2L
+SAMPHubServer._notify_register#for:mtype in msubs/if:mtype in self._mtype2ids/for:key in self._mtype2ids[mtype]/call:self._notify lead   1L
+SAMPHubServer._notify_metadata#for:mtype in msubs/if:mtype in self._mtype2ids/for:key in self._mtype2ids[mtype]/call:self._notify lead   1L
+SAMPHubServer._set_xmlrpc_callback#if:private_key in self._private_keys/call:log.debug lead   1L
+SAMPHubServer._register#if:secret == self._hub_secret/else/raise:SAMPProxyError lead   1L
+SAMPHubServer._declare_subscriptions#if:private_key in self._private_keys/if:private_key in self._id2mtypes lead   1L
+SAMPHubServer._declare_subscriptions#if:private_key in self._private_keys/if:private_key in self._id2mtypes/for:mtype in prev_mtypes/try/except:ValueError trail  1L
+SAMPHubServer._declare_subscriptions#if:private_key in self._private_keys/assign:original_mtypes lead   1L
+SAMPHubServer._reply                                      doc    4L
+SAMPHubServer._retry_method                               doc    14L
+SAMPHubServer._retry_method#for:attempt in range(conf.n_retries)/try/if:self._web_profile and recipient_private_key in self._web_profile_callbacks/assign:callback lead   1L
+SAMPHubServer._retry_method#for:attempt in range(conf.n_retries)/try/if:self._web_profile and recipient_private_key in self._web_profile_callbacks/else/assign:hub lead   1L
+SAMPHubServer._retry_method#assign:error_message          lead   1L
+SAMPHubServer._web_profile_register#if:isinstance(identity_info, dict)/if:"samp.name" not in identity_info lead   1L
+SAMPHubServer._web_profile_register#call:self._web_profile_requests_semaphore.put lead   1L
+SAMPHubServer._web_profile_register#call:self._web_profile_requests_queue.put lead   1L
+SAMPHubServer._web_profile_register#assign:response       lead   1L
+SAMPHubServer._web_profile_register#call:self._web_profile_requests_semaphore.get lead   1L
+WebProfileDialog                                          doc    25L
+WebProfileDialog.handle_queue#try/except:queue.Empty      trail  1L
+WebProfileDialog.handle_queue#try/except:AttributeError   trail  1L
+WebProfileDialog.handle_queue#try/else/if:isinstance(request[0], str) trail  1L

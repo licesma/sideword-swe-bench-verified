@@ -1,0 +1,7 @@
+sideword/1  astropy/io/misc/asdf/types.py  6 records  ~300 tok
+<module>#import:warnings                                  lead  1L
+_TYPE_BASE_CLASS_NAMES                                    lead  2L
+AstropyTypeMeta                                           doc   4L
+AstropyTypeMeta.__new__#if:cls.__name__ not in _TYPE_BASE_CLASS_NAMES lead  2L
+AstropyType                                               doc   7L
+AstropyAsdfType                                           doc   7L

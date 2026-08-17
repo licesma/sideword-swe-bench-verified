@@ -1,0 +1,14 @@
+sideword/1  astropy/coordinates/errors.py  13 records  ~460 tok
+<module>              lead  1L
+<module>              doc   2L
+RangeError            doc   3L
+BoundsError           doc   3L
+IllegalHourError      doc   14L
+IllegalHourWarning    doc   7L
+IllegalMinuteError    doc   15L
+IllegalMinuteWarning  doc   7L
+IllegalSecondError    doc   14L
+IllegalSecondWarning  doc   7L
+UnitsError            lead  1L
+UnitsError            doc   3L
+ConvertError          doc   3L

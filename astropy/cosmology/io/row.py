@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import copy
 from collections import defaultdict
@@ -59,24 +58,18 @@ def from_row(row, *, move_to_meta=False, cosmology=None):
         FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
                       Tcmb0=2.7255 K, Neff=3.046, m_nu=[0. 0. 0.06] eV, Ob0=0.04897)
     """
-    # special values
-    name = row["name"] if "name" in row.columns else None  # get name from column
+    name = row["name"] if "name" in row.columns else None
 
     meta = defaultdict(dict, copy.deepcopy(row.meta))
-    # Now need to add the Columnar metadata. This is only available on the
-    # parent table. If Row is ever separated from Table, this should be moved
-    # to ``to_table``.
     for col in row._table.itercols():
-        if col.info.meta:  # Only add metadata if not empty
+        if col.info.meta:
             meta[col.name].update(col.info.meta)
 
-    # turn row into mapping, filling cosmo if not in a column
     mapping = dict(row)
     mapping["name"] = name
     mapping.setdefault("cosmology", meta.pop("cosmology", None))
     mapping["meta"] = dict(meta)
 
-    # build cosmology from map
     return from_mapping(mapping, move_to_meta=move_to_meta, cosmology=cosmology)
 
 
@@ -124,24 +117,16 @@ def to_row(cosmology, *args, cosmology_in_meta=False, table_cls=QTable):
     from .table import to_table
 
     table = to_table(cosmology, cls=table_cls, cosmology_in_meta=cosmology_in_meta)
-    return table[0]  # extract row from table
+    return table[0]
 
 
 def row_identify(origin, format, *args, **kwargs):
-    """Identify if object uses the `~astropy.table.Row` format.
-
-    Returns
-    -------
-    bool
-    """
     itis = False
     if origin == "read":
         itis = isinstance(args[1], Row) and (format in (None, "astropy.row"))
     return itis
 
 
-# ===================================================================
-# Register
 
 convert_registry.register_reader("astropy.row", Cosmology, from_row)
 convert_registry.register_writer("astropy.row", Cosmology, to_row)

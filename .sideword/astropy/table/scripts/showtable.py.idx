@@ -1,0 +1,11 @@
+sideword/1  astropy/table/scripts/showtable.py  10 records  ~420 tok
+<module>                      lead  1L
+<module>                      doc   42L
+showtable                     doc   9L
+showtable#assign:read_kwargs  lead  2L
+main                          doc   1L
+main#assign:pprint_args       lead  1L
+main#assign:ascii_args        lead  1L
+main#assign:fits_args         lead  1L
+main#assign:hdf5_args         lead  1L
+main#assign:votable_args      lead  1L

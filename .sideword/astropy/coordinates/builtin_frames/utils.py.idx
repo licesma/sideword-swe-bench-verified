@@ -1,0 +1,51 @@
+sideword/1  astropy/coordinates/builtin_frames/utils.py  50 records  ~2570 tok
+<module>                                                  lead  1L
+<module>                                                  doc   4L
+EQUINOX_J2000                                             lead  4L
+DEFAULT_OBSTIME                                           lead  2L
+EARTH_CENTER                                              lead  2L
+_DEFAULT_PM                                               lead  1L
+get_polar_motion                                          doc   3L
+get_polar_motion#assign:iers_table                        lead  1L
+_warn_iers                                                doc   7L
+get_dut1utc                                               doc   5L
+get_jd12                                                  doc   15L
+norm                                                      doc   3L
+pav2pv                                                    doc   3L
+get_cip                                                   doc   19L
+get_cip#assign:rpnb                                       lead  1L
+get_cip#assign:x, y                                       lead  1L
+get_cip#assign:s                                          lead  1L
+aticq                                                     doc   36L
+aticq#assign:srepr_distance                               lead  1L
+aticq#assign:pos                                          lead  1L
+aticq#assign:ppr                                          lead  1L
+aticq#assign:d~1                                          lead  1L
+aticq#assign:d~2                                          lead  1L
+aticq#for:j in range(5)/if:ignore_distance/assign:q       lead  1L
+aticq#for:j in range(5)/if:ignore_distance/else/assign:eh lead  3L
+aticq#for:j in range(5)/if:ignore_distance/else/assign:q~1 lead  1L
+aticq#for:j in range(5)/if:ignore_distance/else/assign:q~2 lead  3L
+aticq#assign:rc, dc                                       lead  1L
+atciqz                                                    doc   36L
+atciqz#assign:srepr_distance                              lead  1L
+atciqz#assign:pco                                         lead  1L
+atciqz#if:ignore_distance                                 lead  1L
+atciqz#if:ignore_distance/assign:q                        lead  1L
+atciqz#if:ignore_distance/else/assign:eh                  lead  3L
+atciqz#if:ignore_distance/else/assign:q~1                 lead  1L
+atciqz#if:ignore_distance/else/assign:q~2                 lead  3L
+atciqz#assign:pnat                                        lead  1L
+atciqz#assign:ppr                                         lead  1L
+atciqz#assign:pi                                          lead  2L
+atciqz#assign:ri, di                                      lead  1L
+prepare_earth_position_vel                                doc   15L
+prepare_earth_position_vel#import:astropy.coordinates.solar_system lead  1L
+prepare_earth_position_vel#assign:ephemeris               lead  1L
+prepare_earth_position_vel#if:ephemeris == "builtin"      lead  5L
+prepare_earth_position_vel#if:ephemeris == "builtin"/else lead  1L
+prepare_earth_position_vel#if:ephemeris == "builtin"/else/assign:sun lead  1L
+prepare_earth_position_vel#if:ephemeris == "builtin"/else/assign:earth_pv lead  2L
+get_offset_sun_from_barycenter                            doc   17L
+get_offset_sun_from_barycenter#if:include_velocity/import:astropy.coordinates.solar_system lead  1L
+get_offset_sun_from_barycenter#if:include_velocity/else/import:astropy.coordinates.solar_system lead  1L

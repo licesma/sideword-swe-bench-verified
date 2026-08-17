@@ -1,0 +1,16 @@
+sideword/1  astropy/coordinates/builtin_frames/icrs_observed_transforms.py  15 records  ~480 tok
+<module>#import:erfa                                      lead  1L
+<module>                                                  doc   3L
+icrs_to_observed#assign:is_unitspherical                  lead  1L
+icrs_to_observed#assign:astrom                            lead  1L
+icrs_to_observed#if:is_unitspherical~1                    lead  1L
+icrs_to_observed#assign:cirs_ra, cirs_dec                 lead  1L
+icrs_to_observed#if:isinstance(observed_frame, AltAz)     lead  1L
+observed_to_icrs#assign:is_unitspherical                  lead  1L
+observed_to_icrs#if:isinstance(observed_coo, AltAz)/assign:coord_type lead  1L
+observed_to_icrs#assign:astrom                            lead  1L
+observed_to_icrs#assign:cirs_ra, cirs_dec                 lead  1L
+observed_to_icrs#assign:bcrs_ra, bcrs_dec                 lead  1L
+observed_to_icrs#if:is_unitspherical~2                    lead  1L
+<module>#call:frame_transform_graph._add_merged_transform~1 lead  1L
+<module>#call:frame_transform_graph._add_merged_transform~2/arg:HADec~1 post  6L

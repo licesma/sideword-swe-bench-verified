@@ -1,0 +1,179 @@
+sideword/1  astropy/io/votable/tree.py  178 records  ~8640 tok
+<module>                                                  lead    2L
+<module>#import:base64                                    lead    1L
+<module>#import:numpy~1                                   lead    1L
+<module>#import:astropy                                   lead    1L
+DEFAULT_CHUNK_SIZE                                        lead    2L
+_resize                                                   lead    2L
+_resize                                                   doc     5L
+_lookup_by_attr_factory                                   doc     29L
+_lookup_by_attr_factory.lookup_by_attr                    doc     7L
+_lookup_by_id_or_name_factory                             doc     4L
+_lookup_by_id_or_name_factory.lookup_by_id_or_name        doc     7L
+_get_default_unit_format                                  doc     3L
+_get_default_unit_format#if:config["version_1_4_or_later"] lead    2L
+_get_unit_format                                          doc     3L
+check_astroyear                                           lead    2L
+check_astroyear                                           doc     17L
+check_string                                              doc     16L
+check_ucd                                                 doc     14L
+check_ucd#if:config.get("version_1_1_or_later")/try/except:ValueError/if:config.get("verify", "ignore") == "exception" lead    1L
+_IDProperty                                               lead    2L
+_IDProperty.ID~1                                          doc     4L
+_NameProperty.name~1                                      doc     1L
+_XtypeProperty.xtype~1                                    doc     1L
+_UtypeProperty.utype~1                                    doc     1L
+_UcdProperty.ucd~1                                        doc     1L
+_DescriptionProperty.description~1                        doc     4L
+Element                                                   lead    2L
+Element                                                   doc     4L
+Element.parse                                             doc     19L
+Element.to_xml                                            doc     10L
+SimpleElement                                             doc     4L
+SimpleElementWithContent                                  doc     4L
+SimpleElementWithContent.content~1                        doc     1L
+Link                                                      doc     6L
+Link.content_role~1                                       doc     6L
+Link.content_type~1                                       doc     1L
+Link.href~1                                               doc     4L
+Info                                                      doc     6L
+Info.name~1                                               doc     1L
+Info.value~1                                              doc     4L
+Info.content~1                                            doc     1L
+Info.ref~1                                                doc     4L
+Info._ref                                                 lead    15L
+Info.unit~1                                               doc     1L
+Info.unit~2#assign:default_format                         lead    2L
+Values                                                    doc     6L
+Values.null~1                                             doc     4L
+Values.type~1                                             doc     10L
+Values.ref~1                                              doc     4L
+Values.min~1                                              doc     3L
+Values.min_inclusive~1                                    doc     1L
+Values.max~1                                              doc     3L
+Values.max_inclusive~1                                    doc     1L
+Values.options                                            doc     5L
+Values.is_defaults                                        doc     4L
+Values.is_defaults#return                                 lead    2L
+Values.to_table_column#assign:meta                        lead    1L
+Field                                                     doc     11L
+Field.__init__#if:config.get("verify", "ignore") != "exception" and name == "cprojection" and ID == "cprojection" and ucd == "VOX:WCS_CoordProjection" and datatype == "double" lead    7L
+Field.__init__#if:config.get("verify", "ignore") != "exception" and name == "cprojection" and ID == "cprojection" and ucd == "VOX:WCS_CoordProjection" and datatype == "double" post    1L
+Field.__init__#assign:datatype_mapping/key:unsignedInt    lead    1L
+Field.uniqify_names                                       doc     4L
+Field.datatype~1                                          doc     12L
+Field.precision~1                                         doc     8L
+Field.width~1                                             doc     8L
+Field.ref~1#decorator:property                            lead    3L
+Field.ref~1                                               doc     4L
+Field.unit~1                                              doc     1L
+Field.unit~2#assign:default_format                        lead    2L
+Field.arraysize~1                                         doc     6L
+Field.type~1                                              doc     4L
+Field.values~1                                            doc     4L
+Field.links                                               doc     6L
+Field.to_table_column                                     doc     4L
+Field.to_table_column#if:self.unit is not None/assign:column.unit lead    1L
+Field.from_table_column                                   doc     4L
+Field.from_table_column#if:column.info.unit is not None   lead    1L
+Field.from_table_column#return                            lead    1L
+Param                                                     doc     6L
+Param.value~1                                             doc     4L
+Param.to_xml#if:self._value is None                       lead    1L
+CooSys                                                    doc     6L
+CooSys.__init__#if:config.get("version_1_2_or_later") and not config.get( "version_1_3_or_later" ) lead    1L
+CooSys.ID~1                                               doc     5L
+CooSys.system~1                                           doc     7L
+CooSys.equinox~1                                          doc     5L
+CooSys.epoch~1                                            doc     4L
+TimeSys                                                   doc     6L
+TimeSys.__init__#if:not config["version_1_4_or_later"]    lead    1L
+TimeSys.ID~1                                              doc     5L
+TimeSys.timeorigin~1                                      doc     16L
+TimeSys.timescale~1                                       doc     5L
+TimeSys.refposition~1                                     doc     5L
+FieldRef                                                  doc     3L
+FieldRef.__init__                                         doc     7L
+FieldRef.ref~1                                            doc     1L
+FieldRef.get_ref                                          doc     4L
+ParamRef                                                  doc     10L
+ParamRef.ref~1                                            doc     1L
+ParamRef.get_ref                                          doc     4L
+Group                                                     doc     11L
+Group.ref~1                                               doc     4L
+Group.entries                                             doc     5L
+Group.iter_fields_and_params                              doc     4L
+Group.iter_groups                                         doc     4L
+Table                                                     doc     20L
+Table.ref~2                                               doc     4L
+Table.ref~2#call:xmlutil.check_id                         lead    4L
+Table.format~1                                            doc     13L
+Table.nrows                                               doc     4L
+Table.fields                                              doc     4L
+Table.params                                              doc     4L
+Table.groups                                              doc     6L
+Table.links                                               doc     4L
+Table.infos                                               doc     4L
+Table.is_empty                                            doc     5L
+Table.create_arrays                                       doc     7L
+Table.create_arrays#if:len(fields) == 0/else/call:Field.uniqify_names lead    1L
+Table._resize_strategy                                    doc     5L
+Table._resize_strategy#if:size == 0                       lead    2L
+Table.parse#assign:table_number                           lead    2L
+Table.parse#if:self.ref is not None/assign:self.ref       lead~1  2L
+Table.parse#if:self.ref is not None/assign:self.ref       lead~2  2L
+Table.parse#if:self.ref is not None/else/for:start, tag, data, pos in iterator/if:start/else/if:tag == "DESCRIPTION"/elif:tag == "TABLE"/call:Field.uniqify_names lead    1L
+Table.parse#if:self.ref is not None/else/for:start, tag, data, pos in iterator/if:start/else/if:tag == "DESCRIPTION"/elif:tag == "TABLE"/call:self.create_arrays lead    2L
+Table.parse#if:not columns                                lead    1L
+Table._parse_tabledata#assign:invalid                     lead    4L
+Table._parse_tabledata#assign:array~1                     lead    2L
+Table._parse_tabledata#for:start, tag, data, pos in iterator/if:tag == "TR"/assign:row lead    1L
+Table._parse_tabledata#assign:alloc_rows~2                lead    2L
+Table._parse_binary#assign:array~1                        lead    2L
+Table._parse_binary#while:True/if:numrows >= alloc_rows   lead    1L
+Table._parse_binary#while:True/try/if:mode == 2/for:i, f in enumerate(fields) lead    1L
+Table.to_table                                            doc     18L
+Table.from_table                                          doc     4L
+Table.iter_fields_and_params                              doc     4L
+Table.iter_groups                                         doc     3L
+Resource                                                  doc     6L
+Resource.type~1                                           doc     10L
+Resource.extra_attributes                                 doc     7L
+Resource.coordinate_systems                               doc     4L
+Resource.time_systems                                     doc     4L
+Resource.infos                                            doc     4L
+Resource.groups                                           doc     3L
+Resource.params                                           doc     4L
+Resource.links                                            doc     5L
+Resource.tables                                           doc     4L
+Resource.resources                                        doc     4L
+Resource.iter_tables                                      doc     4L
+Resource.iter_fields_and_params                           doc     4L
+Resource.iter_coosys                                      doc     4L
+Resource.iter_timesys                                     doc     4L
+Resource.iter_info                                        doc     4L
+VOTableFile                                               doc     9L
+VOTableFile.version~1                                     doc     3L
+VOTableFile.coordinate_systems                            doc     4L
+VOTableFile.time_systems                                  doc     4L
+VOTableFile.params                                        doc     4L
+VOTableFile.infos                                         doc     4L
+VOTableFile.resources                                     doc     4L
+VOTableFile.groups                                        doc     5L
+VOTableFile._version_namespace_map                        lead    1L
+VOTableFile._version_namespace_map#key:1.1                lead    4L
+VOTableFile._version_namespace_map#key:1.3                lead    6L
+VOTableFile._version_namespace_map#key:1.4                lead    3L
+VOTableFile.to_xml                                        doc     19L
+VOTableFile.to_xml#with:util.convert_to_writable_filelike(fd, compressed=compressed)/assign:votable_attr lead    1L
+VOTableFile.iter_tables                                   doc     4L
+VOTableFile.get_first_table                               doc     4L
+VOTableFile.get_table_by_index                            doc     3L
+VOTableFile.iter_fields_and_params                        doc     4L
+VOTableFile.iter_values                                   doc     4L
+VOTableFile.iter_groups                                   doc     4L
+VOTableFile.iter_coosys                                   doc     4L
+VOTableFile.iter_timesys                                  doc     4L
+VOTableFile.iter_info                                     doc     4L
+VOTableFile.set_all_tables_format                         doc     3L
+VOTableFile.from_table                                    doc     9L

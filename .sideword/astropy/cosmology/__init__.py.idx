@@ -1,0 +1,8 @@
+sideword/1  astropy/cosmology/__init__.py  7 records  ~200 tok
+<module>     lead    1L
+<module>     doc     8L
+__all__      lead~1  1L
+__all__      lead~2  1L
+__all__      lead~3  1L
+__getattr__  doc     8L
+__dir__      doc     1L

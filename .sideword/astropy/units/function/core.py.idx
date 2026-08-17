@@ -1,0 +1,71 @@
+sideword/1  astropy/units/function/core.py  70 records  ~4090 tok
+<module>                                                  lead    1L
+<module>                                                  doc     1L
+SUPPORTED_FUNCTIONS                                       lead    4L
+FunctionUnitBase                                          lead    2L
+FunctionUnitBase                                          doc     20L
+FunctionUnitBase._default_function_unit#decorator:property lead    2L
+FunctionUnitBase._default_function_unit                   doc     5L
+FunctionUnitBase._quantity_class#decorator:property       lead    2L
+FunctionUnitBase._quantity_class                          doc     5L
+FunctionUnitBase.from_physical                            doc     5L
+FunctionUnitBase.to_physical                              doc     5L
+FunctionUnitBase.__array_priority__                       lead~1  1L
+FunctionUnitBase.__array_priority__                       lead~2  1L
+FunctionUnitBase.__init__#if:function_unit is None/else/assign:function_unit lead    1L
+FunctionUnitBase._copy                                    doc     1L
+FunctionUnitBase.equivalencies                            doc     4L
+FunctionUnitBase.decompose                                lead    1L
+FunctionUnitBase.decompose                                doc     4L
+FunctionUnitBase.si                                       doc     1L
+FunctionUnitBase.cgs                                      doc     1L
+FunctionUnitBase._get_physical_type_id                    doc     1L
+FunctionUnitBase.physical_type                            doc     1L
+FunctionUnitBase.is_equivalent                            doc     21L
+FunctionUnitBase.to                                       doc     30L
+FunctionUnitBase.to#if:other is self.physical_unit        lead    1L
+FunctionUnitBase.to#if:self.function_unit.is_equivalent(other_function_unit)/assign:other_physical_unit lead    2L
+FunctionUnitBase.to#if:self.function_unit.is_equivalent(other_function_unit)/if:self.physical_unit != other_physical_unit/assign:value lead    1L
+FunctionUnitBase.to#if:self.function_unit.is_equivalent(other_function_unit)/return lead    1L
+FunctionUnitBase.to#if:self.function_unit.is_equivalent(other_function_unit)/else/try/return lead    1L
+FunctionUnitBase.to#if:self.function_unit.is_equivalent(other_function_unit)/else/try/except:UnitConversionError/if:self.function_unit == Unit("mag")/assign:msg lead    2L
+FunctionUnitBase.__rlshift__                              doc     1L
+FunctionUnitBase.__mul__#if:isinstance(other, (str, UnitBase, FunctionUnitBase))/if:self.physical_unit == dimensionless_unscaled/return lead    1L
+FunctionUnitBase.__mul__#if:isinstance(other, (str, UnitBase, FunctionUnitBase))/else/try lead    1L
+FunctionUnitBase.__truediv__#if:isinstance(other, (str, UnitBase, FunctionUnitBase))/if:self.physical_unit == dimensionless_unscaled/return lead    1L
+FunctionUnitBase.__truediv__#if:isinstance(other, (str, UnitBase, FunctionUnitBase))/else/try lead    1L
+FunctionUnitBase.__rtruediv__#if:isinstance(other, (str, UnitBase, FunctionUnitBase))/if:self.physical_unit == dimensionless_unscaled/return lead    1L
+FunctionUnitBase.__rtruediv__#if:isinstance(other, (str, UnitBase, FunctionUnitBase))/else/return lead    1L
+FunctionUnitBase.to_string                                doc     12L
+FunctionUnitBase.to_string#if:format.startswith("latex")/assign:self_str lead    1L
+FunctionUnitBase.to_string#if:format.startswith("latex")/else/if:len(pu_lines) == 1/else/assign:f lead    5L
+FunctionUnitBase.__format__                               doc     1L
+FunctionUnitBase.__str__                                  doc     1L
+FunctionUnitBase.__repr__#if:callable(self.function_unit) lead    2L
+FunctionUnitBase._repr_latex_                             doc     8L
+FunctionQuantity                                          doc     61L
+FunctionQuantity.__array_priority__                       lead    1L
+FunctionQuantity._supported_ufuncs                        lead    1L
+FunctionQuantity.__new__#if:unit is not None/assign:unit  lead    1L
+FunctionQuantity.__new__#if:not isinstance(unit, FunctionUnitBase)/assign:value_unit lead    1L
+FunctionQuantity.__new__#if:not isinstance(unit, FunctionUnitBase)/if:value_unit is None/try lead    2L
+FunctionQuantity.__new__#return                           lead    1L
+FunctionQuantity.physical#decorator:property              lead    1L
+FunctionQuantity.physical                                 doc     1L
+FunctionQuantity._function_view                           doc     4L
+FunctionQuantity.si#decorator:property                    lead    1L
+FunctionQuantity.si                                       doc     1L
+FunctionQuantity.cgs                                      doc     1L
+FunctionQuantity.decompose                                doc     4L
+FunctionQuantity.__quantity_subclass__                    lead    1L
+FunctionQuantity._set_unit#if:not isinstance(unit, self._unit_class)/try lead    1L
+FunctionQuantity._set_unit#if:not isinstance(unit, self._unit_class)/try/assign:unit lead    1L
+FunctionQuantity.__array_ufunc__#if:function not in self._supported_ufuncs lead    4L
+FunctionQuantity._maybe_new_view                          doc     6L
+FunctionQuantity.__mul__                                  lead    1L
+FunctionQuantity._comparison                              doc     4L
+FunctionQuantity._comparison#try/assign:other_in_own_unit lead    1L
+FunctionQuantity.__lshift__                               doc     1L
+FunctionQuantity._wrap_function                           lead    1L
+FunctionQuantity._wrap_function#if:all( arg.unit.physical_unit == dimensionless_unscaled for arg in (self,) + args if (hasattr(arg, "unit") and hasattr(arg.unit, "physical_unit")) ) lead    1L
+FunctionQuantity.max                                      lead    2L

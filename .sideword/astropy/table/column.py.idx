@@ -1,0 +1,144 @@
+sideword/1  astropy/table/column.py  143 records  ~10840 tok
+<module>                                                  lead    1L
+<module>#import:._column_mixins                           lead    1L
+FORMATTER                                                 lead    2L
+StringTruncateWarning                                     doc     8L
+<module>#call:warnings.simplefilter                       lead    1L
+_comparison_functions                                     lead    3L
+col_copy                                                  doc     14L
+col_copy#if:"info" in col.__dict__                        lead    3L
+FalseArray                                                doc     15L
+_expand_string_array_for_values                           doc     16L
+_expand_string_array_for_values#if:arr.dtype.kind in ("U", "S") and values is not np.ma.masked/assign:values_str_len lead    1L
+_expand_string_array_for_values#if:arr.dtype.kind in ("U", "S") and values is not np.ma.masked/assign:arr_str_len lead    3L
+_convert_sequence_data_to_array                           doc     30L
+_convert_sequence_data_to_array#assign:np_ma_masked       trail   1L
+_convert_sequence_data_to_array#if:hasattr(data, "__len__") and len(data) > 0 and all( isinstance(val, np.ma.MaskedArray) and val is not np_ma_masked for val in data ) lead    2L
+_convert_sequence_data_to_array#with:warnings.catch_warnings(record=True) lead    2L
+_convert_sequence_data_to_array#with:warnings.catch_warnings(record=True)/call:warnings.filterwarnings~1 lead    2L
+_convert_sequence_data_to_array#with:warnings.catch_warnings(record=True)/call:warnings.filterwarnings~2 lead    2L
+_convert_sequence_data_to_array#with:warnings.catch_warnings(record=True)/try/except:np.ma.MaskError/assign:np_data lead    2L
+_convert_sequence_data_to_array#with:warnings.catch_warnings(record=True)/try/except:Exception/try lead    3L
+_convert_sequence_data_to_array#if:np_data.ndim == 0 or (np_data.ndim > 0 and len(np_data) == 0)/return lead    3L
+_convert_sequence_data_to_array#if:len(warns) == 0 and np_data.dtype.kind in ("i", "f") lead    4L
+_convert_sequence_data_to_array#assign:any_statement      lead~1  1L
+_convert_sequence_data_to_array#assign:any_statement      lead~2  6L
+_convert_sequence_data_to_array#if:has_masked             lead    2L
+_convert_sequence_data_to_array#if:has_masked/if:np_data.dtype.kind == "U" lead    1L
+_convert_sequence_data_to_array#if:has_masked/if:np_data.dtype.kind == "U"/else/assign:fill lead    1L
+_convert_sequence_data_to_array#if:has_masked/for:idxs in itertools.product(*ranges)/if:val is np_ma_masked/elif:isinstance(val, bool) and dtype is None/assign:dtype lead    4L
+_convert_sequence_data_to_array#if:has_masked/if:dtype is None lead    2L
+_convert_sequence_data_to_array#if:has_masked/assign:np_data lead    2L
+_make_compare                                             doc     9L
+_make_compare._compare#assign:op                          trail   1L
+_make_compare._compare#if:isinstance(other, Quantity)     lead    3L
+_make_compare._compare#if:self.dtype.kind == "U" and isinstance(other, Column) and other.dtype.kind == "S" lead    3L
+_make_compare._compare#if:self.dtype.char == "S"          lead    1L
+_make_compare._compare#assign:result                      lead    1L
+_make_compare._compare#return                             lead    1L
+ColumnInfo                                                doc     6L
+ColumnInfo._represent_as_dict_primary_data                lead    2L
+ColumnInfo._represent_as_dict#if:names is None            lead    2L
+ColumnInfo._represent_as_dict#assign:unit                 lead    10L
+ColumnInfo._represent_as_dict#if:isinstance(unit, StructuredUnit) and len(unit) == len(names)/assign:unit trail   1L
+ColumnInfo._represent_as_dict#assign:result["data"]       lead    1L
+ColumnInfo._represent_as_dict#if:shape := self._parent.shape[1:] lead    6L
+ColumnInfo._represent_as_dict#if:unit is not None and unit != "" lead    4L
+ColumnInfo._construct_from_dict#assign:data               lead    2L
+ColumnInfo._construct_from_dict#assign:dtype              lead    4L
+ColumnInfo._construct_from_dict#assign:result             lead    1L
+ColumnInfo._construct_from_dict#for:name in dtype.names   lead    1L
+ColumnInfo.new_like                                       doc     24L
+ColumnInfo.get_sortable_arrays                            doc     10L
+BaseColumn.__new__#if:data is None/elif:isinstance(data, BaseColumn) and hasattr(data, "_name")/assign:self_data lead    4L
+BaseColumn.__new__#if:data is None/elif:isinstance(data, Quantity)/if:"info" in data.__dict__ lead    1L
+BaseColumn.value                                          doc     3L
+BaseColumn.parent_table~1#if:getattr(self, "_parent_table", None) is None lead    3L
+BaseColumn.copy                                           doc     27L
+BaseColumn.copy#if:self.meta is not None                  lead    3L
+BaseColumn.copy#if:self.meta is not None/assign:out.meta  trail   1L
+BaseColumn.copy#if:isinstance(self, MaskedColumn)         lead    2L
+BaseColumn.__setstate__                                   doc     5L
+BaseColumn.__setstate__#assign:names                      lead    1L
+BaseColumn.__setstate__#assign:super_class                lead    6L
+BaseColumn.__setstate__#for:name, val in attrs.items()    lead    1L
+BaseColumn.__reduce__                                     doc     5L
+BaseColumn.__reduce__#assign:column_state                 lead    1L
+BaseColumn.__array_finalize__#if:obj is None              lead    1L
+BaseColumn.__array_finalize__#assign:self.parent_table    lead    3L
+BaseColumn.__array_finalize__#if:not hasattr(self, "indices") trail   1L
+BaseColumn.__array_wrap__                                 doc     19L
+BaseColumn.name~1                                         doc     3L
+BaseColumn.format~1                                       doc     3L
+BaseColumn.format~2#assign:self._format                   trail   1L
+BaseColumn.format~2#try/call:self.pformat                 lead    1L
+BaseColumn.format~2#try/except:Exception/assign:self._format lead    1L
+BaseColumn.descr                                          doc     5L
+BaseColumn.iter_str_vals                                  doc     9L
+BaseColumn.iter_str_vals#assign:_pformat_col_iter         lead    2L
+BaseColumn.attrs_equal                                    doc     15L
+BaseColumn.pformat                                        doc     32L
+BaseColumn.pprint                                         doc     23L
+BaseColumn.more                                           doc     26L
+BaseColumn.unit~1                                         doc     7L
+BaseColumn.searchsorted#assign:a                          lead    3L
+BaseColumn.convert_unit_to                                doc     22L
+BaseColumn.group_by                                       doc     21L
+BaseColumn._copy_groups                                   doc     3L
+BaseColumn.__repr__                                       lead    3L
+BaseColumn.quantity                                       doc     4L
+BaseColumn.quantity#return                                lead    3L
+BaseColumn.to                                             doc     19L
+BaseColumn._copy_attrs                                    doc     3L
+BaseColumn._copy_attrs#assign:obj_meta                    lead    1L
+BaseColumn._encode_str                                    doc     4L
+Column                                                    doc     69L
+Column.__setattr__#if:item == "unit" and issubclass(self.dtype.type, np.number)/try/except:AttributeError trail   1L
+Column._base_repr_#if:self.ndim == 0                      lead    1L
+Column.__str__#if:self.ndim == 0                          lead    1L
+Column._check_string_truncate                             doc     4L
+Column._check_string_truncate#assign:value                lead    2L
+Column._check_string_truncate#assign:self_str_len         lead    2L
+Column.__setitem__#if:issubclass(self.dtype.type, np.character) lead    1L
+Column.__setitem__#call:self.info.adjust_indices          lead    1L
+Column.__setitem__#assign:self.data[index]                lead    2L
+Column.insert                                             doc     24L
+Column.insert#if:self.dtype.kind == "O"/assign:data       lead    3L
+Column.name                                               lead    1L
+MaskedColumnInfo                                          doc     7L
+MaskedColumnInfo.attr_names                               lead    7L
+MaskedColumnInfo._represent_as_dict_primary_data          lead    3L
+MaskedColumnInfo.__init__#if:bound                        lead    2L
+MaskedColumnInfo.serialize_method                         lead    1L
+MaskedColumnInfo._represent_as_dict#if:self._parent.dtype.names is not None lead    3L
+MaskedColumnInfo._represent_as_dict#assign:method         lead    2L
+MaskedColumnInfo._represent_as_dict#if:method == "data_mask"/assign:out["data"] lead    5L
+MaskedColumnInfo._represent_as_dict#if:method == "data_mask"/if:np.any(col.mask)/assign:out["mask"] lead    1L
+MaskedColumn                                              doc     76L
+MaskedColumn.__new__#if:mask is None/assign:mask          lead    3L
+MaskedColumn.__new__#if:mask is None/if:mask is np.ma.nomask/assign:mask lead    1L
+MaskedColumn.__new__#if:mask is None/elif:mask is np.ma.nomask/assign:mask lead    3L
+MaskedColumn.__new__#assign:self_data                     lead~1  5L
+MaskedColumn.__new__#assign:self_data                     lead~2  2L
+MaskedColumn.__new__#if:"info" in getattr(data, "__dict__", {}) lead    3L
+MaskedColumn.__new__#if:fill_value is None                lead    2L
+MaskedColumn.__new__#for:index in self.indices            lead    1L
+MaskedColumn.fill_value~1#return                          trail   1L
+MaskedColumn.fill_value~2                                 doc     3L
+MaskedColumn._fill_value                                  lead    14L
+MaskedColumn.fill_value~2#call:self.set_fill_value/arg:val trail   1L
+MaskedColumn.data                                         doc     1L
+MaskedColumn.data#assign:out._baseclass                   lead    3L
+MaskedColumn.filled                                       doc     15L
+MaskedColumn.filled#assign:column_cls                     lead    1L
+MaskedColumn.insert                                       doc     27L
+MaskedColumn.insert#assign:self_ma                        trail   1L
+MaskedColumn.insert#if:self.dtype.kind == "O"/assign:new_data lead    3L
+MaskedColumn._copy_attrs_slice#if:out.__class__ is self.__class__ lead    2L
+MaskedColumn._copy_attrs_slice#if:out.__class__ is self.__class__/if:"info" in self.__dict__ lead    3L
+MaskedColumn._copy_attrs_slice#if:out.__class__ is self.__class__/if:out.indices is self.indices lead    1L
+MaskedColumn.__setitem__#if:self.dtype.char == "S"        lead    1L
+MaskedColumn.__setitem__#if:issubclass(self.dtype.type, np.character)/assign:value lead    2L
+MaskedColumn.__setitem__#if:issubclass(self.dtype.type, np.character)/call:self._check_string_truncate lead    3L
+MaskedColumn.__setitem__#call:self.info.adjust_indices    lead    1L
+MaskedColumn.name                                         lead    1L

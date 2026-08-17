@@ -1,0 +1,6 @@
+sideword/1  astropy/units/quantity_helper/erfa.py  5 records  ~85 tok
+<module>                                      lead~1  1L
+<module>                                      doc     1L
+<module>                                      lead~2  1L
+helper_aper#assign:unit_along                 trail   1L
+helper_aper#if:unit_astrom[14] is unit_along  trail   1L

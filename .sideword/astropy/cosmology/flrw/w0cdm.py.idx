@@ -1,0 +1,14 @@
+sideword/1  astropy/cosmology/flrw/w0cdm.py  13 records  ~960 tok
+<module>                                     lead   1L
+wCDM.__init__#if:self._Tcmb0.value == 0      lead   2L
+wCDM.w                                       doc    20L
+wCDM.de_density_scale                        doc    19L
+wCDM.efunc                                   doc    14L
+wCDM.efunc#assign:zp1                        trail  1L
+wCDM.inv_efunc                               doc    14L
+wCDM.inv_efunc#assign:zp1                    trail  1L
+FlatwCDM.__init__#if:self._Tcmb0.value == 0  lead   2L
+FlatwCDM.efunc                               doc    14L
+FlatwCDM.efunc#assign:zp1                    trail  1L
+FlatwCDM.inv_efunc                           doc    14L
+FlatwCDM.inv_efunc#assign:zp1                trail  1L

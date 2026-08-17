@@ -1,0 +1,6 @@
+sideword/1  astropy/io/misc/asdf/tags/transform/projections.py  5 records  ~160 tok
+<module>#import:numpy.testing                             lead  1L
+AffineType.assert_equal#call:TransformType.assert_equal   lead  1L
+Rotate2DType.assert_equal#call:TransformType.assert_equal lead  1L
+Rotate3DType.assert_equal#call:TransformType.assert_equal lead  1L
+GenericProjectionType.assert_equal#call:TransformType.assert_equal lead  1L

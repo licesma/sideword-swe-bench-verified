@@ -1,0 +1,16 @@
+sideword/1  astropy/timeseries/sampled.py  15 records  ~1570 tok
+<module>                                                  lead  1L
+TimeSeries                                                doc   39L
+TimeSeries.__init__#if:data is None and time is None and time_start is None and time_delta is None lead  3L
+TimeSeries.__init__#if:data is not None                   lead  2L
+TimeSeries.__init__#if:time_start is not None/if:time_delta is None lead  2L
+TimeSeries.time                                           doc   3L
+TimeSeries.fold                                           doc   34L
+TimeSeries.add_column                                     doc   3L
+TimeSeries.add_column#assign:result                       lead  1L
+TimeSeries.add_columns                                    doc   3L
+TimeSeries.add_columns#assign:result                      lead  1L
+TimeSeries.from_pandas                                    doc   13L
+TimeSeries.to_pandas                                      doc   9L
+TimeSeries.read#try/return                                lead  1L
+TimeSeries.read#try/except:TypeError/if:time_column is None lead  1L

@@ -1,0 +1,143 @@
+sideword/1  astropy/units/core.py  142 records  ~9400 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+_flatten_units_collection                                 doc    4L
+_normalize_equivalencies                                  doc    14L
+_UnitRegistry                                             doc    3L
+_UnitRegistry._equivalencies                              lead   3L
+_UnitRegistry._by_physical_type                           lead   3L
+_UnitRegistry.set_enabled_units                           doc    15L
+_UnitRegistry.add_enabled_units                           doc    15L
+_UnitRegistry.add_enabled_units#for:unit in units/for:st in unit._names~1 lead   2L
+_UnitRegistry.get_units_with_physical_type                doc    8L
+_UnitRegistry.set_enabled_equivalencies                   doc    15L
+_UnitRegistry.add_enabled_equivalencies                   doc    15L
+_UnitRegistry.add_enabled_equivalencies#assign:equivalencies lead   1L
+_UnitRegistry.set_enabled_aliases                         doc    15L
+_UnitRegistry.add_enabled_aliases                         doc    15L
+set_enabled_units#assign:context                          lead   1L
+set_enabled_units#call:get_current_unit_registry().set_enabled_units lead   1L
+add_enabled_units#assign:context                          lead   1L
+add_enabled_units#call:get_current_unit_registry().add_enabled_units lead   1L
+set_enabled_equivalencies#assign:context                  lead   1L
+set_enabled_equivalencies#call:get_current_unit_registry().set_enabled_equivalencies lead   1L
+add_enabled_equivalencies                                 doc    16L
+add_enabled_equivalencies#assign:context                  lead   1L
+add_enabled_equivalencies#call:get_current_unit_registry().add_enabled_equivalencies lead   1L
+set_enabled_aliases#assign:context                        lead   1L
+set_enabled_aliases#call:get_current_unit_registry().set_enabled_aliases lead   1L
+add_enabled_aliases#assign:context                        lead   1L
+add_enabled_aliases#call:get_current_unit_registry().add_enabled_aliases lead   1L
+UnitsError                                                doc    3L
+UnitScaleError                                            doc    4L
+UnitConversionError                                       doc    4L
+UnitTypeError                                             doc    6L
+UnitsWarning                                              doc    3L
+UnitBase                                                  doc    8L
+UnitBase.__array_priority__                               lead   2L
+UnitBase.__deepcopy__#return                              lead   3L
+UnitBase._repr_latex_                                     doc    8L
+UnitBase.__bytes__                                        doc    1L
+UnitBase.__str__                                          doc    1L
+UnitBase._get_physical_type_id                            doc    6L
+UnitBase.names                                            doc    3L
+UnitBase.name                                             doc    3L
+UnitBase.aliases                                          doc    3L
+UnitBase.scale                                            doc    3L
+UnitBase.bases                                            doc    3L
+UnitBase.powers                                           doc    3L
+UnitBase.__format__                                       doc    1L
+UnitBase._normalize_equivalencies                         doc    20L
+UnitBase.__truediv__#try/import:.quantity                 lead   1L
+UnitBase.__rtruediv__#try/import:.quantity                lead   3L
+UnitBase.__mul__#try                                      lead   1L
+UnitBase.__rmul__#try                                     lead   3L
+UnitBase.__getstate__#assign:state                        lead   2L
+UnitBase.__eq__#if:not isinstance(other, UnitBase)        lead   2L
+UnitBase.is_equivalent                                    doc    20L
+UnitBase._is_equivalent                                   doc    5L
+UnitBase._is_equivalent#if:self._get_physical_type_id() == other._get_physical_type_id()/elif:len(equivalencies)/for:a, b, forward, backward in equivalencies/if:b is None/try lead   2L
+UnitBase._apply_equivalencies                             doc    4L
+UnitBase._get_converter                                   doc    6L
+UnitBase._get_converter#try~1                             lead   1L
+UnitBase._get_converter#try~2                             lead   1L
+UnitBase._get_converter#try~2/except:UnitsError/if:hasattr(other, "equivalencies") lead   3L
+UnitBase._to                                              doc    7L
+UnitBase._to#if:self is other                             lead   4L
+UnitBase._to#if:isinstance(other, UnitBase)               lead   2L
+UnitBase._to#if:isinstance(other, UnitBase)/if:self_decomposed.powers == other_decomposed.powers and all( self_base is other_base for (self_base, other_base) in zip( self_decomposed.bases, other_decomposed.bases ) ) lead   4L
+UnitBase.to                                               doc    30L
+UnitBase.in_units                                         doc    3L
+UnitBase.decompose                                        doc    17L
+UnitBase._compose.is_final_result#return                  lead   2L
+UnitBase._compose#if:depth >= max_depth                   lead   2L
+UnitBase._compose#assign:units                            lead   1L
+UnitBase._compose#assign:partial_results                  lead   1L
+UnitBase._compose#if:len(unit.bases) == 0                 lead   2L
+UnitBase._compose#for:tunit in namespace/for:u in units/if:len(tunit_decomposed.bases) == 1 lead   5L
+UnitBase._compose#for:final_result in final_results       lead   1L
+UnitBase._compose#assign:results                          lead   1L
+UnitBase.compose                                          doc    36L
+UnitBase.compose#if:include_prefix_units is None          lead   2L
+UnitBase.compose#assign:equivalencies                     lead   1L
+UnitBase.compose.has_bases_in_common                      lead   4L
+UnitBase.compose.sort_results#assign:results              lead   5L
+UnitBase.to_system                                        doc    21L
+UnitBase.to_system.score#assign:compose_bases             lead   4L
+UnitBase.si                                               doc    3L
+UnitBase.cgs                                              doc    3L
+UnitBase._get_units_with_same_physical_type               doc    18L
+UnitBase.EquivalentUnitsList                              doc    4L
+UnitBase.EquivalentUnitsList.ROW_LEN                      trail  1L
+UnitBase.EquivalentUnitsList._repr_html_                  doc    3L
+UnitBase.EquivalentUnitsList._repr_html_#if:len(self) == 0/else/assign:blank_table lead   1L
+UnitBase.EquivalentUnitsList._repr_html_#if:len(self) == 0/else/assign:heading_row lead   2L
+UnitBase.EquivalentUnitsList._process_equivalent_units    doc    3L
+UnitBase.find_equivalent_units                            doc    27L
+UnitBase.is_unity                                         doc    3L
+NamedUnit                                                 doc    38L
+NamedUnit._generate_doc                                   doc    5L
+NamedUnit.get_format_name                                 doc    17L
+NamedUnit.names                                           doc    3L
+NamedUnit.name                                            doc    3L
+NamedUnit.aliases                                         doc    3L
+NamedUnit.short_names                                     doc    3L
+NamedUnit.long_names                                      doc    3L
+NamedUnit._inject                                         doc    4L
+NamedUnit._inject#for:name in self._names~1               lead   2L
+_recreate_irreducible_unit                                doc    4L
+_recreate_irreducible_unit#if:names[0] in registry/return lead   1L
+_recreate_irreducible_unit#if:names[0] in registry/else/assign:unit lead   1L
+_recreate_irreducible_unit#if:names[0] in registry/else/if:registered/call:get_current_unit_registry().add_enabled_units lead   2L
+IrreducibleUnit                                           doc    7L
+IrreducibleUnit.__reduce__#assign:registry                lead   6L
+IrreducibleUnit.represents                                doc    4L
+UnrecognizedUnit                                          doc    10L
+UnrecognizedUnit.__reduce__                               lead   3L
+_UnitMetaClass                                            doc    6L
+_UnitMetaClass.__call__#if:hasattr(s, "_get_physical_type_id") lead   1L
+_UnitMetaClass.__call__#import:.quantity                  lead   1L
+_UnitMetaClass.__call__#if:isinstance(represents, UnitBase) lead   1L
+_UnitMetaClass.__call__#if:isinstance(represents, UnitBase)/return lead   2L
+_UnitMetaClass.__call__#if:isinstance(s, UnitBase)        lead   1L
+_UnitMetaClass.__call__#if:isinstance(s, UnitBase)/elif:isinstance(s, (bytes, str))/if:len(s.strip()) == 0/return lead   1L
+_UnitMetaClass.__call__#if:isinstance(s, UnitBase)/elif:isinstance(s, (bytes, str))/try/except:Exception/if:parse_strict == "silent"/else/if:f is not unit_format.Generic lead   2L
+Unit                                                      doc    84L
+Unit.represents                                           doc    1L
+Unit._from_physical_type_id#assign:bases                  lead   1L
+PrefixUnit                                                doc    7L
+CompositeUnit                                             doc    20L
+CompositeUnit.__init__#if:_error_check                    lead   6L
+CompositeUnit.__init__#if:not decompose and len(bases) == 1 and powers[0] >= 0/assign:unit lead   3L
+CompositeUnit.__init__#if:not decompose and len(bases) == 1 and powers[0] >= 0/else/assign:self._scale lead   2L
+CompositeUnit.scale                                       doc    3L
+CompositeUnit.bases                                       doc    3L
+CompositeUnit.powers                                      doc    3L
+CompositeUnit.__copy__                                    doc    3L
+_add_prefixes                                             doc    20L
+_add_prefixes#for:short, full, factor in prefixes/for:prefix in short/for:alias in u.short_names/if:prefix == "u" lead   2L
+def_unit                                                  doc    55L
+_condition_arg                                            doc    19L
+unit_scale_converter                                      doc    5L
+one                                                       lead   1L
+<module>#assign:unit_format.fits.UnitScaleError           lead   2L

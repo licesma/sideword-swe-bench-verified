@@ -1,0 +1,9 @@
+sideword/1  astropy/units/format/latex.py  8 records  ~350 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+Latex                                                     doc    6L
+Latex._get_unit_name#assign:name                          lead   1L
+Latex._get_unit_name#if:name == unit.name/return          lead   3L
+Latex._format_unit_power#if:power != 1/if:re.match(r".*\^{[^}]*}$", name) lead   4L
+Latex._format_unit_power#if:power != 1/if:re.match(r".*\^{[^}]*}$", name) trail  1L
+LatexInline                                               doc    9L

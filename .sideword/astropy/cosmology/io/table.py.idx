@@ -1,0 +1,22 @@
+sideword/1  astropy/cosmology/io/table.py  21 records  ~530 tok
+<module>                                                  lead   1L
+from_table#if:isinstance(index, str)                      lead   2L
+from_table#if:isinstance(index, str)/if:not table.indices trail  1L
+from_table#if:isinstance(index, str)/if:not table.indices/else trail  1L
+from_table#if:isinstance(index, str)/if:not table.indices/else/assign:indices trail  1L
+from_table#if:isinstance(index, str)/if:isinstance(indices, (int, np.integer)) trail  1L
+from_table#if:isinstance(index, str)/if:isinstance(indices, (int, np.integer))/elif:len(indices) == 1 trail  1L
+from_table#if:isinstance(index, str)/if:isinstance(indices, (int, np.integer))/elif:len(indices) == 0 trail  1L
+from_table#if:isinstance(index, str)/if:isinstance(indices, (int, np.integer))/else trail  1L
+from_table#if:index is None                               lead   1L
+from_table#if:index is None/if:len(table) != 1            trail  1L
+from_table#if:index is None/if:len(table) != 1/else       trail  1L
+from_table#assign:row                                     trail  1L
+from_table#return                                         lead   1L
+to_table#assign:data                                      lead   1L
+to_table#assign:data["cosmology"]                         trail  1L
+to_table#assign:meta                                      lead   1L
+to_table#assign:meta/arg:"meta"                           trail  1L
+to_table#assign:cosmo_cls                                 lead   3L
+table_identify                                            doc    6L
+<module>#call:convert_registry.register_reader            lead   2L

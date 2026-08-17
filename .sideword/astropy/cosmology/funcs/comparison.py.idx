@@ -1,0 +1,32 @@
+sideword/1  astropy/cosmology/funcs/comparison.py  31 records  ~2070 tok
+<module>                                                  lead   1L
+<module>                                                  doc    7L
+__all__                                                   trail  1L
+_FormatType                                               lead   2L
+_COSMO_AOK#item:None                                      post   1L
+_CosmologyWrapper                                         lead   2L
+_CosmologyWrapper                                         doc    4L
+_CosmologyWrapper.__slots__#item:"wrapped"                post   1L
+_wrap_to_ufunc                                            lead   3L
+_parse_format                                             doc    26L
+_parse_format#if:isinstance(cosmo, _CosmologyWrapper)     lead   1L
+_parse_format#if:isinstance(cosmo, Cosmology)             lead   1L
+_parse_format#if:isinstance(cosmo, Cosmology)/elif:format == False_ lead   1L
+_parse_format#if:isinstance(cosmo, Cosmology)/elif:format == False_ trail  1L
+_parse_format#if:isinstance(cosmo, Cosmology)/else/assign:format trail  1L
+_parse_format#if:isinstance(cosmo, Cosmology)/else/assign:out/arg:cosmo trail  1L
+_parse_formats                                            doc    27L
+_parse_formats#assign:formats/arg:np.array(format, dtype=object)/arg:format post   1L
+_parse_formats#assign:towrap                              lead   3L
+_comparison_decorator                                     doc    25L
+_comparison_decorator.wrapper#decorator:functools.wraps   lead   1L
+_comparison_decorator.wrapper#assign:cosmos               lead   1L
+_comparison_decorator.wrapper#assign:result               lead   1L
+_comparison_decorator.wrapper#return                      lead   1L
+cosmology_equal#decorator:_comparison_decorator           lead   2L
+cosmology_equal#if:not allow_equivalent                   lead   1L
+cosmology_equal#if:not allow_equivalent/else/assign:eq~1  lead   4L
+cosmology_equal#if:not allow_equivalent/else/if:eq is NotImplemented/assign:eq/arg:cosmo1 trail  1L
+cosmology_equal#return                                    lead   1L
+_cosmology_not_equal                                      doc    37L
+_cosmology_not_equal#assign:neq                           post   2L

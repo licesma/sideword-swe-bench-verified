@@ -1,0 +1,12 @@
+sideword/1  astropy/io/misc/yaml.py  11 records  ~720 tok
+<module>                                                  lead  1L
+_ndarray_constructor#assign:map                           lead  4L
+_void_constructor#assign:map                              lead  1L
+_complex_representer                                      lead  1L
+AstropyLoader                                             doc   10L
+AstropyDumper                                             doc   10L
+<module>#call:AstropyDumper.add_representer~8             lead  1L
+<module>#for:cls in list(coords.representation.REPRESENTATION_CLASSES.values()) + list( coords.representation.DIFFERENTIAL_CLASSES.values() )/if:name in coords.representation.__all__ lead  1L
+load                                                      doc   13L
+load_all                                                  doc   14L
+dump                                                      doc   18L

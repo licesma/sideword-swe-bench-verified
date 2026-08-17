@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Define Numpy Ufuncs as Models.
-"""
 import numpy as np
 
 from astropy.modeling.core import Model
@@ -62,9 +58,6 @@ math_ops = [
 supported_ufuncs = trig_ufuncs + math_ops
 
 
-# These names are just aliases for other ufunc objects
-# in the numpy API.  The alias name must occur later
-# in the lists above.
 alias_ufuncs = {
     "divide": "true_divide",
     "mod": "remainder",
@@ -79,12 +72,10 @@ class _NPUfuncModel(Model):
 
 
 def _make_class_name(name):
-    """Make a ufunc model class name from the name of the ufunc."""
     return name[0].upper() + name[1:] + "Ufunc"
 
 
 def ufunc_model(name):
-    """Define a Model from a Numpy ufunc name."""
     ufunc = getattr(np, name)
     nin = ufunc.nin
     nout = ufunc.nout

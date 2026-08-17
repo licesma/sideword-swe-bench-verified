@@ -1,0 +1,123 @@
+sideword/1  astropy/table/operations.py  122 records  ~6000 tok
+<module>                                                  doc     8L
+<module>                                                  lead    1L
+_get_list_of_tables                                       doc     4L
+_get_list_of_tables#if:not isinstance(tables, Sequence)   lead    1L
+_get_list_of_tables#if:len(tables) == 0                   lead    1L
+_get_list_of_tables#for:ii, val in enumerate(tables)      lead    2L
+_get_out_class                                            doc     7L
+join_skycoord.join_func#assign:idxs1, idxs2, d2d, d3d     lead    1L
+join_skycoord.join_func#assign:ids1                       lead~1  4L
+join_skycoord.join_func#assign:ids1                       lead~2  1L
+join_skycoord.join_func#assign:id_                        lead    1L
+join_skycoord.join_func#for:idx1, idx2 in zip(idxs1, idxs2)/if:ids1[idx1] > 0 lead    2L
+join_skycoord.join_func#for:idx1, idx2 in zip(idxs1, idxs2)/if:ids1[idx1] > 0/else/assign:ids1[idx1] lead    1L
+join_skycoord.join_func#for:ids in (ids1, ids2)           lead    1L
+join_skycoord.join_func#return                            lead    1L
+join_distance.join_func#if:isinstance(distance, Quantity)/assign:col1 lead    1L
+join_distance.join_func#if:isinstance(distance, Quantity)/else/assign:col1 lead    1L
+join_distance.join_func#if:col1.ndim == 1                 lead    1L
+join_distance.join_func#assign:kd1                        lead    1L
+join_distance.join_func#assign:ids1                       lead~1  4L
+join_distance.join_func#assign:ids1                       lead~2  4L
+join_distance.join_func#assign:ids1                       lead~3  1L
+join_distance.join_func#assign:id_                        lead    1L
+join_distance.join_func#for:idx1, idxs2 in enumerate(nears)/for:idx2 in idxs2/if:ids1[idx1] > 0 lead    2L
+join_distance.join_func#for:idx1, idxs2 in enumerate(nears)/for:idx2 in idxs2/if:ids1[idx1] > 0/else/assign:ids1[idx1] lead    1L
+join_distance.join_func#for:ids in (ids1, ids2)           lead    1L
+join_distance.join_func#return                            lead    1L
+join                                                      doc     40L
+join#if:not isinstance(left, Table)                       lead    1L
+join#call:_merge_table_meta                               lead    2L
+setdiff#for:tbl, tbl_str in ((table1, "table1"), (table2, "table2")) lead    1L
+setdiff#assign:t1                                         lead    1L
+setdiff#assign:t1["__index1__"]/arg:len(table1)/arg:table1 trail   1L
+setdiff#assign:t2                                         lead    1L
+setdiff#assign:t2["__index2__"]                           lead    1L
+setdiff#assign:t2["__index2__"]/arg:len(t2)/arg:t2        trail   1L
+setdiff#if:hasattr(t12["__index2__"], "mask")             lead    1L
+setdiff#if:hasattr(t12["__index2__"], "mask")/assign:diff lead    1L
+setdiff#if:hasattr(t12["__index2__"], "mask")/assign:idx  lead    1L
+setdiff#if:hasattr(t12["__index2__"], "mask")/assign:t12_diff lead    2L
+dstack#if:len(tables) == 1/return                         trail   1L
+dstack#for:name, col in out.columns.items()/assign:new_shape lead    5L
+dstack#for:name, col in out.columns.items()/assign:axes   lead    4L
+dstack#for:name, col in out.columns.items()/call:out.columns.__setitem__ lead    2L
+vstack#assign:tables/arg:tables                           trail   1L
+vstack#if:len(tables) == 1/return                         trail   1L
+vstack#call:_merge_table_meta                             lead    1L
+hstack#assign:tables/arg:tables                           trail   1L
+hstack#if:len(tables) == 1/return                         trail   1L
+unique#for:key in keys[:]                                 lead    1L
+get_col_name_map                                          doc     12L
+get_col_name_map#for:idx, array in enumerate(arrays)/for:name in array.colnames/if:name in common_names/if:name not in col_name_list lead    2L
+get_col_name_map#for:idx, array in enumerate(arrays)/for:name in array.colnames/if:name in common_names/else/assign:others lead    2L
+get_col_name_map#assign:col_name_count                    lead    1L
+get_col_name_map#assign:col_name_map~2                    lead    1L
+get_descrs                                                doc     6L
+get_descrs#for:out_name, in_names in col_name_map.items()/assign:in_cols lead    1L
+get_descrs#for:out_name, in_names in col_name_map.items()/assign:names lead    1L
+get_descrs#for:out_name, in_names in col_name_map.items()/try lead    1L
+get_descrs#for:out_name, in_names in col_name_map.items()/try/except:TableMergeError/raise:TableMergeError lead    2L
+get_descrs#for:out_name, in_names in col_name_map.items()/assign:uniq_shapes lead    1L
+common_dtype                                              doc     6L
+_get_join_sort_idxs#param:keys                            post    5L
+_get_join_sort_idxs#assign:ii                             trail   1L
+_get_join_sort_idxs#assign:sort_keys_dtypes               lead    1L
+_get_join_sort_idxs#assign:sort_keys                      trail   1L
+_get_join_sort_idxs#assign:sort_left                      trail   1L
+_get_join_sort_idxs#assign:sort_right                     trail   1L
+_get_join_sort_idxs#for:key in keys/assign:left_sort_cols lead    3L
+_get_join_sort_idxs#for:key in keys/if:len(left_sort_cols) != len(right_sort_cols)/raise:RuntimeError lead    1L
+_get_join_sort_idxs#for:key in keys/for:left_sort_col, right_sort_col in zip(left_sort_cols, right_sort_cols)/assign:shape lead    1L
+_get_join_sort_idxs#for:key in keys/for:left_sort_col, right_sort_col in zip(left_sort_cols, right_sort_cols)/assign:dtype_str lead    1L
+_get_join_sort_idxs#assign:len_left                       lead    1L
+_get_join_sort_idxs#assign:idx_sort                       lead    1L
+_get_join_sort_idxs#assign:diffs                          lead    1L
+_apply_join_funcs                                         doc     1L
+_apply_join_funcs#assign:left                             lead    1L
+_apply_join_funcs#for:key, join_func in join_funcs.items()/assign:id_key lead    2L
+_apply_join_funcs#for:key, join_func in join_funcs.items()/call:left.add_column/arg:ids1 trail   1L
+_apply_join_funcs#for:key, join_func in join_funcs.items()/call:right.add_column/arg:ids2 trail   1L
+_join                                                     doc     37L
+_join#assign:_col_name_map                                lead    1L
+_join#assign:cartesian_index_name                         lead    1L
+_join#if:join_type == "cartesian"/assign:left             lead    2L
+_join#if:keys_left is not None or keys_right is not None~1 lead    5L
+_join#if:keys is None/elif:isinstance(keys, str)/assign:keys lead    1L
+_join#for:arr, arr_label in ((left, "Left"), (right, "Right")) lead    1L
+_join#if:keys_left is not None or keys_right is not None~2 lead    4L
+_join#assign:col_name_map                                 lead    1L
+_join#assign:int_join_type                                lead    2L
+_join#for:out_name, dtype, shape in out_descrs/if:left_name and right_name trail   1L
+_join#for:out_name, dtype, shape in out_descrs/if:left_name and right_name/elif:left_name trail   1L
+_join#for:out_name, dtype, shape in out_descrs/assign:col lead    1L
+_join#for:out_name, dtype, shape in out_descrs/if:masked and np.any(array_mask) lead    2L
+_join#for:out_name, dtype, shape in out_descrs/if:masked and np.any(array_mask)/if:isinstance(col, Column) and not isinstance(col, MaskedColumn) lead    2L
+_join#for:out_name, dtype, shape in out_descrs/if:masked and np.any(array_mask)/assign:array_mask.shape lead    3L
+_join#for:out_name, dtype, shape in out_descrs/if:masked and np.any(array_mask)/assign:array_mask lead    1L
+_join#for:out_name, dtype, shape in out_descrs/if:masked and np.any(array_mask)/try/except:Exception trail   1L
+_join#for:out_name, dtype, shape in out_descrs/assign:out[out_name] lead    1L
+_join#if:isinstance(_col_name_map, Mapping)               lead    1L
+_join_keys_left_right                                     doc     7L
+_join_keys_left_right._keys_to_cols#if:isinstance(keys, str) lead    3L
+_join_keys_left_right#assign:keys                         lead    2L
+_check_join_type                                          doc     6L
+_vstack                                                   doc     25L
+_vstack#assign:_col_name_map                              lead    1L
+_vstack#if:len(arrays) == 1                               lead    1L
+_vstack#assign:names                                      lead    1L
+_vstack#if:join_type == "exact"                           lead    2L
+_vstack#if:join_type == "inner"                           lead    1L
+_vstack#for:out_name, in_names in col_name_map.items()/assign:cols lead    1L
+_vstack#for:out_name, in_names in col_name_map.items()/try/except:metadata.MergeConflictError/raise:TableMergeError lead    2L
+_vstack#for:out_name, in_names in col_name_map.items()/for:name, array in zip(in_names, arrays)/if:name in array.colnames/else/if:isinstance(col, Column) and not isinstance(col, MaskedColumn) lead    2L
+_vstack#if:isinstance(_col_name_map, Mapping)             lead    1L
+_hstack                                                   doc     27L
+_hstack#assign:_col_name_map                              lead    1L
+_hstack#if:len(arrays) == 1                               lead    1L
+_hstack#assign:arr_lens                                   lead    1L
+_hstack#if:join_type == "inner"                           lead    1L
+_hstack#assign:n_rows                                     lead    3L
+_hstack#for:out_name, in_names in col_name_map.items()/for:name, array, arr_len in zip(in_names, arrays, arr_lens)/if:n_rows > arr_len/if:isinstance(col, Column) and not isinstance(col, MaskedColumn) lead    2L
+_hstack#if:isinstance(_col_name_map, Mapping)             lead    1L
