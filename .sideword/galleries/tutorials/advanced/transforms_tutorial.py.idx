@@ -1,0 +1,23 @@
+sideword/1  galleries/tutorials/advanced/transforms_tutorial.py  22 records  ~5820 tok
+<module>                               doc    113L
+<module>#assign:x~2                    lead   36L
+<module>#assign:xdisplay, ydisplay     lead   3L
+fig                                    lead   53L
+<module>#assign:fig, ax~3              lead   11L
+<module>#call:ax.plot~3/arg:x          trail  1L
+<module>#import:matplotlib.transforms  lead   20L
+trans                                  lead   1L
+rect                                   lead   2L
+<module>#assign:fig, ax~5              lead   24L
+<module>#call:ax.plot~4/arg:x          trail  1L
+<module>#assign:circ~2                 lead   1L
+<module>#assign:fig, ax~6              lead   2L
+<module>#call:ax.plot~5/arg:x          trail  1L
+<module>#assign:circ~3                 lead   1L
+<module>#assign:fig, ax~7              lead   23L
+circle                                 lead   1L
+<module>#assign:fig, ax~8              lead   37L
+<module>#assign:x~4                    lead   1L
+<module>#assign:dx, dy                 lead   1L
+<module>#call:ax.plot~7                lead   2L
+<module>                               post   109L

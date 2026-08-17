@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/pie_and_polar_charts/pie_features.py  9 records  ~610 tok
+<module>                           doc    9L
+<module>#import:matplotlib.pyplot  lead   5L
+<module>#assign:fig, ax~2          lead   9L
+<module>#assign:fig, ax~3          lead   6L
+<module>#assign:fig, ax~4          lead   4L
+<module>#assign:fig, ax~5          lead   4L
+explode                            lead   14L
+explode#item:0~1                   trail  1L
+<module>                           post   11L

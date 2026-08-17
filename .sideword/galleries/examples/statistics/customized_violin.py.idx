@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/statistics/customized_violin.py  4 records  ~240 tok
+<module>                      doc   14L
+<module>#call:np.random.seed  lead  1L
+labels                        lead  1L
+<module>                      post  8L

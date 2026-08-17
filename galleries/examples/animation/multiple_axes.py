@@ -1,15 +1,3 @@
-"""
-=======================
-Multiple axes animation
-=======================
-
-This example showcases:
-
-- how animation across multiple subplots works,
-- using a figure artist in the animation.
-
-Output generated via `matplotlib.animation.Animation.to_jshtml`.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,15 +16,12 @@ axr.set_box_aspect(1 / 3)
 axr.yaxis.set_visible(False)
 axr.xaxis.set_ticks([0, np.pi, 2 * np.pi], ["0", r"$\pi$", r"$2\pi$"])
 
-# draw circle with initial point in left Axes
 x = np.linspace(0, 2 * np.pi, 50)
 axl.plot(np.cos(x), np.sin(x), "k", lw=0.3)
 point, = axl.plot(0, 0, "o")
 
-# draw full curve to set view limits in right Axes
 sine, = axr.plot(x, np.sin(x))
 
-# draw connecting line between both graphs
 con = ConnectionPatch(
     (1, 0),
     (0, 0),
@@ -64,7 +49,7 @@ ani = animation.FuncAnimation(
     fig,
     animate,
     interval=50,
-    blit=False,  # blitting can't be used with Figure artists
+    blit=False,
     frames=x,
     repeat_delay=100,
 )
@@ -72,11 +57,3 @@ ani = animation.FuncAnimation(
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.patches.ConnectionPatch`
-#    - `matplotlib.animation.FuncAnimation`

@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/lines_bars_and_markers/barchart.py  6 records  ~200 tok
+<module>                           doc    8L
+<module>#import:matplotlib.pyplot  lead   1L
+x#arg:len(species)/arg:species     trail  1L
+width                              trail  1L
+<module>#call:ax.set_ylabel        lead   1L
+<module>                           post   8L

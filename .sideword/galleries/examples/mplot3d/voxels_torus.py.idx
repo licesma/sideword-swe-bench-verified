@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/mplot3d/voxels_torus.py  6 records  ~150 tok
+<module>                                                  doc    7L
+<module>#assign:r, theta, z                               lead   1L
+sphere                                                    lead   1L
+hsv                                                       lead   1L
+ax                                                        lead   1L
+<module>#call:ax.voxels/arg:edgecolors/arg:2*colors - 0.5 trail  1L

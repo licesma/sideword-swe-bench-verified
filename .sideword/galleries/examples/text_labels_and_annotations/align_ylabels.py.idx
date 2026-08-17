@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/text_labels_and_annotations/align_ylabels.py  7 records  ~340 tok
+<module>                         doc    10L
+make_plot#call:np.random.seed    lead   1L
+<module>#assign:fig, axs~1       lead   1L
+<module>#call:fig.align_ylabels  lead   1L
+<module>#assign:fig, axs~2       lead   10L
+labelx                           trail  1L
+<module>                         post   12L

@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/widgets/textbox.py  4 records  ~250 tok
+<module>                                     doc    14L
+submit                                       doc    6L
+<module>#call:text_box.set_val/arg:"t ** 2"  trail  1L
+<module>                                     post   7L

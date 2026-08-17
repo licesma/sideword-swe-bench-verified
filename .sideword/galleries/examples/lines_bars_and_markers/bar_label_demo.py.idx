@@ -1,0 +1,16 @@
+sideword/1  galleries/examples/lines_bars_and_markers/bar_label_demo.py  15 records  ~420 tok
+<module>                               doc     15L
+species                                lead    1L
+width                                  trail   1L
+<module>#call:np.random.seed           lead~1  1L
+<module>#call:np.random.seed           lead~2  1L
+people                                 lead    1L
+<module>#call:ax.invert_yaxis~1        trail   1L
+<module>#call:ax.bar_label~1           lead    1L
+<module>#call:ax.set_xlim~1/arg:right  trail   1L
+<module>#assign:fig, ax~3              lead    1L
+<module>#call:ax.invert_yaxis~2        trail   1L
+<module>#call:ax.bar_label~2           lead    1L
+fruit_names                            lead    1L
+animal_names                           lead    1L
+<module>                               post    9L

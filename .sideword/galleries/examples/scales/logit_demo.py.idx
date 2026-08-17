@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/scales/logit_demo.py  5 records  ~130 tok
+<module>                     doc   7L
+<module>#for:i in range(3)   lead  1L
+<module>#call:axs[0, 0].set  lead  1L
+<module>#call:axs[1, 0].set  lead  2L
+<module>#call:axs[2, 0].set  lead  1L

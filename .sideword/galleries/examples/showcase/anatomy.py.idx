@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/showcase/anatomy.py  7 records  ~270 tok
+<module>                                                  doc   7L
+<module>#call:np.random.seed                              lead  1L
+annotate                                                  lead  1L
+annotate#assign:c                                         lead  1L
+annotate#for:path_effects in [[withStroke(linewidth=7, foreground='white')], []] lead  3L
+<module>#call:fig.patch.set                               lead  1L
+<module>                                                  post  14L

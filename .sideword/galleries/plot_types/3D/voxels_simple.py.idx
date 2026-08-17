@@ -1,0 +1,6 @@
+sideword/1  galleries/plot_types/3D/voxels_simple.py  5 records  ~100 tok
+<module>                 doc   7L
+<module>#assign:x, y, z  lead  1L
+cube1                    lead  1L
+voxelarray               lead  1L
+<module>#assign:fig, ax  lead  1L

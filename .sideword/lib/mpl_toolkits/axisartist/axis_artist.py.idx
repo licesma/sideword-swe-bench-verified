@@ -1,0 +1,55 @@
+sideword/1  lib/mpl_toolkits/axisartist/axis_artist.py  54 records  ~3460 tok
+<module>                                                  doc    68L
+<module>                                                  lead   2L
+AttributeCopier.get_ref_artist                            doc    4L
+Ticks                                                     doc    9L
+Ticks.get_ref_artist#return                               lead   1L
+Ticks.set_color#if:not cbook._str_equal(color, "auto")    lead   2L
+Ticks.set_tick_out                                        doc    1L
+Ticks.get_tick_out                                        doc    1L
+Ticks.set_ticksize                                        doc    1L
+Ticks.get_ticksize                                        doc    1L
+LabelBase                                                 doc    5L
+LabelBase.draw#assign:tr                                  lead   1L
+LabelBase.draw#call:self.set_transform~2                  lead   1L
+LabelBase.get_window_extent#assign:tr                     lead   1L
+LabelBase.get_window_extent#call:self.set_transform~2     lead   1L
+AxisLabel                                                 doc    7L
+AxisLabel._external_pad                                   trail  1L
+AxisLabel.set_pad                                         doc    11L
+AxisLabel.get_pad                                         doc    5L
+AxisLabel.get_ref_artist#return                           lead   1L
+AxisLabel.get_text#assign:t                               lead   1L
+AxisLabel.set_default_alignment                           doc    7L
+AxisLabel.set_default_angle                               doc    7L
+AxisLabel.set_axis_direction                              doc    20L
+TickLabels                                                trail  1L
+TickLabels                                                doc    10L
+TickLabels.get_ref_artist#return                          lead   1L
+TickLabels.set_axis_direction                             doc    23L
+TickLabels._get_ticklabels_offsets                        doc    7L
+TickLabels._get_ticklabels_offsets#return                 lead   3L
+TickLabels.draw#assign:self._axislabel_pad                lead   1L
+TickLabels.get_window_extents#assign:self._axislabel_pad  lead   1L
+TickLabels.get_texts_widths_heights_descents              doc    5L
+GridlinesCollection.__init__                              doc    12L
+GridlinesCollection.set_which                             doc    7L
+GridlinesCollection.set_axis                              doc    7L
+GridlinesCollection.set_grid_helper                       doc    7L
+AxisArtist                                                doc    4L
+AxisArtist.__init__                                       doc    6L
+AxisArtist.__init__#param:kwargs                          post   1L
+AxisArtist.offset_transform#arg:Affine2D().scale(1 / 72) + self.axes.figure.dpi_scale_trans lead   1L
+AxisArtist._ticklabel_add_angle                           lead   1L
+AxisArtist.set_axis_direction                             lead   1L
+AxisArtist.set_axis_direction                             doc    29L
+AxisArtist.set_ticklabel_direction                        doc    10L
+AxisArtist.set_axislabel_direction                        doc    10L
+AxisArtist.get_helper                                     doc    3L
+AxisArtist.get_axisline_style                             doc    1L
+AxisArtist._init_line                                     doc    3L
+AxisArtist._get_tick_info                                 doc    6L
+AxisArtist._update_ticks#param:self                       post   2L
+AxisArtist.set_label#call:self.label.set_text             lead   1L
+AxisArtist.draw#if:not self.get_visible()                 lead   1L
+AxisArtist.toggle                                         doc    15L

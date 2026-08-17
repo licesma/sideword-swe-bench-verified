@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/showcase/mandelbrot.py  5 records  ~260 tok
+<module>                                                  doc     12L
+<module>#if:__name__ == '__main__'/with:np.errstate(invalid='ignore') lead~1  3L
+<module>#if:__name__ == '__main__'/with:np.errstate(invalid='ignore') lead~2  2L
+light                                                     lead    1L
+year                                                      lead    1L

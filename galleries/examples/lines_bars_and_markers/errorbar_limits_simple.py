@@ -1,13 +1,3 @@
-"""
-========================
-Errorbar limit selection
-========================
-
-Illustration of selectively drawing lower and/or upper limit symbols on
-errorbars using the parameters ``uplims``, ``lolims`` of `~.pyplot.errorbar`.
-
-Alternatively, you can use 2xN values to draw errorbars in only one direction.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -33,8 +23,6 @@ plt.legend(loc='lower right')
 
 
 # %%
-# Similarly ``xuplims`` and ``xlolims`` can be used on the horizontal ``xerr``
-# errorbars.
 
 fig = plt.figure()
 x = np.arange(10) / 10
@@ -53,10 +41,3 @@ plt.legend()
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.errorbar` / `matplotlib.pyplot.errorbar`

@@ -1,0 +1,4 @@
+sideword/1  galleries/plot_types/stats/hist_plot.py  3 records  ~50 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+<module>#assign:fig, ax       lead  1L

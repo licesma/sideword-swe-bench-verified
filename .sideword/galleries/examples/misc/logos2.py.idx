@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/misc/logos2.py  11 records  ~560 tok
+<module>                                                  doc    7L
+get_font_properties#if:'Calibri' in matplotlib.font_manager.findfont('Calibri:bold') lead   2L
+create_icon_axes                                          doc    24L
+create_icon_axes#with:plt.rc_context({'axes.edgecolor': MPL_BLUE, 'axes.linewidth': lw_border})/for:r, bar in zip(radii, bars)/assign:color/item:*cm.jet(r / 10.)[:3]/arg:r / 10. trail  1L
+create_icon_axes#with:plt.rc_context({'axes.edgecolor': MPL_BLUE, 'axes.linewidth': lw_border})/call:ax.add_patch lead   1L
+create_text_axes                                          doc    1L
+create_text_axes#assign:angle                             trail  1L
+make_logo                                                 doc    18L
+<module>#call:make_logo~1                                 lead   1L
+<module>#call:make_logo~2                                 lead   1L
+<module>#call:make_logo~3                                 lead   1L

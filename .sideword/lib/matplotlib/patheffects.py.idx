@@ -1,0 +1,58 @@
+sideword/1  lib/matplotlib/patheffects.py  57 records  ~2720 tok
+<module>                                                  doc    7L
+AbstractPathEffect                                        doc    6L
+AbstractPathEffect.__init__                               doc    6L
+AbstractPathEffect._offset_transform                      doc    1L
+AbstractPathEffect._update_gc                             doc    6L
+AbstractPathEffect.draw_path                              doc    5L
+AbstractPathEffect.draw_path#if:isinstance(renderer, PathEffectRenderer) lead   1L
+PathEffectRenderer                                        doc    11L
+PathEffectRenderer.__init__                               doc    8L
+PathEffectRenderer.draw_markers#if:len(self._path_effects) == 1 lead   3L
+PathEffectRenderer.draw_markers#if:len(self._path_effects) == 1/return lead   2L
+PathEffectRenderer.draw_markers#for:path_effect in self._path_effects/call:renderer.draw_markers lead   2L
+PathEffectRenderer.draw_path_collection#if:len(self._path_effects) == 1 lead   3L
+PathEffectRenderer.draw_path_collection#if:len(self._path_effects) == 1/return lead   2L
+PathEffectRenderer.draw_path_collection#for:path_effect in self._path_effects/call:renderer.draw_path_collection lead   2L
+PathEffectRenderer._draw_text_as_path#assign:path, transform lead   1L
+Normal                                                    doc    6L
+_subclass_with_normal                                     doc    3L
+_subclass_with_normal#assign:withEffect.draw_path.__doc__ lead   1L
+Stroke                                                    doc    1L
+Stroke.__init__                                           doc    5L
+Stroke.draw_path                                          doc    1L
+Stroke.draw_path#assign:gc0~1                             trail  1L
+SimplePatchShadow                                         doc    1L
+SimplePatchShadow.__init__                                doc    17L
+SimplePatchShadow._gc                                     lead   1L
+SimplePatchShadow.draw_path                               doc    4L
+SimplePatchShadow.draw_path#assign:gc0~1                  trail  1L
+SimplePatchShadow.draw_path#if:self._shadow_rgbFace is None/assign:shadow_rgbFace lead   1L
+SimpleLineShadow                                          doc    1L
+SimpleLineShadow.__init__                                 doc    18L
+SimpleLineShadow._gc                                      lead   1L
+SimpleLineShadow.draw_path                                doc    4L
+SimpleLineShadow.draw_path#assign:gc0~1                   trail  1L
+SimpleLineShadow.draw_path#if:self._shadow_color is None/assign:shadow_rgbFace lead   1L
+PathPatchEffect                                           doc    4L
+PathPatchEffect.__init__                                  doc    11L
+TickedStroke                                              doc    18L
+TickedStroke.__init__                                     doc    24L
+TickedStroke.draw_path                                    doc    1L
+TickedStroke.draw_path#assign:gc0~1                       lead   1L
+TickedStroke.draw_path#assign:spacing_px                  lead   1L
+TickedStroke.draw_path#assign:transpath                   lead   2L
+TickedStroke.draw_path#assign:polys                       lead   2L
+TickedStroke.draw_path#for:p in polys/if:x.size < 2       lead   2L
+TickedStroke.draw_path#for:p in polys/assign:ds           lead   1L
+TickedStroke.draw_path#for:p in polys/assign:s            lead   1L
+TickedStroke.draw_path#for:p in polys/assign:s_tick       lead   1L
+TickedStroke.draw_path#for:p in polys/assign:x_tick       lead   1L
+TickedStroke.draw_path#for:p in polys/assign:delta_s      lead   1L
+TickedStroke.draw_path#for:p in polys/assign:n            lead   1L
+TickedStroke.draw_path#for:p in polys/assign:dxy          lead   1L
+TickedStroke.draw_path#for:p in polys/assign:x_end        lead   1L
+TickedStroke.draw_path#for:p in polys/assign:xyt          lead   1L
+TickedStroke.draw_path#for:p in polys/assign:codes        lead   1L
+TickedStroke.draw_path#for:p in polys/assign:h            lead   1L
+TickedStroke.draw_path#for:p in polys/call:renderer.draw_path lead   1L

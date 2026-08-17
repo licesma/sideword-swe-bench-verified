@@ -1,12 +1,3 @@
-"""
-============
-Mouse Cursor
-============
-
-This example sets an alternative cursor on a figure canvas.
-
-Note, this is an interactive example, and must be run to see the effect.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -25,7 +16,6 @@ for cursor, ax in zip(Cursors, axs):
 
 def hover(event):
     if fig.canvas.widgetlock.locked():
-        # Don't do anything if the zoom/pan tools have been enabled.
         return
 
     fig.canvas.set_cursor(
@@ -37,10 +27,3 @@ fig.canvas.mpl_connect('motion_notify_event', hover)
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.backend_bases.FigureCanvasBase.set_cursor`

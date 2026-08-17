@@ -1,0 +1,13 @@
+sideword/1  galleries/examples/lines_bars_and_markers/filled_step.py  12 records  ~820 tok
+<module>                           doc   7L
+filled_hist                        doc   30L
+stack_hist                         doc   47L
+stack_hist#if:hist_func is None    lead  1L
+stack_hist#if:plot_func is None    lead  1L
+stack_hist#if:plot_kwargs is None  lead  1L
+edges                              lead  1L
+color_cycle                        lead  1L
+<module>#call:np.random.seed       lead  1L
+<module>#assign:fig, (ax1, ax2)~1  lead  1L
+<module>#assign:fig, (ax1, ax2)~2  lead  1L
+<module>                           post  9L

@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/misc/zorder_demo.py  6 records  ~560 tok
+<module>                                      doc    33L
+<module>#assign:fig, (ax1, ax2)               lead   5L
+<module>#call:ax2.scatter/arg:x               trail  1L
+<module>#assign:x~2                           lead   2L
+<module>#call:plt.plot~1/arg:np.sin(x)/arg:x  trail  1L
+<module>#call:l.set_zorder/arg:2.5            trail  1L

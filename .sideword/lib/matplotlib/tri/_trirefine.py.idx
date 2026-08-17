@@ -1,0 +1,22 @@
+sideword/1  lib/matplotlib/tri/_trirefine.py  21 records  ~2020 tok
+<module>                                                  doc   3L
+TriRefiner                                                doc   28L
+UniformTriRefiner                                         doc   8L
+UniformTriRefiner.__init__                                lead  5L
+UniformTriRefiner.refine_triangulation                    doc   29L
+UniformTriRefiner.refine_triangulation#assign:ancestors   lead  2L
+UniformTriRefiner.refine_triangulation#if:return_tri_index lead  1L
+UniformTriRefiner.refine_triangulation#if:return_tri_index/assign:found_index lead  3L
+UniformTriRefiner.refine_triangulation#if:return_tri_index/if:tri_mask is None/else/assign:ancestor_mask lead  5L
+UniformTriRefiner.refine_field                            doc   23L
+UniformTriRefiner._refine_triangulation_once              doc   17L
+UniformTriRefiner._refine_triangulation_once#assign:neighbors lead  4L
+UniformTriRefiner._refine_triangulation_once#assign:borders lead  3L
+UniformTriRefiner._refine_triangulation_once#assign:refi_x[:npts] lead  1L
+UniformTriRefiner._refine_triangulation_once#assign:edge_elems lead  10L
+UniformTriRefiner._refine_triangulation_once#assign:masters lead  1L
+UniformTriRefiner._refine_triangulation_once#assign:new_pt_corner lead  4L
+UniformTriRefiner._refine_triangulation_once#assign:new_pt_midside lead  6L
+UniformTriRefiner._refine_triangulation_once#assign:mask_slaves lead  4L
+UniformTriRefiner._refine_triangulation_once#assign:child_triangles lead  1L
+UniformTriRefiner._refine_triangulation_once#if:triangulation.mask is not None lead  1L

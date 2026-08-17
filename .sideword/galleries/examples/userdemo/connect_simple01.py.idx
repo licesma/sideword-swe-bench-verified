@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/userdemo/connect_simple01.py  6 records  ~170 tok
+<module>                       doc   8L
+xyA                            lead  2L
+xy                             lead  2L
+<module>#assign:con~3          lead  2L
+<module>#assign:con~3/arg:xyA  lead  1L
+<module>#assign:con~3/arg:xyB  lead  1L

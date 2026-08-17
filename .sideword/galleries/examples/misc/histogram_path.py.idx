@@ -1,0 +1,11 @@
+sideword/1  galleries/examples/misc/histogram_path.py  10 records  ~500 tok
+<module>                                   doc    15L
+<module>#call:np.random.seed/arg:19680801  trail  1L
+data                                       lead   1L
+left                                       lead   1L
+XY                                         lead   2L
+barpath                                    lead   1L
+patch                                      lead   1L
+nrects                                     lead   3L
+<module>#assign:patch~2                    lead   1L
+<module>                                   post   18L

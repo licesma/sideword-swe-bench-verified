@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/text_labels_and_annotations/titles_demo.py  5 records  ~180 tok
+<module>                                       doc    9L
+<module>#assign:fig, axs~1                     lead   2L
+<module>#assign:fig, axs~2                     lead   2L
+<module>#assign:plt.rcParams['axes.titley']    trail  1L
+<module>#assign:plt.rcParams['axes.titlepad']  trail  1L

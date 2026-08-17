@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/ticks/date_demo_rrule.py  4 records  ~170 tok
+<module>                      doc    14L
+<module>#call:np.random.seed  lead   1L
+rule                          lead   1L
+s#arg:len(dates)/arg:dates    trail  1L

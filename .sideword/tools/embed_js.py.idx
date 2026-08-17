@@ -1,0 +1,11 @@
+sideword/1  tools/embed_js.py  10 records  ~290 tok
+<module>                                                  doc   3L
+Package#arg:[ 'name', 'source', 'license']/item:'name'    lead  1L
+Package#arg:[ 'name', 'source', 'license']/item:'source'  lead  1L
+Package#arg:[ 'name', 'source', 'license']/item:'license' lead  1L
+JAVASCRIPT_PACKAGES                                       lead  1L
+JAVASCRIPT_PACKAGES#item:Package('@jsxtools/resize-observer', 'index.js', 'LICENSE.md') lead  1L
+MPLJS_MAGIC_HEADER                                        lead  2L
+safe_name                                                 doc   3L
+prep_package#if:not source.exists()~1/try                 lead  2L
+<module>#if:__name__ == '__main__'/if:len(sys.argv) > 1   lead  1L

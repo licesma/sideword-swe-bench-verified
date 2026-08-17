@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/userdemo/demo_gridspec06.py  4 records  ~80 tok
+<module>                           doc    7L
+inner_grid                         lead   1L
+axs                                trail  1L
+<module>#for:ax in fig.get_axes()  lead   1L

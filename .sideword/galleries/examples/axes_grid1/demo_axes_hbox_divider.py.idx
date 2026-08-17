@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/axes_grid1/demo_axes_hbox_divider.py  3 records  ~130 tok
+<module>                           doc    11L
+pad                                trail  1L
+<module>#assign:fig, (ax1, ax2)~2  lead   4L

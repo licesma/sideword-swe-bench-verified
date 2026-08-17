@@ -1,13 +1,3 @@
-"""
-======================
-Primary 3D view planes
-======================
-
-This example generates an "unfolded" 3D plot that shows each of the primary 3D
-view planes. The elevation, azimuth, and roll angles required for each view are
-labeled. You could print out this image and fold it into a box where each plane
-forms a side of the box.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -16,7 +6,6 @@ def annotate_axes(ax, text, fontsize=18):
     ax.text(x=0.5, y=0.5, z=0.5, s=text,
             va="center", ha="center", fontsize=fontsize, color="black")
 
-# (plane, (elev, azim, roll))
 views = [('XY',   (90, -90, 0)),
          ('XZ',    (0, -90, 0)),
          ('YZ',    (0,   0, 0)),

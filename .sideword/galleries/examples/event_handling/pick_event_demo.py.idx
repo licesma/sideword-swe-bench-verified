@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/event_handling/pick_event_demo.py  9 records  ~1010 tok
+<module>                                     doc    72L
+<module>#call:np.random.seed                 lead   1L
+<module>#assign:fig, (ax1, ax2)              lead   2L
+<module>#call:ax2.bar                        lead   1L
+<module>#for:label in ax2.get_xticklabels()  trail  1L
+line_picker                                  lead   10L
+line_picker                                  doc    5L
+<module>#assign:x, y, c, s                   lead   3L
+<module>#assign:fig, ax~3                    lead   4L

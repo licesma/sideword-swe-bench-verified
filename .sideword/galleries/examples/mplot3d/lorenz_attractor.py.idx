@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/mplot3d/lorenz_attractor.py  6 records  ~300 tok
+<module>                                        doc    15L
+lorenz                                          doc    13L
+xyzs#arg:(num_steps + 1, 3)/item:num_steps + 1  trail  1L
+<module>#assign:xyzs[0]/item:0.                 trail  1L
+<module>#for:i in range(num_steps)              lead   2L
+ax                                              lead   1L

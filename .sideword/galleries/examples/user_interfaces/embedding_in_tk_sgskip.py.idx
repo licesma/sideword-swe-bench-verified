@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/user_interfaces/embedding_in_tk_sgskip.py  8 records  ~210 tok
+<module>                                  doc    6L
+<module>#import:matplotlib.backend_bases  lead   1L
+canvas#arg:fig                            trail  1L
+toolbar                                   lead   1L
+update_frequency#assign:f                 lead   1L
+update_frequency#assign:y                 lead   1L
+update_frequency#call:canvas.draw         lead   1L
+<module>#call:button_quit.pack            lead   4L

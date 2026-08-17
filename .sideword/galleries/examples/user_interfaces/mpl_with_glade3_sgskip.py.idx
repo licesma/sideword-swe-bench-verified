@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/user_interfaces/mpl_with_glade3_sgskip.py  4 records  ~75 tok
+<module>                       doc    5L
+main#assign:figure             lead   1L
+main#assign:canvas/arg:figure  trail  1L
+main#call:sw.add/arg:canvas    post   1L

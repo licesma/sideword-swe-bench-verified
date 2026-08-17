@@ -1,25 +1,3 @@
-"""
-A class representing a Type 1 font.
-
-This version reads pfa and pfb files and splits them for embedding in
-pdf files. It also supports SlantFont and ExtendFont transformations,
-similarly to pdfTeX and friends. There is no support yet for subsetting.
-
-Usage::
-
-    font = Type1Font(filename)
-    clear_part, encrypted_part, finale = font.parts
-    slanted_font = font.transform({'slant': 0.167})
-    extended_font = font.transform({'extend': 1.2})
-
-Sources:
-
-* Adobe Technical Note #5040, Supporting Downloadable PostScript
-  Language Fonts.
-
-* Adobe Type 1 Font Format, Adobe Systems Incorporated, third printing,
-  v1.1, 1993. ISBN 0-201-57044-0.
-"""
 
 import binascii
 import functools
@@ -37,18 +15,6 @@ _log = logging.getLogger(__name__)
 
 
 class _Token:
-    """
-    A token in a PostScript stream.
-
-    Attributes
-    ----------
-    pos : int
-        Position, i.e. offset from the beginning of the data.
-    raw : str
-        Raw text of the token.
-    kind : str
-        Description of the token (for debugging or testing).
-    """
     __slots__ = ('pos', 'raw')
     kind = '?'
 
@@ -61,23 +27,18 @@ class _Token:
         return f"<{self.kind} {self.raw} @{self.pos}>"
 
     def endpos(self):
-        """Position one past the end of the token"""
         return self.pos + len(self.raw)
 
     def is_keyword(self, *names):
-        """Is this a name token with one of the names?"""
         return False
 
     def is_slash_name(self):
-        """Is this a name token that starts with a slash?"""
         return False
 
     def is_delim(self):
-        """Is this a delimiter token?"""
         return False
 
     def is_number(self):
-        """Is this a number token?"""
         return False
 
     def value(self):
@@ -172,20 +133,6 @@ class _NumberToken(_Token):
 
 
 def _tokenize(data: bytes, skip_ws: bool):
-    """
-    A generator that produces _Token instances from Type-1 font code.
-
-    The consumer of the generator may send an integer to the tokenizer to
-    indicate that the next token should be _BinaryToken of the given length.
-
-    Parameters
-    ----------
-    data : bytes
-        The data of the font to tokenize.
-
-    skip_ws : bool
-        If true, the generator will drop any _WhitespaceTokens from the output.
-    """
 
     text = data.decode('ascii', 'replace')
     whitespace_or_comment_re = re.compile(r'[\0\t\r\f\n ]+|%[^\r\n]*')
@@ -208,11 +155,6 @@ def _tokenize(data: bytes, skip_ws: bool):
                 next_binary = (yield _WhitespaceToken(pos, match.group()))
             pos = match.end()
         elif text[pos] == '(':
-            # PostScript string rules:
-            # - parentheses must be balanced
-            # - backslashes escape backslashes and parens
-            # - also codes \n\r\t\b\f and octal escapes are recognized
-            # - other backslashes do not escape anything
             start = pos
             pos += 1
             depth = 1
@@ -226,7 +168,7 @@ def _tokenize(data: bytes, skip_ws: bool):
                     depth += 1
                 elif match.group() == ')':
                     depth -= 1
-                else:  # a backslash
+                else:
                     char = text[pos]
                     if char in r'\()nrtbf':
                         pos += 1
@@ -235,7 +177,7 @@ def _tokenize(data: bytes, skip_ws: bool):
                         if octal:
                             pos = octal.end()
                         else:
-                            pass  # non-escaping backslash
+                            pass
             next_binary = (yield _StringToken(start, text[start:pos]))
         elif text[pos:pos + 2] in ('<<', '>>'):
             next_binary = (yield _DelimiterToken(pos, text[pos:pos + 2]))
@@ -275,22 +217,6 @@ class _BalancedExpression(_Token):
 
 
 def _expression(initial, tokens, data):
-    """
-    Consume some number of tokens and return a balanced PostScript expression.
-
-    Parameters
-    ----------
-    initial : _Token
-        The token that triggered parsing a balanced expression.
-    tokens : iterator of _Token
-        Following tokens.
-    data : bytes
-        Underlying data that the token positions point to.
-
-    Returns
-    -------
-    _BalancedExpression
-    """
     delim_stack = []
     token = initial
     while True:
@@ -319,48 +245,9 @@ def _expression(initial, tokens, data):
 
 
 class Type1Font:
-    """
-    A class representing a Type-1 font, for use by backends.
-
-    Attributes
-    ----------
-    parts : tuple
-        A 3-tuple of the cleartext part, the encrypted part, and the finale of
-        zeros.
-
-    decrypted : bytes
-        The decrypted form of ``parts[1]``.
-
-    prop : dict[str, Any]
-        A dictionary of font properties. Noteworthy keys include:
-
-        - FontName: PostScript name of the font
-        - Encoding: dict from numeric codes to glyph names
-        - FontMatrix: bytes object encoding a matrix
-        - UniqueID: optional font identifier, dropped when modifying the font
-        - CharStrings: dict from glyph names to byte code
-        - Subrs: array of byte code subroutines
-        - OtherSubrs: bytes object encoding some PostScript code
-    """
     __slots__ = ('parts', 'decrypted', 'prop', '_pos', '_abbr')
-    # the _pos dict contains (begin, end) indices to parts[0] + decrypted
-    # so that they can be replaced when transforming the font;
-    # but since sometimes a definition appears in both parts[0] and decrypted,
-    # _pos[name] is an array of such pairs
-    #
-    # _abbr maps three standard abbreviations to their particular names in
-    # this font (e.g. 'RD' is named '-|' in some fonts)
 
     def __init__(self, input):
-        """
-        Initialize a Type-1 font.
-
-        Parameters
-        ----------
-        input : str or 3-tuple
-            Either a pfb file name, or a 3-tuple of already-decoded Type-1
-            font `~.Type1Font.parts`.
-        """
         if isinstance(input, tuple) and len(input) == 3:
             self.parts = input
         else:
@@ -373,7 +260,6 @@ class Type1Font:
         self._parse()
 
     def _read(self, file):
-        """Read the font from a file, decoding into usable parts."""
         rawdata = file.read()
         if not rawdata.startswith(b'\x80'):
             return rawdata
@@ -389,11 +275,11 @@ class Type1Font:
                 segment = rawdata[6:6 + length]
                 rawdata = rawdata[6 + length:]
 
-            if type == 1:       # ASCII text: include verbatim
+            if type == 1:
                 data += segment
-            elif type == 2:     # binary data: encode in hexadecimal
+            elif type == 2:
                 data += binascii.hexlify(segment)
-            elif type == 3:     # end of file
+            elif type == 3:
                 break
             else:
                 raise RuntimeError('Unknown segment type %d in pfb file' %
@@ -402,24 +288,13 @@ class Type1Font:
         return data
 
     def _split(self, data):
-        """
-        Split the Type 1 font into its three main parts.
 
-        The three parts are: (1) the cleartext part, which ends in a
-        eexec operator; (2) the encrypted part; (3) the fixed part,
-        which contains 512 ASCII zeros possibly divided on various
-        lines, a cleartomark operator, and possibly something else.
-        """
-
-        # Cleartext part: just find the eexec and skip whitespace
         idx = data.index(b'eexec')
         idx += len(b'eexec')
         while data[idx] in b' \t\r\n':
             idx += 1
         len1 = idx
 
-        # Encrypted part: find the cleartomark operator and count
-        # zeros backward
         idx = data.rindex(b'cleartomark') - 1
         zeros = 512
         while zeros and data[idx] in b'0' or data[idx] in b'\r\n':
@@ -427,32 +302,15 @@ class Type1Font:
                 zeros -= 1
             idx -= 1
         if zeros:
-            # this may have been a problem on old implementations that
-            # used the zeros as necessary padding
             _log.info('Insufficiently many zeros in Type 1 font')
 
-        # Convert encrypted part to binary (if we read a pfb file, we may end
-        # up converting binary to hexadecimal to binary again; but if we read
-        # a pfa file, this part is already in hex, and I am not quite sure if
-        # even the pfb format guarantees that it will be in binary).
-        idx1 = len1 + ((idx - len1 + 2) & ~1)  # ensure an even number of bytes
+        idx1 = len1 + ((idx - len1 + 2) & ~1)
         binary = binascii.unhexlify(data[len1:idx1])
 
         return data[:len1], binary, data[idx+1:]
 
     @staticmethod
     def _decrypt(ciphertext, key, ndiscard=4):
-        """
-        Decrypt ciphertext using the Type-1 font algorithm.
-
-        The algorithm is described in Adobe's "Adobe Type 1 Font Format".
-        The key argument can be an integer, or one of the strings
-        'eexec' and 'charstring', which map to the key specified for the
-        corresponding part of Type-1 fonts.
-
-        The ndiscard argument should be an integer, usually 4.
-        That number of bytes is discarded from the beginning of plaintext.
-        """
 
         key = _api.check_getitem({'eexec': 55665, 'charstring': 4330}, key=key)
         plaintext = []
@@ -464,20 +322,6 @@ class Type1Font:
 
     @staticmethod
     def _encrypt(plaintext, key, ndiscard=4):
-        """
-        Encrypt plaintext using the Type-1 font algorithm.
-
-        The algorithm is described in Adobe's "Adobe Type 1 Font Format".
-        The key argument can be an integer, or one of the strings
-        'eexec' and 'charstring', which map to the key specified for the
-        corresponding part of Type-1 fonts.
-
-        The ndiscard argument should be an integer, usually 4. That
-        number of bytes is prepended to the plaintext before encryption.
-        This function prepends NUL bytes for reproducibility, even though
-        the original algorithm uses random bytes, presumably to avoid
-        cryptanalysis.
-        """
 
         key = _api.check_getitem({'eexec': 55665, 'charstring': 4330}, key=key)
         ciphertext = []
@@ -489,12 +333,6 @@ class Type1Font:
         return bytes(ciphertext)
 
     def _parse(self):
-        """
-        Find the values of various font properties. This limited kind
-        of parsing is described in Chapter 10 "Adobe Type Manager
-        Compatibility" of the Type-1 spec.
-        """
-        # Start with reasonable defaults
         prop = {'Weight': 'Regular', 'ItalicAngle': 0.0, 'isFixedPitch': False,
                 'UnderlinePosition': -100, 'UnderlineThickness': 50}
         pos = {}
@@ -502,14 +340,11 @@ class Type1Font:
 
         source = _tokenize(data, True)
         while True:
-            # See if there is a key to be assigned a value
-            # e.g. /FontName in /FontName /Helvetica def
             try:
                 token = next(source)
             except StopIteration:
                 break
             if token.is_delim():
-                # skip over this - we want top-level keys only
                 _expression(token, source, data)
             if token.is_slash_name():
                 key = token.value()
@@ -517,7 +352,6 @@ class Type1Font:
             else:
                 continue
 
-            # Some values need special parsing
             if key in ('Subrs', 'CharStrings', 'Encoding', 'OtherSubrs'):
                 prop[key], endpos = {
                     'Subrs': self._parse_subrs,
@@ -534,9 +368,6 @@ class Type1Font:
                 break
 
             if isinstance(token, _KeywordToken):
-                # constructs like
-                # FontDirectory /Helvetica known {...} {...} ifelse
-                # mean the key was not really a key
                 continue
 
             if token.is_delim():
@@ -544,7 +375,6 @@ class Type1Font:
             else:
                 value = token.value()
 
-            # look for a 'def' possibly preceded by access modifiers
             try:
                 kw = next(
                     kw for kw in source
@@ -553,12 +383,10 @@ class Type1Font:
             except StopIteration:
                 break
 
-            # sometimes noaccess def and readonly def are abbreviated
             if kw.is_keyword('def', self._abbr['ND'], self._abbr['NP']):
                 prop[key] = value
                 pos.setdefault(key, []).append((keypos, kw.endpos()))
 
-            # detect the standard abbreviations
             if value == '{noaccess def}':
                 self._abbr['ND'] = key
             elif value == '{noaccess put}':
@@ -566,7 +394,6 @@ class Type1Font:
             elif value == '{string currentfile exch readstring pop}':
                 self._abbr['RD'] = key
 
-        # Fill in the various *Name properties
         if 'FontName' not in prop:
             prop['FontName'] = (prop.get('FullName') or
                                 prop.get('FamilyName') or
@@ -577,7 +404,6 @@ class Type1Font:
             extras = ('(?i)([ -](regular|plain|italic|oblique|(semi)?bold|'
                       '(ultra)?light|extra|condensed))+$')
             prop['FamilyName'] = re.sub(extras, '', prop['FullName'])
-        # Decrypt the encrypted parts
         ndiscard = prop.get('lenIV', 4)
         cs = prop['CharStrings']
         for key, value in cs.items():
@@ -648,15 +474,12 @@ class Type1Font:
                     f"Token following /{glyphname} in CharStrings definition "
                     f"must be a number, was {nbytes_token}"
                 )
-            next(tokens)  # usually RD or |-
+            next(tokens)
             binary_token = tokens.send(1+nbytes_token.value())
             charstrings[glyphname] = binary_token.value()
 
     @staticmethod
     def _parse_encoding(tokens, _data):
-        # this only works for encodings that follow the Adobe manual
-        # but some old fonts include non-compliant data - we log a warning
-        # and return a possibly incomplete encoding
         encoding = {}
         while True:
             token = next(t for t in tokens
@@ -692,25 +515,6 @@ class Type1Font:
                 return data[init_pos:token.endpos()], token.endpos()
 
     def transform(self, effects):
-        """
-        Return a new font that is slanted and/or extended.
-
-        Parameters
-        ----------
-        effects : dict
-            A dict with optional entries:
-
-            - 'slant' : float, default: 0
-                Tangent of the angle that the font is to be slanted to the
-                right. Negative values slant to the left.
-            - 'extend' : float, default: 1
-                Scaling factor for the font width. Values less than 1 condense
-                the glyphs.
-
-        Returns
-        -------
-        `Type1Font`
-        """
         fontname = self.prop['FontName']
         italicangle = self.prop['ItalicAngle']
 

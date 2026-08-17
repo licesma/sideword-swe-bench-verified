@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/text_labels_and_annotations/annotation_polar.py  4 records  ~190 tok
+<module>                                          doc    12L
+<module>#call:ax.annotate/arg:xy/item:thistheta   trail  1L
+<module>#call:ax.annotate/arg:xytext/item:0.05~1  trail  1L
+<module>                                          post   8L

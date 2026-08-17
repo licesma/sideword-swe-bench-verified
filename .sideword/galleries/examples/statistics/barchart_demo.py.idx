@@ -1,0 +1,11 @@
+sideword/1  galleries/examples/statistics/barchart_demo.py  10 records  ~480 tok
+<module>                                       doc    16L
+to_ordinal                                     doc    1L
+to_ordinal#if:v in {'11', '12', '13'}          lead   1L
+format_score                                   doc    4L
+plot_student_results#assign:large_percentiles  lead   2L
+plot_student_results#call:ax1.axvline/arg:50   trail  1L
+plot_student_results#assign:ax2                lead   1L
+plot_student_results#call:ax2.set_ylim         lead   1L
+plot_student_results#call:ax2.set_yticks       lead   1L
+<module>                                       post   9L

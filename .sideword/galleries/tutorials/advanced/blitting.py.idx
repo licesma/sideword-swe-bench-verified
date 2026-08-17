@@ -1,0 +1,34 @@
+sideword/1  galleries/tutorials/advanced/blitting.py  33 records  ~1680 tok
+<module>                                                  doc     55L
+<module>#assign:(ln,)~1                                   lead    2L
+<module>#call:plt.show~1                                  lead    1L
+<module>#call:plt.pause~1                                 lead    8L
+bg                                                        lead    1L
+<module>#call:ax.draw_artist                              lead    1L
+<module>#call:fig.canvas.blit                             lead    2L
+<module>#for:j in range(100)~1/call:fig.canvas.restore_region lead    1L
+<module>#for:j in range(100)~1/call:ln.set_ydata          lead    1L
+<module>#for:j in range(100)~1/call:ax.draw_artist        lead    1L
+<module>#for:j in range(100)~1/call:fig.canvas.blit       lead    1L
+<module>#for:j in range(100)~1/call:fig.canvas.flush_events lead    1L
+<module>#for:j in range(100)~1/call:fig.canvas.flush_events post    2L
+BlitManager                                               lead    16L
+BlitManager.__init__                                      doc     11L
+BlitManager.cid                                           lead    1L
+BlitManager.on_draw                                       doc     1L
+BlitManager.add_artist                                    doc     12L
+BlitManager._draw_animated                                doc     1L
+BlitManager.update                                        doc     1L
+BlitManager.update#if:self._bg is None                    lead    1L
+BlitManager.update#if:self._bg is None/else/call:cv.restore_region lead    1L
+BlitManager.update#if:self._bg is None/else/call:self._draw_animated lead    1L
+BlitManager.update#if:self._bg is None/else/call:cv.blit  lead    1L
+BlitManager.update#call:cv.flush_events                   lead    1L
+<module>#assign:fig, ax~2                                 lead~1  2L
+<module>#assign:fig, ax~2                                 lead~2  1L
+<module>#assign:(ln,)~2                                   lead    1L
+fr_number                                                 lead    1L
+<module>#call:plt.show~2                                  lead    1L
+<module>#for:j in range(100)~2/call:ln.set_ydata          lead    1L
+<module>#for:j in range(100)~2/call:bm.update             lead    1L
+<module>                                                  post    2L

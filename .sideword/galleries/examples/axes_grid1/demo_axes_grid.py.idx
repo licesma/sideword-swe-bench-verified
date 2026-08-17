@@ -1,0 +1,16 @@
+sideword/1  galleries/examples/axes_grid1/demo_axes_grid.py  15 records  ~330 tok
+<module>                                  doc    7L
+Z                                         lead   1L
+grid                                      lead   2L
+grid#arg:fig                              trail  1L
+<module>#call:grid.axes_llc.set_xticks~1  lead   1L
+<module>#assign:grid~2                    lead   1L
+<module>#assign:grid~2/arg:fig            trail  1L
+<module>#call:grid.axes_llc.set_xticks~2  lead   1L
+<module>#assign:grid~3                    lead   1L
+<module>#assign:grid~3/arg:fig            trail  1L
+<module>#call:grid.axes_llc.set_xticks~3  lead   1L
+<module>#assign:grid~4                    lead   1L
+<module>#assign:grid~4/arg:fig            trail  1L
+limits                                    lead   1L
+<module>#call:grid.axes_llc.set_xticks~4  lead   1L

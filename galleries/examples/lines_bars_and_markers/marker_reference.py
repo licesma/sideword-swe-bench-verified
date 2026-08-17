@@ -1,23 +1,3 @@
-"""
-================
-Marker reference
-================
-
-Matplotlib supports multiple categories of markers which are selected using
-the ``marker`` parameter of plot commands:
-
-- `Unfilled markers`_
-- `Filled markers`_
-- `Markers created from TeX symbols`_
-- `Markers created from Paths`_
-
-For a list of all markers see also the `matplotlib.markers` documentation.
-
-For example usages see
-:doc:`/gallery/lines_bars_and_markers/scatter_star_poly`.
-
-.. redirect-from:: /gallery/shapes_and_collections/marker_path
-"""
 
 import matplotlib.pyplot as plt
 
@@ -43,14 +23,10 @@ def split_list(a_list):
 
 
 # %%
-# Unfilled markers
-# ================
-# Unfilled markers are single-colored.
 
 fig, axs = plt.subplots(ncols=2)
 fig.suptitle('Un-filled markers', fontsize=14)
 
-# Filter out filled markers and marker settings that do nothing.
 unfilled_markers = [m for m, func in Line2D.markers.items()
                     if func != 'nothing' and m not in Line2D.filled_markers]
 
@@ -61,8 +37,6 @@ for ax, markers in zip(axs, split_list(unfilled_markers)):
     format_axes(ax)
 
 # %%
-# Filled markers
-# ==============
 
 fig, axs = plt.subplots(ncols=2)
 fig.suptitle('Filled markers', fontsize=14)
@@ -73,14 +47,6 @@ for ax, markers in zip(axs, split_list(Line2D.filled_markers)):
     format_axes(ax)
 
 # %%
-# .. _marker_fill_styles:
-#
-# Marker fill styles
-# ------------------
-# The edge color and fill color of filled markers can be specified separately.
-# Additionally, the ``fillstyle`` can be configured to be unfilled, fully
-# filled, or half-filled in various directions. The half-filled styles use
-# ``markerfacecoloralt`` as secondary fill color.
 
 fig, ax = plt.subplots()
 fig.suptitle('Marker fillstyle', fontsize=14)
@@ -98,13 +64,6 @@ for y, fill_style in enumerate(Line2D.fillStyles):
 format_axes(ax)
 
 # %%
-# Markers created from TeX symbols
-# ================================
-#
-# Use :doc:`MathText </tutorials/text/mathtext>`, to use custom marker symbols,
-# like e.g. ``"$\u266B$"``. For an overview over the STIX font symbols refer
-# to the `STIX font table <http://www.stixfonts.org/allGlyphs.html>`_.
-# Also see the :doc:`/gallery/text_labels_and_annotations/stix_fonts_demo`.
 
 
 fig, ax = plt.subplots()
@@ -115,18 +74,11 @@ marker_style.update(markeredgecolor="none", markersize=15)
 markers = ["$1$", r"$\frac{1}{2}$", "$f$", "$\u266B$", r"$\mathcal{A}$"]
 
 for y, marker in enumerate(markers):
-    # Escape dollars so that the text is written "as is", not as mathtext.
     ax.text(-0.5, y, repr(marker).replace("$", r"\$"), **text_style)
     ax.plot([y] * 3, marker=marker, **marker_style)
 format_axes(ax)
 
 # %%
-# Markers created from Paths
-# ==========================
-#
-# Any `~.path.Path` can be used as a marker. The following example shows two
-# simple paths *star* and *circle*, and a more elaborate path of a circle with
-# a cut-out star.
 
 import numpy as np
 
@@ -134,7 +86,6 @@ import matplotlib.path as mpath
 
 star = mpath.Path.unit_regular_star(6)
 circle = mpath.Path.unit_circle()
-# concatenate the circle with an internal cutout of the star
 cut_star = mpath.Path(
     vertices=np.concatenate([circle.vertices, star.vertices[::-1, ...]]),
     codes=np.concatenate([circle.codes, star.codes]))
@@ -151,12 +102,6 @@ for y, (name, marker) in enumerate(markers.items()):
 format_axes(ax)
 
 # %%
-# Advanced marker modifications with transform
-# ============================================
-#
-# Markers can be modified by passing a transform to the MarkerStyle
-# constructor. Following example shows how a supplied rotation is applied to
-# several marker shapes.
 
 common_style = {k: v for k, v in filled_marker_style.items() if k != 'marker'}
 angles = [0, 10, 20, 30, 45, 60, 90]
@@ -187,11 +132,6 @@ format_axes(ax)
 fig.tight_layout()
 
 # %%
-# Setting marker cap style and join style
-# =======================================
-#
-# Markers have default cap and join styles, but these can be
-# customized when creating a MarkerStyle.
 
 from matplotlib.markers import CapStyle, JoinStyle
 
@@ -224,7 +164,6 @@ for y, cap_style in enumerate(CapStyle):
 format_axes(ax)
 
 # %%
-# Modifying the join style:
 
 fig, ax = plt.subplots()
 fig.suptitle('Marker JoinStyle', fontsize=14)

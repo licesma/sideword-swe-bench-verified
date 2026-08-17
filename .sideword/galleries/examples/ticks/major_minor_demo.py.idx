@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/ticks/major_minor_demo.py  5 records  ~670 tok
+<module>                                    doc   32L
+<module>#call:ax.xaxis.set_major_locator    lead  4L
+<module>#call:ax.xaxis.set_minor_locator~1  lead  1L
+<module>#assign:t~2                         lead  9L
+<module>                                    post  13L

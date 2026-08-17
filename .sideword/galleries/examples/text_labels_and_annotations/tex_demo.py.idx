@@ -1,0 +1,14 @@
+sideword/1  galleries/examples/text_labels_and_annotations/tex_demo.py  13 records  ~340 tok
+<module>                         doc    14L
+<module>#assign:fig, ax~2        lead   1L
+N                                lead   1L
+<module>#call:ax.plot~2/arg:X~1  trail  1L
+<module>#call:ax.plot~2/arg:X~2  trail  1L
+<module>#call:ax.plot~2/arg:X~3  trail  1L
+<module>#call:ax.legend          lead   1L
+<module>#call:ax.annotate        lead   1L
+<module>#call:ax.set_xticks      lead   1L
+<module>#call:ax.set_ylabel~2    lead   1L
+<module>#call:ax.text~2          lead   1L
+eq1                              lead   2L
+eq2                              lead   1L

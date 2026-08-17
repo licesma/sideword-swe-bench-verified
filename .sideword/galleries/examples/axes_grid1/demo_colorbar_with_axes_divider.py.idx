@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/axes_grid1/demo_colorbar_with_axes_divider.py  4 records  ~190 tok
+<module>                                     doc   11L
+cax1                                         lead  1L
+cax2                                         lead  1L
+<module>#call:cax2.xaxis.set_ticks_position  lead  2L

@@ -1,0 +1,14 @@
+sideword/1  lib/matplotlib/_pylab_helpers.py  13 records  ~530 tok
+<module>                     doc  3L
+Gcf                          doc  20L
+Gcf.get_fig_manager          doc  4L
+Gcf.destroy                  doc  9L
+Gcf.destroy_fig              doc  1L
+Gcf.destroy_all              doc  1L
+Gcf.has_fignum               doc  1L
+Gcf.get_all_fig_managers     doc  1L
+Gcf.get_num_fig_managers     doc  1L
+Gcf.get_active               doc  1L
+Gcf._set_new_active_manager  doc  1L
+Gcf.set_active               doc  1L
+Gcf.draw_all                 doc  4L

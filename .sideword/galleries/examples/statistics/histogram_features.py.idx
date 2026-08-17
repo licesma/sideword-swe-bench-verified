@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/statistics/histogram_features.py  8 records  ~340 tok
+<module>                          doc    18L
+mu                                lead   1L
+mu                                trail  1L
+sigma                             trail  1L
+<module>#assign:n, bins, patches  lead   1L
+y                                 lead   1L
+<module>#call:fig.tight_layout    lead   1L
+<module>                          post   10L

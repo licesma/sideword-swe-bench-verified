@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/ticks/date_index_formatter.py  11 records  ~460 tok
+<module>                                                  doc    14L
+r                                                         lead   4L
+<module>#assign:r~2                                       trail  1L
+<module>#call:ax1.plot                                    lead   1L
+gaps                                                      lead   1L
+format_date                                               lead   3L
+format_date#try/return                                    lead   1L
+<module>#call:ax2.plot                                    lead   1L
+<module>#call:ax2.xaxis.set_major_formatter~1/arg:format_date trail  1L
+MyFormatter                                               lead   2L
+MyFormatter.__call__                                      doc    1L

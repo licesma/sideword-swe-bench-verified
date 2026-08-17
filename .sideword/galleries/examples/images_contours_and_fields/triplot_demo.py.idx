@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/images_contours_and_fields/triplot_demo.py  9 records  ~340 tok
+<module>                       doc     7L
+n_angles                       lead~1  2L
+n_angles                       lead~2  1L
+triang                         lead    1L
+<module>#call:triang.set_mask  lead    1L
+<module>#assign:fig1, ax1      lead    1L
+xy                             lead    4L
+<module>#assign:fig2, ax2      lead    4L
+<module>                       post    9L

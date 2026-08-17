@@ -1,15 +1,3 @@
-"""
-===============================
-Resizing axes with tight layout
-===============================
-
-`~.Figure.tight_layout` attempts to resize subplots in a figure so that there
-are no overlaps between axes objects and labels on the axes.
-
-See :doc:`/tutorials/intermediate/tight_layout_guide` for more details and
-:doc:`/tutorials/intermediate/constrainedlayout_guide` for an alternative.
-
-"""
 
 import itertools
 import warnings
@@ -105,13 +93,9 @@ ax5 = fig.add_subplot(gs2[1])
 example_plot(ax4)
 example_plot(ax5)
 with warnings.catch_warnings():
-    # gs2.tight_layout cannot handle the subplots from the first gridspec
-    # (gs1), so it will raise a warning. We are going to match the gridspecs
-    # manually so we can filter the warning away.
     warnings.simplefilter("ignore", UserWarning)
     gs2.tight_layout(fig, rect=[0.45, None, None, None])
 
-# now match the top and bottom of two gridspecs.
 top = min(gs1.top, gs2.top)
 bottom = max(gs1.bottom, gs2.bottom)
 
@@ -121,14 +105,3 @@ gs2.update(top=top, bottom=bottom)
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.figure.Figure.tight_layout` /
-#      `matplotlib.pyplot.tight_layout`
-#    - `matplotlib.figure.Figure.add_gridspec`
-#    - `matplotlib.figure.Figure.add_subplot`
-#    - `matplotlib.pyplot.subplot2grid`

@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/axisartist/demo_curvelinear_grid2.py  4 records  ~180 tok
+<module>                                                doc   11L
+curvelinear_test1                                       doc   1L
+curvelinear_test1#assign:grid_helper/arg:grid_locator1  lead  1L
+curvelinear_test1#assign:ax1/arg:axes_class             post  3L

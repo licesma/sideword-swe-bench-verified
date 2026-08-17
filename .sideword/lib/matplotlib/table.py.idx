@@ -1,0 +1,81 @@
+sideword/1  lib/matplotlib/table.py  80 records  ~3320 tok
+<module>                                                  lead   7L
+<module>                                                  doc    17L
+Cell                                                      doc    7L
+Cell._edge_aliases#key:closed                             trail  1L
+Cell.__init__                                             doc    28L
+Cell.__init__#call:super().__init__                       lead   1L
+Cell.__init__#if:loc is None                              lead   1L
+Cell.stale                                                lead   1L
+Cell.get_text                                             doc    1L
+Cell.set_fontsize                                         doc    1L
+Cell.get_fontsize                                         doc    1L
+Cell.auto_set_font_size                                   doc    1L
+Cell.draw#call:super().draw                               lead   1L
+Cell.draw#call:self._set_text_position                    lead   1L
+Cell._set_text_position                                   doc    1L
+Cell._set_text_position#assign:y                          lead   1L
+Cell._set_text_position#assign:loc                        lead   1L
+Cell._set_text_position#if:loc == 'center'/else           trail  1L
+Cell.get_text_bounds                                      doc    3L
+Cell.get_required_width                                   doc    1L
+Cell.set_text_props                                       doc    7L
+Cell.visible_edges~1                                      doc    9L
+Cell.get_path                                             doc    1L
+Cell.get_path#if:Path.MOVETO not in codes[1:]             trail  1L
+CustomCell                                                trail  1L
+Table                                                     doc    14L
+Table.codes#key:upper right                               trail  1L
+Table.__init__                                            doc    17L
+Table.__init__#call:ax._unstale_viewLim                   lead   1L
+Table.add_cell                                            doc    18L
+Table.__setitem__                                         doc    3L
+Table.__getitem__                                         doc    1L
+Table.edges~1                                             doc    15L
+Table.draw#param:self                                     post   1L
+Table.draw#if:renderer is None~1                          lead   2L
+Table._get_grid_bbox                                      doc    5L
+Table.contains#assign:inside, info                        lead   1L
+Table.contains#assign:renderer                            lead   2L
+Table.get_children                                        doc    1L
+Table.get_window_extent#if:renderer is None               lead   1L
+Table._do_cell_alignment                                  doc    3L
+Table._do_cell_alignment#assign:widths                    lead   1L
+Table._do_cell_alignment#assign:xpos                      lead   1L
+Table._do_cell_alignment#for:(row, col), cell in self._cells.items()~2 lead   1L
+Table.auto_set_column_width                               doc    8L
+Table.auto_set_column_width#try                           lead   1L
+Table._auto_set_column_width                              doc    1L
+Table.auto_set_font_size                                  doc    1L
+Table._auto_set_font_size#for:key, cell in self._cells.items()/if:key[1] in self._autoColumns lead   1L
+Table._auto_set_font_size#for:cell in self._cells.values() lead   1L
+Table.scale                                               doc    1L
+Table._offset                                             doc    1L
+Table._update_positions#param:self                        post   2L
+Table._update_positions#for:col in self._autoColumns      lead   1L
+Table._update_positions#call:self._do_cell_alignment      lead   1L
+Table._update_positions#if:self._bbox is not None/if:isinstance(self._bbox, Bbox) lead   1L
+Table._update_positions#if:self._bbox is not None/else/assign:(BEST, UR, UL, LL, LR, CL, CR, LC, UC, C, TR, TL, BL, BR, R, L, T, B) lead   1L
+Table._update_positions#if:self._bbox is not None/else/assign:ox lead   1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (UL, LL, CL) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (BEST, UR, LR, R, CR) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (BEST, UR, UL, UC) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (LL, LR, LC) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (LC, UC, C) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (CL, CR, C) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (TL, BL, L) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (TR, BR, R) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (TR, TL, T) trail  1L
+Table._update_positions#if:self._bbox is not None/else/if:self._loc in (BL, BR, B) trail  1L
+Table.get_celld                                           doc    12L
+table                                                     doc    75L
+table#if:cellText is None                                 lead   1L
+table#if:cellText is None/assign:rows                     lead   1L
+table#if:colWidths is None                                lead   1L
+table#assign:rowLabelWidth                                lead   2L
+table#assign:offset                                       lead   2L
+table#if:cellColours is None                              lead   1L
+table#assign:table                                        lead   1L
+table#for:row in range(rows)                              lead   1L
+table#if:colLabels is not None                            lead   1L
+table#if:rowLabels is not None~2                          lead   1L

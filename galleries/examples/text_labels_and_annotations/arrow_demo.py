@@ -1,11 +1,3 @@
-"""
-==========
-Arrow Demo
-==========
-
-Three ways of drawing arrows to encode arrow "strength" (e.g., transition
-probabilities in a Markov model) using arrow length, width, or alpha (opacity).
-"""
 
 import itertools
 
@@ -17,30 +9,6 @@ def make_arrow_graph(ax, data, size=4, display='length', shape='right',
                      max_arrow_width=0.03, arrow_sep=0.02, alpha=0.5,
                      normalize_data=False, ec=None, labelcolor=None,
                      **kwargs):
-    """
-    Makes an arrow plot.
-
-    Parameters
-    ----------
-    ax
-        The axes where the graph is drawn.
-    data
-        Dict with probabilities for the bases and pair transitions.
-    size
-        Size of the plot, in inches.
-    display : {'length', 'width', 'alpha'}
-        The arrow property to change.
-    shape : {'full', 'left', 'right'}
-        For full or half arrows.
-    max_arrow_width : float
-        Maximum width of an arrow, in data coordinates.
-    arrow_sep : float
-        Separation between arrows in a pair, in data coordinates.
-    alpha : float
-        Maximum opacity of arrows.
-    **kwargs
-        `.FancyArrow` properties, e.g. *linewidth* or *edgecolor*.
-    """
 
     ax.set(xlim=(-0.25, 1.25), ylim=(-0.25, 1.25), xticks=[], yticks=[],
            title=f'flux encoded as arrow {display}')
@@ -65,31 +33,25 @@ def make_arrow_graph(ax, data, size=4, display='length', shape='right',
                 horizontalalignment='center', verticalalignment='center',
                 weight='bold')
 
-    arrow_h_offset = 0.25  # data coordinates, empirically determined
+    arrow_h_offset = 0.25
     max_arrow_length = 1 - 2 * arrow_h_offset
     max_head_width = 2.5 * max_arrow_width
     max_head_length = 2 * max_arrow_width
-    sf = 0.6  # max arrow size represents this in data coords
+    sf = 0.6
 
     if normalize_data:
-        # find maximum value for rates, i.e. where keys are 2 chars long
         max_val = max((v for k, v in data.items() if len(k) == 2), default=0)
-        # divide rates by max val, multiply by arrow scale factor
         for k, v in data.items():
             data[k] = v / max_val * sf
 
-    # iterate over strings 'AT', 'TA', 'AG', 'GA', etc.
     for pair in map(''.join, itertools.permutations(bases, 2)):
-        # set the length of the arrow
         if display == 'length':
             length = (max_head_length
                       + data[pair] / sf * (max_arrow_length - max_head_length))
         else:
             length = max_arrow_length
-        # set the transparency of the arrow
         if display == 'alpha':
             alpha = min(data[pair] / sf, alpha)
-        # set the width of the arrow
         if display == 'width':
             scale = data[pair] / sf
             width = max_arrow_width * scale
@@ -104,12 +66,11 @@ def make_arrow_graph(ax, data, size=4, display='length', shape='right',
 
         cp0 = coords[pair[0]]
         cp1 = coords[pair[1]]
-        # unit vector in arrow direction
         delta = cos, sin = (cp1 - cp0) / np.hypot(*(cp1 - cp0))
         x_pos, y_pos = (
-            (cp0 + cp1) / 2  # midpoint
-            - delta * length / 2  # half the arrow length
-            + np.array([-sin, cos]) * arrow_sep  # shift outwards by arrow_sep
+            (cp0 + cp1) / 2
+            - delta * length / 2
+            + np.array([-sin, cos]) * arrow_sep
         )
         ax.arrow(
             x_pos, y_pos, cos * length, sin * length,
@@ -119,18 +80,12 @@ def make_arrow_graph(ax, data, size=4, display='length', shape='right',
             **kwargs
         )
 
-        # figure out coordinates for text:
-        # if drawing relative to base: x and y are same as for arrow
-        # dx and dy are one arrow width left and up
         orig_positions = {
             'base': [3 * max_arrow_width, 3 * max_arrow_width],
             'center': [length / 2, 3 * max_arrow_width],
             'tip': [length - 3 * max_arrow_width, 3 * max_arrow_width],
         }
-        # for diagonal arrows, put the label at the arrow base
-        # for vertical or horizontal arrows, center the label
         where = 'base' if (cp0 != cp1).all() else 'center'
-        # rotate based on direction of arrow (cos, sin)
         M = [[cos, -sin], [sin, cos]]
         x, y = np.dot(M, orig_positions[where]) + [x_pos, y_pos]
         label = r'$r_{_{\mathrm{%s}}}$' % (pair,)
@@ -139,7 +94,7 @@ def make_arrow_graph(ax, data, size=4, display='length', shape='right',
 
 
 if __name__ == '__main__':
-    data = {  # test data
+    data = {
         'A': 0.4, 'T': 0.3, 'G': 0.6, 'C': 0.2,
         'AT': 0.4, 'AC': 0.3, 'AG': 0.2,
         'TA': 0.2, 'TC': 0.3, 'TG': 0.4,

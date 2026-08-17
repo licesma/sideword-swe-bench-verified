@@ -1,0 +1,92 @@
+sideword/1  lib/matplotlib/__init__.py  91 records  ~7310 tok
+<module>                                                  doc     104L
+<module>#import:.                                         lead    2L
+_VersionInfo                                              lead    1L
+_parse_to_version_info                                    doc     7L
+_parse_to_version_info#if:v.pre is None and v.post is None and v.dev is None/else/return lead    1L
+_get_version                                              doc     1L
+_get_version#assign:root                                  lead    3L
+_get_version#if:(root / ".matplotlib-repo").exists() and (root / ".git").exists() and not (root / ".git/shallow").exists()/else trail   1L
+_check_versions#import:.                                  lead    2L
+_ensure_handler#decorator:functools.cache                 lead    2L
+_ensure_handler                                           doc     6L
+set_loglevel                                              doc     29L
+_logged_cached                                            doc     12L
+_logged_cached#if:func is None                            trail   1L
+ExecutableNotFoundError                                   doc     4L
+_get_executable_info                                      doc     31L
+_get_executable_info.impl#try                             lead    5L
+_get_executable_info#if:name == "dvipng"/elif:name == "gs"/assign:execs lead    1L
+_get_executable_info#if:name == "dvipng"/elif:name == "inkscape"/try/return lead    1L
+_get_executable_info#if:name == "dvipng"/elif:name == "inkscape"/try/except:ExecutableNotFoundError/pass trail   1L
+_get_executable_info#if:name == "dvipng"/elif:name == "inkscape"/return lead    2L
+_get_executable_info#if:name == "dvipng"/elif:name == "magick"/if:sys.platform == "win32"/import:winreg lead    2L
+_get_executable_info#if:name == "dvipng"/elif:name == "magick"/if:info.raw_version == "7.0.10-34"/raise:ExecutableNotFoundError lead    1L
+_get_executable_info#if:name == "dvipng"/elif:name == "pdftops"/assign:info post    1L
+_get_xdg_config_dir                                       doc     6L
+_get_xdg_cache_dir                                        doc     5L
+_get_config_or_cache_dir#if:configdir/elif:sys.platform.startswith(('linux', 'freebsd'))/assign:configdir lead    2L
+_get_config_or_cache_dir#assign:tmpdir                    lead    2L
+get_configdir                                             doc     14L
+get_cachedir                                              doc     6L
+get_data_path                                             doc     1L
+matplotlib_fname                                          doc     19L
+matplotlib_fname.gen_candidates#yield~1                   lead    4L
+_deprecated_map                                           lead    2L
+_deprecated_ignore_map                                    lead    2L
+_deprecated_remain_as_none                                lead    3L
+RcParams                                                  doc     14L
+RcParams.__init__                                         lead    1L
+RcParams._set                                             doc     17L
+RcParams._get                                             doc     18L
+RcParams.__getitem__#if:key in _deprecated_map/elif:key == "backend" and self is globals().get("rcParams") lead    2L
+RcParams._get_backend_or_none                             doc     1L
+RcParams.__iter__                                         doc     1L
+RcParams.find_all                                         doc     10L
+RcParams.copy                                             doc     1L
+RcParams.copy#for:k in self                               trail   1L
+rc_params                                                 doc     1L
+_rc_params_in_file                                        doc     16L
+_rc_params_in_file#with:_open_file_or_url(fname)/try/for:line_no, line in enumerate(fd, 1)/if:val.startswith('"') and val.endswith('"')/assign:val trail   1L
+_rc_params_in_file#for:key, (val, line, line_no) in rc_temp.items()/if:key in rcsetup._validators/if:fail_on_error/assign:config[key] trail   1L
+_rc_params_in_file#for:key, (val, line, line_no) in rc_temp.items()/if:key in rcsetup._validators/if:fail_on_error/else/try/assign:config[key] trail   1L
+_rc_params_in_file#for:key, (val, line, line_no) in rc_temp.items()/if:key in rcsetup._validators/else/assign:version lead    2L
+rc_params_from_file                                       doc     14L
+rcParamsDefault                                           lead    3L
+rcParamsDefault#arg:transform                             lead    1L
+<module>#call:dict.setdefault                             lead    5L
+rcParams                                                  trail   1L
+<module>#with:_api.suppress_matplotlib_deprecation_warning()/assign:defaultParams lead~1  2L
+<module>#with:_api.suppress_matplotlib_deprecation_warning()/assign:defaultParams lead~2  1L
+rc                                                        doc     51L
+rcdefaults                                                doc     15L
+rcdefaults#with:_api.suppress_matplotlib_deprecation_warning() lead    2L
+rc_file_defaults                                          doc     6L
+rc_file_defaults#with:_api.suppress_matplotlib_deprecation_warning() lead    2L
+rc_file                                                   doc     16L
+rc_file#with:_api.suppress_matplotlib_deprecation_warning() lead    2L
+rc_context                                                doc     43L
+rc_context#try/finally/call:dict.update/arg:rcParams      trail   1L
+use                                                       doc     40L
+use#if:rcParams._get_backend_or_none() == name            lead    1L
+use#if:rcParams._get_backend_or_none() == name/pass       lead    1L
+use#if:rcParams._get_backend_or_none() == name/else/assign:plt lead    3L
+use#if:rcParams._get_backend_or_none() == name/else/if:plt is not None lead    1L
+use#if:rcParams._get_backend_or_none() == name/else/if:plt is not None/try/call:plt.switch_backend lead    3L
+use#if:rcParams._get_backend_or_none() == name/else/if:plt is not None/else lead    3L
+use#assign:rcParams['backend_fallback']                   lead    2L
+get_backend                                               doc     7L
+interactive                                               doc     3L
+is_interactive                                            doc     8L
+_init_tests#assign:LOCAL_FREETYPE_VERSION                 lead    2L
+_replacer                                                 doc     4L
+_replacer#try/if:isinstance(value, str)                   lead    1L
+_replacer#try/if:isinstance(value, str)/assign:value      lead    1L
+_replacer#try/except:Exception/pass                       lead    1L
+_add_data_doc                                             doc     17L
+_add_data_doc#if:_log.level <= logging.DEBUG              lead    3L
+_add_data_doc#if:_log.level <= logging.DEBUG/if:"data : indexable object, optional" not in docstring lead    2L
+_preprocess_data                                          doc     37L
+_preprocess_data#if:func is None                          trail   1L
+_preprocess_data#assign:arg_names~2                       trail   1L
+<module>#import:matplotlib.cm                             lead    2L

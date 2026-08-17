@@ -1,0 +1,19 @@
+sideword/1  galleries/tutorials/colors/colormapnorms.py  18 records  ~1350 tok
+Z1                                      lead  3L
+delta                                   lead  16L
+cmap                                    lead  1L
+<module>#assign:N~2                     lead  17L
+<module>#assign:N~3                     lead  16L
+<module>#assign:N~4                     lead  19L
+<module>#assign:pcm~7                   lead  1L
+bounds                                  lead  1L
+<module>#assign:bounds~2                lead  1L
+<module>#assign:bounds~3                lead  1L
+<module>#call:fig.colorbar~12           lead  1L
+dem                                     lead  9L
+colors_undersea                         lead  2L
+divnorm                                 lead  2L
+<module>#call:ax.set_aspect~1           lead  2L
+_forward                                lead  6L
+MidpointNormalize                       lead  6L
+MidpointNormalize.__call__#assign:x, y  lead  3L

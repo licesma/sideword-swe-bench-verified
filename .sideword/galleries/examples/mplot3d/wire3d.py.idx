@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/mplot3d/wire3d.py  3 records  ~65 tok
+<module>                         doc   7L
+<module>#assign:X, Y, Z          lead  1L
+<module>#call:ax.plot_wireframe  lead  1L

@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/ticks/tick_labels_from_values.py  3 records  ~260 tok
+<module>                                    doc   16L
+<module>#call:ax.xaxis.set_major_formatter  lead  1L
+<module>                                    post  11L

@@ -1,0 +1,33 @@
+sideword/1  galleries/tutorials/colors/colormaps.py  32 records  ~3390 tok
+<module>                                                  doc    76L
+cmaps                                                     lead   3L
+plot_color_gradients~1#assign:nrows                       lead   1L
+plot_color_gradients~1#for:ax in axs                      lead   1L
+plot_color_gradients~1#assign:cmaps[category]             lead   1L
+<module>#call:plot_color_gradients~1                      lead   10L
+<module>#call:plot_color_gradients~3                      lead   10L
+<module>#call:plot_color_gradients~4                      lead   9L
+<module>#call:plot_color_gradients~5                      lead   16L
+<module>#call:plot_color_gradients~6                      lead   7L
+<module>#call:plot_color_gradients~7                      lead   18L
+<module>#call:mpl.rcParams.update~1                       lead   6L
+_DSUBS                                                    lead   1L
+_DC                                                       lead   1L
+x                                                         lead   1L
+<module>#for:cmap_category, cmap_list in cmaps.items()~1  lead   1L
+dsub                                                      lead   2L
+<module>#for:cmap_category, cmap_list in cmaps.items()~1/assign:fig, axs lead   1L
+locs                                                      trail  1L
+rgb                                                       lead   2L
+<module>#for:cmap_category, cmap_list in cmaps.items()~1/for:i, ax in enumerate(axs.flat)/for:j, cmap in enumerate(cmap_list[i*dsub:(i+1)*dsub])/if:cmap_category == 'Sequential' lead   4L
+y_                                                        lead   2L
+dc#arg:cmap_category                                      trail  1L
+<module>#for:cmap_category, cmap_list in cmaps.items()~1/for:i, ax in enumerate(axs.flat)/for:j, cmap in enumerate(cmap_list[i*dsub:(i+1)*dsub])/if:cmap_category in ('Perceptually Uniform Sequential', 'Sequential') lead   1L
+<module>#for:cmap_category, cmap_list in cmaps.items()~1/for:i, ax in enumerate(axs.flat)/call:ax.set_xlim lead   3L
+<module>#for:cmap_category, cmap_list in cmaps.items()~1/for:i, ax in enumerate(axs.flat)/call:ax.xaxis.set_ticks_position lead   1L
+<module>#call:mpl.rcParams.update~2                       lead   34L
+<module>#assign:x~2                                       lead   1L
+plot_color_gradients~2#for:ax, name in zip(axs, cmap_list)/assign:rgb lead   1L
+plot_color_gradients~2#for:ax, name in zip(axs, cmap_list)/assign:lab lead   1L
+plot_color_gradients~2#for:ax in axs.flat                 lead   1L
+<module>                                                  post   26L

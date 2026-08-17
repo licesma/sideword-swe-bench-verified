@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/misc/rasterization_demo.py  11 records  ~680 tok
+<module>                                                  doc    35L
+d#arg:100                                                 trail  1L
+xx                                                        trail  1L
+yy                                                        trail  1L
+<module>#call:ax1.set_aspect                              lead   1L
+<module>#call:ax2.set_aspect                              lead   1L
+<module>#call:ax3.set_aspect                              lead   1L
+<module>#call:ax4.set_aspect                              lead   4L
+<module>#call:plt.savefig~1                               lead   1L
+<module>#if:not plt.rcParams["text.usetex"]/call:plt.savefig/arg:"test_rasterization.svg" post   1L
+<module>                                                  post   9L

@@ -1,0 +1,22 @@
+sideword/1  galleries/tutorials/colors/colormap-manipulation.py  21 records  ~1850 tok
+<module>                                                  doc     32L
+<module>#call:print~1                                     lead    2L
+<module>#call:print~2                                     lead    9L
+<module>#call:print~5                                     lead    2L
+copper                                                    lead    5L
+plot_examples                                             lead    10L
+plot_examples                                             doc     3L
+cmap                                                      lead    2L
+<module>#assign:viridis~2                                 lead    9L
+viridis_big                                               lead    5L
+top                                                       lead    1L
+N                                                         lead    3L
+cdict                                                     lead    13L
+<module>#assign:cdict['red']                              lead    18L
+colors                                                    lead    7L
+nodes                                                     lead    3L
+<module>#assign:colors~2                                  lead    7L
+<module>#call:plot_examples~7/arg:[my_cmap, my_cmap_r]/item:my_cmap post    3L
+<module>#call:mpl.colormaps.register~1                    lead~1  7L
+<module>#call:mpl.colormaps.register~1                    lead~2  1L
+<module>                                                  post    13L

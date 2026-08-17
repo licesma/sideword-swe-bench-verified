@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/images_contours_and_fields/shading_example.py  5 records  ~190 tok
+<module>                 doc   11L
+main#assign:x, y         lead  1L
+compare#assign:fig, axs  lead  1L
+compare#assign:ls        lead  1L
+<module>                 post  8L

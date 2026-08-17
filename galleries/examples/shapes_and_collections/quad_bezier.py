@@ -1,11 +1,3 @@
-"""
-============
-Bezier Curve
-============
-
-This example showcases the `~.patches.PathPatch` object to create a Bezier
-polycurve path patch.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -27,14 +19,3 @@ ax.set_title('The red point should be on the path')
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.path`
-#    - `matplotlib.path.Path`
-#    - `matplotlib.patches`
-#    - `matplotlib.patches.PathPatch`
-#    - `matplotlib.axes.Axes.add_patch`

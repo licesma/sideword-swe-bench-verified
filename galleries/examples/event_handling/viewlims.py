@@ -1,37 +1,15 @@
-"""
-========
-Viewlims
-========
-
-Creates two identical panels.  Zooming in on the right panel will show
-a rectangle in the first panel, denoting the zoomed region.
-
-.. note::
-    This example exercises the interactive capabilities of Matplotlib, and this
-    will not appear in the static documentation. Please run this code on your
-    machine to see the interactivity.
-
-    You can copy and paste individual parts, or download the entire example
-    using the link at the bottom of the page.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
 from matplotlib.patches import Rectangle
 
 
-# We just subclass Rectangle so that it can be called with an Axes
-# instance, causing the rectangle to update its shape to match the
-# bounds of the Axes
 class UpdatingRect(Rectangle):
     def __call__(self, ax):
         self.set_bounds(*ax.viewLim.bounds)
         ax.figure.canvas.draw_idle()
 
 
-# A class that will regenerate a fractal set as we zoom in, so that you
-# can actually see the increasing detail.  A box in the left panel will show
-# the area to which we are zoomed.
 class MandelbrotDisplay:
     def __init__(self, h=500, w=500, niter=50, radius=2., power=2):
         self.height = h
@@ -54,14 +32,11 @@ class MandelbrotDisplay:
         return threshold_time
 
     def ax_update(self, ax):
-        ax.set_autoscale_on(False)  # Otherwise, infinite loop
-        # Get the number of points from the number of pixels in the window
+        ax.set_autoscale_on(False)
         self.width, self.height = \
             np.round(ax.patch.get_window_extent().size).astype(int)
-        # Get the range for the new area
         vl = ax.viewLim
         extent = vl.x0, vl.x1, vl.y0, vl.y1
-        # Update the image object with our new data and extent
         im = ax.images[-1]
         im.set_data(self.compute_image(*extent))
         im.set_extent(extent)
@@ -82,7 +57,6 @@ rect = UpdatingRect(
 rect.set_bounds(*ax2.viewLim.bounds)
 ax1.add_patch(rect)
 
-# Connect for changing the view limits
 ax2.callbacks.connect('xlim_changed', rect)
 ax2.callbacks.connect('ylim_changed', rect)
 

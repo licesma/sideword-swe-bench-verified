@@ -1,67 +1,3 @@
-r"""
-A role and directive to display mathtext in Sphinx
-==================================================
-
-.. warning::
-    In most cases, you will likely want to use one of `Sphinx's builtin Math
-    extensions
-    <https://www.sphinx-doc.org/en/master/usage/extensions/math.html>`__
-    instead of this one.
-
-Mathtext may be included in two ways:
-
-1. Inline, using the role::
-
-     This text uses inline math: :mathmpl:`\alpha > \beta`.
-
-   which produces:
-
-     This text uses inline math: :mathmpl:`\alpha > \beta`.
-
-2. Standalone, using the directive::
-
-     Here is some standalone math:
-
-     .. mathmpl::
-
-         \alpha > \beta
-
-   which produces:
-
-     Here is some standalone math:
-
-     .. mathmpl::
-
-         \alpha > \beta
-
-Options
--------
-
-The ``mathmpl`` role and directive both support the following options:
-
-    fontset : str, default: 'cm'
-        The font set to use when displaying math. See :rc:`mathtext.fontset`.
-
-    fontsize : float
-        The font size, in points. Defaults to the value from the extension
-        configuration option defined below.
-
-Configuration options
----------------------
-
-The mathtext extension has the following configuration options:
-
-    mathmpl_fontsize : float, default: 10.0
-        Default font size, in points.
-
-    mathmpl_srcset : list of str, default: []
-        Additional image sizes to generate when embedding in HTML, to support
-        `responsive resolution images
-        <https://developer.mozilla.org/en-US/docs/Learn/HTML/Multimedia_and_embedding/Responsive_images>`__.
-        The list should contain additional x-descriptors (``'1.5x'``, ``'2x'``,
-        etc.) to generate (1x is the default and always included.)
-
-"""
 
 import hashlib
 from pathlib import Path
@@ -76,7 +12,6 @@ from matplotlib import _api, mathtext
 from matplotlib.rcsetup import validate_float_or_None
 
 
-# Define LaTeX math node:
 class latex_math(nodes.General, nodes.Element):
     pass
 
@@ -100,9 +35,6 @@ math_role.options = {'fontset': fontset_choice,
 
 
 class MathDirective(Directive):
-    """
-    The ``.. mathmpl::`` directive, as documented in the module's docstring.
-    """
     has_content = True
     required_arguments = 0
     optional_arguments = 0
@@ -120,7 +52,6 @@ class MathDirective(Directive):
         return [node]
 
 
-# This uses mathtext to render the expression
 def latex2png(latex, filename, fontset='cm', fontsize=10, dpi=100):
     with mpl.rc_context({'mathtext.fontset': fontset, 'font.size': fontsize}):
         try:
@@ -132,7 +63,6 @@ def latex2png(latex, filename, fontset='cm', fontsize=10, dpi=100):
     return depth
 
 
-# LaTeX to HTML translation stuff:
 def latex2html(node, source):
     inline = isinstance(node.parent, nodes.TextElement)
     latex = node['latex']
@@ -172,9 +102,8 @@ def latex2html(node, source):
 
 
 def _config_inited(app, config):
-    # Check for srcset hidpi images
     for i, size in enumerate(app.config.mathmpl_srcset):
-        if size[-1] == 'x':  # "2x" = "2.0"
+        if size[-1] == 'x':
             try:
                 float(size[:-1])
             except ValueError:
@@ -194,11 +123,10 @@ def setup(app):
     app.add_config_value('mathmpl_fontsize', 10.0, True)
     app.add_config_value('mathmpl_srcset', [], True)
     try:
-        app.connect('config-inited', _config_inited)  # Sphinx 1.8+
+        app.connect('config-inited', _config_inited)
     except ExtensionError:
         app.connect('env-updated', lambda app, env: _config_inited(app, None))
 
-    # Add visit/depart methods to HTML-Translator:
     def visit_latex_math_html(self, node):
         source = self.document.attributes['source']
         self.body.append(latex2html(node, source))
@@ -206,7 +134,6 @@ def setup(app):
     def depart_latex_math_html(self, node):
         pass
 
-    # Add visit/depart methods to LaTeX-Translator:
     def visit_latex_math_latex(self, node):
         inline = isinstance(node.parent, nodes.TextElement)
         if inline:

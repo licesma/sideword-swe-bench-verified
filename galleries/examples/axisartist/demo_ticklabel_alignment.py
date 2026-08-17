@@ -1,9 +1,3 @@
-"""
-===================
-Ticklabel alignment
-===================
-
-"""
 
 
 import matplotlib.pyplot as plt

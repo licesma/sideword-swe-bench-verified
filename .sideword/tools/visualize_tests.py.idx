@@ -1,0 +1,7 @@
+sideword/1  tools/visualize_tests.py  6 records  ~230 tok
+<module>                                                  lead  6L
+run                                                       doc   3L
+run#for:subdir in sorted(_subdirs)/if:subdir == "test_compare_images"/continue lead  1L
+run#for:subdir in sorted(_subdirs)/for:file in os.listdir(os.path.join(image_dir, subdir))/if:"-failed-diff" in fn lead  1L
+run#for:subdir in sorted(_subdirs)/for:name, test in sorted(pictures.items())/if:'f' in test/assign:status lead  2L
+run#for:subdir in sorted(_subdirs)/for:name, test in sorted(pictures.items())/if:'f' in test/elif:'c' not in test/assign:status lead  1L

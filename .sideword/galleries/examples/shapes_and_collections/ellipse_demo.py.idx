@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/shapes_and_collections/ellipse_demo.py  5 records  ~210 tok
+<module>                      doc    9L
+<module>#call:np.random.seed  lead   1L
+angle_step                    lead   6L
+angle_step                    trail  1L
+<module>                      post   12L

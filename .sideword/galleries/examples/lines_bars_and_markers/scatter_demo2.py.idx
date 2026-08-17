@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/lines_bars_and_markers/scatter_demo2.py  4 records  ~130 tok
+<module>                      doc    7L
+price_data                    lead   4L
+<module>#assign:price_data~2  trail  1L
+volume                        lead   1L

@@ -1,0 +1,3 @@
+sideword/1  galleries/examples/animation/animation_demo.py  2 records  ~150 tok
+<module>                                               doc   15L
+<module>#for:i, img in enumerate(data)/call:plt.pause  lead  1L

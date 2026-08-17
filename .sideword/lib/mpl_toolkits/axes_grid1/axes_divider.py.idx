@@ -1,0 +1,44 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/axes_divider.py  43 records  ~2600 tok
+<module>                                        doc    3L
+Divider                                         doc    10L
+Divider.__init__                                doc    17L
+Divider.set_position                            doc    8L
+Divider.get_position                            doc    1L
+Divider.set_anchor                              doc    13L
+Divider.get_anchor                              doc    1L
+Divider.set_horizontal                          doc    6L
+Divider.get_horizontal                          doc    1L
+Divider.set_vertical                            doc    6L
+Divider.get_vertical                            doc    1L
+Divider.set_aspect                              doc    5L
+Divider.get_aspect                              doc    1L
+Divider._calc_k#assign:rel_sum, abs_sum         lead   2L
+Divider._calc_offsets#return                    lead   2L
+Divider.locate                                  doc    13L
+Divider.new_locator                             doc    13L
+Divider.append_size#if:position == "left"/else  trail  1L
+Divider.add_auto_adjustable_area                doc    13L
+AxesLocator                                     doc    4L
+AxesLocator.__init__                            doc    12L
+SubplotDivider                                  doc    3L
+SubplotDivider.__init__                         doc    15L
+SubplotDivider.get_position                     doc    1L
+SubplotDivider.get_subplotspec                  doc    1L
+SubplotDivider.set_subplotspec                  doc    1L
+AxesDivider                                     doc    3L
+AxesDivider.__init__                            doc    7L
+AxesDivider.new_horizontal                      doc    7L
+AxesDivider.new_vertical                        doc    7L
+AxesDivider.append_axes                         doc    21L
+_locate                                         lead   3L
+_locate#assign:n                                lead   1L
+_locate#assign:*karray, height                  lead   4L
+_locate#if:height > max_height                  trail  1L
+_locate#assign:ox                               lead   1L
+HBoxDivider                                     doc    8L
+HBoxDivider.new_locator                         doc    11L
+HBoxDivider.locate#assign:fig_w, fig_h          lead   1L
+VBoxDivider                                     doc    4L
+VBoxDivider.new_locator                         doc    11L
+VBoxDivider.locate#assign:fig_w, fig_h          lead   1L
+make_axes_area_auto_adjustable                  doc    8L

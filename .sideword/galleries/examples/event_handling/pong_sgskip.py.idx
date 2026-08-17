@@ -1,0 +1,19 @@
+sideword/1  galleries/examples/event_handling/pong_sgskip.py  18 records  ~430 tok
+<module>                                                  doc    16L
+Puck.update#if:self.x < fudge                             lead   1L
+Puck.update#if:self.y < -1 + fudge or self.y > 1 - fudge/assign:self.vy~2 lead   1L
+Game.ax                                                   lead   1L
+Game.__init__#assign:pA,                                  lead   1L
+Game.x                                                    lead   1L
+Game.__init__#assign:self.centerline,                     lead   1L
+Game.puckdisp                                             lead   1L
+Game.inst                                                 trail  1L
+Game.draw#call:self.canvas.restore_region                 lead   1L
+Game.draw#if:self.distract                                lead   1L
+Game.draw#if:self.on                                      lead   1L
+Game.draw#if:self.on/for:puck in self.pucks/if:puck.update(self.pads)/call:self.pads[0].disp.set_label lead   1L
+Game.draw#call:self.canvas.blit                           lead   1L
+Game.draw#if:self.cnt == 50000/call:print                 lead   1L
+<module>#if:fig.canvas.manager.key_press_handler_id is not None lead   1L
+on_redraw                                                 lead   1L
+start_anim                                                lead   1L

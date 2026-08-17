@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/statistics/bxp.py  8 records  ~320 tok
+<module>                             doc    15L
+<module>#call:np.random.seed         lead   1L
+stats                                lead   1L
+<module>#for:n in range(len(stats))  lead   3L
+fs                                   trail  1L
+<module>#assign:fig, axs~1           lead   1L
+boxprops                             lead   1L
+<module>                             post   8L

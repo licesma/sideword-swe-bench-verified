@@ -1,0 +1,24 @@
+sideword/1  doc/sphinxext/missing_references.py  23 records  ~1420 tok
+<module>                                                  doc   16L
+MissingReferenceFilter                                    doc   4L
+record_missing_reference_handler                          doc   5L
+record_missing_reference_handler#if:not app.config.missing_references_enabled/return lead  1L
+get_location                                              doc   11L
+get_location#if:source/assign:path, *post                 lead  2L
+get_location#if:source/assign:basepath                    lead  5L
+get_location#if:source/try/except:ValueError/assign:path  lead  4L
+get_location#if:source/assign:path                        lead  2L
+_truncate_location                                        doc   6L
+_warn_unused_missing_references#assign:basepath           lead  2L
+_warn_unused_missing_references#assign:references_ignored lead  1L
+_warn_unused_missing_references#for:(domain_type, target), locations in references_ignored.items() lead  1L
+_warn_unused_missing_references#for:(domain_type, target), locations in references_ignored.items()/for:ignored_reference_location in locations lead  2L
+save_missing_references_handler                           doc   7L
+save_missing_references_handler#if:not app.config.missing_references_enabled/return lead  1L
+_write_missing_references_json                            doc   6L
+_write_missing_references_json#assign:transformed_records lead  2L
+_read_missing_references_json                             doc   9L
+prepare_missing_references_handler                        doc   7L
+prepare_missing_references_handler#if:not app.config.missing_references_enabled/return lead  1L
+prepare_missing_references_handler#for:handler in sphinx_logger.handlers/if:isinstance(handler, sphinx_logging.WarningStreamHandler) and missing_reference_filter not in handler.filters/call:handler.filters.insert lead  3L
+prepare_missing_references_handler#if:not app.config.missing_references_write_json lead  4L

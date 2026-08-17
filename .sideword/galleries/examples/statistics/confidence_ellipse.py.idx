@@ -1,0 +1,14 @@
+sideword/1  galleries/examples/statistics/confidence_ellipse.py  13 records  ~940 tok
+<module>                                doc   17L
+confidence_ellipse                      lead  13L
+confidence_ellipse                      doc   21L
+confidence_ellipse#assign:ell_radius_x  lead  2L
+confidence_ellipse#assign:scale_x       lead  3L
+confidence_ellipse#assign:scale_y       lead  1L
+get_correlated_dataset                  lead  8L
+get_correlated_dataset#return           lead  1L
+<module>#call:np.random.seed            lead  9L
+<module>#assign:fig, ax_nstd            lead  5L
+<module>#assign:fig, ax_kwargs          lead  6L
+<module>#call:confidence_ellipse~4      lead  2L
+<module>                                post  8L

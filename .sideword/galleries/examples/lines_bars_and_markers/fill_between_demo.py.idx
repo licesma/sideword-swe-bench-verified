@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/lines_bars_and_markers/fill_between_demo.py  8 records  ~680 tok
+<module>                   doc     8L
+x                          lead    5L
+N                          lead    10L
+<module>#assign:a, b       lead    1L
+<module>#assign:x~3        lead    13L
+<module>#assign:fig, ax~2  lead~1  7L
+<module>#assign:fig, ax~2  lead~2  10L
+<module>                   post    8L

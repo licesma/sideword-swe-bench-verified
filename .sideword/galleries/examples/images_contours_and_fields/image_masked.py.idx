@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/images_contours_and_fields/image_masked.py  9 records  ~360 tok
+<module>                         doc     10L
+<module>#assign:x0, x1           lead    1L
+palette                          lead    1L
+Zm                               lead    6L
+<module>#assign:fig, (ax1, ax2)  lead~1  3L
+<module>#assign:fig, (ax1, ax2)  lead~2  1L
+im                               lead    1L
+<module>#assign:im~2             lead    1L
+<module>                         post    10L

@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/text_labels_and_annotations/date.py  7 records  ~460 tok
+<module>                                                 doc   23L
+data                                                     lead  4L
+<module>#for:ax in axs                                   lead  1L
+<module>#for:ax in axs/call:ax.xaxis.set_major_locator   lead  1L
+ax                                                       lead  1L
+<module>#call:ax.xaxis.set_major_formatter~2             lead  1L
+<module>#for:label in ax.get_xticklabels(which='major')  lead  1L

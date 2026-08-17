@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/misc/set_and_get.py  3 records  ~55 tok
+<module>#call:plt.setp~1/arg:lines  trail  1L
+<module>#call:plt.setp~2/arg:l1     trail  1L
+<module>#call:plt.setp~3/arg:l2     trail  1L

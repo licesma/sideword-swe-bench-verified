@@ -1,0 +1,125 @@
+sideword/1  lib/matplotlib/legend.py  124 records  ~5130 tok
+<module>                                                  doc     22L
+DraggableLegend.__init__                                  doc     14L
+DraggableLegend._update_loc#if:bbox.width == 0 or bbox.height == 0 lead    2L
+Legend                                                    doc     3L
+Legend.codes                                              lead    1L
+Legend.__init__#param:numpoints                           trail   1L
+Legend.__init__#param:markerscale                         trail   1L
+Legend.__init__#param:markerfirst                         trail   1L
+Legend.__init__#param:reverse                             trail   1L
+Legend.__init__#param:scatterpoints                       trail   1L
+Legend.__init__#param:prop                                trail   1L
+Legend.__init__#param:fontsize                            trail   1L
+Legend.__init__#param:labelcolor                          trail   1L
+Legend.__init__#param:borderpad                           lead    1L
+Legend.__init__#param:borderpad                           trail   1L
+Legend.__init__#param:labelspacing                        trail   1L
+Legend.__init__#param:handlelength                        trail   1L
+Legend.__init__#param:handleheight                        trail   1L
+Legend.__init__#param:handletextpad                       trail   1L
+Legend.__init__#param:borderaxespad                       trail   1L
+Legend.__init__#param:columnspacing                       trail   1L
+Legend.__init__#param:ncols                               trail   1L
+Legend.__init__#param:mode                                trail   1L
+Legend.__init__#param:fancybox                            trail   1L
+Legend.__init__#param:title                               trail   1L
+Legend.__init__#param:title_fontsize                      trail   1L
+Legend.__init__#param:framealpha                          trail   1L
+Legend.__init__#param:edgecolor                           trail   1L
+Legend.__init__#param:facecolor                           trail   1L
+Legend.__init__#param:bbox_to_anchor                      trail   1L
+Legend.__init__#param:bbox_transform                      trail   1L
+Legend.__init__#param:frameon                             trail   1L
+Legend.__init__#param:title_fontproperties                trail   1L
+Legend.__init__#param:alignment                           trail   1L
+Legend.__init__#param:ncol                                trail   1L
+Legend.__init__#param:draggable                           trail   1L
+Legend.__init__                                           doc     36L
+Legend.__init__#import:matplotlib.axes                    lead    1L
+Legend._custom_handler_map                                lead    2L
+Legend.__init__#assign:_lab, _hand                        lead    1L
+Legend.__init__#if:scatteryoffsets is None                lead    1L
+Legend._legend_box                                        lead    3L
+Legend._outside_loc                                       lead    1L
+Legend.__init__#if:isinstance(loc, str)/if:loc.split()[0] == 'outside'/assign:loc lead    1L
+Legend.__init__#if:isinstance(loc, str)/if:loc.split()[0] == 'outside'/assign:self._outside_loc~1 lead    1L
+Legend.__init__#if:isinstance(loc, str)/if:loc.split()[0] == 'outside'/assign:self._outside_loc~2 lead    1L
+Legend.__init__#if:isinstance(loc, str)/if:loc.split()[0] == 'outside'/if:len(locs) > 1 and locs[0] in ('right', 'left')/if:locs[0] != 'center' lead    1L
+Legend.__init__#if:isinstance(loc, str)/assign:loc        lead    1L
+Legend.__init__#if:facecolor is None                      lead    2L
+Legend.legendPatch#arg:alpha                              lead    1L
+Legend.legendPatch#arg:boxstyle                           lead    2L
+Legend.__init__#call:self._init_legend_box                lead    1L
+Legend.__init__#assign:self._loc_used_default~2           trail   1L
+Legend.__init__#if:title_fontsize is not None and title_fontproperties is not None lead    1L
+Legend.__init__#assign:color_getters                      lead~1  1L
+Legend.__init__#assign:color_getters                      lead~2  1L
+Legend._set_artist_props                                  doc     3L
+Legend._set_artist_props#if:self.isaxes/assign:a.axes     lead    1L
+Legend._set_loc#assign:self._loc_used_default             lead    3L
+Legend.set_ncols                                          doc     1L
+Legend._findoffset                                        doc     1L
+Legend._findoffset#if:self._loc == 0                      trail   1L
+Legend._findoffset#if:self._loc == 0/elif:self._loc in Legend.codes.values() trail   1L
+Legend._findoffset#if:self._loc == 0/else                 trail   1L
+Legend.draw#if:not self.get_visible()                     lead    1L
+Legend.draw#if:self._mode in ["expand"]                   lead    2L
+Legend.draw#assign:bbox                                   lead    2L
+Legend._default_handler_map                               lead    2L
+Legend.get_default_handler_map#decorator:classmethod      lead    2L
+Legend.get_default_handler_map                            doc     1L
+Legend.set_default_handler_map                            doc     1L
+Legend.update_default_handler_map                         doc     1L
+Legend.get_legend_handler_map                             doc     1L
+Legend.get_legend_handler                                 doc     13L
+Legend.get_legend_handler#try/except:(TypeError, KeyError) trail   1L
+Legend._init_legend_box                                   doc     6L
+Legend._init_legend_box#assign:text_list                  lead    5L
+Legend._init_legend_box#assign:text_list                  trail   1L
+Legend._init_legend_box#assign:handle_list                trail   1L
+Legend._init_legend_box#assign:descent                    lead    2L
+Legend._init_legend_box#assign:descent                    trail   1L
+Legend._init_legend_box#assign:height                     post    3L
+Legend._init_legend_box#assign:legend_handler_map         lead    4L
+Legend._init_legend_box#for:orig_handle, label in zip(handles, labels)/if:handler is None/call:handle_list.append lead    1L
+Legend._init_legend_box#for:orig_handle, label in zip(handles, labels)/if:handler is None/else/call:handle_list.append lead    2L
+Legend._init_legend_box#for:handles_and_labels_column in filter( len, np.array_split(handles_and_labels, self._ncols)) lead    4L
+Legend._init_legend_box#for:handles_and_labels_column in filter( len, np.array_split(handles_and_labels, self._ncols))/assign:itemboxes lead    1L
+Legend._init_legend_box#for:handles_and_labels_column in filter( len, np.array_split(handles_and_labels, self._ncols))/assign:alignment lead    1L
+Legend._auto_legend_data                                  doc     12L
+Legend._auto_legend_data#assert:self.isaxes               trail   1L
+Legend.get_children#return                                lead    1L
+Legend.get_frame                                          doc     1L
+Legend.get_lines                                          doc     1L
+Legend.get_patches                                        doc     1L
+Legend.get_texts                                          doc     1L
+Legend.set_alignment                                      doc     11L
+Legend.get_alignment                                      doc     1L
+Legend.set_title                                          doc     15L
+Legend.get_title                                          doc     1L
+Legend.get_window_extent#if:renderer is None              lead    1L
+Legend.get_tightbbox#return                               lead    1L
+Legend.get_frame_on                                       doc     1L
+Legend.set_frame_on                                       doc     7L
+Legend.draw_frame                                         trail   1L
+Legend.get_bbox_to_anchor                                 doc     1L
+Legend.set_bbox_to_anchor                                 doc     19L
+Legend._get_anchored_bbox                                 doc     14L
+Legend._find_best_position                                doc     6L
+Legend._find_best_position#assert:self.isaxes             trail   1L
+Legend._find_best_position#for:idx, (l, b) in enumerate(consider)/assign:badness~2 lead    2L
+Legend._find_best_position#for:idx, (l, b) in enumerate(consider)/call:candidates.append lead    1L
+Legend.set_draggable                                      doc     22L
+Legend.get_draggable                                      doc     1L
+_get_legend_handles                                       lead    2L
+_get_legend_handles                                       doc     1L
+_get_legend_handles#for:ax in axs/if:hasattr(ax, 'parasites') lead    1L
+_get_legend_handles_labels                                doc     1L
+_parse_legend_args                                        doc     44L
+_parse_legend_args#if:handles and labels                  lead    1L
+_parse_legend_args#if:handles and labels/elif:labels is not None and handles is None/assign:handles lead    1L
+_parse_legend_args#if:handles and labels/elif:len(args) == 0 lead    1L
+_parse_legend_args#if:handles and labels/elif:len(args) == 1 lead    1L
+_parse_legend_args#if:handles and labels/elif:len(args) == 1/assign:handles lead    1L
+_parse_legend_args#if:handles and labels/elif:len(args) >= 2 lead    2L

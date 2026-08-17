@@ -1,0 +1,5 @@
+sideword/1  galleries/tutorials/colors/colors.py  4 records  ~1780 tok
+<module>                             doc   95L
+<module>#import:matplotlib.pyplot~2  lead  14L
+<module>#import:matplotlib.colors    lead  22L
+rgba                                 lead  1L

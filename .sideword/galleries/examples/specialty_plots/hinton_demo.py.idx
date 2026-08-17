@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/specialty_plots/hinton_demo.py  3 records  ~140 tok
+<module>                                                doc   12L
+hinton                                                  doc   1L
+<module>#if:__name__ == '__main__'/call:np.random.seed  lead  1L

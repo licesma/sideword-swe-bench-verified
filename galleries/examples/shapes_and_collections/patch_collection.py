@@ -1,13 +1,3 @@
-"""
-============================
-Circles, Wedges and Polygons
-============================
-
-This example demonstrates how to use `.collections.PatchCollection`.
-
-See also :doc:`/gallery/shapes_and_collections/artist_reference`, which instead
-adds each artist separately to its own axes.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -15,13 +5,12 @@ import numpy as np
 from matplotlib.collections import PatchCollection
 from matplotlib.patches import Circle, Polygon, Wedge
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 
 fig, ax = plt.subplots()
 
-resolution = 50  # the number of vertices
+resolution = 50
 N = 3
 x = np.random.rand(N)
 y = np.random.rand(N)
@@ -40,12 +29,11 @@ for x1, y1, r, t1, t2 in zip(x, y, radii, theta1, theta2):
     wedge = Wedge((x1, y1), r, t1, t2)
     patches.append(wedge)
 
-# Some limiting conditions on Wedge
 patches += [
-    Wedge((.3, .7), .1, 0, 360),             # Full circle
-    Wedge((.7, .8), .2, 0, 360, width=0.05),  # Full ring
-    Wedge((.8, .3), .2, 0, 45),              # Full sector
-    Wedge((.8, .3), .2, 45, 90, width=0.10),  # Ring sector
+    Wedge((.3, .7), .1, 0, 360),
+    Wedge((.7, .8), .2, 0, 360, width=0.05),
+    Wedge((.8, .3), .2, 0, 45),
+    Wedge((.8, .3), .2, 45, 90, width=0.10),
 ]
 
 for i in range(N):
@@ -61,17 +49,3 @@ fig.colorbar(p, ax=ax)
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.patches`
-#    - `matplotlib.patches.Circle`
-#    - `matplotlib.patches.Wedge`
-#    - `matplotlib.patches.Polygon`
-#    - `matplotlib.collections.PatchCollection`
-#    - `matplotlib.collections.Collection.set_array`
-#    - `matplotlib.axes.Axes.add_collection`
-#    - `matplotlib.figure.Figure.colorbar`

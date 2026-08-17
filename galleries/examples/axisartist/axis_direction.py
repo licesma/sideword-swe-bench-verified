@@ -1,8 +1,3 @@
-"""
-==============
-Axis Direction
-==============
-"""
 
 import matplotlib.pyplot as plt
 

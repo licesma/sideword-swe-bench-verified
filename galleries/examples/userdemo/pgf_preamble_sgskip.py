@@ -1,8 +1,3 @@
-"""
-============
-PGF preamble
-============
-"""
 
 import matplotlib as mpl
 
@@ -10,13 +5,13 @@ mpl.use("pgf")
 import matplotlib.pyplot as plt
 
 plt.rcParams.update({
-    "font.family": "serif",  # use serif/main font for text elements
-    "text.usetex": True,     # use inline math for ticks
-    "pgf.rcfonts": False,    # don't setup fonts from rc parameters
+    "font.family": "serif",
+    "text.usetex": True,
+    "pgf.rcfonts": False,
     "pgf.preamble": "\n".join([
-         r"\usepackage{url}",            # load additional packages
-         r"\usepackage{unicode-math}",   # unicode math setup
-         r"\setmainfont{DejaVu Serif}",  # serif font via preamble
+         r"\usepackage{url}",
+         r"\usepackage{unicode-math}",
+         r"\setmainfont{DejaVu Serif}",
     ])
 })
 

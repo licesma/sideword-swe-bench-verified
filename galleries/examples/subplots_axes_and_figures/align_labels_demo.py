@@ -1,17 +1,3 @@
-"""
-===============
-Aligning Labels
-===============
-
-Aligning xlabel and ylabel using `.Figure.align_xlabels` and
-`.Figure.align_ylabels`
-
-`.Figure.align_labels` wraps these two functions.
-
-Note that the xlabel "XLabel1 1" would normally be much closer to the
-x-axis, and "YLabel1 0" would be much closer to the y-axis of their
-respective axes.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -32,6 +18,6 @@ for i in range(2):
     ax.set_xlabel('XLabel1 %d' % i)
     if i == 0:
         ax.tick_params(axis='x', rotation=55)
-fig.align_labels()  # same as fig.align_xlabels(); fig.align_ylabels()
+fig.align_labels()
 
 plt.show()

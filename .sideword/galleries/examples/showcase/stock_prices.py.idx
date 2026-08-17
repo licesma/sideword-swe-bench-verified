@@ -1,0 +1,14 @@
+sideword/1  galleries/examples/showcase/stock_prices.py  13 records  ~640 tok
+<module>                                                  doc   17L
+<module>#call:ax.set_prop_cycle                           lead  1L
+y_offsets                                                 lead  1L
+good                                                      lead  2L
+y_pos                                                     lead  2L
+offset                                                    lead  2L
+<module>#for:nn, column in enumerate(stocks_ticker)/call:ax.text lead  2L
+<module>#call:ax.spines[:].set_visible                    lead  1L
+<module>#call:ax.xaxis.tick_bottom                        lead  2L
+<module>#call:ax.grid                                     lead  3L
+<module>#call:ax.tick_params                              lead  3L
+<module>#call:plt.show                                    lead  4L
+<module>                                                  post  11L

@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/lines_bars_and_markers/barh.py  4 records  ~85 tok
+<module>                       doc    7L
+<module>#call:np.random.seed   lead   1L
+people                         lead   1L
+<module>#call:ax.invert_yaxis  trail  1L

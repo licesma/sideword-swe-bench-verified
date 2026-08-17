@@ -1,8 +1,3 @@
-"""
-====================================
-Make room for ylabel using axes_grid
-====================================
-"""
 
 import matplotlib.pyplot as plt
 

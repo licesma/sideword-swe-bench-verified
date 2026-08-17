@@ -1,0 +1,17 @@
+sideword/1  galleries/examples/animation/unchained.py  16 records  ~320 tok
+<module>                          doc   12L
+<module>#call:np.random.seed      lead  1L
+fig                               lead  1L
+ax                                lead  1L
+data                              lead  1L
+lines                             lead  1L
+xscale                            lead  1L
+lw                                lead  1L
+<module>#call:ax.set_ylim         lead  1L
+<module>#call:ax.set_xticks       lead  1L
+<module>#call:ax.text~1           lead  1L
+update#assign:data[:, 1:]         lead  1L
+update#assign:data[:, 0]          lead  1L
+update#for:i in range(len(data))  lead  1L
+update#return                     lead  1L
+anim                              lead  1L

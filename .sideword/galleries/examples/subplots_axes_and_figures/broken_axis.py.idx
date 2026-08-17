@@ -1,0 +1,13 @@
+sideword/1  galleries/examples/subplots_axes_and_figures/broken_axis.py  12 records  ~390 tok
+<module>                                      doc    7L
+<module>#assign:pts[[3, 14]]                  lead   1L
+<module>#assign:fig, (ax1, ax2)               lead   4L
+<module>#call:fig.subplots_adjust/arg:hspace  trail  1L
+<module>#call:ax1.plot~1                      lead   1L
+<module>#call:ax1.set_ylim                    lead   1L
+<module>#call:ax1.set_ylim/arg:.78            trail  1L
+<module>#call:ax2.set_ylim/arg:0              trail  1L
+<module>#call:ax1.spines.bottom.set_visible   lead   1L
+<module>#call:ax1.tick_params/arg:labeltop    trail  1L
+d                                             lead   6L
+d                                             trail  1L

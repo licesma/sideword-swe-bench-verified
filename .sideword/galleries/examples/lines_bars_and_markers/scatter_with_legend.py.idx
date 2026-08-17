@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/lines_bars_and_markers/scatter_with_legend.py  9 records  ~570 tok
+<module>                         doc   12L
+N                                lead  9L
+legend1                          lead  1L
+<module>#assign:handles, labels  lead  1L
+volume                           lead  3L
+<module>#assign:scatter~2        lead  2L
+<module>#assign:legend1~2        lead  2L
+kw                               lead  5L
+<module>                         post  9L

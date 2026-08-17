@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/misc/multiprocess_sgskip.py  4 records  ~210 tok
+<module>                      doc   10L
+<module>#call:np.random.seed  lead  1L
+ProcessPlotter                lead  6L
+NBPlot                        lead  12L

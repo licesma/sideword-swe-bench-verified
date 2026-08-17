@@ -1,0 +1,29 @@
+sideword/1  lib/matplotlib/backends/qt_editor/_formlayout.py  28 records  ~1010 tok
+__version__                                               lead   5L
+ColorButton                                               doc    3L
+to_qcolor                                                 doc    1L
+to_qcolor#try/except:ValueError/return                    trail  1L
+ColorLayout                                               doc    1L
+ColorLayout.update_color#assign:qcolor/arg:color          trail  1L
+font_is_installed                                         doc    1L
+tuple_to_qfont                                            doc    4L
+FontLayout                                                doc    1L
+FontLayout.family                                         lead   1L
+FontLayout.size                                           lead   1L
+FontLayout.italic                                         lead   1L
+FontLayout.bold                                           lead   1L
+FormWidget.__init__                                       doc    16L
+FormWidget.get_dialog                                     doc    1L
+FormWidget.setup#for:label, value in self.data/if:label is None and value is None/call:self.formlayout.addRow lead   1L
+FormWidget.setup#for:label, value in self.data/if:label is None and value is None/elif:label is None/call:self.formlayout.addRow lead   1L
+FormWidget.setup#for:label, value in self.data/if:label is None and value is None/elif:isinstance(value, (list, tuple))/assign:selindex lead   4L
+FormWidget.get#for:index, (label, value) in enumerate(self.data)/if:label is None/continue lead   1L
+FormDialog                                                doc    1L
+FormDialog.__init__#if:isinstance(data[0][0], (list, tuple)) lead   1L
+FormDialog.__init__#assign:self.bbox                      lead   1L
+FormDialog.get                                            doc    1L
+fedit                                                     doc    26L
+fedit#if:QtWidgets.QApplication.startingUp()              lead   2L
+datalist                                                  lead   1L
+datagroup                                                 lead   1L
+<module>#if:__name__ == "__main__"/assign:datalist~2      lead   1L

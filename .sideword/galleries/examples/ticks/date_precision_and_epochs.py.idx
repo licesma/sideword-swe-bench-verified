@@ -1,0 +1,21 @@
+sideword/1  galleries/examples/ticks/date_precision_and_epochs.py  20 records  ~900 tok
+<module>                                          doc    19L
+_reset_epoch_for_tutorial                         doc    4L
+old_epoch                                         lead   6L
+<module>#call:_reset_epoch_for_tutorial~1         trail  1L
+<module>#call:mdates.set_epoch~1/arg:old_epoch    trail  1L
+<module>#assign:date1~2                           lead   2L
+<module>#try                                      lead   4L
+<module>#try/call:mdates.set_epoch/arg:new_epoch  trail  1L
+<module>#call:_reset_epoch_for_tutorial~2         lead   2L
+<module>#call:_reset_epoch_for_tutorial~2         trail  1L
+<module>#call:_reset_epoch_for_tutorial~3         lead   7L
+<module>#call:_reset_epoch_for_tutorial~3         trail  1L
+<module>#call:_reset_epoch_for_tutorial~4         lead   6L
+<module>#call:_reset_epoch_for_tutorial~4         trail  1L
+xold                                              lead   1L
+<module>#call:_reset_epoch_for_tutorial~5         lead   1L
+<module>#call:_reset_epoch_for_tutorial~5         trail  1L
+<module>#assign:fig, ax~2                         lead   1L
+<module>#call:_reset_epoch_for_tutorial~6         trail  1L
+<module>                                          post   9L

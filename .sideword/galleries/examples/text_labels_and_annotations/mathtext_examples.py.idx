@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/text_labels_and_annotations/mathtext_examples.py  8 records  ~210 tok
+<module>                                                  doc   7L
+mathtext_demos                                            lead  2L
+doall#assign:mpl_grey_rgb                                 lead  1L
+doall#assign:fig                                          lead  1L
+doall#assign:line_axesfrac                                lead  1L
+doall#assign:full_demo                                    lead  1L
+doall#for:i_line, (title, demo) in enumerate(mathtext_demos.items()) lead  1L
+<module>#if:'--latex' in sys.argv/with:open("mathtext_examples.ltx", "w") lead  2L

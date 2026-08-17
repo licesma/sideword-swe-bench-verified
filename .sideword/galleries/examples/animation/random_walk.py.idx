@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/animation/random_walk.py  9 records  ~180 tok
+<module>                                                  doc   7L
+<module>#call:np.random.seed                              lead  1L
+random_walk                                               doc   1L
+update_lines#for:line, walk in zip(lines, walks)/call:line.set_data lead  1L
+num_steps                                                 lead  1L
+fig                                                       lead  1L
+lines                                                     lead  1L
+<module>#call:ax.set~1                                    lead  1L
+ani                                                       lead  1L

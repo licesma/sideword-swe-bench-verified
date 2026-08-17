@@ -1,0 +1,302 @@
+sideword/1  lib/matplotlib/widgets.py  301 records  ~15760 tok
+<module>                                                  doc    10L
+LockDraw                                                  doc    8L
+LockDraw.__call__                                         doc    1L
+LockDraw.release                                          doc    1L
+LockDraw.available                                        doc    1L
+LockDraw.isowner                                          doc    1L
+LockDraw.locked                                           doc    1L
+Widget                                                    doc    3L
+Widget.set_active                                         doc    1L
+Widget.get_active                                         doc    1L
+Widget.active                                             lead   1L
+Widget.ignore                                             doc    5L
+Widget._changed_canvas                                    doc    13L
+AxesWidget                                                doc    20L
+AxesWidget.connect_event                                  doc    6L
+AxesWidget.disconnect_events                              doc    1L
+Button                                                    doc    17L
+Button.__init__                                           doc    18L
+Button.on_clicked                                         doc    5L
+Button.disconnect                                         doc    1L
+SliderBase                                                doc    6L
+SliderBase.__init__#call:self._fmt.set_useOffset/arg:False trail  1L
+SliderBase.__init__#call:self._fmt.set_useMathText/arg:True trail  1L
+SliderBase._stepped_value                                 doc    1L
+SliderBase.disconnect                                     doc    8L
+SliderBase.reset                                          doc    1L
+Slider                                                    doc    12L
+Slider.__init__                                           doc    76L
+Slider.hline                                              lead   2L
+Slider._value_in_bounds                                   doc    1L
+Slider._update                                            doc    1L
+Slider._format                                            doc    1L
+Slider._format#if:self.valfmt is not None/else/return     lead   1L
+Slider.set_val                                            doc    7L
+Slider.on_changed                                         doc    14L
+RangeSlider                                               doc    13L
+RangeSlider.__init__                                      doc    64L
+RangeSlider.val                                           lead   1L
+RangeSlider.__init__#if:valinit is None/assign:extent     lead   1L
+RangeSlider._update_selection_poly                        doc    4L
+RangeSlider._update_selection_poly#assign:verts           lead   4L
+RangeSlider._min_in_bounds                                doc    1L
+RangeSlider._max_in_bounds                                doc    1L
+RangeSlider._value_in_bounds                              doc    1L
+RangeSlider._update_val_from_pos                          doc    1L
+RangeSlider._update                                       doc    1L
+RangeSlider._update#if:self.orientation == "vertical"~1   lead   1L
+RangeSlider._update#if:handle is not self._active_handle  lead   2L
+RangeSlider._format                                       doc    1L
+RangeSlider._format#if:self.valfmt is not None/else/assign:s1 lead   1L
+RangeSlider._format#if:self.valfmt is not None/else/return lead   1L
+RangeSlider.set_min                                       doc    7L
+RangeSlider.set_max                                       doc    7L
+RangeSlider.set_val                                       doc    7L
+RangeSlider.on_changed                                    doc    14L
+CheckButtons                                              doc    21L
+CheckButtons.__init__                                     doc    32L
+CheckButtons.__init__#call:self._init_status              lead   3L
+CheckButtons._clear                                       doc    1L
+CheckButtons.set_label_props                              doc    10L
+CheckButtons.set_frame_props                              doc    11L
+CheckButtons.set_frame_props#if:'s' in props              trail  1L
+CheckButtons.set_check_props                              doc    11L
+CheckButtons.set_check_props#if:'s' in props              trail  1L
+CheckButtons.set_check_props#call:self._init_status       lead   1L
+CheckButtons.set_active                                   doc    15L
+CheckButtons._init_status                                 doc    7L
+CheckButtons.get_status                                   doc    3L
+CheckButtons.on_clicked                                   doc    5L
+CheckButtons.disconnect                                   doc    1L
+TextBox                                                   doc    21L
+TextBox.__init__                                          doc    18L
+TextBox.text_disp                                         lead   1L
+TextBox.__init__#call:ax.set/arg:xlim/item:0              trail  1L
+TextBox._rendercursor#param:self                          post   4L
+TextBox._rendercursor#if:self.ax.figure._get_renderer() is None lead   3L
+TextBox._rendercursor#assign:text                         trail  1L
+TextBox._rendercursor#if:bb_text.y0 == bb_text.y1         trail  1L
+TextBox._rendercursor#if:bb_text.y0 == bb_text.y1/elif:not widthtext trail  1L
+TextBox._rendercursor#if:bb_text.y0 == bb_text.y1/else    trail  1L
+TextBox.begin_typing#assign:stack                         lead   3L
+TextBox.begin_typing#assign:stack                         trail  1L
+TextBox.begin_typing#if:toolmanager is not None/call:toolmanager.keypresslock lead   2L
+TextBox.begin_typing#if:toolmanager is not None/else/with:_api.suppress_matplotlib_deprecation_warning() lead   2L
+TextBox.stop_typing#if:notifysubmit and self.eventson/call:self._observers.process lead   2L
+TextBox.on_text_change                                    doc    5L
+TextBox.on_submit                                         doc    6L
+TextBox.disconnect                                        doc    1L
+RadioButtons                                              doc    21L
+RadioButtons.__init__                                     doc    33L
+RadioButtons.__init__#if:activecolor is not None/else/assign:activecolor trail  1L
+RadioButtons._active_colors                               lead   3L
+RadioButtons._clear                                       doc    1L
+RadioButtons._clicked#if:hasattr(self, "_circles")        trail  1L
+RadioButtons.set_label_props                              doc    10L
+RadioButtons.set_radio_props                              doc    11L
+RadioButtons.set_radio_props#if:'s' in props              trail  1L
+RadioButtons.activecolor~2#assign:labels                  lead   2L
+RadioButtons.set_active                                   doc    5L
+RadioButtons.set_active#if:hasattr(self, "_circles")      trail  1L
+RadioButtons.on_clicked                                   doc    5L
+RadioButtons.disconnect                                   doc    1L
+SubplotTool                                               doc    3L
+SubplotTool.__init__                                      doc    8L
+SubplotTool.__init__#for:name, ax in zip(names, toolfig.subplots(len(names) + 1)) lead   1L
+SubplotTool.__init__#assign:self.sliderleft.slidermax     lead   1L
+SubplotTool._on_reset#with:ExitStack()/call:stack.enter_context lead   3L
+SubplotTool._on_reset#with:ExitStack()/for:slider in self._sliders~2 lead   1L
+SubplotTool._on_reset#if:self.drawon/call:event.canvas.draw trail  1L
+SubplotTool._on_reset#call:self._on_slider_changed/arg:None trail  1L
+Cursor                                                    doc    27L
+Cursor.clear                                              doc    1L
+Cursor.onmove                                             doc    1L
+MultiCursor                                               doc    35L
+MultiCursor._canvas                                       lead   2L
+MultiCursor.connect                                       doc    1L
+MultiCursor.disconnect                                    doc    1L
+MultiCursor.clear                                         doc    1L
+MultiCursor.clear#if:self.useblit/for:canvas, info in self._canvas_infos.items()/if:canvas is not canvas.figure.canvas lead   4L
+_SelectorWidget._selection_completed                      lead   1L
+_SelectorWidget._eventpress                               lead   1L
+_SelectorWidget._eventrelease                             lead   1L
+_SelectorWidget._get_animated_artists                     doc    7L
+_SelectorWidget.update_background                         doc    1L
+_SelectorWidget.update_background#if:not self.useblit     lead   2L
+_SelectorWidget.update_background#assign:artists          lead   7L
+_SelectorWidget.connect_default_events                    doc    1L
+_SelectorWidget.ignore#if:not self.active or not self.ax.get_visible() lead   1L
+_SelectorWidget.ignore#if:not self.canvas.widgetlock.available(self) lead   1L
+_SelectorWidget.ignore#if:self.validButtons is not None and event.button not in self.validButtons lead   2L
+_SelectorWidget.ignore#if:self._eventpress is None        lead   2L
+_SelectorWidget.ignore#if:event.button == self._eventpress.button lead   1L
+_SelectorWidget.ignore#return                             lead   1L
+_SelectorWidget.update                                    doc    1L
+_SelectorWidget.update#if:self.useblit/assign:artists     lead   3L
+_SelectorWidget._get_data                                 doc    1L
+_SelectorWidget._clean_event                              doc    7L
+_SelectorWidget.press                                     doc    1L
+_SelectorWidget.press#if:not self.ignore(event)/if:key == self._state_modifier_keys['move'] lead   1L
+_SelectorWidget._press                                    doc    1L
+_SelectorWidget.release                                   doc    1L
+_SelectorWidget._release                                  doc    1L
+_SelectorWidget.onmove                                    doc    1L
+_SelectorWidget._onmove                                   doc    1L
+_SelectorWidget.on_scroll                                 doc    1L
+_SelectorWidget._on_scroll                                doc    1L
+_SelectorWidget.on_key_press                              doc    1L
+_SelectorWidget.on_key_press#if:self.active/for:(state, modifier) in self._state_modifier_keys.items()/if:modifier in key.split('+')/if:state == 'rotate' lead   2L
+_SelectorWidget._on_key_press                             doc    1L
+_SelectorWidget.on_key_release                            doc    1L
+_SelectorWidget.on_key_release#if:self.active/for:(state, modifier) in self._state_modifier_keys.items()/if:modifier in key.split('+') and state != 'rotate' lead   2L
+_SelectorWidget._on_key_release                           doc    1L
+_SelectorWidget.set_visible                               doc    1L
+_SelectorWidget.get_visible                               doc    1L
+_SelectorWidget.clear                                     doc    1L
+_SelectorWidget.artists                                   doc    1L
+_SelectorWidget.set_props                                 doc    4L
+_SelectorWidget.set_handle_props                          doc    5L
+_SelectorWidget.add_state                                 doc    16L
+_SelectorWidget.remove_state                              doc    16L
+SpanSelector._pressv                                      lead   2L
+SpanSelector.canvas                                       lead   1L
+SpanSelector._handle_props                                lead   1L
+SpanSelector._prev                                        lead   1L
+SpanSelector.new_axes                                     doc    1L
+SpanSelector._selection_completed                         lead   1L
+SpanSelector._setup_edge_handles#if:self.direction == 'horizontal' lead   1L
+SpanSelector._set_cursor                                  doc    1L
+SpanSelector.connect_default_events#call:super().connect_default_events lead   1L
+SpanSelector._press                                       doc    1L
+SpanSelector._press#if:self._active_handle is None or not self._interactive/call:self.update lead   1L
+SpanSelector._press#assign:self._pressv                   lead   2L
+SpanSelector._visible                                     lead   3L
+SpanSelector._press#if:self._active_handle is None and not self.ignore_event_outside/assign:self._visible~2 lead   2L
+SpanSelector.direction~1                                  doc    1L
+SpanSelector.direction~2                                  doc    1L
+SpanSelector.direction~2#if:hasattr(self, '_direction') and direction != self._direction/call:self._selection_artist.remove lead   1L
+SpanSelector._release                                     doc    1L
+SpanSelector._release#assign:self._pressv                 lead   1L
+SpanSelector._release#if:span <= self.minspan/call:self.set_visible lead   1L
+SpanSelector._release#if:span <= self.minspan/if:self._selection_completed/call:self.onselect lead   1L
+SpanSelector._hover                                       doc    1L
+SpanSelector._hover#if:self._active_handle is not None or not self._selection_completed/return lead   4L
+SpanSelector._onmove                                      doc    1L
+SpanSelector._onmove#assign:self._prev                    lead   1L
+SpanSelector._onmove#if:self._active_handle == 'C' and self._extents_on_press is not None lead   3L
+SpanSelector._onmove#if:self._active_handle == 'C' and self._extents_on_press is not None/elif:self._active_handle and self._active_handle != 'C' lead   1L
+SpanSelector._onmove#if:self._active_handle == 'C' and self._extents_on_press is not None/else lead   1L
+SpanSelector._onmove#if:self._active_handle == 'C' and self._extents_on_press is not None/else/if:self.ignore_event_outside and self._selection_completed lead   2L
+SpanSelector._set_active_handle                           doc    1L
+SpanSelector._set_active_handle#assign:e_idx, e_dist      lead   1L
+SpanSelector._set_active_handle#if:'move' in self._state  lead   2L
+SpanSelector._set_active_handle#if:'move' in self._state/elif:e_dist > self.grab_range/assign:self._active_handle lead   1L
+SpanSelector._set_active_handle#if:'move' in self._state/elif:e_dist > self.grab_range/if:self.drag_from_anywhere and self._contains(event)/assign:self._active_handle lead   1L
+SpanSelector._set_active_handle#if:'move' in self._state/else/assign:self._active_handle lead   1L
+SpanSelector._set_active_handle#assign:self._extents_on_press lead   1L
+SpanSelector._contains                                    doc    1L
+SpanSelector._snap                                        doc    1L
+SpanSelector._snap#assign:eps                             lead   1L
+SpanSelector.extents~1                                    doc    1L
+SpanSelector.extents~2#if:self.snap_values is not None    lead   1L
+SpanSelector.extents~2#if:self._interactive/call:self._edge_handles.set_data lead   1L
+ToolLineHandles                                           doc    18L
+ToolLineHandles.positions                                 doc    1L
+ToolLineHandles.direction                                 doc    1L
+ToolLineHandles.set_data                                  doc    9L
+ToolLineHandles.set_visible                               doc    1L
+ToolLineHandles.set_animated                              doc    1L
+ToolLineHandles.remove                                    doc    1L
+ToolLineHandles.closest                                   doc    14L
+ToolHandles                                               doc    18L
+ToolHandles.set_data                                      doc    1L
+ToolHandles.closest                                       doc    1L
+ToolHandles.closest#assign:pts~2                          lead   1L
+RectangleSelector._allow_creation                         lead   3L
+RectangleSelector._press                                  doc    1L
+RectangleSelector._press#if:self._interactive and self._selection_artist.get_visible() lead   2L
+RectangleSelector._press#if:(self._active_handle is None or not self._interactive) and self._allow_creation/call:self.update lead   1L
+RectangleSelector._release                                doc    1L
+RectangleSelector._release#assign:x0, x1, y0, y1          lead   1L
+RectangleSelector._release#if:self.spancoords == 'data'   lead   1L
+RectangleSelector._release#if:spanx <= self.minspanx or spany <= self.minspany lead   2L
+RectangleSelector._release#if:spanx <= self.minspanx or spany <= self.minspany/if:self._selection_completed/call:self.onselect lead   1L
+RectangleSelector._onmove                                 doc    9L
+RectangleSelector._onmove#assign:state                    lead   2L
+RectangleSelector._onmove#assign:refmax                   lead   2L
+RectangleSelector._onmove#if:self._use_data_coordinates/else/assign:refx lead   1L
+RectangleSelector._onmove#if:rotate                       lead   1L
+RectangleSelector._onmove#if:rotate/assign:a              lead   1L
+RectangleSelector._onmove#if:rotate/elif:resize/if:'center' in state lead   1L
+RectangleSelector._onmove#if:rotate/elif:resize/if:'center' in state/if:'square' in state lead   1L
+RectangleSelector._onmove#if:rotate/elif:resize/if:'center' in state/if:'square' in state/if:self._active_handle in self._corner_order lead   1L
+RectangleSelector._onmove#if:rotate/elif:resize/if:'center' in state/if:'square' in state/else/if:self._active_handle in ['E', 'W'] + self._corner_order lead   1L
+RectangleSelector._onmove#if:rotate/elif:resize/if:'center' in state/else/if:'W' in self._active_handle lead   2L
+RectangleSelector._onmove#if:rotate/elif:resize/if:'center' in state/else/if:'square' in state/if:self._active_handle in self._corner_order lead   1L
+RectangleSelector._onmove#if:rotate/else/assign:self._rotation lead   1L
+RectangleSelector._onmove#if:rotate/else/if:(self.ignore_event_outside and self._selection_completed) or not self._allow_creation lead   2L
+RectangleSelector._onmove#if:rotate/else/if:'square' in state lead   1L
+RectangleSelector._onmove#if:rotate/else/if:'center' in state lead   1L
+RectangleSelector._onmove#if:rotate/else/if:'center' in state/else lead   1L
+RectangleSelector.corners                                 doc    4L
+RectangleSelector.edge_centers                            doc    4L
+RectangleSelector.center                                  doc    1L
+RectangleSelector.extents~1                               doc    4L
+RectangleSelector.extents~2#call:self._draw_shape         lead   1L
+RectangleSelector.extents~2#if:self._interactive/call:self._corner_handles.set_data lead   1L
+RectangleSelector.rotation~1                              doc    4L
+RectangleSelector.rotation~2#if:-45 <= value and value <= 45 lead   2L
+RectangleSelector.rotation~2#if:-45 <= value and value <= 45/assign:self.extents lead   1L
+RectangleSelector._set_active_handle                      doc    1L
+RectangleSelector._set_active_handle#assign:c_idx, c_dist lead   1L
+RectangleSelector._set_active_handle#if:'move' in self._state/elif:m_dist < self.grab_range * 2 lead   1L
+RectangleSelector._set_active_handle#if:'move' in self._state/elif:m_dist < self.grab_range * 2/assign:self._active_handle lead   1L
+RectangleSelector._set_active_handle#if:'move' in self._state/elif:c_dist > self.grab_range and e_dist > self.grab_range/if:self.drag_from_anywhere and self._contains(event) lead   1L
+RectangleSelector._set_active_handle#if:'move' in self._state/elif:c_dist > self.grab_range and e_dist > self.grab_range/if:self.drag_from_anywhere and self._contains(event)/assign:self._active_handle lead   1L
+RectangleSelector._set_active_handle#if:'move' in self._state/elif:c_dist < e_dist/assign:self._active_handle lead   1L
+RectangleSelector._set_active_handle#if:'move' in self._state/else/assign:self._active_handle lead   1L
+RectangleSelector._contains                               doc    1L
+RectangleSelector.geometry                                doc    6L
+EllipseSelector                                           doc    15L
+LassoSelector                                             doc    39L
+LassoSelector.__init__#assign:props/key:visible           lead   2L
+PolygonSelector                                           doc    75L
+PolygonSelector.__init__#assign:state_modifier_keys       lead   5L
+PolygonSelector._add_box#assign:self._box._allow_creation lead   2L
+PolygonSelector._update_box#if:self._box is not None      lead   1L
+PolygonSelector._old_box_extents                          lead   1L
+PolygonSelector._scale_polygon                            doc    6L
+PolygonSelector._scale_polygon#assign:x1, y1, w1, h1      lead   1L
+PolygonSelector._scale_polygon#assign:new_verts           lead   1L
+PolygonSelector._remove_vertex                            doc    1L
+PolygonSelector._remove_vertex#if:len(self._xys) > 2 and self._selection_completed and i in (0, len(self._xys) - 1)/call:self._xys.pop~1 lead   2L
+PolygonSelector._remove_vertex#if:len(self._xys) > 2 and self._selection_completed and i in (0, len(self._xys) - 1)/call:self._xys.append lead   2L
+PolygonSelector._selection_completed                      lead   2L
+PolygonSelector._press                                    doc    1L
+PolygonSelector._press#if:(self._selection_completed or 'move_vertex' in self._state) and len(self._xys) > 0 lead   1L
+PolygonSelector._xys_at_press                             lead   2L
+PolygonSelector._release                                  doc    1L
+PolygonSelector._release#if:self._active_handle_idx >= 0  lead   1L
+PolygonSelector._release#if:self._active_handle_idx >= 0/elif:len(self._xys) > 3 and self._xys[-1] == self._xys[0] lead   1L
+PolygonSelector._release#if:self._active_handle_idx >= 0/elif:not self._selection_completed and 'move_all' not in self._state and 'move_vertex' not in self._state lead   1L
+PolygonSelector.onmove                                    doc    1L
+PolygonSelector.onmove#if:not self.ignore(event)          lead   4L
+PolygonSelector._onmove                                   doc    1L
+PolygonSelector._onmove#if:self._active_handle_idx >= 0   lead   1L
+PolygonSelector._onmove#if:self._active_handle_idx >= 0/if:idx == 0 and self._selection_completed lead   2L
+PolygonSelector._onmove#if:self._active_handle_idx >= 0/elif:'move_all' in self._state and self._eventpress lead   1L
+PolygonSelector._onmove#if:self._active_handle_idx >= 0/elif:self._selection_completed or 'move_vertex' in self._state or 'move_all' in self._state lead   1L
+PolygonSelector._onmove#if:self._active_handle_idx >= 0/else lead   1L
+PolygonSelector._onmove#if:self._active_handle_idx >= 0/else/assign:x0, y0 lead   1L
+PolygonSelector._onmove#if:self._active_handle_idx >= 0/else/if:len(self._xys) > 3 and v0_dist < self.grab_range lead   1L
+PolygonSelector._on_key_press                             doc    1L
+PolygonSelector._on_key_press#if:not self._selection_completed and ('move_vertex' in self._state or 'move_all' in self._state) lead   2L
+PolygonSelector._on_key_release                           doc    1L
+PolygonSelector._on_key_release#if:not self._selection_completed and (event.key == self._state_modifier_keys.get('move_vertex') or event.key == self._state_modifier_keys.get('move_all')) lead   2L
+PolygonSelector._on_key_release#if:not self._selection_completed and (event.key == self._state_modifier_keys.get('move_vertex') or event.key == self._state_modifier_keys.get('move_all'))/elif:event.key == self._state_modifier_keys.get('clear') lead   1L
+PolygonSelector._draw_polygon                             doc    1L
+PolygonSelector._draw_polygon#if:self._selection_completed or (len(self._xys) > 3 and self._xys[-1] == self._xys[0]) lead   3L
+PolygonSelector.verts~1                                   doc    1L
+PolygonSelector.verts~2                                   doc    6L
+Lasso                                                     doc    23L

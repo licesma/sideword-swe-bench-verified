@@ -1,0 +1,15 @@
+sideword/1  galleries/examples/axisartist/demo_curvelinear_grid.py  14 records  ~570 tok
+<module>                                                  doc    12L
+curvelinear_test1                                         doc    3L
+curvelinear_test1#assign:xx, yy                           lead   3L
+curvelinear_test2                                         doc    3L
+curvelinear_test2#assign:tr                               lead   2L
+curvelinear_test2#assign:extreme_finder                   lead   3L
+curvelinear_test2#assign:extreme_finder/arg:nx            trail  1L
+curvelinear_test2#assign:grid_locator1                    lead   1L
+curvelinear_test2#assign:tick_formatter1                  lead   3L
+curvelinear_test2#call:ax1.axis["right"].major_ticklabels.set_visible lead   1L
+curvelinear_test2#assign:ax1.axis["right"].get_helper().nth_coord_ticks lead   1L
+curvelinear_test2#assign:ax1.axis["bottom"].get_helper().nth_coord_ticks lead   1L
+curvelinear_test2#assign:ax2                              lead   1L
+curvelinear_test2#call:ax2.plot                           lead   2L

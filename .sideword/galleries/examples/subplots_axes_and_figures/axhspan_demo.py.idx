@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/subplots_axes_and_figures/axhspan_demo.py  9 records  ~250 tok
+<module>                    doc   8L
+<module>#call:ax.axhline~1  lead  1L
+<module>#call:ax.axhline~2  lead  1L
+<module>#call:ax.axvline~1  lead  1L
+<module>#call:ax.axvline~2  lead  1L
+<module>#call:ax.axhline~3  lead  1L
+<module>#call:ax.axline     lead  1L
+<module>#call:ax.axhspan    lead  1L
+<module>#call:ax.axvspan    lead  1L

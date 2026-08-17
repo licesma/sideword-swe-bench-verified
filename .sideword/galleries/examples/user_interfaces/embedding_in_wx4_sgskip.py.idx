@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/user_interfaces/embedding_in_wx4_sgskip.py  9 records  ~260 tok
+<module>                                          doc    7L
+MyNavigationToolbar                               doc    1L
+MyNavigationToolbar.__init__#assign:bmp           lead   1L
+MyNavigationToolbar._on_custom#assign:ax          lead   2L
+MyNavigationToolbar._on_custom#assign:x, y/arg:2  trail  1L
+MyNavigationToolbar._on_custom#assign:rgb/arg:3   trail  1L
+CanvasFrame.__init__#call:self.sizer.Add~2        lead   2L
+CanvasFrame.__init__#call:self.toolbar.update     lead   1L
+App.OnInit                                        doc    1L

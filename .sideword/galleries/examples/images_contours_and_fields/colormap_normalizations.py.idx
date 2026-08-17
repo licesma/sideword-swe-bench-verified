@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/images_contours_and_fields/colormap_normalizations.py  11 records  ~460 tok
+<module>                                doc   9L
+N                                       lead  2L
+Z1                                      lead  3L
+<module>#assign:X, Y~2                  lead  2L
+<module>#assign:X, Y~3                  lead  6L
+<module>#assign:X, Y~4                  lead  3L
+MidpointNormalize                       lead  2L
+MidpointNormalize.__call__#assign:x, y  lead  2L
+<module>#assign:fig, ax~5               lead  3L
+bounds                                  lead  1L
+<module>#assign:bounds~2                lead  1L

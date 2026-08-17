@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/axes_grid1/demo_axes_divider.py  11 records  ~280 tok
+<module>                                                  doc    8L
+get_demo_image#return                                     lead   1L
+demo_locatable_axes_hard#assign:ax                        lead   1L
+demo_locatable_axes_hard#assign:ax_cb                     lead   3L
+demo_locatable_axes_hard#assign:h/item:Size.AxesX(ax)/arg:ax trail  1L
+demo_locatable_axes_hard#assign:h/item:Size.Fixed(0.05)/arg:0.05 trail  1L
+demo_locatable_axes_hard#assign:h/item:Size.Fixed(0.2)/arg:0.2 trail  1L
+demo#assign:ax~1                                          lead   2L
+demo#call:demo_locatable_axes_hard                        lead   3L
+demo#assign:ax~2                                          lead   3L
+demo#assign:ax~3                                          lead   2L

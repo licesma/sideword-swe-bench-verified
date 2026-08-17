@@ -1,0 +1,16 @@
+sideword/1  galleries/examples/specialty_plots/radar_chart.py  15 records  ~950 tok
+<module>                                                  doc   15L
+radar_factory                                             doc   13L
+radar_factory#assign:theta                                lead  1L
+radar_factory.RadarTransform.transform_path_non_affine#if:path._interpolation_steps > 1 lead  3L
+radar_factory.RadarAxes.__init__#call:self.set_theta_zero_location lead  1L
+radar_factory.RadarAxes.fill                              doc   1L
+radar_factory.RadarAxes.plot                              doc   1L
+radar_factory.RadarAxes._close_line#if:x[0] != x[-1]      lead  1L
+radar_factory.RadarAxes._gen_axes_patch#if:frame == 'circle' lead  2L
+radar_factory.RadarAxes._gen_axes_spines#if:frame == 'circle'/elif:frame == 'polygon'/assign:spine lead  1L
+radar_factory.RadarAxes._gen_axes_spines#if:frame == 'circle'/elif:frame == 'polygon'/call:spine.set_transform lead  3L
+example_data#assign:data                                  lead  19L
+<module>#if:__name__ == '__main__'/for:ax, (title, case_data) in zip(axs.flat, data) lead  1L
+labels                                                    lead  1L
+<module>                                                  post  14L

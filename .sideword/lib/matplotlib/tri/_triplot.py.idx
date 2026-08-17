@@ -1,0 +1,9 @@
+sideword/1  lib/matplotlib/tri/_triplot.py  8 records  ~470 tok
+triplot                                          doc    30L
+triplot#assign:fmt                               lead   1L
+triplot#assign:kw                                lead   1L
+triplot#assign:linestyle                         lead   6L
+triplot#assign:kw_lines/key:marker               trail  1L
+triplot#assign:kw_lines/key:zorder/arg:'zorder'  trail  1L
+triplot#assign:marker                            lead   1L
+triplot#assign:kw_markers/key:linestyle          trail  1L

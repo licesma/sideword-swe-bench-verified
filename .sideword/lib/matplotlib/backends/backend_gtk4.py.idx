@@ -1,0 +1,27 @@
+sideword/1  lib/matplotlib/backends/backend_gtk4.py  26 records  ~1020 tok
+<module>#try~2/call:gi.require_version                    lead   2L
+<module>#try~2/except:ValueError/raise:ImportError        lead   2L
+FigureCanvasGTK4.__init__#call:click.set_button/arg:0     trail  1L
+FigureCanvasGTK4.set_cursor#call:self.set_cursor_from_name lead   1L
+FigureCanvasGTK4._mpl_coords                              doc    10L
+FigureCanvasGTK4._mpl_coords#assign:y                     lead   1L
+FigureCanvasGTK4._update_device_pixel_ratio#if:self._set_device_pixel_ratio(self.get_scale_factor()) lead   2L
+FigureCanvasGTK4._draw_rubberband#call:self.queue_draw    lead   1L
+FigureCanvasGTK4._post_draw#call:ctx.move_to~1            lead   2L
+FigureCanvasGTK4.on_draw_event#pass                       lead   1L
+FigureCanvasGTK4.draw#if:self.is_drawable()               lead   1L
+FigureCanvasGTK4.draw_idle#if:self._idle_draw_id != 0     lead   1L
+FigureCanvasGTK4.flush_events#assign:context              lead   1L
+NavigationToolbar2GTK4.__init__#for:text, tooltip_text, image_file, callback in self.toolitems/assign:button._signal_handler lead   1L
+NavigationToolbar2GTK4.__init__#assign:label              lead   4L
+NavigationToolbar2GTK4.__init__#call:label.set_hexpand/arg:True trail  1L
+NavigationToolbar2GTK4._save_dialog                       trail  1L
+NavigationToolbar2GTK4.save_figure#assign:formats~2       lead   2L
+NavigationToolbar2GTK4.save_figure.on_response#if:mpl.rcParams['savefig.directory'] lead   1L
+ToolbarGTK4._tool_box                                     lead   1L
+ToolbarGTK4.__init__#assign:label                         lead   4L
+ToolbarGTK4.__init__#call:label.set_hexpand/arg:True      trail  1L
+HelpGTK4._normalize_shortcut                              doc    5L
+HelpGTK4._is_valid_shortcut                               doc    6L
+HelpGTK4.trigger#for:name, tool in sorted(self.toolmanager.tools.items())/assign:group lead   4L
+HelpGTK4.trigger#for:name, tool in sorted(self.toolmanager.tools.items())/assign:child lead   1L

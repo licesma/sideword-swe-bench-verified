@@ -1,0 +1,15 @@
+sideword/1  galleries/examples/statistics/errorbar_limits.py  14 records  ~460 tok
+<module>                     doc    17L
+x                            lead   1L
+lolims                       lead   1L
+<module>#call:ax.errorbar~1  lead   1L
+<module>#call:ax.errorbar~2  lead   1L
+<module>#call:ax.errorbar~3  lead   1L
+<module>#call:ax.errorbar~4  lead   1L
+<module>#assign:xerr~2       lead   2L
+xlolims                      lead   1L
+<module>#assign:lolims[[6]]  trail  1L
+<module>#assign:uplims[[3]]  trail  1L
+<module>#call:ax.errorbar~5  lead   1L
+<module>#call:ax.set_xlim    lead   1L
+<module>                     post   7L

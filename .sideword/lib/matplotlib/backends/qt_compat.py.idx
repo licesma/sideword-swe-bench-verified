@@ -1,0 +1,16 @@
+sideword/1  lib/matplotlib/backends/qt_compat.py  15 records  ~1010 tok
+<module>                                                  doc    10L
+_ETS                                                      lead   1L
+<module>#if:sys.modules.get("PyQt6.QtCore")               lead   1L
+<module>#if:sys.modules.get("PyQt6.QtCore")/elif:(mpl.rcParams._get_backend_or_none() or "").lower().startswith("qt5") lead   5L
+<module>#if:sys.modules.get("PyQt6.QtCore")/elif:QT_API_ENV is None lead   2L
+<module>#if:QT_API in [QT_API_PYQT6, QT_API_PYQT5, QT_API_PYSIDE6, QT_API_PYSIDE2]/elif:QT_API is None trail  1L
+<module>#if:QT_API in [QT_API_PYQT6, QT_API_PYQT5, QT_API_PYSIDE6, QT_API_PYSIDE2]/else trail  1L
+<module>#if:sys.platform == 'darwin' and parse_version(platform.mac_ver()[0]) >= parse_version("10.16") and _version_info < (5, 15, 2) lead   2L
+_enum#decorator:functools.cache                           lead   1L
+_enum#return                                              lead   1L
+_exec                                                     lead   1L
+_exec#expr:obj.exec() if hasattr(obj, "exec") else obj.exec_() lead   1L
+_maybe_allow_interrupt                                    doc    22L
+_maybe_allow_interrupt#if:old_sigint_handler in (None, signal.SIG_IGN, signal.SIG_DFL)/else/call:rsock.setblocking lead   6L
+_maybe_allow_interrupt._may_clear_sock#decorator:sn.activated.connect lead   1L

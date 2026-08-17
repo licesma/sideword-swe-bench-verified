@@ -1,0 +1,16 @@
+sideword/1  galleries/examples/specialty_plots/leftventricle_bullseye.py  15 records  ~760 tok
+<module>                                                  doc    12L
+bullseye_plot                                             doc    28L
+bullseye_plot#call:ax.grid/arg:False                      trail  1L
+bullseye_plot#for:start, stop, r_in, r_out in [ (0, 6, r[2], r[3]), (6, 12, r[1], r[2]), (12, 16, r[0], r[1]), (16, 17, 0, r[0]), ] lead   1L
+bullseye_plot#for:start, stop, r_in, r_out in [ (0, 6, r[2], r[3]), (6, 12, r[1], r[2]), (12, 16, r[0], r[1]), ] lead   5L
+bullseye_plot#call:ax.plot                                lead   2L
+data                                                      lead   1L
+fig                                                       lead   1L
+cmap                                                      lead   2L
+<module>#call:fig.colorbar~1                              lead   2L
+cmap2                                                     lead   1L
+cmap3                                                     lead   3L
+bounds                                                    lead   3L
+<module>#call:fig.colorbar~3/arg:ticks                    trail  1L
+<module>#call:bullseye_plot~1                             lead   1L

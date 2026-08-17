@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/text_labels_and_annotations/legend.py  5 records  ~170 tok
+<module>                                        doc   7L
+<module>#assign:a                               lead  1L
+<module>#assign:fig, ax                         lead  1L
+<module>#call:legend.get_frame().set_facecolor  lead  1L
+<module>                                        post  8L

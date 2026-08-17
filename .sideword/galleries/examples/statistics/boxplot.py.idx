@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/statistics/boxplot.py  6 records  ~290 tok
+<module>                      doc    16L
+<module>#call:np.random.seed  lead   1L
+fs                            trail  1L
+<module>#assign:fig, axs~1    lead   1L
+boxprops                      lead   1L
+<module>                      post   7L

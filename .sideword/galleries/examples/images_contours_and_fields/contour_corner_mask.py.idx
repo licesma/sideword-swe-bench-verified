@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/images_contours_and_fields/contour_corner_mask.py  6 records  ~200 tok
+<module>                                                  doc   8L
+<module>#assign:x, y                                      lead  1L
+mask                                                      lead  1L
+<module>#for:ax, corner_mask in zip(axs, corner_masks)/call:ax.grid lead  1L
+<module>#for:ax, corner_mask in zip(axs, corner_masks)/call:ax.plot lead  1L
+<module>                                                  post  8L

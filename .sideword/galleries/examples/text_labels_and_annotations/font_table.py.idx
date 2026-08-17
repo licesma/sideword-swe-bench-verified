@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/text_labels_and_annotations/font_table.py  7 records  ~480 tok
+<module>                                                  doc    15L
+print_glyphs                                              doc    8L
+print_glyphs#if:path is None/assign:path/arg:fm.FontProperties() trail  1L
+draw_font_table                                           doc    8L
+draw_font_table#if:path is None/assign:path/arg:fm.FontProperties() trail  1L
+draw_font_table#assign:codes                              lead   11L
+draw_font_table#for:key, cell in table.get_celld().items()/if:row > 0 and col > -1 trail  1L

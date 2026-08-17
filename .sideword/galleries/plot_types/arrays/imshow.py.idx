@@ -1,0 +1,4 @@
+sideword/1  galleries/plot_types/arrays/imshow.py  3 records  ~50 tok
+<module>                 doc   7L
+<module>#assign:X, Y     lead  1L
+<module>#assign:fig, ax  lead  1L

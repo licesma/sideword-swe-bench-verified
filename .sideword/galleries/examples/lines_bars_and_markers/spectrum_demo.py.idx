@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/lines_bars_and_markers/spectrum_demo.py  8 records  ~160 tok
+<module>                               doc    9L
+dt                                     trail  1L
+Fs                                     trail  1L
+nse                                    lead   1L
+s                                      trail  1L
+<module>#call:axs[0, 0].set_title      lead   1L
+<module>#call:axs[1, 0].set_title      lead   1L
+<module>#call:axs[0, 1].remove/item:0  trail  1L

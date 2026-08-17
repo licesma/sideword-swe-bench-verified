@@ -1,0 +1,23 @@
+sideword/1  galleries/tutorials/text/text_intro.py  22 records  ~2330 tok
+<module>                                 doc   67L
+<module>#call:fig.suptitle               lead  1L
+<module>#call:ax.axis                    lead  1L
+<module>#import:matplotlib.pyplot~2      lead  6L
+<module>#assign:fig, ax~2                lead  3L
+<module>#assign:fig, ax~3                lead  3L
+<module>#assign:fig, ax~4                lead  5L
+<module>#import:matplotlib.font_manager  lead  3L
+<module>#assign:fig, ax~6                lead  2L
+<module>#assign:fig, axs~1               lead  6L
+<module>#assign:fig, ax~7                lead  2L
+<module>#assign:fig, axs~2               lead  33L
+<module>#assign:fig, axs~3               lead  3L
+tickla                                   lead  1L
+<module>#assign:fig, axs~4               lead  9L
+<module>#assign:fig, axs~5               lead  3L
+<module>#assign:fig, axs~6               lead  13L
+formatoddticks                           lead  4L
+formatoddticks                           doc   1L
+<module>#import:datetime                 lead  11L
+<module>#import:matplotlib.dates         lead  5L
+<module>                                 post  6L

@@ -1,0 +1,26 @@
+sideword/1  tools/boilerplate.py  25 records  ~1110 tok
+<module>                                                  doc     10L
+<module>#import:enum                                      lead    3L
+<module>#import:numpy                                     lead    1L
+enum_str_back_compat_patch                                lead    13L
+<module>#if:str(MouseButton.LEFT) != 'MouseButton.Left'   lead    1L
+PYPLOT_MAGIC_HEADER                                       lead    2L
+CMAP_TEMPLATE                                             trail   1L
+value_formatter                                           doc     5L
+value_formatter.__init__#if:value is mlab.detrend_none/elif:isinstance(value, Enum)/assign:self._repr lead    1L
+generate_function                                         doc     21L
+generate_function#assign:class_name, called_name          lead    1L
+generate_function#if:decorator and decorator.func is _api.make_keyword_only lead    2L
+generate_function#assign:params                           lead    1L
+generate_function#if:len('def ' + name + signature) >= 80/assign:signature lead    1L
+generate_function#assign:call                             lead~1  1L
+generate_function#assign:call                             lead~2  2L
+generate_function#assign:call                             lead~3  2L
+generate_function#assign:call                             lead~4  2L
+generate_function#assign:MAX_CALL_PREFIX                  trail   1L
+generate_function#for:reserved in ('gca', 'gci', 'gcf', '__ret') lead    1L
+boilerplate_gen                                           doc     1L
+boilerplate_gen#assign:_axes_commands                     lead    1L
+boilerplate_gen#assign:_axes_commands/item:'sci:_sci'     lead    1L
+boilerplate_gen#for:name in cmaps                         lead    1L
+<module>#if:__name__ == '__main__'/if:len(sys.argv) > 1   lead    1L

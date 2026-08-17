@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/subplots_axes_and_figures/axes_box_aspect.py  11 records  ~700 tok
+<module>                                     doc    14L
+<module>#import:matplotlib.pyplot            lead   4L
+<module>#assign:fig2, (ax, ax2)              lead   5L
+<module>#assign:fig3, ax                     lead   6L
+<module>#assign:fig4, (ax, ax2)              lead   10L
+<module>#call:np.random.seed~1/arg:19680801  trail  1L
+<module>#assign:fig5, axs                    lead   8L
+<module>#call:np.random.seed~2/arg:19680801  trail  1L
+<module>#assign:fig6, ax                     lead   6L
+<module>#assign:fig7, axs                    lead   5L
+<module>                                     post   7L

@@ -1,0 +1,20 @@
+sideword/1  galleries/tutorials/intermediate/legend_guide.py  19 records  ~2160 tok
+<module>                                                  doc   82L
+<module>#import:matplotlib.lines                          lead  2L
+<module>#assign:fig, ax_dict                              lead  15L
+<module>#call:ax_dict['top'].legend                       lead  2L
+<module>#call:ax_dict['bottom'].legend                    lead  1L
+<module>#assign:fig, axs                                  lead  7L
+<module>#call:fig.legend                                  lead  1L
+ucl                                                       lead  3L
+<module>#for:loc in [ 'outside upper left', 'outside upper center', 'outside upper right', 'outside lower left', 'outside lower center', 'outside lower right'] lead  1L
+<module>#assign:fig, ax~5                                 lead  10L
+first_legend                                              lead  1L
+<module>#call:ax.add_artist                               lead  1L
+<module>#call:ax.legend~3                                 lead  1L
+<module>#import:matplotlib.legend_handler~1               lead  26L
+<module>#import:numpy.random                              lead  9L
+<module>#assign:white_cross,                              lead  1L
+<module>#import:matplotlib.legend_handler~2               lead  2L
+<module>#import:matplotlib.patches~2                      lead  8L
+<module>#import:matplotlib.legend_handler~3               lead  11L

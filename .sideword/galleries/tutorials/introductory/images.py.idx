@@ -1,0 +1,16 @@
+sideword/1  galleries/tutorials/introductory/images.py  15 records  ~2160 tok
+<module>                                            doc    49L
+img                                                 lead   23L
+imgplot                                             lead   19L
+lum_img                                             lead   18L
+<module>#call:plt.imshow~2                          lead   3L
+<module>#assign:imgplot~2                           lead   2L
+<module>#assign:imgplot~3                           lead   21L
+<module>#call:plt.hist                              lead   10L
+<module>#call:plt.imshow~3                          lead   10L
+<module>#assign:imgplot~4                           lead   5L
+<module>#assign:img~2                               lead   20L
+<module>#call:img.thumbnail/arg:(64, 64)/item:64~1  trail  1L
+<module>#assign:imgplot~6                           lead   4L
+<module>#assign:imgplot~7                           lead   1L
+<module>                                            post   2L

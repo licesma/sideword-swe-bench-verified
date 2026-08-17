@@ -1,0 +1,4 @@
+sideword/1  lib/matplotlib/backends/backend_wxagg.py  3 records  ~60 tok
+FigureCanvasWxAgg.draw                doc   3L
+FigureCanvasWxAgg.blit#assign:bitmap  lead  1L
+_rgba_to_wx_bitmap                    doc   1L

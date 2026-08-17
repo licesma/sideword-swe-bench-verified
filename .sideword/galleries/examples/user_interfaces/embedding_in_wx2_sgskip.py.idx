@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/user_interfaces/embedding_in_wx2_sgskip.py  6 records  ~180 tok
+<module>                                          doc    8L
+CanvasFrame.__init__#call:self.add_toolbar        trail  1L
+CanvasFrame.add_toolbar#call:self.sizer.Add       lead   2L
+CanvasFrame.add_toolbar#call:self.toolbar.update  lead   1L
+App                                               lead   2L
+App.OnInit                                        doc    1L

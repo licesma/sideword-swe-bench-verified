@@ -1,12 +1,3 @@
-"""
-========
-Dolphins
-========
-
-This example shows how to draw, and manipulate shapes given vertices
-and nodes using the `~.path.Path`, `~.patches.PathPatch` and
-`~matplotlib.transforms` classes.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,7 +7,6 @@ from matplotlib.patches import Circle, PathPatch
 from matplotlib.path import Path
 from matplotlib.transforms import Affine2D
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 
@@ -38,12 +28,6 @@ im.set_clip_path(circle)
 
 plt.plot(x, y, 'o', color=(0.9, 0.9, 1.0), alpha=0.8)
 
-# Dolphin from OpenClipart library by Andy Fitzsimon
-#   <cc:License rdf:about="http://web.resource.org/cc/PublicDomain">
-#     <cc:permits rdf:resource="http://web.resource.org/cc/Reproduction"/>
-#     <cc:permits rdf:resource="http://web.resource.org/cc/Distribution"/>
-#     <cc:permits rdf:resource="http://web.resource.org/cc/DerivativeWorks"/>
-#   </cc:License>
 
 dolphin = """
 M -0.59739425,160.18173 C -0.62740401,160.18885 -0.57867129,160.11183
@@ -105,18 +89,3 @@ ax.add_patch(dolphin_patch2)
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.path`
-#    - `matplotlib.path.Path`
-#    - `matplotlib.patches`
-#    - `matplotlib.patches.PathPatch`
-#    - `matplotlib.patches.Circle`
-#    - `matplotlib.axes.Axes.add_patch`
-#    - `matplotlib.transforms`
-#    - `matplotlib.transforms.Affine2D`
-#    - `matplotlib.transforms.Affine2D.rotate_deg`

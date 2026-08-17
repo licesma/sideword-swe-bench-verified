@@ -1,0 +1,15 @@
+sideword/1  galleries/examples/statistics/boxplot_color.py  14 records  ~340 tok
+<module>                       doc    14L
+<module>#call:np.random.seed   lead   1L
+bplot1                         lead   1L
+bplot1#arg:vert                trail  1L
+bplot1#arg:patch_artist        trail  1L
+bplot1#arg:labels              trail  1L
+bplot2                         lead   1L
+bplot2#arg:notch               trail  1L
+bplot2#arg:vert                trail  1L
+bplot2#arg:patch_artist        trail  1L
+bplot2#arg:labels              trail  1L
+colors                         lead   1L
+<module>#for:ax in [ax1, ax2]  lead   1L
+<module>                       post   7L

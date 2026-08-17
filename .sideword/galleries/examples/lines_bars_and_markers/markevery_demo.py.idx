@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/lines_bars_and_markers/markevery_demo.py  7 records  ~450 tok
+<module>                    doc   20L
+cases                       lead  1L
+delta                       lead  1L
+<module>#assign:fig, axs~1  lead  2L
+<module>#assign:fig, axs~2  lead  7L
+<module>#assign:fig, axs~3  lead  8L
+r                           lead  2L

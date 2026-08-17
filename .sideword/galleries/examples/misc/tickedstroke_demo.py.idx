@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/misc/tickedstroke_demo.py  7 records  ~360 tok
+<module>                            doc   21L
+<module>#import:matplotlib.patches  lead  2L
+<module>#assign:fig, ax~2           lead  2L
+<module>#assign:fig, ax~3           lead  7L
+xvec                                lead  1L
+<module>#assign:x1, x2              lead  1L
+obj                                 lead  1L

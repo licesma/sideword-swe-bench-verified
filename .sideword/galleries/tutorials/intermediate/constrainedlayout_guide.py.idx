@@ -1,0 +1,47 @@
+sideword/1  galleries/tutorials/intermediate/constrainedlayout_guide.py  46 records  ~4130 tok
+<module>                                                  doc     47L
+<module>#assign:fig, ax~2                                 lead    5L
+<module>#assign:fig, axs~1                                lead    2L
+<module>#assign:fig, axs~2                                lead    2L
+arr                                                       lead    13L
+pc_kwargs                                                 lead    1L
+<module>#assign:fig, axs~3                                lead    3L
+<module>#assign:fig, axs~4                                lead    3L
+<module>#assign:fig, axs~5                                lead    4L
+<module>#assign:fig, ax~4                                 lead    7L
+<module>#assign:fig, axs~6                                lead    1L
+<module>#assign:fig, axs~7                                lead    9L
+<module>#call:fig.canvas.draw                             lead    2L
+<module>#call:leg.set_in_layout~2                         lead    1L
+<module>#call:fig.set_layout_engine                       lead    1L
+<module>#try~1/except:FileNotFoundError/pass              lead    2L
+<module>#assign:fig, axs~8                                lead    7L
+<module>#try~2/except:FileNotFoundError/pass              lead    2L
+<module>#assign:fig, axs~9                                lead~1  5L
+<module>#assign:fig, axs~9                                lead~2  7L
+<module>#assign:fig, axs~10                               lead    5L
+<module>#assign:fig, axs~11                               lead    3L
+<module>#assign:fig, axs~12                               lead    2L
+<module>#call:fig.get_layout_engine().set~4               lead    2L
+<module>#assign:fig, axs~13                               lead    6L
+<module>#assign:plt.rcParams['figure.constrained_layout.use']~1 lead    13L
+<module>#assign:plt.rcParams['figure.constrained_layout.use']~2 lead    10L
+<module>#assign:fig~2                                     lead    3L
+<module>#assign:fig~3                                     lead    4L
+<module>#assign:fig~4                                     lead    5L
+<module>#assign:fig~5                                     lead    2L
+<module>#assign:fig, axs~15                               lead    7L
+<module>#assign:fig, axs~16                               lead    9L
+<module>#assign:fig, axs~17                               lead    3L
+<module>#assign:fig~6                                     lead    26L
+ax3                                                       lead    1L
+<module>#assign:fig~7                                     lead    1L
+<module>#assign:fig~8                                     lead    3L
+<module>#import:matplotlib._layoutgrid                    lead~1  19L
+<module>#import:matplotlib._layoutgrid                    lead~2  15L
+<module>#import:matplotlib._layoutgrid                    lead~3  37L
+<module>#assign:fig, ax~6                                 lead    8L
+<module>#assign:fig, ax~7                                 lead    5L
+<module>#assign:fig, axs~18                               lead    5L
+<module>#assign:fig~9                                     lead    13L
+<module>#assign:fig~10                                    lead    5L

@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/mplot3d/tricontour3d.py  5 records  ~150 tok
+<module>                       doc   10L
+radii                          lead  1L
+triang                         lead  1L
+<module>#call:triang.set_mask  lead  1L
+<module>#call:ax.view_init     lead  1L

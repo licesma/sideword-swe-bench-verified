@@ -1,11 +1,3 @@
-"""
-==================
-Usetex Fonteffects
-==================
-
-This script demonstrates that font effects specified in your pdftex.map
-are now supported in usetex mode.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -25,5 +17,4 @@ for y, font, text in zip(
     fig.text(.1, 1 - (y + 1) / 6, setfont(font) + text, usetex=True)
 
 fig.suptitle('Usetex font effects')
-# Would also work if saving to pdf.
 plt.show()

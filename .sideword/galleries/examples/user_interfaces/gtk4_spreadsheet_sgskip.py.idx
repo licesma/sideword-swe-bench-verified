@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/user_interfaces/gtk4_spreadsheet_sgskip.py  7 records  ~190 tok
+<module>                                                  doc    8L
+<module>#import:matplotlib.backends.backend_gtk4agg/item:FigureCanvas trail  1L
+DataManager.__init__#assign:fig                           lead   1L
+DataManager.canvas#arg:fig                                trail  1L
+DataManager.__init__#assign:self.line,/arg:self.data[0, :]/item:0 trail  1L
+DataManager.plot_row#assign:ind,                          trail  1L
+DataManager.create_model#for:row in self.data/assign:it   lead   1L

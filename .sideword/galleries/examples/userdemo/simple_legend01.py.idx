@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/userdemo/simple_legend01.py  3 records  ~75 tok
+<module>                   doc   6L
+<module>#call:ax.legend~1  lead  2L
+<module>#call:ax.legend~2  lead  1L

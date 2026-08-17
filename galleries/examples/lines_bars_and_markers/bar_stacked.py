@@ -1,16 +1,7 @@
-"""
-=================
-Stacked bar chart
-=================
-
-This is an example of creating a stacked bar plot
-using `~matplotlib.pyplot.bar`.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-# data from https://allisonhorst.github.io/palmerpenguins/
 
 species = (
     "Adelie\n $\\mu=$3700.66g",

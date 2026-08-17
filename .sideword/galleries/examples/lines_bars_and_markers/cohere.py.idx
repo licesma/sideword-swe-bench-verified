@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/lines_bars_and_markers/cohere.py  5 records  ~120 tok
+<module>                      doc    7L
+<module>#call:np.random.seed  lead   1L
+nse1#arg:len(t)/arg:t         trail  1L
+nse2#arg:len(t)/arg:t         trail  1L
+s1                            lead   1L

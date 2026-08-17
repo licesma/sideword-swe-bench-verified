@@ -1,13 +1,3 @@
-"""
-===============
-Spine placement
-===============
-
-The position of the axis spines can be influenced using `~.Spine.set_position`.
-
-Note: If you want to obtain arrow heads at the ends of the axes, also check
-out the :doc:`/gallery/spines/centered_spines_with_arrows` example.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -50,32 +40,27 @@ ax.spines.bottom.set_position(('data', 2))
 ax.spines[['top', 'right']].set_visible(False)
 
 # %%
-# Define a method that adjusts the location of the axis spines
 
 
 def adjust_spines(ax, spines):
     for loc, spine in ax.spines.items():
         if loc in spines:
-            spine.set_position(('outward', 10))  # outward by 10 points
+            spine.set_position(('outward', 10))
         else:
-            spine.set_color('none')  # don't draw spine
+            spine.set_color('none')
 
-    # turn off ticks where there is no spine
     if 'left' in spines:
         ax.yaxis.set_ticks_position('left')
     else:
-        # no yaxis ticks
         ax.yaxis.set_ticks([])
 
     if 'bottom' in spines:
         ax.xaxis.set_ticks_position('bottom')
     else:
-        # no xaxis ticks
         ax.xaxis.set_ticks([])
 
 
 # %%
-# Create another figure using our new ``adjust_spines`` method
 
 fig = plt.figure()
 

@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/animation/animated_histogram.py  9 records  ~310 tok
+<module>                               doc     8L
+<module>#call:np.random.seed           lead    1L
+HIST_BINS                              lead    1L
+data                                   lead    1L
+prepare_animation                      lead    4L
+prepare_animation.animate#assign:data  lead    1L
+<module>#assign:fig, ax                lead~1  4L
+<module>#assign:fig, ax                lead~2  1L
+<module>#call:ax.set_ylim/arg:top      trail   1L

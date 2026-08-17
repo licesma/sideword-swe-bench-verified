@@ -1,0 +1,13 @@
+sideword/1  galleries/examples/animation/rain.py  12 records  ~330 tok
+<module>                                             doc   12L
+<module>#call:np.random.seed                         lead  1L
+fig                                                  lead  1L
+n_drops                                              lead  1L
+<module>#assign:rain_drops['position']               lead  2L
+scat                                                 lead  2L
+update#assign:current_index                          lead  1L
+update#assign:rain_drops['color'][:, 3]~1            lead  1L
+update#assign:rain_drops['size']                     lead  1L
+update#assign:rain_drops['position'][current_index]  lead  2L
+update#call:scat.set_edgecolors                      lead  1L
+animation                                            lead  1L

@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/text_labels_and_annotations/label_subplots.py  6 records  ~340 tok
+<module>                                              doc   14L
+trans                                                 lead  1L
+<module>#assign:fig, axs~2                            lead  2L
+<module>#for:label, ax in axs.items()~2/assign:trans  lead  1L
+<module>#assign:fig, axs~3                            lead  2L
+<module>                                              post  11L

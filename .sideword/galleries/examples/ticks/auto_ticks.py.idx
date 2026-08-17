@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/ticks/auto_ticks.py  4 records  ~270 tok
+<module>                                             doc   13L
+<module>#assign:plt.rcParams['axes.autolimit_mode']  lead  3L
+<module>#assign:fig, ax~2                            lead  3L
+<module>#assign:fig, ax~3                            lead  2L

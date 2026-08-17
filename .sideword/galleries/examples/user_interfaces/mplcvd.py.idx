@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/user_interfaces/mplcvd.py  11 records  ~520 tok
+<module>                                                  doc    8L
+_get_color_filter                                         doc    29L
+_setup_gtk#if:Gtk.check_version(3, 6, 0) is None          lead   1L
+_setup_qt#try/assign:QActionGroup                         trail  1L
+_setup_qt#try/except:AttributeError/assign:QActionGroup   trail  1L
+_setup_qt#call:button.setIcon                             lead   1L
+_setup_tk#call:tb._Spacer                                 trail  1L
+_setup_tk#call:tb._set_image_for_button                   lead   1L
+_setup_wx#assign:tool/arg:tb._icon(str(Path(__file__).parent / "images/eye.png")) lead   1L
+_setup_wx#assign:tool/arg:kind                            lead   1L
+<module>#if:__name__ == '__main__'/with:cbook.get_sample_data('grace_hopper.jpg') lead   1L

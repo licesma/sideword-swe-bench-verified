@@ -1,10 +1,3 @@
-"""
-===================
-Anatomy of a figure
-===================
-
-This figure shows the name of several matplotlib elements composing a figure
-"""
 
 
 import matplotlib.pyplot as plt
@@ -17,7 +10,6 @@ from matplotlib.ticker import AutoMinorLocator, MultipleLocator
 royal_blue = [0, 20/256, 82/256]
 
 
-# make the figure
 
 np.random.seed(19680801)
 
@@ -56,18 +48,13 @@ ax.set_ylabel("y Axis label", fontsize=14)
 ax.legend(loc="upper right", fontsize=14)
 
 
-# Annotate the figure
 
 def annotate(x, y, text, code):
-    # Circle marker
     c = Circle((x, y), radius=0.15, clip_on=False, zorder=10, linewidth=2.5,
                edgecolor=royal_blue + [0.6], facecolor='none',
                path_effects=[withStroke(linewidth=7, foreground='white')])
     ax.add_artist(c)
 
-    # use path_effects as a background for the texts
-    # draw the path_effects and the colored text separately so that the
-    # path_effects cannot clip other texts
     for path_effects in [[withStroke(linewidth=7, foreground='white')], []]:
         color = 'white' if path_effects else royal_blue
         ax.text(x, y-0.2, text, zorder=100,
@@ -99,23 +86,8 @@ annotate(0.65, 0.01, "x Axis", "ax.xaxis")
 annotate(0, 0.36, "y Axis", "ax.yaxis")
 annotate(4.0, 0.7, "Spine", "ax.spines")
 
-# frame around figure
 fig.patch.set(linewidth=4, edgecolor='0.5')
 plt.show()
 
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.pyplot.figure`
-#    - `matplotlib.axes.Axes.text`
-#    - `matplotlib.axis.Axis.set_minor_formatter`
-#    - `matplotlib.axis.Axis.set_major_locator`
-#    - `matplotlib.axis.Axis.set_minor_locator`
-#    - `matplotlib.patches.Circle`
-#    - `matplotlib.patheffects.withStroke`
-#    - `matplotlib.ticker.FuncFormatter`

@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/subplots_axes_and_figures/secondary_axis.py  11 records  ~600 tok
+<module>                   doc   12L
+<module>#assign:fig, ax~2  lead  7L
+one_over                   doc   1L
+<module>#assign:inverse    lead  1L
+<module>#assign:fig, ax~3  lead  15L
+xnew                       lead  2L
+dates                      lead  4L
+date2yday                  doc   1L
+yday2date                  doc   1L
+secax_y2                   lead  1L
+<module>                   post  8L

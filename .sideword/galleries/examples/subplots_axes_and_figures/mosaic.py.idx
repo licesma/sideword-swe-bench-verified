@@ -1,0 +1,28 @@
+sideword/1  galleries/examples/subplots_axes_and_figures/mosaic.py  27 records  ~1650 tok
+<module>                                 doc     32L
+identify_axes                            lead    1L
+identify_axes                            doc     12L
+<module>#call:np.random.seed             lead    2L
+<module>#assign:fig~2                    lead    2L
+<module>#call:print                      lead    4L
+mosaic                                   lead    5L
+<module>#assign:fig~3                    lead    3L
+<module>#assign:mosaic~2                 lead    1L
+<module>#assign:fig~4                    lead    2L
+axd                                      lead~1  6L
+axd                                      lead~2  2L
+<module>#assign:axd~2                    lead    2L
+<module>#assign:axd~3                    lead    3L
+<module>#assign:axd~4                    lead    3L
+<module>#assign:axd~5                    lead    15L
+<module>#assign:axd~5/arg:height_ratios  lead    1L
+<module>#assign:axd~5/arg:width_ratios   lead    1L
+<module>#assign:mosaic~3                 lead    4L
+<module>#assign:mosaic~4                 lead    1L
+<module>#assign:axd~10                   lead    6L
+<module>#assign:fig, axd~1               lead    9L
+<module>#assign:fig, axd~2               lead    4L
+<module>#assign:axd~11                   lead    2L
+<module>#assign:axd~12                   lead    6L
+inner                                    lead    2L
+<module>#assign:mosaic~5                 lead    1L

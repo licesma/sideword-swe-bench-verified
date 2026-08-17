@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/images_contours_and_fields/image_demo.py  11 records  ~850 tok
+<module>                                                 doc     11L
+<module>#call:np.random.seed                             lead    1L
+delta                                                    lead    1L
+<module>#with:cbook.get_sample_data('grace_hopper.jpg')  lead~1  1L
+<module>#with:cbook.get_sample_data('grace_hopper.jpg')  lead~2  1L
+<module>#assign:w, h                                     lead    1L
+<module>#call:ax['hopper'].axis/arg:'off'                trail   1L
+<module>#assign:A~2                                      lead    45L
+x                                                        lead    6L
+<module>#assign:delta~2                                  lead    1L
+<module>                                                 post    9L

@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/subplots_axes_and_figures/subfigures.py  8 records  ~360 tok
+<module>                           doc   19L
+fig                                lead  1L
+<module>#assign:fig, axs           lead  3L
+<module>#for:a in axs[:, 0]        lead  1L
+<module>#for:a in axs[:, 1:].flat  lead  1L
+subfig                             lead  1L
+<module>#assign:fig~2              lead  2L
+<module>#assign:fig~3              lead  1L

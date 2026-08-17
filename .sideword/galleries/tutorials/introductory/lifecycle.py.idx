@@ -1,0 +1,22 @@
+sideword/1  galleries/tutorials/introductory/lifecycle.py  21 records  ~1750 tok
+<module>                                                  doc   55L
+<module>#assign:fig, ax~1                                 lead  14L
+<module>#assign:fig, ax~2                                 lead  1L
+<module>#call:print~1                                     lead  6L
+<module>#call:plt.style.use                               lead  1L
+<module>#assign:fig, ax~3                                 lead  1L
+<module>#assign:fig, ax~4                                 lead  10L
+<module>#assign:fig, ax~5                                 lead  3L
+<module>#call:plt.rcParams.update                         lead  6L
+<module>#assign:fig, ax~7                                 lead  3L
+<module>#assign:fig, ax~8                                 lead  9L
+currency                                                  lead  9L
+currency                                                  doc   1L
+<module>#assign:fig, ax~9                                 lead  3L
+<module>#assign:fig, ax~10                                lead  6L
+<module>#call:ax.axvline                                  lead  1L
+<module>#for:group in [3, 5, 8]                           lead  1L
+<module>#call:ax.title.set                                lead  1L
+<module>#call:print~2                                     lead  6L
+<module>#call:print~2/arg:fig.canvas.get_supported_filetypes() post  7L
+<module>                                                  post  2L

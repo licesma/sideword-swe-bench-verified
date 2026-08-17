@@ -1,18 +1,3 @@
-"""
-==============
-Keypress event
-==============
-
-Show how to connect to keypress events.
-
-.. note::
-    This example exercises the interactive capabilities of Matplotlib, and this
-    will not appear in the static documentation. Please run this code on your
-    machine to see the interactivity.
-
-    You can copy and paste individual parts, or download the entire example
-    using the link at the bottom of the page.
-"""
 import sys
 
 import matplotlib.pyplot as plt
@@ -28,7 +13,6 @@ def on_press(event):
         fig.canvas.draw()
 
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 fig, ax = plt.subplots()

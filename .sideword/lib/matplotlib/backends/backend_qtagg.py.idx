@@ -1,0 +1,13 @@
+sideword/1  lib/matplotlib/backends/backend_qtagg.py  12 records  ~410 tok
+<module>                                                  doc    3L
+FigureCanvasQTAgg.paintEvent                              doc    6L
+FigureCanvasQTAgg.paintEvent#call:self._draw_idle         trail  1L
+FigureCanvasQTAgg.paintEvent#if:not hasattr(self, 'renderer') lead   2L
+FigureCanvasQTAgg.paintEvent#try/assign:rect              lead   2L
+FigureCanvasQTAgg.paintEvent#try/assign:width             lead   3L
+FigureCanvasQTAgg.paintEvent#try/assign:bottom            lead   2L
+FigureCanvasQTAgg.paintEvent#try/assign:right             lead   1L
+FigureCanvasQTAgg.paintEvent#try/assign:bbox              lead   1L
+FigureCanvasQTAgg.paintEvent#try/call:painter.eraseRect/arg:rect trail  1L
+FigureCanvasQTAgg.paintEvent#try/assign:origin            lead   1L
+FigureCanvasQTAgg.paintEvent#try/if:QT_API == "PySide2" and QtCore.__version_info__ < (5, 12) lead   2L

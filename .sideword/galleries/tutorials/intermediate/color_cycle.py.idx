@@ -1,0 +1,8 @@
+sideword/1  galleries/tutorials/intermediate/color_cycle.py  7 records  ~730 tok
+<module>                           doc   20L
+x                                  lead  2L
+<module>#call:print                lead  1L
+default_cycler                     lead  5L
+custom_cycler                      lead  6L
+<module>#call:fig.subplots_adjust  lead  1L
+<module>                           post  55L

@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/color/named_colors.py  6 records  ~390 tok
+<module>                                doc   18L
+plot_colortable#if:sort_colors is True  lead  1L
+<module>#call:plot_colortable~1         lead  3L
+<module>#call:plot_colortable~2         lead  3L
+<module>#call:plot_colortable~3         lead  3L
+<module>                                post  21L

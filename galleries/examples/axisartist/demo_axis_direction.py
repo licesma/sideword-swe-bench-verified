@@ -1,8 +1,3 @@
-"""
-===================
-axis_direction demo
-===================
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -17,9 +12,7 @@ from mpl_toolkits.axisartist.grid_helper_curvelinear import \
 
 
 def setup_axes(fig, rect):
-    """Polar projection, but in a rectangular box."""
 
-    # see demo_curvelinear_grid.py for details
     tr = Affine2D().scale(np.pi/180., 1.) + PolarAxes.PolarTransform()
 
     extreme_finder = angle_helper.ExtremeFinderCycle(20, 20,

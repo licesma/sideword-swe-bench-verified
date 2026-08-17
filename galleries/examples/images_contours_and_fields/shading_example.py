@@ -1,14 +1,3 @@
-"""
-===============
-Shading example
-===============
-
-Example showing how to make shaded relief plots like Mathematica_ or
-`Generic Mapping Tools`_.
-
-.. _Mathematica: http://reference.wolfram.com/mathematica/ref/ReliefPlot.html
-.. _Generic Mapping Tools: https://www.generic-mapping-tools.org/
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,7 +7,6 @@ from matplotlib.colors import LightSource
 
 
 def main():
-    # Test data
     x, y = np.mgrid[-5:5:0.05, -5:5:0.05]
     z = 5 * (np.sqrt(x**2 + y**2) + np.sin(x**2 + y**2))
 
@@ -35,12 +23,10 @@ def main():
 
 
 def compare(z, cmap, ve=1):
-    # Create subplots and hide ticks
     fig, axs = plt.subplots(ncols=2, nrows=2)
     for ax in axs.flat:
         ax.set(xticks=[], yticks=[])
 
-    # Illuminate the scene from the northwest
     ls = LightSource(azdeg=315, altdeg=45)
 
     axs[0, 0].imshow(z, cmap=cmap)
@@ -64,11 +50,3 @@ if __name__ == '__main__':
     main()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.colors.LightSource`
-#    - `matplotlib.axes.Axes.imshow` / `matplotlib.pyplot.imshow`

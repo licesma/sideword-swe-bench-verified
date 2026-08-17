@@ -1,0 +1,18 @@
+sideword/1  galleries/tutorials/intermediate/autoscale.py  17 records  ~1060 tok
+<module>                                            doc    8L
+<module>#import:matplotlib.pyplot                   lead   2L
+<module>#call:print~1                               lead   3L
+<module>#assign:fig, ax~2                           lead   1L
+<module>#assign:fig, ax~3                           lead   5L
+<module>#assign:xx, yy                              lead   6L
+<module>#assign:fig, ax~5                           lead   9L
+<module>#assign:fig, ax~6                           lead   12L
+<module>#assign:fig, ax~7                           lead   8L
+<module>#call:print~2                               lead   2L
+<module>#call:print~2/arg:ax[0].get_autoscale_on()  trail  1L
+<module>#call:print~3/arg:ax[1].get_autoscale_on()  trail  1L
+<module>#assign:fig, ax~8                           lead   7L
+<module>#assign:fig, ax~9                           lead   8L
+collection#arg:sizes/item:250                       trail  1L
+collection#arg:offsets/arg:[x, y]/item:x            trail  1L
+collection#arg:offset_transform                     trail  1L

@@ -1,0 +1,20 @@
+sideword/1  galleries/examples/axes_grid1/inset_locator_demo.py  19 records  ~900 tok
+<module>                                             doc   6L
+<module>#import:matplotlib.pyplot                    lead  6L
+axins                                                lead  2L
+axins2                                               lead  2L
+axins3                                               lead  3L
+axins4                                               lead  2L
+<module>#for:axi in [axins, axins2, axins3, axins4]  lead  1L
+fig                                                  lead  6L
+<module>#assign:axins~2                              lead  9L
+<module>#call:ax.add_patch                           lead  1L
+<module>#call:ax.set                                 lead  2L
+ax2                                                  lead  3L
+<module>#call:ax2.add_patch                          lead  1L
+<module>#for:axi in [axins2, axins3, ax2, ax3]       lead  1L
+<module>#assign:fig~2                                lead  5L
+<module>#assign:axins~3                              lead  1L
+<module>#assign:axins2~3                             lead  3L
+<module>#assign:axins3~3                             lead  1L
+<module>#import:matplotlib.transforms                lead  2L

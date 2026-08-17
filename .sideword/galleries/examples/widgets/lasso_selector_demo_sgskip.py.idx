@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/widgets/lasso_selector_demo_sgskip.py  5 records  ~400 tok
+<module>                                                doc   11L
+SelectFromCollection                                    doc   21L
+SelectFromCollection.fc                                 lead  1L
+<module>#if:__name__ == '__main__'/call:np.random.seed  lead  1L
+<module>                                                post  8L

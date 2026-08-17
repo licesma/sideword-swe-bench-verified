@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/images_contours_and_fields/contourf_hatching.py  7 records  ~280 tok
+<module>                         doc   7L
+x                                lead  2L
+<module>#assign:x, y             lead  1L
+<module>#assign:fig1, ax1        lead  1L
+<module>#assign:fig2, ax2        lead  1L
+<module>#assign:artists, labels  lead  1L
+<module>                         post  12L

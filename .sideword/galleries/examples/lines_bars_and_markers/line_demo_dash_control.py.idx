@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/lines_bars_and_markers/line_demo_dash_control.py  5 records  ~360 tok
+<module>                                                  doc    25L
+<module>#assign:line1,                                    lead   1L
+<module>#call:line1.set_dashes/arg:[2, 2, 10, 2]/item:2~1 trail  1L
+<module>#assign:line2,                                    lead   1L
+<module>#assign:line3,                                    lead   2L

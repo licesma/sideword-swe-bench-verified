@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/images_contours_and_fields/colormap_normalizations_symlognorm.py  3 records  ~340 tok
+<module>                           doc   9L
+<module>#import:matplotlib.pyplot  lead  8L
+<module>#assign:fig, ax~2          lead  10L

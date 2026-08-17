@@ -1,0 +1,362 @@
+sideword/1  lib/matplotlib/axes/_axes.py  361 records  ~49220 tok
+<module>#import:matplotlib.category                       trail   1L
+Axes#decorator:_docstring.interpd                         lead    2L
+Axes                                                      doc     29L
+Axes#decorator:_docstring.interpd                         post    1L
+Axes.get_title                                            doc     18L
+Axes.set_title                                            doc     44L
+Axes.get_legend_handles_labels                            doc     8L
+Axes.get_legend_handles_labels#assign:handles, labels     lead    1L
+Axes.legend                                               doc     113L
+Axes.inset_axes                                           doc     55L
+Axes.inset_axes#assign:inset_locator                      lead    1L
+Axes.inset_axes#call:inset_ax.set_axes_locator            lead    2L
+Axes.indicate_inset                                       doc     55L
+Axes.indicate_inset#call:self.apply_aspect                lead    2L
+Axes.indicate_inset#if:inset_ax is not None/for:xy_inset_ax in [(0, 0), (0, 1), (1, 0), (1, 1)] lead    1L
+Axes.indicate_inset#if:inset_ax is not None/for:xy_inset_ax in [(0, 0), (0, 1), (1, 0), (1, 1)]/assign:ex, ey lead    3L
+Axes.indicate_inset#if:inset_ax is not None/assign:pos    lead    1L
+Axes.indicate_inset_zoom                                  doc     32L
+Axes.secondary_xaxis                                      doc     31L
+Axes.secondary_yaxis                                      doc     21L
+Axes.annotate#assign:a                                    lead    2L
+Axes#assign:annotate.__doc__                              post    1L
+Axes.axhline#assign:yy,                                   lead    1L
+Axes.axvline#assign:xx,                                   lead    1L
+Axes._check_no_units#for:val, name in zip(vals, names)    lead    1L
+Axes.axline#if:"transform" in kwargs/assign:datalim       lead    2L
+Axes.axline#call:self._set_artist_props                   lead    1L
+Axes.axhspan                                              doc     35L
+Axes.axhspan#call:self._check_no_units                    lead    1L
+Axes.axvspan#call:self._check_no_units                    lead    1L
+Axes.hlines                                               doc     33L
+Axes.hlines#assign:xmin, xmax, y                          lead    1L
+Axes.hlines#assign:y, xmin, xmax                          lead    1L
+Axes.hlines#if:len(y) > 0/assign:minx                     lead    3L
+Axes.vlines                                               doc     33L
+Axes.vlines#assign:x, ymin, ymax~1                        lead    1L
+Axes.vlines#assign:x, ymin, ymax~2                        lead    1L
+Axes.vlines#if:len(x) > 0/assign:minx                     lead    3L
+Axes.eventplot                                            doc     103L
+Axes.eventplot#if:not np.iterable(positions)              lead    1L
+Axes.eventplot#assign:colors                              lead    2L
+Axes.eventplot#try/assign:colors                          lead    2L
+Axes.eventplot#try/except:ValueError/pass                 lead    3L
+Axes.eventplot#if:len(positions) > 0/assign:min_max       lead    1L
+Axes.eventplot#if:len(positions) > 0/if:len(min_max) > 0  lead    1L
+Axes.eventplot#if:len(positions) > 0/if:len(min_max) > 0/if:orientation == "vertical"/else trail   1L
+Axes.plot#decorator:_docstring.dedent_interpd             lead~1  1L
+Axes.plot#decorator:_docstring.dedent_interpd             lead~2  2L
+Axes.plot_date                                            doc     71L
+Axes.loglog#decorator:_docstring.dedent_interpd           lead    1L
+Axes.loglog                                               doc     40L
+Axes.semilogx#decorator:_docstring.dedent_interpd         lead    1L
+Axes.semilogx                                             doc     37L
+Axes.semilogy#decorator:_docstring.dedent_interpd         lead    1L
+Axes.semilogy                                             doc     37L
+Axes.acorr                                                doc     68L
+Axes.xcorr                                                doc     72L
+Axes.xcorr#if:usevlines/call:kwargs.pop                   lead    1L
+Axes.step                                                 lead~1  1L
+Axes.step                                                 lead~2  1L
+Axes.step                                                 doc     63L
+Axes._convert_dx                                          doc     8L
+Axes._convert_dx#assert:type(xconv) is np.ndarray         lead    1L
+Axes._convert_dx#if:xconv.size == 0/return                lead    1L
+Axes._convert_dx#try/try~1                                lead~1  2L
+Axes._convert_dx#try/try~1                                lead~2  7L
+Axes._convert_dx#try/try~1/except:StopIteration/assign:x0 lead    2L
+Axes._convert_dx#try/try~2/except:StopIteration/assign:x  lead    2L
+Axes._convert_dx#try/except:(ValueError, TypeError, AttributeError)/assign:dx lead    2L
+Axes.bar                                                  doc     106L
+Axes.bar#assign:xerr                                      lead    2L
+Axes.bar#if:ezorder is None/if:ezorder is not None/assign:ezorder lead    2L
+Axes.bar#assign:orientation                               lead    3L
+Axes.bar#assign:y                                         trail   1L
+Axes.bar#if:orientation == 'vertical'~1/else              trail   1L
+Axes.bar#if:orientation == 'vertical'~2/else              trail   1L
+Axes.bar#if:self.xaxis is not None                        lead    2L
+Axes.bar#assign:x, height, width, y, linewidth, hatch/arg:y lead    1L
+Axes.bar#if:orientation == 'vertical'~3                   lead    1L
+Axes.bar#if:orientation == 'vertical'~3/else              trail   1L
+Axes.bar#assign:color~2/arg:itertools.repeat('none')      lead    1L
+Axes.bar#if:edgecolor is None/else/assign:edgecolor/arg:itertools.repeat('none') lead    1L
+Axes.bar#call:_api.check_in_list~2                        lead    2L
+Axes.bar#if:align == 'center'/if:orientation == 'vertical'/else trail   1L
+Axes.bar#if:align == 'center'/else                        trail   1L
+Axes.bar#for:l, b, w, h, c, e, lw, htch, lbl in args/if:orientation == 'vertical'/else trail   1L
+Axes.bar#if:xerr is not None or yerr is not None/if:orientation == 'vertical'/assign:ex lead    1L
+Axes.bar#if:xerr is not None or yerr is not None/if:orientation == 'vertical'/else trail   1L
+Axes.bar#if:xerr is not None or yerr is not None/if:orientation == 'vertical'/else/assign:ex lead    1L
+Axes.bar#if:orientation == 'vertical'~4/else              trail   1L
+Axes.barh#decorator:_docstring.dedent_interpd             lead    1L
+Axes.barh                                                 doc     109L
+Axes.bar_label                                            doc     50L
+Axes.bar_label.sign                                       lead    2L
+Axes.bar_label#if:errorbar/assign:lines                   lead    1L
+Axes.bar_label#if:errorbar/assign:lines                   trail   1L
+Axes.bar_label#if:errorbar/assign:barlinecols             trail   1L
+Axes.bar_label#if:errorbar/assign:barlinecol              trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:orientation == "vertical"~1/else trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:err is None or np.size(err) == 0/else trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~1/else trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~2/else trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~2/else/if:orientation == "vertical"/else trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:orientation == "vertical"~2/else trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~3/else trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~3/else/if:orientation == "vertical"/if:y_inverted/assign:va trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~3/else/if:orientation == "vertical"/if:y_inverted/else/assign:va trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~3/else/if:orientation == "vertical"/else trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~3/else/if:orientation == "vertical"/else/if:x_inverted/assign:ha trail   1L
+Axes.bar_label#for:bar, err, dat, lbl in itertools.zip_longest( bars, errs, datavalues, labels )/if:label_type == "center"~3/else/if:orientation == "vertical"/else/if:x_inverted/else/assign:ha trail   1L
+Axes.broken_barh                                          doc     40L
+Axes.broken_barh#assign:xdata                             lead    1L
+Axes.broken_barh#for:xr in xranges                        trail   1L
+Axes.stem                                                 doc     88L
+Axes.stem#if:orientation == 'vertical'/else               trail   1L
+Axes.stem#if:linefmt is None                              lead    1L
+Axes.stem#if:markerfmt is None                            lead    1L
+Axes.stem#if:markerfmt is None/assign:markerfmt           lead    1L
+Axes.stem#if:markerfmt == ''/assign:markerfmt             trail   1L
+Axes.stem#if:basefmt is None                              lead    1L
+Axes.stem#if:use_line_collection                          lead    1L
+Axes.stem#if:use_line_collection/else                     lead    1L
+Axes.pie                                                  doc     109L
+Axes.pie#assign:x                                         lead    2L
+Axes.pie#assign:theta1                                    lead    1L
+Axes.pie#for:frac, label, expl in zip(x, labels, explode)/if:shadow/assign:shad lead    2L
+Axes._errorevery_to_mask                                  doc     5L
+Axes._errorevery_to_mask#if:isinstance(errorevery, tuple)/elif:not isinstance(errorevery, str) and np.iterable(errorevery)/try/expr:x[errorevery] trail   1L
+Axes.errorbar                                             doc     130L
+Axes.errorbar#assign:kwargs~2                             lead    1L
+Axes.errorbar#if:not isinstance(x, np.ndarray)            lead    1L
+Axes.errorbar._upcast_err                                 doc     13L
+Axes.errorbar._upcast_err#param:err                       post~1  1L
+Axes.errorbar._upcast_err#param:err                       post~2  1L
+Axes.errorbar._upcast_err#param:err                       post~3  4L
+Axes.errorbar._upcast_err#if:np.iterable(err) and len(err) > 0 and isinstance(cbook._safe_first_finite(err), np.ndarray)/assign:atype lead    1L
+Axes.errorbar._upcast_err#if:np.iterable(err) and len(err) > 0 and isinstance(cbook._safe_first_finite(err), np.ndarray)/if:atype is np.ndarray lead    1L
+Axes.errorbar._upcast_err#if:np.iterable(err) and len(err) > 0 and isinstance(cbook._safe_first_finite(err), np.ndarray)/if:atype is np.ndarray/return lead    2L
+Axes.errorbar._upcast_err#if:np.iterable(err) and len(err) > 0 and isinstance(cbook._safe_first_finite(err), np.ndarray)/return lead    2L
+Axes.errorbar._upcast_err#return                          lead    1L
+Axes.errorbar#assign:x, y/arg:x                           trail   1L
+Axes.errorbar#assign:(data_line, base_style),             lead    4L
+Axes.errorbar#if:barsabove                                lead    1L
+Axes.errorbar#if:fmt.lower() != 'none'                    lead    1L
+Axes.errorbar#if:fmt.lower() != 'none'/else/call:base_style.pop lead    3L
+Axes.errorbar#for:key in ['marker', 'markersize', 'markerfacecolor', 'markerfacecoloralt', 'markeredgewidth', 'markeredgecolor', 'markevery', 'linestyle', 'fillstyle', 'drawstyle', 'dash_capstyle', 'dash_joinstyle', 'solid_capstyle', 'solid_joinstyle', 'dashes'] lead    2L
+Axes.errorbar#assign:eb_lines_style                       lead    1L
+Axes.errorbar#assign:eb_cap_style                         lead    1L
+Axes.errorbar#for:key in ('markeredgewidth', 'transform', 'alpha', 'zorder', 'rasterized') lead    2L
+Axes.errorbar.apply_mask                                  lead    1L
+Axes.errorbar#for:(dep_axis, dep, err, lolims, uplims, indep, lines_func, marker, lomarker, himarker) in [ ("x", x, xerr, xlolims, xuplims, y, self.hlines, "|", mlines.CARETRIGHTBASE, mlines.CARETLEFTBASE), ("y", y, yerr, lolims, uplims, x, self.vlines, "_", mlines.CARETUPBASE, mlines.CARETDOWNBASE), ] lead    1L
+Axes.errorbar#for:(dep_axis, dep, err, lolims, uplims, indep, lines_func, marker, lomarker, himarker) in [ ("x", x, xerr, xlolims, xuplims, y, self.hlines, "|", mlines.CARETRIGHTBASE, mlines.CARETLEFTBASE), ("y", y, yerr, lolims, uplims, x, self.vlines, "_", mlines.CARETUPBASE, mlines.CARETDOWNBASE), ]/assign:res/arg:err.shape trail   1L
+Axes.errorbar#for:(dep_axis, dep, err, lolims, uplims, indep, lines_func, marker, lomarker, himarker) in [ ("x", x, xerr, xlolims, xuplims, y, self.hlines, "|", mlines.CARETRIGHTBASE, mlines.CARETLEFTBASE), ("y", y, yerr, lolims, uplims, x, self.vlines, "_", mlines.CARETUPBASE, mlines.CARETDOWNBASE), ]/if:np.any(np.less(err, -err, out=res, where=(err == err)))/raise:ValueError lead    1L
+Axes.errorbar#for:(dep_axis, dep, err, lolims, uplims, indep, lines_func, marker, lomarker, himarker) in [ ("x", x, xerr, xlolims, xuplims, y, self.hlines, "|", mlines.CARETRIGHTBASE, mlines.CARETLEFTBASE), ("y", y, yerr, lolims, uplims, x, self.vlines, "_", mlines.CARETUPBASE, mlines.CARETDOWNBASE), ]/assign:low, high lead    4L
+Axes.errorbar#for:(dep_axis, dep, err, lolims, uplims, indep, lines_func, marker, lomarker, himarker) in [ ("x", x, xerr, xlolims, xuplims, y, self.hlines, "|", mlines.CARETRIGHTBASE, mlines.CARETLEFTBASE), ("y", y, yerr, lolims, uplims, x, self.vlines, "_", mlines.CARETUPBASE, mlines.CARETDOWNBASE), ]/assign:nolims lead    1L
+Axes.errorbar#for:(dep_axis, dep, err, lolims, uplims, indep, lines_func, marker, lomarker, himarker) in [ ("x", x, xerr, xlolims, xuplims, y, self.hlines, "|", mlines.CARETRIGHTBASE, mlines.CARETLEFTBASE), ("y", y, yerr, lolims, uplims, x, self.vlines, "_", mlines.CARETUPBASE, mlines.CARETDOWNBASE), ]/if:nolims.any() and capsize > 0/for:lh_masked in [lo_masked, hi_masked]/assign:line lead    3L
+Axes.errorbar#for:(dep_axis, dep, err, lolims, uplims, indep, lines_func, marker, lomarker, himarker) in [ ("x", x, xerr, xlolims, xuplims, y, self.hlines, "|", mlines.CARETRIGHTBASE, mlines.CARETLEFTBASE), ("y", y, yerr, lolims, uplims, x, self.vlines, "_", mlines.CARETUPBASE, mlines.CARETDOWNBASE), ]/for:idx, (lims, hl) in enumerate([(lolims, high), (uplims, low)])/assign:line lead    1L
+Axes.errorbar#if:self.name == 'polar'/for:axis in caplines/for:l in caplines[axis]/for:theta, r in zip(l.get_xdata(), l.get_ydata()) lead    1L
+Axes.errorbar#return                                      trail   1L
+Axes.boxplot                                              doc     186L
+Axes.boxplot#if:whis is None                              lead    1L
+Axes.boxplot#if:patch_artist/assign:boxprops['linestyle'] trail   1L
+Axes.boxplot#if:sym is not None                           lead    5L
+Axes.boxplot#if:sym is not None/if:sym == ''              lead    3L
+Axes.boxplot#if:sym is not None/if:sym == ''/assign:flierprops lead    1L
+Axes.boxplot#if:sym is not None/if:sym == ''/assign:showfliers lead    1L
+Axes.boxplot#if:sym is not None/if:sym == ''/else         lead    1L
+Axes.boxplot#if:sym is not None/if:sym == ''/else/assign:_, marker, color lead    2L
+Axes.boxplot#if:sym is not None/if:sym == ''/else/if:marker is not None lead    1L
+Axes.boxplot#if:sym is not None/if:sym == ''/else/if:color is not None lead    1L
+Axes.boxplot#if:sym is not None/if:sym == ''/else/if:color is not None/assign:flierprops['color'] lead    3L
+Axes.boxplot#if:usermedians is not None                   lead    1L
+Axes.boxplot#if:usermedians is not None/if:len(np.ravel(usermedians)) != len(bxpstats) or np.shape(usermedians)[0] != len(bxpstats)/else/for:stats, med in zip(bxpstats, usermedians) lead    1L
+Axes.bxp                                                  doc     91L
+Axes.bxp#assign:whiskers                                  lead    1L
+Axes.bxp#assign:datalabels                                lead    1L
+Axes.bxp#if:zorder is None                                lead    1L
+Axes.bxp#if:meanprops is None or removed_prop not in meanprops lead    1L
+Axes.bxp#assign:maybe_swap                                lead    1L
+Axes.bxp#assign:N                                         lead    1L
+Axes.bxp#if:positions is None                             lead    1L
+Axes.bxp#if:widths is None                                lead    1L
+Axes.bxp#if:capwidths is None                             lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/call:datalabels.append lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/assign:whis_x lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/assign:cap_left lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/assign:box_left lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/if:shownotches lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/if:shownotches/else lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/if:showbox lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/call:whiskers.append~1 lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/if:showcaps lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/call:medians.append lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/if:showmeans lead    1L
+Axes.bxp#for:pos, width, stats, capwidth in zip(positions, widths, bxpstats, capwidths)/if:showfliers lead    1L
+Axes.bxp#if:manage_ticks/assign:interval[:]               lead    6L
+Axes.bxp#if:manage_ticks/assign:locator                   lead    1L
+Axes._parse_scatter_color_args                            doc     52L
+Axes._parse_scatter_color_args#assign:c_is_mapped         trail   1L
+Axes._parse_scatter_color_args#assign:valid_shape         trail   1L
+Axes._parse_scatter_color_args#if:not c_was_none and kwcolor is None and not c_is_string_or_strings/try trail   1L
+Axes._parse_scatter_color_args#if:not c_was_none and kwcolor is None and not c_is_string_or_strings/try/except:ValueError/pass trail   1L
+Axes._parse_scatter_color_args#if:not c_was_none and kwcolor is None and not c_is_string_or_strings/try/else/if:c.shape == (1, 4) or c.shape == (1, 3) lead    2L
+Axes._parse_scatter_color_args#if:not c_was_none and kwcolor is None and not c_is_string_or_strings/try/else/if:c.shape == (1, 4) or c.shape == (1, 3)/elif:c.size == xsize lead    2L
+Axes._parse_scatter_color_args#if:not c_was_none and kwcolor is None and not c_is_string_or_strings/try/else/if:c.shape == (1, 4) or c.shape == (1, 3)/else trail   1L
+Axes._parse_scatter_color_args#if:not c_is_mapped/try     trail   1L
+Axes._parse_scatter_color_args#if:not c_is_mapped/try/except:(TypeError, ValueError)/if:"RGBA values should be within 0-1 range" in str(err)/else/raise:ValueError lead    2L
+Axes._parse_scatter_color_args#if:not c_is_mapped/try/else/if:len(colors) not in (0, 1, xsize)/raise:invalid_shape_exception lead    2L
+Axes._parse_scatter_color_args#if:not c_is_mapped/else/assign:colors trail   1L
+Axes.scatter                                              doc     109L
+Axes.scatter#assign:x, y                                  lead    1L
+Axes.scatter#assign:x                                     lead    2L
+Axes.scatter#assign:orig_edgecolor                        lead    1L
+Axes.scatter#if:x.size in (3, 4) and np.ma.is_masked(edgecolors) and not np.ma.is_masked(orig_edgecolor) lead    1L
+Axes.scatter#assign:scales                                trail   1L
+Axes.scatter#if:marker is None                            lead    1L
+Axes.scatter#if:not marker_obj.is_filled()/if:marker_obj.get_fillstyle() == 'none' lead    11L
+Axes.scatter#if:not marker_obj.is_filled()/if:marker_obj.get_fillstyle() == 'none'/assign:edgecolors lead    1L
+Axes.scatter#if:not marker_obj.is_filled()/if:marker_obj.get_fillstyle() == 'none'/assign:colors lead    3L
+Axes.scatter#if:not marker_obj.is_filled()/if:marker_obj.get_fillstyle() == 'none'/else/assign:edgecolors lead    2L
+Axes.scatter#if:mpl.rcParams['_internal.classic_mode']    lead    5L
+Axes.hexbin                                               doc     149L
+Axes.hexbin#if:np.iterable(gridsize)                      lead    1L
+Axes.hexbin#assign:x                                      lead    1L
+Axes.hexbin#assign:tx                                     lead    1L
+Axes.hexbin#if:extent is not None/else/assign:xmin, xmax~2 lead    1L
+Axes.hexbin#assign:padding                                lead    2L
+Axes.hexbin#assign:ix                                     lead    1L
+Axes.hexbin#assign:i1                                     lead    1L
+Axes.hexbin#if:C is None                                  trail   1L
+Axes.hexbin#if:C is None/else/assign:Cs_at_i1             lead    1L
+Axes.hexbin#if:C is None/else/assign:accum/arg:[reduce_C_function(acc) if len(acc) > mincnt else np.nan for Cs_at_i in [Cs_at_i1, Cs_at_i2] for acc in Cs_at_i[1:]] trail   1L
+Axes.hexbin#assign:offsets~2                              lead    1L
+Axes.hexbin#if:bins == 'log'                              lead    1L
+Axes.hexbin#if:norm is not None                           lead    1L
+Axes.hexbin#if:bins is not None/if:not np.iterable(bins)/assign:bins~1 trail   1L
+Axes.hexbin#call:self.add_collection                      lead    1L
+Axes.hexbin#assign:bars                                   lead    1L
+Axes.hexbin#for:zname, z, zmin, zmax, zscale, nbins in [ ("x", x, xmin, xmax, xscale, nx), ("y", y, ymin, ymax, yscale, 2 * ny), ]/if:zname == "y"/assign:verts/item::~1 trail   1L
+Axes.hexbin#for:zname, z, zmin, zmax, zscale, nbins in [ ("x", x, xmin, xmax, xscale, nx), ("y", y, ymin, ymax, yscale, 2 * ny), ]/assign:bin_idxs lead    1L
+Axes.hexbin#for:zname, z, zmin, zmax, zscale, nbins in [ ("x", x, xmin, xmax, xscale, nx), ("y", y, ymin, ymax, yscale, 2 * ny), ]/for:i in range(nbins)/assign:ci lead    2L
+Axes.arrow#assign:x                                       lead    2L
+Axes._quiver_units                                        lead    1L
+Axes.quiver#decorator:_preprocess_data                    lead    1L
+Axes.quiver                                               doc     1L
+Axes.quiver#assign:args                                   lead    1L
+Axes.barbs#decorator:_preprocess_data                     lead    1L
+Axes.barbs                                                doc     1L
+Axes.barbs#assign:args                                    lead    1L
+Axes.fill                                                 lead    2L
+Axes.fill                                                 doc     42L
+Axes.fill#assign:kwargs                                   lead    1L
+Axes.fill#assign:patches                                  lead    1L
+Axes._fill_between_x_or_y#param:where                     post    4L
+Axes._fill_between_x_or_y                                 doc     81L
+Axes._fill_between_x_or_y#assign:ind, dep1, dep2~1        lead    1L
+Axes._fill_between_x_or_y#for:idx0, idx1 in cbook.contiguous_regions(where)/if:interpolate/else/assign:start lead    2L
+Axes._fill_between_x_or_y#assign:pts                      lead    1L
+Axes.imshow#decorator:_preprocess_data                    lead    1L
+Axes.imshow                                               doc     189L
+Axes.imshow#if:im.get_clip_path() is None/call:im.set_clip_path lead    1L
+Axes.imshow#call:im.set_extent                            lead    2L
+Axes._pcolorargs#param:self                               post    5L
+Axes._pcolorargs#if:len(args) == 3/assign:C               lead    1L
+Axes._pcolorargs#if:len(args) == 3/assign:X, Y~1          lead    1L
+Axes._pcolorargs#if:len(args) == 3/if:funcname == 'pcolormesh'/if:isinstance(X, np.ma.core.MaskedArray) lead    2L
+Axes._pcolorargs#if:len(args) == 3/if:funcname == 'pcolormesh'/if:isinstance(X, np.ma.core.MaskedArray)/assign:X trail   1L
+Axes._pcolorargs#if:shading == 'flat'/else                trail   1L
+Axes._pcolorargs._interp_grid                             lead    3L
+Axes._pcolorargs._interp_grid#if:np.shape(X)[1] > 1       lead    1L
+Axes._pcolorargs._interp_grid#if:np.shape(X)[1] > 1/else/assign:X lead    2L
+Axes.pcolor                                               doc     142L
+Axes.pcolor#assign:C~1                                    lead    1L
+Axes.pcolor#assign:mask~2                                 lead    1L
+Axes.pcolor#if:'antialiased' in kwargs                    lead    4L
+Axes.pcolor#assign:t                                      lead    1L
+Axes.pcolormesh                                           doc     181L
+Axes.pcolormesh#assign:coords~2/arg:-1                    trail   1L
+Axes.pcolormesh#assign:t                                  lead    1L
+Axes.pcolorfast                                           doc     107L
+Axes.pcolorfast#if:style == "quadmesh"/assign:coords      lead    1L
+Axes.pcolorfast#if:style == "quadmesh"/else               trail   1L
+Axes.pcolorfast#if:np.ndim(C) == 2                        trail   1L
+Axes.pcolorfast#if:ret.get_clip_path() is None/call:ret.set_clip_path lead    1L
+Axes.contour                                              doc     8L
+Axes.contourf                                             doc     8L
+Axes.clabel                                               doc     17L
+Axes.hist#decorator:_preprocess_data                      lead    1L
+Axes.hist                                                 doc     185L
+Axes.hist#assign:bin_range                                lead    1L
+Axes.hist#call:_api.check_in_list~1                       lead    1L
+Axes.hist#assign:x                                        lead    1L
+Axes.hist#assign:nx/arg:x                                 trail   1L
+Axes.hist#if:orientation == "vertical"                    lead    3L
+Axes.hist#if:orientation == "vertical"/else               trail   1L
+Axes.hist#if:weights is not None                          lead    1L
+Axes.hist#if:bin_range is None                            lead    3L
+Axes.hist#if:bin_range is None/for:xi in x/if:len(xi)/assign:xmin lead    2L
+Axes.hist#if:bin_range is None/if:xmin <= xmax            trail   1L
+Axes.hist#if:not input_empty and len(x) > 1               lead    3L
+Axes.hist#assign:tops~1                                   lead    1L
+Axes.hist#assign:tops~1                                   trail   1L
+Axes.hist#for:i in range(nx)                              lead    1L
+Axes.hist#for:i in range(nx)/assign:m, bins               lead    2L
+Axes.hist#assign:tops~2/arg:tops                          trail   1L
+Axes.hist#assign:bins/arg:bins                            trail   1L
+Axes.hist#if:stacked/if:density                           lead    2L
+Axes.hist#if:histtype.startswith('bar')/if:orientation == 'horizontal'/else trail   1L
+Axes.hist#if:histtype.startswith('bar')/for:bars in patches[1:] lead    3L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/assign:x lead    1L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/if:log/if:orientation == 'horizontal'/else trail   1L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/assign:fill lead    2L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/for:top in tops/if:stacked/assign:y[2*len(bins)-1:] lead    1L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/for:top in tops/assign:y[1:2*len(bins)-1:2] lead    1L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/for:top in tops/assign:y[0] lead    4L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/assign:split lead    1L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/for:x, y, color in reversed(list(zip(xvals, yvals, colors))) lead    3L
+Axes.hist#if:histtype.startswith('bar')/elif:histtype.startswith('step')/call:patches.reverse lead    1L
+Axes.hist#assign:labels                                   lead    2L
+Axes.stairs                                               doc     39L
+Axes.hist2d                                               doc     88L
+Axes.psd                                                  doc     78L
+Axes.csd                                                  doc     73L
+Axes.csd#assign:freqs                                     lead    1L
+Axes.magnitude_spectrum                                   doc     59L
+Axes.magnitude_spectrum#if:yunits == 'energy'/else        trail   1L
+Axes.angle_spectrum                                       doc     52L
+Axes.phase_spectrum                                       doc     52L
+Axes.cohere                                               doc     46L
+Axes.specgram                                             doc     93L
+Axes.specgram#if:NFFT is None/assign:NFFT                 trail   1L
+Axes.specgram#if:Fc is None/assign:Fc                     trail   1L
+Axes.specgram#if:noverlap is None/assign:noverlap         trail   1L
+Axes.specgram#if:Fs is None/assign:Fs                     trail   1L
+Axes.specgram#if:xextent is None/assign:pad_xextent       lead    1L
+Axes.spy                                                  doc     76L
+Axes.spy#if:origin == "upper"/else                        trail   1L
+Axes.matshow                                              doc     35L
+Axes.matshow#assign:kw/key:aspect                         trail   1L
+Axes.violinplot                                           doc     85L
+Axes.violinplot._kde_method#assign:X                      lead    1L
+Axes.violinplot._kde_method#if:np.all(X[0] == X)          lead    1L
+Axes.violin                                               doc     84L
+Axes.violin#assign:means                                  lead    1L
+Axes.violin#assign:qlens                                  trail   1L
+Axes.violin#assign:artists                                trail   1L
+Axes.violin#if:positions is None                          lead    1L
+Axes.violin#if:np.isscalar(widths)                        lead    1L
+Axes.violin#assign:line_ends                              lead    1L
+Axes.violin#if:mpl.rcParams['_internal.classic_mode']     lead    1L
+Axes.violin#if:vert                                       lead    1L
+Axes.violin#assign:bodies                                 lead    1L
+Axes.violin#for:stats, pos, width in zip(vpstats, positions, widths)/assign:vals~1 lead    1L
+Axes.violin#for:stats, pos, width in zip(vpstats, positions, widths)/assign:q/arg:'quantiles' trail   1L
+Axes.violin#if:showmeans                                  trail   1L
+Axes.violin#if:showextrema                                trail   1L
+Axes.violin#if:showmedians                                trail   1L
+Axes.violin#if:quantiles                                  trail   1L
+Axes.table                                                lead    1L
+Axes.stackplot                                            lead    1L
+Axes._get_aspect_ratio                                    doc     4L

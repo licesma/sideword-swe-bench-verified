@@ -1,0 +1,22 @@
+sideword/1  galleries/tutorials/intermediate/arranging_axes.py  21 records  ~2550 tok
+<module>                           doc    89L
+<module>                           lead   4L
+<module>#assign:fig, axs~1         lead   12L
+<module>#for:row in range(2)       lead   1L
+annotate_axes                      lead   2L
+<module>#assign:fig, axd~1         lead   5L
+<module>#assign:fig, axs~2         lead   9L
+<module>#assign:fig, axs~3         lead   6L
+<module>#assign:fig, axd~2         lead   7L
+gs_kw                              lead   12L
+<module>#assign:fig~2              lead   9L
+inner                              lead   5L
+<module>#assign:fig~3              lead   17L
+<module>#assign:fig~4              lead   7L
+<module>#assign:fig~5              lead   12L
+<module>#assign:fig~6              lead   9L
+squiggle_xy                        lead   4L
+inner_grid                         lead   1L
+axs                                trail  1L
+<module>#for:ax in fig.get_axes()  lead   1L
+<module>                           post   22L

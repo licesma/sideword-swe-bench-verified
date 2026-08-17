@@ -25,18 +25,12 @@ class ParasiteAxesBase:
             "ylim_changed", self._sync_lims)
 
     def pick(self, mouseevent):
-        # This most likely goes to Artist.pick (depending on axes_class given
-        # to the factory), which only handles pick events registered on the
-        # axes associated with each child:
         super().pick(mouseevent)
-        # But parasite axes are additionally given pick events from their host
-        # axes (cf. HostAxesBase.pick), which we handle here:
         for a in self.get_children():
             if (hasattr(mouseevent.inaxes, "parasites")
                     and self in mouseevent.inaxes.parasites):
                 a.pick(mouseevent)
 
-    # aux_transform support
 
     def _set_lim_and_transforms(self):
         if self.transAux is not None:
@@ -68,7 +62,6 @@ class ParasiteAxesBase:
         else:
             _api.check_in_list([None, "equal", "transform"], mode=mode)
 
-    # end of aux_transform support
 
 
 parasite_axes_class_factory = cbook._make_class_factory(
@@ -83,38 +76,11 @@ class HostAxesBase:
 
     def get_aux_axes(
             self, tr=None, viewlim_mode="equal", axes_class=None, **kwargs):
-        """
-        Add a parasite axes to this host.
-
-        Despite this method's name, this should actually be thought of as an
-        ``add_parasite_axes`` method.
-
-        .. versionchanged:: 3.7
-           Defaults to same base axes class as host axes.
-
-        Parameters
-        ----------
-        tr : `~matplotlib.transforms.Transform` or None, default: None
-            If a `.Transform`, the following relation will hold:
-            ``parasite.transData = tr + host.transData``.
-            If None, the parasite's and the host's ``transData`` are unrelated.
-        viewlim_mode : {"equal", "transform", None}, default: "equal"
-            How the parasite's view limits are set: directly equal to the
-            parent axes ("equal"), equal after application of *tr*
-            ("transform"), or independently (None).
-        axes_class : subclass type of `~matplotlib.axes.Axes`, optional
-            The `~.axes.Axes` subclass that is instantiated.  If None, the base
-            class of the host axes is used.
-        kwargs
-            Other parameters are forwarded to the parasite axes constructor.
-        """
         if axes_class is None:
             axes_class = self._base_axes_class
         parasite_axes_class = parasite_axes_class_factory(axes_class)
         ax2 = parasite_axes_class(
             self, tr, viewlim_mode=viewlim_mode, **kwargs)
-        # note that ax2.transData == tr + ax1.transData
-        # Anything you draw in ax2 will match the ticks and grids of ax1.
         self.parasites.append(ax2)
         ax2._remove_method = self.parasites.remove
         return ax2
@@ -145,18 +111,10 @@ class HostAxesBase:
 
     def pick(self, mouseevent):
         super().pick(mouseevent)
-        # Also pass pick events on to parasite axes and, in turn, their
-        # children (cf. ParasiteAxesBase.pick)
         for a in self.parasites:
             a.pick(mouseevent)
 
     def twinx(self, axes_class=None):
-        """
-        Create a twin of Axes with a shared x-axis but independent y-axis.
-
-        The y-axis of self will have ticks on the left and the returned axes
-        will have ticks on the right.
-        """
         ax = self._add_twin_axes(axes_class, sharex=self)
         self.axis["right"].set_visible(False)
         ax.axis["right"].set_visible(True)
@@ -164,12 +122,6 @@ class HostAxesBase:
         return ax
 
     def twiny(self, axes_class=None):
-        """
-        Create a twin of Axes with a shared y-axis but independent x-axis.
-
-        The x-axis of self will have ticks on the bottom and the returned axes
-        will have ticks on the top.
-        """
         ax = self._add_twin_axes(axes_class, sharey=self)
         self.axis["top"].set_visible(False)
         ax.axis["top"].set_visible(True)
@@ -177,12 +129,6 @@ class HostAxesBase:
         return ax
 
     def twin(self, aux_trans=None, axes_class=None):
-        """
-        Create a twin of Axes with no shared axis.
-
-        While self will have ticks on the left and bottom axis, the returned
-        axes will have ticks on the top and right axis.
-        """
         if aux_trans is None:
             aux_trans = mtransforms.IdentityTransform()
         ax = self._add_twin_axes(
@@ -193,11 +139,6 @@ class HostAxesBase:
         return ax
 
     def _add_twin_axes(self, axes_class, **kwargs):
-        """
-        Helper for `.twinx`/`.twiny`/`.twin`.
-
-        *kwargs* are forwarded to the parasite axes constructor.
-        """
         if axes_class is None:
             axes_class = self._base_axes_class
         ax = parasite_axes_class_factory(axes_class)(self, **kwargs)
@@ -233,18 +174,6 @@ HostAxes = SubplotHost = host_axes_class_factory(Axes)
 
 
 def host_axes(*args, axes_class=Axes, figure=None, **kwargs):
-    """
-    Create axes that can act as a hosts to parasitic axes.
-
-    Parameters
-    ----------
-    figure : `~matplotlib.figure.Figure`
-        Figure to which the axes will be added. Defaults to the current figure
-        `.pyplot.gcf()`.
-
-    *args, **kwargs
-        Will be passed on to the underlying `~.axes.Axes` object creation.
-    """
     import matplotlib.pyplot as plt
     host_axes_class = host_axes_class_factory(axes_class)
     if figure is None:

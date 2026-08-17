@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/lines_bars_and_markers/scatter_custom_symbol.py  5 records  ~200 tok
+<module>                           doc     8L
+<module>#import:matplotlib.pyplot  lead    4L
+<module>#call:np.random.seed       lead    1L
+<module>#assign:rx, ry             lead~1  4L
+<module>#assign:rx, ry             lead~2  1L

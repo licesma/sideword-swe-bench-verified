@@ -1,0 +1,26 @@
+sideword/1  galleries/examples/images_contours_and_fields/image_annotated_heatmap.py  25 records  ~1620 tok
+<module>                                     doc   17L
+<module>#import:matplotlib.pyplot            lead  17L
+<module>#call:ax.set_xticks                  lead  1L
+<module>#call:plt.setp                       lead  1L
+<module>#for:i in range(len(vegetables))     lead  1L
+heatmap                                      lead  15L
+heatmap                                      doc   21L
+heatmap#assign:im                            lead  1L
+heatmap#assign:cbar                          lead  1L
+heatmap#call:ax.set_xticks~1                 lead  1L
+heatmap#call:ax.tick_params~1                lead  1L
+heatmap#call:plt.setp                        lead  1L
+heatmap#call:ax.spines[:].set_visible        lead  1L
+annotate_heatmap                             doc   24L
+annotate_heatmap#if:threshold is not None    lead  1L
+annotate_heatmap#assign:kw                   lead  2L
+annotate_heatmap#if:isinstance(valfmt, str)  lead  1L
+annotate_heatmap#assign:texts                lead  2L
+<module>#assign:fig, ax~2                    lead  2L
+<module>#call:np.random.seed                 lead  6L
+<module>#assign:im, _~1                      lead  1L
+data                                         lead  2L
+<module>#assign:data~2                       lead  4L
+corr_matrix                                  lead  4L
+<module>                                     post  8L

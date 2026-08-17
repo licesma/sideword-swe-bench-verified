@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/event_handling/trifinder_event_demo.py  5 records  ~220 tok
+<module>                                             doc    17L
+n_angles                                             lead   1L
+trifinder                                            lead   1L
+<module>#assign:fig, ax                              lead   1L
+polygon#arg:[[0, 0], [0, 0]]/item:[0, 0]~1/item:0~1  trail  1L

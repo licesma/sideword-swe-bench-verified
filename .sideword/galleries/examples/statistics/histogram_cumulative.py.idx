@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/statistics/histogram_cumulative.py  6 records  ~560 tok
+<module>                          doc   34L
+<module>#assign:n, bins, patches  lead  1L
+y                                 lead  1L
+<module>#call:ax.hist             lead  1L
+<module>#call:ax.grid             lead  1L
+<module>                          post  7L

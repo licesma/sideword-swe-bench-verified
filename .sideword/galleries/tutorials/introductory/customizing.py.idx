@@ -1,0 +1,12 @@
+sideword/1  galleries/tutorials/introductory/customizing.py  11 records  ~2250 tok
+<module>                                                  doc     30L
+<module>#assign:mpl.rcParams['axes.prop_cycle']           lead    2L
+<module>#call:plt.plot~2/arg:data                         trail   1L
+<module>#call:mpl.rc                                      lead    3L
+<module>#with:mpl.rc_context({'lines.linewidth': 2, 'lines.linestyle': ':'}) lead    5L
+plotting_function#decorator:mpl.rc_context                lead    2L
+<module>#call:plt.style.use                               lead~1  5L
+<module>#call:plt.style.use                               lead~2  24L
+<module>#call:print                                       lead    1L
+<module>#with:plt.style.context('dark_background')        lead    75L
+<module>                                                  post    65L

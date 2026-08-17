@@ -1,0 +1,19 @@
+sideword/1  galleries/examples/statistics/hist.py  18 records  ~640 tok
+<module>                                                 doc   7L
+rng                                                      lead  1L
+N_points                                                 lead  6L
+dist1                                                    lead  1L
+<module>#call:axs[0].hist                                lead  1L
+<module>#assign:fig, axs~2                               lead  7L
+<module>#assign:N, bins, patches                         lead  1L
+fracs                                                    lead  1L
+norm                                                     lead  1L
+<module>#for:thisfrac, thispatch in zip(fracs, patches)  lead  1L
+<module>#call:axs[1].hist~2                              lead  1L
+<module>#call:axs[1].yaxis.set_major_formatter           lead  1L
+<module>#assign:fig, ax                                  lead  5L
+<module>#assign:fig, axs~3                               lead  5L
+<module>#call:axs[0].hist2d                              lead  1L
+<module>#call:axs[1].hist2d                              lead  1L
+<module>#call:axs[2].hist2d                              lead  1L
+<module>                                                 post  9L

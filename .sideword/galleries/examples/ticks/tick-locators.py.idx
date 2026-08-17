@@ -1,0 +1,13 @@
+sideword/1  galleries/examples/ticks/tick-locators.py  12 records  ~310 tok
+<module>                               doc   9L
+setup                                  doc   1L
+setup#call:ax.yaxis.set_major_locator  lead  1L
+<module>#call:setup~1                  lead  1L
+<module>#call:setup~2                  lead  1L
+<module>#call:setup~3                  lead  1L
+<module>#call:setup~4                  lead  1L
+<module>#call:setup~5                  lead  1L
+<module>#call:setup~6                  lead  1L
+<module>#call:setup~7                  lead  1L
+<module>#call:setup~8                  lead  1L
+<module>                               post  15L

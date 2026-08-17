@@ -1,0 +1,20 @@
+sideword/1  galleries/examples/text_labels_and_annotations/angle_annotation.py  19 records  ~1680 tok
+<module>                              doc     29L
+<module>                              lead    26L
+AngleAnnotation                       doc     3L
+AngleAnnotation.__init__              doc     39L
+AngleAnnotation._xydata               trail   1L
+AngleAnnotation.get_center_in_pixels  doc     1L
+AngleAnnotation.set_center            doc     1L
+AngleAnnotation._center               lead    1L
+AngleAnnotation.draw                  lead    1L
+<module>#assign:fig, ax               lead    12L
+<module>#call:fig.canvas.draw~1       trail   1L
+center                                lead    2L
+p                                     lead    1L
+plot_angle                            lead~1  5L
+plot_angle                            lead~2  1L
+<module>#call:fig.canvas.draw~2       trail   1L
+<module>#call:ax1.margins             lead    1L
+<module>#call:ax2.margins             lead    2L
+<module>                              post    12L

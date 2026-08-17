@@ -1,0 +1,7 @@
+sideword/1  galleries/examples/subplots_axes_and_figures/colorbar_placement.py  6 records  ~330 tok
+<module>                      doc   12L
+<module>#call:np.random.seed  lead  1L
+<module>#assign:fig, axs~2    lead  3L
+<module>#assign:fig, axs~3    lead  3L
+<module>#assign:fig, axs~4    lead  5L
+<module>#assign:fig, axs~5    lead  3L

@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/ticks/colorbar_tick_labelling_demo.py  7 records  ~180 tok
+<module>                                                  doc    9L
+<module>#call:np.random.seed                              lead   1L
+<module>#assign:fig, ax~1                                 lead   1L
+cbar                                                      lead   1L
+<module>#call:cbar.ax.set_yticklabels/arg:['< -1', '0', '> 1']/item:'< -1' trail  1L
+<module>#assign:fig, ax~2                                 lead   1L
+<module>#call:cbar.ax.set_xticklabels/arg:['Low', 'Medium', 'High']/item:'Low' trail  1L

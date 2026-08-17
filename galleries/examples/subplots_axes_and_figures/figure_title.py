@@ -1,15 +1,3 @@
-"""
-=============================================
-Figure labels: suptitle, supxlabel, supylabel
-=============================================
-
-Each axes can have a title (or actually three - one each with *loc* "left",
-"center", and "right"), but is sometimes desirable to give a whole figure
-(or `.SubFigure`) an overall title, using `.FigureBase.suptitle`.
-
-We can also add figure-level x- and y-labels using `.FigureBase.supxlabel` and
-`.FigureBase.supylabel`.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -30,8 +18,6 @@ ax2.set_title('undamped')
 fig.suptitle('Different types of oscillations', fontsize=16)
 
 # %%
-# A global x- or y-label can be set using the `.FigureBase.supxlabel` and
-# `.FigureBase.supylabel` methods.
 
 fig, axs = plt.subplots(3, 5, figsize=(8, 5), layout='constrained',
                         sharex=True, sharey=True)

@@ -1,0 +1,216 @@
+sideword/1  lib/matplotlib/ticker.py  215 records  ~13770 tok
+<module>                                                  doc    126L
+_DummyAxis.dataLim                                        lead   2L
+_DummyAxis.get_tick_space#return                          lead   1L
+Formatter                                                 doc    3L
+Formatter.locs                                            lead   2L
+Formatter.__call__                                        doc    4L
+Formatter.format_ticks                                    doc    1L
+Formatter.format_data                                     doc    4L
+Formatter.format_data_short                               doc    5L
+Formatter.set_locs                                        doc    6L
+Formatter.fix_minus                                       doc    6L
+Formatter._set_locator                                    doc    1L
+NullFormatter                                             doc    1L
+NullFormatter.__call__#return                             lead   1L
+FixedFormatter                                            doc    7L
+FixedFormatter.__init__                                   doc    1L
+FixedFormatter.__call__                                   doc    7L
+FuncFormatter                                             doc    7L
+FuncFormatter.__call__                                    doc    5L
+FormatStrFormatter                                        doc    10L
+FormatStrFormatter.__call__                               doc    5L
+StrMethodFormatter                                        doc    6L
+StrMethodFormatter.__call__                               doc    6L
+ScalarFormatter                                           doc    48L
+ScalarFormatter.get_useOffset                             doc    10L
+ScalarFormatter.set_useOffset                             doc    26L
+ScalarFormatter.get_useLocale                             doc    7L
+ScalarFormatter.set_useLocale                             doc    8L
+ScalarFormatter._format_maybe_minus_and_locale            doc    3L
+ScalarFormatter.get_useMathText                           doc    7L
+ScalarFormatter.set_useMathText                           doc    10L
+ScalarFormatter.__call__                                  doc    3L
+ScalarFormatter.set_scientific                            doc    7L
+ScalarFormatter.set_powerlimits                           doc    29L
+ScalarFormatter.format_data_short#if:value is np.ma.masked lead   1L
+ScalarFormatter.format_data_short#if:isinstance(value, Integral)/else/if:getattr(self.axis, "__name__", "") in ["xaxis", "yaxis"]/if:self.axis.__name__ == "xaxis"/else trail  1L
+ScalarFormatter.format_data_short#if:isinstance(value, Integral)/else/if:getattr(self.axis, "__name__", "") in ["xaxis", "yaxis"]/else/assign:a, b lead   1L
+ScalarFormatter.format_data#assign:e                      lead   1L
+ScalarFormatter.format_data#if:e == 0/elif:self._useMathText or self._usetex/return lead   1L
+ScalarFormatter.get_offset                                doc    3L
+ScalarFormatter.locs                                      lead   1L
+ScalarFormatter._compute_offset#assign:vmin, vmax         lead   1L
+ScalarFormatter._compute_offset#if:lmin == lmax or lmin <= 0 <= lmax lead   2L
+ScalarFormatter._compute_offset#assign:abs_min, abs_max   lead   2L
+ScalarFormatter._compute_offset#assign:oom_max            lead   4L
+ScalarFormatter._compute_offset#if:(abs_max - abs_min) / 10 ** oom <= 1e-2/assign:oom lead   4L
+ScalarFormatter._compute_offset#assign:n                  lead   1L
+ScalarFormatter._set_order_of_magnitude#if:not self._scientific lead   3L
+ScalarFormatter._set_order_of_magnitude#if:self._powerlimits[0] == self._powerlimits[1] != 0/assign:self.orderOfMagnitude lead   1L
+ScalarFormatter._set_order_of_magnitude#assign:vmin, vmax lead   1L
+ScalarFormatter._set_format#if:len(self.locs) < 2~1       lead   1L
+ScalarFormatter._set_format#if:len(self.locs) < 2~1/assign:_locs lead   1L
+ScalarFormatter._set_format#if:loc_range == 0~1           lead   1L
+ScalarFormatter._set_format#if:loc_range == 0~2           lead   1L
+ScalarFormatter._set_format#if:len(self.locs) < 2~2/assign:locs lead   1L
+ScalarFormatter._set_format#assign:sigfigs~1              lead   1L
+ScalarFormatter._set_format#assign:thresh                 lead   1L
+LogFormatter                                              doc    56L
+LogFormatter.base                                         doc    6L
+LogFormatter.set_base                                     doc    6L
+LogFormatter.label_minor                                  doc    8L
+LogFormatter.set_label_minor                              doc    8L
+LogFormatter.set_locs                                     doc    5L
+LogFormatter.set_locs#assign:linthresh                    lead   1L
+LogFormatter.set_locs#if:linthresh is None and vmin <= 0/assign:self._sublabels lead   3L
+LogFormatter.set_locs#if:linthresh is None and vmin <= 0/assign:self._sublabels/item:1 trail  1L
+LogFormatter.set_locs#if:linthresh is not None            trail  1L
+LogFormatter.set_locs#if:linthresh is not None/assign:numdec lead   2L
+LogFormatter.set_locs#if:numdec > self.minor_thresholds[0]/assign:self._sublabels lead   1L
+LogFormatter.set_locs#if:numdec > self.minor_thresholds[0]/elif:numdec > self.minor_thresholds[1]/assign:c lead   3L
+LogFormatter.set_locs#if:numdec > self.minor_thresholds[0]/elif:numdec > self.minor_thresholds[1]/assign:self._sublabels/arg:np.round(c)/arg:c post   1L
+LogFormatter.set_locs#if:numdec > self.minor_thresholds[0]/else/assign:self._sublabels lead   1L
+LogFormatter.__call__#if:x == 0.0                         lead   1L
+LogFormatter.__call__#if:x == 0.0                         trail  1L
+LogFormatter.__call__#assign:fx                           lead   1L
+LogFormatter.format_data_short#return                     lead   1L
+LogFormatter._pprint_val#if:abs(x) < 1e4 and x == int(x)  lead   1L
+LogFormatterExponent                                      doc    3L
+LogFormatterMathtext                                      doc    3L
+LogFormatterMathtext._non_decade_format                   doc    1L
+LogFormatterMathtext.__call__#assign:usetex               lead   1L
+LogFormatterMathtext.__call__#if:x == 0                   trail  1L
+LogFormatterMathtext.__call__#assign:fx                   lead   1L
+LogFormatterMathtext.__call__#if:b % 1 == 0.0             lead   1L
+LogFormatterSciNotation                                   doc    3L
+LogFormatterSciNotation._non_decade_format                doc    1L
+LogitFormatter                                            doc    3L
+LogitFormatter.__init__                                   doc    24L
+LogitFormatter.use_overline                               doc    9L
+LogitFormatter.set_one_half                               doc    6L
+LogitFormatter.set_minor_threshold                        doc    9L
+LogitFormatter.set_minor_number                           doc    10L
+LogitFormatter.set_locs#if:all( _is_decade(x, rtol=1e-7) or _is_decade(1 - x, rtol=1e-7) or (_is_close_to_int(2 * x) and int(np.round(2 * x)) == 1) for x in locs )/return lead   1L
+LogitFormatter.set_locs#if:len(locs) < self._minor_threshold/if:len(locs) < self._minor_number/else/assign:diff lead   8L
+LogitFormatter.format_data_short#if:value < 0.1           lead   2L
+EngFormatter                                              doc    4L
+EngFormatter.ENG_PREFIXES                                 lead   1L
+EngFormatter.__init__                                     doc    34L
+EngFormatter.__call__#if:self.sep and s.endswith(self.sep) lead   1L
+EngFormatter.format_eng#if:num != 0/else/assign:num       lead   3L
+EngFormatter.format_eng#if:abs(float(format(mant, fmt))) >= 1000 and pow10 < max(self.ENG_PREFIXES) lead   3L
+PercentFormatter                                          doc    25L
+PercentFormatter.__call__                                 doc    1L
+PercentFormatter.format_pct                               doc    21L
+PercentFormatter.format_pct#if:self.decimals is None/assign:scaled_range lead   1L
+PercentFormatter.format_pct#if:self.decimals is None/if:scaled_range <= 0/else/assign:decimals lead   4L
+PercentFormatter.symbol~1                                 doc    7L
+PercentFormatter.symbol~1#if:not symbol/elif:mpl.rcParams['text.usetex'] and not self._is_latex/for:spec in r'\#$%&~_^{}' lead   3L
+Locator                                                   doc    7L
+Locator.MAXTICKS                                          lead   4L
+Locator.set_params                                        doc    4L
+Locator.__call__                                          doc    1L
+Locator.__call__#raise:NotImplementedError                lead   2L
+Locator.raise_if_exceeds                                  doc    10L
+Locator.nonsingular                                       doc    13L
+Locator.view_limits                                       doc    5L
+IndexLocator                                              doc    6L
+IndexLocator.__init__                                     doc    1L
+IndexLocator.set_params                                   doc    1L
+IndexLocator.__call__                                     doc    1L
+FixedLocator                                              doc    9L
+FixedLocator.set_params                                   doc    1L
+FixedLocator.tick_values                                  doc    9L
+NullLocator                                               doc    3L
+NullLocator.tick_values                                   doc    8L
+LinearLocator                                             doc    9L
+LinearLocator.__init__                                    doc    10L
+LinearLocator.numticks~1#return                           lead   1L
+LinearLocator.set_params                                  doc    1L
+LinearLocator.__call__                                    doc    1L
+LinearLocator.view_limits                                 doc    1L
+MultipleLocator                                           doc    4L
+MultipleLocator.set_params                                doc    1L
+MultipleLocator.__call__                                  doc    1L
+MultipleLocator.view_limits                               doc    4L
+scale_range#assign:dv/arg:vmax - vmin                     trail  1L
+_Edge_integer                                             doc    6L
+_Edge_integer.__init__                                    doc    9L
+_Edge_integer.closeto#if:self._offset > 0                 lead   1L
+_Edge_integer.le                                          doc    1L
+_Edge_integer.ge                                          doc    1L
+MaxNLocator                                               doc    4L
+MaxNLocator.__init__                                      doc    36L
+MaxNLocator._staircase#return                             lead   2L
+MaxNLocator.set_params                                    doc    18L
+MaxNLocator._raw_ticks                                    doc    6L
+MaxNLocator._raw_ticks#if:self._integer/assign:igood      lead   1L
+MaxNLocator._raw_ticks#if:mpl.rcParams['axes.autolimit_mode'] == 'round_numbers'/assign:floored_vmins lead   2L
+MaxNLocator._raw_ticks#assign:istep                       lead   1L
+MaxNLocator._raw_ticks#for:step in steps[:istep+1][::-1]  lead   3L
+MaxNLocator._raw_ticks#for:step in steps[:istep+1][::-1]/assign:edge lead   4L
+MaxNLocator._raw_ticks#for:step in steps[:istep+1][::-1]/assign:nticks lead   1L
+_is_decade                                                doc    1L
+_decade_less_equal                                        doc    5L
+_decade_greater_equal                                     doc    5L
+_decade_less                                              doc    5L
+_decade_greater                                           doc    5L
+LogLocator                                                doc    29L
+LogLocator.__init__                                       doc    1L
+LogLocator.set_params                                     doc    1L
+LogLocator.base                                           doc    1L
+LogLocator.subs                                           doc    3L
+LogLocator._set_subs                                      doc    3L
+LogLocator._set_subs#if:subs is None                      trail  1L
+LogLocator.__call__                                       doc    1L
+LogLocator.tick_values#if:isinstance(self._subs, str)/if:numdec > 10 or b < 3/if:self._subs == 'auto'/return/arg:[] trail  1L
+LogLocator.tick_values#if:isinstance(self._subs, str)/if:numdec > 10 or b < 3/if:self._subs == 'auto'/else/assign:subs/arg:[1.0]/item:1.0 trail  1L
+LogLocator.tick_values#assign:stride                      lead   1L
+LogLocator.tick_values#if:stride >= numdec                lead   4L
+LogLocator.tick_values#assign:have_subs                   lead   2L
+LogLocator.tick_values#if:hasattr(self, '_transform')/if:have_subs/if:stride == 1/else/assign:ticklocs lead   1L
+LogLocator.tick_values#if:len(subs) > 1 and stride == 1 and ((vmin <= ticklocs) & (ticklocs <= vmax)).sum() <= 1/return lead   3L
+LogLocator.view_limits                                    doc    1L
+LogLocator.nonsingular#if:not np.isfinite(vmin) or not np.isfinite(vmax)/assign:vmin, vmax/item:1 trail  1L
+LogLocator.nonsingular#if:not np.isfinite(vmin) or not np.isfinite(vmax)/else/if:not np.isfinite(minpos)/assign:minpos trail  1L
+SymmetricalLogLocator                                     doc    3L
+SymmetricalLogLocator.__init__                            doc    18L
+SymmetricalLogLocator.set_params                          doc    1L
+SymmetricalLogLocator.__call__                            doc    1L
+SymmetricalLogLocator.__call__#assign:vmin, vmax          lead   1L
+SymmetricalLogLocator.tick_values#if:-linthresh < vmin < vmax < linthresh lead   19L
+SymmetricalLogLocator.tick_values#if:-linthresh < vmin < vmax < linthresh/return lead   1L
+SymmetricalLogLocator.tick_values#assign:has_a            lead   1L
+SymmetricalLogLocator.tick_values#assign:has_c            lead   1L
+SymmetricalLogLocator.tick_values#assign:has_b            lead   1L
+SymmetricalLogLocator.tick_values#assign:a_lo, a_hi       lead   1L
+SymmetricalLogLocator.tick_values#assign:total_ticks      lead   1L
+SymmetricalLogLocator.tick_values#if:self._subs is None   lead   1L
+SymmetricalLogLocator.view_limits                         doc    1L
+AsinhLocator                                              doc    11L
+AsinhLocator.__init__                                     doc    22L
+AsinhLocator.set_params                                   doc    1L
+AsinhLocator.__call__#if:(vmin * vmax) < 0 and abs(1 + vmax / vmin) < self.symthresh/assign:bound lead   1L
+AsinhLocator.tick_values#assign:ymin, ymax                lead   2L
+AsinhLocator.tick_values#if:(ymin * ymax) < 0/assign:ys   lead   2L
+AsinhLocator.tick_values#assign:xs                        lead   1L
+AsinhLocator.tick_values#if:self.base > 1                 lead   3L
+LogitLocator                                              doc    3L
+LogitLocator.__init__                                     doc    10L
+LogitLocator.set_params                                   doc    1L
+LogitLocator.tick_values#if:hasattr(self.axis, "axes") and self.axis.axes.name == "polar" lead   1L
+LogitLocator.tick_values.ideal_ticks                      lead   3L
+LogitLocator.tick_values#if:numideal >= 2/if:numideal > nbins lead   1L
+LogitLocator.tick_values#if:numideal >= 2/if:numideal > nbins/assign:subsampling_factor lead   2L
+LogitLocator.tick_values#if:self._minor                   lead   1L
+LogitLocator.nonsingular#if:not np.isfinite(vmin) or not np.isfinite(vmax)/assign:vmin, vmax trail  1L
+LogitLocator.nonsingular#if:not np.isfinite(vmin) or not np.isfinite(vmax)/elif:vmax <= 0 or vmin >= 1/call:_api.warn_external lead   2L
+LogitLocator.nonsingular#if:not np.isfinite(vmin) or not np.isfinite(vmax)/else/if:not np.isfinite(minpos)/assign:minpos trail  1L
+LogitLocator.nonsingular#if:not np.isfinite(vmin) or not np.isfinite(vmax)/else/if:vmax >= 1 lead   4L
+AutoLocator                                               doc    5L
+AutoLocator.__init__                                      doc    4L
+AutoMinorLocator                                          doc    4L
+AutoMinorLocator.__init__                                 doc    7L
+AutoMinorLocator.__call__                                 doc    1L
+AutoMinorLocator.__call__#try/except:IndexError/return    lead   4L

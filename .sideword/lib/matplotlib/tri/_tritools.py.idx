@@ -1,0 +1,21 @@
+sideword/1  lib/matplotlib/tri/_tritools.py  20 records  ~1840 tok
+<module>                                                  doc   3L
+TriAnalyzer                                               doc   15L
+TriAnalyzer.scale_factors                                 doc   10L
+TriAnalyzer.circle_ratios                                 doc   27L
+TriAnalyzer.circle_ratios#if:rescale                      lead  1L
+TriAnalyzer.circle_ratios#assign:a~1                      lead  1L
+TriAnalyzer.circle_ratios#assign:s                        lead  1L
+TriAnalyzer.circle_ratios#assign:bool_flat                lead  1L
+TriAnalyzer.circle_ratios#if:np.any(bool_flat)/assign:ntri lead  1L
+TriAnalyzer.circle_ratios#if:np.any(bool_flat)/else/assign:circum_radius lead  1L
+TriAnalyzer.get_flat_tri_mask                             doc   44L
+TriAnalyzer.get_flat_tri_mask#assign:ntri                 lead  3L
+TriAnalyzer.get_flat_tri_mask#while:nadd != 0/assign:wavefront lead  2L
+TriAnalyzer.get_flat_tri_mask#while:nadd != 0/assign:added_mask lead  2L
+TriAnalyzer.get_flat_tri_mask#while:nadd != 0/assign:valid_neighbors[added_mask, :] lead  1L
+TriAnalyzer._get_compressed_triangulation                 doc   26L
+TriAnalyzer._get_compressed_triangulation#assign:tri_mask lead  1L
+TriAnalyzer._get_compressed_triangulation#assign:valid_node lead  1L
+TriAnalyzer._get_compressed_triangulation#assign:compressed_triangles~2 lead  1L
+TriAnalyzer._total_to_compress_renum                      doc   17L

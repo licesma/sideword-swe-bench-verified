@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/scales/log_demo.py  8 records  ~140 tok
+<module>                                       doc   7L
+t                                              lead  1L
+<module>#assign:fig, ((ax1, ax2), (ax3, ax4))  lead  1L
+<module>#call:ax1.semilogy                     lead  1L
+<module>#call:ax2.semilogx                     lead  1L
+<module>#call:ax3.loglog                       lead  1L
+x                                              lead  2L
+<module>#call:ax4.set_ylim                     lead  1L

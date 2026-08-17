@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/style_sheets/plot_solarizedlight2.py  3 records  ~200 tok
+<module>                                                  doc   23L
+<module>#call:np.random.seed                              lead  1L
+<module>#with:plt.style.context('Solarize_Light2')/call:plt.title lead  1L

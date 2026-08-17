@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/user_interfaces/wxcursor_demo_sgskip.py  3 records  ~85 tok
+<module>                                                  doc   7L
+CanvasFrame.__init__#call:self.figure_canvas.mpl_connect  lead  1L
+App.OnInit                                                doc   1L

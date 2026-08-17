@@ -1,13 +1,3 @@
-"""
-Provides classes of simple units that will be used with AxesDivider
-class (or others) to determine the size of each Axes. The unit
-classes define `get_size` method that returns a tuple of two floats,
-meaning relative and absolute sizes, respectively.
-
-Note that this class is nothing more than a simple tuple of two
-floats. Take a look at the Divider class to see how these two
-values are used.
-"""
 
 from numbers import Real
 
@@ -50,9 +40,6 @@ class AddList(_Base):
 
 
 class Fixed(_Base):
-    """
-    Simple fixed size with absolute part = *fixed_size* and relative part = 0.
-    """
 
     def __init__(self, fixed_size):
         _api.check_isinstance(Real, fixed_size=fixed_size)
@@ -65,10 +52,6 @@ class Fixed(_Base):
 
 
 class Scaled(_Base):
-    """
-    Simple scaled(?) size with absolute part = 0 and
-    relative part = *scalable_size*.
-    """
 
     def __init__(self, scalable_size):
         self._scalable_size = scalable_size
@@ -89,10 +72,6 @@ def _get_axes_aspect(ax):
 
 
 class AxesX(_Base):
-    """
-    Scaled size whose relative part corresponds to the data width
-    of the *axes* multiplied by the *aspect*.
-    """
 
     def __init__(self, axes, aspect=1., ref_ax=None):
         self._axes = axes
@@ -115,10 +94,6 @@ class AxesX(_Base):
 
 
 class AxesY(_Base):
-    """
-    Scaled size whose relative part corresponds to the data height
-    of the *axes* multiplied by the *aspect*.
-    """
 
     def __init__(self, axes, aspect=1., ref_ax=None):
         self._axes = axes
@@ -142,10 +117,6 @@ class AxesY(_Base):
 
 
 class MaxExtent(_Base):
-    """
-    Size whose absolute part is either the largest width or the largest height
-    of the given *artist_list*.
-    """
 
     def __init__(self, artist_list, w_or_h):
         self._artist_list = artist_list
@@ -165,18 +136,12 @@ class MaxExtent(_Base):
 
 
 class MaxWidth(MaxExtent):
-    """
-    Size whose absolute part is the largest width of the given *artist_list*.
-    """
 
     def __init__(self, artist_list):
         super().__init__(artist_list, "width")
 
 
 class MaxHeight(MaxExtent):
-    """
-    Size whose absolute part is the largest height of the given *artist_list*.
-    """
 
     def __init__(self, artist_list):
         super().__init__(artist_list, "height")
@@ -206,10 +171,6 @@ class Fraction(_Base):
 
 @_api.deprecated("3.6", alternative="size + pad")
 class Padded(_Base):
-    """
-    Return an instance where the absolute part of *size* is
-    increase by the amount of *pad*.
-    """
 
     def __init__(self, size, pad):
         self._size = size
@@ -277,9 +238,6 @@ class GetExtentHelper:
 
 
 class _AxesDecorationsSize(_Base):
-    """
-    Fixed size, corresponding to the size of decorations on a given Axes side.
-    """
 
     _get_size_map = {
         "left":   lambda tight_bb, axes_bb: axes_bb.xmin - tight_bb.xmin,

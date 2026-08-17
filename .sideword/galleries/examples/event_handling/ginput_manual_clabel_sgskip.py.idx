@@ -1,0 +1,8 @@
+sideword/1  galleries/examples/event_handling/ginput_manual_clabel_sgskip.py  7 records  ~250 tok
+<module>                                                  doc     16L
+<module>#call:plt.figure                                  lead    1L
+<module>#while:True~1/while:len(pts) < 3/if:len(pts) < 3/call:time.sleep/arg:1 trail   1L
+<module>#while:True~1/for:p in ph                         lead    1L
+f                                                         lead~1  2L
+f                                                         lead~2  1L
+<module>#call:tellme~3                                    lead    1L

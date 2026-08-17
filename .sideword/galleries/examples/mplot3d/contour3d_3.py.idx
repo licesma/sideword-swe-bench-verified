@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/mplot3d/contour3d_3.py  3 records  ~150 tok
+<module>                       doc   8L
+<module>#call:ax.plot_surface  lead  1L
+<module>#call:ax.contour~1     lead  3L

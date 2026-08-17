@@ -1,24 +1,3 @@
-"""
-==============================================
-Contouring the solution space of optimizations
-==============================================
-
-Contour plotting is particularly handy when illustrating the solution
-space of optimization problems.  Not only can `.axes.Axes.contour` be
-used to represent the topography of the objective function, it can be
-used to generate boundary curves of the constraint functions.  The
-constraint lines can be drawn with
-`~matplotlib.patheffects.TickedStroke` to distinguish the valid and
-invalid sides of the constraint boundaries.
-
-`.axes.Axes.contour` generates curves with larger values to the left
-of the contour.  The angle parameter is measured zero ahead with
-increasing values to the left.  Consequently, when using
-`~matplotlib.patheffects.TickedStroke` to illustrate a constraint in
-a typical optimization problem, the angle should be set between
-zero and 180 degrees.
-
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,14 +9,11 @@ fig, ax = plt.subplots(figsize=(6, 6))
 nx = 101
 ny = 105
 
-# Set up survey vectors
 xvec = np.linspace(0.001, 4.0, nx)
 yvec = np.linspace(0.001, 4.0, ny)
 
-# Set up survey matrices.  Design disk loading and gear ratio.
 x1, x2 = np.meshgrid(xvec, yvec)
 
-# Evaluate some stuff to plot
 obj = x1**2 + x2**2 - 2*x1 - 2*x2 + 2
 g1 = -(3*x1 + x2 - 5.5)
 g2 = -(x1 + 2*x2 - 4.5)

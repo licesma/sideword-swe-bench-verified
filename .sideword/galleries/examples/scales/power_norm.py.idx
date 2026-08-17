@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/scales/power_norm.py  3 records  ~130 tok
+<module>                      doc   8L
+<module>#call:np.random.seed  lead  1L
+<module>                      post  10L

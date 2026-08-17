@@ -1,0 +1,5 @@
+sideword/1  galleries/examples/ticks/scalarformatter.py  4 records  ~100 tok
+<module>             doc   14L
+x                    lead  1L
+<module>#assign:x~2  lead  1L
+<module>#assign:x~3  lead  1L

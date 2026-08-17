@@ -1,0 +1,49 @@
+sideword/1  lib/matplotlib/gridspec.py  48 records  ~3390 tok
+<module>                                                  doc    12L
+GridSpecBase                                              doc    4L
+GridSpecBase.__init__                                     doc    14L
+GridSpecBase.get_geometry                                 doc    3L
+GridSpecBase.get_subplot_params#pass                      lead   1L
+GridSpecBase.new_subplotspec                              doc    11L
+GridSpecBase.set_width_ratios                             doc    6L
+GridSpecBase.get_width_ratios                             doc    5L
+GridSpecBase.set_height_ratios                            doc    6L
+GridSpecBase.get_height_ratios                            doc    5L
+GridSpecBase.get_grid_positions                           doc    20L
+GridSpecBase.get_grid_positions#assign:cell_h             lead   1L
+GridSpecBase.get_grid_positions#assign:cell_w             lead   1L
+GridSpecBase._check_gridspec_exists                       doc    4L
+GridSpecBase._check_gridspec_exists#for:ax in figure.get_axes()/if:gs is not None/if:hasattr(gs, 'get_topmost_subplotspec')/assign:gs lead   5L
+GridSpecBase._check_gridspec_exists#return                lead   1L
+GridSpecBase.__getitem__                                  doc    1L
+GridSpecBase.__getitem__._normalize                       trail  1L
+GridSpecBase.__getitem__._normalize#if:isinstance(key, slice)/else/if:0 <= key < size/else trail  1L
+GridSpecBase.__getitem__#if:isinstance(key, tuple)/else   trail  1L
+GridSpecBase.subplots                                     doc    5L
+GridSpecBase.subplots#assign:subplot_kw                   lead   1L
+GridSpecBase.subplots#assign:axarr                        lead   1L
+GridSpecBase.subplots#if:sharex in ["col", "all"]         lead   1L
+GridSpecBase.subplots#if:squeeze/return                   lead   2L
+GridSpecBase.subplots#if:squeeze/else/return              lead   1L
+GridSpec                                                  doc    9L
+GridSpec.__init__                                         doc    38L
+GridSpec.update                                           doc    14L
+GridSpec.get_subplot_params                               doc    9L
+GridSpec.locally_modified_subplot_params                  doc    6L
+GridSpec.tight_layout                                     doc    16L
+GridSpecFromSubplotSpec                                   doc    4L
+GridSpecFromSubplotSpec.__init__                          doc    15L
+GridSpecFromSubplotSpec.get_subplot_params                doc    1L
+GridSpecFromSubplotSpec.get_topmost_subplotspec           doc    3L
+SubplotSpec                                               doc    19L
+SubplotSpec._from_subplot_args                            doc    6L
+SubplotSpec.num2~1#decorator:property                     lead   2L
+SubplotSpec.get_geometry                                  doc    7L
+SubplotSpec.rowspan                                       doc    1L
+SubplotSpec.colspan                                       doc    1L
+SubplotSpec.colspan#assign:c1, c2                         lead   2L
+SubplotSpec.get_position                                  doc    3L
+SubplotSpec.get_topmost_subplotspec                       doc    3L
+SubplotSpec.__eq__                                        doc    4L
+SubplotSpec.__eq__#return                                 lead   1L
+SubplotSpec.subgridspec                                   doc    39L

@@ -1,0 +1,12 @@
+sideword/1  galleries/examples/scales/scales.py  11 records  ~290 tok
+<module>                      doc   10L
+<module>#call:np.random.seed  lead  1L
+y                             lead  1L
+<module>#assign:fig, axs      lead  1L
+ax                            lead  1L
+<module>#assign:ax~2          lead  1L
+<module>#assign:ax~3          lead  1L
+<module>#assign:ax~4          lead  1L
+forward~1                     lead  1L
+forward~2                     lead  1L
+<module>                      post  14L

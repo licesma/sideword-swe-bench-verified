@@ -1,0 +1,4 @@
+sideword/1  galleries/examples/text_labels_and_annotations/text_alignment.py  3 records  ~440 tok
+<module>                           doc   43L
+<module>#import:matplotlib.pyplot  lead  1L
+<module>#assign:left, width        lead  1L

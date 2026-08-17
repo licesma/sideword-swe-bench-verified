@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/user_interfaces/embedding_in_qt_sgskip.py  5 records  ~220 tok
+<module>                                                  doc   10L
+ApplicationWindow.__init__#call:layout.addWidget~1        lead  3L
+ApplicationWindow.__init__#assign:self._line,             lead  1L
+ApplicationWindow._update_canvas#call:self._line.set_data lead  1L
+qapp                                                      lead  2L

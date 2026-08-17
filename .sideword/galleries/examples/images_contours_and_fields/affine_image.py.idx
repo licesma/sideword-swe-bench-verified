@@ -1,0 +1,9 @@
+sideword/1  galleries/examples/images_contours_and_fields/affine_image.py  8 records  ~280 tok
+<module>                                       doc   14L
+do_plot#assign:x1, x2, y1, y2                  lead  1L
+<module>#assign:fig, ((ax1, ax2), (ax3, ax4))  lead  1L
+<module>#call:do_plot~1                        lead  1L
+<module>#call:do_plot~2                        lead  1L
+<module>#call:do_plot~3                        lead  1L
+<module>#call:do_plot~4                        lead  1L
+<module>                                       post  8L

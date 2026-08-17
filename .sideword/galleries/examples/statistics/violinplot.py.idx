@@ -1,0 +1,6 @@
+sideword/1  galleries/examples/statistics/violinplot.py  5 records  ~280 tok
+<module>                      doc    17L
+<module>#call:np.random.seed  lead   1L
+fs                            lead   1L
+fs                            trail  1L
+<module>                      post   7L

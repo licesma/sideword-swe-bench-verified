@@ -1,0 +1,10 @@
+sideword/1  galleries/examples/widgets/range_slider.py  9 records  ~340 tok
+<module>                                doc   17L
+<module>#call:np.random.seed            lead  1L
+slider_ax                               lead  1L
+lower_limit_line                        lead  1L
+update#param:val                        post  2L
+update#assign:im.norm.vmin              lead  1L
+update#call:lower_limit_line.set_xdata  lead  1L
+update#call:fig.canvas.draw_idle        lead  1L
+<module>                                post  7L
