@@ -15,27 +15,14 @@ class FigureFrameWxAgg(FigureFrameWx):
 
 
 class FigureCanvasWxAgg(FigureCanvasAgg, _FigureCanvasWxBase):
-    """
-    The FigureCanvas contains the figure and does event handling.
-
-    In the wxPython backend, it is derived from wxPanel, and (usually)
-    lives inside a frame instantiated by a FigureManagerWx. The parent
-    window probably implements a wxSizer to control the displayed
-    control size - but we give a hint as to our preferred minimum
-    size.
-    """
 
     def draw(self, drawDC=None):
-        """
-        Render the figure using agg.
-        """
         FigureCanvasAgg.draw(self)
         self.bitmap = _rgba_to_wx_bitmap(self.get_renderer().buffer_rgba())
         self._isDrawn = True
         self.gui_repaint(drawDC=drawDC)
 
     def blit(self, bbox=None):
-        # docstring inherited
         bitmap = _rgba_to_wx_bitmap(self.get_renderer().buffer_rgba())
         if bbox is None:
             self.bitmap = bitmap
@@ -51,7 +38,6 @@ class FigureCanvasWxAgg(FigureCanvasAgg, _FigureCanvasWxBase):
 
 
 def _rgba_to_wx_bitmap(rgba):
-    """Convert an RGBA buffer to a wx.Bitmap."""
     h, w, _ = rgba.shape
     return wx.Bitmap.FromBufferRGBA(w, h, rgba)
 

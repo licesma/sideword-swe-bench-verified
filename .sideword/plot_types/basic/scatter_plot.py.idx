@@ -1,0 +1,5 @@
+sideword/1  plot_types/basic/scatter_plot.py  4 records  ~60 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+sizes                         lead  1L
+<module>#assign:fig, ax       lead  1L

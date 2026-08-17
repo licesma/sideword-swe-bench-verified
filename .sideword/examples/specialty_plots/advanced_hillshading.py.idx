@@ -1,0 +1,9 @@
+sideword/1  examples/specialty_plots/advanced_hillshading.py  8 records  ~170 tok
+<module>                                    doc    7L
+display_colorbar                            doc    1L
+display_colorbar#assign:im                  lead   1L
+avoid_outliers                              doc    1L
+avoid_outliers#assign:z[100, 105]           lead   1L
+shade_other_data                            doc    1L
+shade_other_data#assign:z1/arg:x**2         trail  1L
+shade_other_data#assign:z2/arg:x**2 + y**2  trail  1L

@@ -1,0 +1,20 @@
+sideword/1  examples/images_contours_and_fields/pcolormesh_levels.py  19 records  ~820 tok
+<module>                        doc     9L
+<module>#call:np.random.seed    lead    7L
+x#arg:-0.5                      trail   1L
+y#arg:4.5                       trail   1L
+<module>#assign:x~2             lead    6L
+<module>#assign:x~2/arg:-0.5    trail   1L
+<module>#assign:y~2/arg:4.5     trail   1L
+X                               trail   1L
+<module>#assign:x~3             lead    11L
+<module>#assign:x~3/arg:10      trail   1L
+<module>#assign:y~3/arg:6       trail   1L
+<module>#assign:dx, dy          lead~1  8L
+<module>#assign:dx, dy          lead~2  1L
+<module>#assign:y, x            lead    1L
+<module>#assign:z~2             lead    2L
+cmap                            lead    2L
+cf                              lead    2L
+<module>#call:fig.tight_layout  lead    2L
+<module>                        post    12L

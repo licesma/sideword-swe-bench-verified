@@ -1,12 +1,3 @@
-"""
-=================================
-Connection styles for annotations
-=================================
-
-When creating an annotation using `~.Axes.annotate`, the arrow shape can be
-controlled via the *connectionstyle* parameter of *arrowprops*. For further
-details see the description of `.FancyArrowPatch`.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -52,12 +43,3 @@ fig.set_constrained_layout_pads(wspace=0, hspace=0, w_pad=0, h_pad=0)
 
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.annotate`
-#    - `matplotlib.patches.FancyArrowPatch`

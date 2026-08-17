@@ -1,0 +1,7 @@
+sideword/1  examples/pyplots/fig_axes_customize_simple.py  6 records  ~310 tok
+<module>                                                  doc    7L
+fig                                                       lead   2L
+rect                                                      trail  1L
+<module>#for:label in ax1.xaxis.get_ticklabels()/call:label.set_color lead   1L
+<module>#for:line in ax1.yaxis.get_ticklines()/call:line.set_markeredgecolor lead   1L
+<module>                                                  post   17L

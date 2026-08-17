@@ -1,12 +1,3 @@
-"""
-======================
-Using a text as a Path
-======================
-
-`~matplotlib.textpath.TextPath` creates a `.Path` that is the outline of the
-characters of a text. The resulting path can be employed e.g. as a clip path
-for an image.
-"""
 
 import matplotlib.pyplot as plt
 from matplotlib.cbook import get_sample_data
@@ -20,12 +11,6 @@ import numpy as np
 
 
 class PathClippedImagePatch(PathPatch):
-    """
-    The given image is used to draw the face of the patch. Internally,
-    it uses BboxImage whose clippath set to the path of the patch.
-
-    FIXME : The result is currently dpi dependent.
-    """
 
     def __init__(self, path, bbox_image, **kwargs):
         super().__init__(path, **kwargs)
@@ -34,11 +19,9 @@ class PathClippedImagePatch(PathPatch):
         self.bbox_image.set_data(bbox_image)
 
     def set_facecolor(self, color):
-        """Simply ignore facecolor."""
         super().set_facecolor("none")
 
     def draw(self, renderer=None):
-        # the clip path must be updated every draw. any solution? -JJ
         self.bbox_image.set_clip_path(self._path, self.get_transform())
         self.bbox_image.draw(renderer)
         super().draw(renderer)
@@ -48,7 +31,6 @@ if __name__ == "__main__":
 
     fig, (ax1, ax2) = plt.subplots(2)
 
-    # EXAMPLE 1
 
     arr = plt.imread(get_sample_data("grace_hopper.jpg"))
 
@@ -56,16 +38,13 @@ if __name__ == "__main__":
     p = PathClippedImagePatch(text_path, arr, ec="k",
                               transform=IdentityTransform())
 
-    # make offset box
     offsetbox = AuxTransformBox(IdentityTransform())
     offsetbox.add_artist(p)
 
-    # make anchored offset box
     ao = AnchoredOffsetbox(loc='upper left', child=offsetbox, frameon=True,
                            borderpad=0.2)
     ax1.add_artist(ao)
 
-    # another text
     for usetex, ypos, string in [
             (False, 0.25, r"textpath supports mathtext"),
             (True, 0.05, r"textpath supports \TeX"),
@@ -92,7 +71,6 @@ if __name__ == "__main__":
     ax1.imshow([[0, 1, 2], [1, 2, 3]], cmap=plt.cm.gist_gray_r,
                interpolation="bilinear", aspect="auto")
 
-    # EXAMPLE 2
 
     arr = np.arange(256).reshape(1, 256) / 256
 
@@ -110,13 +88,11 @@ if __name__ == "__main__":
         shadow1 = Shadow(text_patch, 1, -1, fc="none", ec="0.6", lw=3)
         shadow2 = Shadow(text_patch, 1, -1, fc="0.3", ec="none")
 
-        # make offset box
         offsetbox = AuxTransformBox(IdentityTransform())
         offsetbox.add_artist(shadow1)
         offsetbox.add_artist(shadow2)
         offsetbox.add_artist(text_patch)
 
-        # place the anchored offset box using AnnotationBbox
         ab = AnnotationBbox(offsetbox, (xpos, 0.5),
                             xycoords='data',
                             boxcoords="offset points",

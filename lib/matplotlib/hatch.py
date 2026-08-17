@@ -1,4 +1,3 @@
-"""Contains classes for generating hatch patterns."""
 
 import numpy as np
 
@@ -7,7 +6,6 @@ from matplotlib.path import Path
 
 
 class HatchPatternBase:
-    """The base class for a hatch pattern."""
     pass
 
 
@@ -103,7 +101,7 @@ class Shapes(HatchPatternBase):
         shape_vertices = self.shape_vertices * offset * self.size
         shape_codes = self.shape_codes
         if not self.filled:
-            shape_vertices = np.concatenate(  # Forward, then backward.
+            shape_vertices = np.concatenate(
                 [shape_vertices, shape_vertices[::-1] * 0.9])
             shape_codes = np.concatenate([shape_codes, shape_codes])
         vertices_parts = []
@@ -188,7 +186,7 @@ def _validate_hatch_pattern(hatch):
             invalids = ''.join(sorted(invalids))
             _api.warn_deprecated(
                 '3.4',
-                removal='3.7',  # one release after custom hatches (#20690)
+                removal='3.7',
                 message=f'hatch must consist of a string of "{valid}" or '
                         'None, but found the following invalid values '
                         f'"{invalids}". Passing invalid values is deprecated '
@@ -197,11 +195,6 @@ def _validate_hatch_pattern(hatch):
 
 
 def get_path(hatchpattern, density=6):
-    """
-    Given a hatch specifier, *hatchpattern*, generates Path to render
-    the hatch in a unit square.  *density* is the number of lines per
-    unit square.
-    """
     density = int(density)
 
     patterns = [hatch_type(hatchpattern, density)

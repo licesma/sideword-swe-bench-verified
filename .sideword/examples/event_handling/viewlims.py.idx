@@ -1,0 +1,9 @@
+sideword/1  examples/event_handling/viewlims.py  8 records  ~350 tok
+<module>                                                  doc    16L
+UpdatingRect                                              lead   3L
+MandelbrotDisplay                                         lead   3L
+MandelbrotDisplay.ax_update#call:ax.set_autoscale_on/arg:False trail  1L
+MandelbrotDisplay.ax_update#assign:self.width, self.height lead   1L
+MandelbrotDisplay.ax_update#assign:vl                     lead   1L
+MandelbrotDisplay.ax_update#assign:im                     lead   1L
+<module>#call:ax2.callbacks.connect~1                     lead   1L

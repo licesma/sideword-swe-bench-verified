@@ -1,0 +1,196 @@
+sideword/1  lib/matplotlib/rcsetup.py  195 records  ~4640 tok
+<module>                                                  doc     14L
+<module>#import:cycler                                    lead    1L
+interactive_bk                                            lead    2L
+ValidateInStrings.__init__                                doc     1L
+_listify_validator.f#if:isinstance(s, str)/try/except:Exception/if:allow_stringlist/assign:val lead    2L
+_listify_validator.f#if:isinstance(s, str)/elif:np.iterable(s) and not isinstance(s, (set, frozenset)) lead    2L
+_listify_validator.f#if:isinstance(s, str)/elif:np.iterable(s) and not isinstance(s, (set, frozenset))/assign:val lead    4L
+_listify_validator#try/except:AttributeError              trail   1L
+validate_bool                                             doc     1L
+validate_dpi                                              doc     1L
+_make_type_validator                                      doc     4L
+_validate_pathlike#if:isinstance(s, (str, os.PathLike))/return lead    2L
+_validate_pathlike#if:isinstance(s, (str, os.PathLike))/else/return/arg:s trail   1L
+validate_fonttype                                         doc     4L
+validate_color_or_inherit                                 doc     1L
+validate_color_for_prop_cycle#if:isinstance(s, str) and re.match("^C[0-9]$", s) lead    1L
+validate_color#try                                        lead    1L
+validate_fontweight#if:s in weights                       lead    1L
+validate_fontstretch#if:s in stretchvalues                lead    1L
+_validate_named_linestyle                                 lead    2L
+_validate_linestyle#if:isinstance(ls, str)/try~1          trail   1L
+_validate_linestyle#if:isinstance(ls, str)/try~2/assign:ls/arg:ls trail   1L
+_validate_linestyle#if:isinstance(ls, str)/try~2/except:(SyntaxError, ValueError)/pass trail   1L
+_validate_linestyle._is_iterable_not_string_like#return   lead    2L
+_validate_linestyle#if:_is_iterable_not_string_like(ls)/if:len(ls) == 2 and _is_iterable_not_string_like(ls[1])/assign:offset, onoff lead    1L
+_validate_linestyle#if:_is_iterable_not_string_like(ls)/if:len(ls) == 2 and _is_iterable_not_string_like(ls[1])/else/assign:offset lead    1L
+validate_markevery#if:isinstance(s, (slice, float, int, type(None))) lead    1L
+validate_markevery#if:isinstance(s, tuple)                lead    1L
+validate_markevery#if:isinstance(s, list)                 lead    1L
+validate_bbox#if:isinstance(s, str)/elif:s is not None/raise:ValueError lead    1L
+_range_validators                                         lead    1L
+cycler#for:prop, vals in pairs/call:validated.append      lead    2L
+validate_cycler                                           doc     1L
+validate_cycler#if:isinstance(s, str)/try                 lead    11L
+validate_cycler#if:isinstance(s, Cycler)                  lead    2L
+validate_cycler#assign:checker                            lead    2L
+validate_cycler#assert:len(checker) == len(cycler_inst.keys) lead    2L
+validate_cycler#for:prop in cycler_inst.keys~2            lead    1L
+_ignorecase                                               doc     1L
+_validators                                               lead    5L
+_validators#key:lines.linewidth                           lead    1L
+_validators#key:lines.linewidth                           trail   1L
+_validators#key:lines.linestyle                           trail   1L
+_validators#key:lines.color                               trail   1L
+_validators#key:lines.marker                              trail   1L
+_validators#key:lines.markerfacecolor                     trail   1L
+_validators#key:lines.markeredgecolor                     trail   1L
+_validators#key:lines.markersize                          trail   1L
+_validators#key:lines.antialiased                         trail   1L
+_validators#key:markers.fillstyle                         lead    1L
+_validators#key:pcolor.shading                            lead    1L
+_validators#key:patch.linewidth                           lead    1L
+_validators#key:patch.linewidth                           trail   1L
+_validators#key:patch.facecolor                           trail   1L
+_validators#key:patch.antialiased                         trail   1L
+_validators#key:hatch.color                               lead    1L
+_validators#key:hist.bins                                 lead    1L
+_validators#key:boxplot.notch                             lead    1L
+_validators#key:font.family                               lead    1L
+_validators#key:font.family                               trail   1L
+_validators#key:font.size                                 trail   1L
+_validators#key:text.color                                lead    1L
+_validators#key:image.aspect                              trail   1L
+_validators#key:image.cmap                                trail   1L
+_validators#key:image.lut                                 trail   1L
+_validators#key:image.composite_image                     lead    2L
+_validators#key:contour.negative_linestyle                lead    1L
+_validators#key:errorbar.capsize                          lead    1L
+_validators#key:xaxis.labellocation                       lead    2L
+_validators#key:axes.axisbelow                            lead    1L
+_validators#key:axes.facecolor                            trail   1L
+_validators#key:axes.edgecolor                            trail   1L
+_validators#key:axes.linewidth                            trail   1L
+_validators#key:axes.spines.left                          trail   1L
+_validators#key:axes.spines.right                         trail   1L
+_validators#key:axes.spines.bottom                        trail   1L
+_validators#key:axes.titlesize                            trail   1L
+_validators#key:axes.titlelocation/item:"left"            trail   1L
+_validators#key:axes.titleweight                          trail   1L
+_validators#key:axes.titlecolor                           trail   1L
+_validators#key:axes.titley                               lead    1L
+_validators#key:axes.titlepad                             lead    1L
+_validators#key:axes.grid                                 trail   1L
+_validators#key:axes.grid.which/item:"minor"              trail   1L
+_validators#key:axes.grid.axis/item:"x"                   trail   1L
+_validators#key:axes.labelsize                            trail   1L
+_validators#key:axes.labelpad                             trail   1L
+_validators#key:axes.labelweight                          trail   1L
+_validators#key:axes.labelcolor                           trail   1L
+_validators#key:axes.formatter.limits                     lead    2L
+_validators#key:axes.formatter.use_locale                 lead    1L
+_validators#key:axes.formatter.min_exponent               lead    1L
+_validators#key:axes.prop_cycle                           lead    2L
+_validators#key:axes.autolimit_mode                       lead    2L
+_validators#key:axes.xmargin                              trail   1L
+_validators#key:axes.ymargin                              trail   1L
+_validators#key:axes.zmargin                              trail   1L
+_validators#key:polaraxes.grid                            trail   1L
+_validators#key:axes3d.grid                               trail   1L
+_validators#key:scatter.marker                            lead    1L
+_validators#key:date.interval_multiples                   lead    1L
+_validators#key:legend.fancybox                           lead    1L
+_validators#key:legend.numpoints                          lead    1L
+_validators#key:legend.scatterpoints                      lead    1L
+_validators#key:legend.labelcolor                         lead    1L
+_validators#key:legend.markerscale                        lead    1L
+_validators#key:legend.frameon                            lead    1L
+_validators#key:legend.framealpha                         lead    1L
+_validators#key:legend.borderpad                          lead    1L
+_validators#key:legend.borderpad                          trail   1L
+_validators#key:legend.labelspacing                       lead    1L
+_validators#key:legend.handlelength                       lead    1L
+_validators#key:legend.handleheight                       lead    1L
+_validators#key:legend.handletextpad                      lead    1L
+_validators#key:legend.borderaxespad                      lead    1L
+_validators#key:legend.columnspacing                      lead    1L
+_validators#key:xtick.top                                 lead    1L
+_validators#key:xtick.top                                 trail   1L
+_validators#key:xtick.bottom                              trail   1L
+_validators#key:xtick.labeltop                            trail   1L
+_validators#key:xtick.labelbottom                         trail   1L
+_validators#key:xtick.major.size                          trail   1L
+_validators#key:xtick.minor.size                          trail   1L
+_validators#key:xtick.major.width                         trail   1L
+_validators#key:xtick.minor.width                         trail   1L
+_validators#key:xtick.major.pad                           trail   1L
+_validators#key:xtick.minor.pad                           trail   1L
+_validators#key:xtick.color                               trail   1L
+_validators#key:xtick.labelcolor                          trail   1L
+_validators#key:xtick.minor.visible                       trail   1L
+_validators#key:xtick.minor.top                           trail   1L
+_validators#key:xtick.minor.bottom                        trail   1L
+_validators#key:xtick.major.top                           trail   1L
+_validators#key:xtick.major.bottom                        trail   1L
+_validators#key:xtick.labelsize                           trail   1L
+_validators#key:xtick.direction/item:"out"                trail   1L
+_validators#key:ytick.left                                trail   1L
+_validators#key:ytick.right                               trail   1L
+_validators#key:ytick.labelleft                           trail   1L
+_validators#key:ytick.labelright                          trail   1L
+_validators#key:ytick.major.size                          trail   1L
+_validators#key:ytick.minor.size                          trail   1L
+_validators#key:ytick.major.width                         trail   1L
+_validators#key:ytick.minor.width                         trail   1L
+_validators#key:ytick.major.pad                           trail   1L
+_validators#key:ytick.minor.pad                           trail   1L
+_validators#key:ytick.color                               trail   1L
+_validators#key:ytick.labelcolor                          trail   1L
+_validators#key:ytick.minor.visible                       trail   1L
+_validators#key:ytick.minor.left                          trail   1L
+_validators#key:ytick.minor.right                         trail   1L
+_validators#key:ytick.major.left                          trail   1L
+_validators#key:ytick.major.right                         trail   1L
+_validators#key:ytick.labelsize                           trail   1L
+_validators#key:ytick.direction/item:"out"                trail   1L
+_validators#key:grid.color                                trail   1L
+_validators#key:grid.linestyle                            trail   1L
+_validators#key:grid.linewidth                            trail   1L
+_validators#key:figure.titlesize                          lead    2L
+_validators#key:figure.figsize                            lead    1L
+_validators#key:figure.constrained_layout.use             trail   1L
+_validators#key:figure.constrained_layout.hspace          lead    2L
+_validators#key:figure.constrained_layout.h_pad           lead    1L
+_validators#key:savefig.dpi                               lead    1L
+_validators#key:savefig.bbox                              trail   1L
+_validators#key:savefig.directory                         lead    1L
+_validators#key:tk.window_focus                           trail   1L
+_validators#key:ps.papersize                              lead    1L
+_validators#key:ps.usedistiller                           lead    1L
+_validators#key:ps.distiller.res                          trail   1L
+_validators#key:ps.fonttype                               trail   1L
+_validators#key:pdf.compression                           trail   1L
+_validators#key:pdf.inheritcolor                          trail   1L
+_validators#key:pdf.use14corefonts                        lead    1L
+_validators#key:pdf.fonttype                              trail   1L
+_validators#key:pgf.texsystem/item:"xelatex"              trail   1L
+_validators#key:pgf.rcfonts                               trail   1L
+_validators#key:pgf.preamble                              trail   1L
+_validators#key:svg.image_inline                          lead    1L
+_validators#key:svg.fonttype/item:"none"                  trail   1L
+_validators#key:docstring.hardcopy                        lead    1L
+_validators#key:agg.path.chunksize                        trail   1L
+_validators#key:keymap.fullscreen                         lead    1L
+_validators#key:keymap.quit_all                           trail   1L
+_validators#key:animation.html                            lead    1L
+_validators#key:animation.embed_limit                     lead    2L
+_validators#key:animation.frame_format                    lead    1L
+_validators#key:animation.ffmpeg_path                     lead    1L
+_validators#key:animation.ffmpeg_args                     lead    1L
+_validators#key:animation.ffmpeg_args                     post    1L
+_validators#key:animation.convert_path                    post    1L
+_validators#key:_internal.classic_mode                    lead    4L
+_hardcoded_defaults                                       lead~1  1L
+_hardcoded_defaults#key:_internal.classic_mode            lead    1L
+_hardcoded_defaults                                       lead~2  3L

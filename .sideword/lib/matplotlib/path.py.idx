@@ -1,0 +1,63 @@
+sideword/1  lib/matplotlib/path.py  62 records  ~5650 tok
+<module>                                                  doc    10L
+Path                                                      doc    54L
+Path.STOP                                                 lead   1L
+Path.STOP#arg:0                                           trail  1L
+Path.MOVETO#arg:1                                         trail  1L
+Path.LINETO#arg:2                                         trail  1L
+Path.CURVE3#arg:3                                         trail  1L
+Path.CURVE4#arg:4                                         trail  1L
+Path.CLOSEPOLY#arg:79                                     trail  1L
+Path.NUM_VERTICES_FOR_CODE                                lead   2L
+Path.__init__                                             doc    28L
+Path._fast_from_codes_and_verts                           doc    13L
+Path.vertices~1                                           doc    3L
+Path.codes~1                                              doc    8L
+Path.simplify_threshold~1                                 doc    4L
+Path.should_simplify~1                                    doc    3L
+Path.readonly                                             doc    3L
+Path.copy                                                 doc    4L
+Path.__deepcopy__                                         doc    4L
+Path.__deepcopy__#assign:p                                lead   1L
+Path.make_compound_path_from_polys                        doc    9L
+Path.make_compound_path_from_polys#assign:numpolys, numsides, two lead   3L
+Path.make_compound_path                                   doc    4L
+Path.make_compound_path#if:not args                       lead   1L
+Path.make_compound_path#assign:not_stop_mask              lead   1L
+Path.iter_segments                                        doc    38L
+Path.iter_segments#assign:NUM_VERTICES_FOR_CODE           lead   1L
+Path.iter_bezier                                          doc    21L
+Path.iter_bezier#for:verts, code in self.iter_segments(**kwargs)/if:code == Path.MOVETO trail  1L
+Path.iter_bezier#for:verts, code in self.iter_segments(**kwargs)/if:code == Path.MOVETO/elif:code == Path.LINETO trail  1L
+Path.cleaned                                              doc    8L
+Path.transformed                                          doc    9L
+Path.contains_point                                       doc    38L
+Path.contains_point#if:transform and not transform.is_affine lead   4L
+Path.contains_points                                      doc    38L
+Path.contains_path                                        doc    6L
+Path.get_extents                                          doc    15L
+Path.get_extents#if:self.codes is None/elif:len(np.intersect1d(self.codes, [Path.CURVE3, Path.CURVE4])) == 0/assign:xys lead   4L
+Path.get_extents#if:self.codes is None/else/for:curve, code in self.iter_bezier(**kwargs)/assign:_, dzeros lead   1L
+Path.get_extents#if:self.codes is None/else/for:curve, code in self.iter_bezier(**kwargs)/call:xys.append lead   1L
+Path.intersects_path                                      doc    6L
+Path.intersects_bbox                                      doc    8L
+Path.interpolated                                         doc    5L
+Path.to_polygons                                          doc    19L
+Path.to_polygons#return                                   lead   2L
+Path.unit_rectangle                                       doc    3L
+Path.unit_regular_polygon                                 doc    5L
+Path.unit_regular_polygon#if:path is None/assign:theta    lead   2L
+Path.unit_regular_star                                    doc    4L
+Path.unit_regular_star#if:path is None/assign:theta~2     lead   2L
+Path.unit_regular_asterisk                                doc    4L
+Path.unit_circle                                          doc    5L
+Path.circle                                               doc    20L
+Path.unit_circle_righthalf                                doc    5L
+Path.arc                                                  doc    16L
+Path.arc#if:theta2 != theta1 and eta2 <= eta1             lead   2L
+Path.arc#if:n is None                                     lead   1L
+Path.wedge                                                doc    14L
+Path.hatch                                                doc    5L
+Path.clip_to_bbox                                         doc    9L
+Path.clip_to_bbox#assign:verts                            lead   1L
+get_path_collection_extents                               doc    24L

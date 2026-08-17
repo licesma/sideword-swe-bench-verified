@@ -1,0 +1,11 @@
+sideword/1  lib/matplotlib/sphinxext/mathmpl.py  10 records  ~620 tok
+<module>                                                  doc    64L
+latex_math                                                lead   1L
+MathDirective                                             doc    3L
+latex2png                                                 lead   1L
+latex2html                                                lead   1L
+_config_inited#for:i, size in enumerate(app.config.mathmpl_srcset) lead   1L
+_config_inited#for:i, size in enumerate(app.config.mathmpl_srcset)/if:size[-1] == 'x' trail  1L
+setup#try/call:app.connect/arg:'config-inited'            trail  1L
+setup.visit_latex_math_html                               lead   1L
+setup.visit_latex_math_latex                              lead   1L

@@ -1,0 +1,49 @@
+sideword/1  lib/matplotlib/mlab.py  48 records  ~4170 tok
+<module>                                                  doc     51L
+window_hanning                                            doc     7L
+window_none                                               doc     7L
+detrend                                                   doc     24L
+detrend#if:key is None or key in ['constant', 'mean', 'default']/elif:callable(key)/try lead    2L
+detrend_mean                                              doc     19L
+detrend_none                                              doc     18L
+detrend_linear                                            doc     14L
+detrend_linear#assign:y                                   lead    1L
+detrend_linear#if:not y.ndim                              lead    1L
+stride_windows                                            doc     28L
+_stride_windows#if:hasattr(np.lib.stride_tricks, "sliding_window_view") and axis == 0 lead    1L
+_stride_windows#assign:noverlap                           lead    2L
+_spectral_helper                                          doc     4L
+_spectral_helper#if:y is None/assign:same_data            lead    1L
+_spectral_helper#if:y is None/else/assign:same_data       lead    3L
+_spectral_helper#if:NFFT is None                          lead    1L
+_spectral_helper#assign:x                                 lead    2L
+_spectral_helper#if:len(x) < NFFT                         lead    1L
+_spectral_helper#if:sides == 'twosided'~1                 lead    1L
+_spectral_helper#if:not same_data~2/assign:resultY~1      lead    1L
+_spectral_helper#if:not same_data~2/elif:mode == 'angle' or mode == 'phase'/assign:result lead    1L
+_spectral_helper#if:mode == 'psd'/if:not NFFT % 2         lead~1  3L
+_spectral_helper#if:mode == 'psd'/if:not NFFT % 2         lead~2  1L
+_spectral_helper#if:mode == 'psd'/if:not NFFT % 2/else    lead    1L
+_spectral_helper#if:mode == 'psd'/if:scale_by_freq        lead    3L
+_spectral_helper#if:mode == 'psd'/if:scale_by_freq/assign:result~2 lead    2L
+_spectral_helper#if:mode == 'psd'/if:scale_by_freq/else/assign:result lead    1L
+_spectral_helper#if:sides == 'twosided'~2/assign:freqs    lead    1L
+_spectral_helper#if:sides == 'twosided'~2/elif:not pad_to % 2/assign:freqs[-1] lead    1L
+_spectral_helper#if:mode == 'phase'                       lead    1L
+_single_spectrum_helper                                   doc     4L
+<module>#call:_docstring.interpd.update                   lead    1L
+psd                                                       doc     47L
+csd                                                       doc     45L
+specgram                                                  doc     58L
+specgram#if:noverlap is None/assign:noverlap              trail   1L
+specgram#if:NFFT is None/assign:NFFT                      trail   1L
+specgram#if:mode != 'complex'/assign:spec                 trail   1L
+cohere                                                    doc     33L
+GaussianKDE                                               doc     39L
+GaussianKDE.__init__                                      lead    2L
+GaussianKDE.factor                                        lead    2L
+GaussianKDE.__init__#if:not hasattr(self, '_data_inv_cov') lead    1L
+GaussianKDE#assign:covariance_factor                      lead    1L
+GaussianKDE.evaluate                                      doc     20L
+GaussianKDE.evaluate#if:num_m >= self.num_dp/for:i in range(self.num_dp) lead    1L
+GaussianKDE.evaluate#if:num_m >= self.num_dp/else/for:i in range(num_m) lead    1L

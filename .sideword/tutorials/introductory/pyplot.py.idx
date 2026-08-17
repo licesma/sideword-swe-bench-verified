@@ -1,0 +1,24 @@
+sideword/1  tutorials/introductory/pyplot.py  23 records  ~3810 tok
+<module>                           doc     11L
+<module>#import:matplotlib.pyplot  lead    26L
+<module>#call:plt.plot~2           lead    11L
+<module>#call:plt.plot~3           lead    10L
+<module>#import:numpy              lead    13L
+t                                  lead    1L
+<module>#call:plt.plot~4           lead    1L
+data                               lead    13L
+names                              lead    9L
+f                                  lead    101L
+<module>#assign:mu, sigma          lead    64L
+<module>#assign:n, bins, patches   lead    1L
+ax                                 lead    41L
+<module>#call:np.random.seed       lead~1  20L
+<module>#call:np.random.seed       lead~2  1L
+y                                  lead    1L
+<module>#call:plt.figure~3         lead    1L
+<module>#call:plt.subplot~6        lead    1L
+<module>#call:plt.subplot~7        lead    1L
+<module>#call:plt.subplot~8        lead    1L
+<module>#call:plt.subplot~9        lead    1L
+<module>#call:plt.subplots_adjust  lead    2L
+<module>                           post    3L

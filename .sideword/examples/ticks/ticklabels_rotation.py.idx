@@ -1,0 +1,5 @@
+sideword/1  examples/ticks/ticklabels_rotation.py  4 records  ~120 tok
+<module>                           doc   7L
+<module>#call:plt.xticks           lead  1L
+<module>#call:plt.margins          lead  1L
+<module>#call:plt.subplots_adjust  lead  1L

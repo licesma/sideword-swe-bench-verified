@@ -1,0 +1,6 @@
+sideword/1  examples/subplots_axes_and_figures/demo_constrained_layout.py  5 records  ~320 tok
+<module>                    doc   13L
+<module>#assign:fig, axs~1  lead  2L
+<module>#assign:fig, axs~2  lead  2L
+fig                         lead  2L
+<module>                    post  9L

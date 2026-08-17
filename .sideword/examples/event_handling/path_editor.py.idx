@@ -1,0 +1,12 @@
+sideword/1  examples/event_handling/path_editor.py  11 records  ~370 tok
+<module>                                      doc    18L
+PathInteractor                                doc    6L
+PathInteractor.epsilon                        trail  1L
+PathInteractor._ind                           trail  1L
+PathInteractor.get_ind_under_point            doc    4L
+PathInteractor.get_ind_under_point#assign:xy  lead   1L
+PathInteractor.on_draw                        doc    1L
+PathInteractor.on_button_press                doc    1L
+PathInteractor.on_button_release              doc    1L
+PathInteractor.on_key_press                   doc    1L
+PathInteractor.on_mouse_move                  doc    1L

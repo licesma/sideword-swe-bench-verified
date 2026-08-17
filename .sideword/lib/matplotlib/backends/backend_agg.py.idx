@@ -1,0 +1,38 @@
+sideword/1  lib/matplotlib/backends/backend_agg.py  37 records  ~2030 tok
+<module>                                                  doc    22L
+RendererAgg                                               doc    4L
+RendererAgg.lock                                          lead   10L
+RendererAgg.__getstate__#return                           lead   2L
+RendererAgg.draw_path#assign:nmax                         lead   1L
+RendererAgg.draw_path#assign:nmax                         trail  1L
+RendererAgg.draw_path#if:npts > nmax > 100 and path.should_simplify and rgbFace is None and gc.get_hatch() is None/for:ii0, ii1 in zip(i0, i1)/if:c is not None/assign:c[0] trail  1L
+RendererAgg.draw_mathtext                                 doc    1L
+RendererAgg.draw_text#if:ismath                           lead   1L
+RendererAgg.draw_text#call:font.set_text                  lead   2L
+RendererAgg.draw_text#assign:xo, yo                       lead   1L
+RendererAgg.get_text_width_height_descent#param:self      post   1L
+RendererAgg.get_text_width_height_descent#if:ismath == "TeX"/assign:texmanager lead   1L
+RendererAgg.get_text_width_height_descent#assign:w, h     trail  1L
+RendererAgg.get_text_width_height_descent#assign:w        trail  1L
+RendererAgg.draw_tex#assign:size                          lead   2L
+RendererAgg.get_canvas_width_height#return                lead   1L
+RendererAgg._prepare_font                                 doc    3L
+RendererAgg.points_to_pixels#return                       lead   1L
+RendererAgg.option_image_nocomposite#param:self           post   1L
+RendererAgg.option_image_nocomposite#return               lead   3L
+RendererAgg.option_scale_image#return                     lead   1L
+RendererAgg.restore_region#if:bbox is not None or xy is not None/call:self._renderer.restore_region lead   2L
+RendererAgg.start_filter                                  doc    3L
+RendererAgg.stop_filter                                   doc    16L
+FigureCanvasAgg._lastKey                                  lead   1L
+FigureCanvasAgg._lastKey                                  trail  1L
+FigureCanvasAgg.renderer                                  lead   1L
+FigureCanvasAgg.draw#with:RendererAgg.lock, (self.toolbar._wait_cursor_for_draw_cm() if self.toolbar else nullcontext() lead   1L
+FigureCanvasAgg.draw#with:RendererAgg.lock, (self.toolbar._wait_cursor_for_draw_cm() if self.toolbar else nullcontext()/call:super().draw lead   2L
+FigureCanvasAgg.tostring_rgb                              doc    6L
+FigureCanvasAgg.tostring_argb                             doc    6L
+FigureCanvasAgg.buffer_rgba                               doc    6L
+FigureCanvasAgg._print_pil                                doc    4L
+FigureCanvasAgg.print_png                                 doc    46L
+FigureCanvasAgg.print_jpg#decorator:_api.delete_parameter lead   3L
+FigureCanvasAgg.print_jpg#with:mpl.rc_context({"savefig.facecolor": "white"}) lead   3L

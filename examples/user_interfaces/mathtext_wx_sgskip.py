@@ -1,11 +1,3 @@
-"""
-===========
-MathText WX
-===========
-
-Demonstrates how to convert (math)text to a wx.Bitmap for display in various
-controls on wxPython.
-"""
 
 from io import BytesIO
 
@@ -20,9 +12,6 @@ IS_WIN = 'wxMSW' in wx.PlatformInfo
 
 
 def mathtext_to_wxbitmap(s):
-    # We draw the text at position (0, 0) but then rely on
-    # ``facecolor="none"`` and ``bbox_inches="tight", pad_inches=0`` to get an
-    # transparent mask that is then loaded into a wx.Bitmap.
     fig = Figure(facecolor="none")
     text_color = (
         np.array(wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)) / 255)
@@ -55,11 +44,10 @@ class CanvasFrame(wx.Frame):
         self.sizer = wx.BoxSizer(wx.VERTICAL)
         self.add_buttonbar()
         self.sizer.Add(self.canvas, 1, wx.LEFT | wx.TOP | wx.GROW)
-        self.add_toolbar()  # comment this out for no toolbar
+        self.add_toolbar()
 
         menuBar = wx.MenuBar()
 
-        # File Menu
         menu = wx.Menu()
         m_exit = menu.Append(
             wx.ID_EXIT, "E&xit\tAlt-X", "Exit this simple sample")
@@ -67,7 +55,6 @@ class CanvasFrame(wx.Frame):
         self.Bind(wx.EVT_MENU, self.OnClose, m_exit)
 
         if IS_GTK or IS_WIN:
-            # Equation Menu
             menu = wx.Menu()
             for i, (mt, func) in enumerate(functions):
                 bm = mathtext_to_wxbitmap(mt)
@@ -96,13 +83,9 @@ class CanvasFrame(wx.Frame):
         self.button_bar.SetSizer(self.button_bar_sizer)
 
     def add_toolbar(self):
-        """Copied verbatim from embedding_wx2.py"""
         self.toolbar = NavigationToolbar2Wx(self.canvas)
         self.toolbar.Realize()
-        # By adding toolbar in sizer, we are able to put it at the bottom
-        # of the frame - so appearance is closer to GTK version.
         self.sizer.Add(self.toolbar, 0, wx.LEFT | wx.EXPAND)
-        # update the axes menu on the toolbar
         self.toolbar.update()
 
     def OnChangePlot(self, event):

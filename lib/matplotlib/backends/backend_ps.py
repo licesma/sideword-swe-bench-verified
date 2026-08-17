@@ -1,6 +1,3 @@
-"""
-A PostScript backend, which can produce both PostScript .ps and .eps.
-"""
 
 import codecs
 import datetime
@@ -91,9 +88,6 @@ def _nums_to_str(*args):
 
 @_api.deprecated("3.6", alternative="Vendor the code")
 def quote_ps_string(s):
-    """
-    Quote dangerous characters of S for use in a PostScript string constant.
-    """
     s = s.replace(b"\\", b"\\\\")
     s = s.replace(b"(", b"\\(")
     s = s.replace(b")", b"\\)")
@@ -104,11 +98,6 @@ def quote_ps_string(s):
 
 
 def _move_path_to_path_or_stream(src, dst):
-    """
-    Move the contents of file at *src* to path-or-filelike *dst*.
-
-    If *dst* is a path, the metadata of *src* are *not* copied.
-    """
     if is_writable_file_like(dst):
         fh = (open(src, 'r', encoding='latin-1')
               if file_requires_unicode(dst)
@@ -120,22 +109,6 @@ def _move_path_to_path_or_stream(src, dst):
 
 
 def _font_to_ps_type3(font_path, chars):
-    """
-    Subset *chars* from the font at *font_path* into a Type 3 font.
-
-    Parameters
-    ----------
-    font_path : path-like
-        Path to the font to be subsetted.
-    chars : str
-        The characters to include in the subsetted font.
-
-    Returns
-    -------
-    str
-        The string representation of a Type 3 font, which can be included
-        verbatim into a PostScript file.
-    """
     font = get_font(font_path, hinting_factor=1)
     glyph_ids = [font.get_char_index(c) for c in chars]
 
@@ -186,13 +159,7 @@ FontName currentdict end definefont pop
                 "bbox": " ".join(map(str, [g.horiAdvance, 0, *g.bbox])),
             }
             + _path.convert_to_string(
-                # Convert back to TrueType's internal units (1/64's).
-                # (Other dimensions are already in these units.)
                 Path(v * 64, c), None, None, False, None, 0,
-                # No code for quad Beziers triggers auto-conversion to cubics.
-                # Drop intermediate closepolys (relying on the outline
-                # decomposer always explicitly moving to the closing point
-                # first).
                 [b"m", b"l", b"", b"c", b""], True).decode("ascii")
             + "ce} _d"
         )
@@ -201,18 +168,6 @@ FontName currentdict end definefont pop
 
 
 def _font_to_ps_type42(font_path, chars, fh):
-    """
-    Subset *chars* from the font at *font_path* into a Type 42 font at *fh*.
-
-    Parameters
-    ----------
-    font_path : path-like
-        Path to the font to be subsetted.
-    chars : str
-        The characters to include in the subsetted font.
-    fh : file-like
-        Where to write the font.
-    """
     subset_str = ''.join(chr(c) for c in chars)
     _log.debug("SUBSET %s characters: %s", font_path, subset_str)
     try:
@@ -220,7 +175,6 @@ def _font_to_ps_type42(font_path, chars, fh):
         _log.debug("SUBSET %s %d -> %d", font_path, os.stat(font_path).st_size,
                    fontdata.getbuffer().nbytes)
 
-        # Give ttconv a subsetted font along with updated glyph_ids.
         font = FT2Font(fontdata)
         glyph_ids = [font.get_char_index(c) for c in chars]
         with TemporaryDirectory() as tmpdir:
@@ -229,7 +183,6 @@ def _font_to_ps_type42(font_path, chars, fh):
             with open(tmpfile, 'wb') as tmp:
                 tmp.write(fontdata.getvalue())
 
-            # TODO: allow convert_ttf_to_ps to input file objects (BytesIO)
             convert_ttf_to_ps(os.fsencode(tmpfile), fh, 42, glyph_ids)
     except RuntimeError:
         _log.warning(
@@ -239,10 +192,6 @@ def _font_to_ps_type42(font_path, chars, fh):
 
 
 def _log_if_debug_on(meth):
-    """
-    Wrap `RendererPS` method *meth* to emit a PS comment with the method name,
-    if the global flag `debugPS` is set.
-    """
     @functools.wraps(meth)
     def wrapper(self, *args, **kwargs):
         if debugPS:
@@ -253,18 +202,11 @@ def _log_if_debug_on(meth):
 
 
 class RendererPS(_backend_pdf_ps.RendererPDFPSBase):
-    """
-    The renderer handles all the drawing primitives using a graphics
-    context instance that controls the colors/styles.
-    """
 
     _afm_font_dir = cbook._get_data_path("fonts/afm")
     _use_afm_rc_name = "ps.useafm"
 
     def __init__(self, width, height, pswriter, imagedpi=72):
-        # Although postscript itself is dpi independent, we need to inform the
-        # image code about a requested dpi to generate high resolution images
-        # and them scale them before embedding them.
         super().__init__(width, height)
         self._pswriter = pswriter
         if mpl.rcParams['text.usetex']:
@@ -272,7 +214,6 @@ class RendererPS(_backend_pdf_ps.RendererPDFPSBase):
             self.psfrag = []
         self.imagedpi = imagedpi
 
-        # current renderer state (None=uninitialised)
         self.color = None
         self.linewidth = None
         self.linejoin = None
@@ -290,7 +231,7 @@ class RendererPS(_backend_pdf_ps.RendererPDFPSBase):
 
     def _is_transparent(self, rgb_or_rgba):
         if rgb_or_rgba is None:
-            return True  # Consistent with rgbFace semantics.
+            return True
         elif len(rgb_or_rgba) == 4:
             if rgb_or_rgba[3] == 0:
                 return True
@@ -299,7 +240,7 @@ class RendererPS(_backend_pdf_ps.RendererPDFPSBase):
                     "The PostScript backend does not support transparency; "
                     "partially transparent artists will be rendered opaque.")
             return False
-        else:  # len() == 3.
+        else:
             return False
 
     def set_color(self, r, g, b, store=True):
@@ -319,7 +260,6 @@ class RendererPS(_backend_pdf_ps.RendererPDFPSBase):
 
     @staticmethod
     def _linejoin_cmd(linejoin):
-        # Support for directly passing integer values is for backcompat.
         linejoin = {'miter': 0, 'round': 1, 'bevel': 2, 0: 0, 1: 1, 2: 2}[
             linejoin]
         return f"{linejoin:d} setlinejoin\n"
@@ -332,7 +272,6 @@ class RendererPS(_backend_pdf_ps.RendererPDFPSBase):
 
     @staticmethod
     def _linecap_cmd(linecap):
-        # Support for directly passing integer values is for backcompat.
         linecap = {'butt': 0, 'round': 1, 'projecting': 2, 0: 0, 1: 1, 2: 2}[
             linecap]
         return f"{linecap:d} setlinecap\n"
@@ -398,11 +337,6 @@ class RendererPS(_backend_pdf_ps.RendererPDFPSBase):
         return name
 
     def get_image_magnification(self):
-        """
-        Get the factor by which to magnify images passed to draw_image.
-        Allows a backend to have images at a different resolution to other
-        artists.
-        """
         return self.image_magnification
 
     def _convert_path(self, path, transform, clip=False, simplify=None):
@@ -438,12 +372,11 @@ newpath
 
     @_log_if_debug_on
     def draw_image(self, gc, x, y, im, transform=None):
-        # docstring inherited
 
         h, w = im.shape[:2]
         imagecmd = "false 3 colorimage"
-        data = im[::-1, :, :3]  # Vertically flipped rgb values.
-        hexdata = data.tobytes().hex("\n", -64)  # Linewrap to 128 chars.
+        data = im[::-1, :, :3]
+        hexdata = data.tobytes().hex("\n", -64)
 
         if transform is None:
             matrix = "1 0 0 1 0 0"
@@ -471,7 +404,6 @@ grestore
 
     @_log_if_debug_on
     def draw_path(self, gc, path, transform, rgbFace=None):
-        # docstring inherited
         clip = rgbFace is None and gc.get_hatch_path() is None
         simplify = path.should_simplify and clip
         ps = self._convert_path(path, transform, clip=clip, simplify=simplify)
@@ -480,7 +412,6 @@ grestore
     @_log_if_debug_on
     def draw_markers(
             self, gc, marker_path, marker_trans, path, trans, rgbFace=None):
-        # docstring inherited
 
         ps_color = (
             None
@@ -489,9 +420,7 @@ grestore
             if rgbFace[0] == rgbFace[1] == rgbFace[2]
             else '%1.3f %1.3f %1.3f setrgbcolor' % rgbFace[:3])
 
-        # construct the generic marker command:
 
-        # don't want the translate to be global
         ps_cmd = ['/o {', 'gsave', 'newpath', 'translate']
 
         lw = gc.get_linewidth()
@@ -535,11 +464,6 @@ grestore
                              offsets, offsetTrans, facecolors, edgecolors,
                              linewidths, linestyles, antialiaseds, urls,
                              offset_position):
-        # Is the optimization worth it? Rough calculation:
-        # cost of emitting a path in-line is
-        #     (len_path + 2) * uses_per_path
-        # cost of definition+use is
-        #     (len_path + 3) + 3 * uses_per_path
         len_path = len(paths[0].vertices) if len(paths) > 0 else 0
         uses_per_path = self._iter_collection_uses_per_path(
             paths, all_transforms, offsets, facecolors, edgecolors)
@@ -577,9 +501,8 @@ translate
 
     @_log_if_debug_on
     def draw_tex(self, gc, x, y, s, prop, angle, *, mtext=None):
-        # docstring inherited
         if self._is_transparent(gc.get_rgb()):
-            return  # Special handling for fully transparent.
+            return
 
         if not hasattr(self, "psfrag"):
             self._logwarn_once(
@@ -600,7 +523,6 @@ translate
         s = fontcmd % s
         tex = r'\color[rgb]{%s} %s' % (color, s)
 
-        # Stick to the bottom alignment.
         pos = _nums_to_str(x, y-bl)
         self.psfrag.append(
             r'\psfrag{%s}[bl][bl][1][%f]{\fontsize{%f}{%f}%s}' % (
@@ -617,10 +539,9 @@ grestore
 
     @_log_if_debug_on
     def draw_text(self, gc, x, y, s, prop, angle, ismath=False, mtext=None):
-        # docstring inherited
 
         if self._is_transparent(gc.get_rgb()):
-            return  # Special handling for fully transparent.
+            return
 
         if ismath == 'TeX':
             return self.draw_tex(gc, x, y, s, prop, angle)
@@ -633,7 +554,7 @@ grestore
             scale = 0.001 * prop.get_size_in_points()
 
             thisx = 0
-            last_name = None  # kerns returns 0 for None.
+            last_name = None
             xs_names = []
             for c in s:
                 name = uni2type1.get(ord(c), f"uni{ord(c):04X}")
@@ -672,7 +593,6 @@ grestore
 
     @_log_if_debug_on
     def draw_mathtext(self, gc, x, y, s, prop, angle):
-        """Draw the math text using matplotlib.mathtext."""
         width, height, descent, glyphs, rects = \
             self._text2path.mathtext_parser.parse(s, 72, prop)
         self.set_color(*gc.get_rgb())
@@ -729,7 +649,7 @@ grestore
         data['flags'] = 0
         data['points'] = (flat_points - points_min) * factor
         data['colors'] = flat_colors[:, :3] * 255.0
-        hexdata = data.tobytes().hex("\n", -64)  # Linewrap to 128 chars.
+        hexdata = data.tobytes().hex("\n", -64)
 
         self._pswriter.write(f"""\
 gsave
@@ -749,14 +669,6 @@ grestore
 """)
 
     def _draw_ps(self, ps, gc, rgbFace, *, fill=True, stroke=True):
-        """
-        Emit the PostScript snippet *ps* with all the attributes from *gc*
-        applied.  *ps* must consist of PostScript commands to construct a path.
-
-        The *fill* and/or *stroke* kwargs can be set to False if the *ps*
-        string already includes filling and/or stroking, in which case
-        `_draw_ps` is just supplying properties and clipping.
-        """
         write = self._pswriter.write
         mightstroke = (gc.get_linewidth() > 0
                        and not self._is_transparent(gc.get_rgb()))
@@ -822,7 +734,7 @@ class FigureCanvasPS(FigureCanvasBase):
             **kwargs):
 
         dpi = self.figure.dpi
-        self.figure.dpi = 72  # Override the dpi kwarg
+        self.figure.dpi = 72
 
         dsc_comments = {}
         if isinstance(outfile, (str, os.PathLike)):
@@ -832,7 +744,6 @@ class FigureCanvasPS(FigureCanvasBase):
         dsc_comments["Creator"] = (metadata or {}).get(
             "Creator",
             f"Matplotlib v{mpl.__version__}, https://matplotlib.org/")
-        # See https://reproducible-builds.org/specs/source-date-epoch/
         source_date_epoch = os.getenv("SOURCE_DATE_EPOCH")
         dsc_comments["CreationDate"] = (
             datetime.datetime.utcfromtimestamp(
@@ -860,19 +771,11 @@ class FigureCanvasPS(FigureCanvasBase):
             self, fmt, outfile, *,
             dpi, dsc_comments, orientation, papertype,
             bbox_inches_restore=None):
-        """
-        Render the figure to a filesystem path or a file-like object.
-
-        Parameters are as for `.print_figure`, except that *dsc_comments* is a
-        all string containing Document Structuring Convention comments,
-        generated from the *metadata* parameter to `.print_figure`.
-        """
         is_eps = fmt == 'eps'
         if not (isinstance(outfile, (str, os.PathLike))
                 or is_writable_file_like(outfile)):
             raise ValueError("outfile must be a path or a file-like object")
 
-        # find the appropriate papertype
         width, height = self.figure.get_size_inches()
         if papertype == 'auto':
             papertype = _get_papertype(
@@ -881,14 +784,12 @@ class FigureCanvasPS(FigureCanvasBase):
             papersize[papertype])
 
         if mpl.rcParams['ps.usedistiller']:
-            # distillers improperly clip eps files if pagesize is too small
             if width > paper_width or height > paper_height:
                 papertype = _get_papertype(
                     *orientation.swap_if_landscape((width, height)))
                 paper_width, paper_height = orientation.swap_if_landscape(
                     papersize[papertype])
 
-        # center the figure on the paper
         xo = 72 * 0.5 * (paper_width - width)
         yo = 72 * 0.5 * (paper_height - height)
 
@@ -905,7 +806,6 @@ class FigureCanvasPS(FigureCanvasBase):
 
         self._pswriter = StringIO()
 
-        # mixed mode rendering
         ps_renderer = RendererPS(width, height, self._pswriter, imagedpi=dpi)
         renderer = MixedModeRenderer(
             self.figure, width, height, dpi, ps_renderer,
@@ -914,7 +814,6 @@ class FigureCanvasPS(FigureCanvasBase):
         self.figure.draw(renderer)
 
         def print_figure_impl(fh):
-            # write the PostScript headers
             if is_eps:
                 print("%!PS-Adobe-3.0 EPSF-3.0", file=fh)
             else:
@@ -941,13 +840,12 @@ class FigureCanvasPS(FigureCanvasBase):
                     if not chars:
                         continue
                     fonttype = mpl.rcParams['ps.fonttype']
-                    # Can't use more than 255 chars from a single Type 3 font.
                     if len(chars) > 255:
                         fonttype = 42
                     fh.flush()
                     if fonttype == 3:
                         fh.write(_font_to_ps_type3(font_path, chars))
-                    else:  # Type 42 only.
+                    else:
                         _font_to_ps_type42(font_path, chars, fh)
             print("end", file=fh)
             print("%%EndProlog", file=fh)
@@ -962,10 +860,8 @@ class FigureCanvasPS(FigureCanvasBase):
             print("%s clipbox" % _nums_to_str(width*72, height*72, 0, 0),
                   file=fh)
 
-            # write the figure
             print(self._pswriter.getvalue(), file=fh)
 
-            # write the trailer
             print("end", file=fh)
             print("showpage", file=fh)
             if not is_eps:
@@ -973,8 +869,6 @@ class FigureCanvasPS(FigureCanvasBase):
             fh.flush()
 
         if mpl.rcParams['ps.usedistiller']:
-            # We are going to use an external program to process the output.
-            # Write to a temporary file.
             with TemporaryDirectory() as tmpdir:
                 tmpfile = os.path.join(tmpdir, "tmp.ps")
                 with open(tmpfile, 'w', encoding='latin-1') as fh:
@@ -987,7 +881,7 @@ class FigureCanvasPS(FigureCanvasBase):
                                  tmpfile, is_eps, ptype=papertype, bbox=bbox)
                 _move_path_to_path_or_stream(tmpfile, outfile)
 
-        else:  # Write directly to outfile.
+        else:
             with cbook.open_file_cm(outfile, "w", encoding="latin-1") as file:
                 if not file_requires_unicode(file):
                     file = codecs.getwriter("latin-1")(file)
@@ -997,13 +891,6 @@ class FigureCanvasPS(FigureCanvasBase):
             self, fmt, outfile, *,
             dpi, dsc_comments, orientation, papertype,
             bbox_inches_restore=None):
-        """
-        If :rc:`text.usetex` is True, a temporary pair of tex/eps files
-        are created to allow tex to manage the text layout via the PSFrags
-        package. These files are processed to yield the final ps or eps file.
-
-        The rest of the behavior is as for `._print_figure`.
-        """
         is_eps = fmt == 'eps'
 
         width, height = self.figure.get_size_inches()
@@ -1018,7 +905,6 @@ class FigureCanvasPS(FigureCanvasBase):
 
         self._pswriter = StringIO()
 
-        # mixed mode rendering
         ps_renderer = RendererPS(width, height, self._pswriter, imagedpi=dpi)
         renderer = MixedModeRenderer(self.figure,
                                      width, height, dpi, ps_renderer,
@@ -1026,7 +912,6 @@ class FigureCanvasPS(FigureCanvasBase):
 
         self.figure.draw(renderer)
 
-        # write to a temp file, we'll move it to outfile when done
         with TemporaryDirectory() as tmpdir:
             tmppath = pathlib.Path(tmpdir, "tmp.ps")
             tmppath.write_text(
@@ -1050,13 +935,10 @@ showpage
 """,
                 encoding="latin-1")
 
-            if orientation is _Orientation.landscape:  # now, ready to rotate
+            if orientation is _Orientation.landscape:
                 width, height = height, width
                 bbox = (lly, llx, ury, urx)
 
-            # set the paper size to the figure size if is_eps. The
-            # resulting ps file has the given size with correct bounding
-            # box so that there is no need to call 'pstoeps'
             if is_eps:
                 paper_width, paper_height = orientation.swap_if_landscape(
                     self.figure.get_size_inches())
@@ -1097,13 +979,6 @@ def convert_psfrags(tmpfile, psfrags, font_preamble, custom_preamble,
 
 
 def _convert_psfrags(tmppath, psfrags, paper_width, paper_height, orientation):
-    """
-    When we want to use the LaTeX backend with postscript, we write PSFrag tags
-    to a temporary postscript file, each one marking a position for LaTeX to
-    render some text. convert_psfrags generates a LaTeX document containing the
-    commands to convert those tags to text. LaTeX/dvips produces the postscript
-    file that includes the actual text.
-    """
     with mpl.rc_context({
             "text.latex.preamble":
             mpl.rcParams["text.latex.preamble"] +
@@ -1125,7 +1000,7 @@ def _convert_psfrags(tmppath, psfrags, paper_width, paper_height, orientation):
                 "angle": 90 if orientation == 'landscape' else 0,
                 "epsfile": tmppath.resolve().as_posix(),
             },
-            fontsize=10)  # tex's default fontsize.
+            fontsize=10)
 
     with TemporaryDirectory() as tmpdir:
         psfile = os.path.join(tmpdir, "tmp.ps")
@@ -1133,13 +1008,6 @@ def _convert_psfrags(tmppath, psfrags, paper_width, paper_height, orientation):
             ['dvips', '-q', '-R0', '-o', psfile, dvifile], _log)
         shutil.move(psfile, tmppath)
 
-    # check if the dvips created a ps in landscape paper.  Somehow,
-    # above latex+dvips results in a ps file in a landscape mode for a
-    # certain figure sizes (e.g., 8.3in, 5.8in which is a5). And the
-    # bounding box of the final output got messed up. We check see if
-    # the generated ps file is in landscape and return this
-    # information. The return value is used in pstoeps step to recover
-    # the correct bounding box. 2010-06-05 JJL
     with open(tmppath) as fh:
         psfrag_rotated = "Landscape" in fh.read(1000)
     return psfrag_rotated
@@ -1153,11 +1021,6 @@ def _try_distill(func, tmppath, *args, **kwargs):
 
 
 def gs_distill(tmpfile, eps=False, ptype='letter', bbox=None, rotated=False):
-    """
-    Use ghostscript's pswrite or epswrite device to distill a file.
-    This yields smaller files without illegal encapsulated postscript
-    operators. The output is low-level, converting text to outlines.
-    """
 
     if eps:
         paper_option = "-dEPSCrop"
@@ -1176,31 +1039,18 @@ def gs_distill(tmpfile, eps=False, ptype='letter', bbox=None, rotated=False):
     os.remove(tmpfile)
     shutil.move(psfile, tmpfile)
 
-    # While it is best if above steps preserve the original bounding
-    # box, there seem to be cases when it is not. For those cases,
-    # the original bbox can be restored during the pstoeps step.
 
     if eps:
-        # For some versions of gs, above steps result in an ps file where the
-        # original bbox is no more correct. Do not adjust bbox for now.
         pstoeps(tmpfile, bbox, rotated=rotated)
 
 
 def xpdf_distill(tmpfile, eps=False, ptype='letter', bbox=None, rotated=False):
-    """
-    Use ghostscript's ps2pdf and xpdf's/poppler's pdftops to distill a file.
-    This yields smaller files without illegal encapsulated postscript
-    operators. This distiller is preferred, generating high-level postscript
-    output that treats text as text.
-    """
-    mpl._get_executable_info("gs")  # Effectively checks for ps2pdf.
+    mpl._get_executable_info("gs")
     mpl._get_executable_info("pdftops")
 
     with TemporaryDirectory() as tmpdir:
         tmppdf = pathlib.Path(tmpdir, "tmp.pdf")
         tmpps = pathlib.Path(tmpdir, "tmp.ps")
-        # Pass options as `-foo#bar` instead of `-foo=bar` to keep Windows
-        # happy (https://www.ghostscript.com/doc/9.22/Use.htm#MS_Windows).
         cbook._check_and_log_subprocess(
             ["ps2pdf",
              "-dAutoFilterColorImages#false",
@@ -1218,10 +1068,6 @@ def xpdf_distill(tmpfile, eps=False, ptype='letter', bbox=None, rotated=False):
 
 
 def get_bbox_header(lbrt, rotated=False):
-    """
-    Return a postscript header string for the given bbox lbrt=(l, b, r, t).
-    Optionally, return rotate command.
-    """
 
     l, b, r, t = lbrt
     if rotated:
@@ -1236,13 +1082,7 @@ def get_bbox_header(lbrt, rotated=False):
 
 
 def pstoeps(tmpfile, bbox=None, rotated=False):
-    """
-    Convert the postscript to encapsulated postscript.  The bbox of
-    the eps file will be replaced with the given *bbox* argument. If
-    None, original bbox will be used.
-    """
 
-    # if rotated==True, the output eps file need to be rotated
     if bbox:
         bbox_info, rotate = get_bbox_header(bbox, rotated=rotated)
     else:
@@ -1251,7 +1091,6 @@ def pstoeps(tmpfile, bbox=None, rotated=False):
     epsfile = tmpfile + '.eps'
     with open(epsfile, 'wb') as epsh, open(tmpfile, 'rb') as tmph:
         write = epsh.write
-        # Modify the header:
         for line in tmph:
             if line.startswith(b'%!PS'):
                 write(b"%!PS-Adobe-3.0 EPSF-3.0\n")
@@ -1276,9 +1115,6 @@ def pstoeps(tmpfile, bbox=None, rotated=False):
                 pass
             else:
                 write(line)
-        # Now rewrite the rest of the file, and modify the trailer.
-        # This is done in a second loop such that the header of the embedded
-        # eps file is not modified.
         for line in tmph:
             if line.startswith(b'%%EOF'):
                 write(b'cleartomark\n'
@@ -1299,37 +1135,15 @@ def pstoeps(tmpfile, bbox=None, rotated=False):
 FigureManagerPS = FigureManagerBase
 
 
-# The following Python dictionary psDefs contains the entries for the
-# PostScript dictionary mpldict.  This dictionary implements most of
-# the matplotlib primitives and some abbreviations.
-#
-# References:
-# https://www.adobe.com/content/dam/acom/en/devnet/actionscript/articles/PLRM.pdf
-# http://preserve.mactech.com/articles/mactech/Vol.09/09.04/PostscriptTutorial
-# http://www.math.ubc.ca/people/faculty/cass/graphics/text/www/
-#
 
-# The usage comments use the notation of the operator summary
-# in the PostScript Language reference manual.
 psDefs = [
-    # name proc  *_d*  -
-    # Note that this cannot be bound to /d, because when embedding a Type3 font
-    # we may want to define a "d" glyph using "/d{...} d" which would locally
-    # overwrite the definition.
     "/_d { bind def } bind def",
-    # x y  *m*  -
     "/m { moveto } _d",
-    # x y  *l*  -
     "/l { lineto } _d",
-    # x y  *r*  -
     "/r { rlineto } _d",
-    # x1 y1 x2 y2 x y *c*  -
     "/c { curveto } _d",
-    # *cl*  -
     "/cl { closepath } _d",
-    # *ce*  -
     "/ce { closepath eofill } _d",
-    # w h x y  *box*  -
     """/box {
       m
       1 index 0 r
@@ -1337,13 +1151,11 @@ psDefs = [
       neg 0 r
       cl
     } _d""",
-    # w h x y  *clipbox*  -
     """/clipbox {
       box
       clip
       newpath
     } _d""",
-    # wx wy llx lly urx ury  *setcachedevice*  -
     "/sc { setcachedevice } _d",
 ]
 

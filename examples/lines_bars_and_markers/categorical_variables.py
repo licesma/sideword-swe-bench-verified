@@ -1,11 +1,3 @@
-"""
-==============================
-Plotting categorical variables
-==============================
-
-You can pass categorical values (i.e. strings) directly as x- or y-values to
-many plotting functions:
-"""
 import matplotlib.pyplot as plt
 
 data = {'apple': 10, 'orange': 15, 'lemon': 5, 'lime': 20}
@@ -19,8 +11,6 @@ axs[2].plot(names, values)
 fig.suptitle('Categorical Plotting')
 
 
-###############################################################################
-# This works on both axes:
 
 cat = ["bored", "happy", "bored", "bored", "happy", "bored"]
 dog = ["happy", "happy", "happy", "happy", "bored", "bored"]

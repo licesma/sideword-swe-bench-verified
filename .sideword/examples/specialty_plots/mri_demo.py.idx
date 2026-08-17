@@ -1,0 +1,3 @@
+sideword/1  examples/specialty_plots/mri_demo.py  2 records  ~70 tok
+<module>                                             doc   8L
+<module>#with:cbook.get_sample_data('s1045.ima.gz')  lead  1L

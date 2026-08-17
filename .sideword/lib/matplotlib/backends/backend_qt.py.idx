@@ -1,0 +1,64 @@
+sideword/1  lib/matplotlib/backends/backend_qt.py  63 records  ~2680 tok
+SPECIAL_KEYS                                              lead~1  2L
+SPECIAL_KEYS                                              lead~2  1L
+_MODIFIER_KEYS                                            lead    3L
+_create_qApp#decorator:functools.lru_cache                lead    2L
+_create_qApp#if:app is None                               lead    2L
+_create_qApp#if:app is None/if:not mpl._c_internal_utils.display_is_valid() lead    2L
+_create_qApp#if:app is None/if:QT_API in {'PyQt6', 'PySide6'} lead    2L
+_create_qApp#if:app is None/try~1/except:AttributeError   trail   1L
+_create_qApp#if:app is None/try~2/except:AttributeError   trail   1L
+_create_qApp#try/call:app.setAttribute/arg:QtCore.Qt.AA_UseHighDpiPixmaps trail   1L
+_allow_super_init                                         doc     3L
+_allow_super_init#if:QT_API in ["PyQt5", "PyQt6"]/else/assign:qwidget_init lead    8L
+TimerQT                                                   doc     1L
+TimerQT._timer                                            lead    2L
+TimerQT.__del__#if:not _isdeleted(self._timer)            lead    2L
+FigureCanvasQT._update_pixel_ratio#if:self._set_device_pixel_ratio(_devicePixelRatioF(self))/assign:event lead    3L
+FigureCanvasQT._update_screen#call:self._update_pixel_ratio lead    1L
+FigureCanvasQT.showEvent#assign:window                    lead    2L
+FigureCanvasQT.set_cursor#call:self.setCursor             lead    1L
+FigureCanvasQT.mouseEventCoords                           doc     9L
+FigureCanvasQT.mouseEventCoords#assign:y                  lead    1L
+FigureCanvasQT.wheelEvent#if:event.pixelDelta().isNull() or QtWidgets.QApplication.instance().platformName() == "xcb" lead    2L
+FigureCanvasQT.resizeEvent#if:frame.f_code is getattr(frame.f_back, 'f_code', None) lead    1L
+FigureCanvasQT.resizeEvent#call:QtWidgets.QWidget.resizeEvent lead    1L
+FigureCanvasQT.resizeEvent#call:FigureCanvasBase.resize_event lead    1L
+FigureCanvasQT._get_key#assign:event_mods/arg:event.modifiers() trail   1L
+FigureCanvasQT._get_key#assign:mods                       lead    5L
+FigureCanvasQT._get_key#try/assign:key                    lead    2L
+FigureCanvasQT._get_key#try/except:KeyError/if:event_key > sys.maxunicode lead    5L
+FigureCanvasQT._get_key#try/except:KeyError/if:'shift' in mods lead    2L
+FigureCanvasQT.flush_events#call:QtWidgets.QApplication.instance().processEvents lead    1L
+FigureCanvasQT.start_event_loop#if:hasattr(self, "_event_loop") and self._event_loop.isRunning() lead    1L
+FigureCanvasQT.stop_event_loop#if:hasattr(self, "_event_loop") lead    1L
+FigureCanvasQT.draw                                       doc     1L
+FigureCanvasQT.draw#if:self._is_drawing                   lead    2L
+FigureCanvasQT.draw_idle                                  doc     1L
+FigureCanvasQT.draw_idle#if:not (getattr(self, '_draw_pending', False) or getattr(self, '_is_drawing', False)) lead    5L
+FigureCanvasQT.blit#if:bbox is None and self.figure       lead    1L
+FigureCanvasQT.blit#if:bbox is None and self.figure/assign:bbox trail   1L
+FigureCanvasQT.blit#assign:l, b, w, h                     lead    1L
+FigureCanvasQT._draw_idle#with:self._idle_draw_cntx()/try/except:Exception/call:traceback.print_exc lead    1L
+FigureCanvasQT.drawRectangle#if:rect is not None          lead    2L
+FigureCanvasQT.drawRectangle._draw_rect_callback~1#for:color, offset in [ (QtGui.QColor("black"), 0), (QtGui.QColor("white"), 3), ]/call:painter.drawLine~1 lead    2L
+FigureManagerQT                                           doc     12L
+FigureManagerQT.__init__#assign:cs                        lead    2L
+FigureManagerQT.__init__#call:self.canvas.setFocusPolicy  lead    4L
+FigureManagerQT._widgetclosed#try/except:AttributeError/pass post    3L
+FigureManagerQT.resize#assign:width                       lead    2L
+FigureManagerQT.destroy#if:QtWidgets.QApplication.instance() is None lead    1L
+NavigationToolbar2QT#call:toolitems.insert/arg:[name for name, *_ in toolitems].index("Subplots") + 1 lead    1L
+NavigationToolbar2QT.__init__                             doc     1L
+NavigationToolbar2QT._actions                             trail   1L
+NavigationToolbar2QT.__init__#if:self.coordinates         lead    3L
+NavigationToolbar2QT._icon                                doc     4L
+NavigationToolbar2QT._icon#assign:path_regular            lead    2L
+NavigationToolbar2QT.edit_parameters#if:not axes/else/for:i, ax in enumerate(axes)/if:titles[i] in duplicate_titles/assign:titles[i] trail   1L
+NavigationToolbar2QT._update_buttons_checked#if:'pan' in self._actions lead    1L
+NavigationToolbar2QT.save_figure#if:fname/if:startpath != "" lead    1L
+SubplotToolQt.__init__#for:group, spinboxes, buttons in [ ("Borders", ["top", "bottom", "left", "right"], [("Export values", self._export_values)]), ("Spacings", ["hspace", "wspace"], [("Tight layout", self._tight_layout), ("Reset", self._reset), ("Close", self.close)])]/for:name, method in buttons/call:button.setAutoDefault lead    1L
+SubplotToolQt.update_from_current_subplotpars#call:self._reset trail   1L
+SubplotToolQt._export_values#assign:self._export_values_dialog lead    2L
+SubplotToolQt._export_values#assign:size                  lead    2L
+SubplotToolQt._on_value_changed#for:lower, higher in [("bottom", "top"), ("left", "right")] lead    1L

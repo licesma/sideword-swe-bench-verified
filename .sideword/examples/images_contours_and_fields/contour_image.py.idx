@@ -1,0 +1,10 @@
+sideword/1  examples/images_contours_and_fields/contour_image.py  9 records  ~610 tok
+<module>                             doc   15L
+delta                                lead  2L
+levels                               lead  1L
+cset1                                post  3L
+cset2                                lead  4L
+<module>#for:c in cset2.collections  lead  2L
+cset3                                lead  4L
+im                                   lead  6L
+<module>                             post  11L

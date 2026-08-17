@@ -1,0 +1,124 @@
+sideword/1  lib/matplotlib/pyplot.py  123 records  ~12760 tok
+<module>                                                  lead    2L
+<module>                                                  doc     33L
+<module>#import:matplotlib~8/item:mlab                    trail   1L
+<module>#import:matplotlib.colors~2                       lead    1L
+_copy_docstring_and_deprecators#while:getattr(method, "__wrapped__", None) is not None lead    3L
+_ReplDisplayHook                                          lead~1  1L
+_ReplDisplayHook                                          lead~2  1L
+install_repl_displayhook                                  doc     9L
+install_repl_displayhook#assign:mod_ipython               lead    3L
+install_repl_displayhook#assign:ipython_gui_name          lead    1L
+uninstall_repl_displayhook                                doc     1L
+set_loglevel                                              trail   1L
+_get_required_interactive_framework#return                lead    1L
+_get_backend_mod                                          doc     5L
+_get_backend_mod#if:_backend_mod is None/call:switch_backend lead    3L
+switch_backend                                            doc     12L
+switch_backend#import:matplotlib.backends                 lead    1L
+switch_backend#if:newbackend is rcsetup._auto_backend_sentinel/for:candidate in candidates lead    3L
+switch_backend#if:newbackend is rcsetup._auto_backend_sentinel/for:candidate in candidates/else/call:switch_backend lead    2L
+switch_backend#assign:new_figure_manager                  lead~1  2L
+switch_backend#assign:new_figure_manager                  lead~2  2L
+switch_backend.backend_mod                                lead    6L
+switch_backend#if:new_figure_manager is None              lead    3L
+switch_backend#assign:matplotlib.backends.backend         lead    2L
+switch_backend#call:install_repl_displayhook              lead    2L
+new_figure_manager                                        lead    1L
+new_figure_manager                                        doc     1L
+draw_if_interactive                                       lead    1L
+draw_if_interactive                                       doc     8L
+show                                                      lead    1L
+show                                                      doc     43L
+isinteractive                                             doc     26L
+_IoffContext                                              doc     7L
+_IonContext                                               doc     7L
+ioff                                                      doc     32L
+ion                                                       doc     32L
+pause                                                     doc     16L
+getp#decorator:_copy_docstring_and_deprecators            lead    1L
+xkcd                                                      doc     32L
+_xkcd.__init__                                            lead    2L
+figure#decorator:_api.make_keyword_only                   lead    1L
+figure                                                    lead    1L
+figure#param:figsize                                      trail   1L
+figure#param:dpi                                          trail   1L
+figure#param:facecolor                                    trail   1L
+figure#param:edgecolor                                    trail   1L
+figure                                                    doc     69L
+figure#if:num is None/else/assign:num/arg:num             trail   1L
+figure#if:manager is None/call:draw_if_interactive        lead    4L
+_auto_draw_if_interactive                                 doc     9L
+_auto_draw_if_interactive#if:val and matplotlib.is_interactive() and not fig.canvas.is_saving() and not fig.canvas._is_idle_drawing/with:fig.canvas._idle_draw_cntx() lead    4L
+gcf                                                       doc     8L
+fignum_exists                                             doc     1L
+get_fignums                                               doc     1L
+get_figlabels                                             doc     1L
+get_current_fig_manager                                   doc     13L
+close                                                     doc     15L
+close#if:fig is None/elif:hasattr(fig, 'int')/call:_pylab_helpers.Gcf.destroy lead    2L
+clf                                                       doc     1L
+draw                                                      doc     11L
+savefig#call:fig.canvas.draw_idle                         trail   1L
+figlegend                                                 lead    1L
+axes#decorator:_docstring.dedent_interpd                  lead    1L
+axes                                                      doc     85L
+delaxes                                                   doc     3L
+sca                                                       doc     3L
+cla                                                       doc     1L
+cla#return                                                lead    1L
+subplot#decorator:_docstring.dedent_interpd               lead    1L
+subplot                                                   doc     134L
+subplot#assign:unset                                      lead    2L
+subplot#if:polar is not unset and polar/if:projection is not unset and projection != 'polar' lead    1L
+subplot#if:len(args) == 0                                 lead    1L
+subplot#if:len(args) >= 3 and isinstance(args[2], bool)   lead    5L
+subplot#if:'nrows' in kwargs or 'ncols' in kwargs         lead    1L
+subplot#assign:key                                        lead    1L
+subplot#for:ax in fig.axes/if:hasattr(ax, 'get_subplotspec') and ax.get_subplotspec() == key lead    1L
+subplot#for:ax in fig.axes/if:hasattr(ax, 'get_subplotspec') and ax.get_subplotspec() == key/if:kwargs == {} lead    1L
+subplot#for:ax in fig.axes/if:hasattr(ax, 'get_subplotspec') and ax.get_subplotspec() == key/if:kwargs == {}/elif:ax._projection_init == fig._process_projection_requirements( *args, **kwargs ) lead    1L
+subplot#for:ax in fig.axes/else/assign:ax                 lead    1L
+subplots                                                  doc     131L
+subplot_mosaic                                            doc     79L
+subplot2grid                                              doc     39L
+twinx                                                     doc     9L
+twiny                                                     doc     9L
+subplot_tool                                              doc     7L
+subplot_tool#if:hasattr(tb, "configure_subplots")         trail   1L
+subplot_tool#if:hasattr(tb, "configure_subplots")/elif:hasattr(tb, "trigger_tool") trail   1L
+box                                                       doc     14L
+xlim                                                      lead    1L
+xlim                                                      doc     29L
+ylim                                                      doc     29L
+rgrids                                                    doc     58L
+thetagrids                                                doc     55L
+get_plot_commands                                         doc     3L
+get_plot_commands#assign:exclude                          lead    3L
+colorbar#decorator:_copy_docstring_and_deprecators        lead    1L
+clim                                                      doc     13L
+set_cmap                                                  doc     14L
+matshow                                                   doc     38L
+matshow#if:fignum == 0/else/assign:fig                    lead    2L
+polar                                                     doc     10L
+polar#if:gcf().get_axes()                                 lead    1L
+<module>#if:rcParams["backend_fallback"] and rcParams._get_backend_or_none() in ( set(_interactive_bk) - {'WebAgg', 'nbAgg'}) and cbook._get_running_interactive_framework() lead    3L
+autumn                                                    doc     6L
+bone                                                      doc     6L
+cool                                                      doc     6L
+copper                                                    doc     6L
+flag                                                      doc     6L
+gray                                                      doc     6L
+hot                                                       doc     6L
+hsv                                                       doc     6L
+jet                                                       doc     6L
+pink                                                      doc     6L
+prism                                                     doc     6L
+spring                                                    doc     6L
+summer                                                    doc     6L
+winter                                                    doc     6L
+magma                                                     doc     6L
+inferno                                                   doc     6L
+plasma                                                    doc     6L
+viridis                                                   doc     6L
+nipy_spectral                                             doc     6L

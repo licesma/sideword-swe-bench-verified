@@ -1,0 +1,4 @@
+sideword/1  examples/user_interfaces/embedding_in_gtk3_sgskip.py  3 records  ~90 tok
+<module>                           doc    8L
+<module>#call:sw.set_border_width  lead   1L
+canvas#arg:fig                     trail  1L

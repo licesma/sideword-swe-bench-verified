@@ -1,0 +1,15 @@
+sideword/1  lib/mpl_toolkits/mplot3d/proj3d.py  14 records  ~400 tok
+<module>                                       doc    3L
+_line2d_seg_dist                               doc    11L
+world_transformation                           doc    4L
+rotation_about_vector                          doc    3L
+rotation_about_vector#assign:t                 trail  1L
+view_transformation#assign:v/arg:n             trail  1L
+view_transformation#if:roll != 0               lead   1L
+view_transformation#if:roll != 0/assign:Rroll  lead   1L
+persp_transformation#assign:a                  trail  1L
+ortho_transformation#assign:a                  lead   1L
+_proj_transform_vec#assign:txs, tys, tzs       lead   1L
+_proj_transform_vec_clip#assign:txs, tys, tzs  lead   1L
+proj_transform                                 doc    3L
+proj_transform_clip                            doc    5L

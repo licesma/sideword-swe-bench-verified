@@ -1,0 +1,15 @@
+sideword/1  examples/lines_bars_and_markers/timeline.py  14 records  ~610 tok
+<module>                                           doc     11L
+<module>#try/import:urllib.request                 lead    2L
+<module>#try/assign:dates~2                        lead    1L
+<module>#try/except:Exception/assign:names         lead    2L
+<module>#try/except:Exception/assign:dates~2       lead    1L
+levels                                             lead~1  9L
+levels                                             lead~2  1L
+<module>#assign:fig, ax                            lead    1L
+<module>#call:ax.vlines/arg:dates                  trail   1L
+<module>#call:ax.plot/arg:color                    trail   1L
+<module>#for:d, l, r in zip(dates, levels, names)  lead    1L
+<module>#call:ax.xaxis.set_major_locator           lead    1L
+<module>#call:ax.yaxis.set_visible                 lead    1L
+<module>                                           post    13L

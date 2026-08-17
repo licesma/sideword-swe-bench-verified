@@ -1,0 +1,6 @@
+sideword/1  examples/widgets/span_selector.py  5 records  ~220 tok
+<module>                      doc   8L
+<module>#call:np.random.seed  lead  1L
+span                          lead  6L
+span                          post  1L
+<module>                      post  8L

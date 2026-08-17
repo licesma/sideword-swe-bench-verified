@@ -1,0 +1,14 @@
+sideword/1  examples/shapes_and_collections/fancybox_demo.py  13 records  ~510 tok
+<module>                                    doc   7L
+styles                                      lead  2L
+add_fancy_patch_around                      lead  2L
+bb                                          lead  1L
+fancy                                       lead  1L
+<module>#assign:fancy~2                     lead  2L
+<module>#call:fancy.set_boxstyle            lead  3L
+<module>#call:ax.set~2                      lead  1L
+<module>#assign:fancy~3                     lead  2L
+<module>#assign:fancy~4                     lead  2L
+<module>#assign:fancy~5                     lead  1L
+<module>#for:ax in axs.flat~2/assign:fancy  lead  1L
+<module>                                    post  14L

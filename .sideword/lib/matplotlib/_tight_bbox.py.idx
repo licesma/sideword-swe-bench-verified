@@ -1,0 +1,6 @@
+sideword/1  lib/matplotlib/_tight_bbox.py  5 records  ~260 tok
+<module>                                                  doc   3L
+adjust_bbox                                               doc   9L
+adjust_bbox#for:ax in fig.axes/if:'apply_aspect' in ax.__dict__ lead  1L
+adjust_bbox.restore_bbox#for:ax, loc, aspect in zip(fig.axes, locator_list, old_aspect)/if:aspect is sentinel/del:ax.apply_aspect lead  1L
+process_figure_for_rasterizing                            doc   5L

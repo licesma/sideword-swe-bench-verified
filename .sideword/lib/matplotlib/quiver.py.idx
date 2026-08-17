@@ -1,0 +1,69 @@
+sideword/1  lib/matplotlib/quiver.py  68 records  ~3940 tok
+<module>                                                  doc    15L
+QuiverKey                                                 doc    1L
+QuiverKey.__init__                                        doc    47L
+QuiverKey.text                                            lead   1L
+QuiverKey.text#arg:text                                   trail  1L
+QuiverKey._init#if:True                                   trail  1L
+QuiverKey._init#if:True/call:self._set_transform          post   1L
+QuiverKey.contains#if:self.text.contains(mouseevent)[0] or self.vector.contains(mouseevent)[0] lead   2L
+_parse_args                                               doc    18L
+_parse_args#if:len_args == 2/assign:U, V                  lead   2L
+_parse_args#return                                        lead   1L
+Quiver                                                    doc    16L
+Quiver.__init__                                           doc    6L
+Quiver._axes                                              trail  1L
+Quiver._init                                              doc    4L
+Quiver._init#if:True                                      lead   2L
+Quiver._init#if:True                                      trail  1L
+Quiver._init#if:True/if:self._dpi_at_last_init != self.axes.figure.dpi and self.scale is None lead   1L
+Quiver.set_UVC#assign:U                                   lead   2L
+Quiver._dots_per_unit                                     doc    1L
+Quiver._set_transform                                     doc    4L
+Quiver._trans_scale                                       trail  1L
+Quiver._make_verts#if:str_angles == 'xy' and self.scale_units == 'xy'/assign:angles, lengths lead   3L
+Quiver._make_verts#if:str_angles == 'xy' and self.scale_units == 'xy'/elif:str_angles == 'xy' or self.scale_units == 'xy'/assign:eps lead   3L
+Quiver._make_verts#if:self.scale is None/assign:scale     lead   2L
+Quiver._make_verts#assign:theta/arg:(-1, 1)/item:-1       trail  1L
+Quiver._make_verts#if:self.Umask is not ma.nomask/assign:XY[self.Umask] post   2L
+Quiver._h_arrows                                          doc    1L
+Quiver._h_arrows#assign:minsh                             lead   3L
+Quiver._h_arrows#call:np.clip                             lead   3L
+Quiver._h_arrows#assign:x~1                               lead   1L
+Quiver._h_arrows#assign:x0                                lead   1L
+Quiver._h_arrows#call:np.copyto~1                         lead   1L
+Quiver._h_arrows#if:self.pivot == 'middle'/elif:self.pivot == 'tip'/assign:X lead   2L
+Quiver._h_arrows#if:tooshort.any()/assign:th              lead   1L
+Quiver._h_arrows#return                                   lead   1L
+Barbs                                                     doc    13L
+Barbs.__init__#decorator:_docstring.interpd               lead   3L
+Barbs.__init__                                            doc    6L
+Barbs.__init__#if:None in (barbcolor, flagcolor)          lead   4L
+Barbs.__init__#if:None in (barbcolor, flagcolor)/if:flagcolor/else/call:kwargs.setdefault lead   1L
+Barbs.__init__#if:'linewidth' not in kwargs and 'lw' not in kwargs lead   2L
+Barbs.__init__#assign:x, y, u, v, c                       lead   1L
+Barbs.__init__#assign:barb_size                           lead   1L
+Barbs.__init__#assign:barb_size                           trail  1L
+Barbs._find_tails                                         doc    14L
+Barbs._find_tails#if:rounding                             lead   2L
+Barbs._make_barbs                                         doc    44L
+Barbs._make_barbs#assign:spacing                          lead   2L
+Barbs._make_barbs#assign:pivot_points                     lead   1L
+Barbs._make_barbs#assign:angles                           lead   4L
+Barbs._make_barbs#assign:circ                             lead   4L
+Barbs._make_barbs#if:fill_empty/else/assign:empty_barb    lead   2L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/if:empty_flag[index] lead   2L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/if:empty_flag[index]/call:barb_list.append lead   2L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/assign:barb_height lead   1L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/for:i in range(nflags[index]) lead   1L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/for:i in range(nflags[index])/if:offset != length lead   3L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/for:i in range(nbarbs[index]) lead   3L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/if:half_barb[index] lead   1L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/if:half_barb[index]/if:offset == length lead   3L
+Barbs._make_barbs#for:index, angle in np.ndenumerate(angles)/assign:poly_verts~2 lead   3L
+Barbs.u                                                   lead   2L
+Barbs.set_UVC#if:len(self.flip) == 1                      lead   3L
+Barbs.set_UVC#assign:plot_barbs                           lead   1L
+Barbs.set_UVC#if:C is not None~2                          lead   1L
+Barbs.set_UVC#assign:xy                                   lead   1L
+Barbs.set_offsets                                         doc    8L

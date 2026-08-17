@@ -1,0 +1,6 @@
+sideword/1  examples/specialty_plots/anscombe.py  5 records  ~290 tok
+<module>                                                  doc    13L
+<module>#for:ax, (label, (x, y)) in zip(axs.flat, datasets.items())/assign:p1, p0 lead   1L
+<module>#for:ax, (label, (x, y)) in zip(axs.flat, datasets.items())/assign:p1, p0/arg:x trail  1L
+stats                                                     lead   1L
+<module>                                                  post   10L

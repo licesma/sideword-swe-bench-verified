@@ -1,0 +1,5 @@
+sideword/1  examples/user_interfaces/embedding_in_gtk3_panzoom_sgskip.py  4 records  ~90 tok
+<module>        doc    7L
+canvas          lead   1L
+canvas#arg:fig  trail  1L
+toolbar         lead   1L

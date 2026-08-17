@@ -1,0 +1,16 @@
+sideword/1  examples/images_contours_and_fields/contourf_demo.py  15 records  ~730 tok
+<module>                                 doc   7L
+<module>#assign:Z[-nr // 6:, -nc // 6:]  lead  1L
+<module>#assign:Z[-nr // 6:, -nc // 6:]  post  1L
+<module>#assign:Z[:nr // 6, :nc // 6]    lead  1L
+interior                                 lead  1L
+<module>#assign:fig1, ax2                lead  6L
+CS2                                      lead  4L
+cbar                                     lead  1L
+<module>#call:cbar.add_lines             lead  1L
+<module>#assign:fig2, ax2                lead  5L
+<module>#call:CS3.cmap.set_under         lead  3L
+<module>#call:fig2.colorbar              lead  2L
+extends                                  lead  4L
+cmap#arg:under                           post  5L
+<module>                                 post  15L

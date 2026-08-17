@@ -1,0 +1,15 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/parasite_axes.py  14 records  ~750 tok
+ParasiteAxesBase.pick#call:super().pick               lead   3L
+ParasiteAxesBase.pick#for:a in self.get_children()    lead   2L
+ParasiteAxesBase._set_lim_and_transforms              lead   1L
+ParasiteAxesBase._update_viewlim                      trail  1L
+ParasiteAxesBase.apply_aspect                         post   1L
+HostAxesBase.get_aux_axes                             doc    11L
+HostAxesBase.get_aux_axes#call:self.parasites.append  lead   2L
+HostAxesBase.pick#for:a in self.parasites             lead   2L
+HostAxesBase.twinx                                    doc    6L
+HostAxesBase.twiny                                    doc    6L
+HostAxesBase.twin                                     doc    6L
+HostAxesBase._add_twin_axes                           doc    5L
+host_axes                                             doc    12L
+host_subplot                                          doc    12L

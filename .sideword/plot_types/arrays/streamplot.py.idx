@@ -1,0 +1,5 @@
+sideword/1  plot_types/arrays/streamplot.py  4 records  ~75 tok
+<module>                 doc   7L
+<module>#assign:X, Y     lead  1L
+V                        lead  1L
+<module>#assign:fig, ax  lead  1L

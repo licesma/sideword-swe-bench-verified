@@ -1,0 +1,13 @@
+sideword/1  examples/images_contours_and_fields/tricontour_demo.py  12 records  ~600 tok
+<module>                         doc     7L
+n_angles                         lead~1  3L
+n_angles                         lead~2  1L
+triang                           lead    1L
+<module>#call:triang.set_mask    lead    1L
+<module>#assign:fig1, ax1        lead    2L
+<module>#assign:fig2, ax2        lead    2L
+<module>#assign:fig3, ax3        lead    2L
+<module>#assign:artists, labels  lead    1L
+xy                               lead    5L
+<module>#assign:fig4, ax4        lead    5L
+<module>                         post    12L

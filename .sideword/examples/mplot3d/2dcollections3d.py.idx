@@ -1,0 +1,8 @@
+sideword/1  examples/mplot3d/2dcollections3d.py  7 records  ~200 tok
+<module>                      doc   8L
+x                             lead  1L
+colors                        lead  1L
+<module>#call:np.random.seed  lead  1L
+<module>#call:ax.scatter      lead  2L
+<module>#call:ax.legend       lead  1L
+<module>#call:ax.view_init    lead  2L

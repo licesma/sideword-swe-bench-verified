@@ -1,0 +1,18 @@
+sideword/1  lib/matplotlib/axes/_subplots.py  17 records  ~720 tok
+SubplotBase                                               doc    5L
+SubplotBase.__init__                                      doc    18L
+SubplotBase.__init__#call:self._axes_class.__init__       lead   1L
+SubplotBase.__init__#call:self.set_subplotspec            lead   1L
+SubplotBase.get_subplotspec                               doc    1L
+SubplotBase.set_subplotspec                               doc    1L
+SubplotBase.get_gridspec                                  doc    1L
+SubplotBase.label_outer                                   doc    7L
+SubplotBase._label_outer_xaxis#if:check_patch and not isinstance(self.patch, mpl.patches.Rectangle) lead   1L
+SubplotBase._label_outer_xaxis#if:not ss.is_first_row()   trail  1L
+SubplotBase._label_outer_xaxis#if:not ss.is_last_row()    trail  1L
+SubplotBase._label_outer_yaxis#if:check_patch and not isinstance(self.patch, mpl.patches.Rectangle) lead   1L
+SubplotBase._label_outer_yaxis#if:not ss.is_first_col()   trail  1L
+SubplotBase._label_outer_yaxis#if:not ss.is_last_col()    trail  1L
+SubplotBase._make_twin_axes                               doc    1L
+SubplotBase._make_twin_axes#if:'sharex' in kwargs and 'sharey' in kwargs/if:kwargs["sharex"] is not self and kwargs["sharey"] is not self lead   2L
+Subplot#arg:Axes                                          trail  1L

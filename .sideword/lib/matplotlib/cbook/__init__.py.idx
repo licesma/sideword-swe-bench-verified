@@ -1,0 +1,185 @@
+sideword/1  lib/matplotlib/cbook/__init__.py  184 records  ~9550 tok
+<module>                                                  doc    7L
+_get_running_interactive_framework                        doc    10L
+_get_running_interactive_framework#assign:QtWidgets       lead   2L
+_StrongRef                                                doc    3L
+_weak_or_strong_ref                                       doc    3L
+CallbackRegistry.__init__                                 lead   3L
+CallbackRegistry._signals                                 trail  1L
+CallbackRegistry._pickled_cids                            lead   1L
+CallbackRegistry.__getstate__#return/key:callbacks        lead   2L
+CallbackRegistry.__getstate__#return/key:_func_cid_map    lead   1L
+CallbackRegistry.connect                                  doc    1L
+CallbackRegistry._connect_picklable                       doc    5L
+CallbackRegistry._remove_proxy                            lead   2L
+CallbackRegistry._remove_proxy#if:_is_finalizing()/return lead   1L
+CallbackRegistry._remove_proxy#for:signal, proxy_to_cid in list(self._func_cid_map.items())/else/return lead   1L
+CallbackRegistry._remove_proxy#if:len(self.callbacks[signal]) == 0 lead   1L
+CallbackRegistry.disconnect                               doc    5L
+CallbackRegistry.disconnect#for:signal, cid_to_proxy in list(self.callbacks.items()) lead   1L
+CallbackRegistry.disconnect#for:signal, cid_to_proxy in list(self.callbacks.items())/else/return lead   1L
+CallbackRegistry.disconnect#if:len(self.callbacks[signal]) == 0 lead   1L
+CallbackRegistry.process                                  doc    6L
+CallbackRegistry.process#for:cid, ref in list(self.callbacks.get(s, {}).items())/if:func is not None/try/except:Exception lead   2L
+CallbackRegistry.blocked                                  doc    11L
+CallbackRegistry.blocked#try/if:signal is None/assign:self.callbacks lead   1L
+CallbackRegistry.blocked#try/if:signal is None/else/assign:self.callbacks lead   1L
+silent_list                                               doc    19L
+strip_math                                                doc    5L
+strip_math#if:len(s) >= 2 and s[0] == s[-1] == "$"/for:tex, plain in [ (r"\times", "x"), (r"\mathdefault", ""), (r"\rm", ""), (r"\cal", ""), (r"\tt", ""), (r"\it", ""), ("\\", ""), ("{", ""), ("}", ""), ] lead   1L
+_strip_comment                                            doc    1L
+_strip_comment#while:True/if:quote_pos < 0/else/assign:pos trail  1L
+is_writable_file_like                                     doc    1L
+file_requires_unicode                                     doc    4L
+to_filehandle                                             doc    28L
+to_filehandle#if:isinstance(fname, str)/if:fname.endswith('.gz')/elif:fname.endswith('.bz2')/import:bz2 lead   2L
+open_file_cm                                              doc    1L
+is_scalar_or_string                                       doc    1L
+get_sample_data                                           doc    13L
+_get_data_path                                            doc    5L
+maxdict                                                   doc    8L
+Stack                                                     doc    5L
+Stack.__call__                                            doc    1L
+Stack.forward                                             doc    1L
+Stack.back                                                doc    1L
+Stack.push                                                doc    5L
+Stack.home                                                doc    5L
+Stack.empty                                               doc    1L
+Stack.clear                                               doc    1L
+Stack.bubble                                              doc    8L
+Stack.remove                                              doc    8L
+report_memory                                             trail  1L
+report_memory                                             doc    1L
+safe_masked_invalid#if:not x.dtype.isnative/assign:x      lead   2L
+safe_masked_invalid#if:not x.dtype.isnative/assign:x/arg:inplace trail  1L
+print_cycles                                              doc    15L
+print_cycles.print_path#for:i, step in enumerate(path)/assign:next lead   1L
+print_cycles.recurse#for:referent in referents/if:referent is start lead   2L
+print_cycles.recurse#for:referent in referents/if:referent is start/elif:referent is objects or isinstance(referent, types.FrameType) lead   3L
+print_cycles.recurse#for:referent in referents/if:referent is start/elif:id(referent) not in all lead   1L
+Grouper.clean                                             doc    1L
+Grouper.join                                              doc    3L
+Grouper.joined                                            doc    1L
+Grouper.__iter__                                          doc    5L
+Grouper.get_siblings                                      doc    1L
+GrouperView                                               doc    1L
+simple_linear_interpolation                               doc    16L
+delete_masked_points                                      doc    31L
+delete_masked_points#assign:masks                         trail  1L
+delete_masked_points#for:i, x in enumerate(margs)~1/if:seqlist[i]/if:x.ndim > 1/continue trail  1L
+delete_masked_points#for:i, x in enumerate(margs)~1/if:seqlist[i]/if:isinstance(x, np.ma.MaskedArray)/call:masks.append/arg:~np.ma.getmaskarray(x) trail  1L
+delete_masked_points#for:i, x in enumerate(margs)~1/if:seqlist[i]/try/except:Exception trail  1L
+_combine_masks                                            doc    30L
+_combine_masks#assign:margs                               trail  1L
+_combine_masks#assign:seqlist                             trail  1L
+_combine_masks#assign:masks                               trail  1L
+_combine_masks#for:i, x in enumerate(args)/if:is_scalar_or_string(x) or len(x) != nrecs/call:margs.append/arg:x trail  1L
+_combine_masks#for:i, x in enumerate(args)/if:is_scalar_or_string(x) or len(x) != nrecs/else/try/except:(np.VisibleDeprecationWarning, ValueError)/assign:x lead   2L
+_combine_masks#for:i, x in enumerate(args)/if:is_scalar_or_string(x) or len(x) != nrecs/else/call:margs.append/arg:x trail  1L
+boxplot_stats                                             doc    76L
+boxplot_stats._bootstrap_median#assign:M                  lead   1L
+boxplot_stats._compute_conf_interval#if:bootstrap is not None/assign:CI lead   2L
+boxplot_stats#assign:bxpstats                             lead   1L
+boxplot_stats#assign:X                                    lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:stats lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:whis lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/call:bxpstats.append lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/if:len(x) == 0 lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:x lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:stats['mean'] lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:q1, med, q3 lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:stats['iqr'] lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:stats['cilo'], stats['cihi'] lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/if:np.iterable(whis) and not isinstance(whis, str) lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:wiskhi lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:wisklo lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:stats['fliers'] lead   1L
+boxplot_stats#for:ii, (x, label) in enumerate(zip(X, labels))/assign:stats['q1'], stats['med'], stats['q3'] lead   1L
+ls_mapper                                                 lead   1L
+ls_mapper_r                                               lead   1L
+contiguous_regions                                        doc    4L
+contiguous_regions#assign:idx,~1                          lead   1L
+contiguous_regions#assign:idx~3                           lead   1L
+contiguous_regions#if:mask[0]                             lead   1L
+is_math_text                                              doc    6L
+_to_unmasked_float_array                                  doc    4L
+_check_1d                                                 doc    1L
+_check_1d#assign:x                                        lead   1L
+_check_1d#if:not hasattr(x, 'shape') or not hasattr(x, 'ndim') or len(x.shape) < 1 lead   3L
+_reshape_2D                                               doc    10L
+_reshape_2D#assign:X                                      lead   1L
+_reshape_2D#if:isinstance(X, np.ndarray)                  lead   1L
+_reshape_2D#if:isinstance(X, np.ndarray)/if:len(X) == 0/elif:X.ndim == 1 and np.ndim(X[0]) == 0/return lead   1L
+_reshape_2D#if:isinstance(X, np.ndarray)/if:len(X) == 0/elif:X.ndim in [1, 2]/return lead   1L
+_reshape_2D#if:len(X) == 0                                lead   1L
+_reshape_2D#for:xi in X/if:not isinstance(xi, str)        lead   2L
+_reshape_2D#if:is_1d/return                               lead   1L
+_reshape_2D#if:is_1d/else/return                          lead   1L
+violin_stats                                              doc    50L
+violin_stats#assign:vpstats                               lead   1L
+violin_stats#assign:X                                     lead   1L
+violin_stats#if:quantiles is not None and len(quantiles) != 0 lead   1L
+violin_stats#if:quantiles is not None and len(quantiles) != 0/else lead   1L
+violin_stats#if:len(X) != len(quantiles)                  lead   1L
+violin_stats#for:(x, q) in zip(X, quantiles)              lead   1L
+violin_stats#for:(x, q) in zip(X, quantiles)/assign:stats lead   1L
+violin_stats#for:(x, q) in zip(X, quantiles)/assign:min_val lead   1L
+violin_stats#for:(x, q) in zip(X, quantiles)/assign:coords lead   1L
+violin_stats#for:(x, q) in zip(X, quantiles)/assign:stats['mean'] lead   1L
+violin_stats#for:(x, q) in zip(X, quantiles)/call:vpstats.append lead   1L
+pts_to_prestep#assign:steps[0, 0::2]                      lead   2L
+pts_to_midstep#assign:steps[0, :1]                        trail  1L
+index_of                                                  doc    20L
+index_of#try~2/except:(np.VisibleDeprecationWarning, ValueError)/pass lead   1L
+safe_first_element                                        doc    6L
+safe_first_element#if:isinstance(obj, collections.abc.Iterator)/try lead   5L
+sanitize_sequence                                         doc    3L
+normalize_kwargs                                          doc    26L
+normalize_kwargs#if:alias_mapping is None                 lead   1L
+normalize_kwargs#assign:ret                               trail  1L
+_lock_path                                                doc    14L
+_topmost_artist                                           doc    7L
+_str_equal                                                doc    7L
+_str_lower_equal                                          doc    7L
+_array_perimeter#assign:forward                           lead   2L
+_array_perimeter#assign:forward                           trail  1L
+_array_perimeter#assign:backward                          trail  1L
+_array_patch_perimeters                                   doc    20L
+_array_patch_perimeters#assign:top                        lead   17L
+_setattr_cm                                               doc    3L
+_setattr_cm#for:attr in kwargs/if:attr in obj.__dict__ or orig is sentinel/assign:origs[attr] lead   2L
+_setattr_cm#for:attr in kwargs/if:attr in obj.__dict__ or orig is sentinel/else/assign:cls_orig lead   2L
+_setattr_cm#for:attr in kwargs/if:attr in obj.__dict__ or orig is sentinel/else/if:isinstance(cls_orig, property) lead   2L
+_setattr_cm#for:attr in kwargs/if:attr in obj.__dict__ or orig is sentinel/else/if:isinstance(cls_orig, property)/else lead   8L
+_premultiplied_argb32_to_unmultiplied_rgba8888            lead   2L
+_premultiplied_argb32_to_unmultiplied_rgba8888            doc    3L
+_premultiplied_argb32_to_unmultiplied_rgba8888#assign:rgba lead   1L
+_premultiplied_argb32_to_unmultiplied_rgba8888#assign:mask lead   1L
+_unmultiplied_rgba8888_to_premultiplied_argb32            doc    3L
+_unmultiplied_rgba8888_to_premultiplied_argb32#if:alpha8.min() != 0xff lead   3L
+_get_nonzero_slices                                       doc    7L
+_pformat_subprocess                                       doc    1L
+_check_and_log_subprocess                                 doc    9L
+_backend_module_name                                      doc    4L
+_setup_new_guiapp                                         doc    3L
+_setup_new_guiapp#try                                     lead   3L
+_format_approx                                            doc    4L
+_g_sig_digits                                             doc    4L
+_g_sig_digits#if:delta == 0/assign:delta                  lead   2L
+_g_sig_digits#return                                      lead   6L
+_unikey_or_keysym_to_mplkey                               doc    6L
+_unikey_or_keysym_to_mplkey#if:unikey and unikey.isprintable() lead   1L
+_unikey_or_keysym_to_mplkey#if:key.startswith("kp_")      trail  1L
+_unikey_or_keysym_to_mplkey#if:key.startswith("page_")    trail  1L
+_unikey_or_keysym_to_mplkey#if:key.endswith(("_l", "_r")) trail  1L
+_unikey_or_keysym_to_mplkey#assign:key~2/key:prior        trail  1L
+_unikey_or_keysym_to_mplkey#assign:key~2/key:next         trail  1L
+_make_class_factory                                       doc    16L
+_make_class_factory.class_factory#if:issubclass(axes_class, mixin_class) lead   1L
+_make_class_factory.class_factory#assign:base_class       lead   2L
+_make_class_factory.class_factory.subcls.__module__       lead   1L
+_picklable_class_constructor                              doc    1L
+_unpack_to_numpy                                          doc    1L
+_unpack_to_numpy#if:isinstance(x, np.ndarray)/return      lead   1L
+_unpack_to_numpy#if:hasattr(x, 'to_numpy')/return         lead   1L
+_unpack_to_numpy#if:hasattr(x, 'values')/if:isinstance(xtmp, np.ndarray) lead   2L

@@ -1,24 +1,10 @@
-"""
-===========
-Pcolor Demo
-===========
-
-Generating images with `~.axes.Axes.pcolor`.
-
-Pcolor allows you to generate 2D image-style plots. Below we will show how
-to do so in Matplotlib.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LogNorm
 
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
-###############################################################################
-# A simple pcolor demo
-# --------------------
 
 Z = np.random.rand(6, 10)
 
@@ -33,24 +19,11 @@ ax1.set_title('thick edges')
 fig.tight_layout()
 plt.show()
 
-###############################################################################
-# Comparing pcolor with similar functions
-# ---------------------------------------
-#
-# Demonstrates similarities between `~.axes.Axes.pcolor`,
-# `~.axes.Axes.pcolormesh`, `~.axes.Axes.imshow` and
-# `~.axes.Axes.pcolorfast` for drawing quadrilateral grids.
-# Note that we call ``imshow`` with ``aspect="auto"`` so that it doesn't force
-# the data pixels to be square (the default is ``aspect="equal"``).
 
-# make these smaller to increase the resolution
 dx, dy = 0.15, 0.05
 
-# generate 2 2d grids for the x & y bounds
 y, x = np.mgrid[-3:3+dy:dy, -3:3+dx:dx]
 z = (1 - x/2 + x**5 + y**3) * np.exp(-x**2 - y**2)
-# x and y are bounds, so z should be the value *inside* those bounds.
-# Therefore, remove the last value from the z array.
 z = z[:-1, :-1]
 z_min, z_max = -abs(z).max(), abs(z).max()
 
@@ -82,18 +55,10 @@ fig.tight_layout()
 plt.show()
 
 
-###############################################################################
-# Pcolor with a log scale
-# -----------------------
-#
-# The following shows pcolor plots with a log scale.
 
 N = 100
 X, Y = np.meshgrid(np.linspace(-3, 3, N), np.linspace(-2, 2, N))
 
-# A low hump with a spike coming out.
-# Needs to have z/colour axis on a log scale so we see both hump and spike.
-# linear scale only shows the spike.
 Z1 = np.exp(-X**2 - Y**2)
 Z2 = np.exp(-(X * 10)**2 - (Y * 10)**2)
 Z = Z1 + 50 * Z2
@@ -109,16 +74,3 @@ fig.colorbar(c, ax=ax1)
 
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.pcolor` / `matplotlib.pyplot.pcolor`
-#    - `matplotlib.axes.Axes.pcolormesh` / `matplotlib.pyplot.pcolormesh`
-#    - `matplotlib.axes.Axes.pcolorfast`
-#    - `matplotlib.axes.Axes.imshow` / `matplotlib.pyplot.imshow`
-#    - `matplotlib.figure.Figure.colorbar` / `matplotlib.pyplot.colorbar`
-#    - `matplotlib.colors.LogNorm`

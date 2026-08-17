@@ -1,0 +1,24 @@
+sideword/1  lib/matplotlib/units.py  23 records  ~1340 tok
+<module>                                                  doc    41L
+_is_natively_supported                                    doc    4L
+_is_natively_supported#if:np.iterable(x)                  lead   1L
+_is_natively_supported#if:np.iterable(x)/for:thisx in x   lead   1L
+AxisInfo                                                  doc    6L
+AxisInfo.__init__                                         doc    18L
+ConversionInterface                                       doc    4L
+ConversionInterface.axisinfo                              doc    1L
+ConversionInterface.default_units                         doc    1L
+ConversionInterface.convert                               doc    6L
+ConversionInterface.is_numlike                            doc    6L
+DecimalConverter                                          doc    1L
+DecimalConverter.convert                                  doc    10L
+DecimalConverter.convert#if:isinstance(value, Decimal)/elif:isinstance(value, ma.MaskedArray) lead   1L
+DecimalConverter.convert                                  post   1L
+Registry                                                  doc    1L
+Registry.get_converter                                    doc    1L
+Registry.get_converter#assign:x                           lead   1L
+Registry.get_converter#if:isinstance(x, np.ndarray)/assign:x lead   3L
+Registry.get_converter#if:isinstance(x, np.ndarray)/if:not x.size lead   1L
+Registry.get_converter#for:cls in type(x).__mro__         trail  1L
+Registry.get_converter#try                                trail  1L
+Registry.get_converter#try/else/if:type(first) is not type(x) lead   2L

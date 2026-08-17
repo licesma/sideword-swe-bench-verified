@@ -1,0 +1,8 @@
+sideword/1  examples/axes_grid1/demo_axes_grid2.py  7 records  ~130 tok
+<module>                                                  doc    7L
+Z                                                         lead   1L
+grid                                                      lead   1L
+grid#arg:fig                                              trail  1L
+<module>#for:i, (ax, z) in enumerate(zip(grid, ZS))/if:i in [1, 2] lead   1L
+grid2                                                     lead   1L
+<module>#call:ax.cax.colorbar                             lead   1L

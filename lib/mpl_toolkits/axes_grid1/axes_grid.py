@@ -21,7 +21,7 @@ class CbarAxesBase:
     def __init__(self, *args, orientation, **kwargs):
         self.orientation = orientation
         self._default_label_on = True
-        self._locator = None  # deprecated.
+        self._locator = None
         super().__init__(*args, **kwargs)
 
     def colorbar(self, mappable, *, ticks=None, **kwargs):
@@ -52,15 +52,6 @@ _cbaraxes_class_factory = cbook._make_class_factory(CbarAxesBase, "Cbar{}")
 
 
 class Grid:
-    """
-    A grid of Axes.
-
-    In Matplotlib, the axes location (and size) is specified in normalized
-    figure coordinates. This may not be ideal for images that needs to be
-    displayed with a given aspect ratio; for example, it is difficult to
-    display multiple images of a same size with some fixed padding between
-    them.  AxesGrid can be used in such case.
-    """
 
     _defaultAxesClass = Axes
 
@@ -78,45 +69,6 @@ class Grid:
                  axes_class=None,
                  aspect=False,
                  ):
-        """
-        Parameters
-        ----------
-        fig : `.Figure`
-            The parent figure.
-        rect : (float, float, float, float) or int
-            The axes position, as a ``(left, bottom, width, height)`` tuple or
-            as a three-digit subplot position code (e.g., "121").
-        nrows_ncols : (int, int)
-            Number of rows and columns in the grid.
-        ngrids : int or None, default: None
-            If not None, only the first *ngrids* axes in the grid are created.
-        direction : {"row", "column"}, default: "row"
-            Whether axes are created in row-major ("row by row") or
-            column-major order ("column by column").  This also affects the
-            order in which axes are accessed using indexing (``grid[index]``).
-        axes_pad : float or (float, float), default: 0.02
-            Padding or (horizontal padding, vertical padding) between axes, in
-            inches.
-        share_all : bool, default: False
-            Whether all axes share their x- and y-axis.  Overrides *share_x*
-            and *share_y*.
-        share_x : bool, default: True
-            Whether all axes of a column share their x-axis.
-        share_y : bool, default: True
-            Whether all axes of a row share their y-axis.
-        label_mode : {"L", "1", "all"}, default: "L"
-            Determines which axes will get tick labels:
-
-            - "L": All axes on the left column get vertical tick labels;
-              all axes on the bottom row get horizontal tick labels.
-            - "1": Only the bottom left axes is labelled.
-            - "all": all axes are labelled.
-
-        axes_class : subclass of `matplotlib.axes.Axes`, default: None
-        aspect : bool, default: False
-            Whether the axes aspect ratio follows the aspect ratio of the data
-            limits.
-        """
         self._nrows, self._ncols = nrows_ncols
 
         if ngrids is None:
@@ -211,7 +163,6 @@ class Grid:
 
         return col, row
 
-    # Good to propagate __len__ if we have __getitem__
     def __len__(self):
         return len(self.axes_all)
 
@@ -219,74 +170,36 @@ class Grid:
         return self.axes_all[i]
 
     def get_geometry(self):
-        """
-        Return the number of rows and columns of the grid as (nrows, ncols).
-        """
         return self._nrows, self._ncols
 
     def set_axes_pad(self, axes_pad):
-        """
-        Set the padding between the axes.
-
-        Parameters
-        ----------
-        axes_pad : (float, float)
-            The padding (horizontal pad, vertical pad) in inches.
-        """
         self._horiz_pad_size.fixed_size = axes_pad[0]
         self._vert_pad_size.fixed_size = axes_pad[1]
 
     def get_axes_pad(self):
-        """
-        Return the axes padding.
-
-        Returns
-        -------
-        hpad, vpad
-            Padding (horizontal pad, vertical pad) in inches.
-        """
         return (self._horiz_pad_size.fixed_size,
                 self._vert_pad_size.fixed_size)
 
     def set_aspect(self, aspect):
-        """Set the aspect of the SubplotDivider."""
         self._divider.set_aspect(aspect)
 
     def get_aspect(self):
-        """Return the aspect of the SubplotDivider."""
         return self._divider.get_aspect()
 
     def set_label_mode(self, mode):
-        """
-        Define which axes have tick labels.
-
-        Parameters
-        ----------
-        mode : {"L", "1", "all"}
-            The label mode:
-
-            - "L": All axes on the left column get vertical tick labels;
-              all axes on the bottom row get horizontal tick labels.
-            - "1": Only the bottom left axes is labelled.
-            - "all": all axes are labelled.
-        """
         if mode == "all":
             for ax in self.axes_all:
                 _tick_only(ax, False, False)
         elif mode == "L":
-            # left-most axes
             for ax in self.axes_column[0][:-1]:
                 _tick_only(ax, bottom_on=True, left_on=False)
-            # lower-left axes
             ax = self.axes_column[0][-1]
             _tick_only(ax, bottom_on=False, left_on=False)
 
             for col in self.axes_column[1:]:
-                # axes with no labels
                 for ax in col[:-1]:
                     _tick_only(ax, bottom_on=True, left_on=True)
 
-                # bottom
                 ax = col[-1]
                 _tick_only(ax, bottom_on=False, left_on=True)
 
@@ -312,7 +225,6 @@ class Grid:
 
 
 class ImageGrid(Grid):
-    # docstring inherited
 
     def __init__(self, fig,
                  rect,
@@ -331,58 +243,10 @@ class ImageGrid(Grid):
                  cbar_set_cax=True,
                  axes_class=None,
                  ):
-        """
-        Parameters
-        ----------
-        fig : `.Figure`
-            The parent figure.
-        rect : (float, float, float, float) or int
-            The axes position, as a ``(left, bottom, width, height)`` tuple or
-            as a three-digit subplot position code (e.g., "121").
-        nrows_ncols : (int, int)
-            Number of rows and columns in the grid.
-        ngrids : int or None, default: None
-            If not None, only the first *ngrids* axes in the grid are created.
-        direction : {"row", "column"}, default: "row"
-            Whether axes are created in row-major ("row by row") or
-            column-major order ("column by column").  This also affects the
-            order in which axes are accessed using indexing (``grid[index]``).
-        axes_pad : float or (float, float), default: 0.02in
-            Padding or (horizontal padding, vertical padding) between axes, in
-            inches.
-        share_all : bool, default: False
-            Whether all axes share their x- and y-axis.
-        aspect : bool, default: True
-            Whether the axes aspect ratio follows the aspect ratio of the data
-            limits.
-        label_mode : {"L", "1", "all"}, default: "L"
-            Determines which axes will get tick labels:
-
-            - "L": All axes on the left column get vertical tick labels;
-              all axes on the bottom row get horizontal tick labels.
-            - "1": Only the bottom left axes is labelled.
-            - "all": all axes are labelled.
-
-        cbar_mode : {"each", "single", "edge", None}, default: None
-            Whether to create a colorbar for "each" axes, a "single" colorbar
-            for the entire grid, colorbars only for axes on the "edge"
-            determined by *cbar_location*, or no colorbars.  The colorbars are
-            stored in the :attr:`cbar_axes` attribute.
-        cbar_location : {"left", "right", "bottom", "top"}, default: "right"
-        cbar_pad : float, default: None
-            Padding between the image axes and the colorbar axes.
-        cbar_size : size specification (see `.Size.from_any`), default: "5%"
-            Colorbar size.
-        cbar_set_cax : bool, default: True
-            If True, each axes in the grid has a *cax* attribute that is bound
-            to associated *cbar_axes*.
-        axes_class : subclass of `matplotlib.axes.Axes`, default: None
-        """
         self._colorbar_mode = cbar_mode
         self._colorbar_location = cbar_location
         self._colorbar_pad = cbar_pad
         self._colorbar_size = cbar_size
-        # The colorbar axes are created in _init_locators().
 
         super().__init__(
             fig, rect, nrows_ncols, ngrids,
@@ -409,10 +273,8 @@ class ImageGrid(Grid):
                     ax.cax = cax
 
     def _init_locators(self):
-        # Slightly abusing this method to inject colorbar creation into init.
 
         if self._colorbar_pad is None:
-            # horizontal or vertical arrangement?
             if self._colorbar_location in ("left", "right"):
                 self._colorbar_pad = self._horiz_pad_size.fixed_size
             else:

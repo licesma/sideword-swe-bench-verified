@@ -1,0 +1,22 @@
+sideword/1  examples/color/custom_cmap.py  21 records  ~1400 tok
+<module>                                    doc     70L
+x                                           lead    1L
+colors                                      lead    2L
+colors#item:(1, 0, 0)/item:1                trail   1L
+n_bins#item:3                               trail   1L
+cmap                                        lead    1L
+im                                          lead    1L
+cdict1                                      lead    2L
+cdict4                                      lead    2L
+cdict4#key:alpha/item:(0.5, 0.3, 0.3)       lead    1L
+cdict4#key:alpha/item:(1.0, 1.0, 1.0)       lead    1L
+blue_red1                                   lead    4L
+<module>#call:mpl.colormaps.register~1      lead    5L
+<module>#assign:fig, axs~2                  lead    2L
+im1                                         lead    1L
+<module>#assign:plt.rcParams['image.cmap']  lead    3L
+<module>#call:axs[1, 1].plot                lead~1  6L
+<module>#call:axs[1, 1].plot                lead~2  1L
+<module>#call:im4.set_cmap                  lead    2L
+<module>#call:axs[1, 1].set_title/item:1~1  post    0L
+<module>                                    post    15L

@@ -1,0 +1,27 @@
+sideword/1  lib/matplotlib/category.py  26 records  ~1170 tok
+<module>                                                  doc   11L
+StrCategoryConverter.convert                              doc   19L
+StrCategoryConverter.convert#assign:values                lead  1L
+StrCategoryConverter.convert#with:_api.suppress_matplotlib_deprecation_warning() lead  1L
+StrCategoryConverter.convert#call:unit.update             lead  1L
+StrCategoryConverter.axisinfo                             doc   18L
+StrCategoryConverter.axisinfo#assign:majloc               lead  2L
+StrCategoryConverter.default_units                        doc   14L
+StrCategoryConverter.default_units#if:axis.units is None  lead  1L
+StrCategoryLocator                                        doc   1L
+StrCategoryLocator.__init__                               doc   6L
+StrCategoryLocator.__call__#return                        lead  1L
+StrCategoryLocator.tick_values#return                     lead  1L
+StrCategoryFormatter                                      doc   1L
+StrCategoryFormatter.__init__                             doc   6L
+StrCategoryFormatter.__call__#return                      lead  1L
+StrCategoryFormatter.format_ticks#assign:r_mapping        lead  1L
+StrCategoryFormatter._text                                doc   1L
+UnitData.__init__                                         doc   8L
+UnitData._str_is_convertible                              doc   3L
+UnitData._str_is_convertible#try/except:ValueError/try/except:(ValueError, TypeError)/return lead  1L
+UnitData.update                                           doc   12L
+UnitData.update#assign:convertible                        lead  1L
+UnitData.update#for:val in OrderedDict.fromkeys(data)/call:_api.check_isinstance lead  1L
+UnitData.update#for:val in OrderedDict.fromkeys(data)/if:convertible/assign:convertible lead  1L
+<module>#assign:units.registry[str]                       lead  1L

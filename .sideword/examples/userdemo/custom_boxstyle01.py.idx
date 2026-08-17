@@ -1,0 +1,18 @@
+sideword/1  examples/userdemo/custom_boxstyle01.py  17 records  ~720 tok
+<module>                                        doc    8L
+custom_box_style                                lead   11L
+custom_box_style                                doc    13L
+custom_box_style#assign:mypad                   lead   1L
+custom_box_style#assign:width                   lead   1L
+custom_box_style#assign:x0, y0                  lead   1L
+custom_box_style#return                         lead   1L
+MyStyle                                         lead   9L
+MyStyle                                         doc    1L
+MyStyle.__init__                                doc    8L
+MyStyle.__call__                                doc    13L
+MyStyle.__call__#assign:pad                     lead   1L
+MyStyle.__call__#assign:width                   lead   1L
+MyStyle.__call__#assign:x0, y0                  lead   1L
+MyStyle.__call__#return                         lead   1L
+<module>#assign:BoxStyle._style_list["angled"]  trail  1L
+<module>#del:BoxStyle._style_list["angled"]     trail  1L

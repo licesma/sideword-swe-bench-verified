@@ -29,8 +29,6 @@ class FigureCanvasQTCairo(FigureCanvasQT, FigureCanvasCairo):
         qimage = QtGui.QImage(
             ptr, width, height,
             _enum("QtGui.QImage.Format").Format_ARGB32_Premultiplied)
-        # Adjust the buf reference count to work around a memory leak bug in
-        # QImage under PySide.
         if QT_API in ('PySide', 'PySide2'):
             if QtCore.__version_info__ < (5, 12):
                 ctypes.c_long.from_address(id(buf)).value = 1

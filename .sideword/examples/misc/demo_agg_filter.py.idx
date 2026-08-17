@@ -1,0 +1,25 @@
+sideword/1  examples/misc/demo_agg_filter.py  24 records  ~540 tok
+<module>                                                  doc    11L
+smooth1d#assign:s                                         lead   1L
+GaussianFilter                                            doc    1L
+GrowFilter                                                doc    1L
+FilteredArtistList                                        doc    1L
+filtered_text#param:ax                                    post   1L
+filtered_text#assign:delta                                lead   1L
+filtered_text#call:ax.imshow                              lead   1L
+filtered_text#assign:cl                                   lead   1L
+filtered_text#assign:cl/arg:CS                            trail  1L
+filtered_text#import:matplotlib.patheffects               lead   1L
+filtered_text#for:t in cl/call:t.set_path_effects         lead   1L
+filtered_text#assign:white_glows                          lead   1L
+drop_shadow_line#param:ax                                 post   1L
+drop_shadow_line#assign:l1,                               lead   1L
+drop_shadow_line#for:l in [l1, l2]/assign:xx              lead   1L
+drop_shadow_line#for:l in [l1, l2]/assign:transform       lead   1L
+drop_shadow_line#for:l in [l1, l2]/call:shadow.set_zorder lead   2L
+drop_shadow_line#for:l in [l1, l2]/call:shadow.set_rasterized/arg:True trail  1L
+drop_shadow_patches#assign:N                              lead   1L
+drop_shadow_patches#assign:ind/arg:N                      trail  1L
+drop_shadow_patches#assign:width                          trail  1L
+drop_shadow_patches#assign:gauss                          lead   1L
+light_filter_pie#for:p in pies[0]/call:p.set_rasterized/arg:True trail  1L

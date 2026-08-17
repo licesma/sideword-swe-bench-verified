@@ -1,0 +1,4 @@
+sideword/1  examples/event_handling/coords_demo.py  3 records  ~170 tok
+<module>                             doc    16L
+on_move#if:event.inaxes/assign:x, y  lead   1L
+on_move#if:event.inaxes/assign:ax    trail  1L

@@ -1,0 +1,16 @@
+sideword/1  examples/lines_bars_and_markers/fill_between_alpha.py  15 records  ~870 tok
+<module>                         doc     13L
+r                                lead    1L
+<module>#assign:fig, (ax1, ax2)  lead    1L
+<module>#call:np.random.seed~1   lead~1  14L
+<module>#call:np.random.seed~1   lead~2  1L
+S1                               lead    1L
+X1                               lead    1L
+mu1                              lead    2L
+<module>#assign:fig, ax~1        lead    1L
+<module>#call:np.random.seed~2   lead~1  11L
+<module>#call:np.random.seed~2   lead~2  1L
+S                                lead    1L
+lower_bound                      lead    1L
+<module>#call:ax.fill_between~4  lead    2L
+<module>#call:plt.show           lead    5L

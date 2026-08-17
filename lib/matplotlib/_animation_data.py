@@ -1,4 +1,3 @@
-# JavaScript template for HTMLWriter
 JS_INCLUDE = """
 <link rel="stylesheet"
 href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
@@ -159,7 +158,6 @@ href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.cs
 """
 
 
-# Style definitions for the HTML template
 STYLE_INCLUDE = """
 <style>
 .animation {
@@ -189,7 +187,6 @@ input[type=range].anim-slider {
 """
 
 
-# HTML template for HTMLWriter
 DISPLAY_TEMPLATE = """
 <div class="animation">
   <img id="_anim_img{id}">

@@ -1,0 +1,10 @@
+sideword/1  examples/pie_and_polar_charts/pie_demo2.py  9 records  ~260 tok
+<module>                                     doc   10L
+labels                                       lead  1L
+<module>#assign:fig, axs                     lead  1L
+<module>#call:axs[0, 0].pie                  lead  1L
+<module>#call:axs[0, 1].pie                  lead  1L
+<module>#assign:patches, texts, autotexts~1  lead  1L
+<module>#call:plt.setp~1                     lead  1L
+<module>#assign:patches, texts, autotexts~2  lead  1L
+<module>                                     post  8L

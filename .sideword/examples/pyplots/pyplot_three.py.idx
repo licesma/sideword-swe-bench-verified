@@ -1,0 +1,5 @@
+sideword/1  examples/pyplots/pyplot_three.py  4 records  ~140 tok
+<module>                doc   7L
+t                       lead  1L
+<module>#call:plt.plot  lead  1L
+<module>                post  8L

@@ -5,24 +5,9 @@ from pathlib import Path
 
 
 def download_or_cache(url, version):
-    """
-    Get bytes from the given url or local cache.
-
-    Parameters
-    ----------
-    url : str
-        The url to download.
-    sha : str
-        The sha256 of the file.
-
-    Returns
-    -------
-    BytesIO
-        The file loaded into memory.
-    """
     cache_dir = _get_xdg_cache_dir()
 
-    if cache_dir is not None:  # Try to read from cache.
+    if cache_dir is not None:
         try:
             data = (cache_dir / version).read_bytes()
         except IOError:
@@ -35,7 +20,7 @@ def download_or_cache(url, version):
     ) as req:
         data = req.read()
 
-    if cache_dir is not None:  # Try to cache the downloaded file.
+    if cache_dir is not None:
         try:
             cache_dir.mkdir(parents=True, exist_ok=True)
             with open(cache_dir / version, "xb") as fout:
@@ -47,16 +32,10 @@ def download_or_cache(url, version):
 
 
 def _get_xdg_cache_dir():
-    """
-    Return the XDG cache directory.
-
-    See
-    https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html
-    """
     cache_dir = os.environ.get("XDG_CACHE_HOME")
     if not cache_dir:
         cache_dir = os.path.expanduser("~/.cache")
-        if cache_dir.startswith("~/"):  # Expansion failed.
+        if cache_dir.startswith("~/"):
             return None
     return Path(cache_dir, "matplotlib")
 

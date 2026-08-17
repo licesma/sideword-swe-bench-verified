@@ -1,0 +1,46 @@
+sideword/1  tools/subset.py  45 records  ~1300 tok
+<module>                                                  lead   21L
+<module>#import:getopt                                    lead   4L
+subset_font_raw#if:'--namelist' in opts/assign:nam_fn     lead   4L
+subset_font_raw#if:'--new' in opts/call:font.selection.select lead   1L
+subset_font_raw#if:'--roundtrip' in opts/assign:font2     lead   3L
+subset_font                                               post   2L
+getsubset#assign:quotes/item:0x2013                       trail  1L
+getsubset#assign:quotes/item:0x2014                       trail  1L
+getsubset#assign:quotes/item:0x2018                       trail  1L
+getsubset#assign:quotes/item:0x2019                       trail  1L
+getsubset#assign:quotes/item:0x201A                       trail  1L
+getsubset#assign:quotes/item:0x201C                       trail  1L
+getsubset#assign:quotes/item:0x201D                       trail  1L
+getsubset#assign:quotes/item:0x201E                       trail  1L
+getsubset#assign:quotes/item:0x2022                       trail  1L
+getsubset#assign:quotes/item:0x2039                       trail  1L
+getsubset#assign:quotes/item:0x203A                       trail  1L
+getsubset#assign:latin/item:*range(0x20, 0x7f)/arg:0x20   trail  1L
+getsubset#assign:latin/item:*range(0xa0, 0x100)/arg:0xa0  trail  1L
+getsubset#assign:latin/item:0x20ac                        trail  1L
+getsubset#assign:latin/item:0x0152                        trail  1L
+getsubset#assign:latin/item:0x0153                        trail  1L
+getsubset#assign:latin/item:0x003b                        trail  1L
+getsubset#assign:latin/item:0x00b7                        trail  1L
+getsubset#assign:latin/item:0x0131                        trail  1L
+getsubset#assign:latin/item:0x02c6                        trail  1L
+getsubset#assign:latin/item:0x02da                        trail  1L
+getsubset#assign:latin/item:0x02dc                        trail  1L
+getsubset#assign:latin/item:0x2074                        trail  1L
+getsubset#assign:latin/item:0x2215                        trail  1L
+getsubset#assign:latin/item:0x2044                        trail  1L
+getsubset#assign:latin/item:0xe0ff                        trail  1L
+getsubset#assign:latin/item:0xeffd                        trail  1L
+getsubset#assign:latin/item:0xf000                        trail  1L
+getsubset#assign:latin                                    lead   1L
+getsubset#if:'latin-ext' in subsets/assign:result         lead   2L
+getsubset#if:'vietnamese' in subsets/assign:result        lead   2L
+getsubset#if:'greek' in subsets/assign:result             lead   2L
+getsubset#if:'cyrillic' in subsets/assign:result          lead   1L
+getsubset#if:'cyrillic-ext' in subsets/assign:result/item:0x2116 lead   2L
+getsubset#if:'arabic' in subsets/assign:result            lead   1L
+getsubset#if:'arabic' in subsets/assign:result/item:0x063b lead   2L
+getsubset#if:'dejavu-ext' in subsets/assign:font          lead   1L
+Sfnt                                                      lead   1L
+extract_vert_to_script                                    lead   4L

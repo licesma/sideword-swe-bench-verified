@@ -1,0 +1,8 @@
+sideword/1  examples/statistics/boxplot_vs_violin.py  7 records  ~360 tok
+<module>                         doc   21L
+<module>#call:np.random.seed     lead  1L
+all_data                         lead  1L
+<module>#call:axs[0].violinplot  lead  1L
+<module>#call:axs[1].boxplot     lead  1L
+<module>#for:ax in axs           lead  1L
+<module>                         post  9L

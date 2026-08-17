@@ -1,0 +1,13 @@
+sideword/1  examples/pyplots/boxplot_demo_pyplot.py  12 records  ~420 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+spread                        lead  1L
+<module>#assign:fig1, ax1     lead  1L
+<module>#assign:fig2, ax2     lead  1L
+green_diamond                 lead  1L
+<module>#assign:fig4, ax4     lead  1L
+red_square                    lead  1L
+<module>#assign:fig6, ax6     lead  1L
+<module>#assign:spread~2      lead  2L
+<module>#assign:data~2        lead  5L
+<module>                      post  8L

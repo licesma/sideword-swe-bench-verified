@@ -1,0 +1,15 @@
+sideword/1  examples/animation/double_pendulum.py  14 records  ~280 tok
+<module>     doc    10L
+G            trail  1L
+L1           trail  1L
+L2           trail  1L
+L            trail  1L
+M1           trail  1L
+M2           trail  1L
+t_stop       trail  1L
+history_len  trail  1L
+dt           lead   1L
+th1          lead   2L
+state        lead   1L
+y            lead   1L
+x1           lead   3L

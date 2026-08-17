@@ -1,27 +1,11 @@
-"""
-==========
-Linestyles
-==========
-
-Simple linestyles can be defined using the strings "solid", "dotted", "dashed"
-or "dashdot". More refined control can be achieved by providing a dash tuple
-``(offset, (on_off_seq))``. For example, ``(0, (3, 10, 1, 15))`` means
-(3pt line, 10pt space, 1pt line, 15pt space) with no offset. See also
-`.Line2D.set_linestyle`.
-
-*Note*: The dash style can also be configured via `.Line2D.set_dashes`
-as shown in :doc:`/gallery/lines_bars_and_markers/line_demo_dash_control`
-and passing a list of dash sequences using the keyword *dashes* to the
-cycler in :doc:`property_cycle </tutorials/intermediate/color_cycle>`.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
 linestyle_str = [
-     ('solid', 'solid'),      # Same as (0, ()) or '-'
-     ('dotted', 'dotted'),    # Same as (0, (1, 1)) or ':'
-     ('dashed', 'dashed'),    # Same as '--'
-     ('dashdot', 'dashdot')]  # Same as '-.'
+     ('solid', 'solid'),
+     ('dotted', 'dotted'),
+     ('dashed', 'dashed'),
+     ('dashdot', 'dashdot')]
 
 linestyle_tuple = [
      ('loosely dotted',        (0, (1, 10))),
@@ -56,8 +40,6 @@ def plot_linestyles(ax, linestyles, title):
     ax.tick_params(left=False, bottom=False, labelbottom=False)
     ax.spines[:].set_visible(False)
 
-    # For each line style, add a text annotation with a small offset from
-    # the reference point (0 in Axes coords, y tick value in Data coords).
     for i, (name, linestyle) in enumerate(linestyles):
         ax.annotate(repr(linestyle),
                     xy=(0.0, i), xycoords=ax.get_yaxis_transform(),

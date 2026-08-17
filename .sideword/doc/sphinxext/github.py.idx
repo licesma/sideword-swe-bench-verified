@@ -1,0 +1,8 @@
+sideword/1  doc/sphinxext/github.py  7 records  ~660 tok
+<module>        doc   16L
+<module>        lead  3L
+make_link_node  doc   9L
+ghissue_role    doc   15L
+ghuser_role     doc   15L
+ghcommit_role   doc   15L
+setup           doc   5L

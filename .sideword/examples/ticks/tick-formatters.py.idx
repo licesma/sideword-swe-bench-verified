@@ -1,0 +1,18 @@
+sideword/1  examples/ticks/tick-formatters.py  17 records  ~780 tok
+<module>                                        doc   10L
+setup                                           doc   1L
+setup#call:ax.yaxis.set_major_locator           lead  1L
+setup#call:ax.xaxis.set_major_locator           lead  1L
+<module>#assign:fig0, axs0                      lead  8L
+<module>#call:setup~1                           lead  3L
+<module>#call:setup~2                           lead  3L
+<module>#assign:fig1, axs1                      lead  2L
+<module>#call:setup~3                           lead  1L
+<module>#call:setup~4                           lead  1L
+major_formatter#decorator:ticker.FuncFormatter  lead  1L
+<module>#call:setup~6                           lead  1L
+positions                                       lead  2L
+<module>#call:setup~7                           lead  1L
+<module>#call:setup~8                           lead  1L
+<module>#call:setup~9                           lead  1L
+<module>                                        post  24L

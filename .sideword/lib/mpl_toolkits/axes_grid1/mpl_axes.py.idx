@@ -1,0 +1,3 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/mpl_axes.py  2 records  ~70 tok
+Axes.AxisDict.__getitem__#if:isinstance(k, tuple)/assign:r/arg:[super(Axes.AxisDict, self).__getitem__(k1) for k1 in k] lead  1L
+Axes.clear#call:super().clear                             lead  1L

@@ -1,0 +1,6 @@
+sideword/1  examples/lines_bars_and_markers/curve_error_band.py  5 records  ~400 tok
+<module>                   doc   9L
+draw_error_band            lead  13L
+draw_error_band#assign:dx  lead  3L
+draw_error_band#assign:xp  lead  1L
+<module>                   post  9L

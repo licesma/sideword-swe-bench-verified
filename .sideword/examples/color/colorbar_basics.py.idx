@@ -1,0 +1,10 @@
+sideword/1  examples/color/colorbar_basics.py  9 records  ~340 tok
+<module>                      doc   9L
+N                             lead  1L
+Zpos                          lead  1L
+pos                           lead  2L
+<module>#call:fig.colorbar~1  lead  3L
+neg                           lead  2L
+pos_neg_clipped               lead  1L
+cbar                          lead  2L
+<module>                      post  11L

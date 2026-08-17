@@ -1,0 +1,239 @@
+sideword/1  lib/mpl_toolkits/mplot3d/axes3d.py  238 records  ~16590 tok
+<module>                                                  doc     11L
+Axes3D                                                    doc     3L
+Axes3D.__init__                                           doc     58L
+Axes3D.zz_dataLim                                         lead    1L
+Axes3D.__init__#call:self.view_init                       lead    2L
+Axes3D.__init__#call:super().set_axis_off                 lead    1L
+Axes3D.__init__#call:self.set_axis_on                     lead    1L
+Axes3D.fmt_zdata                                          lead    1L
+Axes3D.__init__#assign:pseudo_bbox                        lead    1L
+Axes3D.__init__#call:self.spines[:].set_visible           lead    2L
+Axes3D.convert_zunits                                     doc     4L
+Axes3D.set_top_view#assign:xdwl                           lead    2L
+Axes3D.set_top_view#assign:self.viewLim.intervalx         lead    1L
+Axes3D._init_axis                                         doc     1L
+Axes3D.get_zaxis                                          doc     1L
+Axes3D.set_aspect                                         doc     52L
+Axes3D.set_box_aspect                                     doc     24L
+Axes3D.set_box_aspect#assign:aspect                       lead    1L
+Axes3D.apply_aspect#assign:trans                          lead    3L
+Axes3D.apply_aspect#assign:fig_aspect                     lead    1L
+Axes3D.draw#call:self.patch.draw                          lead    1L
+Axes3D.draw#assign:locator                                lead    5L
+Axes3D.draw#assign:self.M                                 lead    1L
+Axes3D.draw#if:self.computed_zorder/assign:zorder_offset  lead    2L
+Axes3D.draw#if:self._axis3don/for:axis in self._axis_map.values()~1 lead    1L
+Axes3D.draw#if:self._axis3don/for:axis in self._axis_map.values()~2 lead    1L
+Axes3D.draw#call:super().draw                             lead    1L
+Axes3D.set_zmargin                                        doc     15L
+Axes3D.margins                                            doc     7L
+Axes3D.autoscale                                          doc     7L
+Axes3D.auto_scale_xyz#if:np.shape(X) == np.shape(Y)       lead    2L
+Axes3D.auto_scale_xyz#call:self.autoscale_view            lead    1L
+Axes3D.autoscale_view                                     doc     6L
+Axes3D.autoscale_view#if:tight is None                    lead    2L
+Axes3D.autoscale_view#if:tight is None/if:not _tight/for:artist in self._children lead    1L
+Axes3D.get_w_lims                                         doc     1L
+Axes3D.set_zlim#decorator:_api.make_keyword_only          lead    1L
+Axes3D.set_zlim                                           doc     5L
+Axes3D.get_xlim#return                                    lead    1L
+Axes3D.get_ylim#return                                    lead    1L
+Axes3D.get_zlim                                           doc     1L
+Axes3D.set_xscale                                         lead    2L
+Axes3D.clabel                                             doc     1L
+Axes3D.view_init                                          doc     32L
+Axes3D._dist                                              trail   1L
+Axes3D.set_proj_type                                      doc     13L
+Axes3D._roll_to_vertical                                  doc     1L
+Axes3D.get_proj                                           doc     1L
+Axes3D.get_proj#assign:box_aspect                         lead    1L
+Axes3D.get_proj#assign:R                                  lead    1L
+Axes3D.get_proj#assign:elev_rad                           lead    3L
+Axes3D.get_proj#assign:p0                                 lead    5L
+Axes3D.get_proj#assign:ps                                 lead    2L
+Axes3D.get_proj#assign:eye                                lead    2L
+Axes3D.eye                                                lead    1L
+Axes3D.get_proj#assign:V                                  lead    3L
+Axes3D.get_proj#if:self._focal_length == np.inf           lead    1L
+Axes3D.get_proj#if:self._focal_length == np.inf/assign:viewM lead    1L
+Axes3D.get_proj#if:self._focal_length == np.inf/else/assign:eye_focal lead    2L
+Axes3D.get_proj#assign:M0                                 lead    1L
+Axes3D.mouse_init                                         doc     10L
+Axes3D._rotate_btn                                        lead    3L
+Axes3D.disable_mouse_rotation                             doc     1L
+Axes3D.can_zoom                                           doc     5L
+Axes3D.can_pan                                            doc     5L
+Axes3D.clear#call:super().clear                           lead    1L
+Axes3D._get_view#return                                   lead    1L
+Axes3D._set_view#assign:xlim, ylim, zlim, elev, azim, roll lead    1L
+Axes3D.format_zdata                                       doc     5L
+Axes3D.format_coord                                       doc     5L
+Axes3D.format_coord#if:self.button_pressed in self._rotate_btn/assign:norm_elev lead    1L
+Axes3D.format_coord#assign:p0, p1                         lead    1L
+Axes3D.format_coord#assign:x0, y0, z0                     lead    1L
+Axes3D._on_move                                           doc     6L
+Axes3D._on_move#if:x is None                              lead    1L
+Axes3D._on_move#if:self.button_pressed in self._rotate_btn lead    1L
+Axes3D._on_move#if:self.button_pressed in self._rotate_btn/if:dx == 0 and dy == 0 lead    2L
+Axes3D._on_move#if:self.button_pressed in self._rotate_btn/elif:self.button_pressed == 2/if:dx == 0 and dy == 0 lead    2L
+Axes3D._on_move#if:self.button_pressed in self._rotate_btn/elif:self.button_pressed == 2/assign:dxx lead    1L
+Axes3D._on_move#if:self.button_pressed in self._rotate_btn/elif:self.button_pressed == 2/call:self.set_xlim3d lead    1L
+Axes3D._on_move#if:self.button_pressed in self._rotate_btn/elif:self.button_pressed in self._zoom_btn lead    1L
+Axes3D._on_move#if:self.button_pressed in self._rotate_btn/elif:self.button_pressed in self._zoom_btn/assign:minx, maxx, miny, maxy, minz, maxz lead    2L
+Axes3D.set_zlabel                                         doc     3L
+Axes3D.get_zlabel                                         doc     3L
+Axes3D.get_frame_on                                       lead    1L
+Axes3D.get_frame_on                                       doc     1L
+Axes3D.set_frame_on                                       doc     7L
+Axes3D.grid                                               doc     9L
+Axes3D.grid#if:len(kwargs)                                lead    1L
+Axes3D.tick_params                                        doc     16L
+Axes3D.invert_zaxis                                       lead    1L
+Axes3D.invert_zaxis                                       doc     3L
+Axes3D.zaxis_inverted                                     doc     3L
+Axes3D.get_zbound                                         doc     3L
+Axes3D.set_zbound                                         doc     6L
+Axes3D.text                                               doc     5L
+Axes3D.plot                                               doc     17L
+Axes3D.plot#if:args and not isinstance(args[0], str)      lead    3L
+Axes3D.plot#assign:zs                                     lead    1L
+Axes3D.plot_surface                                       doc     67L
+Axes3D.plot_surface#if:rcParams['_internal.classic_mode']/assign:compute_strides lead    3L
+Axes3D.plot_surface#if:rcParams['_internal.classic_mode']/else/assign:compute_strides lead    2L
+Axes3D.plot_surface#assign:colset                         trail   1L
+Axes3D.plot_surface#if:(rows - 1) % rstride == 0 and (cols - 1) % cstride == 0 and fcolors is None/else/assign:row_inds lead    1L
+Axes3D.plot_surface#if:(rows - 1) % rstride == 0 and (cols - 1) % cstride == 0 and fcolors is None/else/for:rs, rs_next in zip(row_inds[:-1], row_inds[1:])/for:cs, cs_next in zip(col_inds[:-1], col_inds[1:])/assign:ps~1 lead    1L
+Axes3D.plot_surface#if:(rows - 1) % rstride == 0 and (cols - 1) % cstride == 0 and fcolors is None/else/for:rs, rs_next in zip(row_inds[:-1], row_inds[1:])/for:cs, cs_next in zip(col_inds[:-1], col_inds[1:])/assign:ps~2 lead    1L
+Axes3D.plot_surface#if:not isinstance(polys, np.ndarray) or np.isnan(polys).any() lead    3L
+Axes3D.plot_surface#if:not isinstance(polys, np.ndarray) or np.isnan(polys).any()/for:p, col in itertools.zip_longest(polys, colset) lead    3L
+Axes3D.plot_surface#if:not isinstance(polys, np.ndarray) or np.isnan(polys).any()/assign:polys lead    1L
+Axes3D.plot_surface#assign:polyc                          lead    2L
+Axes3D.plot_surface#if:fcolors is not None/elif:cmap/if:isinstance(polys, np.ndarray) lead    1L
+Axes3D._generate_normals                                  doc     24L
+Axes3D._generate_normals#if:isinstance(polygons, np.ndarray)/assign:n lead    2L
+Axes3D._generate_normals#if:isinstance(polygons, np.ndarray)/else/assign:v1 lead    1L
+Axes3D._shade_colors                                      doc     4L
+Axes3D._shade_colors#if:lightsource is None/assign:lightsource lead    1L
+Axes3D._shade_colors#if:mask.any()/assign:in_norm         lead    1L
+Axes3D._shade_colors#if:mask.any()/assign:alpha           lead    3L
+Axes3D.plot_wireframe                                     doc     36L
+Axes3D.plot_wireframe#assign:X, Y, Z                      lead    1L
+Axes3D.plot_wireframe#if:rcParams['_internal.classic_mode']/if:has_count lead    3L
+Axes3D.plot_wireframe#if:rcParams['_internal.classic_mode']/else/if:not has_stride lead    2L
+Axes3D.plot_wireframe#assign:tX, tY, tZ                   lead    3L
+Axes3D.plot_wireframe#if:rstride/if:rows > 0 and rii[-1] != (rows - 1) lead    1L
+Axes3D.plot_wireframe#if:cstride/if:cols > 0 and cii[-1] != (cols - 1) lead    1L
+Axes3D.plot_wireframe#if:Z.size == 0                      lead    2L
+Axes3D.plot_trisurf                                       doc     50L
+Axes3D.plot_trisurf#if:color is None                      lead    1L
+Axes3D.plot_trisurf#try/except:KeyError/assign:z, *args   lead    1L
+Axes3D.plot_trisurf#if:cmap/assign:avg_z                  lead    1L
+Axes3D._3d_extend_contour                                 doc     3L
+Axes3D._3d_extend_contour#for:z, linec in zip(levels, colls)/assign:polyverts~2 lead    1L
+Axes3D._add_contourf_set                                  doc     6L
+Axes3D._add_contourf_set#if:cset._extend_min              lead    1L
+Axes3D.contour                                            doc     26L
+Axes3D.tricontour                                         doc     29L
+Axes3D.tricontour#if:'Z' in kwargs/else/assign:Z, *args   lead    1L
+Axes3D._auto_scale_contourf#assign:dim_vals               lead    2L
+Axes3D._auto_scale_contourf#assign:limits                 lead    2L
+Axes3D.contourf                                           doc     21L
+Axes3D.tricontourf                                        doc     26L
+Axes3D.tricontourf#if:'Z' in kwargs/else/assign:Z, *args  lead    1L
+Axes3D.add_collection3d                                   doc     12L
+Axes3D.add_collection3d#assign:zsortval                   trail   1L
+Axes3D.add_collection3d#if:type(col) is mcoll.PolyCollection lead    3L
+Axes3D.scatter                                            doc     44L
+Axes3D.scatter#assign:s/arg:s                             trail   1L
+Axes3D.scatter#if:np.may_share_memory(zs_orig, zs)        lead    1L
+Axes3D.scatter#if:np.may_share_memory(zs_orig, zs)        trail   1L
+Axes3D.bar                                                doc     23L
+Axes3D.bar#if:len(verts) > 0/assign:xs, ys                lead    3L
+Axes3D.bar3d                                              doc     59L
+Axes3D.bar3d#assign:cuboid                                lead    3L
+Axes3D.bar3d#assign:cuboid/arg:[ ( (0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0), ), ( (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), ), ( (0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), ), ( (0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0), ), ( (0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), ), ( (1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1), ), ]/item:( (0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0), ) lead    1L
+Axes3D.bar3d#assign:cuboid/arg:[ ( (0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0), ), ( (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), ), ( (0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), ), ( (0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0), ), ( (0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), ), ( (1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1), ), ]/item:( (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), ) lead    1L
+Axes3D.bar3d#assign:cuboid/arg:[ ( (0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0), ), ( (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), ), ( (0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), ), ( (0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0), ), ( (0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), ), ( (1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1), ), ]/item:( (0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), ) lead    1L
+Axes3D.bar3d#assign:cuboid/arg:[ ( (0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0), ), ( (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), ), ( (0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), ), ( (0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0), ), ( (0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), ), ( (1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1), ), ]/item:( (0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0), ) lead    1L
+Axes3D.bar3d#assign:cuboid/arg:[ ( (0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0), ), ( (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), ), ( (0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), ), ( (0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0), ), ( (0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), ), ( (1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1), ), ]/item:( (0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), ) lead    1L
+Axes3D.bar3d#assign:cuboid/arg:[ ( (0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0), ), ( (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), ), ( (0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), ), ( (0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0), ), ( (0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), ), ( (1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1), ), ]/item:( (1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1), ) lead    1L
+Axes3D.bar3d#assign:polys~1                               lead    1L
+Axes3D.bar3d#for:i, p, dp in [(0, x, dx), (1, y, dy), (2, z, dz)] lead    1L
+Axes3D.bar3d#assign:polys~2                               lead    1L
+Axes3D.bar3d#if:len(color) == len(x)/for:c in color       lead    1L
+Axes3D.bar3d#if:len(color) == len(x)/else/assign:facecolors lead    1L
+Axes3D.set_title#assign:ret                               lead    1L
+Axes3D.quiver                                             doc     41L
+Axes3D.quiver.calc_arrows#assign:x                        lead    1L
+Axes3D.quiver.calc_arrows#assign:ra                       lead    1L
+Axes3D.quiver.calc_arrows#assign:Rpos                     lead    1L
+Axes3D.quiver.calc_arrows#assign:Rneg                     lead    1L
+Axes3D.quiver.calc_arrows#assign:Rpos_vecs                lead    1L
+Axes3D.quiver.calc_arrows#assign:head_dirs                lead    1L
+Axes3D.quiver#assign:argi                                 lead    1L
+Axes3D.quiver#assign:input_args~1                         lead    1L
+Axes3D.quiver#assign:masks~1                              lead    1L
+Axes3D.quiver#assign:bcast                                lead    1L
+Axes3D.quiver#if:masks/assign:mask                        lead    1L
+Axes3D.quiver#if:masks/assign:input_args                  lead    1L
+Axes3D.quiver#if:any(len(v) == 0 for v in input_args)/assign:linec lead    1L
+Axes3D.quiver#assign:norm                                 lead    1L
+Axes3D.quiver#assign:mask                                 lead    1L
+Axes3D.quiver#if:len(XYZ) > 0/assign:shafts               lead    1L
+Axes3D.quiver#if:len(XYZ) > 0/assign:head_dirs            lead    1L
+Axes3D.quiver#if:len(XYZ) > 0/assign:heads~1              lead    1L
+Axes3D.quiver#if:len(XYZ) > 0/assign:heads~2              lead    1L
+Axes3D.quiver#if:len(XYZ) > 0/assign:heads~3              lead    1L
+Axes3D.voxels                                             doc     67L
+Axes3D.voxels#if:len(args) >= 3                           lead    2L
+Axes3D.voxels.voxels~1                                    lead    1L
+Axes3D.voxels#if:filled.ndim != 3                         lead    1L
+Axes3D.voxels#assign:coord_shape                          lead    1L
+Axes3D.voxels._broadcast_color_arg#if:np.ndim(color) in (0, 1)/return lead    1L
+Axes3D.voxels._broadcast_color_arg#if:np.ndim(color) in (0, 1)/elif:np.ndim(color) in (3, 4)/if:np.shape(color)[:3] != filled.shape lead    1L
+Axes3D.voxels#if:facecolors is None                       lead    1L
+Axes3D.voxels#assign:edgecolors                           lead    1L
+Axes3D.voxels#call:self.auto_scale_xyz                    lead    1L
+Axes3D.voxels#assign:square                               lead    1L
+Axes3D.voxels.permutation_matrices                        doc     1L
+Axes3D.voxels#for:permute in permutation_matrices(3)      lead    2L
+Axes3D.voxels#for:permute in permutation_matrices(3)/assign:pc, qc, rc lead    1L
+Axes3D.voxels#for:permute in permutation_matrices(3)/for:p in pinds lead    1L
+Axes3D.voxels#for:permute in permutation_matrices(3)/for:p in pinds/for:q in qinds/assign:p0 lead~1  3L
+Axes3D.voxels#for:permute in permutation_matrices(3)/for:p in pinds/for:q in qinds/assign:p0 lead~2  1L
+Axes3D.voxels#for:permute in permutation_matrices(3)/for:p in pinds/for:q in qinds/for:r1, r2 in zip(rinds[:-1], rinds[1:]) lead    1L
+Axes3D.voxels#for:permute in permutation_matrices(3)/for:p in pinds/for:q in qinds/assign:pk lead    1L
+Axes3D.voxels#assign:polygons                             lead    2L
+Axes3D.voxels#for:coord, faces_inds in voxel_faces.items()/if:xyz is None lead    1L
+Axes3D.voxels#for:coord, faces_inds in voxel_faces.items()/assign:facecolor lead    1L
+Axes3D.errorbar                                           doc     101L
+Axes3D.errorbar#assign:kwargs~2                           lead    1L
+Axes3D.errorbar#assign:x                                  lead    2L
+Axes3D.errorbar#assign:(data_line, base_style),           lead    4L
+Axes3D.errorbar#if:barsabove                              lead    1L
+Axes3D.errorbar#if:fmt.lower() != 'none'                  lead    1L
+Axes3D.errorbar#if:fmt.lower() != 'none'/else/call:base_style.pop lead    1L
+Axes3D.errorbar#for:key in ['marker', 'markersize', 'markerfacecolor', 'markeredgewidth', 'markeredgecolor', 'markevery', 'linestyle', 'fillstyle', 'drawstyle', 'dash_capstyle', 'dash_joinstyle', 'solid_capstyle', 'solid_joinstyle'] lead    2L
+Axes3D.errorbar#assign:eb_lines_style                     lead    1L
+Axes3D.errorbar#assign:eb_cap_style                       lead    1L
+Axes3D.errorbar._apply_mask#return                        lead    2L
+Axes3D.errorbar._extract_errs#if:len(err.shape) == 2      lead    1L
+Axes3D.errorbar#assign:errlines, caplines, limmarks       lead    1L
+Axes3D.errorbar#assign:coorderrs~1                        lead    1L
+Axes3D.errorbar#assign:capmarker                          lead    2L
+Axes3D.errorbar#assign:quiversize~1                       lead    5L
+Axes3D.errorbar#with:cbook._setattr_cm(self, elev=0, azim=0, roll=0) lead    3L
+Axes3D.errorbar#assign:quiversize~5                       lead    2L
+Axes3D.errorbar#assign:quiversize~6                       lead    3L
+Axes3D.errorbar#for:zdir, data, err, lolims, uplims in zip( ['x', 'y', 'z'], [x, y, z], [xerr, yerr, zerr], [xlolims, ylolims, zlolims], [xuplims, yuplims, zuplims]) lead    1L
+Axes3D.errorbar#for:zdir, data, err, lolims, uplims in zip( ['x', 'y', 'z'], [x, y, z], [xerr, yerr, zerr], [xlolims, ylolims, zlolims], [xuplims, yuplims, zuplims])/assign:lolims lead    1L
+Axes3D.errorbar#for:zdir, data, err, lolims, uplims in zip( ['x', 'y', 'z'], [x, y, z], [xerr, yerr, zerr], [xlolims, ylolims, zlolims], [xuplims, yuplims, zuplims])/assign:coorderr lead    3L
+Axes3D.errorbar#for:zdir, data, err, lolims, uplims in zip( ['x', 'y', 'z'], [x, y, z], [xerr, yerr, zerr], [xlolims, ylolims, zlolims], [xuplims, yuplims, zuplims])/assign:nolims lead    1L
+Axes3D.errorbar#for:zdir, data, err, lolims, uplims in zip( ['x', 'y', 'z'], [x, y, z], [xerr, yerr, zerr], [xlolims, ylolims, zlolims], [xuplims, yuplims, zuplims])/if:nolims.any() and capsize > 0/assign:cap_lo lead    2L
+Axes3D.errorbar#assign:errorbar_container                 lead    1L
+Axes3D.stem                                               doc     62L
+Axes3D.stem#if:orientation == 'x'                         lead    2L
+Axes3D.stem#assign:linestyle, linemarker, linecolor       lead    1L
+Axes3D.stem#assign:baseline,                              lead    1L
+get_test_data                                             doc     1L

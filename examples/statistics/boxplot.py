@@ -1,31 +1,12 @@
-"""
-=================================
-Artist customization in box plots
-=================================
-
-This example demonstrates how to use the various keyword arguments to fully
-customize box plots. The first figure demonstrates how to remove and add
-individual components (note that the mean is the only value not shown by
-default). The second figure demonstrates how the styles of the artists can be
-customized. It also demonstrates how to set the limit of the whiskers to
-specific percentiles (lower right axes)
-
-A good general reference on boxplots and their history can be found here:
-https://vita.had.co.nz/papers/boxplots.pdf
-
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-# fake data
 np.random.seed(19680801)
 data = np.random.lognormal(size=(37, 4), mean=1.5, sigma=1.75)
 labels = list('ABCD')
-fs = 10  # fontsize
+fs = 10
 
-###############################################################################
-# Demonstrate how to toggle the display of different elements:
 
 fig, axs = plt.subplots(nrows=2, ncols=3, figsize=(6, 6), sharey=True)
 axs[0, 0].boxplot(data, labels=labels)
@@ -55,8 +36,6 @@ fig.subplots_adjust(hspace=0.4)
 plt.show()
 
 
-###############################################################################
-# Demonstrate how to customize the display different elements:
 
 boxprops = dict(linestyle='--', linewidth=3, color='darkgoldenrod')
 flierprops = dict(marker='o', markerfacecolor='green', markersize=12,
@@ -95,11 +74,3 @@ fig.suptitle("I never said they'd be pretty")
 fig.subplots_adjust(hspace=0.4)
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.boxplot` / `matplotlib.pyplot.boxplot`

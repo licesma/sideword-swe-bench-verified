@@ -1,0 +1,6 @@
+sideword/1  examples/subplots_axes_and_figures/fahrenheit_celsius_scales.py  5 records  ~170 tok
+<module>                               doc   9L
+fahrenheit2celsius                     doc   3L
+make_plot.convert_ax_c_to_celsius      lead  1L
+make_plot.convert_ax_c_to_celsius      doc   3L
+make_plot#call:ax_f.callbacks.connect  lead  1L

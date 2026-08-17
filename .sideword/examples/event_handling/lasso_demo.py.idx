@@ -1,0 +1,3 @@
+sideword/1  examples/event_handling/lasso_demo.py  2 records  ~200 tok
+<module>                                           doc   20L
+LassoManager.on_press#call:self.canvas.widgetlock  lead  1L

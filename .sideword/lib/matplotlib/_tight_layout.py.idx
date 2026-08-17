@@ -1,0 +1,17 @@
+sideword/1  lib/matplotlib/_tight_layout.py  16 records  ~1570 tok
+<module>                                                  doc    10L
+_auto_adjust_subplotpars                                  doc    25L
+_auto_adjust_subplotpars#for:subplots, ax_bbox, (rowspan, colspan) in zip( subplot_list, ax_bbox_list, span_pairs)/assign:hspaces[rowspan, colspan.start] trail  1L
+_auto_adjust_subplotpars#for:subplots, ax_bbox, (rowspan, colspan) in zip( subplot_list, ax_bbox_list, span_pairs)/assign:hspaces[rowspan, colspan.stop] trail  1L
+_auto_adjust_subplotpars#for:subplots, ax_bbox, (rowspan, colspan) in zip( subplot_list, ax_bbox_list, span_pairs)/assign:vspaces[rowspan.start, colspan] trail  1L
+_auto_adjust_subplotpars#for:subplots, ax_bbox, (rowspan, colspan) in zip( subplot_list, ax_bbox_list, span_pairs)/assign:vspaces[rowspan.stop, colspan] trail  1L
+_auto_adjust_subplotpars#if:not margin_left               lead   2L
+_auto_adjust_subplotpars#if:cols > 1/assign:h_axes        lead   1L
+auto_adjust_subplotpars                                   doc    26L
+get_subplotspec_list                                      doc    9L
+get_tight_layout_figure                                   doc    27L
+get_tight_layout_figure#assign:ss_to_subplots             lead   2L
+get_tight_layout_figure#call:ss_to_subplots.pop/arg:None~1 trail  1L
+get_tight_layout_figure#for:ss in ss_to_subplots/assign:rows, cols lead   6L
+get_tight_layout_figure#if:rect is not None and kwargs is not None lead   1L
+get_tight_layout_figure#if:rect is not None and kwargs is not None/assign:left, bottom, right, top lead   7L

@@ -1,17 +1,3 @@
-r"""
-==========================
-Multiple Yaxis With Spines
-==========================
-
-Create multiple y axes with a shared x axis. This is done by creating
-a `~.axes.Axes.twinx` axes, turning all spines but the right one invisible
-and offset its position using `~.spines.Spine.set_position`.
-
-Note that this approach uses `matplotlib.axes.Axes` and their
-`~matplotlib.spines.Spine`\s. An alternative approach for parasite
-axes is shown in the :doc:`/gallery/axisartist/demo_parasite_axes` and
-:doc:`/gallery/axisartist/demo_parasite_axes2` examples.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -22,8 +8,6 @@ fig.subplots_adjust(right=0.75)
 twin1 = ax.twinx()
 twin2 = ax.twinx()
 
-# Offset the right spine of twin2.  The ticks and label have already been
-# placed on the right by twinx above.
 twin2.spines.right.set_position(("axes", 1.2))
 
 p1, = ax.plot([0, 1, 2], [0, 1, 2], "b-", label="Density")

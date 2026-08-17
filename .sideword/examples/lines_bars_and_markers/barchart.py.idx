@@ -1,0 +1,6 @@
+sideword/1  examples/lines_bars_and_markers/barchart.py  5 records  ~200 tok
+<module>                      doc    8L
+x#arg:len(labels)/arg:labels  trail  1L
+width                         trail  1L
+<module>#call:ax.set_ylabel   lead   1L
+<module>                      post   9L

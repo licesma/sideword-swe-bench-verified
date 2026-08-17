@@ -1,0 +1,5 @@
+sideword/1  examples/animation/dynamic_image.py  4 records  ~170 tok
+<module>                                                  doc    6L
+ims                                                       lead   3L
+<module>#for:i in range(60)/if:i == 0/call:ax.imshow/arg:f(x, y)/arg:x trail  1L
+<module>#call:plt.show                                    lead   9L

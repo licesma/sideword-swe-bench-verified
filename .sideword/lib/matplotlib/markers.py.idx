@@ -1,0 +1,30 @@
+sideword/1  lib/matplotlib/markers.py  29 records  ~3180 tok
+<module>                                                  doc    134L
+<module>#assign:(TICKLEFT, TICKRIGHT, TICKUP, TICKDOWN, CARETLEFT, CARETRIGHT, CARETUP, CARETDOWN, CARETLEFTBASE, CARETRIGHTBASE, CARETUPBASE, CARETDOWNBASE) lead   1L
+MarkerStyle                                               doc    15L
+MarkerStyle.filled_markers                                lead   2L
+MarkerStyle._unset                                        trail  1L
+MarkerStyle.__init__                                      doc    23L
+MarkerStyle.__init__#if:marker is self._unset             lead   1L
+MarkerStyle#assign:__init__.__signature__                 lead   1L
+MarkerStyle._filled                                       lead   3L
+MarkerStyle._set_fillstyle                                doc    9L
+MarkerStyle._set_marker                                   doc    12L
+MarkerStyle.get_path                                      doc    6L
+MarkerStyle.get_transform                                 doc    4L
+MarkerStyle.get_alt_path                                  doc    6L
+MarkerStyle.get_alt_transform                             doc    4L
+MarkerStyle.get_user_transform                            doc    1L
+MarkerStyle.transformed                                   doc    8L
+MarkerStyle.rotated                                       doc    13L
+MarkerStyle.scaled                                        doc    13L
+MarkerStyle._set_custom_marker#assign:rescale/arg:np.abs(path.vertices)/arg:path.vertices trail  1L
+MarkerStyle._set_mathtext_path                            doc    5L
+MarkerStyle._set_mathtext_path#assign:text                lead   2L
+MarkerStyle._set_pixel#assign:self._transform             lead   9L
+MarkerStyle._triangle_path_u                              lead   1L
+MarkerStyle._set_square#if:not self._half_fill()/else/assign:self._path lead   1L
+MarkerStyle._set_hexagon1#if:not self._half_fill()/else/assign:x lead   1L
+MarkerStyle._set_hexagon2#if:not self._half_fill()/else/assign:x, y lead   1L
+MarkerStyle._set_plus_filled#if:not self._half_fill()/else/assign:self._path lead   1L
+MarkerStyle._set_x_filled#if:not self._half_fill()/else/assign:self._path lead   1L

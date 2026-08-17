@@ -1,0 +1,4 @@
+sideword/1  examples/statistics/hexbin_demo.py  3 records  ~150 tok
+<module>                      doc   8L
+<module>#call:np.random.seed  lead  1L
+<module>                      post  8L

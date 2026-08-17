@@ -1,0 +1,11 @@
+sideword/1  examples/user_interfaces/svg_tooltip_sgskip.py  10 records  ~360 tok
+<module>                     doc     23L
+rect1                        lead    1L
+<module>#call:ax.set_xlim    lead    1L
+<module>#assign:tree, xmlid  lead~1  1L
+<module>#assign:tree, xmlid  lead~2  1L
+index                        lead    1L
+tooltip                      lead    1L
+mypatch                      lead    1L
+script                       lead    1L
+<module>#call:tree.insert    lead    1L

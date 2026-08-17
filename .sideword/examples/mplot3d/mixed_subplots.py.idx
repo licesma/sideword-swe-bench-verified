@@ -1,0 +1,5 @@
+sideword/1  examples/mplot3d/mixed_subplots.py  4 records  ~85 tok
+<module>              doc   7L
+fig                   lead  1L
+ax                    lead  1L
+<module>#assign:ax~2  lead  1L

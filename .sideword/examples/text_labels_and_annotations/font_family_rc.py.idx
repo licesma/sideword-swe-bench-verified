@@ -1,0 +1,6 @@
+sideword/1  examples/text_labels_and_annotations/font_family_rc.py  5 records  ~420 tok
+<module>                                       doc   32L
+print_text                                     lead  2L
+<module>#assign:plt.rcParams["font.family"]~2  lead  2L
+<module>#assign:plt.rcParams["font.family"]~3  lead  2L
+<module>#assign:plt.rcParams["font.family"]~4  lead  2L

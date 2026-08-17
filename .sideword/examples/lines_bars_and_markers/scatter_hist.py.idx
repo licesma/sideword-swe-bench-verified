@@ -1,0 +1,19 @@
+sideword/1  examples/lines_bars_and_markers/scatter_hist.py  18 records  ~890 tok
+<module>                                doc     26L
+<module>#call:np.random.seed            lead    1L
+x                                       lead    1L
+scatter_hist#call:ax_histx.tick_params  lead    1L
+scatter_hist#call:ax.scatter            lead    1L
+scatter_hist#assign:binwidth            lead    1L
+fig                                     lead~1  7L
+fig                                     lead~2  1L
+gs                                      lead    3L
+ax                                      lead    1L
+<module>#call:scatter_hist~1            lead    1L
+<module>#assign:fig~2                   lead~1  9L
+<module>#assign:fig~2                   lead~2  1L
+<module>#assign:ax~2                    lead    2L
+<module>#call:ax.set                    lead    1L
+<module>#assign:ax_histx~2              lead    5L
+<module>#call:scatter_hist~2            lead    1L
+<module>                                post    12L

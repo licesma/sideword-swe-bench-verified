@@ -1,0 +1,16 @@
+sideword/1  lib/matplotlib/backends/_backend_pdf_ps.py  15 records  ~460 tok
+<module>                                                  doc    3L
+get_glyphs_subset                                         doc    13L
+get_glyphs_subset#assign:options.drop_tables              lead   1L
+get_glyphs_subset#if:fontfile.endswith(".ttc")            lead   1L
+CharacterTracker                                          doc    6L
+CharacterTracker.track                                    doc    1L
+CharacterTracker.track_glyph                              doc    1L
+RendererPDFPSBase.__init__                                lead   3L
+RendererPDFPSBase.flipy#return                            lead   1L
+RendererPDFPSBase.flipy#return                            trail  1L
+RendererPDFPSBase.option_scale_image#return               lead   1L
+RendererPDFPSBase.option_scale_image#return               trail  1L
+RendererPDFPSBase.option_image_nocomposite#return         lead   2L
+RendererPDFPSBase.get_canvas_width_height#return          lead   1L
+RendererPDFPSBase.get_text_width_height_descent#if:ismath == "TeX" lead   1L

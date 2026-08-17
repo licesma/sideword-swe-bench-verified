@@ -1,0 +1,127 @@
+sideword/1  lib/matplotlib/font_manager.py  126 records  ~7120 tok
+<module>                                                  doc     14L
+<module>#import:base64                                    lead    9L
+_weight_regexes#item:("thin", 100)                        lead    2L
+_weight_regexes#item:("light", 300)/item:"light"          trail   1L
+_weight_regexes#item:("bold", 700)/item:"bold"            trail   1L
+_weight_regexes#item:("black", 900)/item:"black"          trail   1L
+<module>#try                                              lead    1L
+<module>#try/except:Exception                             trail   1L
+<module>#try/except:Exception/assign:_HOME/arg:os.devnull trail   1L
+X11FontDirectories#item:"/usr/X11R6/lib/X11/fonts/TTF/"   lead    1L
+X11FontDirectories#item:"/usr/share/fonts/"               lead    1L
+X11FontDirectories#item:"/usr/local/share/fonts/"         lead    1L
+X11FontDirectories#item:"/usr/lib/openoffice/share/fonts/truetype/" lead    1L
+X11FontDirectories#item:str((Path(os.environ.get('XDG_DATA_HOME') or _HOME / ".local/share")) / "fonts") lead    1L
+OSXFontDirectories#item:"/opt/local/share/fonts"          lead    1L
+OSXFontDirectories#item:str(_HOME / "Library/Fonts")      lead    1L
+get_fontext_synonyms                                      doc     4L
+list_fonts                                                doc     4L
+list_fonts#if:sys.platform == 'win32' and directory == win32FontDirectory()/else/return lead    1L
+win32FontDirectory                                        doc     8L
+_win32RegistryFonts                                       doc     19L
+_win32RegistryFonts#for:reg_path in MSFontDirectories/try/with:winreg.OpenKey(reg_domain, reg_path)/for:j in range(winreg.QueryInfoKey(local)[1])/assign:key, value, tp lead    2L
+_win32RegistryFonts#for:reg_path in MSFontDirectories/try/with:winreg.OpenKey(reg_domain, reg_path)/for:j in range(winreg.QueryInfoKey(local)[1])/try/assign:path lead    2L
+_win32RegistryFonts#for:reg_path in MSFontDirectories/try/with:winreg.OpenKey(reg_domain, reg_path)/for:j in range(winreg.QueryInfoKey(local)[1])/try/except:RuntimeError/continue lead    1L
+win32InstalledFonts#decorator:_api.deprecated             lead    1L
+win32InstalledFonts                                       doc     6L
+win32InstalledFonts#call:items.update                     lead    1L
+win32InstalledFonts#for:userdir in MSUserFontDirectories  lead    1L
+win32InstalledFonts#return                                lead    1L
+_get_win32_installed_fonts                                doc     1L
+_get_win32_installed_fonts#for:domain, base_dirs in [ (winreg.HKEY_LOCAL_MACHINE, [win32FontDirectory()]), (winreg.HKEY_CURRENT_USER, MSUserFontDirectories), ] lead~1  1L
+_get_win32_installed_fonts#for:domain, base_dirs in [ (winreg.HKEY_LOCAL_MACHINE, [win32FontDirectory()]), (winreg.HKEY_CURRENT_USER, MSUserFontDirectories), ] lead~2  1L
+_get_win32_installed_fonts#for:domain, base_dirs in [ (winreg.HKEY_LOCAL_MACHINE, [win32FontDirectory()]), (winreg.HKEY_CURRENT_USER, MSUserFontDirectories), ] lead~3  1L
+_get_win32_installed_fonts#for:domain, base_dirs in [ (winreg.HKEY_LOCAL_MACHINE, [win32FontDirectory()]), (winreg.HKEY_CURRENT_USER, MSUserFontDirectories), ]/for:base_dir in base_dirs/for:reg_path in MSFontDirectories/try/with:winreg.OpenKey(domain, reg_path)/for:j in range(winreg.QueryInfoKey(local)[1])/assign:key, value, tp lead    2L
+_get_win32_installed_fonts#for:domain, base_dirs in [ (winreg.HKEY_LOCAL_MACHINE, [win32FontDirectory()]), (winreg.HKEY_CURRENT_USER, MSUserFontDirectories), ]/for:base_dir in base_dirs/for:reg_path in MSFontDirectories/try/with:winreg.OpenKey(domain, reg_path)/for:j in range(winreg.QueryInfoKey(local)[1])/try/assign:path lead    2L
+_get_win32_installed_fonts#for:domain, base_dirs in [ (winreg.HKEY_LOCAL_MACHINE, [win32FontDirectory()]), (winreg.HKEY_CURRENT_USER, MSUserFontDirectories), ]/for:base_dir in base_dirs/for:reg_path in MSFontDirectories/try/with:winreg.OpenKey(domain, reg_path)/for:j in range(winreg.QueryInfoKey(local)[1])/try/except:RuntimeError/continue lead    1L
+_get_fontconfig_fonts                                     doc     1L
+_get_fontconfig_fonts#try/if:b'--format' not in subprocess.check_output(['fc-list', '--help'])/call:_log.warning lead    1L
+get_fontconfig_fonts                                      doc     1L
+findSystemFonts                                           doc     7L
+_fontentry_helper_repr_png#import:matplotlib.figure/item:Figure trail   1L
+ttfFontProperty                                           doc     14L
+ttfFontProperty#assign:sfnt                               lead    1L
+ttfFontProperty#assign:mac_key/item:1                     trail   1L
+ttfFontProperty#assign:mac_key/item:0~1                   trail   1L
+ttfFontProperty#assign:mac_key/item:0~2                   trail   1L
+ttfFontProperty#assign:ms_key/item:3                      trail   1L
+ttfFontProperty#assign:ms_key/item:1                      trail   1L
+ttfFontProperty#assign:ms_key/item:0x0409                 trail   1L
+ttfFontProperty#assign:sfnt2                              lead    4L
+ttfFontProperty#if:name.lower() in ['capitals', 'small-caps'] lead~1  1L
+ttfFontProperty#if:name.lower() in ['capitals', 'small-caps'] lead~2  1L
+ttfFontProperty#assign:wws_subfamily                      lead    2L
+ttfFontProperty.get_weight                                trail   1L
+ttfFontProperty.get_weight#assign:os2                     lead    1L
+ttfFontProperty.get_weight#try                            lead    1L
+ttfFontProperty.get_weight#for:style in styles            lead    1L
+ttfFontProperty.get_weight#if:font.style_flags & ft2font.BOLD/return trail   1L
+ttfFontProperty.get_weight#return                         trail   1L
+ttfFontProperty#if:any(word in sfnt4 for word in ['narrow', 'condensed', 'cond']) lead    6L
+ttfFontProperty#if:not font.scalable                      lead    6L
+afmFontProperty                                           doc     13L
+afmFontProperty#if:font.get_angle() != 0 or 'italic' in name.lower() lead    1L
+afmFontProperty#if:name.lower() in ['capitals', 'small-caps'] lead~1  1L
+afmFontProperty#if:name.lower() in ['capitals', 'small-caps'] lead~2  1L
+afmFontProperty#if:'demi cond' in fontname                lead    6L
+afmFontProperty#assign:size                               lead~1  6L
+afmFontProperty#assign:size                               lead~2  1L
+FontProperties                                            doc     61L
+FontProperties.__init__#param:fname                       trail   1L
+FontProperties.__init__#if:isinstance(family, str) and style is None and variant is None and weight is None and stretch is None and size is None and fname is None lead    3L
+FontProperties._from_any                                  doc     10L
+FontProperties.get_family                                 doc     3L
+FontProperties.get_name                                   doc     3L
+FontProperties.get_style                                  doc     3L
+FontProperties.get_variant                                doc     3L
+FontProperties.get_weight                                 doc     6L
+FontProperties.get_stretch                                doc     5L
+FontProperties.get_size                                   doc     3L
+FontProperties.get_file                                   doc     3L
+FontProperties.get_fontconfig_pattern                     doc     7L
+FontProperties.set_family                                 doc     7L
+FontProperties.set_style                                  doc     7L
+FontProperties.set_variant                                doc     7L
+FontProperties.set_weight                                 doc     10L
+FontProperties.set_stretch                                doc     10L
+FontProperties.set_size                                   doc     10L
+FontProperties.set_file                                   doc     4L
+FontProperties.set_fontconfig_pattern                     doc     6L
+FontProperties.get_math_fontfamily                        doc     5L
+FontProperties.set_math_fontfamily                        doc     18L
+FontProperties.set_math_fontfamily#if:fontfamily is None/else/call:_api.check_in_list lead    2L
+FontProperties.copy                                       doc     1L
+FontProperties.set_name                                   lead    1L
+_JSONEncoder.default#if:isinstance(o, FontManager)/elif:isinstance(o, FontEntry)/try/assign:d["fname"] lead    2L
+json_dump                                                 doc     16L
+json_load                                                 doc     7L
+FontManager                                               doc     7L
+FontManager.__version__                                   lead    3L
+FontManager.__init__#assign:paths                         lead    1L
+FontManager.__init__#assign:timer                         lead    1L
+FontManager.addfont                                       doc     8L
+FontManager.addfont#assign:path                           lead    2L
+FontManager.defaultFont#return                            lead    2L
+FontManager.get_default_weight                            doc     3L
+FontManager.get_default_size                              doc     3L
+FontManager.set_default_weight                            doc     3L
+FontManager.score_family                                  lead    2L
+FontManager.score_family                                  doc     10L
+FontManager.score_family#for:i, family1 in enumerate(families)/if:family1 in font_family_aliases/elif:family1 == family2/return lead    2L
+FontManager.score_style                                   doc     9L
+FontManager.score_variant                                 doc     5L
+FontManager.score_stretch                                 doc     7L
+FontManager.score_weight                                  doc     10L
+FontManager.score_weight#if:cbook._str_equal(weight1, weight2) lead    1L
+FontManager.score_size                                    doc     10L
+FontManager.score_size#try~1                              lead    1L
+FontManager.findfont                                      doc     51L
+FontManager.findfont#assign:rc_params                     lead    3L
+FontManager.get_font_names                                doc     1L
+FontManager._findfont_cached#for:font in fontlist/assign:score lead    1L
+FontManager._findfont_cached#if:not os.path.isfile(result)/if:rebuild_if_missing/call:vars(self).update lead    4L
+is_opentype_cff_font                                      doc     5L
+<module>#if:hasattr(os, "register_at_fork")               lead    5L
+get_font#assign:filename                                  lead    2L
+get_font#return                                           lead    1L

@@ -1,0 +1,22 @@
+sideword/1  doc/sphinxext/gallery_order.py  21 records  ~430 tok
+<module>                                                  doc    4L
+explicit_order_folders                                    lead   2L
+MplExplicitOrder                                          doc    1L
+MplExplicitOrder.__call__                                 doc    1L
+MplExplicitOrder.__call__#if:item in self.ordered_list/else/return lead   1L
+list_all                                                  lead   4L
+list_all#item:"usage"                                     lead   2L
+list_all#item:"artists"                                   lead   1L
+list_all#item:"text_intro"                                lead   2L
+list_all#item:"colors"                                    lead   1L
+list_all#item:"color_demo"                                lead   2L
+list_all#item:"pie_demo2"                                 lead   1L
+list_all#item:"bar"                                       lead   2L
+list_all#item:"imshow"                                    lead   1L
+list_all#item:"violin"                                    lead   1L
+list_all#item:"triplot"                                   lead   1L
+MplExplicitSubOrder                                       doc    1L
+MplExplicitSubOrder.src_dir                               trail  1L
+MplExplicitSubOrder.__call__                              doc    1L
+MplExplicitSubOrder.__call__#if:item in self.ordered_list/else/return lead   1L
+sectionorder                                              lead   1L

@@ -1,0 +1,47 @@
+sideword/1  lib/matplotlib/blocking_input.py  46 records  ~1730 tok
+<module>                                                  doc    20L
+BlockingInput                                             doc    1L
+BlockingInput.on_event                                    doc    3L
+BlockingInput.on_event#call:self.add_event                lead   2L
+BlockingInput.on_event#call:self.post_event               lead   1L
+BlockingInput.on_event#if:len(self.events) >= self.n > 0  lead   1L
+BlockingInput.post_event                                  doc    1L
+BlockingInput.cleanup                                     doc    1L
+BlockingInput.add_event                                   doc    1L
+BlockingInput.pop_event                                   doc    6L
+BlockingInput.__call__                                    doc    1L
+BlockingInput.__call__#if:self.fig.canvas.manager/call:self.fig.show lead   1L
+BlockingInput.__call__#assign:self.callbacks              lead   1L
+BlockingInput.__call__#try/call:self.fig.canvas.start_event_loop lead   1L
+BlockingInput.__call__#try/finally                        trail  1L
+BlockingInput.__call__#try/finally/call:self.cleanup      lead   1L
+BlockingInput.__call__#return                             lead   1L
+BlockingMouseInput                                        doc    7L
+BlockingMouseInput.post_event                             doc    1L
+BlockingMouseInput.mouse_event                            doc    1L
+BlockingMouseInput.key_event                              doc    3L
+BlockingMouseInput.key_event#if:event.key is None/return  lead   1L
+BlockingMouseInput.mouse_event_add                        doc    7L
+BlockingMouseInput.mouse_event_add#if:event.inaxes/else   trail  1L
+BlockingMouseInput.mouse_event_stop                       doc    7L
+BlockingMouseInput.mouse_event_stop#call:BlockingInput.pop lead   1L
+BlockingMouseInput.mouse_event_stop#call:self.fig.canvas.stop_event_loop lead   3L
+BlockingMouseInput.mouse_event_pop                        doc    7L
+BlockingMouseInput.mouse_event_pop#call:BlockingInput.pop lead   1L
+BlockingMouseInput.mouse_event_pop#if:self.events         lead   1L
+BlockingMouseInput.add_click                              doc    7L
+BlockingMouseInput.add_click#if:self.show_clicks          lead   1L
+BlockingMouseInput.pop_click                              doc    7L
+BlockingMouseInput.pop                                    doc    5L
+BlockingMouseInput.cleanup                                doc    6L
+BlockingMouseInput.cleanup#if:self.show_clicks            lead   1L
+BlockingMouseInput.cleanup#call:super().cleanup           lead   1L
+BlockingMouseInput.__call__                               doc    3L
+BlockingContourLabeler                                    doc    5L
+BlockingContourLabeler.button1                            doc    7L
+BlockingContourLabeler.button1#if:event.inaxes == self.cs.ax lead   1L
+BlockingContourLabeler.button1#if:event.inaxes == self.cs.ax/else trail  1L
+BlockingContourLabeler.button3                            doc    11L
+BlockingKeyMouseInput                                     doc    3L
+BlockingKeyMouseInput.post_event                          doc    1L
+BlockingKeyMouseInput.__call__                            doc    6L

@@ -1,0 +1,56 @@
+sideword/1  lib/mpl_toolkits/mplot3d/axis3d.py  55 records  ~2410 tok
+<module>                                                  lead    3L
+move_from_center                                          doc     4L
+tick_update_position                                      doc     1L
+Axis                                                      doc     1L
+Axis._PLANES                                              lead    1L
+Axis._PLANES#item:(0, 3, 7, 4)/item:0                     trail   1L
+Axis._PLANES#item:(0, 1, 5, 4)/item:0                     trail   1L
+Axis._PLANES#item:(0, 1, 2, 3)/item:0                     trail   1L
+Axis._AXINFO                                              lead    1L
+Axis._axinfo                                              lead    2L
+Axis.__init__#if:rcParams['_internal.classic_mode']/call:self._axinfo.update/arg:{ 'label': {'va': 'center', 'ha': 'center'}, 'tick': { 'inward_factor': 0.2, 'outward_factor': 0.1, 'linewidth': { True: rcParams['lines.linewidth'], False: rcParams['lines.linewidth'], } }, 'axisline': {'linewidth': 0.75, 'color': (0, 0, 0, 1)}, 'grid': { 'color': (0.9, 0.9, 0.9, 1), 'linewidth': 1.0, 'linestyle': '-', }, }/key:tick/key:linewidth/key:True trail   1L
+Axis.__init__#if:rcParams['_internal.classic_mode']/call:self._axinfo.update/arg:{ 'label': {'va': 'center', 'ha': 'center'}, 'tick': { 'inward_factor': 0.2, 'outward_factor': 0.1, 'linewidth': { True: rcParams['lines.linewidth'], False: rcParams['lines.linewidth'], } }, 'axisline': {'linewidth': 0.75, 'color': (0, 0, 0, 1)}, 'grid': { 'color': (0.9, 0.9, 0.9, 1), 'linewidth': 1.0, 'linestyle': '-', }, }/key:tick/key:linewidth/key:False trail   1L
+Axis.__init__#if:rcParams['_internal.classic_mode']/else/call:self._axinfo.update/arg:{ 'label': {'va': 'center', 'ha': 'center'}, 'tick': { 'inward_factor': 0.2, 'outward_factor': 0.1, 'linewidth': { True: ( rcParams['xtick.major.width'] if name in 'xz' else rcParams['ytick.major.width']), False: ( rcParams['xtick.minor.width'] if name in 'xz' else rcParams['ytick.minor.width']), } }, 'axisline': { 'linewidth': rcParams['axes.linewidth'], 'color': rcParams['axes.edgecolor'], }, 'grid': { 'color': rcParams['grid.color'], 'linewidth': rcParams['grid.linewidth'], 'linestyle': rcParams['grid.linestyle'], }, }/key:tick/key:linewidth/key:True trail   1L
+Axis.__init__#if:rcParams['_internal.classic_mode']/else/call:self._axinfo.update/arg:{ 'label': {'va': 'center', 'ha': 'center'}, 'tick': { 'inward_factor': 0.2, 'outward_factor': 0.1, 'linewidth': { True: ( rcParams['xtick.major.width'] if name in 'xz' else rcParams['ytick.major.width']), False: ( rcParams['xtick.minor.width'] if name in 'xz' else rcParams['ytick.minor.width']), } }, 'axisline': { 'linewidth': rcParams['axes.linewidth'], 'color': rcParams['axes.edgecolor'], }, 'grid': { 'color': rcParams['grid.color'], 'linewidth': rcParams['grid.linewidth'], 'linestyle': rcParams['grid.linestyle'], }, }/key:tick/key:linewidth/key:False trail   1L
+Axis.__init__#if:"d_intervalx" in params                  lead    1L
+Axis.__init__#call:self._init3d                           trail   1L
+Axis.pane                                                 lead    1L
+Axis._init3d#assign:self.label._transform                 lead    1L
+Axis.init3d                                               trail   1L
+Axis.set_pane_color                                       doc     1L
+Axis.set_rotate_label                                     doc     4L
+Axis._get_coord_info#assign:centers                       lead    1L
+Axis._get_coord_info#assign:deltas                        lead    2L
+Axis._get_coord_info#assign:bounds                        lead    1L
+Axis._get_coord_info#assign:highs                         lead    1L
+Axis._get_axis_line_edge_points                           doc     1L
+Axis._get_axis_line_edge_points#assign:mb                 lead    3L
+Axis._get_tickdir                                         doc     9L
+Axis._get_tickdir#assign:tickdirs_base                    lead    1L
+Axis._get_tickdir#assign:tickdir                          lead    1L
+Axis.draw#assign:info                                     lead    1L
+Axis.draw#assign:edgep1, edgep2                           lead    1L
+Axis.draw#assign:pep~1                                    lead    2L
+Axis.draw#assign:xyz0                                     lead    1L
+Axis.draw#assign:dx, dy                                   lead    8L
+Axis.draw#assign:reltoinches                              lead    1L
+Axis.draw#if:juggled[2] == 2                              lead~1  1L
+Axis.draw#if:juggled[2] == 2                              lead~2  2L
+Axis.draw#call:self.offsetText.set_rotation_mode          lead    2L
+Axis.draw#assign:centpt                                   lead    15L
+Axis.draw#if:centpt[info['tickdir']] > pep[info['tickdir'], outerindex]/if:centpt[index] <= pep[index, outerindex] and np.count_nonzero(highs) % 2 == 0 lead    1L
+Axis.draw#if:centpt[info['tickdir']] > pep[info['tickdir'], outerindex]/if:centpt[index] <= pep[index, outerindex] and np.count_nonzero(highs) % 2 == 0/if:highs.tolist() == [False, True, True] and index in (1, 2) lead    2L
+Axis.draw#if:centpt[info['tickdir']] > pep[info['tickdir'], outerindex]/if:centpt[index] <= pep[index, outerindex] and np.count_nonzero(highs) % 2 == 0/else/assign:align lead    1L
+Axis.draw#if:centpt[info['tickdir']] > pep[info['tickdir'], outerindex]/else/if:centpt[index] > pep[index, outerindex] and np.count_nonzero(highs) % 2 == 0 lead    1L
+Axis.draw#if:centpt[info['tickdir']] > pep[info['tickdir'], outerindex]/else/if:centpt[index] > pep[index, outerindex] and np.count_nonzero(highs) % 2 == 0/if:index == 2 lead    1L
+Axis.draw#if:centpt[info['tickdir']] > pep[info['tickdir'], outerindex]/else/if:centpt[index] > pep[index, outerindex] and np.count_nonzero(highs) % 2 == 0/else/assign:align lead    1L
+Axis.draw#if:self.axes._draw_grid and len(ticks)/assign:lines lead    4L
+Axis.draw#assign:tickdir                                  lead    1L
+Axis.draw#for:tick in ticks/assign:pos~1                  lead    1L
+Axis.draw#for:tick in ticks/assign:default_offset         lead    1L
+Axis.draw#for:tick in ticks/assign:default_offset         trail   1L
+Axis.get_tightbbox                                        lead    2L
+Axis.get_tightbbox#if:not self.get_visible()              lead    1L
+Axis.get_tightbbox#assign:major_locs                      lead    7L
+Axis.get_tightbbox#for:tick in ticks/try/except:AssertionError/pass lead    2L

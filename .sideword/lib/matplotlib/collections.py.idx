@@ -1,0 +1,146 @@
+sideword/1  lib/matplotlib/collections.py  145 records  ~10870 tok
+<module>                                                  doc    10L
+Collection#decorator:_api.define_aliases                  lead   2L
+Collection                                                doc    29L
+Collection._transforms                                    lead   6L
+Collection._edge_default                                  lead   2L
+Collection.__init__#param:norm                            trail  1L
+Collection.__init__#param:cmap                            trail  1L
+Collection.__init__                                       doc    63L
+Collection._us_linestyles                                 lead   2L
+Collection._linestyles                                    lead   1L
+Collection._us_lw                                         lead   1L
+Collection._face_is_mapped                                lead   1L
+Collection._mapped_colors                                 trail  1L
+Collection.__init__#if:offsets is not None/if:offsets.shape == (2,) lead   1L
+Collection.get_offset_transform                           doc    1L
+Collection.set_offset_transform                           doc    7L
+Collection.get_datalim#param:self                         post   15L
+Collection.get_datalim#if:not (isinstance(offset_trf, transforms.IdentityTransform) or offset_trf.contains_branch(transData))/return lead   2L
+Collection.get_datalim#if:not len(paths)/return           lead   1L
+Collection.get_datalim#if:not transform.is_affine/assign:paths post   4L
+Collection.get_datalim#if:any(transform.contains_branch_seperately(transData))/if:isinstance(offsets, np.ma.MaskedArray) lead   4L
+Collection.get_datalim#if:any(transform.contains_branch_seperately(transData))/if:isinstance(offsets, np.ma.MaskedArray)/assign:offsets/arg:np.nan post   1L
+Collection.get_datalim#if:self._offsets is not None       lead   1L
+Collection.get_datalim#if:self._offsets is not None/assign:offsets~1 lead   5L
+Collection.get_datalim#if:self._offsets is not None/assign:offsets~2 lead   1L
+Collection.get_window_extent#return                       lead   2L
+Collection._prepare_points#param:self                     post   1L
+Collection._prepare_points#if:not offset_trf.is_affine/assign:offset_trf lead   1L
+Collection._prepare_points#if:isinstance(offsets, np.ma.MaskedArray)/assign:offsets/arg:np.nan post   2L
+Collection.draw#assign:trans                              lead   5L
+Collection.draw#if:do_single_path_optimization/else/call:renderer.draw_path_collection/arg:"screen" trail  1L
+Collection.set_pickradius                                 doc    8L
+Collection.contains                                       doc    6L
+Collection.contains#assign:pickradius                     lead   1L
+Collection.contains#assign:ind                            lead   5L
+Collection.set_urls                                       doc    10L
+Collection.get_urls                                       doc    6L
+Collection.set_hatch                                      doc    31L
+Collection.set_hatch#call:mhatch._validate_hatch_pattern  lead   1L
+Collection.get_hatch                                      doc    1L
+Collection.set_offsets                                    doc    7L
+Collection.set_offsets#if:offsets.shape == (2,)           trail  1L
+Collection.get_offsets                                    doc    1L
+Collection.get_offsets#return                             lead   1L
+Collection._get_default_linewidth#return                  lead   1L
+Collection._get_default_linewidth#return                  trail  1L
+Collection.set_linewidth                                  doc    9L
+Collection.set_linewidth#assign:self._us_lw               lead   1L
+Collection.set_linewidth#assign:self._linewidths, self._linestyles lead   1L
+Collection.set_linestyle                                  doc    25L
+Collection.set_linestyle#assign:self._us_linestyles       lead   1L
+Collection.set_linestyle#assign:self._linewidths, self._linestyles lead   1L
+Collection.set_capstyle                                   doc    7L
+Collection.set_joinstyle                                  doc    7L
+Collection._bcast_lwls                                    doc    20L
+Collection._bcast_lwls#if:len(dashes) != len(linewidths)  lead   1L
+Collection._bcast_lwls#assign:dashes                      lead   1L
+Collection.set_antialiased                                doc    7L
+Collection._get_default_antialiased#return                lead   1L
+Collection.set_color                                      doc    12L
+Collection._get_default_facecolor#return                  lead   1L
+Collection.set_facecolor                                  doc    11L
+Collection._get_default_edgecolor#return                  lead   1L
+Collection.set_edgecolor                                  doc    9L
+Collection.set_edgecolor#if:isinstance(c, str) and c.lower() in ("none", "face") lead   3L
+Collection.set_alpha                                      doc    11L
+Collection._set_mappable_flags                            doc    11L
+Collection._set_mappable_flags#assign:edge0               lead   2L
+Collection._set_mappable_flags#assign:self._edge_is_mapped lead   1L
+Collection.update_scalarmappable                          doc    6L
+Collection.update_scalarmappable#if:self._A is not None   lead   1L
+Collection.update_scalarmappable#if:self._A is not None/if:self._A.ndim > 1 and not isinstance(self, QuadMesh) lead   1L
+Collection._alpha                                         lead   1L
+Collection.get_fill                                       doc    1L
+Collection.update_from                                    doc    1L
+Collection._A                                             lead   1L
+_CollectionWithSizes                                      doc    3L
+_CollectionWithSizes.get_sizes                            doc    8L
+_CollectionWithSizes.set_sizes                            doc    11L
+PathCollection                                            doc    3L
+PathCollection.__init__                                   doc    12L
+PathCollection.legend_elements                            doc    61L
+PolyCollection.__init__                                   doc    19L
+PolyCollection.set_verts                                  doc    13L
+PolyCollection.set_verts#if:not closed                    lead   1L
+PolyCollection.set_verts#if:isinstance(verts, np.ndarray) and len(verts.shape) == 3 lead   1L
+PolyCollection.set_verts#if:isinstance(verts, np.ndarray) and len(verts.shape) == 3/assign:codes lead   2L
+PolyCollection.set_verts_and_codes                        doc    1L
+BrokenBarHCollection                                      doc    4L
+BrokenBarHCollection.__init__                             doc    10L
+BrokenBarHCollection.span_where                           doc    7L
+RegularPolyCollection                                     doc    1L
+RegularPolyCollection.__init__                            doc    29L
+RegularPolyCollection.draw#call:Collection.draw           lead   2L
+StarPolygonCollection                                     doc    1L
+AsteriskPolygonCollection                                 doc    1L
+LineCollection                                            doc    16L
+LineCollection.__init__                                   lead   1L
+LineCollection.__init__#param:zorder                      trail  1L
+LineCollection.__init__                                   doc    32L
+LineCollection.__init__#call:kwargs.setdefault            lead   1L
+LineCollection.set_verts                                  trail  1L
+LineCollection.get_segments                               doc    7L
+LineCollection.get_segments#for:path in self._paths/assign:vertices~1 lead   3L
+LineCollection.set_color                                  doc    10L
+LineCollection.get_colors                                 trail  1L
+EventCollection                                           doc    6L
+EventCollection.__init__#param:positions                  trail  1L
+EventCollection.__init__                                  doc    36L
+EventCollection._is_horizontal                            trail  1L
+EventCollection.get_positions                             doc    3L
+EventCollection.set_positions                             doc    1L
+EventCollection.add_positions                             doc    1L
+EventCollection.is_horizontal                             doc    1L
+EventCollection.get_orientation                           doc    3L
+EventCollection.switch_orientation                        doc    4L
+EventCollection.set_orientation                           doc    7L
+EventCollection.get_linelength                            doc    1L
+EventCollection.set_linelength                            doc    1L
+EventCollection.get_lineoffset                            doc    1L
+EventCollection.set_lineoffset                            doc    1L
+EventCollection.get_linewidth                             doc    1L
+EventCollection.get_color                                 doc    1L
+CircleCollection                                          doc    1L
+CircleCollection.__init__                                 doc    8L
+EllipseCollection                                         doc    1L
+EllipseCollection.__init__                                doc    20L
+EllipseCollection._set_transforms                         doc    1L
+PatchCollection                                           doc    7L
+PatchCollection.__init__                                  doc    27L
+TriMesh                                                   doc    5L
+TriMesh.__init__#assign:xy                                lead   2L
+TriMesh.convert_mesh_to_paths                             doc    6L
+TriMesh.draw#assign:tri                                   lead   1L
+QuadMesh                                                  doc    59L
+QuadMesh.__init__#assign:params                           lead   3L
+QuadMesh.__init__#if:old_w_h                              trail  1L
+QuadMesh.__init__#call:kwargs.setdefault/arg:"pickradius" post   1L
+QuadMesh.__init__#call:super().__init__                   lead   2L
+QuadMesh#assign:__init__.__signature__                    lead   1L
+QuadMesh.set_array                                        doc    12L
+QuadMesh.get_coordinates                                  doc    7L
+QuadMesh._convert_mesh_to_paths                           doc    6L
+QuadMesh._convert_mesh_to_triangles                       doc    5L
+QuadMesh.draw#if:self._shading == 'gouraud'/else/call:renderer.draw_quad_mesh/arg:self.get_facecolor().reshape((-1, 4)) lead   1L

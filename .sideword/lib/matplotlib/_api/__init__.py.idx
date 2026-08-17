@@ -1,0 +1,18 @@
+sideword/1  lib/matplotlib/_api/__init__.py  17 records  ~1420 tok
+<module>                                                  doc    11L
+classproperty                                             doc    15L
+classproperty._doc                                        lead   1L
+check_isinstance                                          lead   3L
+check_isinstance#for:k, v in kwargs.items()/if:not isinstance(v, types)/if:"None" in names trail  1L
+caching_module_getattr                                    doc    17L
+caching_module_getattr#assign:props                       lead   1L
+define_aliases                                            doc    17L
+define_aliases#if:cls is None                             trail  1L
+define_aliases.make_alias                                 trail  1L
+define_aliases#if:conflicting/raise:NotImplementedError   lead   1L
+select_matching_signature                                 doc    40L
+select_matching_signature#for:i, func in enumerate(funcs) lead   3L
+recursive_subclasses                                      doc    1L
+warn_external                                             doc    8L
+warn_external#for:stacklevel in itertools.count(1)/if:frame is None/break lead   1L
+warn_external#for:stacklevel in itertools.count(1)/if:frame is None/break post   1L

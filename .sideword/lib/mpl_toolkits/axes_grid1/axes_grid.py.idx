@@ -1,0 +1,20 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/axes_grid.py  19 records  ~1690 tok
+CbarAxesBase._locator                                     trail  1L
+Grid                                                      doc    9L
+Grid.__init__                                             doc    39L
+Grid.__len__                                              lead   1L
+Grid.get_geometry                                         doc    3L
+Grid.set_axes_pad                                         doc    8L
+Grid.get_axes_pad                                         doc    8L
+Grid.set_aspect                                           doc    1L
+Grid.get_aspect                                           doc    1L
+Grid.set_label_mode                                       doc    13L
+Grid.set_label_mode#if:mode == "all"/elif:mode == "L"/for:ax in self.axes_column[0][:-1] lead   1L
+Grid.set_label_mode#if:mode == "all"/elif:mode == "L"/assign:ax lead   1L
+Grid.set_label_mode#if:mode == "all"/elif:mode == "L"/for:col in self.axes_column[1:]/for:ax in col[:-1] lead   1L
+Grid.set_label_mode#if:mode == "all"/elif:mode == "L"/for:col in self.axes_column[1:]/assign:ax lead   1L
+ImageGrid.__init__                                        lead   1L
+ImageGrid.__init__                                        doc    47L
+ImageGrid._colorbar_size                                  post   1L
+ImageGrid._init_locators#param:self                       post   1L
+ImageGrid._init_locators#if:self._colorbar_pad is None/if:self._colorbar_location in ("left", "right") lead   1L

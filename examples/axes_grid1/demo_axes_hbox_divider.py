@@ -1,10 +1,3 @@
-"""
-===================
-`.HBoxDivider` demo
-===================
-
-Using an `.HBoxDivider` to arrange subplots.
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -13,7 +6,6 @@ import mpl_toolkits.axes_grid1.axes_size as Size
 
 
 def make_heights_equal(fig, rect, ax1, ax2, pad):
-    # pad in inches
     divider = HBoxDivider(
         fig, rect,
         horizontal=[Size.AxesX(ax1), Size.Fixed(pad), Size.AxesX(ax2)],

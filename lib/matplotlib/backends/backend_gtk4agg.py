@@ -4,7 +4,7 @@ from .. import _api, cbook
 from . import backend_agg, backend_gtk4
 from .backend_gtk4 import Gtk, _BackendGTK4
 
-import cairo  # Presence of cairo is already checked by _backend_gtk.
+import cairo
 
 
 class FigureCanvasGTK4Agg(backend_gtk4.FigureCanvasGTK4,
@@ -33,8 +33,6 @@ class FigureCanvasGTK4Agg(backend_gtk4.FigureCanvasGTK4,
         return False
 
     def draw(self):
-        # Call these explicitly because GTK's draw is a GObject method which
-        # isn't cooperative with Python class methods.
         backend_agg.FigureCanvasAgg.draw(self)
         backend_gtk4.FigureCanvasGTK4.draw(self)
 

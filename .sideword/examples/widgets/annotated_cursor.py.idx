@@ -1,0 +1,41 @@
+sideword/1  examples/widgets/annotated_cursor.py  40 records  ~2580 tok
+<module>                                                  doc     22L
+AnnotatedCursor                                           doc     48L
+AnnotatedCursor.line                                      lead    1L
+AnnotatedCursor.numberformat                              lead    1L
+AnnotatedCursor.offset                                    lead    1L
+AnnotatedCursor.dataaxis                                  lead    1L
+AnnotatedCursor.__init__#call:super().__init__            lead    3L
+AnnotatedCursor.__init__#call:self.set_position           lead    1L
+AnnotatedCursor.text                                      lead    1L
+AnnotatedCursor.lastdrawnplotpoint                        lead    1L
+AnnotatedCursor.onmove                                    doc     3L
+AnnotatedCursor.onmove#if:self.ignore(event)              lead    1L
+AnnotatedCursor.onmove#if:event.inaxes != self.ax         lead    3L
+AnnotatedCursor.onmove#assign:plotpoint                   lead    2L
+AnnotatedCursor.onmove#if:event.xdata is not None and event.ydata is not None/assign:plotpoint lead    2L
+AnnotatedCursor.onmove#if:event.xdata is not None and event.ydata is not None/if:plotpoint is not None lead    3L
+AnnotatedCursor.onmove#if:plotpoint is not None and plotpoint == self.lastdrawnplotpoint lead    5L
+AnnotatedCursor.onmove#call:super().onmove                lead    3L
+AnnotatedCursor.onmove#if:not self.get_active() or not self.visible lead    3L
+AnnotatedCursor.onmove#if:plotpoint is not None           lead    1L
+AnnotatedCursor.onmove#if:plotpoint is not None/assign:temp~1 lead    5L
+AnnotatedCursor.needclear                                 lead    3L
+AnnotatedCursor.onmove#if:plotpoint is not None/assign:self.lastdrawnplotpoint lead    3L
+AnnotatedCursor.onmove#if:plotpoint is not None/else      lead    1L
+AnnotatedCursor.onmove#if:self.useblit                    lead    3L
+AnnotatedCursor.onmove#if:self.useblit/else/call:self.canvas.draw_idle lead    3L
+AnnotatedCursor.set_position                              doc     21L
+AnnotatedCursor.set_position#assign:xdata                 lead    1L
+AnnotatedCursor.set_position#if:self.dataaxis == 'x'      lead    2L
+AnnotatedCursor.set_position#if:pos is not None and lim[0] <= pos <= lim[-1] lead    1L
+AnnotatedCursor.set_position#if:pos is not None and lim[0] <= pos <= lim[-1]/assign:index lead    2L
+AnnotatedCursor.set_position#if:pos is not None and lim[0] <= pos <= lim[-1]/if:index < 0 or index >= len(data) lead    1L
+AnnotatedCursor.set_position#if:pos is not None and lim[0] <= pos <= lim[-1]/return lead    1L
+AnnotatedCursor.set_position#return                       lead    1L
+AnnotatedCursor.clear                                     doc     3L
+AnnotatedCursor.clear#call:super().clear                  lead    3L
+AnnotatedCursor._update                                   doc     9L
+cursor                                                    lead~1  4L
+cursor                                                    lead~2  4L
+<module>#assign:fig, ax~2                                 lead    8L

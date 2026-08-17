@@ -1,0 +1,5 @@
+sideword/1  examples/lines_bars_and_markers/scatter_masked.py  4 records  ~80 tok
+<module>                      doc    9L
+<module>#call:np.random.seed  lead   1L
+area                          trail  1L
+theta                         lead   1L

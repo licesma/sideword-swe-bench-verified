@@ -1,0 +1,18 @@
+sideword/1  tutorials/intermediate/autoscale.py  17 records  ~1270 tok
+<module>                                            doc    8L
+<module>#import:numpy                               lead   3L
+<module>#call:ax.margins~1                          lead   4L
+<module>#assign:fig, ax~2                           lead   2L
+<module>#assign:fig, ax~3                           lead   6L
+<module>#assign:xx, yy                              lead   7L
+<module>#assign:fig, ax~5                           lead   10L
+<module>#assign:fig, ax~6                           lead   13L
+<module>#assign:fig, ax~7                           lead   9L
+<module>#call:print~1                               lead   3L
+<module>#call:print~1/arg:ax[0].get_autoscale_on()  trail  1L
+<module>#call:print~2/arg:ax[1].get_autoscale_on()  trail  1L
+<module>#assign:fig, ax~8                           lead   8L
+<module>#assign:fig, ax~9                           lead   9L
+collection#arg:[250, ]/item:250                     trail  1L
+collection#arg:offsets/arg:[x, y]/item:x            trail  1L
+collection#arg:offset_transform                     trail  1L

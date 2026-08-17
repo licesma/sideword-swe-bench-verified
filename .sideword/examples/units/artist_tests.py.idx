@@ -1,0 +1,8 @@
+sideword/1  examples/units/artist_tests.py  7 records  ~220 tok
+<module>                                              doc   16L
+<module>#call:np.random.seed                          lead  1L
+verts                                                 lead  2L
+<module>#if:0~1/for:i in range(10)/call:verts.append  lead  1L
+line                                                  lead  1L
+rect                                                  lead  2L
+<module>#call:ax.grid                                 lead  1L

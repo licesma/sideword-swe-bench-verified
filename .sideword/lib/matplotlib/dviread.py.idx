@@ -1,0 +1,79 @@
+sideword/1  lib/matplotlib/dviread.py  78 records  ~4250 tok
+<module>                                                  doc     18L
+_dvistate                                                 lead~1  3L
+_dvistate                                                 lead~2  15L
+Page                                                      lead    1L
+Text                                                      lead    1L
+Text                                                      doc     10L
+Text.font_path                                            doc     1L
+Text.font_size                                            doc     1L
+Text.font_effects                                         doc     6L
+Text.glyph_name_or_index                                  doc     13L
+_arg_raw                                                  lead    6L
+_arg_raw                                                  doc     1L
+_arg                                                      doc     4L
+_arg_slen                                                 doc     4L
+_arg_slen1                                                doc     3L
+_arg_ulen1                                                doc     3L
+_arg_olen1                                                doc     4L
+_dispatch                                                 doc     31L
+Dvi._dtable                                               lead    1L
+Dvi.__init__                                              doc     6L
+Dvi.__enter__                                             doc     1L
+Dvi.__exit__                                              doc     3L
+Dvi.__iter__                                              doc     15L
+Dvi.close                                                 doc     1L
+Dvi._output                                               doc     4L
+Dvi._output#for:elt in self.text + self.boxes/if:isinstance(elt, Box)/assign:e trail   1L
+Dvi._output#for:elt in self.text + self.boxes/if:isinstance(elt, Box)/else trail   1L
+Dvi._output#if:self._baseline_v is not None/assign:maxy_pure trail   1L
+Dvi._output#if:not self.text and not self.boxes           trail   1L
+Dvi._output#if:self.dpi is None/return                    lead    1L
+Dvi._output#assign:d                                      lead    1L
+Dvi._read                                                 doc     4L
+Dvi._read#while:True/if:byte == 140                       trail   1L
+Dvi._read#while:True/if:self.state is _dvistate.post_post trail   1L
+Dvi._arg                                                  doc     4L
+Dvi.text                                                  trail   1L
+Dvi.boxes                                                 trail   1L
+Dvi._pre#call:self.file.read/arg:k                        trail   1L
+Dvi._pre#if:num != 25400000 or den != 7227 * 2**16/raise:ValueError post    5L
+Dvi._pre#if:mag != 1000/raise:ValueError                  post    2L
+Dvi._post#assign:self.state                               post    2L
+DviFont                                                   doc     34L
+DviFont._width_of                                         doc     1L
+DviFont._height_depth_of                                  doc     1L
+DviFont._height_depth_of#if:re.match(br'^cmsy\d+$', self.texname) and char == 0 lead    5L
+Vf                                                        doc     22L
+Vf._read                                                  doc     4L
+Vf._read#while:True/if:self.state is _dvistate.inpage     lead    1L
+Vf._read#while:True/if:self.state is _dvistate.inpage/if:byte_at == packet_ends/assign:packet_len, packet_char, packet_width/item:None~1 post    1L
+Vf._read#while:True/if:byte < 242                         lead    1L
+Vf._read#while:True/if:byte < 242                         trail   1L
+Vf._read#while:True/if:byte < 242/elif:byte == 242        trail   1L
+Vf._read#while:True/if:byte < 242/elif:byte == 247        trail   1L
+Vf._read#while:True/if:byte < 242/elif:byte == 248        trail   1L
+Vf._pre#assign:self.state                                 post    1L
+_mul2012                                                  doc     1L
+_mul2012#return                                           lead    1L
+Tfm                                                       doc     20L
+Tfm.__init__#with:open(filename, 'rb')/assign:char_info   lead    1L
+PsfontsMap.__new__#decorator:lru_cache                    lead    3L
+PsfontsMap.__new__#with:open(filename, 'rb')              lead    4L
+PsfontsMap._parse_and_cache_line                          doc     22L
+PsfontsMap._parse_and_cache_line#param:self               post    4L
+PsfontsMap._parse_and_cache_line#for:match in matches/if:unquoted/if:unquoted.startswith(b"<<") trail   1L
+PsfontsMap._parse_and_cache_line#for:match in matches/if:unquoted/if:unquoted.startswith(b"<<")/elif:unquoted.startswith(b"<[") trail   1L
+PsfontsMap._parse_and_cache_line#for:match in matches/if:unquoted/if:unquoted.startswith(b"<<")/elif:unquoted.startswith(b"<") trail   1L
+PsfontsMap._parse_and_cache_line#for:match in matches/if:unquoted/if:unquoted.startswith(b"<<")/elif:unquoted.startswith(b"<")/assign:word lead~1  1L
+PsfontsMap._parse_and_cache_line#for:match in matches/if:unquoted/if:unquoted.startswith(b"<<")/elif:unquoted.startswith(b"<")/assign:word lead~2  1L
+PsfontsMap._parse_and_cache_line#if:fontfile is not None~1 lead    2L
+_parse_enc                                                doc     15L
+_LuatexKpsewhich.__new__#decorator:lru_cache              trail   1L
+_LuatexKpsewhich.search#if:self._proc.poll() is not None  trail   1L
+_find_tex_file                                            doc     22L
+_find_tex_file#if:isinstance(filename, bytes)             lead    2L
+_find_tex_file#try/except:FileNotFoundError/assign:lk     trail   1L
+_find_tex_file#if:lk and format is None/else/if:os.name == 'nt'/assign:kwargs lead    3L
+_find_tex_file#if:lk and format is None/else/if:os.name == 'nt'/else trail   1L
+find_tex_file#decorator:_api.delete_parameter             lead    2L

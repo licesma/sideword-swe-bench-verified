@@ -1,0 +1,8 @@
+sideword/1  examples/pyplots/align_ylabels.py  7 records  ~360 tok
+<module>                         doc    9L
+make_plot#call:np.random.seed    lead   1L
+<module>#assign:fig, axs~1       lead   1L
+<module>#call:fig.align_ylabels  lead   1L
+<module>#assign:fig, axs~2       lead   11L
+labelx                           trail  1L
+<module>                         post   13L

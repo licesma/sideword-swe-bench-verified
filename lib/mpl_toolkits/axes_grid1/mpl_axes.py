@@ -26,7 +26,6 @@ class Axes(maxes.Axes):
         def __getitem__(self, k):
             if isinstance(k, tuple):
                 r = SimpleChainedObjects(
-                    # super() within a list comprehension needs explicit args.
                     [super(Axes.AxisDict, self).__getitem__(k1) for k1 in k])
                 return r
             elif isinstance(k, slice):
@@ -53,7 +52,6 @@ class Axes(maxes.Axes):
         return self._axislines
 
     def clear(self):
-        # docstring inherited
         super().clear()
         self._init_axis_artists()
 

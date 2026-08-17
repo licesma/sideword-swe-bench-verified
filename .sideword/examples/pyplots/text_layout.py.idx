@@ -1,0 +1,5 @@
+sideword/1  examples/pyplots/text_layout.py  4 records  ~190 tok
+<module>                  doc   7L
+p                         lead  2L
+<module>#call:fig.text~1  lead  3L
+<module>                  post  9L

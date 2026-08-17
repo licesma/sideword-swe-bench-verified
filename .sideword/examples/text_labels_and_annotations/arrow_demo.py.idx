@@ -1,0 +1,19 @@
+sideword/1  examples/text_labels_and_annotations/arrow_demo.py  18 records  ~770 tok
+<module>                                                  doc     8L
+make_arrow_graph                                          doc     24L
+make_arrow_graph#assign:arrow_h_offset                    trail   1L
+make_arrow_graph#assign:sf                                trail   1L
+make_arrow_graph#if:normalize_data/assign:max_val         lead    1L
+make_arrow_graph#if:normalize_data/for:k, v in data.items() lead    1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2)) lead    1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/if:display == 'length' lead    1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/if:display == 'alpha' lead    1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/if:display == 'width' lead    1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/assign:delta lead    1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/assign:x_pos, y_pos lead~1  1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/assign:x_pos, y_pos lead~2  1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/assign:x_pos, y_pos lead~3  1L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/assign:orig_positions lead    3L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/assign:where lead    2L
+make_arrow_graph#for:pair in map(''.join, itertools.permutations(bases, 2))/assign:M lead    1L
+data                                                      lead    1L

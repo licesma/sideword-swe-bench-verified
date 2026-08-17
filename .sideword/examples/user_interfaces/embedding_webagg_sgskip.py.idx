@@ -1,0 +1,17 @@
+sideword/1  examples/user_interfaces/embedding_webagg_sgskip.py  16 records  ~1200 tok
+<module>                                                  doc   12L
+create_figure                                             doc   3L
+html_content                                              lead  3L
+MyApplication.MainPage                                    doc   3L
+MyApplication.MplJs                                       doc   6L
+MyApplication.Download                                    doc   3L
+MyApplication.WebSocket                                   doc   16L
+MyApplication.WebSocket.open#assign:manager               lead  1L
+MyApplication.WebSocket.on_close#assign:manager           lead  2L
+MyApplication.WebSocket.on_message#param:self             post  3L
+MyApplication.WebSocket.on_message#assign:message         lead  1L
+MyApplication.__init__#call:super().__init__/arg:[ (r'/_static/(.*)', tornado.web.StaticFileHandler, {'path': FigureManagerWebAgg.get_static_file_path()}), (r'/_images/(.*)', tornado.web.StaticFileHandler, {'path': Path(mpl.get_data_path(), 'images')}), ('/', self.MainPage), ('/mpl.js', self.MplJs), ('/ws', self.WebSocket), (r'/download.([a-z0-9.]+)', self.Download), ]/item:(r'/_static/(.*)', tornado.web.StaticFileHandler, {'path': FigureManagerWebAgg.get_static_file_path()}) lead  1L
+MyApplication.__init__#call:super().__init__/arg:[ (r'/_static/(.*)', tornado.web.StaticFileHandler, {'path': FigureManagerWebAgg.get_static_file_path()}), (r'/_images/(.*)', tornado.web.StaticFileHandler, {'path': Path(mpl.get_data_path(), 'images')}), ('/', self.MainPage), ('/mpl.js', self.MplJs), ('/ws', self.WebSocket), (r'/download.([a-z0-9.]+)', self.Download), ]/item:(r'/_images/(.*)', tornado.web.StaticFileHandler, {'path': Path(mpl.get_data_path(), 'images')}) lead  1L
+MyApplication.__init__#call:super().__init__/arg:[ (r'/_static/(.*)', tornado.web.StaticFileHandler, {'path': FigureManagerWebAgg.get_static_file_path()}), (r'/_images/(.*)', tornado.web.StaticFileHandler, {'path': Path(mpl.get_data_path(), 'images')}), ('/', self.MainPage), ('/mpl.js', self.MplJs), ('/ws', self.WebSocket), (r'/download.([a-z0-9.]+)', self.Download), ]/item:('/', self.MainPage) lead  1L
+MyApplication.__init__#call:super().__init__/arg:[ (r'/_static/(.*)', tornado.web.StaticFileHandler, {'path': FigureManagerWebAgg.get_static_file_path()}), (r'/_images/(.*)', tornado.web.StaticFileHandler, {'path': Path(mpl.get_data_path(), 'images')}), ('/', self.MainPage), ('/mpl.js', self.MplJs), ('/ws', self.WebSocket), (r'/download.([a-z0-9.]+)', self.Download), ]/item:('/ws', self.WebSocket) lead  2L
+MyApplication.__init__#call:super().__init__/arg:[ (r'/_static/(.*)', tornado.web.StaticFileHandler, {'path': FigureManagerWebAgg.get_static_file_path()}), (r'/_images/(.*)', tornado.web.StaticFileHandler, {'path': Path(mpl.get_data_path(), 'images')}), ('/', self.MainPage), ('/mpl.js', self.MplJs), ('/ws', self.WebSocket), (r'/download.([a-z0-9.]+)', self.Download), ]/item:(r'/download.([a-z0-9.]+)', self.Download) lead  1L

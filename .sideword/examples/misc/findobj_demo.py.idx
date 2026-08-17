@@ -1,0 +1,4 @@
+sideword/1  examples/misc/findobj_demo.py  3 records  ~65 tok
+<module>                                  doc   7L
+myfunc                                    lead  1L
+<module>#for:o in fig.findobj(text.Text)  lead  1L

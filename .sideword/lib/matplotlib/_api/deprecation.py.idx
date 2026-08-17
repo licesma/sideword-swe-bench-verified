@@ -1,0 +1,25 @@
+sideword/1  lib/matplotlib/_api/deprecation.py  24 records  ~2320 tok
+<module>                                                  doc     11L
+MatplotlibDeprecationWarning                              doc     1L
+warn_deprecated                                           doc     39L
+deprecated                                                doc     26L
+deprecated.deprecate.finalize~1#try/except:AttributeError trail   1L
+deprecated.deprecate#if:not old_doc/assign:new_doc        lead    2L
+deprecate_privatize_attribute                             doc     14L
+DECORATORS                                                lead    5L
+rename_parameter                                          doc     17L
+rename_parameter#assign:DECORATORS[wrapper]               lead    4L
+delete_parameter                                          doc     23L
+delete_parameter#assign:kwargs_name                       lead    3L
+delete_parameter#if:name in signature.parameters/if:not is_varargs and not is_varkwargs/assign:name_idx lead~1  1L
+delete_parameter#if:name in signature.parameters/if:not is_varargs and not is_varkwargs/assign:name_idx lead~2  2L
+delete_parameter#if:name in signature.parameters/if:not is_varargs and not is_varkwargs/else/assign:name_idx trail   1L
+delete_parameter#if:name in signature.parameters/else/assign:name_idx lead    1L
+delete_parameter.wrapper#if:len(inner_args) <= name_idx and name not in inner_kwargs/return lead    2L
+delete_parameter.wrapper#if:is_varargs and arguments.get(name)/elif:any(name in d and d[name] != _deprecated_parameter for d in [arguments, arguments.get(kwargs_name, {})]) lead    2L
+make_keyword_only                                         doc     8L
+make_keyword_only.wrapper#if:len(args) > name_idx         lead    3L
+make_keyword_only#assign:wrapper.__signature__            lead    1L
+deprecate_method_override                                 doc     20L
+deprecate_method_override.empty_with_docstring            doc     1L
+deprecate_method_override#assign:bound_base               lead    1L

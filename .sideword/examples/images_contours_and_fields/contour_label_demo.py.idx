@@ -1,0 +1,11 @@
+sideword/1  examples/images_contours_and_fields/contour_label_demo.py  10 records  ~390 tok
+<module>                   doc     11L
+delta                      lead    2L
+fmt                        lead~1  2L
+fmt                        lead~2  2L
+<module>#assign:fig, ax    lead    1L
+<module>#assign:fig1, ax1  lead    2L
+CS1                        lead    1L
+<module>#call:ax1.clabel   lead    1L
+<module>#assign:fig2, ax2  lead    2L
+<module>                   post    11L

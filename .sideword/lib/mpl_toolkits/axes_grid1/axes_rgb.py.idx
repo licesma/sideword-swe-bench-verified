@@ -1,0 +1,6 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/axes_rgb.py  5 records  ~460 tok
+make_rgb_axes                                             doc   6L
+RGBAxes                                                   doc   26L
+RGBAxes.__init__                                          doc   12L
+RGBAxes.__init__#for:ax1 in [self.RGB, self.R, self.G, self.B] lead  1L
+RGBAxes.imshow_rgb                                        doc   17L

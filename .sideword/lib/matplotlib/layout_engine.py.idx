@@ -1,0 +1,20 @@
+sideword/1  lib/matplotlib/layout_engine.py  19 records  ~1740 tok
+<module>                                                  doc   15L
+LayoutEngine                                              doc   30L
+LayoutEngine._adjust_compatible                           lead  1L
+LayoutEngine.colorbar_gridspec                            doc   4L
+LayoutEngine.adjust_compatible                            doc   4L
+LayoutEngine.get                                          doc   3L
+LayoutEngine.execute                                      doc   3L
+LayoutEngine.execute#raise:NotImplementedError            lead  1L
+TightLayoutEngine                                         doc   4L
+TightLayoutEngine.__init__                                doc   16L
+TightLayoutEngine.__init__#for:td in ['pad', 'h_pad', 'w_pad', 'rect']/assign:self._params[td] lead  1L
+TightLayoutEngine.execute                                 doc   13L
+ConstrainedLayoutEngine                                   doc   4L
+ConstrainedLayoutEngine.__init__                          doc   25L
+ConstrainedLayoutEngine.__init__#call:self.set~1          lead  1L
+ConstrainedLayoutEngine.__init__#call:self.set~2          lead  1L
+ConstrainedLayoutEngine.execute                           doc   7L
+ConstrainedLayoutEngine.execute#assign:w_pad              lead  1L
+ConstrainedLayoutEngine.set                               doc   21L

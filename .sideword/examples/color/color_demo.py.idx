@@ -1,0 +1,11 @@
+sideword/1  examples/color/color_demo.py  10 records  ~670 tok
+<module>                        doc   36L
+<module>#assign:fig, ax         lead  1L
+<module>#call:ax.set_facecolor  lead  1L
+<module>#call:ax.set_title      lead  1L
+<module>#call:ax.set_xlabel     lead  1L
+<module>#call:ax.set_ylabel     lead  1L
+<module>#call:ax.plot~1         lead  1L
+<module>#call:ax.plot~2         lead  1L
+<module>#call:ax.tick_params    lead  1L
+<module>                        post  14L

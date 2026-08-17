@@ -1,0 +1,7 @@
+sideword/1  examples/subplots_axes_and_figures/zoom_inset_axes.py  6 records  ~190 tok
+<module>                        doc   7L
+get_demo_image#return           lead  1L
+<module>#assign:Z, extent       lead  1L
+axins                           lead  1L
+<module>#assign:x1, x2, y1, y2  lead  1L
+<module>                        post  10L

@@ -1,0 +1,4 @@
+sideword/1  plot_types/stats/hexbin.py  3 records  ~60 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+<module>#assign:fig, ax       lead  1L

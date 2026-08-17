@@ -1,0 +1,180 @@
+sideword/1  lib/matplotlib/colors.py  179 records  ~13100 tok
+<module>                                                  doc    40L
+<module>#call:_colors_full_map.update~1                   lead   1L
+get_named_colors_mapping                                  doc    1L
+ColorSequenceRegistry                                     doc    20L
+ColorSequenceRegistry.register                            doc    19L
+ColorSequenceRegistry.register#assign:color_list/arg:color_list trail  1L
+ColorSequenceRegistry.unregister                          doc    7L
+_is_nth_color                                             doc    1L
+is_color_like                                             doc    1L
+is_color_like#if:_is_nth_color(c)                         lead   1L
+_has_alpha_channel                                        doc    1L
+_has_alpha_channel#return                                 lead   1L
+_check_color_like                                         doc    3L
+same_color                                                doc    5L
+same_color#assign:n1/arg:c1.shape[0]                      trail  1L
+same_color#assign:n2/arg:c2.shape[0]                      trail  1L
+same_color#return                                         lead   3L
+to_rgba                                                   doc    23L
+to_rgba#if:_is_nth_color(c)                               lead   1L
+to_rgba#try/except:(KeyError, TypeError)                  trail  1L
+to_rgba#if:rgba is None                                   trail  1L
+_to_rgba_no_colorcycle                                    doc    10L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~1/try        lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~1/try/assign:c lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~2/assign:match~1 lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~2/assign:match~2 lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~2/assign:match~3 lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~2/assign:match~4 lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~2/try        lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, np.ndarray)       lead   1L
+_to_rgba_no_colorcycle#if:not np.iterable(c)              lead   1L
+_to_rgba_no_colorcycle#if:not all(isinstance(x, Number) for x in c)/raise:ValueError lead   2L
+_to_rgba_no_colorcycle#assign:c                           lead   1L
+to_rgba_array                                             doc    28L
+to_rgba_array#if:np.iterable(alpha)                       lead   3L
+to_rgba_array#if:cbook._str_lower_equal(c, "none")        lead   4L
+to_rgba_array#if:isinstance(c, Sequence)                  lead   2L
+to_rgb                                                    doc    1L
+to_hex                                                    doc    15L
+cnames                                                    lead   1L
+ColorConverter                                            doc    5L
+_create_lookup_table                                      lead   1L
+_create_lookup_table                                      doc    57L
+_create_lookup_table#if:N == 1                            lead   1L
+_create_lookup_table#if:N == 1/assign:lut                 lead   1L
+_create_lookup_table#return                               lead   1L
+Colormap                                                  doc    10L
+Colormap.__init__                                         doc    8L
+Colormap.N#arg:N                                          trail  1L
+Colormap._rgba_bad#item:0.0~1                             trail  1L
+Colormap.colorbar_extend                                  lead   4L
+Colormap.__call__                                         doc    22L
+Colormap.__call__#assign:mask_bad                         trail  1L
+Colormap.__call__#if:not xa.dtype.isnative/assign:xa      trail  1L
+Colormap.__call__#if:xa.dtype.kind == "f"/with:np.errstate(invalid="ignore")/assign:xa[xa < 0] lead   2L
+Colormap.__call__#if:xa.dtype.kind == "f"/with:np.errstate(invalid="ignore")/assign:xa[xa == self.N] lead   1L
+Colormap.__call__#if:xa.dtype.kind == "f"/with:np.errstate(invalid="ignore")/call:np.clip lead   1L
+Colormap.__call__#assign:xa[xa > self.N - 1]              lead   2L
+Colormap.__call__#if:alpha is not None/if:bytes/assign:alpha trail  1L
+Colormap.__call__#if:alpha is not None/if:(lut[-1] == 0).all() and np.any(mask_bad) lead   1L
+Colormap.__eq__#if:not self._isinit                       lead   1L
+Colormap.get_bad                                          doc    1L
+Colormap.set_bad                                          doc    1L
+Colormap.get_under                                        doc    1L
+Colormap.set_under                                        doc    1L
+Colormap.get_over                                         doc    1L
+Colormap.set_over                                         doc    1L
+Colormap.set_extremes                                     doc    4L
+Colormap.with_extremes                                    doc    5L
+Colormap._init                                            doc    1L
+Colormap.is_gray                                          doc    1L
+Colormap._resample                                        doc    1L
+Colormap.reversed                                         doc    16L
+Colormap._repr_png_                                       doc    1L
+Colormap._repr_html_                                      doc    1L
+Colormap.copy                                             doc    1L
+LinearSegmentedColormap                                   doc    7L
+LinearSegmentedColormap.__init__                          doc    43L
+LinearSegmentedColormap.monochrome                        lead   1L
+LinearSegmentedColormap.set_gamma                         doc    1L
+LinearSegmentedColormap.from_list                         doc    17L
+LinearSegmentedColormap.from_list#if:isinstance(colors[0], Sized) and len(colors[0]) == 2 and not isinstance(colors[0], str)/assign:vals, colors lead   1L
+LinearSegmentedColormap._resample                         doc    1L
+LinearSegmentedColormap._reverser#decorator:staticmethod  lead   1L
+LinearSegmentedColormap.reversed                          doc    14L
+LinearSegmentedColormap.reversed#assign:data_r            lead   1L
+LinearSegmentedColormap.reversed#assign:new_cmap._rgba_over lead   1L
+ListedColormap                                            doc    27L
+ListedColormap.monochrome                                 trail  1L
+ListedColormap._resample                                  doc    1L
+ListedColormap._resample#assign:new_cmap._rgba_over       lead   1L
+ListedColormap.reversed                                   doc    14L
+ListedColormap.reversed#assign:new_cmap._rgba_over        lead   1L
+Normalize                                                 doc    4L
+Normalize.__init__                                        doc    21L
+Normalize._changed                                        doc    4L
+Normalize.process_value                                   doc    19L
+Normalize.process_value#if:np.issubdtype(dtype, np.integer) or dtype.type is np.bool_/assign:dtype lead   1L
+Normalize.process_value#assign:mask                       lead   2L
+Normalize.__call__                                        doc    17L
+Normalize.__call__#assign:(vmin,), _                      lead   1L
+Normalize.__call__#if:vmin == vmax/call:result.fill/arg:0 trail  1L
+Normalize.__call__#if:vmin == vmax/else/assign:resdat~1   lead   1L
+Normalize.autoscale                                       doc    1L
+Normalize.autoscale_None                                  doc    1L
+Normalize.scaled                                          doc    1L
+TwoSlopeNorm.autoscale_None                               doc    3L
+TwoSlopeNorm.__call__                                     doc    3L
+TwoSlopeNorm.__call__#call:self.autoscale_None/arg:result trail  1L
+TwoSlopeNorm.__call__#assign:result                       lead   1L
+CenteredNorm.__init__#assign:self.halfrange               lead   1L
+CenteredNorm._set_vmin_vmax                               doc    3L
+CenteredNorm.autoscale                                    doc    3L
+CenteredNorm.autoscale_None                               doc    1L
+CenteredNorm.vcenter~2#if:self.vmax is not None/assign:self._halfrange lead   2L
+CenteredNorm.__call__#if:self._halfrange is not None/call:self._set_vmin_vmax lead   1L
+make_norm_from_scale                                      doc    29L
+_make_norm_from_scale                                     doc    7L
+_make_norm_from_scale.Norm.__reduce__#try                 lead   6L
+_make_norm_from_scale.Norm.autoscale#assign:in_trf_domain lead   1L
+FuncNorm                                                  doc    27L
+LogNorm                                                   doc    1L
+SymLogNorm                                                doc    23L
+AsinhNorm                                                 doc    18L
+PowerNorm                                                 doc    4L
+BoundaryNorm                                              doc    6L
+BoundaryNorm.__init__                                     lead   3L
+BoundaryNorm.__init__                                     doc    36L
+BoundaryNorm._scale                                       trail  1L
+BoundaryNorm._n_regions                                   trail  1L
+BoundaryNorm.__call__                                     doc    4L
+BoundaryNorm.__call__#assign:xx                           lead   1L
+BoundaryNorm.__call__#assign:iret~1                       lead   2L
+BoundaryNorm.__call__#if:self.Ncmap > self._n_regions     lead   5L
+BoundaryNorm.__call__#if:self.Ncmap > self._n_regions/if:self._n_regions == 1/assign:iret[iret == 0] lead   1L
+BoundaryNorm.__call__#if:self.Ncmap > self._n_regions/if:self._n_regions == 1/else/assign:iret lead   2L
+BoundaryNorm.__call__#assign:iret~2                       lead   1L
+BoundaryNorm.__call__#if:is_scalar/assign:ret/arg:ret[0]  trail  1L
+BoundaryNorm.inverse                                      doc    7L
+NoNorm                                                    doc    4L
+rgb_to_hsv                                                doc    14L
+rgb_to_hsv#if:arr.shape[-1] != 3                          lead   1L
+rgb_to_hsv#assign:arr~2/arg:dtype/arg:arr.dtype           trail  1L
+rgb_to_hsv#assign:arr~2/arg:ndmin                         trail  1L
+rgb_to_hsv#assign:idx~1                                   lead   1L
+rgb_to_hsv#assign:idx~2                                   lead   1L
+rgb_to_hsv#assign:idx~3                                   lead   1L
+hsv_to_rgb                                                doc    13L
+hsv_to_rgb#if:hsv.shape[-1] != 3                          lead   1L
+hsv_to_rgb#assign:hsv~2/arg:dtype/arg:hsv.dtype           trail  1L
+hsv_to_rgb#assign:hsv~2/arg:ndmin                         trail  1L
+_vector_magnitude#assign:sum_sq                           lead   3L
+LightSource                                               doc    9L
+LightSource.__init__                                      doc    22L
+LightSource.direction                                     doc    1L
+LightSource.direction#assign:az                           lead   2L
+LightSource.hillshade                                     doc    34L
+LightSource.hillshade#assign:dy                           lead   3L
+LightSource.hillshade#assign:e_dy, e_dx                   lead   1L
+LightSource.hillshade#assign:normal~1                     lead   1L
+LightSource.shade_normals                                 doc    24L
+LightSource.shade_normals#assign:imin, imax               lead   1L
+LightSource.shade_normals#if:(imax - imin) > 1e-6         lead   3L
+LightSource.shade_normals#if:(imax - imin) > 1e-6/assign:intensity~1 lead   4L
+LightSource.shade                                         doc    58L
+LightSource.shade#assign:rgb0[..., :3]                    lead   1L
+LightSource.shade_rgb                                     doc    44L
+LightSource.shade_rgb#assign:intensity~1                  lead   1L
+LightSource.shade_rgb#assign:lookup                       lead   1L
+LightSource.shade_rgb#if:np.ma.is_masked(intensity)       lead   1L
+LightSource.blend_hsv                                     doc    37L
+LightSource.blend_hsv#if:hsv_max_sat is None              lead   1L
+LightSource.blend_hsv#assign:intensity~1                  lead   1L
+LightSource.blend_hsv#assign:hsv                          lead   1L
+LightSource.blend_hsv#call:np.putmask~1                   lead   2L
+LightSource.blend_hsv#return                              lead   1L
+LightSource.blend_soft_light                              doc    16L
+LightSource.blend_overlay                                 doc    15L
+from_levels_and_colors                                    doc    22L

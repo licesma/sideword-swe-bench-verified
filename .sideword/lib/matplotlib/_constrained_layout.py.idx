@@ -1,0 +1,55 @@
+sideword/1  lib/matplotlib/_constrained_layout.py  54 records  ~3130 tok
+<module>                                                  doc     48L
+do_constrained_layout                                     lead    1L
+do_constrained_layout                                     doc     35L
+do_constrained_layout#assign:layoutgrids                  lead    1L
+do_constrained_layout#for:_ in range(2)/call:make_layout_margins lead~1  4L
+do_constrained_layout#for:_ in range(2)/call:make_layout_margins lead~2  2L
+do_constrained_layout#for:_ in range(2)/call:match_submerged_margins lead    3L
+do_constrained_layout#for:_ in range(2)/call:layoutgrids[fig].update_variables lead    1L
+make_layoutgrids                                          doc     8L
+make_layoutgrids#if:not hasattr(fig, '_parent')/assign:layoutgrids[fig] lead    2L
+make_layoutgrids#if:not hasattr(fig, '_parent')/else/assign:gs lead    1L
+make_layoutgrids#if:not hasattr(fig, '_parent')/else/assign:layoutgrids lead    2L
+make_layoutgrids#if:not hasattr(fig, '_parent')/else/assign:parentlb lead    1L
+make_layoutgrids#for:sfig in fig.subfigs                  lead    1L
+make_layoutgrids#for:ax in fig._localaxes                 lead    1L
+make_layoutgrids_gs                                       doc     3L
+make_layoutgrids_gs#assign:layoutgrids['hasgrids']        lead    2L
+make_layoutgrids_gs#if:not hasattr(gs, '_subplot_spec')/assign:parent lead    1L
+make_layoutgrids_gs#if:not hasattr(gs, '_subplot_spec')/else/assign:subplot_spec lead    1L
+make_layoutgrids_gs#if:not hasattr(gs, '_subplot_spec')/else/if:parentgs not in layoutgrids lead    1L
+make_layoutgrids_gs#if:not hasattr(gs, '_subplot_spec')/else/assign:rep lead    2L
+check_no_collapsed_axes                                   doc     3L
+get_margin_from_padding#assign:margin                     lead    3L
+make_layout_margins                                       doc     7L
+make_layout_margins#for:sfig in fig.subfigs               trail   1L
+make_layout_margins#for:ax in fig._localaxes/assign:margin['left'] lead    2L
+make_layout_margins#for:ax in fig._localaxes/assign:margin['bottom'] lead    1L
+make_layout_margins#for:ax in fig._localaxes/for:cbax in ax._colorbars lead    2L
+make_layout_margins#for:ax in fig._localaxes/for:cbax in ax._colorbars/assign:pad lead    1L
+make_layout_margins#for:ax in fig._localaxes/for:cbax in ax._colorbars/assign:cbp_rspan, cbp_cspan lead    1L
+make_layout_margins#for:ax in fig._localaxes/for:cbax in ax._colorbars/if:loc == 'right'/if:cbp_cspan.stop == ss.colspan.stop/assign:margin['rightcb'] lead    1L
+make_layout_margins#for:ax in fig._localaxes/for:cbax in ax._colorbars/if:loc == 'right'/elif:loc == 'left'/if:cbp_cspan.start == ss.colspan.start/assign:margin['leftcb'] lead    1L
+make_layout_margins#for:ax in fig._localaxes/for:cbax in ax._colorbars/if:loc in ['top', 'bottom'] lead    2L
+make_layout_margins#for:ax in fig._localaxes/for:cbax in ax._colorbars/if:loc in ['left', 'right'] lead    1L
+make_layout_margins#for:ax in fig._localaxes/call:layoutgrids[gs].edit_outer_margin_mins lead    1L
+make_margin_suptitles#param:layoutgrids                   post    2L
+make_margin_suptitles#assign:padbox~1                     lead    1L
+match_submerged_margins                                   doc     23L
+match_submerged_margins#for:ax1 in axs/if:len(ss1.colspan) > 1 lead    1L
+match_submerged_margins#for:ax1 in axs/if:len(ss1.rowspan) > 1 lead    1L
+get_cb_parent_spans                                       doc     3L
+get_pos_and_bbox                                          doc     15L
+get_pos_and_bbox#assign:pos~2                             lead    1L
+reposition_axes                                           doc     3L
+reposition_axes#for:ax in fig._localaxes/assign:ss        lead    2L
+reposition_axes#for:ax in fig._localaxes/assign:newbbox   lead    1L
+reposition_axes#for:ax in fig._localaxes/assign:offset    lead    3L
+reposition_colorbar                                       doc     18L
+reposition_colorbar#assign:cbpad                          lead    3L
+reposition_colorbar#if:location in ('left', 'right')/assign:pbcb lead    1L
+reposition_colorbar#if:location in ('left', 'right')/if:location == 'right' lead    2L
+reposition_colorbar#if:location in ('left', 'right')/if:location == 'right'/else/assign:dx~1 trail   1L
+reposition_colorbar#if:location in ('left', 'right')/else trail   1L
+reset_margins                                             doc     6L

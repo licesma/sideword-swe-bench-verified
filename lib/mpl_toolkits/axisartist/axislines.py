@@ -1,43 +1,3 @@
-"""
-Axislines includes modified implementation of the Axes class. The
-biggest difference is that the artists responsible for drawing the axis spine,
-ticks, ticklabels and axis labels are separated out from Matplotlib's Axis
-class. Originally, this change was motivated to support curvilinear
-grid. Here are a few reasons that I came up with a new axes class:
-
-* "top" and "bottom" x-axis (or "left" and "right" y-axis) can have
-  different ticks (tick locations and labels). This is not possible
-  with the current Matplotlib, although some twin axes trick can help.
-
-* Curvilinear grid.
-
-* angled ticks.
-
-In the new axes class, xaxis and yaxis is set to not visible by
-default, and new set of artist (AxisArtist) are defined to draw axis
-line, ticks, ticklabels and axis label. Axes.axis attribute serves as
-a dictionary of these artists, i.e., ax.axis["left"] is a AxisArtist
-instance responsible to draw left y-axis. The default Axes.axis contains
-"bottom", "left", "top" and "right".
-
-AxisArtist can be considered as a container artist and
-has following children artists which will draw ticks, labels, etc.
-
-* line
-* major_ticks, major_ticklabels
-* minor_ticks, minor_ticklabels
-* offsetText
-* label
-
-Note that these are separate artists from `matplotlib.axis.Axis`, thus most
-tick-related functions in Matplotlib won't work. For example, color and
-markerwidth of the ``ax.axis["bottom"].major_ticks`` will follow those of
-Axes.xaxis unless explicitly specified.
-
-In addition to AxisArtist, the Axes will have *gridlines* attribute,
-which obviously draws grid lines. The gridlines needs to be separated
-from the axis as some gridlines can never pass any axis.
-"""
 
 import numpy as np
 
@@ -51,54 +11,8 @@ from .axis_artist import AxisArtist, GridlinesCollection
 
 
 class AxisArtistHelper:
-    """
-    AxisArtistHelper should define
-    following method with given APIs. Note that the first axes argument
-    will be axes attribute of the caller artist.::
-
-
-        # LINE (spinal line?)
-
-        def get_line(self, axes):
-            # path : Path
-            return path
-
-        def get_line_transform(self, axes):
-            # ...
-            # trans : transform
-            return trans
-
-        # LABEL
-
-        def get_label_pos(self, axes):
-            # x, y : position
-            return (x, y), trans
-
-
-        def get_label_offset_transform(self,
-                axes,
-                pad_points, fontprops, renderer,
-                bboxes,
-                ):
-            # va : vertical alignment
-            # ha : horizontal alignment
-            # a : angle
-            return trans, va, ha, a
-
-        # TICK
-
-        def get_tick_transform(self, axes):
-            return trans
-
-        def get_tick_iterators(self, axes):
-            # iter : iterable object that yields (c, angle, l) where
-            # c, angle, l is position, tick angle, and label
-
-            return iter_major, iter_minor
-    """
 
     class _Base:
-        """Base class for axis helper."""
 
         def update_lim(self, axes):
             pass
@@ -109,7 +23,6 @@ class AxisArtistHelper:
             property(lambda self: 0.00001, lambda self, value: None))
 
     class Fixed(_Base):
-        """Helper class for a fixed (in the axes coordinate) axis."""
 
         _default_passthru_pt = dict(left=(0, 0),
                                     right=(1, 0),
@@ -117,10 +30,6 @@ class AxisArtistHelper:
                                     top=(0, 1))
 
         def __init__(self, loc, nth_coord=None):
-            """
-            nth_coord = along which coordinate value varies
-            in 2D, nth_coord = 0 ->  x axis, nth_coord = 1 -> y axis
-            """
             _api.check_in_list(["left", "right", "bottom", "top"], loc=loc)
             self._loc = loc
 
@@ -141,13 +50,11 @@ class AxisArtistHelper:
             fixed_coord = 1 - nth_coord
             _verts[:, fixed_coord] = self.passthru_pt[fixed_coord]
 
-            # axis line in transAxes
             self._path = Path(_verts)
 
         def get_nth_coord(self):
             return self.nth_coord
 
-        # LINE
 
         def get_line(self, axes):
             return self._path
@@ -155,23 +62,16 @@ class AxisArtistHelper:
         def get_line_transform(self, axes):
             return axes.transAxes
 
-        # LABEL
 
         def get_axislabel_transform(self, axes):
             return axes.transAxes
 
         def get_axislabel_pos_angle(self, axes):
-            """
-            Return the label reference position in transAxes.
-
-            get_label_transform() returns a transform of (transAxes+offset)
-            """
-            return dict(left=((0., 0.5), 90),  # (position, angle_tangent)
+            return dict(left=((0., 0.5), 90),
                         right=((1., 0.5), 90),
                         bottom=((0.5, 0.), 0),
                         top=((0.5, 1.), 0))[self._loc]
 
-        # TICK
 
         def get_tick_transform(self, axes):
             return [axes.get_xaxis_transform(),
@@ -197,17 +97,11 @@ class AxisArtistHelperRectlinear:
     class Fixed(AxisArtistHelper.Fixed):
 
         def __init__(self, axes, loc, nth_coord=None):
-            """
-            nth_coord = along which coordinate value varies
-            in 2D, nth_coord = 0 ->  x axis, nth_coord = 1 -> y axis
-            """
             super().__init__(loc, nth_coord)
             self.axis = [axes.xaxis, axes.yaxis][self.nth_coord]
 
-        # TICK
 
         def get_tick_iterators(self, axes):
-            """tick_loc, tick_angle, tick_label"""
             if self._loc in ["bottom", "top"]:
                 angle_normal, angle_tangent = 90, 0
             else:
@@ -225,9 +119,8 @@ class AxisArtistHelperRectlinear:
 
             def _f(locs, labels):
                 for x, l in zip(locs, labels):
-                    c = list(self.passthru_pt)  # copy
+                    c = list(self.passthru_pt)
                     c[self.nth_coord] = x
-                    # check if the tick point is inside axes
                     c2 = tick_to_axes.transform(c)
                     if mpl.transforms._interval_contains_close(
                             (0, 1), c2[self.nth_coord]):
@@ -260,11 +153,6 @@ class AxisArtistHelperRectlinear:
             return axes.transAxes
 
         def get_axislabel_pos_angle(self, axes):
-            """
-            Return the label reference position in transAxes.
-
-            get_label_transform() returns a transform of (transAxes+offset)
-            """
             angle = [0, 90][self.nth_coord]
             _verts = [0.5, 0.5]
             fixed_coord = 1 - self.nth_coord
@@ -280,7 +168,6 @@ class AxisArtistHelperRectlinear:
             return axes.transData
 
         def get_tick_iterators(self, axes):
-            """tick_loc, tick_angle, tick_label"""
             if self.nth_coord == 0:
                 angle_normal, angle_tangent = 90, 0
             else:
@@ -321,25 +208,12 @@ class GridHelperBase:
             self._old_limits = (x1, x2, y1, y2)
 
     def _update_grid(self, x1, y1, x2, y2):
-        """Cache relevant computations when the axes limits have changed."""
+        pass
 
     def get_gridlines(self, which, axis):
-        """
-        Return list of grid lines as a list of paths (list of points).
-
-        *which* : "major" or "minor"
-        *axis* : "both", "x" or "y"
-        """
         return []
 
     def new_gridlines(self, ax):
-        """
-        Create and return a new GridlineCollection instance.
-
-        *which* : "major" or "minor"
-        *axis* : "both", "x" or "y"
-
-        """
         gridlines = GridlinesCollection(None, transform=ax.transData,
                                         colors=rcParams['grid.color'],
                                         linestyles=rcParams['grid.linestyle'],
@@ -348,9 +222,6 @@ class GridHelperBase:
         gridlines.set_grid_helper(self)
 
         ax.axes._set_artist_props(gridlines)
-        # gridlines.set_clip_path(self.axes.patch)
-        # set_clip_path need to be deferred after Axes.cla is completed.
-        # It is done inside the cla.
 
         return gridlines
 
@@ -403,12 +274,6 @@ class GridHelperRectlinear(GridHelperBase):
         return axisline
 
     def get_gridlines(self, which="major", axis="both"):
-        """
-        Return list of gridline coordinates in data coordinates.
-
-        *which* : "major" or "minor"
-        *axis* : "both", "x" or "y"
-        """
         gridlines = []
 
         if axis in ["both", "x"]:
@@ -482,13 +347,6 @@ class Axes(maxes.Axes):
         return self._axislines
 
     def new_gridlines(self, grid_helper=None):
-        """
-        Create and return a new GridlineCollection instance.
-
-        *which* : "major" or "minor"
-        *axis* : "both", "x" or "y"
-
-        """
         if grid_helper is None:
             grid_helper = self.get_grid_helper()
 
@@ -496,17 +354,12 @@ class Axes(maxes.Axes):
         return gridlines
 
     def _init_gridlines(self, grid_helper=None):
-        # It is done inside the cla.
         self.gridlines = self.new_gridlines(grid_helper)
 
     def clear(self):
-        # docstring inherited
-        # gridlines need to be created before clear() since clear calls grid()
         self._init_gridlines()
         super().clear()
 
-        # the clip_path should be set after Axes.clear() since that's
-        # when a patch is created.
         self.gridlines.set_clip_path(self.axes.patch)
 
         self._init_axis_artists()
@@ -516,12 +369,6 @@ class Axes(maxes.Axes):
 
     @_api.rename_parameter("3.5", "b", "visible")
     def grid(self, visible=None, which='major', axis="both", **kwargs):
-        """
-        Toggle the gridlines, and optionally set the properties of the lines.
-        """
-        # There are some discrepancies in the behavior of grid() between
-        # axes_grid and Matplotlib, because axes_grid explicitly sets the
-        # visibility of the gridlines.
         super().grid(visible, which=which, axis=axis, **kwargs)
         if not self._axisline_on:
             return

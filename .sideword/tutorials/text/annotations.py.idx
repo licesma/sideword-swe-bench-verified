@@ -1,0 +1,7 @@
+sideword/1  tutorials/text/annotations.py  6 records  ~4950 tok
+<module>                              doc    9L
+<module>#import:matplotlib.offsetbox  lead   278L
+<module>#import:matplotlib.patches~1  lead   17L
+<module>#import:matplotlib.patches~2  lead   10L
+el#arg:(0, 0)/item:0~1                trail  1L
+<module>                              post   157L

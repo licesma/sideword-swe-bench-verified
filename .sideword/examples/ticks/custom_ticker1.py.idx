@@ -1,0 +1,5 @@
+sideword/1  examples/ticks/custom_ticker1.py  4 records  ~200 tok
+<module>                                    doc   11L
+millions                                    doc   1L
+<module>#call:ax.yaxis.set_major_formatter  lead  1L
+<module>                                    post  8L

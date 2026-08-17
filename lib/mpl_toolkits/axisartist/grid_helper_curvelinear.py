@@ -1,6 +1,3 @@
-"""
-An experimental support for curvilinear grid.
-"""
 
 import functools
 from itertools import chain
@@ -17,15 +14,8 @@ from .grid_finder import GridFinder
 
 
 class FixedAxisArtistHelper(AxisArtistHelper.Fixed):
-    """
-    Helper class for a fixed axis.
-    """
 
     def __init__(self, grid_helper, side, nth_coord_ticks=None):
-        """
-        nth_coord = along which coordinate value varies.
-         nth_coord = 0 ->  x axis, nth_coord = 1 -> y axis
-        """
 
         super().__init__(loc=side)
 
@@ -52,9 +42,8 @@ class FixedAxisArtistHelper(AxisArtistHelper.Fixed):
         return axes.transData
 
     def get_tick_iterators(self, axes):
-        """tick_loc, tick_angle, tick_label"""
         v1, v2 = axes.get_ylim() if self.nth_coord == 0 else axes.get_xlim()
-        if v1 > v2:  # Inverted limits.
+        if v1 > v2:
             side = {"left": "right", "right": "left",
                     "top": "bottom", "bottom": "top"}[self.side]
         else:
@@ -69,15 +58,11 @@ class FloatingAxisArtistHelper(AxisArtistHelper.Floating):
     grid_info = _api.deprecate_privatize_attribute("3.5")
 
     def __init__(self, grid_helper, nth_coord, value, axis_direction=None):
-        """
-        nth_coord = along which coordinate value varies.
-         nth_coord = 0 ->  x axis, nth_coord = 1 -> y axis
-        """
         super().__init__(nth_coord, value)
         self.value = value
         self.grid_helper = grid_helper
         self._extremes = -np.inf, np.inf
-        self._line_num_points = 100  # number of points to create a line
+        self._line_num_points = 100
 
     def set_extremes(self, e1, e2):
         if e1 is None:
@@ -96,7 +81,7 @@ class FloatingAxisArtistHelper(AxisArtistHelper.Floating):
                                               x1, y1, x2, y2)
 
         lon_min, lon_max, lat_min, lat_max = extremes
-        e_min, e_max = self._extremes  # ranges of other coordinates
+        e_min, e_max = self._extremes
         if self.nth_coord == 0:
             lat_min = max(e_min, lat_min)
             lat_max = min(e_max, lat_max)
@@ -130,7 +115,7 @@ class FloatingAxisArtistHelper(AxisArtistHelper.Floating):
         }
 
     def get_axislabel_transform(self, axes):
-        return Affine2D()  # axes.transData
+        return Affine2D()
 
     def get_axislabel_pos_angle(self, axes):
 
@@ -162,10 +147,9 @@ class FloatingAxisArtistHelper(AxisArtistHelper.Floating):
             return None, None
 
     def get_tick_transform(self, axes):
-        return IdentityTransform()  # axes.transData
+        return IdentityTransform()
 
     def get_tick_iterators(self, axes):
-        """tick_loc, tick_angle, tick_label, (optionally) tick_label"""
 
         grid_finder = self.grid_helper.grid_finder
 
@@ -183,18 +167,15 @@ class FloatingAxisArtistHelper(AxisArtistHelper.Floating):
 
         if self.nth_coord == 0:
             mask = (e0 <= yy0) & (yy0 <= e1)
-            # xx0, yy0 = xx0[mask], yy0[mask]
             yy0 = yy0[mask]
         elif self.nth_coord == 1:
             mask = (e0 <= xx0) & (xx0 <= e1)
-            # xx0, yy0 = xx0[mask], yy0[mask]
             xx0 = xx0[mask]
 
         def transform_xy(x, y):
             trf = grid_finder.get_transform() + axes.transData
             return trf.transform(np.column_stack([x, y])).T
 
-        # find angles
         if self.nth_coord == 0:
             xx0 = np.full_like(yy0, self.value)
 
@@ -228,9 +209,9 @@ class FloatingAxisArtistHelper(AxisArtistHelper.Floating):
             labels = [l for l, m in zip(labels, mask) if m]
 
         def f1():
-            dd = np.arctan2(yy1b-yy1a, xx1b-xx1a)  # angle normal
-            dd2 = np.arctan2(yy2b-yy2a, xx2b-xx2a)  # angle tangent
-            mm = (yy1b == yy1a) & (xx1b == xx1a)  # mask where dd not defined
+            dd = np.arctan2(yy1b-yy1a, xx1b-xx1a)
+            dd2 = np.arctan2(yy2b-yy2a, xx2b-xx2a)
+            mm = (yy1b == yy1a) & (xx1b == xx1a)
             dd[mm] = dd2[mm] + np.pi / 2
 
             tick_to_axes = self.get_tick_transform(axes) - axes.transAxes
@@ -262,16 +243,6 @@ class GridHelperCurveLinear(GridHelperBase):
                  grid_locator2=None,
                  tick_formatter1=None,
                  tick_formatter2=None):
-        """
-        aux_trans : a transform from the source (curved) coordinate to
-        target (rectilinear) coordinate. An instance of MPL's Transform
-        (inverse transform should be defined) or a tuple of two callable
-        objects which defines the transform and its inverse. The callables
-        need take two arguments of array of source coordinates and
-        should return two target coordinates.
-
-        e.g., ``x2, y2 = trans(x1, y1)``
-        """
         super().__init__()
         self._grid_info = None
         self._aux_trans = aux_trans
@@ -286,7 +257,7 @@ class GridHelperCurveLinear(GridHelperBase):
         if aux_trans is not None:
             self.grid_finder.update_transform(aux_trans)
         self.grid_finder.update(**kwargs)
-        self._old_limits = None  # Force revalidation.
+        self._old_limits = None
 
     def new_fixed_axis(self, loc,
                        nth_coord=None,
@@ -299,8 +270,6 @@ class GridHelperCurveLinear(GridHelperBase):
             axis_direction = loc
         _helper = FixedAxisArtistHelper(self, loc, nth_coord_ticks=nth_coord)
         axisline = AxisArtist(axes, _helper, axis_direction=axis_direction)
-        # Why is clip not set on axisline, unlike in new_floating_axis or in
-        # the floating_axig.GridHelperCurveLinear subclass?
         return axisline
 
     def new_floating_axis(self, nth_coord,
@@ -317,17 +286,9 @@ class GridHelperCurveLinear(GridHelperBase):
 
         axisline = AxisArtist(axes, _helper)
 
-        # _helper = FloatingAxisArtistHelper(self, nth_coord,
-        #                                    value,
-        #                                    label_direction=label_direction,
-        #                                    )
 
-        # axisline = AxisArtistFloating(axes, _helper,
-        #                               axis_direction=axis_direction)
         axisline.line.set_clip_on(True)
         axisline.line.set_clip_box(axisline.axes.bbox)
-        # axisline.major_ticklabels.set_visible(True)
-        # axisline.minor_ticklabels.set_visible(False)
 
         return axisline
 
@@ -346,11 +307,9 @@ class GridHelperCurveLinear(GridHelperBase):
 
     def get_tick_iterator(self, nth_coord, axis_side, minor=False):
 
-        # axisnr = dict(left=0, bottom=1, right=2, top=3)[axis_side]
         angle_tangent = dict(left=90, right=90, bottom=0, top=0)[axis_side]
-        # angle = [0, 90, 180, 270][axisnr]
         lon_or_lat = ["lon", "lat"][nth_coord]
-        if not minor:  # major ticks
+        if not minor:
             for (xy, a), l in zip(
                     self._grid_info[lon_or_lat]["tick_locs"][axis_side],
                     self._grid_info[lon_or_lat]["tick_labels"][axis_side]):
@@ -362,5 +321,3 @@ class GridHelperCurveLinear(GridHelperBase):
                     self._grid_info[lon_or_lat]["tick_labels"][axis_side]):
                 angle_normal = a
                 yield xy, angle_normal, angle_tangent, ""
-            # for xy, a, l in self._grid_info[lon_or_lat]["ticks"][axis_side]:
-            #     yield xy, a, ""

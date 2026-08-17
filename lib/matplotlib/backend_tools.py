@@ -1,15 +1,3 @@
-"""
-Abstract base classes define the primitives for Tools.
-These tools are used by `matplotlib.backend_managers.ToolManager`
-
-:class:`ToolBase`
-    Simple stateless tool
-
-:class:`ToolToggleBase`
-    Tool that has two states, only one Toggle tool can be
-    active at any given time for the same
-    `matplotlib.backend_managers.ToolManager`
-"""
 
 import enum
 import functools
@@ -26,8 +14,7 @@ from matplotlib._pylab_helpers import Gcf
 from matplotlib import _api, cbook
 
 
-class Cursors(enum.IntEnum):  # Must subclass int for the macOS backend.
-    """Backend-independent cursor types."""
+class Cursors(enum.IntEnum):
     POINTER = enum.auto()
     HAND = enum.auto()
     SELECT_REGION = enum.auto()
@@ -35,22 +22,15 @@ class Cursors(enum.IntEnum):  # Must subclass int for the macOS backend.
     WAIT = enum.auto()
     RESIZE_HORIZONTAL = enum.auto()
     RESIZE_VERTICAL = enum.auto()
-cursors = Cursors  # Backcompat.
+cursors = Cursors
 
 
-# _tool_registry, _register_tool_class, and _find_tool_class implement a
-# mechanism through which ToolManager.add_tool can determine whether a subclass
-# of the requested tool class has been registered (either for the current
-# canvas class or for a parent class), in which case that tool subclass will be
-# instantiated instead.  This is the mechanism used e.g. to allow different
-# GUI backends to implement different specializations for ConfigureSubplots.
 
 
 _tool_registry = set()
 
 
 def _register_tool_class(canvas_cls, tool_cls=None):
-    """Decorator registering *tool_cls* as a tool class for *canvas_cls*."""
     if tool_cls is None:
         return functools.partial(_register_tool_class, canvas_cls)
     _tool_registry.add((canvas_cls, tool_cls))
@@ -58,7 +38,6 @@ def _register_tool_class(canvas_cls, tool_cls=None):
 
 
 def _find_tool_class(canvas_cls, tool_cls):
-    """Find a subclass of *tool_cls* registered for *canvas_cls*."""
     for canvas_parent in canvas_cls.__mro__:
         for tool_child in _api.recursive_subclasses(tool_cls):
             if (canvas_parent, tool_child) in _tool_registry:
@@ -66,17 +45,10 @@ def _find_tool_class(canvas_cls, tool_cls):
     return tool_cls
 
 
-# Views positions tool
 _views_positions = 'viewpos'
 
 
 class ToolBase:
-    """
-    Base tool class.
-
-    A base tool, only implements `trigger` method or no method at all.
-    The tool is instantiated by `matplotlib.backend_managers.ToolManager`.
-    """
 
     default_keymap = None
     """
@@ -120,7 +92,6 @@ class ToolBase:
 
     @property
     def figure(self):
-        """The Figure affected by this tool, or None."""
         return self._figure
 
     @figure.setter
@@ -130,55 +101,17 @@ class ToolBase:
     set_figure = figure.fset
 
     def _make_classic_style_pseudo_toolbar(self):
-        """
-        Return a placeholder object with a single `canvas` attribute.
-
-        This is useful to reuse the implementations of tools already provided
-        by the classic Toolbars.
-        """
         return SimpleNamespace(canvas=self.canvas)
 
     def trigger(self, sender, event, data=None):
-        """
-        Called when this tool gets used.
-
-        This method is called by `.ToolManager.trigger_tool`.
-
-        Parameters
-        ----------
-        event : `.Event`
-            The canvas event that caused this tool to be called.
-        sender : object
-            Object that requested the tool to be triggered.
-        data : object
-            Extra data.
-        """
         pass
 
     @_api.deprecated("3.6", alternative="tool_removed_event")
     def destroy(self):
-        """
-        Destroy the tool.
-
-        This method is called by `.ToolManager.remove_tool`.
-        """
         pass
 
 
 class ToolToggleBase(ToolBase):
-    """
-    Toggleable tool.
-
-    Every time it is triggered, it switches between enable and disable.
-
-    Parameters
-    ----------
-    ``*args``
-        Variable length argument to be used by the Tool.
-    ``**kwargs``
-        `toggled` if present and True, sets the initial state of the Tool
-        Arbitrary keyword arguments to be consumed by the Tool
-    """
 
     radio_group = None
     """
@@ -198,7 +131,6 @@ class ToolToggleBase(ToolBase):
         super().__init__(*args, **kwargs)
 
     def trigger(self, sender, event, data=None):
-        """Calls `enable` or `disable` based on `toggled` value."""
         if self._toggled:
             self.disable(event)
         else:
@@ -206,31 +138,13 @@ class ToolToggleBase(ToolBase):
         self._toggled = not self._toggled
 
     def enable(self, event=None):
-        """
-        Enable the toggle tool.
-
-        `trigger` calls this method when `toggled` is False.
-        """
         pass
 
     def disable(self, event=None):
-        """
-        Disable the toggle tool.
-
-        `trigger` call this method when `toggled` is True.
-
-        This can happen in different circumstances.
-
-        * Click on the toolbar tool button.
-        * Call to `matplotlib.backend_managers.ToolManager.trigger_tool`.
-        * Another `ToolToggleBase` derived tool is triggered
-          (from the same `.ToolManager`).
-        """
         pass
 
     @property
     def toggled(self):
-        """State of the toggled tool."""
         return self._toggled
 
     def set_figure(self, figure):
@@ -239,26 +153,16 @@ class ToolToggleBase(ToolBase):
             if self.figure:
                 self.trigger(self, None)
             else:
-                # if no figure the internal state is not changed
-                # we change it here so next call to trigger will change it back
                 self._toggled = False
         super().set_figure(figure)
         if toggled:
             if figure:
                 self.trigger(self, None)
             else:
-                # if there is no figure, trigger won't change the internal
-                # state we change it back
                 self._toggled = True
 
 
 class SetCursorBase(ToolBase):
-    """
-    Change to the current cursor while inaxes.
-
-    This tool, keeps track of all `ToolToggleBase` derived tools, and calls
-    `set_cursor` when a tool gets triggered.
-    """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._id_drag = None
@@ -267,7 +171,6 @@ class SetCursorBase(ToolBase):
         self._last_cursor = self._default_cursor
         self.toolmanager.toolmanager_connect('tool_added_event',
                                              self._add_tool_cbk)
-        # process current tools
         for tool in self.toolmanager.tools.values():
             self._add_tool(tool)
 
@@ -287,13 +190,11 @@ class SetCursorBase(ToolBase):
         self._set_cursor_cbk(event.canvasevent)
 
     def _add_tool(self, tool):
-        """Set the cursor when the tool is triggered."""
         if getattr(tool, 'cursor', None) is not None:
             self.toolmanager.toolmanager_connect('tool_trigger_%s' % tool.name,
                                                  self._tool_trigger_cbk)
 
     def _add_tool_cbk(self, event):
-        """Process every newly added tool."""
         if event.tool is self:
             return
         self._add_tool(event.tool)
@@ -312,23 +213,13 @@ class SetCursorBase(ToolBase):
 
     @_api.deprecated("3.5", alternative="`.FigureCanvasBase.set_cursor`")
     def set_cursor(self, cursor):
-        """
-        Set the cursor.
-        """
         self.canvas.set_cursor(cursor)
 
 
-# This exists solely for deprecation warnings; remove with
-# SetCursorBase.set_cursor.
 ToolSetCursor = SetCursorBase
 
 
 class ToolCursorPosition(ToolBase):
-    """
-    Send message with the current pointer position.
-
-    This tool runs in the background reporting the position of the cursor.
-    """
     def __init__(self, *args, **kwargs):
         self._id_drag = None
         super().__init__(*args, **kwargs)
@@ -342,7 +233,6 @@ class ToolCursorPosition(ToolBase):
                 'motion_notify_event', self.send_message)
 
     def send_message(self, event):
-        """Call `matplotlib.backend_managers.ToolManager.message_event`."""
         if self.toolmanager.messagelock.locked():
             return
 
@@ -354,9 +244,7 @@ class ToolCursorPosition(ToolBase):
 
 
 class RubberbandBase(ToolBase):
-    """Draw and remove a rubberband."""
     def trigger(self, sender, event, data):
-        """Call `draw_rubberband` or `remove_rubberband` based on data."""
         if not self.figure.canvas.widgetlock.available(sender):
             return
         if data is not None:
@@ -365,24 +253,13 @@ class RubberbandBase(ToolBase):
             self.remove_rubberband()
 
     def draw_rubberband(self, *data):
-        """
-        Draw rubberband.
-
-        This method must get implemented per backend.
-        """
         raise NotImplementedError
 
     def remove_rubberband(self):
-        """
-        Remove rubberband.
-
-        This method should get implemented per backend.
-        """
         pass
 
 
 class ToolQuit(ToolBase):
-    """Tool to call the figure manager destroy method."""
 
     description = 'Quit the figure'
     default_keymap = property(lambda self: mpl.rcParams['keymap.quit'])
@@ -392,7 +269,6 @@ class ToolQuit(ToolBase):
 
 
 class ToolQuitAll(ToolBase):
-    """Tool to call the figure manager destroy method."""
 
     description = 'Quit all figures'
     default_keymap = property(lambda self: mpl.rcParams['keymap.quit_all'])
@@ -402,37 +278,30 @@ class ToolQuitAll(ToolBase):
 
 
 class ToolGrid(ToolBase):
-    """Tool to toggle the major grids of the figure."""
 
     description = 'Toggle major grids'
     default_keymap = property(lambda self: mpl.rcParams['keymap.grid'])
 
     def trigger(self, sender, event, data=None):
         sentinel = str(uuid.uuid4())
-        # Trigger grid switching by temporarily setting :rc:`keymap.grid`
-        # to a unique key and sending an appropriate event.
         with cbook._setattr_cm(event, key=sentinel), \
              mpl.rc_context({'keymap.grid': sentinel}):
             mpl.backend_bases.key_press_handler(event, self.figure.canvas)
 
 
 class ToolMinorGrid(ToolBase):
-    """Tool to toggle the major and minor grids of the figure."""
 
     description = 'Toggle major and minor grids'
     default_keymap = property(lambda self: mpl.rcParams['keymap.grid_minor'])
 
     def trigger(self, sender, event, data=None):
         sentinel = str(uuid.uuid4())
-        # Trigger grid switching by temporarily setting :rc:`keymap.grid_minor`
-        # to a unique key and sending an appropriate event.
         with cbook._setattr_cm(event, key=sentinel), \
              mpl.rc_context({'keymap.grid_minor': sentinel}):
             mpl.backend_bases.key_press_handler(event, self.figure.canvas)
 
 
 class ToolFullScreen(ToolBase):
-    """Tool to toggle full screen."""
 
     description = 'Toggle fullscreen mode'
     default_keymap = property(lambda self: mpl.rcParams['keymap.fullscreen'])
@@ -442,7 +311,6 @@ class ToolFullScreen(ToolBase):
 
 
 class AxisScaleBase(ToolToggleBase):
-    """Base Tool to toggle between linear and logarithmic."""
 
     def trigger(self, sender, event, data=None):
         if event.inaxes is None:
@@ -459,7 +327,6 @@ class AxisScaleBase(ToolToggleBase):
 
 
 class ToolYScale(AxisScaleBase):
-    """Tool to toggle between linear and logarithmic scales on the Y axis."""
 
     description = 'Toggle scale Y axis'
     default_keymap = property(lambda self: mpl.rcParams['keymap.yscale'])
@@ -469,7 +336,6 @@ class ToolYScale(AxisScaleBase):
 
 
 class ToolXScale(AxisScaleBase):
-    """Tool to toggle between linear and logarithmic scales on the X axis."""
 
     description = 'Toggle scale X axis'
     default_keymap = property(lambda self: mpl.rcParams['keymap.xscale'])
@@ -479,18 +345,6 @@ class ToolXScale(AxisScaleBase):
 
 
 class ToolViewsPositions(ToolBase):
-    """
-    Auxiliary Tool to handle changes in views and positions.
-
-    Runs in the background and should get used by all the tools that
-    need to access the figure's history of views and positions, e.g.
-
-    * `ToolZoom`
-    * `ToolPan`
-    * `ToolHome`
-    * `ToolBack`
-    * `ToolForward`
-    """
 
     def __init__(self, *args, **kwargs):
         self.views = WeakKeyDictionary()
@@ -499,19 +353,15 @@ class ToolViewsPositions(ToolBase):
         super().__init__(*args, **kwargs)
 
     def add_figure(self, figure):
-        """Add the current figure to the stack of views and positions."""
 
         if figure not in self.views:
             self.views[figure] = cbook.Stack()
             self.positions[figure] = cbook.Stack()
             self.home_views[figure] = WeakKeyDictionary()
-            # Define Home
             self.push_current(figure)
-            # Make sure we add a home view for new axes as they're added
             figure.add_axobserver(lambda fig: self.update_home_views(fig))
 
     def clear(self, figure):
-        """Reset the axes stack."""
         if figure in self.views:
             self.views[figure].clear()
             self.positions[figure].clear()
@@ -519,12 +369,6 @@ class ToolViewsPositions(ToolBase):
             self.update_home_views()
 
     def update_view(self):
-        """
-        Update the view limits and position for each axes from the current
-        stack position. If any axes are present in the figure that aren't in
-        the current stack position, use the home view limits for those axes and
-        don't update *any* positions.
-        """
 
         views = self.views[self.figure]()
         if views is None:
@@ -543,16 +387,12 @@ class ToolViewsPositions(ToolBase):
 
         if set(all_axes).issubset(pos):
             for a in all_axes:
-                # Restore both the original and modified positions
                 a._set_position(pos[a][0], 'original')
                 a._set_position(pos[a][1], 'active')
 
         self.figure.canvas.draw_idle()
 
     def push_current(self, figure=None):
-        """
-        Push the current view limits and position onto their respective stacks.
-        """
         if not figure:
             figure = self.figure
         views = WeakKeyDictionary()
@@ -564,28 +404,11 @@ class ToolViewsPositions(ToolBase):
         self.positions[figure].push(pos)
 
     def _axes_pos(self, ax):
-        """
-        Return the original and modified positions for the specified axes.
-
-        Parameters
-        ----------
-        ax : matplotlib.axes.Axes
-            The `.Axes` to get the positions for.
-
-        Returns
-        -------
-        original_position, modified_position
-            A tuple of the original and modified positions.
-        """
 
         return (ax.get_position(True).frozen(),
                 ax.get_position().frozen())
 
     def update_home_views(self, figure=None):
-        """
-        Make sure that ``self.home_views`` has an entry for all axes present
-        in the figure.
-        """
 
         if not figure:
             figure = self.figure
@@ -594,23 +417,19 @@ class ToolViewsPositions(ToolBase):
                 self.home_views[figure][a] = a._get_view()
 
     def home(self):
-        """Recall the first view and position from the stack."""
         self.views[self.figure].home()
         self.positions[self.figure].home()
 
     def back(self):
-        """Back one step in the stack of views and positions."""
         self.views[self.figure].back()
         self.positions[self.figure].back()
 
     def forward(self):
-        """Forward one step in the stack of views and positions."""
         self.views[self.figure].forward()
         self.positions[self.figure].forward()
 
 
 class ViewsPositionsBase(ToolBase):
-    """Base class for `ToolHome`, `ToolBack` and `ToolForward`."""
 
     _on_trigger = None
 
@@ -622,7 +441,6 @@ class ViewsPositionsBase(ToolBase):
 
 
 class ToolHome(ViewsPositionsBase):
-    """Restore the original view limits."""
 
     description = 'Reset original view'
     image = 'home'
@@ -631,7 +449,6 @@ class ToolHome(ViewsPositionsBase):
 
 
 class ToolBack(ViewsPositionsBase):
-    """Move back up the view limits stack."""
 
     description = 'Back to previous view'
     image = 'back'
@@ -640,7 +457,6 @@ class ToolBack(ViewsPositionsBase):
 
 
 class ToolForward(ViewsPositionsBase):
-    """Move forward in the view lim stack."""
 
     description = 'Forward to next view'
     image = 'forward'
@@ -649,14 +465,12 @@ class ToolForward(ViewsPositionsBase):
 
 
 class ConfigureSubplotsBase(ToolBase):
-    """Base tool for the configuration of subplots."""
 
     description = 'Configure subplots'
     image = 'subplots'
 
 
 class SaveFigureBase(ToolBase):
-    """Base tool for figure saving."""
 
     description = 'Save the figure'
     image = 'filesave'
@@ -664,7 +478,6 @@ class SaveFigureBase(ToolBase):
 
 
 class ZoomPanBase(ToolToggleBase):
-    """Base class for `ToolZoom` and `ToolPan`."""
     def __init__(self, *args):
         super().__init__(*args)
         self._button_pressed = None
@@ -673,11 +486,10 @@ class ZoomPanBase(ToolToggleBase):
         self._idRelease = None
         self._idScroll = None
         self.base_scale = 2.
-        self.scrollthresh = .5  # .5 second scroll threshold
+        self.scrollthresh = .5
         self.lastscroll = time.time()-self.scrollthresh
 
     def enable(self, event):
-        """Connect press/release events and lock the canvas."""
         self.figure.canvas.widgetlock(self)
         self._idPress = self.figure.canvas.mpl_connect(
             'button_press_event', self._press)
@@ -687,7 +499,6 @@ class ZoomPanBase(ToolToggleBase):
             'scroll_event', self.scroll_zoom)
 
     def disable(self, event):
-        """Release the canvas and disconnect press/release events."""
         self._cancel_action()
         self.figure.canvas.widgetlock.release(self)
         self.figure.canvas.mpl_disconnect(self._idPress)
@@ -702,36 +513,29 @@ class ZoomPanBase(ToolToggleBase):
             ax.set_navigate_mode(new_navigate_mode)
 
     def scroll_zoom(self, event):
-        # https://gist.github.com/tacaswell/3144287
         if event.inaxes is None:
             return
 
         if event.button == 'up':
-            # deal with zoom in
             scl = self.base_scale
         elif event.button == 'down':
-            # deal with zoom out
             scl = 1/self.base_scale
         else:
-            # deal with something that should never happen
             scl = 1
 
         ax = event.inaxes
         ax._set_view_from_bbox([event.x, event.y, scl])
 
-        # If last scroll was done within the timing threshold, delete the
-        # previous view
         if (time.time()-self.lastscroll) < self.scrollthresh:
             self.toolmanager.get_tool(_views_positions).back()
 
-        self.figure.canvas.draw_idle()  # force re-draw
+        self.figure.canvas.draw_idle()
 
         self.lastscroll = time.time()
         self.toolmanager.get_tool(_views_positions).push_current()
 
 
 class ToolZoom(ZoomPanBase):
-    """A Tool for zooming using a rectangle selector."""
 
     description = 'Zoom to rectangle'
     image = 'zoom_to_rect'
@@ -754,10 +558,7 @@ class ToolZoom(ZoomPanBase):
         return
 
     def _press(self, event):
-        """Callback for mouse button presses in zoom-to-rectangle mode."""
 
-        # If we're already in the middle of a zoom, pressing another
-        # button works to "cancel"
         if self._ids_zoom:
             self._cancel_action()
 
@@ -796,7 +597,6 @@ class ToolZoom(ZoomPanBase):
         self._mouse_move(event)
 
     def _mouse_move(self, event):
-        """Callback for mouse moves in zoom-to-rectangle mode."""
 
         if self._xypress:
             x, y = event.x, event.y
@@ -811,7 +611,6 @@ class ToolZoom(ZoomPanBase):
                 'rubberband', self, data=(x1, y1, x2, y2))
 
     def _release(self, event):
-        """Callback for mouse button releases in zoom-to-rectangle mode."""
 
         for zoom_id in self._ids_zoom:
             self.figure.canvas.mpl_disconnect(zoom_id)
@@ -826,12 +625,10 @@ class ToolZoom(ZoomPanBase):
         for cur_xypress in self._xypress:
             x, y = event.x, event.y
             lastx, lasty, a, _ind, view = cur_xypress
-            # ignore singular clicks - 5 pixels is a threshold
             if abs(x - lastx) < 5 or abs(y - lasty) < 5:
                 self._cancel_action()
                 return
 
-            # detect twinx, twiny axes and avoid double zooming
             twinx = any(a.get_shared_x_axes().joined(a, a1) for a1 in done_ax)
             twiny = any(a.get_shared_y_axes().joined(a, a1) for a1 in done_ax)
             done_ax.append(a)
@@ -852,7 +649,6 @@ class ToolZoom(ZoomPanBase):
 
 
 class ToolPan(ZoomPanBase):
-    """Pan axes with left mouse, zoom with right."""
 
     default_keymap = property(lambda self: mpl.rcParams['keymap.pan'])
     description = 'Pan axes with left mouse, zoom with right'
@@ -911,8 +707,6 @@ class ToolPan(ZoomPanBase):
 
     def _mouse_move(self, event):
         for a, _ind in self._xypress:
-            # safer to use the recorded button at the _press than current
-            # button: # multiple button can get pressed during motion...
             a.drag_pan(self._button_pressed, event.key, event.x, event.y)
         self.toolmanager.canvas.draw_idle()
 
@@ -924,10 +718,6 @@ class ToolHelpBase(ToolBase):
 
     @staticmethod
     def format_shortcut(key_sequence):
-        """
-        Convert a shortcut string from the notation used in rc config to the
-        standard notation for displaying shortcuts, e.g. 'ctrl+a' -> 'Ctrl+A'.
-        """
         return (key_sequence if len(key_sequence) == 1 else
                 re.sub(r"\+[A-Z]", r"+Shift\g<0>", key_sequence).title())
 
@@ -956,7 +746,6 @@ class ToolHelpBase(ToolBase):
 
 
 class ToolCopyToClipboardBase(ToolBase):
-    """Tool to copy the figure to the clipboard."""
 
     description = 'Copy the canvas figure to clipboard'
     default_keymap = property(lambda self: mpl.rcParams['keymap.copy'])
@@ -991,36 +780,12 @@ default_toolbar_tools = [['navigation', ['home', 'back', 'forward']],
 
 
 def add_tools_to_manager(toolmanager, tools=default_tools):
-    """
-    Add multiple tools to a `.ToolManager`.
-
-    Parameters
-    ----------
-    toolmanager : `.backend_managers.ToolManager`
-        Manager to which the tools are added.
-    tools : {str: class_like}, optional
-        The tools to add in a {name: tool} dict, see
-        `.backend_managers.ToolManager.add_tool` for more info.
-    """
 
     for name, tool in tools.items():
         toolmanager.add_tool(name, tool)
 
 
 def add_tools_to_container(container, tools=default_toolbar_tools):
-    """
-    Add multiple tools to the container.
-
-    Parameters
-    ----------
-    container : Container
-        `.backend_bases.ToolContainerBase` object that will get the tools
-        added.
-    tools : list, optional
-        List in the form ``[[group1, [tool1, tool2 ...]], [group2, [...]]]``
-        where the tools ``[tool1, tool2, ...]`` will display in group1.
-        See `.backend_bases.ToolContainerBase.add_tool` for details.
-    """
 
     for group, grouptools in tools:
         for position, tool in enumerate(grouptools):

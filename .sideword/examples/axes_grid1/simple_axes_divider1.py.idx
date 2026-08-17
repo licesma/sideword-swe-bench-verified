@@ -1,0 +1,10 @@
+sideword/1  examples/axes_grid1/simple_axes_divider1.py  9 records  ~250 tok
+<module>               doc   7L
+label_axes             doc   1L
+fig                    lead  2L
+horiz                  lead  1L
+div                    lead  1L
+ax1                    lead  1L
+<module>#assign:fig~2  lead  2L
+<module>#assign:div~2  lead  1L
+<module>#assign:ax1~2  lead  1L

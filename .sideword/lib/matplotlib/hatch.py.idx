@@ -1,0 +1,6 @@
+sideword/1  lib/matplotlib/hatch.py  5 records  ~150 tok
+<module>                                                  doc    1L
+HatchPatternBase                                          doc    1L
+Shapes.set_vertices_and_codes#if:not self.filled/assign:shape_vertices lead   1L
+_validate_hatch_pattern#if:hatch is not None/if:invalids/call:_api.warn_deprecated/arg:removal trail  1L
+get_path                                                  doc    5L

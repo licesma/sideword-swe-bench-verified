@@ -1,0 +1,10 @@
+sideword/1  lib/matplotlib/tri/tripcolor.py  9 records  ~890 tok
+tripcolor                                                 doc   50L
+tripcolor#if:facecolors is not None                       lead  3L
+tripcolor#if:facecolors is not None/else/if:not args      lead  1L
+tripcolor#if:facecolors is not None/else/if:len(C) == len(tri.x)/assign:point_colors lead  2L
+tripcolor#assign:linewidths                               lead  2L
+tripcolor#if:shading == 'gouraud'/else/assign:maskedTris  lead  1L
+tripcolor#if:shading == 'gouraud'/else/if:facecolors is None lead  1L
+tripcolor#if:shading == 'gouraud'/else/if:facecolors is None/assign:colors lead  1L
+tripcolor#if:shading == 'gouraud'/else/if:facecolors is None/elif:tri.mask is not None/assign:colors lead  1L

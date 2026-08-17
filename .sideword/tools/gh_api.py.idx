@@ -1,0 +1,16 @@
+sideword/1  tools/gh_api.py  15 records  ~440 tok
+<module>                                                  doc    1L
+fake_username                                             lead   2L
+Obj                                                       doc    1L
+post_gist                                                 doc    1L
+get_pull_request                                          doc    2L
+get_pull_request_files                                    doc    1L
+get_paged_request                                         doc    1L
+get_pulls_list                                            doc    1L
+get_issues_list                                           doc    1L
+is_pull_request                                           doc    1L
+iter_fields                                               lead   2L
+encode_multipart_formdata                                 doc    15L
+encode_multipart_formdata#import:io                       lead   1L
+encode_multipart_formdata#for:fieldname, value in iter_fields(fields)/if:isinstance(data, int)/assign:data/arg:data trail  1L
+post_download                                             doc    1L

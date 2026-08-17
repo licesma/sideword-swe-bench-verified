@@ -1,0 +1,4 @@
+sideword/1  examples/units/units_sample.py  3 records  ~160 tok
+<module>                                   doc    15L
+<module>#call:axs[1, 0].set_xlim/item:1    trail  1L
+<module>#call:axs[1, 1].set_xlim/item:1~1  trail  1L

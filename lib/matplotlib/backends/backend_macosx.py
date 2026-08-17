@@ -13,17 +13,11 @@ from matplotlib.widgets import SubplotTool
 
 
 class TimerMac(_macosx.Timer, TimerBase):
-    """Subclass of `.TimerBase` using CFRunLoop timer events."""
-    # completely implemented at the C-level (in _macosx.Timer)
+    pass
 
 
 class FigureCanvasMac(_macosx.FigureCanvas, FigureCanvasAgg):
-    # docstring inherited
 
-    # Events such as button presses, mouse movements, and key presses
-    # are handled in the C code and the base class methods
-    # button_press_event, button_release_event, motion_notify_event,
-    # key_press_event, and key_release_event are called from there.
 
     required_interactive_framework = "macosx"
     _timer_cls = TimerMac
@@ -37,9 +31,6 @@ class FigureCanvasMac(_macosx.FigureCanvas, FigureCanvasAgg):
         self._is_drawing = False
 
     def draw(self):
-        """Render the figure and update the macosx canvas."""
-        # The renderer draw is done here; delaying causes problems with code
-        # that uses the result of the draw() to update plot elements.
         if self._is_drawing:
             return
         with cbook._setattr_cm(self, _is_drawing=True):
@@ -47,19 +38,12 @@ class FigureCanvasMac(_macosx.FigureCanvas, FigureCanvasAgg):
         self.update()
 
     def draw_idle(self):
-        # docstring inherited
         if not (getattr(self, '_draw_pending', False) or
                 getattr(self, '_is_drawing', False)):
             self._draw_pending = True
-            # Add a singleshot timer to the eventloop that will call back
-            # into the Python method _draw_idle to take care of the draw
             self._single_shot_timer(self._draw_idle)
 
     def _single_shot_timer(self, callback):
-        """Add a single shot timer with the given callback"""
-        # We need to explicitly stop (called from delete) the timer after
-        # firing, otherwise segfaults will occur when trying to deallocate
-        # the singleshot timers.
         def callback_func(callback, timer):
             callback()
             del timer
@@ -68,28 +52,17 @@ class FigureCanvasMac(_macosx.FigureCanvas, FigureCanvasAgg):
         timer.start()
 
     def _draw_idle(self):
-        """
-        Draw method for singleshot timer
-
-        This draw method can be added to a singleshot timer, which can
-        accumulate draws while the eventloop is spinning. This method will
-        then only draw the first time and short-circuit the others.
-        """
         with self._idle_draw_cntx():
             if not self._draw_pending:
-                # Short-circuit because our draw request has already been
-                # taken care of
                 return
             self._draw_pending = False
             self.draw()
 
     def blit(self, bbox=None):
-        # docstring inherited
         super().blit(bbox)
         self.update()
 
     def resize(self, width, height):
-        # Size from macOS is logical pixels, dpi is physical.
         scale = self.figure.dpi / self.device_pixel_ratio
         width /= scale
         height /= scale
@@ -121,9 +94,8 @@ class NavigationToolbar2Mac(_macosx.NavigationToolbar2, NavigationToolbar2):
         filename = _macosx.choose_save_file('Save the figure',
                                             directory,
                                             self.canvas.get_default_filename())
-        if filename is None:  # Cancel
+        if filename is None:
             return
-        # Save dir for next time, unless empty str (which means use cwd).
         if mpl.rcParams['savefig.directory']:
             mpl.rcParams['savefig.directory'] = os.path.dirname(filename)
         self.canvas.figure.savefig(filename)
@@ -132,7 +104,6 @@ class NavigationToolbar2Mac(_macosx.NavigationToolbar2, NavigationToolbar2):
         toolfig = Figure(figsize=(6, 3))
         canvas = FigureCanvasMac(toolfig)
         toolfig.subplots_adjust(top=0.9)
-        # Need to keep a reference to the tool.
         _tool = SubplotTool(self.canvas.figure, toolfig)
         return canvas
 

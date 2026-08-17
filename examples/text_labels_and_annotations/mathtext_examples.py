@@ -1,10 +1,3 @@
-"""
-=================
-Mathtext Examples
-=================
-
-Selected features of Matplotlib's math rendering engine.
-"""
 import re
 import subprocess
 import sys
@@ -12,8 +5,6 @@ import sys
 import matplotlib.pyplot as plt
 
 
-# Selection of features following "Writing mathematical expressions" tutorial,
-# with randomly picked examples.
 mathtext_demos = {
     "Header demo":
         r"$W^{3\beta}_{\delta_1 \rho_1 \sigma_2} = "
@@ -57,10 +48,8 @@ n_lines = len(mathtext_demos)
 
 
 def doall():
-    # Colors used in Matplotlib online documentation.
     mpl_grey_rgb = (51 / 255, 51 / 255, 51 / 255)
 
-    # Creating figure and axis.
     fig = plt.figure(figsize=(7, 7))
     ax = fig.add_axes([0.01, 0.01, 0.98, 0.90],
                       facecolor="white", frameon=True)
@@ -71,16 +60,13 @@ def doall():
     ax.set_xticks([])
     ax.set_yticks([])
 
-    # Gap between lines in axes coords
     line_axesfrac = 1 / n_lines
 
-    # Plot header demonstration formula.
     full_demo = mathtext_demos['Header demo']
     ax.annotate(full_demo,
                 xy=(0.5, 1. - 0.59 * line_axesfrac),
                 color='tab:orange', ha='center', fontsize=20)
 
-    # Plot feature demonstration formulae.
     for i_line, (title, demo) in enumerate(mathtext_demos.items()):
         print(i_line, demo)
         if i_line == 0:
@@ -101,8 +87,6 @@ def doall():
 
 
 if '--latex' in sys.argv:
-    # Run: python mathtext_examples.py --latex
-    # Need amsmath and amssymb packages.
     with open("mathtext_examples.ltx", "w") as fd:
         fd.write("\\documentclass{article}\n")
         fd.write("\\usepackage{amsmath, amssymb}\n")

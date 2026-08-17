@@ -1,10 +1,3 @@
-"""
-===========================================
-Embedding in GTK4 with a navigation toolbar
-===========================================
-
-Demonstrate NavigationToolbar with GTK4 accessed via pygobject.
-"""
 
 import gi
 gi.require_version('Gtk', '4.0')
@@ -32,13 +25,11 @@ def on_activate(app):
     vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     win.set_child(vbox)
 
-    # Add canvas to vbox
-    canvas = FigureCanvas(fig)  # a Gtk.DrawingArea
+    canvas = FigureCanvas(fig)
     canvas.set_hexpand(True)
     canvas.set_vexpand(True)
     vbox.append(canvas)
 
-    # Create toolbar
     toolbar = NavigationToolbar(canvas, win)
     vbox.append(toolbar)
 

@@ -1,13 +1,3 @@
-"""
-=================
-Stacked bar chart
-=================
-
-This is an example of creating a stacked bar plot with error bars
-using `~matplotlib.pyplot.bar`.  Note the parameters *yerr* used for
-error bars, and *bottom* to stack the women's bars on top of the men's
-bars.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -17,7 +7,7 @@ men_means = [20, 35, 30, 35, 27]
 women_means = [25, 32, 34, 20, 25]
 men_std = [2, 3, 4, 1, 2]
 women_std = [3, 5, 2, 3, 3]
-width = 0.35       # the width of the bars: can also be len(x) sequence
+width = 0.35
 
 fig, ax = plt.subplots()
 

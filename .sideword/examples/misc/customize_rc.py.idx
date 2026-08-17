@@ -1,0 +1,2 @@
+sideword/1  examples/misc/customize_rc.py  1 record  ~30 tok
+<module>#call:plt.rcParams.update  lead  1L

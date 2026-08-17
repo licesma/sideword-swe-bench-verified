@@ -1,0 +1,42 @@
+sideword/1  tutorials/introductory/quick_start.py  41 records  ~4660 tok
+<module>                                                  doc    11L
+<module>#assign:fig, ax~1                                 lead   11L
+<module>#assign:fig, ax~1                                 trail  1L
+<module>#call:ax.plot~1/arg:[1, 2, 3, 4]/item:1           trail  1L
+<module>#call:np.random.seed                              lead   86L
+<module>#call:np.random.seed/arg:19680801                 trail  1L
+x                                                         lead   20L
+x#arg:0                                                   trail  1L
+<module>#assign:fig, ax~3                                 lead   1L
+<module>#call:ax.plot~2/arg:x~1                           trail  1L
+<module>#call:ax.plot~3/arg:x                             trail  1L
+<module>#call:ax.plot~4/arg:x                             trail  1L
+<module>#call:ax.set_xlabel~2/arg:'x label'               trail  1L
+<module>#call:ax.set_ylabel~2/arg:'y label'               trail  1L
+<module>#call:ax.set_title~1/arg:"Simple Plot"            trail  1L
+<module>#call:ax.legend~1                                 trail  1L
+<module>#assign:x~2                                       lead   2L
+<module>#assign:x~2/arg:0                                 trail  1L
+<module>#call:plt.plot~1/arg:x~1                          trail  1L
+<module>#call:plt.plot~2/arg:x                            trail  1L
+my_plotter                                                lead   23L
+my_plotter                                                doc    3L
+<module>#assign:data1, data2, data3, data4                lead   2L
+<module>#assign:data1, data2, data3, data4/arg:4          trail  1L
+<module>#assign:fig, ax~4                                 lead   15L
+<module>#assign:fig, ax~5                                 lead   9L
+<module>#assign:fig, ax~6                                 lead   16L
+<module>#assign:mu, sigma                                 lead   12L
+<module>#assign:n, bins, patches                          lead   1L
+<module>#assign:fig, ax~8                                 lead   32L
+<module>#assign:fig, ax~9                                 lead   11L
+<module>#assign:fig, axs~1                                lead   22L
+xdata#arg:len(data1)/arg:data1                            trail  1L
+<module>#assign:fig, axs~2                                lead   12L
+<module>#call:axs[1].set_yticks/arg:[-1.5, 0, 1.5]/item:-1.5 trail  1L
+<module>#assign:fig, ax~10                                lead   13L
+<module>#assign:fig, ax~11                                lead   6L
+<module>#assign:fig, (ax1, ax3)                           lead   21L
+<module>#assign:X, Y                                      lead   6L
+<module>#assign:fig, axd                                  lead   46L
+<module>                                                  post   12L

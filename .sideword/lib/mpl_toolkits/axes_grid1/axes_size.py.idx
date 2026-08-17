@@ -1,0 +1,11 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/axes_size.py  10 records  ~380 tok
+<module>              doc  10L
+Fixed                 doc  3L
+Scaled                doc  4L
+AxesX                 doc  4L
+AxesY                 doc  4L
+MaxExtent             doc  4L
+MaxWidth              doc  3L
+MaxHeight             doc  3L
+Padded                doc  4L
+_AxesDecorationsSize  doc  3L

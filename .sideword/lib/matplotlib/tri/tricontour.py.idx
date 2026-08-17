@@ -1,0 +1,7 @@
+sideword/1  lib/matplotlib/tri/tricontour.py  6 records  ~610 tok
+TriContourSet                               doc   9L
+TriContourSet.__init__                      doc   9L
+TriContourSet._process_args                 doc   3L
+TriContourSet._contour_args#assign:z_check  lead  2L
+tricontour                                  doc   22L
+tricontourf                                 doc   19L

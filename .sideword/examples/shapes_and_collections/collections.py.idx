@@ -1,0 +1,18 @@
+sideword/1  examples/shapes_and_collections/collections.py  17 records  ~780 tok
+<module>                                     doc    18L
+r                                            lead   1L
+rs                                           lead   1L
+xyo                                          lead   1L
+colors                                       lead   1L
+<module>#call:col.set_transform~1/arg:trans  trail  1L
+<module>#call:ax1.add_collection             lead   3L
+<module>#call:ax1.add_collection/arg:col     post   7L
+<module>#call:col.set_color~1                lead   2L
+<module>#call:ax1.autoscale_view             trail  1L
+<module>#assign:col~2                        lead   1L
+<module>#call:col.set_transform~2/arg:trans  trail  1L
+<module>#assign:col~3                        lead   1L
+<module>#call:col.set_transform~3/arg:trans  trail  1L
+<module>#assign:nverts~2                     lead   3L
+<module>#call:ax4.set_ylim                   lead   1L
+<module>                                     post   15L

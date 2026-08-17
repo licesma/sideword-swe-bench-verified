@@ -1,0 +1,10 @@
+sideword/1  examples/images_contours_and_fields/pcolormesh_grids.py  9 records  ~860 tok
+<module>                       doc    16L
+nrows                          lead   9L
+_annotate#assign:X, Y          lead   1L
+<module>#assign:x~2            lead   10L
+<module>#assign:x~2/arg:ncols  trail  1L
+<module>#assign:fig, ax~3      lead   11L
+<module>#assign:fig, axs       lead   7L
+<module>#assign:fig, ax~4      lead   7L
+<module>#call:plt.show         post   8L

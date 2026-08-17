@@ -1,35 +1,14 @@
-"""
-=======================
-Boxplot drawer function
-=======================
-
-This example demonstrates how to pass pre-computed box plot
-statistics to the box plot drawer. The first figure demonstrates
-how to remove and add individual components (note that the
-mean is the only value not shown by default). The second
-figure demonstrates how the styles of the artists can
-be customized.
-
-A good general reference on boxplots and their history can be found
-here: http://vita.had.co.nz/papers/boxplots.pdf
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.cbook as cbook
 
-# fake data
 np.random.seed(19680801)
 data = np.random.lognormal(size=(37, 4), mean=1.5, sigma=1.75)
 labels = list('ABCD')
 
-# compute the boxplot stats
 stats = cbook.boxplot_stats(data, labels=labels, bootstrap=10000)
 
-###############################################################################
-# After we've computed the stats, we can go through and change anything.
-# Just to prove it, I'll set the median of each set to the median of all
-# the data, and double the means
 
 for n in range(len(stats)):
     stats[n]['med'] = np.median(data)
@@ -37,10 +16,8 @@ for n in range(len(stats)):
 
 print(list(stats[0]))
 
-fs = 10  # fontsize
+fs = 10
 
-###############################################################################
-# Demonstrate how to toggle the display of different elements:
 
 fig, axs = plt.subplots(nrows=2, ncols=3, figsize=(6, 6), sharey=True)
 axs[0, 0].bxp(stats)
@@ -69,8 +46,6 @@ for ax in axs.flat:
 fig.subplots_adjust(hspace=0.4)
 plt.show()
 
-###############################################################################
-# Demonstrate how to customize the display different elements:
 
 boxprops = dict(linestyle='--', linewidth=3, color='darkgoldenrod')
 flierprops = dict(marker='o', markerfacecolor='green', markersize=12,
@@ -103,12 +78,3 @@ fig.suptitle("I never said they'd be pretty")
 fig.subplots_adjust(hspace=0.4)
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.bxp`
-#    - `matplotlib.cbook.boxplot_stats`

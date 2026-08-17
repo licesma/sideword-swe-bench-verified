@@ -1,0 +1,6 @@
+sideword/1  examples/spines/centered_spines_with_arrows.py  5 records  ~230 tok
+<module>                                                  doc   9L
+<module>#call:ax.spines[["left", "bottom"]].set_position  lead  1L
+<module>#call:ax.spines[["top", "right"]].set_visible     lead  1L
+<module>#call:ax.plot~1                                   lead  5L
+x                                                         lead  1L

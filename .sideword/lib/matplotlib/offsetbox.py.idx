@@ -1,0 +1,113 @@
+sideword/1  lib/matplotlib/offsetbox.py  112 records  ~6190 tok
+<module>                                                  doc     23L
+bbox_artist                                               lead    1L
+_get_packed_offsets                                       doc     48L
+_get_packed_offsets#assign:w_list, d_list/arg:*wd_list    trail   1L
+_get_packed_offsets#if:mode == "fixed"/elif:mode == "expand"/if:total is None lead    2L
+_get_aligned_offsets                                      doc     27L
+OffsetBox                                                 doc     8L
+OffsetBox.__init__#call:self.set_clip_on                  lead    3L
+OffsetBox.set_figure                                      doc     7L
+OffsetBox.axes#call:martist.Artist.axes.fset              lead    1L
+OffsetBox.contains                                        doc     23L
+OffsetBox.set_offset                                      doc     14L
+OffsetBox.get_offset                                      doc     14L
+OffsetBox.set_width                                       doc     7L
+OffsetBox.set_height                                      doc     7L
+OffsetBox.get_visible_children                            doc     1L
+OffsetBox.get_children                                    doc     1L
+OffsetBox.get_extent_offsets                              doc     15L
+OffsetBox.get_extent                                      doc     1L
+OffsetBox.get_window_extent#if:renderer is None           lead    1L
+OffsetBox.draw                                            doc     4L
+PackerBase.__init__                                       doc     34L
+VPacker                                                   doc     4L
+VPacker.get_extent_offsets#assign:dpicor                  lead    1L
+HPacker                                                   doc     4L
+HPacker.get_extent_offsets#assign:dpicor                  lead    1L
+PaddedBox                                                 doc     6L
+PaddedBox.__init__                                        doc     14L
+PaddedBox.patch#arg:mutation_scale                        trail   1L
+PaddedBox.get_extent_offsets#assign:dpicor                lead    1L
+PaddedBox.draw#assign:w, h, xdescent, ydescent, offsets   lead    1L
+PaddedBox.draw_frame#call:self.update_frame               lead    1L
+DrawingArea                                               doc     6L
+DrawingArea.__init__                                      doc     10L
+DrawingArea.clip_children~1                               doc     4L
+DrawingArea.get_transform                                 doc     3L
+DrawingArea.set_transform                                 doc     3L
+DrawingArea.set_offset                                    doc     8L
+DrawingArea.get_offset                                    doc     1L
+DrawingArea.get_window_extent#if:renderer is None         lead    1L
+DrawingArea.get_window_extent#assign:ox, oy               trail   1L
+DrawingArea.get_extent                                    doc     1L
+DrawingArea.add_artist                                    doc     1L
+DrawingArea.draw#param:self                               post    1L
+DrawingArea.draw#assign:tpath                             lead    3L
+TextArea                                                  doc     7L
+TextArea.__init__                                         doc     12L
+TextArea.set_text                                         doc     1L
+TextArea.get_text                                         doc     1L
+TextArea.set_multilinebaseline                            doc     8L
+TextArea.get_multilinebaseline                            doc     3L
+TextArea.set_transform                                    doc     3L
+TextArea.set_offset                                       doc     8L
+TextArea.get_offset                                       doc     1L
+TextArea.get_window_extent#if:renderer is None            lead    1L
+TextArea.get_extent#if:len(info) > 1 and self._multilinebaseline/else trail   1L
+TextArea.draw#call:self._text.draw                        lead    1L
+AuxTransformBox                                           doc     13L
+AuxTransformBox.ref_offset_transform                      lead    2L
+AuxTransformBox.add_artist                                doc     1L
+AuxTransformBox.get_transform                             doc     4L
+AuxTransformBox.set_transform                             doc     3L
+AuxTransformBox.set_offset                                doc     8L
+AuxTransformBox.get_offset                                doc     1L
+AuxTransformBox.get_window_extent#if:renderer is None     lead    1L
+AuxTransformBox.get_window_extent#assign:ox, oy           trail   1L
+AuxTransformBox.get_extent#assign:_off                    lead    1L
+AuxTransformBox.get_extent#assign:_off                    trail   1L
+AuxTransformBox.get_extent#assign:bboxes                  lead    1L
+AuxTransformBox.get_extent#call:self.ref_offset_transform.translate lead    1L
+AuxTransformBox.get_extent#call:self.offset_transform.set_matrix lead    1L
+AuxTransformBox.draw#for:c in self._children              lead    1L
+AnchoredOffsetbox                                         doc     8L
+AnchoredOffsetbox.zorder                                  trail   1L
+AnchoredOffsetbox.codes                                   lead    1L
+AnchoredOffsetbox.__init__                                doc     32L
+AnchoredOffsetbox.set_child                               doc     1L
+AnchoredOffsetbox.get_child                               doc     1L
+AnchoredOffsetbox.get_children                            doc     1L
+AnchoredOffsetbox.get_extent                              doc     5L
+AnchoredOffsetbox.get_bbox_to_anchor                      doc     1L
+AnchoredOffsetbox.set_bbox_to_anchor                      doc     8L
+AnchoredOffsetbox.get_window_extent#if:renderer is None   lead    1L
+AnchoredOffsetbox._update_offset_func                     doc     4L
+AnchoredOffsetbox.draw#if:not self.get_visible()          lead    1L
+AnchoredOffsetbox.draw#assign:bbox                        lead    1L
+_get_anchored_bbox                                        doc     4L
+_get_anchored_bbox#assign:c                               lead    2L
+AnchoredText                                              doc     3L
+AnchoredText.__init__                                     doc     22L
+OffsetImage.get_offset                                    doc     1L
+OffsetImage.get_window_extent#if:renderer is None         lead    1L
+OffsetImage.get_extent#if:self._dpi_cor                   trail   1L
+OffsetImage.draw#call:self.image.draw                     lead    1L
+OffsetImage.draw#assign:self.stale                        lead    1L
+AnnotationBbox                                            doc     7L
+AnnotationBbox.__init__#param:frameon                     trail   1L
+AnnotationBbox.__init__                                   doc     39L
+AnnotationBbox.patch                                      lead    1L
+AnnotationBbox.contains#return/arg:mouseevent             post    1L
+AnnotationBbox.set_fontsize                               doc     5L
+AnnotationBbox.get_fontsize                               doc     1L
+AnnotationBbox.get_window_extent#if:renderer is None      lead    1L
+AnnotationBbox.get_tightbbox#return                       lead    1L
+AnnotationBbox.update_positions                           doc     3L
+AnnotationBbox.update_positions#if:self.arrowprops/assign:arrow_begin lead~1  1L
+AnnotationBbox.update_positions#if:self.arrowprops/assign:arrow_begin lead~2  2L
+AnnotationBbox.update_positions#if:self.arrowprops/call:self.arrow_patch.set_positions lead    3L
+AnnotationBbox.update_positions#if:self.arrowprops/if:"mutation_scale" in self.arrowprops/assign:mutation_scale post    1L
+AnnotationBbox.draw#if:renderer is not None               lead    1L
+DraggableBase                                             doc     27L
+DraggableBase.disconnect                                  doc     1L

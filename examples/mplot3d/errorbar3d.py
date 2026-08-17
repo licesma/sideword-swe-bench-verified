@@ -1,17 +1,9 @@
-"""
-============
-3D errorbars
-============
-
-An example of using errorbars with upper and lower limits in mplot3d.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
 
 ax = plt.figure().add_subplot(projection='3d')
 
-# setting up a parametric curve
 t = np.arange(0, 2*np.pi+.1, 0.01)
 x, y, z = np.sin(t), np.cos(3*t), np.sin(5*t)
 

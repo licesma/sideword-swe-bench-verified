@@ -1,0 +1,13 @@
+sideword/1  lib/matplotlib/_color_data.py  12 records  ~250 tok
+BASE_COLORS#key:b/item:0~1     trail  1L
+BASE_COLORS#key:g/item:0~1     trail  1L
+BASE_COLORS#key:r/item:1       trail  1L
+BASE_COLORS#key:c/item:0       trail  1L
+BASE_COLORS#key:m/item:0.75~1  trail  1L
+BASE_COLORS#key:y/item:0.75~1  trail  1L
+BASE_COLORS#key:k/item:0~1     trail  1L
+BASE_COLORS#key:w/item:1~1     trail  1L
+TABLEAU_COLORS                 lead   1L
+XKCD_COLORS                    lead   9L
+<module>#assign:XKCD_COLORS~2  lead   1L
+CSS4_COLORS                    lead   1L

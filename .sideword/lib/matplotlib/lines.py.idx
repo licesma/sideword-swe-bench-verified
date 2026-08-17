@@ -1,0 +1,134 @@
+sideword/1  lib/matplotlib/lines.py  133 records  ~6620 tok
+<module>                                                  doc    3L
+<module>#import:.~2                                       lead   2L
+_get_dash_pattern                                         doc    1L
+_get_dash_pattern#if:isinstance(style, str)               lead   1L
+_get_dash_pattern#if:style in ['solid', 'None']           lead   1L
+_get_dash_pattern#if:style in ['solid', 'None']/elif:style in ['dashed', 'dashdot', 'dotted'] lead   1L
+_get_dash_pattern#if:style in ['solid', 'None']/elif:isinstance(style, tuple) lead   0L
+_get_dash_pattern#if:dashes is not None                   lead   1L
+segment_hits                                              doc    4L
+segment_hits#if:len(x) <= 1                               lead   1L
+segment_hits#assign:xr, yr                                lead   1L
+segment_hits#assign:dx, dy                                lead   2L
+segment_hits#assign:Lnorm_sq                              trail  1L
+segment_hits#assign:point_hits                            lead   4L
+segment_hits#assign:px, py                                lead   2L
+_mark_every_path                                          doc    7L
+_mark_every_path#assign:codes, verts                      lead   1L
+_mark_every_path._slice_or_none                           doc    1L
+_mark_every_path#if:isinstance(markevery, Integral)       lead   1L
+_mark_every_path#if:isinstance(markevery, Integral)/elif:isinstance(markevery, Real) lead   1L
+_mark_every_path#if:isinstance(markevery, tuple)/if:isinstance(step, Integral) lead   1L
+_mark_every_path#if:isinstance(markevery, tuple)/if:isinstance(step, Integral)/if:not isinstance(start, Integral) lead   1L
+_mark_every_path#if:isinstance(markevery, tuple)/if:isinstance(step, Integral)/if:not isinstance(start, Integral) post   1L
+_mark_every_path#if:isinstance(markevery, tuple)/if:isinstance(step, Integral)/elif:isinstance(step, Real)/assign:fin lead   1L
+_mark_every_path#if:isinstance(markevery, tuple)/if:isinstance(step, Integral)/elif:isinstance(step, Real)/assign:(x0, y0), (x1, y1) lead   2L
+_mark_every_path#if:isinstance(markevery, tuple)/if:isinstance(step, Integral)/elif:isinstance(step, Real)/assign:inds~1 lead   2L
+_mark_every_path#if:isinstance(markevery, tuple)/if:isinstance(step, Integral)/elif:isinstance(step, Real)/return lead   1L
+_mark_every_path#if:isinstance(markevery, tuple)/elif:isinstance(markevery, slice)/return lead   1L
+_mark_every_path#if:isinstance(markevery, tuple)/elif:np.iterable(markevery)/try lead   1L
+Line2D                                                    doc    6L
+Line2D#assign:lineStyles                                  lead   1L
+Line2D.drawStyles                                         lead   1L
+Line2D.drawStyleKeys                                      lead   1L
+Line2D.markers                                            lead   2L
+Line2D.__init__#param:linewidth                           trail  1L
+Line2D.__init__                                           doc    13L
+Line2D.__init__#if:not np.iterable(xdata)                 lead   1L
+Line2D._unscaled_dash_pattern#item:0                      trail  1L
+Line2D._dash_pattern#item:0                               trail  1L
+Line2D.__init__#if:marker is None~2/assign:marker         trail  1L
+Line2D.__init__#call:self.set_markerfacecolor/arg:markerfacecolor trail  1L
+Line2D.__init__#call:self.set_markeredgecolor/arg:markeredgecolor trail  1L
+Line2D.__init__#call:self._internal_update                lead   2L
+Line2D._x_filled                                          trail  1L
+Line2D.contains                                           doc    23L
+Line2D.contains#if:self._invalidy or self._invalidx       lead   1L
+Line2D.contains#assign:transformed_path                   lead   1L
+Line2D.contains#if:self.figure is None                    lead   1L
+Line2D.contains#with:np.errstate(all='ignore')            lead   3L
+Line2D.contains#with:np.errstate(all='ignore')/if:self._linestyle in ['None', None] lead   1L
+Line2D.contains#with:np.errstate(all='ignore')/if:self._linestyle in ['None', None]/assign:ind, lead   1L
+Line2D.contains#with:np.errstate(all='ignore')/if:self._linestyle in ['None', None]/else/assign:ind lead   1L
+Line2D.contains#return                                    lead   1L
+Line2D.get_pickradius                                     doc    5L
+Line2D.set_pickradius                                     doc    10L
+Line2D.get_fillstyle                                      doc    5L
+Line2D.set_fillstyle                                      doc    16L
+Line2D.set_markevery                                      doc    55L
+Line2D.get_markevery                                      doc    5L
+Line2D.set_picker                                         doc    8L
+Line2D.get_bbox                                           doc    1L
+Line2D.get_window_extent#if:self._marker                  lead   1L
+Line2D.set_data                                           doc    7L
+Line2D.recache#assign:self._x, self._y                    trail  1L
+Line2D._transform_path                                    doc    5L
+Line2D._transform_path#if:subslice is not None            lead   1L
+Line2D._get_transformed_path                              doc    1L
+Line2D.set_transform#assign:self._invalidx                lead   1L
+Line2D._is_sorted                                         doc    1L
+Line2D._is_sorted#return                                  lead   1L
+Line2D.draw#param:self                                    post   1L
+Line2D.draw#assign:self.ind_offset                        trail  1L
+Line2D.draw#if:self._lineStyles[self._linestyle] != '_draw_nothing'/if:len(tpath.vertices)/if:self.is_dashed() and self._gapcolor is not None lead   1L
+Line2D.draw#if:self._lineStyles[self._linestyle] != '_draw_nothing'/if:len(tpath.vertices)/if:self.is_dashed() and self._gapcolor is not None/assign:dashes lead   2L
+Line2D.draw#if:self._lineStyles[self._linestyle] != '_draw_nothing'/if:len(tpath.vertices)/if:self.is_dashed() and self._gapcolor is not None/assign:offset_gaps lead   3L
+Line2D.draw#if:self._marker and self._markersize > 0/if:cbook._str_equal(self._markeredgecolor, "auto") and not cbook._str_lower_equal( self.get_markerfacecolor(), "none") lead   2L
+Line2D.draw#if:self._marker and self._markersize > 0/if:self.get_drawstyle() != "default" lead   2L
+Line2D.draw#if:self._marker and self._markersize > 0/if:len(tpath.vertices)/assign:markevery lead   1L
+Line2D.draw#if:self._marker and self._markersize > 0/if:len(tpath.vertices)/if:cbook._str_equal(marker.get_marker(), ",")/else/assign:marker_trans lead   1L
+Line2D.get_antialiased                                    doc    1L
+Line2D.get_color                                          doc    5L
+Line2D.get_drawstyle                                      doc    5L
+Line2D.get_gapcolor                                       doc    5L
+Line2D.get_linestyle                                      doc    5L
+Line2D.get_linewidth                                      doc    5L
+Line2D.get_marker                                         doc    5L
+Line2D.get_markeredgecolor                                doc    5L
+Line2D.get_markeredgecolor#if:cbook._str_equal(mec, 'auto')/if:rcParams['_internal.classic_mode']/if:self._marker.is_filled() and self._marker.get_fillstyle() != 'none'/return trail  1L
+Line2D.get_markeredgewidth                                doc    5L
+Line2D.get_markerfacecolor                                doc    5L
+Line2D.get_markerfacecoloralt                             doc    5L
+Line2D.get_markersize                                     doc    5L
+Line2D.get_data                                           doc    5L
+Line2D.get_xdata                                          doc    6L
+Line2D.get_ydata                                          doc    6L
+Line2D.get_path                                           doc    1L
+Line2D.get_xydata                                         doc    3L
+Line2D.set_antialiased                                    doc    7L
+Line2D.set_color                                          doc    7L
+Line2D.set_drawstyle                                      doc    25L
+Line2D.set_drawstyle#if:self._drawstyle != drawstyle/assign:self._invalidx lead   1L
+Line2D.set_gapcolor                                       doc    17L
+Line2D.set_linewidth                                      doc    8L
+Line2D.set_linestyle                                      doc    30L
+Line2D.set_marker                                         doc    9L
+Line2D._set_markercolor#if:current is None/else/if:neq.any() if isinstance(neq, np.ndarray) else neq lead   1L
+Line2D.set_markeredgecolor                                doc    7L
+Line2D.set_markerfacecolor                                doc    7L
+Line2D.set_markerfacecoloralt                             doc    7L
+Line2D.set_markeredgewidth                                doc    8L
+Line2D.set_markersize                                     doc    8L
+Line2D.set_xdata                                          doc    7L
+Line2D.set_ydata                                          doc    7L
+Line2D.set_dashes                                         doc    18L
+Line2D.update_from                                        doc    1L
+Line2D.set_dash_joinstyle                                 doc    9L
+Line2D.set_solid_joinstyle                                doc    9L
+Line2D.get_dash_joinstyle                                 doc    5L
+Line2D.get_solid_joinstyle                                doc    5L
+Line2D.set_dash_capstyle                                  doc    9L
+Line2D.set_solid_capstyle                                 doc    9L
+Line2D.get_dash_capstyle                                  doc    5L
+Line2D.get_solid_capstyle                                 doc    5L
+Line2D.is_dashed                                          doc    8L
+_AxLine                                                   doc    4L
+_AxLine.get_transform#if:self._xy2 is not None/assign:(x1, y1), (x2, y2) lead   1L
+_AxLine.get_transform#if:self._xy2 is not None/else/assign:x1, y1 lead   1L
+_AxLine.get_transform#if:np.isclose(slope, 0)             lead   2L
+_AxLine._transformed_path                                 trail  1L
+VertexSelector                                            doc    29L
+VertexSelector.__init__                                   doc    4L
+VertexSelector.process_selected                           doc    10L
+VertexSelector.onpick                                     doc    1L

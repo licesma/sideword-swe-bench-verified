@@ -1,0 +1,138 @@
+sideword/1  lib/matplotlib/colorbar.py  137 records  ~6420 tok
+<module>                                                  doc    12L
+_set_ticks_on_axis_warn#call:_api.warn_external           lead   2L
+_ColorbarSpine.get_window_extent#return                   lead   3L
+_ColorbarAxesLocator                                      doc    3L
+_ColorbarAxesLocator.__call__#if:hasattr(ax, '_colorbar_info') lead   2L
+_ColorbarAxesLocator.__call__#if:self._cbar.orientation == 'vertical' lead   2L
+_ColorbarAxesLocator.get_subplotspec#assign:ss            lead   1L
+Colorbar                                                  doc    60L
+Colorbar.n_rasterize                                      trail  1L
+Colorbar.__init__#param:spacing                           trail  1L
+Colorbar.__init__#if:mappable.get_array() is not None     lead   2L
+Colorbar.__init__#call:self.set_alpha                     lead   1L
+Colorbar._patch                                           lead   1L
+Colorbar.__scale                                          trail  1L
+Colorbar.__init__#if:isinstance(format, str)/try          lead   1L
+Colorbar.__init__#if:isinstance(format, str)/else/assign:self._formatter trail  1L
+Colorbar.__init__#assign:self.ax._colorbar                lead   1L
+Colorbar.__init__#if:isinstance(self.norm, (colors.BoundaryNorm, colors.NoNorm)) or isinstance(self.mappable, contour.ContourSet) lead   1L
+Colorbar._interactive_funcs                               lead   1L
+Colorbar.__init__#assign:self.ax.cla                      lead   1L
+Colorbar._extend_cid1                                     lead   1L
+Colorbar.locator~1                                        doc    1L
+Colorbar.minorlocator~1                                   doc    1L
+Colorbar.formatter~1                                      doc    1L
+Colorbar.minorformatter~1                                 doc    1L
+Colorbar._cbar_cla                                        doc    1L
+Colorbar._cbar_cla#del:self.ax.cla                        lead   1L
+Colorbar.patch                                            lead   1L
+Colorbar.update_normal                                    doc    12L
+Colorbar.draw_all                                         doc    4L
+Colorbar._draw_all                                        doc    4L
+Colorbar._draw_all#call:self._process_values              lead   4L
+Colorbar._draw_all#assign:self.vmin, self.vmax            lead   2L
+Colorbar._draw_all#assign:X, Y                            lead   1L
+Colorbar._draw_all#call:self._do_extends                  lead   2L
+Colorbar._draw_all#if:self._long_axis().get_inverted()/assign:lower, upper lead   1L
+Colorbar._draw_all#call:self.update_ticks                 lead   2L
+Colorbar._add_solids                                      doc    1L
+Colorbar._add_solids#if:self.solids is not None           lead   1L
+Colorbar._add_solids#assign:mappable                      lead   2L
+Colorbar._add_solids_patches#assign:hatches               trail  1L
+Colorbar._do_extends                                      doc    5L
+Colorbar._do_extends#for:patch in self._extend_patches    lead   1L
+Colorbar._do_extends#assign:_, extendlen                  lead   2L
+Colorbar._do_extends#if:not self.extendrect               lead   1L
+Colorbar._do_extends#if:not self.extendrect/assign:xyout  lead   1L
+Colorbar._do_extends#if:not self.extendrect/else/assign:xyout lead   1L
+Colorbar._do_extends#call:self.outline.set_xy             lead   1L
+Colorbar._do_extends#assign:mappable                      lead   2L
+Colorbar._do_extends#if:self._extend_lower()/if:not self.extendrect/assign:xy lead   1L
+Colorbar._do_extends#if:self._extend_lower()/if:not self.extendrect/else/assign:xy lead   1L
+Colorbar._do_extends#if:self._extend_lower()/assign:val   lead   1L
+Colorbar._do_extends#if:self._extend_lower()/assign:patch/arg:zorder lead   2L
+Colorbar._do_extends#if:self._extend_upper()/if:not self.extendrect/assign:xy lead   1L
+Colorbar._do_extends#if:self._extend_upper()/if:not self.extendrect/else/assign:xy lead   1L
+Colorbar._do_extends#if:self._extend_upper()/assign:val   lead   1L
+Colorbar._do_extends#if:self._extend_upper()/assign:patch/arg:zorder lead   2L
+Colorbar.add_lines                                        doc    24L
+Colorbar.add_lines#if:"CS" in params/return               lead   1L
+Colorbar.add_lines#assign:fac                             lead   1L
+Colorbar.add_lines#assign:xy~2                            lead   1L
+Colorbar.add_lines#assign:xy~3                            lead   1L
+Colorbar.update_ticks                                     doc    3L
+Colorbar.update_ticks#call:self._get_ticker_locator_formatter lead   1L
+Colorbar._get_ticker_locator_formatter                    doc    9L
+Colorbar._get_ticker_locator_formatter#if:isinstance(self.norm, colors.BoundaryNorm)/elif:isinstance(self.norm, colors.NoNorm)/if:locator is None/assign:nv lead   1L
+Colorbar._get_ticker_locator_formatter#if:isinstance(self.norm, colors.BoundaryNorm)/else trail  1L
+Colorbar._get_ticker_locator_formatter#if:isinstance(self.norm, colors.BoundaryNorm)/else/if:locator is None/assign:locator lead   2L
+Colorbar.set_ticks                                        doc    15L
+Colorbar.get_ticks                                        doc    8L
+Colorbar.set_ticklabels                                   doc    32L
+Colorbar.minorticks_on                                    doc    3L
+Colorbar.minorticks_off                                   doc    1L
+Colorbar.set_label                                        doc    20L
+Colorbar.set_alpha                                        doc    6L
+Colorbar._set_scale                                       doc    25L
+Colorbar.remove                                           doc    6L
+Colorbar.remove#call:self.ax.callbacks.disconnect~1       lead   1L
+Colorbar.remove#try~2/except:AttributeError/assign:pos    lead   1L
+Colorbar.remove#try~2/else/call:ax.set_subplotspec        lead   1L
+Colorbar._process_values                                  doc    5L
+Colorbar._values                                          lead   1L
+Colorbar._process_values#if:self.values is not None/if:self.boundaries is None/assign:b lead   1L
+Colorbar._process_values#if:isinstance(self.norm, colors.BoundaryNorm) lead   1L
+Colorbar._process_values#if:isinstance(self.norm, colors.BoundaryNorm)/elif:isinstance(self.norm, colors.NoNorm)/assign:b lead   1L
+Colorbar._process_values#if:isinstance(self.norm, colors.BoundaryNorm)/else/assign:N lead   1L
+Colorbar._process_values#if:self._extend_lower()          lead   1L
+Colorbar._process_values#if:not self.norm.scaled()        lead   1L
+Colorbar._mesh                                            doc    6L
+Colorbar._mesh#if:isinstance(self.norm, (colors.BoundaryNorm, colors.NoNorm)) or self.boundaries is not None lead   4L
+Colorbar._mesh#if:isinstance(self.norm, (colors.BoundaryNorm, colors.NoNorm)) or self.boundaries is not None/assign:y lead   1L
+Colorbar._mesh#if:isinstance(self.norm, (colors.BoundaryNorm, colors.NoNorm)) or self.boundaries is not None/else/with:self.norm.callbacks.blocked(), cbook._setattr_cm(self.norm, vmin=self.vmin, vmax=self.vmax) lead   3L
+Colorbar._forward_boundaries#assign:b                     lead   1L
+Colorbar._forward_boundaries#assign:eps                   lead   1L
+Colorbar._forward_boundaries#assign:y[x < b[0]-eps]       lead   2L
+Colorbar._inverse_boundaries#assign:b                     lead   1L
+Colorbar._reset_locator_formatter_scale                   doc    5L
+Colorbar._reset_locator_formatter_scale#if:self.boundaries is not None or isinstance(self.norm, colors.BoundaryNorm)/elif:getattr(self.norm, '_scale', None)/call:self._set_scale lead   1L
+Colorbar._reset_locator_formatter_scale#if:self.boundaries is not None or isinstance(self.norm, colors.BoundaryNorm)/elif:type(self.norm) is colors.Normalize/call:self._set_scale lead   1L
+Colorbar._reset_locator_formatter_scale#if:self.boundaries is not None or isinstance(self.norm, colors.BoundaryNorm)/else/assign:funcs lead   2L
+Colorbar._locate                                          doc    4L
+Colorbar._locate#if:isinstance(self.norm, (colors.NoNorm, colors.BoundaryNorm))/else/assign:b lead   2L
+Colorbar._uniform_y                                       lead   1L
+Colorbar._uniform_y                                       doc    4L
+Colorbar._proportional_y                                  doc    4L
+Colorbar._proportional_y#if:isinstance(self.norm, colors.BoundaryNorm) or self.boundaries is not None/if:self.spacing == 'uniform' lead   2L
+Colorbar._proportional_y#if:isinstance(self.norm, colors.BoundaryNorm) or self.boundaries is not None/else/assign:yscaled lead   1L
+Colorbar._proportional_y#assign:norm~1                    lead   1L
+Colorbar._proportional_y#assign:automin                   lead   2L
+Colorbar._get_extension_lengths                           doc    5L
+Colorbar._get_extension_lengths#assign:extendlength       lead   1L
+Colorbar._get_extension_lengths#if:isinstance(frac, str)/assign:extendlength[:] lead   1L
+Colorbar._get_extension_lengths#if:isinstance(frac, str)/elif:frac is not None/try/assign:extendlength[:] lead   1L
+Colorbar._get_extension_lengths#if:isinstance(frac, str)/elif:frac is not None/try/if:np.isnan(extendlength).any() lead   2L
+Colorbar._get_extension_lengths#if:isinstance(frac, str)/elif:frac is not None/try/except:(TypeError, ValueError)/raise:ValueError lead   1L
+Colorbar._extend_lower                                    doc    1L
+Colorbar._extend_upper                                    doc    1L
+Colorbar._long_axis                                       doc    1L
+Colorbar._short_axis                                      doc    1L
+Colorbar._get_view#return                                 lead   2L
+Colorbar._set_view#assign:self.norm.vmin, self.norm.vmax  lead   2L
+Colorbar._set_view_from_bbox#assign:new_xbound, new_ybound lead   2L
+Colorbar.drag_pan#assign:points                           lead   1L
+ColorbarBase                                              trail  1L
+_normalize_location_orientation#if:orientation is not None and orientation != loc_settings["orientation"]/raise:TypeError lead   1L
+make_axes                                                 doc    20L
+make_axes#assign:kwargs['orientation']                    lead   2L
+make_axes#if:isinstance(parents, np.ndarray)              lead   3L
+make_axes#assign:parents_bbox                             lead   1L
+make_axes#if:location in ('left', 'right')/else/assign:aspect lead   1L
+make_axes#assign:shrinking_trans                          lead   2L
+make_axes#for:ax in parents                               lead   1L
+make_axes#for:a in parents/assign:a._colorbars            lead   1L
+make_axes#call:cax.set_anchor                             lead   1L
+make_axes_gridspec                                        doc    33L
+make_axes_gridspec#if:location in ('left', 'right')/assign:height_ratios lead   1L
+make_axes_gridspec#if:location in ('left', 'right')/else/assign:width_ratios lead   1L

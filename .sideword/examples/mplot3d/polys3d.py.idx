@@ -1,0 +1,5 @@
+sideword/1  examples/mplot3d/polys3d.py  4 records  ~170 tok
+<module>                      doc   9L
+<module>#call:np.random.seed  lead  1L
+polygon_under_graph           doc   4L
+gamma                         lead  1L

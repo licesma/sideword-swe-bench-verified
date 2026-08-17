@@ -1,10 +1,3 @@
-"""
-================================
-Annotation arrow style reference
-================================
-
-Overview of the arrow styles available in `~.Axes.annotate`.
-"""
 
 import inspect
 import re
@@ -39,7 +32,6 @@ for ax, (stylename, stylecls) in zip(axs[1:, :].T.flat, styles.items()):
                     color="k", shrinkA=5, shrinkB=5, patchB=l,
                 ),
                 bbox=dict(boxstyle="square", fc="w"))
-    # wrap at every nth comma (n = 1 or 2, depending on text length)
     s = str(inspect.signature(stylecls))[1:-1]
     n = 2 if s.count(',') > 3 else 1
     ax.text(.35, .5,
@@ -50,14 +42,3 @@ for ax, (stylename, stylecls) in zip(axs[1:, :].T.flat, styles.items()):
 
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.patches`
-#    - `matplotlib.patches.ArrowStyle`
-#    - ``matplotlib.patches.ArrowStyle.get_styles``
-#    - `matplotlib.axes.Axes.annotate`

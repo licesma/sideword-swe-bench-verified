@@ -1,0 +1,2 @@
+sideword/1  lib/matplotlib/backends/backend_gtk3cairo.py  1 record  ~50 tok
+FigureCanvasGTK3Cairo.on_draw_event#with:self.toolbar._wait_cursor_for_draw_cm() if self.toolbar else nullcontext()/call:ctx.scale lead  1L

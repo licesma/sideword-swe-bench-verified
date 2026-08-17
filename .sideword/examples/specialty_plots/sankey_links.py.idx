@@ -1,0 +1,6 @@
+sideword/1  examples/specialty_plots/sankey_links.py  5 records  ~230 tok
+<module>                     doc   7L
+side                         doc   1L
+corner                       doc   1L
+<module>#call:sankey.finish  post  5L
+<module>                     post  11L

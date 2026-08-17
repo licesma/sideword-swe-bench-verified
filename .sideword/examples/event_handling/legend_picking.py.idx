@@ -1,0 +1,6 @@
+sideword/1  examples/event_handling/legend_picking.py  5 records  ~240 tok
+<module>                                                  doc    15L
+lined                                                     trail  1L
+<module>#for:legline, origline in zip(leg.get_lines(), lines)/call:legline.set_picker/arg:True trail  1L
+on_pick#assign:legline                                    lead   2L
+on_pick#call:legline.set_alpha                            lead   2L

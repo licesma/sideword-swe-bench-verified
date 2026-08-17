@@ -1,0 +1,8 @@
+sideword/1  examples/units/basic_units.py  7 records  ~190 tok
+<module>                                                  doc   6L
+ConvertAllProxy.__call__#for:a in args/if:hasattr(a, 'get_unit') and not hasattr(a, 'convert_to')/return lead  2L
+TaggedValue.__new__#assign:value_class                    lead  1L
+TaggedValue.__iter__#return                               lead  3L
+rad_fn                                                    lead  1L
+BasicUnitConverter.axisinfo                               doc   1L
+BasicUnitConverter.default_units                          doc   1L

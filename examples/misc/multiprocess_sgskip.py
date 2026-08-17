@@ -1,13 +1,3 @@
-"""
-============
-Multiprocess
-============
-
-Demo of using multiprocessing for generating data in one process and
-plotting in another.
-
-Written by Robert Cimrman
-"""
 
 import multiprocessing as mp
 import time
@@ -15,16 +5,8 @@ import time
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
-###############################################################################
-#
-# Processing Class
-# ================
-#
-# This class plots data it receives from a pipe.
-#
 
 
 class ProcessPlotter:
@@ -60,19 +42,6 @@ class ProcessPlotter:
         print('...done')
         plt.show()
 
-###############################################################################
-#
-# Plotting class
-# ==============
-#
-# This class uses multiprocessing to spawn a process to run code from the
-# class above. When initialized, it creates a pipe and an instance of
-# ``ProcessPlotter`` which will be run in a separate process.
-#
-# When run from the command line, the parent process sends data to the spawned
-# process which is then plotted via the callback function specified in
-# ``ProcessPlotter:__call__``.
-#
 
 
 class NBPlot:

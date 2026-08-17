@@ -1,0 +1,2 @@
+sideword/1  lib/matplotlib/backends/backend_qtcairo.py  1 record  ~45 tok
+FigureCanvasQTCairo.paintEvent#if:QT_API in ('PySide', 'PySide2') lead  2L

@@ -1,0 +1,4 @@
+sideword/1  lib/matplotlib/backends/backend_gtk3agg.py  3 records  ~110 tok
+<module>#import:cairo                                     trail  1L
+FigureCanvasGTK3Agg.blit#if:bbox is None                  lead   2L
+FigureCanvasGTK3Agg.draw#call:backend_agg.FigureCanvasAgg.draw lead   2L

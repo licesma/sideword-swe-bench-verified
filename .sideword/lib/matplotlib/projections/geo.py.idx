@@ -1,0 +1,53 @@
+sideword/1  lib/matplotlib/projections/geo.py  52 records  ~1390 tok
+GeoAxes                                                   doc    1L
+GeoAxes.ThetaFormatter                                    doc    4L
+GeoAxes._init_axis#call:self._update_transScale           lead   3L
+GeoAxes.clear#call:super().clear                          lead   1L
+GeoAxes.clear#call:self.yaxis.set_tick_params/arg:label1On post   2L
+GeoAxes.transProjection                                   lead   1L
+GeoAxes.transData                                         lead   2L
+GeoAxes._xaxis_pretransform                               lead   1L
+GeoAxes._set_lim_and_transforms#assign:yaxis_stretch      lead   1L
+GeoAxes.set_xlim                                          doc    1L
+GeoAxes.format_coord                                      doc    1L
+GeoAxes.set_longitude_grid                                doc    3L
+GeoAxes.set_longitude_grid#assign:grid                    lead   1L
+GeoAxes.set_latitude_grid                                 doc    3L
+GeoAxes.set_latitude_grid#assign:grid                     lead   1L
+GeoAxes.set_longitude_grid_ends                           doc    3L
+GeoAxes.get_data_ratio                                    doc    1L
+GeoAxes.can_zoom                                          lead   1L
+GeoAxes.can_zoom                                          doc    5L
+GeoAxes.can_pan                                           doc    5L
+_GeoTransform#assign:input_dims                           lead   1L
+_GeoTransform.__init__                                    doc    6L
+_GeoTransform.transform_path_non_affine#assign:ipath      lead   1L
+AitoffAxes.AitoffTransform                                doc    1L
+AitoffAxes.AitoffTransform.transform_non_affine#assign:longitude, latitude lead   1L
+AitoffAxes.AitoffTransform.transform_non_affine#assign:half_long lead   1L
+AitoffAxes.AitoffTransform.transform_non_affine#assign:sinc_alpha/arg:alpha / np.pi trail  1L
+AitoffAxes.AitoffTransform.inverted#return                lead   1L
+AitoffAxes.InvertedAitoffTransform.transform_non_affine#return lead   2L
+AitoffAxes.InvertedAitoffTransform.inverted#return        lead   1L
+HammerAxes.HammerTransform                                doc    1L
+HammerAxes.HammerTransform.transform_non_affine#assign:longitude, latitude lead   1L
+HammerAxes.HammerTransform.inverted#return                lead   1L
+HammerAxes.InvertedHammerTransform.transform_non_affine#assign:x, y lead   1L
+HammerAxes.InvertedHammerTransform.inverted#return        lead   1L
+MollweideAxes.MollweideTransform                          doc    1L
+MollweideAxes.MollweideTransform.transform_non_affine.d   lead   1L
+MollweideAxes.MollweideTransform.transform_non_affine#assign:ihigh trail  1L
+MollweideAxes.MollweideTransform.transform_non_affine#if:ilow.any() trail  1L
+MollweideAxes.MollweideTransform.transform_non_affine#if:ihigh.any() trail  1L
+MollweideAxes.MollweideTransform.inverted#return          lead   1L
+MollweideAxes.InvertedMollweideTransform.transform_non_affine#assign:x, y lead   1L
+MollweideAxes.InvertedMollweideTransform.transform_non_affine#assign:theta lead   2L
+MollweideAxes.InvertedMollweideTransform.inverted#return  lead   1L
+LambertAxes.LambertTransform                              doc    1L
+LambertAxes.LambertTransform.__init__                     doc    5L
+LambertAxes.LambertTransform.transform_non_affine#assign:longitude, latitude lead   1L
+LambertAxes.LambertTransform.transform_non_affine#assign:inner_k lead   1L
+LambertAxes.LambertTransform.inverted#return              lead   1L
+LambertAxes.InvertedLambertTransform.transform_non_affine#assign:x, y lead   1L
+LambertAxes.InvertedLambertTransform.inverted#return      lead   1L
+LambertAxes.clear#call:super().clear                      lead   1L
