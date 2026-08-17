@@ -1,6 +1,3 @@
-"""
-Replacement rules.
-"""
 
 class Transform:
     """

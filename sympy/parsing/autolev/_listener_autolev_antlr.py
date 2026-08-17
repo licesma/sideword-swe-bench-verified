@@ -113,8 +113,6 @@ def declare_bodies(self, ctx, i, j=None):
     if self.newtonian:
         self.write(masscenter + ".set_vel(" + self.newtonian + ", " + "0)\n")
     self.write(refFrame + " = " + "_me.ReferenceFrame('" + name1 + "_f" + "')\n")
-    # We set a dummy mass and inertia here.
-    # They will be reset using the setters later in the code anyway.
     self.write(name2 + " = " + "_me.RigidBody('" + name1 + "', " + masscenter + ", " +
                 refFrame + ", " + "_sm.symbols('m'), (_me.outer(" + refFrame +
                 ".x," + refFrame + ".x)," + masscenter + "))\n")
@@ -126,13 +124,10 @@ def inertia_func(self, v1, v2, l, frame):
                  ".point.pos_from(" + self.symbol_table2[v2] + "), " + frame + ")")
 
     elif self.type2[v1] == "bodies":
-        # Inertia has been defined about center of mass.
         if self.inertia_point[v1] == v1 + "o":
-            # Asking point is cm as well
             if v2 == self.inertia_point[v1]:
                 l.append(self.symbol_table2[v1] + ".inertia[0]")
 
-            # Asking point is not cm
             else:
                 l.append(self.bodies[v1] + ".inertia[0]" + " + " +
                          "_me.inertia_of_point_mass(" + self.bodies[v1] +
@@ -140,19 +135,15 @@ def inertia_func(self, v1, v2, l, frame):
                          ".pos_from(" + self.symbol_table2[v2] +
                          "), " + frame + ")")
 
-        # Inertia has been defined about another point
         else:
-            # Asking point is the defined point
             if v2 == self.inertia_point[v1]:
                 l.append(self.symbol_table2[v1] + ".inertia[0]")
-            # Asking point is cm
             elif v2 == v1 + "o":
                 l.append(self.bodies[v1] + ".inertia[0]" + " - " +
                          "_me.inertia_of_point_mass(" + self.bodies[v1] +
                          ".mass, " + self.bodies[v1] + ".masscenter" +
                          ".pos_from(" + self.symbol_table2[self.inertia_point[v1]] +
                          "), " + frame + ")")
-            # Asking point is some other point
             else:
                 l.append(self.bodies[v1] + ".inertia[0]" + " - " +
                          "_me.inertia_of_point_mass(" + self.bodies[v1] +
@@ -166,24 +157,19 @@ def inertia_func(self, v1, v2, l, frame):
 
 
 def processConstants(self, ctx):
-    # Process constant declarations of the type: Constants F = 3, g = 9.81
     name = ctx.ID().getText().lower()
     if "=" in ctx.getText():
         self.symbol_table.update({name: name})
-        # self.inputs.update({self.symbol_table[name]: self.getValue(ctx.getChild(2))})
         self.write(self.symbol_table[name] + " = " + "_sm.S(" + self.getValue(ctx.getChild(2)) + ")\n")
         self.type.update({name: "constants"})
         return
 
-    # Constants declarations of the type: Constants A, B
     else:
         if "{" not in ctx.getText():
             self.symbol_table[name] = name
             self.type[name] = "constants"
 
-    # Process constant declarations of the type: Constants C+, D-
     if ctx.getChildCount() == 2:
-        # This is set for declaring nonpositive=True and nonnegative=True
         if ctx.getChild(1).getText() == "+":
             self.sign[name] = "+"
         elif ctx.getChild(1).getText() == "-":
@@ -192,7 +178,6 @@ def processConstants(self, ctx):
         if "{" not in ctx.getText():
             self.sign[name] = "o"
 
-    # Process constant declarations of the type: Constants K{4}, a{1:2, 1:2}, b{1:2}
     if "{" in ctx.getText():
         if ":" in ctx.getText():
             num1 = int(ctx.INT(0).getText())
@@ -265,14 +250,12 @@ def writeConstants(self, ctx):
 
 
 def processVariables(self, ctx):
-    # Specified F = x*N1> + y*N2>
     name = ctx.ID().getText().lower()
     if "=" in ctx.getText():
         text = name + "'"*(ctx.getChildCount()-3)
         self.write(text + " = " + self.getValue(ctx.expr()) + "\n")
         return
 
-    # Process variables of the type: Variables qA, qB
     if ctx.getChildCount() == 1:
         self.symbol_table[name] = name
         if self.getValue(ctx.parentCtx.getChild(0)) in ("variable", "specified", "motionvariable", "motionvariable'"):
@@ -281,7 +264,6 @@ def processVariables(self, ctx):
         self.var_list.append(name)
         self.sign[name] = 0
 
-    # Process variables of the type: Variables x', y''
     elif "'" in ctx.getText() and "{" not in ctx.getText():
         if ctx.getText().count("'") > self.maxDegree:
             self.maxDegree = ctx.getText().count("'")
@@ -293,7 +275,6 @@ def processVariables(self, ctx):
             self.var_list.append(name + strfunc(i))
 
     elif "{" in ctx.getText():
-        # Process variables of the type: Variales x{3}, y{2}
 
         if "'" in ctx.getText():
             dash_count = ctx.getText().count("'")
@@ -301,18 +282,15 @@ def processVariables(self, ctx):
                 self.maxDegree = dash_count
 
         if ":" in ctx.getText():
-            # Variables C{1:2, 1:2}
             if "," in ctx.getText():
                 num1 = int(ctx.INT(0).getText())
                 num2 = int(ctx.INT(1).getText()) + 1
                 num3 = int(ctx.INT(2).getText())
                 num4 = int(ctx.INT(3).getText()) + 1
-            # Variables C{1:2}
             else:
                 num1 = int(ctx.INT(0).getText())
                 num2 = int(ctx.INT(1).getText()) + 1
 
-        # Variables C{1,3}
         elif "," in ctx.getText():
             num1 = 1
             num2 = int(ctx.INT(0).getText()) + 1
@@ -358,8 +336,6 @@ def processVariables(self, ctx):
                     self.sign.update({name + str(i): 0})
 
 def writeVariables(self, ctx):
-    #print(self.sign)
-    #print(self.symbol_table)
     if self.var_list:
         for i in range(self.maxDegree+1):
             if i == 0:
@@ -401,33 +377,20 @@ def writeImaginary(self, ctx):
 if AutolevListener:
     class MyListener(AutolevListener):  # type: ignore
         def __init__(self, include_numeric=False):
-            # Stores data in tree nodes(tree annotation). Especially useful for expr reconstruction.
             self.tree_property = {}
 
-            # Stores the declared variables, constants etc as they are declared in Autolev and SymPy
-            # {"<Autolev symbol>": "<SymPy symbol>"}.
             self.symbol_table = collections.OrderedDict()
 
-            # Similar to symbol_table. Used for storing Physical entities like Frames, Points,
-            # Particles, Bodies etc
             self.symbol_table2 = collections.OrderedDict()
 
-            # Used to store nonpositive, nonnegative etc for constants and number of "'"s (order of diff)
-            # in variables.
             self.sign = {}
 
-            # Simple list used as a store to pass around variables between the 'process' and 'write'
-            # methods.
             self.var_list = []
 
-            # Stores the type of a declared variable (constants, variables, specifieds etc)
             self.type = collections.OrderedDict()
 
-            # Similar to self.type. Used for storing the type of Physical entities like Frames, Points,
-            # Particles, Bodies etc
             self.type2 = collections.OrderedDict()
 
-            # These lists are used to distinguish matrix, numeric and vector expressions.
             self.matrix_expr = []
             self.numeric_expr = []
             self.vector_expr = []
@@ -435,31 +398,22 @@ if AutolevListener:
 
             self.output_code = []
 
-            # Stores the variables and their rhs for substituting upon the Autolev command EXPLICIT.
             self.explicit = collections.OrderedDict()
 
-            # Write code to import common dependencies.
             self.output_code.append("import sympy.physics.mechanics as _me\n")
             self.output_code.append("import sympy as _sm\n")
             self.output_code.append("import math as m\n")
             self.output_code.append("import numpy as _np\n")
             self.output_code.append("\n")
 
-            # Just a store for the max degree variable in a line.
             self.maxDegree = 0
 
-            # Stores the input parameters which are then used for codegen and numerical analysis.
             self.inputs = collections.OrderedDict()
-            # Stores the variables which appear in Output Autolev commands.
             self.outputs = []
-            # Stores the settings specified by the user. Ex: Complex on/off, Degrees on/off
             self.settings = {}
-            # Boolean which changes the behaviour of some expression reconstruction
-            # when parsing Input Autolev commands.
             self.in_inputs = False
             self.in_outputs = False
 
-            # Stores for the physical entities.
             self.newtonian = None
             self.bodies = collections.OrderedDict()
             self.constants = []
@@ -478,7 +432,6 @@ if AutolevListener:
             self.kane_parsed = False
             self.t = False
 
-            # PyDy ode code will be included only if this flag is set to True.
             self.include_numeric = include_numeric
 
         def write(self, string):
@@ -497,14 +450,8 @@ if AutolevListener:
             return self.type
 
         def exitVarDecl(self, ctx):
-            # This event method handles variable declarations. The parse tree node varDecl contains
-            # one or more varDecl2 nodes. Eg varDecl for 'Constants a{1:2, 1:2}, b{1:2}' has two varDecl2
-            # nodes(one for a{1:2, 1:2} and one for b{1:2}).
 
-            # Variable declarations are processed and stored in the event method exitVarDecl2.
-            # This stored information is used to write the final SymPy output code in the exitVarDecl event method.
 
-            # determine the type of declaration
             if self.getValue(ctx.varType()) == "constant":
                 writeConstants(self, ctx)
             elif self.getValue(ctx.varType()) in\
@@ -514,7 +461,6 @@ if AutolevListener:
                 writeImaginary(self, ctx)
 
         def exitVarType(self, ctx):
-            # Annotate the varType tree node with the type of the variable declaration.
             name = ctx.getChild(0).getText().lower()
             if name[-1] == "s" and name != "bodies":
                 self.setValue(ctx, name[:-1])
@@ -522,15 +468,8 @@ if AutolevListener:
                 self.setValue(ctx, name)
 
         def exitVarDecl2(self, ctx):
-            # Variable declarations are processed and stored in the event method exitVarDecl2.
-            # This stored information is used to write the final SymPy output code in the exitVarDecl event method.
-            # This is the case for constants, variables, specifieds etc.
 
-            # This isn't the case for all types of declarations though. For instance
-            # Frames A, B, C, N cannot be defined on one line in SymPy. So we do not append A, B, C, N
-            # to a var_list or use exitVarDecl. exitVarDecl2 directly writes out to the file.
 
-            # determine the type of declaration
             if self.getValue(ctx.parentCtx.varType()) == "constant":
                 processConstants(self, ctx)
 
@@ -568,11 +507,8 @@ if AutolevListener:
                             declare_phy_entities(self, ctx, self.getValue(ctx.parentCtx.varType()), i, j)
                     except Exception:
                        declare_phy_entities(self, ctx, self.getValue(ctx.parentCtx.varType()), i)
-        # ================== Subrules of parser rule expr (Start) ====================== #
 
         def exitId(self, ctx):
-            # Tree annotation for ID which is a labeled subrule of the parser rule expr.
-            # A_C
             python_keywords = ["and", "as", "assert", "break", "class", "continue", "def", "del", "elif", "else", "except",\
             "exec", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "not", "or", "pass", "print",\
             "raise", "return", "try", "while", "with", "yield"]
@@ -597,12 +533,10 @@ if AutolevListener:
                 except Exception:
                     self.setValue(ctx, ctx.ID().getText().lower())
             else:
-                # Reserved constant Pi
                 if ctx.ID().getText().lower() == "pi":
                     self.setValue(ctx, "_sm.pi")
                     self.numeric_expr.append(ctx)
 
-                # Reserved variable T (for time)
                 elif ctx.ID().getText().lower() == "t":
                     self.setValue(ctx, "_me.dynamicsymbols._t")
                     if not self.in_inputs and not self.in_outputs:
@@ -624,20 +558,16 @@ if AutolevListener:
                             pass
 
         def exitInt(self, ctx):
-            # Tree annotation for int which is a labeled subrule of the parser rule expr.
             int_text = ctx.INT().getText()
             self.setValue(ctx, int_text)
             self.numeric_expr.append(ctx)
 
         def exitFloat(self, ctx):
-            # Tree annotation for float which is a labeled subrule of the parser rule expr.
             floatText = ctx.FLOAT().getText()
             self.setValue(ctx, floatText)
             self.numeric_expr.append(ctx)
 
         def exitAddSub(self, ctx):
-            # Tree annotation for AddSub which is a labeled subrule of the parser rule expr.
-            # The subrule is expr = expr (+|-) expr
             if ctx.expr(0) in self.matrix_expr or ctx.expr(1) in self.matrix_expr:
                 self.matrix_expr.append(ctx)
             if ctx.expr(0) in self.vector_expr or ctx.expr(1) in self.vector_expr:
@@ -648,8 +578,6 @@ if AutolevListener:
                           self.getValue(ctx.expr(1)))
 
         def exitMulDiv(self, ctx):
-            # Tree annotation for MulDiv which is a labeled subrule of the parser rule expr.
-            # The subrule is expr = expr (*|/) expr
             try:
                 if ctx.expr(0) in self.vector_expr and ctx.expr(1) in self.vector_expr:
                     self.setValue(ctx, "_me.outer(" + self.getValue(ctx.expr(0)) + ", " +
@@ -667,7 +595,6 @@ if AutolevListener:
                 pass
 
         def exitNegativeOne(self, ctx):
-            # Tree annotation for negativeOne which is a labeled subrule of the parser rule expr.
             self.setValue(ctx, "-1*" + self.getValue(ctx.getChild(1)))
             if ctx.getChild(1) in self.matrix_expr:
                 self.matrix_expr.append(ctx)
@@ -675,8 +602,6 @@ if AutolevListener:
                 self.numeric_expr.append(ctx)
 
         def exitParens(self, ctx):
-            # Tree annotation for parens which is a labeled subrule of the parser rule expr.
-            # The subrule is expr = '(' expr ')'
             if ctx.expr() in self.matrix_expr:
                 self.matrix_expr.append(ctx)
             if ctx.expr() in self.vector_expr:
@@ -686,8 +611,6 @@ if AutolevListener:
             self.setValue(ctx, "(" + self.getValue(ctx.expr()) + ")")
 
         def exitExponent(self, ctx):
-            # Tree annotation for Exponent which is a labeled subrule of the parser rule expr.
-            # The subrule is expr = expr ^ expr
             if ctx.expr(0) in self.matrix_expr or ctx.expr(1) in self.matrix_expr:
                 self.matrix_expr.append(ctx)
             if ctx.expr(0) in self.vector_expr or ctx.expr(1) in self.vector_expr:
@@ -706,33 +629,20 @@ if AutolevListener:
                           "*10**(" + s + ")")
 
         def exitFunction(self, ctx):
-            # Tree annotation for function which is a labeled subrule of the parser rule expr.
 
-            # The difference between this and FunctionCall is that this is used for non standalone functions
-            # appearing in expressions and assignments.
-            # Eg:
-            # When we come across a standalone function say Expand(E, n:m) then it is categorized as FunctionCall
-            # which is a parser rule in itself under rule stat. exitFunctionCall() takes care of it and writes to the file.
-            #
-            # On the other hand, while we come across E_diff = D(E, y), we annotate the tree node
-            # of the function D(E, y) with the SymPy equivalent in exitFunction().
-            # In this case it is the method exitAssignment() that writes the code to the file and not exitFunction().
 
             ch = ctx.getChild(0)
             func_name = ch.getChild(0).getText().lower()
 
-            # Expand(y, n:m) *
             if func_name == "expand":
                 expr = self.getValue(ch.expr(0))
                 if ch.expr(0) in self.matrix_expr or (expr in self.type.keys() and self.type[expr] == "matrix"):
                     self.matrix_expr.append(ctx)
-                    # _sm.Matrix([i.expand() for i in z]).reshape(z.shape[0], z.shape[1])
                     self.setValue(ctx, "_sm.Matrix([i.expand() for i in " + expr + "])" +
                                   ".reshape((" + expr + ").shape[0], " + "(" + expr + ").shape[1])")
                 else:
                     self.setValue(ctx, "(" + expr + ")" + "." + "expand()")
 
-            # Factor(y, x) *
             elif func_name == "factor":
                 expr = self.getValue(ch.expr(0))
                 if ch.expr(0) in self.matrix_expr or (expr in self.type.keys() and self.type[expr] == "matrix"):
@@ -743,7 +653,6 @@ if AutolevListener:
                     self.setValue(ctx, "_sm.factor(" + "(" + expr + ")" +
                                   ", " + self.getValue(ch.expr(1)) + ")")
 
-            # D(y, x)
             elif func_name == "d":
                 expr = self.getValue(ch.expr(0))
                 if ch.expr(0) in self.matrix_expr or (expr in self.type.keys() and self.type[expr] == "matrix"):
@@ -759,7 +668,6 @@ if AutolevListener:
                         self.setValue(ctx, "(" + expr + ")" + "." + "diff(" +
                                       self.getValue(ch.expr(1)) + ")")
 
-            # Dt(y)
             elif func_name == "dt":
                 expr = self.getValue(ch.expr(0))
                 if ch.expr(0) in self.vector_expr:
@@ -779,7 +687,6 @@ if AutolevListener:
                     else:
                         self.setValue(ctx, "(" + expr + ")" + "." + text + ")")
 
-            # Explicit(EXPRESS(IMPLICIT>,C))
             elif func_name == "explicit":
                 if ch.expr(0) in self.vector_expr:
                     self.vector_expr.append(ctx)
@@ -792,8 +699,6 @@ if AutolevListener:
                 else:
                     self.setValue(ctx, expr)
 
-            # Taylor(y, 0:2, w=a, x=0)
-            # TODO: Currently only works with symbols. Make it work for dynamicsymbols.
             elif func_name == "taylor":
                 exp = self.getValue(ch.expr(0))
                 order = self.getValue(ch.expr(1).expr(1))
@@ -807,7 +712,6 @@ if AutolevListener:
                              ", " + order + ").removeO()")
                 self.setValue(ctx, "(" + exp + ")" + "".join(l))
 
-            # Evaluate(y, a=x, b=2)
             elif func_name == "evaluate":
                 expr = self.getValue(ch.expr(0))
                 l = []
@@ -833,13 +737,10 @@ if AutolevListener:
                     else:
                         self.setValue(ctx, "(" + expr + ")" + ".subs({" + ",".join(l) + "})")
 
-            # Polynomial([a, b, c], x)
             elif func_name == "polynomial":
                 self.setValue(ctx, "_sm.Poly(" + self.getValue(ch.expr(0)) + ", " +
                               self.getValue(ch.expr(1)) + ")")
 
-            # Roots(Poly, x, 2)
-            # Roots([1; 2; 3; 4])
             elif func_name == "roots":
                 self.matrix_expr.append(ctx)
                 expr = self.getValue(ch.expr(0))
@@ -850,7 +751,6 @@ if AutolevListener:
                     self.setValue(ctx, "[i.evalf() for i in " + "_sm.solve(" +
                                   expr + ", " + self.getValue(ch.expr(1)) + ")]")
 
-            # Transpose(A), Inv(A)
             elif func_name in ("transpose", "inv", "inverse"):
                 self.matrix_expr.append(ctx)
                 if func_name == "transpose":
@@ -859,14 +759,10 @@ if AutolevListener:
                     e = "**(-1)"
                 self.setValue(ctx, "(" + self.getValue(ch.expr(0)) + ")" + e)
 
-            # Eig(A)
             elif func_name == "eig":
-                # "_sm.Matrix([i.evalf() for i in " +
                 self.setValue(ctx, "_sm.Matrix([i.evalf() for i in (" +
                               self.getValue(ch.expr(0)) + ").eigenvals().keys()])")
 
-            # Diagmat(n, m, x)
-            # Diagmat(3, 1)
             elif func_name == "diagmat":
                 self.matrix_expr.append(ctx)
                 if ch.getChildCount() == 6:
@@ -877,16 +773,12 @@ if AutolevListener:
                     self.setValue(ctx, "_sm.diag(" + ("".join(l))[:-1] + ")")
 
                 elif ch.getChildCount() == 8:
-                    # _sm.Matrix([x if i==j else 0 for i in range(n) for j in range(m)]).reshape(n, m)
                     n = self.getValue(ch.expr(0))
                     m = self.getValue(ch.expr(1))
                     x = self.getValue(ch.expr(2))
                     self.setValue(ctx, "_sm.Matrix([" + x + " if i==j else 0 for i in range(" +
                                   n + ") for j in range(" + m + ")]).reshape(" + n + ", " + m + ")")
 
-            # Cols(A)
-            # Cols(A, 1)
-            # Cols(A, 1, 2:4, 3)
             elif func_name in ("cols", "rows"):
                 self.matrix_expr.append(ctx)
                 if func_name == "cols":
@@ -916,12 +808,10 @@ if AutolevListener:
                             pass
                     self.setValue(ctx, "_sm.Matrix([" + ",".join(l) + "])")
 
-            # Det(A) Trace(A)
             elif func_name in ["det", "trace"]:
                 self.setValue(ctx, "(" + self.getValue(ch.expr(0)) + ")" + "." +
                               func_name + "()")
 
-            # Element(A, 2, 3)
             elif func_name == "element":
                 self.setValue(ctx, "(" + self.getValue(ch.expr(0)) + ")" + "[" +
                               str(int(self.getValue(ch.expr(1)))-1) + "," +
@@ -955,7 +845,6 @@ if AutolevListener:
                 self.setValue(ctx, "_sm.Abs(" + self.getValue(ch.expr(0)) + ")")
 
             elif func_name in ["max", "min"]:
-                # max(x, y, z)
                 l = []
                 for i in range(1, ch.getChildCount()):
                     if ch.getChild(i) in self.tree_property.keys():
@@ -964,9 +853,7 @@ if AutolevListener:
                         l.append(ch.getChild(i).getText())
                 self.setValue(ctx, "_sm." + ch.getChild(0).getText().capitalize() + "".join(l))
 
-            # Coef(y, x)
             elif func_name == "coef":
-                #A41_A53=COEF([RHS(U4);RHS(U5)],[U1,U2,U3])
                 if ch.expr(0) in self.matrix_expr and ch.expr(1) in self.matrix_expr:
                     icount = jcount = 0
                     for i in range(ch.expr(0).getChild(0).getChildCount()):
@@ -984,7 +871,6 @@ if AutolevListener:
                     l = []
                     for i in range(icount):
                         for j in range(jcount):
-                            # a41_a53[i,j] = u4.expand().coeff(u1)
                             l.append(self.getValue(ch.expr(0).getChild(0).expr(i)) + ".expand().coeff("
                                      + self.getValue(ch.expr(1).getChild(0).expr(j)) + ")")
                     self.setValue(ctx, "_sm.Matrix([" + ", ".join(l) + "]).reshape(" + str(icount) + ", " + str(jcount) + ")")
@@ -992,7 +878,6 @@ if AutolevListener:
                     self.setValue(ctx, "(" + self.getValue(ch.expr(0)) +
                                   ")" + ".expand().coeff(" + self.getValue(ch.expr(1)) + ")")
 
-            # Exclude(y, x) Include(y, x)
             elif func_name in ("exclude", "include"):
                 if func_name == "exclude":
                     e = "0"
@@ -1009,11 +894,9 @@ if AutolevListener:
                                   ")" + ".collect(" + self.getValue(ch.expr(1)) + ")" +
                                   ".coeff(" + self.getValue(ch.expr(1)) + "," + e + ")")
 
-            # RHS(y)
             elif func_name == "rhs":
                 self.setValue(ctx, self.explicit[self.getValue(ch.expr(0))])
 
-            # Arrange(y, n, x) *
             elif func_name == "arrange":
                 expr = self.getValue(ch.expr(0))
                 if ch.expr(0) in self.matrix_expr or (expr in self.type.keys() and self.type[expr] == "matrix"):
@@ -1025,7 +908,6 @@ if AutolevListener:
                     self.setValue(ctx, "(" + expr +
                                   ")" + ".collect(" + self.getValue(ch.expr(2)) + ")")
 
-            # Replace(y, sin(x)=3)
             elif func_name == "replace":
                 l = []
                 for i in range(1, ch.getChildCount()):
@@ -1045,7 +927,6 @@ if AutolevListener:
                     self.setValue(ctx, "(" + self.getValue(ch.expr(0)) + ")" +
                                   ".subs({" + ",".join(l) + "})")
 
-            # Dot(Loop>, N1>)
             elif func_name == "dot":
                 l = []
                 num = (ch.expr(1).getChild(0).getChildCount()-1)//2
@@ -1055,16 +936,13 @@ if AutolevListener:
                     self.setValue(ctx, "_sm.Matrix([" + ",".join(l) + "]).reshape(" + str(num) + ", " + "1)")
                 else:
                     self.setValue(ctx, "_me.dot(" + self.getValue(ch.expr(0)) + ", " + self.getValue(ch.expr(1)) + ")")
-            # Cross(w_A_N>, P_NA_AB>)
             elif func_name == "cross":
                 self.vector_expr.append(ctx)
                 self.setValue(ctx, "_me.cross(" + self.getValue(ch.expr(0)) + ", " + self.getValue(ch.expr(1)) + ")")
 
-            # Mag(P_O_Q>)
             elif func_name == "mag":
                 self.setValue(ctx, self.getValue(ch.expr(0)) + "." + "magnitude()")
 
-            # MATRIX(A, I_R>>)
             elif func_name == "matrix":
                 if self.type2[ch.expr(0).getText().lower()] == "frame":
                     text = ""
@@ -1073,7 +951,6 @@ if AutolevListener:
                 self.setValue(ctx, "(" + self.getValue(ch.expr(1)) + ")" + ".to_matrix(" +
                               self.symbol_table2[ch.expr(0).getText().lower()] + text + ")")
 
-            # VECTOR(A, ROWS(EIGVECS,1))
             elif func_name == "vector":
                 if self.type2[ch.expr(0).getText().lower()] == "frame":
                     text = ""
@@ -1084,9 +961,6 @@ if AutolevListener:
                 self.setValue(ctx, v + "[0]*" + f + ".x +" + v + "[1]*" + f + ".y +" +
                               v + "[2]*" + f + ".z")
 
-            # Express(A2>, B)
-            # Here I am dealing with all the Inertia commands as I expect the users to use Inertia
-            # commands only with Express because SymPy needs the Reference frame to be specified unlike Autolev.
             elif func_name == "express":
                 self.vector_expr.append(ctx)
                 if self.type2[ch.expr(1).getText().lower()] == "frame":
@@ -1125,7 +999,6 @@ if AutolevListener:
                 else:
                     self.setValue(ctx, "(" + self.getValue(ch.expr(0)) + ")" + ".express(" +
                                   self.symbol_table2[ch.expr(1).getText().lower()] + ")")
-            # CM(P)
             elif func_name == "cm":
                 if self.type2[ch.expr(0).getText().lower()] == "point":
                     text = ""
@@ -1141,7 +1014,6 @@ if AutolevListener:
                     self.setValue(ctx, "_me.functions.center_of_mass(" + self.symbol_table2[ch.expr(0).getText().lower()] +
                                   text + "," + ", ".join(bodies) + ")")
 
-            # PARTIALS(V_P1_E>,U1)
             elif func_name == "partials":
                 speeds = []
                 for i in range(1, (ch.getChildCount()-1)//2):
@@ -1157,18 +1029,15 @@ if AutolevListener:
                 frame = self.symbol_table2[v3]
                 self.setValue(ctx, point + ".partial_velocity(" + frame + ", " + ",".join(speeds) + ")")
 
-            # UnitVec(A1>+A2>+A3>)
             elif func_name == "unitvec":
                 self.setValue(ctx, "(" + self.getValue(ch.expr(0)) + ")" + ".normalize()")
 
-            # Units(deg, rad)
             elif func_name == "units":
                 if ch.expr(0).getText().lower() == "deg" and ch.expr(1).getText().lower() == "rad":
                     factor = 0.0174533
                 elif ch.expr(0).getText().lower() == "rad" and ch.expr(1).getText().lower() == "deg":
                     factor = 57.2958
                 self.setValue(ctx, str(factor))
-            # Mass(A)
             elif func_name == "mass":
                 l = []
                 try:
@@ -1181,8 +1050,6 @@ if AutolevListener:
                         l.append(self.bodies[i] + ".mass")
                     self.setValue(ctx, "+".join(l))
 
-            # Fr() FrStar()
-            # _me.KanesMethod(n, q_ind, u_ind, kd, velocity_constraints).kanes_equations(pl, fl)[0]
             elif func_name in ["fr", "frstar"]:
                 if not self.kane_parsed:
                     if self.kd_eqs:
@@ -1194,7 +1061,6 @@ if AutolevListener:
                         self.kd_eqs[i] = self.symbol_table[self.kd_eqs[i].strip().split('-')[0]] + " - " +\
                                          self.symbol_table[self.kd_eqs[i].strip().split('-')[1]]
 
-                    # Do all of this if kd_eqs are not specified
                     if not self.kd_eqs:
                         self.kd_eqs_supplied = False
                         self.matrix_expr.append(ctx)
@@ -1220,7 +1086,6 @@ if AutolevListener:
                         self.u_ind = self.q_ind.copy()
                         self.q_ind = []
 
-                # deal with velocity constraints
                 if self.dependent_variables:
                     for i in self.dependent_variables:
                         self.u_dep.append(i)
@@ -1255,18 +1120,9 @@ if AutolevListener:
                 self.setValue(ctx, func_name)
 
         def exitMatrices(self, ctx):
-            # Tree annotation for Matrices which is a labeled subrule of the parser rule expr.
 
-            # MO = [a, b; c, d]
-            # we generate _sm.Matrix([a, b, c, d]).reshape(2, 2)
-            # The reshape values are determined by counting the "," and ";" in the Autolev matrix
 
-            # Eg:
-            # [1, 2, 3; 4, 5, 6; 7, 8, 9; 10, 11, 12]
-            # semicolon_count = 3 and rows = 3+1 = 4
-            # comma_count = 8 and cols = 8/rows + 1 = 8/4 + 1 = 3
 
-            # TODO** Parse block matrices
             self.matrix_expr.append(ctx)
             l = []
             semicolon_count = 0
@@ -1376,10 +1232,8 @@ if AutolevListener:
                 self.setValue(ctx, ctx.ID().getText().lower() + "[" + int_text1 + ", " + int_text2 + "]")
 
 
-        # ================== Subrules of parser rule expr (End) ====================== #
 
         def exitRegularAssign(self, ctx):
-            # Handle assignments of type ID = expr
             if ctx.equals().getText() in ["=", "+=", "-=", "*=", "/="]:
                 equals = ctx.equals().getText()
             elif ctx.equals().getText() == ":=":
@@ -1439,7 +1293,6 @@ if AutolevListener:
                                 self.getValue(ctx.expr()) + "\n")
 
         def exitIndexAssign(self, ctx):
-            # Handle assignments of type ID[index] = expr
                 if ctx.equals().getText() in ["=", "+=", "-=", "*=", "/="]:
                     equals = ctx.equals().getText()
                 elif ctx.equals().getText() == ":=":
@@ -1449,7 +1302,6 @@ if AutolevListener:
 
                 text = ctx.ID().getText().lower()
                 self.type.update({text: "matrix"})
-                # Handle assignments of type ID[2] = expr
                 if ctx.index().getChildCount() == 1:
                     if ctx.index().getChild(0).getText() == "1":
                         self.type.update({text: "matrix"})
@@ -1457,12 +1309,10 @@ if AutolevListener:
                         self.write(text + " = " + "_sm.Matrix([[0]])\n")
                         self.write(text + "[0] = " + self.getValue(ctx.expr()) + "\n")
                     else:
-                        # m = m.row_insert(m.shape[0], _sm.Matrix([[0]]))
                         self.write(text + " = " + text +
                                    ".row_insert(" + text + ".shape[0]" + ", " + "_sm.Matrix([[0]])" + ")\n")
                         self.write(text + "[" + text + ".shape[0]-1" + "] = " + self.getValue(ctx.expr()) + "\n")
 
-                # Handle assignments of type ID[2, 2] = expr
                 elif ctx.index().getChildCount() == 3:
                     l = []
                     try:
@@ -1478,7 +1328,6 @@ if AutolevListener:
                                "[" + "".join(l) + "]" + " " + equals + " " + self.getValue(ctx.expr()) + "\n")
 
         def exitVecAssign(self, ctx):
-            # Handle assignments of the type vec = expr
             ch = ctx.vec()
             vec_text = ch.getText().lower()
 
@@ -1497,7 +1346,6 @@ if AutolevListener:
                             e3 = self.symbol_table2[v3]
                         elif self.type2[v3] == "particle":
                             e3 = self.symbol_table2[v3] + ".point"
-                        # ab.set_pos(na, la*a.x)
                         self.write(e3 + ".set_pos(" + e2 + ", " + self.getValue(ctx.expr()) + ")\n")
 
                     elif v1 in ("w", "alf"):
@@ -1505,7 +1353,6 @@ if AutolevListener:
                             text = ".set_ang_vel("
                         elif v1 == "alf":
                             text = ".set_ang_acc("
-                        # a.set_ang_vel(n, qad*a.z)
                         if self.type2[v2] == "bodies":
                             e2 = self.symbol_table2[v2] + "_f"
                         else:
@@ -1571,10 +1418,7 @@ if AutolevListener:
         def enterInputs2(self, ctx):
             self.in_inputs = True
 
-        # Inputs
         def exitInputs2(self, ctx):
-            # Stores numerical values given by the input command which
-            # are used for codegen and numerical analysis.
             if ctx.getChildCount() == 3:
                 try:
                     self.inputs.update({self.symbol_table[ctx.id_diff().getText().lower()]: self.getValue(ctx.expr(0))})
@@ -1606,10 +1450,7 @@ if AutolevListener:
             except Exception:
                 pass
 
-        # Code commands
         def exitCodegen(self, ctx):
-            # Handles the CODE() command ie the solvers and the codgen part.
-            # Uses linsolve for the algebraic solvers and nsolve for non linear solvers.
 
             if ctx.functionCall().getChild(0).getText().lower() == "algebraic":
                 matrix_name = self.getValue(ctx.functionCall().expr(0))
@@ -1633,7 +1474,6 @@ if AutolevListener:
                 for i in range(1, (ctx.functionCall().getChildCount()-2)//2):
                     a = self.getValue(ctx.functionCall().expr(i))
                     e.append(a)
-                #print(self.inputs)
                 for i in self.inputs.keys():
                     if i in self.symbol_table.keys():
                         if type(self.inputs[i]) is tuple:
@@ -1686,7 +1526,6 @@ if AutolevListener:
                         except Exception:
                             pass
 
-                    # numerical constants
                     numerical_constants = []
                     for i in self.constants:
                         if i in self.inputs.keys():
@@ -1695,7 +1534,6 @@ if AutolevListener:
                             else:
                                 numerical_constants.append(self.inputs[i])
 
-                    # t = linspace
                     t_final = self.inputs["tfinal"]
                     integ_stp = self.inputs["integstp"]
 
@@ -1719,7 +1557,6 @@ if AutolevListener:
                                "times = _np.linspace(0.0, " + str(t_final) + ", " + str(t_final) +
                                "/" + str(integ_stp) + "))\n\ny=sys.integrate()\n")
 
-                    # For outputs other than qs and us.
                     other_outputs = []
                     for i in self.outputs:
                         if i not in q_add_u:
@@ -1737,20 +1574,12 @@ if AutolevListener:
                             self.write(" "*4 + i[0] + "_out" + ".append(" + i[1] + ".subs(q_u_dict)" +
                                     ".subs(sys.constants).evalf())\n")
 
-        # Standalone function calls (used for dual functions)
         def exitFunctionCall(self, ctx):
-            # Basically deals with standalone function calls ie functions which are not a part of
-            # expressions and assignments. Autolev Dual functions can both appear in standalone
-            # function calls and also on the right hand side as part of expr or assignment.
 
-            # Dual functions are indicated by a * in the comments below
 
-            # Checks if the function is a statement on its own
             if ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat:
                 func_name = ctx.getChild(0).getText().lower()
-                # Expand(E, n:m) *
                 if func_name == "expand":
-                    # If the first argument is a pre declared variable.
                     expr = self.getValue(ctx.expr(0))
                     symbol = self.symbol_table[ctx.expr(0).getText().lower()]
                     if ctx.expr(0) in self.matrix_expr or (expr in self.type.keys() and self.type[expr] == "matrix"):
@@ -1759,7 +1588,6 @@ if AutolevListener:
                     else:
                         self.write(symbol + " = " + symbol + "." + "expand()\n")
 
-                # Factor(E, x) *
                 elif func_name == "factor":
                     expr = self.getValue(ctx.expr(0))
                     symbol = self.symbol_table[ctx.expr(0).getText().lower()]
@@ -1771,7 +1599,6 @@ if AutolevListener:
                         self.write(expr + " = " + "_sm.factor(" + expr + ", " +
                                    self.getValue(ctx.expr(1)) + ")\n")
 
-                # Solve(Zero, x, y)
                 elif func_name == "solve":
                     l = []
                     l2 = []
@@ -1795,7 +1622,6 @@ if AutolevListener:
 
                     self.write("print(_sm.solve" + "".join(l) + ")\n")
 
-                # Arrange(y, n, x) *
                 elif func_name == "arrange":
                     expr = self.getValue(ctx.expr(0))
                     symbol = self.symbol_table[ctx.expr(0).getText().lower()]
@@ -1808,23 +1634,18 @@ if AutolevListener:
                         self.write(self.getValue(ctx.expr(0)) + ".collect(" +
                                    self.getValue(ctx.expr(2)) + ")\n")
 
-                # Eig(M, EigenValue, EigenVec)
                 elif func_name == "eig":
                     self.symbol_table.update({ctx.expr(1).getText().lower(): ctx.expr(1).getText().lower()})
                     self.symbol_table.update({ctx.expr(2).getText().lower(): ctx.expr(2).getText().lower()})
-                    # _sm.Matrix([i.evalf() for i in (i_s_so).eigenvals().keys()])
                     self.write(ctx.expr(1).getText().lower() + " = " +
                                "_sm.Matrix([i.evalf() for i in " +
                                "(" + self.getValue(ctx.expr(0)) + ")" + ".eigenvals().keys()])\n")
-                    # _sm.Matrix([i[2][0].evalf() for i in (i_s_o).eigenvects()]).reshape(i_s_o.shape[0], i_s_o.shape[1])
                     self.write(ctx.expr(2).getText().lower() + " = " +
                                "_sm.Matrix([i[2][0].evalf() for i in " + "(" + self.getValue(ctx.expr(0)) + ")" +
                                ".eigenvects()]).reshape(" + self.getValue(ctx.expr(0)) + ".shape[0], " +
                                self.getValue(ctx.expr(0)) + ".shape[1])\n")
 
-                # Simprot(N, A, 3, qA)
                 elif func_name == "simprot":
-                    # A.orient(N, 'Axis', qA, N.z)
                     if self.type2[ctx.expr(0).getText().lower()] == "frame":
                         frame1 = self.symbol_table2[ctx.expr(0).getText().lower()]
                     elif self.type2[ctx.expr(0).getText().lower()] == "bodies":
@@ -1857,7 +1678,6 @@ if AutolevListener:
                                ", " + "'Axis'" + ", " + "[" + value +
                                ", " + e2 + e + "]" + ")\n")
 
-                # Express(A2>, B) *
                 elif func_name == "express":
                     if self.type2[ctx.expr(1).getText().lower()] == "bodies":
                         f = "_f"
@@ -1884,12 +1704,10 @@ if AutolevListener:
                         self.write(self.getValue(ctx.expr(0)) + " = " + "(" + self.getValue(ctx.expr(0)) + ")" + ".express(" +
                                     self.symbol_table2[ctx.expr(1).getText().lower()] + f + ")\n")
 
-                # Angvel(A, B)
                 elif func_name == "angvel":
                     self.write("print(" + self.symbol_table2[ctx.expr(1).getText().lower()] +
                                ".ang_vel_in(" + self.symbol_table2[ctx.expr(0).getText().lower()] + "))\n")
 
-                # v2pts(N, A, O, P)
                 elif func_name in ("v2pts", "a2pts", "v2pt", "a1pt"):
                     if func_name == "v2pts":
                         text = ".v2pt_theory("
@@ -1914,7 +1732,6 @@ if AutolevListener:
                                "," + self.symbol_table2[ctx.expr(0).getText().lower()] + "," +
                                frame + ")\n")
 
-                # Gravity(g*N1>)
                 elif func_name == "gravity":
                     for i in self.bodies.keys():
                         if self.type2[i] == "bodies":
@@ -1929,7 +1746,6 @@ if AutolevListener:
                                                ".mass*(" + self.getValue(ctx.expr(0)) + ")"})
                         self.write("force_" + i + " = " + self.forces[e] + "\n")
 
-                # Explicit(EXPRESS(IMPLICIT>,C))
                 elif func_name == "explicit":
                     if ctx.expr(0) in self.vector_expr:
                         self.vector_expr.append(ctx)
@@ -1956,7 +1772,6 @@ if AutolevListener:
                         else:
                             self.write(expr + " = " + "(" + expr + ")" + ".subs({" + ", ".join(explicit_list) + "})\n")
 
-                # Force(O/Q, -k*Stretch*Uvec>)
                 elif func_name in ("force", "torque"):
 
                     if "/" in ctx.expr(0).getText().lower():
@@ -1994,7 +1809,6 @@ if AutolevListener:
                         else:
                             self.forces.update({pt1: "-1*(" + self.getValue(ctx.expr(1)) + ")"})
 
-                # Constrain(Dependent[qB])
                 elif func_name == "constrain":
                     if ctx.getChild(2).getChild(0).getText().lower() == "dependent":
                         self.write("velocity_constraints = [i for i in dependent]\n")
@@ -2002,14 +1816,11 @@ if AutolevListener:
                     for i in range(x):
                         self.dependent_variables.append(self.getValue(ctx.expr(0).expr(i)))
 
-                # Kane()
                 elif func_name == "kane":
                     if ctx.getChildCount() == 3:
                         self.kane_type = "no_args"
 
-        # Settings
         def exitSettings(self, ctx):
-            # Stores settings like Complex on/off, Degrees on/off etc in self.settings.
             try:
                 self.settings.update({ctx.getChild(0).getText().lower():
                                      ctx.getChild(1).getText().lower()})
@@ -2017,7 +1828,6 @@ if AutolevListener:
                 pass
 
         def exitMassDecl2(self, ctx):
-            # Used for declaring the masses of particles and rigidbodies.
             particle = self.symbol_table2[ctx.getChild(0).getText().lower()]
             if ctx.getText().count("=") == 2:
                 if ctx.expr().expr(1) in self.numeric_expr:
@@ -2065,7 +1875,6 @@ if AutolevListener:
             if len(inertia_list) < 6:
                 for i in range(6-len(inertia_list)):
                     inertia_list.append("0")
-            # body_a.inertia = (_me.inertia(body_a, I1, I2, I3, 0, 0, 0), body_a_cm)
             try:
                 frame = self.symbol_table2[ctx.ID(1).getText().lower()]
                 point = self.symbol_table2[ctx.ID(0).getText().lower().split('_')[1]]

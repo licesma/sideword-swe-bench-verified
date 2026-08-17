@@ -14,14 +14,7 @@ from sympy.stats.rv import (_value_check, RandomMatrixSymbol, NamedArgsMixin, PS
 from sympy.external import import_module
 
 
-################################################################################
-#------------------------Matrix Probability Space------------------------------#
-################################################################################
 class MatrixPSpace(PSpace):
-    """
-    Represents probability space for
-    Matrix Distributions.
-    """
     def __new__(cls, sym, distribution, dim_n, dim_m):
         sym = _symbol_converter(sym)
         dim_n, dim_m = _sympify(dim_n), _sympify(dim_m)
@@ -53,11 +46,6 @@ class MatrixPSpace(PSpace):
         return self.distribution.pdf(expr)
 
     def sample(self, size=(), library='scipy', seed=None):
-        """
-        Internal sample method
-
-        Returns dictionary mapping RandomMatrixSymbol to realization value.
-        """
         return {self.value: self.distribution.sample(size, library=library, seed=seed)}
 
 
@@ -71,13 +59,11 @@ def rv(symbol, cls, args):
 
 
 class SampleMatrixScipy:
-    """Returns the sample from scipy of the given distribution"""
     def __new__(cls, dist, size, seed=None):
         return cls._sample_scipy(dist, size, seed)
 
     @classmethod
     def _sample_scipy(cls, dist, size, seed):
-        """Sample from SciPy."""
 
         from scipy import stats as scipy_stats
         import numpy
@@ -109,15 +95,12 @@ class SampleMatrixScipy:
 
 
 class SampleMatrixNumpy:
-    """Returns the sample from numpy of the given distribution"""
 
-    ### TODO: Add tests after adding matrix distributions in numpy_rv_map
     def __new__(cls, dist, size, seed=None):
         return cls._sample_numpy(dist, size, seed)
 
     @classmethod
     def _sample_numpy(cls, dist, size, seed):
-        """Sample from NumPy."""
 
         numpy_rv_map = {
         }
@@ -140,14 +123,12 @@ class SampleMatrixNumpy:
 
 
 class SampleMatrixPymc:
-    """Returns the sample from pymc of the given distribution"""
 
     def __new__(cls, dist, size, seed=None):
         return cls._sample_pymc(dist, size, seed)
 
     @classmethod
     def _sample_pymc(cls, dist, size, seed):
-        """Sample from PyMC."""
 
         try:
             import pymc
@@ -186,14 +167,8 @@ _get_sample_class_matrixrv = {
     'numpy': SampleMatrixNumpy
 }
 
-################################################################################
-#-------------------------Matrix Distribution----------------------------------#
-################################################################################
 
 class MatrixDistribution(Distribution, NamedArgsMixin):
-    """
-    Abstract class for Matrix Distribution.
-    """
     def __new__(cls, *args):
         args = [ImmutableMatrix(arg) if isinstance(arg, list)
                 else _sympify(arg) for arg in args]
@@ -209,11 +184,6 @@ class MatrixDistribution(Distribution, NamedArgsMixin):
         return self.pdf(expr)
 
     def sample(self, size=(), library='scipy', seed=None):
-        """
-        Internal sample method
-
-        Returns dictionary mapping RandomSymbol to realization value.
-        """
 
         libraries = ['scipy', 'numpy', 'pymc3', 'pymc']
         if library not in libraries:
@@ -231,12 +201,7 @@ class MatrixDistribution(Distribution, NamedArgsMixin):
                 % (self.__class__.__name__, library)
                 )
 
-################################################################################
-#------------------------Matrix Distribution Types-----------------------------#
-################################################################################
 
-#-------------------------------------------------------------------------------
-# Matrix Gamma distribution ----------------------------------------------------
 
 class MatrixGammaDistribution(MatrixDistribution):
 
@@ -322,8 +287,6 @@ def MatrixGamma(symbol, alpha, beta, scale_matrix):
         scale_matrix = ImmutableMatrix(scale_matrix)
     return rv(symbol, MatrixGammaDistribution, (alpha, beta, scale_matrix))
 
-#-------------------------------------------------------------------------------
-# Wishart Distribution ---------------------------------------------------------
 
 class WishartDistribution(MatrixDistribution):
 
@@ -405,8 +368,6 @@ def Wishart(symbol, n, scale_matrix):
         scale_matrix = ImmutableMatrix(scale_matrix)
     return rv(symbol, WishartDistribution, (n, scale_matrix))
 
-#-------------------------------------------------------------------------------
-# Matrix Normal distribution ---------------------------------------------------
 
 class MatrixNormalDistribution(MatrixDistribution):
 
@@ -503,8 +464,6 @@ def MatrixNormal(symbol, location_matrix, scale_matrix_1, scale_matrix_2):
     args = (location_matrix, scale_matrix_1, scale_matrix_2)
     return rv(symbol, MatrixNormalDistribution, args)
 
-#-------------------------------------------------------------------------------
-# Matrix Student's T distribution ---------------------------------------------------
 
 class MatrixStudentTDistribution(MatrixDistribution):
 

@@ -1,4 +1,3 @@
-"""Simple Harmonic Oscillator 1-Dimension"""
 
 from sympy.core.numbers import (I, Integer)
 from sympy.core.singleton import S
@@ -13,14 +12,8 @@ from sympy.functions.special.tensor_functions import KroneckerDelta
 from sympy.physics.quantum.hilbert import ComplexSpace
 from sympy.physics.quantum.matrixutils import matrix_zeros
 
-#------------------------------------------------------------------------------
 
 class SHOOp(Operator):
-    """A base class for the SHO Operators.
-
-    We are limiting the number of arguments to be 1.
-
-    """
 
     @classmethod
     def _eval_args(cls, args):
@@ -124,11 +117,6 @@ class RaisingOp(SHOOp):
         return self._represent_NumberOp(None, **options)
 
     def _represent_XOp(self, basis, **options):
-        # This logic is good but the underlying position
-        # representation logic is broken.
-        # temp = self.rewrite('xp').doit()
-        # result = represent(temp, basis=X)
-        # return result
         raise NotImplementedError('Position representation is not implemented')
 
     def _represent_NumberOp(self, basis, **options):
@@ -144,9 +132,6 @@ class RaisingOp(SHOOp):
             matrix = matrix.tocsr()
         return matrix
 
-    #--------------------------------------------------------------------------
-    # Printing Methods
-    #--------------------------------------------------------------------------
 
     def _print_contents(self, printer, *args):
         arg0 = printer._print(self.args[0], *args)
@@ -265,11 +250,6 @@ class LoweringOp(SHOOp):
         return self._represent_NumberOp(None, **options)
 
     def _represent_XOp(self, basis, **options):
-        # This logic is good but the underlying position
-        # representation logic is broken.
-        # temp = self.rewrite('xp').doit()
-        # result = represent(temp, basis=X)
-        # return result
         raise NotImplementedError('Position representation is not implemented')
 
     def _represent_NumberOp(self, basis, **options):
@@ -385,11 +365,6 @@ class NumberOp(SHOOp):
         return self._represent_NumberOp(None, **options)
 
     def _represent_XOp(self, basis, **options):
-        # This logic is good but the underlying position
-        # representation logic is broken.
-        # temp = self.rewrite('xp').doit()
-        # result = represent(temp, basis=X)
-        # return result
         raise NotImplementedError('Position representation is not implemented')
 
     def _represent_NumberOp(self, basis, **options):
@@ -491,11 +466,6 @@ class Hamiltonian(SHOOp):
         return self._represent_NumberOp(None, **options)
 
     def _represent_XOp(self, basis, **options):
-        # This logic is good but the underlying position
-        # representation logic is broken.
-        # temp = self.rewrite('xp').doit()
-        # result = represent(temp, basis=X)
-        # return result
         raise NotImplementedError('Position representation is not implemented')
 
     def _represent_NumberOp(self, basis, **options):
@@ -511,10 +481,8 @@ class Hamiltonian(SHOOp):
             matrix = matrix.tocsr()
         return hbar*omega*matrix
 
-#------------------------------------------------------------------------------
 
 class SHOState(State):
-    """State class for SHO states"""
 
     @classmethod
     def _eval_hilbert_space(cls, label):

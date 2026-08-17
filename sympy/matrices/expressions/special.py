@@ -35,7 +35,6 @@ class ZeroMatrix(MatrixExpr):
         return (self.args[0], self.args[1])
 
     def _eval_power(self, exp):
-        # exp = -1, 0, 1 are already handled at this stage
         if (exp < 0) == True:
             raise NonInvertibleMatrixError("Matrix det == 0; not invertible")
         return self
@@ -66,15 +65,7 @@ class ZeroMatrix(MatrixExpr):
 
 
 class GenericZeroMatrix(ZeroMatrix):
-    """
-    A zero matrix without a specified shape
-
-    This exists primarily so MatAdd() with no arguments can return something
-    meaningful.
-    """
     def __new__(cls):
-        # super(ZeroMatrix, cls) instead of super(GenericZeroMatrix, cls)
-        # because ZeroMatrix.__new__ doesn't have the same signature
         return super(ZeroMatrix, cls).__new__(cls)
 
     @property
@@ -89,7 +80,6 @@ class GenericZeroMatrix(ZeroMatrix):
     def shape(self):
         raise TypeError("GenericZeroMatrix does not have a specified shape")
 
-    # Avoid Matrix.__eq__ which might call .shape
     def __eq__(self, other):
         return isinstance(other, GenericZeroMatrix)
 
@@ -172,15 +162,7 @@ class Identity(MatrixExpr):
 
 
 class GenericIdentity(Identity):
-    """
-    An identity matrix without a specified shape
-
-    This exists primarily so MatMul() with no arguments can return something
-    meaningful.
-    """
     def __new__(cls):
-        # super(Identity, cls) instead of super(GenericIdentity, cls) because
-        # Identity.__new__ doesn't have the same signature
         return super(Identity, cls).__new__(cls)
 
     @property
@@ -195,7 +177,6 @@ class GenericIdentity(Identity):
     def shape(self):
         raise TypeError("GenericIdentity does not have a specified shape")
 
-    # Avoid Matrix.__eq__ which might call .shape
     def __eq__(self, other):
         return isinstance(other, GenericIdentity)
 
@@ -207,9 +188,6 @@ class GenericIdentity(Identity):
 
 
 class OneMatrix(MatrixExpr):
-    """
-    Matrix whose all entries are ones.
-    """
     def __new__(cls, m, n, evaluate=False):
         m, n = _sympify(m), _sympify(n)
         cls._check_dim(m)
@@ -242,7 +220,6 @@ class OneMatrix(MatrixExpr):
         return self.func(*args, evaluate=True)
 
     def _eval_power(self, exp):
-        # exp = -1, 0, 1 are already handled at this stage
         if self._is_1x1() == True:
             return Identity(1)
         if (exp < 0) == True:
@@ -261,7 +238,6 @@ class OneMatrix(MatrixExpr):
         return S.One*self.rows
 
     def _is_1x1(self):
-        """Returns true if the matrix is known to be 1x1"""
         shape = self.shape
         return Eq(shape[0], 1) & Eq(shape[1], 1)
 

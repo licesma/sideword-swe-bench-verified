@@ -50,8 +50,6 @@ class CoordinateSym(Symbol):
     """
 
     def __new__(cls, name, frame, index):
-        # We can't use the cached Symbol.__new__ because this class depends on
-        # frame and index, which are not passed to Symbol.__xnew__.
         assumptions = {}
         super()._sanitize(assumptions, cls)
         obj = super().__xnew__(cls, name, **assumptions)
@@ -66,8 +64,6 @@ class CoordinateSym(Symbol):
         return self._id[0]
 
     def __eq__(self, other):
-        # Check if the other object is a CoordinateSym of the same frame and
-        # same index
         if isinstance(other, CoordinateSym):
             if other._id == self._id:
                 return True
@@ -81,18 +77,6 @@ class CoordinateSym(Symbol):
 
 
 class ReferenceFrame:
-    """A reference frame in classical mechanics.
-
-    ReferenceFrame is a class used to represent a reference frame in classical
-    mechanics. It has a standard basis of three unit vectors in the frame's
-    x, y, and z directions.
-
-    It also can have a rotation relative to a parent frame; this rotation is
-    defined by a direction cosine matrix relating this frame's basis vectors to
-    the parent frame's basis vectors.  It can also have an angular velocity
-    vector, defined in another frame.
-
-    """
     _count = 0
 
     def __init__(self, name, indices=None, latexs=None, variables=None):
@@ -150,9 +134,6 @@ class ReferenceFrame:
 
         if not isinstance(name, str):
             raise TypeError('Need to supply a valid name')
-        # The if statements below are for custom printing of basis-vectors for
-        # each frame.
-        # First case, when custom indices are supplied
         if indices is not None:
             if not isinstance(indices, (tuple, list)):
                 raise TypeError('Supply the indices as a list')
@@ -174,7 +155,6 @@ class ReferenceFrame:
                                (r"\mathbf{\hat{%s}_{%s}}" % (name.lower(),
                                                              indices[2]))]
             self.indices = indices
-        # Second case, when no custom indices are supplied
         else:
             self.str_vecs = [(name + '.x'), (name + '.y'), (name + '.z')]
             self.pretty_vecs = [name.lower() + "_x",
@@ -184,7 +164,6 @@ class ReferenceFrame:
                                (r"\mathbf{\hat{%s}_y}" % name.lower()),
                                (r"\mathbf{\hat{%s}_z}" % name.lower())]
             self.indices = ['x', 'y', 'z']
-        # Different step, for custom latex basis vectors
         if latexs is not None:
             if not isinstance(latexs, (tuple, list)):
                 raise TypeError('Supply the indices as a list')
@@ -196,10 +175,6 @@ class ReferenceFrame:
             self.latex_vecs = latexs
         self.name = name
         self._var_dict = {}
-        # The _dcm_dict dictionary will only store the dcms of adjacent
-        # parent-child relationships. The _dcm_cache dictionary will store
-        # calculated dcm along with all content of _dcm_dict for faster
-        # retrieval of dcms.
         self._dcm_dict = {}
         self._dcm_cache = {}
         self._ang_vel_dict = {}
@@ -209,7 +184,6 @@ class ReferenceFrame:
         self._x = Vector([(Matrix([1, 0, 0]), self)])
         self._y = Vector([(Matrix([0, 1, 0]), self)])
         self._z = Vector([(Matrix([0, 0, 1]), self)])
-        # Associate coordinate symbols wrt this frame
         if variables is not None:
             if not isinstance(variables, (tuple, list)):
                 raise TypeError('Supply the variable names as a list/tuple')
@@ -227,12 +201,6 @@ class ReferenceFrame:
         self.index = ReferenceFrame._count
 
     def __getitem__(self, ind):
-        """
-        Returns basis vector for the provided index, if the index is a string.
-
-        If the index is a number, returns the coordinate variable correspon-
-        -ding to that index.
-        """
         if not isinstance(ind, str):
             if ind < 3:
                 return self.varlist[ind]
@@ -251,7 +219,6 @@ class ReferenceFrame:
         return iter([self.x, self.y, self.z])
 
     def __str__(self):
-        """Returns the name of the frame. """
         return self.name
 
     __repr__ = __str__
@@ -308,7 +275,7 @@ class ReferenceFrame:
         possible_connecting_paths = [[self]]
         oldlist = [[]]
         while possible_connecting_paths != oldlist:
-            oldlist = possible_connecting_paths[:]  # make a copy
+            oldlist = possible_connecting_paths[:]
             for frame_list in possible_connecting_paths:
                 frames_adjacent_to_last = frame_list[-1]._dlist[num].keys()
                 for adjacent_frame in frames_adjacent_to_last:
@@ -323,13 +290,12 @@ class ReferenceFrame:
         possible_connecting_paths.sort(key=len)
 
         if len(possible_connecting_paths) != 0:
-            return possible_connecting_paths[0]  # selects the shortest path
+            return possible_connecting_paths[0]
 
         msg = 'No connecting {} path found between {} and {}.'
         raise ValueError(msg.format(connect_type[num], self.name, other.name))
 
     def _w_diff_dcm(self, otherframe):
-        """Angular velocity from time differentiating the DCM. """
         from sympy.physics.vector.functions import dynamicsymbols
         dcm2diff = otherframe.dcm(self)
         diffed = dcm2diff.diff(dynamicsymbols._t)
@@ -526,26 +492,17 @@ class ReferenceFrame:
         """
 
         _check_frame(otherframe)
-        # Check if the dcm wrt that frame has already been calculated
         if otherframe in self._dcm_cache:
             return self._dcm_cache[otherframe]
         flist = self._dict_list(otherframe, 0)
         outdcm = eye(3)
         for i in range(len(flist) - 1):
             outdcm = outdcm * flist[i]._dcm_dict[flist[i + 1]]
-        # After calculation, store the dcm in dcm cache for faster future
-        # retrieval
         self._dcm_cache[otherframe] = outdcm
         otherframe._dcm_cache[self] = outdcm.T
         return outdcm
 
     def _dcm(self, parent, parent_orient):
-        # If parent.oreint(self) is already defined,then
-        # update the _dcm_dict of parent while over write
-        # all content of self._dcm_dict and self._dcm_cache
-        # with new dcm relation.
-        # Else update _dcm_cache and _dcm_dict of both
-        # self and parent.
         frames = self._dcm_cache.keys()
         dcm_dict_del = []
         dcm_cache_del = []
@@ -554,23 +511,17 @@ class ReferenceFrame:
                 if frame in self._dcm_dict:
                     dcm_dict_del += [frame]
                 dcm_cache_del += [frame]
-            # Reset the _dcm_cache of this frame, and remove it from the
-            # _dcm_caches of the frames it is linked to. Also remove it from
-            # the _dcm_dict of its parent
             for frame in dcm_dict_del:
                 del frame._dcm_dict[self]
             for frame in dcm_cache_del:
                 del frame._dcm_cache[self]
-        # Reset the _dcm_dict
             self._dcm_dict = self._dlist[0] = {}
-        # Reset the _dcm_cache
             self._dcm_cache = {}
 
         else:
-            # Check for loops and raise warning accordingly.
             visited = []
             queue = list(frames)
-            cont = True  # Flag to control queue loop.
+            cont = True
             while queue and cont:
                 node = queue.pop(0)
                 if node not in visited:
@@ -585,10 +536,8 @@ class ReferenceFrame:
                             break
                         queue.append(neighbor)
 
-        # Add the dcm relationship to _dcm_dict
         self._dcm_dict.update({parent: parent_orient.T})
         parent._dcm_dict.update({self: parent_orient})
-        # Update the dcm cache
         self._dcm_cache.update({parent: parent_orient.T})
         parent._dcm_cache.update({self: parent_orient})
 
@@ -750,8 +699,6 @@ class ReferenceFrame:
         """
 
         _check_frame(parent)
-        # amounts must be a Matrix type object
-        # (e.g. sympy.matrices.dense.MutableDenseMatrix).
         if not isinstance(dcm, MatrixBase):
             raise TypeError("Amounts must be a SymPy Matrix type object.")
 
@@ -766,7 +713,6 @@ class ReferenceFrame:
         self._var_dict = {}
 
     def _rot(self, axis, angle):
-        """DCM for simple axis 1,2,or 3 rotations."""
         if axis == 1:
             return Matrix([[1, 0, 0],
                            [0, cos(angle), -sin(angle)],
@@ -868,7 +814,6 @@ class ReferenceFrame:
 
         approved_orders = ('123', '231', '312', '132', '213', '321', '121',
                            '131', '212', '232', '313', '323', '')
-        # make sure XYZ => 123
         rot_order = translate(str(rotation_order), 'XYZxyz', '123123')
         if rot_order not in approved_orders:
             raise TypeError('The rotation order is not a valid order.')
@@ -898,12 +843,6 @@ class ReferenceFrame:
             u2 = expand(td[u2])
             u3 = expand(td[u3])
             wvec = u1 * self.x + u2 * self.y + u3 * self.z
-            # NOTE : SymPy 1.7 removed the call to simplify() that occured
-            # inside the solve() function, so this restores the pre-1.7
-            # behavior. See:
-            # https://github.com/sympy/sympy/issues/23140
-            # and
-            # https://github.com/sympy/sympy/issues/23130
             wvec = wvec.simplify()
         except (CoercionFailed, AssertionError):
             wvec = self._w_diff_dcm(parent)
@@ -997,7 +936,6 @@ class ReferenceFrame:
 
         approved_orders = ('123', '231', '312', '132', '213', '321', '121',
                            '131', '212', '232', '313', '323', '')
-        # make sure XYZ => 123
         rot_order = translate(str(rotation_order), 'XYZxyz', '123123')
         if rot_order not in approved_orders:
             raise TypeError('The supplied order is not an approved type')
@@ -1127,56 +1065,6 @@ class ReferenceFrame:
         self._var_dict = {}
 
     def orient(self, parent, rot_type, amounts, rot_order=''):
-        """Sets the orientation of this reference frame relative to another
-        (parent) reference frame.
-
-        .. note:: It is now recommended to use the ``.orient_axis,
-           .orient_body_fixed, .orient_space_fixed, .orient_quaternion``
-           methods for the different rotation types.
-
-        Parameters
-        ==========
-
-        parent : ReferenceFrame
-            Reference frame that this reference frame will be rotated relative
-            to.
-        rot_type : str
-            The method used to generate the direction cosine matrix. Supported
-            methods are:
-
-            - ``'Axis'``: simple rotations about a single common axis
-            - ``'DCM'``: for setting the direction cosine matrix directly
-            - ``'Body'``: three successive rotations about new intermediate
-              axes, also called "Euler and Tait-Bryan angles"
-            - ``'Space'``: three successive rotations about the parent
-              frames' unit vectors
-            - ``'Quaternion'``: rotations defined by four parameters which
-              result in a singularity free direction cosine matrix
-
-        amounts :
-            Expressions defining the rotation angles or direction cosine
-            matrix. These must match the ``rot_type``. See examples below for
-            details. The input types are:
-
-            - ``'Axis'``: 2-tuple (expr/sym/func, Vector)
-            - ``'DCM'``: Matrix, shape(3,3)
-            - ``'Body'``: 3-tuple of expressions, symbols, or functions
-            - ``'Space'``: 3-tuple of expressions, symbols, or functions
-            - ``'Quaternion'``: 4-tuple of expressions, symbols, or
-              functions
-
-        rot_order : str or int, optional
-            If applicable, the order of the successive of rotations. The string
-            ``'123'`` and integer ``123`` are equivalent, for example. Required
-            for ``'Body'`` and ``'Space'``.
-
-        Warns
-        ======
-
-        UserWarning
-            If the orientation creates a kinematic loop.
-
-        """
 
         _check_frame(parent)
 
@@ -1392,17 +1280,14 @@ class ReferenceFrame:
 
     @property
     def x(self):
-        """The basis Vector for the ReferenceFrame, in the x direction. """
         return self._x
 
     @property
     def y(self):
-        """The basis Vector for the ReferenceFrame, in the y direction. """
         return self._y
 
     @property
     def z(self):
-        """The basis Vector for the ReferenceFrame, in the z direction. """
         return self._z
 
     def partial_velocity(self, frame, *gen_speeds):

@@ -27,9 +27,6 @@ def intlike(n):
     except ValueError:
         return False
 
-###############################################################################
-############################ COMPLETE GAMMA FUNCTION ##########################
-###############################################################################
 
 class gamma(Function):
     r"""
@@ -215,9 +212,6 @@ class gamma(Function):
         raise PoleError()
 
 
-###############################################################################
-################## LOWER and UPPER INCOMPLETE GAMMA FUNCTIONS #################
-###############################################################################
 
 class lowergamma(Function):
     r"""
@@ -290,21 +284,6 @@ class lowergamma(Function):
 
     @classmethod
     def eval(cls, a, x):
-        # For lack of a better place, we use this one to extract branching
-        # information. The following can be
-        # found in the literature (c/f references given above), albeit scattered:
-        # 1) For fixed x != 0, lowergamma(s, x) is an entire function of s
-        # 2) For fixed positive integers s, lowergamma(s, x) is an entire
-        #    function of x.
-        # 3) For fixed non-positive integers s,
-        #    lowergamma(s, exp(I*2*pi*n)*x) =
-        #              2*pi*I*n*(-1)**(-s)/factorial(-s) + lowergamma(s, x)
-        #    (this follows from lowergamma(s, x).diff(x) = x**(s-1)*exp(-x)).
-        # 4) For fixed non-integral s,
-        #    lowergamma(s, x) = x**s*gamma(s)*lowergamma_unbranched(s, x),
-        #    where lowergamma_unbranched(s, x) is an entire function (in fact
-        #    of both s and x), i.e.
-        #    lowergamma(s, exp(2*I*pi*n)*x) = exp(2*pi*I*n*a)*lowergamma(a, x)
         if x is S.Zero:
             return S.Zero
         nx, n = x.extract_branch_factor()
@@ -318,7 +297,6 @@ class lowergamma(Function):
         elif n != 0:
             return exp(2*pi*I*n*a)*lowergamma(a, nx)
 
-        # Special values.
         if a.is_Number:
             if a is S.One:
                 return S.One - exp(-x)
@@ -354,11 +332,6 @@ class lowergamma(Function):
             return self.func(self.args[0].conjugate(), x.conjugate())
 
     def _eval_is_meromorphic(self, x, a):
-        # By https://en.wikipedia.org/wiki/Incomplete_gamma_function#Holomorphic_extension,
-        #    lowergamma(s, z) = z**s*gamma(s)*gammastar(s, z),
-        # where gammastar(s, z) is holomorphic for all s and z.
-        # Hence the singularities of lowergamma are z = 0  (branch
-        # point) and nonpositive integer values of s (poles of gamma(s)).
         s, z = self.args
         args_merom = fuzzy_and([z._eval_is_meromorphic(x, a),
             s._eval_is_meromorphic(x, a)])
@@ -493,7 +466,6 @@ class uppergamma(Function):
                 if re(a).is_positive:
                     return gamma(a)
 
-        # We extract branching information here. C/f lowergamma.
         nx, n = z.extract_branch_factor()
         if a.is_integer and a.is_positive:
             nx = unpolarify(z)
@@ -505,7 +477,6 @@ class uppergamma(Function):
         elif n != 0:
             return gamma(a)*(1 - exp(2*pi*I*n*a)) + exp(2*pi*I*n*a)*uppergamma(a, nx)
 
-        # Special values.
         if a.is_Number:
             if a is S.Zero and z.is_positive:
                 return -Ei(-z)
@@ -557,9 +528,6 @@ class uppergamma(Function):
         return expint(1 - s, x)*x**s
 
 
-###############################################################################
-###################### POLYGAMMA and LOGGAMMA FUNCTIONS #######################
-###############################################################################
 
 class polygamma(Function):
     r"""
@@ -662,7 +630,6 @@ class polygamma(Function):
 
     def _eval_evalf(self, prec):
         n = self.args[0]
-        # the mpmath polygamma implementation valid only for nonnegative integers
         if n.is_number and n.is_real:
             if (n.is_integer or n == int(n)) and n.is_nonnegative:
                 return super()._eval_evalf(prec)
@@ -700,8 +667,6 @@ class polygamma(Function):
         N = self.args[0]
 
         if N == 0:
-            # digamma function series
-            # Abramowitz & Stegun, p. 259, 6.3.18
             r = log(z) - 1/(2*z)
             o = None
             if n < 2:
@@ -713,11 +678,6 @@ class polygamma(Function):
                 o = Order(1/z**n, x)
             return r._eval_nseries(x, n, logx) + o
         else:
-            # proper polygamma function
-            # Abramowitz & Stegun, p. 260, 6.4.10
-            # We return terms to order higher than O(x**n) on purpose
-            # -- otherwise we would not be able to return any terms for
-            #    quite a long time!
             fac = gamma(N)
             e0 = fac + N*fac/(2*z)
             m = ceiling((n + 1)//2)
@@ -774,7 +734,6 @@ class polygamma(Function):
 
                 p, q = z.as_numer_denom()
 
-                # only expand for small denominators to avoid creating long expressions
                 if q <= 5:
                     return expand_func(polygamma(S.Zero, z, evaluate=False))
 
@@ -785,7 +744,6 @@ class polygamma(Function):
                 if t in (S.Infinity, S.NegativeInfinity):
                     return S.Infinity
 
-        # TODO n == 1 also can do some rational z
 
     def _eval_expand_func(self, **hints):
         n, z = self.args
@@ -817,8 +775,6 @@ class polygamma(Function):
         if n == 0 and z.is_Rational:
             p, q = z.as_numer_denom()
 
-            # Reference:
-            #   Values of the polygamma functions at rational arguments, J. Choi, 2007
             part_1 = -S.EulerGamma - pi * cot(p * pi / q) / 2 - log(q) + Add(
                 *[cos(2 * k * pi * p / q) * log(2 * sin(k * pi / q)) for k in range(1, q)])
 
@@ -974,7 +930,6 @@ class loggamma(Function):
                 return log(gamma(z))
         elif z.is_rational:
             p, q = z.as_numer_denom()
-            # Half-integral values:
             if p.is_positive and q == 2:
                 return log(sqrt(S.Pi) * 2**(1 - p) * gamma(p) / gamma((p + 1)*S.Half))
 
@@ -991,8 +946,6 @@ class loggamma(Function):
 
         if z.is_Rational:
             p, q = z.as_numer_denom()
-            # General rational arguments (u + p/q)
-            # Split z as n + p/q with p < q
             n = p // q
             p = p - n*q
             if p.is_positive and q.is_positive and p < q:
@@ -1025,7 +978,6 @@ class loggamma(Function):
             o = Order(1, x)
         else:
             o = Order(1/z**n, x)
-        # It is very inefficient to first add the order and then do the nseries
         return (r + Add(*l))._eval_nseries(x, n, logx) + o
 
     def _eval_rewrite_as_intractable(self, z, **kwargs):
@@ -1240,9 +1192,6 @@ class trigamma(Function):
         return polygamma(1, z).as_leading_term(x)
 
 
-###############################################################################
-##################### COMPLETE MULTIVARIATE GAMMA FUNCTION ####################
-###############################################################################
 
 
 class multigamma(Function):

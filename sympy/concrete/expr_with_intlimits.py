@@ -3,24 +3,11 @@ from sympy.core.singleton import S
 from sympy.core.relational import Eq
 
 class ReorderError(NotImplementedError):
-    """
-    Exception raised when trying to reorder dependent limits.
-    """
     def __init__(self, expr, msg):
         super().__init__(
             "%s could not be reordered: %s." % (expr, msg))
 
 class ExprWithIntLimits(ExprWithLimits):
-    """
-    Superclass for Product and Sum.
-
-    See Also
-    ========
-
-    sympy.concrete.expr_with_limits.ExprWithLimits
-    sympy.concrete.products.Product
-    sympy.concrete.summations.Sum
-    """
     __slots__ = ()
 
     def change_index(self, var, trafo, newvar=None):
@@ -131,7 +118,6 @@ class ExprWithIntLimits(ExprWithLimits):
                     else:
                         raise ValueError("Linear transformation results in non-linear summation stepsize")
                 else:
-                    # Note that the case of alpha being symbolic can give issues if alpha < 0.
                     limits.append((newvar, alpha*limit[2] + beta, alpha*limit[1] + beta))
             else:
                 limits.append(limit)

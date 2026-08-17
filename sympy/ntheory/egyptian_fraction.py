@@ -112,7 +112,6 @@ def egyptian_fraction(r, algorithm="Greedy"):
     if r <= 0:
         raise ValueError("Value must be positive")
 
-    # common cases that all methods agree on
     x, y = r.as_numer_denom()
     if y == 1 and x == 2:
         return [Integer(i) for i in [1, 2, 3, 6]]
@@ -122,9 +121,7 @@ def egyptian_fraction(r, algorithm="Greedy"):
     prefix, rem = egypt_harmonic(r)
     if rem == 0:
         return prefix
-    # work in Python ints
     x, y = rem.p, rem.q
-    # assert x < y and gcd(x, y) = 1
 
     if algorithm == "Greedy":
         postfix = egypt_greedy(x, y)
@@ -140,7 +137,6 @@ def egyptian_fraction(r, algorithm="Greedy"):
 
 
 def egypt_greedy(x, y):
-    # assumes gcd(x, y) == 1
     if x == 1:
         return [y]
     else:
@@ -155,30 +151,20 @@ def egypt_greedy(x, y):
 
 
 def egypt_graham_jewett(x, y):
-    # assumes gcd(x, y) == 1
     l = [y] * x
 
-    # l is now a list of integers whose reciprocals sum to x/y.
-    # we shall now proceed to manipulate the elements of l without
-    # changing the reciprocated sum until all elements are unique.
 
     while len(l) != len(set(l)):
-        l.sort()  # so the list has duplicates. find a smallest pair
+        l.sort()
         for i in range(len(l) - 1):
             if l[i] == l[i + 1]:
                 break
-        # we have now identified a pair of identical
-        # elements: l[i] and l[i + 1].
-        # now comes the application of the result of graham and jewett:
         l[i + 1] = l[i] + 1
-        # and we just iterate that until the list has no duplicates.
         l.append(l[i]*(l[i] + 1))
     return sorted(l)
 
 
 def egypt_takenouchi(x, y):
-    # assumes gcd(x, y) == 1
-    # special cases for 3/y
     if x == 3:
         if y % 2 == 0:
             return [y//2, y]
@@ -202,7 +188,6 @@ def egypt_takenouchi(x, y):
 
 
 def egypt_golomb(x, y):
-    # assumes x < y and gcd(x, y) == 1
     if x == 1:
         return [y]
     xp = sympy.polys.ZZ.invert(int(x), int(y))
@@ -212,7 +197,6 @@ def egypt_golomb(x, y):
 
 
 def egypt_harmonic(r):
-    # assumes r is Rational
     rv = []
     d = S.One
     acc = S.Zero

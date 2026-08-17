@@ -4,7 +4,6 @@ from sympy.core.symbol import Dummy
 from sympy.functions.special.gamma_functions import gamma, digamma
 from sympy.functions.elementary.complexes import conjugate
 
-# See mpmath #569 and SymPy #20569
 def betainc_mpmath_fix(a, b, x1, x2, reg=0):
     from mpmath import betainc, mpf
     if x1 == x2:
@@ -12,9 +11,6 @@ def betainc_mpmath_fix(a, b, x1, x2, reg=0):
     else:
         return betainc(a, b, x1, x2, reg)
 
-###############################################################################
-############################ COMPLETE BETA  FUNCTION ##########################
-###############################################################################
 
 class beta(Function):
     r"""
@@ -108,10 +104,8 @@ class beta(Function):
     def fdiff(self, argindex):
         x, y = self.args
         if argindex == 1:
-            # Diff wrt x
             return beta(x, y)*(digamma(x) - digamma(x + y))
         elif argindex == 2:
-            # Diff wrt y
             return beta(x, y)*(digamma(y) - digamma(x + y))
         else:
             raise ArgumentIndexError(self, argindex)
@@ -143,9 +137,6 @@ class beta(Function):
         t = Dummy('t')
         return Integral(t**(x - 1)*(1 - t)**(y - 1), (t, 0, 1))
 
-###############################################################################
-########################## INCOMPLETE BETA FUNCTION ###########################
-###############################################################################
 
 class betainc(Function):
     r"""
@@ -225,10 +216,8 @@ class betainc(Function):
     def fdiff(self, argindex):
         a, b, x1, x2 = self.args
         if argindex == 3:
-            # Diff wrt x1
             return -(1 - x1)**(b - 1)*x1**(a - 1)
         elif argindex == 4:
-            # Diff wrt x2
             return (1 - x2)**(b - 1)*x2**(a - 1)
         else:
             raise ArgumentIndexError(self, argindex)
@@ -252,9 +241,6 @@ class betainc(Function):
         from sympy.functions.special.hyper import hyper
         return (x2**a * hyper((a, 1 - b), (a + 1,), x2) - x1**a * hyper((a, 1 - b), (a + 1,), x1)) / a
 
-###############################################################################
-#################### REGULARIZED INCOMPLETE BETA FUNCTION #####################
-###############################################################################
 
 class betainc_regularized(Function):
     r"""
@@ -338,10 +324,8 @@ class betainc_regularized(Function):
     def fdiff(self, argindex):
         a, b, x1, x2 = self.args
         if argindex == 3:
-            # Diff wrt x1
             return -(1 - x1)**(b - 1)*x1**(a - 1) / beta(a, b)
         elif argindex == 4:
-            # Diff wrt x2
             return (1 - x2)**(b - 1)*x2**(a - 1) / beta(a, b)
         else:
             raise ArgumentIndexError(self, argindex)

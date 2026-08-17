@@ -22,11 +22,9 @@ def do_sample_scipy(dist, size, seed):
     return None
 
 
-# CRV
 
 @do_sample_scipy.register(SingleContinuousDistribution)
 def _(dist: SingleContinuousDistribution, size, seed):
-    # if we don't need to make a handmade pdf, we won't
     import scipy.stats
 
     z = Dummy('z')
@@ -43,25 +41,21 @@ def _(dist: SingleContinuousDistribution, size, seed):
 
 @do_sample_scipy.register(ChiSquaredDistribution)
 def _(dist: ChiSquaredDistribution, size, seed):
-    # same parametrisation
     return scipy.stats.chi2.rvs(df=float(dist.k), size=size, random_state=seed)
 
 
 @do_sample_scipy.register(ExponentialDistribution)
 def _(dist: ExponentialDistribution, size, seed):
-    # https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.expon.html#scipy.stats.expon
     return scipy.stats.expon.rvs(scale=1 / float(dist.rate), size=size, random_state=seed)
 
 
 @do_sample_scipy.register(GammaDistribution)
 def _(dist: GammaDistribution, size, seed):
-    # https://stackoverflow.com/questions/42150965/how-to-plot-gamma-distribution-with-alpha-and-beta-parameters-in-python
     return scipy.stats.gamma.rvs(a=float(dist.k), scale=float(dist.theta), size=size, random_state=seed)
 
 
 @do_sample_scipy.register(LogNormalDistribution)
 def _(dist: LogNormalDistribution, size, seed):
-    # https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.lognorm.html
     return scipy.stats.lognorm.rvs(scale=float(exp(dist.mean)), s=float(dist.std), size=size, random_state=seed)
 
 
@@ -72,7 +66,6 @@ def _(dist: NormalDistribution, size, seed):
 
 @do_sample_scipy.register(ParetoDistribution)
 def _(dist: ParetoDistribution, size, seed):
-    # https://stackoverflow.com/questions/42260519/defining-pareto-distribution-in-python-scipy
     return scipy.stats.pareto.rvs(b=float(dist.alpha), scale=float(dist.xm), size=size, random_state=seed)
 
 
@@ -83,13 +76,11 @@ def _(dist: StudentTDistribution, size, seed):
 
 @do_sample_scipy.register(UniformDistribution)
 def _(dist: UniformDistribution, size, seed):
-    # https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.uniform.html
     return scipy.stats.uniform.rvs(loc=float(dist.left), scale=float(dist.right - dist.left), size=size, random_state=seed)
 
 
 @do_sample_scipy.register(BetaDistribution)
 def _(dist: BetaDistribution, size, seed):
-    # same parametrisation
     return scipy.stats.beta.rvs(a=float(dist.alpha), b=float(dist.beta), size=size, random_state=seed)
 
 
@@ -98,7 +89,6 @@ def _(dist: CauchyDistribution, size, seed):
     return scipy.stats.cauchy.rvs(loc=float(dist.x0), scale=float(dist.gamma), size=size, random_state=seed)
 
 
-# DRV:
 
 @do_sample_scipy.register(DiscreteDistributionHandmade)
 def _(dist: DiscreteDistributionHandmade, size, seed):
@@ -151,11 +141,9 @@ def _(dist: ZetaDistribution, size, seed):
     return scipy.stats.zipf.rvs(a=float(dist.s), size=size, random_state=seed)
 
 
-# FRV:
 
 @do_sample_scipy.register(SingleFiniteDistribution)
 def _(dist: SingleFiniteDistribution, size, seed):
-    # scipy can handle with custom distributions
 
     from scipy.stats import rv_discrete
     density_ = dist.dict

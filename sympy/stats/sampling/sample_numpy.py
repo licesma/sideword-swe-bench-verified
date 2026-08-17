@@ -16,7 +16,6 @@ def do_sample_numpy(dist, size, rand_state):
     return None
 
 
-# CRV:
 
 @do_sample_numpy.register(BetaDistribution)
 def _(dist: BetaDistribution, size, rand_state):
@@ -77,7 +76,6 @@ def _(dist: UniformDistribution, size, rand_state):
     return rand_state.uniform(low=float(dist.left), high=float(dist.right), size=size)
 
 
-# DRV:
 
 @do_sample_numpy.register(GeometricDistribution)
 def _(dist: GeometricDistribution, size, rand_state):
@@ -94,7 +92,6 @@ def _(dist: ZetaDistribution, size, rand_state):
     return rand_state.zipf(a=float(dist.s), size=size)
 
 
-# FRV:
 
 @do_sample_numpy.register(BinomialDistribution)
 def _(dist: BinomialDistribution, size, rand_state):

@@ -1,4 +1,3 @@
-"""Implementation of :class:`ComplexField` class. """
 
 
 from sympy.core.numbers import Float, I
@@ -11,7 +10,6 @@ from sympy.utilities import public
 
 @public
 class ComplexField(Field, CharacteristicZero, SimpleDomain):
-    """Complex numbers up to the given precision. """
 
     rep = 'CC'
 
@@ -59,11 +57,9 @@ class ComplexField(Field, CharacteristicZero, SimpleDomain):
         return hash((self.__class__.__name__, self.dtype, self.precision, self.tolerance))
 
     def to_sympy(self, element):
-        """Convert ``element`` to SymPy number. """
         return Float(element.real, self.dps) + I*Float(element.imag, self.dps)
 
     def from_sympy(self, expr):
-        """Convert SymPy's number to ``dtype``. """
         number = expr.evalf(n=self.dps)
         real, imag = number.as_real_imag()
 
@@ -112,39 +108,30 @@ class ComplexField(Field, CharacteristicZero, SimpleDomain):
             return self.dtype(element)
 
     def get_ring(self):
-        """Returns a ring associated with ``self``. """
         raise DomainError("there is no ring associated with %s" % self)
 
     def get_exact(self):
-        """Returns an exact domain associated with ``self``. """
         raise DomainError("there is no exact domain associated with %s" % self)
 
     def is_negative(self, element):
-        """Returns ``False`` for any ``ComplexElement``. """
         return False
 
     def is_positive(self, element):
-        """Returns ``False`` for any ``ComplexElement``. """
         return False
 
     def is_nonnegative(self, element):
-        """Returns ``False`` for any ``ComplexElement``. """
         return False
 
     def is_nonpositive(self, element):
-        """Returns ``False`` for any ``ComplexElement``. """
         return False
 
     def gcd(self, a, b):
-        """Returns GCD of ``a`` and ``b``. """
         return self.one
 
     def lcm(self, a, b):
-        """Returns LCM of ``a`` and ``b``. """
         return a*b
 
     def almosteq(self, a, b, tolerance=None):
-        """Check if ``a`` and ``b`` are almost equal. """
         return self._context.almosteq(a, b, tolerance)
 
 

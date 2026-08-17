@@ -53,12 +53,9 @@ def build_parser(output_dir=dir_autolev_antlr):
     subprocess.check_output(args, cwd=output_dir)
 
     debug("Applying headers, removing unnecessary files and renaming...")
-    # Handle case insensitive file systems. If the files are already
-    # generated, they will be written to autolev* but Autolev*.* won't match them.
     for path in (glob.glob(os.path.join(output_dir, "Autolev*.*")) or
         glob.glob(os.path.join(output_dir, "autolev*.*"))):
 
-        # Remove files ending in .interp or .tokens as they are not needed.
         if not path.endswith(".py"):
             os.unlink(path)
             continue

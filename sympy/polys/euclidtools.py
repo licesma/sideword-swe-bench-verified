@@ -1,4 +1,3 @@
-"""Euclidean algorithms, GCDs, LCMs and polynomial remainder sequences. """
 
 
 from sympy.polys.densearith import (
@@ -357,7 +356,6 @@ def dup_inner_subresultants(f, g, K):
     lc = dup_LC(g, K)
     c = lc**d
 
-    # Conventional first scalar subdeterminant is 1
     S = [K.one, c]
     c = -c
 
@@ -374,7 +372,7 @@ def dup_inner_subresultants(f, g, K):
 
         lc = dup_LC(g, K)
 
-        if d > 1:        # abnormal case
+        if d > 1:
             q = c**(d - 1)
             c = K.quo((-lc)**d, q)
         else:
@@ -663,7 +661,6 @@ def dmp_zz_modular_resultant(f, g, p, u, K):
 
 
 def _collins_crt(r, R, P, p, K):
-    """Wrapper of CRT for Collins's resultant algorithm. """
     return gf_int(gf_crt([r, R], [P, p], K), P*p)
 
 
@@ -859,7 +856,6 @@ def dmp_discriminant(f, u, K):
 
 
 def _dup_rr_trivial_gcd(f, g, K):
-    """Handle trivial cases in GCD algorithm over a ring. """
     if not (f or g):
         return [], [], []
     elif not f:
@@ -877,7 +873,6 @@ def _dup_rr_trivial_gcd(f, g, K):
 
 
 def _dup_ff_trivial_gcd(f, g, K):
-    """Handle trivial cases in GCD algorithm over a field. """
     if not (f or g):
         return [], [], []
     elif not f:
@@ -889,7 +884,6 @@ def _dup_ff_trivial_gcd(f, g, K):
 
 
 def _dmp_rr_trivial_gcd(f, g, u, K):
-    """Handle trivial cases in GCD algorithm over a ring. """
     zero_f = dmp_zero_p(f, u)
     zero_g = dmp_zero_p(g, u)
     if_contain_one = dmp_one_p(f, u, K) or dmp_one_p(g, u, K)
@@ -915,7 +909,6 @@ def _dmp_rr_trivial_gcd(f, g, u, K):
 
 
 def _dmp_ff_trivial_gcd(f, g, u, K):
-    """Handle trivial cases in GCD algorithm over a field. """
     zero_f = dmp_zero_p(f, u)
     zero_g = dmp_zero_p(g, u)
 
@@ -936,7 +929,6 @@ def _dmp_ff_trivial_gcd(f, g, u, K):
 
 
 def _dmp_simplify_gcd(f, g, u, K):
-    """Try to eliminate `x_0` from GCD computation in `K[X]`. """
     df = dmp_degree(f, u)
     dg = dmp_degree(g, u)
 
@@ -1127,7 +1119,6 @@ HEU_GCD_MAX = 6
 
 
 def _dup_zz_gcd_interpolate(h, x, K):
-    """Interpolate polynomial GCD from integer GCD. """
     f = []
 
     while h:
@@ -1249,7 +1240,6 @@ def dup_zz_heu_gcd(f, g, K):
 
 
 def _dmp_zz_gcd_interpolate(h, x, v, K):
-    """Interpolate polynomial GCD from integer GCD. """
     f = []
 
     while not dmp_zero_p(h, v):
@@ -1522,7 +1512,6 @@ def dup_inner_gcd(f, g, K):
 
 
 def _dmp_inner_gcd(f, g, u, K):
-    """Helper function for `dmp_inner_gcd()`. """
     if not K.is_Exact:
         try:
             exact = K.get_exact()

@@ -1,4 +1,3 @@
-""" Elliptic Integrals. """
 
 from sympy.core import S, pi, I, Rational
 from sympy.core.function import Function, ArgumentIndexError

@@ -1,7 +1,3 @@
-"""
-This module contains query handlers responsible for Matrices queries:
-Square, Symmetric, Invertible etc.
-"""
 
 from sympy.logic.boolalg import conjuncts
 from sympy.assumptions import Q, ask
@@ -30,22 +26,18 @@ def _Factorization(predicate, expr, assumptions):
         return True
 
 
-# SquarePredicate
 
 @SquarePredicate.register(MatrixExpr)
 def _(expr, assumptions):
     return expr.shape[0] == expr.shape[1]
 
 
-# SymmetricPredicate
 
 @SymmetricPredicate.register(MatMul)
 def _(expr, assumptions):
     factor, mmul = expr.as_coeff_mmul()
     if all(ask(Q.symmetric(arg), assumptions) for arg in mmul.args):
         return True
-    # TODO: implement sathandlers system for the matrices.
-    # Now it duplicates the general fact: Implies(Q.diagonal, Q.symmetric).
     if ask(Q.diagonal(expr), assumptions):
         return True
     if len(mmul.args) >= 2 and mmul.args[0] == mmul.args[-1].T:
@@ -55,7 +47,6 @@ def _(expr, assumptions):
 
 @SymmetricPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if not int_exp:
@@ -74,8 +65,6 @@ def _(expr, assumptions):
 def _(expr, assumptions):
     if not expr.is_square:
         return False
-    # TODO: implement sathandlers system for the matrices.
-    # Now it duplicates the general fact: Implies(Q.diagonal, Q.symmetric).
     if ask(Q.diagonal(expr), assumptions):
         return True
     if Q.symmetric(expr) in conjuncts(assumptions):
@@ -91,8 +80,6 @@ def _(expr, assumptions):
 
 @SymmetricPredicate.register(MatrixSlice)
 def _(expr, assumptions):
-    # TODO: implement sathandlers system for the matrices.
-    # Now it duplicates the general fact: Implies(Q.diagonal, Q.symmetric).
     if ask(Q.diagonal(expr), assumptions):
         return True
     if not expr.on_diag:
@@ -105,7 +92,6 @@ def _(expr, assumptions):
     return True
 
 
-# InvertiblePredicate
 
 @InvertiblePredicate.register(MatMul)
 def _(expr, assumptions):
@@ -118,7 +104,6 @@ def _(expr, assumptions):
 
 @InvertiblePredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if not int_exp:
@@ -207,7 +192,6 @@ def _(expr, assumptions):
     return fuzzy_and([ask(Q.invertible(a), assumptions) for a in expr.diag])
 
 
-# OrthogonalPredicate
 
 @OrthogonalPredicate.register(MatMul)
 def _(expr, assumptions):
@@ -221,7 +205,6 @@ def _(expr, assumptions):
 
 @OrthogonalPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if int_exp:
@@ -266,7 +249,6 @@ def _(expr, assumptions):
     return _Factorization(Q.orthogonal, expr, assumptions)
 
 
-# UnitaryPredicate
 
 @UnitaryPredicate.register(MatMul)
 def _(expr, assumptions):
@@ -280,7 +262,6 @@ def _(expr, assumptions):
 
 @UnitaryPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if int_exp:
@@ -319,7 +300,6 @@ def _(expr, assumptions):
     return _Factorization(Q.unitary, expr, assumptions)
 
 
-# FullRankPredicate
 
 @FullRankPredicate.register(MatMul)
 def _(expr, assumptions):
@@ -328,7 +308,6 @@ def _(expr, assumptions):
 
 @FullRankPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if int_exp and ask(~Q.negative(exp), assumptions):
@@ -357,7 +336,6 @@ def _(expr, assumptions):
         return True
 
 
-# PositiveDefinitePredicate
 
 @PositiveDefinitePredicate.register(MatMul)
 def _(expr, assumptions):
@@ -373,7 +351,6 @@ def _(expr, assumptions):
 
 @PositiveDefinitePredicate.register(MatPow)
 def _(expr, assumptions):
-    # a power of a positive definite matrix is positive definite
     if ask(Q.positive_definite(expr.args[0]), assumptions):
         return True
 
@@ -414,7 +391,6 @@ def _(expr, assumptions):
         return ask(Q.positive_definite(expr.parent), assumptions)
 
 
-# UpperTriangularPredicate
 
 @UpperTriangularPredicate.register(MatMul)
 def _(expr, assumptions):
@@ -429,7 +405,6 @@ def _(expr, assumptions):
 
 @UpperTriangularPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if not int_exp:
@@ -472,7 +447,6 @@ def _(expr, assumptions):
 def _(expr, assumptions):
     return _Factorization(Q.upper_triangular, expr, assumptions)
 
-# LowerTriangularPredicate
 
 @LowerTriangularPredicate.register(MatMul)
 def _(expr, assumptions):
@@ -487,7 +461,6 @@ def _(expr, assumptions):
 
 @LowerTriangularPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if not int_exp:
@@ -531,7 +504,6 @@ def _(expr, assumptions):
     return _Factorization(Q.lower_triangular, expr, assumptions)
 
 
-# DiagonalPredicate
 
 def _is_empty_or_1x1(expr):
     return expr.shape in ((0, 0), (1, 1))
@@ -546,7 +518,6 @@ def _(expr, assumptions):
 
 @DiagonalPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if not int_exp:
@@ -595,14 +566,11 @@ def _(expr, assumptions):
     return _Factorization(Q.diagonal, expr, assumptions)
 
 
-# IntegerElementsPredicate
 
 def BM_elements(predicate, expr, assumptions):
-    """ Block Matrix elements. """
     return all(ask(predicate(b), assumptions) for b in expr.blocks)
 
 def MS_elements(predicate, expr, assumptions):
-    """ Matrix Slice elements. """
     return ask(predicate(expr.parent), assumptions)
 
 def MatMul_elements(matrix_predicate, scalar_predicate, expr, assumptions):
@@ -620,7 +588,6 @@ def _(expr, assumptions):
 
 @IntegerElementsPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if not int_exp:
@@ -646,7 +613,6 @@ def _(expr, assumptions):
     return BM_elements(Q.integer_elements, expr, assumptions)
 
 
-# RealElementsPredicate
 
 @RealElementsPredicate.register_many(Determinant, Factorization, HadamardProduct,
     MatAdd, Trace, Transpose)
@@ -655,7 +621,6 @@ def _(expr, assumptions):
 
 @RealElementsPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if not int_exp:
@@ -679,7 +644,6 @@ def _(expr, assumptions):
     return BM_elements(Q.real_elements, expr, assumptions)
 
 
-# ComplexElementsPredicate
 
 @ComplexElementsPredicate.register_many(Determinant, Factorization, HadamardProduct,
     Inverse, MatAdd, Trace, Transpose)
@@ -688,7 +652,6 @@ def _(expr, assumptions):
 
 @ComplexElementsPredicate.register(MatPow)
 def _(expr, assumptions):
-    # only for integer powers
     base, exp = expr.args
     int_exp = ask(Q.integer(exp), assumptions)
     if not int_exp:

@@ -16,23 +16,14 @@ __doctest_requires__ = {('preview',): ['pyglet']}
 
 
 def _check_output_no_window(*args, **kwargs):
-    # Avoid showing a cmd.exe window when running this
-    # on Windows
     if os.name == 'nt':
-        creation_flag = 0x08000000 # CREATE_NO_WINDOW
+        creation_flag = 0x08000000
     else:
-        creation_flag = 0 # Default value
+        creation_flag = 0
     return check_output(*args, creationflags=creation_flag, **kwargs)
 
 
 def system_default_viewer(fname, fmt):
-    """ Open fname with the default system viewer.
-
-    In practice, it is impossible for python to know when the system viewer is
-    done. For this reason, we ensure the passed file will not be deleted under
-    it, and this function does not attempt to block.
-    """
-    # copy to a new temporary file that will not be deleted
     with tempfile.NamedTemporaryFile(prefix='sympy-preview-',
                                      suffix=os.path.splitext(fname)[1],
                                      delete=False) as temp_f:
@@ -110,9 +101,6 @@ def pyglet_viewer(fname, fmt):
 
 def _get_latex_main(expr, *, preamble=None, packages=(), extra_preamble=None,
                     euler=True, fontsize=None, **latex_settings):
-    """
-    Generate string of a LaTeX document rendering ``expr``.
-    """
     if preamble is None:
         actual_packages = packages + ("amsmath", "amsfonts")
         if euler:
@@ -252,7 +240,6 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
 
 
     """
-    # pyglet is the default for png
     if viewer is None and output == "png":
         try:
             import pyglet  # noqa: F401
@@ -261,10 +248,7 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
         else:
             viewer = pyglet_viewer
 
-    # look up a known application
     if viewer is None:
-        # sorted in order from most pretty to most ugly
-        # very discussable, but indeed 'gv' looks awful :)
         candidates = {
             "dvi": [ "evince", "okular", "kdvi", "xdvi" ],
             "ps": [ "evince", "okular", "gsview", "gv" ],
@@ -277,7 +261,6 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
                 viewer = path
                 break
 
-    # otherwise, use the system default for file association
     if viewer is None:
         viewer = system_default_viewer
 
@@ -321,7 +304,6 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
         src = "texput.%s" % (output)
 
         if output != "dvi":
-            # in order of preference
             commandnames = {
                 "ps": ["dvips"],
                 "pdf": ["dvipdfmx", "dvipdfm", "dvipdf"],
@@ -333,7 +315,6 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
             except KeyError:
                 raise ValueError("Invalid output format: %s" % output) from None
 
-            # find an appropriate command
             for cmd_variant in cmd_variants:
                 cmd_path = shutil.which(cmd_variant)
                 if cmd_path:

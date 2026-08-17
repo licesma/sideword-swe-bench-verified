@@ -6,8 +6,6 @@ from sympy.sets import Interval, FiniteSet
 
 
 
-# XXX: The functions in this module are clearly not tested and are broken in a
-# number of ways.
 
 _set_add = Dispatcher('_set_add')
 _set_sub = Dispatcher('_set_sub')
@@ -25,10 +23,6 @@ def _(x, y):
 
 @_set_add.register(Interval, Interval)
 def _(x, y):
-    """
-    Additions in interval arithmetic
-    https://en.wikipedia.org/wiki/Interval_arithmetic
-    """
     return Interval(x.start + y.start, x.end + y.end,
                     x.left_open or y.left_open, x.right_open or y.right_open)
 
@@ -58,10 +52,6 @@ def _(x, y):
 
 @_set_sub.register(Interval, Interval)
 def _(x, y):
-    """
-    Subtractions in interval arithmetic
-    https://en.wikipedia.org/wiki/Interval_arithmetic
-    """
     return Interval(x.start - y.end, x.end - y.start,
                     x.left_open or y.right_open, x.right_open or y.left_open)
 

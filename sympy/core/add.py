@@ -13,13 +13,10 @@ from .expr import Expr
 from .kind import UndefinedKind
 from sympy.utilities.iterables import is_sequence, sift
 
-# Key for sorting commutative args in canonical order
 _args_sortkey = cmp_to_key(Basic.compare)
 
 
 def _could_extract_minus_sign(expr):
-    # assume expr is Add-like
-    # We choose the one with less arguments with minus signs
     negative_args = sum(1 for i in expr.args
         if i.could_extract_minus_sign())
     positive_args = len(expr.args) - negative_args
@@ -27,14 +24,10 @@ def _could_extract_minus_sign(expr):
         return False
     elif positive_args < negative_args:
         return True
-    # choose based on .sort_key() to prefer
-    # x - 1 instead of 1 - x and
-    # 3 - sqrt(2) instead of -3 + sqrt(2)
     return bool(expr.sort_key() < (-expr).sort_key())
 
 
 def _addsort(args):
-    # in-place sorting of args
     args.sort(key=_args_sortkey)
 
 
@@ -73,8 +66,6 @@ def _unevaluated_Add(*args):
     while args:
         a = args.pop()
         if a.is_Add:
-            # this will keep nesting from building up
-            # so that x + (x + 1) -> x + x + 1 (3 args)
             args.extend(a.args)
         elif a.is_Number:
             co += a
@@ -183,22 +174,6 @@ class Add(Expr, AssocOp):
 
     @classmethod
     def flatten(cls, seq):
-        """
-        Takes the sequence "seq" of nested Adds and returns a flatten list.
-
-        Returns: (commutative_part, noncommutative_part, order_symbols)
-
-        Applies associativity, all terms are commutable with respect to
-        addition.
-
-        NB: the removal of 0 is already handled by AssocOp.__new__
-
-        See also
-        ========
-
-        sympy.core.mul.Mul.flatten
-
-        """
         from sympy.calculus.accumulationbounds import AccumBounds
         from sympy.matrices.expressions import MatrixExpr
         from sympy.tensor.tensor import TensExpr
@@ -215,18 +190,15 @@ class Add(Expr, AssocOp):
                     return rv
                 return [], rv[0], None
 
-        terms = {}      # term -> coeff
-                        # e.g. x**2 -> 5   for ... + 5*x**2 + ...
+        terms = {}
 
-        coeff = S.Zero  # coefficient (Number or zoo) to always be in slot 0
-                        # e.g. 3 + ...
+        coeff = S.Zero
         order_factors = []
 
         extra = []
 
         for o in seq:
 
-            # O(x)
             if o.is_Order:
                 if o.expr.is_zero:
                     continue
@@ -240,16 +212,13 @@ class Add(Expr, AssocOp):
                     o1 for o1 in order_factors if not o.contains(o1)]
                 continue
 
-            # 3 or NaN
             elif o.is_Number:
                 if (o is S.NaN or coeff is S.ComplexInfinity and
                         o.is_finite is False) and not extra:
-                    # we know for sure the result will be nan
                     return [S.NaN], [], None
                 if coeff.is_Number or isinstance(coeff, AccumBounds):
                     coeff += o
                     if coeff is S.NaN and not extra:
-                        # we know for sure the result will be nan
                         return [S.NaN], [], None
                 continue
 
@@ -258,7 +227,6 @@ class Add(Expr, AssocOp):
                 continue
 
             elif isinstance(o, MatrixExpr):
-                # can't add 0 to Matrix so make sure coeff is not 0
                 extra.append(o)
                 continue
 
@@ -268,22 +236,17 @@ class Add(Expr, AssocOp):
 
             elif o is S.ComplexInfinity:
                 if coeff.is_finite is False and not extra:
-                    # we know for sure the result will be nan
                     return [S.NaN], [], None
                 coeff = S.ComplexInfinity
                 continue
 
-            # Add([...])
             elif o.is_Add:
-                # NB: here we assume Add is always commutative
-                seq.extend(o.args)  # TODO zerocopy?
+                seq.extend(o.args)
                 continue
 
-            # Mul([...])
             elif o.is_Mul:
                 c, s = o.as_coeff_Mul()
 
-            # check for unevaluated Pow, e.g. 2**3 or 2**(-1/2)
             elif o.is_Pow:
                 b, e = o.as_base_exp()
                 if b.is_Number and (e.is_Integer or
@@ -293,53 +256,34 @@ class Add(Expr, AssocOp):
                 c, s = S.One, o
 
             else:
-                # everything else
                 c = S.One
                 s = o
 
-            # now we have:
-            # o = c*s, where
-            #
-            # c is a Number
-            # s is an expression with number factor extracted
-            # let's collect terms with the same s, so e.g.
-            # 2*x**2 + 3*x**2  ->  5*x**2
             if s in terms:
                 terms[s] += c
                 if terms[s] is S.NaN and not extra:
-                    # we know for sure the result will be nan
                     return [S.NaN], [], None
             else:
                 terms[s] = c
 
-        # now let's construct new args:
-        # [2*x**2, x**3, 7*x**4, pi, ...]
         newseq = []
         noncommutative = False
         for s, c in terms.items():
-            # 0*s
             if c.is_zero:
                 continue
-            # 1*s
             elif c is S.One:
                 newseq.append(s)
-            # c*s
             else:
                 if s.is_Mul:
-                    # Mul, already keeps its arguments in perfect order.
-                    # so we can simply put c in slot0 and go the fast way.
                     cs = s._new_rawargs(*((c,) + s.args))
                     newseq.append(cs)
                 elif s.is_Add:
-                    # we just re-create the unevaluated Mul
                     newseq.append(Mul(c, s, evaluate=False))
                 else:
-                    # alternatively we have to call all Mul's machinery (slow)
                     newseq.append(Mul(c, s))
 
             noncommutative = noncommutative or not s.is_commutative
 
-        # oo, -oo
         if coeff is S.Infinity:
             newseq = [f for f in newseq if not (f.is_extended_nonnegative or f.is_real)]
 
@@ -347,40 +291,26 @@ class Add(Expr, AssocOp):
             newseq = [f for f in newseq if not (f.is_extended_nonpositive or f.is_real)]
 
         if coeff is S.ComplexInfinity:
-            # zoo might be
-            #   infinite_real + finite_im
-            #   finite_real + infinite_im
-            #   infinite_real + infinite_im
-            # addition of a finite real or imaginary number won't be able to
-            # change the zoo nature; adding an infinite qualtity would result
-            # in a NaN condition if it had sign opposite of the infinite
-            # portion of zoo, e.g., infinite_real - infinite_real.
             newseq = [c for c in newseq if not (c.is_finite and
                                                 c.is_extended_real is not None)]
 
-        # process O(x)
         if order_factors:
             newseq2 = []
             for t in newseq:
                 for o in order_factors:
-                    # x + O(x) -> O(x)
                     if o.contains(t):
                         t = None
                         break
-                # x + O(x**2) -> x + O(x**2)
                 if t is not None:
                     newseq2.append(t)
             newseq = newseq2 + order_factors
-            # 1 + O(1) -> O(1)
             for o in order_factors:
                 if o.contains(coeff):
                     coeff = S.Zero
                     break
 
-        # order args canonically
         _addsort(newseq)
 
-        # current code expects coeff to be first
         if coeff is not S.Zero:
             newseq.insert(0, coeff)
 
@@ -388,7 +318,6 @@ class Add(Expr, AssocOp):
             newseq += extra
             noncommutative = True
 
-        # we are done
         if noncommutative:
             return [], newseq, None
         else:
@@ -396,7 +325,6 @@ class Add(Expr, AssocOp):
 
     @classmethod
     def class_key(cls):
-        """Nice order of classes"""
         return 3, 1, cls.__name__
 
     @property
@@ -405,8 +333,6 @@ class Add(Expr, AssocOp):
         kinds = map(k, self.args)
         kinds = frozenset(kinds)
         if len(kinds) != 1:
-            # Since addition is group operator, kind must be same.
-            # We know that this is unexpected signature, so return this.
             result = UndefinedKind
         else:
             result, = kinds
@@ -439,25 +365,18 @@ class Add(Expr, AssocOp):
         return S.Zero, self.args
 
     def as_coeff_Add(self, rational=False, deps=None):
-        """
-        Efficiently extract the coefficient of a summation.
-        """
         coeff, args = self.args[0], self.args[1:]
 
         if coeff.is_Number and not rational or coeff.is_Rational:
             return coeff, self._new_rawargs(*args)
         return S.Zero, self
 
-    # Note, we intentionally do not implement Add.as_coeff_mul().  Rather, we
-    # let Expr.as_coeff_mul() just always return (S.One, self) for an Add.  See
-    # issue 5524.
 
     def _eval_power(self, e):
         from .evalf import pure_complex
         from .relational import is_eq
         if len(self.args) == 2 and any(_.is_infinite for _ in self.args):
             if e.is_zero is False and is_eq(e, S.One) is False:
-                # looking for literal a + I*b
                 a, b = self.args
                 if a.coeff(S.ImaginaryUnit):
                     a, b = b, a
@@ -479,19 +398,16 @@ class Add(Expr, AssocOp):
                         from .exprtools import factor_terms
                         from sympy.functions.elementary.complexes import sign
                         from .function import expand_multinomial
-                        # (r, i, D) is a Pythagorean triple
                         root = sqrt(factor_terms((D - r)/2))**e.p
                         return root*expand_multinomial((
-                            # principle value
                             (D + r)/abs(i) + sign(i)*S.ImaginaryUnit)**e.p)
                 elif e == -1:
                     return _unevaluated_Mul(
                         r - i*S.ImaginaryUnit,
                         1/(r**2 + i**2))
         elif e.is_Number and abs(e) != 1:
-            # handle the Float case: (2.0 + 4*x)**e -> 4**e*(0.5 + x)**e
             c, m = zip(*[i.as_coeff_Mul() for i in self.args])
-            if any(i.is_Float for i in c):  # XXX should this always be done?
+            if any(i.is_Float for i in c):
                 big = -1
                 for i in c:
                     if abs(i) >= big:
@@ -512,7 +428,6 @@ class Add(Expr, AssocOp):
         return self.func(*terms)
 
     def _matches_simple(self, expr, repl_dict):
-        # handle (w+3).matches('x+5') -> {w: x+2}
         coeff, terms = self.as_coeff_add()
         if len(terms) == 1:
             return terms[0].matches(expr - coeff, repl_dict)
@@ -523,10 +438,6 @@ class Add(Expr, AssocOp):
 
     @staticmethod
     def _combine_inverse(lhs, rhs):
-        """
-        Returns lhs - rhs, but treats oo like a symbol so oo - oo
-        returns 0, instead of a nan.
-        """
         from sympy.simplify.simplify import signsimp
         inf = (S.Infinity, S.NegativeInfinity)
         if lhs.has(*inf) or rhs.has(*inf):
@@ -586,32 +497,27 @@ class Add(Expr, AssocOp):
 
         sympy.core.expr.Expr.as_numer_denom
         """
-        # clear rational denominator
         content, expr = self.primitive()
         if not isinstance(expr, Add):
             return Mul(content, expr, evaluate=False).as_numer_denom()
         ncon, dcon = content.as_numer_denom()
 
-        # collect numerators and denominators of the terms
         nd = defaultdict(list)
         for f in expr.args:
             ni, di = f.as_numer_denom()
             nd[di].append(ni)
 
-        # check for quick exit
         if len(nd) == 1:
             d, n = nd.popitem()
             return self.func(
                 *[_keep_coeff(ncon, ni) for ni in n]), _keep_coeff(dcon, d)
 
-        # sum up the terms having a common denominator
         for d, n in nd.items():
             if len(n) == 1:
                 nd[d] = n[0]
             else:
                 nd[d] = self.func(*n)
 
-        # assemble single numerator and denominator
         denoms, numers = [list(i) for i in zip(*iter(nd.items()))]
         n, d = self.func(*[Mul(*(denoms[:i] + [numers[i]] + denoms[i + 1:]))
                    for i in range(len(numers))]), Mul(*denoms)
@@ -631,7 +537,6 @@ class Add(Expr, AssocOp):
     def _eval_is_algebraic_expr(self, syms):
         return all(term._eval_is_algebraic_expr(syms) for term in self.args)
 
-    # assumption methods
     _eval_is_real = lambda self: _fuzzy_group(
         (a.is_real for a in self.args), quick_exit=True)
     _eval_is_extended_real = lambda self: _fuzzy_group(
@@ -660,7 +565,6 @@ class Add(Expr, AssocOp):
             if ainf is None:
                 return None
             elif ainf is True:
-                # infinite+infinite might not be infinite
                 if sawinf is True:
                     return None
                 sawinf = True
@@ -692,8 +596,6 @@ class Add(Expr, AssocOp):
 
     def _eval_is_zero(self):
         if self.is_commutative is False:
-            # issue 10528: there is no way to know if a nc symbol
-            # is zero or not
             return
         nz = []
         z = 0
@@ -888,7 +790,6 @@ class Add(Expr, AssocOp):
     def _eval_subs(self, old, new):
         if not old.is_Add:
             if old is S.Infinity and -old in self.args:
-                # foo - oo is foo + (-oo) internally
                 return self.xreplace({-old: -new})
             return None
 
@@ -896,16 +797,16 @@ class Add(Expr, AssocOp):
         coeff_old, terms_old = old.as_coeff_Add()
 
         if coeff_self.is_Rational and coeff_old.is_Rational:
-            if terms_self == terms_old:   # (2 + a).subs( 3 + a, y) -> -1 + y
+            if terms_self == terms_old:
                 return self.func(new, coeff_self, -coeff_old)
-            if terms_self == -terms_old:  # (2 + a).subs(-3 - a, y) -> -1 - y
+            if terms_self == -terms_old:
                 return self.func(-new, coeff_self, coeff_old)
 
         if coeff_self.is_Rational and coeff_old.is_Rational \
                 or coeff_self == coeff_old:
             args_old, args_self = self.func.make_args(
                 terms_old), self.func.make_args(terms_self)
-            if len(args_old) < len(args_self):  # (a+b+c).subs(b+c,x) -> a+x
+            if len(args_old) < len(args_self):
                 self_set = set(args_self)
                 old_set = set(args_old)
 
@@ -915,7 +816,7 @@ class Add(Expr, AssocOp):
                                *[s._subs(old, new) for s in ret_set])
 
                 args_old = self.func.make_args(
-                    -terms_old)     # (a+b+c+d).subs(-b-c,x) -> a-x+d
+                    -terms_old)
                 old_set = set(args_old)
                 if old_set < self_set:
                     ret_set = self_set - old_set
@@ -1007,8 +908,6 @@ class Add(Expr, AssocOp):
         if old.has(Piecewise):
             old = piecewise_fold(old)
 
-        # This expansion is the last part of expand_log. expand_log also calls
-        # expand_mul with factor=True, which would be more expensive
         if any(isinstance(a, log) for a in self.args):
             logflags = dict(deep=True, log=True, mul=False, power_exp=False,
                 power_base=False, multinomial=False, basic=False, force=False,
@@ -1046,8 +945,6 @@ class Add(Expr, AssocOp):
             new_expr = new_expr.trigsimp().cancel()
             is_zero = new_expr.is_zero
         if is_zero is True:
-            # simple leading term analysis gave us cancelled terms but we have to send
-            # back a term, so compute the leading term (via series)
             try:
                 n0 = min.getn()
             except NotImplementedError:
@@ -1138,13 +1035,6 @@ class Add(Expr, AssocOp):
                 else:
                     terms[i] = _keep_coeff(Rational(p, q), term)
 
-        # we don't need a complete re-flattening since no new terms will join
-        # so we just use the same sort as is used in Add.flatten. When the
-        # coefficient changes, the ordering of terms may change, e.g.
-        #     (3*x, 6*y) -> (2*y, x)
-        #
-        # We do need to make sure that term[0] stays in position 0, however.
-        #
         if terms[0].is_Number or terms[0] is S.ComplexInfinity:
             c = terms.pop(0)
         else:
@@ -1184,7 +1074,6 @@ class Add(Expr, AssocOp):
             else:
                 con /= d
         if radical and prim.is_Add:
-            # look for common radicals that can be removed
             args = prim.args
             rads = []
             common_q = None
@@ -1205,15 +1094,12 @@ class Add(Expr, AssocOp):
                         break
                 rads.append(term_rads)
             else:
-                # process rads
-                # keep only those in common_q
                 for r in rads:
                     for q in list(r.keys()):
                         if q not in common_q:
                             r.pop(q)
                     for q in r:
                         r[q] = Mul(*r[q])
-                # find the gcd of bases for each q
                 G = []
                 for q in common_q:
                     g = reduce(igcd, [r[q] for r in rads], 0)
@@ -1237,16 +1123,10 @@ class Add(Expr, AssocOp):
 
     @property
     def _mpc_(self):
-        """
-        Convert self to an mpmath mpc if possible
-        """
         from .numbers import Float
         re_part, rest = self.as_coeff_Add()
         im_part, imag_unit = rest.as_coeff_Mul()
         if not imag_unit == S.ImaginaryUnit:
-            # ValueError may seem more reasonable but since it's a @property,
-            # we need to use AttributeError to keep from confusing things like
-            # hasattr.
             raise AttributeError("Cannot convert Add to mpc. Must be of the form Number + Number*I")
 
         return (Float(re_part)._mpf_, Float(im_part)._mpf_)

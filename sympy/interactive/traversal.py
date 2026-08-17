@@ -4,7 +4,6 @@ from sympy.printing import pprint
 import random
 
 def interactive_traversal(expr):
-    """Traverse a tree asking a user which branch to choose. """
 
     RED, BRED = '\033[0;31m', '\033[1;31m'
     GREEN, BGREEN = '\033[0;32m', '\033[1;32m'

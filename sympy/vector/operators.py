@@ -211,7 +211,6 @@ def divergence(vect, doit=True):
     elif len(coord_sys) == 1:
         if isinstance(vect, (Cross, Curl, Gradient)):
             return Divergence(vect)
-        # TODO: is case of many coord systems, this gets a random one:
         coord_sys = next(iter(coord_sys))
         i, j, k = coord_sys.base_vectors()
         x, y, z = coord_sys.base_scalars()
@@ -323,12 +322,6 @@ class Laplacian(Expr):
 
 
 def _diff_conditional(expr, base_scalar, coeff_1, coeff_2):
-    """
-    First re-expresses expr in the system that base_scalar belongs to.
-    If base_scalar appears in the re-expressed form, differentiates
-    it wrt base_scalar.
-    Else, returns 0
-    """
     from sympy.vector.functions import express
     new_expr = express(expr, base_scalar.system, variables=True)
     arg = coeff_1 * coeff_2 * new_expr

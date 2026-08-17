@@ -1,10 +1,3 @@
-"""Geometrical Planes.
-
-Contains
-========
-Plane
-
-"""
 
 from sympy.core import Dummy, Rational, S, Symbol
 from sympy.core.symbol import _symbol
@@ -182,12 +175,10 @@ class Plane(GeometryEntity):
             v = _symbol(v or 'v', real=True)
         x, y, z = self.normal_vector
         a, b, c = self.p1.args
-        # x1, y1, z1 is a nonzero vector parallel to the plane
         if x.is_zero and y.is_zero:
             x1, y1, z1 = S.One, S.Zero, S.Zero
         else:
             x1, y1, z1 = -y, x, S.Zero
-        # x2, y2, z2 is also parallel to the plane, and orthogonal to x1, y1, z1
         x2, y2, z2 = tuple(Matrix((x, y, z)).cross(Matrix((x1, y1, z1))))
         if circle:
             x1, y1, z1 = (w/sqrt(x1**2 + y1**2 + z1**2) for w in (x1, y1, z1))
@@ -298,7 +289,6 @@ class Plane(GeometryEntity):
                 assert isinstance(o, Segment3D) is True
                 return self.distance(b)
 
-        # following code handles `Point3D`, `LinearEntity3D`, `Plane`
         a = o if isinstance(o, Point3D) else o.p1
         n = Point3D(self.normal_vector).unit
         d = (a - self.p1).dot(n)
@@ -391,7 +381,6 @@ class Plane(GeometryEntity):
             else:
                 return []
         if isinstance(o, (LinearEntity, LinearEntity3D)):
-            # recast to 3D
             p1, p2 = o.p1, o.p2
             if isinstance(o, Segment):
                 o = Segment3D(p1, p2)
@@ -404,11 +393,10 @@ class Plane(GeometryEntity):
             if o in self:
                 return [o]
             else:
-                t = Dummy()  # unnamed else it may clash with a symbol in o
+                t = Dummy()
                 a = Point3D(o.arbitrary_point(t))
                 p1, n = self.p1, Point3D(self.normal_vector)
 
-                # TODO: Replace solve with solveset, when this line is tested
                 c = solve((a - p1).dot(n), t)
                 if not c:
                     return []
@@ -420,7 +408,7 @@ class Plane(GeometryEntity):
                         raise Undecidable("not sure which point is real")
                     p = a.subs(t, c[0])
                     if p not in o:
-                        return []  # e.g. a segment might not intersect a plane
+                        return []
                     return [p]
         if isinstance(o, Plane):
             if self.equals(o):
@@ -460,7 +448,7 @@ class Plane(GeometryEntity):
             return o in self
         elif isinstance(o, LinearEntity3D):
             return all(i in self for i in self)
-        elif isinstance(o, GeometryEntity):  # XXX should only be handling 2D objects now
+        elif isinstance(o, GeometryEntity):
             return all(i == 0 for i in self.normal_vector[:2])
 
 
@@ -684,20 +672,16 @@ class Plane(GeometryEntity):
         p1, p2 = [Point(i, dim=3) for i in pts]
         l = Line3D(p1, p2)
         n = Line3D(p1, direction_ratio=self.normal_vector)
-        if l in n:  # XXX should an error be raised instead?
-            # there are infinitely many perpendicular planes;
+        if l in n:
             x, y, z = self.normal_vector
             if x == y == 0:
-                # the z axis is the normal so pick a pt on the y-axis
-                p3 = Point3D(0, 1, 0)  # case 1
+                p3 = Point3D(0, 1, 0)
             else:
-                # else pick a pt on the z axis
-                p3 = Point3D(0, 0, 1)  # case 2
-            # in case that point is already given, move it a bit
+                p3 = Point3D(0, 0, 1)
             if p3 in l:
-                p3 *= 2  # case 3
+                p3 *= 2
         else:
-            p3 = p1 + Point3D(*self.normal_vector)  # case 4
+            p3 = p1 + Point3D(*self.normal_vector)
         return Plane(p1, p2, p3)
 
     def projection_line(self, line):
@@ -740,9 +724,6 @@ class Plane(GeometryEntity):
             raise NotImplementedError('Enter a linear entity only')
         a, b = self.projection(line.p1), self.projection(line.p2)
         if a == b:
-            # projection does not imply intersection so for
-            # this case (line parallel to plane's normal) we
-            # return the projection point
             return a
         if isinstance(line, (Line, Line3D)):
             return Line3D(a, b)
@@ -879,7 +860,7 @@ class Plane(GeometryEntity):
             raise ValueError('expecting 1 or 2 symbols')
         if not sol:
             raise ValueError("Given point is not on %s" % func_name(self))
-        return sol[0]  # {t: tval} or {u: uval, v: vval}
+        return sol[0]
 
     @property
     def ambient_dimension(self):

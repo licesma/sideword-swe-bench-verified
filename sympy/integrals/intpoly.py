@@ -1,19 +1,3 @@
-"""
-Module to implement integration of uni/bivariate polynomials over
-2D Polytopes and uni/bi/trivariate polynomials over 3D Polytopes.
-
-Uses evaluation techniques as described in Chin et al. (2015) [1].
-
-
-References
-===========
-
-.. [1] Chin, Eric B., Jean B. Lasserre, and N. Sukumar. "Numerical integration
-of homogeneous functions on convex and nonconvex polygons and polyhedra."
-Computational Mechanics 56.6 (2015): 967-981
-
-PDF link : http://dilbert.engr.ucdavis.edu/~suku/quadrature/cls-integration.pdf
-"""
 
 from functools import cmp_to_key
 
@@ -68,11 +52,9 @@ def polytope_integrate(poly, expr=None, *, clockwise=False, max_degree=None):
                             "V-representation input")
 
     if isinstance(poly, Polygon):
-        # For Vertex Representation(2D case)
         hp_params = hyperplane_parameters(poly)
         facets = poly.sides
     elif len(poly[0]) == 2:
-        # For Hyperplane Representation(2D case)
         plen = len(poly)
         if len(poly[0][0]) == 2:
             intersections = [intersection(poly[(i - 1) % plen], poly[i],
@@ -87,7 +69,6 @@ def polytope_integrate(poly, expr=None, *, clockwise=False, max_degree=None):
             raise NotImplementedError("Integration for H-representation 3D"
                                       "case not implemented yet.")
     else:
-        # For Vertex Representation(3D case)
         vertices = poly[0]
         facets = poly[1:]
         hp_params = hyperplane_parameters(facets, vertices)
@@ -223,8 +204,6 @@ def main_integrate3d(expr, facets, vertices, hp_params, max_degree=None):
             x0 = vertices[facets[facet_count][0]]
 
             for i, monom in enumerate(flat_list):
-                #  Every monomial is a tuple :
-                #  (term, x_degree, y_degree, z_degree, value over boundary)
                 expr, x_d, y_d, z_d, z_index, y_index, x_index, _ = monom
                 degree = x_d + y_d + z_d
                 if b.is_zero:
@@ -298,8 +277,6 @@ def main_integrate(expr, facets, hp_params, max_degree=None):
             x0 = facets[facet_count].points[0]
 
             for i, monom in enumerate(grad_terms):
-                #  Every monomial is a tuple :
-                #  (term, x_degree, y_degree, value over boundary)
                 m, x_d, y_d, _ = monom
                 value = result.get(m, None)
                 degree = S.Zero
@@ -643,7 +620,6 @@ def integration_reduction_dynamic(facets, index, a, b, expr, degree, dims,
 
         value += left_integral2D(m, index, facets, x0, expr, dims)
     else:
-        # For 3D use case the max_index contains the z_degree of the term
         z_index = max_index
         if not expr.is_number:
             x_degree, y_degree, z_degree = y_index,\
@@ -787,7 +763,7 @@ def hyperplane_parameters(poly, vertices=None):
     ([0, 1, 0], 0), ([1, 0, 0], 0), ([0, 0, 1], 0)]
     """
     if isinstance(poly, Polygon):
-        vertices = list(poly.vertices) + [poly.vertices[0]]  # Close the polygon
+        vertices = list(poly.vertices) + [poly.vertices[0]]
         params = [None] * (len(vertices) - 1)
 
         for i in range(len(vertices) - 1):
@@ -819,9 +795,6 @@ def hyperplane_parameters(poly, vertices=None):
 
 
 def cross_product(v1, v2, v3):
-    """Returns the cross-product of vectors (v2 - v1) and (v3 - v1)
-    That is : (v2 - v1) X (v3 - v1)
-    """
     v2 = [v2[j] - v1[j] for j in range(0, 3)]
     v3 = [v3[j] - v1[j] for j in range(0, 3)]
     return [v3[2] * v2[1] - v3[1] * v2[2],
@@ -887,15 +860,6 @@ def best_origin(a, b, lineseg, expr):
     a1, b1 = lineseg.points[0]
 
     def x_axis_cut(ls):
-        """Returns the point where the input line segment
-        intersects the x-axis.
-
-        Parameters
-        ==========
-
-        ls :
-            Line segment
-        """
         p, q = ls.points
         if p.y.is_zero:
             return tuple(p)
@@ -907,15 +871,6 @@ def best_origin(a, b, lineseg, expr):
             return ()
 
     def y_axis_cut(ls):
-        """Returns the point where the input line segment
-        intersects the y-axis.
-
-        Parameters
-        ==========
-
-        ls :
-            Line segment
-        """
         p, q = ls.points
         if p.x.is_zero:
             return tuple(p)
@@ -933,7 +888,6 @@ def best_origin(a, b, lineseg, expr):
         power_gens[i] = S.Zero
 
     if len(gens) > 1:
-        # Special case for vertical and horizontal lines
         if len(gens) == 2:
             if a[0] == 0:
                 if y_axis_cut(lineseg):
@@ -946,8 +900,8 @@ def best_origin(a, b, lineseg, expr):
                 else:
                     return a1, b1
 
-        if isinstance(expr, Expr):  # Find the sum total of power of each
-            if expr.is_Add:         # generator and store in a dictionary.
+        if isinstance(expr, Expr):
+            if expr.is_Add:
                 for monomial in expr.args:
                     if monomial.is_Pow:
                         if monomial.args[0] in gens:
@@ -971,11 +925,9 @@ def best_origin(a, b, lineseg, expr):
                 power_gens[expr.args[0]] = expr.args[1]
             elif expr.is_Symbol:
                 power_gens[expr] += 1
-        else:  # If `expr` is a constant take first vertex of the line segment.
+        else:
             return a1, b1
 
-        #  TODO : This part is quite hacky. Should be made more robust with
-        #  TODO : respect to symbol names and scalable w.r.t higher dimensions.
         power_gens = sorted(power_gens.items(), key=lambda k: str(k[0]))
         if power_gens[0][1] >= power_gens[1][1]:
             if y_axis_cut(lineseg):
@@ -1047,7 +999,7 @@ def decompose(expr, separate=False):
         elif expr.is_Pow:
             _, degree = expr.args
             poly_dict[degree] = expr
-        else:  # Now expr can only be of `Mul` type
+        else:
             degree = 0
             for term in expr.args:
                 term_type = len(term.args)
@@ -1221,7 +1173,7 @@ def intersection(geom_1, geom_2, intersection_type):
             return (S(t1 * (x3 - x4) - t2 * (x1 - x2)) / denom,
                     S(t1 * (y3 - y4) - t2 * (y1 - y2)) / denom)
     if intersection_type[:-2] == "plane":
-        if intersection_type == "plane2D":  # Intersection of hyperplanes
+        if intersection_type == "plane2D":
             a1x, a1y = geom_1[0]
             a2x, a2y = geom_2[0]
             b1, b2 = geom_1[1], geom_2[1]
@@ -1262,21 +1214,12 @@ def is_vertex(ent):
 
 
 def plot_polytope(poly):
-    """Plots the 2D polytope using the functions written in plotting
-    module which in turn uses matplotlib backend.
-
-    Parameter
-    =========
-
-    poly:
-        Denotes a 2-Polytope.
-    """
     from sympy.plotting.plot import Plot, List2DSeries
 
     xl = list(map(lambda vertex: vertex.x, poly.vertices))
     yl = list(map(lambda vertex: vertex.y, poly.vertices))
 
-    xl.append(poly.vertices[0].x)  # Closing the polygon
+    xl.append(poly.vertices[0].x)
     yl.append(poly.vertices[0].y)
 
     l2ds = List2DSeries(xl, yl)
@@ -1285,15 +1228,6 @@ def plot_polytope(poly):
 
 
 def plot_polynomial(expr):
-    """Plots the polynomial using the functions written in
-    plotting module which in turn uses matplotlib backend.
-
-    Parameter
-    =========
-
-    expr:
-        Denotes a polynomial(SymPy expression).
-    """
     from sympy.plotting.plot import plot3d, plot
     gens = expr.free_symbols
     if len(gens) == 2:

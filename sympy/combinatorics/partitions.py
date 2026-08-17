@@ -13,17 +13,6 @@ from collections import defaultdict
 
 
 class Partition(FiniteSet):
-    """
-    This class represents an abstract partition.
-
-    A partition is a set of disjoint sets whose union equals a given set.
-
-    See Also
-    ========
-
-    sympy.utilities.iterables.partitions,
-    sympy.utilities.iterables.multiset_partitions
-    """
 
     _rank = None
     _partition = None
@@ -71,7 +60,7 @@ class Partition(FiniteSet):
                 as_set = set(arg)
                 if len(as_set) < len(arg):
                     dups = True
-                    break  # error below
+                    break
                 arg = as_set
             args.append(_sympify(arg))
 
@@ -80,7 +69,6 @@ class Partition(FiniteSet):
                 "Each argument to Partition should be " \
                 "a list, set, or a FiniteSet")
 
-        # sort so we have a canonical reference for RGS
         U = Union(*args)
         if dups or len(U) < sum(len(arg) for arg in args):
             raise ValueError("Partition contained duplicate elements.")
@@ -306,32 +294,6 @@ class Partition(FiniteSet):
 
 
 class IntegerPartition(Basic):
-    """
-    This class represents an integer partition.
-
-    Explanation
-    ===========
-
-    In number theory and combinatorics, a partition of a positive integer,
-    ``n``, also called an integer partition, is a way of writing ``n`` as a
-    list of positive integers that sum to n. Two partitions that differ only
-    in the order of summands are considered to be the same partition; if order
-    matters then the partitions are referred to as compositions. For example,
-    4 has five partitions: [4], [3, 1], [2, 2], [2, 1, 1], and [1, 1, 1, 1];
-    the compositions [1, 2, 1] and [1, 1, 2] are the same as partition
-    [2, 1, 1].
-
-    See Also
-    ========
-
-    sympy.utilities.iterables.partitions,
-    sympy.utilities.iterables.multiset_partitions
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Partition_%28number_theory%29
-    """
 
     _dict = None
     _keys = None

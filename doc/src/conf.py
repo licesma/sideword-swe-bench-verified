@@ -1,14 +1,3 @@
-#
-# SymPy documentation build configuration file, created by
-# sphinx-quickstart.py on Sat Mar 22 19:34:32 2008.
-#
-# This file is execfile()d with the current directory set to its containing dir.
-#
-# The contents of this file are pickled, so don't put values in the namespace
-# that aren't pickleable (module imports are okay, they're removed automatically).
-#
-# All configuration values have a default value; values that are commented out
-# serve to show the default value.
 
 import sys
 import inspect
@@ -16,19 +5,13 @@ import os
 import subprocess
 from datetime import datetime
 
-# Make sure we import sympy from git
 sys.path.insert(0, os.path.abspath('../..'))
 
 import sympy
 
-# If your extensions are in another directory, add it here.
 sys.path = ['ext'] + sys.path
 
-# General configuration
-# ---------------------
 
-# Add any Sphinx extension module names here, as strings. They can be extensions
-# coming with Sphinx (named 'sphinx.addons.*') or your custom ones.
 extensions = ['sphinx.ext.autodoc', 'sphinx.ext.linkcode',
               'sphinx_math_dollar', 'sphinx.ext.mathjax', 'numpydoc',
               'sphinx_reredirects', 'sphinx_copybutton',
@@ -36,15 +19,8 @@ extensions = ['sphinx.ext.autodoc', 'sphinx.ext.linkcode',
               'myst_parser', 'convert-svg-to-pdf', 'sphinx.ext.intersphinx'
               ]
 
-# Add redirects here. This should be done whenever a page that is in the
-# existing release docs is moved somewhere else so that the URLs don't break.
-# The format is
 
-# "page/path/without/extension": "../relative_path_with.html"
 
-# Note that the html path is relative to the redirected page. Always test the
-# redirect manually (they aren't tested automatically). See
-# https://documatt.gitlab.io/sphinx-reredirects/usage.html
 
 redirects = {
     "guides/getting_started/install": "../../install.html",
@@ -84,25 +60,18 @@ redirects = {
 
 html_baseurl = "https://docs.sympy.org/latest/"
 
-# Configure Sphinx copybutton (see https://sphinx-copybutton.readthedocs.io/en/latest/use.html)
 copybutton_prompt_text = r">>> |\.\.\. |\$ |In \[\d*\]: | {2,5}\.\.\.: | {5,8}: "
 copybutton_prompt_is_regexp = True
 
-# Use this to use pngmath instead
-#extensions = ['sphinx.ext.autodoc', 'sphinx.ext.viewcode', 'sphinx.ext.pngmath', ]
 
-# Enable warnings for all bad cross references. These are turned into errors
-# with the -W flag in the Makefile.
 nitpicky = True
 
 nitpick_ignore = [
     ('py:class', 'sympy.logic.boolalg.Boolean')
 ]
 
-# To stop docstrings inheritance.
 autodoc_inherit_docstrings = False
 
-# See https://www.sympy.org/sphinx-math-dollar/
 mathjax3_config = {
   "tex": {
     "inlineMath": [['\\(', '\\)']],
@@ -110,85 +79,43 @@ mathjax3_config = {
   }
 }
 
-# Myst configuration (for .md files). See
-# https://myst-parser.readthedocs.io/en/latest/syntax/optional.html
 myst_enable_extensions = ["dollarmath", "linkify"]
 myst_heading_anchors = 2
-# myst_update_mathjax = False
 
-# Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
 
-# The suffix of source filenames.
 source_suffix = '.rst'
 
-# The master toctree document.
 master_doc = 'index'
 
 suppress_warnings = ['ref.citation', 'ref.footnote']
 
-# General substitutions.
 project = 'SymPy'
 copyright = '{} SymPy Development Team'.format(datetime.utcnow().year)
 
-# The default replacements for |version| and |release|, also used in various
-# other places throughout the built documents.
-#
-# The short X.Y version.
 version = sympy.__version__
-# The full version, including alpha/beta/rc tags.
 release = version
 
-# There are two options for replacing |today|: either, you set today to some
-# non-false value, then it is used:
-#today = ''
-# Else, today_fmt is used as the format for a strftime call.
 today_fmt = '%B %d, %Y'
 
-# List of documents that shouldn't be included in the build.
-#unused_docs = []
 
-# If true, '()' will be appended to :func: etc. cross-reference text.
-#add_function_parentheses = True
 
-# If true, the current module name will be prepended to all description
-# unit titles (such as .. function::).
-#add_module_names = True
 
-# If true, sectionauthor and moduleauthor directives will be shown in the
-# output. They are ignored by default.
-#show_authors = False
 
-# The name of the Pygments (syntax highlighting) style to use.
 sys.path.append(os.path.abspath("./_pygments"))
 pygments_style = 'styles.SphinxHighContrastStyle'
 pygments_dark_style = 'styles.NativeHighContrastStyle'
 
-# Don't show the source code hyperlinks when using matplotlib plot directive.
 plot_html_show_source_link = False
 
-# Options for HTML output
-# -----------------------
 
-# The style sheet to use for HTML and HTML Help pages. A file of that name
-# must exist either in Sphinx' static/ path, or in one of the custom paths
-# given in html_static_path.
-# html_style = 'default.css'
 
-# Add any paths that contain custom static files (such as style sheets) here,
-# relative to this directory. They are copied after the builtin static files,
-# so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
 
-# If not '', a 'Last updated on:' timestamp is inserted at every page bottom,
-# using the given strftime format.
 html_last_updated_fmt = '%b %d, %Y'
 
-# was classic
-# html_theme = "classic"
 html_theme = "furo"
 
-# Adjust the sidebar so that the entire sidebar is scrollable
 html_sidebars = {
     "**": [
         "sidebar/scroll-start.html",
@@ -201,11 +128,9 @@ html_sidebars = {
 }
 
 common_theme_variables = {
-    # Main "SymPy green" colors. Many things uses these colors.
     "color-brand-primary": "#52833A",
     "color-brand-content": "#307748",
 
-    # The left sidebar.
     "color-sidebar-background": "#3B5526",
     "color-sidebar-background-border": "var(--color-background-primary)",
     "color-sidebar-link-text": "#FFFFFF",
@@ -221,7 +146,6 @@ common_theme_variables = {
     "api-font-size": "var(--font-size--normal)",
     "color-foreground-secondary": "#53555B",
 
-    # TODO: Add the other types of admonitions here if anyone uses them.
     "color-admonition-title-background--seealso": "#CCCCCC",
     "color-admonition-title--seealso": "black",
     "color-admonition-title-background--note": "#CCCCCC",
@@ -231,8 +155,6 @@ common_theme_variables = {
     "admonition-font-size": "var(--font-size--normal)",
     "admonition-title-font-size": "var(--font-size--normal)",
 
-    # Note: this doesn't work. If we want to change this, we have to set
-    # it as the .highlight background in custom.css.
     "color-code-background": "hsl(80deg 100% 95%)",
 
     "code-font-size": "var(--font-size--small)",
@@ -241,7 +163,6 @@ common_theme_variables = {
 
 html_theme_options = {
     "light_css_variables": common_theme_variables,
-    # The dark variables automatically inherit values from the light variables
     "dark_css_variables": {
         **common_theme_variables,
         "color-brand-primary": "#33CB33",
@@ -253,14 +174,12 @@ html_theme_options = {
 
         "color-sidebar-item-background--hover": "#52833A",
         "color-sidebar-item-expander-background--hover": "#52833A",
-        # This is the color of the text in the right sidebar
         "color-foreground-secondary": "#9DA1AC",
 
         "color-admonition-title-background--seealso": "#555555",
         "color-admonition-title-background--note": "#555555",
         "color-problematic": "#B30000",
     },
-    # See https://pradyunsg.me/furo/customisation/footer/
     "footer_icons": [
         {
             "name": "GitHub",
@@ -275,7 +194,6 @@ html_theme_options = {
     ],
 }
 
-# Add a header for PR preview builds. See the Circle CI configuration.
 if os.environ.get("CIRCLECI") == "true":
     PR_NUMBER = os.environ.get('CIRCLE_PR_NUMBER')
     SHA1 = os.environ.get('CIRCLE_SHA1')
@@ -286,57 +204,26 @@ href="https://github.com/sympy/sympy/pull/{PR_NUMBER}/commits/{SHA1}">{SHA1[:7]}
 If you aren't looking for a PR preview, go to <a
 href="https://docs.sympy.org/">the main SymPy documentation</a>. """
 
-# custom.css contains changes that aren't possible with the above because they
-# aren't specified in the Furo theme as CSS variables
 html_css_files = ['custom.css']
 
-# html_js_files = []
 
-# If true, SmartyPants will be used to convert quotes and dashes to
-# typographically correct entities.
-#html_use_smartypants = True
 
-# Content template for the index page.
-#html_index = ''
 
-# Custom sidebar templates, maps document names to template names.
-#html_sidebars = {}
 
-# Additional templates that should be rendered to pages, maps page names to
-# template names.
-#html_additional_pages = {}
 
-# If false, no module index is generated.
-#html_use_modindex = True
 html_domain_indices = ['py-modindex']
 
-# If true, the reST sources are included in the HTML build as _sources/<name>.
-# html_copy_source = True
 
-# Output file base name for HTML help builder.
 htmlhelp_basename = 'SymPydoc'
 
 language = 'en'
 
-# Options for LaTeX output
-# ------------------------
 
-# The paper size ('letter' or 'a4').
-#latex_paper_size = 'letter'
 
-# The font size ('10pt', '11pt' or '12pt').
-#latex_font_size = '10pt'
 
-# Grouping the document tree into LaTeX files. List of tuples
-# (source start file, target name, title, author, document class [howto/manual], toctree_only).
-# toctree_only is set to True so that the start file document itself is not included in the
-# output, only the documents referenced by it via TOC trees.  The extra stuff in the master
-# document is intended to show up in the HTML, but doesn't really belong in the LaTeX output.
 latex_documents = [('index', 'sympy-%s.tex' % release, 'SymPy Documentation',
                     'SymPy Development Team', 'manual', True)]
 
-# Additional stuff for the LaTeX preamble.
-# Tweaked to work with XeTeX.
 latex_elements = {
     'babel':     '',
     'fontenc': r'''
@@ -360,24 +247,17 @@ latex_elements = {
 '''
 }
 
-# SymPy logo on title page
 html_logo = '_static/sympylogo.png'
 latex_logo = '_static/sympylogo_big.png'
 html_favicon = '../_build/logo/sympy-notailtext-favicon.ico'
 
-# Documents to append as an appendix to all manuals.
-#latex_appendices = []
 
-# Show page numbers next to internal references
 latex_show_pagerefs = True
 
-# We use False otherwise the module index gets generated twice.
 latex_use_modindex = False
 
 default_role = 'math'
 pngmath_divpng_args = ['-gamma 1.5', '-D 110']
-# Note, this is ignored by the mathjax extension
-# Any \newcommand should be defined in the file
 pngmath_latex_preamble = '\\usepackage{amsmath}\n' \
     '\\usepackage{bm}\n' \
     '\\usepackage{amsfonts}\n' \
@@ -389,26 +269,19 @@ texinfo_documents = [
    'SymPy', 'Computer algebra system (CAS) in Python', 'Programming', 1),
 ]
 
-# Use svg for graphviz
 graphviz_output_format = 'svg'
 
-# Enable links to other packages
 intersphinx_mapping = {
     'matplotlib': ('https://matplotlib.org/stable/', None)
 }
-# Require :external: to reference intersphinx. Prevents accidentally linking
-# to something from matplotlib.
 intersphinx_disabled_reftypes = ['*']
 
-# Requried for linkcode extension.
-# Get commit hash from the external file.
 commit_hash_filepath = '../commit_hash.txt'
 commit_hash = None
 if os.path.isfile(commit_hash_filepath):
     with open(commit_hash_filepath) as f:
         commit_hash = f.readline()
 
-# Get commit hash from the external file.
 if not commit_hash:
     try:
         commit_hash = subprocess.check_output(['git', 'rev-parse', 'HEAD'])
@@ -431,7 +304,6 @@ blobpath = \
 
 
 def linkcode_resolve(domain, info):
-    """Determine the URL corresponding to Python object."""
     if domain != 'py':
         return
 
@@ -449,8 +321,6 @@ def linkcode_resolve(domain, info):
         except Exception:
             return
 
-    # strip decorators, which would resolve to the source of the decorator
-    # possibly an upstream bug in getsourcefile, bpo-1764286
     try:
         unwrap = inspect.unwrap
     except AttributeError:

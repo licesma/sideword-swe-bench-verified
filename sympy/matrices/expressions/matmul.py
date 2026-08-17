@@ -19,7 +19,6 @@ from .permutation import PermutationMatrix
 from .special import ZeroMatrix, Identity, GenericIdentity, OneMatrix
 
 
-# XXX: MatMul should perhaps not subclass directly from Mul
 class MatMul(MatrixExpr, Mul):
     """
     A product of matrix expressions
@@ -42,8 +41,6 @@ class MatMul(MatrixExpr, Mul):
         if not args:
             return cls.identity
 
-        # This must be removed aggressively in the constructor to avoid
-        # TypeErrors from GenericIdentity().shape
         args = list(filter(lambda i: cls.identity != i, args))
         if _sympify:
             args = list(map(sympify, args))
@@ -65,9 +62,6 @@ class MatMul(MatrixExpr, Mul):
                 active_deprecations_target='remove-check-argument-from-matrix-operations')
 
         if not matrices:
-            # Should it be
-            #
-            # return Basic.__neq__(cls, factor, GenericIdentity()) ?
             return factor
 
         if evaluate:
@@ -85,13 +79,12 @@ class MatMul(MatrixExpr, Mul):
         return (matrices[0].rows, matrices[-1].cols)
 
     def _entry(self, i, j, expand=True, **kwargs):
-        # Avoid cyclic imports
         from sympy.concrete.summations import Sum
         from sympy.matrices.immutable import ImmutableMatrix
 
         coeff, matrices = self.as_coeff_matrices()
 
-        if len(matrices) == 1:  # situation like 2*X, matmul is just X
+        if len(matrices) == 1:
             return coeff * matrices[0][i, j]
 
         indices = [None]*(len(matrices) + 1)
@@ -121,7 +114,6 @@ class MatMul(MatrixExpr, Mul):
                 *zip(indices[1:-1], [0]*len(ind_ranges), ind_ranges)
             )
 
-        # Don't waste time in result.doit() if the sum bounds are symbolic
         if not any(isinstance(v, (Integer, int)) for v in ind_ranges):
             expand = False
         return result.doit() if expand else result
@@ -144,24 +136,6 @@ class MatMul(MatrixExpr, Mul):
         return self._evaluate(expanded)
 
     def _eval_transpose(self):
-        """Transposition of matrix multiplication.
-
-        Notes
-        =====
-
-        The following rules are applied.
-
-        Transposition for matrix multiplied with another matrix:
-        `\\left(A B\\right)^{T} = B^{T} A^{T}`
-
-        Transposition for matrix multiplied with scalar:
-        `\\left(c A\\right)^{T} = c A^{T}`
-
-        References
-        ==========
-
-        .. [1] https://en.wikipedia.org/wiki/Transpose
-        """
         coeff, matrices = self.as_coeff_matrices()
         return MatMul(
             coeff, *[transpose(arg) for arg in matrices[::-1]]).doit()
@@ -198,11 +172,9 @@ class MatMul(MatrixExpr, Mul):
         else:
             args = self.args
 
-        # treat scalar*MatrixSymbol or scalar*MatPow separately
         expr = canonicalize(MatMul(*args))
         return expr
 
-    # Needed for partial compatibility with Mul
     def args_cnc(self, cset=False, warn=True, **kwargs):
         coeff_c = [x for x in self.args if x.is_commutative]
         coeff_nc = [x for x in self.args if not x.is_commutative]
@@ -242,13 +214,11 @@ class MatMul(MatrixExpr, Mul):
 mul.register_handlerclass((Mul, MatMul), MatMul)
 
 def validate(*matrices):
-    """ Checks for valid shapes for args of MatMul """
     for i in range(len(matrices)-1):
         A, B = matrices[i:i+2]
         if A.cols != B.rows:
             raise ShapeError("Matrices %s and %s are not aligned"%(A, B))
 
-# Rules
 
 
 def newmul(*args):
@@ -306,23 +276,10 @@ def merge_explicit(matmul):
     return MatMul(*newargs)
 
 def remove_ids(mul):
-    """ Remove Identities from a MatMul
-
-    This is a modified version of sympy.strategies.rm_id.
-    This is necesssary because MatMul may contain both MatrixExprs and Exprs
-    as args.
-
-    See Also
-    ========
-
-    sympy.strategies.rm_id
-    """
-    # Separate Exprs from MatrixExprs in args
     factor, mmul = mul.as_coeff_mmul()
-    # Apply standard rm_id for MatMuls
     result = rm_id(lambda x: x.is_Identity is True)(mmul)
     if result != mmul:
-        return newmul(factor, *result.args)  # Recombine and return
+        return newmul(factor, *result.args)
     else:
         return mul
 
@@ -333,13 +290,6 @@ def factor_in_front(mul):
     return mul
 
 def combine_powers(mul):
-    r"""Combine consecutive powers with the same base into one, e.g.
-    $$A \times A^2 \Rightarrow A^3$$
-
-    This also cancels out the possible matrix inverses using the
-    knowledgebase of :class:`~.Inverse`, e.g.,
-    $$ Y \times X \times X^{-1} \Rightarrow Y $$
-    """
     factor, args = mul.as_coeff_matrices()
     new_args = [args[0]]
 
@@ -396,8 +346,6 @@ def combine_powers(mul):
     return newmul(factor, *new_args)
 
 def combine_permutations(mul):
-    """Refine products of permutation matrices as the products of cycles.
-    """
     args = mul.args
     l = len(args)
     if l < 2:
@@ -418,11 +366,6 @@ def combine_permutations(mul):
     return MatMul(*result)
 
 def combine_one_matrices(mul):
-    """
-    Combine products of OneMatrix
-
-    e.g. OneMatrix(2, 3) * OneMatrix(3, 4) -> 3 * OneMatrix(2, 4)
-    """
     factor, args = mul.as_coeff_matrices()
     new_args = [args[0]]
 
@@ -438,12 +381,6 @@ def combine_one_matrices(mul):
     return newmul(factor, *new_args)
 
 def distribute_monom(mul):
-    """
-    Simplify MatMul expressions but distributing
-    rational term to MatMul.
-
-    e.g. 2*(A+B) -> 2*A + 2*B
-    """
     args = mul.args
     if len(args) == 2:
         from .matadd import MatAdd
@@ -460,7 +397,6 @@ rules = (
 canonicalize = exhaust(typed({MatMul: do_one(*rules)}))
 
 def only_squares(*matrices):
-    """factor matrices only if they are square"""
     if matrices[0].rows != matrices[-1].cols:
         raise RuntimeError("Invalid matrices being multiplied")
     out = []

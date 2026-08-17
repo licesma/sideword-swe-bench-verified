@@ -44,27 +44,23 @@ from .exceptions import (
 
 
 def ddm_transpose(a):
-    """matrix transpose"""
     aT = list(map(list, zip(*a)))
     return aT
 
 
 def ddm_iadd(a, b):
-    """a += b"""
     for ai, bi in zip(a, b):
         for j, bij in enumerate(bi):
             ai[j] += bij
 
 
 def ddm_isub(a, b):
-    """a -= b"""
     for ai, bi in zip(a, b):
         for j, bij in enumerate(bi):
             ai[j] -= bij
 
 
 def ddm_ineg(a):
-    """a  <--  -a"""
     for ai in a:
         for j, aij in enumerate(ai):
             ai[j] = -aij
@@ -83,7 +79,6 @@ def ddm_irmul(a, b):
 
 
 def ddm_imatmul(a, b, c):
-    """a += b @ c"""
     cT = list(zip(*c))
 
     for bi, ai in zip(b, a):
@@ -92,8 +87,6 @@ def ddm_imatmul(a, b, c):
 
 
 def ddm_irref(a, _partial_pivot=False):
-    """a  <--  rref(a)"""
-    # a is (m x n)
     m = len(a)
     if not m:
         return []
@@ -103,50 +96,37 @@ def ddm_irref(a, _partial_pivot=False):
     pivots = []
 
     for j in range(n):
-        # Proper pivoting should be used for all domains for performance
-        # reasons but it is only strictly needed for RR and CC (and possibly
-        # other domains like RR(x)). This path is used by DDM.rref() if the
-        # domain is RR or CC. It uses partial (row) pivoting based on the
-        # absolute value of the pivot candidates.
         if _partial_pivot:
             ip = max(range(i, m), key=lambda ip: abs(a[ip][j]))
             a[i], a[ip] = a[ip], a[i]
 
-        # pivot
         aij = a[i][j]
 
-        # zero-pivot
         if not aij:
             for ip in range(i+1, m):
                 aij = a[ip][j]
-                # row-swap
                 if aij:
                     a[i], a[ip] = a[ip], a[i]
                     break
             else:
-                # next column
                 continue
 
-        # normalise row
         ai = a[i]
         aijinv = aij**-1
         for l in range(j, n):
-            ai[l] *= aijinv # ai[j] = one
+            ai[l] *= aijinv
 
-        # eliminate above and below to the right
         for k, ak in enumerate(a):
             if k == i or not ak[j]:
                 continue
             akj = ak[j]
-            ak[j] -= akj # ak[j] = zero
+            ak[j] -= akj
             for l in range(j+1, n):
                 ak[l] -= akj * ai[l]
 
-        # next row
         pivots.append(j)
         i += 1
 
-        # no more rows?
         if i >= m:
             break
 
@@ -154,18 +134,13 @@ def ddm_irref(a, _partial_pivot=False):
 
 
 def ddm_idet(a, K):
-    """a  <--  echelon(a); return det"""
-    # Bareiss algorithm
-    # https://www.math.usm.edu/perry/Research/Thesis_DRL.pdf
 
-    # a is (m x n)
     m = len(a)
     if not m:
         return K.one
     n = len(a[0])
 
     exquo = K.exquo
-    # uf keeps track of the sign change from row swaps
     uf = K.one
 
     for k in range(n-1):
@@ -191,7 +166,6 @@ def ddm_iinv(ainv, a, K):
     if not K.is_Field:
         raise ValueError('Not a field')
 
-    # a is (m x n)
     m = len(a)
     if not m:
         return
@@ -208,7 +182,6 @@ def ddm_iinv(ainv, a, K):
 
 
 def ddm_ilu_split(L, U, K):
-    """L, U  <--  LU(U)"""
     m = len(U)
     if not m:
         return []
@@ -226,7 +199,6 @@ def ddm_ilu_split(L, U, K):
 
 
 def ddm_ilu(a):
-    """a  <--  LU(a)"""
     m = len(a)
     if not m:
         return []
@@ -242,7 +214,6 @@ def ddm_ilu(a):
                     a[i], a[ip] = a[ip], a[i]
                     break
             else:
-                # M = Matrix([[1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 1, 1], [0, 0, 1, 2]])
                 continue
         for j in range(i+1, m):
             l_ji = a[j][i] / a[i][i]
@@ -254,7 +225,6 @@ def ddm_ilu(a):
 
 
 def ddm_ilu_solve(x, L, U, swaps, b):
-    """x  <--  solve(L*U*x = swaps(b))"""
     m = len(U)
     if not m:
         return
@@ -275,7 +245,6 @@ def ddm_ilu_solve(x, L, U, swaps, b):
         for i1, i2 in swaps:
             b[i1], b[i2] = b[i2], b[i1]
 
-    # solve Ly = b
     y = [[None] * o for _ in range(m)]
     for k in range(o):
         for i in range(m):
@@ -290,7 +259,6 @@ def ddm_ilu_solve(x, L, U, swaps, b):
                 if y[i][j]:
                     raise DMNonInvertibleMatrixError
 
-    # Solve Ux = y
     for k in range(o):
         for i in reversed(range(n)):
             if not U[i][i]:

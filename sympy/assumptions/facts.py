@@ -1,10 +1,3 @@
-"""
-Known facts in assumptions module.
-
-This module defines the facts between unary predicates in ``get_known_facts()``,
-and supports functions to generate the contents in
-``sympy.assumptions.ask_generated`` file.
-"""
 
 from sympy.assumptions.ask import Q
 from sympy.assumptions.assume import AppliedPredicate
@@ -17,8 +10,6 @@ from sympy.logic.inference import satisfiable
 
 @cacheit
 def get_composite_predicates():
-    # To reduce the complexity of sat solver, these predicates are
-    # transformed into the combination of primitive predicates.
     return {
         Q.real : Q.negative | Q.zero | Q.positive,
         Q.integer : Q.even | Q.odd,
@@ -37,40 +28,21 @@ def get_composite_predicates():
 
 @cacheit
 def get_known_facts(x=None):
-    """
-    Facts between unary predicates.
-
-    Parameters
-    ==========
-
-    x : Symbol, optional
-        Placeholder symbol for unary facts. Default is ``Symbol('x')``.
-
-    Returns
-    =======
-
-    fact : Known facts in conjugated normal form.
-
-    """
     if x is None:
         x = Symbol('x')
 
     fact = And(
-        # primitive predicates for extended real exclude each other.
         Exclusive(Q.negative_infinite(x), Q.negative(x), Q.zero(x),
             Q.positive(x), Q.positive_infinite(x)),
 
-        # build complex plane
         Exclusive(Q.real(x), Q.imaginary(x)),
         Implies(Q.real(x) | Q.imaginary(x), Q.complex(x)),
 
-        # other subsets of complex
         Exclusive(Q.transcendental(x), Q.algebraic(x)),
         Equivalent(Q.real(x), Q.rational(x) | Q.irrational(x)),
         Exclusive(Q.irrational(x), Q.rational(x)),
         Implies(Q.rational(x), Q.algebraic(x)),
 
-        # integers
         Exclusive(Q.even(x), Q.odd(x)),
         Implies(Q.integer(x), Q.rational(x)),
         Implies(Q.zero(x), Q.even(x)),
@@ -78,20 +50,16 @@ def get_known_facts(x=None):
         Implies(Q.composite(x) | Q.prime(x), Q.integer(x) & Q.positive(x)),
         Implies(Q.even(x) & Q.positive(x) & ~Q.prime(x), Q.composite(x)),
 
-        # hermitian and antihermitian
         Implies(Q.real(x), Q.hermitian(x)),
         Implies(Q.imaginary(x), Q.antihermitian(x)),
         Implies(Q.zero(x), Q.hermitian(x) | Q.antihermitian(x)),
 
-        # define finity and infinity, and build extended real line
         Exclusive(Q.infinite(x), Q.finite(x)),
         Implies(Q.complex(x), Q.finite(x)),
         Implies(Q.negative_infinite(x) | Q.positive_infinite(x), Q.infinite(x)),
 
-        # commutativity
         Implies(Q.finite(x) | Q.infinite(x), Q.commutative(x)),
 
-        # matrices
         Implies(Q.orthogonal(x), Q.positive_definite(x)),
         Implies(Q.orthogonal(x), Q.unitary(x)),
         Implies(Q.unitary(x) & Q.real_elements(x), Q.orthogonal(x)),
@@ -171,16 +139,8 @@ def generate_known_facts_dict(keys, fact):
 
 @cacheit
 def get_known_facts_keys():
-    """
-    Return every unary predicates registered to ``Q``.
-
-    This function is used to generate the keys for
-    ``generate_known_facts_dict``.
-
-    """
     exclude = set()
     for pred in [Q.eq, Q.ne, Q.gt, Q.lt, Q.ge, Q.le]:
-        # exclude polyadic predicates
         exclude.add(pred)
 
     result = []
@@ -195,7 +155,6 @@ def get_known_facts_keys():
 
 
 def single_fact_lookup(known_facts_keys, known_facts_cnf):
-    # Return the dictionary for quick lookup of single fact
     mapping = {}
     for key in known_facts_keys:
         mapping[key] = {key}
@@ -209,10 +168,6 @@ def single_fact_lookup(known_facts_keys, known_facts_cnf):
 
 
 def ask_full_inference(proposition, assumptions, known_facts_cnf):
-    """
-    Method for inferring properties about objects.
-
-    """
     if not satisfiable(And(known_facts_cnf, assumptions, proposition)):
         return False
     if not satisfiable(And(known_facts_cnf, assumptions, Not(proposition))):

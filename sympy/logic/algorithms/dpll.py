@@ -1,12 +1,3 @@
-"""Implementation of DPLL algorithm
-
-Further improvements: eliminate calls to pl_true, implement branching rules,
-efficient unit propagation.
-
-References:
-  - https://en.wikipedia.org/wiki/DPLL_algorithm
-  - https://www.researchgate.net/publication/242384772_Implementations_of_the_DPLL_Algorithm
-"""
 
 from sympy.core.sorting import default_sort_key
 from sympy.logic.boolalg import Or, Not, conjuncts, disjuncts, to_cnf, \
@@ -57,7 +48,6 @@ def dpll(clauses, symbols, model):
     False
 
     """
-    # compute DP kernel
     P, value = find_unit_clause(clauses, model)
     while P:
         model.update({P: value})
@@ -74,7 +64,6 @@ def dpll(clauses, symbols, model):
             P = ~P
         clauses = unit_propagate(clauses, P)
         P, value = find_pure_symbol(symbols, clauses)
-    # end DP kernel
     unknown_clauses = []
     for c in clauses:
         val = pl_true(c, model)
@@ -105,7 +94,6 @@ def dpll_int_repr(clauses, symbols, model):
     False
 
     """
-    # compute DP kernel
     P, value = find_unit_clause_int_repr(clauses, model)
     while P:
         model.update({P: value})
@@ -122,7 +110,6 @@ def dpll_int_repr(clauses, symbols, model):
             P = -P
         clauses = unit_propagate_int_repr(clauses, P)
         P, value = find_pure_symbol_int_repr(symbols, clauses)
-    # end DP kernel
     unknown_clauses = []
     for c in clauses:
         val = pl_true_int_repr(c, model)
@@ -140,7 +127,6 @@ def dpll_int_repr(clauses, symbols, model):
     return (dpll_int_repr(unit_propagate_int_repr(unknown_clauses, P), symbols, model) or
             dpll_int_repr(unit_propagate_int_repr(unknown_clauses, -P), symbols_copy, model_copy))
 
-### helper methods for DPLL
 
 
 def pl_true_int_repr(clause, model={}):

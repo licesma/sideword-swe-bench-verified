@@ -52,7 +52,6 @@ class Trace(Expr):
             return self.rewrite(Sum).diff(v)
         expr = self.doit()
         if isinstance(expr, Trace):
-            # Avoid looping infinitely:
             raise NotImplementedError
         return expr._eval_derivative(v)
 
@@ -76,7 +75,6 @@ class Trace(Expr):
                     validator=ArrayContraction._validate
                 )
             else:
-                # This is not a matrix line:
                 lr.higher = ExprBuilder(
                     ArrayContraction,
                     [
@@ -110,7 +108,6 @@ class Trace(Expr):
             except (AttributeError, NotImplementedError):
                 return Trace(arg)
         else:
-            # _eval_trace would go too deep here
             if isinstance(self.arg, MatrixBase):
                 return trace(self.arg)
             else:
@@ -120,9 +117,6 @@ class Trace(Expr):
         return Trace(self.arg.as_explicit()).doit()
 
     def _normalize(self):
-        # Normalization of trace of matrix products. Use transposition and
-        # cyclic properties of traces to make sure the arguments of the matrix
-        # product are sorted and the first argument is not a trasposition.
         from sympy.matrices.expressions.matmul import MatMul
         from sympy.matrices.expressions.transpose import Transpose
         trace_arg = self.arg

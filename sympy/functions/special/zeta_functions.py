@@ -1,4 +1,3 @@
-""" Riemann zeta and related function. """
 
 from sympy.core.add import Add
 from sympy.core import Function, S, sympify, pi, I
@@ -11,9 +10,6 @@ from sympy.functions.elementary.integers import ceiling, floor
 from sympy.functions.elementary.miscellaneous import sqrt
 from sympy.polys.polytools import Poly
 
-###############################################################################
-###################### LERCH TRANSCENDENT #####################################
-###############################################################################
 
 
 class lerchphi(Function):
@@ -137,14 +133,8 @@ class lerchphi(Function):
             return res.subs(t, z)
 
         if a.is_Rational:
-            # See section 18 of
-            #   Kelly B. Roach.  Hypergeometric Function Representations.
-            #   In: Proceedings of the 1997 International Symposium on Symbolic and
-            #   Algebraic Computation, pages 205-211, New York, 1997. ACM.
-            # TODO should something be polarified here?
             add = S.Zero
             mul = S.One
-            # First reduce a to the interaval (0, 1]
             if a > 1:
                 n = floor(a)
                 if n == a:
@@ -165,9 +155,7 @@ class lerchphi(Function):
                 *[polylog(s, zet**k*root)._eval_expand_func(**hints)
                   / (unpolarify(zet)**k*root)**m for k in range(n)])
 
-        # TODO use minpoly instead of ad-hoc methods when issue 5888 is fixed
         if isinstance(z, exp) and (z.args[0]/(pi*I)).is_Rational or z in [-1, I, -I]:
-            # TODO reference?
             if z == -1:
                 p, q = S([1, 2])
             elif z == I:
@@ -204,9 +192,6 @@ class lerchphi(Function):
     def _eval_rewrite_as_polylog(self, z, s, a, **kwargs):
         return self._eval_rewrite_helper(z, s, a, polylog)
 
-###############################################################################
-###################### POLYLOGARITHM ##########################################
-###############################################################################
 
 
 class polylog(Function):
@@ -304,17 +289,11 @@ class polylog(Function):
         if z.is_zero:
             return S.Zero
 
-        # Make an effort to determine if z is 1 to avoid replacing into
-        # expression with singularity
         zone = z.equals(S.One)
 
         if zone:
             return zeta(s)
         elif zone is False:
-            # For s = 0 or -1 use explicit formulas to evaluate, but
-            # automatically expanding polylog(1, z) to -log(1-z) seems
-            # undesirable for summation methods based on hypergeometric
-            # functions
             if s is S.Zero:
                 return z/(1 - z)
             elif s is S.NegativeOne:
@@ -322,7 +301,6 @@ class polylog(Function):
             if s.is_zero:
                 return z/(1 - z)
 
-        # polylog is branched, but not over the unit disk
         if z.has(exp_polar, polar_lift) and (zone or (Abs(z) <= S.One) == True):
             return cls(s, unpolarify(z))
 
@@ -361,8 +339,6 @@ class polylog(Function):
             z0 = z.limit(x, 0, dir='-' if re(cdir).is_negative else '+')
 
         if z0.is_zero:
-            # In case of powers less than 1, number of terms need to be computed
-            # separately to avoid repeated callings of _eval_nseries with wrong n
             try:
                 _, exp = z.leadterm(x)
             except (ValueError, NotImplementedError):
@@ -384,9 +360,6 @@ class polylog(Function):
 
         return super(polylog, self)._eval_nseries(x, n, logx, cdir)
 
-###############################################################################
-###################### HURWITZ GENERALIZED ZETA FUNCTION ######################
-###############################################################################
 
 
 class zeta(Function):
@@ -512,7 +485,6 @@ class zeta(Function):
                 return S.NaN
             elif a is S.One and a_ is not None:
                 return cls(z)
-            # TODO Should a == 0 return S.NaN as well?
 
         if z.is_Number:
             if z is S.NaN:

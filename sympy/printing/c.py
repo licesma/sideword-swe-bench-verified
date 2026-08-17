@@ -1,15 +1,3 @@
-"""
-C code printer
-
-The C89CodePrinter & C99CodePrinter converts single SymPy expressions into
-single C expressions, using the functions defined in math.h where possible.
-
-A complete code generator, which uses ccode extensively, can be found in
-sympy.utilities.codegen. The codegen module can be used to generate complete
-source code files that are compilable without further modifications.
-
-
-"""
 
 from typing import Any, Dict as tDict, Tuple as tTuple
 
@@ -28,12 +16,8 @@ from sympy.printing.codeprinter import CodePrinter, requires
 from sympy.printing.precedence import precedence, PRECEDENCE
 from sympy.sets.fancysets import Range
 
-# These are defined in the other file so we can avoid importing sympy.codegen
-# from the top-level 'import sympy'. Export them here as well.
 from sympy.printing.codeprinter import ccode, print_ccode # noqa:F401
 
-# dictionary mapping SymPy function to (argument_conditions, C_function).
-# Used in C89CodePrinter._print_Function(self)
 known_functions_C89 = {
     "Abs": [(lambda x: not x.is_integer, "fabs"), (lambda x: x.is_integer, "abs")],
     "sin": "sin",
@@ -50,7 +34,7 @@ known_functions_C89 = {
     "tanh": "tanh",
     "floor": "floor",
     "ceiling": "ceil",
-    "sqrt": "sqrt", # To enable automatic rewrites
+    "sqrt": "sqrt",
 }
 
 known_functions_C99 = dict(known_functions_C89, **{
@@ -73,32 +57,18 @@ known_functions_C99 = dict(known_functions_C89, **{
     "gamma": "tgamma",
 })
 
-# These are the core reserved words in the C language. Taken from:
-# http://en.cppreference.com/w/c/keyword
 
 reserved_words = [
     'auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do',
     'double', 'else', 'enum', 'extern', 'float', 'for', 'goto', 'if', 'int',
     'long', 'register', 'return', 'short', 'signed', 'sizeof', 'static',
-    'struct', 'entry',  # never standardized, we'll leave it here anyway
+    'struct', 'entry',
     'switch', 'typedef', 'union', 'unsigned', 'void', 'volatile', 'while'
 ]
 
 reserved_words_c99 = ['inline', 'restrict']
 
 def get_math_macros():
-    """ Returns a dictionary with math-related macros from math.h/cmath
-
-    Note that these macros are not strictly required by the C/C++-standard.
-    For MSVC they are enabled by defining "_USE_MATH_DEFINES" (preferably
-    via a compilation flag).
-
-    Returns
-    =======
-
-    Dictionary mapping SymPy expressions to strings (macro names)
-
-    """
     from sympy.codegen.cfunctions import log2, Sqrt
     from sympy.functions.elementary.exponential import log
     from sympy.functions.elementary.miscellaneous import sqrt
@@ -124,14 +94,6 @@ def get_math_macros():
 
 
 def _as_macro_if_defined(meth):
-    """ Decorator for printer methods
-
-    When a Printer's method is decorated using this decorator the expressions printed
-    will first be looked for in the attribute ``math_macros``, and if present it will
-    print the macro name in ``math_macros`` followed by a type suffix for the type
-    ``real``. e.g. printing ``sympy.pi`` would print ``M_PIl`` if real is mapped to float80.
-
-    """
     @wraps(meth)
     def _meth_wrapper(self, expr, **kwargs):
         if expr in self.math_macros:
@@ -143,7 +105,6 @@ def _as_macro_if_defined(meth):
 
 
 class C89CodePrinter(CodePrinter):
-    """A printer to convert Python expressions to strings of C code"""
     printmethod = "_ccode"
     language = "C"
     standard = "C89"
@@ -197,7 +158,6 @@ class C89CodePrinter(CodePrinter):
         uint64: {'stdint.h'},
     }
 
-    # Macros needed to be defined when using a Type
     type_macros = {}  # type: tDict[Type, tTuple[str, ...]]
 
     type_func_suffixes = {
@@ -218,8 +178,7 @@ class C89CodePrinter(CodePrinter):
 
     math_macros = None
 
-    _ns = ''  # namespace, C++ uses 'std::'
-    # known_functions-dict to copy
+    _ns = ''
     _kf = known_functions_C89  # type: tDict[str, Any]
 
     def __init__(self, settings=None):
@@ -251,7 +210,6 @@ class C89CodePrinter(CodePrinter):
         return p*5
 
     def _get_statement(self, codestring):
-        """ Get code string as a statement - i.e. ending with a semicolon. """
         return codestring if codestring.endswith(';') else codestring + ';'
 
     def _get_comment(self, text):
@@ -296,14 +254,10 @@ class C89CodePrinter(CodePrinter):
         if num.is_integer and den.is_integer:
             PREC = precedence(expr)
             snum, sden = [self.parenthesize(arg, PREC) for arg in expr.args]
-            # % is remainder (same sign as numerator), not modulo (same sign as
-            # denominator), in C. Hence, % only works as modulo if both numbers
-            # have the same sign
             if (num.is_nonnegative and den.is_nonnegative or
                 num.is_nonpositive and den.is_nonpositive):
                 return f"{snum} % {sden}"
             return f"(({snum} % {sden}) + {sden}) % {sden}"
-        # Not guaranteed integer
         return self._print_math_func(expr, known='fmod')
 
     def _print_Rational(self, expr):
@@ -312,7 +266,6 @@ class C89CodePrinter(CodePrinter):
         return '%d.0%s/%d.0%s' % (p, suffix, q, suffix)
 
     def _print_Indexed(self, expr):
-        # calculate index for 1d array
         offset = getattr(expr.base, 'offset', S.Zero)
         strides = getattr(expr.base, 'strides', None)
         indices = expr.indices
@@ -350,8 +303,6 @@ class C89CodePrinter(CodePrinter):
 
     def _print_Piecewise(self, expr):
         if expr.args[-1].cond != True:
-            # We need the last conditional to be a True, otherwise the resulting
-            # function may not return a result.
             raise ValueError("All Piecewise expressions must contain an "
                              "(expr, True) statement to be used as a default "
                              "condition. Without one, the generated "
@@ -371,10 +322,6 @@ class C89CodePrinter(CodePrinter):
                 lines.append("}")
             return "\n".join(lines)
         else:
-            # The piecewise was used in an expression, need to do inline
-            # operators. This has the downside that inline operators will
-            # not work for statements that span multiple lines (Matrix or
-            # Indexed expressions).
             ecpairs = ["((%s) ? (\n%s\n)\n" % (self._print(c),
                                                self._print(e))
                     for e, c in expr.args[:-1]]
@@ -419,9 +366,9 @@ class C89CodePrinter(CodePrinter):
     def _print_Max(self, expr):
         if "Max" in self.known_functions:
             return self._print_Function(expr)
-        def inner_print_max(args): # The more natural abstraction of creating
-            if len(args) == 1:     # and printing smaller Max objects is slow
-                return self._print(args[0]) # when there are many arguments.
+        def inner_print_max(args):
+            if len(args) == 1:
+                return self._print(args[0])
             half = len(args) // 2
             return "((%(a)s > %(b)s) ? %(a)s : %(b)s)" % {
                 'a': inner_print_max(args[:half]),
@@ -432,9 +379,9 @@ class C89CodePrinter(CodePrinter):
     def _print_Min(self, expr):
         if "Min" in self.known_functions:
             return self._print_Function(expr)
-        def inner_print_min(args): # The more natural abstraction of creating
-            if len(args) == 1:     # and printing smaller Min objects is slow
-                return self._print(args[0]) # when there are many arguments.
+        def inner_print_min(args):
+            if len(args) == 1:
+                return self._print(args[0])
             half = len(args) // 2
             return "((%(a)s < %(b)s) ? %(a)s : %(b)s)" % {
                 'a': inner_print_min(args[:half]),
@@ -443,7 +390,6 @@ class C89CodePrinter(CodePrinter):
         return inner_print_min(expr.args)
 
     def indent_code(self, code):
-        """Accepts a string of code or a list of code lines"""
 
         if isinstance(code, str):
             code_lines = self.indent_code(code.splitlines(True))
@@ -513,7 +459,7 @@ class C89CodePrinter(CodePrinter):
             )
         else:
             raise NotImplementedError("Unknown type of var: %s" % type(var))
-        if val != None: # Must be "!= None", cannot be "is not None"
+        if val != None:
             result += ' = %s' % self._print(val)
         return result
 
@@ -539,14 +485,14 @@ class C89CodePrinter(CodePrinter):
         return 'false'
 
     def _print_Element(self, elem):
-        if elem.strides == None: # Must be "== None", cannot be "is None"
-            if elem.offset != None: # Must be "!= None", cannot be "is not None"
+        if elem.strides == None:
+            if elem.offset != None:
                 raise ValueError("Expected strides when offset is given")
             idxs = ']['.join(map(lambda arg: self._print(arg),
                                  elem.indices))
         else:
             global_idx = sum([i*s for i, s in zip(elem.indices, elem.strides)])
-            if elem.offset != None: # Must be "!= None", cannot be "is not None"
+            if elem.offset != None:
                 global_idx += elem.offset
             idxs = self._print(global_idx)
 
@@ -556,7 +502,6 @@ class C89CodePrinter(CodePrinter):
         )
 
     def _print_CodeBlock(self, expr):
-        """ Elements of code blocks printed as statements. """
         return '\n'.join([self._get_statement(self._print(i)) for i in expr.args])
 
     def _print_While(self, expr):
@@ -644,10 +589,8 @@ class C99CodePrinter(C89CodePrinter):
         complex128: {'complex.h'}
     }.items()))
 
-    # known_functions-dict to copy
     _kf = known_functions_C99  # type: tDict[str, Any]
 
-    # functions with versions with 'f' and 'l' suffixes:
     _prec_funcs = ('fabs fmod remainder remquo fma fmax fmin fdim nan exp exp2'
                    ' expm1 log log10 log2 log1p pow sqrt cbrt hypot sin cos tan'
                    ' asin acos atan atan2 sinh cosh tanh asinh acosh atanh erf'
@@ -663,7 +606,6 @@ class C99CodePrinter(C89CodePrinter):
     def _print_NaN(self, expr):
         return 'NAN'
 
-    # tgamma was already covered by 'known_functions' dict
 
     @requires(headers={'math.h'}, libraries={'m'})
     @_as_macro_if_defined
@@ -716,9 +658,8 @@ class C99CodePrinter(C89CodePrinter):
     def _get_loop_opening_ending(self, indices):
         open_lines = []
         close_lines = []
-        loopstart = "for (int %(var)s=%(start)s; %(var)s<%(end)s; %(var)s++){"  # C99
+        loopstart = "for (int %(var)s=%(start)s; %(var)s<%(end)s; %(var)s++){"
         for i in indices:
-            # C arrays start at 0 and end at dimension-1
             open_lines.append(loopstart % {
                 'var': self._print(i.label),
                 'start': self._print(i.lower),

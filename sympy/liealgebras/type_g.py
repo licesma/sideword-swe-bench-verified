@@ -72,9 +72,6 @@ class TypeG(Standard_Cartan):
         return roots
 
     def roots(self):
-        """
-        Returns the total number of roots of G_2"
-        """
         return 12
 
     def cartan_matrix(self):
@@ -101,9 +98,6 @@ class TypeG(Standard_Cartan):
         return m
 
     def basis(self):
-        """
-        Returns the number of independent generators of G_2
-        """
         return 14
 
     def dynkin_diagram(self):

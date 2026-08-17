@@ -1,18 +1,3 @@
-""" A module for mapping operators to their corresponding eigenstates
-and vice versa
-
-It contains a global dictionary with eigenstate-operator pairings.
-If a new state-operator pair is created, this dictionary should be
-updated as well.
-
-It also contains functions operators_to_state and state_to_operators
-for mapping between the two. These can handle both classes and
-instances of operators and states. See the individual function
-descriptions for details.
-
-TODO List:
-- Update the dictionary with a complete list of state-operator pairs
-"""
 
 from sympy.physics.quantum.cartesian import (XOp, YOp, ZOp, XKet, PxOp, PxKet,
                                              PositionKet3D)
@@ -26,13 +11,7 @@ __all__ = [
     'state_to_operators'
 ]
 
-#state_mapping stores the mappings between states and their associated
-#operators or tuples of operators. This should be updated when new
-#classes are written! Entries are of the form PxKet : PxOp or
-#something like 3DKet : (ROp, ThetaOp, PhiOp)
 
-#frozenset is used so that the reverse mapping can be made
-#(regular sets are not hashable because they are mutable
 state_mapping = { JxKet: frozenset((J2Op, JxOp)),
                   JyKet: frozenset((J2Op, JyOp)),
                   JzKet: frozenset((J2Op, JzOp)),
@@ -110,9 +89,7 @@ def operators_to_state(operators, **options):
 
         ops = frozenset(operators)
 
-        if ops in op_mapping:  # ops is a list of classes in this case
-            #Try to get an object from default instances of the
-            #operators...if this fails, return the class
+        if ops in op_mapping:
             try:
                 op_instances = [op() for op in ops]
                 ret = _get_state(op_mapping[ops], set(op_instances), **options)
@@ -207,7 +184,7 @@ def state_to_operators(state, **options):
     if not (isinstance(state, StateBase) or issubclass(state, StateBase)):
         raise NotImplementedError("Argument is not a state!")
 
-    if state in state_mapping:  # state is a class
+    if state in state_mapping:
         state_inst = _make_default(state)
         try:
             ret = _get_ops(state_inst,
@@ -234,9 +211,6 @@ def state_to_operators(state, **options):
 
 
 def _make_default(expr):
-    # XXX: Catching TypeError like this is a bad way of distinguishing between
-    # classes and instances. The logic using this function should be rewritten
-    # somehow.
     try:
         ret = expr()
     except TypeError:
@@ -246,8 +220,6 @@ def _make_default(expr):
 
 
 def _get_state(state_class, ops, **options):
-    # Try to get a state instance from the operator INSTANCES.
-    # If this fails, get the class
     try:
         ret = state_class._operators_to_state(ops, **options)
     except NotImplementedError:
@@ -257,8 +229,6 @@ def _get_state(state_class, ops, **options):
 
 
 def _get_ops(state_inst, op_classes, **options):
-    # Try to get operator instances from the state INSTANCE.
-    # If this fails, just return the classes
     try:
         ret = state_inst._state_to_operators(op_classes, **options)
     except NotImplementedError:

@@ -1,4 +1,3 @@
-"""Computational algebraic field theory. """
 
 __all__ = [
     'minpoly', 'minimal_polynomial',

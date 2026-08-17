@@ -1,6 +1,3 @@
-"""
-General SymPy exceptions and warnings.
-"""
 
 import warnings
 import contextlib
@@ -9,47 +6,6 @@ from textwrap import dedent
 
 
 class SymPyDeprecationWarning(DeprecationWarning):
-    r"""
-    A warning for deprecated features of SymPy.
-
-    See the :ref:`deprecation-policy` document for details on when and how
-    things should be deprecated in SymPy.
-
-    Note that simply constructing this class will not cause a warning to be
-    issued. To do that, you must call the :func`sympy_deprecation_warning`
-    function. For this reason, it is not recommended to ever construct this
-    class directly.
-
-    Explanation
-    ===========
-
-    The ``SymPyDeprecationWarning`` class is a subclass of
-    ``DeprecationWarning`` that is used for all deprecations in SymPy. A
-    special subclass is used so that we can automatically augment the warning
-    message with additional metadata about the version the deprecation was
-    introduced in and a link to the documentation. This also allows users to
-    explicitly filter deprecation warnings from SymPy using ``warnings``
-    filters (see :ref:`silencing-sympy-deprecation-warnings`).
-
-    Additionally, ``SymPyDeprecationWarning`` is enabled to be shown by
-    default, unlike normal ``DeprecationWarning``\s, which are only shown by
-    default in interactive sessions. This ensures that deprecation warnings in
-    SymPy will actually be seen by users.
-
-    See the documentation of :func:`sympy_deprecation_warning` for a
-    description of the parameters to this function.
-
-    To mark a function as deprecated, you can use the :func:`@deprecated
-    <sympy.utilities.decorator.deprecated>` decorator.
-
-    See Also
-    ========
-    sympy.utilities.exceptions.sympy_deprecation_warning
-    sympy.utilities.exceptions.ignore_warnings
-    sympy.utilities.decorator.deprecated
-    sympy.testing.pytest.warns_deprecated_sympy
-
-    """
     def __init__(self, message, *, deprecated_since_version, active_deprecations_target):
 
         super().__init__(message, deprecated_since_version,
@@ -82,9 +38,6 @@ will be removed in a future version of SymPy.
     def __eq__(self, other):
         return isinstance(other, SymPyDeprecationWarning) and self.args == other.args
 
-    # Make pickling work. The by default, it tries to recreate the expression
-    # from its args, but this doesn't work because of our keyword-only
-    # arguments.
     @classmethod
     def _new(cls, message, deprecated_since_version,
               active_deprecations_target):
@@ -93,7 +46,6 @@ will be removed in a future version of SymPy.
     def __reduce__(self):
         return (self._new, (self.message, self.deprecated_since_version, self.active_deprecations_target))
 
-# Python by default hides DeprecationWarnings, which we do not want.
 warnings.simplefilter("once", SymPyDeprecationWarning)
 
 def sympy_deprecation_warning(message, *, deprecated_since_version,
@@ -262,14 +214,10 @@ def ignore_warnings(warningcls):
     sympy.testing.pytest.warns_deprecated_sympy
 
     '''
-    # Absorbs all warnings in warnrec
     with warnings.catch_warnings(record=True) as warnrec:
-        # Make sure our warning doesn't get filtered
         warnings.simplefilter("always", warningcls)
-        # Now run the test
         yield
 
-    # Reissue any warnings that we aren't testing for
     for w in warnrec:
         if not issubclass(w.category, warningcls):
             warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)

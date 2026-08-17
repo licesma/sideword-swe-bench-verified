@@ -128,7 +128,6 @@ with
         if base_set is S.EmptySet:
             return S.EmptySet
 
-        # no simple answers, so now check syms
         for i in flat:
             if not getattr(i, '_diff_wrt', False):
                 raise ValueError('`%s` is not symbol-like' % i)
@@ -166,7 +165,6 @@ with
                 condition = And(condition.xreplace(reps), c)
                 base_set = b
 
-        # flatten ConditionSet(Contains(ConditionSet())) expressions
         if isinstance(condition, Contains) and (sym == condition.args[0]):
             if isinstance(condition.args[1], Set):
                 return condition.args[1].intersect(base_set)
@@ -200,14 +198,10 @@ with
         if not ok_sig(self.sym, other):
             return S.false
 
-        # try doing base_cond first and return
-        # False immediately if it is False
         base_cond = Contains(other, self.base_set)
         if base_cond is S.false:
             return S.false
 
-        # Substitute other into condition. This could raise e.g. for
-        # ConditionSet(x, 1/x >= 0, Reals).contains(0)
         lamda = Lambda((self.sym,), self.condition)
         try:
             lambda_cond = lamda(other)
@@ -228,18 +222,17 @@ with
         sym, cond, base = self.args
         dsym = sym.subs(old, adummy)
         insym = dsym.has(adummy)
-        # prioritize changing a symbol in the base
         newbase = base.subs(old, new)
         if newbase != base:
             if not insym:
                 cond = cond.subs(old, new)
             return self.func(sym, cond, newbase)
         if insym:
-            pass  # no change of bound symbols via subs
+            pass
         elif getattr(new, '_diff_wrt', False):
             cond = cond.subs(old, new)
         else:
-            pass  # let error about the symbol raise from __new__
+            pass
         return self.func(sym, cond, base)
 
     def _kind(self):

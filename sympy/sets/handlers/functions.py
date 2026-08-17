@@ -35,8 +35,6 @@ def _(f, x):
 def _(f, x):
     from sympy.solvers.solveset import solveset
     from sympy.series import limit
-    # TODO: handle functions with infinitely many solutions (eg, sin, tan)
-    # TODO: handle multivariate functions
 
     expr = f.expr
     if len(expr.free_symbols) > 1 or len(f.variables) != 1:
@@ -62,7 +60,6 @@ def _(f, x):
                 image = imageset(Lambda(var, p_expr), intrvl)
             result = Union(result, image)
 
-            # remove the part which has been `imaged`
             domain_set = Complement(domain_set, intrvl)
             if domain_set is S.EmptySet:
                 break
@@ -101,9 +98,6 @@ def _(f, x):
 
         left_open, right_open = False, False
         if _start <= _end:
-            # the minimum or maximum value can occur simultaneously
-            # on both the edge of the interval and in some interior
-            # point
             if start == _start and start not in solns:
                 left_open = x.left_open
             if end == _end and end not in solns:
@@ -136,7 +130,6 @@ def _(f, x):
 
 @_set_function.register(FunctionUnion, Intersection)
 def _(f, x):
-    # If the function is invertible, intersect the maps of the sets.
     if is_function_invertible_in_set(f, x):
         return Intersection(*(imageset(f, arg) for arg in x.args))
     else:
@@ -163,11 +156,10 @@ def _(f, self):
 
     x = f.variables[0]
     expr = f.expr
-    # handle f that is linear in f's variable
     if x not in expr.free_symbols or x in expr.diff(x).free_symbols:
         return
     if self.start.is_finite:
-        F = f(self.step*x + self.start)  # for i in range(len(self))
+        F = f(self.step*x + self.start)
     else:
         F = f(-self.step*x + self[-1])
     F = expand_mul(F)
@@ -184,8 +176,6 @@ def _(f, self):
     if expr == abs(n):
         return S.Naturals0
 
-    # f(x) + c and f(-x) + c cover the same integers
-    # so choose the form that has the fewest negatives
     c = f(0)
     fx = f(n) - c
     f_x = f(-n) - c
@@ -200,17 +190,14 @@ def _(f, self):
     if match and match[a] and (
             not match[a].atoms(Float) and
             not match[b].atoms(Float)):
-        # canonical shift
         a, b = match[a], match[b]
         if a in [1, -1]:
-            # drop integer addends in b
             nonint = []
             for bi in Add.make_args(b):
                 if not bi.is_integer:
                     nonint.append(bi)
             b = Add(*nonint)
         if b.is_number and a.is_real:
-            # avoid Mod for complex numbers, #11391
             br, bi = match_real_imag(b)
             if br and br.is_comparable and a.is_comparable:
                 br %= a

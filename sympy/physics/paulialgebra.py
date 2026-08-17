@@ -1,14 +1,3 @@
-"""
-This module implements Pauli algebra by subclassing Symbol. Only algebraic
-properties of Pauli matrices are used (we do not use the Matrix class).
-
-See the documentation to the class Pauli for examples.
-
-References
-==========
-
-.. [1] https://en.wikipedia.org/wiki/Pauli_matrices
-"""
 
 from sympy.core.add import Add
 from sympy.core.mul import Mul
@@ -141,7 +130,6 @@ class Pauli(Symbol):
     def _hashable_content(self):
         return (self.i, self.label)
 
-    # FIXME don't work for -I*Pauli(2)*Pauli(3)
     def __mul__(self, other):
         if isinstance(other, Pauli):
             j = self.i

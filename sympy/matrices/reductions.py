@@ -6,40 +6,6 @@ from .determinant import _find_reasonable_pivot
 
 def _row_reduce_list(mat, rows, cols, one, iszerofunc, simpfunc,
                 normalize_last=True, normalize=True, zero_above=True):
-    """Row reduce a flat list representation of a matrix and return a tuple
-    (rref_matrix, pivot_cols, swaps) where ``rref_matrix`` is a flat list,
-    ``pivot_cols`` are the pivot columns and ``swaps`` are any row swaps that
-    were used in the process of row reduction.
-
-    Parameters
-    ==========
-
-    mat : list
-        list of matrix elements, must be ``rows`` * ``cols`` in length
-
-    rows, cols : integer
-        number of rows and columns in flat list representation
-
-    one : SymPy object
-        represents the value one, from ``Matrix.one``
-
-    iszerofunc : determines if an entry can be used as a pivot
-
-    simpfunc : used to simplify elements and test if they are
-        zero if ``iszerofunc`` returns `None`
-
-    normalize_last : indicates where all row reduction should
-        happen in a fraction-free manner and then the rows are
-        normalized (so that the pivots are 1), or whether
-        rows should be normalized along the way (like the naive
-        row reduction algorithm)
-
-    normalize : whether pivot rows should be normalized so that
-        the pivot value is 1
-
-    zero_above : whether entries above the pivot should be zeroed.
-        If ``zero_above=False``, an echelon matrix will be returned.
-    """
 
     def get_col(i):
         return mat[i::cols]
@@ -49,7 +15,6 @@ def _row_reduce_list(mat, rows, cols, one, iszerofunc, simpfunc,
             mat[j*cols:(j + 1)*cols], mat[i*cols:(i + 1)*cols]
 
     def cross_cancel(a, i, b, j):
-        """Does the row op row[i] = a*row[i] - b*row[j]"""
         q = (j - i)*cols
         for p in range(i*cols, (i + 1)*cols):
             mat[p] = isimp(a*mat[p] - b*mat[p + q])
@@ -59,14 +24,11 @@ def _row_reduce_list(mat, rows, cols, one, iszerofunc, simpfunc,
     pivot_cols = []
     swaps = []
 
-    # use a fraction free method to zero above and below each pivot
     while piv_col < cols and piv_row < rows:
         pivot_offset, pivot_val, \
         assumed_nonzero, newly_determined = _find_reasonable_pivot(
                 get_col(piv_col)[piv_row:], iszerofunc, simpfunc)
 
-        # _find_reasonable_pivot may have simplified some things
-        # in the process.  Let's not let them go to waste
         for (offset, val) in newly_determined:
             offset += piv_row
             mat[offset*cols + piv_col] = val
@@ -80,25 +42,18 @@ def _row_reduce_list(mat, rows, cols, one, iszerofunc, simpfunc,
             row_swap(piv_row, pivot_offset + piv_row)
             swaps.append((piv_row, pivot_offset + piv_row))
 
-        # if we aren't normalizing last, we normalize
-        # before we zero the other rows
         if normalize_last is False:
             i, j = piv_row, piv_col
             mat[i*cols + j] = one
             for p in range(i*cols + j + 1, (i + 1)*cols):
                 mat[p] = isimp(mat[p] / pivot_val)
-            # after normalizing, the pivot value is 1
             pivot_val = one
 
-        # zero above and below the pivot
         for row in range(rows):
-            # don't zero our current row
             if row == piv_row:
                 continue
-            # don't zero above the pivot unless we're told.
             if zero_above is False and row < piv_row:
                 continue
-            # if we're already a zero, don't do anything
             val = mat[row*cols + piv_col]
             if iszerofunc(val):
                 continue
@@ -106,7 +61,6 @@ def _row_reduce_list(mat, rows, cols, one, iszerofunc, simpfunc,
             cross_cancel(pivot_val, row, val, piv_row)
         piv_row += 1
 
-    # normalize each row
     if normalize_last is True and normalize is True:
         for piv_i, piv_j in enumerate(pivot_cols):
             pivot_val = mat[piv_i*cols + piv_j]
@@ -117,7 +71,6 @@ def _row_reduce_list(mat, rows, cols, one, iszerofunc, simpfunc,
     return mat, tuple(pivot_cols), tuple(swaps)
 
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _row_reduce(M, iszerofunc, simpfunc, normalize_last=True,
                 normalize=True, zero_above=True):
 
@@ -129,9 +82,6 @@ def _row_reduce(M, iszerofunc, simpfunc, normalize_last=True,
 
 
 def _is_echelon(M, iszerofunc=_iszero):
-    """Returns `True` if the matrix is in echelon form. That is, all rows of
-    zeros are at the bottom, and below each leading non-zero in a row are
-    exclusively zeros."""
 
     if M.rows <= 0 or M.cols <= 0:
         return True
@@ -171,7 +121,6 @@ def _echelon_form(M, iszerofunc=_iszero, simplify=False, with_pivots=False):
     return mat
 
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _rank(M, iszerofunc=_iszero, simplify=False):
     """Returns the rank of a matrix.
 
@@ -189,18 +138,8 @@ def _rank(M, iszerofunc=_iszero, simplify=False):
     """
 
     def _permute_complexity_right(M, iszerofunc):
-        """Permute columns with complicated elements as
-        far right as they can go.  Since the ``sympy`` row reduction
-        algorithms start on the left, having complexity right-shifted
-        speeds things up.
-
-        Returns a tuple (mat, perm) where perm is a permutation
-        of the columns to perform to shift the complex columns right, and mat
-        is the permuted matrix."""
 
         def complexity(i):
-            # the complexity of a column will be judged by how many
-            # element's zero-ness cannot be determined
             return sum(1 if iszerofunc(e) is None else 0 for e in M[:, i])
 
         complex = [(complexity(i), i) for i in range(M.cols)]
@@ -210,9 +149,6 @@ def _rank(M, iszerofunc=_iszero, simplify=False):
 
     simpfunc = simplify if isinstance(simplify, FunctionType) else _simplify
 
-    # for small matrices, we compute the rank explicitly
-    # if is_zero on elements doesn't answer the question
-    # for small matrices, we fall back to the full routine.
     if M.rows <= 0 or M.cols <= 0:
         return 0
 

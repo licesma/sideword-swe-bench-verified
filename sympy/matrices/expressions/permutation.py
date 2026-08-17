@@ -109,7 +109,6 @@ class PermutationMatrix(MatrixExpr):
 
         cycles_picks = []
 
-        # Stage 1. Decompose the cycles into the blockable form.
         a, b, c = 0, 0, 0
         flag = False
         for cycle in full_cyclic_form:
@@ -147,7 +146,6 @@ class PermutationMatrix(MatrixExpr):
                         temp.append(cycle)
                         c += l
 
-        # Stage 2. Normalize each decomposed cycles and build matrix.
         p = 0
         args = []
         for pick in cycles_picks:

@@ -108,9 +108,6 @@ class RigidBody:
             raise TypeError("RigidBody inertia must be about a Point.")
         self._inertia = I[0]
         self._inertia_point = I[1]
-        # have I S/O, want I S/S*
-        # I S/O = I S/S* + I S*/O; I S/S* = I S/O - I S*/O
-        # I_S/S* = I_S/O - I_S*/O
         from sympy.physics.mechanics.functions import inertia_of_point_mass
         I_Ss_O = inertia_of_point_mass(self.mass,
                                        self.masscenter.pos_from(I[1]),
@@ -119,7 +116,6 @@ class RigidBody:
 
     @property
     def central_inertia(self):
-        """The body's central inertia dyadic."""
         return self._central_inertia
 
     def linear_momentum(self, frame):
@@ -329,27 +325,7 @@ method is deprecated. Instead use
         )
         self.potential_energy = scalar
 
-    # XXX: To be consistent with the parallel_axis method in Particle this
-    # should have a frame argument...
     def parallel_axis(self, point):
-        """Returns the inertia dyadic of the body with respect to another
-        point.
-
-        Parameters
-        ==========
-
-        point : sympy.physics.vector.Point
-            The point to express the inertia dyadic about.
-
-        Returns
-        =======
-
-        inertia : sympy.physics.vector.Dyadic
-            The inertia dyadic of the rigid body expressed about the provided
-            point.
-
-        """
-        # circular import issue
         from sympy.physics.mechanics.functions import inertia
         a, b, c = self.masscenter.pos_from(point).to_matrix(self.frame)
         I = self.mass * inertia(self.frame, b**2 + c**2, c**2 + a**2, a**2 +

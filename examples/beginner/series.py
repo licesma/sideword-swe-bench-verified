@@ -1,9 +1,5 @@
 #!/usr/bin/env python
 
-"""Series example
-
-Demonstrates series.
-"""
 
 from sympy import Symbol, cos, sin, pprint
 

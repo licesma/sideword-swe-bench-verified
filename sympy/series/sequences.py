@@ -18,23 +18,15 @@ from sympy.tensor.indexed import Idx
 from sympy.utilities.iterables import flatten, is_sequence, iterable
 
 
-###############################################################################
-#                            SEQUENCES                                        #
-###############################################################################
 
 
 class SeqBase(Basic):
-    """Base class for sequences"""
 
     is_commutative = True
     _op_priority = 15
 
     @staticmethod
     def _start_key(expr):
-        """Return start (if possible) else S.Infinity.
-
-        adapted from Set._infimum_key
-        """
         try:
             start = expr.start
         except (NotImplementedError,
@@ -43,41 +35,31 @@ class SeqBase(Basic):
         return start
 
     def _intersect_interval(self, other):
-        """Returns start and stop.
-
-        Takes intersection over the two intervals.
-        """
         interval = Intersection(self.interval, other.interval)
         return interval.inf, interval.sup
 
     @property
     def gen(self):
-        """Returns the generator for the sequence"""
         raise NotImplementedError("(%s).gen" % self)
 
     @property
     def interval(self):
-        """The interval on which the sequence is defined"""
         raise NotImplementedError("(%s).interval" % self)
 
     @property
     def start(self):
-        """The starting point of the sequence. This point is included"""
         raise NotImplementedError("(%s).start" % self)
 
     @property
     def stop(self):
-        """The ending point of the sequence. This point is included"""
         raise NotImplementedError("(%s).stop" % self)
 
     @property
     def length(self):
-        """Length of the sequence"""
         raise NotImplementedError("(%s).length" % self)
 
     @property
     def variables(self):
-        """Returns a tuple of variables that are bounded"""
         return ()
 
     @property
@@ -99,7 +81,6 @@ class SeqBase(Basic):
 
     @cacheit
     def coeff(self, pt):
-        """Returns the coefficient at point pt"""
         if pt < self.start or pt > self.stop:
             raise IndexError("Index %s out of bounds %s" % (pt, self.interval))
         return self._eval_coeff(pt)
@@ -155,35 +136,9 @@ class SeqBase(Basic):
         return initial + i*step
 
     def _add(self, other):
-        """
-        Should only be used internally.
-
-        Explanation
-        ===========
-
-        self._add(other) returns a new, term-wise added sequence if self
-        knows how to add with other, otherwise it returns ``None``.
-
-        ``other`` should only be a sequence object.
-
-        Used within :class:`SeqAdd` class.
-        """
         return None
 
     def _mul(self, other):
-        """
-        Should only be used internally.
-
-        Explanation
-        ===========
-
-        self._mul(other) returns a new, term-wise multiplied sequence if self
-        knows how to multiply with other, otherwise it returns ``None``.
-
-        ``other`` should only be a sequence object.
-
-        Used within :class:`SeqMul` class.
-        """
         return None
 
     def coeff_mul(self, other):
@@ -406,7 +361,6 @@ class EmptySequence(SeqBase, metaclass=Singleton):
         return S.Zero
 
     def coeff_mul(self, coeff):
-        """See docstring of SeqBase.coeff_mul"""
         return self
 
     def __iter__(self):
@@ -569,7 +523,6 @@ class SeqPer(SeqExpr):
         return self.periodical[idx].subs(self.variables[0], pt)
 
     def _add(self, other):
-        """See docstring of SeqBase._add"""
         if isinstance(other, SeqPer):
             per1, lper1 = self.periodical, self.period
             per2, lper2 = other.periodical, other.period
@@ -586,7 +539,6 @@ class SeqPer(SeqExpr):
             return SeqPer(new_per, (self.variables[0], start, stop))
 
     def _mul(self, other):
-        """See docstring of SeqBase._mul"""
         if isinstance(other, SeqPer):
             per1, lper1 = self.periodical, self.period
             per2, lper2 = other.periodical, other.period
@@ -603,7 +555,6 @@ class SeqPer(SeqExpr):
             return SeqPer(new_per, (self.variables[0], start, stop))
 
     def coeff_mul(self, coeff):
-        """See docstring of SeqBase.coeff_mul"""
         coeff = sympify(coeff)
         per = [x * coeff for x in self.periodical]
         return SeqPer(per, self.args[1])
@@ -698,7 +649,6 @@ class SeqFormula(SeqExpr):
         return self.formula.subs(d, pt)
 
     def _add(self, other):
-        """See docstring of SeqBase._add"""
         if isinstance(other, SeqFormula):
             form1, v1 = self.formula, self.variables[0]
             form2, v2 = other.formula, other.variables[0]
@@ -707,7 +657,6 @@ class SeqFormula(SeqExpr):
             return SeqFormula(formula, (v1, start, stop))
 
     def _mul(self, other):
-        """See docstring of SeqBase._mul"""
         if isinstance(other, SeqFormula):
             form1, v1 = self.formula, self.variables[0]
             form2, v2 = other.formula, other.variables[0]
@@ -716,7 +665,6 @@ class SeqFormula(SeqExpr):
             return SeqFormula(formula, (v1, start, stop))
 
     def coeff_mul(self, coeff):
-        """See docstring of SeqBase.coeff_mul"""
         coeff = sympify(coeff)
         formula = self.formula * coeff
         return SeqFormula(formula, self.args[1])
@@ -818,9 +766,6 @@ class RecursiveSeq(SeqBase):
         k = Wild("k", exclude=(n,))
         degree = 0
 
-        # Find all applications of y in the recurrence and check that:
-        #   1. The function y is only being used with a single argument; and
-        #   2. All arguments are n + k for constant negative integers k.
 
         prev_ys = recurrence.find(y)
         for prev_y in prev_ys:
@@ -856,47 +801,38 @@ class RecursiveSeq(SeqBase):
 
     @property
     def _recurrence(self):
-        """Equation defining recurrence."""
         return self.args[0]
 
     @property
     def recurrence(self):
-        """Equation defining recurrence."""
         return Eq(self.yn, self.args[0])
 
     @property
     def yn(self):
-        """Applied function representing the nth term"""
         return self.args[1]
 
     @property
     def y(self):
-        """Undefined function for the nth term of the sequence"""
         return self.yn.func
 
     @property
     def n(self):
-        """Sequence index symbol"""
         return self.args[2]
 
     @property
     def initial(self):
-        """The initial values of the sequence"""
         return self.args[3]
 
     @property
     def start(self):
-        """The starting point of the sequence. This point is included"""
         return self.args[4]
 
     @property
     def stop(self):
-        """The ending point of the sequence. (oo)"""
         return S.Infinity
 
     @property
     def interval(self):
-        """Interval on which sequence is defined."""
         return (self.start, S.Infinity)
 
     def _eval_coeff(self, index):
@@ -904,8 +840,6 @@ class RecursiveSeq(SeqBase):
             return self.cache[self.y(index)]
 
         for current in range(len(self.cache), index + 1):
-            # Use xreplace over subs for performance.
-            # See issue #10697.
             seq_index = self.start + current
             current_recurrence = self._recurrence.xreplace({self.n: seq_index})
             new_term = current_recurrence.xreplace(self.cache)
@@ -955,9 +889,6 @@ def sequence(seq, limits=None):
         return SeqFormula(seq, limits)
 
 
-###############################################################################
-#                            OPERATIONS                                       #
-###############################################################################
 
 
 class SeqExprOp(SeqBase):
@@ -987,17 +918,10 @@ class SeqExprOp(SeqBase):
     """
     @property
     def gen(self):
-        """Generator for the sequence.
-
-        returns a tuple of generators of all the argument sequences.
-        """
         return tuple(a.gen for a in self.args)
 
     @property
     def interval(self):
-        """Sequence is defined on the intersection
-        of all the intervals of respective sequences
-        """
         return Intersection(*(a.interval for a in self.args))
 
     @property
@@ -1010,7 +934,6 @@ class SeqExprOp(SeqBase):
 
     @property
     def variables(self):
-        """Cumulative of all the bound variables"""
         return tuple(flatten([a.variables for a in self.args]))
 
     @property
@@ -1050,10 +973,8 @@ class SeqAdd(SeqExprOp):
     def __new__(cls, *args, **kwargs):
         evaluate = kwargs.get('evaluate', global_parameters.evaluate)
 
-        # flatten inputs
         args = list(args)
 
-        # adapted from sympy.sets.sets.Union
         def _flatten(arg):
             if isinstance(arg, SeqBase):
                 if isinstance(arg, SeqAdd):
@@ -1068,14 +989,12 @@ class SeqAdd(SeqExprOp):
 
         args = [a for a in args if a is not S.EmptySequence]
 
-        # Addition of no sequences is EmptySequence
         if not args:
             return S.EmptySequence
 
         if Intersection(*(a.interval for a in args)) is S.EmptySet:
             return S.EmptySequence
 
-        # reduce using known rules
         if evaluate:
             return SeqAdd.reduce(args)
 
@@ -1085,17 +1004,6 @@ class SeqAdd(SeqExprOp):
 
     @staticmethod
     def reduce(args):
-        """Simplify :class:`SeqAdd` using known rules.
-
-        Iterates through all pairs and ask the constituent
-        sequences if they can simplify themselves with any other constituent.
-
-        Notes
-        =====
-
-        adapted from ``Union.reduce``
-
-        """
         new_args = True
         while new_args:
             for id1, s in enumerate(args):
@@ -1104,8 +1012,6 @@ class SeqAdd(SeqExprOp):
                     if id1 == id2:
                         continue
                     new_seq = s._add(t)
-                    # This returns None if s does not know how to add
-                    # with t. Returns the newly added sequence otherwise
                     if new_seq is not None:
                         new_args = [a for a in args if a not in (s, t)]
                         new_args.append(new_seq)
@@ -1120,7 +1026,6 @@ class SeqAdd(SeqExprOp):
             return SeqAdd(args, evaluate=False)
 
     def _eval_coeff(self, pt):
-        """adds up the coefficients of all the sequences at point pt"""
         return sum(a.coeff(pt) for a in self.args)
 
 
@@ -1162,10 +1067,8 @@ class SeqMul(SeqExprOp):
     def __new__(cls, *args, **kwargs):
         evaluate = kwargs.get('evaluate', global_parameters.evaluate)
 
-        # flatten inputs
         args = list(args)
 
-        # adapted from sympy.sets.sets.Union
         def _flatten(arg):
             if isinstance(arg, SeqBase):
                 if isinstance(arg, SeqMul):
@@ -1178,14 +1081,12 @@ class SeqMul(SeqExprOp):
                             " iterables of Sequences")
         args = _flatten(args)
 
-        # Multiplication of no sequences is EmptySequence
         if not args:
             return S.EmptySequence
 
         if Intersection(*(a.interval for a in args)) is S.EmptySet:
             return S.EmptySequence
 
-        # reduce using known rules
         if evaluate:
             return SeqMul.reduce(args)
 
@@ -1195,20 +1096,6 @@ class SeqMul(SeqExprOp):
 
     @staticmethod
     def reduce(args):
-        """Simplify a :class:`SeqMul` using known rules.
-
-        Explanation
-        ===========
-
-        Iterates through all pairs and ask the constituent
-        sequences if they can simplify themselves with any other constituent.
-
-        Notes
-        =====
-
-        adapted from ``Union.reduce``
-
-        """
         new_args = True
         while new_args:
             for id1, s in enumerate(args):
@@ -1217,8 +1104,6 @@ class SeqMul(SeqExprOp):
                     if id1 == id2:
                         continue
                     new_seq = s._mul(t)
-                    # This returns None if s does not know how to multiply
-                    # with t. Returns the newly multiplied sequence otherwise
                     if new_seq is not None:
                         new_args = [a for a in args if a not in (s, t)]
                         new_args.append(new_seq)
@@ -1233,7 +1118,6 @@ class SeqMul(SeqExprOp):
             return SeqMul(args, evaluate=False)
 
     def _eval_coeff(self, pt):
-        """multiplies the coefficients of all the sequences at point pt"""
         val = 1
         for a in self.args:
             val *= a.coeff(pt)

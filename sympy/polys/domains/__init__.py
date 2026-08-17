@@ -1,4 +1,3 @@
-"""Implementation of mathematical domains. """
 
 __all__ = [
     'Domain', 'FiniteField', 'IntegerRing', 'RationalField', 'RealField',
@@ -23,15 +22,8 @@ from .expressionrawdomain import EXRAW
 from .pythonrational import PythonRational
 
 
-# This is imported purely for backwards compatibility because some parts of
-# the codebase used to import this from here and it's possible that downstream
-# does as well:
 from sympy.external.gmpy import GROUND_TYPES  # noqa: F401
 
-#
-# The rest of these are obsolete and provided only for backwards
-# compatibility:
-#
 
 from .pythonfinitefield import PythonFiniteField
 from .gmpyfinitefield import GMPYFiniteField

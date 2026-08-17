@@ -10,23 +10,6 @@ class PolycyclicGroup(DefaultPrinting):
     is_solvable = True
 
     def __init__(self, pc_sequence, pc_series, relative_order, collector=None):
-        """
-
-        Parameters
-        ==========
-
-        pc_sequence : list
-            A sequence of elements whose classes generate the cyclic factor
-            groups of pc_series.
-        pc_series : list
-            A subnormal sequence of subgroups where each factor group is cyclic.
-        relative_order : list
-            The orders of factor groups of pc_series.
-        collector : Collector
-            By default, it is None. Collector class provides the
-            polycyclic presentation with various other functionalities.
-
-        """
         self.pcgs = pc_sequence
         self.pc_series = pc_series
         self.relative_order = relative_order
@@ -41,37 +24,8 @@ class PolycyclicGroup(DefaultPrinting):
 
 class Collector(DefaultPrinting):
 
-    """
-    References
-    ==========
-
-    .. [1] Holt, D., Eick, B., O'Brien, E.
-           "Handbook of Computational Group Theory"
-           Section 8.1.3
-    """
 
     def __init__(self, pcgs, pc_series, relative_order, free_group_=None, pc_presentation=None):
-        """
-
-        Most of the parameters for the Collector class are the same as for PolycyclicGroup.
-        Others are described below.
-
-        Parameters
-        ==========
-
-        free_group_ : tuple
-            free_group_ provides the mapping of polycyclic generating
-            sequence with the free group elements.
-        pc_presentation : dict
-            Provides the presentation of polycyclic groups with the
-            help of power and conjugate relators.
-
-        See Also
-        ========
-
-        PolycyclicGroup
-
-        """
         self.pcgs = pcgs
         self.pc_series = pc_series
         self.relative_order = relative_order
@@ -113,7 +67,6 @@ class Collector(DefaultPrinting):
         ((x2, 2),)
 
         """
-        # To handle the case word = <identity>
         if not word:
             return None
 
@@ -691,9 +644,6 @@ class Collector(DefaultPrinting):
         return z
 
     def constructive_membership_test(self, ipcgs, g):
-        """
-        Return the exponent vector for induced pcgs.
-        """
         e = [0]*len(ipcgs)
         h = g
         d = self.depth(h)

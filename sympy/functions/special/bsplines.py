@@ -8,12 +8,6 @@ from functools import lru_cache
 
 
 def _ivl(cond, x):
-    """return the interval corresponding to the condition
-
-    Conditions in spline's Piecewise give the range over
-    which an expression is valid like (lo <= x) & (x <= hi).
-    This function returns (lo, hi).
-    """
     if isinstance(cond, And) and len(cond.args) == 2:
         a, b = cond.args
         if a.lts == x:
@@ -23,7 +17,6 @@ def _ivl(cond, x):
 
 
 def _add_splines(c, b1, d, b2, x):
-    """Construct c*b1 + d*b2."""
 
     if S.Zero in (b1, c):
         rv = piecewise_fold(d * b2)
@@ -31,49 +24,35 @@ def _add_splines(c, b1, d, b2, x):
         rv = piecewise_fold(c * b1)
     else:
         new_args = []
-        # Just combining the Piecewise without any fancy optimization
         p1 = piecewise_fold(c * b1)
         p2 = piecewise_fold(d * b2)
 
-        # Search all Piecewise arguments except (0, True)
         p2args = list(p2.args[:-1])
 
-        # This merging algorithm assumes the conditions in
-        # p1 and p2 are sorted
         for arg in p1.args[:-1]:
             expr = arg.expr
             cond = arg.cond
 
             lower = _ivl(cond, x)[0]
 
-            # Check p2 for matching conditions that can be merged
             for i, arg2 in enumerate(p2args):
                 expr2 = arg2.expr
                 cond2 = arg2.cond
 
                 lower_2, upper_2 = _ivl(cond2, x)
                 if cond2 == cond:
-                    # Conditions match, join expressions
                     expr += expr2
-                    # Remove matching element
                     del p2args[i]
-                    # No need to check the rest
                     break
                 elif lower_2 < lower and upper_2 <= lower:
-                    # Check if arg2 condition smaller than arg1,
-                    # add to new_args by itself (no match expected
-                    # in p1)
                     new_args.append(arg2)
                     del p2args[i]
                     break
 
-            # Checked all, add expr and cond
             new_args.append((expr, cond))
 
-        # Add remaining items from p2args
         new_args.extend(p2args)
 
-        # Add final (0, True)
         new_args.append((0, True))
 
         rv = Piecewise(*new_args, evaluate=False)
@@ -163,7 +142,6 @@ def bspline_basis(d, knots, n, x):
     .. [1] https://en.wikipedia.org/wiki/B-spline
 
     """
-    # make sure x has no assumptions so conditions don't evaluate
     xvar = x
     x = Dummy()
 
@@ -197,7 +175,6 @@ def bspline_basis(d, knots, n, x):
     else:
         raise ValueError("degree must be non-negative: %r" % n)
 
-    # return result with user-given x
     return result.xreplace({x: xvar})
 
 
@@ -302,7 +279,6 @@ def interpolating_spline(d, x, X, Y):
     from sympy.solvers.solveset import linsolve
     from sympy.matrices.dense import Matrix
 
-    # Input sanitization
     d = sympify(d)
     if not (d.is_Integer and d.is_positive):
         raise ValueError("Spline degree must be a positive integer, not %s." % d)
@@ -314,7 +290,6 @@ def interpolating_spline(d, x, X, Y):
         raise ValueError("The x-coordinates must be strictly increasing.")
     X = [sympify(i) for i in X]
 
-    # Evaluating knots value
     if d.is_odd:
         j = (d + 1) // 2
         interior_knots = X[j:-j]
@@ -334,8 +309,6 @@ def interpolating_spline(d, x, X, Y):
     coeff = list(coeff)[0]
     intervals = {c for b in basis for (e, c) in b.args if c != True}
 
-    # Sorting the intervals
-    #  ival contains the end-points of each interval
     ival = [_ivl(c, x) for c in intervals]
     com = zip(ival, intervals)
     com = sorted(com, key=lambda x: x[0])

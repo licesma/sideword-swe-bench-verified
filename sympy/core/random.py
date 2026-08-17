@@ -37,15 +37,6 @@ shuffle = rng.shuffle
 uniform = rng.uniform
 
 def random_complex_number(a=2, b=-1, c=3, d=1, rational=False, tolerance=None):
-    """
-    Return a random complex number.
-
-    To reduce chance of hitting branch cuts or anything, we guarantee
-    b <= Im z <= d, a <= Re z <= c
-
-    When rational is True, a rational approximation to a random number
-    is obtained within specified tolerance, if any.
-    """
     from sympy.core.numbers import I
     from sympy.simplify.simplify import nsimplify
     A, B = uniform(a, c), uniform(b, d)
@@ -143,7 +134,7 @@ def _randrange(seed=None):
         rng.seed(seed)
         return randrange
     elif is_sequence(seed):
-        seed = list(seed)  # make a copy
+        seed = list(seed)
         seed.reverse()
 
         def give(a, b=None, seq=seed):
@@ -196,7 +187,7 @@ def _randint(seed=None):
         rng.seed(seed)
         return randint
     elif is_sequence(seed):
-        seed = list(seed)  # make a copy
+        seed = list(seed)
         seed.reverse()
 
         def give(a, b, seq=seed):

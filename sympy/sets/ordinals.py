@@ -3,11 +3,6 @@ import operator
 
 
 class OmegaPower(Basic):
-    """
-    Represents ordinal exponential and multiplication terms one of the
-    building blocks of the :class:`Ordinal` class.
-    In ``OmegaPower(a, b)``, ``a`` represents exponent and ``b`` represents multiplicity.
-    """
     def __new__(cls, a, b):
         if isinstance(b, int):
             b = Integer(b)
@@ -251,10 +246,6 @@ class Ordinal(Basic):
 
 
 class OrdinalZero(Ordinal):
-    """The ordinal zero.
-
-    OrdinalZero can be imported as ``ord0``.
-    """
     pass
 
 

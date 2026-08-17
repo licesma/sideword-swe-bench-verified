@@ -1,21 +1,3 @@
-"""
-Fortran code printer
-
-The FCodePrinter converts single SymPy expressions into single Fortran
-expressions, using the functions defined in the Fortran 77 standard where
-possible. Some useful pointers to Fortran can be found on wikipedia:
-
-https://en.wikipedia.org/wiki/Fortran
-
-Most of the code below is based on the "Professional Programmer\'s Guide to
-Fortran77" by Clive G. Page:
-
-http://www.star.le.ac.uk/~cgp/prof77.html
-
-Fortran is a case-insensitive language. This might cause trouble because
-SymPy is case sensitive. So, fcode adds underscores to variable names when
-it is necessary to make them different for Fortran.
-"""
 
 from typing import Dict as tDict, Any
 
@@ -40,8 +22,6 @@ from sympy.printing.codeprinter import CodePrinter
 from sympy.printing.precedence import precedence, PRECEDENCE
 from sympy.printing.printer import printer_context
 
-# These are defined in the other file so we can avoid importing sympy.codegen
-# from the top-level 'import sympy'. Export them here as well.
 from sympy.printing.codeprinter import fcode, print_fcode # noqa:F401
 
 known_functions = {
@@ -66,7 +46,6 @@ known_functions = {
 
 
 class FCodePrinter(CodePrinter):
-    """A printer to convert SymPy expressions to strings of Fortran code"""
     printmethod = "_fcode"
     language = "Fortran"
 
@@ -78,9 +57,9 @@ class FCodePrinter(CodePrinter):
 
     type_mappings = {
         intc: 'integer(c_int)',
-        float32: 'real*4',  # real(kind(0.e0))
-        float64: 'real*8',  # real(kind(0.d0))
-        float80: 'real*10', # real(kind(????))
+        float32: 'real*4',
+        float64: 'real*8',
+        float80: 'real*10',
         complex64: 'complex*8',
         complex128: 'complex*16',
         int8: 'integer*1',
@@ -122,7 +101,7 @@ class FCodePrinter(CodePrinter):
     def __init__(self, settings=None):
         if not settings:
             settings = {}
-        self.mangled_symbols = {}         # Dict showing mapping of all words
+        self.mangled_symbols = {}
         self.used_name = []
         self.type_aliases = dict(chain(self.type_aliases.items(),
                                        settings.pop('type_aliases', {}).items()))
@@ -132,12 +111,11 @@ class FCodePrinter(CodePrinter):
         self.known_functions = dict(known_functions)
         userfuncs = settings.get('user_functions', {})
         self.known_functions.update(userfuncs)
-        # leading columns depend on fixed or free format
         standards = {66, 77, 90, 95, 2003, 2008}
         if self._settings['standard'] not in standards:
             raise ValueError("Unknown Fortran standard: %s" % self._settings[
                              'standard'])
-        self.module_uses = defaultdict(set)  # e.g.: use iso_c_binding, only: c_int
+        self.module_uses = defaultdict(set)
 
     @property
     def _lead(self):
@@ -178,8 +156,6 @@ class FCodePrinter(CodePrinter):
         return "parameter ({} = {})".format(name, self._print(value))
 
     def _print_NumberSymbol(self, expr):
-        # A Number symbol that is not implemented here or with _printmethod
-        # is registered and evaluated
         self._number_symbols.add((expr, Float(expr.evalf(self._settings['precision']))))
         return str(expr)
 
@@ -194,7 +170,6 @@ class FCodePrinter(CodePrinter):
         open_lines = []
         close_lines = []
         for i in indices:
-            # fortran arrays start at 1 and end at dimension
             var, start, stop = map(self._print,
                     [i.label, i.lower + 1, i.upper + 1])
             open_lines.append("do %s = %s, %s" % (var, start, stop))
@@ -215,8 +190,6 @@ class FCodePrinter(CodePrinter):
 
     def _print_Piecewise(self, expr):
         if expr.args[-1].cond != True:
-            # We need the last conditional to be a True, otherwise the resulting
-            # function may not return a result.
             raise ValueError("All Piecewise expressions must contain an "
                              "(expr, True) statement to be used as a default "
                              "condition. Without one, the generated "
@@ -235,11 +208,6 @@ class FCodePrinter(CodePrinter):
             lines.append("end if")
             return "\n".join(lines)
         elif self._settings["standard"] >= 95:
-            # Only supported in F95 and newer:
-            # The piecewise was used in an expression, need to do inline
-            # operators. This has the downside that inline operators will
-            # not work for statements that span multiple lines (Matrix or
-            # Indexed expressions).
             pattern = "merge({T}, {F}, {COND})"
             code = self._print(expr.args[-1].expr)
             terms = list(expr.args[:-1])
@@ -250,7 +218,6 @@ class FCodePrinter(CodePrinter):
                 code = pattern.format(T=expr, F=code, COND=cond)
             return code
         else:
-            # `merge` is not supported prior to F95
             raise NotImplementedError("Using Piecewise as an expression using "
                                       "inline operators is not supported in "
                                       "standards earlier than Fortran95.")
@@ -260,8 +227,6 @@ class FCodePrinter(CodePrinter):
                 PRECEDENCE["Atom"], strict=True), expr.i + 1, expr.j + 1)
 
     def _print_Add(self, expr):
-        # purpose: print complex numbers nicely in Fortran.
-        # collect the purely real and purely imaginary parts:
         pure_real = []
         pure_imaginary = []
         mixed = []
@@ -299,7 +264,6 @@ class FCodePrinter(CodePrinter):
             return CodePrinter._print_Add(self, expr)
 
     def _print_Function(self, expr):
-        # All constant function args are evaluated as floats
         prec =  self._settings['precision']
         args = [N(a, prec) for a in expr.args]
         eval_expr = expr.func(*args)
@@ -309,10 +273,6 @@ class FCodePrinter(CodePrinter):
             return CodePrinter._print_Function(self, expr.func(*args))
 
     def _print_Mod(self, expr):
-        # NOTE : Fortran has the functions mod() and modulo(). modulo() behaves
-        # the same wrt to the sign of the arguments as Python and SymPy's
-        # modulus computations (% and Mod()) but is not available in Fortran 66
-        # or Fortran 77, thus we raise an error.
         if self._settings['standard'] in [66, 77]:
             msg = ("Python % operator and SymPy's Mod() function are not "
                    "supported by Fortran 66 or 77 standards.")
@@ -322,14 +282,12 @@ class FCodePrinter(CodePrinter):
             return "      modulo({}, {})".format(self._print(x), self._print(y))
 
     def _print_ImaginaryUnit(self, expr):
-        # purpose: print complex numbers nicely in Fortran.
         return "cmplx(0,1)"
 
     def _print_int(self, expr):
         return str(expr)
 
     def _print_Mul(self, expr):
-        # purpose: print complex numbers nicely in Fortran.
         if expr.is_number and expr.is_imaginary:
             return "cmplx(0,%s)" % (
                 self._print(-S.ImaginaryUnit*expr)
@@ -346,7 +304,6 @@ class FCodePrinter(CodePrinter):
             )
         elif expr.exp == 0.5:
             if expr.base.is_integer:
-                # Fortran intrinsic sqrt() does not accept integer argument
                 if expr.base.is_Number:
                     return 'sqrt(%s.0d0)' % self._print(expr.base)
                 else:
@@ -390,9 +347,9 @@ class FCodePrinter(CodePrinter):
 
     def _print_sum_(self, sm):
         params = self._print(sm.array)
-        if sm.dim != None: # Must use '!= None', cannot use 'is not None'
+        if sm.dim != None:
             params += ', ' + self._print(sm.dim)
-        if sm.mask != None: # Must use '!= None', cannot use 'is not None'
+        if sm.mask != None:
             params += ', mask=' + self._print(sm.mask)
         return '%s(%s)' % (sm.__class__.__name__.rstrip('_'), params)
 
@@ -475,7 +432,7 @@ class FCodePrinter(CodePrinter):
                 alloc=', allocatable' if allocatable in var.attrs else '',
                 s=self._print(var.symbol)
             )
-            if val != None: # Must be "!= None", cannot be "is not None"
+            if val != None:
                 result += ' = %s' % self._print(val)
         else:
             if value_const in var.attrs or val:
@@ -508,15 +465,6 @@ class FCodePrinter(CodePrinter):
         return result
 
     def _wrap_fortran(self, lines):
-        """Wrap long Fortran lines
-
-           Argument:
-             lines  --  a list of lines (without \\n character)
-
-           A comment line is split at white space. Code lines are split with a more
-           complex rule to give nice results.
-        """
-        # routine to find split point in a code line
         my_alnum = set("_+-." + string.digits + string.ascii_letters)
         my_white = set(" \t()")
 
@@ -534,7 +482,6 @@ class FCodePrinter(CodePrinter):
                 if pos == 0:
                     return endpos
             return pos
-        # split line by line and add the split lines to result
         result = []
         if self._settings['source_format'] == 'free':
             trailing = ' &'
@@ -542,7 +489,6 @@ class FCodePrinter(CodePrinter):
             trailing = ''
         for line in lines:
             if line.startswith(self._lead['comment']):
-                # comment line
                 if len(line) > 72:
                     pos = line.rfind(" ", 6, 72)
                     if pos == -1:
@@ -560,7 +506,6 @@ class FCodePrinter(CodePrinter):
                 else:
                     result.append(line)
             elif line.startswith(self._lead['code']):
-                # code line
                 pos = split_pos_code(line, 72)
                 hunk = line[:pos].rstrip()
                 line = line[pos:].lstrip()
@@ -579,7 +524,6 @@ class FCodePrinter(CodePrinter):
         return result
 
     def indent_code(self, code):
-        """Accepts a string of code or a list of code lines"""
         if isinstance(code, str):
             code_lines = self.indent_code(code.splitlines(True))
             return ''.join(code_lines)
@@ -629,7 +573,7 @@ class FCodePrinter(CodePrinter):
         return new_code
 
     def _print_GoTo(self, goto):
-        if goto.expr:  # computed goto
+        if goto.expr:
             return "go to ({labels}), {expr}".format(
                 labels=', '.join(map(lambda arg: self._print(arg), goto.labels)),
                 expr=self._print(goto.expr)
@@ -668,7 +612,7 @@ class FCodePrinter(CodePrinter):
                 return strm.name
 
     def _print_Print(self, ps):
-        if ps.format_string != None: # Must be '!= None', cannot be 'is not None'
+        if ps.format_string != None:
             fmt = self._print(ps.format_string)
         else:
             fmt = "*"
@@ -758,9 +702,9 @@ class FCodePrinter(CodePrinter):
 
     def _print_use(self, use):
         result = 'use %s' % self._print(use.namespace)
-        if use.rename != None: # Must be '!= None', cannot be 'is not None'
+        if use.rename != None:
             result += ', ' + ', '.join([self._print(rnm) for rnm in use.rename])
-        if use.only != None: # Must be '!= None', cannot be 'is not None'
+        if use.only != None:
             result += ', only: ' + ', '.join([self._print(nly) for nly in use.only])
         return result
 

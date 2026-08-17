@@ -197,29 +197,13 @@ from .utilities import AlgIntPowers, is_rat, get_num_denom
 
 
 def to_col(coeffs):
-    r"""Transform a list of integer coefficients into a column vector."""
     return DomainMatrix([[ZZ(c) for c in coeffs]], (1, len(coeffs)), ZZ).transpose()
 
 
 class Module:
-    """
-    Generic finitely-generated module.
-
-    This is an abstract base class, and should not be instantiated directly.
-    The two concrete subclasses are :py:class:`~.PowerBasis` and
-    :py:class:`~.Submodule`.
-
-    Every :py:class:`~.Submodule` is derived from another module, referenced
-    by its ``parent`` attribute. If ``S`` is a submodule, then we refer to
-    ``S.parent``, ``S.parent.parent``, and so on, as the "ancestors" of
-    ``S``. Thus, every :py:class:`~.Module` is either a
-    :py:class:`~.PowerBasis` or a :py:class:`~.Submodule`, some ancestor of
-    which is a :py:class:`~.PowerBasis`.
-    """
 
     @property
     def n(self):
-        """The number of generators of this module."""
         raise NotImplementedError
 
     def mult_tab(self):
@@ -268,26 +252,6 @@ class Module:
 
     @property
     def parent(self):
-        """
-        The parent module, if any, for this module.
-
-        Explanation
-        ===========
-
-        For a :py:class:`~.Submodule` this is its ``parent`` attribute; for a
-        :py:class:`~.PowerBasis` this is ``None``.
-
-        Returns
-        =======
-
-        :py:class:`~.Module`, ``None``
-
-        See Also
-        ========
-
-        Module
-
-        """
         return None
 
     def represent(self, elt):
@@ -380,17 +344,6 @@ class Module:
         raise NotImplementedError
 
     def ancestors(self, include_self=False):
-        """
-        Return the list of ancestor modules of this module, from the
-        foundational :py:class:`~.PowerBasis` downward, optionally including
-        ``self``.
-
-        See Also
-        ========
-
-        Module
-
-        """
         c = self.parent
         a = [] if c is None else c.ancestors(include_self=True)
         if include_self:
@@ -398,15 +351,6 @@ class Module:
         return a
 
     def power_basis_ancestor(self):
-        """
-        Return the :py:class:`~.PowerBasis` that is an ancestor of this module.
-
-        See Also
-        ========
-
-        Module
-
-        """
         if isinstance(self, PowerBasis):
             return self
         c = self.parent
@@ -415,20 +359,6 @@ class Module:
         return None
 
     def nearest_common_ancestor(self, other):
-        """
-        Locate the nearest common ancestor of this module and another.
-
-        Returns
-        =======
-
-        :py:class:`~.Module`, ``None``
-
-        See Also
-        ========
-
-        Module
-
-        """
         sA = self.ancestors(include_self=True)
         oA = other.ancestors(include_self=True)
         nca = None
@@ -441,28 +371,9 @@ class Module:
 
     @property
     def number_field(self):
-        r"""
-        Return the associated :py:class:`~.AlgebraicField`, if any.
-
-        Explanation
-        ===========
-
-        A :py:class:`~.PowerBasis` can be constructed on a :py:class:`~.Poly`
-        $f$ or on an :py:class:`~.AlgebraicField` $K$. In the latter case, the
-        :py:class:`~.PowerBasis` and all its descendant modules will return $K$
-        as their ``.number_field`` property, while in the former case they will
-        all return ``None``.
-
-        Returns
-        =======
-
-        :py:class:`~.AlgebraicField`, ``None``
-
-        """
         return self.power_basis_ancestor().number_field
 
     def is_compat_col(self, col):
-        """Say whether *col* is a suitable column vector for this module."""
         return isinstance(col, DomainMatrix) and col.shape == (self.n, 1) and col.domain.is_ZZ
 
     def __call__(self, spec, denom=1):
@@ -512,26 +423,15 @@ class Module:
         return make_mod_elt(self, spec, denom=denom)
 
     def starts_with_unity(self):
-        """Say whether the module's first generator equals unity."""
         raise NotImplementedError
 
     def basis_elements(self):
-        """
-        Get list of :py:class:`~.ModuleElement` being the generators of this
-        module.
-        """
         return [self(j) for j in range(self.n)]
 
     def zero(self):
-        """Return a :py:class:`~.ModuleElement` representing zero."""
         return self(0) * 0
 
     def one(self):
-        """
-        Return a :py:class:`~.ModuleElement` representing unity,
-        and belonging to the first ancestor of this module (including
-        itself) that starts with unity.
-        """
         return self.element_from_rational(1)
 
     def element_from_rational(self, a):
@@ -676,45 +576,19 @@ class Module:
         return Submodule(self, B, denom=denom)
 
     def whole_submodule(self):
-        """
-        Return a submodule equal to this entire module.
-
-        Explanation
-        ===========
-
-        This is useful when you have a :py:class:`~.PowerBasis` and want to
-        turn it into a :py:class:`~.Submodule` (in order to use methods
-        belonging to the latter).
-
-        """
         B = DomainMatrix.eye(self.n, ZZ)
         return self.submodule_from_matrix(B)
 
     def endomorphism_ring(self):
-        """Form the :py:class:`~.EndomorphismRing` for this module."""
         return EndomorphismRing(self)
 
 
 class PowerBasis(Module):
-    """The module generated by the powers of an algebraic integer."""
 
     def __init__(self, T):
-        """
-        Parameters
-        ==========
-
-        T : :py:class:`~.Poly`, :py:class:`~.AlgebraicField`
-            Either (1) the monic, irreducible, univariate polynomial over
-            :ref:`ZZ`, a root of which is the generator of the power basis,
-            or (2) an :py:class:`~.AlgebraicField` whose primitive element
-            is the generator of the power basis.
-
-        """
         K = None
         if isinstance(T, AlgebraicField):
             K, T = T, T.ext.minpoly_of_element()
-        # Sometimes incoming Polys are formally over QQ, although all their
-        # coeffs are integral. We want them to be formally over ZZ.
         T = T.set_domain(ZZ)
         self.K = K
         self.T = T
@@ -753,17 +627,6 @@ class PowerBasis(Module):
         self._mult_tab = M
 
     def represent(self, elt):
-        r"""
-        Represent a module element as an integer-linear combination over the
-        generators of this module.
-
-        See Also
-        ========
-
-        .Module.represent
-        .Submodule.represent
-
-        """
         if elt.module == self and elt.denom == 1:
             return elt.column()
         else:
@@ -776,21 +639,6 @@ class PowerBasis(Module):
         return self(0) * a
 
     def element_from_poly(self, f):
-        """
-        Produce an element of this module, representing *f* after reduction mod
-        our defining minimal polynomial.
-
-        Parameters
-        ==========
-
-        f : :py:class:`~.Poly` over :ref:`ZZ` in same var as our defining poly.
-
-        Returns
-        =======
-
-        :py:class:`~.PowerBasisElement`
-
-        """
         n, k = self.n, f.degree()
         if k >= n:
             f = f % self.T
@@ -804,59 +652,20 @@ class PowerBasis(Module):
         return self(col, denom=d)
 
     def _element_from_rep_and_mod(self, rep, mod):
-        """
-        Produce a PowerBasisElement representing a given algebraic number.
-
-        Parameters
-        ==========
-
-        rep : list of coeffs
-            Represents the number as polynomial in the primitive element of the
-            field.
-
-        mod : list of coeffs
-            Represents the minimal polynomial of the primitive element of the
-            field.
-
-        Returns
-        =======
-
-        :py:class:`~.PowerBasisElement`
-
-        """
         if mod != self.T.rep.rep:
             raise UnificationFailed('Element does not appear to be in the same field.')
         return self.element_from_poly(Poly(rep, self.T.gen))
 
     def element_from_ANP(self, a):
-        """Convert an ANP into a PowerBasisElement. """
         return self._element_from_rep_and_mod(a.rep, a.mod)
 
     def element_from_alg_num(self, a):
-        """Convert an AlgebraicNumber into a PowerBasisElement. """
         return self._element_from_rep_and_mod(a.rep.rep, a.minpoly.rep.rep)
 
 
 class Submodule(Module, IntegerPowerable):
-    """A submodule of another module."""
 
     def __init__(self, parent, matrix, denom=1, mult_tab=None):
-        """
-        Parameters
-        ==========
-
-        parent : :py:class:`~.Module`
-            The module from which this one is derived.
-        matrix : :py:class:`~.DomainMatrix` over :ref:`ZZ`
-            The matrix whose columns define this submodule's generators as
-            linear combinations over the parent's generators.
-        denom : int, optional (default=1)
-            Denominator for the coefficients given by the matrix.
-        mult_tab : dict, ``None``, optional
-            If already known, the multiplication table for this module may be
-            supplied.
-
-        """
         self._parent = parent
         self._matrix = matrix
         self._denom = denom
@@ -873,22 +682,6 @@ class Submodule(Module, IntegerPowerable):
         return r
 
     def reduced(self):
-        """
-        Produce a reduced version of this submodule.
-
-        Explanation
-        ===========
-
-        In the reduced version, it is guaranteed that 1 is the only positive
-        integer dividing both the submodule's denominator, and every entry in
-        the submodule's matrix.
-
-        Returns
-        =======
-
-        :py:class:`~.Submodule`
-
-        """
         if self.denom == 1:
             return self
         g = igcd(self.denom, *self.coeffs)
@@ -897,10 +690,6 @@ class Submodule(Module, IntegerPowerable):
         return type(self)(self.parent, (self.matrix / g).convert_to(ZZ), denom=self.denom // g, mult_tab=self._mult_tab)
 
     def discard_before(self, r):
-        """
-        Produce a new module by discarding all generators before a given
-        index *r*.
-        """
         W = self.matrix[:, r:]
         s = self.n - r
         M = None
@@ -1006,31 +795,13 @@ class Submodule(Module, IntegerPowerable):
             return self.parent.element_from_rational(a)
 
     def basis_element_pullbacks(self):
-        """
-        Return list of this submodule's basis elements as elements of the
-        submodule's parent module.
-        """
         return [e.to_parent() for e in self.basis_elements()]
 
     def represent(self, elt):
-        """
-        Represent a module element as an integer-linear combination over the
-        generators of this module.
-
-        See Also
-        ========
-
-        .Module.represent
-        .PowerBasis.represent
-
-        """
         if elt.module == self:
             return elt.column()
         elif elt.module == self.parent:
             try:
-                # The given element should be a ZZ-linear combination over our
-                # basis vectors; however, due to the presence of denominators,
-                # we need to solve over QQ.
                 A = self.QQ_matrix
                 b = elt.QQ_col
                 x = A._solve(b)[0].transpose()
@@ -1056,33 +827,6 @@ class Submodule(Module, IntegerPowerable):
         return NotImplemented
 
     def add(self, other, hnf=True, hnf_modulus=None):
-        """
-        Add this :py:class:`~.Submodule` to another.
-
-        Explanation
-        ===========
-
-        This represents the module generated by the union of the two modules'
-        sets of generators.
-
-        Parameters
-        ==========
-
-        other : :py:class:`~.Submodule`
-        hnf : boolean, optional (default=True)
-            If ``True``, reduce the matrix of the combined module to its
-            Hermite Normal Form.
-        hnf_modulus : :ref:`ZZ`, None, optional
-            If a positive integer is provided, use this as modulus in the
-            HNF reduction. See
-            :py:func:`~sympy.polys.matrices.normalforms.hermite_normal_form`.
-
-        Returns
-        =======
-
-        :py:class:`~.Submodule`
-
-        """
         d, e = self.denom, other.denom
         m = ilcm(d, e)
         a, b = m // d, m // e
@@ -1099,39 +843,6 @@ class Submodule(Module, IntegerPowerable):
     __radd__ = __add__
 
     def mul(self, other, hnf=True, hnf_modulus=None):
-        """
-        Multiply this :py:class:`~.Submodule` by a rational number, a
-        :py:class:`~.ModuleElement`, or another :py:class:`~.Submodule`.
-
-        Explanation
-        ===========
-
-        To multiply by a rational number or :py:class:`~.ModuleElement` means
-        to form the submodule whose generators are the products of this
-        quantity with all the generators of the present submodule.
-
-        To multiply by another :py:class:`~.Submodule` means to form the
-        submodule whose generators are all the products of one generator from
-        the one submodule, and one generator from the other.
-
-        Parameters
-        ==========
-
-        other : int, :ref:`ZZ`, :ref:`QQ`, :py:class:`~.ModuleElement`, :py:class:`~.Submodule`
-        hnf : boolean, optional (default=True)
-            If ``True``, reduce the matrix of the product module to its
-            Hermite Normal Form.
-        hnf_modulus : :ref:`ZZ`, None, optional
-            If a positive integer is provided, use this as modulus in the
-            HNF reduction. See
-            :py:func:`~sympy.polys.matrices.normalforms.hermite_normal_form`.
-
-        Returns
-        =======
-
-        :py:class:`~.Submodule`
-
-        """
         if is_rat(other):
             a, b = get_num_denom(other)
             if a == b == 1:
@@ -1141,13 +852,9 @@ class Submodule(Module, IntegerPowerable):
                              self.matrix * a, denom=self.denom * b,
                              mult_tab=None).reduced()
         elif isinstance(other, ModuleElement) and other.module == self.parent:
-            # The submodule is multiplied by an element of the parent module.
-            # We presume this means we want a new submodule of the parent module.
             gens = [other * e for e in self.basis_element_pullbacks()]
             return self.parent.submodule_from_gens(gens, hnf=hnf, hnf_modulus=hnf_modulus)
         elif self.is_compat_submodule(other):
-            # This case usually means you're multiplying ideals, and want another
-            # ideal, i.e. another submodule of the same parent module.
             alphas, betas = self.basis_element_pullbacks(), other.basis_element_pullbacks()
             gens = [a * b for a in alphas for b in betas]
             return self.parent.submodule_from_gens(gens, hnf=hnf, hnf_modulus=hnf_modulus)
@@ -1235,23 +942,6 @@ class Submodule(Module, IntegerPowerable):
 
 
 def is_sq_maxrank_HNF(dm):
-    r"""
-    Say whether a :py:class:`~.DomainMatrix` is in that special case of Hermite
-    Normal Form, in which the matrix is also square and of maximal rank.
-
-    Explanation
-    ===========
-
-    We commonly work with :py:class:`~.Submodule` instances whose matrix is in
-    this form, and it can be useful to be able to check that this condition is
-    satisfied.
-
-    For example this is the case with the :py:class:`~.Submodule` ``ZK``
-    returned by :py:func:`~sympy.polys.numberfields.basis.round_two`, which
-    represents the maximal order in a number field, and with ideals formed
-    therefrom, such as ``2 * ZK``.
-
-    """
     if dm.domain.is_ZZ and dm.is_square and dm.is_upper:
         n = dm.shape[0]
         for i in range(n):
@@ -1266,11 +956,6 @@ def is_sq_maxrank_HNF(dm):
 
 
 def make_mod_elt(module, col, denom=1):
-    r"""
-    Factory function which builds a :py:class:`~.ModuleElement`, but ensures
-    that it is a :py:class:`~.PowerBasisElement` if the module is a
-    :py:class:`~.PowerBasis`.
-    """
     if isinstance(module, PowerBasis):
         return PowerBasisElement(module, col, denom=denom)
     else:
@@ -1278,28 +963,8 @@ def make_mod_elt(module, col, denom=1):
 
 
 class ModuleElement(IntegerPowerable):
-    r"""
-    Represents an element of a :py:class:`~.Module`.
-
-    NOTE: Should not be constructed directly. Use the
-    :py:meth:`~.Module.__call__` method or the :py:func:`make_mod_elt()`
-    factory function instead.
-    """
 
     def __init__(self, module, col, denom=1):
-        """
-        Parameters
-        ==========
-
-        module : :py:class:`~.Module`
-            The module to which this element belongs.
-        col : :py:class:`~.DomainMatrix` over :ref:`ZZ`
-            Column vector giving the numerators of the coefficients of this
-            element.
-        denom : int, optional (default=1)
-            Denominator for the coefficients of this element.
-
-        """
         self.module = module
         self.col = col
         self.denom = denom
@@ -1312,10 +977,6 @@ class ModuleElement(IntegerPowerable):
         return r
 
     def reduced(self):
-        """
-        Produce a reduced version of this ModuleElement, i.e. one in which the
-        gcd of the denominator together with all numerator coefficients is 1.
-        """
         if self.denom == 1:
             return self
         g = igcd(self.denom, *self.coeffs)
@@ -1326,35 +987,23 @@ class ModuleElement(IntegerPowerable):
                             denom=self.denom // g)
 
     def reduced_mod_p(self, p):
-        """
-        Produce a version of this :py:class:`~.ModuleElement` in which all
-        numerator coefficients have been reduced mod *p*.
-        """
         return make_mod_elt(self.module,
                             self.col.convert_to(FF(p)).convert_to(ZZ),
                             denom=self.denom)
 
     @classmethod
     def from_int_list(cls, module, coeffs, denom=1):
-        """
-        Make a :py:class:`~.ModuleElement` from a list of ints (instead of a
-        column vector).
-        """
         col = to_col(coeffs)
         return cls(module, col, denom=denom)
 
     @property
     def n(self):
-        """The length of this element's column."""
         return self.module.n
 
     def __len__(self):
         return self.n
 
     def column(self, domain=None):
-        """
-        Get a copy of this element's column, optionally converting to a domain.
-        """
         return self.col.convert_to(domain)
 
     @property
@@ -1363,25 +1012,11 @@ class ModuleElement(IntegerPowerable):
 
     @property
     def QQ_col(self):
-        """
-        :py:class:`~.DomainMatrix` over :ref:`QQ`, equal to
-        ``self.col / self.denom``, and guaranteed to be dense.
-
-        See Also
-        ========
-
-        .Submodule.QQ_matrix
-
-        """
         if self._QQ_col is None:
             self._QQ_col = (self.col / self.denom).to_dense()
         return self._QQ_col
 
     def to_parent(self):
-        """
-        Transform into a :py:class:`~.ModuleElement` belonging to the parent of
-        this element's module.
-        """
         if not isinstance(self.module, Submodule):
             raise ValueError('Not an element of a Submodule.')
         return make_mod_elt(
@@ -1389,64 +1024,21 @@ class ModuleElement(IntegerPowerable):
             denom=self.module.denom * self.denom)
 
     def to_ancestor(self, anc):
-        """
-        Transform into a :py:class:`~.ModuleElement` belonging to a given
-        ancestor of this element's module.
-
-        Parameters
-        ==========
-
-        anc : :py:class:`~.Module`
-
-        """
         if anc == self.module:
             return self
         else:
             return self.to_parent().to_ancestor(anc)
 
     def over_power_basis(self):
-        """
-        Transform into a :py:class:`~.PowerBasisElement` over our
-        :py:class:`~.PowerBasis` ancestor.
-        """
         e = self
         while not isinstance(e.module, PowerBasis):
             e = e.to_parent()
         return e
 
     def is_compat(self, other):
-        """
-        Test whether other is another :py:class:`~.ModuleElement` with same
-        module.
-        """
         return isinstance(other, ModuleElement) and other.module == self.module
 
     def unify(self, other):
-        """
-        Try to make a compatible pair of :py:class:`~.ModuleElement`, one
-        equivalent to this one, and one equivalent to the other.
-
-        Explanation
-        ===========
-
-        We search for the nearest common ancestor module for the pair of
-        elements, and represent each one there.
-
-        Returns
-        =======
-
-        Pair ``(e1, e2)``
-            Each ``ei`` is a :py:class:`~.ModuleElement`, they belong to the
-            same :py:class:`~.Module`, ``e1`` is equivalent to ``self``, and
-            ``e2`` is equivalent to ``other``.
-
-        Raises
-        ======
-
-        UnificationFailed
-            If ``self`` and ``other`` have no common ancestor module.
-
-        """
         if self.module == other.module:
             return self, other
         nca = self.module.nearest_common_ancestor(other.module)
@@ -1460,39 +1052,6 @@ class ModuleElement(IntegerPowerable):
         return NotImplemented
 
     def equiv(self, other):
-        """
-        A :py:class:`~.ModuleElement` may test as equivalent to a rational
-        number or another :py:class:`~.ModuleElement`, if they represent the
-        same algebraic number.
-
-        Explanation
-        ===========
-
-        This method is intended to check equivalence only in those cases in
-        which it is easy to test; namely, when *other* is either a
-        :py:class:`~.ModuleElement` that can be unified with this one (i.e. one
-        which shares a common :py:class:`~.PowerBasis` ancestor), or else a
-        rational number (which is easy because every :py:class:`~.PowerBasis`
-        represents every rational number).
-
-        Parameters
-        ==========
-
-        other : int, :ref:`ZZ`, :ref:`QQ`, :py:class:`~.ModuleElement`
-
-        Returns
-        =======
-
-        bool
-
-        Raises
-        ======
-
-        UnificationFailed
-            If ``self`` and ``other`` do not share a common
-            :py:class:`~.PowerBasis` ancestor.
-
-        """
         if self == other:
             return True
         elif isinstance(other, ModuleElement):
@@ -1506,21 +1065,6 @@ class ModuleElement(IntegerPowerable):
         return False
 
     def __add__(self, other):
-        """
-        A :py:class:`~.ModuleElement` can be added to a rational number, or to
-        another :py:class:`~.ModuleElement`.
-
-        Explanation
-        ===========
-
-        When the other summand is a rational number, it will be converted into
-        a :py:class:`~.ModuleElement` (belonging to the first ancestor of this
-        module that starts with unity).
-
-        In all cases, the sum belongs to the nearest common ancestor (NCA) of
-        the modules of the two summands. If the NCA does not exist, we return
-        ``NotImplemented``.
-        """
         if self.is_compat(other):
             d, e = self.denom, other.denom
             m = ilcm(d, e)
@@ -1549,23 +1093,6 @@ class ModuleElement(IntegerPowerable):
         return -self + other
 
     def __mul__(self, other):
-        """
-        A :py:class:`~.ModuleElement` can be multiplied by a rational number,
-        or by another :py:class:`~.ModuleElement`.
-
-        Explanation
-        ===========
-
-        When the multiplier is a rational number, the product is computed by
-        operating directly on the coefficients of this
-        :py:class:`~.ModuleElement`.
-
-        When the multiplier is another :py:class:`~.ModuleElement`, the product
-        will belong to the nearest common ancestor (NCA) of the modules of the
-        two operands, and that NCA must have a multiplication table. If the NCA
-        does not exist, we return ``NotImplemented``. If the NCA does not have
-        a mult. table, ``ClosureFailure`` will be raised.
-        """
         if self.is_compat(other):
             M = self.module.mult_tab()
             A, B = self.col.flat(), other.col.flat()
@@ -1617,23 +1144,6 @@ class ModuleElement(IntegerPowerable):
         return a // self.over_power_basis()
 
     def __mod__(self, m):
-        r"""
-        Reduce this :py:class:`~.ModuleElement` mod a :py:class:`~.Submodule`.
-
-        Parameters
-        ==========
-
-        m : int, :ref:`ZZ`, :ref:`QQ`, :py:class:`~.Submodule`
-            If a :py:class:`~.Submodule`, reduce ``self`` relative to this.
-            If an integer or rational, reduce relative to the
-            :py:class:`~.Submodule` that is our own module times this constant.
-
-        See Also
-        ========
-
-        .Submodule.reduce_element
-
-        """
         if is_rat(m):
             m = m * self.module.whole_submodule()
         if isinstance(m, Submodule) and m.parent == self.module:
@@ -1642,49 +1152,31 @@ class ModuleElement(IntegerPowerable):
 
 
 class PowerBasisElement(ModuleElement):
-    r"""
-    Subclass for :py:class:`~.ModuleElement` instances whose module is a
-    :py:class:`~.PowerBasis`.
-    """
 
     @property
     def T(self):
-        """Access the defining polynomial of the :py:class:`~.PowerBasis`."""
         return self.module.T
 
     def numerator(self, x=None):
-        """Obtain the numerator as a polynomial over :ref:`ZZ`."""
         x = x or self.T.gen
         return Poly(reversed(self.coeffs), x, domain=ZZ)
 
     def poly(self, x=None):
-        """Obtain the number as a polynomial over :ref:`QQ`."""
         return self.numerator(x=x) // self.denom
 
     @property
     def is_rational(self):
-        """Say whether this element represents a rational number."""
         return self.col[1:, :].is_zero_matrix
 
     @property
     def generator(self):
-        """
-        Return a :py:class:`~.Symbol` to be used when expressing this element
-        as a polynomial.
-
-        If we have an associated :py:class:`~.AlgebraicField` whose primitive
-        element has an alias symbol, we use that. Otherwise we use the variable
-        of the minimal polynomial defining the power basis to which we belong.
-        """
         K = self.module.number_field
         return K.ext.alias if K and K.ext.is_aliased else self.T.gen
 
     def as_expr(self, x=None):
-        """Create a Basic expression from ``self``. """
         return self.poly(x or self.generator).as_expr()
 
     def norm(self, T=None):
-        """Compute the norm of this number."""
         T = T or self.T
         x = T.gen
         A = self.numerator(x=x)
@@ -1702,38 +1194,9 @@ class PowerBasisElement(ModuleElement):
         return self.inverse() ** abs(e)
 
     def to_ANP(self):
-        """Convert to an equivalent :py:class:`~.ANP`. """
         return ANP(list(reversed(self.QQ_col.flat())), QQ.map(self.T.rep.rep), QQ)
 
     def to_alg_num(self):
-        """
-        Try to convert to an equivalent :py:class:`~.AlgebraicNumber`.
-
-        Explanation
-        ===========
-
-        In general, the conversion from an :py:class:`~.AlgebraicNumber` to a
-        :py:class:`~.PowerBasisElement` throws away information, because an
-        :py:class:`~.AlgebraicNumber` specifies a complex embedding, while a
-        :py:class:`~.PowerBasisElement` does not. However, in some cases it is
-        possible to convert a :py:class:`~.PowerBasisElement` back into an
-        :py:class:`~.AlgebraicNumber`, namely when the associated
-        :py:class:`~.PowerBasis` has a reference to an
-        :py:class:`~.AlgebraicField`.
-
-        Returns
-        =======
-
-        :py:class:`~.AlgebraicNumber`
-
-        Raises
-        ======
-
-        StructureError
-            If the :py:class:`~.PowerBasis` to which this element belongs does
-            not have an associated :py:class:`~.AlgebraicField`.
-
-        """
         K = self.module.number_field
         if K:
             return K.to_alg_num(self.to_ANP())
@@ -1741,7 +1204,6 @@ class PowerBasisElement(ModuleElement):
 
 
 class ModuleHomomorphism:
-    r"""A homomorphism from one module to another."""
 
     def __init__(self, domain, codomain, mapping):
         r"""
@@ -1777,24 +1239,6 @@ class ModuleHomomorphism:
         self.mapping = mapping
 
     def matrix(self, modulus=None):
-        r"""
-        Compute the matrix of this homomorphism.
-
-        Parameters
-        ==========
-
-        modulus : int, optional
-            A positive prime number $p$ if the matrix should be reduced mod
-            $p$.
-
-        Returns
-        =======
-
-        :py:class:`~.DomainMatrix`
-            The matrix is over :ref:`ZZ`, or else over :ref:`GF(p)` if a
-            modulus was given.
-
-        """
         basis = self.domain.basis_elements()
         cols = [self.codomain.represent(self.mapping(elt)) for elt in basis]
         if not cols:
@@ -1805,114 +1249,32 @@ class ModuleHomomorphism:
         return M
 
     def kernel(self, modulus=None):
-        r"""
-        Compute a Submodule representing the kernel of this homomorphism.
-
-        Parameters
-        ==========
-
-        modulus : int, optional
-            A positive prime number $p$ if the kernel should be computed mod
-            $p$.
-
-        Returns
-        =======
-
-        :py:class:`~.Submodule`
-            This submodule's generators span the kernel of this
-            homomorphism over :ref:`ZZ`, or else over :ref:`GF(p)` if a
-            modulus was given.
-
-        """
         M = self.matrix(modulus=modulus)
         if modulus is None:
             M = M.convert_to(QQ)
-        # Note: Even when working over a finite field, what we want here is
-        # the pullback into the integers, so in this case the conversion to ZZ
-        # below is appropriate. When working over ZZ, the kernel should be a
-        # ZZ-submodule, so, while the conversion to QQ above was required in
-        # order for the nullspace calculation to work, conversion back to ZZ
-        # afterward should always work.
-        # TODO:
-        #  Watch <https://github.com/sympy/sympy/issues/21834>, which calls
-        #  for fraction-free algorithms. If this is implemented, we can skip
-        #  the conversion to `QQ` above.
         K = M.nullspace().convert_to(ZZ).transpose()
         return self.domain.submodule_from_matrix(K)
 
 
 class ModuleEndomorphism(ModuleHomomorphism):
-    r"""A homomorphism from one module to itself."""
 
     def __init__(self, domain, mapping):
-        r"""
-        Parameters
-        ==========
-
-        domain : :py:class:`~.Module`
-            The common domain and codomain of the mapping.
-
-        mapping : callable
-            An arbitrary callable is accepted, but should be chosen so as
-            to represent an actual module endomorphism. In particular, should
-            accept and return elements of *domain*.
-
-        """
         super().__init__(domain, domain, mapping)
 
 
 class InnerEndomorphism(ModuleEndomorphism):
-    r"""
-    An inner endomorphism on a module, i.e. the endomorphism corresponding to
-    multiplication by a fixed element.
-    """
 
     def __init__(self, domain, multiplier):
-        r"""
-        Parameters
-        ==========
-
-        domain : :py:class:`~.Module`
-            The domain and codomain of the endomorphism.
-
-        multiplier : :py:class:`~.ModuleElement`
-            The element $a$ defining the mapping as $x \mapsto a x$.
-
-        """
         super().__init__(domain, lambda x: multiplier * x)
         self.multiplier = multiplier
 
 
 class EndomorphismRing:
-    r"""The ring of endomorphisms on a module."""
 
     def __init__(self, domain):
-        """
-        Parameters
-        ==========
-
-        domain : :py:class:`~.Module`
-            The domain and codomain of the endomorphisms.
-
-        """
         self.domain = domain
 
     def inner_endomorphism(self, multiplier):
-        r"""
-        Form an inner endomorphism belonging to this endomorphism ring.
-
-        Parameters
-        ==========
-
-        multiplier : :py:class:`~.ModuleElement`
-            Element $a$ defining the inner endomorphism $x \mapsto a x$.
-
-        Returns
-        =======
-
-        :py:class:`~.InnerEndomorphism`
-
-        """
         return InnerEndomorphism(self.domain, multiplier)
 
     def represent(self, element):
@@ -2004,8 +1366,6 @@ class EndomorphismRing:
         """
         if isinstance(element, ModuleEndomorphism) and element.domain == self.domain:
             M = element.matrix()
-            # Transform the matrix into a single column, which should reproduce
-            # the original columns, one after another.
             m, n = M.shape
             if n == 0:
                 return M
@@ -2095,12 +1455,9 @@ def find_min_poly(alpha, domain, x=None, powers=None):
         try:
             X = powers_matrix._solve(ak_col)[0]
         except DMBadInputError:
-            # This means alpha^k still isn't in the domain-span of the lower powers.
             powers_matrix = powers_matrix.hstack(ak_col)
             ak *= alpha
         else:
-            # alpha^k is in the domain-span of the lower powers, so we have found a
-            # minimal-degree poly for alpha.
             coeffs = [1] + [-c for c in reversed(X.to_list_flat())]
             x = x or Dummy('x')
             if domain.is_FF:

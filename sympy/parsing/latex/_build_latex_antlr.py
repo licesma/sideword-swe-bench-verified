@@ -50,7 +50,6 @@ def build_parser(output_dir=dir_latex_antlr):
         "antlr4",
         grammar_file,
         "-o", output_dir,
-        # for now, not generating these as latex2sympy did not use them
         "-no-visitor",
         "-no-listener",
     ]
@@ -59,12 +58,9 @@ def build_parser(output_dir=dir_latex_antlr):
     subprocess.check_output(args, cwd=output_dir)
 
     debug("Applying headers, removing unnecessary files and renaming...")
-    # Handle case insensitive file systems. If the files are already
-    # generated, they will be written to latex* but LaTeX*.* won't match them.
     for path in (glob.glob(os.path.join(output_dir, "LaTeX*.*")) or
         glob.glob(os.path.join(output_dir, "latex*.*"))):
 
-        # Remove files ending in .interp or .tokens as they are not needed.
         if not path.endswith(".py"):
             os.unlink(path)
             continue

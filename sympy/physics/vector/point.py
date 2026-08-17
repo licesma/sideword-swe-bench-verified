@@ -52,7 +52,6 @@ class Point:
     """
 
     def __init__(self, name):
-        """Initialization of a Point object. """
         self.name = name
         self._pos_dict = {}
         self._vel_dict = {}
@@ -69,32 +68,6 @@ class Point:
             raise TypeError('A Point must be supplied')
 
     def _pdict_list(self, other, num):
-        """Returns a list of points that gives the shortest path with respect
-        to position, velocity, or acceleration from this point to the provided
-        point.
-
-        Parameters
-        ==========
-        other : Point
-            A point that may be related to this point by position, velocity, or
-            acceleration.
-        num : integer
-            0 for searching the position tree, 1 for searching the velocity
-            tree, and 2 for searching the acceleration tree.
-
-        Returns
-        =======
-        list of Points
-            A sequence of points from self to other.
-
-        Notes
-        =====
-
-        It is not clear if num = 1 or num = 2 actually works because the keys
-        to ``_vel_dict`` and ``_acc_dict`` are :class:`ReferenceFrame` objects
-        which do not have the ``_pdlist`` attribute.
-
-        """
         outlist = [[self]]
         oldlist = [[]]
         while outlist != oldlist:
@@ -542,7 +515,7 @@ class Point:
             visited = []
             queue = [self]
             candidate_neighbor = []
-            while queue:  # BFS to find nearest point
+            while queue:
                 node = queue.pop(0)
                 if node not in visited:
                     visited.append(node)
@@ -550,14 +523,12 @@ class Point:
                         if neighbor in visited:
                             continue
                         try:
-                            # Checks if pos vector is valid
                             neighbor_pos.express(frame)
                         except ValueError:
                             continue
                         if neighbor in queue:
                             is_cyclic = True
                         try:
-                            # Checks if point has its vel defined in req frame
                             neighbor_velocity = neighbor._vel_dict[frame]
                         except KeyError:
                             queue.append(neighbor)

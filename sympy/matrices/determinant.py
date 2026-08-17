@@ -15,65 +15,30 @@ from .utilities import (
 
 
 def _find_reasonable_pivot(col, iszerofunc=_iszero, simpfunc=_simplify):
-    """ Find the lowest index of an item in ``col`` that is
-    suitable for a pivot.  If ``col`` consists only of
-    Floats, the pivot with the largest norm is returned.
-    Otherwise, the first element where ``iszerofunc`` returns
-    False is used.  If ``iszerofunc`` does not return false,
-    items are simplified and retested until a suitable
-    pivot is found.
-
-    Returns a 4-tuple
-        (pivot_offset, pivot_val, assumed_nonzero, newly_determined)
-    where pivot_offset is the index of the pivot, pivot_val is
-    the (possibly simplified) value of the pivot, assumed_nonzero
-    is True if an assumption that the pivot was non-zero
-    was made without being proved, and newly_determined are
-    elements that were simplified during the process of pivot
-    finding."""
 
     newly_determined = []
     col = list(col)
-    # a column that contains a mix of floats and integers
-    # but at least one float is considered a numerical
-    # column, and so we do partial pivoting
     if all(isinstance(x, (Float, Integer)) for x in col) and any(
             isinstance(x, Float) for x in col):
         col_abs = [abs(x) for x in col]
         max_value = max(col_abs)
         if iszerofunc(max_value):
-            # just because iszerofunc returned True, doesn't
-            # mean the value is numerically zero.  Make sure
-            # to replace all entries with numerical zeros
             if max_value != 0:
                 newly_determined = [(i, 0) for i, x in enumerate(col) if x != 0]
             return (None, None, False, newly_determined)
         index = col_abs.index(max_value)
         return (index, col[index], False, newly_determined)
 
-    # PASS 1 (iszerofunc directly)
     possible_zeros = []
     for i, x in enumerate(col):
         is_zero = iszerofunc(x)
-        # is someone wrote a custom iszerofunc, it may return
-        # BooleanFalse or BooleanTrue instead of True or False,
-        # so use == for comparison instead of `is`
         if is_zero == False:
-            # we found something that is definitely not zero
             return (i, x, False, newly_determined)
         possible_zeros.append(is_zero)
 
-    # by this point, we've found no certain non-zeros
     if all(possible_zeros):
-        # if everything is definitely zero, we have
-        # no pivot
         return (None, None, False, newly_determined)
 
-    # PASS 2 (iszerofunc after simplify)
-    # we haven't found any for-sure non-zeros, so
-    # go through the elements iszerofunc couldn't
-    # make a determination about and opportunistically
-    # simplify to see if we find something
     for i, x in enumerate(col):
         if possible_zeros[i] is not None:
             continue
@@ -85,152 +50,60 @@ def _find_reasonable_pivot(col, iszerofunc=_iszero, simpfunc=_simplify):
             return (i, simped, False, newly_determined)
         possible_zeros[i] = is_zero
 
-    # after simplifying, some things that were recognized
-    # as zeros might be zeros
     if all(possible_zeros):
-        # if everything is definitely zero, we have
-        # no pivot
         return (None, None, False, newly_determined)
 
-    # PASS 3 (.equals(0))
-    # some expressions fail to simplify to zero, but
-    # ``.equals(0)`` evaluates to True.  As a last-ditch
-    # attempt, apply ``.equals`` to these expressions
     for i, x in enumerate(col):
         if possible_zeros[i] is not None:
             continue
         if x.equals(S.Zero):
-            # ``.iszero`` may return False with
-            # an implicit assumption (e.g., ``x.equals(0)``
-            # when ``x`` is a symbol), so only treat it
-            # as proved when ``.equals(0)`` returns True
             possible_zeros[i] = True
             newly_determined.append((i, S.Zero))
 
     if all(possible_zeros):
         return (None, None, False, newly_determined)
 
-    # at this point there is nothing that could definitely
-    # be a pivot.  To maintain compatibility with existing
-    # behavior, we'll assume that an illdetermined thing is
-    # non-zero.  We should probably raise a warning in this case
     i = possible_zeros.index(None)
     return (i, col[i], True, newly_determined)
 
 
 def _find_reasonable_pivot_naive(col, iszerofunc=_iszero, simpfunc=None):
-    """
-    Helper that computes the pivot value and location from a
-    sequence of contiguous matrix column elements. As a side effect
-    of the pivot search, this function may simplify some of the elements
-    of the input column. A list of these simplified entries and their
-    indices are also returned.
-    This function mimics the behavior of _find_reasonable_pivot(),
-    but does less work trying to determine if an indeterminate candidate
-    pivot simplifies to zero. This more naive approach can be much faster,
-    with the trade-off that it may erroneously return a pivot that is zero.
 
-    ``col`` is a sequence of contiguous column entries to be searched for
-    a suitable pivot.
-    ``iszerofunc`` is a callable that returns a Boolean that indicates
-    if its input is zero, or None if no such determination can be made.
-    ``simpfunc`` is a callable that simplifies its input. It must return
-    its input if it does not simplify its input. Passing in
-    ``simpfunc=None`` indicates that the pivot search should not attempt
-    to simplify any candidate pivots.
-
-    Returns a 4-tuple:
-    (pivot_offset, pivot_val, assumed_nonzero, newly_determined)
-    ``pivot_offset`` is the sequence index of the pivot.
-    ``pivot_val`` is the value of the pivot.
-    pivot_val and col[pivot_index] are equivalent, but will be different
-    when col[pivot_index] was simplified during the pivot search.
-    ``assumed_nonzero`` is a boolean indicating if the pivot cannot be
-    guaranteed to be zero. If assumed_nonzero is true, then the pivot
-    may or may not be non-zero. If assumed_nonzero is false, then
-    the pivot is non-zero.
-    ``newly_determined`` is a list of index-value pairs of pivot candidates
-    that were simplified during the pivot search.
-    """
-
-    # indeterminates holds the index-value pairs of each pivot candidate
-    # that is neither zero or non-zero, as determined by iszerofunc().
-    # If iszerofunc() indicates that a candidate pivot is guaranteed
-    # non-zero, or that every candidate pivot is zero then the contents
-    # of indeterminates are unused.
-    # Otherwise, the only viable candidate pivots are symbolic.
-    # In this case, indeterminates will have at least one entry,
-    # and all but the first entry are ignored when simpfunc is None.
     indeterminates = []
     for i, col_val in enumerate(col):
         col_val_is_zero = iszerofunc(col_val)
         if col_val_is_zero == False:
-            # This pivot candidate is non-zero.
             return i, col_val, False, []
         elif col_val_is_zero is None:
-            # The candidate pivot's comparison with zero
-            # is indeterminate.
             indeterminates.append((i, col_val))
 
     if len(indeterminates) == 0:
-        # All candidate pivots are guaranteed to be zero, i.e. there is
-        # no pivot.
         return None, None, False, []
 
     if simpfunc is None:
-        # Caller did not pass in a simplification function that might
-        # determine if an indeterminate pivot candidate is guaranteed
-        # to be nonzero, so assume the first indeterminate candidate
-        # is non-zero.
         return indeterminates[0][0], indeterminates[0][1], True, []
 
-    # newly_determined holds index-value pairs of candidate pivots
-    # that were simplified during the search for a non-zero pivot.
     newly_determined = []
     for i, col_val in indeterminates:
         tmp_col_val = simpfunc(col_val)
         if id(col_val) != id(tmp_col_val):
-            # simpfunc() simplified this candidate pivot.
             newly_determined.append((i, tmp_col_val))
             if iszerofunc(tmp_col_val) == False:
-                # Candidate pivot simplified to a guaranteed non-zero value.
                 return i, tmp_col_val, False, newly_determined
 
     return indeterminates[0][0], indeterminates[0][1], True, newly_determined
 
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _berkowitz_toeplitz_matrix(M):
-    """Return (A,T) where T the Toeplitz matrix used in the Berkowitz algorithm
-    corresponding to ``M`` and A is the first principal submatrix.
-    """
 
-    # the 0 x 0 case is trivial
     if M.rows == 0 and M.cols == 0:
         return M._new(1,1, [M.one])
 
-    #
-    # Partition M = [ a_11  R ]
-    #                  [ C     A ]
-    #
 
     a, R = M[0,0],   M[0, 1:]
     C, A = M[1:, 0], M[1:,1:]
 
-    #
-    # The Toeplitz matrix looks like
-    #
-    #  [ 1                                     ]
-    #  [ -a         1                          ]
-    #  [ -RC       -a        1                 ]
-    #  [ -RAC     -RC       -a       1         ]
-    #  [ -RA**2C -RAC      -RC      -a       1 ]
-    #  etc.
 
-    # Compute the diagonal entries.
-    # Because multiplying matrix times vector is so much
-    # more efficient than matrix times matrix, recursively
-    # compute -R * A**n * C.
     diags = [C]
     for i in range(M.rows - 2):
         diags.append(A.multiply(diags[i], dotprodsimp=None))
@@ -246,43 +119,8 @@ def _berkowitz_toeplitz_matrix(M):
     return (A, toeplitz)
 
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _berkowitz_vector(M):
-    """ Run the Berkowitz algorithm and return a vector whose entries
-        are the coefficients of the characteristic polynomial of ``M``.
 
-        Given N x N matrix, efficiently compute
-        coefficients of characteristic polynomials of ``M``
-        without division in the ground domain.
-
-        This method is particularly useful for computing determinant,
-        principal minors and characteristic polynomial when ``M``
-        has complicated coefficients e.g. polynomials. Semi-direct
-        usage of this algorithm is also important in computing
-        efficiently sub-resultant PRS.
-
-        Assuming that M is a square matrix of dimension N x N and
-        I is N x N identity matrix, then the Berkowitz vector is
-        an N x 1 vector whose entries are coefficients of the
-        polynomial
-
-                        charpoly(M) = det(t*I - M)
-
-        As a consequence, all polynomials generated by Berkowitz
-        algorithm are monic.
-
-        For more information on the implemented algorithm refer to:
-
-        [1] S.J. Berkowitz, On computing the determinant in small
-            parallel time using a small number of processors, ACM,
-            Information Processing Letters 18, 1984, pp. 147-150
-
-        [2] M. Keber, Division-Free computation of sub-resultants
-            using Bezout matrices, Tech. Report MPI-I-2006-1-006,
-            Saarbrucken, 2006
-    """
-
-    # handle the trivial cases
     if M.rows == 0 and M.cols == 0:
         return M._new(1, 1, [M.one])
     elif M.rows == 1 and M.cols == 1:
@@ -326,7 +164,6 @@ def _adjugate(M, method="berkowitz"):
     return M.cofactor_matrix(method=method).transpose()
 
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _charpoly(M, x='lambda', simplify=_simplify):
     """Computes characteristic polynomial det(x*I - M) where I is
     the identity matrix.
@@ -541,7 +378,6 @@ def _det_DOM(M):
     K = DOM.domain
     return K.to_sympy(DOM.det())
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _det(M, method="bareiss", iszerofunc=None):
     """Computes the determinant of a matrix if ``M`` is a concrete matrix object
     otherwise return an expressions ``Determinant(M)`` if ``M`` is a
@@ -619,7 +455,6 @@ def _det(M, method="bareiss", iszerofunc=None):
     -2
     """
 
-    # sanitize `method`
     method = method.lower()
 
     if method == "bareis":
@@ -641,7 +476,7 @@ def _det(M, method="bareiss", iszerofunc=None):
 
     n = M.rows
 
-    if n == M.cols: # square check is done in individual method functions
+    if n == M.cols:
         if n == 0:
             return M.one
         elif n == 1:
@@ -660,7 +495,7 @@ def _det(M, method="bareiss", iszerofunc=None):
 
     dets = []
     for b in M.strongly_connected_components():
-        if method == "domain-ge": # uses DomainMatrix to evalute determinant
+        if method == "domain-ge":
             det = _det_DOM(M[b, b])
         elif method == "bareiss":
             det = M[b, b]._eval_det_bareiss(iszerofunc=iszerofunc)
@@ -672,47 +507,20 @@ def _det(M, method="bareiss", iszerofunc=None):
     return Mul(*dets)
 
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _det_bareiss(M, iszerofunc=_is_zero_after_expand_mul):
-    """Compute matrix determinant using Bareiss' fraction-free
-    algorithm which is an extension of the well known Gaussian
-    elimination method. This approach is best suited for dense
-    symbolic matrices and will result in a determinant with
-    minimal number of fractions. It means that less term
-    rewriting is needed on resulting formulae.
 
-    Parameters
-    ==========
-
-    iszerofunc : function, optional
-        The function to use to determine zeros when doing an LU decomposition.
-        Defaults to ``lambda x: x.is_zero``.
-
-    TODO: Implement algorithm for sparse matrices (SFF),
-    http://www.eecis.udel.edu/~saunders/papers/sffge/it5.ps.
-    """
-
-    # Recursively implemented Bareiss' algorithm as per Deanna Richelle Leggett's
-    # thesis http://www.math.usm.edu/perry/Research/Thesis_DRL.pdf
     def bareiss(mat, cumm=1):
         if mat.rows == 0:
             return mat.one
         elif mat.rows == 1:
             return mat[0, 0]
 
-        # find a pivot and extract the remaining matrix
-        # With the default iszerofunc, _find_reasonable_pivot slows down
-        # the computation by the factor of 2.5 in one test.
-        # Relevant issues: #10279 and #13877.
         pivot_pos, pivot_val, _, _ = _find_reasonable_pivot(mat[:, 0], iszerofunc=iszerofunc)
         if pivot_pos is None:
             return mat.zero
 
-        # if we have a valid pivot, we'll do a "row swap", so keep the
-        # sign of the det
         sign = (-1) ** (pivot_pos % 2)
 
-        # we want every row but the pivot row and every column
         rows = list(i for i in range(mat.rows) if i != pivot_pos)
         cols = list(range(mat.cols))
         tmp_mat = mat.extract(rows, cols)
@@ -732,90 +540,41 @@ def _det_bareiss(M, iszerofunc=_is_zero_after_expand_mul):
 
     if M.rows == 0:
         return M.one
-        # sympy/matrices/tests/test_matrices.py contains a test that
-        # suggests that the determinant of a 0 x 0 matrix is one, by
-        # convention.
 
     return bareiss(M)
 
 
 def _det_berkowitz(M):
-    """ Use the Berkowitz algorithm to compute the determinant."""
 
     if not M.is_square:
         raise NonSquareMatrixError()
 
     if M.rows == 0:
         return M.one
-        # sympy/matrices/tests/test_matrices.py contains a test that
-        # suggests that the determinant of a 0 x 0 matrix is one, by
-        # convention.
 
     berk_vector = _berkowitz_vector(M)
     return (-1)**(len(berk_vector) - 1) * berk_vector[-1]
 
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _det_LU(M, iszerofunc=_iszero, simpfunc=None):
-    """ Computes the determinant of a matrix from its LU decomposition.
-    This function uses the LU decomposition computed by
-    LUDecomposition_Simple().
-
-    The keyword arguments iszerofunc and simpfunc are passed to
-    LUDecomposition_Simple().
-    iszerofunc is a callable that returns a boolean indicating if its
-    input is zero, or None if it cannot make the determination.
-    simpfunc is a callable that simplifies its input.
-    The default is simpfunc=None, which indicate that the pivot search
-    algorithm should not attempt to simplify any candidate pivots.
-    If simpfunc fails to simplify its input, then it must return its input
-    instead of a copy.
-
-    Parameters
-    ==========
-
-    iszerofunc : function, optional
-        The function to use to determine zeros when doing an LU decomposition.
-        Defaults to ``lambda x: x.is_zero``.
-
-    simpfunc : function, optional
-        The simplification function to use when looking for zeros for pivots.
-    """
 
     if not M.is_square:
         raise NonSquareMatrixError()
 
     if M.rows == 0:
         return M.one
-        # sympy/matrices/tests/test_matrices.py contains a test that
-        # suggests that the determinant of a 0 x 0 matrix is one, by
-        # convention.
 
     lu, row_swaps = M.LUdecomposition_Simple(iszerofunc=iszerofunc,
             simpfunc=simpfunc)
-    # P*A = L*U => det(A) = det(L)*det(U)/det(P) = det(P)*det(U).
-    # Lower triangular factor L encoded in lu has unit diagonal => det(L) = 1.
-    # P is a permutation matrix => det(P) in {-1, 1} => 1/det(P) = det(P).
-    # LUdecomposition_Simple() returns a list of row exchange index pairs, rather
-    # than a permutation matrix, but det(P) = (-1)**len(row_swaps).
 
-    # Avoid forming the potentially time consuming  product of U's diagonal entries
-    # if the product is zero.
-    # Bottom right entry of U is 0 => det(A) = 0.
-    # It may be impossible to determine if this entry of U is zero when it is symbolic.
     if iszerofunc(lu[lu.rows-1, lu.rows-1]):
         return M.zero
 
-    # Compute det(P)
     det = -M.one if len(row_swaps)%2 else M.one
 
-    # Compute det(U) by calculating the product of U's diagonal entries.
-    # The upper triangular portion of lu is the upper triangular portion of the
-    # U factor in the LU decomposition.
     for k in range(lu.rows):
         det *= lu[k, k]
 
-    # return det(P)*det(U)
     return det
 
 

@@ -1,6 +1,3 @@
-"""
-The Zen of SymPy.
-"""
 
 s = """The Zen of SymPy
 

@@ -1,4 +1,3 @@
-"""High-level polynomials manipulation functions. """
 
 
 from sympy.core import S, Basic, Add, Mul, symbols, Dummy

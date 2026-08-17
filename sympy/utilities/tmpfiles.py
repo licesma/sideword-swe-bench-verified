@@ -1,8 +1,3 @@
-"""
-.. deprecated:: 1.6
-
-   sympy.utilities.tmpfiles has been renamed to sympy.testing.tmpfiles.
-"""
 from sympy.utilities.exceptions import sympy_deprecation_warning
 
 sympy_deprecation_warning("The sympy.utilities.tmpfiles submodule is deprecated. Use sympy.testing.tmpfiles instead.",

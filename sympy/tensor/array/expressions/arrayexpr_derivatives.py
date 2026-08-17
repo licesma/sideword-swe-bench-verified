@@ -86,8 +86,6 @@ def _(expr: Identity, x: _ArrayExpr):
 
 @array_derive.register(Transpose)
 def _(expr: Transpose, x: Expr):
-    # D(A.T, A) ==> (m,n,i,j) ==> D(A_ji, A_mn) = d_mj d_ni
-    # D(B.T, A) ==> (m,n,i,j) ==> D(B_ji, A_mn)
     fd = array_derive(expr.arg, x)
     return _permute_dims(fd, [0, 1, 3, 2])
 

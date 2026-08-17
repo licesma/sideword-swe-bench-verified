@@ -1,20 +1,3 @@
-"""
-Finite Discrete Random Variables - Prebuilt variable types
-
-Contains
-========
-FiniteRV
-DiscreteUniform
-Die
-Bernoulli
-Coin
-Binomial
-BetaBinomial
-Hypergeometric
-Rademacher
-IdealSoliton
-RobustSoliton
-"""
 
 
 from sympy.core.cache import cacheit
@@ -121,7 +104,6 @@ def FiniteRV(name, density, **kwargs):
     RandomSymbol
 
     """
-    # have a default of False while `rv` should have a default of True
     kwargs['check'] = kwargs.pop('check', False)
     return rv(name, FiniteDistributionHandmade, density, **kwargs)
 
@@ -129,8 +111,6 @@ class DiscreteUniformDistribution(SingleFiniteDistribution):
 
     @staticmethod
     def check(*args):
-        # not using _value_check since there is a
-        # suggestion for the user
         if len(set(args)) != len(args):
             weights = multiset(args)
             n = Integer(len(args))
@@ -480,8 +460,6 @@ def Binomial(name, n, p, succ=1, fail=0):
 
     return rv(name, BinomialDistribution, n, p, succ, fail)
 
-#-------------------------------------------------------------------------------
-# Beta-binomial distribution ----------------------------------------------------------
 
 class BetaBinomialDistribution(SingleFiniteDistribution):
     _argnames = ('n', 'alpha', 'beta')

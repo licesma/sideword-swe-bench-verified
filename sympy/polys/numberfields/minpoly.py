@@ -1,4 +1,3 @@
-"""Minimal polynomials for algebraic numbers."""
 
 from functools import reduce
 
@@ -38,10 +37,6 @@ from sympy.utilities import (
 
 
 def _choose_factor(factors, x, v, dom=QQ, prec=200, bound=5):
-    """
-    Return a factor having root ``v``
-    It is assumed that one of the factors has root ``v``.
-    """
 
     if isinstance(factors[0], tuple):
         factors = [f[0] for f in factors]
@@ -52,32 +47,23 @@ def _choose_factor(factors, x, v, dom=QQ, prec=200, bound=5):
     points = {}
     symbols = dom.symbols if hasattr(dom, 'symbols') else []
     while prec1 <= prec:
-        # when dealing with non-Rational numbers we usually evaluate
-        # with `subs` argument but we only need a ballpark evaluation
         fe = [f.as_expr().xreplace({x:v}) for f in factors]
         if v.is_number:
             fe = [f.n(prec) for f in fe]
 
-        # assign integers [0, n) to symbols (if any)
         for n in subsets(range(bound), k=len(symbols), repetition=True):
             for s, i in zip(symbols, n):
                 points[s] = i
 
-            # evaluate the expression at these points
             candidates = [(abs(f.subs(points).n(prec1)), i)
                 for i,f in enumerate(fe)]
 
-            # if we get invalid numbers (e.g. from division by zero)
-            # we try again
             if any(i in _illegal for i, _ in candidates):
                 continue
 
-            # find the smallest two -- if they differ significantly
-            # then we assume we have found the factor that becomes
-            # 0 when v is substituted into it
             can = sorted(candidates)
             (a, ix), (b, _) = can[:2]
-            if b > a * 10**6:  # XXX what to use?
+            if b > a * 10**6:
                 return factors[ix]
 
         prec1 *= 2
@@ -121,7 +107,6 @@ def _separate_sq(p):
     """
     def is_sqrt(expr):
         return expr.is_Pow and expr.exp is S.Half
-    # p = c1*sqrt(q1) + ... + cn*sqrt(qn) -> a = [(c1, q1), .., (cn, qn)]
     a = []
     for y in p.args:
         if not y.is_Mul:
@@ -138,7 +123,6 @@ def _separate_sq(p):
             a.append((Mul(*F), Mul(*T)**2))
     a.sort(key=lambda z: z[1])
     if a[-1][1] is S.One:
-        # there are no surds
         return p
     surds = [z for y, z in a]
     for i in range(len(surds)):
@@ -186,7 +170,6 @@ def _minimal_polynomial_sq(p, n, x):
     if not n.is_Integer or not n > 0 or not _is_sum_surds(p):
         return None
     pn = p**Rational(1, n)
-    # eliminate the square roots
     p -= x
     while 1:
         p1 = _separate_sq(p)
@@ -196,17 +179,12 @@ def _minimal_polynomial_sq(p, n, x):
         else:
             p = p1
 
-    # _separate_sq eliminates field extensions in a minimal way, so that
-    # if n = 1 then `p = constant*(minimal_polynomial(p))`
-    # if n > 1 it contains the minimal polynomial as a factor.
     if n == 1:
         p1 = Poly(p)
         if p.coeff(x**p1.degree(x)) < 0:
             p = -p
         p = p.primitive()[1]
         return p
-    # by construction `p` has root `pn`
-    # the minimal polynomial is the factor vanishing in x = pn
     factors = factor_list(p)[1]
 
     result = _choose_factor(factors, x, pn)
@@ -257,7 +235,6 @@ def _minpoly_op_algebraic_element(op, ex1, ex2, x, dom, mp1=None, mp2=None):
         mp2 = mp2.subs({x: y})
 
     if op is Add:
-        # mp1a = mp1.subs({x: x - y})
         if dom == QQ:
             R, X = ring('X', QQ)
             p1 = R(dict_from_expr(mp1)[0])
@@ -281,8 +258,6 @@ def _minpoly_op_algebraic_element(op, ex1, ex2, x, dom, mp1=None, mp2=None):
     deg1 = degree(mp1, x)
     deg2 = degree(mp2, y)
     if op is Mul and deg1 == 1 or deg2 == 1:
-        # if deg1 = 1, then mp1 = x - a; mp1a = x - y - a;
-        # r = mp2(x - a), so that `r` is irreducible
         return r
 
     r = Poly(r, x, domain=dom)
@@ -292,9 +267,6 @@ def _minpoly_op_algebraic_element(op, ex1, ex2, x, dom, mp1=None, mp2=None):
 
 
 def _invertx(p, x):
-    """
-    Returns ``expand_mul(x**degree(p, x)*p.subs(x, 1/x))``
-    """
     p1 = poly_from_expr(p, x)[0]
 
     n = degree(p1)
@@ -303,9 +275,6 @@ def _invertx(p, x):
 
 
 def _muly(p, x, y):
-    """
-    Returns ``_mexpand(y**deg*p.subs({x:x / y}))``
-    """
     p1 = poly_from_expr(p, x)[0]
 
     n = degree(p1)
@@ -367,9 +336,6 @@ def _minpoly_pow(ex, pw, x, dom, mp=None):
 
 
 def _minpoly_add(x, dom, *a):
-    """
-    returns ``minpoly(Add(*a), dom, x)``
-    """
     mp = _minpoly_op_algebraic_element(Add, a[0], a[1], x, dom)
     p = a[0] + a[1]
     for px in a[2:]:
@@ -379,9 +345,6 @@ def _minpoly_add(x, dom, *a):
 
 
 def _minpoly_mul(x, dom, *a):
-    """
-    returns ``minpoly(Mul(*a), dom, x)``
-    """
     mp = _minpoly_op_algebraic_element(Mul, a[0], a[1], x, dom)
     p = a[0] * a[1]
     for px in a[2:]:
@@ -391,19 +354,12 @@ def _minpoly_mul(x, dom, *a):
 
 
 def _minpoly_sin(ex, x):
-    """
-    Returns the minimal polynomial of ``sin(ex)``
-    see http://mathworld.wolfram.com/TrigonometryAngles.html
-    """
     c, a = ex.args[0].as_coeff_Mul()
     if a is pi:
         if c.is_rational:
             n = c.q
             q = sympify(n)
             if q.is_prime:
-                # for a = pi*p/q with q odd prime, using chebyshevt
-                # write sin(q*a) = mp(sin(a))*sin(a);
-                # the roots of mp(x) are sin(pi*p/q) for p = 1,..., q - 1
                 a = dup_chebyshevt(n, ZZ)
                 return Add(*[x**(n - i - 1)*a[i] for i in range(n)])
             if c.p == 1:
@@ -411,9 +367,6 @@ def _minpoly_sin(ex, x):
                     return 64*x**6 - 96*x**4 + 36*x**2 - 3
 
             if n % 2 == 1:
-                # for a = pi*p/q with q odd, use
-                # sin(q*a) = 0 to see that the minimal polynomial must be
-                # a factor of dup_chebyshevt(n, ZZ)
                 a = dup_chebyshevt(n, ZZ)
                 a = [x**(n - i)*a[i] for i in range(n + 1)]
                 r = Add(*a)
@@ -429,10 +382,6 @@ def _minpoly_sin(ex, x):
 
 
 def _minpoly_cos(ex, x):
-    """
-    Returns the minimal polynomial of ``cos(ex)``
-    see http://mathworld.wolfram.com/TrigonometryAngles.html
-    """
     c, a = ex.args[0].as_coeff_Mul()
     if a is pi:
         if c.is_rational:
@@ -447,7 +396,6 @@ def _minpoly_cos(ex, x):
                     s = _minpoly_sin(ex, x)
                     return _mexpand(s.subs({x:sqrt((1 - x)/2)}))
 
-            # for a = pi*p/q, cos(q*a) =T_q(cos(a)) = (-1)**p
             n = int(c.q)
             a = dup_chebyshevt(n, ZZ)
             a = [x**(n - i)*a[i] for i in range(n + 1)]
@@ -460,10 +408,6 @@ def _minpoly_cos(ex, x):
 
 
 def _minpoly_tan(ex, x):
-    """
-    Returns the minimal polynomial of ``tan(ex)``
-    see https://github.com/sympy/sympy/issues/21430
-    """
     c, a = ex.args[0].as_coeff_Mul()
     if a is pi:
         if c.is_rational:
@@ -484,9 +428,6 @@ def _minpoly_tan(ex, x):
 
 
 def _minpoly_exp(ex, x):
-    """
-    Returns the minimal polynomial of ``exp(ex)``
-    """
     c, a = ex.args[0].as_coeff_Mul()
     if a == I*pi:
         if c.is_rational:
@@ -510,7 +451,6 @@ def _minpoly_exp(ex, x):
                         s += (-x)**i
                     return s
 
-            # x**(2*q) = product(factors)
             factors = [cyclotomic_poly(i, x) for i in divisors(2*q)]
             mp = _choose_factor(factors, x, ex)
             return mp
@@ -520,9 +460,6 @@ def _minpoly_exp(ex, x):
 
 
 def _minpoly_rootof(ex, x):
-    """
-    Returns the minimal polynomial of a ``CRootOf`` object.
-    """
     p = ex.expr
     p = p.subs({ex.poly.gens[0]:x})
     _, factors = factor_list(p, x)
@@ -571,7 +508,6 @@ def _minpoly_compose(ex, x, dom):
         return x - ex
 
     if dom.is_QQ and _is_sum_surds(ex):
-        # eliminate the square roots
         ex -= x
         while 1:
             ex1 = _separate_sq(ex)
@@ -595,11 +531,6 @@ def _minpoly_compose(ex, x, dom):
             nums = [base**(y.p*lcmdens // y.q) for base, y in r1.items()]
             ex2 = Mul(*nums)
             mp1 = minimal_polynomial(ex1, x)
-            # use the fact that in SymPy canonicalization products of integers
-            # raised to rational powers are organized in relatively prime
-            # bases, and that in ``base**(n/d)`` a perfect power is
-            # simplified with the root
-            # Powers of -1 have to be treated separately to preserve sign.
             mp2 = ex2.q*x**lcmdens - ex2.p*neg1**(expn1*lcmdens)
             ex2 = neg1**expn1 * ex2**Rational(1, lcmdens)
             res = _minpoly_op_algebraic_element(Mul, ex1, ex2, x, dom, mp1=mp1, mp2=mp2)
@@ -679,7 +610,6 @@ def minimal_polynomial(ex, x=None, compose=True, polys=False, domain=None):
 
     ex = sympify(ex)
     if ex.is_number:
-        # not sure if it's always needed but try it for numbers (issue 8354)
         ex = _mexpand(ex, recursive=True)
     for expr in preorder_traversal(ex):
         if expr.is_AlgebraicNumber:
@@ -745,33 +675,6 @@ def _minpoly_groebner(ex, x, cls):
         return a
 
     def bottom_up_scan(ex):
-        """
-        Transform a given algebraic expression *ex* into a multivariate
-        polynomial, by introducing fresh variables with defining equations.
-
-        Explanation
-        ===========
-
-        The critical elements of the algebraic expression *ex* are root
-        extractions, instances of :py:class:`~.AlgebraicNumber`, and negative
-        powers.
-
-        When we encounter a root extraction or an :py:class:`~.AlgebraicNumber`
-        we replace this expression with a fresh variable ``a_i``, and record
-        the defining polynomial for ``a_i``. For example, if ``a_0**(1/3)``
-        occurs, we will replace it with ``a_1``, and record the new defining
-        polynomial ``a_1**3 - a_0``.
-
-        When we encounter a negative power we transform it into a positive
-        power by algebraically inverting the base. This means computing the
-        minimal polynomial in ``x`` for the base, inverting ``x`` modulo this
-        poly (which generates a new polynomial) and then substituting the
-        original base expression for ``x`` in this last polynomial.
-
-        We return the transformed expression, and we record the defining
-        equations for new symbols using the ``update_mapping()`` function.
-
-        """
         if ex.is_Atom:
             if ex is S.ImaginaryUnit:
                 if ex not in mapping:
@@ -819,10 +722,6 @@ def _minpoly_groebner(ex, x, cls):
         raise NotAlgebraic("%s does not seem to be an algebraic number" % ex)
 
     def simpler_inverse(ex):
-        """
-        Returns True if it is more likely that the minimal polynomial
-        algorithm works better with the inverse
-        """
         if ex.is_Pow:
             if (1/ex.exp).is_integer and ex.exp < 0:
                 if ex.base.is_Add:
@@ -867,7 +766,6 @@ def _minpoly_groebner(ex, x, cls):
             G = groebner(F, list(symbols.values()) + [x], order='lex')
 
             _, factors = factor_list(G[-1])
-            # by construction G[-1] has root `ex`
             result = _choose_factor(factors, x, ex)
     if inverted:
         result = _invertx(result, x)
@@ -879,5 +777,4 @@ def _minpoly_groebner(ex, x, cls):
 
 @public
 def minpoly(ex, x=None, compose=True, polys=False, domain=None):
-    """This is a synonym for :py:func:`~.minimal_polynomial`."""
     return minimal_polynomial(ex, x=x, compose=compose, polys=polys, domain=domain)
