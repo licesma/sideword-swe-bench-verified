@@ -1,7 +1,4 @@
 class WKTAdapter:
-    """
-    An adaptor for Geometries sent to the MySQL and Oracle database backends.
-    """
     def __init__(self, geom):
         self.wkt = geom.wkt
         self.srid = geom.srid
@@ -20,5 +17,4 @@ class WKTAdapter:
 
     @classmethod
     def _fix_polygon(cls, poly):
-        # Hook for Oracle.
         return poly

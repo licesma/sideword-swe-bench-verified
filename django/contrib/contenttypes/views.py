@@ -7,10 +7,6 @@ from django.utils.translation import gettext as _
 
 
 def shortcut(request, content_type_id, object_id):
-    """
-    Redirect to an object's page based on a content-type ID and an object ID.
-    """
-    # Look up the object, making sure it's got a get_absolute_url() function.
     try:
         content_type = ContentType.objects.get(pk=content_type_id)
         if not content_type.model_class():
@@ -34,15 +30,10 @@ def shortcut(request, content_type_id, object_id):
         )
     absurl = get_absolute_url()
 
-    # Try to figure out the object's domain, so we can do a cross-site redirect
-    # if necessary.
 
-    # If the object actually defines a domain, we're done.
     if absurl.startswith(('http://', 'https://', '//')):
         return HttpResponseRedirect(absurl)
 
-    # Otherwise, we need to introspect the object's relationships for a
-    # relation to the Site object
     try:
         object_domain = get_current_site(request).domain
     except ObjectDoesNotExist:
@@ -53,22 +44,15 @@ def shortcut(request, content_type_id, object_id):
         opts = obj._meta
 
         for field in opts.many_to_many:
-            # Look for a many-to-many relationship to Site.
             if field.remote_field.model is Site:
                 site_qs = getattr(obj, field.name).all()
                 if object_domain and site_qs.filter(domain=object_domain).exists():
-                    # The current site's domain matches a site attached to the
-                    # object.
                     break
-                # Caveat: In the case of multiple related Sites, this just
-                # selects the *first* one, which is arbitrary.
                 site = site_qs.first()
                 if site:
                     object_domain = site.domain
                     break
         else:
-            # No many-to-many relationship to Site found. Look for a
-            # many-to-one relationship to Site.
             for field in obj._meta.fields:
                 if field.remote_field and field.remote_field.model is Site:
                     try:
@@ -79,8 +63,6 @@ def shortcut(request, content_type_id, object_id):
                         object_domain = site.domain
                         break
 
-    # If all that malarkey found an object domain, use it. Otherwise, fall back
-    # to whatever get_absolute_url() returned.
     if object_domain is not None:
         protocol = request.scheme
         return HttpResponseRedirect('%s://%s%s' % (protocol, object_domain, absurl))

@@ -29,9 +29,6 @@ class BaseBackend:
 
 
 class ModelBackend(BaseBackend):
-    """
-    Authenticates against settings.AUTH_USER_MODEL.
-    """
 
     def authenticate(self, request, username=None, password=None, **kwargs):
         if username is None:
@@ -41,18 +38,12 @@ class ModelBackend(BaseBackend):
         try:
             user = UserModel._default_manager.get_by_natural_key(username)
         except UserModel.DoesNotExist:
-            # Run the default password hasher once to reduce the timing
-            # difference between an existing and a nonexistent user (#20760).
             UserModel().set_password(password)
         else:
             if user.check_password(password) and self.user_can_authenticate(user):
                 return user
 
     def user_can_authenticate(self, user):
-        """
-        Reject users with is_active=False. Custom user models that don't have
-        that attribute are allowed.
-        """
         is_active = getattr(user, 'is_active', None)
         return is_active or is_active is None
 
@@ -65,11 +56,6 @@ class ModelBackend(BaseBackend):
         return Permission.objects.filter(**{user_groups_query: user_obj})
 
     def _get_permissions(self, user_obj, obj, from_name):
-        """
-        Return the permissions of `user_obj` from `from_name`. `from_name` can
-        be either "group" or "user" to return permissions from
-        `_get_group_permissions` or `_get_user_permissions` respectively.
-        """
         if not user_obj.is_active or user_obj.is_anonymous or obj is not None:
             return set()
 
@@ -84,17 +70,9 @@ class ModelBackend(BaseBackend):
         return getattr(user_obj, perm_cache_name)
 
     def get_user_permissions(self, user_obj, obj=None):
-        """
-        Return a set of permission strings the user `user_obj` has from their
-        `user_permissions`.
-        """
         return self._get_permissions(user_obj, obj, 'user')
 
     def get_group_permissions(self, user_obj, obj=None):
-        """
-        Return a set of permission strings the user `user_obj` has from the
-        groups they belong.
-        """
         return self._get_permissions(user_obj, obj, 'group')
 
     def get_all_permissions(self, user_obj, obj=None):
@@ -108,19 +86,12 @@ class ModelBackend(BaseBackend):
         return user_obj.is_active and super().has_perm(user_obj, perm, obj=obj)
 
     def has_module_perms(self, user_obj, app_label):
-        """
-        Return True if user_obj has any permissions in the given app_label.
-        """
         return user_obj.is_active and any(
             perm[:perm.index('.')] == app_label
             for perm in self.get_all_permissions(user_obj)
         )
 
     def with_perm(self, perm, is_active=True, include_superusers=True, obj=None):
-        """
-        Return users that have permission "perm". By default, filter out
-        inactive users and include superusers.
-        """
         if isinstance(perm, str):
             try:
                 app_label, codename = perm.split('.')
@@ -166,37 +137,15 @@ class AllowAllUsersModelBackend(ModelBackend):
 
 
 class RemoteUserBackend(ModelBackend):
-    """
-    This backend is to be used in conjunction with the ``RemoteUserMiddleware``
-    found in the middleware module of this package, and is used when the server
-    is handling authentication outside of Django.
 
-    By default, the ``authenticate`` method creates ``User`` objects for
-    usernames that don't already exist in the database.  Subclasses can disable
-    this behavior by setting the ``create_unknown_user`` attribute to
-    ``False``.
-    """
-
-    # Create a User object if not already in the database?
     create_unknown_user = True
 
     def authenticate(self, request, remote_user):
-        """
-        The username passed as ``remote_user`` is considered trusted. Return
-        the ``User`` object with the given username. Create a new ``User``
-        object if ``create_unknown_user`` is ``True``.
-
-        Return None if ``create_unknown_user`` is ``False`` and a ``User``
-        object with the given username is not found in the database.
-        """
         if not remote_user:
             return
         user = None
         username = self.clean_username(remote_user)
 
-        # Note that this could be accomplished in one try-except clause, but
-        # instead we use get_or_create when creating unknown users since it has
-        # built-in safeguards for multiple threads.
         if self.create_unknown_user:
             user, created = UserModel._default_manager.get_or_create(**{
                 UserModel.USERNAME_FIELD: username
@@ -211,20 +160,9 @@ class RemoteUserBackend(ModelBackend):
         return user if self.user_can_authenticate(user) else None
 
     def clean_username(self, username):
-        """
-        Perform any cleaning on the "username" prior to using it to get or
-        create the user object.  Return the cleaned username.
-
-        By default, return the username unchanged.
-        """
         return username
 
     def configure_user(self, request, user):
-        """
-        Configure a user after creation and return the updated user.
-
-        By default, return the user unmodified.
-        """
         return user
 
 

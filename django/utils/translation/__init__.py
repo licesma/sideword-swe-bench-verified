@@ -1,6 +1,3 @@
-"""
-Internationalization support.
-"""
 from contextlib import ContextDecorator
 from decimal import ROUND_UP, Decimal
 
@@ -24,26 +21,8 @@ class TranslatorCommentWarning(SyntaxWarning):
     pass
 
 
-# Here be dragons, so a short explanation of the logic won't hurt:
-# We are trying to solve two problems: (1) access settings, in particular
-# settings.USE_I18N, as late as possible, so that modules can be imported
-# without having to first configure Django, and (2) if some other code creates
-# a reference to one of these functions, don't break that reference when we
-# replace the functions with their real counterparts (once we do access the
-# settings).
 
 class Trans:
-    """
-    The purpose of this class is to store the actual translation function upon
-    receiving the first call to that function. After this is done, changes to
-    USE_I18N will have no effect to which function is served upon request. If
-    your tests rely on changing USE_I18N, you can delete all the functions
-    from _trans.__dict__.
-
-    Note that storing the function with setattr will have a noticeable
-    performance effect, as access to the function goes the normal path,
-    instead of using __getattr__.
-    """
 
     def __getattr__(self, real_name):
         from django.conf import settings
@@ -62,7 +41,6 @@ class Trans:
 
 _trans = Trans()
 
-# The Trans class is no more needed, so remove it from the namespace.
 del Trans
 
 
@@ -128,7 +106,6 @@ def lazy_number(func, resultclass, number=None, **kwargs):
                 try:
                     translated = translated % rhs
                 except TypeError:
-                    # String doesn't contain a placeholder for the number.
                     pass
                 return translated
 
@@ -191,7 +168,6 @@ def check_for_language(lang_code):
 
 
 def to_language(locale):
-    """Turn a locale name (en_US) into a language name (en-us)."""
     p = locale.find('_')
     if p >= 0:
         return locale[:p].lower() + '-' + locale[p + 1:].lower()
@@ -200,14 +176,9 @@ def to_language(locale):
 
 
 def to_locale(language):
-    """Turn a language name (en-us) into a locale name (en_US)."""
     lang, _, country = language.lower().partition('-')
     if not country:
         return language[:3].lower() + language[3:]
-    # A language with > 2 characters after the dash only has its first
-    # character after the dash capitalized; e.g. sr-latn becomes sr_Latn.
-    # A language with 2 characters after the dash has both characters
-    # capitalized; e.g. en-us becomes en_US.
     country, _, tail = country.partition('-')
     country = country.title() if len(country) > 2 else country.upper()
     if tail:

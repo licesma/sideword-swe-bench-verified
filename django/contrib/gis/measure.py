@@ -1,40 +1,3 @@
-# Copyright (c) 2007, Robert Coup <robert.coup@onetrackmind.co.nz>
-# All rights reserved.
-#
-# Redistribution and use in source and binary forms, with or without modification,
-# are permitted provided that the following conditions are met:
-#
-#   1. Redistributions of source code must retain the above copyright notice,
-#      this list of conditions and the following disclaimer.
-#
-#   2. Redistributions in binary form must reproduce the above copyright
-#      notice, this list of conditions and the following disclaimer in the
-#      documentation and/or other materials provided with the distribution.
-#
-#   3. Neither the name of Distance nor the names of its contributors may be used
-#      to endorse or promote products derived from this software without
-#      specific prior written permission.
-#
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-# WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-# ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-# LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-# ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-#
-"""
-Distance and Area objects to allow for sensible and convenient calculation
-and conversions.
-
-Authors: Robert Coup, Justin Bronn, Riccardo Di Virgilio
-
-Inspired by GeoPy (https://github.com/geopy/geopy)
-and Geoff Biggs' PhD work on dimensioned units for robotics.
-"""
 from decimal import Decimal
 from functools import total_ordering
 
@@ -81,7 +44,6 @@ class MeasureBase:
     def __str__(self):
         return '%s %s' % (getattr(self, self._default_unit), self._default_unit)
 
-    # **** Comparison methods ****
 
     def __eq__(self, other):
         if isinstance(other, self.__class__):
@@ -98,7 +60,6 @@ class MeasureBase:
         else:
             return NotImplemented
 
-    # **** Operators methods ****
 
     def __add__(self, other):
         if isinstance(other, self.__class__):
@@ -173,10 +134,6 @@ class MeasureBase:
         return bool(self.standard)
 
     def default_units(self, kwargs):
-        """
-        Return the unit value and the default units specified
-        from the given keyword arguments dictionary.
-        """
         val = 0.0
         default_unit = self.STANDARD_UNIT
         for unit, value in kwargs.items():
@@ -204,11 +161,6 @@ class MeasureBase:
 
     @classmethod
     def unit_attname(cls, unit_str):
-        """
-        Retrieve the unit attribute name for the given unit string.
-        For example, if the given unit string is 'metre', return 'm'.
-        Raise an exception if an attribute cannot be found.
-        """
         lower = unit_str.lower()
         if unit_str in cls.UNITS:
             return unit_str
@@ -257,7 +209,6 @@ class Distance(MeasureBase):
         'yd': 0.9144,
     }
 
-    # Unit aliases for `UNIT` terms encountered in Spatial Reference WKT.
     ALIAS = {
         'centimeter': 'cm',
         'foot': 'ft',
@@ -318,7 +269,6 @@ class Distance(MeasureBase):
 
 class Area(MeasureBase):
     STANDARD_UNIT = AREA_PREFIX + Distance.STANDARD_UNIT
-    # Getting the square units values and the alias dictionary.
     UNITS = {'%s%s' % (AREA_PREFIX, k): v ** 2 for k, v in Distance.UNITS.items()}
     ALIAS = {k: '%s%s' % (AREA_PREFIX, v) for k, v in Distance.ALIAS.items()}
     LALIAS = {k.lower(): v for k, v in ALIAS.items()}
@@ -333,6 +283,5 @@ class Area(MeasureBase):
             raise TypeError('%(class)s must be divided by a number' % {"class": pretty_name(self)})
 
 
-# Shortcuts
 D = Distance
 A = Area

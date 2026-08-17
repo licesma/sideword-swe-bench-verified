@@ -1,6 +1,3 @@
-"""
-Form Widget classes specific to the Django admin site.
-"""
 import copy
 import json
 
@@ -18,12 +15,6 @@ from django.utils.translation import get_language, gettext as _
 
 
 class FilteredSelectMultiple(forms.SelectMultiple):
-    """
-    A SelectMultiple with a JavaScript filter interface.
-
-    Note that the resulting JavaScript assumes that the jsi18n
-    catalog has been loaded in the page
-    """
     class Media:
         js = [
             'admin/js/core.js',
@@ -71,15 +62,10 @@ class AdminTimeWidget(forms.TimeInput):
 
 
 class AdminSplitDateTime(forms.SplitDateTimeWidget):
-    """
-    A SplitDateTime Widget that has some admin-specific styling.
-    """
     template_name = 'admin/widgets/split_datetime.html'
 
     def __init__(self, attrs=None):
         widgets = [AdminDateWidget, AdminTimeWidget]
-        # Note that we're calling MultiWidget, not SplitDateTimeWidget, because
-        # we want to define widgets.
         forms.MultiWidget.__init__(self, widgets, attrs)
 
     def get_context(self, name, value, attrs):
@@ -98,10 +84,6 @@ class AdminFileWidget(forms.ClearableFileInput):
 
 
 def url_params_from_lookup_dict(lookups):
-    """
-    Convert the type of lookups specified in a ForeignKey limit_choices_to
-    attribute to a dictionary of query parameters
-    """
     params = {}
     if lookups and hasattr(lookups, 'items'):
         for k, v in lookups.items():
@@ -118,10 +100,6 @@ def url_params_from_lookup_dict(lookups):
 
 
 class ForeignKeyRawIdWidget(forms.TextInput):
-    """
-    A Widget for displaying ForeignKeys in the "raw_id" interface rather than
-    in a <select> box.
-    """
     template_name = 'admin/widgets/foreign_key_raw_id.html'
 
     def __init__(self, rel, admin_site, attrs=None, using=None):
@@ -134,7 +112,6 @@ class ForeignKeyRawIdWidget(forms.TextInput):
         context = super().get_context(name, value, attrs)
         rel_to = self.rel.model
         if rel_to in self.admin_site._registry:
-            # The related object is registered with the same AdminSite
             related_url = reverse(
                 'admin:%s_%s_changelist' % (
                     rel_to._meta.app_label,
@@ -148,7 +125,6 @@ class ForeignKeyRawIdWidget(forms.TextInput):
                 related_url += '?' + urlencode(params)
             context['related_url'] = related_url
             context['link_title'] = _('Lookup')
-            # The JavaScript code looks for this class.
             context['widget']['attrs'].setdefault('class', 'vForeignKeyRawIdAdminField')
         else:
             context['related_url'] = None
@@ -187,22 +163,17 @@ class ForeignKeyRawIdWidget(forms.TextInput):
                 args=(obj.pk,)
             )
         except NoReverseMatch:
-            url = ''  # Admin not registered for target model.
+            url = ''
 
         return Truncator(obj).words(14), url
 
 
 class ManyToManyRawIdWidget(ForeignKeyRawIdWidget):
-    """
-    A Widget for displaying ManyToMany ids in the "raw_id" interface rather than
-    in a <select multiple> box.
-    """
     template_name = 'admin/widgets/many_to_many_raw_id.html'
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         if self.rel.model in self.admin_site._registry:
-            # The related object is registered with the same AdminSite
             context['widget']['attrs']['class'] = 'vManyToManyRawIdAdminField'
         return context
 
@@ -222,10 +193,6 @@ class ManyToManyRawIdWidget(ForeignKeyRawIdWidget):
 
 
 class RelatedFieldWidgetWrapper(forms.Widget):
-    """
-    This class is a wrapper to a given widget to add the add icon for the
-    admin interface.
-    """
     template_name = 'admin/widgets/related_widget_wrapper.html'
 
     def __init__(self, widget, rel, admin_site, can_add_related=None,
@@ -236,19 +203,14 @@ class RelatedFieldWidgetWrapper(forms.Widget):
         self.choices = widget.choices
         self.widget = widget
         self.rel = rel
-        # Backwards compatible check for whether a user can add related
-        # objects.
         if can_add_related is None:
             can_add_related = rel.model in admin_site._registry
         self.can_add_related = can_add_related
-        # XXX: The UX does not support multiple selected values.
         multiple = getattr(widget, 'allow_multiple_selected', False)
         self.can_change_related = not multiple and can_change_related
-        # XXX: The deletion UX can be confusing when dealing with cascading deletion.
         cascade = getattr(rel, 'on_delete', None) is CASCADE
         self.can_delete_related = not multiple and not cascade and can_delete_related
         self.can_view_related = not multiple and can_view_related
-        # so we can check if the related object is registered with this AdminSite
         self.admin_site = admin_site
 
     def __deepcopy__(self, memo):
@@ -360,9 +322,6 @@ class AdminUUIDInputWidget(forms.TextInput):
         super().__init__(attrs={'class': 'vUUIDField', **(attrs or {})})
 
 
-# Mapping of lowercase language codes [returned by Django's get_language()] to
-# language codes supported by select2.
-# See django/contrib/admin/static/admin/js/vendor/select2/i18n/*
 SELECT2_TRANSLATIONS = {x.lower(): x for x in [
     'ar', 'az', 'bg', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'et',
     'eu', 'fa', 'fi', 'fr', 'gl', 'he', 'hi', 'hr', 'hu', 'id', 'is',
@@ -374,12 +333,6 @@ SELECT2_TRANSLATIONS.update({'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW'})
 
 
 class AutocompleteMixin:
-    """
-    Select widget mixin that loads options from AutocompleteJsonView via AJAX.
-
-    Renders the necessary data attributes for select2 and adds the static form
-    media.
-    """
     url_name = '%s:autocomplete'
 
     def __init__(self, field, admin_site, attrs=None, choices=(), using=None):
@@ -393,13 +346,6 @@ class AutocompleteMixin:
         return reverse(self.url_name % self.admin_site.name)
 
     def build_attrs(self, base_attrs, extra_attrs=None):
-        """
-        Set select2's AJAX attributes.
-
-        Attributes can be set using the html5 data attribute.
-        Nested attributes require a double dash as per
-        https://select2.org/configuration/data-attributes#nested-subkey-options
-        """
         attrs = super().build_attrs(base_attrs, extra_attrs=extra_attrs)
         attrs.setdefault('class', '')
         attrs.update({
@@ -412,13 +358,12 @@ class AutocompleteMixin:
             'data-field-name': self.field.name,
             'data-theme': 'admin-autocomplete',
             'data-allow-clear': json.dumps(not self.is_required),
-            'data-placeholder': '',  # Allows clearing of the input.
+            'data-placeholder': '',
             'class': attrs['class'] + (' ' if attrs['class'] else '') + 'admin-autocomplete',
         })
         return attrs
 
     def optgroups(self, name, value, attr=None):
-        """Return selected options based on the ModelChoiceIterator."""
         default = (None, [], 0)
         groups = [default]
         has_selected = False

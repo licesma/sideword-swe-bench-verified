@@ -3,9 +3,6 @@ from collections.abc import Mapping
 
 
 class OrderedSet:
-    """
-    A set which keeps the ordering of the inserted items.
-    """
 
     def __init__(self, iterable=None):
         self.dict = dict.fromkeys(iterable or ())
@@ -75,10 +72,6 @@ class MultiValueDict(dict):
         return "<%s: %s>" % (self.__class__.__name__, super().__repr__())
 
     def __getitem__(self, key):
-        """
-        Return the last data value for this key, or [] if it's an empty list;
-        raise KeyError if not found.
-        """
         try:
             list_ = super().__getitem__(key)
         except KeyError:
@@ -115,10 +108,6 @@ class MultiValueDict(dict):
         self.__dict__.update(obj_dict)
 
     def get(self, key, default=None):
-        """
-        Return the last data value for the passed key. If key doesn't exist
-        or value is an empty list, return `default`.
-        """
         try:
             val = self[key]
         except KeyError:
@@ -128,12 +117,6 @@ class MultiValueDict(dict):
         return val
 
     def _getlist(self, key, default=None, force_list=False):
-        """
-        Return a list of values for the key.
-
-        Used internally to manipulate values list. If force_list is True,
-        return a new copy of values.
-        """
         try:
             values = super().__getitem__(key)
         except KeyError:
@@ -146,10 +129,6 @@ class MultiValueDict(dict):
             return values
 
     def getlist(self, key, default=None):
-        """
-        Return the list of values for the key. If key doesn't exist, return a
-        default value.
-        """
         return self._getlist(key, default, force_list=True)
 
     def setlist(self, key, list_):
@@ -158,8 +137,6 @@ class MultiValueDict(dict):
     def setdefault(self, key, default=None):
         if key not in self:
             self[key] = default
-            # Do not return default here because __setitem__() may store
-            # another value -- QueryDict.__setitem__() does. Look it up.
         return self[key]
 
     def setlistdefault(self, key, default_list=None):
@@ -167,37 +144,26 @@ class MultiValueDict(dict):
             if default_list is None:
                 default_list = []
             self.setlist(key, default_list)
-            # Do not return default_list here because setlist() may store
-            # another value -- QueryDict.setlist() does. Look it up.
         return self._getlist(key)
 
     def appendlist(self, key, value):
-        """Append an item to the internal list associated with key."""
         self.setlistdefault(key).append(value)
 
     def items(self):
-        """
-        Yield (key, value) pairs, where value is the last item in the list
-        associated with the key.
-        """
         for key in self:
             yield key, self[key]
 
     def lists(self):
-        """Yield (key, list) pairs."""
         return iter(super().items())
 
     def values(self):
-        """Yield the last value on every key list."""
         for key in self:
             yield self[key]
 
     def copy(self):
-        """Return a shallow copy of this object."""
         return copy.copy(self)
 
     def update(self, *args, **kwargs):
-        """Extend rather than replace existing key lists."""
         if len(args) > 1:
             raise TypeError("update expected at most 1 argument, got %d" % len(args))
         if args:
@@ -214,7 +180,6 @@ class MultiValueDict(dict):
             self.setlistdefault(key).append(value)
 
     def dict(self):
-        """Return current object as a dict with singular values."""
         return {key: self[key] for key in self}
 
 
@@ -239,7 +204,6 @@ class ImmutableList(tuple):
     def complain(self, *args, **kwargs):
         raise AttributeError(self.warning)
 
-    # All list mutation functions complain.
     __delitem__ = complain
     __delslice__ = complain
     __iadd__ = complain
@@ -256,25 +220,12 @@ class ImmutableList(tuple):
 
 
 class DictWrapper(dict):
-    """
-    Wrap accesses to a dictionary so that certain values (those starting with
-    the specified prefix) are passed through a function before being returned.
-    The prefix is removed before looking up the real value.
-
-    Used by the SQL construction code to ensure that values are correctly
-    quoted before being used.
-    """
     def __init__(self, data, func, prefix):
         super().__init__(data)
         self.func = func
         self.prefix = prefix
 
     def __getitem__(self, key):
-        """
-        Retrieve the real value after stripping the prefix string (if
-        present). If the prefix is present, pass the value through self.func
-        before returning, otherwise return the raw value.
-        """
         use_func = key.startswith(self.prefix)
         if use_func:
             key = key[len(self.prefix):]

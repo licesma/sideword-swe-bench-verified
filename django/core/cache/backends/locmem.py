@@ -1,4 +1,3 @@
-"Thread-safe in-memory cache backend."
 import pickle
 import time
 from collections import OrderedDict
@@ -6,8 +5,6 @@ from threading import Lock
 
 from django.core.cache.backends.base import DEFAULT_TIMEOUT, BaseCache
 
-# Global in-memory store of cache data. Keyed by name, to provide
-# multiple named local memory caches.
 _caches = {}
 _expire_info = {}
 _locks = {}

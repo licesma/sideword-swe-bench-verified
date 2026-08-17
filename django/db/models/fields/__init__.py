@@ -47,8 +47,6 @@ class NOT_PROVIDED:
     pass
 
 
-# The values to use for "blank" in SelectFields. Will be appended to the start
-# of most "choices" lists.
 BLANK_CHOICE_DASH = [("", "---------")]
 
 
@@ -56,20 +54,6 @@ def _load_field(app_label, model_name, field_name):
     return apps.get_model(app_label, model_name)._meta.get_field(field_name)
 
 
-# A guide to Field parameters:
-#
-#   * name:      The name of the field specified in the model.
-#   * attname:   The attribute to use on the model object. This is the same as
-#                "name", except in the case of ForeignKeys, where "_id" is
-#                appended.
-#   * db_column: The db_column specified in the model (or None).
-#   * column:    The database column for this field. This is the same as
-#                "attname", except if db_column is specified.
-#
-# Code that introspects values, or does other dynamic things, should use
-# attname. For example, this gets the primary key value of object "obj":
-#
-#     getattr(obj, opts.pk.attname)
 
 def _empty(of_cls):
     new = Empty()
@@ -83,19 +67,13 @@ def return_None():
 
 @total_ordering
 class Field(RegisterLookupMixin):
-    """Base class for all field types"""
 
-    # Designates whether empty strings fundamentally are allowed at the
-    # database level.
     empty_strings_allowed = True
     empty_values = list(validators.EMPTY_VALUES)
 
-    # These track each time a Field instance is created. Used to retain order.
-    # The auto_creation_counter is used for fields that Django implicitly
-    # creates, creation_counter is used for all user-specified fields.
     creation_counter = 0
     auto_creation_counter = -1
-    default_validators = []  # Default set of validators
+    default_validators = []
     default_error_messages = {
         'invalid_choice': _('Value %(value)r is not a valid choice.'),
         'null': _('This field cannot be null.'),
@@ -103,14 +81,12 @@ class Field(RegisterLookupMixin):
         'unique': _('%(model_name)s with this %(field_label)s '
                     'already exists.'),
         # Translators: The 'lookup_type' is one of 'date', 'year' or 'month'.
-        # Eg: "Title must be unique for pub_date year"
         'unique_for_date': _("%(field_label)s must be unique for "
                              "%(date_field_label)s %(lookup_type)s."),
     }
     system_check_deprecated_details = None
     system_check_removed_details = None
 
-    # Field flags
     hidden = False
 
     many_to_many = None
@@ -121,7 +97,6 @@ class Field(RegisterLookupMixin):
 
     descriptor_class = DeferredAttribute
 
-    # Generic field type description, usually overridden by subclasses
     def _description(self):
         return _('Field of type: %(field_type)s') % {
             'field_type': self.__class__.__name__
@@ -136,8 +111,8 @@ class Field(RegisterLookupMixin):
                  db_tablespace=None, auto_created=False, validators=(),
                  error_messages=None):
         self.name = name
-        self.verbose_name = verbose_name  # May be set by set_attributes_from_name
-        self._verbose_name = verbose_name  # Store original for deconstruction
+        self.verbose_name = verbose_name
+        self._verbose_name = verbose_name
         self.primary_key = primary_key
         self.max_length, self._unique = max_length, unique
         self.blank, self.null = blank, null
@@ -158,7 +133,6 @@ class Field(RegisterLookupMixin):
         self._db_tablespace = db_tablespace
         self.auto_created = auto_created
 
-        # Adjust the appropriate creation counter, and save our local copy.
         if auto_created:
             self.creation_counter = Field.auto_creation_counter
             Field.auto_creation_counter -= 1
@@ -166,27 +140,22 @@ class Field(RegisterLookupMixin):
             self.creation_counter = Field.creation_counter
             Field.creation_counter += 1
 
-        self._validators = list(validators)  # Store for deconstruction later
+        self._validators = list(validators)
 
         messages = {}
         for c in reversed(self.__class__.__mro__):
             messages.update(getattr(c, 'default_error_messages', {}))
         messages.update(error_messages or {})
-        self._error_messages = error_messages  # Store for deconstruction later
+        self._error_messages = error_messages
         self.error_messages = messages
 
     def __str__(self):
-        """
-        Return "app_label.model_label.field_name" for fields attached to
-        models.
-        """
         if not hasattr(self, 'model'):
             return super().__str__()
         model = self.model
         return '%s.%s' % (model._meta.label, self.name)
 
     def __repr__(self):
-        """Display the module, class, and name of the field."""
         path = '%s.%s' % (self.__class__.__module__, self.__class__.__qualname__)
         name = getattr(self, 'name', None)
         if name is not None:
@@ -205,10 +174,6 @@ class Field(RegisterLookupMixin):
         ]
 
     def _check_field_name(self):
-        """
-        Check if field name is valid, i.e. 1) does not end with an
-        underscore, 2) does not contain "__" and 3) is not "pk".
-        """
         if self.name.endswith('_'):
             return [
                 checks.Error(
@@ -254,12 +219,10 @@ class Field(RegisterLookupMixin):
             ]
 
         choice_max_length = 0
-        # Expect [group_name, [value, display]]
         for choices_group in self.choices:
             try:
                 group_name, group_choices = choices_group
             except (TypeError, ValueError):
-                # Containing non-pairs
                 break
             try:
                 if not all(
@@ -273,14 +236,12 @@ class Field(RegisterLookupMixin):
                         *(len(value) for value, _ in group_choices if isinstance(value, str)),
                     ])
             except (TypeError, ValueError):
-                # No groups, choices in the form [value, display]
                 value, human_name = group_name, group_choices
                 if not self._choices_is_value(value) or not self._choices_is_value(human_name):
                     break
                 if self.max_length is not None and isinstance(value, str):
                     choice_max_length = max(choice_max_length, len(value))
 
-            # Special case: choices=['ab']
             if isinstance(choices_group, str):
                 break
         else:
@@ -319,9 +280,6 @@ class Field(RegisterLookupMixin):
     def _check_null_allowed_for_primary_keys(self):
         if (self.primary_key and self.null and
                 not connection.features.interprets_empty_strings_as_nulls):
-            # We cannot reliably check this for backends like Oracle which
-            # consider NULL and '' to be equal (and thus set up
-            # character-based fields a little differently).
             return [
                 checks.Error(
                     'Primary keys must not have null=True.',
@@ -406,46 +364,9 @@ class Field(RegisterLookupMixin):
         return Col(self.model._meta.db_table, self)
 
     def select_format(self, compiler, sql, params):
-        """
-        Custom format for select clauses. For example, GIS columns need to be
-        selected as AsText(table.col) on MySQL as the table.col data can't be
-        used by Django.
-        """
         return sql, params
 
     def deconstruct(self):
-        """
-        Return enough information to recreate the field as a 4-tuple:
-
-         * The name of the field on the model, if contribute_to_class() has
-           been run.
-         * The import path of the field, including the class, e.g.
-           django.db.models.IntegerField. This should be the most portable
-           version, so less specific may be better.
-         * A list of positional arguments.
-         * A dict of keyword arguments.
-
-        Note that the positional or keyword arguments must contain values of
-        the following types (including inner values of collection types):
-
-         * None, bool, str, int, float, complex, set, frozenset, list, tuple,
-           dict
-         * UUID
-         * datetime.datetime (naive), datetime.date
-         * top-level classes, top-level functions - will be referenced by their
-           full import path
-         * Storage instances - these have their own deconstruct() method
-
-        This is because the values here must be serialized into a text format
-        (possibly new Python code, possibly JSON) and these are the only types
-        with encoding handlers defined.
-
-        There's no need to return the exact way the field was instantiated this
-        time, just ensure that the resulting field is the same - prefer keyword
-        arguments over positional ones, and omit parameters with their default
-        values.
-        """
-        # Short-form way of fetching all the default parameters
         keywords = {}
         possibles = {
             "verbose_name": None,
@@ -479,17 +400,14 @@ class Field(RegisterLookupMixin):
         equals_comparison = {"choices", "validators"}
         for name, default in possibles.items():
             value = getattr(self, attr_overrides.get(name, name))
-            # Unroll anything iterable for choices into a concrete list
             if name == "choices" and isinstance(value, collections.abc.Iterable):
                 value = list(value)
-            # Do correct kind of comparison
             if name in equals_comparison:
                 if value != default:
                     keywords[name] = value
             else:
                 if value is not default:
                     keywords[name] = value
-        # Work out path - we shorten it for known Django core fields
         path = "%s.%s" % (self.__class__.__module__, self.__class__.__qualname__)
         if path.startswith("django.db.models.fields.related"):
             path = path.replace("django.db.models.fields.related", "django.db.models")
@@ -501,19 +419,13 @@ class Field(RegisterLookupMixin):
             path = path.replace("django.db.models.fields.proxy", "django.db.models")
         elif path.startswith("django.db.models.fields"):
             path = path.replace("django.db.models.fields", "django.db.models")
-        # Return basic info - other fields should override this.
         return (self.name, path, [], keywords)
 
     def clone(self):
-        """
-        Uses deconstruct() to clone a new copy of this Field.
-        Will not preserve any class attachments/attribute names.
-        """
         name, path, args, kwargs = self.deconstruct()
         return self.__class__(*args, **kwargs)
 
     def __eq__(self, other):
-        # Needed for @total_ordering
         if isinstance(other, Field):
             return (
                 self.creation_counter == other.creation_counter and
@@ -522,8 +434,6 @@ class Field(RegisterLookupMixin):
         return NotImplemented
 
     def __lt__(self, other):
-        # This is needed because bisect does not take a comparison function.
-        # Order by creation_counter first for backward compatibility.
         if isinstance(other, Field):
             if (
                 self.creation_counter != other.creation_counter or
@@ -531,9 +441,8 @@ class Field(RegisterLookupMixin):
             ):
                 return self.creation_counter < other.creation_counter
             elif hasattr(self, 'model') != hasattr(other, 'model'):
-                return not hasattr(self, 'model')  # Order no-model fields first
+                return not hasattr(self, 'model')
             else:
-                # creation_counter's are equal, compare only models.
                 return (
                     (self.model._meta.app_label, self.model._meta.model_name) <
                     (other.model._meta.app_label, other.model._meta.model_name)
@@ -548,8 +457,6 @@ class Field(RegisterLookupMixin):
         ))
 
     def __deepcopy__(self, memodict):
-        # We don't have to deepcopy very much here, since most things are not
-        # intended to be altered after initial creation.
         obj = copy.copy(self)
         if self.remote_field:
             obj.remote_field = copy.copy(self.remote_field)
@@ -559,58 +466,29 @@ class Field(RegisterLookupMixin):
         return obj
 
     def __copy__(self):
-        # We need to avoid hitting __reduce__, so define this
-        # slightly weird copy construct.
         obj = Empty()
         obj.__class__ = self.__class__
         obj.__dict__ = self.__dict__.copy()
         return obj
 
     def __reduce__(self):
-        """
-        Pickling should return the model._meta.fields instance of the field,
-        not a new copy of that field. So, use the app registry to load the
-        model and then the field back.
-        """
         if not hasattr(self, 'model'):
-            # Fields are sometimes used without attaching them to models (for
-            # example in aggregation). In this case give back a plain field
-            # instance. The code below will create a new empty instance of
-            # class self.__class__, then update its dict with self.__dict__
-            # values - so, this is very close to normal pickle.
             state = self.__dict__.copy()
-            # The _get_default cached_property can't be pickled due to lambda
-            # usage.
             state.pop('_get_default', None)
             return _empty, (self.__class__,), state
         return _load_field, (self.model._meta.app_label, self.model._meta.object_name,
                              self.name)
 
     def get_pk_value_on_save(self, instance):
-        """
-        Hook to generate new PK values on save. This method is called when
-        saving instances with no primary key value set. If this method returns
-        something else than None, then the returned value is used when saving
-        the new instance.
-        """
         if self.default:
             return self.get_default()
         return None
 
     def to_python(self, value):
-        """
-        Convert the input value into the expected Python data type, raising
-        django.core.exceptions.ValidationError if the data can't be converted.
-        Return the converted value. Subclasses should override this.
-        """
         return value
 
     @cached_property
     def validators(self):
-        """
-        Some validators can't be created at field initialization time.
-        This method provides a way to delay their creation until required.
-        """
         return [*self.default_validators, *self._validators]
 
     def run_validators(self, value):
@@ -630,19 +508,12 @@ class Field(RegisterLookupMixin):
             raise exceptions.ValidationError(errors)
 
     def validate(self, value, model_instance):
-        """
-        Validate value and raise ValidationError if necessary. Subclasses
-        should override this to provide validation logic.
-        """
         if not self.editable:
-            # Skip validation for non-editable fields.
             return
 
         if self.choices is not None and value not in self.empty_values:
             for option_key, option_value in self.choices:
                 if isinstance(option_value, (list, tuple)):
-                    # This is an optgroup, so look inside the group for
-                    # options.
                     for optgroup_key, optgroup_value in option_value:
                         if value == optgroup_key:
                             return
@@ -661,11 +532,6 @@ class Field(RegisterLookupMixin):
             raise exceptions.ValidationError(self.error_messages['blank'], code='blank')
 
     def clean(self, value, model_instance):
-        """
-        Convert the value's type and run validation. Validation errors
-        from to_python() and validate() are propagated. Return the correct
-        value if no error is raised.
-        """
         value = self.to_python(value)
         self.validate(value, model_instance)
         self.run_validators(value)
@@ -675,11 +541,6 @@ class Field(RegisterLookupMixin):
         return DictWrapper(self.__dict__, connection.ops.quote_name, 'qn_')
 
     def db_check(self, connection):
-        """
-        Return the database column check constraint for this field, for the
-        provided connection. Works the same way as db_type() for the case that
-        get_internal_type() does not map to a preexisting model field.
-        """
         data = self.db_type_parameters(connection)
         try:
             return connection.data_type_check_constraints[self.get_internal_type()] % data
@@ -687,25 +548,6 @@ class Field(RegisterLookupMixin):
             return None
 
     def db_type(self, connection):
-        """
-        Return the database column data type for this field, for the provided
-        connection.
-        """
-        # The default implementation of this method looks at the
-        # backend-specific data_types dictionary, looking up the field by its
-        # "internal type".
-        #
-        # A Field class can implement the get_internal_type() method to specify
-        # which *preexisting* Django Field class it's most similar to -- i.e.,
-        # a custom field might be represented by a TEXT column type, which is
-        # the same as the TextField Django field type, which means the custom
-        # field's get_internal_type() returns 'TextField'.
-        #
-        # But the limitation of the get_internal_type() / data_types approach
-        # is that it cannot handle database column types that aren't already
-        # mapped to one of the built-in Django field types. In this case, you
-        # can implement db_type() instead of get_internal_type() to specify
-        # exactly which wacky database column type you want to use.
         data = self.db_type_parameters(connection)
         try:
             return connection.data_types[self.get_internal_type()] % data
@@ -713,26 +555,15 @@ class Field(RegisterLookupMixin):
             return None
 
     def rel_db_type(self, connection):
-        """
-        Return the data type that a related field pointing to this field should
-        use. For example, this method is called by ForeignKey and OneToOneField
-        to determine its data type.
-        """
         return self.db_type(connection)
 
     def cast_db_type(self, connection):
-        """Return the data type to use in the Cast() function."""
         db_type = connection.ops.cast_data_types.get(self.get_internal_type())
         if db_type:
             return db_type % self.db_type_parameters(connection)
         return self.db_type(connection)
 
     def db_parameters(self, connection):
-        """
-        Extension of db_type(), providing a range of different return values
-        (type, checks). This will look at db_type(), allowing custom model
-        fields to override it.
-        """
         type_string = self.db_type(connection)
         check_string = self.db_check(connection)
         return {
@@ -758,10 +589,6 @@ class Field(RegisterLookupMixin):
 
     @property
     def db_returning(self):
-        """
-        Private API intended only to be used by Django itself. Currently only
-        the PostgreSQL backend supports returning multiple fields on a model.
-        """
         return False
 
     def set_attributes_from_name(self, name):
@@ -772,22 +599,12 @@ class Field(RegisterLookupMixin):
             self.verbose_name = self.name.replace('_', ' ')
 
     def contribute_to_class(self, cls, name, private_only=False):
-        """
-        Register the field with the model class it belongs to.
-
-        If private_only is True, create a separate instance of this field
-        for every subclass of cls, even if cls is not an abstract model.
-        """
         self.set_attributes_from_name(name)
         self.model = cls
         cls._meta.add_field(self, private=private_only)
         if self.column:
             setattr(cls, self.attname, self.descriptor_class(self))
         if self.choices is not None:
-            # Don't override a get_FOO_display() method defined explicitly on
-            # this class, but don't check methods derived from inheritance, to
-            # allow overriding inherited choices. For more complex inheritance
-            # structures users should override contribute_to_class().
             if 'get_%s_display' % self.name not in cls.__dict__:
                 setattr(
                     cls,
@@ -796,10 +613,6 @@ class Field(RegisterLookupMixin):
                 )
 
     def get_filter_kwargs_for_object(self, obj):
-        """
-        Return a dict that when passed as kwargs to self.model.filter(), would
-        yield all instances having the same value for this field as obj has.
-        """
         return {self.name: getattr(obj, self.attname)}
 
     def get_attname(self):
@@ -814,35 +627,25 @@ class Field(RegisterLookupMixin):
         return self.__class__.__name__
 
     def pre_save(self, model_instance, add):
-        """Return field's value just before saving."""
         return getattr(model_instance, self.attname)
 
     def get_prep_value(self, value):
-        """Perform preliminary non-db specific value checks and conversions."""
         if isinstance(value, Promise):
             value = value._proxy____cast()
         return value
 
     def get_db_prep_value(self, value, connection, prepared=False):
-        """
-        Return field's value prepared for interacting with the database backend.
-
-        Used by the default implementations of get_db_prep_save().
-        """
         if not prepared:
             value = self.get_prep_value(value)
         return value
 
     def get_db_prep_save(self, value, connection):
-        """Return field's value prepared for saving into a database."""
         return self.get_db_prep_value(value, connection=connection, prepared=False)
 
     def has_default(self):
-        """Return a boolean of whether this field has a default value."""
         return self.default is not NOT_PROVIDED
 
     def get_default(self):
-        """Return the default value for this field."""
         return self._get_default()
 
     @cached_property
@@ -854,13 +657,9 @@ class Field(RegisterLookupMixin):
 
         if not self.empty_strings_allowed or self.null and not connection.features.interprets_empty_strings_as_nulls:
             return return_None
-        return str  # return empty string
+        return str
 
     def get_choices(self, include_blank=True, blank_choice=BLANK_CHOICE_DASH, limit_choices_to=None, ordering=()):
-        """
-        Return choices with a default blank choices included, for use
-        as <select> choices for this field.
-        """
         if self.choices is not None:
             choices = list(self.choices)
             if include_blank:
@@ -883,14 +682,9 @@ class Field(RegisterLookupMixin):
         ]
 
     def value_to_string(self, obj):
-        """
-        Return a string value of this field from the passed obj.
-        This is used by the serialization framework.
-        """
         return str(self.value_from_object(obj))
 
     def _get_flatchoices(self):
-        """Flattened version of choices tuple."""
         if self.choices is None:
             return []
         flat = []
@@ -906,7 +700,6 @@ class Field(RegisterLookupMixin):
         setattr(instance, self.name, data)
 
     def formfield(self, form_class=None, choices_form_class=None, **kwargs):
-        """Return a django.forms.Field instance for this field."""
         defaults = {
             'required': not self.blank,
             'label': capfirst(self.verbose_name),
@@ -919,7 +712,6 @@ class Field(RegisterLookupMixin):
             else:
                 defaults['initial'] = self.get_default()
         if self.choices is not None:
-            # Fields with choices get special treatment.
             include_blank = (self.blank or
                              not (self.has_default() or 'initial' in kwargs))
             defaults['choices'] = self.get_choices(include_blank=include_blank)
@@ -930,9 +722,6 @@ class Field(RegisterLookupMixin):
                 form_class = choices_form_class
             else:
                 form_class = forms.TypedChoiceField
-            # Many of the subclass-specific formfield arguments (min_value,
-            # max_value) don't apply for choice fields, so be sure to only pass
-            # the values that TypedChoiceField will understand.
             for k in list(kwargs):
                 if k not in ('coerce', 'empty_value', 'choices', 'required',
                              'widget', 'label', 'initial', 'help_text',
@@ -944,7 +733,6 @@ class Field(RegisterLookupMixin):
         return form_class(**defaults)
 
     def value_from_object(self, obj):
-        """Return the value of this field in the given model instance."""
         return getattr(obj, self.attname)
 
 
@@ -963,7 +751,6 @@ class BooleanField(Field):
         if self.null and value in self.empty_values:
             return None
         if value in (True, False):
-            # 1/0 are equal to True/False. bool() converts former to latter.
             return bool(value)
         if value in ('t', 'True', '1'):
             return True
@@ -987,9 +774,6 @@ class BooleanField(Field):
             defaults = {'choices': self.get_choices(include_blank=include_blank)}
         else:
             form_class = forms.NullBooleanField if self.null else forms.BooleanField
-            # In HTML checkboxes, 'required' means "must be checked" which is
-            # different from the choices case ("must select some value").
-            # required=False allows unchecked checkboxes.
             defaults = {'form_class': form_class, 'required': False}
         return super().formfield(**{**defaults, **kwargs})
 
@@ -1070,11 +854,7 @@ class CharField(Field):
         return self.to_python(value)
 
     def formfield(self, **kwargs):
-        # Passing max_length to forms.CharField means that the value's length
-        # will be validated twice. This is considered acceptable since we want
-        # the value in the form field (to pass into widget for example).
         defaults = {'max_length': self.max_length}
-        # TODO: Handle multiple backends with different feature flags.
         if self.null and not connection.features.interprets_empty_strings_as_nulls:
             defaults['empty_value'] = None
         defaults.update(kwargs)
@@ -1113,9 +893,6 @@ class DateTimeCheckMixin:
         ]
 
     def _check_mutually_exclusive_options(self):
-        # auto_now, auto_now_add, and default are mutually exclusive
-        # options. The use of more than one of these options together
-        # will trigger an Error
         mutually_exclusive_options = [self.auto_now_add, self.auto_now, self.has_default()]
         enabled_options = [option not in (None, False) for option in mutually_exclusive_options].count(True)
         if enabled_options > 1:
@@ -1154,10 +931,6 @@ class DateField(DateTimeCheckMixin, Field):
         super().__init__(verbose_name, name, **kwargs)
 
     def _check_fix_default_value(self):
-        """
-        Warn that using an actual date or datetime value is probably wrong;
-        it's only evaluated on server startup.
-        """
         if not self.has_default():
             return []
 
@@ -1170,10 +943,8 @@ class DateField(DateTimeCheckMixin, Field):
                 value = timezone.make_naive(value, timezone.utc)
             value = value.date()
         elif isinstance(value, datetime.date):
-            # Nothing to do, as dates don't have tz information
             pass
         else:
-            # No explicit date / datetime value -- no checks necessary
             return []
         offset = datetime.timedelta(days=1)
         lower = (now - offset).date()
@@ -1212,8 +983,6 @@ class DateField(DateTimeCheckMixin, Field):
             return value
         if isinstance(value, datetime.datetime):
             if settings.USE_TZ and timezone.is_aware(value):
-                # Convert aware datetimes to the default time zone
-                # before casting them to dates (#17742).
                 default_timezone = timezone.get_default_timezone()
                 value = timezone.make_naive(value, default_timezone)
             return value.date()
@@ -1262,7 +1031,6 @@ class DateField(DateTimeCheckMixin, Field):
         return self.to_python(value)
 
     def get_db_prep_value(self, value, connection, prepared=False):
-        # Casts dates into the format expected by the backend
         if not prepared:
             value = self.get_prep_value(value)
         return connection.ops.adapt_datefield_value(value)
@@ -1291,13 +1059,8 @@ class DateTimeField(DateField):
     }
     description = _("Date (with time)")
 
-    # __init__ is inherited from DateField
 
     def _check_fix_default_value(self):
-        """
-        Warn that using an actual date or datetime value is probably wrong;
-        it's only evaluated on server startup.
-        """
         if not self.has_default():
             return []
 
@@ -1319,7 +1082,6 @@ class DateTimeField(DateField):
             upper = datetime.datetime(upper.year, upper.month, upper.day)
             value = datetime.datetime(value.year, value.month, value.day)
         else:
-            # No explicit date / datetime value -- no checks necessary
             return []
         if lower <= value <= upper:
             return [
@@ -1347,10 +1109,6 @@ class DateTimeField(DateField):
         if isinstance(value, datetime.date):
             value = datetime.datetime(value.year, value.month, value.day)
             if settings.USE_TZ:
-                # For backwards compatibility, interpret naive datetimes in
-                # local time. This won't work during DST change, but we can't
-                # do much about it, so we let the exceptions percolate up the
-                # call stack.
                 warnings.warn("DateTimeField %s.%s received a naive datetime "
                               "(%s) while time zone support is active." %
                               (self.model.__name__, self.name, value),
@@ -1395,16 +1153,11 @@ class DateTimeField(DateField):
         else:
             return super().pre_save(model_instance, add)
 
-    # contribute_to_class is inherited from DateField, it registers
-    # get_next_by_FOO and get_prev_by_FOO
 
     def get_prep_value(self, value):
         value = super().get_prep_value(value)
         value = self.to_python(value)
         if value is not None and settings.USE_TZ and timezone.is_naive(value):
-            # For backwards compatibility, interpret naive datetimes in local
-            # time. This won't work during DST change, but we can't do much
-            # about it, so we let the exceptions percolate up the call stack.
             try:
                 name = '%s.%s' % (self.model.__name__, self.name)
             except AttributeError:
@@ -1418,7 +1171,6 @@ class DateTimeField(DateField):
         return value
 
     def get_db_prep_value(self, value, connection, prepared=False):
-        # Casts datetimes into the format expected by the backend
         if not prepared:
             value = self.get_prep_value(value)
         return connection.ops.adapt_datetimefield_value(value)
@@ -1570,12 +1322,6 @@ class DecimalField(Field):
 
 
 class DurationField(Field):
-    """
-    Store timedelta objects.
-
-    Use interval on PostgreSQL, INTERVAL DAY TO SECOND on Oracle, and bigint
-    of microseconds on other databases.
-    """
     empty_strings_allowed = False
     default_error_messages = {
         'invalid': _('“%(value)s” value has an invalid format. It must be in '
@@ -1634,19 +1380,14 @@ class EmailField(CharField):
     description = _("Email address")
 
     def __init__(self, *args, **kwargs):
-        # max_length=254 to be compliant with RFCs 3696 and 5321
         kwargs.setdefault('max_length', 254)
         super().__init__(*args, **kwargs)
 
     def deconstruct(self):
         name, path, args, kwargs = super().deconstruct()
-        # We do not exclude max_length if it matches default as we want to change
-        # the default in future.
         return name, path, args, kwargs
 
     def formfield(self, **kwargs):
-        # As with CharField, this will cause email validation to be performed
-        # twice.
         return super().formfield(**{
             'form_class': forms.EmailField,
             **kwargs,
@@ -1784,8 +1525,6 @@ class IntegerField(Field):
 
     @cached_property
     def validators(self):
-        # These validators can't be added at field initialization time since
-        # they're based on values retrieved from `connection`.
         validators_ = super().validators
         internal_type = self.get_internal_type()
         min_value, max_value = connection.ops.integer_field_range(internal_type)
@@ -2021,14 +1760,6 @@ class PositiveIntegerRelDbTypeMixin:
             )
 
     def rel_db_type(self, connection):
-        """
-        Return the data type that a related field pointing to this field should
-        use. In most cases, a foreign key pointing to a positive integer
-        primary key will have an integer column data type but some databases
-        (e.g. MySQL) have an unsigned integer type. In that case
-        (related_fields_match_type=True), the primary key should return its
-        db_type.
-        """
         if connection.features.related_fields_match_type:
             return self.db_type(connection)
         else:
@@ -2155,9 +1886,6 @@ class TextField(Field):
         return self.to_python(value)
 
     def formfield(self, **kwargs):
-        # Passing max_length to forms.CharField means that the value's length
-        # will be validated twice. This is considered acceptable since we want
-        # the value in the form field (to pass into widget for example).
         return super().formfield(**{
             'max_length': self.max_length,
             **({} if self.choices is not None else {'widget': forms.Textarea}),
@@ -2190,10 +1918,6 @@ class TimeField(DateTimeCheckMixin, Field):
         super().__init__(verbose_name, name, **kwargs)
 
     def _check_fix_default_value(self):
-        """
-        Warn that using an actual date or datetime value is probably wrong;
-        it's only evaluated on server startup.
-        """
         if not self.has_default():
             return []
 
@@ -2215,7 +1939,6 @@ class TimeField(DateTimeCheckMixin, Field):
             if timezone.is_aware(value):
                 value = timezone.make_naive(value, timezone.utc).time()
         else:
-            # No explicit time / datetime value -- no checks necessary
             return []
         if lower <= value <= upper:
             return [
@@ -2252,9 +1975,6 @@ class TimeField(DateTimeCheckMixin, Field):
         if isinstance(value, datetime.time):
             return value
         if isinstance(value, datetime.datetime):
-            # Not usually a good idea to pass in a datetime here (it loses
-            # information), but this can be a side-effect of interacting with a
-            # database backend (e.g. Oracle), so we'll be accommodating.
             return value.time()
 
         try:
@@ -2287,7 +2007,6 @@ class TimeField(DateTimeCheckMixin, Field):
         return self.to_python(value)
 
     def get_db_prep_value(self, value, connection, prepared=False):
-        # Casts times into the format expected by the backend
         if not prepared:
             value = self.get_prep_value(value)
         return connection.ops.adapt_timefield_value(value)
@@ -2318,8 +2037,6 @@ class URLField(CharField):
         return name, path, args, kwargs
 
     def formfield(self, **kwargs):
-        # As with CharField, this will cause URL validation to be performed
-        # twice.
         return super().formfield(**{
             'form_class': forms.URLField,
             **kwargs,
@@ -2380,11 +2097,9 @@ class BinaryField(Field):
         return value
 
     def value_to_string(self, obj):
-        """Binary data is serialized as base64"""
         return b64encode(self.value_from_object(obj)).decode('ascii')
 
     def to_python(self, value):
-        # If it's a string, it should be base64-encoded data
         if isinstance(value, str):
             return memoryview(b64decode(value.encode('ascii')))
         return value
@@ -2496,21 +2211,6 @@ class AutoFieldMixin:
 
 
 class AutoFieldMeta(type):
-    """
-    Metaclass to maintain backward inheritance compatibility for AutoField.
-
-    It is intended that AutoFieldMixin become public API when it is possible to
-    create a non-integer automatically-generated field using column defaults
-    stored in the database.
-
-    In many areas Django also relies on using isinstance() to check for an
-    automatically-generated field as a subclass of AutoField. A new flag needs
-    to be implemented on Field to be used instead.
-
-    When these issues have been addressed, this metaclass could be used to
-    deprecate inheritance from AutoField and use of isinstance() with AutoField
-    for detecting automatically-generated fields.
-    """
 
     @property
     def _subclasses(self):

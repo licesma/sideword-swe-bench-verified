@@ -141,9 +141,6 @@ class SearchQueryCombinable:
             return CombinedSearchQuery(other, connector, self, self.config)
         return CombinedSearchQuery(self, connector, other, self.config)
 
-    # On Combinable, these are not implemented to reduce confusion with Q. In
-    # this case we are actually (ab)using them to do logical combination so
-    # it's consistent with other usage in Django.
     def __or__(self, other):
         return self._combine(other, self.BITOR, False)
 
@@ -266,7 +263,6 @@ class SearchHeadline(Func):
         options_sql = ''
         options_params = []
         if self.options:
-            # getquoted() returns a quoted bytestring of the adapted value.
             options_params.append(', '.join(
                 '%s=%s' % (
                     option,

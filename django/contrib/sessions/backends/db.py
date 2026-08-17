@@ -10,16 +10,11 @@ from django.utils.functional import cached_property
 
 
 class SessionStore(SessionBase):
-    """
-    Implement database session store.
-    """
     def __init__(self, session_key=None):
         super().__init__(session_key)
 
     @classmethod
     def get_model_class(cls):
-        # Avoids a circular import and allows importing SessionStore when
-        # django.contrib.sessions is not in INSTALLED_APPS.
         from django.contrib.sessions.models import Session
         return Session
 
@@ -50,21 +45,13 @@ class SessionStore(SessionBase):
         while True:
             self._session_key = self._get_new_session_key()
             try:
-                # Save immediately to ensure we have a unique entry in the
-                # database.
                 self.save(must_create=True)
             except CreateError:
-                # Key wasn't unique. Try again.
                 continue
             self.modified = True
             return
 
     def create_model_instance(self, data):
-        """
-        Return a new instance of the session model object, which represents the
-        current session state. Intended to be used for saving the session data
-        to the database.
-        """
         return self.model(
             session_key=self._get_or_create_session_key(),
             session_data=self.encode(data),
@@ -72,11 +59,6 @@ class SessionStore(SessionBase):
         )
 
     def save(self, must_create=False):
-        """
-        Save the current session data to the database. If 'must_create' is
-        True, raise a database error if the saving operation doesn't create a
-        new entry (as opposed to possibly updating an existing entry).
-        """
         if self.session_key is None:
             return self.create()
         data = self._get_session(no_load=must_create)

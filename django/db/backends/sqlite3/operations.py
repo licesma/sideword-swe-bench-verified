@@ -21,18 +21,9 @@ class DatabaseOperations(BaseDatabaseOperations):
         'DateTimeField': 'TEXT',
     }
     explain_prefix = 'EXPLAIN QUERY PLAN'
-    # List of datatypes to that cannot be extracted with JSON_EXTRACT() on
-    # SQLite. Use JSON_TYPE() instead.
     jsonfield_datatype_values = frozenset(['null', 'false', 'true'])
 
     def bulk_batch_size(self, fields, objs):
-        """
-        SQLite has a compile-time default (SQLITE_LIMIT_VARIABLE_NUMBER) of
-        999 variables per query.
-
-        If there's only a single field to insert, the limit is 500
-        (SQLITE_MAX_COMPOUND_SELECT).
-        """
         if len(fields) == 1:
             return 500
         elif len(fields) > 1:
@@ -48,8 +39,6 @@ class DatabaseOperations(BaseDatabaseOperations):
                 try:
                     output_field = expr.output_field
                 except (AttributeError, FieldError):
-                    # Not every subexpression has an output_field which is fine
-                    # to ignore.
                     pass
                 else:
                     if isinstance(output_field, bad_fields):
@@ -69,22 +58,12 @@ class DatabaseOperations(BaseDatabaseOperations):
             )
 
     def date_extract_sql(self, lookup_type, field_name):
-        """
-        Support EXTRACT with a user-defined function django_date_extract()
-        that's registered in connect(). Use single quotes because this is a
-        string and could otherwise cause a collision with a field name.
-        """
         return "django_date_extract('%s', %s)" % (lookup_type.lower(), field_name)
 
     def fetch_returned_insert_rows(self, cursor):
-        """
-        Given a cursor object that has just performed an INSERT...RETURNING
-        statement into a table, return the list of returned data.
-        """
         return cursor.fetchall()
 
     def format_for_duration_arithmetic(self, sql):
-        """Do nothing since formatting is handled in the custom function."""
         return sql
 
     def date_trunc_sql(self, lookup_type, field_name, tzname=None):
@@ -133,14 +112,6 @@ class DatabaseOperations(BaseDatabaseOperations):
         return "NULL"
 
     def _quote_params_for_last_executed_query(self, params):
-        """
-        Only for last_executed_query! Don't use this to execute SQL queries!
-        """
-        # This function is limited both by SQLITE_LIMIT_VARIABLE_NUMBER (the
-        # number of parameters, default = 999) and SQLITE_MAX_COLUMN (the
-        # number of return values, default = 2000). Since Python's sqlite3
-        # module doesn't expose the get_limit() C API, assume the default
-        # limits are in effect and split the work in batches if needed.
         BATCH_SIZE = 999
         if len(params) > BATCH_SIZE:
             results = ()
@@ -150,20 +121,13 @@ class DatabaseOperations(BaseDatabaseOperations):
             return results
 
         sql = 'SELECT ' + ', '.join(['QUOTE(?)'] * len(params))
-        # Bypass Django's wrappers and use the underlying sqlite3 connection
-        # to avoid logging this query - it would trigger infinite recursion.
         cursor = self.connection.connection.cursor()
-        # Native sqlite3 cursors cannot be used as context managers.
         try:
             return cursor.execute(sql, params).fetchone()
         finally:
             cursor.close()
 
     def last_executed_query(self, cursor, sql, params):
-        # Python substitutes parameters in Modules/_sqlite/cursor.c with:
-        # pysqlite_statement_bind_parameters(self->statement, parameters, allow_8bit_chars);
-        # Unfortunately there is no way to reach self->statement from Python,
-        # so we quote and substitute parameters manually.
         if params:
             if isinstance(params, (list, tuple)):
                 params = self._quote_params_for_last_executed_query(params)
@@ -172,14 +136,12 @@ class DatabaseOperations(BaseDatabaseOperations):
                 values = self._quote_params_for_last_executed_query(values)
                 params = dict(zip(params, values))
             return sql % params
-        # For consistency with SQLiteCursorWrapper.execute(), just return sql
-        # when there are no parameters. See #13648 and #17158.
         else:
             return sql
 
     def quote_name(self, name):
         if name.startswith('"') and name.endswith('"'):
-            return name  # Quoting once is enough.
+            return name
         return '"%s"' % name
 
     def no_limit_value(self):
@@ -206,14 +168,10 @@ class DatabaseOperations(BaseDatabaseOperations):
 
     @cached_property
     def _references_graph(self):
-        # 512 is large enough to fit the ~330 tables (as of this writing) in
-        # Django's test suite.
         return lru_cache(maxsize=512)(self.__references_graph)
 
     def sql_flush(self, style, tables, *, reset_sequences=False, allow_cascade=False):
         if tables and allow_cascade:
-            # Simulate TRUNCATE CASCADE by recursively collecting the tables
-            # referencing the tables to be flushed.
             tables = set(chain.from_iterable(self._references_graph(table) for table in tables))
         sql = ['%s %s %s;' % (
             style.SQL_KEYWORD('DELETE'),
@@ -247,11 +205,9 @@ class DatabaseOperations(BaseDatabaseOperations):
         if value is None:
             return None
 
-        # Expression values are adapted by the database.
         if hasattr(value, 'resolve_expression'):
             return value
 
-        # SQLite doesn't support tz-aware datetimes
         if timezone.is_aware(value):
             if settings.USE_TZ:
                 value = timezone.make_naive(value, self.connection.timezone)
@@ -264,11 +220,9 @@ class DatabaseOperations(BaseDatabaseOperations):
         if value is None:
             return None
 
-        # Expression values are adapted by the database.
         if hasattr(value, 'resolve_expression'):
             return value
 
-        # SQLite doesn't support tz-aware datetimes
         if timezone.is_aware(value):
             raise ValueError("SQLite backend does not support timezone-aware times.")
 
@@ -312,8 +266,6 @@ class DatabaseOperations(BaseDatabaseOperations):
         return value
 
     def get_decimalfield_converter(self, expression):
-        # SQLite stores only 15 significant digits. Digits coming from
-        # float inaccuracy must be removed.
         create_decimal = decimal.Context(prec=15).create_decimal_from_float
         if isinstance(expression, Col):
             quantize_value = decimal.Decimal(1).scaleb(-expression.output_field.decimal_places)
@@ -342,8 +294,6 @@ class DatabaseOperations(BaseDatabaseOperations):
         )
 
     def combine_expression(self, connector, sub_expressions):
-        # SQLite doesn't have a ^ operator, so use the user-defined POWER
-        # function that's registered in connect().
         if connector == '^':
             return 'POWER(%s)' % ','.join(sub_expressions)
         elif connector == '#':
@@ -359,7 +309,6 @@ class DatabaseOperations(BaseDatabaseOperations):
         return "django_format_dtdelta(%s)" % ', '.join(fn_params)
 
     def integer_field_range(self, internal_type):
-        # SQLite doesn't enforce any integer constraints
         return (None, None)
 
     def subtract_temporals(self, internal_type, lhs, rhs):
@@ -374,7 +323,6 @@ class DatabaseOperations(BaseDatabaseOperations):
         return 'INSERT OR IGNORE INTO' if ignore_conflicts else super().insert_statement(ignore_conflicts)
 
     def return_insert_columns(self, fields):
-        # SQLite < 3.35 doesn't support an INSERT...RETURNING statement.
         if not fields:
             return '', ()
         columns = [

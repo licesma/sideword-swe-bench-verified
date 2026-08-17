@@ -14,12 +14,9 @@ from django.forms.models import modelform_defines_fields
 
 class GenericInlineModelAdminChecks(InlineModelAdminChecks):
     def _check_exclude_of_parent_model(self, obj, parent_model):
-        # There's no FK to exclude, so no exclusion checks are required.
         return []
 
     def _check_relation(self, obj, parent_model):
-        # There's no FK, but we do need to confirm that the ct_field and ct_fk_field are valid,
-        # and that they are part of a GenericForeignKey.
 
         gfks = [
             f for f in obj.model._meta.private_fields
@@ -34,7 +31,6 @@ class GenericInlineModelAdminChecks(InlineModelAdminChecks):
                 )
             ]
         else:
-            # Check that the ct_field and ct_fk_fields exist
             try:
                 obj.model._meta.get_field(obj.ct_field)
             except FieldDoesNotExist:
@@ -61,8 +57,6 @@ class GenericInlineModelAdminChecks(InlineModelAdminChecks):
                     )
                 ]
 
-            # There's one or more GenericForeignKeys; make sure that one of them
-            # uses the right ct_field and ct_fk_field.
             for gfk in gfks:
                 if gfk.ct_field == obj.ct_field and gfk.fk_field == obj.ct_fk_field:
                     return []
@@ -92,8 +86,6 @@ class GenericInlineModelAdmin(InlineModelAdmin):
             fields = flatten_fieldsets(self.get_fieldsets(request, obj))
         exclude = [*(self.exclude or []), *self.get_readonly_fields(request, obj)]
         if self.exclude is None and hasattr(self.form, '_meta') and self.form._meta.exclude:
-            # Take the custom ModelForm's Meta.exclude into account only if the
-            # GenericInlineModelAdmin doesn't define its own.
             exclude.extend(self.form._meta.exclude)
         exclude = exclude or None
         can_delete = self.can_delete and self.has_delete_permission(request, obj)

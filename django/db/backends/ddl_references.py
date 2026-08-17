@@ -1,35 +1,18 @@
-"""
-Helpers to manipulate deferred DDL statements that might need to be adjusted or
-discarded within when executing a migration.
-"""
 from copy import deepcopy
 
 
 class Reference:
-    """Base class that defines the reference interface."""
 
     def references_table(self, table):
-        """
-        Return whether or not this instance references the specified table.
-        """
         return False
 
     def references_column(self, table, column):
-        """
-        Return whether or not this instance references the specified column.
-        """
         return False
 
     def rename_table_references(self, old_table, new_table):
-        """
-        Rename all references to the old_name to the new_table.
-        """
         pass
 
     def rename_column_references(self, table, old_column, new_column):
-        """
-        Rename all references to the old_column to the new_column.
-        """
         pass
 
     def __repr__(self):
@@ -40,7 +23,6 @@ class Reference:
 
 
 class Table(Reference):
-    """Hold a reference to a table."""
 
     def __init__(self, table, quote_name):
         self.table = table
@@ -58,7 +40,6 @@ class Table(Reference):
 
 
 class TableColumns(Table):
-    """Base class for references to multiple columns of a table."""
 
     def __init__(self, table, columns):
         self.table = table
@@ -75,7 +56,6 @@ class TableColumns(Table):
 
 
 class Columns(TableColumns):
-    """Hold a reference to one or many columns."""
 
     def __init__(self, table, columns, quote_name, col_suffixes=()):
         self.quote_name = quote_name
@@ -97,7 +77,6 @@ class Columns(TableColumns):
 
 
 class IndexName(TableColumns):
-    """Hold a reference to an index name."""
 
     def __init__(self, table, columns, suffix, create_index_name):
         self.suffix = suffix
@@ -115,8 +94,6 @@ class IndexColumns(Columns):
 
     def __str__(self):
         def col_str(column, idx):
-            # Index.__init__() guarantees that self.opclasses is the same
-            # length as self.columns.
             col = '{} {}'.format(self.quote_name(column), self.opclasses[idx])
             try:
                 suffix = self.col_suffixes[idx]
@@ -130,7 +107,6 @@ class IndexColumns(Columns):
 
 
 class ForeignKeyName(TableColumns):
-    """Hold a reference to a foreign key name."""
 
     def __init__(self, from_table, from_columns, to_table, to_columns, suffix_template, create_fk_name):
         self.to_reference = TableColumns(to_table, to_columns)
@@ -164,13 +140,6 @@ class ForeignKeyName(TableColumns):
 
 
 class Statement(Reference):
-    """
-    Statement template and formatting parameters container.
-
-    Allows keeping a reference to a statement without interpolating identifiers
-    that might have to be adjusted if they're referencing a table or column
-    that is removed
-    """
     def __init__(self, template, **parts):
         self.template = template
         self.parts = parts

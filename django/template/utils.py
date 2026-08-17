@@ -15,10 +15,6 @@ class InvalidTemplateEngineError(ImproperlyConfigured):
 
 class EngineHandler:
     def __init__(self, templates=None):
-        """
-        templates is an optional list of template engine definitions
-        (structured like settings.TEMPLATES).
-        """
         self._templates = templates
         self._engines = {}
 
@@ -31,8 +27,6 @@ class EngineHandler:
         backend_names = []
         for tpl in self._templates:
             try:
-                # This will raise an exception if 'BACKEND' doesn't exist or
-                # isn't a string containing at least one dot.
                 default_name = tpl['BACKEND'].rsplit('.', 2)[-2]
             except Exception:
                 invalid_backend = tpl.get('BACKEND', '<not defined>')
@@ -72,9 +66,6 @@ class EngineHandler:
                     "Could not find config for '{}' "
                     "in settings.TEMPLATES".format(alias))
 
-            # If importing or initializing the backend raises an exception,
-            # self._engines[alias] isn't set and this code may get executed
-            # again, so we must preserve the original params. See #24265.
             params = params.copy()
             backend = params.pop('BACKEND')
             engine_cls = import_string(backend)
@@ -92,16 +83,9 @@ class EngineHandler:
 
 @functools.lru_cache()
 def get_app_template_dirs(dirname):
-    """
-    Return an iterable of paths of directories to load app templates from.
-
-    dirname is the name of the subdirectory containing templates inside
-    installed applications.
-    """
     template_dirs = [
         Path(app_config.path) / dirname
         for app_config in apps.get_app_configs()
         if app_config.path and (Path(app_config.path) / dirname).is_dir()
     ]
-    # Immutable return value because it will be cached and shared by callers.
     return tuple(template_dirs)

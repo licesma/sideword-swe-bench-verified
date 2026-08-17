@@ -17,8 +17,6 @@ def has_bom(fn):
 
 
 def is_writable(path):
-    # Known side effect: updating file access/modified time to current time if
-    # it is writable.
     try:
         with open(path, 'a'):
             os.utime(path, None)
@@ -73,7 +71,6 @@ class Command(BaseCommand):
             from django.conf import settings
             basedirs.extend(settings.LOCALE_PATHS)
 
-        # Walk entire tree, looking for locale directories
         for dirpath, dirnames, filenames in os.walk('.', topdown=True):
             for dirname in dirnames:
                 if is_ignored_path(os.path.normpath(os.path.join(dirpath, dirname)), ignore_patterns):
@@ -81,7 +78,6 @@ class Command(BaseCommand):
                 elif dirname == 'locale':
                     basedirs.append(os.path.join(dirpath, dirname))
 
-        # Gather existing directories.
         basedirs = set(map(os.path.abspath, filter(os.path.isdir, basedirs)))
 
         if not basedirs:
@@ -89,13 +85,11 @@ class Command(BaseCommand):
                                "checkout or your project or app tree, or with "
                                "the settings module specified.")
 
-        # Build locale list
         all_locales = []
         for basedir in basedirs:
             locale_dirs = filter(os.path.isdir, glob.glob('%s/*' % basedir))
             all_locales.extend(map(os.path.basename, locale_dirs))
 
-        # Account for excluded locales
         locales = locale or all_locales
         locales = set(locales).difference(exclude)
 
@@ -116,9 +110,6 @@ class Command(BaseCommand):
             raise CommandError('compilemessages generated one or more errors.')
 
     def compile_messages(self, locations):
-        """
-        Locations is a list of tuples: [(directory, file), ...]
-        """
         with concurrent.futures.ThreadPoolExecutor() as executor:
             futures = []
             for i, (dirpath, f) in enumerate(locations):
@@ -145,7 +136,6 @@ class Command(BaseCommand):
                     self.has_errors = True
                     continue
 
-                # Check writability on first location
                 if i == 0 and not is_writable(mo_path):
                     self.stderr.write(
                         'The po files under %s are in a seemingly not writable location. '

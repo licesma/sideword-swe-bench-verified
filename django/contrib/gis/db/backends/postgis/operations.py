@@ -21,19 +21,12 @@ from .adapter import PostGISAdapter
 from .models import PostGISGeometryColumns, PostGISSpatialRefSys
 from .pgraster import from_pgraster
 
-# Identifier to mark raster lookups as bilateral.
 BILATERAL = 'bilateral'
 
 
 class PostGISOperator(SpatialOperator):
     def __init__(self, geography=False, raster=False, **kwargs):
-        # Only a subset of the operators and functions are available for the
-        # geography type.
         self.geography = geography
-        # Only a subset of the operators and functions are available for the
-        # raster type. Lookups that don't support raster will be converted to
-        # polygons. If the raster argument is set to BILATERAL, then the
-        # operator cannot handle mixed geom-raster lookups.
         self.raster = raster
         super().__init__(**kwargs)
 
@@ -48,11 +41,9 @@ class PostGISOperator(SpatialOperator):
     def check_raster(self, lookup, template_params):
         spheroid = lookup.rhs_params and lookup.rhs_params[-1] == 'spheroid'
 
-        # Check which input is a raster.
         lhs_is_raster = lookup.lhs.field.geom_type == 'RASTER'
         rhs_is_raster = isinstance(lookup.rhs, GDALRaster)
 
-        # Look for band indices and inject them if provided.
         if lookup.band_lhs is not None and lhs_is_raster:
             if not self.func:
                 raise ValueError('Band indices are not allowed for this operator, it works on bbox only.')
@@ -63,16 +54,12 @@ class PostGISOperator(SpatialOperator):
                 raise ValueError('Band indices are not allowed for this operator, it works on bbox only.')
             template_params['rhs'] = '%s, %s' % (template_params['rhs'], lookup.band_rhs)
 
-        # Convert rasters to polygons if necessary.
         if not self.raster or spheroid:
-            # Operators without raster support.
             if lhs_is_raster:
                 template_params['lhs'] = 'ST_Polygon(%s)' % template_params['lhs']
             if rhs_is_raster:
                 template_params['rhs'] = 'ST_Polygon(%s)' % template_params['rhs']
         elif self.raster == BILATERAL:
-            # Operators with raster support but don't support mixed (rast-geom)
-            # lookups.
             if lhs_is_raster and not rhs_is_raster:
                 template_params['lhs'] = 'ST_Polygon(%s)' % template_params['lhs']
             elif rhs_is_raster and not lhs_is_raster:
@@ -123,7 +110,7 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
         'strictly_below': PostGISOperator(op='<<|'),
         'strictly_above': PostGISOperator(op='|>>'),
         'same_as': PostGISOperator(op='~=', raster=BILATERAL),
-        'exact': PostGISOperator(op='~=', raster=BILATERAL),  # alias of same_as
+        'exact': PostGISOperator(op='~=', raster=BILATERAL),
         'contains': PostGISOperator(func='ST_Contains', raster=BILATERAL),
         'contains_properly': PostGISOperator(func='ST_ContainsProperly', raster=BILATERAL),
         'coveredby': PostGISOperator(func='ST_CoveredBy', geography=True, raster=BILATERAL),
@@ -158,19 +145,9 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
 
     @cached_property
     def spatial_version(self):
-        """Determine the version of the PostGIS library."""
-        # Trying to get the PostGIS version because the function
-        # signatures will depend on the version used.  The cost
-        # here is a database query to determine the version, which
-        # can be mitigated by setting `POSTGIS_VERSION` with a 3-tuple
-        # comprising user-supplied values for the major, minor, and
-        # subminor revision of PostGIS.
         if hasattr(settings, 'POSTGIS_VERSION'):
             version = settings.POSTGIS_VERSION
         else:
-            # Run a basic query to check the status of the connection so we're
-            # sure we only raise the error below if the problem comes from
-            # PostGIS and not from PostgreSQL itself (see #24862).
             self._get_postgis_func('version')
 
             try:
@@ -187,11 +164,6 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
         return version
 
     def convert_extent(self, box):
-        """
-        Return a 4-tuple extent for the `Extent` aggregate by converting
-        the bounding box text returned by PostGIS (`box` argument), for
-        example: "BOX(-90.0 30.0, -85.0 40.0)".
-        """
         if box is None:
             return None
         ll, ur = box[4:-1].split(',')
@@ -200,11 +172,6 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
         return (xmin, ymin, xmax, ymax)
 
     def convert_extent3d(self, box3d):
-        """
-        Return a 6-tuple extent for the `Extent3D` aggregate by converting
-        the 3d bounding-box text returned by PostGIS (`box3d` argument), for
-        example: "BOX3D(-90.0 30.0 1, -85.0 40.0 2)".
-        """
         if box3d is None:
             return None
         ll, ur = box3d[6:-1].split(',')
@@ -213,14 +180,9 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
         return (xmin, ymin, zmin, xmax, ymax, zmax)
 
     def geo_db_type(self, f):
-        """
-        Return the database field type for the given spatial field.
-        """
         if f.geom_type == 'RASTER':
             return 'raster'
 
-        # Type-based geometries.
-        # TODO: Support 'M' extension.
         if f.dim == 3:
             geom_type = f.geom_type + 'Z'
         else:
@@ -234,19 +196,8 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
             return 'geometry(%s,%d)' % (geom_type, f.srid)
 
     def get_distance(self, f, dist_val, lookup_type):
-        """
-        Retrieve the distance parameters for the given geometry field,
-        distance lookup value, and the distance lookup type.
-
-        This is the most complex implementation of the spatial backends due to
-        what is supported on geodetic geometry columns vs. what's available on
-        projected geometry columns.  In addition, it has to take into account
-        the geography column type.
-        """
-        # Getting the distance parameter
         value = dist_val[0]
 
-        # Shorthand boolean flags.
         geodetic = f.geodetic(self.connection)
         geography = f.geography
 
@@ -261,17 +212,11 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
             else:
                 dist_param = getattr(value, Distance.unit_attname(f.units_name(self.connection)))
         else:
-            # Assuming the distance is in the units of the field.
             dist_param = value
 
         return [dist_param]
 
     def get_geom_placeholder(self, f, value, compiler):
-        """
-        Provide a proper substitution value for Geometries or rasters that are
-        not in the SRID of the field. Specifically, this routine will
-        substitute in the ST_Transform() function call.
-        """
         transform_func = self.spatial_function_name('Transform')
         if hasattr(value, 'as_sql'):
             if value.field.srid == f.srid:
@@ -280,14 +225,11 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
                 placeholder = '%s(%%s, %s)' % (transform_func, f.srid)
             return placeholder
 
-        # Get the srid for this object
         if value is None:
             value_srid = None
         else:
             value_srid = value.srid
 
-        # Adding Transform() to the SQL placeholder if the value srid
-        # is not equal to the field srid.
         if value_srid is None or value_srid == f.srid:
             placeholder = '%s'
         else:
@@ -296,47 +238,30 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
         return placeholder
 
     def _get_postgis_func(self, func):
-        """
-        Helper routine for calling PostGIS functions and returning their result.
-        """
-        # Close out the connection.  See #9437.
         with self.connection.temporary_connection() as cursor:
             cursor.execute('SELECT %s()' % func)
             return cursor.fetchone()[0]
 
     def postgis_geos_version(self):
-        "Return the version of the GEOS library used with PostGIS."
         return self._get_postgis_func('postgis_geos_version')
 
     def postgis_lib_version(self):
-        "Return the version number of the PostGIS library used with PostgreSQL."
         return self._get_postgis_func('postgis_lib_version')
 
     def postgis_proj_version(self):
-        """Return the version of the PROJ library used with PostGIS."""
         return self._get_postgis_func('postgis_proj_version')
 
     def postgis_version(self):
-        "Return PostGIS version number and compile-time options."
         return self._get_postgis_func('postgis_version')
 
     def postgis_full_version(self):
-        "Return PostGIS version number and compile-time options."
         return self._get_postgis_func('postgis_full_version')
 
     def postgis_version_tuple(self):
-        """
-        Return the PostGIS version as a tuple (version string, major,
-        minor, subminor).
-        """
         version = self.postgis_lib_version()
         return (version,) + get_version_tuple(version)
 
     def proj_version_tuple(self):
-        """
-        Return the version of PROJ used by PostGIS as a tuple of the
-        major, minor, and subminor release numbers.
-        """
         proj_regex = re.compile(r'(\d+)\.(\d+)\.(\d+)')
         proj_ver_str = self.postgis_proj_version()
         m = proj_regex.search(proj_ver_str)
@@ -351,7 +276,6 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
         else:
             return self.geom_func_prefix + agg_name
 
-    # Routines for getting the OGC-compliant models.
     def geometry_columns(self):
         return PostGISGeometryColumns
 
@@ -359,7 +283,6 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
         return PostGISSpatialRefSys
 
     def parse_raster(self, value):
-        """Convert a PostGIS HEX String into a dict readable by GDALRaster."""
         return from_pgraster(value)
 
     def distance_expr_for_lookup(self, lhs, rhs, **kwargs):

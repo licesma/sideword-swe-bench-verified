@@ -87,19 +87,8 @@ def check_all_models(app_configs=None, **kwargs):
 
 
 def _check_lazy_references(apps, ignore=None):
-    """
-    Ensure all lazy (i.e. string) model references have been resolved.
-
-    Lazy references are used in various places throughout Django, primarily in
-    related fields and model signals. Identify those common cases and provide
-    more helpful error messages for them.
-
-    The ignore parameter is used by StateApps to exclude swappable models from
-    this check.
-    """
     pending_models = set(apps._pending_operations) - (ignore or set())
 
-    # Short circuit if there aren't any errors.
     if not pending_models:
         return []
 
@@ -110,15 +99,6 @@ def _check_lazy_references(apps, ignore=None):
     }
 
     def extract_operation(obj):
-        """
-        Take a callable found in Apps._pending_operations and identify the
-        original callable passed to Apps.lazy_model_operation(). If that
-        callable was a partial, return the inner, non-partial function and
-        any arguments and keyword arguments that were supplied with it.
-
-        obj is a callback defined locally in Apps.lazy_model_operation() and
-        annotated there with a `func` attribute so as to imitate a partial.
-        """
         operation, args, keywords = obj, [], {}
         while hasattr(operation, 'func'):
             args.extend(getattr(operation, 'args', []))
@@ -134,11 +114,6 @@ def _check_lazy_references(apps, ignore=None):
             model_error = "app '%s' isn't installed" % model_key[0]
         return model_error
 
-    # Here are several functions which return CheckMessage instances for the
-    # most common usages of lazy operations throughout Django. These functions
-    # take the model that was being waited on as an (app_label, modelname)
-    # pair, the original lazy function, and its positional and keyword args as
-    # determined by extract_operation().
 
     def field_error(model_key, func, args, keywords):
         error_msg = (
@@ -158,8 +133,6 @@ def _check_lazy_references(apps, ignore=None):
             "lazy reference to the sender '%(model)s', but %(model_error)s."
         )
         receiver = args[0]
-        # The receiver is either a function or an instance of class
-        # defining a `__call__` method.
         if isinstance(receiver, types.FunctionType):
             description = "The function '%s'" % receiver.__name__
         elif isinstance(receiver, types.MethodType):
@@ -184,9 +157,6 @@ def _check_lazy_references(apps, ignore=None):
         }
         return Error(error_msg % params, obj=func, id='models.E022')
 
-    # Maps common uses of lazy operations to corresponding error functions
-    # defined above. If a key maps to None, no error will be produced.
-    # default_error() will be used for usages that don't appear in this dict.
     known_lazy = {
         ('django.db.models.fields.related', 'resolve_related_class'): field_error,
         ('django.db.models.fields.related', 'set_managed'): None,

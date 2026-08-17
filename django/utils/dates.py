@@ -1,4 +1,3 @@
-"Commonly-used date structures"
 
 from django.utils.translation import gettext_lazy as _, pgettext_lazy
 
@@ -19,7 +18,7 @@ MONTHS_3 = {
     1: _('jan'), 2: _('feb'), 3: _('mar'), 4: _('apr'), 5: _('may'), 6: _('jun'),
     7: _('jul'), 8: _('aug'), 9: _('sep'), 10: _('oct'), 11: _('nov'), 12: _('dec')
 }
-MONTHS_AP = {  # month names in Associated Press style
+MONTHS_AP = {
     1: pgettext_lazy('abbrev. month', 'Jan.'),
     2: pgettext_lazy('abbrev. month', 'Feb.'),
     3: pgettext_lazy('abbrev. month', 'March'),
@@ -33,7 +32,7 @@ MONTHS_AP = {  # month names in Associated Press style
     11: pgettext_lazy('abbrev. month', 'Nov.'),
     12: pgettext_lazy('abbrev. month', 'Dec.')
 }
-MONTHS_ALT = {  # required for long date representation by some locales
+MONTHS_ALT = {
     1: pgettext_lazy('alt. month', 'January'),
     2: pgettext_lazy('alt. month', 'February'),
     3: pgettext_lazy('alt. month', 'March'),

@@ -12,18 +12,6 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
     has_cs = True
 
     def __init__(self, *args, **kwargs):
-        """
-        Initialize on the given sequence -- may take lists, tuples, NumPy arrays
-        of X,Y pairs, or Point objects.  If Point objects are used, ownership is
-        _not_ transferred to the LineString object.
-
-        Examples:
-         ls = LineString((1, 1), (2, 2))
-         ls = LineString([(1, 1), (2, 2)])
-         ls = LineString(array([(1, 1), (2, 2)]))
-         ls = LineString(Point(1, 1), Point(2, 2))
-        """
-        # If only one argument provided, set the coords array appropriately
         if len(args) == 1:
             coords = args[0]
         else:
@@ -32,7 +20,6 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
         if not (isinstance(coords, (tuple, list)) or numpy and isinstance(coords, numpy.ndarray)):
             raise TypeError('Invalid initialization input for LineStrings.')
 
-        # If SRID was passed in with the keyword arguments
         srid = kwargs.get('srid')
 
         ncoords = len(coords)
@@ -51,16 +38,13 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
 
         numpy_coords = not isinstance(coords, (tuple, list))
         if numpy_coords:
-            shape = coords.shape  # Using numpy's shape.
+            shape = coords.shape
             if len(shape) != 2:
                 raise TypeError('Too many dimensions.')
             self._checkdim(shape[1])
             ndim = shape[1]
         else:
-            # Getting the number of coords and the number of dimensions -- which
-            #  must stay the same, e.g., no LineString((1, 2), (1, 2, 3)).
             ndim = None
-            # Incrementing through each of the coordinates and verifying
             for coord in coords:
                 if not isinstance(coord, (tuple, list, Point)):
                     raise TypeError('Each coordinate should be a sequence (list or tuple)')
@@ -71,8 +55,6 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
                 elif len(coord) != ndim:
                     raise TypeError('Dimension mismatch.')
 
-        # Creating a coordinate sequence object because it is easier to
-        # set the points using its methods.
         cs = GEOSCoordSeq(capi.create_cs(ncoords, ndim), z=bool(ndim == 3))
         point_setter = cs._set_point_3d if ndim == 3 else cs._set_point_2d
 
@@ -85,17 +67,13 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
                 point_coords = coords[i]
             point_setter(i, point_coords)
 
-        # Calling the base geometry initialization with the returned pointer
-        #  from the function.
         super().__init__(self._init_func(cs.ptr), srid=srid)
 
     def __iter__(self):
-        "Allow iteration over this LineString."
         for i in range(len(self)):
             yield self[i]
 
     def __len__(self):
-        "Return the number of points in this LineString."
         return len(self._cs)
 
     def _get_single_external(self, index):
@@ -105,10 +83,9 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
 
     def _set_list(self, length, items):
         ndim = self._cs.dims
-        hasz = self._cs.hasz  # I don't understand why these are different
+        hasz = self._cs.hasz
         srid = self.srid
 
-        # create a new coordinate sequence and populate accordingly
         cs = GEOSCoordSeq(capi.create_cs(length, ndim), z=hasz)
         for i, c in enumerate(items):
             cs[i] = c
@@ -121,7 +98,6 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
                 self.srid = srid
             self._post_init()
         else:
-            # can this happen?
             raise GEOSException('Geometry resulting from slice deletion was invalid.')
 
     def _set_single(self, index, value):
@@ -131,49 +107,38 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
         if dim not in (2, 3):
             raise TypeError('Dimension mismatch.')
 
-    # #### Sequence Properties ####
     @property
     def tuple(self):
-        "Return a tuple version of the geometry from the coordinate sequence."
         return self._cs.tuple
     coords = tuple
 
     def _listarr(self, func):
-        """
-        Return a sequence (list) corresponding with the given function.
-        Return a numpy array if possible.
-        """
         lst = [func(i) for i in range(len(self))]
         if numpy:
-            return numpy.array(lst)  # ARRRR!
+            return numpy.array(lst)
         else:
             return lst
 
     @property
     def array(self):
-        "Return a numpy array for the LineString."
         return self._listarr(self._cs.__getitem__)
 
     @property
     def x(self):
-        "Return a list or numpy array of the X variable."
         return self._listarr(self._cs.getX)
 
     @property
     def y(self):
-        "Return a list or numpy array of the Y variable."
         return self._listarr(self._cs.getY)
 
     @property
     def z(self):
-        "Return a list or numpy array of the Z variable."
         if not self.hasz:
             return None
         else:
             return self._listarr(self._cs.getZ)
 
 
-# LinearRings are LineStrings used within Polygons.
 class LinearRing(LineString):
     _minlength = 4
     _init_func = capi.create_linearring

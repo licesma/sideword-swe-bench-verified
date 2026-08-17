@@ -28,9 +28,6 @@ DJANGO_AUTORELOAD_ENV = 'RUN_MAIN'
 
 logger = logging.getLogger('django.utils.autoreload')
 
-# If an error is raised while importing a file, it's not placed in sys.modules.
-# This means that any future modifications aren't caught. Keep a list of these
-# file paths to allow watching them in the future.
 _error_files = []
 _exception = None
 
@@ -47,12 +44,10 @@ except ImportError:
 
 
 def is_django_module(module):
-    """Return True if the given module is nested under Django."""
     return module.__name__.startswith('django.')
 
 
 def is_django_path(path):
-    """Return True if the given file path is nested under Django."""
     return Path(django.__file__).parent in Path(path).parents
 
 
@@ -68,7 +63,6 @@ def check_errors(fn):
             et, ev, tb = _exception
 
             if getattr(ev, 'filename', None) is None:
-                # get the filename from the last item in the stack
                 filename = traceback.extract_tb(tb)[-1][0]
             else:
                 filename = ev.filename
@@ -88,10 +82,6 @@ def raise_last_exception():
 
 
 def ensure_echo_on():
-    """
-    Ensure that echo mode is enabled. Some tools such as PDB disable
-    it which causes usability issues after reload.
-    """
     if not termios or not sys.stdin.isatty():
         return
     attr_list = termios.tcgetattr(sys.stdin)
@@ -107,10 +97,6 @@ def ensure_echo_on():
 
 
 def iter_all_python_module_files():
-    # This is a hot path during reloading. Create a stable sorted list of
-    # modules based on the module name and pass it to iter_modules_and_files().
-    # This ensures cached results are returned in the usual case that modules
-    # aren't loaded on the fly.
     keys = sorted(sys.modules)
     modules = tuple(m for m in map(sys.modules.__getitem__, keys) if not isinstance(m, weakref.ProxyTypes))
     return iter_modules_and_files(modules, frozenset(_error_files))
@@ -118,27 +104,17 @@ def iter_all_python_module_files():
 
 @functools.lru_cache(maxsize=1)
 def iter_modules_and_files(modules, extra_files):
-    """Iterate through all modules needed to be watched."""
     sys_file_paths = []
     for module in modules:
-        # During debugging (with PyDev) the 'typing.io' and 'typing.re' objects
-        # are added to sys.modules, however they are types not modules and so
-        # cause issues here.
         if not isinstance(module, ModuleType):
             continue
         if module.__name__ == '__main__':
-            # __main__ (usually manage.py) doesn't always have a __spec__ set.
-            # Handle this by falling back to using __file__, resolved below.
-            # See https://docs.python.org/reference/import.html#main-spec
-            # __file__ may not exists, e.g. when running ipdb debugger.
             if hasattr(module, '__file__'):
                 sys_file_paths.append(module.__file__)
             continue
         if getattr(module, '__spec__', None) is None:
             continue
         spec = module.__spec__
-        # Modules could be loaded from places without a concrete location. If
-        # this is the case, skip them.
         if spec.has_location:
             origin = spec.loader.archive if isinstance(spec.loader, zipimporter) else spec.origin
             sys_file_paths.append(origin)
@@ -150,11 +126,8 @@ def iter_modules_and_files(modules, extra_files):
         path = Path(filename)
         try:
             if not path.exists():
-                # The module could have been removed, don't fail loudly if this
-                # is the case.
                 continue
         except ValueError as e:
-            # Network filesystems may return null bytes in file paths.
             logger.debug('"%s" raised when resolving path: "%s"', e, path)
             continue
         resolved_path = path.resolve().absolute()
@@ -164,26 +137,14 @@ def iter_modules_and_files(modules, extra_files):
 
 @functools.lru_cache(maxsize=1)
 def common_roots(paths):
-    """
-    Return a tuple of common roots that are shared between the given paths.
-    File system watchers operate on directories and aren't cheap to create.
-    Try to find the minimum set of directories to watch that encompass all of
-    the files that need to be watched.
-    """
-    # Inspired from Werkzeug:
-    # https://github.com/pallets/werkzeug/blob/7477be2853df70a022d9613e765581b9411c3c39/werkzeug/_reloader.py
-    # Create a sorted list of the path components, longest first.
     path_parts = sorted([x.parts for x in paths], key=len, reverse=True)
     tree = {}
     for chunks in path_parts:
         node = tree
-        # Add each part of the path to the tree.
         for chunk in chunks:
             node = node.setdefault(chunk, {})
-        # Clear the last leaf in the tree.
         node.clear()
 
-    # Turn the tree into a list of Path instances.
     def _walk(node, path):
         for prefix, child in node.items():
             yield from _walk(child, path + (prefix,))
@@ -194,16 +155,11 @@ def common_roots(paths):
 
 
 def sys_path_directories():
-    """
-    Yield absolute directories from sys.path, ignoring entries that don't
-    exist.
-    """
     for path in sys.path:
         path = Path(path)
         if not path.exists():
             continue
         resolved_path = path.resolve().absolute()
-        # If the path is a file (like a zip file), watch the parent directory.
         if resolved_path.is_file():
             yield resolved_path.parent
         else:
@@ -211,18 +167,10 @@ def sys_path_directories():
 
 
 def get_child_arguments():
-    """
-    Return the executable. This contains a workaround for Windows if the
-    executable is reported to not have the .exe extension which can cause bugs
-    on reloading.
-    """
     import __main__
     py_script = Path(sys.argv[0])
 
     args = [sys.executable] + ['-W%s' % o for o in sys.warnoptions]
-    # __spec__ is set when the server was started with the `-m` option,
-    # see https://docs.python.org/3/reference/import.html#main-spec
-    # __spec__ may not exist, e.g. when running in a Conda env.
     if getattr(__main__, '__spec__', None) is not None:
         spec = __main__.__spec__
         if (spec.name == '__main__' or spec.name.endswith('.__main__')) and spec.parent:
@@ -232,15 +180,11 @@ def get_child_arguments():
         args += ['-m', name]
         args += sys.argv[1:]
     elif not py_script.exists():
-        # sys.argv[0] may not exist for several reasons on Windows.
-        # It may exist with a .exe extension or have a -script.py suffix.
         exe_entrypoint = py_script.with_suffix('.exe')
         if exe_entrypoint.exists():
-            # Should be executed directly, ignoring sys.executable.
             return [exe_entrypoint, *sys.argv[1:]]
         script_entrypoint = py_script.with_name('%s-script.py' % py_script.name)
         if script_entrypoint.exists():
-            # Should be executed as usual.
             return [*args, script_entrypoint, *sys.argv[1:]]
         raise RuntimeError('Script %s does not exist.' % py_script)
     else:
@@ -283,10 +227,6 @@ class BaseReloader:
         self.directory_globs[path].add(glob)
 
     def watched_files(self, include_globs=True):
-        """
-        Yield all files that need to be watched, including module files and
-        files within globs.
-        """
         yield from iter_all_python_module_files()
         yield from self.extra_files
         if include_globs:
@@ -295,16 +235,6 @@ class BaseReloader:
                     yield from directory.glob(pattern)
 
     def wait_for_apps_ready(self, app_reg, django_main_thread):
-        """
-        Wait until Django reports that the apps have been loaded. If the given
-        thread has terminated before the apps are ready, then a SyntaxError or
-        other non-recoverable error has been raised. In that case, stop waiting
-        for the apps_ready event and continue processing.
-
-        Return True if the thread is alive and the ready event has been
-        triggered, or False if the thread is terminated while waiting for the
-        event.
-        """
         while django_main_thread.is_alive():
             if app_reg.ready_event.wait(timeout=0.1):
                 return True
@@ -317,13 +247,9 @@ class BaseReloader:
         self.wait_for_apps_ready(apps, django_main_thread)
         from django.urls import get_resolver
 
-        # Prevent a race condition where URL modules aren't loaded when the
-        # reloader starts by accessing the urlconf_module property.
         try:
             get_resolver().urlconf_module
         except Exception:
-            # Loading the urlconf can result in errors during development.
-            # If this occurs then swallow the error and continue.
             pass
         logger.debug('Apps ready_event triggered. Sending autoreload_started signal.')
         autoreload_started.send(sender=self)
@@ -339,13 +265,6 @@ class BaseReloader:
         self.stop()
 
     def tick(self):
-        """
-        This generator is called in a loop from run_loop. It's important that
-        the method takes care of pausing or otherwise waiting for a period of
-        time. This split between run_loop() and tick() is to improve the
-        testability of the reloader implementations by decoupling the work they
-        do from the loop.
-        """
         raise NotImplementedError('subclasses must implement tick().')
 
     @classmethod
@@ -358,7 +277,6 @@ class BaseReloader:
         if not any(res[1] for res in results):
             trigger_reload(path)
 
-    # These are primarily used for testing.
     @property
     def should_stop(self):
         return self._stop_condition.is_set()
@@ -368,7 +286,7 @@ class BaseReloader:
 
 
 class StatReloader(BaseReloader):
-    SLEEP_TIME = 1  # Check for changes once per second.
+    SLEEP_TIME = 1
 
     def tick(self):
         mtimes = {}
@@ -387,7 +305,6 @@ class StatReloader(BaseReloader):
             yield
 
     def snapshot_files(self):
-        # watched_files may produce duplicate paths if globs overlap.
         seen_files = set()
         for file in self.watched_files():
             if file in seen_files:
@@ -395,7 +312,6 @@ class StatReloader(BaseReloader):
             try:
                 mtime = file.stat().st_mtime
             except OSError:
-                # This is thrown when the file does not exist.
                 continue
             seen_files.add(file)
             yield file, mtime
@@ -421,15 +337,6 @@ class WatchmanReloader(BaseReloader):
         return pywatchman.client(timeout=self.client_timeout)
 
     def _watch_root(self, root):
-        # In practice this shouldn't occur, however, it's possible that a
-        # directory that doesn't exist yet is being watched. If it's outside of
-        # sys.path then this will end up a new root. How to handle this isn't
-        # clear: Not adding the root will likely break when subscribing to the
-        # changes, however, as this is currently an internal API,  no files
-        # will be being watched outside of sys.path. Fixing this by checking
-        # inside watch_glob() and watch_dir() is expensive, instead this could
-        # could fall back to the StatReloader if this case is detected? For
-        # now, watching its parent, if possible, is sufficient.
         if not root.exists():
             if not root.parent.exists():
                 logger.warning('Unable to watch root dir %s as neither it or its parent exist.', root)
@@ -447,8 +354,6 @@ class WatchmanReloader(BaseReloader):
 
     def _subscribe(self, directory, name, expression):
         root, rel_path = self._watch_root(directory)
-        # Only receive notifications of files changing, filtering out other types
-        # like special files: https://facebook.github.io/watchman/docs/type
         only_files_expression = [
             'allof',
             ['anyof', ['type', 'f'], ['type', 'l']],
@@ -480,14 +385,6 @@ class WatchmanReloader(BaseReloader):
         self._subscribe(directory, '%s:%s' % (prefix, directory), expression)
 
     def _watch_glob(self, directory, patterns):
-        """
-        Watch a directory with a specific glob. If the directory doesn't yet
-        exist, attempt to watch the parent directory and amend the patterns to
-        include this. It's important this method isn't called more than one per
-        directory when updating all subscriptions. Subsequent calls will
-        overwrite the named subscription, so it must include all possible glob
-        expressions.
-        """
         prefix = 'glob'
         if not directory.exists():
             if not directory.parent.exists():
@@ -513,22 +410,18 @@ class WatchmanReloader(BaseReloader):
         found_roots = common_roots(self.watched_roots(watched_files))
         logger.debug('Watching %s files', len(watched_files))
         logger.debug('Found common roots: %s', found_roots)
-        # Setup initial roots for performance, shortest roots first.
         for root in sorted(found_roots):
             self._watch_root(root)
         for directory, patterns in self.directory_globs.items():
             self._watch_glob(directory, patterns)
-        # Group sorted watched_files by their parent directory.
         sorted_files = sorted(watched_files, key=lambda p: p.parent)
         for directory, group in itertools.groupby(sorted_files, key=lambda p: p.parent):
-            # These paths need to be relative to the parent directory.
             self._subscribe_dir(directory, [str(p.relative_to(directory)) for p in group])
 
     def update_watches(self):
         try:
             self._update_watches()
         except Exception as ex:
-            # If the service is still available, raise the original exception.
             if self.check_server_status(ex):
                 raise
 
@@ -538,10 +431,6 @@ class WatchmanReloader(BaseReloader):
             return
         logger.debug('Watchman subscription %s has results.', sub)
         for result in subscription:
-            # When using watch-project, it's not simple to get the relative
-            # directory without storing some specific state. Store the full
-            # path to the directory in the subscription name, prefixed by its
-            # type (glob, files).
             root_directory = Path(result['subscription'].split(':', 1)[1])
             logger.debug('Found root directory %s', root_directory)
             for file in result.get('files', []):
@@ -569,7 +458,6 @@ class WatchmanReloader(BaseReloader):
                 for sub in list(self.client.subs.keys()):
                     self._check_subscription(sub)
             yield
-            # Protect against busy loops.
             time.sleep(0.1)
 
     def stop(self):
@@ -577,7 +465,6 @@ class WatchmanReloader(BaseReloader):
         super().stop()
 
     def check_server_status(self, inner_ex=None):
-        """Return True if the server is available."""
         try:
             self.client.query('version')
         except Exception:
@@ -592,18 +479,14 @@ class WatchmanReloader(BaseReloader):
         try:
             result = client.capabilityCheck()
         except Exception:
-            # The service is down?
             raise WatchmanUnavailable('Cannot connect to the watchman service.')
         version = get_version_tuple(result['version'])
-        # Watchman 4.9 includes multiple improvements to watching project
-        # directories as well as case insensitive filesystems.
         logger.debug('Watchman version %s', version)
         if version < (4, 9):
             raise WatchmanUnavailable('Watchman 4.9 or later is required.')
 
 
 def get_reloader():
-    """Return the most suitable reloader for this environment."""
     try:
         WatchmanReloader.check_availability()
     except WatchmanUnavailable:
@@ -623,8 +506,6 @@ def start_django(reloader, main_func, *args, **kwargs):
         try:
             reloader.run(django_main_thread)
         except WatchmanUnavailable as ex:
-            # It's possible that the watchman service shuts down or otherwise
-            # becomes unavailable. In that case, use the StatReloader.
             reloader = StatReloader()
             logger.error('Error connecting to Watchman: %s', ex)
             logger.info('Watching for file changes with %s', reloader.__class__.__name__)

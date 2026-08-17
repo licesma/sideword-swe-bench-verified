@@ -5,7 +5,6 @@ from django.utils.functional import cached_property
 
 
 class ConnectionProxy:
-    """Proxy for accessing a connection object's attributes."""
 
     def __init__(self, connections, alias):
         self.__dict__['_connections'] = connections

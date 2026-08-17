@@ -55,7 +55,6 @@ class Command(BaseCommand):
                     tag for tag in tags if not checks.tag_exists(tag, include_deployment_checks)
                 )
             except StopIteration:
-                # no invalid tags
                 pass
             else:
                 raise CommandError('There is no system check with the "%s" tag.' % invalid_tag)

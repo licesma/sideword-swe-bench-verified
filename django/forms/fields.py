@@ -1,6 +1,3 @@
-"""
-Field classes.
-"""
 
 import copy
 import datetime
@@ -45,11 +42,9 @@ __all__ = (
 
 
 class Field:
-    widget = TextInput  # Default widget to use when rendering this type of Field.
-    hidden_widget = HiddenInput  # Default widget to use when rendering this as "hidden".
-    default_validators = []  # Default set of validators
-    # Add an 'invalid' entry to default_error_message if you want a specific
-    # field error message not raised by the field validators.
+    widget = TextInput
+    hidden_widget = HiddenInput
+    default_validators = []
     default_error_messages = {
         'required': _('This field is required.'),
     }
@@ -58,29 +53,6 @@ class Field:
     def __init__(self, *, required=True, widget=None, label=None, initial=None,
                  help_text='', error_messages=None, show_hidden_initial=False,
                  validators=(), localize=False, disabled=False, label_suffix=None):
-        # required -- Boolean that specifies whether the field is required.
-        #             True by default.
-        # widget -- A Widget class, or instance of a Widget class, that should
-        #           be used for this Field when displaying it. Each Field has a
-        #           default Widget that it'll use if you don't specify this. In
-        #           most cases, the default widget is TextInput.
-        # label -- A verbose name for this field, for use in displaying this
-        #          field in a form. By default, Django will use a "pretty"
-        #          version of the form field name, if the Field is part of a
-        #          Form.
-        # initial -- A value to use in this Field's initial display. This value
-        #            is *not* used as a fallback if data isn't given.
-        # help_text -- An optional string to use as "help text" for this Field.
-        # error_messages -- An optional dictionary to override the default
-        #                   messages that the field will raise.
-        # show_hidden_initial -- Boolean that specifies if it is needed to render a
-        #                        hidden widget with initial value after widget.
-        # validators -- List of additional validators to use
-        # localize -- Boolean that specifies if the field should be localized.
-        # disabled -- Boolean that specifies whether the field is disabled, that
-        #             is its widget is shown in the form but not editable.
-        # label_suffix -- Suffix to be added to the label. Overrides
-        #                 form's label_suffix.
         self.required, self.label, self.initial = required, label, initial
         self.show_hidden_initial = show_hidden_initial
         self.help_text = help_text
@@ -92,15 +64,12 @@ class Field:
         else:
             widget = copy.deepcopy(widget)
 
-        # Trigger the localization machinery if needed.
         self.localize = localize
         if self.localize:
             widget.is_localized = True
 
-        # Let the widget know whether it should display as required.
         widget.is_required = self.required
 
-        # Hook into self.widget_attrs() for any Field-specific HTML attributes.
         extra_attrs = self.widget_attrs(widget)
         if extra_attrs:
             widget.attrs.update(extra_attrs)
@@ -142,40 +111,20 @@ class Field:
             raise ValidationError(errors)
 
     def clean(self, value):
-        """
-        Validate the given value and return its "cleaned" value as an
-        appropriate Python object. Raise ValidationError for any errors.
-        """
         value = self.to_python(value)
         self.validate(value)
         self.run_validators(value)
         return value
 
     def bound_data(self, data, initial):
-        """
-        Return the value that should be shown for this field on render of a
-        bound form, given the submitted POST data for the field and the initial
-        data, if any.
-
-        For most fields, this will simply be data; FileFields need to handle it
-        a bit differently.
-        """
         if self.disabled:
             return initial
         return data
 
     def widget_attrs(self, widget):
-        """
-        Given a Widget instance (*not* a Widget class), return a dictionary of
-        any HTML attributes that should be added to the Widget, based on this
-        Field.
-        """
         return {}
 
     def has_changed(self, initial, data):
-        """Return True if data differs from initial."""
-        # Always return False if the field is disabled since self.bound_data
-        # always uses the initial value in this case.
         if self.disabled:
             return False
         try:
@@ -184,18 +133,11 @@ class Field:
                 return self._coerce(data) != self._coerce(initial)
         except ValidationError:
             return True
-        # For purposes of seeing whether something has changed, None is
-        # the same as an empty string, if the data or initial value we get
-        # is None, replace it with ''.
         initial_value = initial if initial is not None else ''
         data_value = data if data is not None else ''
         return initial_value != data_value
 
     def get_bound_field(self, form, field_name):
-        """
-        Return a BoundField instance that will be used when accessing the form
-        field in a template.
-        """
         return BoundField(form, self, field_name)
 
     def __deepcopy__(self, memo):
@@ -221,7 +163,6 @@ class CharField(Field):
         self.validators.append(validators.ProhibitNullCharactersValidator())
 
     def to_python(self, value):
-        """Return a string."""
         if value not in self.empty_values:
             value = str(value)
             if self.strip:
@@ -233,10 +174,8 @@ class CharField(Field):
     def widget_attrs(self, widget):
         attrs = super().widget_attrs(widget)
         if self.max_length is not None and not widget.is_hidden:
-            # The HTML attribute is maxlength, not max_length.
             attrs['maxlength'] = str(self.max_length)
         if self.min_length is not None and not widget.is_hidden:
-            # The HTML attribute is minlength, not min_length.
             attrs['minlength'] = str(self.min_length)
         return attrs
 
@@ -251,7 +190,6 @@ class IntegerField(Field):
     def __init__(self, *, max_value=None, min_value=None, **kwargs):
         self.max_value, self.min_value = max_value, min_value
         if kwargs.get('localize') and self.widget == NumberInput:
-            # Localized number input is not well supported on most browsers
             kwargs.setdefault('widget', super().widget)
         super().__init__(**kwargs)
 
@@ -261,16 +199,11 @@ class IntegerField(Field):
             self.validators.append(validators.MinValueValidator(min_value))
 
     def to_python(self, value):
-        """
-        Validate that int() can be called on the input. Return the result
-        of int() or None for empty values.
-        """
         value = super().to_python(value)
         if value in self.empty_values:
             return None
         if self.localize:
             value = formats.sanitize_separators(value)
-        # Strip trailing decimal and zeros.
         try:
             value = int(self.re_decimal.sub('', str(value)))
         except (ValueError, TypeError):
@@ -293,10 +226,6 @@ class FloatField(IntegerField):
     }
 
     def to_python(self, value):
-        """
-        Validate that float() can be called on the input. Return the result
-        of float() or None for empty values.
-        """
         value = super(IntegerField, self).to_python(value)
         if value in self.empty_values:
             return None
@@ -333,12 +262,6 @@ class DecimalField(IntegerField):
         self.validators.append(validators.DecimalValidator(max_digits, decimal_places))
 
     def to_python(self, value):
-        """
-        Validate that the input is a decimal number. Return a Decimal
-        instance or None for empty values. Ensure that there are no more
-        than max_digits in the number and no more than decimal_places digits
-        after the decimal point.
-        """
         if value in self.empty_values:
             return None
         if self.localize:
@@ -353,8 +276,6 @@ class DecimalField(IntegerField):
         attrs = super().widget_attrs(widget)
         if isinstance(widget, NumberInput) and 'step' not in widget.attrs:
             if self.decimal_places is not None:
-                # Use exponential notation for small values since they might
-                # be parsed as 0 otherwise. ref #20765
                 step = str(Decimal(1).scaleb(-self.decimal_places)).lower()
             else:
                 step = 'any'
@@ -371,7 +292,6 @@ class BaseTemporalField(Field):
 
     def to_python(self, value):
         value = value.strip()
-        # Try to strptime against each input format.
         for format in self.input_formats:
             try:
                 return self.strptime(value, format)
@@ -391,10 +311,6 @@ class DateField(BaseTemporalField):
     }
 
     def to_python(self, value):
-        """
-        Validate that the input can be converted to a date. Return a Python
-        datetime.date object.
-        """
         if value in self.empty_values:
             return None
         if isinstance(value, datetime.datetime):
@@ -415,10 +331,6 @@ class TimeField(BaseTemporalField):
     }
 
     def to_python(self, value):
-        """
-        Validate that the input can be converted to a time. Return a Python
-        datetime.time object.
-        """
         if value in self.empty_values:
             return None
         if isinstance(value, datetime.time):
@@ -448,10 +360,6 @@ class DateTimeField(BaseTemporalField):
         return value
 
     def to_python(self, value):
-        """
-        Validate that the input can be converted to a datetime. Return a
-        Python datetime.datetime object.
-        """
         if value in self.empty_values:
             return None
         if isinstance(value, datetime.datetime):
@@ -501,9 +409,6 @@ class DurationField(Field):
 
 class RegexField(CharField):
     def __init__(self, regex, **kwargs):
-        """
-        regex can be either a string or a compiled regular expression object.
-        """
         kwargs.setdefault('strip', False)
         super().__init__(**kwargs)
         self._set_regex(regex)
@@ -553,7 +458,6 @@ class FileField(Field):
         if data in self.empty_values:
             return None
 
-        # UploadedFile objects should have name and size attributes.
         try:
             file_name = data.name
             file_size = data.size
@@ -571,19 +475,11 @@ class FileField(Field):
         return data
 
     def clean(self, data, initial=None):
-        # If the widget got contradictory inputs, we raise a validation error
         if data is FILE_INPUT_CONTRADICTION:
             raise ValidationError(self.error_messages['contradiction'], code='contradiction')
-        # False means the field value should be cleared; further validation is
-        # not needed.
         if data is False:
             if not self.required:
                 return False
-            # If the field is required, clearing is not possible (the widget
-            # shouldn't return False data in that case anyway). False is not
-            # in self.empty_value; if a False value makes it this far
-            # it should be validated from here on out as None (so it will be
-            # caught by the required check).
             data = None
         if not data and initial:
             return initial
@@ -608,18 +504,12 @@ class ImageField(FileField):
     }
 
     def to_python(self, data):
-        """
-        Check that the file-upload field data contains a valid image (GIF, JPG,
-        PNG, etc. -- whatever Pillow supports).
-        """
         f = super().to_python(data)
         if f is None:
             return None
 
         from PIL import Image
 
-        # We need to get a file object for Pillow. We might have a path or we might
-        # have to read the data into memory.
         if hasattr(data, 'temporary_file_path'):
             file = data.temporary_file_path()
         else:
@@ -629,19 +519,12 @@ class ImageField(FileField):
                 file = BytesIO(data['content'])
 
         try:
-            # load() could spot a truncated JPEG, but it loads the entire
-            # image in memory, which is a DoS vector. See #3848 and #18520.
             image = Image.open(file)
-            # verify() must be called immediately after the constructor.
             image.verify()
 
-            # Annotating so subclasses can reuse it for their own validation
             f.image = image
-            # Pillow doesn't detect the MIME type of all formats. In those
-            # cases, content_type will be None.
             f.content_type = Image.MIME.get(image.format)
         except Exception as exc:
-            # Pillow doesn't recognize it as an image.
             raise ValidationError(
                 self.error_messages['invalid_image'],
                 code='invalid_image',
@@ -670,30 +553,19 @@ class URLField(CharField):
     def to_python(self, value):
 
         def split_url(url):
-            """
-            Return a list of url parts via urlparse.urlsplit(), or raise
-            ValidationError for some malformed URLs.
-            """
             try:
                 return list(urlsplit(url))
             except ValueError:
-                # urlparse.urlsplit can raise a ValueError with some
-                # misformatted URLs.
                 raise ValidationError(self.error_messages['invalid'], code='invalid')
 
         value = super().to_python(value)
         if value:
             url_fields = split_url(value)
             if not url_fields[0]:
-                # If no URL scheme given, assume http://
                 url_fields[0] = 'http'
             if not url_fields[1]:
-                # Assume that if no domain is provided, that the path segment
-                # contains the domain.
                 url_fields[1] = url_fields[2]
                 url_fields[2] = ''
-                # Rebuild the url_fields list, since the domain segment may now
-                # contain the path too.
                 url_fields = split_url(urlunsplit(url_fields))
             value = urlunsplit(url_fields)
         return value
@@ -703,11 +575,6 @@ class BooleanField(Field):
     widget = CheckboxInput
 
     def to_python(self, value):
-        """Return a Python boolean object."""
-        # Explicitly check for the string 'False', which is what a hidden field
-        # will submit for False. Also check for '0', since this is what
-        # RadioSelect will provide. Because bool("True") == bool('1') == True,
-        # we don't need to handle that explicitly.
         if isinstance(value, str) and value.lower() in ('false', '0'):
             value = False
         else:
@@ -721,27 +588,13 @@ class BooleanField(Field):
     def has_changed(self, initial, data):
         if self.disabled:
             return False
-        # Sometimes data or initial may be a string equivalent of a boolean
-        # so we should run it through to_python first to get a boolean value
         return self.to_python(initial) != self.to_python(data)
 
 
 class NullBooleanField(BooleanField):
-    """
-    A field whose valid values are None, True, and False. Clean invalid values
-    to None.
-    """
     widget = NullBooleanSelect
 
     def to_python(self, value):
-        """
-        Explicitly check for the string 'True' and 'False', which is what a
-        hidden field will submit for True and False, for 'true' and 'false',
-        which are likely to be returned by JavaScript serializations of forms,
-        and for '1' and '0', which is what a RadioField will submit. Unlike
-        the Booleanfield, this field must check for True because it doesn't
-        use the bool() function.
-        """
         if value in (True, 'True', 'true', '1'):
             return True
         elif value in (False, 'False', 'false', '0'):
@@ -780,9 +633,6 @@ class ChoiceField(Field):
         return self._choices
 
     def _set_choices(self, value):
-        # Setting choices also sets the choices on the widget.
-        # choices can be any iterable, but we call list() on it because
-        # it will be consumed more than once.
         if callable(value):
             value = CallableChoiceIterator(value)
         else:
@@ -793,13 +643,11 @@ class ChoiceField(Field):
     choices = property(_get_choices, _set_choices)
 
     def to_python(self, value):
-        """Return a string."""
         if value in self.empty_values:
             return ''
         return str(value)
 
     def validate(self, value):
-        """Validate that the input is in self.choices."""
         super().validate(value)
         if value and not self.valid_value(value):
             raise ValidationError(
@@ -809,11 +657,9 @@ class ChoiceField(Field):
             )
 
     def valid_value(self, value):
-        """Check to see if the provided value is a valid choice."""
         text_value = str(value)
         for k, v in self.choices:
             if isinstance(v, (list, tuple)):
-                # This is an optgroup, so look inside the group for options
                 for k2, v2 in v:
                     if value == k2 or text_value == str(k2):
                         return True
@@ -830,9 +676,6 @@ class TypedChoiceField(ChoiceField):
         super().__init__(**kwargs)
 
     def _coerce(self, value):
-        """
-        Validate that the value can be coerced to the right type (if not empty).
-        """
         if value == self.empty_value or value in self.empty_values:
             return self.empty_value
         try:
@@ -866,10 +709,8 @@ class MultipleChoiceField(ChoiceField):
         return [str(val) for val in value]
 
     def validate(self, value):
-        """Validate that the input is a list or tuple."""
         if self.required and not value:
             raise ValidationError(self.error_messages['required'], code='required')
-        # Validate that each value in the value list is in self.choices.
         for val in value:
             if not self.valid_value(val):
                 raise ValidationError(
@@ -899,10 +740,6 @@ class TypedMultipleChoiceField(MultipleChoiceField):
         super().__init__(**kwargs)
 
     def _coerce(self, value):
-        """
-        Validate that the values are in self.choices and can be coerced to the
-        right type.
-        """
         if value == self.empty_value or value in self.empty_values:
             return self.empty_value
         new_value = []
@@ -929,23 +766,13 @@ class TypedMultipleChoiceField(MultipleChoiceField):
 
 
 class ComboField(Field):
-    """
-    A Field whose clean() method calls multiple Field clean() methods.
-    """
     def __init__(self, fields, **kwargs):
         super().__init__(**kwargs)
-        # Set 'required' to False on the individual fields, because the
-        # required validation will be handled by ComboField, not by those
-        # individual fields.
         for f in fields:
             f.required = False
         self.fields = fields
 
     def clean(self, value):
-        """
-        Validate the given value against all of self.fields, which is a
-        list of Field instances.
-        """
         super().clean(value)
         for field in self.fields:
             value = field.clean(value)
@@ -953,22 +780,6 @@ class ComboField(Field):
 
 
 class MultiValueField(Field):
-    """
-    Aggregate the logic of multiple Fields.
-
-    Its clean() method takes a "decompressed" list of values, which are then
-    cleaned into a single value according to self.fields. Each value in
-    this list is cleaned by the corresponding field -- the first value is
-    cleaned by the first field, the second value is cleaned by the second
-    field, etc. Once all fields are cleaned, the list of clean values is
-    "compressed" into a single value.
-
-    Subclasses should not have to implement clean(). Instead, they must
-    implement compress(), which takes a list of valid values and returns a
-    "compressed" version of those values -- a single value.
-
-    You'll probably want to use this with MultiWidget.
-    """
     default_error_messages = {
         'invalid': _('Enter a list of values.'),
         'incomplete': _('Enter a complete value.'),
@@ -983,9 +794,6 @@ class MultiValueField(Field):
             if self.disabled:
                 f.disabled = True
             if self.require_all_fields:
-                # Set 'required' to False on the individual fields, because the
-                # required validation will be handled by MultiValueField, not
-                # by those individual fields.
                 f.required = False
         self.fields = fields
 
@@ -998,14 +806,6 @@ class MultiValueField(Field):
         pass
 
     def clean(self, value):
-        """
-        Validate every value in the given list. A value is validated against
-        the corresponding Field in self.fields.
-
-        For example, if this MultiValueField was instantiated with
-        fields=(DateField(), TimeField()), clean() would call
-        DateField.clean(value[0]) and TimeField.clean(value[1]).
-        """
         clean_data = []
         errors = []
         if self.disabled and not isinstance(value, list):
@@ -1025,23 +825,15 @@ class MultiValueField(Field):
                 field_value = None
             if field_value in self.empty_values:
                 if self.require_all_fields:
-                    # Raise a 'required' error if the MultiValueField is
-                    # required and any field is empty.
                     if self.required:
                         raise ValidationError(self.error_messages['required'], code='required')
                 elif field.required:
-                    # Otherwise, add an 'incomplete' error to the list of
-                    # collected errors and skip field cleaning, if a required
-                    # field is empty.
                     if field.error_messages['incomplete'] not in errors:
                         errors.append(field.error_messages['incomplete'])
                     continue
             try:
                 clean_data.append(field.clean(field_value))
             except ValidationError as e:
-                # Collect all validation errors in a single list, which we'll
-                # raise at the end of clean(), rather than raising a single
-                # exception for the first error we encounter. Skip duplicates.
                 errors.extend(m for m in e.error_list if m not in errors)
         if errors:
             raise ValidationError(errors)
@@ -1052,14 +844,6 @@ class MultiValueField(Field):
         return out
 
     def compress(self, data_list):
-        """
-        Return a single value for the given list of values. The values can be
-        assumed to be valid.
-
-        For example, if this MultiValueField was instantiated with
-        fields=(DateField(), TimeField()), this might return a datetime
-        object created by combining the date and time in data_list.
-        """
         raise NotImplementedError('Subclasses must implement this method.')
 
     def has_changed(self, initial, data):
@@ -1151,8 +935,6 @@ class SplitDateTimeField(MultiValueField):
 
     def compress(self, data_list):
         if data_list:
-            # Raise a validation error if time or date is empty
-            # (possible if SplitDateTimeField has required=False).
             if data_list[0] in self.empty_values:
                 raise ValidationError(self.error_messages['invalid_date'], code='invalid_date')
             if data_list[1] in self.empty_values:
@@ -1266,8 +1048,6 @@ class JSONField(CharField):
     def has_changed(self, initial, data):
         if super().has_changed(initial, data):
             return True
-        # For purposes of seeing whether something has changed, True isn't the
-        # same as 1 and the order of keys doesn't matter.
         return (
             json.dumps(initial, sort_keys=True, cls=self.encoder) !=
             json.dumps(self.to_python(data), sort_keys=True, cls=self.encoder)

@@ -1,6 +1,3 @@
-"""
-Module for abstract serializer/unserializer base classes.
-"""
 from io import StringIO
 
 from django.core.exceptions import ObjectDoesNotExist
@@ -10,29 +7,21 @@ DEFER_FIELD = object()
 
 
 class SerializerDoesNotExist(KeyError):
-    """The requested serializer was not found."""
     pass
 
 
 class SerializationError(Exception):
-    """Something bad happened during serialization."""
     pass
 
 
 class DeserializationError(Exception):
-    """Something bad happened during deserialization."""
 
     @classmethod
     def WithData(cls, original_exc, model, fk, field_value):
-        """
-        Factory method for creating a deserialization error which has a more
-        explanatory message.
-        """
         return cls("%s: (%s:pk=%s) field_value was '%s'" % (original_exc, model, fk, field_value))
 
 
 class M2MDeserializationError(Exception):
-    """Something bad happened during deserialization of a ManyToManyField."""
     def __init__(self, original_exc, pk):
         self.original_exc = original_exc
         self.pk = pk
@@ -62,21 +51,13 @@ class ProgressBar:
 
 
 class Serializer:
-    """
-    Abstract serializer base class.
-    """
 
-    # Indicates if the implemented serializer is only available for
-    # internal Django use.
     internal_use_only = False
     progress_class = ProgressBar
     stream_class = StringIO
 
     def serialize(self, queryset, *, stream=None, fields=None, use_natural_foreign_keys=False,
                   use_natural_primary_keys=False, progress_output=None, object_count=0, **options):
-        """
-        Serialize a queryset.
-        """
         self.options = options
 
         self.stream = stream if stream is not None else self.stream_class()
@@ -89,12 +70,7 @@ class Serializer:
         self.first = True
         for count, obj in enumerate(queryset, start=1):
             self.start_object(obj)
-            # Use the concrete parent class' _meta instead of the object's _meta
-            # This is to avoid local_fields problems for proxy models. Refs #17717.
             concrete_model = obj._meta.concrete_model
-            # When using natural primary keys, retrieve the pk field of the
-            # parent for multi-table inheritance child models. That field must
-            # be serialized, otherwise deserialization isn't possible.
             if self.use_natural_primary_keys:
                 pk = concrete_model._meta.pk
                 pk_parent = pk if pk.remote_field and pk.remote_field.parent_link else None
@@ -119,65 +95,34 @@ class Serializer:
         return self.getvalue()
 
     def start_serialization(self):
-        """
-        Called when serializing of the queryset starts.
-        """
         raise NotImplementedError('subclasses of Serializer must provide a start_serialization() method')
 
     def end_serialization(self):
-        """
-        Called when serializing of the queryset ends.
-        """
         pass
 
     def start_object(self, obj):
-        """
-        Called when serializing of an object starts.
-        """
         raise NotImplementedError('subclasses of Serializer must provide a start_object() method')
 
     def end_object(self, obj):
-        """
-        Called when serializing of an object ends.
-        """
         pass
 
     def handle_field(self, obj, field):
-        """
-        Called to handle each individual (non-relational) field on an object.
-        """
         raise NotImplementedError('subclasses of Serializer must provide a handle_field() method')
 
     def handle_fk_field(self, obj, field):
-        """
-        Called to handle a ForeignKey field.
-        """
         raise NotImplementedError('subclasses of Serializer must provide a handle_fk_field() method')
 
     def handle_m2m_field(self, obj, field):
-        """
-        Called to handle a ManyToManyField.
-        """
         raise NotImplementedError('subclasses of Serializer must provide a handle_m2m_field() method')
 
     def getvalue(self):
-        """
-        Return the fully serialized queryset (or None if the output stream is
-        not seekable).
-        """
         if callable(getattr(self.stream, 'getvalue', None)):
             return self.stream.getvalue()
 
 
 class Deserializer:
-    """
-    Abstract base deserializer class.
-    """
 
     def __init__(self, stream_or_string, **options):
-        """
-        Init this serializer given a stream or a string
-        """
         self.options = options
         if isinstance(stream_or_string, str):
             self.stream = StringIO(stream_or_string)
@@ -188,21 +133,10 @@ class Deserializer:
         return self
 
     def __next__(self):
-        """Iteration interface -- return the next item in the stream"""
         raise NotImplementedError('subclasses of Deserializer must provide a __next__() method')
 
 
 class DeserializedObject:
-    """
-    A deserialized model.
-
-    Basically a container for holding the pre-saved deserialized data along
-    with the many-to-many data saved with the object.
-
-    Call ``save()`` to save the object (with the many-to-many data) to the
-    database; call ``save(save_m2m=False)`` to save just the object fields
-    (and not touch the many-to-many stuff.)
-    """
 
     def __init__(self, obj, m2m_data=None, deferred_fields=None):
         self.object = obj
@@ -217,16 +151,11 @@ class DeserializedObject:
         )
 
     def save(self, save_m2m=True, using=None, **kwargs):
-        # Call save on the Model baseclass directly. This bypasses any
-        # model-defined save. The save is also forced to be raw.
-        # raw=True is passed to any pre/post_save signals.
         models.Model.save_base(self.object, using=using, raw=True, **kwargs)
         if self.m2m_data and save_m2m:
             for accessor_name, object_list in self.m2m_data.items():
                 getattr(self.object, accessor_name).set(object_list)
 
-        # prevent a second (possibly accidental) call to save() from saving
-        # the m2m data twice.
         self.m2m_data = None
 
     def save_deferred_fields(self, using=None):
@@ -250,12 +179,6 @@ class DeserializedObject:
 
 
 def build_instance(Model, data, db):
-    """
-    Build a model instance.
-
-    If the model instance doesn't have a primary key and the model supports
-    natural keys, try to retrieve it from the database.
-    """
     default_manager = Model._meta.default_manager
     pk = data.get(Model._meta.pk.attname)
     if (pk is None and hasattr(default_manager, 'get_by_natural_key') and
@@ -314,8 +237,6 @@ def deserialize_fk_value(field, field_value, using, handle_forward_references):
             else:
                 raise
         value = getattr(obj, field_name)
-        # If this is a natural foreign key to an object that has a FK/O2O as
-        # the foreign key, use the FK value.
         if model._meta.pk.remote_field:
             value = value.pk
         return value

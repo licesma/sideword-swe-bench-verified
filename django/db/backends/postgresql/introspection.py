@@ -5,7 +5,6 @@ from django.db.models import Index
 
 
 class DatabaseIntrospection(BaseDatabaseIntrospection):
-    # Maps type codes to Django Field types.
     data_types_reverse = {
         16: 'BooleanField',
         17: 'BinaryField',
@@ -16,7 +15,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         700: 'FloatField',
         701: 'FloatField',
         869: 'GenericIPAddressField',
-        1042: 'CharField',  # blank-padded
+        1042: 'CharField',
         1043: 'CharField',
         1082: 'DateField',
         1083: 'TimeField',
@@ -28,7 +27,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         2950: 'UUIDField',
         3802: 'JSONField',
     }
-    # A hook for subclasses.
     index_default_access_method = 'btree'
 
     ignored_tables = []
@@ -45,7 +43,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return field_type
 
     def get_table_list(self, cursor):
-        """Return a list of table and view names in the current database."""
         cursor.execute("""
             SELECT c.relname,
             CASE WHEN c.relispartition THEN 'p' WHEN c.relkind IN ('m', 'v') THEN 'v' ELSE 't' END
@@ -58,13 +55,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return [TableInfo(*row) for row in cursor.fetchall() if row[0] not in self.ignored_tables]
 
     def get_table_description(self, cursor, table_name):
-        """
-        Return a description of the table with the DB-API cursor.description
-        interface.
-        """
-        # Query the pg_catalog tables as cursor.description does not reliably
-        # return the nullable property and information_schema.columns does not
-        # contain details of materialized views.
         cursor.execute("""
             SELECT
                 a.attname AS column_name,
@@ -117,10 +107,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         ]
 
     def get_relations(self, cursor, table_name):
-        """
-        Return a dictionary of {field_name: (field_name_other_table, other_table)}
-        representing all relationships to the given table.
-        """
         return {row[0]: (row[2], row[1]) for row in self.get_key_columns(cursor, table_name)}
 
     def get_key_columns(self, cursor, table_name):
@@ -140,15 +126,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return cursor.fetchall()
 
     def get_constraints(self, cursor, table_name):
-        """
-        Retrieve any constraints or keys (unique, pk, fk, check, index) across
-        one or more columns. Also retrieve the definition of expression-based
-        indexes.
-        """
         constraints = {}
-        # Loop over the key table, collecting things as constraints. The column
-        # array must return column names in the same order in which they were
-        # created.
         cursor.execute("""
             SELECT
                 c.conname,
@@ -180,7 +158,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 "definition": None,
                 "options": options,
             }
-        # Now get indexes
         cursor.execute("""
             SELECT
                 indexname, array_agg(attname ORDER BY arridx), indisunique, indisprimary,
@@ -215,8 +192,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             if index not in constraints:
                 basic_index = (
                     type_ == self.index_default_access_method and
-                    # '_btree' references
-                    # django.contrib.postgres.indexes.BTreeIndex.suffix.
                     not index.endswith('_btree') and options is None
                 )
                 constraints[index] = {

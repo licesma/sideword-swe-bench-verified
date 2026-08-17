@@ -17,7 +17,6 @@ __all__ = [
 
 
 class RangeBoundary(models.Expression):
-    """A class that represents range boundaries."""
     def __init__(self, inclusive_lower=True, inclusive_upper=False):
         self.lower = '[' if inclusive_lower else '('
         self.upper = ']' if inclusive_upper else ')'
@@ -27,7 +26,6 @@ class RangeBoundary(models.Expression):
 
 
 class RangeOperators:
-    # https://www.postgresql.org/docs/current/functions-range.html#RANGE-OPERATORS-TABLE
     EQUAL = '='
     NOT_EQUAL = '<>'
     CONTAINS = '@>'
@@ -44,7 +42,6 @@ class RangeField(models.Field):
     empty_strings_allowed = False
 
     def __init__(self, *args, **kwargs):
-        # Initializing base_field here ensures that its model matches the model for self.
         if hasattr(self, 'base_field'):
             self.base_field = self.base_field()
         super().__init__(*args, **kwargs)
@@ -76,7 +73,6 @@ class RangeField(models.Field):
 
     def to_python(self, value):
         if isinstance(value, str):
-            # Assume we're deserializing
             vals = json.loads(value)
             for end in ('lower', 'upper'):
                 if end in vals:
@@ -163,15 +159,10 @@ RangeField.register_lookup(lookups.Overlap)
 
 
 class DateTimeRangeContains(PostgresOperatorLookup):
-    """
-    Lookup for Date/DateTimeRange containment to cast the rhs to the correct
-    type.
-    """
     lookup_name = 'contains'
     postgres_operator = RangeOperators.CONTAINS
 
     def process_rhs(self, compiler, connection):
-        # Transform rhs value for db lookup.
         if isinstance(self.rhs, datetime.date):
             value = models.Value(self.rhs)
             self.rhs = value.resolve_expression(compiler.query)
@@ -179,12 +170,10 @@ class DateTimeRangeContains(PostgresOperatorLookup):
 
     def as_postgresql(self, compiler, connection):
         sql, params = super().as_postgresql(compiler, connection)
-        # Cast the rhs if needed.
         cast_sql = ''
         if (
             isinstance(self.rhs, models.Expression) and
             self.rhs._output_field_or_none and
-            # Skip cast if rhs has a matching range type.
             not isinstance(self.rhs._output_field_or_none, self.lhs.output_field.__class__)
         ):
             cast_internal_type = self.lhs.output_field.base_field.get_internal_type()
@@ -211,7 +200,6 @@ class RangeContainedBy(PostgresOperatorLookup):
 
     def process_rhs(self, compiler, connection):
         rhs, rhs_params = super().process_rhs(compiler, connection)
-        # Ignore precision for DecimalFields.
         db_type = self.lhs.output_field.cast_db_type(connection).split('(')[0]
         cast_type = self.type_mapping[db_type]
         return '%s::%s' % (rhs, cast_type), rhs_params

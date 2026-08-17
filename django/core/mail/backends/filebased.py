@@ -1,4 +1,3 @@
-"""Email backend that writes messages to a file."""
 
 import datetime
 import os
@@ -28,12 +27,8 @@ class EmailBackend(ConsoleEmailBackend):
             raise ImproperlyConfigured(
                 'Could not create directory for saving email messages: %s (%s)' % (self.file_path, err)
             )
-        # Make sure that self.file_path is writable.
         if not os.access(self.file_path, os.W_OK):
             raise ImproperlyConfigured('Could not write to directory: %s' % self.file_path)
-        # Finally, call super().
-        # Since we're using the console-based backend as a base,
-        # force the stream to be None, so we don't default to stdout
         kwargs['stream'] = None
         super().__init__(*args, **kwargs)
 
@@ -43,7 +38,6 @@ class EmailBackend(ConsoleEmailBackend):
         self.stream.write(b'\n')
 
     def _get_filename(self):
-        """Return a unique file name."""
         if self._fname is None:
             timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
             fname = "%s-%s.log" % (timestamp, abs(id(self)))

@@ -7,13 +7,6 @@ from django.utils.module_loading import module_has_submodule
 
 @functools.lru_cache(maxsize=None)
 def get_callable(lookup_view):
-    """
-    Return a callable corresponding to lookup_view.
-    * If lookup_view is already a callable, return it.
-    * If lookup_view is a string import path that can be resolved to a callable,
-      import that callable and return it, otherwise raise an exception
-      (ImportError or ViewDoesNotExist).
-    """
     if callable(lookup_view):
         return lookup_view
 
@@ -21,7 +14,7 @@ def get_callable(lookup_view):
         raise ViewDoesNotExist("'%s' is not a callable or a dot-notation path" % lookup_view)
 
     mod_name, func_name = get_mod_func(lookup_view)
-    if not func_name:  # No '.' in lookup_view
+    if not func_name:
         raise ImportError("Could not import '%s'. The path must be fully qualified." % lookup_view)
 
     try:
@@ -53,8 +46,6 @@ def get_callable(lookup_view):
 
 
 def get_mod_func(callback):
-    # Convert 'django.views.news.stories.story_detail' to
-    # ['django.views.news.stories', 'story_detail']
     try:
         dot = callback.rindex('.')
     except ValueError:

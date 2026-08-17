@@ -25,16 +25,10 @@ def get_func_args(func):
 
 
 def get_func_full_args(func):
-    """
-    Return a list of (argument name, default value) tuples. If the argument
-    does not have a default value, omit it in the tuple. Arguments such as
-    *args and **kwargs are also included.
-    """
     params = _get_callable_parameters(func)
     args = []
     for param in params:
         name = param.name
-        # Ignore 'self'
         if name == 'self':
             continue
         if param.kind == inspect.Parameter.VAR_POSITIONAL:
@@ -49,7 +43,6 @@ def get_func_full_args(func):
 
 
 def func_accepts_kwargs(func):
-    """Return True if function 'func' accepts keyword arguments **kwargs."""
     return any(
         p for p in _get_callable_parameters(func)
         if p.kind == p.VAR_KEYWORD
@@ -57,9 +50,6 @@ def func_accepts_kwargs(func):
 
 
 def func_accepts_var_args(func):
-    """
-    Return True if function 'func' accepts positional arguments *args.
-    """
     return any(
         p for p in _get_callable_parameters(func)
         if p.kind == p.VAR_POSITIONAL
@@ -67,7 +57,6 @@ def func_accepts_var_args(func):
 
 
 def method_has_no_args(meth):
-    """Return True if a method only accepts 'self'."""
     count = len([
         p for p in _get_callable_parameters(meth)
         if p.kind == p.POSITIONAL_OR_KEYWORD

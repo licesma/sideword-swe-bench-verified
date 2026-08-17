@@ -2,7 +2,6 @@ from django.core.management.base import BaseCommand
 
 
 def module_to_dict(module, omittable=lambda k: k.startswith('_') or not k.isupper()):
-    """Convert a module namespace to a Python dictionary."""
     return {k: repr(getattr(module, k)) for k in dir(module) if not omittable(k)}
 
 
@@ -41,7 +40,6 @@ class Command(BaseCommand):
     def handle(self, **options):
         from django.conf import Settings, global_settings, settings
 
-        # Because settings are imported lazily, we need to explicitly load them.
         if not settings.configured:
             settings._setup()
 
@@ -55,7 +53,6 @@ class Command(BaseCommand):
         return '\n'.join(output_func(user_settings, default_settings, **options))
 
     def output_hash(self, user_settings, default_settings, **options):
-        # Inspired by Postfix's "postconf -n".
         output = []
         for key in sorted(user_settings):
             if key not in default_settings:

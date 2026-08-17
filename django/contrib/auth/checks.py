@@ -18,14 +18,10 @@ def check_user_model(app_configs=None, **kwargs):
                 cls = app_config.get_model(model_name)
                 break
         else:
-            # Checks might be run against a set of app configs that don't
-            # include the specified user model. In this case we simply don't
-            # perform the checks defined below.
             return []
 
     errors = []
 
-    # Check that REQUIRED_FIELDS is a list
     if not isinstance(cls.REQUIRED_FIELDS, (list, tuple)):
         errors.append(
             checks.Error(
@@ -35,7 +31,6 @@ def check_user_model(app_configs=None, **kwargs):
             )
         )
 
-    # Check that the USERNAME FIELD isn't included in REQUIRED_FIELDS.
     if cls.USERNAME_FIELD in cls.REQUIRED_FIELDS:
         errors.append(
             checks.Error(
@@ -51,7 +46,6 @@ def check_user_model(app_configs=None, **kwargs):
             )
         )
 
-    # Check that the username field is unique
     if not cls._meta.get_field(cls.USERNAME_FIELD).unique and not any(
         constraint.fields == (cls.USERNAME_FIELD,)
         for constraint in cls._meta.total_unique_constraints
@@ -116,7 +110,6 @@ def check_models_permissions(app_configs=None, **kwargs):
     for model in models:
         opts = model._meta
         builtin_permissions = dict(_get_builtin_permissions(opts))
-        # Check builtin permission name length.
         max_builtin_permission_name_length = (
             max(len(name) for name in builtin_permissions.values())
             if builtin_permissions else 0
@@ -136,7 +129,6 @@ def check_models_permissions(app_configs=None, **kwargs):
                     id='auth.E007',
                 )
             )
-        # Check builtin permission codename length.
         max_builtin_permission_codename_length = (
             max(len(codename) for codename in builtin_permissions.keys())
             if builtin_permissions else 0
@@ -160,7 +152,6 @@ def check_models_permissions(app_configs=None, **kwargs):
             )
         codenames = set()
         for codename, name in opts.permissions:
-            # Check custom permission name length.
             if len(name) > permission_name_max_length:
                 errors.append(
                     checks.Error(
@@ -172,7 +163,6 @@ def check_models_permissions(app_configs=None, **kwargs):
                         id='auth.E008',
                     )
                 )
-            # Check custom permission codename length.
             if len(codename) > permission_codename_max_length:
                 errors.append(
                     checks.Error(
@@ -186,7 +176,6 @@ def check_models_permissions(app_configs=None, **kwargs):
                         id='auth.E012',
                     )
                 )
-            # Check custom permissions codename clashing.
             if codename in builtin_permissions:
                 errors.append(
                     checks.Error(

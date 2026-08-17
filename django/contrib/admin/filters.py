@@ -1,10 +1,3 @@
-"""
-This encapsulates the logic for displaying filters in the Django admin.
-Filters are specified in models with the "list_filter" option.
-
-Each filter subclass knows how to display a filter for a field that passes a
-certain test -- e.g. being a DateField or ForeignKey.
-"""
 import datetime
 
 from django.contrib.admin.options import IncorrectLookupParameters
@@ -18,12 +11,10 @@ from django.utils.translation import gettext_lazy as _
 
 
 class ListFilter:
-    title = None  # Human-readable title to appear in the right sidebar.
+    title = None
     template = 'admin/filter.html'
 
     def __init__(self, request, params, model, model_admin):
-        # This dictionary will eventually contain the request's query string
-        # parameters actually used by this filter.
         self.used_parameters = {}
         if self.title is None:
             raise ImproperlyConfigured(
@@ -32,35 +23,19 @@ class ListFilter:
             )
 
     def has_output(self):
-        """
-        Return True if some choices would be output for this filter.
-        """
         raise NotImplementedError('subclasses of ListFilter must provide a has_output() method')
 
     def choices(self, changelist):
-        """
-        Return choices ready to be output in the template.
-
-        `changelist` is the ChangeList to be displayed.
-        """
         raise NotImplementedError('subclasses of ListFilter must provide a choices() method')
 
     def queryset(self, request, queryset):
-        """
-        Return the filtered queryset.
-        """
         raise NotImplementedError('subclasses of ListFilter must provide a queryset() method')
 
     def expected_parameters(self):
-        """
-        Return the list of parameter names that are expected from the
-        request's query string and that will be used by this filter.
-        """
         raise NotImplementedError('subclasses of ListFilter must provide an expected_parameters() method')
 
 
 class SimpleListFilter(ListFilter):
-    # The parameter that should be used in the query string for that filter.
     parameter_name = None
 
     def __init__(self, request, params, model, model_admin):
@@ -82,17 +57,9 @@ class SimpleListFilter(ListFilter):
         return len(self.lookup_choices) > 0
 
     def value(self):
-        """
-        Return the value (in string format) provided in the request's
-        query string for this filter, if any, or None if the value wasn't
-        provided.
-        """
         return self.used_parameters.get(self.parameter_name)
 
     def lookups(self, request, model_admin):
-        """
-        Must be overridden to return a list of tuples (value, verbose value)
-        """
         raise NotImplementedError(
             'The SimpleListFilter.lookups() method must be overridden to '
             'return a list of tuples (value, verbose value).'
@@ -136,16 +103,11 @@ class FieldListFilter(ListFilter):
         try:
             return queryset.filter(**self.used_parameters)
         except (ValueError, ValidationError) as e:
-            # Fields may raise a ValueError or ValidationError when converting
-            # the parameters to the correct type.
             raise IncorrectLookupParameters(e)
 
     @classmethod
     def register(cls, test, list_filter_class, take_priority=False):
         if take_priority:
-            # This is to allow overriding the default filters for certain types
-            # of fields with some custom filters. The first found in the list
-            # is used in priority.
             cls._field_list_filters.insert(
                 cls._take_priority_index, (test, list_filter_class))
             cls._take_priority_index += 1
@@ -177,10 +139,6 @@ class RelatedFieldListFilter(FieldListFilter):
 
     @property
     def include_empty_choice(self):
-        """
-        Return True if a "(None)" choice should be included, which filters
-        out everything except empty relationships.
-        """
         return self.field.null or (self.field.is_relation and self.field.many_to_many)
 
     def has_output(self):
@@ -194,9 +152,6 @@ class RelatedFieldListFilter(FieldListFilter):
         return [self.lookup_kwarg, self.lookup_kwarg_isnull]
 
     def field_admin_ordering(self, field, request, model_admin):
-        """
-        Return the model admin's ordering for related field, if provided.
-        """
         related_admin = model_admin.admin_site._registry.get(field.remote_field.model)
         if related_admin is not None:
             return related_admin.get_ordering(request)
@@ -310,14 +265,12 @@ class DateFieldListFilter(FieldListFilter):
         self.date_params = {k: v for k, v in params.items() if k.startswith(self.field_generic)}
 
         now = timezone.now()
-        # When time zone support is enabled, convert "now" to the user's time
-        # zone so Django's definition of "Today" matches what the user expects.
         if timezone.is_aware(now):
             now = timezone.localtime(now)
 
         if isinstance(field, models.DateTimeField):
             today = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        else:       # field is a models.DateField
+        else:
             today = now.date()
         tomorrow = today + datetime.timedelta(days=1)
         if today.month == 12:
@@ -374,9 +327,6 @@ FieldListFilter.register(
     lambda f: isinstance(f, models.DateField), DateFieldListFilter)
 
 
-# This should be registered last, because it's a last resort. For example,
-# if a field is eligible to use the BooleanFieldListFilter, that'd be much
-# more appropriate, and the AllValuesFieldListFilter won't get used for it.
 class AllValuesFieldListFilter(FieldListFilter):
     def __init__(self, field, request, params, model, model_admin, field_path):
         self.lookup_kwarg = field_path
@@ -385,7 +335,6 @@ class AllValuesFieldListFilter(FieldListFilter):
         self.lookup_val_isnull = params.get(self.lookup_kwarg_isnull)
         self.empty_value_display = model_admin.get_empty_value_display()
         parent_model, reverse_path = reverse_field_path(model, field_path)
-        # Obey parent ModelAdmin queryset when deciding which options to show
         if model == parent_model:
             queryset = model_admin.get_queryset(request)
         else:

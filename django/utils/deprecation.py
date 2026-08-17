@@ -34,16 +34,6 @@ class warn_about_renamed_method:
 
 
 class RenameMethodsBase(type):
-    """
-    Handles the deprecation paths when renaming a method.
-
-    It does the following:
-        1) Define the new method if missing and complain about it.
-        2) Define the old method if missing.
-        3) Complain whenever an old method is called.
-
-    See #15363 for more details.
-    """
 
     renamed_methods = ()
 
@@ -60,7 +50,6 @@ class RenameMethodsBase(type):
                 deprecation_warning = renamed_method[2]
                 wrapper = warn_about_renamed_method(class_name, *renamed_method)
 
-                # Define the new method if missing and complain about it
                 if not new_method and old_method:
                     warnings.warn(
                         "`%s.%s` method should be renamed `%s`." %
@@ -69,7 +58,6 @@ class RenameMethodsBase(type):
                     setattr(base, new_method_name, old_method)
                     setattr(base, old_method_name, wrapper(old_method))
 
-                # Define the old method as a wrapped call to the new method.
                 if not old_method and new_method:
                     setattr(base, old_method_name, wrapper(new_method))
 
@@ -107,17 +95,10 @@ class MiddlewareMixin:
         )
 
     def _async_check(self):
-        """
-        If get_response is a coroutine function, turns us into async mode so
-        a thread is not consumed during a whole request.
-        """
         if asyncio.iscoroutinefunction(self.get_response):
-            # Mark the class as async-capable, but do the actual switch
-            # inside __call__ to avoid swapping out dunder methods
             self._is_coroutine = asyncio.coroutines._is_coroutine
 
     def __call__(self, request):
-        # Exit out to async mode, if needed
         if asyncio.iscoroutinefunction(self.get_response):
             return self.__acall__(request)
         response = None
@@ -129,10 +110,6 @@ class MiddlewareMixin:
         return response
 
     async def __acall__(self, request):
-        """
-        Async version of __call__ that is swapped in when an async request
-        is running.
-        """
         response = None
         if hasattr(self, 'process_request'):
             response = await sync_to_async(

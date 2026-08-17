@@ -18,11 +18,9 @@ connections = ConnectionHandler()
 
 router = ConnectionRouter()
 
-# For backwards compatibility. Prefer connections['default'] instead.
 connection = ConnectionProxy(connections, DEFAULT_DB_ALIAS)
 
 
-# Register an event to reset saved queries when a Django request is started.
 def reset_queries(**kwargs):
     for conn in connections.all():
         conn.queries_log.clear()
@@ -31,8 +29,6 @@ def reset_queries(**kwargs):
 signals.request_started.connect(reset_queries)
 
 
-# Register an event to reset transaction state and close connections past
-# their lifetime.
 def close_old_connections(**kwargs):
     for conn in connections.all():
         conn.close_if_unusable_or_obsolete()

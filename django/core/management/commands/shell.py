@@ -42,11 +42,8 @@ class Command(BaseCommand):
     def python(self, options):
         import code
 
-        # Set up a dictionary to serve as the environment for the shell.
         imported_objects = {}
 
-        # We want to honor both $PYTHONSTARTUP and .pythonrc.py, so follow system
-        # conventions and get $PYTHONSTARTUP first then .pythonrc.py.
         if not options['no_startup']:
             for pythonrc in OrderedSet([os.environ.get("PYTHONSTARTUP"), os.path.expanduser('~/.pythonrc.py')]):
                 if not pythonrc:
@@ -55,26 +52,17 @@ class Command(BaseCommand):
                     continue
                 with open(pythonrc) as handle:
                     pythonrc_code = handle.read()
-                # Match the behavior of the cpython shell where an error in
-                # PYTHONSTARTUP prints an exception and continues.
                 try:
                     exec(compile(pythonrc_code, pythonrc, 'exec'), imported_objects)
                 except Exception:
                     traceback.print_exc()
 
-        # By default, this will set up readline to do tab completion and to read and
-        # write history to the .python_history file, but this can be overridden by
-        # $PYTHONSTARTUP or ~/.pythonrc.py.
         try:
             sys.__interactivehook__()
         except Exception:
-            # Match the behavior of the cpython shell where an error in
-            # sys.__interactivehook__ prints a warning and the exception and continues.
             print("Failed calling sys.__interactivehook__")
             traceback.print_exc()
 
-        # Set up tab completion for objects imported by $PYTHONSTARTUP or
-        # ~/.pythonrc.py.
         try:
             import readline
             import rlcompleter
@@ -82,17 +70,13 @@ class Command(BaseCommand):
         except ImportError:
             pass
 
-        # Start the interactive interpreter.
         code.interact(local=imported_objects)
 
     def handle(self, **options):
-        # Execute the command and exit.
         if options['command']:
             exec(options['command'], globals())
             return
 
-        # Execute stdin if it has anything to read and exit.
-        # Not supported on Windows due to select.select() limitations.
         if sys.platform != 'win32' and not sys.stdin.isatty() and select.select([sys.stdin], [], [], 0)[0]:
             exec(sys.stdin.read(), globals())
             return

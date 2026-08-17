@@ -1,8 +1,3 @@
-"""
-This module is for inspecting OGR data sources and generating either
-models for GeoDjango and/or mapping dictionaries for use with the
-`LayerMapping` utility.
-"""
 from django.contrib.gis.gdal import DataSource
 from django.contrib.gis.gdal.field import (
     OFTDate, OFTDateTime, OFTInteger, OFTInteger64, OFTReal, OFTString,
@@ -11,31 +6,15 @@ from django.contrib.gis.gdal.field import (
 
 
 def mapping(data_source, geom_name='geom', layer_key=0, multi_geom=False):
-    """
-    Given a DataSource, generate a dictionary that may be used
-    for invoking the LayerMapping utility.
-
-    Keyword Arguments:
-     `geom_name` => The name of the geometry field to use for the model.
-
-     `layer_key` => The key for specifying which layer in the DataSource to use;
-       defaults to 0 (the first layer).  May be an integer index or a string
-       identifier for the layer.
-
-     `multi_geom` => Boolean (default: False) - specify as multigeometry.
-    """
     if isinstance(data_source, str):
-        # Instantiating the DataSource from the string.
         data_source = DataSource(data_source)
     elif isinstance(data_source, DataSource):
         pass
     else:
         raise TypeError('Data source parameter must be a string or a DataSource object.')
 
-    # Creating the dictionary.
     _mapping = {}
 
-    # Generating the field name for each field in the layer.
     for field in data_source[layer_key].fields:
         mfield = field.lower()
         if mfield[-1:] == '_':
@@ -122,11 +101,6 @@ def ogrinspect(*args, **kwargs):
 def _ogrinspect(data_source, model_name, geom_name='geom', layer_key=0, srid=None,
                 multi_geom=False, name_field=None, imports=True,
                 decimal=False, blank=False, null=False):
-    """
-    Helper routine for `ogrinspect` that generates GeoDjango models corresponding
-    to the given data source.  See the `ogrinspect` docstring for more details.
-    """
-    # Getting the DataSource
     if isinstance(data_source, str):
         data_source = DataSource(data_source)
     elif isinstance(data_source, DataSource):
@@ -134,13 +108,9 @@ def _ogrinspect(data_source, model_name, geom_name='geom', layer_key=0, srid=Non
     else:
         raise TypeError('Data source parameter must be a string or a DataSource object.')
 
-    # Getting the layer corresponding to the layer key and getting
-    # a string listing of all OGR fields in the Layer.
     layer = data_source[layer_key]
     ogr_fields = layer.fields
 
-    # Creating lists from the `null`, `blank`, and `decimal`
-    # keyword arguments.
     def process_kwarg(kwarg):
         if isinstance(kwarg, (list, tuple)):
             return [s.lower() for s in kwarg]
@@ -152,7 +122,6 @@ def _ogrinspect(data_source, model_name, geom_name='geom', layer_key=0, srid=Non
     blank_fields = process_kwarg(blank)
     decimal_fields = process_kwarg(decimal)
 
-    # Gets the `null` and `blank` keywords for the given field name.
     def get_kwargs_str(field_name):
         kwlist = []
         if field_name.lower() in null_fields:
@@ -164,7 +133,6 @@ def _ogrinspect(data_source, model_name, geom_name='geom', layer_key=0, srid=Non
         else:
             return ''
 
-    # For those wishing to disable the imports.
     if imports:
         yield '# This is an auto-generated Django model module created by ogrinspect.'
         yield 'from django.contrib.gis.db import models'
@@ -175,18 +143,13 @@ def _ogrinspect(data_source, model_name, geom_name='geom', layer_key=0, srid=Non
 
     for field_name, width, precision, field_type in zip(
             ogr_fields, layer.field_widths, layer.field_precisions, layer.field_types):
-        # The model field name.
         mfield = field_name.lower()
         if mfield[-1:] == '_':
             mfield += 'field'
 
-        # Getting the keyword args string.
         kwargs_str = get_kwargs_str(field_name)
 
         if field_type is OFTReal:
-            # By default OFTReals are mapped to `FloatField`, however, they
-            # may also be mapped to `DecimalField` if specified in the
-            # `decimal` keyword.
             if field_name.lower() in decimal_fields:
                 yield '    %s = models.DecimalField(max_digits=%d, decimal_places=%d%s)' % (
                     mfield, width, precision, kwargs_str
@@ -208,13 +171,11 @@ def _ogrinspect(data_source, model_name, geom_name='geom', layer_key=0, srid=Non
         else:
             raise TypeError('Unknown field type %s in %s' % (field_type, mfield))
 
-    # TODO: Autodetection of multigeometry types (see #7218).
     gtype = layer.geom_type
     if multi_geom:
         gtype.to_multi()
     geom_field = gtype.django
 
-    # Setting up the SRID keyword string.
     if srid is None:
         if layer.srs is None:
             srid_str = 'srid=-1'
@@ -223,7 +184,6 @@ def _ogrinspect(data_source, model_name, geom_name='geom', layer_key=0, srid=Non
             if srid is None:
                 srid_str = 'srid=-1'
             elif srid == 4326:
-                # WGS84 is already the default.
                 srid_str = ''
             else:
                 srid_str = 'srid=%s' % srid

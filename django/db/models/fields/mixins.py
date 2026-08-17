@@ -4,7 +4,6 @@ NOT_PROVIDED = object()
 
 
 class FieldCacheMixin:
-    """Provide an API for working with the model's fields value cache."""
 
     def get_cache_name(self):
         raise NotImplementedError
