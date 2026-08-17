@@ -1,15 +1,8 @@
-"""
-Grouped barplots
-================
-
-_thumb: .36, .5
-"""
 import seaborn as sns
 sns.set_theme(style="whitegrid")
 
 penguins = sns.load_dataset("penguins")
 
-# Draw a nested barplot by species and sex
 g = sns.catplot(
     data=penguins, kind="bar",
     x="species", y="body_mass_g", hue="sex",

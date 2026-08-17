@@ -2,7 +2,6 @@ from inspect import signature
 
 
 def share_init_params_with_map(cls):
-    """Make cls.map a classmethod with same signature as cls.__init__."""
     map_sig = signature(cls.map)
     init_sig = signature(cls.__init__)
 

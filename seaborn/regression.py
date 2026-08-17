@@ -1,4 +1,3 @@
-"""Plotting functions for linear models (broadly construed)."""
 import copy
 from textwrap import dedent
 import warnings
@@ -23,22 +22,13 @@ __all__ = ["lmplot", "regplot", "residplot"]
 
 
 class _LinearPlotter:
-    """Base class for plotting relational data in tidy format.
-
-    To get anything useful done you'll have to inherit from this, but setup
-    code that can be abstracted out should be put here.
-
-    """
     def establish_variables(self, data, **kws):
-        """Extract variables from data or use directly."""
         self.data = data
 
-        # Validate the inputs
         any_strings = any([isinstance(v, str) for v in kws.values()])
         if any_strings and data is None:
             raise ValueError("Must pass `data` if using named variables.")
 
-        # Set the variables
         for var, val in kws.items():
             if isinstance(val, str):
                 vector = data[val]
@@ -54,7 +44,6 @@ class _LinearPlotter:
             setattr(self, var, vector)
 
     def dropna(self, *vars):
-        """Remove observations with missing data."""
         vals = [getattr(self, var) for var in vars]
         vals = [v for v in vals if v is not None]
         not_na = np.all(np.column_stack([pd.notnull(v) for v in vals]), axis=1)
@@ -68,11 +57,6 @@ class _LinearPlotter:
 
 
 class _RegressionPlotter(_LinearPlotter):
-    """Plotter for numeric independent variables with regression model.
-
-    This does the computations and drawing for the `regplot` function, and
-    is thus also used indirectly by `lmplot`.
-    """
     def __init__(self, x, y, data=None, x_estimator=None, x_bins=None,
                  x_ci="ci", scatter=True, fit_reg=True, ci=95, n_boot=1000,
                  units=None, seed=None, order=1, logistic=False, lowess=False,
@@ -80,7 +64,6 @@ class _RegressionPlotter(_LinearPlotter):
                  truncate=False, dropna=True, x_jitter=None, y_jitter=None,
                  color=None, label=None):
 
-        # Set member attributes
         self.x_estimator = x_estimator
         self.ci = ci
         self.x_ci = ci if x_ci == "ci" else x_ci
@@ -99,25 +82,20 @@ class _RegressionPlotter(_LinearPlotter):
         self.color = color
         self.label = label
 
-        # Validate the regression options:
         if sum((order > 1, logistic, robust, lowess, logx)) > 1:
             raise ValueError("Mutually exclusive regression options.")
 
-        # Extract the data vals from the arguments or passed dataframe
         self.establish_variables(data, x=x, y=y, units=units,
                                  x_partial=x_partial, y_partial=y_partial)
 
-        # Drop null observations
         if dropna:
             self.dropna("x", "y", "units", "x_partial", "y_partial")
 
-        # Regress nuisance variables out of the data
         if self.x_partial is not None:
             self.x = self.regress_out(self.x, self.x_partial)
         if self.y_partial is not None:
             self.y = self.regress_out(self.y, self.y_partial)
 
-        # Possibly bin the predictor variable, which implies a point estimate
         if x_bins is not None:
             self.x_estimator = np.mean if x_estimator is None else x_estimator
             x_discrete, x_bins = self.bin_predictor(x_bins)
@@ -125,17 +103,14 @@ class _RegressionPlotter(_LinearPlotter):
         else:
             self.x_discrete = self.x
 
-        # Disable regression in case of singleton inputs
         if len(self.x) <= 1:
             self.fit_reg = False
 
-        # Save the range of the x variable for the grid later
         if self.fit_reg:
             self.x_range = self.x.min(), self.x.max()
 
     @property
     def scatter_data(self):
-        """Data where each observation is a point."""
         x_j = self.x_jitter
         if x_j is None:
             x = self.x
@@ -152,19 +127,16 @@ class _RegressionPlotter(_LinearPlotter):
 
     @property
     def estimate_data(self):
-        """Data with a point estimate and CI for each discrete x value."""
         x, y = self.x_discrete, self.y
         vals = sorted(np.unique(x))
         points, cis = [], []
 
         for val in vals:
 
-            # Get the point estimate of the y variable
             _y = y[x == val]
             est = self.x_estimator(_y)
             points.append(est)
 
-            # Compute the confidence interval for this estimate
             if self.x_ci is None:
                 cis.append(None)
             else:
@@ -186,8 +158,6 @@ class _RegressionPlotter(_LinearPlotter):
         return vals, points, cis
 
     def fit_regression(self, ax=None, x_range=None, grid=None):
-        """Fit the regression model."""
-        # Create the grid for the regression
         if grid is None:
             if self.truncate:
                 x_min, x_max = self.x_range
@@ -199,7 +169,6 @@ class _RegressionPlotter(_LinearPlotter):
             grid = np.linspace(x_min, x_max, 100)
         ci = self.ci
 
-        # Fit the regression
         if self.order > 1:
             yhat, yhat_boots = self.fit_poly(grid, self.order)
         elif self.logistic:
@@ -218,7 +187,6 @@ class _RegressionPlotter(_LinearPlotter):
         else:
             yhat, yhat_boots = self.fit_fast(grid)
 
-        # Compute the confidence interval at each grid point
         if ci is None:
             err_bands = None
         else:
@@ -227,7 +195,6 @@ class _RegressionPlotter(_LinearPlotter):
         return grid, yhat, err_bands
 
     def fit_fast(self, grid):
-        """Low-level regression and prediction using linear algebra."""
         def reg_func(_x, _y):
             return np.linalg.pinv(_x).dot(_y)
 
@@ -246,7 +213,6 @@ class _RegressionPlotter(_LinearPlotter):
         return yhat, yhat_boots
 
     def fit_poly(self, grid, order):
-        """Regression using numpy polyfit for higher-order trends."""
         def reg_func(_x, _y):
             return np.polyval(np.polyfit(_x, _y, order), grid)
 
@@ -263,7 +229,6 @@ class _RegressionPlotter(_LinearPlotter):
         return yhat, yhat_boots
 
     def fit_statsmodels(self, grid, model, **kwargs):
-        """More general regression function using statsmodels objects."""
         import statsmodels.genmod.generalized_linear_model as glm
         X, y = np.c_[np.ones(len(self.x)), self.x], self.y
         grid = np.c_[np.ones(len(grid)), grid]
@@ -288,13 +253,11 @@ class _RegressionPlotter(_LinearPlotter):
         return yhat, yhat_boots
 
     def fit_lowess(self):
-        """Fit a locally-weighted regression, which returns its own grid."""
         from statsmodels.nonparametric.smoothers_lowess import lowess
         grid, yhat = lowess(self.y, self.x).T
         return grid, yhat
 
     def fit_logx(self, grid):
-        """Fit the model in log-space."""
         X, y = np.c_[np.ones(len(self.x)), self.x], self.y
         grid = np.c_[np.ones(len(grid)), np.log(grid)]
 
@@ -315,7 +278,6 @@ class _RegressionPlotter(_LinearPlotter):
         return yhat, yhat_boots
 
     def bin_predictor(self, bins):
-        """Discretize a predictor by assigning value to closest bin."""
         x = np.asarray(self.x)
         if np.isscalar(bins):
             percentiles = np.linspace(0, 100, bins + 2)[1:-1]
@@ -329,7 +291,6 @@ class _RegressionPlotter(_LinearPlotter):
         return x_binned, bins
 
     def regress_out(self, a, b):
-        """Regress b from a keeping a's original mean."""
         a_mean = a.mean()
         a = a - a_mean
         b = b - b.mean()
@@ -338,14 +299,11 @@ class _RegressionPlotter(_LinearPlotter):
         return np.asarray(a_prime + a_mean).reshape(a.shape)
 
     def plot(self, ax, scatter_kws, line_kws):
-        """Draw the full plot."""
-        # Insert the plot label into the correct set of keyword arguments
         if self.scatter:
             scatter_kws["label"] = self.label
         else:
             line_kws["label"] = self.label
 
-        # Use the current color cycle state as a default
         if self.color is None:
             lines, = ax.plot([], [])
             color = lines.get_color()
@@ -353,33 +311,23 @@ class _RegressionPlotter(_LinearPlotter):
         else:
             color = self.color
 
-        # Ensure that color is hex to avoid matplotlib weirdness
         color = mpl.colors.rgb2hex(mpl.colors.colorConverter.to_rgb(color))
 
-        # Let color in keyword arguments override overall plot color
         scatter_kws.setdefault("color", color)
         line_kws.setdefault("color", color)
 
-        # Draw the constituent plots
         if self.scatter:
             self.scatterplot(ax, scatter_kws)
 
         if self.fit_reg:
             self.lineplot(ax, line_kws)
 
-        # Label the axes
         if hasattr(self.x, "name"):
             ax.set_xlabel(self.x.name)
         if hasattr(self.y, "name"):
             ax.set_ylabel(self.y.name)
 
     def scatterplot(self, ax, kws):
-        """Draw the data."""
-        # Treat the line-based markers specially, explicitly setting larger
-        # linewidth than is provided by the seaborn style defaults.
-        # This would ideally be handled better in matplotlib (i.e., distinguish
-        # between edgewidth for solid glyphs and linewidth for line glyphs
-        # but this should do for now.
         line_markers = ["1", "2", "3", "4", "+", "x", "|", "_"]
         if self.x_estimator is None:
             if "marker" in kws and kws["marker"] in line_markers:
@@ -394,7 +342,6 @@ class _RegressionPlotter(_LinearPlotter):
             x, y = self.scatter_data
             ax.scatter(x, y, **kws)
         else:
-            # TODO abstraction
             ci_kws = {"color": kws["color"]}
             if "alpha" in kws:
                 ci_kws["alpha"] = kws["alpha"]
@@ -408,20 +355,16 @@ class _RegressionPlotter(_LinearPlotter):
             ax.scatter(xs, ys, **kws)
 
     def lineplot(self, ax, kws):
-        """Draw the model."""
-        # Fit the regression model
         grid, yhat, err_bands = self.fit_regression(ax)
         edges = grid[0], grid[-1]
 
-        # Get set default aesthetics
         fill_color = kws["color"]
         lw = kws.pop("lw", mpl.rcParams["lines.linewidth"] * 1.5)
         kws.setdefault("linewidth", lw)
 
-        # Draw the regression line and confidence interval
         line, = ax.plot(grid, yhat, **kws)
         if not self.truncate:
-            line.sticky_edges.x[:] = edges  # Prevent mpl from adding margin
+            line.sticky_edges.x[:] = edges
         if err_bands is not None:
             ax.fill_between(grid, *err_bands, facecolor=fill_color, alpha=.15)
 
@@ -589,12 +532,10 @@ def lmplot(
     if data is None:
         raise TypeError("Missing required keyword argument `data`.")
 
-    # Reduce the dataframe to only needed columns
     need_cols = [x, y, hue, col, row, units, x_partial, y_partial]
     cols = np.unique([a for a in need_cols if a is not None]).tolist()
     data = data[cols]
 
-    # Initialize the grid
     facets = FacetGrid(
         data, row=row, col=col, hue=hue,
         palette=palette,
@@ -603,8 +544,6 @@ def lmplot(
         **facet_kws,
     )
 
-    # Add the markers here as FacetGrid has figured out how many levels of the
-    # hue variable are needed and we don't want to duplicate that process
     if facets.hue_names is None:
         n_markers = 1
     else:
@@ -623,7 +562,6 @@ def lmplot(
 
     facets.map_dataframe(update_datalim, x=x, y=y)
 
-    # Draw the regression plot on each facet
     regplot_kws = dict(
         x_estimator=x_estimator, x_bins=x_bins, x_ci=x_ci,
         scatter=scatter, fit_reg=fit_reg, ci=ci, n_boot=n_boot, units=units,
@@ -635,7 +573,6 @@ def lmplot(
     facets.map_dataframe(regplot, x=x, y=y, **regplot_kws)
     facets.set_axis_labels(x, y)
 
-    # Add a legend
     if legend and (hue is not None) and (hue not in [col, row]):
         facets.add_legend()
     return facets
@@ -841,61 +778,6 @@ def residplot(
     order=1, robust=False, dropna=True, label=None, color=None,
     scatter_kws=None, line_kws=None, ax=None
 ):
-    """Plot the residuals of a linear regression.
-
-    This function will regress y on x (possibly as a robust or polynomial
-    regression) and then draw a scatterplot of the residuals. You can
-    optionally fit a lowess smoother to the residual plot, which can
-    help in determining if there is structure to the residuals.
-
-    Parameters
-    ----------
-    data : DataFrame, optional
-        DataFrame to use if `x` and `y` are column names.
-    x : vector or string
-        Data or column name in `data` for the predictor variable.
-    y : vector or string
-        Data or column name in `data` for the response variable.
-    {x, y}_partial : vectors or string(s) , optional
-        These variables are treated as confounding and are removed from
-        the `x` or `y` variables before plotting.
-    lowess : boolean, optional
-        Fit a lowess smoother to the residual scatterplot.
-    order : int, optional
-        Order of the polynomial to fit when calculating the residuals.
-    robust : boolean, optional
-        Fit a robust linear regression when calculating the residuals.
-    dropna : boolean, optional
-        If True, ignore observations with missing data when fitting and
-        plotting.
-    label : string, optional
-        Label that will be used in any plot legends.
-    color : matplotlib color, optional
-        Color to use for all elements of the plot.
-    {scatter, line}_kws : dictionaries, optional
-        Additional keyword arguments passed to scatter() and plot() for drawing
-        the components of the plot.
-    ax : matplotlib axis, optional
-        Plot into this axis, otherwise grab the current axis or make a new
-        one if not existing.
-
-    Returns
-    -------
-    ax: matplotlib axes
-        Axes with the regression plot.
-
-    See Also
-    --------
-    regplot : Plot a simple linear regression model.
-    jointplot : Draw a :func:`residplot` with univariate marginal distributions
-                (when used with ``kind="resid"``).
-
-    Examples
-    --------
-
-    .. include:: ../docstrings/residplot.rst
-
-    """
     plotter = _RegressionPlotter(x, y, data, ci=None,
                                  order=order, robust=robust,
                                  x_partial=x_partial, y_partial=y_partial,
@@ -904,20 +786,16 @@ def residplot(
     if ax is None:
         ax = plt.gca()
 
-    # Calculate the residual from a linear regression
     _, yhat, _ = plotter.fit_regression(grid=plotter.x)
     plotter.y = plotter.y - yhat
 
-    # Set the regression option on the plotter
     if lowess:
         plotter.lowess = True
     else:
         plotter.fit_reg = False
 
-    # Plot a horizontal line at 0
     ax.axhline(0, ls=":", c=".2")
 
-    # Draw the scatterplot
     scatter_kws = {} if scatter_kws is None else scatter_kws.copy()
     line_kws = {} if line_kws is None else line_kws.copy()
     plotter.plot(ax, scatter_kws, line_kws)

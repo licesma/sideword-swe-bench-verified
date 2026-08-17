@@ -1,4 +1,3 @@
-"""The classes for specifying and compiling a declarative visualization."""
 from __future__ import annotations
 
 import io
@@ -56,13 +55,12 @@ else:
 default = Default()
 
 
-# ---- Definitions for internal specs --------------------------------- #
 
 
 class Layer(TypedDict, total=False):
 
-    mark: Mark  # TODO allow list?
-    stat: Stat | None  # TODO allow list?
+    mark: Mark
+    stat: Stat | None
     move: Move | list[Move] | None
     data: PlotData
     source: DataSource
@@ -86,17 +84,14 @@ class PairSpec(TypedDict, total=False):
     wrap: int | None
 
 
-# --- Local helpers ----------------------------------------------------------------
 
 
 @contextmanager
 def theme_context(params: dict[str, Any]) -> Generator:
-    """Temporarily modify specifc matplotlib rcParams."""
     orig_params = {k: mpl.rcParams[k] for k in params}
     color_codes = "bgrmyck"
     nice_colors = [*color_palette("deep6"), (.15, .15, .15)]
     orig_colors = [mpl.colors.colorConverter.colors[x] for x in color_codes]
-    # TODO how to allow this to reflect the color cycle when relevant?
     try:
         mpl.rcParams.update(params)
         for (code, color) in zip(color_codes, nice_colors):
@@ -111,14 +106,6 @@ def theme_context(params: dict[str, Any]) -> Generator:
 
 
 def build_plot_signature(cls):
-    """
-    Decorator function for giving Plot a useful signature.
-
-    Currently this mostly saves us some duplicated typing, but we would
-    like eventually to have a way of registering new semantic properties,
-    at which point dynamic signature generation would become more important.
-
-    """
     sig = inspect.signature(cls)
     params = [
         inspect.Parameter("args", inspect.Parameter.VAR_POSITIONAL),
@@ -136,50 +123,16 @@ def build_plot_signature(cls):
         width=78, subsequent_indent=" " * 8,
     )
 
-    if cls.__doc__ is not None:  # support python -OO mode
+    if cls.__doc__ is not None:
         cls.__doc__ = cls.__doc__.format(known_properties=known_properties)
 
     return cls
 
 
-# ---- The main interface for declarative plotting -------------------- #
 
 
 @build_plot_signature
 class Plot:
-    """
-    An interface for declaratively specifying statistical graphics.
-
-    Plots are constructed by initializing this class and adding one or more
-    layers, comprising a `Mark` and optional `Stat` or `Move`.  Additionally,
-    faceting variables or variable pairings may be defined to divide the space
-    into multiple subplots. The mappings from data values to visual properties
-    can be parametrized using scales, although the plot will try to infer good
-    defaults when scales are not explicitly defined.
-
-    The constructor accepts a data source (a :class:`pandas.DataFrame` or
-    dictionary with columnar values) and variable assignments. Variables can be
-    passed as keys to the data source or directly as data vectors.  If multiple
-    data-containing objects are provided, they will be index-aligned.
-
-    The data source and variables defined in the constructor will be used for
-    all layers in the plot, unless overridden or disabled when adding a layer.
-
-    The following variables can be defined in the constructor:
-        {known_properties}
-
-    The `data`, `x`, and `y` variables can be passed as positional arguments or
-    using keywords. Whether the first positional argument is interpreted as a
-    data source or `x` variable depends on its type.
-
-    The methods of this class return a copy of the instance; use chaining to
-    build up a plot through multiple calls. Methods can be called in any order.
-
-    Most methods only add information to the plot spec; no actual processing
-    happens until the plot is shown or saved. It is also possible to compile
-    the plot without rendering it to access the lower-level representation.
-
-    """
     _data: PlotData
     _layers: list[Layer]
 
@@ -236,13 +189,10 @@ class Plot:
         data: DataSource,
         variables: dict[str, VariableSpec],
     ) -> tuple[DataSource, dict[str, VariableSpec]]:
-        """Handle positional arguments, which may contain data / x / y."""
         if len(args) > 3:
             err = "Plot() accepts no more than 3 positional arguments (data, x, y)."
             raise TypeError(err)
 
-        # TODO need some clearer way to differentiate data / vector here
-        # (There might be an abstract DataFrame class to use here?)
         if isinstance(args[0], (abc.Mapping, pd.DataFrame)):
             if data is not None:
                 raise TypeError("`data` given by both name and position.")
@@ -259,8 +209,6 @@ class Plot:
             if var is not None:
                 if name in variables:
                     raise TypeError(f"`{name}` given by both name and position.")
-                # Keep coordinates at the front of the variables dict
-                # Cast type because we know this isn't a DataSource at this point
                 variables = {name: cast(VariableSpec, var), **variables}
 
         return data, variables
@@ -277,13 +225,10 @@ class Plot:
 
         return self.plot()._repr_png_()
 
-    # TODO _repr_svg_?
 
     def _clone(self) -> Plot:
-        """Generate a new object with the same information as the current spec."""
         new = Plot()
 
-        # TODO any way to enforce that data does not get mutated?
         new._data = self._data
 
         new._layers.extend(self._layers)
@@ -336,34 +281,11 @@ class Plot:
         for layer in self._layers:
             variables.extend(v for v in layer["vars"] if v not in variables)
 
-        # Coerce to str in return to appease mypy; we know these will only
-        # ever be strings but I don't think we can type a DataFrame that way yet
         return [str(v) for v in variables]
 
     def on(self, target: Axes | SubFigure | Figure) -> Plot:
-        """
-        Provide existing Matplotlib figure or axes for drawing the plot.
-
-        When using this method, you will also need to explicitly call a method that
-        triggers compilation, such as :meth:`Plot.show` or :meth:`Plot.save`. If you
-        want to postprocess using matplotlib, you'd need to call :meth:`Plot.plot`
-        first to compile the plot without rendering it.
-
-        Parameters
-        ----------
-        target : Axes, SubFigure, or Figure
-            Matplotlib object to use. Passing :class:`matplotlib.axes.Axes` will add
-            artists without otherwise modifying the figure. Otherwise, subplots will be
-            created within the space of the given :class:`matplotlib.figure.Figure` or
-            :class:`matplotlib.figure.SubFigure`.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.on.rst
-
-        """
-        accepted_types: tuple  # Allow tuple of various length
-        if hasattr(mpl.figure, "SubFigure"):  # Added in mpl 3.4
+        accepted_types: tuple
+        if hasattr(mpl.figure, "SubFigure"):
             accepted_types = (
                 mpl.axes.Axes, mpl.figure.SubFigure, mpl.figure.Figure
             )
@@ -395,49 +317,10 @@ class Plot:
         data: DataSource = None,
         **variables: VariableSpec,
     ) -> Plot:
-        """
-        Specify a layer of the visualization in terms of mark and data transform(s).
-
-        This is the main method for specifying how the data should be visualized.
-        It can be called multiple times with different arguments to define
-        a plot with multiple layers.
-
-        Parameters
-        ----------
-        mark : :class:`Mark`
-            The visual representation of the data to use in this layer.
-        transforms : :class:`Stat` or :class:`Move`
-            Objects representing transforms to be applied before plotting the data.
-            Currently, at most one :class:`Stat` can be used, and it
-            must be passed first. This constraint will be relaxed in the future.
-        orient : "x", "y", "v", or "h"
-            The orientation of the mark, which also affects how transforms are computed.
-            Typically corresponds to the axis that defines groups for aggregation.
-            The "v" (vertical) and "h" (horizontal) options are synonyms for "x" / "y",
-            but may be more intuitive with some marks. When not provided, an
-            orientation will be inferred from characteristics of the data and scales.
-        legend : bool
-            Option to suppress the mark/mappings for this layer from the legend.
-        data : DataFrame or dict
-            Data source to override the global source provided in the constructor.
-        variables : data vectors or identifiers
-            Additional layer-specific variables, including variables that will be
-            passed directly to the transforms without scaling.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.add.rst
-
-        """
         if not isinstance(mark, Mark):
             msg = f"mark must be a Mark instance, not {type(mark)!r}."
             raise TypeError(msg)
 
-        # TODO This API for transforms was a late decision, and previously Plot.add
-        # accepted 0 or 1 Stat instances and 0, 1, or a list of Move instances.
-        # It will take some work to refactor the internals so that Stat and Move are
-        # treated identically, and until then well need to "unpack" the transforms
-        # here and enforce limitations on the order / types.
 
         stat: Optional[Stat]
         move: Optional[List[Move]]
@@ -466,7 +349,6 @@ class Plot:
             "mark": mark,
             "stat": stat,
             "move": move,
-            # TODO it doesn't work to supply scalars to variables, but it should
             "vars": variables,
             "source": data,
             "legend": legend,
@@ -482,29 +364,6 @@ class Plot:
         wrap: int | None = None,
         cross: bool = True,
     ) -> Plot:
-        """
-        Produce subplots by pairing multiple `x` and/or `y` variables.
-
-        Parameters
-        ----------
-        x, y : sequence(s) of data vectors or identifiers
-            Variables that will define the grid of subplots.
-        wrap : int
-            When using only `x` or `y`, "wrap" subplots across a two-dimensional grid
-            with this many columns (when using `x`) or rows (when using `y`).
-        cross : bool
-            When False, zip the `x` and `y` lists such that the first subplot gets the
-            first pair, the second gets the second pair, etc. Otherwise, create a
-            two-dimensional grid from the cartesian product of the lists.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.pair.rst
-
-        """
-        # TODO Add transpose= arg, which would then draw pair(y=[...]) across rows
-        # This may also be possible by setting `wrap=1`, but is that too unobvious?
-        # TODO PairGrid features not currently implemented: diagonals, corner
 
         pair_spec: PairSpec = {}
 
@@ -545,25 +404,6 @@ class Plot:
         order: OrderSpec | dict[str, OrderSpec] = None,
         wrap: int | None = None,
     ) -> Plot:
-        """
-        Produce subplots with conditional subsets of the data.
-
-        Parameters
-        ----------
-        col, row : data vectors or identifiers
-            Variables used to define subsets along the columns and/or rows of the grid.
-            Can be references to the global data source passed in the constructor.
-        order : list of strings, or dict with dimensional keys
-            Define the order of the faceting variables.
-        wrap : int
-            When using only `col` or `row`, wrap subplots across a two-dimensional
-            grid with this many subplots on the faceting dimension.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.facet.rst
-
-        """
         variables: dict[str, VariableSpec] = {}
         if col is not None:
             variables["col"] = col
@@ -599,97 +439,23 @@ class Plot:
 
         return new
 
-    # TODO def twin()?
 
     def scale(self, **scales: Scale) -> Plot:
-        """
-        Specify mappings from data units to visual properties.
-
-        Keywords correspond to variables defined in the plot, including coordinate
-        variables (`x`, `y`) and semantic variables (`color`, `pointsize`, etc.).
-
-        A number of "magic" arguments are accepted, including:
-            - The name of a transform (e.g., `"log"`, `"sqrt"`)
-            - The name of a palette (e.g., `"viridis"`, `"muted"`)
-            - A tuple of values, defining the output range (e.g. `(1, 5)`)
-            - A dict, implying a :class:`Nominal` scale (e.g. `{"a": .2, "b": .5}`)
-            - A list of values, implying a :class:`Nominal` scale (e.g. `["b", "r"]`)
-
-        For more explicit control, pass a scale spec object such as :class:`Continuous`
-        or :class:`Nominal`. Or use `None` to use an "identity" scale, which treats data
-        values as literally encoding visual properties.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.scale.rst
-
-        """
         new = self._clone()
         new._scales.update(scales)
         return new
 
     def share(self, **shares: bool | str) -> Plot:
-        """
-        Control sharing of axis limits and ticks across subplots.
-
-        Keywords correspond to variables defined in the plot, and values can be
-        boolean (to share across all subplots), or one of "row" or "col" (to share
-        more selectively across one dimension of a grid).
-
-        Behavior for non-coordinate variables is currently undefined.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.share.rst
-
-        """
         new = self._clone()
         new._shares.update(shares)
         return new
 
     def limit(self, **limits: tuple[Any, Any]) -> Plot:
-        """
-        Control the range of visible data.
-
-        Keywords correspond to variables defined in the plot, and values are a
-        `(min, max)` tuple (where either can be `None` to leave unset).
-
-        Limits apply only to the axis; data outside the visible range are
-        still used for any stat transforms and added to the plot.
-
-        Behavior for non-coordinate variables is currently undefined.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.limit.rst
-
-        """
         new = self._clone()
         new._limits.update(limits)
         return new
 
     def label(self, *, title=None, **variables: str | Callable[[str], str]) -> Plot:
-        """
-        Control the labels and titles for axes, legends, and subplots.
-
-        Additional keywords correspond to variables defined in the plot.
-        Values can be one of the following types:
-
-        - string (used literally; pass "" to clear the default label)
-        - function (called on the default label)
-
-        For coordinate variables, the value sets the axis label.
-        For semantic variables, the value sets the legend title.
-        For faceting variables, `title=` modifies the subplot-specific label,
-        while `col=` and/or `row=` add a label for the faceting variable.
-        When using a single subplot, `title=` sets its title.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.label.rst
-
-
-        """
         new = self._clone()
         if title is not None:
             new._labels["title"] = title
@@ -702,33 +468,6 @@ class Plot:
         size: tuple[float, float] | Default = default,
         engine: str | None | Default = default,
     ) -> Plot:
-        """
-        Control the figure size and layout.
-
-        .. note::
-
-            Default figure sizes and the API for specifying the figure size are subject
-            to change in future "experimental" releases of the objects API. The default
-            layout engine may also change.
-
-        Parameters
-        ----------
-        size : (width, height)
-            Size of the resulting figure, in inches. Size is inclusive of legend when
-            using pyplot, but not otherwise.
-        engine : {{"tight", "constrained", None}}
-            Name of method for automatically adjusting the layout to remove overlap.
-            The default depends on whether :meth:`Plot.on` is used.
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.layout.rst
-
-        """
-        # TODO add an "auto" mode for figsize that roughly scales with the rcParams
-        # figsize (so that works), but expands to prevent subplots from being squished
-        # Also should we have height=, aspect=, exclusive with figsize? Or working
-        # with figsize when only one is defined?
 
         new = self._clone()
 
@@ -739,31 +478,10 @@ class Plot:
 
         return new
 
-    # TODO def legend (ugh)
 
     def theme(self, *args: dict[str, Any]) -> Plot:
-        """
-        Control the default appearance of elements in the plot.
-
-        .. note::
-
-            The API for customizing plot appearance is not yet finalized.
-            Currently, the only valid argument is a dict of matplotlib rc parameters.
-            (This dict must be passed as a positional argument.)
-
-            It is likely that this method will be enhanced in future releases.
-
-        Matplotlib rc parameters are documented on the following page:
-        https://matplotlib.org/stable/tutorials/introductory/customizing.html
-
-        Examples
-        --------
-        .. include:: ../docstrings/objects.Plot.theme.rst
-
-        """
         new = self._clone()
 
-        # We can skip this whole block on Python 3.8+ with positional-only syntax
         nargs = len(args)
         if nargs != 1:
             err = f"theme() takes 1 positional argument, but {nargs} were given"
@@ -775,98 +493,49 @@ class Plot:
         return new
 
     def save(self, loc, **kwargs) -> Plot:
-        """
-        Compile the plot and write it to a buffer or file on disk.
-
-        Parameters
-        ----------
-        loc : str, path, or buffer
-            Location on disk to save the figure, or a buffer to write into.
-        kwargs
-            Other keyword arguments are passed through to
-            :meth:`matplotlib.figure.Figure.savefig`.
-
-        """
-        # TODO expose important keyword arguments in our signature?
         with theme_context(self._theme_with_defaults()):
             self._plot().save(loc, **kwargs)
         return self
 
     def show(self, **kwargs) -> None:
-        """
-        Compile the plot and display it by hooking into pyplot.
 
-        Calling this method is not necessary to render a plot in notebook context,
-        but it may be in other environments (e.g., in a terminal). After compiling the
-        plot, it calls :func:`matplotlib.pyplot.show` (passing any keyword parameters).
-
-        Unlike other :class:`Plot` methods, there is no return value. This should be
-        the last method you call when specifying a plot.
-
-        """
-        # TODO make pyplot configurable at the class level, and when not using,
-        # import IPython.display and call on self to populate cell output?
-
-        # Keep an eye on whether matplotlib implements "attaching" an existing
-        # figure to pyplot: https://github.com/matplotlib/matplotlib/pull/14024
 
         self.plot(pyplot=True).show(**kwargs)
 
     def plot(self, pyplot: bool = False) -> Plotter:
-        """
-        Compile the plot spec and return the Plotter object.
-        """
         with theme_context(self._theme_with_defaults()):
             return self._plot(pyplot)
 
     def _plot(self, pyplot: bool = False) -> Plotter:
 
-        # TODO if we have _target object, pyplot should be determined by whether it
-        # is hooked into the pyplot state machine (how do we check?)
 
         plotter = Plotter(pyplot=pyplot, theme=self._theme_with_defaults())
 
-        # Process the variable assignments and initialize the figure
         common, layers = plotter._extract_data(self)
         plotter._setup_figure(self, common, layers)
 
-        # Process the scale spec for coordinate variables and transform their data
         coord_vars = [v for v in self._variables if re.match(r"^x|y", v)]
         plotter._setup_scales(self, common, layers, coord_vars)
 
-        # Apply statistical transform(s)
         plotter._compute_stats(self, layers)
 
-        # Process scale spec for semantic variables and coordinates computed by stat
         plotter._setup_scales(self, common, layers)
 
-        # TODO Remove these after updating other methods
-        # ---- Maybe have debug= param that attaches these when True?
         plotter._data = common
         plotter._layers = layers
 
-        # Process the data for each layer and add matplotlib artists
         for layer in layers:
             plotter._plot_layer(self, layer)
 
-        # Add various figure decorations
         plotter._make_legend(self)
         plotter._finalize_figure(self)
 
         return plotter
 
 
-# ---- The plot compilation engine ---------------------------------------------- #
 
 
 class Plotter:
-    """
-    Engine for compiling a :class:`Plot` spec into a Matplotlib figure.
-
-    This class is not intended to be instantiated directly by users.
-
-    """
-    # TODO decide if we ever want these (Plot.plot(debug=True))?
     _data: PlotData
     _layers: list[Layer]
     _figure: Figure
@@ -880,56 +549,27 @@ class Plotter:
         ]] = []
         self._scales: dict[str, Scale] = {}
 
-    def save(self, loc, **kwargs) -> Plotter:  # TODO type args
+    def save(self, loc, **kwargs) -> Plotter:
         kwargs.setdefault("dpi", 96)
         try:
             loc = os.path.expanduser(loc)
         except TypeError:
-            # loc may be a buffer in which case that would not work
             pass
         self._figure.savefig(loc, **kwargs)
         return self
 
     def show(self, **kwargs) -> None:
-        """
-        Display the plot by hooking into pyplot.
-
-        This method calls :func:`matplotlib.pyplot.show` with any keyword parameters.
-
-        """
-        # TODO if we did not create the Plotter with pyplot, is it possible to do this?
-        # If not we should clearly raise.
         import matplotlib.pyplot as plt
         with theme_context(self._theme):
             plt.show(**kwargs)
 
-    # TODO API for accessing the underlying matplotlib objects
-    # TODO what else is useful in the public API for this class?
 
     def _repr_png_(self) -> tuple[bytes, dict[str, float]]:
 
-        # TODO better to do this through a Jupyter hook? e.g.
-        # ipy = IPython.core.formatters.get_ipython()
-        # fmt = ipy.display_formatter.formatters["text/html"]
-        # fmt.for_type(Plot, ...)
-        # Would like to have a svg option too, not sure how to make that flexible
 
-        # TODO use matplotlib backend directly instead of going through savefig?
 
-        # TODO perhaps have self.show() flip a switch to disable this, so that
-        # user does not end up with two versions of the figure in the output
 
-        # TODO use bbox_inches="tight" like the inline backend?
-        # pro: better results,  con: (sometimes) confusing results
-        # Better solution would be to default (with option to change)
-        # to using constrained/tight layout.
 
-        # TODO need to decide what the right default behavior here is:
-        # - Use dpi=72 to match default InlineBackend figure size?
-        # - Accept a generic "scaling" somewhere and scale DPI from that,
-        #   either with 1x -> 72 or 1x -> 96 and the default scaling be .75?
-        # - Listen to rcParams? InlineBackend behavior makes that so complicated :(
-        # - Do we ever want to *not* use retina mode at this point?
 
         from PIL import Image
 
@@ -978,7 +618,6 @@ class Plotter:
 
     def _setup_figure(self, p: Plot, common: PlotData, layers: list[Layer]) -> None:
 
-        # --- Parsing the faceting/pairing parameterization to specify figure grid
 
         subplot_spec = p._subplot_spec.copy()
         facet_spec = p._facet_spec.copy()
@@ -995,23 +634,16 @@ class Plotter:
 
         self._subplots = subplots = Subplots(subplot_spec, facet_spec, pair_spec)
 
-        # --- Figure initialization
         self._figure = subplots.init_figure(
             pair_spec, self._pyplot, p._figure_spec, p._target,
         )
 
-        # --- Figure annotation
         for sub in subplots:
             ax = sub["ax"]
             for axis in "xy":
                 axis_key = sub[axis]
 
-                # ~~ Axis labels
 
-                # TODO Should we make it possible to use only one x/y label for
-                # all rows/columns in a faceted plot? Maybe using sub{axis}label,
-                # although the alignments of the labels from that method leaves
-                # something to be desired (in terms of how it defines 'centered').
                 names = [
                     common.names.get(axis_key),
                     *(layer["data"].names.get(axis_key) for layer in layers)
@@ -1020,10 +652,7 @@ class Plotter:
                 label = self._resolve_label(p, axis_key, auto_label)
                 ax.set(**{f"{axis}label": label})
 
-                # ~~ Decoration visibility
 
-                # TODO there should be some override (in Plot.layout?) so that
-                # axis / tick labels can be shown on interior shared axes if desired
 
                 axis_obj = getattr(ax, f"{axis}axis")
                 visible_side = {"x": "bottom", "y": "left"}.get(axis)
@@ -1047,9 +676,6 @@ class Plotter:
                     for t in getattr(axis_obj, f"get_{group}ticklabels")():
                         t.set_visible(show_tick_labels)
 
-            # TODO we want right-side titles for row facets in most cases?
-            # Let's have what we currently call "margin titles" but properly using the
-            # ax.set_title interface (see my gist)
             title_parts = []
             for dim in ["col", "row"]:
                 if sub[dim] is not None:
@@ -1065,8 +691,7 @@ class Plotter:
                 has_col and has_row
                 or (has_col or has_row) and p._facet_spec.get("wrap")
                 or (has_col and sub["top"])
-                # TODO or has_row and sub["right"] and <right titles>
-                or has_row  # TODO and not <right titles>
+                or has_row
             )
             if title_parts:
                 title = " | ".join(title_parts)
@@ -1100,7 +725,7 @@ class Plotter:
 
             if pair_vars:
                 data.frames = {}
-                data.frame = data.frame.iloc[:0]  # TODO to simplify typing
+                data.frame = data.frame.iloc[:0]
 
             for coord_vars in iter_axes:
 
@@ -1148,19 +773,14 @@ class Plotter:
     def _get_subplot_data(self, df, var, view, share_state):
 
         if share_state in [True, "all"]:
-            # The all-shared case is easiest, every subplot sees all the data
             seed_values = df[var]
         else:
-            # Otherwise, we need to setup separate scales for different subplots
             if share_state in [False, "none"]:
-                # Fully independent axes are also easy: use each subplot's data
                 idx = self._get_subplot_index(df, view)
             elif share_state in df:
-                # Sharing within row/col is more complicated
                 use_rows = df[share_state] == view[share_state]
                 idx = df.index[use_rows]
             else:
-                # This configuration doesn't make much sense, but it's fine
                 idx = df.index
 
             seed_values = df.loc[idx, var]
@@ -1175,9 +795,6 @@ class Plotter:
     ) -> None:
 
         if variables is None:
-            # Add variables that have data but not a scale, which happens
-            # because this method can be called multiple time, to handle
-            # variables added during the Stat transform.
             variables = []
             for layer in layers:
                 variables.extend(layer["data"].frame.columns)
@@ -1187,8 +804,6 @@ class Plotter:
 
         for var in variables:
 
-            # Determine whether this is a coordinate variable
-            # (i.e., x/y, paired x/y, or derivative such as xmax)
             m = re.match(r"^(?P<coord>(?P<axis>x|y)\d*).*", var)
             if m is None:
                 coord = axis = None
@@ -1196,16 +811,12 @@ class Plotter:
                 coord = m["coord"]
                 axis = m["axis"]
 
-            # Get keys that handle things like x0, xmax, properly where relevant
             prop_key = var if axis is None else axis
             scale_key = var if coord is None else coord
 
             if prop_key not in PROPERTIES:
                 continue
 
-            # Concatenate layers, using only the relevant coordinate and faceting vars,
-            # This is unnecessarily wasteful, as layer data will often be redundant.
-            # But figuring out the minimal amount we need is more complicated.
             cols = [var, "col", "row"]
             parts = [common.frame.filter(cols)]
             for layer in layers:
@@ -1218,25 +829,15 @@ class Plotter:
             scale = self._get_scale(p, scale_key, prop, var_df[var])
 
             if scale_key not in p._variables:
-                # TODO this implies that the variable was added by the stat
-                # It allows downstream orientation inference to work properly.
-                # But it feels rather hacky, so ideally revisit.
                 scale._priority = 0  # type: ignore
 
             if axis is None:
-                # We could think about having a broader concept of (un)shared properties
-                # In general, not something you want to do (different scales in facets)
-                # But could make sense e.g. with paired plots. Build later.
                 share_state = None
                 subplots = []
             else:
                 share_state = self._subplots.subplot_spec[f"share{axis}"]
                 subplots = [view for view in self._subplots if view[axis] == coord]
 
-            # Shared categorical axes are broken on matplotlib<3.4.0.
-            # https://github.com/matplotlib/matplotlib/pull/18308
-            # This only affects us when sharing *paired* axes. This is a novel/niche
-            # behavior, so we will raise rather than hack together a workaround.
             if axis is not None and Version(mpl.__version__) < Version("3.4.0"):
                 from seaborn._core.scales import Nominal
                 paired_axis = axis in p._pair_spec.get("structure", {})
@@ -1252,16 +853,9 @@ class Plotter:
             else:
                 self._scales[var] = scale._setup(var_df[var], prop)
 
-            # Everything below here applies only to coordinate variables
-            # We additionally skip it when we're working with a value
-            # that is derived from a coordinate we've already processed.
-            # e.g., the Stat consumed y and added ymin/ymax. In that case,
-            # we've already setup the y scale and ymin/max are in scale space.
             if axis is None or (var != coord and coord in p._variables):
                 continue
 
-            # Set up an empty series to receive the transformed values.
-            # We need this to handle piecemeal transforms of categories -> floats.
             transformed_data = []
             for layer in layers:
                 index = layer["data"].frame.index
@@ -1281,7 +875,6 @@ class Plotter:
                         idx = self._get_subplot_index(layer_df, view)
                         new_series.loc[idx] = view_scale(layer_df.loc[idx, var])
 
-            # Now the transformed data series are complete, set update the layer data
             for layer, new_series in zip(layers, transformed_data):
                 layer_df = layer["data"].frame
                 if var in layer_df:
@@ -1293,7 +886,7 @@ class Plotter:
         mark = layer["mark"]
         move = layer["move"]
 
-        default_grouping_vars = ["col", "row", "group"]  # TODO where best to define?
+        default_grouping_vars = ["col", "row", "group"]
         grouping_properties = [v for v in PROPERTIES if v[0] not in "xy"]
 
         pair_variables = p._pair_spec.get("structure", {})
@@ -1303,30 +896,19 @@ class Plotter:
             orient = layer["orient"] or mark._infer_orient(scales)
 
             def get_order(var):
-                # Ignore order for x/y: they have been scaled to numeric indices,
-                # so any original order is no longer valid. Default ordering rules
-                # sorted unique numbers will correctly reconstruct intended order
-                # TODO This is tricky, make sure we add some tests for this
                 if var not in "xy" and var in scales:
                     return getattr(scales[var], "order", None)
 
             if "width" in mark._mappable_props:
                 width = mark._resolve(df, "width", None)
             else:
-                width = 0.8 if "width" not in df else df["width"]  # TODO what default?
+                width = 0.8 if "width" not in df else df["width"]
             if orient in df:
                 df["width"] = width * scales[orient]._spacing(df[orient])
 
             if "baseline" in mark._mappable_props:
-                # TODO what marks should have this?
-                # If we can set baseline with, e.g., Bar(), then the
-                # "other" (e.g. y for x oriented bars) parameterization
-                # is somewhat ambiguous.
                 baseline = mark._resolve(df, "baseline", None)
             else:
-                # TODO unlike width, we might not want to add baseline to data
-                # if the mark doesn't use it. Practically, there is a concern about
-                # Mark abstraction like Area / Ribbon
                 baseline = 0 if "baseline" not in df else df["baseline"]
             df["baseline"] = baseline
 
@@ -1350,7 +932,6 @@ class Plotter:
 
             mark._plot(split_generator, scales, orient)
 
-        # TODO is this the right place for this?
         for view in self._subplots:
             view["ax"].autoscale_view()
 
@@ -1360,13 +941,12 @@ class Plotter:
     def _unscale_coords(
         self, subplots: list[dict], df: DataFrame, orient: str,
     ) -> DataFrame:
-        # TODO do we still have numbers in the variable name at this point?
         coord_cols = [c for c in df if re.match(r"^[xy]\D*$", str(c))]
         drop_cols = [*coord_cols, "width"] if "width" in df else coord_cols
         out_df = (
             df
             .drop(drop_cols, axis=1)
-            .reindex(df.columns, axis=1)  # So unscaled columns retain their place
+            .reindex(df.columns, axis=1)
             .copy(deep=False)
         )
 
@@ -1376,7 +956,6 @@ class Plotter:
             for var, values in axes_df.items():
 
                 axis = getattr(view["ax"], f"{str(var)[0]}axis")
-                # TODO see https://github.com/matplotlib/matplotlib/issues/22713
                 transform = axis.get_transform().inverted().transform
                 inverted = transform(values)
                 out_df.loc[values.index, str(var)] = inverted
@@ -1394,7 +973,6 @@ class Plotter:
     ) -> Generator[
         tuple[list[dict], DataFrame, dict[str, Scale]], None, None
     ]:
-        # TODO retype return with subplot_spec or similar
 
         iter_axes = itertools.product(*[
             pair_variables.get(axis, [axis]) for axis in "xy"
@@ -1443,7 +1021,6 @@ class Plotter:
         return df.index[keep_rows]
 
     def _filter_subplot_data(self, df: DataFrame, subplot: dict) -> DataFrame:
-        # TODO note redundancies with preceding function ... needs refactoring
         dims = df.columns.intersection(["col", "row"])
         if dims.empty:
             return df
@@ -1457,7 +1034,7 @@ class Plotter:
         self, grouping_vars: list[str], df: DataFrame, subplots: list[dict[str, Any]],
     ) -> Callable[[], Generator]:
 
-        allow_empty = False  # TODO will need to recreate previous categorical plots
+        allow_empty = False
 
         grouping_keys = []
         grouping_vars = [
@@ -1477,11 +1054,6 @@ class Plotter:
 
                 with pd.option_context("mode.use_inf_as_null", True):
                     if keep_na:
-                        # The simpler thing to do would be x.dropna().reindex(x.index).
-                        # But that doesn't work with the way that the subset iteration
-                        # is written below, which assumes data for grouping vars.
-                        # Matplotlib (usually?) masks nan data, so this should "work".
-                        # Downstream code can also drop these rows, at some speed cost.
                         present = axes_df.notna().all(axis=1)
                         nulled = {}
                         for axis in "xy":
@@ -1504,17 +1076,11 @@ class Plotter:
 
                 for key in itertools.product(*grouping_keys):
 
-                    # Pandas fails with singleton tuple inputs
                     pd_key = key[0] if len(key) == 1 else key
 
                     try:
                         df_subset = grouped_df.get_group(pd_key)
                     except KeyError:
-                        # TODO (from initial work on categorical plots refactor)
-                        # We are adding this to allow backwards compatability
-                        # with the empty artists that old categorical plots would
-                        # add (before 0.12), which we may decide to break, in which
-                        # case this option could be removed
                         df_subset = axes_df.loc[[]]
 
                     if df_subset.empty and not allow_empty:
@@ -1523,7 +1089,6 @@ class Plotter:
                     sub_vars = dict(zip(grouping_vars, key))
                     sub_vars.update(subplot_keys)
 
-                    # TODO need copy(deep=...) policy (here, above, anywhere else?)
                     yield sub_vars, df_subset.copy(), view["ax"]
 
         return split_generator
@@ -1535,7 +1100,6 @@ class Plotter:
         data: PlotData,
         scales: dict[str, Scale],
     ) -> None:
-        """Add legend artists / labels for one layer in the plot."""
         if data.frame.empty and data.frames:
             legend_vars: list[str] = []
             for frame in data.frames.values():
@@ -1544,7 +1108,6 @@ class Plotter:
         else:
             legend_vars = list(data.frame.columns.intersection(list(scales)))
 
-        # First pass: Identify the values that will be shown for each variable
         schema: list[tuple[
             tuple[str, str | int], list[str], tuple[list, list[str]]
         ]] = []
@@ -1555,7 +1118,6 @@ class Plotter:
                 values, labels = var_legend
                 for (_, part_id), part_vars, _ in schema:
                     if data.ids[var] == part_id:
-                        # Allow multiple plot semantics to represent same data variable
                         part_vars.append(var)
                         break
                 else:
@@ -1563,7 +1125,6 @@ class Plotter:
                     entry = (title, data.ids[var]), [var], (values, labels)
                     schema.append(entry)
 
-        # Second pass, generate an artist corresponding to each value
         contents: list[tuple[tuple[str, str | int], Any, list[str]]] = []
         for key, variables, (values, labels) in schema:
             artists = []
@@ -1577,21 +1138,13 @@ class Plotter:
         self._legend_contents.extend(contents)
 
     def _make_legend(self, p: Plot) -> None:
-        """Create the legend artist(s) and add onto the figure."""
-        # Combine artists representing same information across layers
-        # Input list has an entry for each distinct variable in each layer
-        # Output dict has an entry for each distinct variable
         merged_contents: dict[
             tuple[str, str | int], tuple[list[Artist], list[str]],
         ] = {}
         for key, new_artists, labels in self._legend_contents:
-            # Key is (name, id); we need the id to resolve variable uniqueness,
-            # but will need the name in the next step to title the legend
             if key in merged_contents:
-                # Copy so inplace updates don't propagate back to legend_contents
                 existing_artists = merged_contents[key][0]
                 for i, artist in enumerate(existing_artists):
-                    # Matplotlib accepts a tuple of artists and will overlay them
                     if isinstance(artist, tuple):
                         artist += new_artists[i],
                     else:
@@ -1599,7 +1152,6 @@ class Plotter:
             else:
                 merged_contents[key] = new_artists.copy(), labels
 
-        # TODO explain
         loc = "center right" if self._pyplot else "center left"
 
         base_legend = None
@@ -1615,9 +1167,6 @@ class Plotter:
             )
 
             if base_legend:
-                # Matplotlib has no public API for this so it is a bit of a hack.
-                # Ideally we'd define our own legend class with more flexibility,
-                # but that is a lot of work!
                 base_legend_box = base_legend.get_children()[0]
                 this_legend_box = legend.get_children()[0]
                 base_legend_box.get_children().extend(this_legend_box.get_children())
@@ -1632,7 +1181,6 @@ class Plotter:
             for axis in "xy":
                 axis_key = sub[axis]
 
-                # Axis limits
                 if axis_key in p._limits:
                     convert_units = getattr(ax, f"{axis}axis").convert_units
                     a, b = p._limits[axis_key]

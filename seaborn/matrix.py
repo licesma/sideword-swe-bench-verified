@@ -1,4 +1,3 @@
-"""Functions to visualize matrices of data."""
 import warnings
 
 import matplotlib as mpl
@@ -29,7 +28,6 @@ __all__ = ["heatmap", "clustermap"]
 
 
 def _index_to_label(index):
-    """Convert a pandas index or multiindex to an axis label."""
     if isinstance(index, pd.MultiIndex):
         return "-".join(map(to_utf8, index.names))
     else:
@@ -37,7 +35,6 @@ def _index_to_label(index):
 
 
 def _index_to_ticklabels(index):
-    """Convert a pandas index or multiindex into ticklabels."""
     if isinstance(index, pd.MultiIndex):
         return ["-".join(map(to_utf8, i)) for i in index.values]
     else:
@@ -45,32 +42,20 @@ def _index_to_ticklabels(index):
 
 
 def _convert_colors(colors):
-    """Convert either a list of colors or nested lists of colors to RGB."""
     to_rgb = mpl.colors.to_rgb
 
     try:
         to_rgb(colors[0])
-        # If this works, there is only one level of colors
         return list(map(to_rgb, colors))
     except ValueError:
-        # If we get here, we have nested lists
         return [list(map(to_rgb, l)) for l in colors]
 
 
 def _matrix_mask(data, mask):
-    """Ensure that data and mask are compatible and add missing values.
-
-    Values will be plotted for cells where ``mask`` is ``False``.
-
-    ``data`` is expected to be a DataFrame; ``mask`` can be an array or
-    a DataFrame.
-
-    """
     if mask is None:
         mask = np.zeros(data.shape, bool)
 
     if isinstance(mask, np.ndarray):
-        # For array masks, ensure that shape matches data then convert
         if mask.shape != data.shape:
             raise ValueError("Mask must have the same shape as data.")
 
@@ -80,41 +65,31 @@ def _matrix_mask(data, mask):
                             dtype=bool)
 
     elif isinstance(mask, pd.DataFrame):
-        # For DataFrame masks, ensure that semantic labels match data
         if not mask.index.equals(data.index) \
            and mask.columns.equals(data.columns):
             err = "Mask must have the same index and columns as data."
             raise ValueError(err)
 
-    # Add any cells with missing data to the mask
-    # This works around an issue where `plt.pcolormesh` doesn't represent
-    # missing data properly
     mask = mask | pd.isnull(data)
 
     return mask
 
 
 class _HeatMapper:
-    """Draw a heatmap plot of a matrix with nice labels and colormaps."""
 
     def __init__(self, data, vmin, vmax, cmap, center, robust, annot, fmt,
                  annot_kws, cbar, cbar_kws,
                  xticklabels=True, yticklabels=True, mask=None):
-        """Initialize the plotting object."""
-        # We always want to have a DataFrame with semantic information
-        # and an ndarray to pass to matplotlib
         if isinstance(data, pd.DataFrame):
             plot_data = data.values
         else:
             plot_data = np.asarray(data)
             data = pd.DataFrame(plot_data)
 
-        # Validate the mask and convert to DataFrame
         mask = _matrix_mask(data, mask)
 
         plot_data = np.ma.masked_where(np.asarray(mask), plot_data)
 
-        # Get good names for the rows and columns
         xtickevery = 1
         if isinstance(xticklabels, int):
             xtickevery = xticklabels
@@ -153,17 +128,14 @@ class _HeatMapper:
             self.yticks, self.yticklabels = self._skip_ticks(yticklabels,
                                                              ytickevery)
 
-        # Get good names for the axis labels
         xlabel = _index_to_label(data.columns)
         ylabel = _index_to_label(data.index)
         self.xlabel = xlabel if xlabel is not None else ""
         self.ylabel = ylabel if ylabel is not None else ""
 
-        # Determine good default values for the colormapping
         self._determine_cmap_params(plot_data, vmin, vmax,
                                     cmap, center, robust)
 
-        # Sort out the annotations
         if annot is None or annot is False:
             annot = False
             annot_data = None
@@ -177,7 +149,6 @@ class _HeatMapper:
                     raise ValueError(err)
             annot = True
 
-        # Save other attributes to the object
         self.data = data
         self.plot_data = plot_data
 
@@ -191,9 +162,7 @@ class _HeatMapper:
 
     def _determine_cmap_params(self, plot_data, vmin, vmax,
                                cmap, center, robust):
-        """Use some heuristics to set good defaults for colorbar and range."""
 
-        # plot_data is a np.ma.array instance
         calc_data = plot_data.astype(float).filled(np.nan)
         if vmin is None:
             if robust:
@@ -207,7 +176,6 @@ class _HeatMapper:
                 vmax = np.nanmax(calc_data)
         self.vmin, self.vmax = vmin, vmax
 
-        # Choose default colormaps if not provided
         if cmap is None:
             if center is None:
                 self.cmap = cm.rocket
@@ -220,16 +188,10 @@ class _HeatMapper:
         else:
             self.cmap = cmap
 
-        # Recenter a divergent colormap
         if center is not None:
 
-            # Copy bad values
-            # in mpl<3.2 only masked values are honored with "bad" color spec
-            # (see https://github.com/matplotlib/matplotlib/pull/14257)
             bad = self.cmap(np.ma.masked_invalid([np.nan]))[0]
 
-            # under/over values are set for sure when cmap extremes
-            # do not map to the same color as +-inf
             under = self.cmap(-np.inf)
             over = self.cmap(np.inf)
             under_set = under != self.cmap(0)
@@ -247,7 +209,6 @@ class _HeatMapper:
                 self.cmap.set_over(over)
 
     def _annotate_heatmap(self, ax, mesh):
-        """Add textual labels with the value in each cell."""
         mesh.update_scalarmappable()
         height, width = self.annot_data.shape
         xpos, ypos = np.meshgrid(np.arange(width) + .5, np.arange(height) + .5)
@@ -263,7 +224,6 @@ class _HeatMapper:
                 ax.text(x, y, annotation, **text_kwargs)
 
     def _skip_ticks(self, labels, tickevery):
-        """Return ticks and labels at evenly spaced intervals."""
         n = len(labels)
         if tickevery == 0:
             ticks, labels = [], []
@@ -276,7 +236,6 @@ class _HeatMapper:
         return ticks, labels
 
     def _auto_ticks(self, ax, labels, axis):
-        """Determine ticks and ticklabels that minimize overlap."""
         transform = ax.figure.dpi_scale_trans.inverted()
         bbox = ax.get_window_extent().transformed(transform)
         size = [bbox.width, bbox.height][axis]
@@ -292,35 +251,24 @@ class _HeatMapper:
         return ticks, labels
 
     def plot(self, ax, cax, kws):
-        """Draw the heatmap on the provided Axes."""
-        # Remove all the Axes spines
         despine(ax=ax, left=True, bottom=True)
 
-        # setting vmin/vmax in addition to norm is deprecated
-        # so avoid setting if norm is set
         if "norm" not in kws:
             kws.setdefault("vmin", self.vmin)
             kws.setdefault("vmax", self.vmax)
 
-        # Draw the heatmap
         mesh = ax.pcolormesh(self.plot_data, cmap=self.cmap, **kws)
 
-        # Set the axis limits
         ax.set(xlim=(0, self.data.shape[1]), ylim=(0, self.data.shape[0]))
 
-        # Invert the y axis to show the plot in matrix form
         ax.invert_yaxis()
 
-        # Possibly add a colorbar
         if self.cbar:
             cb = ax.figure.colorbar(mesh, cax, ax, **self.cbar_kws)
             cb.outline.set_linewidth(0)
-            # If rasterized is passed to pcolormesh, also rasterize the
-            # colorbar to avoid white lines on the PDF rendering
             if kws.get('rasterized', False):
                 cb.solids.set_rasterized(True)
 
-        # Add row and column labels
         if isinstance(self.xticks, str) and self.xticks == "auto":
             xticks, xticklabels = self._auto_ticks(ax, self.xticklabels, 0)
         else:
@@ -334,9 +282,8 @@ class _HeatMapper:
         ax.set(xticks=xticks, yticks=yticks)
         xtl = ax.set_xticklabels(xticklabels)
         ytl = ax.set_yticklabels(yticklabels, rotation="vertical")
-        plt.setp(ytl, va="center")  # GH2484
+        plt.setp(ytl, va="center")
 
-        # Possibly rotate them if they overlap
         _draw_figure(ax.figure)
 
         if axis_ticklabels_overlap(xtl):
@@ -344,10 +291,8 @@ class _HeatMapper:
         if axis_ticklabels_overlap(ytl):
             plt.setp(ytl, rotation="horizontal")
 
-        # Add the axis labels
         ax.set(xlabel=self.xlabel, ylabel=self.ylabel)
 
-        # Annotate the cells with the formatted values
         if self.annot:
             self._annotate_heatmap(ax, mesh)
 
@@ -362,96 +307,13 @@ def heatmap(
     mask=None, ax=None,
     **kwargs
 ):
-    """Plot rectangular data as a color-encoded matrix.
-
-    This is an Axes-level function and will draw the heatmap into the
-    currently-active Axes if none is provided to the ``ax`` argument.  Part of
-    this Axes space will be taken and used to plot a colormap, unless ``cbar``
-    is False or a separate Axes is provided to ``cbar_ax``.
-
-    Parameters
-    ----------
-    data : rectangular dataset
-        2D dataset that can be coerced into an ndarray. If a Pandas DataFrame
-        is provided, the index/column information will be used to label the
-        columns and rows.
-    vmin, vmax : floats, optional
-        Values to anchor the colormap, otherwise they are inferred from the
-        data and other keyword arguments.
-    cmap : matplotlib colormap name or object, or list of colors, optional
-        The mapping from data values to color space. If not provided, the
-        default will depend on whether ``center`` is set.
-    center : float, optional
-        The value at which to center the colormap when plotting divergent data.
-        Using this parameter will change the default ``cmap`` if none is
-        specified.
-    robust : bool, optional
-        If True and ``vmin`` or ``vmax`` are absent, the colormap range is
-        computed with robust quantiles instead of the extreme values.
-    annot : bool or rectangular dataset, optional
-        If True, write the data value in each cell. If an array-like with the
-        same shape as ``data``, then use this to annotate the heatmap instead
-        of the data. Note that DataFrames will match on position, not index.
-    fmt : str, optional
-        String formatting code to use when adding annotations.
-    annot_kws : dict of key, value mappings, optional
-        Keyword arguments for :meth:`matplotlib.axes.Axes.text` when ``annot``
-        is True.
-    linewidths : float, optional
-        Width of the lines that will divide each cell.
-    linecolor : color, optional
-        Color of the lines that will divide each cell.
-    cbar : bool, optional
-        Whether to draw a colorbar.
-    cbar_kws : dict of key, value mappings, optional
-        Keyword arguments for :meth:`matplotlib.figure.Figure.colorbar`.
-    cbar_ax : matplotlib Axes, optional
-        Axes in which to draw the colorbar, otherwise take space from the
-        main Axes.
-    square : bool, optional
-        If True, set the Axes aspect to "equal" so each cell will be
-        square-shaped.
-    xticklabels, yticklabels : "auto", bool, list-like, or int, optional
-        If True, plot the column names of the dataframe. If False, don't plot
-        the column names. If list-like, plot these alternate labels as the
-        xticklabels. If an integer, use the column names but plot only every
-        n label. If "auto", try to densely plot non-overlapping labels.
-    mask : bool array or DataFrame, optional
-        If passed, data will not be shown in cells where ``mask`` is True.
-        Cells with missing values are automatically masked.
-    ax : matplotlib Axes, optional
-        Axes in which to draw the plot, otherwise use the currently-active
-        Axes.
-    kwargs : other keyword arguments
-        All other keyword arguments are passed to
-        :meth:`matplotlib.axes.Axes.pcolormesh`.
-
-    Returns
-    -------
-    ax : matplotlib Axes
-        Axes object with the heatmap.
-
-    See Also
-    --------
-    clustermap : Plot a matrix using hierarchical clustering to arrange the
-                 rows and columns.
-
-    Examples
-    --------
-
-    .. include:: ../docstrings/heatmap.rst
-
-    """
-    # Initialize the plotter object
     plotter = _HeatMapper(data, vmin, vmax, cmap, center, robust, annot, fmt,
                           annot_kws, cbar, cbar_kws, xticklabels,
                           yticklabels, mask)
 
-    # Add the pcolormesh kwargs here
     kwargs["linewidths"] = linewidths
     kwargs["edgecolor"] = linecolor
 
-    # Draw the plot and return the Axes
     if ax is None:
         ax = plt.gca()
     if square:
@@ -461,16 +323,8 @@ def heatmap(
 
 
 class _DendrogramPlotter:
-    """Object for drawing tree of similarities between data rows/columns"""
 
     def __init__(self, data, linkage, metric, method, axis, label, rotate):
-        """Plot a dendrogram of the relationships between the columns of data
-
-        Parameters
-        ----------
-        data : pandas.DataFrame
-            Rectangular data
-        """
         self.axis = axis
         if self.axis == 1:
             data = data.T
@@ -497,7 +351,6 @@ class _DendrogramPlotter:
             self.linkage = linkage
         self.dendrogram = self.calculate_dendrogram()
 
-        # Dendrogram ends are always at multiples of 5, who knows why
         ticks = 10 * np.arange(self.data.shape[0]) + 5
 
         if self.label:
@@ -533,9 +386,6 @@ class _DendrogramPlotter:
 
     def _calculate_linkage_fastcluster(self):
         import fastcluster
-        # Fastcluster has a memory-saving vectorized version, but only
-        # with certain linkage methods, and mostly with euclidean metric
-        # vector_methods = ('single', 'centroid', 'median', 'ward')
         euclidean_methods = ('centroid', 'median', 'ward')
         euclidean = self.metric == 'euclidean' and self.method in \
             euclidean_methods
@@ -562,35 +412,14 @@ class _DendrogramPlotter:
         return self._calculate_linkage_scipy()
 
     def calculate_dendrogram(self):
-        """Calculates a dendrogram based on the linkage matrix
-
-        Made a separate function, not a property because don't want to
-        recalculate the dendrogram every time it is accessed.
-
-        Returns
-        -------
-        dendrogram : dict
-            Dendrogram dictionary as returned by scipy.cluster.hierarchy
-            .dendrogram. The important key-value pairing is
-            "reordered_ind" which indicates the re-ordering of the matrix
-        """
         return hierarchy.dendrogram(self.linkage, no_plot=True,
                                     color_threshold=-np.inf)
 
     @property
     def reordered_ind(self):
-        """Indices of the matrix, reordered by the dendrogram"""
         return self.dendrogram['leaves']
 
     def plot(self, ax, tree_kws):
-        """Plots a dendrogram of the similarities between data on the axes
-
-        Parameters
-        ----------
-        ax : matplotlib.axes.Axes
-            Axes object upon which the dendrogram is plotted
-
-        """
         tree_kws = {} if tree_kws is None else tree_kws.copy()
         tree_kws.setdefault("linewidths", .5)
         tree_kws.setdefault("colors", tree_kws.pop("color", (.2, .2, .2)))
@@ -609,16 +438,12 @@ class _DendrogramPlotter:
         if self.rotate:
             ax.yaxis.set_ticks_position('right')
 
-            # Constants 10 and 1.05 come from
-            # `scipy.cluster.hierarchy._plot_dendrogram`
             ax.set_ylim(0, number_of_leaves * 10)
             ax.set_xlim(0, max_dependent_coord * 1.05)
 
             ax.invert_xaxis()
             ax.invert_yaxis()
         else:
-            # Constants 10 and 1.05 come from
-            # `scipy.cluster.hierarchy._plot_dendrogram`
             ax.set_xlim(0, number_of_leaves * 10)
             ax.set_ylim(0, max_dependent_coord * 1.05)
 
@@ -629,7 +454,6 @@ class _DendrogramPlotter:
         xtl = ax.set_xticklabels(self.xticklabels)
         ytl = ax.set_yticklabels(self.yticklabels, rotation='vertical')
 
-        # Force a draw of the plot to avoid matplotlib window error
         _draw_figure(ax.figure)
 
         if len(ytl) > 0 and axis_ticklabels_overlap(ytl):
@@ -644,43 +468,6 @@ def dendrogram(
     linkage=None, axis=1, label=True, metric='euclidean',
     method='average', rotate=False, tree_kws=None, ax=None
 ):
-    """Draw a tree diagram of relationships within a matrix
-
-    Parameters
-    ----------
-    data : pandas.DataFrame
-        Rectangular data
-    linkage : numpy.array, optional
-        Linkage matrix
-    axis : int, optional
-        Which axis to use to calculate linkage. 0 is rows, 1 is columns.
-    label : bool, optional
-        If True, label the dendrogram at leaves with column or row names
-    metric : str, optional
-        Distance metric. Anything valid for scipy.spatial.distance.pdist
-    method : str, optional
-        Linkage method to use. Anything valid for
-        scipy.cluster.hierarchy.linkage
-    rotate : bool, optional
-        When plotting the matrix, whether to rotate it 90 degrees
-        counter-clockwise, so the leaves face right
-    tree_kws : dict, optional
-        Keyword arguments for the ``matplotlib.collections.LineCollection``
-        that is used for plotting the lines of the dendrogram tree.
-    ax : matplotlib axis, optional
-        Axis to plot on, otherwise uses current axis
-
-    Returns
-    -------
-    dendrogramplotter : _DendrogramPlotter
-        A Dendrogram plotter object.
-
-    Notes
-    -----
-    Access the reordered dendrogram indices with
-    dendrogramplotter.reordered_ind
-
-    """
     if _no_scipy:
         raise RuntimeError("dendrogram requires scipy to be installed")
 
@@ -698,7 +485,6 @@ class ClusterGrid(Grid):
     def __init__(self, data, pivot_kws=None, z_score=None, standard_scale=None,
                  figsize=None, row_colors=None, col_colors=None, mask=None,
                  dendrogram_ratio=None, colors_ratio=None, cbar_pos=None):
-        """Grid object for organizing clustered heatmap input on to axes"""
         if _no_scipy:
             raise RuntimeError("ClusterGrid requires scipy to be available")
 
@@ -762,23 +548,19 @@ class ClusterGrid(Grid):
         if cbar_pos is None:
             self.ax_cbar = self.cax = None
         else:
-            # Initialize the colorbar axes in the gridspec so that tight_layout
-            # works. We will move it where it belongs later. This is a hack.
             self.ax_cbar = self._figure.add_subplot(self.gs[0, 0])
-            self.cax = self.ax_cbar  # Backwards compatibility
+            self.cax = self.ax_cbar
         self.cbar_pos = cbar_pos
 
         self.dendrogram_row = None
         self.dendrogram_col = None
 
     def _preprocess_colors(self, data, colors, axis):
-        """Preprocess {row/col}_colors to extract labels and convert colors."""
         labels = None
 
         if colors is not None:
             if isinstance(colors, (pd.DataFrame, pd.Series)):
 
-                # If data is unindexed, raise
                 if (not hasattr(data, "index") and axis == 0) or (
                     not hasattr(data, "columns") and axis == 1
                 ):
@@ -788,17 +570,13 @@ class ClusterGrid(Grid):
                            "datatype, e.g. by using `.to_numpy()``")
                     raise TypeError(msg)
 
-                # Ensure colors match data indices
                 if axis == 0:
                     colors = colors.reindex(data.index)
                 else:
                     colors = colors.reindex(data.columns)
 
-                # Replace na's with white color
-                # TODO We should set these to transparent instead
                 colors = colors.astype(object).fillna('white')
 
-                # Extract color values and labels from frame/series
                 if isinstance(colors, pd.DataFrame):
                     labels = list(colors.columns)
                     colors = colors.T.values
@@ -815,9 +593,7 @@ class ClusterGrid(Grid):
 
     def format_data(self, data, pivot_kws, z_score=None,
                     standard_scale=None):
-        """Extract variables from data or use directly."""
 
-        # Either the data is already in 2d matrix format, or need to do a pivot
         if pivot_kws is not None:
             data2d = data.pivot(**pivot_kws)
         else:
@@ -835,22 +611,6 @@ class ClusterGrid(Grid):
 
     @staticmethod
     def z_score(data2d, axis=1):
-        """Standarize the mean and variance of the data axis
-
-        Parameters
-        ----------
-        data2d : pandas.DataFrame
-            Data to normalize
-        axis : int
-            Which axis to normalize across. If 0, normalize across rows, if 1,
-            normalize across columns.
-
-        Returns
-        -------
-        normalized : pandas.DataFrame
-            Noramlized data with a mean of 0 and variance of 1 across the
-            specified axis.
-        """
         if axis == 1:
             z_scored = data2d
         else:
@@ -865,24 +625,6 @@ class ClusterGrid(Grid):
 
     @staticmethod
     def standard_scale(data2d, axis=1):
-        """Divide the data by the difference between the max and min
-
-        Parameters
-        ----------
-        data2d : pandas.DataFrame
-            Data to normalize
-        axis : int
-            Which axis to normalize across. If 0, normalize across rows, if 1,
-            normalize across columns.
-
-        Returns
-        -------
-        standardized : pandas.DataFrame
-            Noramlized data with a mean of 0 and variance of 1 across the
-            specified axis.
-
-        """
-        # Normalize these values to range from 0 to 1
         if axis == 1:
             standardized = data2d
         else:
@@ -898,11 +640,9 @@ class ClusterGrid(Grid):
             return standardized.T
 
     def dim_ratios(self, colors, dendrogram_ratio, colors_ratio):
-        """Get the proportions of the figure taken up by each axes."""
         ratios = [dendrogram_ratio]
 
         if colors is not None:
-            # Colors are encoded as rgb, so there is an extra dimension
             if np.ndim(colors) > 2:
                 n_colors = len(colors)
             else:
@@ -910,48 +650,22 @@ class ClusterGrid(Grid):
 
             ratios += [n_colors * colors_ratio]
 
-        # Add the ratio for the heatmap itself
         ratios.append(1 - sum(ratios))
 
         return ratios
 
     @staticmethod
     def color_list_to_matrix_and_cmap(colors, ind, axis=0):
-        """Turns a list of colors into a numpy matrix and matplotlib colormap
-
-        These arguments can now be plotted using heatmap(matrix, cmap)
-        and the provided colors will be plotted.
-
-        Parameters
-        ----------
-        colors : list of matplotlib colors
-            Colors to label the rows or columns of a dataframe.
-        ind : list of ints
-            Ordering of the rows or columns, to reorder the original colors
-            by the clustered dendrogram order
-        axis : int
-            Which axis this is labeling
-
-        Returns
-        -------
-        matrix : numpy.array
-            A numpy array of integer values, where each indexes into the cmap
-        cmap : matplotlib.colors.ListedColormap
-
-        """
         try:
             mpl.colors.to_rgb(colors[0])
         except ValueError:
-            # We have a 2D color structure
             m, n = len(colors), len(colors[0])
             if not all(len(c) == n for c in colors[1:]):
                 raise ValueError("Multiple side color vectors must have same size")
         else:
-            # We have one vector of colors
             m, n = 1, len(colors)
             colors = [colors]
 
-        # Map from unique colors to colormap index value
         unique_colors = {}
         matrix = np.zeros((m, n), int)
         for i, inner in enumerate(colors):
@@ -959,7 +673,6 @@ class ClusterGrid(Grid):
                 idx = unique_colors.setdefault(color, len(unique_colors))
                 matrix[i, j] = idx
 
-        # Reorder for clustering and transpose for axis
         matrix = matrix[:, ind]
         if axis == 0:
             matrix = matrix.T
@@ -969,7 +682,6 @@ class ClusterGrid(Grid):
 
     def plot_dendrograms(self, row_cluster, col_cluster, metric, method,
                          row_linkage, col_linkage, tree_kws):
-        # Plot the row dendrogram
         if row_cluster:
             self.dendrogram_row = dendrogram(
                 self.data2d, metric=metric, method=method, label=False, axis=0,
@@ -979,7 +691,6 @@ class ClusterGrid(Grid):
         else:
             self.ax_row_dendrogram.set_xticks([])
             self.ax_row_dendrogram.set_yticks([])
-        # PLot the column dendrogram
         if col_cluster:
             self.dendrogram_col = dendrogram(
                 self.data2d, metric=metric, method=method, label=False,
@@ -993,18 +704,6 @@ class ClusterGrid(Grid):
         despine(ax=self.ax_col_dendrogram, bottom=True, left=True)
 
     def plot_colors(self, xind, yind, **kws):
-        """Plots color labels between the dendrogram and the heatmap
-
-        Parameters
-        ----------
-        heatmap_kws : dict
-            Keyword arguments heatmap
-
-        """
-        # Remove any custom colormap and centering
-        # TODO this code has consistently caused problems when we
-        # have missed kwargs that need to be excluded that it might
-        # be better to rewrite *in*clusively.
         kws = kws.copy()
         kws.pop('cmap', None)
         kws.pop('norm', None)
@@ -1016,12 +715,10 @@ class ClusterGrid(Grid):
         kws.pop('xticklabels', None)
         kws.pop('yticklabels', None)
 
-        # Plot the row colors
         if self.row_colors is not None:
             matrix, cmap = self.color_list_to_matrix_and_cmap(
                 self.row_colors, yind, axis=0)
 
-            # Get row_color labels
             if self.row_color_labels is not None:
                 row_color_labels = self.row_color_labels
             else:
@@ -1030,18 +727,15 @@ class ClusterGrid(Grid):
             heatmap(matrix, cmap=cmap, cbar=False, ax=self.ax_row_colors,
                     xticklabels=row_color_labels, yticklabels=False, **kws)
 
-            # Adjust rotation of labels
             if row_color_labels is not False:
                 plt.setp(self.ax_row_colors.get_xticklabels(), rotation=90)
         else:
             despine(self.ax_row_colors, left=True, bottom=True)
 
-        # Plot the column colors
         if self.col_colors is not None:
             matrix, cmap = self.color_list_to_matrix_and_cmap(
                 self.col_colors, xind, axis=1)
 
-            # Get col_color labels
             if self.col_color_labels is not None:
                 col_color_labels = self.col_color_labels
             else:
@@ -1050,7 +744,6 @@ class ClusterGrid(Grid):
             heatmap(matrix, cmap=cmap, cbar=False, ax=self.ax_col_colors,
                     xticklabels=False, yticklabels=col_color_labels, **kws)
 
-            # Adjust rotation of labels, place on right side
             if col_color_labels is not False:
                 self.ax_col_colors.yaxis.tick_right()
                 plt.setp(self.ax_col_colors.get_yticklabels(), rotation=0)
@@ -1061,7 +754,6 @@ class ClusterGrid(Grid):
         self.data2d = self.data2d.iloc[yind, xind]
         self.mask = self.mask.iloc[yind, xind]
 
-        # Try to reorganize specified tick labels, if provided
         xtl = kws.pop("xticklabels", "auto")
         try:
             xtl = np.asarray(xtl)[xind]
@@ -1073,7 +765,6 @@ class ClusterGrid(Grid):
         except (TypeError, IndexError):
             pass
 
-        # Reorganize the annotations to match the heatmap
         annot = kws.pop("annot", None)
         if annot is None or annot is False:
             pass
@@ -1088,7 +779,6 @@ class ClusterGrid(Grid):
                 annot_data = annot_data[yind][:, xind]
             annot = annot_data
 
-        # Setting ax_cbar=None in clustermap call implies no colorbar
         kws.setdefault("cbar", self.ax_cbar is not None)
         heatmap(self.data2d, ax=self.ax_heatmap, cbar_ax=self.ax_cbar,
                 cbar_kws=colorbar_kws, mask=self.mask,
@@ -1106,9 +796,6 @@ class ClusterGrid(Grid):
         if self.ax_cbar is None:
             self._figure.tight_layout(**tight_params)
         else:
-            # Turn the colorbar axes off for tight layout so that its
-            # ticks don't interfere with the rest of the plot layout.
-            # Then move it.
             self.ax_cbar.set_axis_off()
             self._figure.tight_layout(**tight_params)
             self.ax_cbar.set_axis_on()
@@ -1117,8 +804,6 @@ class ClusterGrid(Grid):
     def plot(self, metric, method, colorbar_kws, row_cluster, col_cluster,
              row_linkage, col_linkage, tree_kws, **kws):
 
-        # heatmap square=True sets the aspect ratio on the axes, but that is
-        # not compatible with the multi-axes layout of clustergrid
         if kws.get("square", False):
             msg = "``square=True`` ignored in clustermap"
             warnings.warn(msg)
@@ -1154,98 +839,6 @@ def clustermap(
     cbar_pos=(.02, .8, .05, .18), tree_kws=None,
     **kwargs
 ):
-    """
-    Plot a matrix dataset as a hierarchically-clustered heatmap.
-
-    This function requires scipy to be available.
-
-    Parameters
-    ----------
-    data : 2D array-like
-        Rectangular data for clustering. Cannot contain NAs.
-    pivot_kws : dict, optional
-        If `data` is a tidy dataframe, can provide keyword arguments for
-        pivot to create a rectangular dataframe.
-    method : str, optional
-        Linkage method to use for calculating clusters. See
-        :func:`scipy.cluster.hierarchy.linkage` documentation for more
-        information.
-    metric : str, optional
-        Distance metric to use for the data. See
-        :func:`scipy.spatial.distance.pdist` documentation for more options.
-        To use different metrics (or methods) for rows and columns, you may
-        construct each linkage matrix yourself and provide them as
-        `{row,col}_linkage`.
-    z_score : int or None, optional
-        Either 0 (rows) or 1 (columns). Whether or not to calculate z-scores
-        for the rows or the columns. Z scores are: z = (x - mean)/std, so
-        values in each row (column) will get the mean of the row (column)
-        subtracted, then divided by the standard deviation of the row (column).
-        This ensures that each row (column) has mean of 0 and variance of 1.
-    standard_scale : int or None, optional
-        Either 0 (rows) or 1 (columns). Whether or not to standardize that
-        dimension, meaning for each row or column, subtract the minimum and
-        divide each by its maximum.
-    figsize : tuple of (width, height), optional
-        Overall size of the figure.
-    cbar_kws : dict, optional
-        Keyword arguments to pass to `cbar_kws` in :func:`heatmap`, e.g. to
-        add a label to the colorbar.
-    {row,col}_cluster : bool, optional
-        If ``True``, cluster the {rows, columns}.
-    {row,col}_linkage : :class:`numpy.ndarray`, optional
-        Precomputed linkage matrix for the rows or columns. See
-        :func:`scipy.cluster.hierarchy.linkage` for specific formats.
-    {row,col}_colors : list-like or pandas DataFrame/Series, optional
-        List of colors to label for either the rows or columns. Useful to evaluate
-        whether samples within a group are clustered together. Can use nested lists or
-        DataFrame for multiple color levels of labeling. If given as a
-        :class:`pandas.DataFrame` or :class:`pandas.Series`, labels for the colors are
-        extracted from the DataFrames column names or from the name of the Series.
-        DataFrame/Series colors are also matched to the data by their index, ensuring
-        colors are drawn in the correct order.
-    mask : bool array or DataFrame, optional
-        If passed, data will not be shown in cells where `mask` is True.
-        Cells with missing values are automatically masked. Only used for
-        visualizing, not for calculating.
-    {dendrogram,colors}_ratio : float, or pair of floats, optional
-        Proportion of the figure size devoted to the two marginal elements. If
-        a pair is given, they correspond to (row, col) ratios.
-    cbar_pos : tuple of (left, bottom, width, height), optional
-        Position of the colorbar axes in the figure. Setting to ``None`` will
-        disable the colorbar.
-    tree_kws : dict, optional
-        Parameters for the :class:`matplotlib.collections.LineCollection`
-        that is used to plot the lines of the dendrogram tree.
-    kwargs : other keyword arguments
-        All other keyword arguments are passed to :func:`heatmap`.
-
-    Returns
-    -------
-    :class:`ClusterGrid`
-        A :class:`ClusterGrid` instance.
-
-    See Also
-    --------
-    heatmap : Plot rectangular data as a color-encoded matrix.
-
-    Notes
-    -----
-    The returned object has a ``savefig`` method that should be used if you
-    want to save the figure object without clipping the dendrograms.
-
-    To access the reordered row indices, use:
-    ``clustergrid.dendrogram_row.reordered_ind``
-
-    Column indices, use:
-    ``clustergrid.dendrogram_col.reordered_ind``
-
-    Examples
-    --------
-
-    .. include:: ../docstrings/clustermap.rst
-
-    """
     if _no_scipy:
         raise RuntimeError("clustermap requires scipy to be available")
 

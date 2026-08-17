@@ -1,4 +1,3 @@
-"""Base module for statistical transformations."""
 from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -13,24 +12,12 @@ if TYPE_CHECKING:
 
 @dataclass
 class Stat:
-    """Base class for objects that apply statistical transformations."""
 
-    # The class supports a partial-function application pattern. The object is
-    # initialized with desired parameters and the result is a callable that
-    # accepts and returns dataframes.
 
-    # The statistical transformation logic should not add any state to the instance
-    # beyond what is defined with the initialization parameters.
 
-    # Subclasses can declare whether the orient dimension should be used in grouping
-    # TODO consider whether this should be a parameter. Motivating example:
-    # use the same KDE class violin plots and univariate density estimation.
-    # In the former case, we would expect separate densities for each unique
-    # value on the orient axis, but we would not in the latter case.
     group_by_orient: ClassVar[bool] = False
 
     def _check_param_one_of(self, param: Any, options: Iterable[Any]) -> None:
-        """Raise when parameter value is not one of a specified set."""
         value = getattr(self, param)
         if value not in options:
             *most, last = options
@@ -48,5 +35,4 @@ class Stat:
         orient: str,
         scales: dict[str, Scale],
     ) -> DataFrame:
-        """Apply statistical transform to data subgroups and return combined result."""
         return data

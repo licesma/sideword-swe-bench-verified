@@ -1,4 +1,3 @@
-"""Simplified split-apply-combine paradigm on dataframes for internal use."""
 from __future__ import annotations
 
 from typing import cast, Iterable
@@ -14,31 +13,7 @@ if TYPE_CHECKING:
 
 
 class GroupBy:
-    """
-    Interface for Pandas GroupBy operations allowing specified group order.
-
-    Writing our own class to do this has a few advantages:
-    - It constrains the interface between Plot and Stat/Move objects
-    - It allows control over the row order of the GroupBy result, which is
-      important when using in the context of some Move operations (dodge, stack, ...)
-    - It simplifies some complexities regarding the return type and Index contents
-      one encounters with Pandas, especially for DataFrame -> DataFrame applies
-    - It increases future flexibility regarding alternate DataFrame libraries
-
-    """
     def __init__(self, order: list[str] | dict[str, list | None]):
-        """
-        Initialize the GroupBy from grouping variables and optional level orders.
-
-        Parameters
-        ----------
-        order
-            List of variable names or dict mapping names to desired level orders.
-            Level order values can be None to use default ordering rules. The
-            variables can include names that are not expected to appear in the
-            data; these will be dropped before the groups are defined.
-
-        """
         if not order:
             raise ValueError("GroupBy requires at least one grouping variable")
 
@@ -49,7 +24,6 @@ class GroupBy:
     def _get_groups(
         self, data: DataFrame
     ) -> tuple[str | list[str], Index | MultiIndex]:
-        """Return index with Cartesian product of ordered grouping variable levels."""
         levels = {}
         for var, order in self.order.items():
             if var in data:
@@ -71,24 +45,14 @@ class GroupBy:
         return grouper, groups
 
     def _reorder_columns(self, res, data):
-        """Reorder result columns to match original order with new columns appended."""
         cols = [c for c in data if c in res]
         cols += [c for c in res if c not in data]
         return res.reindex(columns=pd.Index(cols))
 
     def agg(self, data: DataFrame, *args, **kwargs) -> DataFrame:
-        """
-        Reduce each group to a single row in the output.
-
-        The output will have a row for each unique combination of the grouping
-        variable levels with null values for the aggregated variable(s) where
-        those combinations do not appear in the dataset.
-
-        """
         grouper, groups = self._get_groups(data)
 
         if not grouper:
-            # We will need to see whether there are valid usecases that end up here
             raise ValueError("No grouping variables are present in dataframe")
 
         res = (
@@ -106,7 +70,6 @@ class GroupBy:
         self, data: DataFrame, func: Callable[..., DataFrame],
         *args, **kwargs,
     ) -> DataFrame:
-        """Apply a DataFrame -> DataFrame mapping to each group."""
         grouper, groups = self._get_groups(data)
 
         if not grouper:
@@ -119,7 +82,6 @@ class GroupBy:
         for key in groups:
             if key in parts:
                 if isinstance(grouper, list):
-                    # Implies that we had a MultiIndex so key is iterable
                     group_ids = dict(zip(grouper, cast(Iterable, key)))
                 else:
                     group_ids = {grouper: key}

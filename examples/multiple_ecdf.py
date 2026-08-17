@@ -1,9 +1,3 @@
-"""
-Facetted ECDF plots
-===================
-
-_thumb: .30, .49
-"""
 import seaborn as sns
 sns.set_theme(style="ticks")
 mpg = sns.load_dataset("mpg")

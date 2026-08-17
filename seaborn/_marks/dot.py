@@ -50,7 +50,7 @@ class DotBase(Mark):
         resolved["path"] = self._resolve_paths(resolved)
         resolved["size"] = resolved["pointsize"] ** 2
 
-        if isinstance(data, dict):  # Properties for single dot
+        if isinstance(data, dict):
             filled_marker = resolved["marker"].is_filled()
         else:
             filled_marker = [m.is_filled() for m in resolved["marker"]]
@@ -61,9 +61,6 @@ class DotBase(Mark):
 
     def _plot(self, split_gen, scales, orient):
 
-        # TODO Not backcompat with allowed (but nonfunctional) univariate plots
-        # (That should be solved upstream by defaulting to "" for unset x/y?)
-        # (Be mindful of xmin/xmax, etc!)
 
         for _, data, ax in split_gen():
 
@@ -119,14 +116,14 @@ class Dot(DotBase):
 
     """
     marker: MappableString = Mappable("o", grouping=False)
-    pointsize: MappableFloat = Mappable(6, grouping=False)  # TODO rcParam?
-    stroke: MappableFloat = Mappable(.75, grouping=False)  # TODO rcParam?
+    pointsize: MappableFloat = Mappable(6, grouping=False)
+    stroke: MappableFloat = Mappable(.75, grouping=False)
     color: MappableColor = Mappable("C0", grouping=False)
     alpha: MappableFloat = Mappable(1, grouping=False)
     fill: MappableBool = Mappable(True, grouping=False)
     edgecolor: MappableColor = Mappable(depend="color", grouping=False)
     edgealpha: MappableFloat = Mappable(depend="alpha", grouping=False)
-    edgewidth: MappableFloat = Mappable(.5, grouping=False)  # TODO rcParam?
+    edgewidth: MappableFloat = Mappable(.5, grouping=False)
     edgestyle: MappableStyle = Mappable("-", grouping=False)
 
     def _resolve_properties(self, data, scales):
@@ -142,13 +139,11 @@ class Dot(DotBase):
         edge_color = resolve_color(self, data, "edge", scales)
 
         if not np.isscalar(filled):
-            # Expand dims to use in np.where with rgba arrays
             filled = filled[:, None]
         resolved["edgecolor"] = np.where(filled, edge_color, main_color)
 
         filled = np.squeeze(filled)
         if isinstance(main_color, tuple):
-            # TODO handle this in resolve_color
             main_color = tuple([*main_color[:3], main_color[3] * filled])
         else:
             main_color = np.c_[main_color[:, :3], main_color[:, 3] * filled]
@@ -172,12 +167,11 @@ class Dots(DotBase):
     .. include:: ../docstrings/objects.Dots.rst
 
     """
-    # TODO retype marker as MappableMarker
     marker: MappableString = Mappable(rc="scatter.marker", grouping=False)
-    pointsize: MappableFloat = Mappable(4, grouping=False)  # TODO rcParam?
-    stroke: MappableFloat = Mappable(.75, grouping=False)  # TODO rcParam?
+    pointsize: MappableFloat = Mappable(4, grouping=False)
+    stroke: MappableFloat = Mappable(.75, grouping=False)
     color: MappableColor = Mappable("C0", grouping=False)
-    alpha: MappableFloat = Mappable(1, grouping=False)  # TODO auto alpha?
+    alpha: MappableFloat = Mappable(1, grouping=False)
     fill: MappableBool = Mappable(True, grouping=False)
     fillcolor: MappableColor = Mappable(depend="color", grouping=False)
     fillalpha: MappableFloat = Mappable(.2, grouping=False)
@@ -194,7 +188,7 @@ class Dots(DotBase):
         if isinstance(fc, tuple):
             resolved["facecolor"] = fc[0], fc[1], fc[2], fc[3] * resolved["fill"]
         else:
-            fc[:, 3] = fc[:, 3] * resolved["fill"]  # TODO Is inplace mod a problem?
+            fc[:, 3] = fc[:, 3] * resolved["fill"]
             resolved["facecolor"] = fc
 
         return resolved

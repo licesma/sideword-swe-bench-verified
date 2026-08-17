@@ -1,14 +1,6 @@
-"""
-Scatterplot heatmap
--------------------
-
-_thumb: .5, .5
-
-"""
 import seaborn as sns
 sns.set_theme(style="whitegrid")
 
-# Load the brain networks dataset, select subset, and collapse the multi-index
 df = sns.load_dataset("brain_networks", header=[0, 1, 2], index_col=0)
 
 used_networks = [1, 5, 6, 7, 8, 12, 13, 17]
@@ -20,10 +12,8 @@ df = df.loc[:, used_columns]
 
 df.columns = df.columns.map("-".join)
 
-# Compute a correlation matrix and convert to long-form
 corr_mat = df.corr().stack().reset_index(name="correlation")
 
-# Draw each cell as a scatter point with varying size and color
 g = sns.relplot(
     data=corr_mat,
     x="level_0", y="level_1", hue="correlation", size="correlation",
@@ -31,7 +21,6 @@ g = sns.relplot(
     height=10, sizes=(50, 250), size_norm=(-.2, .8),
 )
 
-# Tweak the figure to finalize
 g.set(xlabel="", ylabel="", aspect="equal")
 g.despine(left=True, bottom=True)
 g.ax.margins(.02)

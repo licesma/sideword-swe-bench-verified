@@ -1,8 +1,3 @@
-"""
-Plotting large distributions
-============================
-
-"""
 import seaborn as sns
 sns.set_theme(style="whitegrid")
 

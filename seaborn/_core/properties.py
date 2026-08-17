@@ -19,7 +19,6 @@ from typing import Any, Callable, Tuple, List, Union, Optional
 try:
     from numpy.typing import ArrayLike
 except ImportError:
-    # numpy<1.20.0 (Jan 2021)
     ArrayLike = Any
 
 RGBTuple = Tuple[float, float, float]
@@ -39,53 +38,32 @@ MarkerPattern = Union[
 ]
 
 
-# =================================================================================== #
-# Base classes
-# =================================================================================== #
 
 
 class Property:
-    """Base class for visual properties that can be set directly or be data scaling."""
 
-    # When True, scales for this property will populate the legend by default
     legend = False
 
-    # When True, scales for this property normalize data to [0, 1] before mapping
     normed = False
 
     def __init__(self, variable: str | None = None):
-        """Initialize the property with the name of the corresponding plot variable."""
         if not variable:
             variable = self.__class__.__name__.lower()
         self.variable = variable
 
     def default_scale(self, data: Series) -> Scale:
-        """Given data, initialize appropriate scale class."""
-        # TODO allow variable_type to be "boolean" if that's a scale?
-        # TODO how will this handle data with units that can be treated as numeric
-        # if passed through a registered matplotlib converter?
         var_type = variable_type(data, boolean_type="numeric")
         if var_type == "numeric":
             return Continuous()
         elif var_type == "datetime":
             return Temporal()
-        # TODO others
-        # time-based (TimeStamp, TimeDelta, Period)
-        # boolean scale?
         else:
             return Nominal()
 
     def infer_scale(self, arg: Any, data: Series) -> Scale:
-        """Given data and a scaling argument, initialize appropriate scale class."""
-        # TODO put these somewhere external for validation
-        # TODO putting this here won't pick it up if subclasses define infer_scale
-        # (e.g. color). How best to handle that? One option is to call super after
-        # handling property-specific possibilities (e.g. for color check that the
-        # arg is not a valid palette name) but that could get tricky.
         trans_args = ["log", "symlog", "logit", "pow", "sqrt"]
         if isinstance(arg, str):
             if any(arg.startswith(k) for k in trans_args):
-                # TODO validate numeric type? That should happen centrally somewhere
                 return Continuous(trans=arg)
             else:
                 msg = f"Unknown magic arg for {self.variable} scale: '{arg}'."
@@ -98,17 +76,14 @@ class Property:
     def get_mapping(
         self, scale: Scale, data: Series
     ) -> Callable[[ArrayLike], ArrayLike]:
-        """Return a function that maps from data domain to property range."""
         def identity(x):
             return x
         return identity
 
     def standardize(self, val: Any) -> Any:
-        """Coerce flexible property value to standardized representation."""
         return val
 
     def _check_dict_entries(self, levels: list, values: dict) -> None:
-        """Input check when values are provided as a dictionary."""
         missing = set(levels) - set(values)
         if missing:
             formatted = ", ".join(map(repr, sorted(missing, key=str)))
@@ -116,7 +91,6 @@ class Property:
             raise ValueError(err)
 
     def _check_list_length(self, levels: list, values: list) -> list:
-        """Input check when values are provided as a list."""
         message = ""
         if len(levels) > len(values):
             message = " ".join([
@@ -133,31 +107,22 @@ class Property:
             ])
             values = values[:len(levels)]
 
-        # TODO look into custom PlotSpecWarning with better formatting
         if message:
             warnings.warn(message, UserWarning)
 
         return values
 
 
-# =================================================================================== #
-# Properties relating to spatial position of marks on the plotting axes
-# =================================================================================== #
 
 
 class Coordinate(Property):
-    """The position of visual marks with respect to the axes of the plot."""
     legend = False
     normed = False
 
 
-# =================================================================================== #
-# Properties with numeric values where scale range can be defined as an interval
-# =================================================================================== #
 
 
 class IntervalProperty(Property):
-    """A numeric property where scale range can be defined as an interval."""
     legend = True
     normed = True
 
@@ -165,21 +130,16 @@ class IntervalProperty(Property):
 
     @property
     def default_range(self) -> tuple[float, float]:
-        """Min and max values used by default for semantic mapping."""
         return self._default_range
 
     def _forward(self, values: ArrayLike) -> ArrayLike:
-        """Transform applied to native values before linear mapping into interval."""
         return values
 
     def _inverse(self, values: ArrayLike) -> ArrayLike:
-        """Transform applied to results of mapping that returns to native values."""
         return values
 
     def infer_scale(self, arg: Any, data: Series) -> Scale:
-        """Given data and a scaling argument, initialize appropriate scale class."""
 
-        # TODO infer continuous based on log/sqrt etc?
 
         if isinstance(arg, (list, dict)):
             return Nominal(arg)
@@ -187,14 +147,12 @@ class IntervalProperty(Property):
             return Nominal(arg)
         elif variable_type(data) == "datetime":
             return Temporal(arg)
-        # TODO other variable types
         else:
             return Continuous(arg)
 
     def get_mapping(
         self, scale: Scale, data: ArrayLike
     ) -> Callable[[ArrayLike], ArrayLike]:
-        """Return a function that maps from data domain to property range."""
         if isinstance(scale, Nominal):
             return self._get_categorical_mapping(scale, data)
 
@@ -222,7 +180,6 @@ class IntervalProperty(Property):
     def _get_categorical_mapping(
         self, scale: Nominal, data: ArrayLike
     ) -> Callable[[ArrayLike], ArrayLike]:
-        """Identify evenly-spaced values using interval or explicit mapping."""
         levels = categorical_order(data, scale.order)
 
         if isinstance(scale.values, dict):
@@ -257,76 +214,57 @@ class IntervalProperty(Property):
 
 
 class PointSize(IntervalProperty):
-    """Size (diameter) of a point mark, in points, with scaling by area."""
-    _default_range = 2, 8  # TODO use rcparams?
+    _default_range = 2, 8
 
     def _forward(self, values):
-        """Square native values to implement linear scaling of point area."""
         return np.square(values)
 
     def _inverse(self, values):
-        """Invert areal values back to point diameter."""
         return np.sqrt(values)
 
 
 class LineWidth(IntervalProperty):
-    """Thickness of a line mark, in points."""
     @property
     def default_range(self) -> tuple[float, float]:
-        """Min and max values used by default for semantic mapping."""
         base = mpl.rcParams["lines.linewidth"]
         return base * .5, base * 2
 
 
 class EdgeWidth(IntervalProperty):
-    """Thickness of the edges on a patch mark, in points."""
     @property
     def default_range(self) -> tuple[float, float]:
-        """Min and max values used by default for semantic mapping."""
         base = mpl.rcParams["patch.linewidth"]
         return base * .5, base * 2
 
 
 class Stroke(IntervalProperty):
-    """Thickness of lines that define point glyphs."""
     _default_range = .25, 2.5
 
 
 class Alpha(IntervalProperty):
-    """Opacity of the color values for an arbitrary mark."""
     _default_range = .3, .95
-    # TODO validate / enforce that output is in [0, 1]
 
 
 class Offset(IntervalProperty):
-    """Offset for edge-aligned text, in point units."""
     _default_range = 0, 5
     _legend = False
 
 
 class FontSize(IntervalProperty):
-    """Font size for textual marks, in points."""
     _legend = False
 
     @property
     def default_range(self) -> tuple[float, float]:
-        """Min and max values used by default for semantic mapping."""
         base = mpl.rcParams["font.size"]
         return base * .5, base * 2
 
 
-# =================================================================================== #
-# Properties defined by arbitrary objects with inherently nominal scaling
-# =================================================================================== #
 
 
 class ObjectProperty(Property):
-    """A property defined by arbitrary an object, with inherently nominal scaling."""
     legend = True
     normed = False
 
-    # Object representing null data, should appear invisible when drawn by matplotlib
-    # Note that we now drop nulls in Plot._plot_layer and thus may not need this
     null_value: Any = None
 
     def _default_values(self, n: int) -> list:
@@ -341,7 +279,6 @@ class ObjectProperty(Property):
     def get_mapping(
         self, scale: Scale, data: Series,
     ) -> Callable[[ArrayLike], list]:
-        """Define mapping as lookup into list of object values."""
         order = getattr(scale, "order", None)
         levels = categorical_order(data, order)
         n = len(levels)
@@ -373,38 +310,18 @@ class ObjectProperty(Property):
 
 
 class Marker(ObjectProperty):
-    """Shape of points in scatter-type marks or lines with data points marked."""
     null_value = MarkerStyle("")
 
-    # TODO should we have named marker "palettes"? (e.g. see d3 options)
 
-    # TODO need some sort of "require_scale" functionality
-    # to raise when we get the wrong kind explicitly specified
 
     def standardize(self, val: MarkerPattern) -> MarkerStyle:
         return MarkerStyle(val)
 
     def _default_values(self, n: int) -> list[MarkerStyle]:
-        """Build an arbitrarily long list of unique marker styles.
-
-        Parameters
-        ----------
-        n : int
-            Number of unique marker specs to generate.
-
-        Returns
-        -------
-        markers : list of string or tuples
-            Values for defining :class:`matplotlib.markers.MarkerStyle` objects.
-            All markers will be filled.
-
-        """
-        # Start with marker specs that are well distinguishable
         markers = [
             "o", "X", (4, 0, 45), "P", (4, 0, 0), (4, 1, 0), "^", (4, 1, 45), "v",
         ]
 
-        # Now generate more from regular polygons of increasing order
         s = 5
         while len(markers) < n:
             a = 360 / (s + 1) / 2
@@ -417,46 +334,24 @@ class Marker(ObjectProperty):
 
 
 class LineStyle(ObjectProperty):
-    """Dash pattern for line-type marks."""
     null_value = ""
 
     def standardize(self, val: str | DashPattern) -> DashPatternWithOffset:
         return self._get_dash_pattern(val)
 
     def _default_values(self, n: int) -> list[DashPatternWithOffset]:
-        """Build an arbitrarily long list of unique dash styles for lines.
-
-        Parameters
-        ----------
-        n : int
-            Number of unique dash specs to generate.
-
-        Returns
-        -------
-        dashes : list of strings or tuples
-            Valid arguments for the ``dashes`` parameter on
-            :class:`matplotlib.lines.Line2D`. The first spec is a solid
-            line (``""``), the remainder are sequences of long and short
-            dashes.
-
-        """
-        # Start with dash specs that are well distinguishable
         dashes: list[str | DashPattern] = [
             "-", (4, 1.5), (1, 1), (3, 1.25, 1.5, 1.25), (5, 1, 1, 1),
         ]
 
-        # Now programmatically build as many as we need
         p = 3
         while len(dashes) < n:
 
-            # Take combinations of long and short dashes
             a = itertools.combinations_with_replacement([3, 1.25], p)
             b = itertools.combinations_with_replacement([4, 1], p)
 
-            # Interleave the combinations, reversing one of the streams
             segment_list = itertools.chain(*zip(list(a)[1:-1][::-1], list(b)[1:-1]))
 
-            # Now insert the gaps
             for segments in segment_list:
                 gap = min(segments)
                 spec = tuple(itertools.chain(*((seg, gap) for seg in segments)))
@@ -468,17 +363,12 @@ class LineStyle(ObjectProperty):
 
     @staticmethod
     def _get_dash_pattern(style: str | DashPattern) -> DashPatternWithOffset:
-        """Convert linestyle arguments to dash pattern with offset."""
-        # Copied and modified from Matplotlib 3.4
-        # go from short hand -> full strings
         ls_mapper = {"-": "solid", "--": "dashed", "-.": "dashdot", ":": "dotted"}
         if isinstance(style, str):
             style = ls_mapper.get(style, style)
-            # un-dashed styles
             if style in ["solid", "none", "None"]:
                 offset = 0
                 dashes = None
-            # dashed styles
             elif style in ["dashed", "dashdot", "dotted"]:
                 offset = 0
                 dashes = tuple(mpl.rcParams[f"lines.{style}_pattern"])
@@ -500,7 +390,6 @@ class LineStyle(ObjectProperty):
             msg = f"Linestyle must be str or tuple, not {val_type}."
             raise TypeError(msg)
 
-        # Normalize offset to be positive and shorter than the dash cycle
         if dashes is not None:
             try:
                 dsum = sum(dashes)
@@ -531,26 +420,19 @@ class VerticalAlignment(TextAlignment):
         return [next(vals) for _ in range(n)]
 
 
-# =================================================================================== #
-# Properties with  RGB(A) color values
-# =================================================================================== #
 
 
 class Color(Property):
-    """Color, as RGB(A), scalable with nominal palettes or continuous gradients."""
     legend = True
     normed = True
 
     def standardize(self, val: ColorSpec) -> RGBTuple | RGBATuple:
-        # Return color with alpha channel only if the input spec has it
-        # This is so that RGBA colors can override the Alpha property
         if to_rgba(val) != to_rgba(val, 1):
             return to_rgba(val)
         else:
             return to_rgb(val)
 
     def _standardize_color_sequence(self, colors: ArrayLike) -> ArrayLike:
-        """Convert color sequence to RGB(A) array, preserving but not adding alpha."""
         def has_alpha(x):
             return to_rgba(x) != to_rgba(x, 1)
 
@@ -565,10 +447,7 @@ class Color(Property):
             return to_rgba_array(colors)[:, :3]
 
     def infer_scale(self, arg: Any, data: Series) -> Scale:
-        # TODO when inferring Continuous without data, verify type
 
-        # TODO need to rethink the variable type system
-        # (e.g. boolean, ordered categories as Ordinal, etc)..
         var_type = variable_type(data, boolean_type="categorical")
 
         if isinstance(arg, (dict, list)):
@@ -576,20 +455,13 @@ class Color(Property):
 
         if isinstance(arg, tuple):
             if var_type == "categorical":
-                # TODO It seems reasonable to allow a gradient mapping for nominal
-                # scale but it also feels "technically" wrong. Should this infer
-                # Ordinal with categorical data and, if so, verify orderedness?
                 return Nominal(arg)
             return Continuous(arg)
 
         if callable(arg):
             return Continuous(arg)
 
-        # TODO Do we accept str like "log", "pow", etc. for semantics?
 
-        # TODO what about
-        # - Temporal? (i.e. datetime)
-        # - Boolean?
 
         if not isinstance(arg, str):
             msg = " ".join([
@@ -602,19 +474,16 @@ class Color(Property):
             return Nominal(arg)
         elif var_type == "numeric":
             return Continuous(arg)
-        # TODO implement scales for date variables and any others.
         else:
             return Nominal(arg)
 
     def _get_categorical_mapping(self, scale, data):
-        """Define mapping as lookup in list of discrete color values."""
         levels = categorical_order(data, scale.order)
         n = len(levels)
         values = scale.values
 
         if isinstance(values, dict):
             self._check_dict_entries(levels, values)
-            # TODO where to ensure that dict values have consistent representation?
             colors = [values[x] for x in levels]
         elif isinstance(values, list):
             colors = self._check_list_length(levels, scale.values)
@@ -624,7 +493,6 @@ class Color(Property):
             colors = color_palette(values, n)
         elif values is None:
             if n <= len(get_color_cycle()):
-                # Use current (global) default palette
                 colors = color_palette(n_colors=n)
             else:
                 colors = color_palette("husl", n)
@@ -636,7 +504,6 @@ class Color(Property):
             ])
             raise TypeError(msg)
 
-        # If color specified here has alpha channel, it will override alpha property
         colors = self._standardize_color_sequence(colors)
 
         def mapping(x):
@@ -651,23 +518,14 @@ class Color(Property):
     def get_mapping(
         self, scale: Scale, data: Series
     ) -> Callable[[ArrayLike], ArrayLike]:
-        """Return a function that maps from data domain to color values."""
-        # TODO what is best way to do this conditional?
-        # Should it be class-based or should classes have behavioral attributes?
         if isinstance(scale, Nominal):
             return self._get_categorical_mapping(scale, data)
 
         if scale.values is None:
-            # TODO Rethink best default continuous color gradient
             mapping = color_palette("ch:", as_cmap=True)
         elif isinstance(scale.values, tuple):
-            # TODO blend_palette will strip alpha, but we should support
-            # interpolation on all four channels
             mapping = blend_palette(scale.values, as_cmap=True)
         elif isinstance(scale.values, str):
-            # TODO for matplotlib colormaps this will clip extremes, which is
-            # different from what using the named colormap directly would do
-            # This may or may not be desireable.
             mapping = color_palette(scale.values, as_cmap=True)
         elif callable(scale.values):
             mapping = scale.values
@@ -680,8 +538,6 @@ class Color(Property):
             raise TypeError(msg)
 
         def _mapping(x):
-            # Remove alpha channel so it does not override alpha property downstream
-            # TODO this will need to be more flexible to support RGBA tuples (see above)
             invalid = ~np.isfinite(x)
             out = mapping(x)[:, :3]
             out[invalid] = np.nan
@@ -690,52 +546,34 @@ class Color(Property):
         return _mapping
 
 
-# =================================================================================== #
-# Properties that can take only two states
-# =================================================================================== #
 
 
 class Fill(Property):
-    """Boolean property of points/bars/patches that can be solid or outlined."""
     legend = True
     normed = False
 
-    # TODO default to Nominal scale always?
-    # Actually this will just not work with Continuous (except 0/1), suggesting we need
-    # an abstraction for failing gracefully on bad Property <> Scale interactions
 
     def standardize(self, val: Any) -> bool:
         return bool(val)
 
     def _default_values(self, n: int) -> list:
-        """Return a list of n values, alternating True and False."""
         if n > 2:
             msg = " ".join([
                 f"The variable assigned to {self.variable} has more than two levels,",
                 f"so {self.variable} values will cycle and may be uninterpretable",
             ])
-            # TODO fire in a "nice" way (see above)
             warnings.warn(msg, UserWarning)
         return [x for x, _ in zip(itertools.cycle([True, False]), range(n))]
 
     def default_scale(self, data: Series) -> Nominal:
-        """Given data, initialize appropriate scale class."""
         return Nominal()
 
     def infer_scale(self, arg: Any, data: Series) -> Scale:
-        """Given data and a scaling argument, initialize appropriate scale class."""
-        # TODO infer Boolean where possible?
         return Nominal(arg)
 
     def get_mapping(
         self, scale: Scale, data: Series
     ) -> Callable[[ArrayLike], ArrayLike]:
-        """Return a function that maps each data value to True or False."""
-        # TODO categorical_order is going to return [False, True] for booleans,
-        # and [0, 1] for binary, but the default values order is [True, False].
-        # We should special case this to handle it properly, or change
-        # categorical_order to not "sort" booleans. Note that we need to sync with
-        # what's going to happen upstream in the scale, so we can't just do it here.
         order = getattr(scale, "order", None)
         levels = categorical_order(data, order)
 
@@ -762,11 +600,6 @@ class Fill(Property):
         return mapping
 
 
-# =================================================================================== #
-# Enumeration of properties for use by Plot and Mark classes
-# =================================================================================== #
-# TODO turn this into a property registry with hooks, etc.
-# TODO Users do not interact directly with properties, so how to document them?
 
 
 PROPERTY_CLASSES = {
@@ -796,8 +629,6 @@ PROPERTY_CLASSES = {
     "ymin": Coordinate,
     "ymax": Coordinate,
     "group": Property,
-    # TODO pattern?
-    # TODO gradient?
 }
 
 PROPERTIES = {var: cls(var) for var, cls in PROPERTY_CLASSES.items()}

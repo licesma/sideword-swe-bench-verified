@@ -1,9 +1,3 @@
-"""
-Hexbin plot with marginal distributions
-=======================================
-
-_thumb: .45, .4
-"""
 import numpy as np
 import seaborn as sns
 sns.set_theme(style="ticks")

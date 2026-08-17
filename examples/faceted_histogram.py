@@ -1,9 +1,3 @@
-"""
-Facetting histograms by subsets of data
-=======================================
-
-_thumb: .33, .57
-"""
 import seaborn as sns
 
 sns.set_theme(style="darkgrid")

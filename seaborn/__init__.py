@@ -1,4 +1,3 @@
-# Import seaborn objects
 from .rcmod import *  # noqa: F401,F403
 from .utils import *  # noqa: F401,F403
 from .palettes import *  # noqa: F401,F403
@@ -13,9 +12,7 @@ from .widgets import *  # noqa: F401,F403
 from .colors import xkcd_rgb, crayons  # noqa: F401
 from . import cm  # noqa: F401
 
-# Capture the original matplotlib rcParams
 import matplotlib as mpl
 _orig_rc_params = mpl.rcParams.copy()
 
-# Define the seaborn version
 __version__ = "0.12.1.dev0"

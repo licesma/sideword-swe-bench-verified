@@ -4,13 +4,6 @@ from seaborn.external.version import Version
 
 
 def MarkerStyle(marker=None, fillstyle=None):
-    """
-    Allow MarkerStyle to accept a MarkerStyle object as parameter.
-
-    Supports matplotlib < 3.3.0
-    https://github.com/matplotlib/matplotlib/pull/16692
-
-    """
     if isinstance(marker, mpl.markers.MarkerStyle):
         if fillstyle is None:
             return marker
@@ -20,10 +13,6 @@ def MarkerStyle(marker=None, fillstyle=None):
 
 
 def norm_from_scale(scale, norm):
-    """Produce a Normalize object given a Scale and min/max domain limits."""
-    # This is an internal maplotlib function that simplifies things to access
-    # It is likely to become part of the matplotlib API at some point:
-    # https://github.com/matplotlib/matplotlib/issues/20329
     if isinstance(norm, mpl.colors.Normalize):
         return norm
 
@@ -33,13 +22,11 @@ def norm_from_scale(scale, norm):
     if norm is None:
         vmin = vmax = None
     else:
-        vmin, vmax = norm  # TODO more helpful error if this fails?
+        vmin, vmax = norm
 
     class ScaledNorm(mpl.colors.Normalize):
 
         def __call__(self, value, clip=None):
-            # From github.com/matplotlib/matplotlib/blob/v3.4.2/lib/matplotlib/colors.py
-            # See github.com/matplotlib/matplotlib/tree/v3.4.2/LICENSE
             value, is_scalar = self.process_value(value)
             self.autoscale_None(value)
             if self.vmin > self.vmax:
@@ -50,10 +37,8 @@ def norm_from_scale(scale, norm):
                 clip = self.clip
             if clip:
                 value = np.clip(value, self.vmin, self.vmax)
-            # ***** Seaborn changes start ****
             t_value = self.transform(value).reshape(np.shape(value))
             t_vmin, t_vmax = self.transform([self.vmin, self.vmax])
-            # ***** Seaborn changes end *****
             if not np.isfinite([t_vmin, t_vmax]).all():
                 raise ValueError("Invalid vmin or vmax")
             t_value -= t_vmin
@@ -68,13 +53,6 @@ def norm_from_scale(scale, norm):
 
 
 def scale_factory(scale, axis, **kwargs):
-    """
-    Backwards compatability for creation of independent scales.
-
-    Matplotlib scales require an Axis object for instantiation on < 3.4.
-    But the axis is not used, aside from extraction of the axis_name in LogScale.
-
-    """
     modify_transform = False
     if Version(mpl.__version__) < Version("3.4"):
         if axis[0] in "xy":
@@ -98,22 +76,14 @@ def scale_factory(scale, axis, **kwargs):
         transform = scale.get_transform()
         transform.base = kwargs.get("base", 10)
         if kwargs.get("nonpositive") == "mask":
-            # Setting a private attribute, but we only get here
-            # on an old matplotlib, so this won't break going forwards
             transform._clip = False
 
     return scale
 
 
 def set_scale_obj(ax, axis, scale):
-    """Handle backwards compatability with setting matplotlib scale."""
     if Version(mpl.__version__) < Version("3.4"):
-        # The ability to pass a BaseScale instance to Axes.set_{}scale was added
-        # to matplotlib in version 3.4.0: GH: matplotlib/matplotlib/pull/19089
-        # Workaround: use the scale name, which is restrictive only if the user
-        # wants to define a custom scale; they'll need to update the registry too.
         if scale.name is None:
-            # Hack to support our custom Formatter-less CatScale
             return
         method = getattr(ax, f"set_{axis}scale")
         kws = {}
@@ -128,7 +98,6 @@ def set_scale_obj(ax, axis, scale):
 
 
 def get_colormap(name):
-    """Handle changes to matplotlib colormap interface in 3.6."""
     try:
         return mpl.colormaps[name]
     except AttributeError:
@@ -136,7 +105,6 @@ def get_colormap(name):
 
 
 def register_colormap(name, cmap):
-    """Handle changes to matplotlib colormap interface in 3.6."""
     try:
         if name not in mpl.colormaps:
             mpl.colormaps.register(cmap, name=name)
@@ -145,7 +113,6 @@ def register_colormap(name, cmap):
 
 
 def set_layout_engine(fig, engine):
-    """Handle changes to auto layout engine interface in 3.6"""
     if hasattr(fig, "set_layout_engine"):
         fig.set_layout_engine(engine)
     else:
@@ -156,7 +123,6 @@ def set_layout_engine(fig, engine):
 
 
 def share_axis(ax0, ax1, which):
-    """Handle changes to post-hoc axis sharing."""
     if Version(mpl.__version__) < Version("3.5.0"):
         group = getattr(ax0, f"get_shared_{which}_axes")()
         group.join(ax1, ax0)

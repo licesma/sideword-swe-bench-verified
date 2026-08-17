@@ -39,15 +39,12 @@ __all__ = [
 ]
 
 
-# Subclassing _RelationalPlotter for the legend machinery,
-# but probably should move that more centrally
 class _CategoricalPlotterNew(_RelationalPlotter):
 
     semantics = "x", "y", "hue", "units"
 
     wide_structure = {"x": "@columns", "y": "@values", "hue": "@columns"}
 
-    # flat_structure = {"x": "@values", "y": "@values"}
     flat_structure = {"y": "@values"}
 
     _legend_func = "scatter"
@@ -65,15 +62,7 @@ class _CategoricalPlotterNew(_RelationalPlotter):
 
         super().__init__(data=data, variables=variables)
 
-        # This method takes care of some bookkeeping that is necessary because the
-        # original categorical plots (prior to the 2021 refactor) had some rules that
-        # don't fit exactly into the logic of _core. It may be wise to have a second
-        # round of refactoring that moves the logic deeper, but this will keep things
-        # relatively sensible for now.
 
-        # For wide data, orient determines assignment to x/y differently from the
-        # wide_structure rules in _core. If we do decide to make orient part of the
-        # _core variable assignment, we'll want to figure out how to express that.
         if self.input_format == "wide" and orient == "h":
             self.plot_data = self.plot_data.rename(columns={"x": "y", "y": "x"})
             orig_variables = set(self.variables)
@@ -88,11 +77,6 @@ class _CategoricalPlotterNew(_RelationalPlotter):
                 self.variables["x"] = orig_y
                 self.var_types["x"] = orig_y_type
 
-        # The concept of an "orientation" is important to the original categorical
-        # plots, but there's no provision for it in _core, so we need to do it here.
-        # Note that it could be useful for the other functions in at least two ways
-        # (orienting a univariate distribution plot from long-form data and selecting
-        # the aggregation axis in lineplot), so we may want to eventually refactor it.
         self.orient = infer_orient(
             x=self.plot_data.get("x", None),
             y=self.plot_data.get("y", None),
@@ -102,40 +86,18 @@ class _CategoricalPlotterNew(_RelationalPlotter):
 
         self.legend = legend
 
-        # Short-circuit in the case of an empty plot
         if not self.has_xy_data:
             return
 
-        # Categorical plots can be "univariate" in which case they get an anonymous
-        # category label on the opposite axis. Note: this duplicates code in the core
-        # scale_categorical function. We need to do it here because of the next line.
         if self.cat_axis not in self.variables:
             self.variables[self.cat_axis] = None
             self.var_types[self.cat_axis] = "categorical"
             self.plot_data[self.cat_axis] = ""
 
-        # Categorical variables have discrete levels that we need to track
         cat_levels = categorical_order(self.plot_data[self.cat_axis], order)
         self.var_levels[self.cat_axis] = cat_levels
 
     def _hue_backcompat(self, color, palette, hue_order, force_hue=False):
-        """Implement backwards compatibility for hue parametrization.
-
-        Note: the force_hue parameter is used so that functions can be shown to
-        pass existing tests during refactoring and then tested for new behavior.
-        It can be removed after completion of the work.
-
-        """
-        # The original categorical functions applied a palette to the categorical axis
-        # by default. We want to require an explicit hue mapping, to be more consistent
-        # with how things work elsewhere now. I don't think there's any good way to
-        # do this gently -- because it's triggered by the default value of hue=None,
-        # users would always get a warning, unless we introduce some sentinel "default"
-        # argument for this change. That's possible, but asking users to set `hue=None`
-        # on every call is annoying.
-        # We are keeping the logic for implementing the old behavior in with the current
-        # system so that (a) we can punt on that decision and (b) we can ensure that
-        # refactored code passes old tests.
         default_behavior = color is None or palette is not None
         if force_hue and "hue" not in self.variables and default_behavior:
             self._redundant_hue = True
@@ -144,17 +106,12 @@ class _CategoricalPlotterNew(_RelationalPlotter):
             self.var_types["hue"] = "categorical"
             hue_order = self.var_levels[self.cat_axis]
 
-            # Because we convert the categorical axis variable to string,
-            # we need to update a dictionary palette too
             if isinstance(palette, dict):
                 palette = {str(k): v for k, v in palette.items()}
 
         else:
             self._redundant_hue = False
 
-        # Previously, categorical plots had a trick where color= could seed the palette.
-        # Because that's an explicit parameterization, we are going to give it one
-        # release cycle with a warning before removing.
         if "hue" in self.variables and palette is None and color is not None:
             if not isinstance(color, str):
                 color = mpl.colors.to_hex(color)
@@ -168,7 +125,6 @@ class _CategoricalPlotterNew(_RelationalPlotter):
         return palette, hue_order
 
     def _palette_without_hue_backcompat(self, palette, hue_order):
-        """Provide one cycle where palette= implies hue= when not provided"""
         if "hue" not in self.variables and palette is not None:
             msg = "Passing `palette` without assigning `hue` is deprecated."
             warnings.warn(msg, FutureWarning, stacklevel=3)
@@ -184,7 +140,6 @@ class _CategoricalPlotterNew(_RelationalPlotter):
         return {"v": "x", "h": "y"}[self.orient]
 
     def _get_gray(self, colors):
-        """Get a grayscale value that looks good with color."""
         if not len(colors):
             return None
         unique_colors = np.unique(colors, axis=0)
@@ -193,26 +148,12 @@ class _CategoricalPlotterNew(_RelationalPlotter):
         return (lum, lum, lum)
 
     def _adjust_cat_axis(self, ax, axis):
-        """Set ticks and limits for a categorical variable."""
-        # Note: in theory, this could happen in _attach for all categorical axes
-        # But two reasons not to do that:
-        # - If it happens before plotting, autoscaling messes up the plot limits
-        # - It would change existing plots from other seaborn functions
         if self.var_types[axis] != "categorical":
             return
 
-        # If both x/y data are empty, the correct way to set up the plot is
-        # somewhat undefined; because we don't add null category data to the plot in
-        # this case we don't *have* a categorical axis (yet), so best to just bail.
         if self.plot_data[axis].empty:
             return
 
-        # We can infer the total number of categories (including those from previous
-        # plots that are not part of the plot we are currently making) from the number
-        # of ticks, which matplotlib sets up while doing unit conversion. This feels
-        # slightly risky, as if we are relying on something that may be a matplotlib
-        # implementation detail. But I cannot think of a better way to keep track of
-        # the state from previous categorical calls (see GH2516 for context)
         n = len(getattr(ax, f"get_{axis}ticks")())
 
         if axis == "x":
@@ -220,12 +161,10 @@ class _CategoricalPlotterNew(_RelationalPlotter):
             ax.set_xlim(-.5, n - .5, auto=None)
         else:
             ax.yaxis.grid(False)
-            # Note limits that correspond to previously-inverted y axis
             ax.set_ylim(n - .5, -.5, auto=None)
 
     @property
     def _native_width(self):
-        """Return unit of width separating categories on native numeric scale."""
         unique_values = np.unique(self.comp_data[self.cat_axis])
         if len(unique_values) > 1:
             native_width = np.nanmin(np.diff(unique_values))
@@ -234,7 +173,6 @@ class _CategoricalPlotterNew(_RelationalPlotter):
         return native_width
 
     def _nested_offsets(self, width, dodge):
-        """Return offsets for each hue level for dodged plots."""
         offsets = None
         if "hue" in self.variables:
             n_levels = len(self._hue_map.levels)
@@ -246,11 +184,6 @@ class _CategoricalPlotterNew(_RelationalPlotter):
                 offsets = np.zeros(n_levels)
         return offsets
 
-    # Note that the plotting methods here aim (in most cases) to produce the
-    # exact same artists as the original (pre 0.12) version of the code, so
-    # there is some weirdness that might not otherwise be clean or make sense in
-    # this context, such as adding empty artists for combinations of variables
-    # with no observations
 
     def plot_strips(
         self,
@@ -301,12 +234,11 @@ class _CategoricalPlotterNew(_RelationalPlotter):
             if "hue" in self.variables:
                 points.set_facecolors(self._hue_map(sub_data["hue"]))
 
-            if edgecolor == "gray":  # XXX TODO change to "auto"
+            if edgecolor == "gray":
                 points.set_edgecolors(self._get_gray(points.get_facecolors()))
             else:
                 points.set_edgecolors(edgecolor)
 
-        # Finalize the axes details
         if self.legend == "auto":
             show_legend = not self._redundant_hue and self.input_format != "wide"
         else:
@@ -358,7 +290,7 @@ class _CategoricalPlotterNew(_RelationalPlotter):
             if "hue" in self.variables:
                 points.set_facecolors(self._hue_map(sub_data["hue"]))
 
-            if edgecolor == "gray":  # XXX TODO change to "auto"
+            if edgecolor == "gray":
                 points.set_edgecolors(self._get_gray(points.get_facecolors()))
             else:
                 points.set_edgecolors(edgecolor)
@@ -383,10 +315,6 @@ class _CategoricalPlotterNew(_RelationalPlotter):
                         scalex = ax.get_autoscalex_on()
                         scaley = False
 
-                    # This prevents us from undoing the nice categorical axis limits
-                    # set in _adjust_cat_axis, because that method currently leave
-                    # the autoscale flag in its original setting. It may be better
-                    # to disable autoscaling there to avoid needing to do this.
                     fixed_scale = self.var_types[self.cat_axis] == "categorical"
                     ax.update_datalim(points.get_datalim(ax.transData))
                     if not fixed_scale and (scalex or scaley):
@@ -398,7 +326,6 @@ class _CategoricalPlotterNew(_RelationalPlotter):
 
         _draw_figure(ax.figure)
 
-        # Finalize the axes details
         if self.legend == "auto":
             show_legend = not self._redundant_hue and self.input_format != "wide"
         else:
@@ -425,39 +352,26 @@ class _CategoricalPlotter:
     def establish_variables(self, x=None, y=None, hue=None, data=None,
                             orient=None, order=None, hue_order=None,
                             units=None):
-        """Convert input specification into a common representation."""
-        # Option 1:
-        # We are plotting a wide-form dataset
-        # -----------------------------------
         if x is None and y is None:
 
-            # Do a sanity check on the inputs
             if hue is not None:
                 error = "Cannot use `hue` without `x` and `y`"
                 raise ValueError(error)
 
-            # No hue grouping with wide inputs
             plot_hues = None
             hue_title = None
             hue_names = None
 
-            # No statistical units with wide inputs
             plot_units = None
 
-            # We also won't get a axes labels here
             value_label = None
             group_label = None
 
-            # Option 1a:
-            # The input data is a Pandas DataFrame
-            # ------------------------------------
 
             if isinstance(data, pd.DataFrame):
 
-                # Order the data correctly
                 if order is None:
                     order = []
-                    # Reduce to just numeric columns
                     for col in data:
                         if variable_type(data[col]) == "numeric":
                             order.append(col)
@@ -465,22 +379,16 @@ class _CategoricalPlotter:
                 group_names = order
                 group_label = data.columns.name
 
-                # Convert to a list of arrays, the common representation
                 iter_data = plot_data.items()
                 plot_data = [np.asarray(s, float) for k, s in iter_data]
 
-            # Option 1b:
-            # The input data is an array or list
-            # ----------------------------------
 
             else:
 
-                # We can't reorder the data
                 if order is not None:
                     error = "Input data must be a pandas object to reorder"
                     raise ValueError(error)
 
-                # The input data is an array
                 if hasattr(data, "shape"):
                     if len(data.shape) == 1:
                         if np.isscalar(data[0]):
@@ -498,71 +406,50 @@ class _CategoricalPlotter:
                                  "more than 2 dimensions")
                         raise ValueError(error)
 
-                # Check if `data` is None to let us bail out here (for testing)
                 elif data is None:
                     plot_data = [[]]
 
-                # The input data is a flat list
                 elif np.isscalar(data[0]):
                     plot_data = [data]
 
-                # The input data is a nested list
-                # This will catch some things that might fail later
-                # but exhaustive checks are hard
                 else:
                     plot_data = data
 
-                # Convert to a list of arrays, the common representation
                 plot_data = [np.asarray(d, float) for d in plot_data]
 
-                # The group names will just be numeric indices
                 group_names = list(range(len(plot_data)))
 
-            # Figure out the plotting orientation
             orient = "h" if str(orient).startswith("h") else "v"
 
-        # Option 2:
-        # We are plotting a long-form dataset
-        # -----------------------------------
 
         else:
 
-            # See if we need to get variables from `data`
             if data is not None:
                 x = data.get(x, x)
                 y = data.get(y, y)
                 hue = data.get(hue, hue)
                 units = data.get(units, units)
 
-            # Validate the inputs
             for var in [x, y, hue, units]:
                 if isinstance(var, str):
                     err = f"Could not interpret input '{var}'"
                     raise ValueError(err)
 
-            # Figure out the plotting orientation
             orient = infer_orient(
                 x, y, orient, require_numeric=self.require_numeric
             )
 
-            # Option 2a:
-            # We are plotting a single set of data
-            # ------------------------------------
             if x is None or y is None:
 
-                # Determine where the data are
                 vals = y if x is None else x
 
-                # Put them into the common representation
                 plot_data = [np.asarray(vals)]
 
-                # Get a label for the value axis
                 if hasattr(vals, "name"):
                     value_label = vals.name
                 else:
                     value_label = None
 
-                # This plot will not have group labels or hue nesting
                 groups = None
                 group_label = None
                 group_names = []
@@ -571,52 +458,39 @@ class _CategoricalPlotter:
                 hue_title = None
                 plot_units = None
 
-            # Option 2b:
-            # We are grouping the data values by another variable
-            # ---------------------------------------------------
             else:
 
-                # Determine which role each variable will play
                 if orient == "v":
                     vals, groups = y, x
                 else:
                     vals, groups = x, y
 
-                # Get the categorical axis label
                 group_label = None
                 if hasattr(groups, "name"):
                     group_label = groups.name
 
-                # Get the order on the categorical axis
                 group_names = categorical_order(groups, order)
 
-                # Group the numeric data
                 plot_data, value_label = self._group_longform(vals, groups,
                                                               group_names)
 
-                # Now handle the hue levels for nested ordering
                 if hue is None:
                     plot_hues = None
                     hue_title = None
                     hue_names = None
                 else:
 
-                    # Get the order of the hue levels
                     hue_names = categorical_order(hue, hue_order)
 
-                    # Group the hue data
                     plot_hues, hue_title = self._group_longform(hue, groups,
                                                                 group_names)
 
-                # Now handle the units for nested observations
                 if units is None:
                     plot_units = None
                 else:
                     plot_units, _ = self._group_longform(units, groups,
                                                          group_names)
 
-        # Assign object attributes
-        # ------------------------
         self.orient = orient
         self.plot_data = plot_data
         self.group_label = group_label
@@ -628,8 +502,6 @@ class _CategoricalPlotter:
         self.plot_units = plot_units
 
     def _group_longform(self, vals, grouper, order):
-        """Group a long-form variable by another with correct order."""
-        # Ensure that the groupby will work
         if not isinstance(vals, pd.Series):
             if isinstance(grouper, pd.Series):
                 index = grouper.index
@@ -637,7 +509,6 @@ class _CategoricalPlotter:
                 index = None
             vals = pd.Series(vals, index=index)
 
-        # Group the val data
         grouped_vals = vals.groupby(grouper)
         out_data = []
         for g in order:
@@ -647,22 +518,17 @@ class _CategoricalPlotter:
                 g_vals = np.array([])
             out_data.append(g_vals)
 
-        # Get the vals axis label
         label = vals.name
 
         return out_data, label
 
     def establish_colors(self, color, palette, saturation):
-        """Get a list of colors for the main component of the plots."""
         if self.hue_names is None:
             n_colors = len(self.plot_data)
         else:
             n_colors = len(self.hue_names)
 
-        # Determine the main colors
         if color is None and palette is None:
-            # Determine whether the current palette will have enough values
-            # If not, we'll default to the husl palette so each is distinct
             current_palette = utils.get_color_cycle()
             if n_colors <= len(current_palette):
                 colors = color_palette(n_colors=n_colors)
@@ -670,10 +536,6 @@ class _CategoricalPlotter:
                 colors = husl_palette(n_colors, l=.7)  # noqa
 
         elif palette is None:
-            # When passing a specific color, the interpretation depends
-            # on whether there is a hue variable or not.
-            # If so, we will make a blend palette so that the different
-            # levels have some amount of variation.
             if self.hue_names is None:
                 colors = [color] * n_colors
             else:
@@ -685,7 +547,6 @@ class _CategoricalPlotter:
                     raise RuntimeError("No default palette specified")
         else:
 
-            # Let `palette` be a dict mapping level to color
             if isinstance(palette, dict):
                 if self.hue_names is None:
                     levels = self.group_names
@@ -695,25 +556,20 @@ class _CategoricalPlotter:
 
             colors = color_palette(palette, n_colors)
 
-        # Desaturate a bit because these are patches
         if saturation < 1:
             colors = color_palette(colors, desat=saturation)
 
-        # Convert the colors to a common representations
         rgb_colors = color_palette(colors)
 
-        # Determine the gray color to use for the lines framing the plot
         light_vals = [rgb_to_hls(*c)[1] for c in rgb_colors]
         lum = min(light_vals) * .6
         gray = mpl.colors.rgb2hex((lum, lum, lum))
 
-        # Assign object attributes
         self.colors = rgb_colors
         self.gray = gray
 
     @property
     def hue_offsets(self):
-        """A list of center positions for plots when hue nesting is used."""
         n_levels = len(self.hue_names)
         if self.dodge:
             each_width = self.width / n_levels
@@ -726,7 +582,6 @@ class _CategoricalPlotter:
 
     @property
     def nested_width(self):
-        """A float with the width of plot elements when hue nesting is used."""
         if self.dodge:
             width = self.width / len(self.hue_names) * .98
         else:
@@ -734,7 +589,6 @@ class _CategoricalPlotter:
         return width
 
     def annotate_axes(self, ax):
-        """Add descriptive labels to an Axes object."""
         if self.orient == "v":
             xlabel, ylabel = self.group_label, self.value_label
         else:
@@ -767,7 +621,6 @@ class _CategoricalPlotter:
             ax.legend(loc="best", title=self.hue_title)
 
     def add_legend_data(self, ax, color, label):
-        """Add a dummy patch object so we can get legend data."""
         rect = plt.Rectangle([0, 0], 0, 0,
                              linewidth=self.linewidth / 2,
                              edgecolor=self.gray,
@@ -794,7 +647,6 @@ class _BoxPlotter(_CategoricalPlotter):
         self.linewidth = linewidth
 
     def draw_boxplot(self, ax, kws):
-        """Use matplotlib to draw a boxplot on an Axes."""
         vert = self.orient == "v"
 
         props = {}
@@ -805,15 +657,11 @@ class _BoxPlotter(_CategoricalPlotter):
 
             if self.plot_hues is None:
 
-                # Handle case where there is data at this level
                 if group_data.size == 0:
                     continue
 
-                # Draw a single box or a set of boxes
-                # with a single level of grouping
                 box_data = np.asarray(remove_na(group_data))
 
-                # Handle case where there is no non-null data
                 if box_data.size == 0:
                     continue
 
@@ -826,22 +674,18 @@ class _BoxPlotter(_CategoricalPlotter):
                 color = self.colors[i]
                 self.restyle_boxplot(artist_dict, color, props)
             else:
-                # Draw nested groups of boxes
                 offsets = self.hue_offsets
                 for j, hue_level in enumerate(self.hue_names):
 
-                    # Add a legend for this hue level
                     if not i:
                         self.add_legend_data(ax, self.colors[j], hue_level)
 
-                    # Handle case where there is data at this level
                     if group_data.size == 0:
                         continue
 
                     hue_mask = self.plot_hues[i] == hue_level
                     box_data = np.asarray(remove_na(group_data[hue_mask]))
 
-                    # Handle case where there is no non-null data
                     if box_data.size == 0:
                         continue
 
@@ -853,10 +697,8 @@ class _BoxPlotter(_CategoricalPlotter):
                                              widths=self.nested_width,
                                              **kws)
                     self.restyle_boxplot(artist_dict, self.colors[j], props)
-                    # Add legend data, but just for one set of boxes
 
     def restyle_boxplot(self, artist_dict, color, props):
-        """Take a drawn matplotlib boxplot and make it look nice."""
         for box in artist_dict["boxes"]:
             box.update(dict(facecolor=color,
                             zorder=.9,
@@ -884,7 +726,6 @@ class _BoxPlotter(_CategoricalPlotter):
             fly.update(props["flier"])
 
     def plot(self, ax, boxplot_kws):
-        """Make the plot."""
         self.draw_boxplot(ax, boxplot_kws)
         self.annotate_axes(ax)
         if self.orient == "h":
@@ -925,8 +766,6 @@ class _ViolinPlotter(_CategoricalPlotter):
         self.linewidth = linewidth
 
     def estimate_densities(self, bw, cut, scale, scale_hue, gridsize):
-        """Find the support and density for all of the data."""
-        # Initialize data structures to keep track of plotting data
         if self.hue_names is None:
             support = []
             density = []
@@ -941,15 +780,11 @@ class _ViolinPlotter(_CategoricalPlotter):
 
         for i, group_data in enumerate(self.plot_data):
 
-            # Option 1: we have a single level of grouping
-            # --------------------------------------------
 
             if self.plot_hues is None:
 
-                # Strip missing datapoints
                 kde_data = remove_na(group_data)
 
-                # Handle special case of no data at this level
                 if kde_data.size == 0:
                     support.append(np.array([]))
                     density.append(np.array([1.]))
@@ -957,7 +792,6 @@ class _ViolinPlotter(_CategoricalPlotter):
                     max_density[i] = 0
                     continue
 
-                # Handle special case of a single unique datapoint
                 elif np.unique(kde_data).size == 1:
                     support.append(np.unique(kde_data))
                     density.append(np.array([1.]))
@@ -965,26 +799,20 @@ class _ViolinPlotter(_CategoricalPlotter):
                     max_density[i] = 0
                     continue
 
-                # Fit the KDE and get the used bandwidth size
                 kde, bw_used = self.fit_kde(kde_data, bw)
 
-                # Determine the support grid and get the density over it
                 support_i = self.kde_support(kde_data, bw_used, cut, gridsize)
                 density_i = kde.evaluate(support_i)
 
-                # Update the data structures with these results
                 support.append(support_i)
                 density.append(density_i)
                 counts[i] = kde_data.size
                 max_density[i] = density_i.max()
 
-            # Option 2: we have nested grouping by a hue variable
-            # ---------------------------------------------------
 
             else:
                 for j, hue_level in enumerate(self.hue_names):
 
-                    # Handle special case of no data at this category level
                     if not group_data.size:
                         support[i].append(np.array([]))
                         density[i].append(np.array([1.]))
@@ -992,13 +820,10 @@ class _ViolinPlotter(_CategoricalPlotter):
                         max_density[i, j] = 0
                         continue
 
-                    # Select out the observations for this hue level
                     hue_mask = self.plot_hues[i] == hue_level
 
-                    # Strip missing datapoints
                     kde_data = remove_na(group_data[hue_mask])
 
-                    # Handle special case of no data at this level
                     if kde_data.size == 0:
                         support[i].append(np.array([]))
                         density[i].append(np.array([1.]))
@@ -1006,7 +831,6 @@ class _ViolinPlotter(_CategoricalPlotter):
                         max_density[i, j] = 0
                         continue
 
-                    # Handle special case of a single unique datapoint
                     elif np.unique(kde_data).size == 1:
                         support[i].append(np.unique(kde_data))
                         density[i].append(np.array([1.]))
@@ -1014,24 +838,17 @@ class _ViolinPlotter(_CategoricalPlotter):
                         max_density[i, j] = 0
                         continue
 
-                    # Fit the KDE and get the used bandwidth size
                     kde, bw_used = self.fit_kde(kde_data, bw)
 
-                    # Determine the support grid and get the density over it
                     support_ij = self.kde_support(kde_data, bw_used,
                                                   cut, gridsize)
                     density_ij = kde.evaluate(support_ij)
 
-                    # Update the data structures with these results
                     support[i].append(support_ij)
                     density[i].append(density_ij)
                     counts[i, j] = kde_data.size
                     max_density[i, j] = density_ij.max()
 
-        # Scale the height of the density curve.
-        # For a violinplot the density is non-quantitative.
-        # The objective here is to scale the curves relative to 1 so that
-        # they can be multiplied by the width parameter during plotting.
 
         if scale == "area":
             self.scale_area(density, max_density, scale_hue)
@@ -1045,39 +862,24 @@ class _ViolinPlotter(_CategoricalPlotter):
         else:
             raise ValueError(f"scale method '{scale}' not recognized")
 
-        # Set object attributes that will be used while plotting
         self.support = support
         self.density = density
 
     def fit_kde(self, x, bw):
-        """Estimate a KDE for a vector of data with flexible bandwidth."""
         kde = gaussian_kde(x, bw)
 
-        # Extract the numeric bandwidth from the KDE object
         bw_used = kde.factor
 
-        # At this point, bw will be a numeric scale factor.
-        # To get the actual bandwidth of the kernel, we multiple by the
-        # unbiased standard deviation of the data, which we will use
-        # elsewhere to compute the range of the support.
         bw_used = bw_used * x.std(ddof=1)
 
         return kde, bw_used
 
     def kde_support(self, x, bw, cut, gridsize):
-        """Define a grid of support for the violin."""
         support_min = x.min() - bw * cut
         support_max = x.max() + bw * cut
         return np.linspace(support_min, support_max, gridsize)
 
     def scale_area(self, density, max_density, scale_hue):
-        """Scale the relative area under the KDE curve.
-
-        This essentially preserves the "standard" KDE scaling, but the
-        resulting maximum density will be 1 so that the curve can be
-        properly multiplied by the violin width.
-
-        """
         if self.hue_names is None:
             for d in density:
                 if d.size > 1:
@@ -1093,7 +895,6 @@ class _ViolinPlotter(_CategoricalPlotter):
                         d /= max
 
     def scale_width(self, density):
-        """Scale each density curve to the same height."""
         if self.hue_names is None:
             for d in density:
                 d /= d.max()
@@ -1103,7 +904,6 @@ class _ViolinPlotter(_CategoricalPlotter):
                     d /= d.max()
 
     def scale_count(self, density, counts, scale_hue):
-        """Scale each density curve by the number of observations."""
         if self.hue_names is None:
             if counts.max() == 0:
                 d = 0
@@ -1136,31 +936,25 @@ class _ViolinPlotter(_CategoricalPlotter):
             return self.width / (2 * len(self.hue_names))
 
     def draw_violins(self, ax):
-        """Draw the violins onto `ax`."""
         fill_func = ax.fill_betweenx if self.orient == "v" else ax.fill_between
         for i, group_data in enumerate(self.plot_data):
 
             kws = dict(edgecolor=self.gray, linewidth=self.linewidth)
 
-            # Option 1: we have a single level of grouping
-            # --------------------------------------------
 
             if self.plot_hues is None:
 
                 support, density = self.support[i], self.density[i]
 
-                # Handle special case of no observations in this bin
                 if support.size == 0:
                     continue
 
-                # Handle special case of a single observation
                 elif support.size == 1:
                     val = support.item()
                     d = density.item()
                     self.draw_single_observation(ax, i, val, d)
                     continue
 
-                # Draw the violin for this group
                 grid = np.ones(self.gridsize) * i
                 fill_func(support,
                           grid - density * self.dwidth,
@@ -1168,31 +962,23 @@ class _ViolinPlotter(_CategoricalPlotter):
                           facecolor=self.colors[i],
                           **kws)
 
-                # Draw the interior representation of the data
                 if self.inner is None:
                     continue
 
-                # Get a nan-free vector of datapoints
                 violin_data = remove_na(group_data)
 
-                # Draw box and whisker information
                 if self.inner.startswith("box"):
                     self.draw_box_lines(ax, violin_data, i)
 
-                # Draw quartile lines
                 elif self.inner.startswith("quart"):
                     self.draw_quartiles(ax, violin_data, support, density, i)
 
-                # Draw stick observations
                 elif self.inner.startswith("stick"):
                     self.draw_stick_lines(ax, violin_data, support, density, i)
 
-                # Draw point observations
                 elif self.inner.startswith("point"):
                     self.draw_points(ax, violin_data, i)
 
-            # Option 2: we have nested grouping by a hue variable
-            # ---------------------------------------------------
 
             else:
                 offsets = self.hue_offsets
@@ -1201,15 +987,12 @@ class _ViolinPlotter(_CategoricalPlotter):
                     support, density = self.support[i][j], self.density[i][j]
                     kws["facecolor"] = self.colors[j]
 
-                    # Add legend data, but just for one set of violins
                     if not i:
                         self.add_legend_data(ax, self.colors[j], hue_level)
 
-                    # Handle the special case where we have no observations
                     if support.size == 0:
                         continue
 
-                    # Handle the special case where we have one observation
                     elif support.size == 1:
                         val = support.item()
                         d = density.item()
@@ -1219,8 +1002,6 @@ class _ViolinPlotter(_CategoricalPlotter):
                         self.draw_single_observation(ax, at_group, val, d)
                         continue
 
-                    # Option 2a: we are drawing a single split violin
-                    # -----------------------------------------------
 
                     if self.split:
 
@@ -1236,44 +1017,33 @@ class _ViolinPlotter(_CategoricalPlotter):
                                       grid,
                                       **kws)
 
-                        # Draw the interior representation of the data
                         if self.inner is None:
                             continue
 
-                        # Get a nan-free vector of datapoints
                         hue_mask = self.plot_hues[i] == hue_level
                         violin_data = remove_na(group_data[hue_mask])
 
-                        # Draw quartile lines
                         if self.inner.startswith("quart"):
                             self.draw_quartiles(ax, violin_data,
                                                 support, density, i,
                                                 ["left", "right"][j])
 
-                        # Draw stick observations
                         elif self.inner.startswith("stick"):
                             self.draw_stick_lines(ax, violin_data,
                                                   support, density, i,
                                                   ["left", "right"][j])
 
-                        # The box and point interior plots are drawn for
-                        # all data at the group level, so we just do that once
                         if j and any(self.plot_hues[0] == hue_level):
                             continue
 
-                        # Get the whole vector for this group level
                         violin_data = remove_na(group_data)
 
-                        # Draw box and whisker information
                         if self.inner.startswith("box"):
                             self.draw_box_lines(ax, violin_data, i)
 
-                        # Draw point observations
                         elif self.inner.startswith("point"):
                             self.draw_points(ax, violin_data, i)
 
-                    # Option 2b: we are drawing full nested violins
-                    # -----------------------------------------------
 
                     else:
                         grid = np.ones(self.gridsize) * (i + offsets[j])
@@ -1282,36 +1052,29 @@ class _ViolinPlotter(_CategoricalPlotter):
                                   grid + density * self.dwidth,
                                   **kws)
 
-                        # Draw the interior representation
                         if self.inner is None:
                             continue
 
-                        # Get a nan-free vector of datapoints
                         hue_mask = self.plot_hues[i] == hue_level
                         violin_data = remove_na(group_data[hue_mask])
 
-                        # Draw box and whisker information
                         if self.inner.startswith("box"):
                             self.draw_box_lines(ax, violin_data, i + offsets[j])
 
-                        # Draw quartile lines
                         elif self.inner.startswith("quart"):
                             self.draw_quartiles(ax, violin_data,
                                                 support, density,
                                                 i + offsets[j])
 
-                        # Draw stick observations
                         elif self.inner.startswith("stick"):
                             self.draw_stick_lines(ax, violin_data,
                                                   support, density,
                                                   i + offsets[j])
 
-                        # Draw point observations
                         elif self.inner.startswith("point"):
                             self.draw_points(ax, violin_data, i + offsets[j])
 
     def draw_single_observation(self, ax, at_group, at_quant, density):
-        """Draw a line to mark a single observation."""
         d_width = density * self.dwidth
         if self.orient == "v":
             ax.plot([at_group - d_width, at_group + d_width],
@@ -1325,14 +1088,11 @@ class _ViolinPlotter(_CategoricalPlotter):
                     linewidth=self.linewidth)
 
     def draw_box_lines(self, ax, data, center):
-        """Draw boxplot information at center of the density."""
-        # Compute the boxplot statistics
         q25, q50, q75 = np.percentile(data, [25, 50, 75])
         whisker_lim = 1.5 * (q75 - q25)
         h1 = np.min(data[data >= (q25 - whisker_lim)])
         h2 = np.max(data[data <= (q75 + whisker_lim)])
 
-        # Draw a boxplot using lines and a point
         if self.orient == "v":
             ax.plot([center, center], [h1, h2],
                     linewidth=self.linewidth,
@@ -1359,7 +1119,6 @@ class _ViolinPlotter(_CategoricalPlotter):
                        s=np.square(self.linewidth * 2))
 
     def draw_quartiles(self, ax, data, support, density, center, split=False):
-        """Draw the quartiles as lines at width of density."""
         q25, q50, q75 = np.percentile(data, [25, 50, 75])
 
         self.draw_to_density(ax, center, q25, support, density, split,
@@ -1373,7 +1132,6 @@ class _ViolinPlotter(_CategoricalPlotter):
                              dashes=[self.linewidth * 1.5] * 2)
 
     def draw_points(self, ax, data, center):
-        """Draw individual observations as points at middle of the violin."""
         kws = dict(s=np.square(self.linewidth * 2),
                    color=self.gray,
                    edgecolor=self.gray)
@@ -1387,13 +1145,11 @@ class _ViolinPlotter(_CategoricalPlotter):
 
     def draw_stick_lines(self, ax, data, support, density,
                          center, split=False):
-        """Draw individual observations as sticks at width of density."""
         for val in data:
             self.draw_to_density(ax, center, val, support, density, split,
                                  linewidth=self.linewidth * .5)
 
     def draw_to_density(self, ax, center, val, support, density, split, **kws):
-        """Draw a line orthogonal to the value axis at width of density."""
         idx = np.argmin(np.abs(support - val))
         width = self.dwidth * density[idx] * .99
 
@@ -1415,7 +1171,6 @@ class _ViolinPlotter(_CategoricalPlotter):
                 ax.plot([val, val], [center - width, center + width], **kws)
 
     def plot(self, ax):
-        """Make the violin plot."""
         self.draw_violins(ax)
         self.annotate_axes(ax)
         if self.orient == "h":
@@ -1428,7 +1183,6 @@ class _CategoricalStatPlotter(_CategoricalPlotter):
 
     @property
     def nested_width(self):
-        """A float with the width of plot elements when hue nesting is used."""
         if self.dodge:
             width = self.width / len(self.hue_names)
         else:
@@ -1450,8 +1204,6 @@ class _CategoricalStatPlotter(_CategoricalPlotter):
 
         for i, group_data in enumerate(self.plot_data):
 
-            # Option 1: we have a single layer of grouping
-            # --------------------------------------------
             if self.plot_hues is None:
 
                 df = pd.DataFrame({var: group_data})
@@ -1464,8 +1216,6 @@ class _CategoricalStatPlotter(_CategoricalPlotter):
                 if errorbar is not None:
                     confint.append((res[f"{var}min"], res[f"{var}max"]))
 
-            # Option 2: we are grouping by a hue layer
-            # ----------------------------------------
 
             else:
                 for hue_level in self.hue_names:
@@ -1487,7 +1237,6 @@ class _CategoricalStatPlotter(_CategoricalPlotter):
                     if errorbar is not None:
                         confint[i].append((res[f"{var}min"], res[f"{var}max"]))
 
-        # Save the resulting values for plotting
         self.statistic = np.array(statistic)
         self.confint = np.array(confint)
 
@@ -1526,7 +1275,6 @@ class _BarPlotter(_CategoricalStatPlotter):
                  estimator, errorbar, n_boot, units, seed,
                  orient, color, palette, saturation, width,
                  errcolor, errwidth, capsize, dodge):
-        """Initialize the plotter."""
         self.establish_variables(x, y, hue, data, orient,
                                  order, hue_order, units)
         self.establish_colors(color, palette, saturation)
@@ -1540,18 +1288,14 @@ class _BarPlotter(_CategoricalStatPlotter):
         self.capsize = capsize
 
     def draw_bars(self, ax, kws):
-        """Draw the bars onto `ax`."""
-        # Get the right matplotlib function depending on the orientation
         barfunc = ax.bar if self.orient == "v" else ax.barh
         barpos = np.arange(len(self.statistic))
 
         if self.plot_hues is None:
 
-            # Draw the bars
             barfunc(barpos, self.statistic, self.width,
                     color=self.colors, align="center", **kws)
 
-            # Draw the confidence intervals
             errcolors = [self.errcolor] * len(barpos)
             self.draw_confints(ax,
                                barpos,
@@ -1564,13 +1308,11 @@ class _BarPlotter(_CategoricalStatPlotter):
 
             for j, hue_level in enumerate(self.hue_names):
 
-                # Draw the bars
                 offpos = barpos + self.hue_offsets[j]
                 barfunc(offpos, self.statistic[:, j], self.nested_width,
                         color=self.colors[j], align="center",
                         label=hue_level, **kws)
 
-                # Draw the confidence intervals
                 if self.confint.size:
                     confint = self.confint[:, j]
                     errcolors = [self.errcolor] * len(offpos)
@@ -1582,7 +1324,6 @@ class _BarPlotter(_CategoricalStatPlotter):
                                        self.capsize)
 
     def plot(self, ax, bar_kws):
-        """Make the plot."""
         self.draw_bars(ax, bar_kws)
         self.annotate_axes(ax)
         if self.orient == "h":
@@ -1597,35 +1338,28 @@ class _PointPlotter(_CategoricalStatPlotter):
                  estimator, errorbar, n_boot, units, seed,
                  markers, linestyles, dodge, join, scale,
                  orient, color, palette, errwidth=None, capsize=None):
-        """Initialize the plotter."""
         self.establish_variables(x, y, hue, data, orient,
                                  order, hue_order, units)
         self.establish_colors(color, palette, 1)
         self.estimate_statistic(estimator, errorbar, n_boot, seed)
 
-        # Override the default palette for single-color plots
         if hue is None and color is None and palette is None:
             self.colors = [color_palette()[0]] * len(self.colors)
 
-        # Don't join single-layer plots with different colors
         if hue is None and palette is not None:
             join = False
 
-        # Use a good default for `dodge=True`
         if dodge is True and self.hue_names is not None:
             dodge = .025 * len(self.hue_names)
 
-        # Make sure we have a marker for each hue level
         if isinstance(markers, str):
             markers = [markers] * len(self.colors)
         self.markers = markers
 
-        # Make sure we have a line style for each hue level
         if isinstance(linestyles, str):
             linestyles = [linestyles] * len(self.colors)
         self.linestyles = linestyles
 
-        # Set the other plot components
         self.dodge = dodge
         self.join = join
         self.scale = scale
@@ -1634,7 +1368,6 @@ class _PointPlotter(_CategoricalStatPlotter):
 
     @property
     def hue_offsets(self):
-        """Offsets relative to the center position for each hue level."""
         if self.dodge:
             offset = np.linspace(0, self.dodge, len(self.hue_names))
             offset -= offset.mean()
@@ -1643,18 +1376,14 @@ class _PointPlotter(_CategoricalStatPlotter):
         return offset
 
     def draw_points(self, ax):
-        """Draw the main data components of the plot."""
-        # Get the center positions on the categorical axis
         pointpos = np.arange(len(self.statistic))
 
-        # Get the size of the plot elements
         lw = mpl.rcParams["lines.linewidth"] * 1.8 * self.scale
         mew = lw * .75
         markersize = np.pi * np.square(lw) * 2
 
         if self.plot_hues is None:
 
-            # Draw lines joining each estimate point
             if self.join:
                 color = self.colors[0]
                 ls = self.linestyles[0]
@@ -1665,11 +1394,9 @@ class _PointPlotter(_CategoricalStatPlotter):
                     ax.plot(pointpos, self.statistic,
                             color=color, ls=ls, lw=lw)
 
-            # Draw the confidence intervals
             self.draw_confints(ax, pointpos, self.confint, self.colors,
                                self.errwidth, self.capsize)
 
-            # Draw the estimate points
             marker = self.markers[0]
             colors = [mpl.colors.colorConverter.to_rgb(c) for c in self.colors]
             if self.orient == "h":
@@ -1685,14 +1412,11 @@ class _PointPlotter(_CategoricalStatPlotter):
             offsets = self.hue_offsets
             for j, hue_level in enumerate(self.hue_names):
 
-                # Determine the values to plot for this level
                 statistic = self.statistic[:, j]
 
-                # Determine the position on the categorical and z axes
                 offpos = pointpos + offsets[j]
                 z = j + 1
 
-                # Draw lines joining each estimate point
                 if self.join:
                     color = self.colors[j]
                     ls = self.linestyles[j]
@@ -1703,7 +1427,6 @@ class _PointPlotter(_CategoricalStatPlotter):
                         ax.plot(offpos, statistic, color=color,
                                 zorder=z, ls=ls, lw=lw)
 
-                # Draw the confidence intervals
                 if self.confint.size:
                     confint = self.confint[:, j]
                     errcolors = [self.colors[j]] * len(offpos)
@@ -1711,7 +1434,6 @@ class _PointPlotter(_CategoricalStatPlotter):
                                        self.errwidth, self.capsize,
                                        zorder=z)
 
-                # Draw the estimate points
                 n_points = len(remove_na(offpos))
                 marker = self.markers[j]
                 color = mpl.colors.colorConverter.to_rgb(self.colors[j])
@@ -1730,7 +1452,6 @@ class _PointPlotter(_CategoricalStatPlotter):
                            zorder=z)
 
     def plot(self, ax):
-        """Make the plot."""
         self.draw_points(ax)
         self.annotate_axes(ax)
         if self.orient == "h":
@@ -1785,22 +1506,15 @@ class _LVPlotter(_CategoricalPlotter):
         self.establish_colors(color, palette, saturation)
 
     def _lv_box_ends(self, vals):
-        """Get the number of data points and calculate `depth` of
-        letter-value plot."""
         vals = np.asarray(vals)
-        # Remove infinite values while handling a 'object' dtype
-        # that can come from pd.Float64Dtype() input
         with pd.option_context('mode.use_inf_as_null', True):
             vals = vals[~pd.isnull(vals)]
         n = len(vals)
         p = self.outlier_prop
 
-        # Select the depth, i.e. number of boxes to draw, based on the method
         if self.k_depth == 'full':
-            # extend boxes to 100% of the data
             k = int(np.log2(n)) + 1
         elif self.k_depth == 'tukey':
-            # This results with 5-8 points in each tail
             k = int(np.log2(n)) - 3
         elif self.k_depth == 'proportion':
             k = int(np.log2(n)) - int(np.log2(n * p)) + 1
@@ -1808,22 +1522,17 @@ class _LVPlotter(_CategoricalPlotter):
             point_conf = 2 * _normal_quantile_func(1 - self.trust_alpha / 2) ** 2
             k = int(np.log2(n / point_conf)) + 1
         else:
-            k = int(self.k_depth)  # allow having k as input
-        # If the number happens to be less than 1, set k to 1
+            k = int(self.k_depth)
         if k < 1:
             k = 1
 
-        # Calculate the upper end for each of the k boxes
         upper = [100 * (1 - 0.5 ** (i + 1)) for i in range(k, 0, -1)]
-        # Calculate the lower end for each of the k boxes
         lower = [100 * (0.5 ** (i + 1)) for i in range(k, 0, -1)]
-        # Stitch the box ends together
         percentile_ends = [(i, j) for i, j in zip(lower, upper)]
         box_ends = [np.percentile(vals, q) for q in percentile_ends]
         return box_ends, k
 
     def _lv_outliers(self, vals, k):
-        """Find the outliers based on the letter value depth."""
         box_edge = 0.5 ** (k + 1)
         perc_ends = (100 * box_edge, 100 * (1 - box_edge))
         edges = np.percentile(vals, perc_ends)
@@ -1832,7 +1541,6 @@ class _LVPlotter(_CategoricalPlotter):
         return np.concatenate((lower_out, upper_out))
 
     def _width_functions(self, width_func):
-        # Dictionary of functions for computing the width of the boxes
         width_functions = {'linear': lambda h, i, k: (i + 1.) / k,
                            'exponential': lambda h, i, k: 2**(-k + i - 1),
                            'area': lambda h, i, k: (1 - 2**(-k + i - 2)) / h}
@@ -1844,26 +1552,21 @@ class _LVPlotter(_CategoricalPlotter):
                 flier_kws=None,
                 line_kws=None):
 
-        # -- Default keyword dicts - based on
-        # distributions.plot_univariate_histogram
         box_kws = {} if box_kws is None else box_kws.copy()
         flier_kws = {} if flier_kws is None else flier_kws.copy()
         line_kws = {} if line_kws is None else line_kws.copy()
 
-        # Set the default kwargs for the boxes
         box_default_kws = dict(edgecolor=self.gray,
                                linewidth=self.linewidth)
         for k, v in box_default_kws.items():
             box_kws.setdefault(k, v)
 
-        # Set the default kwargs for the lines denoting medians
         line_default_kws = dict(
             color=".15", alpha=0.45, solid_capstyle="butt", linewidth=self.linewidth
         )
         for k, v in line_default_kws.items():
             line_kws.setdefault(k, v)
 
-        # Set the default kwargs for the outliers scatterplot
         flier_default_kws = dict(marker='d', color=self.gray)
         for k, v in flier_default_kws.items():
             flier_kws.setdefault(k, v)
@@ -1872,7 +1575,6 @@ class _LVPlotter(_CategoricalPlotter):
         x = positions[0]
         box_data = np.asarray(box_data)
 
-        # If we only have one data point, plot a line
         if len(box_data) == 1:
             line_kws.update({
                 'color': box_kws['edgecolor'],
@@ -1887,19 +1589,13 @@ class _LVPlotter(_CategoricalPlotter):
                 xx, yy = ys, xs
             ax.plot(xx, yy, **line_kws)
         else:
-            # Get the number of data points and calculate "depth" of
-            # letter-value plot
             box_ends, k = self._lv_box_ends(box_data)
 
-            # Anonymous functions for calculating the width and height
-            # of the letter value boxes
             width = self._width_functions(self.scale)
 
-            # Function to find height of boxes
             def height(b):
                 return b[1] - b[0]
 
-            # Functions to construct the letter value boxes
             def vert_perc_box(x, b, i, k, w):
                 rect = Patches.Rectangle((x - widths * w / 2, b[0]),
                                          widths * w,
@@ -1912,15 +1608,12 @@ class _LVPlotter(_CategoricalPlotter):
                                          fill=True)
                 return rect
 
-            # Scale the width of the boxes so the biggest starts at 1
             w_area = np.array([width(height(b), i, k)
                                for i, b in enumerate(box_ends)])
             w_area = w_area / np.max(w_area)
 
-            # Calculate the medians
             y = np.median(box_data)
 
-            # Calculate the outliers and plot (only if showfliers == True)
             outliers = []
             if self.showfliers:
                 outliers = self._lv_outliers(box_data, k)
@@ -1940,27 +1633,22 @@ class _LVPlotter(_CategoricalPlotter):
                 xs_outliers = outliers
                 ys_outliers = np.full(len(outliers), x)
 
-            # Plot the medians
             ax.plot(
                 xs_median,
                 ys_median,
                 **line_kws
             )
 
-            # Plot outliers (if any)
             if len(outliers) > 0:
                 ax.scatter(xs_outliers, ys_outliers,
                            **flier_kws
                            )
 
-            # Construct a color map from the input color
             rgb = [hex_color, (1, 1, 1)]
             cmap = mpl.colors.LinearSegmentedColormap.from_list('new_map', rgb)
-            # Make sure that the last boxes contain hue and are not pure white
             rgb = [hex_color, cmap(.85)]
             cmap = mpl.colors.LinearSegmentedColormap.from_list('new_map', rgb)
 
-            # Update box_kws with `cmap` if not defined in dict until now
             box_kws.setdefault('cmap', cmap)
 
             boxes = [box_func(x, b[0], i, k, b[1])
@@ -1968,29 +1656,22 @@ class _LVPlotter(_CategoricalPlotter):
 
             collection = PatchCollection(boxes, **box_kws)
 
-            # Set the color gradation, first box will have color=hex_color
             collection.set_array(np.array(np.linspace(1, 0, len(boxes))))
 
-            # Plot the boxes
             ax.add_collection(collection)
 
     def draw_letter_value_plot(self, ax, box_kws=None, flier_kws=None,
                                line_kws=None):
-        """Use matplotlib to draw a letter value plot on an Axes."""
 
         for i, group_data in enumerate(self.plot_data):
 
             if self.plot_hues is None:
 
-                # Handle case where there is data at this level
                 if group_data.size == 0:
                     continue
 
-                # Draw a single box or a set of boxes
-                # with a single level of grouping
                 box_data = remove_na(group_data)
 
-                # Handle case where there is no non-null data
                 if box_data.size == 0:
                     continue
 
@@ -2006,22 +1687,18 @@ class _LVPlotter(_CategoricalPlotter):
                              line_kws=line_kws)
 
             else:
-                # Draw nested groups of boxes
                 offsets = self.hue_offsets
                 for j, hue_level in enumerate(self.hue_names):
 
-                    # Add a legend for this hue level
                     if not i:
                         self.add_legend_data(ax, self.colors[j], hue_level)
 
-                    # Handle case where there is data at this level
                     if group_data.size == 0:
                         continue
 
                     hue_mask = self.plot_hues[i] == hue_level
                     box_data = remove_na(group_data[hue_mask])
 
-                    # Handle case where there is no non-null data
                     if box_data.size == 0:
                         continue
 
@@ -2036,11 +1713,9 @@ class _LVPlotter(_CategoricalPlotter):
                                  flier_kws=flier_kws,
                                  line_kws=line_kws)
 
-        # Autoscale the values axis to make sure all patches are visible
         ax.autoscale_view(scalex=self.orient == "h", scaley=self.orient == "v")
 
     def plot(self, ax, box_kws, flier_kws, line_kws):
-        """Make the plot."""
         self.draw_letter_value_plot(ax, box_kws, flier_kws, line_kws)
         self.annotate_axes(ax)
         if self.orient == "h":
@@ -2049,7 +1724,6 @@ class _LVPlotter(_CategoricalPlotter):
 
 _categorical_docs = dict(
 
-    # Shared narrative docs
     categorical_narrative=dedent("""\
     .. note::
         This function always treats one of the variables as categorical and
@@ -2068,7 +1742,6 @@ _categorical_docs = dict(
         See the :ref:`tutorial <categorical_tutorial>` for more information.\
     """),
 
-    # Shared function parameters
     input_params=dedent("""\
     x, y, hue : names of variables in ``data`` or vector data, optional
         Inputs for plotting long-form data. See examples for interpretation.\
@@ -2183,7 +1856,6 @@ legend : "auto", "brief", "full", or False
         Returns the Axes object with the plot drawn onto it.\
     """),
 
-    # Shared see also
     boxplot=dedent("""\
     boxplot : A traditional box-and-whisker plot with a similar API.\
     """),
@@ -2523,7 +2195,6 @@ def stripplot(
 
     p.map_hue(palette=palette, order=hue_order, norm=hue_norm)
 
-    # XXX Copying possibly bad default decisions from original code for now
     kwargs.setdefault("zorder", 3)
     size = kwargs.get("s", size)
 
@@ -2541,9 +2212,6 @@ def stripplot(
         plot_kws=kwargs,
     )
 
-    # XXX this happens inside a plotting method in the distribution plots
-    # but maybe it's better out here? Alternatively, we have an open issue
-    # suggesting that _attach could add default axes labels, which seems smart.
     p._add_axis_labels(ax)
     p._adjust_cat_axis(ax, axis=p.cat_axis)
 
@@ -2647,7 +2315,6 @@ def swarmplot(
 
     p.map_hue(palette=palette, order=hue_order, norm=hue_norm)
 
-    # XXX Copying possibly bad default decisions from original code for now
     kwargs.setdefault("zorder", 3)
     size = kwargs.get("s", size)
 
@@ -2745,8 +2412,6 @@ def barplot(
 
     errorbar = utils._deprecate_ci(errorbar, ci)
 
-    # Be backwards compatible with len passed directly, which
-    # does not work in Series.agg (maybe a pandas bug?)
     if estimator is len:
         estimator = "size"
 
@@ -3007,14 +2672,12 @@ def catplot(
     **kwargs
 ):
 
-    # Determine the plotting function
     try:
         plot_func = globals()[kind + "plot"]
     except KeyError:
         err = f"Plot kind '{kind}' is not recognized"
         raise ValueError(err)
 
-    # Check for attempt to plot onto specific axes and warn
     if "ax" in kwargs:
         msg = ("catplot is a figure-level function and does not accept "
                f"target axes. You may wish to try {kind}plot")
@@ -3033,14 +2696,11 @@ def catplot(
             legend=legend,
         )
 
-        # XXX Copying a fair amount from displot, which is not ideal
 
         for var in ["row", "col"]:
-            # Handle faceting variables that lack name information
             if var in p.variables and p.variables[var] is None:
                 p.variables[var] = f"_{var}_"
 
-        # Adapt the plot_data dataframe for use with FacetGrid
         data = p.plot_data.rename(columns=p.variables)
         data = data.loc[:, ~data.columns.duplicated()]
 
@@ -3059,9 +2719,6 @@ def catplot(
             **facet_kws,
         )
 
-        # Capture this here because scale_categorical is going to insert a (null)
-        # x variable even if it is empty. It's not clear whether that needs to
-        # happen or if disabling that is the cleaner solution.
         has_xy_data = p.has_xy_data
 
         if not native_scale or p.var_types[p.cat_axis] == "categorical":
@@ -3076,21 +2733,17 @@ def catplot(
         palette, hue_order = p._hue_backcompat(color, palette, hue_order)
         p.map_hue(palette=palette, order=hue_order, norm=hue_norm)
 
-        # Set a default color
-        # Otherwise each artist will be plotted separately and trip the color cycle
         if hue is None and color is None:
             color = "C0"
 
         if kind == "strip":
 
-            # TODO get these defaults programmatically?
             jitter = kwargs.pop("jitter", True)
             dodge = kwargs.pop("dodge", False)
-            edgecolor = kwargs.pop("edgecolor", "gray")  # XXX TODO default
+            edgecolor = kwargs.pop("edgecolor", "gray")
 
             plot_kws = kwargs.copy()
 
-            # XXX Copying possibly bad default decisions from original code for now
             plot_kws.setdefault("zorder", 3)
             plot_kws.setdefault("s", plot_kws.pop("size", 5) ** 2)
             plot_kws.setdefault("linewidth", 0)
@@ -3105,14 +2758,12 @@ def catplot(
 
         elif kind == "swarm":
 
-            # TODO get these defaults programmatically?
             dodge = kwargs.pop("dodge", False)
-            edgecolor = kwargs.pop("edgecolor", "gray")  # XXX TODO default
+            edgecolor = kwargs.pop("edgecolor", "gray")
             warn_thresh = kwargs.pop("warn_thresh", .05)
 
             plot_kws = kwargs.copy()
 
-            # XXX Copying possibly bad default decisions from original code for now
             plot_kws.setdefault("zorder", 3)
             plot_kws.setdefault("s", plot_kws.pop("size", 5) ** 2)
 
@@ -3127,7 +2778,6 @@ def catplot(
                 plot_kws=plot_kws,
             )
 
-        # XXX best way to do this housekeeping?
         for ax in g.axes.flat:
             p._adjust_cat_axis(ax, axis=p.cat_axis)
 
@@ -3138,7 +2788,6 @@ def catplot(
         g.set_titles()
         g.tight_layout()
 
-        # XXX Hack to get the legend data in the right place
         for ax in g.axes.flat:
             g._update_legend_data(ax)
             ax.legend_ = None
@@ -3148,7 +2797,6 @@ def catplot(
 
         return g
 
-    # Don't allow usage of forthcoming functionality
     if native_scale is True:
         err = f"native_scale not yet implemented for `kind={kind}`"
         raise ValueError(err)
@@ -3156,8 +2804,6 @@ def catplot(
         err = f"formatter not yet implemented for `kind={kind}`"
         raise ValueError(err)
 
-    # Alias the input variables to determine categorical order and palette
-    # correctly in the case of a count plot
     if kind == "count":
         if x is None and y is not None:
             x_, y_, orient = y, y, "h"
@@ -3168,8 +2814,6 @@ def catplot(
     else:
         x_, y_ = x, y
 
-    # Determine the order for the whole dataset, which will be used in all
-    # facets to ensure representation of all data in the final plot
     plotter_class = {
         "box": _BoxPlotter,
         "violin": _ViolinPlotter,
@@ -3186,7 +2830,6 @@ def catplot(
         or (sharex and p.orient == "v")
         or (sharey and p.orient == "h")
     ):
-        # Sync categorical axis between facets to have the same categories
         order = p.group_names
     elif color is None and hue is None:
         msg = (
@@ -3200,15 +2843,10 @@ def catplot(
 
     hue_order = p.hue_names
 
-    # Determine the palette to use
-    # (FacetGrid will pass a value for ``color`` to the plotting function
-    # so we need to define ``palette`` to get default behavior for the
-    # categorical functions
     p.establish_colors(color, palette, 1)
     if kind != "point" or hue is not None:
         palette = p.colors
 
-    # Determine keyword arguments for the facets
     facet_kws = {} if facet_kws is None else facet_kws
     facet_kws.update(
         data=data, row=row, col=col,
@@ -3219,7 +2857,6 @@ def catplot(
         dropna=False,
     )
 
-    # Determine keyword arguments for the plotting function
     plot_kws = dict(
         order=order, hue_order=hue_order,
         orient=orient, color=color, palette=palette,
@@ -3233,10 +2870,8 @@ def catplot(
             n_boot=n_boot, units=units, seed=seed,
         )
 
-    # Initialize the facets
     g = FacetGrid(**facet_kws)
 
-    # Draw the plot onto the facets
     g.map_dataframe(plot_func, x=x, y=y, hue=hue, **plot_kws)
 
     if p.orient == "h":
@@ -3244,7 +2879,6 @@ def catplot(
     else:
         g.set_axis_labels(p.group_label, p.value_label)
 
-    # Special case axis labels for a count type plot
     if kind == "count":
         if x is None:
             g.set_axis_labels(x_var="count")
@@ -3346,40 +2980,29 @@ catplot.__doc__ = dedent("""\
 
 
 class Beeswarm:
-    """Modifies a scatterplot artist to show a beeswarm plot."""
     def __init__(self, orient="v", width=0.8, warn_thresh=.05):
 
-        # XXX should we keep the orient parameterization or specify the swarm axis?
 
         self.orient = orient
         self.width = width
         self.warn_thresh = warn_thresh
 
     def __call__(self, points, center):
-        """Swarm `points`, a PathCollection, around the `center` position."""
-        # Convert from point size (area) to diameter
 
         ax = points.axes
         dpi = ax.figure.dpi
 
-        # Get the original positions of the points
         orig_xy_data = points.get_offsets()
 
-        # Reset the categorical positions to the center line
         cat_idx = 1 if self.orient == "h" else 0
         orig_xy_data[:, cat_idx] = center
 
-        # Transform the data coordinates to point coordinates.
-        # We'll figure out the swarm positions in the latter
-        # and then convert back to data coordinates and replot
         orig_x_data, orig_y_data = orig_xy_data.T
         orig_xy = ax.transData.transform(orig_xy_data)
 
-        # Order the variables so that x is the categorical axis
         if self.orient == "h":
             orig_xy = orig_xy[:, [1, 0]]
 
-        # Add a column with each point's radius
         sizes = points.get_sizes()
         if sizes.size == 1:
             sizes = np.repeat(sizes, orig_xy.shape[0])
@@ -3387,15 +3010,12 @@ class Beeswarm:
         radii = (np.sqrt(sizes) + edge) / 2 * (dpi / 72)
         orig_xy = np.c_[orig_xy, radii]
 
-        # Sort along the value axis to facilitate the beeswarm
         sorter = np.argsort(orig_xy[:, 1])
         orig_xyr = orig_xy[sorter]
 
-        # Adjust points along the categorical axis to prevent overlaps
         new_xyr = np.empty_like(orig_xyr)
         new_xyr[sorter] = self.beeswarm(orig_xyr)
 
-        # Transform the point coordinates back to data coordinates
         if self.orient == "h":
             new_xy = new_xyr[:, [1, 0]]
         else:
@@ -3405,54 +3025,37 @@ class Beeswarm:
         swarm_axis = {"h": "y", "v": "x"}[self.orient]
         log_scale = getattr(ax, f"get_{swarm_axis}scale")() == "log"
 
-        # Add gutters
         if self.orient == "h":
             self.add_gutters(new_y_data, center, log_scale=log_scale)
         else:
             self.add_gutters(new_x_data, center, log_scale=log_scale)
 
-        # Reposition the points so they do not overlap
         if self.orient == "h":
             points.set_offsets(np.c_[orig_x_data, new_y_data])
         else:
             points.set_offsets(np.c_[new_x_data, orig_y_data])
 
     def beeswarm(self, orig_xyr):
-        """Adjust x position of points to avoid overlaps."""
-        # In this method, `x` is always the categorical axis
-        # Center of the swarm, in point coordinates
         midline = orig_xyr[0, 0]
 
-        # Start the swarm with the first point
         swarm = np.atleast_2d(orig_xyr[0])
 
-        # Loop over the remaining points
         for xyr_i in orig_xyr[1:]:
 
-            # Find the points in the swarm that could possibly
-            # overlap with the point we are currently placing
             neighbors = self.could_overlap(xyr_i, swarm)
 
-            # Find positions that would be valid individually
-            # with respect to each of the swarm neighbors
             candidates = self.position_candidates(xyr_i, neighbors)
 
-            # Sort candidates by their centrality
             offsets = np.abs(candidates[:, 0] - midline)
             candidates = candidates[np.argsort(offsets)]
 
-            # Find the first candidate that does not overlap any neighbors
             new_xyr_i = self.first_non_overlapping_candidate(candidates, neighbors)
 
-            # Place it into the swarm
             swarm = np.vstack([swarm, new_xyr_i])
 
         return swarm
 
     def could_overlap(self, xyr_i, swarm):
-        """Return a list of all swarm points that could overlap with target."""
-        # Because we work backwards through the swarm and can short-circuit,
-        # the for-loop is faster than vectorization
         _, y_i, r_i = xyr_i
         neighbors = []
         for xyr_j in reversed(swarm):
@@ -3464,7 +3067,6 @@ class Beeswarm:
         return np.array(neighbors)[::-1]
 
     def position_candidates(self, xyr_i, neighbors):
-        """Return a list of coordinates that might be valid by adjusting x."""
         candidates = [xyr_i]
         x_i, y_i, r_i = xyr_i
         left_first = True
@@ -3481,9 +3083,7 @@ class Beeswarm:
         return np.array(candidates)
 
     def first_non_overlapping_candidate(self, candidates, neighbors):
-        """Find the first candidate that does not overlap with the swarm."""
 
-        # If we have no neighbors, all candidates are good.
         if len(neighbors) == 0:
             return candidates[0]
 
@@ -3501,9 +3101,6 @@ class Beeswarm:
 
             sep_needed = np.square(neighbors_r + r_i)
 
-            # Good candidate does not overlap any of neighbors which means that
-            # squared distance between candidate and any of the neighbors has
-            # to be at least square of the summed radii
             good_candidate = np.all(sq_distances >= sep_needed)
 
             if good_candidate:
@@ -3514,7 +3111,6 @@ class Beeswarm:
         )
 
     def add_gutters(self, points, center, log_scale=False):
-        """Stop points from extending beyond their territory."""
         half_width = self.width / 2
         if log_scale:
             low_gutter = 10 ** (np.log10(center) - half_width)
