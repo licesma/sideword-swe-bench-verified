@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import numpy as np
@@ -59,7 +58,6 @@ class AxisLabels(Text):
 
         for axis in self.get_visible_axes():
 
-            # Flatten the bboxes for all coords and all axes
             ticklabels_bbox_list = []
             for bbcoord in ticklabels_bbox.values():
                 for bbaxis in bbcoord.values():
@@ -75,18 +73,13 @@ class AxisLabels(Text):
 
             padding = text_size * self.get_minpad(axis)
 
-            # Find position of the axis label. For now we pick the mid-point
-            # along the path but in future we could allow this to be a
-            # parameter.
             x_disp, y_disp = self._frame[axis].pixel[:, 0], self._frame[axis].pixel[:, 1]
             d = np.hstack([0., np.cumsum(np.sqrt(np.diff(x_disp) ** 2 + np.diff(y_disp) ** 2))])
             xcen = np.interp(d[-1] / 2., d, x_disp)
             ycen = np.interp(d[-1] / 2., d, y_disp)
 
-            # Find segment along which the mid-point lies
             imin = np.searchsorted(d, d[-1] / 2.) - 1
 
-            # Find normal of the axis label facing outwards on that segment
             normal_angle = self._frame[axis].normal_angle[imin] + 180.
 
             label_angle = (normal_angle - 90.) % 360.
@@ -94,10 +87,6 @@ class AxisLabels(Text):
                 label_angle += 180
             self.set_rotation(label_angle)
 
-            # Find label position by looking at the bounding box of ticks'
-            # labels and the image. It sets the default padding at 1 times the
-            # axis label font size which can also be changed by setting
-            # the minpad parameter.
 
             if isinstance(self._frame, RectangularFrame):
 
@@ -138,7 +127,7 @@ class AxisLabels(Text):
                     ypos = top + padding
                     self.set_position((xcen, ypos))
 
-            else:  # arbitrary axis
+            else:
 
                 dx = np.cos(np.radians(normal_angle)) * (padding + text_size * 1.5)
                 dy = np.sin(np.radians(normal_angle)) * (padding + text_size * 1.5)

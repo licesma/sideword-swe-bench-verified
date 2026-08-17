@@ -1,9 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module contains the classes and utility functions for distance and
-cartesian coordinates.
-"""
 
 import numpy as np
 
@@ -106,8 +101,6 @@ class Distance(u.SpecificTypeQuantity):
                 cosmology = default_cosmology.get()
 
             value = cosmology.luminosity_distance(z)
-            # Continue on to take account of unit and other arguments
-            # but a copy is already made, so no longer necessary
             copy = False
 
         else:
@@ -125,28 +118,22 @@ class Distance(u.SpecificTypeQuantity):
             if distmod is not None:
                 value = cls._distmod_to_pc(distmod)
                 if unit is None:
-                    # if the unit is not specified, guess based on the mean of
-                    # the log of the distance
                     meanlogval = np.log10(value.value).mean()
                     if meanlogval > 6:
                         unit = u.Mpc
                     elif meanlogval > 3:
                         unit = u.kpc
-                    elif meanlogval < -3:  # ~200 AU
+                    elif meanlogval < -3:
                         unit = u.AU
                     else:
                         unit = u.pc
 
-                # Continue on to take account of unit and other arguments
-                # but a copy is already made, so no longer necessary
                 copy = False
 
             elif parallax is not None:
                 value = parallax.to(u.pc, equivalencies=u.parallax()).value
                 unit = u.pc
 
-                # Continue on to take account of unit and other arguments
-                # but a copy is already made, so no longer necessary
                 copy = False
 
             elif value is None:
@@ -154,7 +141,6 @@ class Distance(u.SpecificTypeQuantity):
                                  '`parallax` were given to Distance '
                                  'constructor')
 
-        # now we have arguments like for a Quantity, so let it do the work
         distance = super().__new__(
             cls, value, unit, dtype=dtype, copy=copy, order=order,
             subok=subok, ndmin=ndmin)
@@ -167,25 +153,9 @@ class Distance(u.SpecificTypeQuantity):
 
     @property
     def z(self):
-        """Short for ``self.compute_z()``"""
         return self.compute_z()
 
     def compute_z(self, cosmology=None):
-        """
-        The redshift for this distance assuming its physical distance is
-        a luminosity distance.
-
-        Parameters
-        ----------
-        cosmology : ``Cosmology`` or `None`
-            The cosmology to assume for this calculation, or `None` to use the
-            current cosmology (see `astropy.cosmology` for details).
-
-        Returns
-        -------
-        z : float
-            The redshift of this distance given the provided ``cosmology``.
-        """
 
         if cosmology is None:
             from ..cosmology import default_cosmology
@@ -196,7 +166,6 @@ class Distance(u.SpecificTypeQuantity):
 
     @property
     def distmod(self):
-        """The distance modulus as a `~astropy.units.Quantity`"""
         val = 5. * np.log10(self.to_value(u.pc)) - 5.
         return u.Quantity(val, u.mag, copy=False)
 
@@ -207,14 +176,10 @@ class Distance(u.SpecificTypeQuantity):
 
     @property
     def parallax(self):
-        """The parallax angle as an `~astropy.coordinates.Angle` object"""
         return Angle(self.to(u.milliarcsecond, u.parallax()))
 
 
 def _convert_to_and_validate_length_unit(unit, allow_dimensionless=False):
-    """
-    raises UnitsError if not a length unit
-    """
     try:
         unit = u.Unit(unit)
         assert (unit.is_equivalent(u.kpc) or

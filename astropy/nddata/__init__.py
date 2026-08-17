@@ -1,12 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-The `astropy.nddata` subpackage provides the `~astropy.nddata.NDData`
-class and related tools to manage n-dimensional array-based data (e.g.
-CCD images, IFU Data, grid-based simulation data, ...). This is more than
-just `numpy.ndarray` objects, because it provides metadata that cannot
-be easily provided by a single array.
-"""
 
 from .nddata import *
 from .nddata_base import *
@@ -28,9 +20,6 @@ from .. import config as _config
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy.nddata`.
-    """
 
     warn_unsupported_correlated = _config.ConfigItem(
         True,

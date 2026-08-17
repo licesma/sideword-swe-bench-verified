@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-astropy.wcs-specific utilities for generating boilerplate in docstrings.
-"""
 
 
 

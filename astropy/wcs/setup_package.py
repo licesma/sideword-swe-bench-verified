@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 CONTACT = "Michael Droettboom"
 EMAIL = "mdroe@stsci.edu"
@@ -32,15 +31,6 @@ def string_escape(s):
 
 
 def determine_64_bit_int():
-    """
-    The only configuration parameter needed at compile-time is how to
-    specify a 64-bit signed integer.  Python's ctypes module can get us
-    that information.
-    If we can't be absolutely certain, we default to "long long int",
-    which is correct on most platforms (x86, x86_64).  If we find
-    platforms where this heuristic doesn't work, we may need to
-    hardcode for them.
-    """
     try:
         try:
             import ctypes
@@ -61,9 +51,6 @@ def determine_64_bit_int():
 
 
 def write_wcsconfig_h(paths):
-    """
-    Writes out the wcsconfig.h header with local configuration.
-    """
     h_file = io.StringIO()
     h_file.write("""
     /* The bundled version has WCSLIB_VERSION */
@@ -108,8 +95,6 @@ def write_wcsconfig_h(paths):
         setup_helpers.write_if_different(path, content)
 
 
-######################################################################
-# GENERATE DOCSTRINGS IN C
 
 
 def generate_c_docstrings():
@@ -189,8 +174,8 @@ def get_wcslib_cfg(cfg, wcslib_files, include_paths):
             sys.platform == 'win32'):
         write_wcsconfig_h(include_paths)
 
-        wcslib_path = join("cextern", "wcslib")  # Path to wcslib
-        wcslib_cpath = join(wcslib_path, "C")  # Path to wcslib source files
+        wcslib_path = join("cextern", "wcslib")
+        wcslib_cpath = join(wcslib_path, "C")
         cfg['sources'].extend(join(wcslib_cpath, x) for x in wcslib_files)
         cfg['include_dirs'].append(wcslib_cpath)
     else:
@@ -206,26 +191,21 @@ def get_wcslib_cfg(cfg, wcslib_files, include_paths):
             not sys.platform == 'win32'):
             cfg['extra_compile_args'].extend(["-fno-inline", "-O0", "-g"])
     else:
-        # Define ECHO as nothing to prevent spurious newlines from
-        # printing within the libwcs parser
         cfg['define_macros'].append(('NDEBUG', None))
         cfg['undef_macros'].append('DEBUG')
 
     if sys.platform == 'win32':
-        # These are written into wcsconfig.h, but that file is not
-        # used by all parts of wcslib.
         cfg['define_macros'].extend([
             ('YY_NO_UNISTD_H', None),
             ('_CRT_SECURE_NO_WARNINGS', None),
-            ('_NO_OLDNAMES', None),  # for mingw32
-            ('NO_OLDNAMES', None),  # for mingw64
-            ('__STDC__', None)  # for MSVC
+            ('_NO_OLDNAMES', None),
+            ('NO_OLDNAMES', None),
+            ('__STDC__', None)
         ])
 
     if sys.platform.startswith('linux'):
         cfg['define_macros'].append(('HAVE_SINCOS', None))
 
-    # Squelch a few compilation warnings in WCSLIB
     if setup_helpers.get_compiler_option() in ('unix', 'mingw32'):
         if not get_distutils_build_option('debug'):
             cfg['extra_compile_args'].extend([
@@ -238,11 +218,9 @@ def get_wcslib_cfg(cfg, wcslib_files, include_paths):
 def get_extensions():
     generate_c_docstrings()
 
-    ######################################################################
-    # DISTUTILS SETUP
     cfg = setup_helpers.DistutilsExtensionArgs()
 
-    wcslib_files = [  # List of wcslib files to compile
+    wcslib_files = [
         'flexed/wcsbth.c',
         'flexed/wcspih.c',
         'flexed/wcsulex.c',
@@ -274,7 +252,7 @@ def get_extensions():
 
     cfg['include_dirs'].append(join(WCSROOT, "include"))
 
-    astropy_wcs_files = [  # List of astropy.wcs files to compile
+    astropy_wcs_files = [
         'distortion.c',
         'distortion_wrap.c',
         'docstrings.c',
@@ -298,7 +276,6 @@ def get_extensions():
 
 
 def get_package_data():
-    # Installs the testing data files
     api_files = [
         'astropy_wcs.h',
         'astropy_wcs_api.h',

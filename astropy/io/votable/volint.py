@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Script support for validating a VO file.
-"""
 
 
 def main(args=None):

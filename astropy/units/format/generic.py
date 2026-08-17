@@ -1,18 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-# This module includes files automatically generated from ply (these end in
-# _lextab.py and _parsetab.py). To generate these files, remove them from this
-# folder, then build astropy and run the tests in-place:
-#
-#   python setup.py build_ext --inplace
-#   pytest astropy/units
-#
-# You can then commit the changes to the re-generated _lextab.py and
-# _parsetab.py files.
 
-"""
-Handles a "generic" string format for units
-"""
 
 import os
 import re
@@ -53,13 +40,6 @@ def _to_string(cls, unit):
 
 
 class Generic(Base):
-    """
-    A "generic" format.
-
-    The syntax of the format is based directly on the FITS standard,
-    but instead of only supporting the units that FITS knows about, it
-    supports any unit available in the `astropy.units` namespace.
-    """
 
     _show_scale = True
 
@@ -116,8 +96,6 @@ class Generic(Base):
         t_OPEN_PAREN = r'\('
         t_CLOSE_PAREN = r'\)'
 
-        # NOTE THE ORDERING OF THESE RULES IS IMPORTANT!!
-        # Regular expression rules for simple tokens
         def t_UFLOAT(t):
             r'((\d+\.?\d*)|(\.\d+))([eE][+-]?\d+)?'
             if not re.search(r'[eE\.]', t.value):
@@ -140,8 +118,6 @@ class Generic(Base):
             t.value = float(t.value + '1')
             return t
 
-        # This needs to be a function so we can force it to happen
-        # before t_UNIT
         def t_FUNCNAME(t):
             r'((sqrt)|(ln)|(exp)|(log)|(mag)|(dB)|(dex))(?=\ *\()'
             return t
@@ -153,7 +129,6 @@ class Generic(Base):
 
         t_ignore = ' '
 
-        # Error handling rule
         def t_error(t):
             raise ValueError(
                 "Invalid character at col {0}".format(t.lexpos))
@@ -172,18 +147,6 @@ class Generic(Base):
 
     @classmethod
     def _make_parser(cls):
-        """
-        The grammar here is based on the description in the `FITS
-        standard
-        <http://fits.gsfc.nasa.gov/standard30/fits_standard30aa.pdf>`_,
-        Section 4.3, which is not terribly precise.  The exact grammar
-        is here is based on the YACC grammar in the `unity library
-        <https://bitbucket.org/nxg/unity/>`_.
-
-        This same grammar is used by the `"fits"` and `"vounit"`
-        formats, the only difference being the set of available unit
-        strings.
-        """
         from ...extern.ply import yacc
 
         tokens = cls._tokens
@@ -415,8 +378,6 @@ class Generic(Base):
                 return
             elif p[1] in ('mag', 'dB', 'dex'):
                 function_unit = cls._parse_unit(p[1])
-                # In Generic, this is callable, but that does not have to
-                # be the case in subclasses (e.g., in VOUnit it is not).
                 if callable(function_unit):
                     p[0] = function_unit(p[3])
                     return
@@ -477,8 +438,6 @@ class Generic(Base):
     @classmethod
     def _do_parse(cls, s, debug=False):
         try:
-            # This is a short circuit for the case where the string
-            # is just a single unit name
             return cls._parse_unit(s, detailed_exception=False)
         except ValueError as e:
             try:
@@ -518,10 +477,4 @@ class Generic(Base):
 
 
 class Unscaled(Generic):
-    """
-    A format that doesn't display the scale part of the unit, other
-    than that, it is identical to the `Generic` format.
-
-    This is used in some error messages where the scale is irrelevant.
-    """
     _show_scale = False

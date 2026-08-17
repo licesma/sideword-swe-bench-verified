@@ -1,7 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-# TODO: Test FITS parsing
 
-# STDLIB
 import io
 import re
 import sys
@@ -11,11 +8,9 @@ import codecs
 import urllib.request
 import warnings
 
-# THIRD-PARTY
 import numpy as np
 from numpy import ma
 
-# LOCAL
 from .. import fits
 from ... import __version__ as astropy_version
 from ...utils.collections import HomogeneousList
@@ -48,21 +43,12 @@ __all__ = [
     ]
 
 
-# The default number of rows to read in each chunk before converting
-# to an array.
 DEFAULT_CHUNK_SIZE = 256
 RESIZE_AMOUNT = 1.5
 
-######################################################################
-# FACTORY FUNCTIONS
 
 
 def _resize(masked, new_size):
-    """
-    Masked arrays can not be resized inplace, and `np.resize` and
-    `ma.resize` are both incompatible with structured arrays.
-    Therefore, we do all this.
-    """
     new_array = ma.zeros((new_size,), dtype=masked.dtype)
     length = min(len(masked), new_size)
     new_array[:length] = masked[:length]
@@ -71,44 +57,8 @@ def _resize(masked, new_size):
 
 
 def _lookup_by_attr_factory(attr, unique, iterator, element_name, doc):
-    """
-    Creates a function useful for looking up an element by a given
-    attribute.
-
-    Parameters
-    ----------
-    attr : str
-        The attribute name
-
-    unique : bool
-        Should be `True` if the attribute is unique and therefore this
-        should return only one value.  Otherwise, returns a list of
-        values.
-
-    iterator : generator
-        A generator that iterates over some arbitrary set of elements
-
-    element_name : str
-        The XML element name of the elements being iterated over (used
-        for error messages only).
-
-    doc : str
-        A docstring to apply to the generated function.
-
-    Returns
-    -------
-    factory : function
-        A function that looks up an element by the given attribute.
-    """
 
     def lookup_by_attr(self, ref, before=None):
-        """
-        Given a string *ref*, finds the first element in the iterator
-        where the given attribute == *ref*.  If *before* is provided,
-        will stop searching at the object *before*.  This is
-        important, since "forward references" are not allowed in the
-        VOTABLE format.
-        """
         for element in getattr(self, iterator)():
             if element is before:
                 if getattr(element, attr, None) == ref:
@@ -135,19 +85,8 @@ def _lookup_by_attr_factory(attr, unique, iterator, element_name, doc):
 
 
 def _lookup_by_id_or_name_factory(iterator, element_name, doc):
-    """
-    Like `_lookup_by_attr_factory`, but looks in both the "ID" and
-    "name" attributes.
-    """
 
     def lookup_by_id_or_name(self, ref, before=None):
-        """
-        Given an key *ref*, finds the first element in the iterator
-        with the attribute ID == *ref* or name == *ref*.  If *before*
-        is provided, will stop searching at the object *before*.  This
-        is important, since "forward references" are not allowed in
-        the VOTABLE format.
-        """
         for element in getattr(self, iterator)():
             if element is before:
                 if ref in (element.ID, element.name):
@@ -166,18 +105,10 @@ def _lookup_by_id_or_name_factory(iterator, element_name, doc):
 
 
 def _get_default_unit_format(config):
-    """
-    Get the default unit format as specified in the VOTable spec.
-    """
-    # In the future, this should take into account the VOTable
-    # version.
     return 'cds'
 
 
 def _get_unit_format(config):
-    """
-    Get the unit format based on the configuration.
-    """
     if config.get('unit_format') is None:
         format = _get_default_unit_format(config)
     else:
@@ -185,26 +116,7 @@ def _get_unit_format(config):
     return format
 
 
-######################################################################
-# ATTRIBUTE CHECKERS
 def check_astroyear(year, field, config=None, pos=None):
-    """
-    Raises a `~astropy.io.votable.exceptions.VOTableSpecError` if
-    *year* is not a valid astronomical year as defined by the VOTABLE
-    standard.
-
-    Parameters
-    ----------
-    year : str
-        An astronomical year string
-
-    field : str
-        The name of the field this year was found in (used for error
-        message)
-
-    config, pos : optional
-        Information about the source of the value
-    """
     if (year is not None and
         re.match(r"^[JB]?[0-9]+([.][0-9]*)?$", year) is None):
         warn_or_raise(W07, W07, (field, year), config, pos)
@@ -213,22 +125,6 @@ def check_astroyear(year, field, config=None, pos=None):
 
 
 def check_string(string, attr_name, config=None, pos=None):
-    """
-    Raises a `~astropy.io.votable.exceptions.VOTableSpecError` if
-    *string* is not a string or Unicode string.
-
-    Parameters
-    ----------
-    string : str
-        An astronomical year string
-
-    attr_name : str
-        The name of the field this year was found in (used for error
-        message)
-
-    config, pos : optional
-        Information about the source of the value
-    """
     if string is not None and not isinstance(string, str):
         warn_or_raise(W08, W08, attr_name, config, pos)
         return False
@@ -243,20 +139,6 @@ def resolve_id(ID, id, config=None, pos=None):
 
 
 def check_ucd(ucd, config=None, pos=None):
-    """
-    Warns or raises a
-    `~astropy.io.votable.exceptions.VOTableSpecError` if *ucd* is not
-    a valid `unified content descriptor`_ string as defined by the
-    VOTABLE standard.
-
-    Parameters
-    ----------
-    ucd : str
-        A UCD string.
-
-    config, pos : optional
-        Information about the source of the value
-    """
     if config is None:
         config = {}
     if config.get('version_1_1_or_later'):
@@ -267,7 +149,6 @@ def check_ucd(ucd, config=None, pos=None):
                     'version_1_2_or_later', False),
                 has_colon=config.get('version_1_2_or_later', False))
         except ValueError as e:
-            # This weird construction is for Python 3 compatibility
             if config.get('pedantic'):
                 vo_raise(W06, (ucd, str(e)), config, pos)
             else:
@@ -276,15 +157,9 @@ def check_ucd(ucd, config=None, pos=None):
     return True
 
 
-######################################################################
-# PROPERTY MIXINS
 class _IDProperty:
     @property
     def ID(self):
-        """
-        The XML ID_ of the element.  May be `None` or a string
-        conforming to XML ID_ syntax.
-        """
         return self._ID
 
     @ID.setter
@@ -300,7 +175,6 @@ class _IDProperty:
 class _NameProperty:
     @property
     def name(self):
-        """An optional name for the element."""
         return self._name
 
     @name.setter
@@ -316,7 +190,6 @@ class _NameProperty:
 class _XtypeProperty:
     @property
     def xtype(self):
-        """Extended data type information."""
         return self._xtype
 
     @xtype.setter
@@ -338,7 +211,6 @@ class _UtypeProperty:
 
     @property
     def utype(self):
-        """The usage-specific or `unique type`_ of the element."""
         return self._utype
 
     @utype.setter
@@ -362,7 +234,6 @@ class _UcdProperty:
 
     @property
     def ucd(self):
-        """The `unified content descriptor`_ for the element."""
         return self._ucd
 
     @ucd.setter
@@ -386,10 +257,6 @@ class _UcdProperty:
 class _DescriptionProperty:
     @property
     def description(self):
-        """
-        An optional string describing the element.  Corresponds to the
-        DESCRIPTION_ element.
-        """
         return self._description
 
     @description.setter
@@ -401,13 +268,7 @@ class _DescriptionProperty:
         self._description = None
 
 
-######################################################################
-# ELEMENT CLASSES
 class Element(metaclass=InheritDocstrings):
-    """
-    A base class for all classes that represent XML elements in the
-    VOTABLE file.
-    """
     _element_name = ''
     _attr_list = []
 
@@ -423,47 +284,13 @@ class Element(metaclass=InheritDocstrings):
         warn_unknown_attrs(tag, data.keys(), config, pos)
 
     def parse(self, iterator, config):
-        """
-        For internal use. Parse the XML content of the children of the
-        element.
-
-        Parameters
-        ----------
-        iterator : xml iterator
-            An iterator over XML elements as returned by
-            `~astropy.utils.xml.iterparser.get_xml_iterator`.
-
-        config : dict
-            The configuration dictionary that affects how certain
-            elements are read.
-
-        Returns
-        -------
-        self : Element
-            Returns self as a convenience.
-        """
         raise NotImplementedError()
 
     def to_xml(self, w, **kwargs):
-        """
-        For internal use. Output the element to XML.
-
-        Parameters
-        ----------
-        w : astropy.utils.xml.writer.XMLWriter object
-            An XML writer to write to.
-
-        kwargs : dict
-            Any configuration parameters to control the output.
-        """
         raise NotImplementedError()
 
 
 class SimpleElement(Element):
-    """
-    A base class for simple elements, such as FIELD, PARAM and INFO
-    that don't require any special parsing or outputting machinery.
-    """
 
     def __init__(self):
         Element.__init__(self)
@@ -488,10 +315,6 @@ class SimpleElement(Element):
 
 
 class SimpleElementWithContent(SimpleElement):
-    """
-    A base class for simple elements, such as FIELD, PARAM and INFO
-    that don't require any special parsing or outputting machinery.
-    """
 
     def __init__(self):
         SimpleElement.__init__(self)
@@ -515,7 +338,6 @@ class SimpleElementWithContent(SimpleElement):
 
     @property
     def content(self):
-        """The content of the element."""
         return self._content
 
     @content.setter
@@ -529,12 +351,6 @@ class SimpleElementWithContent(SimpleElement):
 
 
 class Link(SimpleElement, _IDProperty):
-    """
-    LINK_ elements: used to reference external documents and servers through a URI.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-    """
     _attr_list = ['ID', 'content_role', 'content_type', 'title', 'value',
                   'href', 'action']
     _element_name = 'LINK'
@@ -569,11 +385,6 @@ class Link(SimpleElement, _IDProperty):
 
     @property
     def content_role(self):
-        """
-        Defines the MIME role of the referenced object.  Must be one of:
-
-          None, 'query', 'hints', 'doc', 'location' or 'type'
-        """
         return self._content_role
 
     @content_role.setter
@@ -591,7 +402,6 @@ class Link(SimpleElement, _IDProperty):
 
     @property
     def content_type(self):
-        """Defines the MIME content type of the referenced object."""
         return self._content_type
 
     @content_type.setter
@@ -605,10 +415,6 @@ class Link(SimpleElement, _IDProperty):
 
     @property
     def href(self):
-        """
-        A URI to an arbitrary protocol.  The vo package only supports
-        http and anonymous ftp.
-        """
         return self._href
 
     @href.setter
@@ -637,12 +443,6 @@ class Link(SimpleElement, _IDProperty):
 
 class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
            _UtypeProperty):
-    """
-    INFO_ elements: arbitrary key-value pairs for extensions to the standard.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-    """
     _element_name = 'INFO'
     _attr_list_11 = ['ID', 'name', 'value']
     _attr_list_12 = _attr_list_11 + ['xtype', 'ref', 'unit', 'ucd', 'utype']
@@ -687,7 +487,6 @@ class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
 
     @property
     def name(self):
-        """[*required*] The key of the key-value pair."""
         return self._name
 
     @name.setter
@@ -699,10 +498,6 @@ class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
 
     @property
     def value(self):
-        """
-        [*required*] The value of the key-value pair.  (Always stored
-        as a string or unicode string).
-        """
         return self._value
 
     @value.setter
@@ -714,7 +509,6 @@ class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
 
     @property
     def content(self):
-        """The content inside the INFO element."""
         return self._content
 
     @content.setter
@@ -728,10 +522,6 @@ class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
 
     @property
     def ref(self):
-        """
-        Refer to another INFO_ element by ID_, defined previously in
-        the document.
-        """
         return self._ref
 
     @ref.setter
@@ -740,21 +530,6 @@ class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
             warn_or_raise(W28, W28, ('ref', 'INFO', '1.2'),
                           self._config, self._pos)
         xmlutil.check_id(ref, 'ref', self._config, self._pos)
-        # TODO: actually apply the reference
-        # if ref is not None:
-        #     try:
-        #         other = self._votable.get_values_by_id(ref, before=self)
-        #     except KeyError:
-        #         vo_raise(
-        #             "VALUES ref='%s', which has not already been defined." %
-        #             self.ref, self._config, self._pos, KeyError)
-        #     self.null = other.null
-        #     self.type = other.type
-        #     self.min = other.min
-        #     self.min_inclusive = other.min_inclusive
-        #     self.max = other.max
-        #     self.max_inclusive = other.max_inclusive
-        #     self._options[:] = other.options
         self._ref = ref
 
     @ref.deleter
@@ -763,7 +538,6 @@ class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
 
     @property
     def unit(self):
-        """A string specifying the units_ for the INFO_."""
         return self._unit
 
     @unit.setter
@@ -778,8 +552,6 @@ class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
             warn_or_raise(W28, W28, ('unit', 'INFO', '1.2'),
                           self._config, self._pos)
 
-        # First, parse the unit in the default way, so that we can
-        # still emit a warning if the unit is not to spec.
         default_format = _get_default_unit_format(self._config)
         unit_obj = u.Unit(
             unit, format=default_format, parse_strict='silent')
@@ -807,12 +579,6 @@ class Info(SimpleElementWithContent, _IDProperty, _XtypeProperty,
 
 
 class Values(Element, _IDProperty):
-    """
-    VALUES_ element: used within FIELD_ and PARAM_ elements to define the domain of values.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-    """
 
     def __init__(self, votable, field, ID=None, null=None, ref=None,
                  type="legal", id=None, config=None, pos=None, **extras):
@@ -845,10 +611,6 @@ class Values(Element, _IDProperty):
 
     @property
     def null(self):
-        """
-        For integral datatypes, *null* is used to define the value
-        used for missing values.
-        """
         return self._null
 
     @null.setter
@@ -871,17 +633,6 @@ class Values(Element, _IDProperty):
 
     @property
     def type(self):
-        """
-        [*required*] Defines the applicability of the domain defined
-        by this VALUES_ element.  Must be one of the following
-        strings:
-
-          - 'legal': The domain of this column applies in general to
-            this datatype. (default)
-
-          - 'actual': The domain of this column applies only to the
-            data enclosed in the parent table.
-        """
         return self._type
 
     @type.setter
@@ -892,10 +643,6 @@ class Values(Element, _IDProperty):
 
     @property
     def ref(self):
-        """
-        Refer to another VALUES_ element by ID_, defined previously in
-        the document, for MIN/MAX/OPTION information.
-        """
         return self._ref
 
     @ref.setter
@@ -924,9 +671,6 @@ class Values(Element, _IDProperty):
 
     @property
     def min(self):
-        """
-        The minimum value of the domain.  See :attr:`min_inclusive`.
-        """
         return self._min
 
     @min.setter
@@ -942,7 +686,6 @@ class Values(Element, _IDProperty):
 
     @property
     def min_inclusive(self):
-        """When `True`, the domain includes the minimum value."""
         return self._min_inclusive
 
     @min_inclusive.setter
@@ -960,9 +703,6 @@ class Values(Element, _IDProperty):
 
     @property
     def max(self):
-        """
-        The maximum value of the domain.  See :attr:`max_inclusive`.
-        """
         return self._max
 
     @max.setter
@@ -978,7 +718,6 @@ class Values(Element, _IDProperty):
 
     @property
     def max_inclusive(self):
-        """When `True`, the domain includes the maximum value."""
         return self._max_inclusive
 
     @max_inclusive.setter
@@ -996,11 +735,6 @@ class Values(Element, _IDProperty):
 
     @property
     def options(self):
-        """
-        A list of string key-value tuples defining other OPTION
-        elements for the domain.  All options are ignored -- they are
-        stored for round-tripping purposes only.
-        """
         return self._options
 
     def parse(self, iterator, config):
@@ -1047,12 +781,6 @@ class Values(Element, _IDProperty):
         return self
 
     def is_defaults(self):
-        """
-        Are the settings on this ``VALUE`` element all the same as the
-        XML defaults?
-        """
-        # If there's nothing meaningful or non-default to write,
-        # don't write anything.
         return (self.ref is None and self.null is None and self.ID is None and
                 self.max is None and self.min is None and self.options == [])
 
@@ -1088,7 +816,6 @@ class Values(Element, _IDProperty):
                         value=value)
 
     def to_table_column(self, column):
-        # Have the ref filled in here
         meta = {}
         for key in ['ID', 'null']:
             val = getattr(self, key, None)
@@ -1128,17 +855,6 @@ class Values(Element, _IDProperty):
 
 class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
             _UtypeProperty, _UcdProperty):
-    """
-    FIELD_ element: describes the datatype of a particular column of data.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-
-    If *ID* is provided, it is used for the column name in the
-    resulting recarray of the table.  If no *ID* is provided, *name*
-    is used instead.  If neither is provided, an exception will be
-    raised.
-    """
     _attr_list_11 = ['ID', 'name', 'datatype', 'arraysize', 'ucd',
                      'unit', 'width', 'precision', 'utype', 'ref']
     _attr_list_12 = _attr_list_11 + ['xtype']
@@ -1163,20 +879,12 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
             if xtype is not None:
                 warn_unknown_attrs(self._element_name, ['xtype'], config, pos)
 
-        # TODO: REMOVE ME ----------------------------------------
-        # This is a terrible hack to support Simple Image Access
-        # Protocol results from archive.noao.edu.  It creates a field
-        # for the coordinate projection type of type "double", which
-        # actually contains character data.  We have to hack the field
-        # to store character data, or we can't read it in.  A warning
-        # will be raised when this happens.
         if (not config.get('pedantic') and name == 'cprojection' and
             ID == 'cprojection' and ucd == 'VOX:WCS_CoordProjection' and
             datatype == 'double'):
             datatype = 'char'
             arraysize = '3'
             vo_warn(W40, (), config, pos)
-        # ----------------------------------------
 
         self.description = None
         self._votable = votable
@@ -1203,7 +911,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
             'int64': 'long',
             'float32': 'float',
             'float64': 'double',
-            # The following appear in some Vizier tables
             'unsignedInt': 'long',
             'unsignedShort': 'int'
         }
@@ -1235,10 +942,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @classmethod
     def uniqify_names(cls, fields):
-        """
-        Make sure that all names and titles in a list of fields are
-        unique, by appending numbers if necessary.
-        """
         unique = {}
         for field in fields:
             i = 2
@@ -1277,18 +980,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @property
     def datatype(self):
-        """
-        [*required*] The datatype of the column.  Valid values (as
-        defined by the spec) are:
-
-          'boolean', 'bit', 'unsignedByte', 'short', 'int', 'long',
-          'char', 'unicodeChar', 'float', 'double', 'floatComplex', or
-          'doubleComplex'
-
-        Many VOTABLE files in the wild use 'string' instead of 'char',
-        so that is also a valid option, though 'string' will always be
-        converted to 'char' when writing the file back out.
-        """
         return self._datatype
 
     @datatype.setter
@@ -1304,14 +995,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @property
     def precision(self):
-        """
-        Along with :attr:`width`, defines the `numerical accuracy`_
-        associated with the data.  These values are used to limit the
-        precision when writing floating point values back to the XML
-        file.  Otherwise, it is purely informational -- the Numpy
-        recarray containing the data itself does not use this
-        information.
-        """
         return self._precision
 
     @precision.setter
@@ -1326,14 +1009,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @property
     def width(self):
-        """
-        Along with :attr:`precision`, defines the `numerical
-        accuracy`_ associated with the data.  These values are used to
-        limit the precision when writing floating point values back to
-        the XML file.  Otherwise, it is purely informational -- the
-        Numpy recarray containing the data itself does not use this
-        information.
-        """
         return self._width
 
     @width.setter
@@ -1348,15 +1023,8 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
     def width(self):
         self._width = None
 
-    # ref on FIELD and PARAM behave differently than elsewhere -- here
-    # they're just informational, such as to refer to a coordinate
-    # system.
     @property
     def ref(self):
-        """
-        On FIELD_ elements, ref is used only for informational
-        purposes, for example to refer to a COOSYS_ element.
-        """
         return self._ref
 
     @ref.setter
@@ -1370,7 +1038,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @property
     def unit(self):
-        """A string specifying the units_ for the FIELD_."""
         return self._unit
 
     @unit.setter
@@ -1381,8 +1048,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
         from ... import units as u
 
-        # First, parse the unit in the default way, so that we can
-        # still emit a warning if the unit is not to spec.
         default_format = _get_default_unit_format(self._config)
         unit_obj = u.Unit(
             unit, format=default_format, parse_strict='silent')
@@ -1403,12 +1068,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @property
     def arraysize(self):
-        """
-        Specifies the size of the multidimensional array if this
-        FIELD_ contains more than a single value.
-
-        See `multidimensional arrays`_.
-        """
         return self._arraysize
 
     @arraysize.setter
@@ -1424,10 +1083,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @property
     def type(self):
-        """
-        The type attribute on FIELD_ elements is reserved for future
-        extensions.
-        """
         return self._type
 
     @type.setter
@@ -1440,10 +1095,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @property
     def values(self):
-        """
-        A :class:`Values` instance (or `None`) defining the domain
-        of the column.
-        """
         return self._values
 
     @values.setter
@@ -1457,12 +1108,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
 
     @property
     def links(self):
-        """
-        A list of :class:`Link` instances used to reference more
-        details about the meaning of the FIELD_.  This is purely
-        informational and is not used by the `astropy.io.votable`
-        package.
-        """
         return self._links
 
     def parse(self, iterator, config):
@@ -1513,10 +1158,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
                 link.to_xml(w, **kwargs)
 
     def to_table_column(self, column):
-        """
-        Sets the attributes of a given `astropy.table.Column` instance
-        to match the information in this `Field`.
-        """
         for key in ['ucd', 'width', 'precision', 'utype', 'xtype']:
             val = getattr(self, key, None)
             if val is not None:
@@ -1528,17 +1169,12 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
         if self.description is not None:
             column.description = self.description
         if self.unit is not None:
-            # TODO: Use units framework when it's available
             column.unit = self.unit
         if isinstance(self.converter, converters.FloatingPoint):
             column.format = self.converter.output_format
 
     @classmethod
     def from_table_column(cls, votable, column):
-        """
-        Restores a `Field` instance from a given
-        `astropy.table.Column` instance.
-        """
         kwargs = {}
         meta = column.info.meta
         if meta:
@@ -1546,7 +1182,6 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
                 val = meta.get(key, None)
                 if val is not None:
                     kwargs[key] = val
-        # TODO: Use the unit framework when available
         if column.info.unit is not None:
             kwargs['unit'] = column.info.unit
         kwargs['name'] = column.info.name
@@ -1562,17 +1197,10 @@ class Field(SimpleElement, _IDProperty, _NameProperty, _XtypeProperty,
             for link in meta['links']:
                 field.links.append(Link.from_table_column(link))
 
-        # TODO: Parse format into precision and width
         return field
 
 
 class Param(Field):
-    """
-    PARAM_ element: constant-valued columns in the data.
-
-    :class:`Param` objects are a subclass of :class:`Field`, and have
-    all of its methods and members.  Additionally, it defines :attr:`value`.
-    """
     _attr_list_11 = Field._attr_list_11 + ['value']
     _attr_list_12 = Field._attr_list_12 + ['value']
     _element_name = 'PARAM'
@@ -1589,10 +1217,6 @@ class Param(Field):
 
     @property
     def value(self):
-        """
-        [*required*] The constant value of the parameter.  Its type is
-        determined by the :attr:`~Field.datatype` member.
-        """
         return self._value
 
     @value.setter
@@ -1612,7 +1236,6 @@ class Param(Field):
     def to_xml(self, w, **kwargs):
         tmp_value = self._value
         self._value = self.converter.output(tmp_value, False)
-        # We must always have a value
         if self._value is None:
             self._value = ""
         Field.to_xml(self, w, **kwargs)
@@ -1620,12 +1243,6 @@ class Param(Field):
 
 
 class CooSys(SimpleElement):
-    """
-    COOSYS_ element: defines a coordinate system.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-    """
     _attr_list = ['ID', 'equinox', 'epoch', 'system']
     _element_name = 'COOSYS'
 
@@ -1650,11 +1267,6 @@ class CooSys(SimpleElement):
 
     @property
     def ID(self):
-        """
-        [*required*] The XML ID of the COOSYS_ element, used for
-        cross-referencing.  May be `None` or a string conforming to
-        XML ID_ syntax.
-        """
         return self._ID
 
     @ID.setter
@@ -1667,12 +1279,6 @@ class CooSys(SimpleElement):
 
     @property
     def system(self):
-        """
-        Specifies the type of coordinate system.  Valid choices are:
-
-          'eq_FK4', 'eq_FK5', 'ICRS', 'ecl_FK4', 'ecl_FK5', 'galactic',
-          'supergalactic', 'xy', 'barycentric', or 'geo_app'
-        """
         return self._system
 
     @system.setter
@@ -1689,11 +1295,6 @@ class CooSys(SimpleElement):
 
     @property
     def equinox(self):
-        """
-        A parameter required to fix the equatorial or ecliptic systems
-        (as e.g. "J2000" as the default "eq_FK5" or "B1950" as the
-        default "eq_FK4").
-        """
         return self._equinox
 
     @equinox.setter
@@ -1707,10 +1308,6 @@ class CooSys(SimpleElement):
 
     @property
     def epoch(self):
-        """
-        Specifies the epoch of the positions.  It must be a string
-        specifying an astronomical year.
-        """
         return self._epoch
 
     @epoch.setter
@@ -1724,9 +1321,6 @@ class CooSys(SimpleElement):
 
 
 class FieldRef(SimpleElement, _UtypeProperty, _UcdProperty):
-    """
-    FIELDref_ element: used inside of GROUP_ elements to refer to remote FIELD_ elements.
-    """
     _attr_list_11 = ['ref']
     _attr_list_12 = _attr_list_11 + ['ucd', 'utype']
     _element_name = "FIELDref"
@@ -1735,13 +1329,6 @@ class FieldRef(SimpleElement, _UtypeProperty, _UcdProperty):
 
     def __init__(self, table, ref, ucd=None, utype=None, config=None, pos=None,
                  **extra):
-        """
-        *table* is the :class:`Table` object that this :class:`FieldRef`
-        is a member of.
-
-        *ref* is the ID to reference a :class:`Field` object defined
-        elsewhere.
-        """
         if config is None:
             config = {}
         self._config = config
@@ -1764,7 +1351,6 @@ class FieldRef(SimpleElement, _UtypeProperty, _UcdProperty):
 
     @property
     def ref(self):
-        """The ID_ of the FIELD_ that this FIELDref_ references."""
         return self._ref
 
     @ref.setter
@@ -1777,10 +1363,6 @@ class FieldRef(SimpleElement, _UtypeProperty, _UcdProperty):
         self._ref = None
 
     def get_ref(self):
-        """
-        Lookup the :class:`Field` instance that this :class:`FieldRef`
-        references.
-        """
         for field in self._table._votable.iter_fields_and_params():
             if isinstance(field, Field) and field.ID == self.ref:
                 return field
@@ -1790,16 +1372,6 @@ class FieldRef(SimpleElement, _UtypeProperty, _UcdProperty):
 
 
 class ParamRef(SimpleElement, _UtypeProperty, _UcdProperty):
-    """
-    PARAMref_ element: used inside of GROUP_ elements to refer to remote PARAM_ elements.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-
-    It contains the following publicly-accessible members:
-
-      *ref*: An XML ID referring to a <PARAM> element.
-    """
     _attr_list_11 = ['ref']
     _attr_list_12 = _attr_list_11 + ['ucd', 'utype']
     _element_name = "PARAMref"
@@ -1830,7 +1402,6 @@ class ParamRef(SimpleElement, _UtypeProperty, _UcdProperty):
 
     @property
     def ref(self):
-        """The ID_ of the PARAM_ that this PARAMref_ references."""
         return self._ref
 
     @ref.setter
@@ -1843,10 +1414,6 @@ class ParamRef(SimpleElement, _UtypeProperty, _UcdProperty):
         self._ref = None
 
     def get_ref(self):
-        """
-        Lookup the :class:`Param` instance that this :class:``PARAMref``
-        references.
-        """
         for param in self._table._votable.iter_fields_and_params():
             if isinstance(param, Param) and param.ID == self.ref:
                 return param
@@ -1857,17 +1424,6 @@ class ParamRef(SimpleElement, _UtypeProperty, _UcdProperty):
 
 class Group(Element, _IDProperty, _NameProperty, _UtypeProperty,
             _UcdProperty, _DescriptionProperty):
-    """
-    GROUP_ element: groups FIELD_ and PARAM_ elements.
-
-    This information is currently ignored by the vo package---that is
-    the columns in the recarray are always flat---but the grouping
-    information is stored so that it can be written out again to the
-    XML file.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-    """
 
     def __init__(self, table, ID=None, name=None, ref=None, ucd=None,
                  utype=None, id=None, config=None, pos=None, **extra):
@@ -1897,10 +1453,6 @@ class Group(Element, _IDProperty, _NameProperty, _UtypeProperty,
 
     @property
     def ref(self):
-        """
-        Currently ignored, as it's not clear from the spec how this is
-        meant to work.
-        """
         return self._ref
 
     @ref.setter
@@ -1914,11 +1466,6 @@ class Group(Element, _IDProperty, _NameProperty, _UtypeProperty,
 
     @property
     def entries(self):
-        """
-        [read-only] A list of members of the GROUP_.  This list may
-        only contain objects of type :class:`Param`, :class:`Group`,
-        :class:`ParamRef` and :class:`FieldRef`.
-        """
         return self._entries
 
     def _add_fieldref(self, iterator, tag, data, config, pos):
@@ -1975,10 +1522,6 @@ class Group(Element, _IDProperty, _NameProperty, _UtypeProperty,
                 entry.to_xml(w, **kwargs)
 
     def iter_fields_and_params(self):
-        """
-        Recursively iterate over all :class:`Param` elements in this
-        :class:`Group`.
-        """
         for entry in self.entries:
             if isinstance(entry, Param):
                 yield entry
@@ -1987,10 +1530,6 @@ class Group(Element, _IDProperty, _NameProperty, _UtypeProperty,
                     yield field
 
     def iter_groups(self):
-        """
-        Recursively iterate over all sub-:class:`Group` instances in
-        this :class:`Group`.
-        """
         for entry in self.entries:
             if isinstance(entry, Group):
                 yield entry
@@ -2000,26 +1539,6 @@ class Group(Element, _IDProperty, _NameProperty, _UtypeProperty,
 
 class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
             _DescriptionProperty):
-    """
-    TABLE_ element: optionally contains data.
-
-    It contains the following publicly-accessible and mutable
-    attribute:
-
-        *array*: A Numpy masked array of the data itself, where each
-        row is a row of votable data, and columns are named and typed
-        based on the <FIELD> elements of the table.  The mask is
-        parallel to the data array, except for variable-length fields.
-        For those fields, the numpy array's column type is "object"
-        (``"O"``), and another masked array is stored there.
-
-    If the Table contains no data, (for example, its enclosing
-    :class:`Resource` has :attr:`~Resource.type` == 'meta') *array*
-    will have zero-length.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-    """
 
     def __init__(self, votable, ID=None, name=None, ref=None, ucd=None,
                  utype=None, nrows=None, id=None, config=None, pos=None,
@@ -2073,14 +1592,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
 
     @ref.setter
     def ref(self, ref):
-        """
-        Refer to another TABLE, previously defined, by the *ref* ID_
-        for all metadata (FIELD_, PARAM_ etc.) information.
-        """
-        # When the ref changes, we want to verify that it will work
-        # by actually going and looking for the referenced table.
-        # If found, set a bunch of properties in this table based
-        # on the other one.
         xmlutil.check_id(ref, 'ref', self._config, self._pos)
         if ref is not None:
             try:
@@ -2107,19 +1618,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
 
     @property
     def format(self):
-        """
-        [*required*] The serialization format of the table.  Must be
-        one of:
-
-          'tabledata' (TABLEDATA_), 'binary' (BINARY_), 'binary2' (BINARY2_)
-          'fits' (FITS_).
-
-        Note that the 'fits' format, since it requires an external
-        file, can not be written out.  Any file read in with 'fits'
-        format will be read out, by default, in 'tabledata' format.
-
-        See :ref:`votable-serialization`.
-        """
         return self._format
 
     @format.setter
@@ -2140,70 +1638,32 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
 
     @property
     def nrows(self):
-        """
-        [*immutable*] The number of rows in the table, as specified in
-        the XML file.
-        """
         return self._nrows
 
     @property
     def fields(self):
-        """
-        A list of :class:`Field` objects describing the types of each
-        of the data columns.
-        """
         return self._fields
 
     @property
     def params(self):
-        """
-        A list of parameters (constant-valued columns) for the
-        table.  Must contain only :class:`Param` objects.
-        """
         return self._params
 
     @property
     def groups(self):
-        """
-        A list of :class:`Group` objects describing how the columns
-        and parameters are grouped.  Currently this information is
-        only kept around for round-tripping and informational
-        purposes.
-        """
         return self._groups
 
     @property
     def links(self):
-        """
-        A list of :class:`Link` objects (pointers to other documents
-        or servers through a URI) for the table.
-        """
         return self._links
 
     @property
     def infos(self):
-        """
-        A list of :class:`Info` objects for the table.  Allows for
-        post-operational diagnostics.
-        """
         return self._infos
 
     def is_empty(self):
-        """
-        Returns True if this table doesn't contain any real data
-        because it was skipped over by the parser (through use of the
-        ``table_number`` kwarg).
-        """
         return self._empty
 
     def create_arrays(self, nrows=0, config=None):
-        """
-        Create a new array to hold the data based on the current set
-        of fields, and store them in the *array* and member variable.
-        Any data in the existing array will be lost.
-
-        *nrows*, if provided, is the number of rows to allocate.
-        """
         if nrows is None:
             nrows = 0
 
@@ -2213,7 +1673,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
             array = np.recarray((nrows,), dtype='O')
             mask = np.zeros((nrows,), dtype='b')
         else:
-            # for field in fields: field._setup(config)
             Field.uniqify_names(fields)
 
             dtype = []
@@ -2237,13 +1696,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
         self.array = ma.array(array, mask=mask)
 
     def _resize_strategy(self, size):
-        """
-        Return a new (larger) size based on size, used for
-        reallocating an array when it fills up.  This is in its own
-        function so the resizing strategy can be easily replaced.
-        """
-        # Once we go beyond 0, make a big step -- after that use a
-        # factor of 1.5 to help keep memory usage compact
         if size == 0:
             return 512
         return int(np.ceil(size * RESIZE_AMOUNT))
@@ -2278,8 +1730,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
     def parse(self, iterator, config):
         columns = config.get('columns')
 
-        # If we've requested to read in only a specific table, skip
-        # all others
         table_number = config.get('table_number')
         current_table_number = config.get('_current_table_number')
         skip_table = False
@@ -2297,11 +1747,7 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
                 self._empty = True
 
         if self.ref is not None:
-            # This table doesn't have its own datatype descriptors, it
-            # just references those from another table.
 
-            # This is to call the property setter to go and get the
-            # referenced information
             self.ref = self.ref
 
             for start, tag, data, pos in iterator:
@@ -2341,17 +1787,13 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
                             warn_or_raise(W17, W17, 'RESOURCE', config, pos)
                         self.description = data or None
                     elif tag == 'TABLE':
-                        # For error checking purposes
                         Field.uniqify_names(self.fields)
-                        # We still need to create arrays, even if the file
-                        # contains no DATA section
                         self.create_arrays(nrows=0, config=config)
                         return self
 
         self.create_arrays(nrows=self._nrows, config=config)
         fields = self.fields
         names = [x.ID for x in fields]
-        # Deal with a subset of the columns, if requested.
         if not columns:
             colnumbers = list(range(len(fields)))
         else:
@@ -2428,14 +1870,8 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
         return self
 
     def _parse_tabledata(self, iterator, colnumbers, fields, config):
-        # Since we don't know the number of rows up front, we'll
-        # reallocate the record array to make room as we go.  This
-        # prevents the need to scan through the XML twice.  The
-        # allocation is by factors of 1.5.
         invalid = config.get('invalid', 'exception')
 
-        # Need to have only one reference so that we can resize the
-        # array
         array = self.array
         del self.array
 
@@ -2452,7 +1888,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
         chunk_size = config.get('chunk_size', DEFAULT_CHUNK_SIZE)
         for start, tag, data, pos in iterator:
             if tag == 'TR':
-                # Now parse one row
                 row = row_default[:]
                 row_mask = mask_default[:]
                 i = 0
@@ -2525,8 +1960,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
             elif not start and tag == 'TABLEDATA':
                 break
 
-        # Now, resize the array to the exact number of rows we need and
-        # put the last chunk values in there.
         alloc_rows = numrows + len(array_chunk)
 
         array = _resize(array, alloc_rows)
@@ -2602,8 +2035,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
 
         careful_read = self._get_binary_data_stream(iterator, config)
 
-        # Need to have only one reference so that we can resize the
-        # array
         array = self.array
         del self.array
 
@@ -2612,7 +2043,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
         numrows = 0
         alloc_rows = len(array)
         while True:
-            # Resize result arrays if necessary
             if numrows >= alloc_rows:
                 alloc_rows = self._resize_strategy(alloc_rows)
                 array = _resize(array, alloc_rows)
@@ -2824,24 +2254,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
                 w.write(base64.b64encode(data.getvalue()).decode('ascii'))
 
     def to_table(self, use_names_over_ids=False):
-        """
-        Convert this VO Table to an `astropy.table.Table` instance.
-
-        Parameters
-        ----------
-        use_names_over_ids : bool, optional
-           When `True` use the ``name`` attributes of columns as the
-           names of columns in the `astropy.table.Table` instance.
-           Since names are not guaranteed to be unique, this may cause
-           some columns to be renamed by appending numbers to the end.
-           Otherwise (default), use the ID attributes as the column
-           names.
-
-        .. warning::
-           Variable-length array fields may not be restored
-           identically when round-tripping through the
-           `astropy.table.Table` instance.
-        """
         from ...table import Table
 
         meta = {}
@@ -2874,10 +2286,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
 
     @classmethod
     def from_table(cls, votable, table):
-        """
-        Create a `Table` instance from a given `astropy.table.Table`
-        instance.
-        """
         kwargs = {}
         for key in ['ID', 'name', 'ref', 'ucd', 'utype']:
             val = table.meta.get(key)
@@ -2900,10 +2308,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
         return new_table
 
     def iter_fields_and_params(self):
-        """
-        Recursively iterate over all FIELD and PARAM elements in the
-        TABLE.
-        """
         for param in self.params:
             yield param
         for field in self.fields:
@@ -2932,9 +2336,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
         """)
 
     def iter_groups(self):
-        """
-        Recursively iterate over all GROUP elements in the TABLE.
-        """
         for group in self.groups:
             yield group
             for g in group.iter_groups():
@@ -2961,12 +2362,6 @@ class Table(Element, _IDProperty, _NameProperty, _UcdProperty,
 
 class Resource(Element, _IDProperty, _NameProperty, _UtypeProperty,
                _DescriptionProperty):
-    """
-    RESOURCE_ element: Groups TABLE_ and RESOURCE_ elements.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-    """
 
     def __init__(self, name=None, ID=None, utype=None, type='results',
                  id=None, config=None, pos=None, **kwargs):
@@ -3003,15 +2398,6 @@ class Resource(Element, _IDProperty, _NameProperty, _UtypeProperty,
 
     @property
     def type(self):
-        """
-        [*required*] The type of the resource.  Must be either:
-
-          - 'results': This resource contains actual result values
-            (default)
-
-          - 'meta': This resource contains only datatype descriptions
-            (FIELD_ elements), but no actual data.
-        """
         return self._type
 
     @type.setter
@@ -3022,68 +2408,34 @@ class Resource(Element, _IDProperty, _NameProperty, _UtypeProperty,
 
     @property
     def extra_attributes(self):
-        """
-        A dictionary of string keys to string values containing any
-        extra attributes of the RESOURCE_ element that are not defined
-        in the specification.  (The specification explicitly allows
-        for extra attributes here, but nowhere else.)
-        """
         return self._extra_attributes
 
     @property
     def coordinate_systems(self):
-        """
-        A list of coordinate system definitions (COOSYS_ elements) for
-        the RESOURCE_.  Must contain only `CooSys` objects.
-        """
         return self._coordinate_systems
 
     @property
     def infos(self):
-        """
-        A list of informational parameters (key-value pairs) for the
-        resource.  Must only contain `Info` objects.
-        """
         return self._infos
 
     @property
     def groups(self):
-        """
-        A list of groups
-        """
         return self._groups
 
     @property
     def params(self):
-        """
-        A list of parameters (constant-valued columns) for the
-        resource.  Must contain only `Param` objects.
-        """
         return self._params
 
     @property
     def links(self):
-        """
-        A list of links (pointers to other documents or servers
-        through a URI) for the resource.  Must contain only `Link`
-        objects.
-        """
         return self._links
 
     @property
     def tables(self):
-        """
-        A list of tables in the resource.  Must contain only
-        `Table` objects.
-        """
         return self._tables
 
     @property
     def resources(self):
-        """
-        A list of nested resources inside this resource.  Must contain
-        only `Resource` objects.
-        """
         return self._resources
 
     def _add_table(self, iterator, tag, data, config, pos):
@@ -3163,10 +2515,6 @@ class Resource(Element, _IDProperty, _NameProperty, _UtypeProperty,
                     element.to_xml(w, **kwargs)
 
     def iter_tables(self):
-        """
-        Recursively iterates over all tables in the resource and
-        nested resources.
-        """
         for table in self.tables:
             yield table
         for resource in self.resources:
@@ -3174,10 +2522,6 @@ class Resource(Element, _IDProperty, _NameProperty, _UtypeProperty,
                 yield table
 
     def iter_fields_and_params(self):
-        """
-        Recursively iterates over all FIELD_ and PARAM_ elements in
-        the resource, its tables and nested resources.
-        """
         for param in self.params:
             yield param
         for table in self.tables:
@@ -3188,10 +2532,6 @@ class Resource(Element, _IDProperty, _NameProperty, _UtypeProperty,
                 yield param
 
     def iter_coosys(self):
-        """
-        Recursively iterates over all the COOSYS_ elements in the
-        resource and nested resources.
-        """
         for coosys in self.coordinate_systems:
             yield coosys
         for resource in self.resources:
@@ -3199,10 +2539,6 @@ class Resource(Element, _IDProperty, _NameProperty, _UtypeProperty,
                 yield coosys
 
     def iter_info(self):
-        """
-        Recursively iterates over all the INFO_ elements in the
-        resource and nested resources.
-        """
         for info in self.infos:
             yield info
         for table in self.tables:
@@ -3214,15 +2550,6 @@ class Resource(Element, _IDProperty, _NameProperty, _UtypeProperty,
 
 
 class VOTableFile(Element, _IDProperty, _DescriptionProperty):
-    """
-    VOTABLE_ element: represents an entire file.
-
-    The keyword arguments correspond to setting members of the same
-    name, documented below.
-
-    *version* is settable at construction time only, since conformance
-    tests for building the rest of the structure depend on it.
-    """
 
     def __init__(self, ID=None, id=None, config=None, pos=None, version="1.3"):
         if config is None:
@@ -3253,9 +2580,6 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
 
     @property
     def version(self):
-        """
-        The version of the VOTable specification that the file uses.
-        """
         return self._version
 
     @version.setter
@@ -3269,43 +2593,22 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
 
     @property
     def coordinate_systems(self):
-        """
-        A list of coordinate system descriptions for the file.  Must
-        contain only `CooSys` objects.
-        """
         return self._coordinate_systems
 
     @property
     def params(self):
-        """
-        A list of parameters (constant-valued columns) that apply to
-        the entire file.  Must contain only `Param` objects.
-        """
         return self._params
 
     @property
     def infos(self):
-        """
-        A list of informational parameters (key-value pairs) for the
-        entire file.  Must only contain `Info` objects.
-        """
         return self._infos
 
     @property
     def resources(self):
-        """
-        A list of resources, in the order they appear in the file.
-        Must only contain `Resource` objects.
-        """
         return self._resources
 
     @property
     def groups(self):
-        """
-        A list of groups, in the order they appear in the file.  Only
-        supported as a child of the VOTABLE element in VOTable 1.2 or
-        later.
-        """
         return self._groups
 
     def _add_param(self, iterator, tag, data, config, pos):
@@ -3400,25 +2703,6 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
 
     def to_xml(self, fd, compressed=False, tabledata_format=None,
                _debug_python_based_parser=False, _astropy_version=None):
-        """
-        Write to an XML file.
-
-        Parameters
-        ----------
-        fd : str path or writable file-like object
-            Where to write the file.
-
-        compressed : bool, optional
-            When `True`, write to a gzip-compressed file.  (Default:
-            `False`)
-
-        tabledata_format : str, optional
-            Override the format of the table(s) data to write.  Must
-            be one of ``tabledata`` (text representation), ``binary`` or
-            ``binary2``.  By default, use the format that was specified
-            in each `Table` object as it was created or read in.  See
-            :ref:`votable-serialization`.
-        """
         if tabledata_format is not None:
             if tabledata_format.lower() not in (
                     'tabledata', 'binary', 'binary2'):
@@ -3471,19 +2755,11 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
                         element.to_xml(w, **kwargs)
 
     def iter_tables(self):
-        """
-        Iterates over all tables in the VOTable file in a "flat" way,
-        ignoring the nesting of resources etc.
-        """
         for resource in self.resources:
             for table in resource.iter_tables():
                 yield table
 
     def get_first_table(self):
-        """
-        Often, you know there is only one table in the file, and
-        that's all you need.  This method returns that first table.
-        """
         for table in self.iter_tables():
             if not table.is_empty():
                 return table
@@ -3504,9 +2780,6 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
         """)
 
     def get_table_by_index(self, idx):
-        """
-        Get a table by its ordinal position in the file.
-        """
         for i, table in enumerate(self.iter_tables()):
             if i == idx:
                 return table
@@ -3514,10 +2787,6 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
             "No table at index {:d} found in VOTABLE file.".format(idx))
 
     def iter_fields_and_params(self):
-        """
-        Recursively iterate over all FIELD_ and PARAM_ elements in the
-        VOTABLE_ file.
-        """
         for resource in self.resources:
             for field in resource.iter_fields_and_params():
                 yield field
@@ -3543,10 +2812,6 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
         """)
 
     def iter_values(self):
-        """
-        Recursively iterate over all VALUES_ elements in the VOTABLE_
-        file.
-        """
         for field in self.iter_fields_and_params():
             yield field.values
 
@@ -3558,10 +2823,6 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
         """)
 
     def iter_groups(self):
-        """
-        Recursively iterate over all GROUP_ elements in the VOTABLE_
-        file.
-        """
         for table in self.iter_tables():
             for group in table.iter_groups():
                 yield group
@@ -3581,10 +2842,6 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
         """)
 
     def iter_coosys(self):
-        """
-        Recursively iterate over all COOSYS_ elements in the VOTABLE_
-        file.
-        """
         for coosys in self.coordinate_systems:
             yield coosys
         for resource in self.resources:
@@ -3596,10 +2853,6 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
         """Looks up a COOSYS_ element by the given ID.""")
 
     def iter_info(self):
-        """
-        Recursively iterate over all INFO_ elements in the VOTABLE_
-        file.
-        """
         for info in self.infos:
             yield info
         for resource in self.resources:
@@ -3611,23 +2864,11 @@ class VOTableFile(Element, _IDProperty, _DescriptionProperty):
         """Looks up a INFO element by the given ID.""")
 
     def set_all_tables_format(self, format):
-        """
-        Set the output storage format of all tables in the file.
-        """
         for table in self.iter_tables():
             table.format = format
 
     @classmethod
     def from_table(cls, table, table_id=None):
-        """
-        Create a `VOTableFile` instance from a given
-        `astropy.table.Table` instance.
-
-        Parameters
-        ----------
-        table_id : str, optional
-            Set the given ID attribute on the returned Table instance.
-        """
         votable_file = cls()
         resource = Resource()
         votable = Table.from_table(votable_file, table)

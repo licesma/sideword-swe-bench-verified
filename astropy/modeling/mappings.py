@@ -1,7 +1,3 @@
-"""
-Special models useful for complex compound models where control is needed over
-which outputs from a source model are mapped to which inputs of a target model.
-"""
 
 from .core import FittableModel
 
@@ -44,7 +40,7 @@ class Mapping(FittableModel):
     >>> model(1, 2)  # doctest: +FLOAT_CMP
     (17.0, 14.2)
     """
-    linear = True  # FittableModel is non-linear by default
+    linear = True
 
     def __init__(self, mapping, n_inputs=None, name=None, meta=None):
         if n_inputs is None:
@@ -62,21 +58,16 @@ class Mapping(FittableModel):
 
     @property
     def inputs(self):
-        """
-        The name(s) of the input variable(s) on which a model is evaluated.
-        """
 
         return self._inputs
 
     @property
     def outputs(self):
-        """The name(s) of the output(s) of the model."""
 
         return self._outputs
 
     @property
     def mapping(self):
-        """Integers representing indices of the inputs."""
 
         return self._mapping
 
@@ -102,15 +93,6 @@ class Mapping(FittableModel):
 
     @property
     def inverse(self):
-        """
-        A `Mapping` representing the inverse of the current mapping.
-
-        Raises
-        ------
-        `NotImplementedError`
-            An inverse does no exist on mappings that drop some of its inputs
-            (there is then no way to reconstruct the inputs that were dropped).
-        """
 
         try:
             mapping = tuple(self.mapping.index(idx)
@@ -157,7 +139,7 @@ class Identity(Mapping):
         >>> model.inverse(2.4, 2) # doctest: +FLOAT_CMP
         (1.0, 1.0)
     """
-    linear = True  # FittableModel is non-linear by default
+    linear = True
 
     def __init__(self, n_inputs, name=None, meta=None):
         mapping = tuple(range(n_inputs))
@@ -171,10 +153,5 @@ class Identity(Mapping):
 
     @property
     def inverse(self):
-        """
-        The inverse transformation.
-
-        In this case of `Identity`, ``self.inverse is self``.
-        """
 
         return self

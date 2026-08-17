@@ -1,7 +1,3 @@
-"""
-Table property for providing information about table.
-"""
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import sys
 import os
 
@@ -86,11 +82,7 @@ def table_info(tbl, option='attributes', out=''):
     if out is None:
         return info
 
-    # Since info is going to a filehandle for viewing then remove uninteresting
-    # columns.
     if 'class' in info.colnames:
-        # Remove 'class' info column if all table columns are the same class
-        # and they are the default column class for that table.
         uniq_types = set(type(col) for col in cols)
         if len(uniq_types) == 1 and isinstance(cols[0], tbl.ColumnClass):
             del info['class']
@@ -98,7 +90,6 @@ def table_info(tbl, option='attributes', out=''):
     if 'n_bad' in info.colnames and np.all(info['n_bad'] == 0):
         del info['n_bad']
 
-    # Standard attributes has 'length' but this is typically redundant
     if 'length' in info.colnames and np.all(info['length'] == len(tbl)):
         del info['length']
 

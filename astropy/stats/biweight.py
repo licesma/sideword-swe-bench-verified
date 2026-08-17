@@ -1,8 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module contains functions for computing robust statistics using
-Tukey's biweight function.
-"""
 
 
 import numpy as np
@@ -97,16 +92,13 @@ def biweight_location(data, c=6.0, M=None, axis=None):
     if axis is not None:
         M = np.expand_dims(M, axis=axis)
 
-    # set up the differences
     d = data - M
 
-    # set up the weighting
     mad = median_absolute_deviation(data, axis=axis)
     if axis is not None:
         mad = np.expand_dims(mad, axis=axis)
     u = d / (c * mad)
 
-    # now remove the outlier points
     mask = (np.abs(u) >= 1)
     u = (1 - u ** 2) ** 2
     u[mask] = 0
@@ -331,16 +323,13 @@ def biweight_midvariance(data, c=9.0, M=None, axis=None,
     if axis is not None:
         M = np.expand_dims(M, axis=axis)
 
-    # set up the differences
     d = data - M
 
-    # set up the weighting
     mad = median_absolute_deviation(data, axis=axis)
     if axis is not None:
         mad = np.expand_dims(mad, axis=axis)
     u = d / (c * mad)
 
-    # now remove the outlier points
     mask = np.abs(u) < 1
     u = u ** 2
 
@@ -512,27 +501,22 @@ def biweight_midcovariance(data, c=9.0, M=None, modify_sample_size=False):
 
     data = np.asanyarray(data).astype(np.float64)
 
-    # ensure data is 2D
     if data.ndim == 1:
         data = data[np.newaxis, :]
     if data.ndim != 2:
         raise ValueError('The input array must be 2D or 1D.')
 
-    # estimate location if not given
     if M is None:
         M = np.median(data, axis=1)
     M = np.asanyarray(M)
     if M.ndim > 1:
         raise ValueError('M must be a scalar or 1D array.')
 
-    # set up the differences
     d = (data.T - M).T
 
-    # set up the weighting
     mad = median_absolute_deviation(data, axis=1)
     u = (d.T / (c * mad)).T
 
-    # now remove the outlier points
     mask = np.abs(u) < 1
     u = u ** 2
 

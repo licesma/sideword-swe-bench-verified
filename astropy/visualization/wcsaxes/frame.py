@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import abc
@@ -14,12 +13,6 @@ __all__ = ['Spine', 'BaseFrame', 'RectangularFrame', 'EllipticalFrame']
 
 
 class Spine:
-    """
-    A single side of an axes.
-
-    This does not need to be a straight line, but represents a 'side' when
-    determining which part of the frame to put labels and ticks on.
-    """
 
     def __init__(self, parent_axes, transform):
 
@@ -79,17 +72,12 @@ class Spine:
             self._update_normal()
 
     def _update_normal(self):
-        # Find angle normal to border and inwards, in display coordinate
         dx = self.pixel[1:, 0] - self.pixel[:-1, 0]
         dy = self.pixel[1:, 1] - self.pixel[:-1, 1]
         self.normal_angle = np.degrees(np.arctan2(dx, -dy))
 
 
 class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
-    """
-    Base class for frames, which are collections of
-    :class:`~astropy.visualization.wcsaxes.frame.Spine` instances.
-    """
 
     def __init__(self, parent_axes, transform, path=None):
 
@@ -163,28 +151,12 @@ class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
         return spines
 
     def set_color(self, color):
-        """
-        Sets the color of the frame.
-
-        Parameters
-        ----------
-        color : string
-            The color of the frame.
-        """
         self._color = color
 
     def get_color(self):
         return self._color
 
     def set_linewidth(self, linewidth):
-        """
-        Sets the linewidth of the frame.
-
-        Parameters
-        ----------
-        linewidth : float
-            The linewidth of the frame in points.
-        """
         self._linewidth = linewidth
 
     def get_linewidth(self):
@@ -196,9 +168,6 @@ class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
 
 
 class RectangularFrame(BaseFrame):
-    """
-    A classic rectangular frame.
-    """
 
     spine_names = 'brtl'
 
@@ -214,9 +183,6 @@ class RectangularFrame(BaseFrame):
 
 
 class EllipticalFrame(BaseFrame):
-    """
-    An elliptical frame.
-    """
 
     spine_names = 'chv'
 
@@ -240,8 +206,6 @@ class EllipticalFrame(BaseFrame):
                                    np.linspace(ymin, ymax, 1000)]).transpose()
 
     def _update_patch_path(self):
-        """Override path patch to include only the outer ellipse,
-        not the major and minor axes in the middle."""
 
         self.update_spines()
         vertices = self['c'].data
@@ -252,11 +216,6 @@ class EllipticalFrame(BaseFrame):
             self._path.vertices = vertices
 
     def draw(self, renderer):
-        """Override to draw only the outer ellipse,
-        not the major and minor axes in the middle.
-
-        FIXME: we may want to add a general method to give the user control
-        over which spines are drawn."""
         axis = 'c'
         x, y = self[axis].pixel[:, 0], self[axis].pixel[:, 1]
         line = Line2D(x, y, linewidth=self._linewidth, color=self._color, zorder=1000)

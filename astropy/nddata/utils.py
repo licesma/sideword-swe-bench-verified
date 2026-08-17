@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module includes helper functions for array operations.
-"""
 from copy import deepcopy
 
 import numpy as np
@@ -19,32 +15,18 @@ __all__ = ['extract_array', 'add_array', 'subpixel_indices',
 
 
 class NoOverlapError(ValueError):
-    '''Raised when determining the overlap of non-overlapping arrays.'''
     pass
 
 
 class PartialOverlapError(ValueError):
-    '''Raised when arrays only partially overlap.'''
     pass
 
 
 def _round(a):
-    '''Always round up.
-
-    ``np.round`` cannot be used here, because it rounds .5 to the nearest
-    even number.
-    '''
     return int(np.floor(a + 0.5))
 
 
 def _offset(a):
-    '''Offset by 0.5 for an even array.
-
-    For an array with an odd number of elements, the center is
-    symmetric, e.g. for 3 elements, it's center +/-1 elements, but for
-    four elements it's center -2 / +1
-    This function introduces that offset.
-    '''
     if np.mod(a, 2) == 0:
         return -0.5
     else:
@@ -53,52 +35,6 @@ def _offset(a):
 
 def overlap_slices(large_array_shape, small_array_shape, position,
                    mode='partial'):
-    """
-    Get slices for the overlapping part of a small and a large array.
-
-    Given a certain position of the center of the small array, with
-    respect to the large array, tuples of slices are returned which can be
-    used to extract, add or subtract the small array at the given
-    position. This function takes care of the correct behavior at the
-    boundaries, where the small array is cut of appropriately.
-    Integer positions are at the pixel centers.
-
-    Parameters
-    ----------
-    large_array_shape : tuple or int
-        The shape of the large array (for 1D arrays, this can be an
-        `int`).
-    small_array_shape : tuple or int
-        The shape of the small array (for 1D arrays, this can be an
-        `int`).  See the ``mode`` keyword for additional details.
-    position : tuple of numbers or number
-        The position of the small array's center with respect to the
-        large array.  The pixel coordinates should be in the same order
-        as the array shape.  Integer positions are at the pixel centers.
-        For any axis where ``small_array_shape`` is even, the position
-        is rounded up, e.g. extracting two elements with a center of
-        ``1`` will define the extracted region as ``[0, 1]``.
-    mode : {'partial', 'trim', 'strict'}, optional
-        In ``'partial'`` mode, a partial overlap of the small and the
-        large array is sufficient.  The ``'trim'`` mode is similar to
-        the ``'partial'`` mode, but ``slices_small`` will be adjusted to
-        return only the overlapping elements.  In the ``'strict'`` mode,
-        the small array has to be fully contained in the large array,
-        otherwise an `~astropy.nddata.utils.PartialOverlapError` is
-        raised.  In all modes, non-overlapping arrays will raise a
-        `~astropy.nddata.utils.NoOverlapError`.
-
-    Returns
-    -------
-    slices_large : tuple of slices
-        A tuple of slice objects for each axis of the large array, such
-        that ``large_array[slices_large]`` extracts the region of the
-        large array that overlaps with the small array.
-    slices_small : slice
-        A tuple of slice objects for each axis of the small array, such
-        that ``small_array[slices_small]`` extracts the region that is
-        inside the large array.
-    """
 
     if mode not in ['partial', 'trim', 'strict']:
         raise ValueError('Mode can be only "partial", "trim", or "strict".')
@@ -116,7 +52,6 @@ def overlap_slices(large_array_shape, small_array_shape, position,
     if len(small_array_shape) != len(position):
         raise ValueError('"position" must have the same number of dimensions '
                          'as "small_array_shape".')
-    # Get edge coordinates
     edges_min = [_round(pos + 0.5 - small_shape / 2. + _offset(small_shape))
                  for (pos, small_shape) in zip(position, small_array_shape)]
     edges_max = [_round(pos + 0.5 + small_shape / 2. + _offset(small_shape))
@@ -137,7 +72,6 @@ def overlap_slices(large_array_shape, small_array_shape, position,
             if e_max >= large_shape:
                 raise PartialOverlapError('Arrays overlap only partially.')
 
-    # Set up slices
     slices_large = tuple(slice(max(0, edge_min), min(large_shape, edge_max))
                          for (edge_min, edge_max, large_shape) in
                          zip(edges_min, edges_max, large_array_shape))
@@ -232,7 +166,6 @@ def extract_array(array_large, shape, position, mode='partial',
     extracted_array = array_large[large_slices]
     if return_position:
         new_position = [i - s.start for i, s in zip(position, large_slices)]
-    # Extracting on the edges is presumably a rare case, so treat special here
     if (extracted_array.shape != shape) and (mode == 'partial'):
         extracted_array = np.zeros(shape, dtype=array_large.dtype)
         extracted_array[:] = fill_value
@@ -286,7 +219,6 @@ def add_array(array_large, array_small, position):
            [0., 0., 0., 0., 0.],
            [0., 0., 0., 0., 0.]])
     """
-    # Check if large array is really larger
     if all(large_shape > small_shape for (large_shape, small_shape)
            in zip(array_large.shape, array_small.shape)):
         large_slices, small_slices = overlap_slices(array_large.shape,
@@ -335,7 +267,6 @@ def subpixel_indices(position, subsampling):
     >>> subpixel_indices([1.2, 3.4, 5.5], 2)  # doctest: +FLOAT_CMP
     array([1., 1., 0.])
     """
-    # Get decimal points
     fractions = np.modf(np.asanyarray(position) + 0.5)[0]
     return np.floor(fractions * subsampling)
 
@@ -401,7 +332,6 @@ def block_reduce(data, block_size, func=np.sum):
     size_resampled = np.array(data.shape) // block_size
     size_init = size_resampled * block_size
 
-    # trim data if necessary
     for i in range(data.ndim):
         if data.shape[i] != size_init[i]:
             data = data.swapaxes(0, i)
@@ -657,12 +587,11 @@ class Cutout2D:
             if wcs is None:
                 raise ValueError('wcs must be input if position is a '
                                  'SkyCoord')
-            position = skycoord_to_pixel(position, wcs, mode='all')  # (x, y)
+            position = skycoord_to_pixel(position, wcs, mode='all')
 
         if np.isscalar(size):
             size = np.repeat(size, 2)
 
-        # special handling for a scalar Quantity
         if isinstance(size, u.Quantity):
             size = np.atleast_1d(size)
             if len(size) == 1:
@@ -673,11 +602,9 @@ class Cutout2D:
 
         shape = np.zeros(2).astype(int)
         pixel_scales = None
-        # ``size`` can have a mixture of int and Quantity (and even units),
-        # so evaluate each axis separately
         for axis, side in enumerate(size):
             if not isinstance(side, u.Quantity):
-                shape[axis] = int(np.round(size[axis]))     # pixels
+                shape[axis] = int(np.round(size[axis]))
             else:
                 if side.unit == u.pixel:
                     shape[axis] = int(np.round(side.value))
@@ -695,8 +622,6 @@ class Cutout2D:
                                      'pixel or angular units')
 
         data = np.asanyarray(data)
-        # reverse position because extract_array and overlap_slices
-        # use (y, x), but keep the input position
         pos_yx = position[::-1]
 
         cutout_data, input_position_cutout = extract_array(
@@ -706,7 +631,7 @@ class Cutout2D:
             cutout_data = np.copy(cutout_data)
         self.data = cutout_data
 
-        self.input_position_cutout = input_position_cutout[::-1]    # (x, y)
+        self.input_position_cutout = input_position_cutout[::-1]
         slices_original, slices_cutout = overlap_slices(
             data.shape, shape, pos_yx, mode=mode)
 
@@ -723,8 +648,6 @@ class Cutout2D:
         ((self.ymin_cutout, self.ymax_cutout),
          (self.xmin_cutout, self.xmax_cutout)) = self.bbox_cutout
 
-        # the true origin pixel of the cutout array, including any
-        # filled cutout values
         self._origin_original_true = (
             self.origin_original[0] - self.slices_cutout[1].start,
             self.origin_original[1] - self.slices_cutout[0].start)
@@ -736,67 +659,14 @@ class Cutout2D:
             self.wcs = None
 
     def to_original_position(self, cutout_position):
-        """
-        Convert an ``(x, y)`` position in the cutout array to the original
-        ``(x, y)`` position in the original large array.
-
-        Parameters
-        ----------
-        cutout_position : tuple
-            The ``(x, y)`` pixel position in the cutout array.
-
-        Returns
-        -------
-        original_position : tuple
-            The corresponding ``(x, y)`` pixel position in the original
-            large array.
-        """
         return tuple(cutout_position[i] + self.origin_original[i]
                      for i in [0, 1])
 
     def to_cutout_position(self, original_position):
-        """
-        Convert an ``(x, y)`` position in the original large array to
-        the ``(x, y)`` position in the cutout array.
-
-        Parameters
-        ----------
-        original_position : tuple
-            The ``(x, y)`` pixel position in the original large array.
-
-        Returns
-        -------
-        cutout_position : tuple
-            The corresponding ``(x, y)`` pixel position in the cutout
-            array.
-        """
         return tuple(original_position[i] - self.origin_original[i]
                      for i in [0, 1])
 
     def plot_on_original(self, ax=None, fill=False, **kwargs):
-        """
-        Plot the cutout region on a matplotlib Axes instance.
-
-        Parameters
-        ----------
-        ax : `matplotlib.axes.Axes` instance, optional
-            If `None`, then the current `matplotlib.axes.Axes` instance
-            is used.
-
-        fill : bool, optional
-            Set whether to fill the cutout patch.  The default is
-            `False`.
-
-        kwargs : optional
-            Any keyword arguments accepted by `matplotlib.patches.Patch`.
-
-        Returns
-        -------
-        ax : `matplotlib.axes.Axes` instance
-            The matplotlib Axes instance constructed in the method if
-            ``ax=None``.  Otherwise the output ``ax`` is the same as the
-            input ``ax``.
-        """
 
         import matplotlib.pyplot as plt
         import matplotlib.patches as mpatches
@@ -815,98 +685,44 @@ class Cutout2D:
 
     @staticmethod
     def _calc_center(slices):
-        """
-        Calculate the center position.  The center position will be
-        fractional for even-sized arrays.  For ``mode='partial'``, the
-        central position is calculated for the valid (non-filled) cutout
-        values.
-        """
         return tuple(0.5 * (slices[i].start + slices[i].stop - 1)
                      for i in [1, 0])
 
     @staticmethod
     def _calc_bbox(slices):
-        """
-        Calculate a minimal bounding box in the form ``((ymin, ymax),
-        (xmin, xmax))``.  Note these are pixel locations, not slice
-        indices.  For ``mode='partial'``, the bounding box indices are
-        for the valid (non-filled) cutout values.
-        """
-        # (stop - 1) to return the max pixel location, not the slice index
         return ((slices[0].start, slices[0].stop - 1),
                 (slices[1].start, slices[1].stop - 1))
 
     @lazyproperty
     def origin_original(self):
-        """
-        The ``(x, y)`` index of the origin pixel of the cutout with
-        respect to the original array.  For ``mode='partial'``, the
-        origin pixel is calculated for the valid (non-filled) cutout
-        values.
-        """
         return (self.slices_original[1].start, self.slices_original[0].start)
 
     @lazyproperty
     def origin_cutout(self):
-        """
-        The ``(x, y)`` index of the origin pixel of the cutout with
-        respect to the cutout array.  For ``mode='partial'``, the origin
-        pixel is calculated for the valid (non-filled) cutout values.
-        """
         return (self.slices_cutout[1].start, self.slices_cutout[0].start)
 
     @lazyproperty
     def position_original(self):
-        """
-        The ``(x, y)`` position index (rounded to the nearest pixel) in
-        the original array.
-        """
         return (_round(self.input_position_original[0]),
                 _round(self.input_position_original[1]))
 
     @lazyproperty
     def position_cutout(self):
-        """
-        The ``(x, y)`` position index (rounded to the nearest pixel) in
-        the cutout array.
-        """
         return (_round(self.input_position_cutout[0]),
                 _round(self.input_position_cutout[1]))
 
     @lazyproperty
     def center_original(self):
-        """
-        The central ``(x, y)`` position of the cutout array with respect
-        to the original array.  For ``mode='partial'``, the central
-        position is calculated for the valid (non-filled) cutout values.
-        """
         return self._calc_center(self.slices_original)
 
     @lazyproperty
     def center_cutout(self):
-        """
-        The central ``(x, y)`` position of the cutout array with respect
-        to the cutout array.  For ``mode='partial'``, the central
-        position is calculated for the valid (non-filled) cutout values.
-        """
         return self._calc_center(self.slices_cutout)
 
     @lazyproperty
     def bbox_original(self):
-        """
-        The bounding box ``((ymin, ymax), (xmin, xmax))`` of the minimal
-        rectangular region of the cutout array with respect to the
-        original array.  For ``mode='partial'``, the bounding box
-        indices are for the valid (non-filled) cutout values.
-        """
         return self._calc_bbox(self.slices_original)
 
     @lazyproperty
     def bbox_cutout(self):
-        """
-        The bounding box ``((ymin, ymax), (xmin, xmax))`` of the minimal
-        rectangular region of the cutout array with respect to the
-        cutout array.  For ``mode='partial'``, the bounding box indices
-        are for the valid (non-filled) cutout values.
-        """
         return self._calc_bbox(self.slices_cutout)

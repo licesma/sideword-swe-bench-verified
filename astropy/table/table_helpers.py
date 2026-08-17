@@ -1,9 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Helper functions for table development, mostly creating useful
-tables for testing.
-"""
 
 
 from itertools import cycle
@@ -15,23 +10,17 @@ from ..utils.data_info import ParentDtypeInfo
 
 
 class TimingTables:
-    """
-    Object which contains two tables and various other attributes that
-    are useful for timing and other API tests.
-    """
 
     def __init__(self, size=1000, masked=False):
         self.masked = masked
 
-        # Initialize table
         self.table = Table(masked=self.masked)
 
-        # Create column with mixed types
         np.random.seed(12345)
         self.table['i'] = np.arange(size)
-        self.table['a'] = np.random.random(size)  # float
-        self.table['b'] = np.random.random(size) > 0.5  # bool
-        self.table['c'] = np.random.random((size, 10))  # 2d column
+        self.table['a'] = np.random.random(size)
+        self.table['b'] = np.random.random(size) > 0.5
+        self.table['c'] = np.random.random((size, 10))
         self.table['d'] = np.random.choice(np.array(list(string.ascii_letters)), size)
 
         self.extra_row = {'a': 1.2, 'b': True, 'c': np.repeat(1, 10), 'd': 'Z'}
@@ -39,13 +28,11 @@ class TimingTables:
         self.row_indices = np.where(self.table['a'] > 0.9)[0]
         self.table_grouped = self.table.group_by('d')
 
-        # Another table for testing joining
         self.other_table = Table(masked=self.masked)
         self.other_table['i'] = np.arange(1, size, 3)
         self.other_table['f'] = np.random.random()
         self.other_table.sort('f')
 
-        # Another table for testing hstack
         self.other_table_2 = Table(masked=self.masked)
         self.other_table_2['g'] = np.random.random(size)
         self.other_table_2['h'] = np.random.random((size, 10))
@@ -119,10 +106,6 @@ def simple_table(size=3, cols=None, kinds='ifS', masked=False):
 
 
 def complex_table():
-    """
-    Return a masked table from the io.votable test set that has a wide variety
-    of stressing types.
-    """
     from ..utils.data import get_pkg_data_filename
     from ..io.votable.table import parse
     import warnings
@@ -138,9 +121,6 @@ def complex_table():
 
 
 class ArrayWrapper:
-    """
-    Minimal mixin using a simple wrapper around a numpy array
-    """
     info = ParentDtypeInfo()
 
     def __init__(self, data):

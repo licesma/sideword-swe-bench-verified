@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Handles the "FITS" unit format.
-"""
 
 
 import numpy as np
@@ -15,12 +11,6 @@ from . import core, generic, utils
 
 
 class Fits(generic.Generic):
-    """
-    The FITS standard unit format.
-
-    This supports the format defined in the Units section of the `FITS
-    Standard <https://fits.gsfc.nasa.gov/fits_standard.html>`_.
-    """
 
     name = 'fits'
 
@@ -30,13 +20,6 @@ class Fits(generic.Generic):
         names = {}
         deprecated_names = set()
 
-        # Note about deprecated units: before v2.0, several units were treated
-        # as deprecated (G, barn, erg, Angstrom, angstrom). However, in the
-        # FITS 3.0 standard, these units are explicitly listed in the allowed
-        # units, but deprecated in the IAU Style Manual (McNally 1988). So
-        # after discussion (https://github.com/astropy/astropy/issues/2933),
-        # these units have been removed from the lists of deprecated units and
-        # bases.
 
         bases = [
             'm', 'g', 's', 'rad', 'sr', 'K', 'A', 'mol', 'cd',
@@ -109,7 +92,6 @@ class Fits(generic.Generic):
 
     @classmethod
     def to_string(cls, unit):
-        # Remove units that aren't known to the format
         unit = utils.decompose_to_known_units(unit, cls._get_unit_name)
 
         parts = []

@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import numpy as np
@@ -6,12 +5,10 @@ import numpy as np
 from ... import units as u
 from ...coordinates import BaseCoordinateFrame
 
-# Modified from axis_artist, supports astropy.units
 
 
 def select_step_degree(dv):
 
-    # Modified from axis_artist, supports astropy.units
 
     if dv > 1. * u.arcsec:
 
@@ -120,10 +117,6 @@ def get_coord_meta(frame):
 
 
 def coord_type_from_ctype(ctype):
-    """
-    Determine whether a particular WCS ctype corresponds to an angle or scalar
-    coordinate.
-    """
     if ctype[:4] in ['RA--']:
         return 'longitude', u.hourangle, None
     elif ctype[1:4] == 'LON':

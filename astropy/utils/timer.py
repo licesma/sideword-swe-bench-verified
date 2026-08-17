@@ -1,16 +1,11 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""General purpose timer related functions."""
 
-# STDLIB
 import time
 import warnings
 from collections import Iterable, OrderedDict
 from functools import partial, wraps
 
-# THIRD-PARTY
 import numpy as np
 
-# LOCAL
 from .. import units as u
 from .. import log
 from .. import modeling
@@ -159,21 +154,13 @@ class RunTimePredictor:
 
     @property
     def results(self):
-        """Function outputs from `time_func`.
-
-        A dictionary mapping input arguments (fixed arguments
-        are not included) to their respective output values.
-
-        """
         return self._cache_out
 
     @timefunc(num_tries=1, verbose=False)
     def _timed_pfunc(self, arg):
-        """Run partial func once for single arg and time it."""
         return self._pfunc(arg)
 
     def _cache_time(self, arg):
-        """Cache timing results without repetition."""
         if arg not in self._cache_good and arg not in self._cache_bad:
             try:
                 result = self._timed_pfunc(arg)
@@ -181,73 +168,17 @@ class RunTimePredictor:
                 warnings.warn(str(e), AstropyUserWarning)
                 self._cache_bad.append(arg)
             else:
-                self._cache_good[arg] = result[0]  # Run time
-                self._cache_out[arg] = result[1]  # Function output
+                self._cache_good[arg] = result[0]
+                self._cache_out[arg] = result[1]
 
     def time_func(self, arglist):
-        """Time the partial function for a list of single args
-        and store run time in a cache. This forms a baseline for
-        the prediction.
-
-        This also stores function outputs in `results`.
-
-        Parameters
-        ----------
-        arglist : list of numbers
-            List of input arguments to time.
-
-        """
         if not isinstance(arglist, Iterable):
             arglist = [arglist]
 
-        # Preserve arglist order
         for arg in arglist:
             self._cache_time(arg)
 
-    # FUTURE: Implement N^x * O(log(N)) fancy fitting.
     def do_fit(self, model=None, fitter=None, power=1, min_datapoints=3):
-        """Fit a function to the lists of arguments and
-        their respective run time in the cache.
-
-        By default, this does a linear least-square fitting
-        to a straight line on run time w.r.t. argument values
-        raised to the given power, and returns the optimal
-        intercept and slope.
-
-        Parameters
-        ----------
-        model : `astropy.modeling.Model`
-            Model for the expected trend of run time (Y-axis)
-            w.r.t. :math:`\\text{arg}^{\\text{power}}` (X-axis).
-            If `None`, will use `~astropy.modeling.polynomial.Polynomial1D`
-            with ``degree=1``.
-
-        fitter : `astropy.modeling.fitting.Fitter`
-            Fitter for the given model to extract optimal coefficient values.
-            If `None`, will use `~astropy.modeling.fitting.LinearLSQFitter`.
-
-        power : int, optional
-            Power of values to fit.
-
-        min_datapoints : int, optional
-            Minimum number of data points required for fitting.
-            They can be built up with `time_func`.
-
-        Returns
-        -------
-        a : array-like
-            Fitted `~astropy.modeling.FittableModel` parameters.
-
-        Raises
-        ------
-        ValueError
-            Insufficient data points for fitting.
-
-        ModelsError
-            Invalid model or fitter.
-
-        """
-        # Reset related attributes
         self._power = power
         self._cache_est = OrderedDict()
 
@@ -274,25 +205,6 @@ class RunTimePredictor:
         return self._fit_func.parameters
 
     def predict_time(self, arg):
-        """Predict run time for given argument.
-        If prediction is already cached, cached value is returned.
-
-        Parameters
-        ----------
-        arg : number
-            Input argument to predict run time for.
-
-        Returns
-        -------
-        t_est : float
-            Estimated run time for given argument.
-
-        Raises
-        ------
-        RuntimeError
-            No fitted data for prediction.
-
-        """
         if arg in self._cache_est:
             t_est = self._cache_est[arg]
         else:
@@ -304,37 +216,14 @@ class RunTimePredictor:
 
     def plot(self, xscale='linear', yscale='linear', xlabeltext='args',
              save_as=''):  # pragma: no cover
-        """Plot prediction.
-
-        .. note:: Uses `matplotlib <http://matplotlib.org/>`_.
-
-        Parameters
-        ----------
-        xscale, yscale : {'linear', 'log', 'symlog'}
-            Scaling for `matplotlib.axes.Axes`.
-
-        xlabeltext : str, optional
-            Text for X-label.
-
-        save_as : str, optional
-            Save plot as given filename.
-
-        Raises
-        ------
-        RuntimeError
-            Insufficient data for plotting.
-
-        """
         import matplotlib.pyplot as plt
 
-        # Actual data
         x_arr = sorted(self._cache_good)
         y_arr = np.array([self._cache_good[x] for x in x_arr])
 
         if len(x_arr) <= 1:
             raise RuntimeError('insufficient data for plotting')
 
-        # Auto-ranging
         qmean = y_arr.mean() * u.second
         for cur_u in (u.minute, u.second, u.millisecond, u.microsecond,
                       u.nanosecond):
@@ -346,7 +235,6 @@ class RunTimePredictor:
         fig, ax = plt.subplots()
         ax.plot(x_arr, y_arr, 'kx-', label='Actual')
 
-        # Fitted data
         if self._fit_func is not None:
             x_est = list(self._cache_est.keys())
             y_est = (np.array(list(self._cache_est.values())) *

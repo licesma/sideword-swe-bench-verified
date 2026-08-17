@@ -1,19 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Functions to determine if a model is separable, i.e.
-if the model outputs are independent.
-
-It analyzes ``n_inputs``, ``n_outputs`` and the operators
-in a compound model by stepping through the transforms
-and creating a ``coord_matrix`` of shape (``n_outputs``, ``n_inputs``).
-
-
-Each modeling operator is represented by a function which
-takes two simple models (or two ``coord_matrix`` arrays) and
-returns an array of shape (``n_outputs``, ``n_inputs``).
-
-"""
 
 import numpy as np
 
@@ -64,18 +49,6 @@ def is_separable(transform):
 
 
 def _compute_n_outputs(left, right):
-    """
-    Compute the number of outputs of two models.
-
-    The two models are the left and right model to an operation in
-    the expression tree of a compound model.
-
-    Parameters
-    ----------
-    left, right : `astropy.modeling.Model` or ndarray
-        If input is of an array, it is the output of `coord_matrix`.
-
-    """
     if isinstance(left, Model):
         lnout = left.n_outputs
     else:
@@ -89,24 +62,6 @@ def _compute_n_outputs(left, right):
 
 
 def _arith_oper(left, right):
-    """
-    Function corresponding to one of the arithmetic operators
-    ['+', '-'. '*', '/', '**'].
-
-    This always returns a nonseparable output.
-
-
-    Parameters
-    ----------
-    left, right : `astropy.modeling.Model` or ndarray
-        If input is of an array, it is the output of `coord_matrix`.
-
-    Returns
-    -------
-    result : ndarray
-        Result from this operation.
-    """
-    # models have the same number of inputs and outputs
     def _n_inputs_outputs(input):
         if isinstance(input, Model):
             n_outputs, n_inputs = input.n_outputs, input.n_inputs
@@ -131,23 +86,6 @@ def _arith_oper(left, right):
 
 
 def _coord_matrix(model, pos, noutp):
-    """
-    Create an array representing inputs and outputs of a simple model.
-
-    The array has a shape (noutp, model.n_inputs).
-
-    Parameters
-    ----------
-    model : `astropy.modeling.Model`
-        model
-    pos : str
-        Position of this model in the expression tree.
-        One of ['left', 'right'].
-    noutp : int
-        Number of outputs of the compound model of which the input model
-        is a left or right child.
-
-    """
     if isinstance(model, Mapping):
         axes = []
         for i in model.mapping:
@@ -162,7 +100,6 @@ def _coord_matrix(model, pos, noutp):
             mat[-model.n_outputs:, -model.n_inputs:] = m
         return mat
     if not model.separable:
-        # this does not work for more than 2 coordinates
         mat = np.zeros((noutp, model.n_inputs))
         if pos == 'left':
             mat[:model.n_outputs, : model.n_inputs] = 1
@@ -179,20 +116,6 @@ def _coord_matrix(model, pos, noutp):
 
 
 def _cstack(left, right):
-    """
-    Function corresponding to '&' operation.
-
-    Parameters
-    ----------
-    left, right : `astropy.modeling.Model` or ndarray
-        If input is of an array, it is the output of `coord_matrix`.
-
-    Returns
-    -------
-    result : ndarray
-        Result from this operation.
-
-    """
     noutp = _compute_n_outputs(left, right)
 
     if isinstance(left, Model):
@@ -210,26 +133,10 @@ def _cstack(left, right):
 
 
 def _cdot(left, right):
-    """
-    Function corresponding to "|" operation.
-
-    Parameters
-    ----------
-    left, right : `astropy.modeling.Model` or ndarray
-        If input is of an array, it is the output of `coord_matrix`.
-
-    Returns
-    -------
-    result : ndarray
-        Result from this operation.
-    """
 
     left, right = right, left
 
     def _n_inputs_outputs(input, position):
-        """
-        Return ``n_inputs``, ``n_outputs`` for a model or coord_matrix.
-        """
         if isinstance(input, Model):
             coords = _coord_matrix(input, position, input.n_outputs)
         else:
@@ -250,20 +157,6 @@ def _cdot(left, right):
 
 
 def _separable(transform):
-    """
-    Calculate the separability of outputs.
-
-    Parameters
-    ----------
-    transform : `astropy.modeling.Model`
-        A transform (usually a compound model).
-
-    Returns
-    -------
-    is_separable : ndarray of dtype np.bool
-        An array of shape (transform.n_outputs,) of boolean type
-        Each element represents the separablity of the corresponding output.
-    """
     if isinstance(transform, _CompoundModel):
         is_separable = transform._tree.evaluate(_operators)
     elif isinstance(transform, Model):
@@ -271,7 +164,5 @@ def _separable(transform):
     return is_separable
 
 
-# Maps modeling operators to a function computing and represents the
-# relationship of axes as an array of 0-es and 1-s
 _operators = {'&': _cstack, '|': _cdot, '+': _arith_oper, '-': _arith_oper,
               '*': _arith_oper, '/': _arith_oper, '**': _arith_oper}

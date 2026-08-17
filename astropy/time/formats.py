@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import fnmatch
 import time
@@ -27,28 +26,14 @@ __all__ = ['TimeFormat', 'TimeJD', 'TimeMJD', 'TimeFromEpoch', 'TimeUnix',
 
 __doctest_skip__ = ['TimePlotDate']
 
-# These both get filled in at end after TimeFormat subclasses defined.
-# Use an OrderedDict to fix the order in which formats are tried.
-# This ensures, e.g., that 'isot' gets tried before 'fits'.
 TIME_FORMATS = OrderedDict()
 TIME_DELTA_FORMATS = OrderedDict()
 
-# Translations between deprecated FITS timescales defined by
-# Rots et al. 2015, A&A 574:A36, and timescales used here.
 FITS_DEPRECATED_SCALES = {'TDT': 'tt', 'ET': 'tt',
                           'GMT': 'utc', 'UT': 'utc', 'IAT': 'tai'}
 
 
 def _regexify_subfmts(subfmts):
-    """
-    Iterate through each of the sub-formats and try substituting simple
-    regular expressions for the strptime codes for year, month, day-of-month,
-    hour, minute, second.  If no % characters remain then turn the final string
-    into a compiled regex.  This assumes time formats do not have a % in them.
-
-    This is done both to speed up parsing of strings and to allow mixed formats
-    where strptime does not quite work well enough.
-    """
     new_subfmts = []
     for subfmt_tuple in subfmts:
         subfmt_in = subfmt_tuple[1]
@@ -70,19 +55,12 @@ def _regexify_subfmts(subfmts):
 
 
 class TimeFormatMeta(type):
-    """
-    Metaclass that adds `TimeFormat` and `TimeDeltaFormat` to the
-    `TIME_FORMATS` and `TIME_DELTA_FORMATS` registries, respectively.
-    """
 
     _registry = TIME_FORMATS
 
     def __new__(mcls, name, bases, members):
         cls = super().__new__(mcls, name, bases, members)
 
-        # Register time formats that have a name, but leave out astropy_time since
-        # it is not a user-accessible format and is only used for initialization into
-        # a different format.
         if 'name' in members and cls.name != 'astropy_time':
             mcls._registry[cls.name] = cls
 
@@ -93,31 +71,10 @@ class TimeFormatMeta(type):
 
 
 class TimeFormat(metaclass=TimeFormatMeta):
-    """
-    Base class for time representations.
-
-    Parameters
-    ----------
-    val1 : numpy ndarray, list, number, str, or bytes
-        Values to initialize the time or times.  Bytes are decoded as ascii.
-    val2 : numpy ndarray, list, or number; optional
-        Value(s) to initialize the time or times.  Only used for numerical
-        input, to help preserve precision.
-    scale : str
-        Time scale of input value(s)
-    precision : int
-        Precision for seconds as floating point
-    in_subfmt : str
-        Select subformat for inputting string times
-    out_subfmt : str
-        Select subformat for outputting string times
-    from_jd : bool
-        If true then val1, val2 are jd1, jd2
-    """
 
     def __init__(self, val1, val2, scale, precision,
                  in_subfmt, out_subfmt, from_jd=False):
-        self.scale = scale  # validation of scale done later with _check_scale
+        self.scale = scale
         self.precision = precision
         self.in_subfmt = in_subfmt
         self.out_subfmt = out_subfmt
@@ -134,7 +91,6 @@ class TimeFormat(metaclass=TimeFormatMeta):
 
     @property
     def scale(self):
-        """Time scale"""
         self._scale = self._check_scale(self._scale)
         return self._scale
 
@@ -167,14 +123,9 @@ class TimeFormat(metaclass=TimeFormatMeta):
 
     @lazyproperty
     def cache(self):
-        """
-        Return the cache associated with this instance.
-        """
         return defaultdict(dict)
 
     def _check_val_type(self, val1, val2):
-        """Input value validation, typically overridden by derived classes"""
-        # val1 cannot contain nan, but val2 can contain nan
         ok1 = val1.dtype == np.double and np.all(np.isfinite(val1))
         ok2 = val2 is None or (val2.dtype == np.double and not np.any(np.isinf(val2)))
         if not (ok1 and ok2):
@@ -182,7 +133,6 @@ class TimeFormat(metaclass=TimeFormatMeta):
                             .format(self.name))
 
         if getattr(val1, 'unit', None) is not None:
-            # Possibly scaled unit any quantity-likes should be converted to
             _unit = u.CompositeUnit(getattr(self, 'unit', 1.), [u.day], [1])
             val1 = u.Quantity(val1, copy=False).to_value(_unit)
             if val2 is not None:
@@ -194,32 +144,16 @@ class TimeFormat(metaclass=TimeFormatMeta):
             val2 = np.zeros_like(val1)
 
         def asarray_or_scalar(val):
-            """
-            Remove ndarray subclasses since for jd1/jd2 we want a pure ndarray
-            or a Python or numpy scalar.
-            """
             return np.asarray(val) if isinstance(val, np.ndarray) else val
 
         return asarray_or_scalar(val1), asarray_or_scalar(val2)
 
     def _check_scale(self, scale):
-        """
-        Return a validated scale value.
-
-        If there is a class attribute 'scale' then that defines the default /
-        required time scale for this format.  In this case if a scale value was
-        provided that needs to match the class default, otherwise return
-        the class default.
-
-        Otherwise just make sure that scale is in the allowed list of
-        scales.  Provide a different error message if `None` (no value) was
-        supplied.
-        """
         if hasattr(self.__class__, 'epoch_scale') and scale is None:
             scale = self.__class__.epoch_scale
 
         if scale is None:
-            scale = 'utc'  # Default scale as of astropy 0.4
+            scale = 'utc'
 
         if scale not in TIME_SCALES:
             raise ScaleValueError("Scale value '{0}' not in "
@@ -229,20 +163,9 @@ class TimeFormat(metaclass=TimeFormatMeta):
         return scale
 
     def set_jds(self, val1, val2):
-        """
-        Set internal jd1 and jd2 from val1 and val2.  Must be provided
-        by derived classes.
-        """
         raise NotImplementedError
 
     def to_value(self, parent=None):
-        """
-        Return time representation from internal jd1 and jd2.  This is
-        the base method that ignores ``parent`` and requires that
-        subclasses implement the ``value`` property.  Subclasses that
-        require ``parent`` or have other optional args for ``to_value``
-        should compute and return the value directly.
-        """
         return self.mask_if_needed(self.value)
 
     @property
@@ -251,16 +174,10 @@ class TimeFormat(metaclass=TimeFormatMeta):
 
 
 class TimeJD(TimeFormat):
-    """
-    Julian Date time format.
-    This represents the number of days since the beginning of
-    the Julian Period.
-    For example, 2451544.5 in JD is midnight on January 1, 2000.
-    """
     name = 'jd'
 
     def set_jds(self, val1, val2):
-        self._check_scale(self._scale)  # Validate scale.
+        self._check_scale(self._scale)
         self.jd1, self.jd2 = day_frac(val1, val2)
 
     @property
@@ -269,21 +186,12 @@ class TimeJD(TimeFormat):
 
 
 class TimeMJD(TimeFormat):
-    """
-    Modified Julian Date time format.
-    This represents the number of days since midnight on November 17, 1858.
-    For example, 51544.0 in MJD is midnight on January 1, 2000.
-    """
     name = 'mjd'
 
     def set_jds(self, val1, val2):
-        # TODO - this routine and vals should be Cythonized to follow the ERFA
-        # convention of preserving precision by adding to the larger of the two
-        # values in a vectorized operation.  But in most practical cases the
-        # first one is probably biggest.
-        self._check_scale(self._scale)  # Validate scale.
+        self._check_scale(self._scale)
         jd1, jd2 = day_frac(val1, val2)
-        jd1 += erfa.DJM0  # erfa.DJM0=2400000.5 (from erfam.h)
+        jd1 += erfa.DJM0
         self.jd1, self.jd2 = day_frac(jd1, jd2)
 
     @property
@@ -292,15 +200,10 @@ class TimeMJD(TimeFormat):
 
 
 class TimeDecimalYear(TimeFormat):
-    """
-    Time as a decimal year, with integer values corresponding to midnight
-    of the first day of each year.  For example 2000.5 corresponds to the
-    ISO time '2000-07-02 00:00:00'.
-    """
     name = 'decimalyear'
 
     def set_jds(self, val1, val2):
-        self._check_scale(self._scale)  # Validate scale.
+        self._check_scale(self._scale)
 
         sum12, err12 = two_sum(val1, val2)
         iy_start = np.trunc(sum12).astype(int)
@@ -316,8 +219,6 @@ class TimeDecimalYear(TimeFormat):
         imin = np.zeros_like(iy_start)
         isec = np.zeros_like(y_frac)
 
-        # Possible enhancement: use np.unique to only compute start, stop
-        # for unique values of iy_start.
         scale = self.scale.upper().encode('ascii')
         jd1_start, jd2_start = erfa.dtf2d(scale, iy_start, imon, iday,
                                           ihr, imin, isec)
@@ -333,7 +234,7 @@ class TimeDecimalYear(TimeFormat):
     @property
     def value(self):
         scale = self.scale.upper().encode('ascii')
-        iy_start, ims, ids, ihmsfs = erfa.d2dtf(scale, 0,  # precision=0
+        iy_start, ims, ids, ihmsfs = erfa.d2dtf(scale, 0,
                                                 self.jd1, self.jd2_filled)
         imon = np.ones_like(iy_start)
         iday = np.ones_like(iy_start)
@@ -341,8 +242,6 @@ class TimeDecimalYear(TimeFormat):
         imin = np.zeros_like(iy_start)
         isec = np.zeros_like(self.jd1)
 
-        # Possible enhancement: use np.unique to only compute start, stop
-        # for unique values of iy_start.
         scale = self.scale.upper().encode('ascii')
         jd1_start, jd2_start = erfa.dtf2d(scale, iy_start, imon, iday,
                                           ihr, imin, isec)
@@ -357,52 +256,24 @@ class TimeDecimalYear(TimeFormat):
 
 
 class TimeFromEpoch(TimeFormat):
-    """
-    Base class for times that represent the interval from a particular
-    epoch as a floating point multiple of a unit time interval (e.g. seconds
-    or days).
-    """
 
     def __init__(self, val1, val2, scale, precision,
                  in_subfmt, out_subfmt, from_jd=False):
         self.scale = scale
-        # Initialize the reference epoch (a single time defined in subclasses)
         epoch = Time(self.epoch_val, self.epoch_val2, scale=self.epoch_scale,
                      format=self.epoch_format)
         self.epoch = epoch
 
-        # Now create the TimeFormat object as normal
         super().__init__(val1, val2, scale, precision, in_subfmt, out_subfmt,
                          from_jd)
 
     def set_jds(self, val1, val2):
-        """
-        Initialize the internal jd1 and jd2 attributes given val1 and val2.
-        For an TimeFromEpoch subclass like TimeUnix these will be floats giving
-        the effective seconds since an epoch time (e.g. 1970-01-01 00:00:00).
-        """
-        # Form new JDs based on epoch time + time from epoch (converted to JD).
-        # One subtlety that might not be obvious is that 1.000 Julian days in
-        # UTC can be 86400 or 86401 seconds.  For the TimeUnix format the
-        # assumption is that every day is exactly 86400 seconds, so this is, in
-        # principle, doing the math incorrectly, *except* that it matches the
-        # definition of Unix time which does not include leap seconds.
 
-        # note: use divisor=1./self.unit, since this is either 1 or 1/86400,
-        # and 1/86400 is not exactly representable as a float64, so multiplying
-        # by that will cause rounding errors. (But inverting it as a float64
-        # recovers the exact number)
         day, frac = day_frac(val1, val2, divisor=1. / self.unit)
 
         jd1 = self.epoch.jd1 + day
         jd2 = self.epoch.jd2 + frac
 
-        # Create a temporary Time object corresponding to the new (jd1, jd2) in
-        # the epoch scale (e.g. UTC for TimeUnix) then convert that to the
-        # desired time scale for this object.
-        #
-        # A known limitation is that the transform from self.epoch_scale to
-        # self.scale cannot involve any metadata like lat or lon.
         try:
             tm = getattr(Time(jd1, jd2, scale=self.epoch_scale,
                               format='jd'), self.scale)
@@ -415,8 +286,6 @@ class TimeFromEpoch(TimeFormat):
         self.jd1, self.jd2 = day_frac(tm._time.jd1, tm._time.jd2)
 
     def to_value(self, parent=None):
-        # Make sure that scale is the same as epoch scale so we can just
-        # subtract the epoch and convert
         if self.scale != self.epoch_scale:
             if parent is None:
                 raise ValueError('cannot compute value without parent Time object')
@@ -434,18 +303,8 @@ class TimeFromEpoch(TimeFormat):
 
 
 class TimeUnix(TimeFromEpoch):
-    """
-    Unix time: seconds from 1970-01-01 00:00:00 UTC.
-    For example, 946684800.0 in Unix time is midnight on January 1, 2000.
-
-    NOTE: this quantity is not exactly unix time and differs from the strict
-    POSIX definition by up to 1 second on days with a leap second.  POSIX
-    unix time actually jumps backward by 1 second at midnight on leap second
-    days while this class value is monotonically increasing at 86400 seconds
-    per UTC day.
-    """
     name = 'unix'
-    unit = 1.0 / erfa.DAYSEC  # in days (1 day == 86400 seconds)
+    unit = 1.0 / erfa.DAYSEC
     epoch_val = '1970-01-01 00:00:00'
     epoch_val2 = None
     epoch_scale = 'utc'
@@ -453,12 +312,8 @@ class TimeUnix(TimeFromEpoch):
 
 
 class TimeCxcSec(TimeFromEpoch):
-    """
-    Chandra X-ray Center seconds from 1998-01-01 00:00:00 TT.
-    For example, 63072064.184 is midnight on January 1, 2000.
-    """
     name = 'cxcsec'
-    unit = 1.0 / erfa.DAYSEC  # in days (1 day == 86400 seconds)
+    unit = 1.0 / erfa.DAYSEC
     epoch_val = '1998-01-01 00:00:00'
     epoch_val2 = None
     epoch_scale = 'tt'
@@ -466,22 +321,9 @@ class TimeCxcSec(TimeFromEpoch):
 
 
 class TimeGPS(TimeFromEpoch):
-    """GPS time: seconds from 1980-01-06 00:00:00 UTC
-    For example, 630720013.0 is midnight on January 1, 2000.
-
-    Notes
-    =====
-    This implementation is strictly a representation of the number of seconds
-    (including leap seconds) since midnight UTC on 1980-01-06.  GPS can also be
-    considered as a time scale which is ahead of TAI by a fixed offset
-    (to within about 100 nanoseconds).
-
-    For details, see http://tycho.usno.navy.mil/gpstt.html
-    """
     name = 'gps'
-    unit = 1.0 / erfa.DAYSEC  # in days (1 day == 86400 seconds)
+    unit = 1.0 / erfa.DAYSEC
     epoch_val = '1980-01-06 00:00:19'
-    # above epoch is the same as Time('1980-01-06 00:00:00', scale='utc').tai
     epoch_val2 = None
     epoch_scale = 'tai'
     epoch_format = 'iso'
@@ -504,39 +346,23 @@ class TimePlotDate(TimeFromEpoch):
 
     For example, 730120.0003703703 is midnight on January 1, 2000.
     """
-    # This corresponds to the zero reference time for matplotlib plot_date().
-    # Note that TAI and UTC are equivalent at the reference time.
     name = 'plot_date'
     unit = 1.0
-    epoch_val = 1721424.5  # Time('0001-01-01 00:00:00', scale='tai').jd - 1
+    epoch_val = 1721424.5
     epoch_val2 = None
     epoch_scale = 'utc'
     epoch_format = 'jd'
 
 
 class TimeUnique(TimeFormat):
-    """
-    Base class for time formats that can uniquely create a time object
-    without requiring an explicit format specifier.  This class does
-    nothing but provide inheritance to identify a class as unique.
-    """
+    pass
 
 
 class TimeAstropyTime(TimeUnique):
-    """
-    Instantiate date from an Astropy Time object (or list thereof).
-
-    This is purely for instantiating from a Time object.  The output
-    format is the same as the first time instance.
-    """
     name = 'astropy_time'
 
     def __new__(cls, val1, val2, scale, precision,
                 in_subfmt, out_subfmt, from_jd=False):
-        """
-        Use __new__ instead of __init__ to output a class instance that
-        is the same as the class of the first Time object in the list.
-        """
         val1_0 = val1.flat[0]
         if not (isinstance(val1_0, Time) and all(type(val) is type(val1_0)
                                                  for val in val1.flat)):
@@ -577,15 +403,12 @@ class TimeDatetime(TimeUnique):
     name = 'datetime'
 
     def _check_val_type(self, val1, val2):
-        # Note: don't care about val2 for this class
         if not all(isinstance(val, datetime.datetime) for val in val1.flat):
             raise TypeError('Input values for {0} class must be '
                             'datetime objects'.format(self.name))
         return val1, None
 
     def set_jds(self, val1, val2):
-        """Convert datetime object contained in val1 to jd1, jd2"""
-        # Iterate through the datetime objects, getting year, month, etc.
         iterator = np.nditer([val1, None, None, None, None, None, None],
                              flags=['refs_ok'],
                              op_dtypes=[object] + 5*[np.intc] + [np.double])
@@ -607,31 +430,13 @@ class TimeDatetime(TimeUnique):
         self.jd1, self.jd2 = day_frac(jd1, jd2)
 
     def to_value(self, timezone=None, parent=None):
-        """
-        Convert to (potentially timezone-aware) `~datetime.datetime` object.
-
-        If ``timezone`` is not ``None``, return a timezone-aware datetime
-        object.
-
-        Parameters
-        ----------
-        timezone : {`~datetime.tzinfo`, None} (optional)
-            If not `None`, return timezone-aware datetime.
-
-        Returns
-        -------
-        `~datetime.datetime`
-            If ``timezone`` is not ``None``, output will be timezone-aware.
-        """
         if timezone is not None:
             if self._scale != 'utc':
                 raise ScaleValueError("scale is {}, must be 'utc' when timezone "
                                       "is supplied.".format(self._scale))
 
-        # Rather than define a value property directly, we have a function,
-        # since we want to be able to pass in timezone information.
         scale = self.scale.upper().encode('ascii')
-        iys, ims, ids, ihmsfs = erfa.d2dtf(scale, 6,  # 6 for microsec
+        iys, ims, ids, ihmsfs = erfa.d2dtf(scale, 6,
                                            self.jd1, self.jd2_filled)
         ihrs = ihmsfs[..., 0]
         imins = ihmsfs[..., 1]
@@ -658,14 +463,6 @@ class TimeDatetime(TimeUnique):
 
 
 class TimezoneInfo(datetime.tzinfo):
-    """
-    Subclass of the `~datetime.tzinfo` object, used in the
-    to_datetime method to specify timezones.
-
-    It may be safer in most cases to use a timezone database package like
-    pytz rather than defining your own timezones - this class is mainly
-    a workaround for users without pytz.
-    """
     @u.quantity_input(utc_offset=u.day, dst=u.day)
     def __init__(self, utc_offset=0*u.day, dst=0*u.day, tzname=None):
         """
@@ -709,30 +506,16 @@ class TimezoneInfo(datetime.tzinfo):
 
 
 class TimeString(TimeUnique):
-    """
-    Base class for string-like time representations.
-
-    This class assumes that anything following the last decimal point to the
-    right is a fraction of a second.
-
-    This is a reference implementation can be made much faster with effort.
-    """
 
     def _check_val_type(self, val1, val2):
-        # Note: don't care about val2 for these classes
         if val1.dtype.kind not in ('S', 'U'):
             raise TypeError('Input values for {0} class must be strings'
                             .format(self.name))
         return val1, None
 
     def parse_string(self, timestr, subfmts):
-        """Read time from a single string, using a set of possible formats."""
-        # Datetime components required for conversion to JD by ERFA, along
-        # with the default values.
         components = ('year', 'mon', 'mday', 'hour', 'min', 'sec')
         defaults = (None, 1, 1, 0, 0, 0)
-        # Assume that anything following "." on the right side is a
-        # floating fraction of a second.
         try:
             idot = timestr.rindex('.')
         except Exception:
@@ -759,7 +542,6 @@ class TimeString(TimeUnique):
                 vals = [int(tm.get(component, default)) for component, default
                         in zip(components, defaults)]
 
-            # Add fractional seconds
             vals[-1] = vals[-1] + fracsec
             return vals
         else:
@@ -767,12 +549,7 @@ class TimeString(TimeUnique):
                              .format(timestr, self.name))
 
     def set_jds(self, val1, val2):
-        """Parse the time strings contained in val1 and set jd1, jd2"""
-        # Select subformats based on current self.in_subfmt
         subfmts = self._select_subfmts(self.in_subfmt)
-        # Be liberal in what we accept: convert bytes to ascii.
-        # Here .item() is needed for arrays with entries of unequal length,
-        # to strip trailing 0 bytes.
         to_string = (str if val1.dtype.kind == 'U' else
                      lambda x: str(x.item(), encoding='ascii'))
         iterator = np.nditer([val1, None, None, None, None, None, None],
@@ -787,15 +564,10 @@ class TimeString(TimeUnique):
         self.jd1, self.jd2 = day_frac(jd1, jd2)
 
     def str_kwargs(self):
-        """
-        Generator that yields a dict of values corresponding to the
-        calendar date and time for the internal JD values.
-        """
         scale = self.scale.upper().encode('ascii'),
         iys, ims, ids, ihmsfs = erfa.d2dtf(scale, self.precision,
                                            self.jd1, self.jd2_filled)
 
-        # Get the str_fmt element of the first allowed output subformat
         _, _, str_fmt = self._select_subfmts(self.out_subfmt)[0]
 
         if '{yday:' in str_fmt:
@@ -818,26 +590,16 @@ class TimeString(TimeUnique):
                    'fracsec': int(ifracsec), 'yday': yday}
 
     def format_string(self, str_fmt, **kwargs):
-        """Write time to a string using a given format.
-
-        By default, just interprets str_fmt as a format string,
-        but subclasses can add to this.
-        """
         return str_fmt.format(**kwargs)
 
     @property
     def value(self):
-        # Select the first available subformat based on current
-        # self.out_subfmt
         subfmts = self._select_subfmts(self.out_subfmt)
         _, _, str_fmt = subfmts[0]
 
-        # TODO: fix this ugly hack
         if self.precision > 0 and str_fmt.endswith('{sec:02d}'):
             str_fmt += '.{fracsec:0' + str(self.precision) + 'd}'
 
-        # Try to optimize this later.  Can't pre-allocate because length of
-        # output could change, e.g. year rolls from 999 to 1000.
         outs = []
         for kwargs in self.str_kwargs():
             outs.append(str(self.format_string(str_fmt, **kwargs)))
@@ -845,10 +607,6 @@ class TimeString(TimeUnique):
         return np.array(outs).reshape(self.jd1.shape)
 
     def _select_subfmts(self, pattern):
-        """
-        Return a list of subformats where name matches ``pattern`` using
-        fnmatch.
-        """
 
         fnmatchcase = fnmatch.fnmatchcase
         subfmts = [x for x in self.subfmts if fnmatchcase(x[0], pattern)]
@@ -858,21 +616,10 @@ class TimeString(TimeUnique):
 
 
 class TimeISO(TimeString):
-    """
-    ISO 8601 compliant date-time format "YYYY-MM-DD HH:MM:SS.sss...".
-    For example, 2000-01-01 00:00:00.000 is midnight on January 1, 2000.
-
-    The allowed subformats are:
-
-    - 'date_hms': date + hours, mins, secs (and optional fractional secs)
-    - 'date_hm': date + hours, mins
-    - 'date': date
-    """
 
     name = 'iso'
     subfmts = (('date_hms',
                 '%Y-%m-%d %H:%M:%S',
-                # XXX To Do - use strftime for output ??
                 '{year:d}-{mon:02d}-{day:02d} {hour:02d}:{min:02d}:{sec:02d}'),
                ('date_hm',
                 '%Y-%m-%d %H:%M',
@@ -882,7 +629,6 @@ class TimeISO(TimeString):
                 '{year:d}-{mon:02d}-{day:02d}'))
 
     def parse_string(self, timestr, subfmts):
-        # Handle trailing 'Z' for UTC time
         if timestr.endswith('Z'):
             if self.scale != 'utc':
                 raise ValueError("Time input terminating in 'Z' must have "
@@ -892,18 +638,6 @@ class TimeISO(TimeString):
 
 
 class TimeISOT(TimeISO):
-    """
-    ISO 8601 compliant date-time format "YYYY-MM-DDTHH:MM:SS.sss...".
-    This is the same as TimeISO except for a "T" instead of space between
-    the date and time.
-    For example, 2000-01-01T00:00:00.000 is midnight on January 1, 2000.
-
-    The allowed subformats are:
-
-    - 'date_hms': date + hours, mins, secs (and optional fractional secs)
-    - 'date_hm': date + hours, mins
-    - 'date': date
-    """
 
     name = 'isot'
     subfmts = (('date_hms',
@@ -918,17 +652,6 @@ class TimeISOT(TimeISO):
 
 
 class TimeYearDayTime(TimeISO):
-    """
-    Year, day-of-year and time as "YYYY:DOY:HH:MM:SS.sss...".
-    The day-of-year (DOY) goes from 001 to 365 (366 in leap years).
-    For example, 2000:001:00:00:00.000 is midnight on January 1, 2000.
-
-    The allowed subformats are:
-
-    - 'date_hms': date + hours, mins, secs (and optional fractional secs)
-    - 'date_hm': date + hours, mins
-    - 'date': date
-    """
 
     name = 'yday'
     subfmts = (('date_hms',
@@ -943,27 +666,6 @@ class TimeYearDayTime(TimeISO):
 
 
 class TimeFITS(TimeString):
-    """
-    FITS format: "[±Y]YYYY-MM-DD[THH:MM:SS[.sss]][(SCALE[(REALIZATION)])]".
-
-    ISOT with two extensions:
-    - Can give signed five-digit year (mostly for negative years);
-    - A possible time scale (and realization) appended in parentheses.
-
-    Note: FITS supports some deprecated names for timescales; these are
-    translated to the formal names upon initialization.  Furthermore, any
-    specific realization information is stored only as long as the time scale
-    is not changed.
-
-    The allowed subformats are:
-
-    - 'date_hms': date + hours, mins, secs (and optional fractional secs)
-    - 'date': date
-    - 'longdate_hms': as 'date_hms', but with signed 5-digit year
-    - 'longdate': as 'date', but with signed 5-digit year
-
-    See Rots et al., 2015, A&A 574:A36 (arXiv:1409.7583).
-    """
     name = 'fits'
     subfmts = (
         ('date_hms',
@@ -980,7 +682,6 @@ class TimeFITS(TimeString):
         ('longdate',
          r'(?P<year>[+-]\d{5})-(?P<mon>\d\d)-(?P<mday>\d\d)',
          '{year:+06d}-{mon:02d}-{day:02d}'))
-    # Add the regex that parses the scale and possible realization.
     subfmts = tuple(
         (subfmt[0],
          subfmt[1] + r'(\((?P<scale>\w+)(\((?P<realization>\w+)\))?\))?',
@@ -989,8 +690,6 @@ class TimeFITS(TimeString):
     _fits_realization = None
 
     def parse_string(self, timestr, subfmts):
-        """Read time and set scale according to trailing scale codes."""
-        # Try parsing with any of the allowed sub-formats.
         for _, regex, _ in subfmts:
             tm = re.match(regex, timestr)
             if tm:
@@ -1000,16 +699,11 @@ class TimeFITS(TimeString):
                              .format(timestr, self.name))
         tm = tm.groupdict()
         if tm['scale'] is not None:
-            # If a scale was given, translate from a possible deprecated
-            # timescale identifier to the scale used by Time.
             fits_scale = tm['scale'].upper()
             scale = FITS_DEPRECATED_SCALES.get(fits_scale, fits_scale.lower())
             if scale not in TIME_SCALES:
                 raise ValueError("Scale {0!r} is not in the allowed scales {1}"
                                  .format(scale, sorted(TIME_SCALES)))
-            # If no scale was given in the initialiser, set the scale to
-            # that given in the string.  Also store a possible realization,
-            # so we can round-trip (as long as no scale changes are made).
             fits_realization = (tm['realization'].upper()
                                 if tm['realization'] else None)
             if self._fits_scale is None:
@@ -1027,7 +721,6 @@ class TimeFITS(TimeString):
                 float(tm.get('sec', 0.))]
 
     def format_string(self, str_fmt, **kwargs):
-        """Format time-string: append the scale to the normal ISOT format."""
         time_str = super().format_string(str_fmt, **kwargs)
         if self._fits_scale and self._fits_realization:
             return '{0}({1}({2}))'.format(time_str, self._fits_scale,
@@ -1037,10 +730,7 @@ class TimeFITS(TimeString):
 
     @property
     def value(self):
-        """Convert times to strings, using signed 5 digit if necessary."""
         if 'long' not in self.out_subfmt:
-            # If we have times before year 0 or after year 9999, we can
-            # output only in a "long" format, using signed 5-digit years.
             jd = self.jd1 + self.jd2
             if jd.min() < 1721425.5 or jd.max() >= 5373484.5:
                 self.out_subfmt = 'long' + self.out_subfmt
@@ -1048,12 +738,9 @@ class TimeFITS(TimeString):
 
 
 class TimeEpochDate(TimeFormat):
-    """
-    Base class for support floating point Besselian and Julian epoch dates
-    """
 
     def set_jds(self, val1, val2):
-        self._check_scale(self._scale)  # validate scale.
+        self._check_scale(self._scale)
         epoch_to_jd = getattr(erfa, self.epoch_to_jd)
         jd1, jd2 = epoch_to_jd(val1 + val2)
         self.jd1, self.jd2 = day_frac(jd1, jd2)
@@ -1065,13 +752,11 @@ class TimeEpochDate(TimeFormat):
 
 
 class TimeBesselianEpoch(TimeEpochDate):
-    """Besselian Epoch year as floating point value(s) like 1950.0"""
     name = 'byear'
     epoch_to_jd = 'epb2jd'
     jd_to_epoch = 'epb'
 
     def _check_val_type(self, val1, val2):
-        """Input value validation, typically overridden by derived classes"""
         if hasattr(val1, 'to') and hasattr(val1, 'unit'):
             raise ValueError("Cannot use Quantities for 'byear' format, "
                              "as the interpretation would be ambiguous. "
@@ -1081,22 +766,16 @@ class TimeBesselianEpoch(TimeEpochDate):
 
 
 class TimeJulianEpoch(TimeEpochDate):
-    """Julian Epoch year as floating point value(s) like 2000.0"""
     name = 'jyear'
-    unit = erfa.DJY  # 365.25, the Julian year, for conversion to quantities
+    unit = erfa.DJY
     epoch_to_jd = 'epj2jd'
     jd_to_epoch = 'epj'
 
 
 class TimeEpochDateString(TimeString):
-    """
-    Base class to support string Besselian and Julian epoch dates
-    such as 'B1950.0' or 'J2000.0' respectively.
-    """
 
     def set_jds(self, val1, val2):
         epoch_prefix = self.epoch_prefix
-        # Be liberal in what we accept: convert bytes to ascii.
         to_string = (str if val1.dtype.kind == 'U' else
                      lambda x: str(x.item(), encoding='ascii'))
         iterator = np.nditer([val1, None], op_dtypes=[val1.dtype, np.double])
@@ -1113,7 +792,7 @@ class TimeEpochDateString(TimeString):
             else:
                 years[...] = year
 
-        self._check_scale(self._scale)  # validate scale.
+        self._check_scale(self._scale)
         epoch_to_jd = getattr(erfa, self.epoch_to_jd)
         jd1, jd2 = epoch_to_jd(iterator.operands[-1])
         self.jd1, self.jd2 = day_frac(jd1, jd2)
@@ -1122,14 +801,12 @@ class TimeEpochDateString(TimeString):
     def value(self):
         jd_to_epoch = getattr(erfa, self.jd_to_epoch)
         years = jd_to_epoch(self.jd1, self.jd2)
-        # Use old-style format since it is a factor of 2 faster
         str_fmt = self.epoch_prefix + '%.' + str(self.precision) + 'f'
         outs = [str_fmt % year for year in years.flat]
         return np.array(outs).reshape(self.jd1.shape)
 
 
 class TimeBesselianEpochString(TimeEpochDateString):
-    """Besselian Epoch year as string value(s) like 'B1950.0'"""
     name = 'byear_str'
     epoch_to_jd = 'epb2jd'
     jd_to_epoch = 'epb'
@@ -1137,7 +814,6 @@ class TimeBesselianEpochString(TimeEpochDateString):
 
 
 class TimeJulianEpochString(TimeEpochDateString):
-    """Julian Epoch year as string value(s) like 'J2000.0'"""
     name = 'jyear_str'
     epoch_to_jd = 'epj2jd'
     jd_to_epoch = 'epj'
@@ -1149,12 +825,8 @@ class TimeDeltaFormatMeta(TimeFormatMeta):
 
 
 class TimeDeltaFormat(TimeFormat, metaclass=TimeDeltaFormatMeta):
-    """Base class for time delta representations"""
 
     def _check_scale(self, scale):
-        """
-        Check that the scale is in the allowed list of scales, or is `None`
-        """
         if scale is not None and scale not in TIME_DELTA_SCALES:
             raise ScaleValueError("Scale value '{0}' not in "
                                   "allowed values {1}"
@@ -1163,7 +835,7 @@ class TimeDeltaFormat(TimeFormat, metaclass=TimeDeltaFormatMeta):
         return scale
 
     def set_jds(self, val1, val2):
-        self._check_scale(self._scale)  # Validate scale.
+        self._check_scale(self._scale)
         self.jd1, self.jd2 = day_frac(val1, val2, divisor=1./self.unit)
 
     @property
@@ -1172,13 +844,11 @@ class TimeDeltaFormat(TimeFormat, metaclass=TimeDeltaFormatMeta):
 
 
 class TimeDeltaSec(TimeDeltaFormat):
-    """Time delta in SI seconds"""
     name = 'sec'
-    unit = 1. / erfa.DAYSEC  # for quantity input
+    unit = 1. / erfa.DAYSEC
 
 
 class TimeDeltaJD(TimeDeltaFormat):
-    """Time delta in Julian days (86400 SI seconds)"""
     name = 'jd'
     unit = 1.
 

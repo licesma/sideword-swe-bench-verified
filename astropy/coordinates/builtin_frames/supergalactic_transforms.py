@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from ..matrix_utilities import (rotation_matrix,
                                 matrix_product, matrix_transpose)

@@ -1,10 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Facilities for diffing two FITS files.  Includes objects for diffing entire
-FITS files, individual HDUs, FITS headers, or just FITS data.
-
-Used to implement the fitsdiff program.
-"""
 
 
 import difflib
@@ -30,7 +23,6 @@ from ...utils import indent
 from .card import Card, BLANK_CARD
 from .header import Header
 from ...utils.decorators import deprecated_renamed_argument
-# HDUList is used in one of the doctests
 from .hdu.hdulist import fitsopen  # pylint: disable=W0611
 from .hdu.table import _TableLikeHDU
 from ...utils.exceptions import AstropyDeprecationWarning
@@ -38,53 +30,27 @@ from ...utils.exceptions import AstropyDeprecationWarning
 __all__ = ['FITSDiff', 'HDUDiff', 'HeaderDiff', 'ImageDataDiff', 'RawDataDiff',
            'TableDataDiff']
 
-# Column attributes of interest for comparison
 _COL_ATTRS = [('unit', 'units'), ('null', 'null values'),
               ('bscale', 'bscales'), ('bzero', 'bzeros'),
               ('disp', 'display formats'), ('dim', 'dimensions')]
 
 
-# Smaller default shift-width for indent:
 indent = functools.partial(indent, width=2)
 
 
 class _BaseDiff:
-    """
-    Base class for all FITS diff objects.
-
-    When instantiating a FITS diff object, the first two arguments are always
-    the two objects to diff (two FITS files, two FITS headers, etc.).
-    Instantiating a ``_BaseDiff`` also causes the diff itself to be executed.
-    The returned ``_BaseDiff`` instance has a number of attribute that describe
-    the results of the diff operation.
-
-    The most basic attribute, present on all ``_BaseDiff`` instances, is
-    ``.identical`` which is `True` if the two objects being compared are
-    identical according to the diff method for objects of that type.
-    """
 
     def __init__(self, a, b):
-        """
-        The ``_BaseDiff`` class does not implement a ``_diff`` method and
-        should not be instantiated directly. Instead instantiate the
-        appropriate subclass of ``_BaseDiff`` for the objects being compared
-        (for example, use `HeaderDiff` to compare two `Header` objects.
-        """
 
         self.a = a
         self.b = b
 
-        # For internal use in report output
         self._fileobj = None
         self._indent = 0
 
         self._diff()
 
     def __bool__(self):
-        """
-        A ``_BaseDiff`` object acts as `True` in a boolean context if the two
-        objects compared are identical.  Otherwise it acts as `False`.
-        """
 
         return not self.identical
 
@@ -107,7 +73,6 @@ class _BaseDiff:
         """
 
         sig = signature(cls.__init__)
-        # The first 3 arguments of any Diff initializer are self, a, and b.
         kwargs = {}
         for arg in list(sig.parameters.keys())[3:]:
             if hasattr(other, arg):
@@ -117,48 +82,12 @@ class _BaseDiff:
 
     @property
     def identical(self):
-        """
-        `True` if all the ``.diff_*`` attributes on this diff instance are
-        empty, implying that no differences were found.
-
-        Any subclass of ``_BaseDiff`` must have at least one ``.diff_*``
-        attribute, which contains a non-empty value if and only if some
-        difference was found between the two objects being compared.
-        """
 
         return not any(getattr(self, attr) for attr in self.__dict__
                        if attr.startswith('diff_'))
 
     @deprecated_renamed_argument('clobber', 'overwrite', '2.0')
     def report(self, fileobj=None, indent=0, overwrite=False):
-        """
-        Generates a text report on the differences (if any) between two
-        objects, and either returns it as a string or writes it to a file-like
-        object.
-
-        Parameters
-        ----------
-        fileobj : file-like object, string, or None (optional)
-            If `None`, this method returns the report as a string. Otherwise it
-            returns `None` and writes the report to the given file-like object
-            (which must have a ``.write()`` method at a minimum), or to a new
-            file at the path specified.
-
-        indent : int
-            The number of 4 space tabs to indent the report.
-
-        overwrite : bool, optional
-            If ``True``, overwrite the output file if it exists. Raises an
-            ``OSError`` if ``False`` and the output file exists. Default is
-            ``False``.
-
-            .. versionchanged:: 1.3
-               ``overwrite`` replaces the deprecated ``clobber`` argument.
-
-        Returns
-        -------
-        report : str or None
-        """
 
         return_string = False
         filepath = None
@@ -175,7 +104,7 @@ class _BaseDiff:
             return_string = True
 
         self._fileobj = fileobj
-        self._indent = indent  # This is used internally by _writeln
+        self._indent = indent
 
         try:
             self._report()
@@ -197,81 +126,10 @@ class _BaseDiff:
 
 
 class FITSDiff(_BaseDiff):
-    """Diff two FITS files by filename, or two `HDUList` objects.
-
-    `FITSDiff` objects have the following diff attributes:
-
-    - ``diff_hdu_count``: If the FITS files being compared have different
-      numbers of HDUs, this contains a 2-tuple of the number of HDUs in each
-      file.
-
-    - ``diff_hdus``: If any HDUs with the same index are different, this
-      contains a list of 2-tuples of the HDU index and the `HDUDiff` object
-      representing the differences between the two HDUs.
-    """
 
     def __init__(self, a, b, ignore_keywords=[], ignore_comments=[],
                  ignore_fields=[], numdiffs=10, rtol=0.0, atol=0.0,
                  ignore_blanks=True, ignore_blank_cards=True, tolerance=None):
-        """
-        Parameters
-        ----------
-        a : str or `HDUList`
-            The filename of a FITS file on disk, or an `HDUList` object.
-
-        b : str or `HDUList`
-            The filename of a FITS file on disk, or an `HDUList` object to
-            compare to the first file.
-
-        ignore_keywords : sequence, optional
-            Header keywords to ignore when comparing two headers; the presence
-            of these keywords and their values are ignored.  Wildcard strings
-            may also be included in the list.
-
-        ignore_comments : sequence, optional
-            A list of header keywords whose comments should be ignored in the
-            comparison.  May contain wildcard strings as with ignore_keywords.
-
-        ignore_fields : sequence, optional
-            The (case-insensitive) names of any table columns to ignore if any
-            table data is to be compared.
-
-        numdiffs : int, optional
-            The number of pixel/table values to output when reporting HDU data
-            differences.  Though the count of differences is the same either
-            way, this allows controlling the number of different values that
-            are kept in memory or output.  If a negative value is given, then
-            numdiffs is treated as unlimited (default: 10).
-
-        rtol : float, optional
-            The relative difference to allow when comparing two float values
-            either in header values, image arrays, or table columns
-            (default: 0.0). Values which satisfy the expression
-
-            .. math::
-
-                \\left| a - b \\right| > \\text{atol} + \\text{rtol} \\cdot \\left| b \\right|
-
-            are considered to be different.
-            The underlying function used for comparison is `numpy.allclose`.
-
-            .. versionchanged:: 2.0
-               ``rtol`` replaces the deprecated ``tolerance`` argument.
-
-        atol : float, optional
-            The allowed absolute difference. See also ``rtol`` parameter.
-
-            .. versionadded:: 2.0
-
-        ignore_blanks : bool, optional
-            Ignore extra whitespace at the end of string values either in
-            headers or data. Extra leading whitespace is not ignored
-            (default: True).
-
-        ignore_blank_cards : bool, optional
-            Ignore all cards that are blank, i.e. they only contain
-            whitespace (default: True).
-        """
 
         if isinstance(a, str):
             try:
@@ -293,7 +151,6 @@ class FITSDiff(_BaseDiff):
         else:
             close_b = False
 
-        # Normalize keywords/fields to ignore to upper case
         self.ignore_keywords = set(k.upper() for k in ignore_keywords)
         self.ignore_comments = set(k.upper() for k in ignore_comments)
         self.ignore_fields = set(k.upper() for k in ignore_fields)
@@ -302,13 +159,12 @@ class FITSDiff(_BaseDiff):
         self.rtol = rtol
         self.atol = atol
 
-        if tolerance is not None:  # This should be removed in the next astropy version
+        if tolerance is not None:
             warnings.warn(
                 '"tolerance" was deprecated in version 2.0 and will be removed in '
                 'a future version. Use argument "rtol" instead.',
                 AstropyDeprecationWarning)
-            self.rtol = tolerance  # when tolerance is provided *always* ignore `rtol`
-                                   # during the transition/deprecation period
+            self.rtol = tolerance
 
         self.ignore_blanks = ignore_blanks
         self.ignore_blank_cards = ignore_blank_cards
@@ -328,10 +184,6 @@ class FITSDiff(_BaseDiff):
         if len(self.a) != len(self.b):
             self.diff_hdu_count = (len(self.a), len(self.b))
 
-        # For now, just compare the extensions one by one in order...might
-        # allow some more sophisticated types of diffing later...
-        # TODO: Somehow or another simplify the passing around of diff
-        # options--this will become important as the number of options grows
         for idx in range(min(len(self.a), len(self.b))):
             hdu_diff = HDUDiff.fromdiff(self, self.a[idx], self.b[idx])
 
@@ -342,7 +194,6 @@ class FITSDiff(_BaseDiff):
         wrapper = textwrap.TextWrapper(initial_indent='  ',
                                        subsequent_indent='  ')
 
-        # print out heading and parameter values
         filenamea = self.a.filename()
         if not filenamea:
             filenamea = '<{} object at {:#x}>'.format(
@@ -389,7 +240,6 @@ class FITSDiff(_BaseDiff):
             return
 
         for idx, hdu_diff in self.diff_hdus:
-            # print out the extension heading
             if idx == 0:
                 self._fileobj.write('\n')
                 self._writeln('Primary HDU:')
@@ -400,40 +250,10 @@ class FITSDiff(_BaseDiff):
 
 
 class HDUDiff(_BaseDiff):
-    """
-    Diff two HDU objects, including their headers and their data (but only if
-    both HDUs contain the same type of data (image, table, or unknown).
-
-    `HDUDiff` objects have the following diff attributes:
-
-    - ``diff_extnames``: If the two HDUs have different EXTNAME values, this
-      contains a 2-tuple of the different extension names.
-
-    - ``diff_extvers``: If the two HDUS have different EXTVER values, this
-      contains a 2-tuple of the different extension versions.
-
-    - ``diff_extlevels``: If the two HDUs have different EXTLEVEL values, this
-      contains a 2-tuple of the different extension levels.
-
-    - ``diff_extension_types``: If the two HDUs have different XTENSION values,
-      this contains a 2-tuple of the different extension types.
-
-    - ``diff_headers``: Contains a `HeaderDiff` object for the headers of the
-      two HDUs. This will always contain an object--it may be determined
-      whether the headers are different through ``diff_headers.identical``.
-
-    - ``diff_data``: Contains either a `ImageDataDiff`, `TableDataDiff`, or
-      `RawDataDiff` as appropriate for the data in the HDUs, and only if the
-      two HDUs have non-empty data of the same type (`RawDataDiff` is used for
-      HDUs containing non-empty data of an indeterminate type).
-    """
 
     def __init__(self, a, b, ignore_keywords=[], ignore_comments=[],
                  ignore_fields=[], numdiffs=10, rtol=0.0, atol=0.0,
                  ignore_blanks=True, ignore_blank_cards=True, tolerance=None):
-        """
-        See `FITSDiff` for explanations of the initialization parameters.
-        """
 
         self.ignore_keywords = {k.upper() for k in ignore_keywords}
         self.ignore_comments = {k.upper() for k in ignore_comments}
@@ -442,13 +262,12 @@ class HDUDiff(_BaseDiff):
         self.rtol = rtol
         self.atol = atol
 
-        if tolerance is not None:  # This should be removed in the next astropy version
+        if tolerance is not None:
             warnings.warn(
                 '"tolerance" was deprecated in version 2.0 and will be removed in '
                 'a future version. Use argument "rtol" instead.',
                 AstropyDeprecationWarning)
-            self.rtol = tolerance  # when tolerance is provided *always* ignore `rtol`
-                                   # during the transition/deprecation period
+            self.rtol = tolerance
 
         self.numdiffs = numdiffs
         self.ignore_blanks = ignore_blanks
@@ -480,19 +299,15 @@ class HDUDiff(_BaseDiff):
                                                 self.b.header.copy())
 
         if self.a.data is None or self.b.data is None:
-            # TODO: Perhaps have some means of marking this case
             pass
         elif self.a.is_image and self.b.is_image:
             self.diff_data = ImageDataDiff.fromdiff(self, self.a.data,
                                                     self.b.data)
         elif (isinstance(self.a, _TableLikeHDU) and
               isinstance(self.b, _TableLikeHDU)):
-            # TODO: Replace this if/when _BaseHDU grows a .is_table property
             self.diff_data = TableDataDiff.fromdiff(self, self.a.data,
                                                     self.b.data)
         elif not self.diff_extension_types:
-            # Don't diff the data for unequal extension types that are not
-            # recognized image or table types
             self.diff_data = RawDataDiff.fromdiff(self, self.a.data,
                                                   self.b.data)
 
@@ -525,54 +340,10 @@ class HDUDiff(_BaseDiff):
 
 
 class HeaderDiff(_BaseDiff):
-    """
-    Diff two `Header` objects.
-
-    `HeaderDiff` objects have the following diff attributes:
-
-    - ``diff_keyword_count``: If the two headers contain a different number of
-      keywords, this contains a 2-tuple of the keyword count for each header.
-
-    - ``diff_keywords``: If either header contains one or more keywords that
-      don't appear at all in the other header, this contains a 2-tuple
-      consisting of a list of the keywords only appearing in header a, and a
-      list of the keywords only appearing in header b.
-
-    - ``diff_duplicate_keywords``: If a keyword appears in both headers at
-      least once, but contains a different number of duplicates (for example, a
-      different number of HISTORY cards in each header), an item is added to
-      this dict with the keyword as the key, and a 2-tuple of the different
-      counts of that keyword as the value.  For example::
-
-          {'HISTORY': (20, 19)}
-
-      means that header a contains 20 HISTORY cards, while header b contains
-      only 19 HISTORY cards.
-
-    - ``diff_keyword_values``: If any of the common keyword between the two
-      headers have different values, they appear in this dict.  It has a
-      structure similar to ``diff_duplicate_keywords``, with the keyword as the
-      key, and a 2-tuple of the different values as the value.  For example::
-
-          {'NAXIS': (2, 3)}
-
-      means that the NAXIS keyword has a value of 2 in header a, and a value of
-      3 in header b.  This excludes any keywords matched by the
-      ``ignore_keywords`` list.
-
-    - ``diff_keyword_comments``: Like ``diff_keyword_values``, but contains
-      differences between keyword comments.
-
-    `HeaderDiff` objects also have a ``common_keywords`` attribute that lists
-    all keywords that appear in both headers.
-    """
 
     def __init__(self, a, b, ignore_keywords=[], ignore_comments=[],
                  rtol=0.0, atol=0.0, ignore_blanks=True, ignore_blank_cards=True,
                  tolerance=None):
-        """
-        See `FITSDiff` for explanations of the initialization parameters.
-        """
 
         self.ignore_keywords = {k.upper() for k in ignore_keywords}
         self.ignore_comments = {k.upper() for k in ignore_comments}
@@ -580,13 +351,12 @@ class HeaderDiff(_BaseDiff):
         self.rtol = rtol
         self.atol = atol
 
-        if tolerance is not None:  # This should be removed in the next astropy version
+        if tolerance is not None:
             warnings.warn(
                 '"tolerance" was deprecated in version 2.0 and will be removed in '
                 'a future version. Use argument "rtol" instead.',
                 AstropyDeprecationWarning)
-            self.rtol = tolerance  # when tolerance is provided *always* ignore `rtol`
-                                   # during the transition/deprecation period
+            self.rtol = tolerance
 
         self.ignore_blanks = ignore_blanks
         self.ignore_blank_cards = ignore_blank_cards
@@ -604,31 +374,18 @@ class HeaderDiff(_BaseDiff):
                 self.ignore_comments.remove(keyword)
                 self.ignore_comment_patterns.add(keyword)
 
-        # Keywords appearing in each header
         self.common_keywords = []
 
-        # Set to the number of keywords in each header if the counts differ
         self.diff_keyword_count = ()
 
-        # Set if the keywords common to each header (excluding ignore_keywords)
-        # appear in different positions within the header
-        # TODO: Implement this
         self.diff_keyword_positions = ()
 
-        # Keywords unique to each header (excluding keywords in
-        # ignore_keywords)
         self.diff_keywords = ()
 
-        # Keywords that have different numbers of duplicates in each header
-        # (excluding keywords in ignore_keywords)
         self.diff_duplicate_keywords = {}
 
-        # Keywords common to each header but having different values (excluding
-        # keywords in ignore_keywords)
         self.diff_keyword_values = defaultdict(list)
 
-        # Keywords common to each header but having different comments
-        # (excluding keywords in ignore_keywords or in ignore_comments)
         self.diff_keyword_comments = defaultdict(list)
 
         if isinstance(a, str):
@@ -642,9 +399,6 @@ class HeaderDiff(_BaseDiff):
 
         super().__init__(a, b)
 
-    # TODO: This doesn't pay much attention to the *order* of the keywords,
-    # except in the case of duplicate keywords.  The order should be checked
-    # too, or at least it should be an option.
     def _diff(self):
         if self.ignore_blank_cards:
             cardsa = [c for c in self.a.cards if str(c) != BLANK_CARD]
@@ -653,7 +407,6 @@ class HeaderDiff(_BaseDiff):
             cardsa = list(self.a.cards)
             cardsb = list(self.b.cards)
 
-        # build dictionaries of keyword values and comments
         def get_header_values_comments(cards):
             values = {}
             comments = {}
@@ -668,8 +421,6 @@ class HeaderDiff(_BaseDiff):
         valuesa, commentsa = get_header_values_comments(cardsa)
         valuesb, commentsb = get_header_values_comments(cardsb)
 
-        # Normalize all keyword to upper-case for comparison's sake;
-        # TODO: HIERARCH keywords should be handled case-sensitively I think
         keywordsa = {k.upper() for k in valuesa}
         keywordsb = {k.upper() for k in valuesb}
 
@@ -677,7 +428,6 @@ class HeaderDiff(_BaseDiff):
         if len(cardsa) != len(cardsb):
             self.diff_keyword_count = (len(cardsa), len(cardsb))
 
-        # Any other diff attributes should exclude ignored keywords
         keywordsa = keywordsa.difference(self.ignore_keywords)
         keywordsb = keywordsb.difference(self.ignore_keywords)
         if self.ignore_keyword_patterns:
@@ -688,7 +438,6 @@ class HeaderDiff(_BaseDiff):
                                                                 pattern))
 
         if '*' in self.ignore_keywords:
-            # Any other differences between keywords are to be ignored
             return
 
         left_only_keywords = sorted(keywordsa.difference(keywordsb))
@@ -697,7 +446,6 @@ class HeaderDiff(_BaseDiff):
         if left_only_keywords or right_only_keywords:
             self.diff_keywords = (left_only_keywords, right_only_keywords)
 
-        # Compare count of each common keyword
         for keyword in self.common_keywords:
             if keyword in self.ignore_keywords:
                 continue
@@ -715,18 +463,13 @@ class HeaderDiff(_BaseDiff):
             if counta != countb:
                 self.diff_duplicate_keywords[keyword] = (counta, countb)
 
-            # Compare keywords' values and comments
             for a, b in zip(valuesa[keyword], valuesb[keyword]):
                 if diff_values(a, b, rtol=self.rtol, atol=self.atol):
                     self.diff_keyword_values[keyword].append((a, b))
                 else:
-                    # If there are duplicate keywords we need to be able to
-                    # index each duplicate; if the values of a duplicate
-                    # are identical use None here
                     self.diff_keyword_values[keyword].append(None)
 
             if not any(self.diff_keyword_values[keyword]):
-                # No differences found; delete the array of Nones
                 del self.diff_keyword_values[keyword]
 
             if '*' in self.ignore_comments or keyword in self.ignore_comments:
@@ -786,68 +529,27 @@ class HeaderDiff(_BaseDiff):
                                          self.diff_keyword_comments, keyword,
                                          ind=self._indent)
 
-# TODO: It might be good if there was also a threshold option for percentage of
-# different pixels: For example ignore if only 1% of the pixels are different
-# within some threshold.  There are lots of possibilities here, but hold off
-# for now until specific cases come up.
 
 
 class ImageDataDiff(_BaseDiff):
-    """
-    Diff two image data arrays (really any array from a PRIMARY HDU or an IMAGE
-    extension HDU, though the data unit is assumed to be "pixels").
-
-    `ImageDataDiff` objects have the following diff attributes:
-
-    - ``diff_dimensions``: If the two arrays contain either a different number
-      of dimensions or different sizes in any dimension, this contains a
-      2-tuple of the shapes of each array.  Currently no further comparison is
-      performed on images that don't have the exact same dimensions.
-
-    - ``diff_pixels``: If the two images contain any different pixels, this
-      contains a list of 2-tuples of the array index where the difference was
-      found, and another 2-tuple containing the different values.  For example,
-      if the pixel at (0, 0) contains different values this would look like::
-
-          [(0, 0), (1.1, 2.2)]
-
-      where 1.1 and 2.2 are the values of that pixel in each array.  This
-      array only contains up to ``self.numdiffs`` differences, for storage
-      efficiency.
-
-    - ``diff_total``: The total number of different pixels found between the
-      arrays.  Although ``diff_pixels`` does not necessarily contain all the
-      different pixel values, this can be used to get a count of the total
-      number of differences found.
-
-    - ``diff_ratio``: Contains the ratio of ``diff_total`` to the total number
-      of pixels in the arrays.
-    """
 
     def __init__(self, a, b, numdiffs=10, rtol=0.0, atol=0.0, tolerance=None):
-        """
-        See `FITSDiff` for explanations of the initialization parameters.
-        """
 
         self.numdiffs = numdiffs
         self.rtol = rtol
         self.atol = atol
 
-        if tolerance is not None:  # This should be removed in the next astropy version
+        if tolerance is not None:
             warnings.warn(
                 '"tolerance" was deprecated in version 2.0 and will be removed in '
                 'a future version. Use argument "rtol" instead.',
                 AstropyDeprecationWarning)
-            self.rtol = tolerance  # when tolerance is provided *always* ignore `rtol`
-                                   # during the transition/deprecation period
+            self.rtol = tolerance
 
         self.diff_dimensions = ()
         self.diff_pixels = []
         self.diff_ratio = 0
 
-        # self.diff_pixels only holds up to numdiffs differing pixels, but this
-        # self.diff_total stores the total count of differences between
-        # the images, but not the different values
         self.diff_total = 0
 
         super().__init__(a, b)
@@ -855,14 +557,8 @@ class ImageDataDiff(_BaseDiff):
     def _diff(self):
         if self.a.shape != self.b.shape:
             self.diff_dimensions = (self.a.shape, self.b.shape)
-            # Don't do any further comparison if the dimensions differ
-            # TODO: Perhaps we could, however, diff just the intersection
-            # between the two images
             return
 
-        # Find the indices where the values are not equal
-        # If neither a nor b are floating point (or complex), ignore rtol and
-        # atol
         if not (np.issubdtype(self.a.dtype, np.inexact) or
                 np.issubdtype(self.b.dtype, np.inexact)):
             rtol = 0
@@ -876,7 +572,6 @@ class ImageDataDiff(_BaseDiff):
         self.diff_total = len(diffs[0])
 
         if self.diff_total == 0:
-            # Then we're done
             return
 
         if self.numdiffs < 0:
@@ -897,9 +592,6 @@ class ImageDataDiff(_BaseDiff):
             self._writeln(' Data dimensions differ:')
             self._writeln('  a: {}'.format(dimsa))
             self._writeln('  b: {}'.format(dimsb))
-            # For now we don't do any further comparison if the dimensions
-            # differ; though in the future it might be nice to be able to
-            # compare at least where the images intersect
             self._writeln(' No further data comparison performed.')
             return
 
@@ -919,31 +611,8 @@ class ImageDataDiff(_BaseDiff):
 
 
 class RawDataDiff(ImageDataDiff):
-    """
-    `RawDataDiff` is just a special case of `ImageDataDiff` where the images
-    are one-dimensional, and the data is treated as a 1-dimensional array of
-    bytes instead of pixel values.  This is used to compare the data of two
-    non-standard extension HDUs that were not recognized as containing image or
-    table data.
-
-    `ImageDataDiff` objects have the following diff attributes:
-
-    - ``diff_dimensions``: Same as the ``diff_dimensions`` attribute of
-      `ImageDataDiff` objects. Though the "dimension" of each array is just an
-      integer representing the number of bytes in the data.
-
-    - ``diff_bytes``: Like the ``diff_pixels`` attribute of `ImageDataDiff`
-      objects, but renamed to reflect the minor semantic difference that these
-      are raw bytes and not pixel values.  Also the indices are integers
-      instead of tuples.
-
-    - ``diff_total`` and ``diff_ratio``: Same as `ImageDataDiff`.
-    """
 
     def __init__(self, a, b, numdiffs=10):
-        """
-        See `FITSDiff` for explanations of the initialization parameters.
-        """
 
         self.diff_dimensions = ()
         self.diff_bytes = []
@@ -964,9 +633,6 @@ class RawDataDiff(ImageDataDiff):
             self._writeln(' Data sizes differ:')
             self._writeln('  a: {} bytes'.format(self.diff_dimensions[0]))
             self._writeln('  b: {} bytes'.format(self.diff_dimensions[1]))
-            # For now we don't do any further comparison if the dimensions
-            # differ; though in the future it might be nice to be able to
-            # compare at least where the images intersect
             self._writeln(' No further data comparison performed.')
             return
 
@@ -984,88 +650,31 @@ class RawDataDiff(ImageDataDiff):
 
 
 class TableDataDiff(_BaseDiff):
-    """
-    Diff two table data arrays. It doesn't matter whether the data originally
-    came from a binary or ASCII table--the data should be passed in as a
-    recarray.
-
-    `TableDataDiff` objects have the following diff attributes:
-
-    - ``diff_column_count``: If the tables being compared have different
-      numbers of columns, this contains a 2-tuple of the column count in each
-      table.  Even if the tables have different column counts, an attempt is
-      still made to compare any columns they have in common.
-
-    - ``diff_columns``: If either table contains columns unique to that table,
-      either in name or format, this contains a 2-tuple of lists. The first
-      element is a list of columns (these are full `Column` objects) that
-      appear only in table a.  The second element is a list of tables that
-      appear only in table b.  This only lists columns with different column
-      definitions, and has nothing to do with the data in those columns.
-
-    - ``diff_column_names``: This is like ``diff_columns``, but lists only the
-      names of columns unique to either table, rather than the full `Column`
-      objects.
-
-    - ``diff_column_attributes``: Lists columns that are in both tables but
-      have different secondary attributes, such as TUNIT or TDISP.  The format
-      is a list of 2-tuples: The first a tuple of the column name and the
-      attribute, the second a tuple of the different values.
-
-    - ``diff_values``: `TableDataDiff` compares the data in each table on a
-      column-by-column basis.  If any different data is found, it is added to
-      this list.  The format of this list is similar to the ``diff_pixels``
-      attribute on `ImageDataDiff` objects, though the "index" consists of a
-      (column_name, row) tuple.  For example::
-
-          [('TARGET', 0), ('NGC1001', 'NGC1002')]
-
-      shows that the tables contain different values in the 0-th row of the
-      'TARGET' column.
-
-    - ``diff_total`` and ``diff_ratio``: Same as `ImageDataDiff`.
-
-    `TableDataDiff` objects also have a ``common_columns`` attribute that lists
-    the `Column` objects for columns that are identical in both tables, and a
-    ``common_column_names`` attribute which contains a set of the names of
-    those columns.
-    """
 
     def __init__(self, a, b, ignore_fields=[], numdiffs=10, rtol=0.0, atol=0.0,
                  tolerance=None):
-        """
-        See `FITSDiff` for explanations of the initialization parameters.
-        """
 
         self.ignore_fields = set(ignore_fields)
         self.numdiffs = numdiffs
         self.rtol = rtol
         self.atol = atol
 
-        if tolerance is not None:  # This should be removed in the next astropy version
+        if tolerance is not None:
             warnings.warn(
                 '"tolerance" was deprecated in version 2.0 and will be removed in '
                 'a future version. Use argument "rtol" instead.',
                 AstropyDeprecationWarning)
-            self.rtol = tolerance  # when tolerance is provided *always* ignore `rtol`
-                                   # during the transition/deprecation period
+            self.rtol = tolerance
 
         self.common_columns = []
         self.common_column_names = set()
 
-        # self.diff_columns contains columns with different column definitions,
-        # but not different column data. Column data is only compared in
-        # columns that have the same definitions
         self.diff_rows = ()
         self.diff_column_count = ()
         self.diff_columns = ()
 
-        # If two columns have the same name+format, but other attributes are
-        # different (such as TUNIT or such) they are listed here
         self.diff_column_attributes = []
 
-        # Like self.diff_columns, but just contains a list of the column names
-        # unique to each table, and in the order they appear in the tables
         self.diff_column_names = ()
         self.diff_values = []
 
@@ -1075,30 +684,20 @@ class TableDataDiff(_BaseDiff):
         super().__init__(a, b)
 
     def _diff(self):
-        # Much of the code for comparing columns is similar to the code for
-        # comparing headers--consider refactoring
         colsa = self.a.columns
         colsb = self.b.columns
 
         if len(colsa) != len(colsb):
             self.diff_column_count = (len(colsa), len(colsb))
 
-        # Even if the number of columns are unequal, we still do comparison of
-        # any common columns
         colsa = {c.name.lower(): c for c in colsa}
         colsb = {c.name.lower(): c for c in colsb}
 
         if '*' in self.ignore_fields:
-            # If all columns are to be ignored, ignore any further differences
-            # between the columns
             return
 
-        # Keep the user's original ignore_fields list for reporting purposes,
-        # but internally use a case-insensitive version
         ignore_fields = {f.lower() for f in self.ignore_fields}
 
-        # It might be nice if there were a cleaner way to do this, but for now
-        # it'll do
         for fieldname in ignore_fields:
             fieldname = fieldname.lower()
             if fieldname in colsa:
@@ -1133,30 +732,13 @@ class TableDataDiff(_BaseDiff):
                 if col.name.lower() in right_only_columns:
                     self.diff_column_names[1].append(col.name)
 
-        # If the tables have a different number of rows, we don't compare the
-        # columns right now.
-        # TODO: It might be nice to optionally compare the first n rows where n
-        # is the minimum of the row counts between the two tables.
         if len(self.a) != len(self.b):
             self.diff_rows = (len(self.a), len(self.b))
             return
 
-        # If the tables contain no rows there's no data to compare, so we're
-        # done at this point. (See ticket #178)
         if len(self.a) == len(self.b) == 0:
             return
 
-        # Like in the old fitsdiff, compare tables on a column by column basis
-        # The difficulty here is that, while FITS column names are meant to be
-        # case-insensitive, Astropy still allows, for the sake of flexibility,
-        # two columns with the same name but different case.  When columns are
-        # accessed in FITS tables, a case-sensitive is tried first, and failing
-        # that a case-insensitive match is made.
-        # It's conceivable that the same column could appear in both tables
-        # being compared, but with different case.
-        # Though it *may* lead to inconsistencies in these rare cases, this
-        # just assumes that there are no duplicated column names in either
-        # table, and that the column names can be treated case-insensitively.
         for col in self.common_columns:
             name_lower = col.name.lower()
             if name_lower in ignore_fields:
@@ -1192,10 +774,8 @@ class TableDataDiff(_BaseDiff):
 
             if self.numdiffs >= 0:
                 if len(self.diff_values) >= self.numdiffs:
-                    # Don't save any more diff values
                     continue
 
-                # Add no more diff'd values than this
                 max_diffs = self.numdiffs - len(self.diff_values)
             else:
                 max_diffs = len(diffs[0])
@@ -1203,9 +783,6 @@ class TableDataDiff(_BaseDiff):
             last_seen_idx = None
             for idx in islice(diffs[0], 0, max_diffs):
                 if idx == last_seen_idx:
-                    # Skip duplicate indices, which my occur when the column
-                    # data contains multi-dimensional values; we're only
-                    # interested in storing row-by-row differences
                     continue
                 last_seen_idx = idx
                 self.diff_values.append(((col.name, idx),
@@ -1221,7 +798,6 @@ class TableDataDiff(_BaseDiff):
             self._writeln('  b: {}'.format(self.diff_column_count[1]))
 
         if self.diff_column_names:
-            # Show columns with names unique to either table
             for name in self.diff_column_names[0]:
                 format = self.diff_columns[0][name.lower()].format
                 self._writeln(' Extra column {} of format {} in a'.format(
@@ -1232,8 +808,6 @@ class TableDataDiff(_BaseDiff):
                                 name, format))
 
         col_attrs = dict(_COL_ATTRS)
-        # Now go through each table again and show columns with common
-        # names but other property differences...
         for col_attr, vals in self.diff_column_attributes:
             name, attr = col_attr
             self._writeln(' Column {} has different {}:'.format(
@@ -1251,7 +825,6 @@ class TableDataDiff(_BaseDiff):
         if not self.diff_values:
             return
 
-        # Finally, let's go through and report column data differences:
         for indx, values in self.diff_values:
             self._writeln(' Column {} data differs in row {}:'.format(*indx))
             report_diff_values(self._fileobj, values[0], values[1],
@@ -1270,10 +843,6 @@ class TableDataDiff(_BaseDiff):
 
 
 def diff_values(a, b, rtol=0.0, atol=0.0):
-    """
-    Diff two scalar values.  If both values are floats they are compared to
-    within the given absolute and relative tolerance.
-    """
 
     if isinstance(a, float) and isinstance(b, float):
         if np.isnan(a) and np.isnan(b):
@@ -1284,7 +853,6 @@ def diff_values(a, b, rtol=0.0, atol=0.0):
 
 
 def report_diff_values(fileobj, a, b, ind=0):
-    """Write a diff between two values to the specified file-like object."""
 
     typea = type(a)
     typeb = type(b)
@@ -1334,10 +902,6 @@ def report_diff_values(fileobj, a, b, ind=0):
 
 
 def report_diff_keyword_attr(fileobj, attr, diffs, keyword, ind=0):
-    """
-    Write a diff between two header keyword values or comments to the specified
-    file-like object.
-    """
 
     if keyword in diffs:
         vals = diffs[keyword]
@@ -1354,19 +918,12 @@ def report_diff_keyword_attr(fileobj, attr, diffs, keyword, ind=0):
 
 
 def where_not_allclose(a, b, rtol=1e-5, atol=1e-8):
-    """
-    A version of numpy.allclose that returns the indices where the two arrays
-    differ, instead of just a boolean value.
-    """
 
-    # Create fixed mask arrays to handle INF and NaN; currently INF and NaN
-    # are handled as equivalent
     if not np.all(np.isfinite(a)):
         a = np.ma.fix_invalid(a).data
     if not np.all(np.isfinite(b)):
         b = np.ma.fix_invalid(b).data
 
     if atol == 0.0 and rtol == 0.0:
-        # Use a faster comparison for the most simple (and common) case
         return np.where(a != b)
     return np.where(np.abs(a - b) > (atol + rtol * np.abs(b)))

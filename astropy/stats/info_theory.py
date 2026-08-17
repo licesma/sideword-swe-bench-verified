@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module contains simple functions for model selection.
-"""
 
 import numpy as np
 
@@ -292,7 +288,6 @@ def akaike_info_criterion(log_likelihood, n_params, n_samples):
     .. [6] Liddle, A. R. How many cosmological parameters? 2008.
        <https://arxiv.org/pdf/astro-ph/0401198v3.pdf>
     """
-    # Correction in case of small number of observations
     if n_samples/float(n_params) >= 40.0:
         aic = 2.0 * (n_params - log_likelihood)
     else:

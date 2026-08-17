@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see PYFITS.rst
 
 import re
 import warnings
@@ -21,17 +20,15 @@ FIX_FP_TABLE2 = str.maketrans('dD', 'eE')
 
 CARD_LENGTH = 80
 BLANK_CARD = ' ' * CARD_LENGTH
-KEYWORD_LENGTH = 8  # The max length for FITS-standard keywords
+KEYWORD_LENGTH = 8
 
-VALUE_INDICATOR = '= '  # The standard FITS value indicator
-HIERARCH_VALUE_INDICATOR = '='  # HIERARCH cards may use a shortened indicator
+VALUE_INDICATOR = '= '
+HIERARCH_VALUE_INDICATOR = '='
 
 
 class Undefined:
-    """Undefined value."""
 
     def __init__(self):
-        # This __init__ is required to be here for Sphinx documentation
         pass
 
 
@@ -43,58 +40,26 @@ class Card(_Verify):
     length = CARD_LENGTH
     """The length of a Card image; should always be 80 for valid FITS files."""
 
-    # String for a FITS standard compliant (FSC) keyword.
     _keywd_FSC_RE = re.compile(r'^[A-Z0-9_-]{0,%d}$' % KEYWORD_LENGTH)
-    # This will match any printable ASCII character excluding '='
     _keywd_hierarch_RE = re.compile(r'^(?:HIERARCH +)?(?:^[ -<>-~]+ ?)+$',
                                     re.I)
 
-    # A number sub-string, either an integer or a float in fixed or
-    # scientific notation.  One for FSC and one for non-FSC (NFSC) format:
-    # NFSC allows lower case of DE for exponent, allows space between sign,
-    # digits, exponent sign, and exponents
     _digits_FSC = r'(\.\d+|\d+(\.\d*)?)([DE][+-]?\d+)?'
     _digits_NFSC = r'(\.\d+|\d+(\.\d*)?) *([deDE] *[+-]? *\d+)?'
     _numr_FSC = r'[+-]?' + _digits_FSC
     _numr_NFSC = r'[+-]? *' + _digits_NFSC
 
-    # This regex helps delete leading zeros from numbers, otherwise
-    # Python might evaluate them as octal values (this is not-greedy, however,
-    # so it may not strip leading zeros from a float, which is fine)
     _number_FSC_RE = re.compile(r'(?P<sign>[+-])?0*?(?P<digt>{})'.format(
             _digits_FSC))
     _number_NFSC_RE = re.compile(r'(?P<sign>[+-])? *0*?(?P<digt>{})'.format(
             _digits_NFSC))
 
-    # FSC commentary card string which must contain printable ASCII characters.
-    # Note: \Z matches the end of the string without allowing newlines
     _ascii_text_re = re.compile(r'[ -~]*\Z')
 
-    # Checks for a valid value/comment string.  It returns a match object
-    # for a valid value/comment string.
-    # The valu group will return a match if a FITS string, boolean,
-    # number, or complex value is found, otherwise it will return
-    # None, meaning the keyword is undefined.  The comment field will
-    # return a match if the comment separator is found, though the
-    # comment maybe an empty string.
     _value_FSC_RE = re.compile(
         r'(?P<valu_field> *'
             r'(?P<valu>'
 
-                #  The <strg> regex is not correct for all cases, but
-                #  it comes pretty darn close.  It appears to find the
-                #  end of a string rather well, but will accept
-                #  strings with an odd number of single quotes,
-                #  instead of issuing an error.  The FITS standard
-                #  appears vague on this issue and only states that a
-                #  string should not end with two single quotes,
-                #  whereas it should not end with an even number of
-                #  quotes to be precise.
-                #
-                #  Note that a non-greedy match is done for a string,
-                #  since a greedy match will find a single-quote after
-                #  the comment separator resulting in an incorrect
-                #  match.
                 r'\'(?P<strg>([ -~]+?|\'\'|)) *?\'(?=$|/| )|'
                 r'(?P<bool>[FT])|'
                 r'(?P<numr>' + _numr_FSC + r')|'
@@ -133,26 +98,17 @@ class Card(_Verify):
 
     _rvkc_field_specifier_val_RE = re.compile(_rvkc_field_specifier_val + '$')
 
-    # regular expression to extract the key and the field specifier from a
-    # string that is being used to index into a card list that contains
-    # record value keyword cards (ex. 'DP1.AXIS.1')
     _rvkc_keyword_name_RE = (
         re.compile(r'(?P<keyword>{})\.(?P<field_specifier>{})$'.format(
                 _rvkc_identifier, _rvkc_field_specifier_s)))
 
-    # regular expression to extract the field specifier and value and comment
-    # from the string value of a record value keyword card
-    # (ex "'AXIS.1: 1' / a comment")
     _rvkc_keyword_val_comm_RE = re.compile(_rvkc_keyword_val_comm)
 
     _commentary_keywords = {'', 'COMMENT', 'HISTORY', 'END'}
 
-    # The default value indicator; may be changed if required by a convention
-    # (namely HIERARCH cards)
     _value_indicator = VALUE_INDICATOR
 
     def __init__(self, keyword=None, value=None, comment=None, **kwargs):
-        # For backwards compatibility, support the 'key' keyword argument:
         if keyword is None and 'key' in kwargs:
             keyword = kwargs['key']
 
@@ -162,29 +118,19 @@ class Card(_Verify):
 
         self._image = None
 
-        # This attribute is set to False when creating the card from a card
-        # image to ensure that the contents of the image get verified at some
-        # point
         self._verified = True
 
-        # A flag to conveniently mark whether or not this was a valid HIERARCH
-        # card
         self._hierarch = False
 
-        # If the card could not be parsed according the the FITS standard or
-        # any recognized non-standard conventions, this will be True
         self._invalid = False
 
         self._field_specifier = None
 
-        # These are used primarily only by RVKCs
         self._rawkeyword = None
         self._rawvalue = None
 
         if not (keyword is not None and value is not None and
                 self._check_if_rvkc(keyword, value)):
-            # If _check_if_rvkc passes, it will handle setting the keyword and
-            # value
             if keyword is not None:
                 self.keyword = keyword
             if value is not None:
@@ -211,7 +157,6 @@ class Card(_Verify):
 
     @property
     def keyword(self):
-        """Returns the keyword name parsed from the card image."""
         if self._keyword is not None:
             return self._keyword
         elif self._image:
@@ -223,42 +168,24 @@ class Card(_Verify):
 
     @keyword.setter
     def keyword(self, keyword):
-        """Set the key attribute; once set it cannot be modified."""
         if self._keyword is not None:
             raise AttributeError(
                 'Once set, the Card keyword may not be modified')
         elif isinstance(keyword, str):
-            # Be nice and remove trailing whitespace--some FITS code always
-            # pads keywords out with spaces; leading whitespace, however,
-            # should be strictly disallowed.
             keyword = keyword.rstrip()
             keyword_upper = keyword.upper()
             if (len(keyword) <= KEYWORD_LENGTH and
                 self._keywd_FSC_RE.match(keyword_upper)):
-                # For keywords with length > 8 they will be HIERARCH cards,
-                # and can have arbitrary case keywords
                 if keyword_upper == 'END':
                     raise ValueError("Keyword 'END' not allowed.")
                 keyword = keyword_upper
             elif self._keywd_hierarch_RE.match(keyword):
-                # In prior versions of PyFITS (*) HIERARCH cards would only be
-                # created if the user-supplied keyword explicitly started with
-                # 'HIERARCH '.  Now we will create them automatically for long
-                # keywords, but we still want to support the old behavior too;
-                # the old behavior makes it possible to create HEIRARCH cards
-                # that would otherwise be recognized as RVKCs
-                # (*) This has never affected Astropy, because it was changed
-                # before PyFITS was merged into Astropy!
                 self._hierarch = True
                 self._value_indicator = HIERARCH_VALUE_INDICATOR
 
                 if keyword_upper[:9] == 'HIERARCH ':
-                    # The user explicitly asked for a HIERARCH card, so don't
-                    # bug them about it...
                     keyword = keyword[9:].strip()
                 else:
-                    # We'll gladly create a HIERARCH card, but a warning is
-                    # also displayed
                     warnings.warn(
                         'Keyword name {!r} is greater than 8 characters or '
                         'contains characters not allowed by the FITS '
@@ -273,7 +200,6 @@ class Card(_Verify):
 
     @property
     def value(self):
-        """The value associated with the keyword stored in this card."""
 
         if self.field_specifier:
             return float(self._value)
@@ -322,18 +248,12 @@ class Card(_Verify):
                     'characters; {!r} contains characters not representable in '
                     'ASCII or non-printable characters.'.format(value))
         elif isinstance(value, bytes):
-            # Allow str, but only if they can be decoded to ASCII text; note
-            # this is not even allowed on Python 3 since the `bytes` type is
-            # not included in `str`.  Presently we simply don't
-            # allow bytes to be assigned to headers, as doing so would too
-            # easily mask potential user error
             valid = True
             try:
                 text_value = value.decode('ascii')
             except UnicodeDecodeError:
                 valid = False
             else:
-                # Check against the printable characters regexp as well
                 m = self._ascii_text_re.match(text_value)
                 valid = m is not None
 
@@ -347,7 +267,6 @@ class Card(_Verify):
 
         if (conf.strip_header_whitespace and
             (isinstance(oldvalue, str) and isinstance(value, str))):
-            # Ignore extra whitespace when comparing the new value to the old
             different = oldvalue.rstrip() != value.rstrip()
         elif isinstance(oldvalue, bool) or isinstance(value, bool):
             different = oldvalue is not value
@@ -383,10 +302,6 @@ class Card(_Verify):
 
     @property
     def rawkeyword(self):
-        """On record-valued keyword cards this is the name of the standard <= 8
-        character FITS keyword that this RVKC is stored in.  Otherwise it is
-        the card's normal keyword.
-        """
 
         if self._rawkeyword is not None:
             return self._rawkeyword
@@ -398,10 +313,6 @@ class Card(_Verify):
 
     @property
     def rawvalue(self):
-        """On record-valued keyword cards this is the raw string value in
-        the ``<field-specifier>: <value>`` format stored in the card in order
-        to represent a RVKC.  Otherwise it is the card's normal value.
-        """
 
         if self._rawvalue is not None:
             return self._rawvalue
@@ -413,7 +324,6 @@ class Card(_Verify):
 
     @property
     def comment(self):
-        """Get the comment attribute from the card image if not already set."""
 
         if self._comment is not None:
             return self._comment
@@ -461,13 +371,7 @@ class Card(_Verify):
 
     @property
     def field_specifier(self):
-        """
-        The field-specifier of record-valued keyword cards; always `None` on
-        normal cards.
-        """
 
-        # Ensure that the keyword exists and has been parsed--the will set the
-        # internal _field_specifier attribute if this is a RVKC.
         if self.keyword:
             return self._field_specifier
         else:
@@ -484,7 +388,6 @@ class Card(_Verify):
                                  'field_specifier attribute')
         elif field_specifier != self.field_specifier:
             self._field_specifier = field_specifier
-            # The keyword need also be updated
             keyword = self._keyword.split('.', 1)[0]
             self._keyword = '.'.join([keyword, field_specifier])
             self._modified = True
@@ -496,10 +399,6 @@ class Card(_Verify):
 
     @property
     def image(self):
-        """
-        The card "image", that is, the 80 byte character string that represents
-        this card in an actual FITS header.
-        """
 
         if self._image and not self._verified:
             self.verify('fix+warn')
@@ -509,33 +408,16 @@ class Card(_Verify):
 
     @property
     def is_blank(self):
-        """
-        `True` if the card is completely blank--that is, it has no keyword,
-        value, or comment.  It appears in the header as 80 spaces.
-
-        Returns `False` otherwise.
-        """
 
         if not self._verified:
-            # The card image has not been parsed yet; compare directly with the
-            # string representation of a blank card
             return self._image == BLANK_CARD
 
-        # If the keyword, value, and comment are all empty (for self.value
-        # explicitly check that it is a string value, since a blank value is
-        # returned as '')
         return (not self.keyword and
                 (isinstance(self.value, str) and not self.value) and
                 not self.comment)
 
     @classmethod
     def fromstring(cls, image):
-        """
-        Construct a `Card` object from a (raw) string. It will pad the string
-        if it is not the length of a card image (80 columns).  If the card
-        image is longer than 80 columns, assume it contains ``CONTINUE``
-        card(s).
-        """
 
         card = cls()
         card._image = _pad(image)
@@ -544,61 +426,22 @@ class Card(_Verify):
 
     @classmethod
     def normalize_keyword(cls, keyword):
-        """
-        `classmethod` to convert a keyword value that may contain a
-        field-specifier to uppercase.  The effect is to raise the key to
-        uppercase and leave the field specifier in its original case.
 
-        Parameters
-        ----------
-        keyword : or str
-            A keyword value or a ``keyword.field-specifier`` value
-        """
-
-        # Test first for the most common case: a standard FITS keyword provided
-        # in standard all-caps
         if (len(keyword) <= KEYWORD_LENGTH and
                 cls._keywd_FSC_RE.match(keyword)):
             return keyword
 
-        # Test if this is a record-valued keyword
         match = cls._rvkc_keyword_name_RE.match(keyword)
 
         if match:
             return '.'.join((match.group('keyword').strip().upper(),
                              match.group('field_specifier')))
         elif len(keyword) > 9 and keyword[:9].upper() == 'HIERARCH ':
-            # Remove 'HIERARCH' from HIERARCH keywords; this could lead to
-            # ambiguity if there is actually a keyword card containing
-            # "HIERARCH HIERARCH", but shame on you if you do that.
             return keyword[9:].strip().upper()
         else:
-            # A normal FITS keyword, but provided in non-standard case
             return keyword.strip().upper()
 
     def _check_if_rvkc(self, *args):
-        """
-        Determine whether or not the card is a record-valued keyword card.
-
-        If one argument is given, that argument is treated as a full card image
-        and parsed as such.  If two arguments are given, the first is treated
-        as the card keyword (including the field-specifier if the card is
-        intended as a RVKC), and the second as the card value OR the first value
-        can be the base keyword, and the second value the 'field-specifier:
-        value' string.
-
-        If the check passes the ._keyword, ._value, and .field_specifier
-        keywords are set.
-
-        Examples
-        --------
-
-        ::
-
-            self._check_if_rvkc('DP1', 'AXIS.1: 2')
-            self._check_if_rvkc('DP1.AXIS.1', 2)
-            self._check_if_rvkc('DP1     = AXIS.1: 2')
-        """
 
         if not conf.enable_record_valued_keyword_cards:
             return False
@@ -617,8 +460,6 @@ class Card(_Verify):
                                 match.group('field_specifier'), None, value)
                 return True
 
-            # Testing for ': ' is a quick way to avoid running the full regular
-            # expression, speeding this up for the majority of cases
             if isinstance(value, str) and value.find(': ') > 0:
                 match = self._rvkc_field_specifier_val_RE.match(value)
                 if match and self._keywd_FSC_RE.match(keyword):
@@ -627,12 +468,6 @@ class Card(_Verify):
                     return True
 
     def _check_if_rvkc_image(self, *args):
-        """
-        Implements `Card._check_if_rvkc` for the case of an unparsed card
-        image.  If given one argument this is the full intact image.  If given
-        two arguments the card has already been split between keyword and
-        value+comment at the standard value indicator '= '.
-        """
 
         if len(args) == 1:
             image = args[0]
@@ -646,10 +481,6 @@ class Card(_Verify):
 
         rest = rest.lstrip()
 
-        # This test allows us to skip running the full regular expression for
-        # the majority of cards that do not contain strings or that definitely
-        # do not contain RVKC field-specifiers; it's very much a
-        # micro-optimization but it does make a measurable difference
         if not rest or rest[0] != "'" or rest.find(': ') < 2:
             return False
 
@@ -660,10 +491,6 @@ class Card(_Verify):
             return True
 
     def _init_rvkc(self, keyword, field_specifier, field, value):
-        """
-        Sort of addendum to Card.__init__ to set the appropriate internal
-        attributes if the card was determined to be a RVKC.
-        """
 
         keyword_upper = keyword.upper()
         self._keyword = '.'.join((keyword_upper, field_specifier))
@@ -681,15 +508,10 @@ class Card(_Verify):
 
         if (0 <= val_ind_idx <= KEYWORD_LENGTH or keyword_upper in special or
                 keyword_upper == 'CONTINUE'):
-            # The value indicator should appear in byte 8, but we are flexible
-            # and allow this to be fixed
             if val_ind_idx >= 0:
                 keyword = keyword[:val_ind_idx]
                 rest = self._image[val_ind_idx + len(VALUE_INDICATOR):]
 
-                # So far this looks like a standard FITS keyword; check whether
-                # the value represents a RVKC; if so then we pass things off to
-                # the RVKC parser
                 if self._check_if_rvkc_image(keyword, rest):
                     return self._keyword
 
@@ -698,9 +520,6 @@ class Card(_Verify):
             return keyword_upper
         elif (keyword_upper == 'HIERARCH' and self._image[8] == ' ' and
               HIERARCH_VALUE_INDICATOR in self._image):
-            # This is valid HIERARCH card as described by the HIERARCH keyword
-            # convention:
-            # http://fits.gsfc.nasa.gov/registry/hierarch_keyword.html
             self._hierarch = True
             self._value_indicator = HIERARCH_VALUE_INDICATOR
             keyword = self._image.split(HIERARCH_VALUE_INDICATOR, 1)[0][9:]
@@ -713,10 +532,7 @@ class Card(_Verify):
             return keyword
 
     def _parse_value(self):
-        """Extract the keyword value from the card image."""
 
-        # for commentary cards, no need to parse further
-        # Likewise for invalid cards
         if self.keyword.upper() in self._commentary_keywords or self._invalid:
             return self._image[KEYWORD_LENGTH:].rstrip()
 
@@ -747,7 +563,6 @@ class Card(_Verify):
         elif m.group('strg') is not None:
             value = re.sub("''", "'", m.group('strg'))
         elif m.group('numr') is not None:
-            #  Check for numbers with leading 0s.
             numr = self._number_NFSC_RE.match(m.group('numr'))
             digt = translate(numr.group('digt'), FIX_FP_TABLE2, ' ')
             if numr.group('sign') is None:
@@ -757,7 +572,6 @@ class Card(_Verify):
             value = _str_to_num(sign + digt)
 
         elif m.group('cplx') is not None:
-            #  Check for numbers with leading 0s.
             real = self._number_NFSC_RE.match(m.group('real'))
             rdigt = translate(real.group('digt'), FIX_FP_TABLE2, ' ')
             if real.group('sign') is None:
@@ -780,10 +594,7 @@ class Card(_Verify):
         return value
 
     def _parse_comment(self):
-        """Extract the keyword value from the card image."""
 
-        # for commentary cards, no need to parse further
-        # likewise for invalid/unparseable cards
         if self.keyword in Card._commentary_keywords or self._invalid:
             return ''
 
@@ -804,13 +615,8 @@ class Card(_Verify):
         return ''
 
     def _split(self):
-        """
-        Split the card image between the keyword and the rest of the card.
-        """
 
         if self._image is not None:
-            # If we already have a card image, don't try to rebuild a new card
-            # image, which self.image would do
             image = self._image
         else:
             image = self.image
@@ -823,8 +629,6 @@ class Card(_Verify):
             except ValueError:
                 delim_index = None
 
-            # The equal sign may not be any higher than column 10; anything
-            # past that must be considered part of the card value
             if delim_index is None:
                 keyword = image[:KEYWORD_LENGTH]
                 valuecomment = image[KEYWORD_LENGTH:]
@@ -844,13 +648,11 @@ class Card(_Verify):
         self._modified = True
 
     def _fix_value(self):
-        """Fix the card image for fixable non-standard compliance."""
 
         value = None
         keyword, valuecomment = self._split()
         m = self._value_NFSC_RE.match(valuecomment)
 
-        # for the unparsable case
         if m is None:
             try:
                 value, comment = valuecomment.split('/', 1)
@@ -878,9 +680,6 @@ class Card(_Verify):
                 idigt = imag.group('sign') + idigt
             value = '({}, {})'.format(rdigt, idigt)
         self._valuestring = value
-        # The value itself has not been modified, but its serialized
-        # representation (as stored in self._valuestring) has been changed, so
-        # still set this card as having been modified (see ticket #137)
         self._modified = True
 
     def _format_keyword(self):
@@ -896,22 +695,15 @@ class Card(_Verify):
             return ' ' * KEYWORD_LENGTH
 
     def _format_value(self):
-        # value string
         float_types = (float, np.floating, complex, np.complexfloating)
 
-        # Force the value to be parsed out first
         value = self.value
-        # But work with the underlying raw value instead (to preserve
-        # whitespace, for now...)
         value = self._value
 
         if self.keyword in self._commentary_keywords:
-            # The value of a commentary card must be just a raw unprocessed
-            # string
             value = str(value)
         elif (self._valuestring and not self._valuemodified and
               isinstance(self.value, float_types)):
-            # Keep the existing formatting for float/complex numbers
             value = '{:>20}'.format(self._valuestring)
         elif self.field_specifier:
             value = _format_value(self._value).strip()
@@ -919,7 +711,6 @@ class Card(_Verify):
         else:
             value = _format_value(value)
 
-        # For HIERARCH cards the value should be shortened to conserve space
         if not self.field_specifier and len(self.keyword) > KEYWORD_LENGTH:
             value = value.strip()
 
@@ -941,36 +732,24 @@ class Card(_Verify):
         else:
             comment = self._format_comment()
 
-        # equal sign string
-        # by default use the standard value indicator even for HIERARCH cards;
-        # later we may abbreviate it if necessary
         delimiter = VALUE_INDICATOR
         if is_commentary:
             delimiter = ''
 
-        # put all parts together
         output = ''.join([keyword, delimiter, value, comment])
 
-        # For HIERARCH cards we can save a bit of space if necessary by
-        # removing the space between the keyword and the equals sign; I'm
-        # guessing this is part of the HIEARCH card specification
         keywordvalue_length = len(keyword) + len(delimiter) + len(value)
         if (keywordvalue_length > self.length and
                 keyword.startswith('HIERARCH')):
             if (keywordvalue_length == self.length + 1 and keyword[-1] == ' '):
                 output = ''.join([keyword[:-1], delimiter, value, comment])
             else:
-                # I guess the HIERARCH card spec is incompatible with CONTINUE
-                # cards
                 raise ValueError('The header keyword {!r} with its value is '
                                  'too long'.format(self.keyword))
 
         if len(output) <= self.length:
             output = '{:80}'.format(output)
         else:
-            # longstring case (CONTINUE card)
-            # try not to use CONTINUE if the string value can fit in one line.
-            # Instead, just truncate the comment
             if (isinstance(self.value, str) and
                 len(value) > (self.length - 10)):
                 output = self._format_long_image()
@@ -981,13 +760,6 @@ class Card(_Verify):
         return output
 
     def _format_long_image(self):
-        """
-        Break up long string value/comment into ``CONTINUE`` cards.
-        This is a primitive implementation: it will put the value
-        string in one block and the comment string in another.  Also,
-        it does not break at the blank space between words.  So it may
-        not look pretty.
-        """
 
         if self.keyword in Card._commentary_keywords:
             return self._format_long_commentary_image()
@@ -996,7 +768,6 @@ class Card(_Verify):
         comment_length = 64
         output = []
 
-        # do the value string
         value = self._value.replace("'", "''")
         words = _words_group(value, value_length)
         for idx, word in enumerate(words):
@@ -1005,7 +776,6 @@ class Card(_Verify):
             else:
                 headstr = 'CONTINUE  '
 
-            # If this is the final CONTINUE remove the '&'
             if not self.comment and idx == len(words) - 1:
                 value_format = "'{}'"
             else:
@@ -1015,13 +785,11 @@ class Card(_Verify):
 
             output.append('{:80}'.format(headstr + value))
 
-        # do the comment string
         comment_format = "{}"
 
         if self.comment:
             words = _words_group(self.comment, comment_length)
             for idx, word in enumerate(words):
-                # If this is the final CONTINUE remove the '&'
                 if idx == len(words) - 1:
                     headstr = "CONTINUE  '' / "
                 else:
@@ -1033,11 +801,6 @@ class Card(_Verify):
         return ''.join(output)
 
     def _format_long_commentary_image(self):
-        """
-        If a commentary card's value is too long to fit on a single card, this
-        will render the card as multiple consecutive commentary card of the
-        same type.
-        """
 
         maxlen = Card.length - KEYWORD_LENGTH
         value = self._format_value()
@@ -1055,12 +818,9 @@ class Card(_Verify):
         fix_text = ('Fixed {!r} card to meet the FITS '
                     'standard.'.format(self.keyword))
 
-        # Don't try to verify cards that already don't meet any recognizable
-        # standard
         if self._invalid:
             return errs
 
-        # verify the equal sign position
         if (self.keyword not in self._commentary_keywords and
             (self._image and self._image[:9].upper() != 'HIERARCH ' and
              self._image.find('=') != 8)):
@@ -1071,19 +831,13 @@ class Card(_Verify):
                 fix_text=fix_text,
                 fix=self._fix_value))
 
-        # verify the key, it is never fixable
-        # always fix silently the case where "=" is before column 9,
-        # since there is no way to communicate back to the _keys.
         if ((self._image and self._image[:8].upper() == 'HIERARCH') or
                 self._hierarch):
             pass
         else:
             if self._image:
-                # PyFITS will auto-uppercase any standard keyword, so lowercase
-                # keywords can only occur if they came from the wild
                 keyword = self._split()[0]
                 if keyword != keyword.upper():
-                    # Keyword should be uppercase unless it's a HIERARCH card
                     errs.append(self.run_option(
                         option,
                         err_text='Card keyword {!r} is not upper case.'.format(
@@ -1101,11 +855,8 @@ class Card(_Verify):
                     err_text='Illegal keyword name {!r}'.format(keyword),
                     fixable=False))
 
-        # verify the value, it may be fixable
         keyword, valuecomment = self._split()
         if self.keyword in self._commentary_keywords:
-            # For commentary keywords all that needs to be ensured is that it
-            # contains only printable ASCII characters
             if not self._ascii_text_re.match(valuecomment):
                 errs.append(self.run_option(
                     option,
@@ -1123,7 +874,6 @@ class Card(_Verify):
                     fix_text=fix_text,
                     fix=self._fix_value))
 
-        # verify the comment (string), it is never fixable
         m = self._value_NFSC_RE.match(valuecomment)
         if m is not None:
             comment = m.group('comm')
@@ -1139,11 +889,6 @@ class Card(_Verify):
         return errs
 
     def _itersubcards(self):
-        """
-        If the card image is greater than 80 characters, it should consist of a
-        normal card followed by one or more CONTINUE card.  This method returns
-        the subcards that make up this logical card.
-        """
 
         ncards = len(self._image) // Card.length
 
@@ -1161,14 +906,8 @@ class Card(_Verify):
 
 
 def _int_or_float(s):
-    """
-    Converts an a string to an int if possible, or to a float.
-
-    If the string is neither a string or a float a value error is raised.
-    """
 
     if isinstance(s, float):
-        # Already a float so just pass through
         return s
 
     try:
@@ -1181,13 +920,7 @@ def _int_or_float(s):
 
 
 def _format_value(value):
-    """
-    Converts a card value to its appropriate string representation as
-    defined by the FITS format.
-    """
 
-    # string value should occupies at least 8 columns, unless it is
-    # a null string
     if isinstance(value, str):
         if value == '':
             return "''"
@@ -1196,9 +929,8 @@ def _format_value(value):
             val_str = "'{:8}'".format(exp_val_str)
             return '{:20}'.format(val_str)
 
-    # must be before int checking since bool is also int
     elif isinstance(value, (bool, np.bool_)):
-        return '{:>20}'.format(repr(value)[0])  # T or F
+        return '{:>20}'.format(repr(value)[0])
 
     elif _is_int(value):
         return '{:>20d}'.format(value)
@@ -1218,15 +950,11 @@ def _format_value(value):
 
 
 def _format_float(value):
-    """Format a floating number to make sure it gets the decimal point."""
 
     value_str = '{:.16G}'.format(value)
     if '.' not in value_str and 'E' not in value_str:
         value_str += '.0'
     elif 'E' in value_str:
-        # On some Windows builds of Python (and possibly other platforms?) the
-        # exponent is zero-padded out to, it seems, three digits.  Normalize
-        # the format to pad only to two digits.
         significand, exponent = value_str.split('E')
         if exponent[0] in ('+', '-'):
             sign = exponent[0]
@@ -1235,7 +963,6 @@ def _format_float(value):
             sign = ''
         value_str = '{}E{}{:02d}'.format(significand, sign, int(exponent))
 
-    # Limit the value string to at most 20 characters.
     str_len = len(value_str)
 
     if str_len > 20:
@@ -1250,7 +977,6 @@ def _format_float(value):
 
 
 def _pad(input):
-    """Pad blank space to the input string to be multiple of 80."""
 
     _len = len(input)
     if _len == Card.length:
@@ -1262,7 +988,6 @@ def _pad(input):
         else:
             return input + ' ' * (Card.length - strlen)
 
-    # minimum length is 80
     else:
         strlen = _len % Card.length
         return input + ' ' * (Card.length - strlen)

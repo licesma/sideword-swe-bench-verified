@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Handle loading six package from system or from the bundled copy
-"""
 
 import imp
 from distutils.version import StrictVersion
@@ -10,16 +6,10 @@ from distutils.version import StrictVersion
 
 _SIX_MIN_VERSION = StrictVersion('1.10.0')
 
-# Update this to prevent Astropy from using its bundled copy of six
-# (but only if some other version of at least _SIX_MIN_VERSION can
-# be provided)
 _SIX_SEARCH_PATH = ['astropy.extern.bundled.six', 'six']
 
 
 def _find_module(name, path=None):
-    """
-    Alternative to `imp.find_module` that can also search in subpackages.
-    """
 
     parts = name.split('.')
 
@@ -45,9 +35,6 @@ def _import_six(search_path=_SIX_SEARCH_PATH):
             if StrictVersion(mod.__version__) >= _SIX_MIN_VERSION:
                 break
         except (AttributeError, ValueError):
-            # Attribute error if the six module isn't what it should be and
-            # doesn't have a .__version__; ValueError if the version string
-            # exists but is somehow bogus/unparseable
             continue
     else:
         raise ImportError(

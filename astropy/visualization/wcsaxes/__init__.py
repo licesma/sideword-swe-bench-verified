@@ -1,7 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-# The following few lines skip this module when running tests if matplotlib is
-# not available (and will have no impact otherwise)
 
 try:
     import pytest
@@ -19,9 +16,6 @@ from ... import config as _config
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy.visualization.wcsaxes`.
-    """
 
     coordinate_range_samples = _config.ConfigItem(50,
         'The number of samples along each image axis when determining '
