@@ -1,0 +1,60 @@
+sideword/1  sklearn/linear_model/logistic.py  59 records  ~11110 tok
+<module>                                                  doc   3L
+<module>#import:numbers                                   lead  7L
+_intercept_dot                                            lead  1L
+_intercept_dot                                            doc   27L
+_logistic_loss_and_grad                                   doc   28L
+_logistic_loss_and_grad#assign:out                        lead  1L
+_logistic_loss_and_grad#if:grad.shape[0] > n_features     lead  1L
+_logistic_loss                                            doc   25L
+_logistic_loss#assign:out                                 lead  1L
+_logistic_grad_hess                                       doc   29L
+_logistic_grad_hess#if:fit_intercept~1                    lead  1L
+_logistic_grad_hess#assign:d                              lead  1L
+_logistic_grad_hess#if:sparse.issparse(X)/else/assign:dX  lead  1L
+_logistic_grad_hess#if:fit_intercept~2/assign:dd_intercept lead  2L
+_logistic_grad_hess.Hs#if:fit_intercept                   lead  1L
+_multinomial_loss                                         doc   37L
+_multinomial_loss_grad                                    doc   37L
+_multinomial_grad_hess                                    doc   37L
+_multinomial_grad_hess#assign:loss, grad, p               lead  2L
+_multinomial_grad_hess.hessp                              lead  2L
+_multinomial_grad_hess.hessp#assign:r_yhat~1              lead  2L
+logistic_regression_path                                  doc   133L
+logistic_regression_path#if:check_input                   lead  1L
+logistic_regression_path#if:pos_class is None and multi_class != 'multinomial'/assign:pos_class lead  1L
+logistic_regression_path#if:sample_weight is not None     lead  3L
+logistic_regression_path#assign:le                        lead  3L
+logistic_regression_path#if:multi_class == 'ovr'          lead  2L
+logistic_regression_path#if:multi_class == 'ovr'/assign:y_bin[~mask] post  1L
+logistic_regression_path#if:multi_class == 'ovr'/else/if:solver not in ['sag', 'saga']/else/assign:le lead  1L
+logistic_regression_path#if:coef is not None/if:multi_class == 'ovr' lead  1L
+logistic_regression_path#if:coef is not None/if:multi_class == 'ovr'/else/assign:n_classes lead  2L
+logistic_regression_path#if:multi_class == 'multinomial'/if:solver in ['lbfgs', 'newton-cg'] lead  1L
+logistic_regression_path#for:i, C in enumerate(Cs)/if:solver == 'lbfgs'/try~1/except:TypeError/assign:w0, loss, info lead  1L
+_log_reg_scoring_path                                     lead  1L
+_log_reg_scoring_path                                     doc   122L
+_log_reg_scoring_path#if:multi_class == 'ovr'             lead  1L
+LogisticRegression                                        doc   196L
+LogisticRegression.fit                                    doc   22L
+LogisticRegression.fit#if:self.multi_class == 'multinomial'~1 lead  1L
+LogisticRegression.fit#if:self.solver in ['sag', 'saga']~2 lead  2L
+LogisticRegression.predict_proba                          doc   22L
+LogisticRegression.predict_proba#if:self.multi_class == "ovr"/else/if:decision.ndim == 1/assign:decision_2d lead  2L
+LogisticRegression.predict_log_proba                      doc   15L
+LogisticRegressionCV                                      doc   195L
+LogisticRegressionCV.fit                                  doc   19L
+LogisticRegressionCV.fit#assign:label_encoder             lead  1L
+LogisticRegressionCV.fit#assign:classes                   lead  1L
+LogisticRegressionCV.fit#assign:cv                        lead  1L
+LogisticRegressionCV.fit#assign:n_classes                 lead  1L
+LogisticRegressionCV.fit#if:n_classes == 2/assign:n_classes lead  2L
+LogisticRegressionCV.fit#if:self.multi_class == 'multinomial'~1 lead  2L
+LogisticRegressionCV.fit#if:class_weight == "balanced"    lead  1L
+LogisticRegressionCV.fit#if:self.solver in ['sag', 'saga']~2 lead  2L
+LogisticRegressionCV.fit#if:self.multi_class == 'multinomial'~2/assign:coefs_paths lead  5L
+LogisticRegressionCV.fit#if:self.multi_class == 'multinomial'~2/assign:scores lead  3L
+LogisticRegressionCV.fit#if:self.multi_class == 'multinomial'~3 lead  1L
+LogisticRegressionCV.fit#for:index, (cls, encoded_label) in enumerate( zip(iter_classes, iter_encoded_labels))/if:self.multi_class == 'ovr'/assign:scores lead  2L
+LogisticRegressionCV.fit#for:index, (cls, encoded_label) in enumerate( zip(iter_classes, iter_encoded_labels))/if:self.refit/assign:w, _, _ lead  2L
+LogisticRegressionCV.fit#for:index, (cls, encoded_label) in enumerate( zip(iter_classes, iter_encoded_labels))/if:self.refit/else/assign:best_indices lead  2L

@@ -1,0 +1,55 @@
+sideword/1  sklearn/covariance/robust_covariance.py  54 records  ~5130 tok
+<module>                                                  doc   6L
+<module>#import:warnings                                  lead  3L
+c_step                                                    lead  7L
+c_step                                                    doc   56L
+_c_step#assign:support                                    lead  1L
+_c_step#if:initial_estimates is None/assign:support[random_state.permutation(n_samples)[:n_support]] lead  1L
+_c_step#if:initial_estimates is None/else/assign:location lead  1L
+_c_step#if:initial_estimates is None/else/assign:precision lead  1L
+_c_step#if:initial_estimates is None/else/assign:support[np.argsort(dist)[:n_support]] lead  1L
+_c_step#assign:det                                        lead  1L
+_c_step#if:np.isinf(det)~1                                lead  2L
+_c_step#while:det < previous_det and remaining_iterations > 0 and not np.isinf(det)/assign:previous_location lead  1L
+_c_step#while:det < previous_det and remaining_iterations > 0 and not np.isinf(det)/assign:precision lead  1L
+_c_step#while:det < previous_det and remaining_iterations > 0 and not np.isinf(det)/assign:support lead  1L
+_c_step#while:det < previous_det and remaining_iterations > 0 and not np.isinf(det)/assign:remaining_iterations lead  1L
+_c_step#if:np.isinf(det)~2                                lead  1L
+_c_step#if:np.allclose(det, previous_det)                 lead  1L
+_c_step#if:np.allclose(det, previous_det)/if:verbose      lead  1L
+_c_step#if:np.allclose(det, previous_det)/elif:det > previous_det/call:warnings.warn lead  1L
+_c_step#if:remaining_iterations == 0                      lead  1L
+select_candidates                                         doc   76L
+select_candidates#assign:all_estimates                    lead  1L
+select_candidates#if:not run_from_estimates/for:j in range(n_trials) lead  1L
+select_candidates#if:not run_from_estimates/else/for:j in range(n_trials) lead  1L
+select_candidates#assign:index_best                       lead  1L
+fast_mcd                                                  doc   64L
+fast_mcd#if:support_fraction is None                      lead  1L
+fast_mcd#if:n_features == 1                               lead  3L
+fast_mcd#if:n_features == 1/if:n_support < n_samples/assign:X_sorted lead  1L
+fast_mcd#if:n_features == 1/if:n_support < n_samples/assign:location~1 lead  1L
+fast_mcd#if:n_features == 1/if:n_support < n_samples/assign:precision lead  1L
+fast_mcd#if:n_features == 1/if:n_support < n_samples/else/assign:precision lead  1L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)        lead  1L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/assign:n_subsets lead  2L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/assign:n_trials_tot lead  1L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/assign:n_best_sub lead  1L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/try/except:MemoryError/assign:all_best_covariances lead  2L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/assign:n_samples_merged lead  2L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/assign:selection lead  1L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/if:n_samples < 1500 lead  1L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/if:n_samples < 1500/assign:location lead  1L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/if:n_samples < 1500/else/assign:locations_full, covariances_full, supports_full, d lead  1L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/elif:n_features > 1/assign:n_trials lead  2L
+fast_mcd#if:(n_samples > 500) and (n_features > 1)/elif:n_features > 1/assign:locations_full, covariances_full, supports_full, d lead  1L
+MinCovDet                                                 doc   82L
+MinCovDet.fit                                             doc   16L
+MinCovDet.fit#if:(linalg.svdvals(np.dot(X.T, X)) > 1e-8).sum() != n_features lead  1L
+MinCovDet.fit#assign:raw_location, raw_covariance, raw_support, raw_dist lead  1L
+MinCovDet.fit#if:self.assume_centered/assign:precision    lead  1L
+MinCovDet.fit#call:self.correct_covariance                lead  1L
+MinCovDet.fit#call:self.reweight_covariance               lead  1L
+MinCovDet.correct_covariance                              doc   25L
+MinCovDet.correct_covariance#assign:n_samples             lead  2L
+MinCovDet.reweight_covariance                             doc   34L

@@ -1,0 +1,12 @@
+sideword/1  examples/linear_model/plot_ard.py  11 records  ~470 tok
+<module>                      doc     24L
+<module>#call:np.random.seed  lead~1  2L
+<module>#call:np.random.seed  lead~2  1L
+X                             lead    1L
+lambda_                       lead    1L
+relevant_features             lead    1L
+alpha_                        lead    1L
+y                             lead    1L
+clf                           lead    2L
+<module>#call:plt.figure~1    lead    3L
+f                             lead    1L

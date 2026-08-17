@@ -1,0 +1,29 @@
+sideword/1  sklearn/neighbors/base.py  28 records  ~1440 tok
+<module>                                                  doc   1L
+<module>#import:warnings                                  lead  7L
+VALID_METRICS#arg:brute                                   lead  2L
+_check_weights                                            doc   1L
+_get_weights                                              doc   14L
+_get_weights#if:weights in (None, 'uniform')/elif:weights == 'distance'/if:dist.dtype is np.dtype(object) lead  3L
+_get_weights#if:weights in (None, 'uniform')/elif:weights == 'distance'/if:dist.dtype is np.dtype(object)/for:point_dist_i, point_dist in enumerate(dist)/if:hasattr(point_dist, '__contains__') and 0. in point_dist lead  3L
+NeighborsBase                                             doc   1L
+NeighborsBase._check_algorithm_metric#if:callable(self.metric)/if:self.algorithm == 'kd_tree'/raise:ValueError lead  1L
+NeighborsBase._fit#if:self.metric == 'minkowski'          lead  1L
+NeighborsBase._fit#if:self._fit_method == 'auto'/if:(self.n_neighbors is None or self.n_neighbors < self._fit_X.shape[0] // 2) and self.metric != 'precomputed' lead  2L
+NeighborsBase._pairwise#return                            lead  1L
+KNeighborsMixin                                           doc   1L
+KNeighborsMixin.kneighbors#if:X is not None/else/assign:n_neighbors lead  2L
+KNeighborsMixin.kneighbors#if:self._fit_method == 'brute'/if:self.effective_metric_ == 'euclidean' lead  1L
+KNeighborsMixin.kneighbors#if:self._fit_method == 'brute'/assign:neigh_ind~3 lead  1L
+KNeighborsMixin.kneighbors#if:not query_is_train/else/if:return_distance~1 lead  3L
+KNeighborsMixin.kneighbors#if:not query_is_train/else/assign:dup_gr_nbrs lead  4L
+KNeighborsMixin.kneighbors_graph#if:X is not None         lead  1L
+KNeighborsMixin.kneighbors_graph#if:mode == 'connectivity' lead  1L
+RadiusNeighborsMixin                                      doc   1L
+RadiusNeighborsMixin.radius_neighbors#if:self._fit_method == 'brute'/if:self.effective_metric_ == 'euclidean' lead  1L
+RadiusNeighborsMixin.radius_neighbors#if:self._fit_method == 'brute'/assign:neigh_ind lead  2L
+RadiusNeighborsMixin.radius_neighbors#if:not query_is_train/else/if:return_distance~1 lead  3L
+RadiusNeighborsMixin.radius_neighbors_graph#if:mode == 'connectivity' lead  1L
+SupervisedFloatMixin.fit                                  doc   12L
+SupervisedIntegerMixin.fit                                doc   12L
+UnsupervisedMixin.fit                                     doc   8L

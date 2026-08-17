@@ -1,0 +1,18 @@
+sideword/1  sklearn/externals/joblib/logger.py  17 records  ~610 tok
+<module>                                                  doc   5L
+<module>#import:__future__                                lead  3L
+_squeeze_time                                             doc   4L
+Logger                                                    lead  3L
+Logger                                                    doc   2L
+Logger.__init__                                           doc   6L
+Logger.debug#call:logging.debug                           lead  1L
+Logger.format                                             doc   2L
+PrintTime                                                 lead  3L
+PrintTime                                                 doc   2L
+PrintTime.last_time                                       lead  1L
+PrintTime.__init__#if:logfile is not None/if:os.path.exists(logfile)/for:i in range(1, 9) lead  1L
+PrintTime.__init__#if:logfile is not None/if:os.path.exists(logfile)/try lead  2L
+PrintTime.__init__#if:logfile is not None/try/except:*/expr:""" Multiprocessing writing to files can create race conditions. Rather fail silently than crash the computation. """ post  2L
+PrintTime.__call__                                        doc   3L
+PrintTime.__call__#if:not total/else/assign:time_lapse    lead  1L
+PrintTime.__call__#if:self.logfile is not None/try/except:*/expr:""" Multiprocessing writing to files can create race conditions. Rather fail silently than crash the calculation. """ post  2L

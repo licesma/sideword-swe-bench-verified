@@ -1,0 +1,58 @@
+sideword/1  sklearn/externals/funcsigs.py  57 records  ~2930 tok
+<module>#import:__future__                                lead  1L
+<module>                                                  doc   5L
+_get_user_defined_method#try/else/if:not isinstance(meth, _NonUserDefinedCallables)/return lead  2L
+signature                                                 doc   1L
+signature#if:isinstance(obj, types.MethodType)/if:obj.__self__ is None/if:sig.parameters lead  1L
+signature#if:isinstance(obj, types.MethodType)/if:obj.__self__ is None/else/return lead  2L
+signature#try~2/assign:wrapped                            lead  1L
+signature#if:isinstance(obj, functools.partial)/for:arg_name, arg_value in ba.arguments.items()/if:arg_name in partial_keywords/assign:new_params[arg_name] lead  17L
+signature#assign:sig                                      post  1L
+signature#if:isinstance(obj, type)/assign:call            lead  2L
+signature#if:isinstance(obj, type)/if:call is not None/else/assign:new lead  1L
+signature#if:isinstance(obj, type)/if:call is not None/else/if:new is not None/else/assign:init lead  1L
+signature#if:isinstance(obj, type)/elif:not isinstance(obj, _NonUserDefinedCallables)/assign:call lead  4L
+signature#if:sig is not None/return                       lead  2L
+signature#if:isinstance(obj, types.BuiltinFunctionType)/assign:msg lead  1L
+_void                                                     doc   1L
+Parameter                                                 doc   18L
+Parameter.replace                                         doc   1L
+Parameter.__str__#if:self._annotation is not _empty       lead  1L
+BoundArguments                                            doc   15L
+BoundArguments.args#for:param_name, param in self._signature.parameters.items()/if:param.kind in (_VAR_KEYWORD, _KEYWORD_ONLY) or param._partial_kwarg/break lead  4L
+BoundArguments.args#for:param_name, param in self._signature.parameters.items()/try/except:KeyError/break lead  2L
+BoundArguments.args#for:param_name, param in self._signature.parameters.items()/try/else/if:param.kind == _VAR_POSITIONAL/call:args.extend lead  1L
+BoundArguments.args#for:param_name, param in self._signature.parameters.items()/try/else/if:param.kind == _VAR_POSITIONAL/else/call:args.append lead  1L
+BoundArguments.kwargs#for:param_name, param in self._signature.parameters.items()/try/else/if:param.kind == _VAR_KEYWORD/call:kwargs.update lead  1L
+BoundArguments.kwargs#for:param_name, param in self._signature.parameters.items()/try/else/if:param.kind == _VAR_KEYWORD/else/assign:kwargs[param_name] lead  1L
+Signature                                                 doc   21L
+Signature.__init__                                        doc   3L
+Signature.from_function                                   doc   1L
+Signature.from_function#assign:func_code                  lead  1L
+Signature.from_function#assign:non_default_count          lead  1L
+Signature.from_function#for:offset, name in enumerate(positional[non_default_count:]) lead  1L
+Signature.from_function#if:func_code.co_flags & 0x04      lead  1L
+Signature.from_function#for:name in keyword_only          lead  1L
+Signature.from_function#if:func_code.co_flags & 0x08      lead  1L
+Signature.replace                                         doc   4L
+Signature._bind                                           doc   1L
+Signature._bind#if:partial/for:param_name, param in self.parameters.items() lead  3L
+Signature._bind#if:partial/for:param_name, param in self.parameters.items()/if:param._partial_kwarg and param_name not in kwargs/assign:kwargs[param_name] lead  1L
+Signature._bind#while:True/try                            lead  2L
+Signature._bind#while:True/try/except:StopIteration/try   lead  1L
+Signature._bind#while:True/try/except:StopIteration/try/except:StopIteration/break lead  2L
+Signature._bind#while:True/try/except:StopIteration/try/else/if:param.kind == _VAR_POSITIONAL/break lead  2L
+Signature._bind#while:True/try/except:StopIteration/try/else/if:param.kind == _VAR_POSITIONAL/elif:param.kind == _VAR_KEYWORD or param.default is not _empty/assign:parameters_ex lead  3L
+Signature._bind#while:True/try/else/try                   lead  1L
+Signature._bind#while:True/try/else/try/else/if:param.kind in (_VAR_KEYWORD, _KEYWORD_ONLY)/raise:TypeError lead  2L
+Signature._bind#while:True/try/else/try/else/if:param.kind == _VAR_POSITIONAL/assign:values lead  3L
+Signature._bind#assign:kwargs_param                       lead  2L
+Signature._bind#for:param in itertools.chain(parameters_ex, parameters)/if:param.kind == _POSITIONAL_ONLY/raise:TypeError lead  3L
+Signature._bind#for:param in itertools.chain(parameters_ex, parameters)/if:param.kind == _VAR_KEYWORD/assign:kwargs_param lead  1L
+Signature._bind#for:param in itertools.chain(parameters_ex, parameters)/try/except:KeyError/if:not partial and param.kind != _VAR_POSITIONAL and param.default is _empty lead  4L
+Signature._bind#if:kwargs/if:kwargs_param is not None/assign:arguments[kwargs_param.name] lead  1L
+Signature.bind                                            doc   4L
+Signature.bind_partial                                    doc   4L
+Signature.__str__#for:idx, param in enumerate(self.parameters.values())/if:kind == _VAR_POSITIONAL/assign:render_kw_only_separator lead  2L
+Signature.__str__#for:idx, param in enumerate(self.parameters.values())/if:kind == _VAR_POSITIONAL/elif:kind == _KEYWORD_ONLY and render_kw_only_separator/call:result.append lead  3L
+Signature.__str__#for:idx, param in enumerate(self.parameters.values())/if:kind == _VAR_POSITIONAL/elif:kind == _KEYWORD_ONLY and render_kw_only_separator/assign:render_kw_only_separator lead  2L

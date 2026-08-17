@@ -1,0 +1,37 @@
+sideword/1  sklearn/preprocessing/imputation.py  36 records  ~1810 tok
+<module>                                                  lead    2L
+_get_mask                                                 doc     1L
+_most_frequent                                            doc     3L
+_most_frequent#if:array.size > 0                          lead    1L
+_most_frequent#if:most_frequent_count == 0 and n_repeat == 0 lead    1L
+_most_frequent#if:most_frequent_count == 0 and n_repeat == 0/elif:most_frequent_count == n_repeat/if:most_frequent_value < extra_value lead    1L
+Imputer                                                   doc     60L
+Imputer.fit                                               doc     12L
+Imputer.fit#assign:allowed_strategies                     lead    1L
+Imputer.fit#if:self._axis == 0                            lead    3L
+Imputer._sparse_fit                                       doc     1L
+Imputer._sparse_fit#if:axis == 1                          lead    2L
+Imputer._sparse_fit#if:missing_values == 0                lead    1L
+Imputer._sparse_fit#if:strategy == "mean"                 lead    1L
+Imputer._sparse_fit#if:strategy == "mean"/if:missing_values != 0/assign:mask_missing_values lead    1L
+Imputer._sparse_fit#if:strategy == "mean"/if:missing_values != 0/assign:new_data lead    1L
+Imputer._sparse_fit#if:strategy == "mean"/if:missing_values != 0/assign:mask_non_zeros lead    1L
+Imputer._sparse_fit#if:strategy == "mean"/with:np.errstate(all="ignore") lead    3L
+Imputer._sparse_fit#if:strategy == "mean"/else            lead    1L
+Imputer._sparse_fit#if:strategy == "mean"/else/assign:columns_all lead    1L
+Imputer._sparse_fit#if:strategy == "mean"/else/assign:columns lead    1L
+Imputer._sparse_fit#if:strategy == "mean"/else/if:strategy == "median" lead    1L
+Imputer._sparse_fit#if:strategy == "mean"/else/if:strategy == "median"/elif:strategy == "most_frequent" lead    1L
+Imputer._dense_fit                                        doc     1L
+Imputer._dense_fit#if:strategy == "mean"                  lead    1L
+Imputer._dense_fit#if:strategy == "mean"/assign:mean      lead    1L
+Imputer._dense_fit#if:strategy == "mean"/elif:strategy == "median" lead    1L
+Imputer._dense_fit#if:strategy == "mean"/elif:strategy == "median"/if:tuple(int(v) for v in np.__version__.split('.')[:2]) < (1, 5)/assign:masked_X.mask lead    3L
+Imputer._dense_fit#if:strategy == "mean"/elif:strategy == "median"/assign:median lead    1L
+Imputer._dense_fit#if:strategy == "mean"/elif:strategy == "most_frequent" lead    1L
+Imputer._dense_fit#if:strategy == "mean"/elif:strategy == "most_frequent"/if:axis == 0 lead~1  4L
+Imputer._dense_fit#if:strategy == "mean"/elif:strategy == "most_frequent"/if:axis == 0 lead~2  1L
+Imputer.transform                                         doc     7L
+Imputer.transform#if:self._axis == 0/else                 lead    3L
+Imputer.transform#assign:invalid_mask                     lead    1L
+Imputer.transform#if:sparse.issparse(X) and self.missing_values != 0 lead    1L

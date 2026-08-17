@@ -1,0 +1,7 @@
+sideword/1  examples/model_selection/plot_grid_search_digits.py  6 records  ~320 tok
+<module>                                          doc   17L
+digits                                            lead  1L
+n_samples                                         lead  2L
+<module>#assign:X_train, X_test, y_train, y_test  lead  1L
+tuned_parameters                                  lead  1L
+<module>                                          post  2L

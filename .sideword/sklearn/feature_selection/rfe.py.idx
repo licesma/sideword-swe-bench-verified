@@ -1,0 +1,26 @@
+sideword/1  sklearn/feature_selection/rfe.py  25 records  ~1090 tok
+<module>                                                  lead    5L
+<module>                                                  doc     1L
+_rfe_single_fit                                           doc     3L
+RFE.fit                                                   doc     11L
+RFE._fit#param:self                                       post    4L
+RFE._fit#assign:n_features                                lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select    lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:features lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:estimator lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/if:hasattr(estimator, 'coef_') lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/if:coefs.ndim > 1 lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:ranks lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:threshold lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/if:step_score lead    3L
+RFE._fit#assign:features                                  lead    1L
+RFE._fit#if:step_score~2                                  lead    1L
+RFE.predict                                               doc     13L
+RFE.score                                                 doc     11L
+RFECV.fit                                                 doc     17L
+RFECV.fit#assign:cv                                       lead    1L
+RFECV.fit#if:self.n_jobs == 1                             lead~1  3L
+RFECV.fit#if:self.n_jobs == 1                             lead~2  7L
+RFECV.fit#assign:rfe~2                                    lead    1L
+RFECV.support_                                            lead    1L
+RFECV.grid_scores_                                        lead    2L

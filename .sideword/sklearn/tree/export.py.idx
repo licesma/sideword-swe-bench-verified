@@ -1,0 +1,49 @@
+sideword/1  sklearn/tree/export.py  48 records  ~1620 tok
+<module>                                                  doc   3L
+<module>#import:numbers                                   lead  8L
+_color_brew                                               doc   12L
+_color_brew#assign:s, v                                   lead  1L
+_color_brew#for:h in np.arange(25, 385, 360. / n).astype(int)/assign:h_bar lead  1L
+_color_brew#for:h in np.arange(25, 385, 360. / n).astype(int)/assign:rgb~1 lead  1L
+_color_brew#for:h in np.arange(25, 385, 360. / n).astype(int)/assign:rgb~2 lead  1L
+export_graphviz.get_color#if:colors['bounds'] is None     lead  1L
+export_graphviz.get_color#if:colors['bounds'] is None/assign:color lead  1L
+export_graphviz.get_color#if:colors['bounds'] is None/else/assign:color lead  1L
+export_graphviz.get_color#call:color.append               lead  1L
+export_graphviz.node_to_str#if:tree.n_outputs == 1        lead  1L
+export_graphviz.node_to_str#assign:labels                 lead  1L
+export_graphviz.node_to_str#if:special_characters         lead  1L
+export_graphviz.node_to_str#if:node_ids                   lead  1L
+export_graphviz.node_to_str#if:tree.children_left[node_id] != _tree.TREE_LEAF lead  1L
+export_graphviz.node_to_str#if:tree.children_left[node_id] != _tree.TREE_LEAF/if:feature_names is not None lead  1L
+export_graphviz.node_to_str#if:impurity                   lead  1L
+export_graphviz.node_to_str#if:labels~1                   lead  1L
+export_graphviz.node_to_str#if:proportion and tree.n_classes[0] != 1 lead  1L
+export_graphviz.node_to_str#if:proportion and tree.n_classes[0] != 1/assign:value lead  1L
+export_graphviz.node_to_str#if:tree.n_classes[0] == 1/assign:value_text lead  1L
+export_graphviz.node_to_str#if:tree.n_classes[0] == 1/elif:proportion/assign:value_text lead  1L
+export_graphviz.node_to_str#if:tree.n_classes[0] == 1/elif:np.all(np.equal(np.mod(value, 1), 0))/assign:value_text lead  1L
+export_graphviz.node_to_str#if:tree.n_classes[0] == 1/else/assign:value_text lead  1L
+export_graphviz.node_to_str#assign:value_text~1           lead  1L
+export_graphviz.node_to_str#if:class_names is not None and tree.n_classes[0] != 1 and tree.n_outputs == 1 lead  1L
+export_graphviz.node_to_str#if:class_names is not None and tree.n_classes[0] != 1 and tree.n_outputs == 1/if:labels lead  1L
+export_graphviz.node_to_str#if:node_string[-2:] == '\\n'  lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:left_child == _tree.TREE_LEAF lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:filled/if:'rgb' not in colors lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:filled/if:'rgb' not in colors/assign:colors['rgb'] lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:filled/if:'rgb' not in colors/if:tree.n_outputs != 1/assign:colors['bounds'] lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:filled/if:'rgb' not in colors/if:tree.n_outputs != 1/elif:tree.n_classes[0] == 1 and len(np.unique(tree.value)) != 1/assign:colors['bounds'] lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:filled/if:tree.n_outputs == 1/if:tree.n_classes[0] == 1/assign:node_val lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:filled/if:tree.n_outputs == 1/else/assign:node_val lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:parent is not None/call:out_file.write~1 lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/if:parent is not None/if:parent == 0/assign:angles lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/else/if:filled/call:out_file.write lead  1L
+export_graphviz.recurse#if:max_depth is None or depth <= max_depth/else/if:parent is not None/call:out_file.write lead  1L
+export_graphviz#try/if:feature_names is not None          lead  3L
+export_graphviz#try/assign:ranks                          lead  1L
+export_graphviz#try/assign:colors                         lead  1L
+export_graphviz#try/call:out_file.write~2                 lead  1L
+export_graphviz#try/if:leaves_parallel~1                  lead  1L
+export_graphviz#try/call:recurse                          lead  1L
+export_graphviz#try/if:leaves_parallel~2                  lead  1L

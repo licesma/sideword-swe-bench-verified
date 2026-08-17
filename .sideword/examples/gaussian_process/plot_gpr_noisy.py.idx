@@ -1,0 +1,6 @@
+sideword/1  examples/gaussian_process/plot_gpr_noisy.py  5 records  ~320 tok
+<module>                    doc   17L
+<module>#import:numpy       lead  3L
+<module>#call:plt.figure~1  lead  1L
+<module>#call:plt.figure~2  lead  1L
+<module>#call:plt.figure~3  lead  1L

@@ -1,0 +1,11 @@
+sideword/1  examples/plot_compare_reduction.py  10 records  ~750 tok
+<module>                       doc   20L
+<module>                       lead  5L
+<module>#import:__future__     lead  1L
+<module>#assign:mean_scores~2  lead  1L
+<module>#assign:mean_scores~3  lead  1L
+<module>#import:tempfile       lead  12L
+cachedir                       lead  1L
+<module>#assign:grid~2         lead  1L
+<module>#call:rmtree           lead  1L
+<module>                       post  7L

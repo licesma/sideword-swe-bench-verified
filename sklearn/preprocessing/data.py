@@ -1,11 +1,3 @@
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Andreas Mueller <amueller@ais.uni-bonn.de>
-#          Eric Martin <eric@ericmart.in>
-#          Giorgio Patrini <giorgio.patrini@anu.edu.au>
-#          Eric Chang <ericchang2017@u.northwestern.edu>
-# License: BSD 3 clause
 
 from __future__ import division
 
@@ -66,75 +58,20 @@ __all__ = [
 
 
 def _handle_zeros_in_scale(scale, copy=True):
-    ''' Makes sure that whenever scale is zero, we handle it correctly.
 
-    This happens in most scalers when we have constant features.'''
-
-    # if we are fitting on 1D arrays, scale might be a scalar
     if np.isscalar(scale):
         if scale == .0:
             scale = 1.
         return scale
     elif isinstance(scale, np.ndarray):
         if copy:
-            # New array to avoid side-effects
             scale = scale.copy()
         scale[scale == 0.0] = 1.0
         return scale
 
 
 def scale(X, axis=0, with_mean=True, with_std=True, copy=True):
-    """Standardize a dataset along any axis
-
-    Center to the mean and component wise scale to unit variance.
-
-    Read more in the :ref:`User Guide <preprocessing_scaler>`.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}
-        The data to center and scale.
-
-    axis : int (0 by default)
-        axis used to compute the means and standard deviations along. If 0,
-        independently standardize each feature, otherwise (if 1) standardize
-        each sample.
-
-    with_mean : boolean, True by default
-        If True, center the data before scaling.
-
-    with_std : boolean, True by default
-        If True, scale the data to unit variance (or equivalently,
-        unit standard deviation).
-
-    copy : boolean, optional, default True
-        set to False to perform inplace row normalization and avoid a
-        copy (if the input is already a numpy array or a scipy.sparse
-        CSC matrix and if axis is 1).
-
-    Notes
-    -----
-    This implementation will refuse to center scipy.sparse matrices
-    since it would make them non-sparse and would potentially crash the
-    program with memory exhaustion problems.
-
-    Instead the caller is expected to either set explicitly
-    `with_mean=False` (in that case, only variance scaling will be
-    performed on the features of the CSC matrix) or to call `X.toarray()`
-    if he/she expects the materialized dense array to fit in memory.
-
-    To avoid memory copy the caller should pass a CSC matrix.
-
-    For a comparison of the different scalers, transformers, and normalizers,
-    see :ref:`examples/preprocessing/plot_all_scaling.py
-    <sphx_glr_auto_examples_preprocessing_plot_all_scaling.py>`.
-
-    See also
-    --------
-    StandardScaler: Performs scaling to unit variance using the``Transformer`` API
-        (e.g. as part of a preprocessing :class:`sklearn.pipeline.Pipeline`).
-
-    """  # noqa
+    # noqa
     X = check_array(X, accept_sparse='csc', copy=copy, ensure_2d=False,
                     warn_on_dtype=True, estimator='the scale function',
                     dtype=FLOAT_DTYPES)
@@ -156,17 +93,10 @@ def scale(X, axis=0, with_mean=True, with_std=True, copy=True):
             mean_ = np.mean(X, axis)
         if with_std:
             scale_ = np.std(X, axis)
-        # Xr is a view on the original array that enables easy use of
-        # broadcasting on the axis in which we are interested in
         Xr = np.rollaxis(X, axis)
         if with_mean:
             Xr -= mean_
             mean_1 = Xr.mean(axis=0)
-            # Verify that mean_1 is 'close to zero'. If X contains very
-            # large values, mean_1 can also be very large, due to a lack of
-            # precision of mean_. In this case, a pre-scaling of the
-            # concerned feature is efficient, for instance by its mean or
-            # maximum.
             if not np.allclose(mean_1, 0):
                 warnings.warn("Numerical issues were encountered "
                               "when centering the data "
@@ -179,11 +109,6 @@ def scale(X, axis=0, with_mean=True, with_std=True, copy=True):
             Xr /= scale_
             if with_mean:
                 mean_2 = Xr.mean(axis=0)
-                # If mean_2 is not 'close to zero', it comes from the fact that
-                # scale_ is very small so that mean_2 = mean_1/scale_ > 0, even
-                # if mean_1 was close to zero. The problem is thus essentially
-                # due to the lack of precision of mean_. A solution is then to
-                # subtract the mean again:
                 if not np.allclose(mean_2, 0):
                     warnings.warn("Numerical issues were encountered "
                                   "when scaling the data "
@@ -285,13 +210,7 @@ class MinMaxScaler(BaseEstimator, TransformerMixin):
         self.copy = copy
 
     def _reset(self):
-        """Reset internal data-dependent state of the scaler, if necessary.
 
-        __init__ parameters are not touched.
-        """
-
-        # Checking one attribute is enough, becase they are all set together
-        # in partial_fit
         if hasattr(self, 'scale_'):
             del self.scale_
             del self.min_
@@ -301,34 +220,11 @@ class MinMaxScaler(BaseEstimator, TransformerMixin):
             del self.data_range_
 
     def fit(self, X, y=None):
-        """Compute the minimum and maximum to be used for later scaling.
 
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data used to compute the per-feature minimum and maximum
-            used for later scaling along the features axis.
-        """
-
-        # Reset internal state before fitting
         self._reset()
         return self.partial_fit(X, y)
 
     def partial_fit(self, X, y=None):
-        """Online computation of min and max on X for later scaling.
-        All of X is processed as a single batch. This is intended for cases
-        when `fit` is not feasible due to very large number of `n_samples`
-        or because X is read from a continuous stream.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data used to compute the mean and standard deviation
-            used for later scaling along the features axis.
-
-        y
-            Ignored
-        """
         feature_range = self.feature_range
         if feature_range[0] >= feature_range[1]:
             raise ValueError("Minimum of desired feature range must be smaller"
@@ -344,10 +240,8 @@ class MinMaxScaler(BaseEstimator, TransformerMixin):
         data_min = np.min(X, axis=0)
         data_max = np.max(X, axis=0)
 
-        # First pass
         if not hasattr(self, 'n_samples_seen_'):
             self.n_samples_seen_ = X.shape[0]
-        # Next steps
         else:
             data_min = np.minimum(self.data_min_, data_min)
             data_max = np.maximum(self.data_max_, data_max)
@@ -363,13 +257,6 @@ class MinMaxScaler(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X):
-        """Scaling features of X according to feature_range.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            Input data that will be transformed.
-        """
         check_is_fitted(self, 'scale_')
 
         X = check_array(X, copy=self.copy, dtype=FLOAT_DTYPES)
@@ -379,13 +266,6 @@ class MinMaxScaler(BaseEstimator, TransformerMixin):
         return X
 
     def inverse_transform(self, X):
-        """Undo the scaling of X according to feature_range.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            Input data that will be transformed. It cannot be sparse.
-        """
         check_is_fitted(self, 'scale_')
 
         X = check_array(X, copy=self.copy, dtype=FLOAT_DTYPES)
@@ -396,57 +276,7 @@ class MinMaxScaler(BaseEstimator, TransformerMixin):
 
 
 def minmax_scale(X, feature_range=(0, 1), axis=0, copy=True):
-    """Transforms features by scaling each feature to a given range.
-
-    This estimator scales and translates each feature individually such
-    that it is in the given range on the training set, i.e. between
-    zero and one.
-
-    The transformation is given by::
-
-        X_std = (X - X.min(axis=0)) / (X.max(axis=0) - X.min(axis=0))
-        X_scaled = X_std * (max - min) + min
-
-    where min, max = feature_range.
-
-    This transformation is often used as an alternative to zero mean,
-    unit variance scaling.
-
-    Read more in the :ref:`User Guide <preprocessing_scaler>`.
-
-    .. versionadded:: 0.17
-       *minmax_scale* function interface
-       to :class:`sklearn.preprocessing.MinMaxScaler`.
-
-    Parameters
-    ----------
-    X : array-like, shape (n_samples, n_features)
-        The data.
-
-    feature_range : tuple (min, max), default=(0, 1)
-        Desired range of transformed data.
-
-    axis : int (0 by default)
-        axis used to scale along. If 0, independently scale each feature,
-        otherwise (if 1) scale each sample.
-
-    copy : boolean, optional, default is True
-        Set to False to perform inplace scaling and avoid a copy (if the input
-        is already a numpy array).
-
-    See also
-    --------
-    MinMaxScaler: Performs scaling to a given range using the``Transformer`` API
-        (e.g. as part of a preprocessing :class:`sklearn.pipeline.Pipeline`).
-
-    Notes
-    -----
-    For a comparison of the different scalers, transformers, and normalizers,
-    see :ref:`examples/preprocessing/plot_all_scaling.py
-    <sphx_glr_auto_examples_preprocessing_plot_all_scaling.py>`.
-    """  # noqa
-    # Unlike the scaler object, this function allows 1d input.
-    # If copy is required, it will be done inside the scaler object.
+    # noqa
     X = check_array(X, copy=False, ensure_2d=False, warn_on_dtype=True,
                     dtype=FLOAT_DTYPES)
     original_ndim = X.ndim
@@ -568,13 +398,7 @@ class StandardScaler(BaseEstimator, TransformerMixin):
         self.copy = copy
 
     def _reset(self):
-        """Reset internal data-dependent state of the scaler, if necessary.
 
-        __init__ parameters are not touched.
-        """
-
-        # Checking one attribute is enough, becase they are all set together
-        # in partial_fit
         if hasattr(self, 'scale_'):
             del self.scale_
             del self.n_samples_seen_
@@ -582,48 +406,14 @@ class StandardScaler(BaseEstimator, TransformerMixin):
             del self.var_
 
     def fit(self, X, y=None):
-        """Compute the mean and std to be used for later scaling.
 
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape [n_samples, n_features]
-            The data used to compute the mean and standard deviation
-            used for later scaling along the features axis.
-
-        y
-            Ignored
-        """
-
-        # Reset internal state before fitting
         self._reset()
         return self.partial_fit(X, y)
 
     def partial_fit(self, X, y=None):
-        """Online computation of mean and std on X for later scaling.
-        All of X is processed as a single batch. This is intended for cases
-        when `fit` is not feasible due to very large number of `n_samples`
-        or because X is read from a continuous stream.
-
-        The algorithm for incremental mean and std is given in Equation 1.5a,b
-        in Chan, Tony F., Gene H. Golub, and Randall J. LeVeque. "Algorithms
-        for computing the sample variance: Analysis and recommendations."
-        The American Statistician 37.3 (1983): 242-247:
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape [n_samples, n_features]
-            The data used to compute the mean and standard deviation
-            used for later scaling along the features axis.
-
-        y
-            Ignored
-        """
         X = check_array(X, accept_sparse=('csr', 'csc'), copy=self.copy,
                         warn_on_dtype=True, estimator=self, dtype=FLOAT_DTYPES)
 
-        # Even in the case of `with_mean=False`, we update the mean anyway
-        # This is needed for the incremental computation of the var
-        # See incr_mean_variance_axis and _incremental_mean_variance_axis
 
         if sparse.issparse(X):
             if self.with_mean:
@@ -631,11 +421,9 @@ class StandardScaler(BaseEstimator, TransformerMixin):
                     "Cannot center sparse matrices: pass `with_mean=False` "
                     "instead. See docstring for motivation and alternatives.")
             if self.with_std:
-                # First pass
                 if not hasattr(self, 'n_samples_seen_'):
                     self.mean_, self.var_ = mean_variance_axis(X, axis=0)
                     self.n_samples_seen_ = X.shape[0]
-                # Next passes
                 else:
                     self.mean_, self.var_, self.n_samples_seen_ = \
                         incr_mean_variance_axis(X, axis=0,
@@ -646,7 +434,6 @@ class StandardScaler(BaseEstimator, TransformerMixin):
                 self.mean_ = None
                 self.var_ = None
         else:
-            # First pass
             if not hasattr(self, 'n_samples_seen_'):
                 self.mean_ = .0
                 self.n_samples_seen_ = 0
@@ -667,18 +454,6 @@ class StandardScaler(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X, y='deprecated', copy=None):
-        """Perform standardization by centering and scaling
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data used to scale along the features axis.
-        y : (ignored)
-            .. deprecated:: 0.19
-               This parameter will be removed in 0.21.
-        copy : bool, optional (default: None)
-            Copy the input X or not.
-        """
         if not isinstance(y, string_types) or y != 'deprecated':
             warnings.warn("The parameter y on transform() is "
                           "deprecated since 0.19 and will be removed in 0.21",
@@ -705,20 +480,6 @@ class StandardScaler(BaseEstimator, TransformerMixin):
         return X
 
     def inverse_transform(self, X, copy=None):
-        """Scale back the data to the original representation
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data used to scale along the features axis.
-        copy : bool, optional (default: None)
-            Copy the input X or not.
-
-        Returns
-        -------
-        X_tr : array-like, shape [n_samples, n_features]
-            Transformed array.
-        """
         check_is_fitted(self, 'scale_')
 
         copy = copy if copy is not None else self.copy
@@ -746,94 +507,23 @@ class StandardScaler(BaseEstimator, TransformerMixin):
 
 
 class MaxAbsScaler(BaseEstimator, TransformerMixin):
-    """Scale each feature by its maximum absolute value.
-
-    This estimator scales and translates each feature individually such
-    that the maximal absolute value of each feature in the
-    training set will be 1.0. It does not shift/center the data, and
-    thus does not destroy any sparsity.
-
-    This scaler can also be applied to sparse CSR or CSC matrices.
-
-    .. versionadded:: 0.17
-
-    Parameters
-    ----------
-    copy : boolean, optional, default is True
-        Set to False to perform inplace scaling and avoid a copy (if the input
-        is already a numpy array).
-
-    Attributes
-    ----------
-    scale_ : ndarray, shape (n_features,)
-        Per feature relative scaling of the data.
-
-        .. versionadded:: 0.17
-           *scale_* attribute.
-
-    max_abs_ : ndarray, shape (n_features,)
-        Per feature maximum absolute value.
-
-    n_samples_seen_ : int
-        The number of samples processed by the estimator. Will be reset on
-        new calls to fit, but increments across ``partial_fit`` calls.
-
-    See also
-    --------
-    maxabs_scale: Equivalent function without the estimator API.
-
-    Notes
-    -----
-    For a comparison of the different scalers, transformers, and normalizers,
-    see :ref:`examples/preprocessing/plot_all_scaling.py
-    <sphx_glr_auto_examples_preprocessing_plot_all_scaling.py>`.
-    """
 
     def __init__(self, copy=True):
         self.copy = copy
 
     def _reset(self):
-        """Reset internal data-dependent state of the scaler, if necessary.
 
-        __init__ parameters are not touched.
-        """
-
-        # Checking one attribute is enough, becase they are all set together
-        # in partial_fit
         if hasattr(self, 'scale_'):
             del self.scale_
             del self.n_samples_seen_
             del self.max_abs_
 
     def fit(self, X, y=None):
-        """Compute the maximum absolute value to be used for later scaling.
 
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape [n_samples, n_features]
-            The data used to compute the per-feature minimum and maximum
-            used for later scaling along the features axis.
-        """
-
-        # Reset internal state before fitting
         self._reset()
         return self.partial_fit(X, y)
 
     def partial_fit(self, X, y=None):
-        """Online computation of max absolute value of X for later scaling.
-        All of X is processed as a single batch. This is intended for cases
-        when `fit` is not feasible due to very large number of `n_samples`
-        or because X is read from a continuous stream.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape [n_samples, n_features]
-            The data used to compute the mean and standard deviation
-            used for later scaling along the features axis.
-
-        y
-            Ignored
-        """
         X = check_array(X, accept_sparse=('csr', 'csc'), copy=self.copy,
                         estimator=self, dtype=FLOAT_DTYPES)
 
@@ -843,10 +533,8 @@ class MaxAbsScaler(BaseEstimator, TransformerMixin):
         else:
             max_abs = np.abs(X).max(axis=0)
 
-        # First pass
         if not hasattr(self, 'n_samples_seen_'):
             self.n_samples_seen_ = X.shape[0]
-        # Next passes
         else:
             max_abs = np.maximum(self.max_abs_, max_abs)
             self.n_samples_seen_ += X.shape[0]
@@ -856,13 +544,6 @@ class MaxAbsScaler(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X):
-        """Scale the data
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}
-            The data that should be scaled.
-        """
         check_is_fitted(self, 'scale_')
         X = check_array(X, accept_sparse=('csr', 'csc'), copy=self.copy,
                         estimator=self, dtype=FLOAT_DTYPES)
@@ -874,13 +555,6 @@ class MaxAbsScaler(BaseEstimator, TransformerMixin):
         return X
 
     def inverse_transform(self, X):
-        """Scale back the data to the original representation
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}
-            The data that should be transformed back.
-        """
         check_is_fitted(self, 'scale_')
         X = check_array(X, accept_sparse=('csr', 'csc'), copy=self.copy,
                         estimator=self, dtype=FLOAT_DTYPES)
@@ -893,41 +567,8 @@ class MaxAbsScaler(BaseEstimator, TransformerMixin):
 
 
 def maxabs_scale(X, axis=0, copy=True):
-    """Scale each feature to the [-1, 1] range without breaking the sparsity.
+    # noqa
 
-    This estimator scales each feature individually such
-    that the maximal absolute value of each feature in the
-    training set will be 1.0.
-
-    This scaler can also be applied to sparse CSR or CSC matrices.
-
-    Parameters
-    ----------
-    X : array-like, shape (n_samples, n_features)
-        The data.
-
-    axis : int (0 by default)
-        axis used to scale along. If 0, independently scale each feature,
-        otherwise (if 1) scale each sample.
-
-    copy : boolean, optional, default is True
-        Set to False to perform inplace scaling and avoid a copy (if the input
-        is already a numpy array).
-
-    See also
-    --------
-    MaxAbsScaler: Performs scaling to the [-1, 1] range using the``Transformer`` API
-        (e.g. as part of a preprocessing :class:`sklearn.pipeline.Pipeline`).
-
-    Notes
-    -----
-    For a comparison of the different scalers, transformers, and normalizers,
-    see :ref:`examples/preprocessing/plot_all_scaling.py
-    <sphx_glr_auto_examples_preprocessing_plot_all_scaling.py>`.
-    """  # noqa
-    # Unlike the scaler object, this function allows 1d input.
-
-    # If copy is required, it will be done inside the scaler object.
     X = check_array(X, accept_sparse=('csr', 'csc'), copy=False,
                     ensure_2d=False, dtype=FLOAT_DTYPES)
     original_ndim = X.ndim
@@ -948,81 +589,6 @@ def maxabs_scale(X, axis=0, copy=True):
 
 
 class RobustScaler(BaseEstimator, TransformerMixin):
-    """Scale features using statistics that are robust to outliers.
-
-    This Scaler removes the median and scales the data according to
-    the quantile range (defaults to IQR: Interquartile Range).
-    The IQR is the range between the 1st quartile (25th quantile)
-    and the 3rd quartile (75th quantile).
-
-    Centering and scaling happen independently on each feature (or each
-    sample, depending on the ``axis`` argument) by computing the relevant
-    statistics on the samples in the training set. Median and  interquartile
-    range are then stored to be used on later data using the ``transform``
-    method.
-
-    Standardization of a dataset is a common requirement for many
-    machine learning estimators. Typically this is done by removing the mean
-    and scaling to unit variance. However, outliers can often influence the
-    sample mean / variance in a negative way. In such cases, the median and
-    the interquartile range often give better results.
-
-    .. versionadded:: 0.17
-
-    Read more in the :ref:`User Guide <preprocessing_scaler>`.
-
-    Parameters
-    ----------
-    with_centering : boolean, True by default
-        If True, center the data before scaling.
-        This will cause ``transform`` to raise an exception when attempted on
-        sparse matrices, because centering them entails building a dense
-        matrix which in common use cases is likely to be too large to fit in
-        memory.
-
-    with_scaling : boolean, True by default
-        If True, scale the data to interquartile range.
-
-    quantile_range : tuple (q_min, q_max), 0.0 < q_min < q_max < 100.0
-        Default: (25.0, 75.0) = (1st quantile, 3rd quantile) = IQR
-        Quantile range used to calculate ``scale_``.
-
-        .. versionadded:: 0.18
-
-    copy : boolean, optional, default is True
-        If False, try to avoid a copy and do inplace scaling instead.
-        This is not guaranteed to always work inplace; e.g. if the data is
-        not a NumPy array or scipy.sparse CSR matrix, a copy may still be
-        returned.
-
-    Attributes
-    ----------
-    center_ : array of floats
-        The median value for each feature in the training set.
-
-    scale_ : array of floats
-        The (scaled) interquartile range for each feature in the training set.
-
-        .. versionadded:: 0.17
-           *scale_* attribute.
-
-    See also
-    --------
-    robust_scale: Equivalent function without the estimator API.
-
-    :class:`sklearn.decomposition.PCA`
-        Further removes the linear correlation across features with
-        'whiten=True'.
-
-    Notes
-    -----
-    For a comparison of the different scalers, transformers, and normalizers,
-    see :ref:`examples/preprocessing/plot_all_scaling.py
-    <sphx_glr_auto_examples_preprocessing_plot_all_scaling.py>`.
-
-    https://en.wikipedia.org/wiki/Median
-    https://en.wikipedia.org/wiki/Interquartile_range
-    """
 
     def __init__(self, with_centering=True, with_scaling=True,
                  quantile_range=(25.0, 75.0), copy=True):
@@ -1032,7 +598,6 @@ class RobustScaler(BaseEstimator, TransformerMixin):
         self.copy = copy
 
     def _check_array(self, X, copy):
-        """Makes sure centering is not enabled for sparse matrices."""
         X = check_array(X, accept_sparse=('csr', 'csc'), copy=self.copy,
                         estimator=self, dtype=FLOAT_DTYPES)
 
@@ -1044,14 +609,6 @@ class RobustScaler(BaseEstimator, TransformerMixin):
         return X
 
     def fit(self, X, y=None):
-        """Compute the median and quantiles to be used for scaling.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data used to compute the median and quantiles
-            used for later scaling along the features axis.
-        """
         if sparse.issparse(X):
             raise TypeError("RobustScaler cannot be fitted on sparse inputs")
         X = self._check_array(X, self.copy)
@@ -1070,16 +627,6 @@ class RobustScaler(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X):
-        """Center and scale the data.
-
-        Can be called on sparse input, provided that ``RobustScaler`` has been
-        fitted to dense input and ``with_centering=False``.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}
-            The data used to scale along the specified axis.
-        """
         if self.with_centering:
             check_is_fitted(self, 'center_')
         if self.with_scaling:
@@ -1097,13 +644,6 @@ class RobustScaler(BaseEstimator, TransformerMixin):
         return X
 
     def inverse_transform(self, X):
-        """Scale back the data to the original representation
-
-        Parameters
-        ----------
-        X : array-like
-            The data used to scale along the specified axis.
-        """
         if self.with_centering:
             check_is_fitted(self, 'center_')
         if self.with_scaling:
@@ -1123,63 +663,6 @@ class RobustScaler(BaseEstimator, TransformerMixin):
 
 def robust_scale(X, axis=0, with_centering=True, with_scaling=True,
                  quantile_range=(25.0, 75.0), copy=True):
-    """Standardize a dataset along any axis
-
-    Center to the median and component wise scale
-    according to the interquartile range.
-
-    Read more in the :ref:`User Guide <preprocessing_scaler>`.
-
-    Parameters
-    ----------
-    X : array-like
-        The data to center and scale.
-
-    axis : int (0 by default)
-        axis used to compute the medians and IQR along. If 0,
-        independently scale each feature, otherwise (if 1) scale
-        each sample.
-
-    with_centering : boolean, True by default
-        If True, center the data before scaling.
-
-    with_scaling : boolean, True by default
-        If True, scale the data to unit variance (or equivalently,
-        unit standard deviation).
-
-    quantile_range : tuple (q_min, q_max), 0.0 < q_min < q_max < 100.0
-        Default: (25.0, 75.0) = (1st quantile, 3rd quantile) = IQR
-        Quantile range used to calculate ``scale_``.
-
-        .. versionadded:: 0.18
-
-    copy : boolean, optional, default is True
-        set to False to perform inplace row normalization and avoid a
-        copy (if the input is already a numpy array or a scipy.sparse
-        CSR matrix and if axis is 1).
-
-    Notes
-    -----
-    This implementation will refuse to center scipy.sparse matrices
-    since it would make them non-sparse and would potentially crash the
-    program with memory exhaustion problems.
-
-    Instead the caller is expected to either set explicitly
-    `with_centering=False` (in that case, only variance scaling will be
-    performed on the features of the CSR matrix) or to call `X.toarray()`
-    if he/she expects the materialized dense array to fit in memory.
-
-    To avoid memory copy the caller should pass a CSR matrix.
-
-    For a comparison of the different scalers, transformers, and normalizers,
-    see :ref:`examples/preprocessing/plot_all_scaling.py
-    <sphx_glr_auto_examples_preprocessing_plot_all_scaling.py>`.
-
-    See also
-    --------
-    RobustScaler: Performs centering and scaling using the ``Transformer`` API
-        (e.g. as part of a preprocessing :class:`sklearn.pipeline.Pipeline`).
-    """
     X = check_array(X, accept_sparse=('csr', 'csc'), copy=False,
                     ensure_2d=False, dtype=FLOAT_DTYPES)
     original_ndim = X.ndim
@@ -1286,20 +769,6 @@ class PolynomialFeatures(BaseEstimator, TransformerMixin):
                          for c in combinations)
 
     def get_feature_names(self, input_features=None):
-        """
-        Return feature names for output features
-
-        Parameters
-        ----------
-        input_features : list of string, length n_features, optional
-            String names for input features if available. By default,
-            "x0", "x1", ... "xn_features" is used.
-
-        Returns
-        -------
-        output_feature_names : list of string, length n_output_features
-
-        """
         powers = self.powers_
         if input_features is None:
             input_features = ['x%d' % i for i in range(powers.shape[1])]
@@ -1316,19 +785,6 @@ class PolynomialFeatures(BaseEstimator, TransformerMixin):
         return feature_names
 
     def fit(self, X, y=None):
-        """
-        Compute number of output features.
-
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            The data.
-
-        Returns
-        -------
-        self : instance
-        """
         n_samples, n_features = check_array(X, accept_sparse=True).shape
         combinations = self._combinations(n_features, self.degree,
                                           self.interaction_only,
@@ -1338,20 +794,6 @@ class PolynomialFeatures(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X):
-        """Transform data to polynomial features
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape [n_samples, n_features]
-            The data to transform, row by row.
-            Sparse input should preferably be in CSC format.
-
-        Returns
-        -------
-        XP : np.ndarray or CSC sparse matrix, shape [n_samples, NP]
-            The matrix of features, where NP is the number of polynomial
-            features generated from the combination of inputs.
-        """
         check_is_fitted(self, ['n_input_features_', 'n_output_features_'])
 
         X = check_array(X, dtype=FLOAT_DTYPES, accept_sparse='csc')
@@ -1383,55 +825,6 @@ class PolynomialFeatures(BaseEstimator, TransformerMixin):
 
 
 def normalize(X, norm='l2', axis=1, copy=True, return_norm=False):
-    """Scale input vectors individually to unit norm (vector length).
-
-    Read more in the :ref:`User Guide <preprocessing_normalization>`.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}, shape [n_samples, n_features]
-        The data to normalize, element by element.
-        scipy.sparse matrices should be in CSR format to avoid an
-        un-necessary copy.
-
-    norm : 'l1', 'l2', or 'max', optional ('l2' by default)
-        The norm to use to normalize each non zero sample (or each non-zero
-        feature if axis is 0).
-
-    axis : 0 or 1, optional (1 by default)
-        axis used to normalize the data along. If 1, independently normalize
-        each sample, otherwise (if 0) normalize each feature.
-
-    copy : boolean, optional, default True
-        set to False to perform inplace row normalization and avoid a
-        copy (if the input is already a numpy array or a scipy.sparse
-        CSR matrix and if axis is 1).
-
-    return_norm : boolean, default False
-        whether to return the computed norms
-
-    Returns
-    -------
-    X : {array-like, sparse matrix}, shape [n_samples, n_features]
-        Normalized input X.
-
-    norms : array, shape [n_samples] if axis=1 else [n_features]
-        An array of norms along given axis for X.
-        When X is sparse, a NotImplementedError will be raised
-        for norm 'l1' or 'l2'.
-
-    See also
-    --------
-    Normalizer: Performs normalization using the ``Transformer`` API
-        (e.g. as part of a preprocessing :class:`sklearn.pipeline.Pipeline`).
-
-    Notes
-    -----
-    For a comparison of the different scalers, transformers, and normalizers,
-    see :ref:`examples/preprocessing/plot_all_scaling.py
-    <sphx_glr_auto_examples_preprocessing_plot_all_scaling.py>`.
-
-    """
     if norm not in ('l1', 'l2', 'max'):
         raise ValueError("'%s' is not a supported norm" % norm)
 
@@ -1481,80 +874,16 @@ def normalize(X, norm='l2', axis=1, copy=True, return_norm=False):
 
 
 class Normalizer(BaseEstimator, TransformerMixin):
-    """Normalize samples individually to unit norm.
-
-    Each sample (i.e. each row of the data matrix) with at least one
-    non zero component is rescaled independently of other samples so
-    that its norm (l1 or l2) equals one.
-
-    This transformer is able to work both with dense numpy arrays and
-    scipy.sparse matrix (use CSR format if you want to avoid the burden of
-    a copy / conversion).
-
-    Scaling inputs to unit norms is a common operation for text
-    classification or clustering for instance. For instance the dot
-    product of two l2-normalized TF-IDF vectors is the cosine similarity
-    of the vectors and is the base similarity metric for the Vector
-    Space Model commonly used by the Information Retrieval community.
-
-    Read more in the :ref:`User Guide <preprocessing_normalization>`.
-
-    Parameters
-    ----------
-    norm : 'l1', 'l2', or 'max', optional ('l2' by default)
-        The norm to use to normalize each non zero sample.
-
-    copy : boolean, optional, default True
-        set to False to perform inplace row normalization and avoid a
-        copy (if the input is already a numpy array or a scipy.sparse
-        CSR matrix).
-
-    Notes
-    -----
-    This estimator is stateless (besides constructor parameters), the
-    fit method does nothing but is useful when used in a pipeline.
-
-    For a comparison of the different scalers, transformers, and normalizers,
-    see :ref:`examples/preprocessing/plot_all_scaling.py
-    <sphx_glr_auto_examples_preprocessing_plot_all_scaling.py>`.
-
-
-    See also
-    --------
-    normalize: Equivalent function without the estimator API.
-    """
 
     def __init__(self, norm='l2', copy=True):
         self.norm = norm
         self.copy = copy
 
     def fit(self, X, y=None):
-        """Do nothing and return the estimator unchanged
-
-        This method is just there to implement the usual API and hence
-        work in pipelines.
-
-        Parameters
-        ----------
-        X : array-like
-        """
         X = check_array(X, accept_sparse='csr')
         return self
 
     def transform(self, X, y='deprecated', copy=None):
-        """Scale each non zero row of X to unit norm
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape [n_samples, n_features]
-            The data to normalize, row by row. scipy.sparse matrices should be
-            in CSR format to avoid an un-necessary copy.
-        y : (ignored)
-            .. deprecated:: 0.19
-               This parameter will be removed in 0.21.
-        copy : bool, optional (default: None)
-            Copy the input X or not.
-        """
         if not isinstance(y, string_types) or y != 'deprecated':
             warnings.warn("The parameter y on transform() is "
                           "deprecated since 0.19 and will be removed in 0.21",
@@ -1566,31 +895,6 @@ class Normalizer(BaseEstimator, TransformerMixin):
 
 
 def binarize(X, threshold=0.0, copy=True):
-    """Boolean thresholding of array-like or scipy.sparse matrix
-
-    Read more in the :ref:`User Guide <preprocessing_binarization>`.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}, shape [n_samples, n_features]
-        The data to binarize, element by element.
-        scipy.sparse matrices should be in CSR or CSC format to avoid an
-        un-necessary copy.
-
-    threshold : float, optional (0.0 by default)
-        Feature values below or equal to this are replaced by 0, above it by 1.
-        Threshold may not be less than 0 for operations on sparse matrices.
-
-    copy : boolean, optional, default True
-        set to False to perform inplace binarization and avoid a copy
-        (if the input is already a numpy array or a scipy.sparse CSR / CSC
-        matrix and if axis is 1).
-
-    See also
-    --------
-    Binarizer: Performs binarization using the ``Transformer`` API
-        (e.g. as part of a preprocessing :class:`sklearn.pipeline.Pipeline`).
-    """
     X = check_array(X, accept_sparse=['csr', 'csc'], copy=copy)
     if sparse.issparse(X):
         if threshold < 0:
@@ -1610,77 +914,16 @@ def binarize(X, threshold=0.0, copy=True):
 
 
 class Binarizer(BaseEstimator, TransformerMixin):
-    """Binarize data (set feature values to 0 or 1) according to a threshold
-
-    Values greater than the threshold map to 1, while values less than
-    or equal to the threshold map to 0. With the default threshold of 0,
-    only positive values map to 1.
-
-    Binarization is a common operation on text count data where the
-    analyst can decide to only consider the presence or absence of a
-    feature rather than a quantified number of occurrences for instance.
-
-    It can also be used as a pre-processing step for estimators that
-    consider boolean random variables (e.g. modelled using the Bernoulli
-    distribution in a Bayesian setting).
-
-    Read more in the :ref:`User Guide <preprocessing_binarization>`.
-
-    Parameters
-    ----------
-    threshold : float, optional (0.0 by default)
-        Feature values below or equal to this are replaced by 0, above it by 1.
-        Threshold may not be less than 0 for operations on sparse matrices.
-
-    copy : boolean, optional, default True
-        set to False to perform inplace binarization and avoid a copy (if
-        the input is already a numpy array or a scipy.sparse CSR matrix).
-
-    Notes
-    -----
-    If the input is a sparse matrix, only the non-zero values are subject
-    to update by the Binarizer class.
-
-    This estimator is stateless (besides constructor parameters), the
-    fit method does nothing but is useful when used in a pipeline.
-
-    See also
-    --------
-    binarize: Equivalent function without the estimator API.
-    """
 
     def __init__(self, threshold=0.0, copy=True):
         self.threshold = threshold
         self.copy = copy
 
     def fit(self, X, y=None):
-        """Do nothing and return the estimator unchanged
-
-        This method is just there to implement the usual API and hence
-        work in pipelines.
-
-        Parameters
-        ----------
-        X : array-like
-        """
         check_array(X, accept_sparse='csr')
         return self
 
     def transform(self, X, y='deprecated', copy=None):
-        """Binarize each element of X
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape [n_samples, n_features]
-            The data to binarize, element by element.
-            scipy.sparse matrices should be in CSR format to avoid an
-            un-necessary copy.
-        y : (ignored)
-            .. deprecated:: 0.19
-               This parameter will be removed in 0.21.
-        copy : bool
-            Copy the input X or not.
-        """
         if not isinstance(y, string_types) or y != 'deprecated':
             warnings.warn("The parameter y on transform() is "
                           "deprecated since 0.19 and will be removed in 0.21",
@@ -1691,29 +934,8 @@ class Binarizer(BaseEstimator, TransformerMixin):
 
 
 class KernelCenterer(BaseEstimator, TransformerMixin):
-    """Center a kernel matrix
-
-    Let K(x, z) be a kernel defined by phi(x)^T phi(z), where phi is a
-    function mapping x to a Hilbert space. KernelCenterer centers (i.e.,
-    normalize to have zero mean) the data without explicitly computing phi(x).
-    It is equivalent to centering phi(x) with
-    sklearn.preprocessing.StandardScaler(with_std=False).
-
-    Read more in the :ref:`User Guide <kernel_centering>`.
-    """
 
     def fit(self, K, y=None):
-        """Fit KernelCenterer
-
-        Parameters
-        ----------
-        K : numpy array of shape [n_samples, n_samples]
-            Kernel matrix.
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
         K = check_array(K, dtype=FLOAT_DTYPES)
         n_samples = K.shape[0]
         self.K_fit_rows_ = np.sum(K, axis=0) / n_samples
@@ -1721,22 +943,6 @@ class KernelCenterer(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, K, y='deprecated', copy=True):
-        """Center kernel matrix.
-
-        Parameters
-        ----------
-        K : numpy array of shape [n_samples1, n_samples2]
-            Kernel matrix.
-        y : (ignored)
-            .. deprecated:: 0.19
-               This parameter will be removed in 0.21.
-        copy : boolean, optional, default True
-            Set to False to perform inplace computation.
-
-        Returns
-        -------
-        K_new : numpy array of shape [n_samples1, n_samples2]
-        """
         if not isinstance(y, string_types) or y != 'deprecated':
             warnings.warn("The parameter y on transform() is "
                           "deprecated since 0.19 and will be removed in 0.21",
@@ -1793,23 +999,15 @@ def add_dummy_feature(X, value=1.0):
     shape = (n_samples, n_features + 1)
     if sparse.issparse(X):
         if sparse.isspmatrix_coo(X):
-            # Shift columns to the right.
             col = X.col + 1
-            # Column indices of dummy feature are 0 everywhere.
             col = np.concatenate((np.zeros(n_samples), col))
-            # Row indices of dummy feature are 0, ..., n_samples-1.
             row = np.concatenate((np.arange(n_samples), X.row))
-            # Prepend the dummy feature n_samples times.
             data = np.concatenate((np.ones(n_samples) * value, X.data))
             return sparse.coo_matrix((data, (row, col)), shape)
         elif sparse.isspmatrix_csc(X):
-            # Shift index pointers since we need to add n_samples elements.
             indptr = X.indptr + n_samples
-            # indptr[0] must be 0.
             indptr = np.concatenate((np.array([0]), indptr))
-            # Row indices of dummy feature are 0, ..., n_samples-1.
             indices = np.concatenate((np.arange(n_samples), X.indices))
-            # Prepend the dummy feature n_samples times.
             data = np.concatenate((np.ones(n_samples) * value, X.data))
             return sparse.csc_matrix((data, indices, indptr), shape)
         else:
@@ -1820,26 +1018,6 @@ def add_dummy_feature(X, value=1.0):
 
 
 def _transform_selected(X, transform, selected="all", copy=True):
-    """Apply a transform function to portion of selected features
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}, shape [n_samples, n_features]
-        Dense array or sparse matrix.
-
-    transform : callable
-        A callable transform(X) -> X_transformed
-
-    copy : boolean, optional
-        Copy X even if it could be avoided.
-
-    selected: "all" or array of indices or mask
-        Specify which features to apply the transform to.
-
-    Returns
-    -------
-    X : array or sparse matrix, shape=(n_samples, n_features_new)
-    """
     X = check_array(X, accept_sparse='csc', copy=copy, dtype=FLOAT_DTYPES)
 
     if isinstance(selected, six.string_types) and selected == "all":
@@ -1856,10 +1034,8 @@ def _transform_selected(X, transform, selected="all", copy=True):
     n_selected = np.sum(sel)
 
     if n_selected == 0:
-        # No features selected.
         return X
     elif n_selected == n_features:
-        # All features selected.
         return transform(X)
     else:
         X_sel = transform(X[:, ind[sel]])
@@ -1982,22 +1158,10 @@ class OneHotEncoder(BaseEstimator, TransformerMixin):
         self.handle_unknown = handle_unknown
 
     def fit(self, X, y=None):
-        """Fit OneHotEncoder to X.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_feature]
-            Input array of type int.
-
-        Returns
-        -------
-        self
-        """
         self.fit_transform(X)
         return self
 
     def _fit_transform(self, X):
-        """Assumes X contains only categorical features."""
         X = check_array(X, dtype=np.int)
         if np.any(X < 0):
             raise ValueError("X needs to contain only non-negative integers.")
@@ -2045,21 +1209,10 @@ class OneHotEncoder(BaseEstimator, TransformerMixin):
         return out if self.sparse else out.toarray()
 
     def fit_transform(self, X, y=None):
-        """Fit OneHotEncoder to X, then transform X.
-
-        Equivalent to self.fit(X).transform(X), but more convenient and more
-        efficient. See fit for the parameters, transform for the return value.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_feature]
-            Input array of type int.
-        """
         return _transform_selected(X, self._fit_transform,
                                    self.categorical_features, copy=True)
 
     def _transform(self, X):
-        """Assumes X contains only categorical features."""
         X = check_array(X, dtype=np.int)
         if np.any(X < 0):
             raise ValueError("X needs to contain only non-negative integers.")
@@ -2071,11 +1224,6 @@ class OneHotEncoder(BaseEstimator, TransformerMixin):
                              " Expected %d, got %d."
                              % (indices.shape[0] - 1, n_features))
 
-        # We use only those categorical features of X that are known using fit.
-        # i.e lesser than n_values_ using mask.
-        # This means, if self.handle_unknown is "ignore", the row_indices and
-        # col_indices corresponding to the unknown categorical feature are
-        # ignored.
         mask = (X < self.n_values_).ravel()
         if np.any(~mask):
             if self.handle_unknown not in ['error', 'ignore']:
@@ -2099,18 +1247,6 @@ class OneHotEncoder(BaseEstimator, TransformerMixin):
         return out if self.sparse else out.toarray()
 
     def transform(self, X):
-        """Transform X using one-hot encoding.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            Input array of type int.
-
-        Returns
-        -------
-        X_out : sparse matrix if sparse=True else a 2-d array, dtype=int
-            Transformed input.
-        """
         return _transform_selected(X, self._transform,
                                    self.categorical_features, copy=True)
 
@@ -2210,20 +1346,11 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
         self.copy = copy
 
     def _dense_fit(self, X, random_state):
-        """Compute percentiles for dense matrices.
-
-        Parameters
-        ----------
-        X : ndarray, shape (n_samples, n_features)
-            The data used to scale along the features axis.
-        """
         if self.ignore_implicit_zeros:
             warnings.warn("'ignore_implicit_zeros' takes effect only with"
                           " sparse matrix. This parameter has no effect.")
 
         n_samples, n_features = X.shape
-        # for compatibility issue with numpy<=1.8.X, references
-        # need to be a list scaled between 0 and 100
         references = (self.references_ * 100).tolist()
         self.quantiles_ = []
         for col in X.T:
@@ -2236,18 +1363,8 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
         self.quantiles_ = np.transpose(self.quantiles_)
 
     def _sparse_fit(self, X, random_state):
-        """Compute percentiles for sparse matrices.
-
-        Parameters
-        ----------
-        X : sparse matrix CSC, shape (n_samples, n_features)
-            The data used to scale along the features axis. The sparse matrix
-            needs to be nonnegative.
-        """
         n_samples, n_features = X.shape
 
-        # for compatibility issue with numpy<=1.8.X, references
-        # need to be a list scaled between 0 and 100
         references = list(map(lambda x: x * 100, self.references_))
         self.quantiles_ = []
         for feature_idx in range(n_features):
@@ -2272,8 +1389,6 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
                 column_data[:len(column_nnz_data)] = column_nnz_data
 
             if not column_data.size:
-                # if no nnz, an error will be raised for computing the
-                # quantiles. Force the quantiles to be zeros.
                 self.quantiles_.append([0] * len(references))
             else:
                 self.quantiles_.append(
@@ -2281,20 +1396,6 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
         self.quantiles_ = np.transpose(self.quantiles_)
 
     def fit(self, X, y=None):
-        """Compute the quantiles used for transforming.
-
-        Parameters
-        ----------
-        X : ndarray or sparse matrix, shape (n_samples, n_features)
-            The data used to scale along the features axis. If a sparse
-            matrix is provided, it will be converted into a sparse
-            ``csc_matrix``. Additionally, the sparse matrix needs to be
-            nonnegative if `ignore_implicit_zeros` is False.
-
-        Returns
-        -------
-        self : object
-        """
         if self.n_quantiles <= 0:
             raise ValueError("Invalid value for 'n_quantiles': %d. "
                              "The number of quantiles must be at least one."
@@ -2314,7 +1415,6 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
         X = self._check_inputs(X)
         rng = check_random_state(self.random_state)
 
-        # Create the quantiles of reference
         self.references_ = np.linspace(0, 1, self.n_quantiles,
                                        endpoint=True)
         if sparse.issparse(X):
@@ -2325,7 +1425,6 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
         return self
 
     def _transform_col(self, X_col, quantiles, inverse):
-        """Private function to transform a single feature"""
 
         if self.output_distribution == 'normal':
             output_distribution = 'norm'
@@ -2333,8 +1432,6 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
             output_distribution = self.output_distribution
         output_distribution = getattr(stats, output_distribution)
 
-        # older version of scipy do not handle tuple as fill_value
-        # clipping the value before transform solve the issue
         if not inverse:
             lower_bound_x = quantiles[0]
             upper_bound_x = quantiles[-1]
@@ -2345,22 +1442,13 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
             upper_bound_x = 1
             lower_bound_y = quantiles[0]
             upper_bound_y = quantiles[-1]
-            #  for inverse transform, match a uniform PDF
             X_col = output_distribution.cdf(X_col)
-        # find index for lower and higher bounds
         lower_bounds_idx = (X_col - BOUNDS_THRESHOLD <
                             lower_bound_x)
         upper_bounds_idx = (X_col + BOUNDS_THRESHOLD >
                             upper_bound_x)
 
         if not inverse:
-            # Interpolate in one direction and in the other and take the
-            # mean. This is in case of repeated values in the features
-            # and hence repeated quantiles
-            #
-            # If we don't do this, only one extreme of the duplicated is
-            # used (the upper when we do assending, and the
-            # lower for descending). We take the mean of these two
             X_col = .5 * (np.interp(X_col, quantiles, self.references_)
                           - np.interp(-X_col, -quantiles[::-1],
                                       -self.references_[::-1]))
@@ -2369,12 +1457,8 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
 
         X_col[upper_bounds_idx] = upper_bound_y
         X_col[lower_bounds_idx] = lower_bound_y
-        # for forward transform, match the output PDF
         if not inverse:
             X_col = output_distribution.ppf(X_col)
-            # find the value to clip the data to avoid mapping to
-            # infinity. Clip such that the inverse transform will be
-            # consistent
             clip_min = output_distribution.ppf(BOUNDS_THRESHOLD -
                                                np.spacing(1))
             clip_max = output_distribution.ppf(1 - (BOUNDS_THRESHOLD -
@@ -2384,17 +1468,13 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
         return X_col
 
     def _check_inputs(self, X, accept_sparse_negative=False):
-        """Check inputs before fit and transform"""
         X = check_array(X, accept_sparse='csc', copy=self.copy,
                         dtype=[np.float64, np.float32])
-        # we only accept positive sparse matrix when ignore_implicit_zeros is
-        # false and that we call fit or transform.
         if (not accept_sparse_negative and not self.ignore_implicit_zeros and
                 (sparse.issparse(X) and np.any(X.data < 0))):
             raise ValueError('QuantileTransformer only accepts non-negative'
                              ' sparse matrices.')
 
-        # check the output PDF
         if self.output_distribution not in ('normal', 'uniform'):
             raise ValueError("'output_distribution' has to be either 'normal'"
                              " or 'uniform'. Got '{}' instead.".format(
@@ -2403,9 +1483,7 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
         return X
 
     def _check_is_fitted(self, X):
-        """Check the inputs before transforming"""
         check_is_fitted(self, 'quantiles_')
-        # check that the dimension of X are adequate with the fitted data
         if X.shape[1] != self.quantiles_.shape[1]:
             raise ValueError('X does not have the same number of features as'
                              ' the previously fitted data. Got {} instead of'
@@ -2413,22 +1491,6 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
                                            self.quantiles_.shape[1]))
 
     def _transform(self, X, inverse=False):
-        """Forward and inverse transform.
-
-        Parameters
-        ----------
-        X : ndarray, shape (n_samples, n_features)
-            The data used to scale along the features axis.
-
-        inverse : bool, optional (default=False)
-            If False, apply forward transform. If True, apply
-            inverse transform.
-
-        Returns
-        -------
-        X : ndarray, shape (n_samples, n_features)
-            Projected data
-        """
 
         if sparse.issparse(X):
             for feature_idx in range(X.shape[1]):
@@ -2446,42 +1508,12 @@ class QuantileTransformer(BaseEstimator, TransformerMixin):
         return X
 
     def transform(self, X):
-        """Feature-wise transformation of the data.
-
-        Parameters
-        ----------
-        X : ndarray or sparse matrix, shape (n_samples, n_features)
-            The data used to scale along the features axis. If a sparse
-            matrix is provided, it will be converted into a sparse
-            ``csc_matrix``. Additionally, the sparse matrix needs to be
-            nonnegative if `ignore_implicit_zeros` is False.
-
-        Returns
-        -------
-        Xt : ndarray or sparse matrix, shape (n_samples, n_features)
-            The projected data.
-        """
         X = self._check_inputs(X)
         self._check_is_fitted(X)
 
         return self._transform(X, inverse=False)
 
     def inverse_transform(self, X):
-        """Back-projection to the original space.
-
-        Parameters
-        ----------
-        X : ndarray or sparse matrix, shape (n_samples, n_features)
-            The data used to scale along the features axis. If a sparse
-            matrix is provided, it will be converted into a sparse
-            ``csc_matrix``. Additionally, the sparse matrix needs to be
-            nonnegative if `ignore_implicit_zeros` is False.
-
-        Returns
-        -------
-        Xt : ndarray or sparse matrix, shape (n_samples, n_features)
-            The projected data.
-        """
         X = self._check_inputs(X, accept_sparse_negative=True)
         self._check_is_fitted(X)
 
@@ -2676,23 +1708,6 @@ class PowerTransformer(BaseEstimator, TransformerMixin):
         self.copy = copy
 
     def fit(self, X, y=None):
-        """Estimate the optimal parameter for each feature.
-
-        The optimal parameter for minimizing skewness is estimated
-        on each feature independently. If the method is Box-Cox,
-        the lambdas are estimated using maximum likelihood.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            The data used to estimate the optimal transformation parameters.
-
-        y : Ignored
-
-        Returns
-        -------
-        self : object
-        """
         X = self._check_input(X, check_positive=True, check_method=True)
 
         self.lambdas_ = []
@@ -2713,13 +1728,6 @@ class PowerTransformer(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X):
-        """Apply the power transform to each feature using the fitted lambdas.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            The data to be transformed using a power transformation.
-        """
         check_is_fitted(self, 'lambdas_')
         X = self._check_input(X, check_positive=True, check_shape=True)
 
@@ -2732,20 +1740,6 @@ class PowerTransformer(BaseEstimator, TransformerMixin):
         return X
 
     def inverse_transform(self, X):
-        """Apply the inverse power transformation using the fitted lambdas.
-
-        The inverse of the Box-Cox transformation is given by::
-
-            if lambda == 0:
-                X = exp(X_trans)
-            else:
-                X = (X_trans * lambda + 1) ** (1 / lambda)
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            The transformed data.
-        """
         check_is_fitted(self, 'lambdas_')
         X = self._check_input(X, check_shape=True)
 
@@ -2764,21 +1758,6 @@ class PowerTransformer(BaseEstimator, TransformerMixin):
 
     def _check_input(self, X, check_positive=False, check_shape=False,
                      check_method=False):
-        """Validate the input before fit and transform.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-
-        check_positive : bool
-            If True, check that all data is postive and non-zero.
-
-        check_shape : bool
-            If True, check that n_features matches the length of self.lambdas_
-
-        check_method : bool
-            If True, check that the transformation method is valid.
-        """
         X = check_array(X, ensure_2d=True, dtype=FLOAT_DTYPES, copy=self.copy)
 
         if check_positive and self.method == 'box-cox' and np.any(X <= 0):
@@ -2963,18 +1942,6 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
         self.handle_unknown = handle_unknown
 
     def fit(self, X, y=None):
-        """Fit the CategoricalEncoder to X.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to determine the categories of each feature.
-
-        Returns
-        -------
-        self
-
-        """
         if self.encoding not in ['onehot', 'onehot-dense', 'ordinal']:
             template = ("encoding should be either 'onehot', 'onehot-dense' "
                         "or 'ordinal', got %s")
@@ -3025,19 +1992,6 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X):
-        """Transform X using specified encoding scheme.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to encode.
-
-        Returns
-        -------
-        X_out : sparse matrix or a 2-d array
-            Transformed input.
-
-        """
         X_temp = check_array(X, dtype=None)
         if not hasattr(X, 'dtype') and np.issubdtype(X_temp.dtype, np.str_):
             X = check_array(X, dtype=np.object)
@@ -3059,9 +2013,6 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
                            " during transform".format(diff, i))
                     raise ValueError(msg)
                 else:
-                    # Set the problematic rows to an acceptable value and
-                    # continue `The rows are marked `X_mask` and will be
-                    # removed later.
                     X_mask[:, i] = valid_mask
                     Xi = Xi.copy()
                     Xi[~valid_mask] = self.categories_[i][0]
@@ -3089,22 +2040,6 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
             return out
 
     def inverse_transform(self, X):
-        """Convert back the data to the original representation.
-
-        In case unknown categories are encountered (all zero's in the
-        one-hot encoding), ``None`` is used to represent this category.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape [n_samples, n_encoded_features]
-            The transformed data.
-
-        Returns
-        -------
-        X_tr : array-like, shape [n_samples, n_features]
-            Inverse transformed array.
-
-        """
         check_is_fitted(self, 'categories_')
         X = check_array(X, accept_sparse='csr')
 
@@ -3112,7 +2047,6 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
         n_features = len(self.categories_)
         n_transformed_features = sum([len(cats) for cats in self.categories_])
 
-        # validate shape of passed X
         msg = ("Shape of the passed X data is not correct. Expected {0} "
                "columns, got {1}.")
         if self.encoding == 'ordinal' and X.shape[1] != n_features:
@@ -3121,7 +2055,6 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
                 and X.shape[1] != n_transformed_features):
             raise ValueError(msg.format(n_transformed_features, X.shape[1]))
 
-        # create resulting array of appropriate dtype
         dt = np.find_common_type([cat.dtype for cat in self.categories_], [])
         X_tr = np.empty((n_samples, n_features), dtype=dt)
 
@@ -3130,7 +2063,7 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
                 labels = X[:, i].astype('int64')
                 X_tr[:, i] = self.categories_[i][labels]
 
-        else:  # encoding == 'onehot' / 'onehot-dense'
+        else:
             j = 0
             found_unknown = {}
 
@@ -3138,20 +2071,16 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
                 n_categories = len(self.categories_[i])
                 sub = X[:, j:j + n_categories]
 
-                # for sparse X argmax returns 2D matrix, ensure 1D array
                 labels = np.asarray(_argmax(sub, axis=1)).flatten()
                 X_tr[:, i] = self.categories_[i][labels]
 
                 if self.handle_unknown == 'ignore':
-                    # ignored unknown categories: we have a row of all zero's
                     unknown = np.asarray(sub.sum(axis=1) == 0).flatten()
                     if unknown.any():
                         found_unknown[i] = unknown
 
                 j += n_categories
 
-            # if ignored are found: potentially need to upcast result to
-            # insert None values
             if found_unknown:
                 if X_tr.dtype != object:
                     X_tr = X_tr.astype(object)

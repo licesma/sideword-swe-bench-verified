@@ -1,0 +1,12 @@
+sideword/1  examples/preprocessing/plot_scaling_importance.py  11 records  ~770 tok
+<module>                                          doc     41L
+RANDOM_STATE                                      lead~1  2L
+RANDOM_STATE                                      lead~2  1L
+<module>#assign:X_train, X_test, y_train, y_test  lead    1L
+unscaled_clf                                      lead    1L
+std_clf                                           lead    1L
+<module>#call:print~2                             lead    1L
+pca                                               lead    1L
+<module>#call:print~6                             lead    1L
+scaler                                            lead    1L
+<module>#assign:fig, (ax1, ax2)                   lead    1L

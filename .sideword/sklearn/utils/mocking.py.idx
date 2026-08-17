@@ -1,0 +1,5 @@
+sideword/1  sklearn/utils/mocking.py  4 records  ~150 tok
+MockDataFrame.__init__          lead  1L
+MockDataFrame.iloc              lead  1L
+MockDataFrame.__array__#return  lead  3L
+CheckingClassifier              doc   6L

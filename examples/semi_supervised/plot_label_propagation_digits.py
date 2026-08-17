@@ -1,23 +1,5 @@
-"""
-===================================================
-Label Propagation digits: Demonstrating performance
-===================================================
-
-This example demonstrates the power of semisupervised learning by
-training a Label Spreading model to classify handwritten digits
-with sets of very few labels.
-
-The handwritten digit dataset has 1797 total points. The model will
-be trained using all points, but only 30 will be labeled. Results
-in the form of a confusion matrix and a series of metrics over each
-class will be very good.
-
-At the end, the top 10 most uncertain predictions will be shown.
-"""
 print(__doc__)
 
-# Authors: Clay Woolam <clay@woolam.org>
-# License: BSD
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -45,13 +27,9 @@ indices = np.arange(n_total_samples)
 
 unlabeled_set = indices[n_labeled_points:]
 
-# #############################################################################
-# Shuffle everything around
 y_train = np.copy(y)
 y_train[unlabeled_set] = -1
 
-# #############################################################################
-# Learn with LabelSpreading
 lp_model = label_propagation.LabelSpreading(gamma=0.25, max_iter=5)
 lp_model.fit(X, y_train)
 predicted_labels = lp_model.transduction_[unlabeled_set]
@@ -67,16 +45,10 @@ print(classification_report(true_labels, predicted_labels))
 print("Confusion matrix")
 print(cm)
 
-# #############################################################################
-# Calculate uncertainty values for each transduced distribution
 pred_entropies = stats.distributions.entropy(lp_model.label_distributions_.T)
 
-# #############################################################################
-# Pick the top 10 most uncertain labels
 uncertainty_index = np.argsort(pred_entropies)[-10:]
 
-# #############################################################################
-# Plot
 f = plt.figure(figsize=(7, 5))
 for index, image_index in enumerate(uncertainty_index):
     image = images[image_index]

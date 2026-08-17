@@ -1,0 +1,8 @@
+sideword/1  examples/cluster/plot_agglomerative_clustering_metrics.py  7 records  ~590 tok
+<module>                                                  doc   34L
+<module>                                                  lead  2L
+n_features                                                lead  1L
+<module>#for:i, (phi, a) in enumerate([(.5, .15), (.5, .6), (.3, .2)])/for:_ in range(30)/assign:additional_noise[np.abs(additional_noise) < .997] lead  1L
+<module>#call:plt.figure                                  lead  1L
+<module>#for:index, metric in enumerate(["cosine", "euclidean", "cityblock"])~1 lead  1L
+<module>#for:index, metric in enumerate(["cosine", "euclidean", "cityblock"])~2 lead  1L

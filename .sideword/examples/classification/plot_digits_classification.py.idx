@@ -1,0 +1,11 @@
+sideword/1  examples/classification/plot_digits_classification.py  10 records  ~370 tok
+<module>                           doc     12L
+<module>#import:matplotlib.pyplot  lead~1  2L
+<module>#import:matplotlib.pyplot  lead~2  1L
+<module>#import:sklearn            lead    1L
+digits                             lead    1L
+images_and_labels                  lead    6L
+n_samples                          lead    2L
+classifier                         lead    1L
+<module>#call:classifier.fit       lead    1L
+expected                           lead    1L

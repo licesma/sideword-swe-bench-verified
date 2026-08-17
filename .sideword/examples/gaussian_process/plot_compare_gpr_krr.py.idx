@@ -1,0 +1,9 @@
+sideword/1  examples/gaussian_process/plot_compare_gpr_krr.py  8 records  ~830 tok
+<module>                  doc    46L
+<module>#import:time      lead   2L
+X                         lead   1L
+<module>#assign:y~2       trail  1L
+param_grid                lead   1L
+X_plot                    lead   1L
+<module>#assign:stime~4   lead   1L
+<module>#call:plt.figure  lead   1L

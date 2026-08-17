@@ -1,9 +1,4 @@
-"""
-The :mod:`sklearn.neural_network` module includes models based on neural
-networks.
-"""
 
-# License: BSD 3 clause
 
 from .rbm import BernoulliRBM
 

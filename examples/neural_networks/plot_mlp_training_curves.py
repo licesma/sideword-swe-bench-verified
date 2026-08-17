@@ -1,17 +1,3 @@
-"""
-========================================================
-Compare Stochastic learning strategies for MLPClassifier
-========================================================
-
-This example visualizes some training loss curves for different stochastic
-learning strategies, including SGD and Adam. Because of time-constraints, we
-use several small datasets, for which L-BFGS might be more suitable. The
-general trend shown in these examples seems to carry over to larger datasets,
-however.
-
-Note that those results can be highly dependent on the value of
-``learning_rate_init``.
-"""
 
 print(__doc__)
 import matplotlib.pyplot as plt
@@ -19,7 +5,6 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import MinMaxScaler
 from sklearn import datasets
 
-# different learning rate schedules and momentum parameters
 params = [{'solver': 'sgd', 'learning_rate': 'constant', 'momentum': 0,
            'learning_rate_init': 0.2},
           {'solver': 'sgd', 'learning_rate': 'constant', 'momentum': .9,
@@ -49,13 +34,11 @@ plot_args = [{'c': 'red', 'linestyle': '-'},
 
 
 def plot_on_dataset(X, y, ax, name):
-    # for each dataset, plot learning for each learning strategy
     print("\nlearning on dataset %s" % name)
     ax.set_title(name)
     X = MinMaxScaler().fit_transform(X)
     mlps = []
     if name == "digits":
-        # digits is larger but converges fairly quickly
         max_iter = 15
     else:
         max_iter = 400
@@ -73,7 +56,6 @@ def plot_on_dataset(X, y, ax, name):
 
 
 fig, axes = plt.subplots(2, 2, figsize=(15, 10))
-# load / generate some toy datasets
 iris = datasets.load_iris()
 digits = datasets.load_digits()
 data_sets = [(iris.data, iris.target),

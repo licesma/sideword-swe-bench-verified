@@ -1,0 +1,4 @@
+sideword/1  benchmarks/bench_plot_omp_lars.py  3 records  ~190 tok
+<module>                                                  doc    5L
+compute_bench#for:i_s, n_samples in enumerate(samples_range)/for:i_f, n_features in enumerate(features_range)/assign:dataset_kwargs lead   9L
+compute_bench#for:i_s, n_samples in enumerate(samples_range)/for:i_f, n_features in enumerate(features_range)/assign:G/arg:X.T trail  1L

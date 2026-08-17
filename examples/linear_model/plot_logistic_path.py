@@ -1,16 +1,6 @@
 #!/usr/bin/env python
-"""
-=================================
-Path with L1- Logistic Regression
-=================================
-
-Computes path on IRIS dataset.
-
-"""
 print(__doc__)
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-# License: BSD 3 clause
 
 from datetime import datetime
 import numpy as np
@@ -29,8 +19,6 @@ y = y[y != 2]
 
 X -= np.mean(X, 0)
 
-# #############################################################################
-# Demo path functions
 
 cs = l1_min_c(X, y, loss='log') * np.logspace(0, 3)
 

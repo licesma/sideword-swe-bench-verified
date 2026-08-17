@@ -1,0 +1,8 @@
+sideword/1  sklearn/utils/random.py  7 records  ~450 tok
+<module>#import:__future__                                lead  3L
+choice#decorator:deprecated                               lead  2L
+random_choice_csc                                         doc   25L
+random_choice_csc#for:j in range(len(classes))/if:class_probability is None lead  1L
+random_choice_csc#for:j in range(len(classes))/if:0 not in classes[j] lead  1L
+random_choice_csc#for:j in range(len(classes))/assign:rng lead  1L
+random_choice_csc#for:j in range(len(classes))/if:classes[j].shape[0] > 1/assign:classes_j_nonzero lead  1L

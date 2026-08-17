@@ -1,0 +1,13 @@
+sideword/1  sklearn/svm/classes.py  12 records  ~1710 tok
+LinearSVC.fit                               doc    20L
+LinearSVC.fit#assign:msg                    lead   1L
+LinearSVC.fit#if:self.loss in ('l1', 'l2')  post   1L
+LinearSVR.fit                               doc    20L
+LinearSVR.fit#assign:msg                    lead   1L
+LinearSVR.fit#if:self.loss in ('l1', 'l2')  post   1L
+LinearSVR.fit#assign:penalty                trail  1L
+OneClassSVM                                 doc    87L
+OneClassSVM.fit                             doc    22L
+OneClassSVM.decision_function               doc    13L
+OneClassSVM.score_samples                   doc    11L
+OneClassSVM.predict                         doc    16L

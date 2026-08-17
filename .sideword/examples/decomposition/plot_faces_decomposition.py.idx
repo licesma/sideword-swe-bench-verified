@@ -1,0 +1,12 @@
+sideword/1  examples/decomposition/plot_faces_decomposition.py  11 records  ~480 tok
+<module>                                                  doc    11L
+<module>#import:logging                                   lead   2L
+<module>#call:logging.basicConfig                         lead   1L
+dataset                                                   lead   2L
+faces_centered                                            lead   1L
+<module>#assign:faces_centered~2                          lead   1L
+estimators                                                lead   3L
+<module>#call:plot_gallery                                lead   2L
+<module>#for:name, estimator, center in estimators        lead   2L
+<module>#for:name, estimator, center in estimators/if:hasattr(estimator, 'noise_variance_') and estimator.noise_variance_.ndim > 0 lead   5L
+<module>#for:name, estimator, center in estimators/if:hasattr(estimator, 'noise_variance_') and estimator.noise_variance_.ndim > 0 trail  1L

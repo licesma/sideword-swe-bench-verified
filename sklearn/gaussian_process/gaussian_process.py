@@ -1,8 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# Author: Vincent Dubourg <vincent.dubourg@gmail.com>
-#         (mostly translation, see implementation details)
-# License: BSD 3 clause
 
 from __future__ import print_function
 
@@ -23,26 +20,6 @@ MACHINE_EPSILON = np.finfo(np.double).eps
 @deprecated("l1_cross_distances was deprecated in version 0.18 "
             "and will be removed in 0.20.")
 def l1_cross_distances(X):
-    """
-    Computes the nonzero componentwise L1 cross-distances between the vectors
-    in X.
-
-    Parameters
-    ----------
-
-    X : array_like
-        An array with shape (n_samples, n_features)
-
-    Returns
-    -------
-
-    D : array with shape (n_samples * (n_samples - 1) / 2, n_features)
-        The array of componentwise L1 cross-distances.
-
-    ij : arrays with shape (n_samples * (n_samples - 1) / 2, 2)
-        The indices i and j of the vectors in X associated to the cross-
-        distances in D: D[k] = np.abs(X[ij[k, 0]] - Y[ij[k, 1]]).
-    """
     X = check_array(X)
     n_samples, n_features = X.shape
     n_nonzero_cross_dist = n_samples * (n_samples - 1) // 2
@@ -251,44 +228,20 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
         self.random_state = random_state
 
     def fit(self, X, y):
-        """
-        The Gaussian Process model fitting method.
-
-        Parameters
-        ----------
-        X : double array_like
-            An array with shape (n_samples, n_features) with the input at which
-            observations were made.
-
-        y : double array_like
-            An array with shape (n_samples, ) or shape (n_samples, n_targets)
-            with the observations of the output to be predicted.
-
-        Returns
-        -------
-        gp : self
-            A fitted Gaussian Process model object awaiting data to perform
-            predictions.
-        """
-        # Run input checks
         self._check_params()
 
         self.random_state = check_random_state(self.random_state)
 
-        # Force data to 2D numpy.array
         X, y = check_X_y(X, y, multi_output=True, y_numeric=True)
         self.y_ndim_ = y.ndim
         if y.ndim == 1:
             y = y[:, np.newaxis]
 
-        # Check shapes of DOE & observations
         n_samples, n_features = X.shape
         _, n_targets = y.shape
 
-        # Run input checks
         self._check_params(n_samples)
 
-        # Normalize data or don't
         if self.normalize:
             X_mean = np.mean(X, axis=0)
             X_std = np.std(X, axis=0)
@@ -296,7 +249,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
             y_std = np.std(y, axis=0)
             X_std[X_std == 0.] = 1.
             y_std[y_std == 0.] = 1.
-            # center and scale X if necessary
             X = (X - X_mean) / X_std
             y = (y - y_mean) / y_std
         else:
@@ -305,14 +257,12 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
             y_mean = np.zeros(1)
             y_std = np.ones(1)
 
-        # Calculate matrix of distances D between samples
         D, ij = l1_cross_distances(X)
         if (np.min(np.sum(D, axis=1)) == 0.
                 and self.corr != correlation.pure_nugget):
             raise Exception("Multiple input features cannot have the same"
                             " target value.")
 
-        # Regression matrix and parameters
         F = self.regr(X)
         n_samples_F = F.shape[0]
         if F.ndim > 1:
@@ -331,7 +281,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
             if self.beta0.shape[0] != p:
                 raise Exception("Shapes of beta0 and F do not match.")
 
-        # Set attributes
         self.X = X
         self.y = y
         self.D = D
@@ -340,9 +289,7 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
         self.X_mean, self.X_std = X_mean, X_std
         self.y_mean, self.y_std = y_mean, y_std
 
-        # Determine Gaussian Process model parameters
         if self.thetaL is not None and self.thetaU is not None:
-            # Maximum Likelihood Estimation of the parameters
             if self.verbose:
                 print("Performing Maximum Likelihood Estimation of the "
                       "autocorrelation parameters...")
@@ -353,7 +300,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                                 "Try increasing upper bound")
 
         else:
-            # Given parameters
             if self.verbose:
                 print("Given autocorrelation parameters. "
                       "Computing Gaussian Process model parameters...")
@@ -371,8 +317,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
         self.G = par['G']
 
         if self.storage_mode == 'light':
-            # Delete heavy data (it will be computed again if required)
-            # (it is required only when MSE is wanted in self.predict)
             if self.verbose:
                 print("Light storage mode specified. "
                       "Flushing autocorrelation matrix...")
@@ -386,49 +330,13 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
         return self
 
     def predict(self, X, eval_MSE=False, batch_size=None):
-        """
-        This function evaluates the Gaussian Process model at x.
-
-        Parameters
-        ----------
-        X : array_like
-            An array with shape (n_eval, n_features) giving the point(s) at
-            which the prediction(s) should be made.
-
-        eval_MSE : boolean, optional
-            A boolean specifying whether the Mean Squared Error should be
-            evaluated or not.
-            Default assumes evalMSE = False and evaluates only the BLUP (mean
-            prediction).
-
-        batch_size : integer, optional
-            An integer giving the maximum number of points that can be
-            evaluated simultaneously (depending on the available memory).
-            Default is None so that all given points are evaluated at the same
-            time.
-
-        Returns
-        -------
-        y : array_like, shape (n_samples, ) or (n_samples, n_targets)
-            An array with shape (n_eval, ) if the Gaussian Process was trained
-            on an array of shape (n_samples, ) or an array with shape
-            (n_eval, n_targets) if the Gaussian Process was trained on an array
-            of shape (n_samples, n_targets) with the Best Linear Unbiased
-            Prediction at x.
-
-        MSE : array_like, optional (if eval_MSE == True)
-            An array with shape (n_eval, ) or (n_eval, n_targets) as with y,
-            with the Mean Squared Error at x.
-        """
         check_is_fitted(self, "X")
 
-        # Check input shapes
         X = check_array(X)
         n_eval, _ = X.shape
         n_samples, n_features = self.X.shape
         n_samples_y, n_targets = self.y.shape
 
-        # Run input checks
         self._check_params(n_samples)
 
         if X.shape[1] != n_features:
@@ -438,32 +346,23 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                               "which is %d.") % (X.shape[1], n_features))
 
         if batch_size is None:
-            # No memory management
-            # (evaluates all given points in a single batch run)
 
-            # Normalize input
             X = (X - self.X_mean) / self.X_std
 
-            # Get pairwise componentwise L1-distances to the input training set
             dx = manhattan_distances(X, Y=self.X, sum_over_features=False)
-            # Get regression function and correlation
             f = self.regr(X)
             r = self.corr(self.theta_, dx).reshape(n_eval, n_samples)
 
-            # Scaled predictor
             y_ = np.dot(f, self.beta) + np.dot(r, self.gamma)
 
-            # Predictor
             y = (self.y_mean + self.y_std * y_).reshape(n_eval, n_targets)
 
             if self.y_ndim_ == 1:
                 y = y.ravel()
 
-            # Mean Squared Error
             if eval_MSE:
                 C = self.C
                 if C is None:
-                    # Light storage mode (need to recompute C, F, Ft and G)
                     if self.verbose:
                         print("This GaussianProcess used 'light' storage mode "
                               "at instantiation. Need to recompute "
@@ -477,12 +376,10 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                 rt = linalg.solve_triangular(self.C, r.T, lower=True)
 
                 if self.beta0 is None:
-                    # Universal Kriging
                     u = linalg.solve_triangular(self.G.T,
                                                 np.dot(self.Ft.T, rt) - f.T,
                                                 lower=True)
                 else:
-                    # Ordinary Kriging
                     u = np.zeros((n_targets, n_eval))
 
                 MSE = np.dot(self.sigma2.reshape(n_targets, 1),
@@ -490,8 +387,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                               + (u ** 2.).sum(axis=0))[np.newaxis, :])
                 MSE = np.sqrt((MSE ** 2.).sum(axis=0) / n_targets)
 
-                # Mean Squared Error might be slightly negative depending on
-                # machine precision: force to zero!
                 MSE[MSE < 0.] = 0.
 
                 if self.y_ndim_ == 1:
@@ -504,7 +399,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                 return y
 
         else:
-            # Memory management
 
             if type(batch_size) is not int or batch_size <= 0:
                 raise Exception("batch_size must be a positive integer")
@@ -534,111 +428,60 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                 return y
 
     def reduced_likelihood_function(self, theta=None):
-        """
-        This function determines the BLUP parameters and evaluates the reduced
-        likelihood function for the given autocorrelation parameters theta.
-
-        Maximizing this function wrt the autocorrelation parameters theta is
-        equivalent to maximizing the likelihood of the assumed joint Gaussian
-        distribution of the observations y evaluated onto the design of
-        experiments X.
-
-        Parameters
-        ----------
-        theta : array_like, optional
-            An array containing the autocorrelation parameters at which the
-            Gaussian Process model parameters should be determined.
-            Default uses the built-in autocorrelation parameters
-            (ie ``theta = self.theta_``).
-
-        Returns
-        -------
-        reduced_likelihood_function_value : double
-            The value of the reduced likelihood function associated to the
-            given autocorrelation parameters theta.
-
-        par : dict
-            A dictionary containing the requested Gaussian Process model
-            parameters:
-
-            - ``sigma2`` is the Gaussian Process variance.
-            - ``beta`` is the generalized least-squares regression weights for
-              Universal Kriging or given beta0 for Ordinary Kriging.
-            - ``gamma`` is the Gaussian Process weights.
-            - ``C`` is the Cholesky decomposition of the correlation
-              matrix [R].
-            - ``Ft`` is the solution of the linear equation system
-              [R] x Ft = F
-            - ``G`` is the QR decomposition of the matrix Ft.
-        """
         check_is_fitted(self, "X")
 
         if theta is None:
-            # Use built-in autocorrelation parameters
             theta = self.theta_
 
-        # Initialize output
         reduced_likelihood_function_value = - np.inf
         par = {}
 
-        # Retrieve data
         n_samples = self.X.shape[0]
         D = self.D
         ij = self.ij
         F = self.F
 
         if D is None:
-            # Light storage mode (need to recompute D, ij and F)
             D, ij = l1_cross_distances(self.X)
             if (np.min(np.sum(D, axis=1)) == 0.
                     and self.corr != correlation.pure_nugget):
                 raise Exception("Multiple X are not allowed")
             F = self.regr(self.X)
 
-        # Set up R
         r = self.corr(theta, D)
         R = np.eye(n_samples) * (1. + self.nugget)
         R[ij[:, 0], ij[:, 1]] = r
         R[ij[:, 1], ij[:, 0]] = r
 
-        # Cholesky decomposition of R
         try:
             C = linalg.cholesky(R, lower=True)
         except linalg.LinAlgError:
             return reduced_likelihood_function_value, par
 
-        # Get generalized least squares solution
         Ft = linalg.solve_triangular(C, F, lower=True)
         Q, G = linalg.qr(Ft, mode='economic')
 
         sv = linalg.svd(G, compute_uv=False)
         rcondG = sv[-1] / sv[0]
         if rcondG < 1e-10:
-            # Check F
             sv = linalg.svd(F, compute_uv=False)
             condF = sv[0] / sv[-1]
             if condF > 1e15:
                 raise Exception("F is too ill conditioned. Poor combination "
                                 "of regression model and observations.")
             else:
-                # Ft is too ill conditioned, get out (try different theta)
                 return reduced_likelihood_function_value, par
 
         Yt = linalg.solve_triangular(C, self.y, lower=True)
         if self.beta0 is None:
-            # Universal Kriging
             beta = linalg.solve_triangular(G, np.dot(Q.T, Yt))
         else:
-            # Ordinary Kriging
             beta = np.array(self.beta0)
 
         rho = Yt - np.dot(Ft, beta)
         sigma2 = (rho ** 2.).sum(axis=0) / n_samples
-        # The determinant of R is equal to the squared product of the diagonal
-        # elements of its Cholesky decomposition C
         detR = (np.diag(C) ** (2. / n_samples)).prod()
 
-        # Compute/Organize output
         reduced_likelihood_function_value = - sigma2.sum() * detR
         par['sigma2'] = sigma2 * self.y_std ** 2.
         par['beta'] = beta
@@ -650,30 +493,7 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
         return reduced_likelihood_function_value, par
 
     def _arg_max_reduced_likelihood_function(self):
-        """
-        This function estimates the autocorrelation parameters theta as the
-        maximizer of the reduced likelihood function.
-        (Minimization of the opposite reduced likelihood function is used for
-        convenience)
 
-        Parameters
-        ----------
-        self : All parameters are stored in the Gaussian Process model object.
-
-        Returns
-        -------
-        optimal_theta : array_like
-            The best set of autocorrelation parameters (the sought maximizer of
-            the reduced likelihood function).
-
-        optimal_reduced_likelihood_function_value : double
-            The optimal reduced likelihood function value.
-
-        optimal_par : dict
-            The BLUP parameters associated to thetaOpt.
-        """
-
-        # Initialize output
         best_optimal_theta = []
         best_optimal_rlf_value = []
         best_optimal_par = []
@@ -685,7 +505,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
 
         percent_completed = 0.
 
-        # Force optimizer to fmin_cobyla if the model is meant to be isotropic
         if self.optimizer == 'Welch' and self.theta0.size == 1:
             self.optimizer = 'fmin_cobyla'
 
@@ -705,17 +524,13 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
             for k in range(self.random_start):
 
                 if k == 0:
-                    # Use specified starting point as first guess
                     theta0 = self.theta0
                 else:
-                    # Generate a random starting point log10-uniformly
-                    # distributed between bounds
                     log10theta0 = (np.log10(self.thetaL)
                                    + self.random_state.rand(*self.theta0.shape)
                                    * np.log10(self.thetaU / self.thetaL))
                     theta0 = 10. ** log10theta0
 
-                # Run Cobyla
                 try:
                     log10_optimal_theta = \
                         optimize.fmin_cobyla(minus_reduced_likelihood_function,
@@ -729,7 +544,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                 optimal_rlf_value, optimal_par = \
                     self.reduced_likelihood_function(theta=optimal_theta)
 
-                # Compare the new optimizer to the best previous one
                 if k > 0:
                     if optimal_rlf_value > best_optimal_rlf_value:
                         best_optimal_rlf_value = optimal_rlf_value
@@ -750,16 +564,13 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
 
         elif self.optimizer == 'Welch':
 
-            # Backup of the given attributes
             theta0, thetaL, thetaU = self.theta0, self.thetaL, self.thetaU
             corr = self.corr
             verbose = self.verbose
 
-            # This will iterate over fmin_cobyla optimizer
             self.optimizer = 'fmin_cobyla'
             self.verbose = False
 
-            # Initialize under isotropy assumption
             if verbose:
                 print("Initialize under isotropy assumption...")
             self.theta0 = check_array(self.theta0.min())
@@ -769,7 +580,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                 self._arg_max_reduced_likelihood_function()
             optimal_theta = theta_iso + np.zeros(theta0.shape)
 
-            # Iterate over all dimensions of theta allowing for anisotropy
             if verbose:
                 print("Now improving allowing for anisotropy...")
             for i in self.random_state.permutation(theta0.size):
@@ -790,7 +600,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                 optimal_theta[0, i], optimal_rlf_value, optimal_par = \
                     self._arg_max_reduced_likelihood_function()
 
-            # Restore the given attributes
             self.theta0, self.thetaL, self.thetaU = theta0, thetaL, thetaU
             self.corr = corr
             self.optimizer = 'Welch'
@@ -806,7 +615,6 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
 
     def _check_params(self, n_samples=None):
 
-        # Check regression model
         if not callable(self.regr):
             if self.regr in self._regression_types:
                 self.regr = self._regression_types[self.regr]
@@ -815,14 +623,11 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                                  "%s was given."
                                  % (self._regression_types.keys(), self.regr))
 
-        # Check regression weights if given (Ordinary Kriging)
         if self.beta0 is not None:
             self.beta0 = np.atleast_2d(self.beta0)
             if self.beta0.shape[1] != 1:
-                # Force to column vector
                 self.beta0 = self.beta0.T
 
-        # Check correlation model
         if not callable(self.corr):
             if self.corr in self._correlation_types:
                 self.corr = self._correlation_types[self.corr]
@@ -831,12 +636,10 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
                                  "%s was given."
                                  % (self._correlation_types.keys(), self.corr))
 
-        # Check storage mode
         if self.storage_mode != 'full' and self.storage_mode != 'light':
             raise ValueError("Storage mode should either be 'full' or "
                              "'light', %s was given." % self.storage_mode)
 
-        # Check correlation parameters
         self.theta0 = np.atleast_2d(self.theta0)
         lth = self.theta0.size
 
@@ -858,13 +661,10 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
             raise ValueError("thetaL and thetaU should either be both or "
                              "neither specified.")
 
-        # Force verbose type to bool
         self.verbose = bool(self.verbose)
 
-        # Force normalize type to bool
         self.normalize = bool(self.normalize)
 
-        # Check nugget value
         self.nugget = np.asarray(self.nugget)
         if np.any(self.nugget) < 0.:
             raise ValueError("nugget must be positive or zero.")
@@ -873,10 +673,8 @@ class GaussianProcess(BaseEstimator, RegressorMixin):
             raise ValueError("nugget must be either a scalar "
                              "or array of length n_samples.")
 
-        # Check optimizer
         if self.optimizer not in self._optimizer_types:
             raise ValueError("optimizer should be one of %s"
                              % self._optimizer_types)
 
-        # Force random_start type to int
         self.random_start = int(self.random_start)

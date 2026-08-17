@@ -1,0 +1,15 @@
+sideword/1  sklearn/utils/__init__.py  14 records  ~910 tok
+<module>                                                  doc   3L
+Bunch.__setstate__#pass                                   lead  8L
+safe_mask                                                 doc   14L
+axis0_safe_slice                                          doc   14L
+safe_indexing                                             doc   21L
+safe_indexing#if:hasattr(X, "iloc")/assign:indices        lead  1L
+safe_indexing#if:hasattr(X, "iloc")/try                   lead  1L
+safe_indexing#if:hasattr(X, "iloc")/try/except:ValueError/call:warnings.warn lead  2L
+safe_indexing#if:hasattr(X, "iloc")/elif:hasattr(X, "shape")/if:hasattr(X, 'take') and (hasattr(indices, 'dtype') and indices.dtype.kind == 'i')/return lead  1L
+resample#assign:arrays                                    lead  1L
+resample#if:len(resampled_arrays) == 1/return             lead  1L
+safe_sqr                                                  doc   14L
+tosequence                                                doc   6L
+indices_to_mask                                           doc   14L

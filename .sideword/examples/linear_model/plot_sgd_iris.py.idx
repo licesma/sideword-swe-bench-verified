@@ -1,0 +1,12 @@
+sideword/1  examples/linear_model/plot_sgd_iris.py  11 records  ~250 tok
+<module>                                              doc    10L
+iris                                                  lead   1L
+X                                                     lead   2L
+idx                                                   lead   1L
+mean                                                  lead   1L
+h                                                     trail  1L
+<module>#assign:x_min, x_max                          lead   1L
+Z                                                     lead   2L
+<module>#assign:Z~2                                   lead   1L
+<module>#for:i, color in zip(clf.classes_, colors)~1  lead   1L
+<module>#assign:xmin, xmax                            lead   1L

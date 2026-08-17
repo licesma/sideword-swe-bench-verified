@@ -1,0 +1,22 @@
+sideword/1  sklearn/feature_extraction/image.py  21 records  ~2140 tok
+<module>                                                  doc   4L
+<module>#import:itertools                                 lead  5L
+_make_edges_3d                                            lead  2L
+_make_edges_3d                                            doc   11L
+_mask_edges_weights                                       lead  1L
+_mask_edges_weights                                       doc   1L
+_to_graph                                                 doc   2L
+img_to_graph                                              doc   28L
+grid_to_graph                                             doc   29L
+_compute_n_patches                                        lead  2L
+_compute_n_patches                                        doc   19L
+extract_patches                                           doc   34L
+extract_patches_2d#if:patches.shape[-1] == 1              lead  1L
+reconstruct_from_patches_2d                               doc   26L
+reconstruct_from_patches_2d#assign:n_h                    lead  1L
+reconstruct_from_patches_2d#for:i in range(i_h)/for:j in range(i_w)/assign:img[i, j] lead  2L
+PatchExtractor                                            doc   21L
+PatchExtractor.fit                                        doc   5L
+PatchExtractor.transform                                  doc   19L
+PatchExtractor.transform#assign:p_h, p_w                  lead  1L
+PatchExtractor.transform#assign:patches                   lead  1L

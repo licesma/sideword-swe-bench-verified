@@ -1,15 +1,4 @@
-"""
-This module defines export functions for decision trees.
-"""
 
-# Authors: Gilles Louppe <g.louppe@gmail.com>
-#          Peter Prettenhofer <peter.prettenhofer@gmail.com>
-#          Brian Holt <bdholt1@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-#          Satrajit Gosh <satrajit.ghosh@gmail.com>
-#          Trevor Stephens <trev.stephens@gmail.com>
-#          Li Li <aiki.nogard@gmail.com>
-# License: BSD 3 clause
 
 from numbers import Integral
 
@@ -24,30 +13,15 @@ from . import _tree
 
 
 def _color_brew(n):
-    """Generate n colors with equally spaced hues.
-
-    Parameters
-    ----------
-    n : int
-        The number of colors required.
-
-    Returns
-    -------
-    color_list : list, length n
-        List of n tuples of form (R, G, B) being the components of each color.
-    """
     color_list = []
 
-    # Initialize saturation & value; calculate chroma & value shift
     s, v = 0.75, 0.9
     c = s * v
     m = v - c
 
     for h in np.arange(25, 385, 360. / n).astype(int):
-        # Calculate some intermediate values
         h_bar = h / 60.
         x = c * (1 - abs((h_bar % 2) - 1))
-        # Initialize RGB with same hue & chroma as our color
         rgb = [(c, x, 0),
                (x, c, 0),
                (0, c, x),
@@ -56,7 +30,6 @@ def _color_brew(n):
                (c, 0, x),
                (c, x, 0)]
         r, g, b = rgb[int(h_bar)]
-        # Shift the initial RGB values to match value and store
         rgb = [(int(255 * (r + m))),
                (int(255 * (g + m))),
                (int(255 * (b + m)))]
@@ -174,9 +147,7 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
     """
 
     def get_color(value):
-        # Find the appropriate color & intensity for a node
         if colors['bounds'] is None:
-            # Classification tree
             color = list(colors['rgb'][np.argmax(value)])
             sorted_values = sorted(value, reverse=True)
             if len(sorted_values) == 1:
@@ -186,13 +157,11 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
                                             sorted_values[1]) /
                                            (1 - sorted_values[1]), 0))
         else:
-            # Regression tree or multi-output
             color = list(colors['rgb'][0])
             alpha = int(np.round(255 * ((value - colors['bounds'][0]) /
                                         (colors['bounds'][1] -
                                          colors['bounds'][0])), 0))
 
-        # Return html color code in #RRGGBBAA format
         color.append(alpha)
         hex_codes = [str(i) for i in range(10)]
         hex_codes.extend(['a', 'b', 'c', 'd', 'e', 'f'])
@@ -201,16 +170,13 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
         return '#' + ''.join(color)
 
     def node_to_str(tree, node_id, criterion):
-        # Generate the node content string
         if tree.n_outputs == 1:
             value = tree.value[node_id][0, :]
         else:
             value = tree.value[node_id]
 
-        # Should labels be shown?
         labels = (label == 'root' and node_id == 0) or label == 'all'
 
-        # PostScript compatibility for special characters
         if special_characters:
             characters = ['&#35;', '<SUB>', '</SUB>', '&le;', '<br/>', '>']
             node_string = '<'
@@ -218,15 +184,12 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
             characters = ['#', '[', ']', '<=', '\\n', '"']
             node_string = '"'
 
-        # Write node ID
         if node_ids:
             if labels:
                 node_string += 'node '
             node_string += characters[0] + str(node_id) + characters[4]
 
-        # Write decision criteria
         if tree.children_left[node_id] != _tree.TREE_LEAF:
-            # Always write node decision criteria, except for leaves
             if feature_names is not None:
                 feature = feature_names[tree.feature[node_id]]
             else:
@@ -239,7 +202,6 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
                                                  precision),
                                            characters[4])
 
-        # Write impurity
         if impurity:
             if isinstance(criterion, _criterion.FriedmanMSE):
                 criterion = "friedman_mse"
@@ -250,7 +212,6 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
             node_string += (str(round(tree.impurity[node_id], precision)) +
                             characters[4])
 
-        # Write node sample count
         if labels:
             node_string += 'samples = '
         if proportion:
@@ -262,25 +223,18 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
             node_string += (str(tree.n_node_samples[node_id]) +
                             characters[4])
 
-        # Write node class distribution / regression value
         if proportion and tree.n_classes[0] != 1:
-            # For classification this will show the proportion of samples
             value = value / tree.weighted_n_node_samples[node_id]
         if labels:
             node_string += 'value = '
         if tree.n_classes[0] == 1:
-            # Regression
             value_text = np.around(value, precision)
         elif proportion:
-            # Classification
             value_text = np.around(value, precision)
         elif np.all(np.equal(np.mod(value, 1), 0)):
-            # Classification without floating-point weights
             value_text = value.astype(int)
         else:
-            # Classification with floating-point weights
             value_text = np.around(value, precision)
-        # Strip whitespace
         value_text = str(value_text.astype('S32')).replace("b'", "'")
         value_text = value_text.replace("' '", ", ").replace("'", "")
         if tree.n_classes[0] == 1 and tree.n_outputs == 1:
@@ -288,11 +242,9 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
         value_text = value_text.replace("\n ", characters[4])
         node_string += value_text + characters[4]
 
-        # Write node majority class
         if (class_names is not None and
                 tree.n_classes[0] != 1 and
                 tree.n_outputs == 1):
-            # Only done for single-output classification trees
             if labels:
                 node_string += 'class = '
             if class_names is not True:
@@ -303,7 +255,6 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
                                           characters[2])
             node_string += class_name
 
-        # Clean up any trailing newlines
         if node_string[-2:] == '\\n':
             node_string = node_string[:-2]
         if node_string[-5:] == '<br/>':
@@ -318,10 +269,8 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
         left_child = tree.children_left[node_id]
         right_child = tree.children_right[node_id]
 
-        # Add node with description
         if max_depth is None or depth <= max_depth:
 
-            # Collect ranks for 'leaf' option in plot_options
             if left_child == _tree.TREE_LEAF:
                 ranks['leaves'].append(str(node_id))
             elif str(depth) not in ranks:
@@ -334,36 +283,28 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
                               node_to_str(tree, node_id, criterion)))
 
             if filled:
-                # Fetch appropriate color for node
                 if 'rgb' not in colors:
-                    # Initialize colors and bounds if required
                     colors['rgb'] = _color_brew(tree.n_classes[0])
                     if tree.n_outputs != 1:
-                        # Find max and min impurities for multi-output
                         colors['bounds'] = (np.min(-tree.impurity),
                                             np.max(-tree.impurity))
                     elif (tree.n_classes[0] == 1 and
                           len(np.unique(tree.value)) != 1):
-                        # Find max and min values in leaf nodes for regression
                         colors['bounds'] = (np.min(tree.value),
                                             np.max(tree.value))
                 if tree.n_outputs == 1:
                     node_val = (tree.value[node_id][0, :] /
                                 tree.weighted_n_node_samples[node_id])
                     if tree.n_classes[0] == 1:
-                        # Regression
                         node_val = tree.value[node_id][0, :]
                 else:
-                    # If multi-output color node by impurity
                     node_val = -tree.impurity[node_id]
                 out_file.write(', fillcolor="%s"' % get_color(node_val))
             out_file.write('] ;\n')
 
             if parent is not None:
-                # Add edge to parent
                 out_file.write('%d -> %d' % (parent, node_id))
                 if parent == 0:
-                    # Draw True/False labels if parent is root node
                     angles = np.array([45, -45]) * ((rotate - .5) * -2)
                     out_file.write(' [labeldistance=2.5, labelangle=')
                     if node_id == 1:
@@ -383,12 +324,10 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
 
             out_file.write('%d [label="(...)"' % node_id)
             if filled:
-                # color cropped nodes grey
                 out_file.write(', fillcolor="#C0C0C0"')
             out_file.write('] ;\n' % node_id)
 
             if parent is not None:
-                # Add edge to parent
                 out_file.write('%d -> %d ;\n' % (parent, node_id))
 
     check_is_fitted(decision_tree, 'tree_')
@@ -420,9 +359,6 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
             raise ValueError("'precision' should be an integer. Got {}"
                              " instead.".format(type(precision)))
 
-        # Check length of feature_names before getting into the tree node
-        # Raise error if length of feature_names does not match
-        # n_features_ in the decision_tree
         if feature_names is not None:
             if len(feature_names) != decision_tree.n_features_:
                 raise ValueError("Length of feature_names, %d "
@@ -430,14 +366,11 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
                                  % (len(feature_names),
                                     decision_tree.n_features_))
 
-        # The depth of each node for plotting with 'leaf' option
         ranks = {'leaves': []}
-        # The colors to render each node with
         colors = {'bounds': None}
 
         out_file.write('digraph Tree {\n')
 
-        # Specify node aesthetics
         out_file.write('node [shape=box')
         rounded_filled = []
         if filled:
@@ -451,7 +384,6 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
             out_file.write(', fontname=helvetica')
         out_file.write('] ;\n')
 
-        # Specify graph & edge aesthetics
         if leaves_parallel:
             out_file.write('graph [ranksep=equally, splines=polyline] ;\n')
         if rounded:
@@ -459,10 +391,8 @@ def export_graphviz(decision_tree, out_file=SENTINEL, max_depth=None,
         if rotate:
             out_file.write('rankdir=LR ;\n')
 
-        # Now recurse the tree and add node & edge attributes
         recurse(decision_tree.tree_, 0, criterion=decision_tree.criterion)
 
-        # If required, draw leaf nodes at same depth as each other
         if leaves_parallel:
             for rank in sorted(ranks):
                 out_file.write("{rank=same ; " +

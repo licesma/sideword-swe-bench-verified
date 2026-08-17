@@ -1,0 +1,54 @@
+sideword/1  sklearn/metrics/pairwise.py  53 records  ~7200 tok
+<module>#import:itertools                                 lead   8L
+_return_float_dtype                                       lead   1L
+_return_float_dtype                                       doc    4L
+check_pairwise_arrays                                     doc    39L
+check_paired_arrays                                       doc    26L
+euclidean_distances                                       lead   1L
+euclidean_distances#if:X is Y~1                           trail  1L
+euclidean_distances#if:X is Y~2/assign:distances.flat[::distances.shape[0] + 1] lead   2L
+pairwise_distances_argmin_min                             doc    74L
+pairwise_distances_argmin_min#assign:indices              lead   1L
+pairwise_distances_argmin_min#for:chunk_x in gen_batches(X.shape[0], batch_size)/for:chunk_y in gen_batches(Y.shape[0], batch_size)/if:dist_func is not None/if:metric == 'euclidean' trail  1L
+pairwise_distances_argmin_min#for:chunk_x in gen_batches(X.shape[0], batch_size)/for:chunk_y in gen_batches(Y.shape[0], batch_size)/assign:min_indices lead   1L
+pairwise_distances_argmin                                 doc    72L
+cosine_distances                                          doc    24L
+cosine_distances#assign:S~1                               lead   1L
+cosine_distances#if:X is Y or Y is None/assign:S[np.diag_indices_from(S)] lead   2L
+paired_euclidean_distances                                lead   1L
+paired_euclidean_distances                                doc    15L
+paired_manhattan_distances                                doc    14L
+paired_cosine_distances                                   doc    20L
+paired_distances#if:metric in PAIRED_DISTANCES/elif:callable(metric)/assign:X, Y lead   1L
+linear_kernel                                             lead   1L
+linear_kernel                                             doc    15L
+polynomial_kernel                                         doc    24L
+sigmoid_kernel                                            doc    22L
+sigmoid_kernel#call:np.tanh/arg:K~1                       trail  1L
+rbf_kernel                                                doc    22L
+rbf_kernel#call:np.exp/arg:K~1                            trail  1L
+laplacian_kernel                                          doc    24L
+laplacian_kernel#call:np.exp/arg:K~1                      trail  1L
+cosine_similarity                                         doc    32L
+cosine_similarity#param:X                                 post   1L
+additive_chi2_kernel                                      doc    47L
+chi2_kernel                                               doc    42L
+PAIRWISE_DISTANCE_FUNCTIONS                               lead   1L
+PAIRWISE_DISTANCE_FUNCTIONS#key:cityblock                 lead   2L
+PAIRWISE_DISTANCE_FUNCTIONS#key:precomputed               trail  1L
+distance_metrics                                          doc    22L
+_parallel_pairwise                                        doc    2L
+_parallel_pairwise#if:n_jobs == 1/return                  lead   1L
+_parallel_pairwise#assign:fd                              lead   1L
+_pairwise_callable                                        doc    2L
+_pairwise_callable#if:X is Y/assign:out~1                 lead   1L
+_pairwise_callable#if:X is Y/assign:out~2                 lead   2L
+_pairwise_callable#if:X is Y/for:i in range(X.shape[0])   lead   2L
+_pairwise_callable#if:X is Y/else/assign:out              lead   1L
+pairwise_distances                                        doc    82L
+PAIRWISE_BOOLEAN_FUNCTIONS                                lead   1L
+PAIRWISE_KERNEL_FUNCTIONS                                 lead   1L
+PAIRWISE_KERNEL_FUNCTIONS#key:additive_chi2               lead   2L
+kernel_metrics                                            doc    23L
+pairwise_kernels                                          doc    66L
+pairwise_kernels#import:..gaussian_process.kernels        lead   1L

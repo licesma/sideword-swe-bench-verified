@@ -1,25 +1,4 @@
-"""
-=============================================================================
-Various Agglomerative Clustering on a 2D embedding of digits
-=============================================================================
 
-An illustration of various linkage option for agglomerative clustering on
-a 2D embedding of the digits dataset.
-
-The goal of this example is to show intuitively how the metrics behave, and
-not to find good clusters for the digits. This is why the example works on a
-2D embedding.
-
-What this example shows us is the behavior "rich getting richer" of
-agglomerative clustering that tends to create uneven cluster sizes.
-This behavior is pronounced for the average linkage strategy,
-that ends up with a couple of singleton clusters, while in the case
-of single linkage we get a single central cluster with all other clusters
-being drawn from noise points around the fringes.
-"""
-
-# Authors: Gael Varoquaux
-# License: BSD 3 clause (C) INRIA 2014
 
 print(__doc__)
 from time import time
@@ -38,10 +17,6 @@ n_samples, n_features = X.shape
 np.random.seed(0)
 
 def nudge_images(X, y):
-    # Having a larger dataset shows more clearly the behavior of the
-    # methods, but we multiply the size of the dataset only by 2, as the
-    # cost of the hierarchical clustering methods are strongly
-    # super-linear in n_samples
     shift = lambda x: ndimage.shift(x.reshape((8, 8)),
                                   .3 * np.random.normal(size=2),
                                   mode='constant',
@@ -54,8 +29,6 @@ def nudge_images(X, y):
 X, y = nudge_images(X, y)
 
 
-#----------------------------------------------------------------------
-# Visualize the clustering
 def plot_clustering(X_red, X, labels, title=None):
     x_min, x_max = np.min(X_red, axis=0), np.max(X_red, axis=0)
     X_red = (X_red - x_min) / (x_max - x_min)
@@ -73,8 +46,6 @@ def plot_clustering(X_red, X, labels, title=None):
     plt.axis('off')
     plt.tight_layout(rect=[0, 0.03, 1, 0.95])
 
-#----------------------------------------------------------------------
-# 2D embedding of the digits dataset
 print("Computing embedding")
 X_red = manifold.SpectralEmbedding(n_components=2).fit_transform(X)
 print("Done.")

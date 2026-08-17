@@ -1,0 +1,56 @@
+sideword/1  sklearn/gaussian_process/gpc.py  55 records  ~5810 tok
+<module>                                                  doc    1L
+<module>#import:warnings                                  lead   3L
+LAMBDAS                                                   lead   6L
+_BinaryGaussianProcessClassifierLaplace                   doc    110L
+_BinaryGaussianProcessClassifierLaplace.fit               doc    14L
+_BinaryGaussianProcessClassifierLaplace.fit#if:self.kernel is None trail  1L
+_BinaryGaussianProcessClassifierLaplace.fit#assign:label_encoder lead   2L
+_BinaryGaussianProcessClassifierLaplace.fit.obj_func      lead   2L
+_BinaryGaussianProcessClassifierLaplace.fit#if:self.optimizer is not None and self.kernel_.n_dims > 0/assign:optima lead   1L
+_BinaryGaussianProcessClassifierLaplace.fit#if:self.optimizer is not None and self.kernel_.n_dims > 0/if:self.n_restarts_optimizer > 0 lead   2L
+_BinaryGaussianProcessClassifierLaplace.fit#if:self.optimizer is not None and self.kernel_.n_dims > 0/assign:lml_values lead   2L
+_BinaryGaussianProcessClassifierLaplace.fit#assign:K      lead   2L
+_BinaryGaussianProcessClassifierLaplace.predict           doc    11L
+_BinaryGaussianProcessClassifierLaplace.predict#assign:K_star lead   3L
+_BinaryGaussianProcessClassifierLaplace.predict#assign:K_star/arg:self.X_train_ trail  1L
+_BinaryGaussianProcessClassifierLaplace.predict#assign:f_star/arg:self.y_train_ - self.pi_ trail  1L
+_BinaryGaussianProcessClassifierLaplace.predict_proba     doc    13L
+_BinaryGaussianProcessClassifierLaplace.predict_proba#assign:K_star lead   1L
+_BinaryGaussianProcessClassifierLaplace.predict_proba#assign:K_star/arg:self.X_train_ trail  1L
+_BinaryGaussianProcessClassifierLaplace.predict_proba#assign:f_star/arg:self.y_train_ - self.pi_ trail  1L
+_BinaryGaussianProcessClassifierLaplace.predict_proba#assign:v/arg:self.L_ trail  1L
+_BinaryGaussianProcessClassifierLaplace.predict_proba#assign:var_f_star lead   1L
+_BinaryGaussianProcessClassifierLaplace.predict_proba#assign:alpha lead   7L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood doc    24L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#assign:Z, (pi, W_sr, L, b, a) lead   2L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#assign:d_Z lead   1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#assign:R lead   1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#assign:R trail  1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#assign:C/arg:L trail  1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#assign:s_2 lead   1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#assign:s_2 trail  1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#for:j in range(d_Z.shape[0])/assign:C/item::~1 trail  1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#for:j in range(d_Z.shape[0])/assign:s_1 lead   1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#for:j in range(d_Z.shape[0])/assign:b/arg:self.y_train_ - pi trail  1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#for:j in range(d_Z.shape[0])/assign:s_3 trail  1L
+_BinaryGaussianProcessClassifierLaplace.log_marginal_likelihood#for:j in range(d_Z.shape[0])/assign:d_Z[j] trail  1L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode   doc    6L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#param:self post   1L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#if:self.warm_start and hasattr(self, "f_cached") and self.f_cached.shape == self.y_train_.shape lead   2L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#assign:log_marginal_likelihood lead   1L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#for:_ in range(self.max_iter_predict)/assign:pi lead   1L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#for:_ in range(self.max_iter_predict)/assign:W_sr lead   1L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#for:_ in range(self.max_iter_predict)/assign:b lead   1L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#for:_ in range(self.max_iter_predict)/assign:a lead   1L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#for:_ in range(self.max_iter_predict)/assign:f lead   1L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#for:_ in range(self.max_iter_predict)/assign:lml lead   2L
+_BinaryGaussianProcessClassifierLaplace._posterior_mode#for:_ in range(self.max_iter_predict)/if:lml - log_marginal_likelihood < 1e-10 lead   3L
+_BinaryGaussianProcessClassifierLaplace.f_cached          trail  1L
+GaussianProcessClassifier                                 doc    117L
+GaussianProcessClassifier.fit                             doc    14L
+GaussianProcessClassifier.predict                         doc    11L
+GaussianProcessClassifier.predict_proba                   doc    13L
+GaussianProcessClassifier.log_marginal_likelihood         doc    31L
+GaussianProcessClassifier.log_marginal_likelihood#if:self.n_classes_ == 2/else/if:theta.shape[0] == n_dims trail  1L
+GaussianProcessClassifier.log_marginal_likelihood#if:self.n_classes_ == 2/else/if:theta.shape[0] == n_dims/elif:theta.shape[0] == n_dims * self.classes_.shape[0]/return lead   1L

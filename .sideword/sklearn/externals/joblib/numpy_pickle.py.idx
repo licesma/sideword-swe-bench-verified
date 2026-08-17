@@ -1,0 +1,58 @@
+sideword/1  sklearn/externals/joblib/numpy_pickle.py  57 records  ~3650 tok
+<module>                                                  doc    1L
+<module>#import:pickle                                    lead   3L
+<module>#import:.numpy_pickle_compat~3                    lead   4L
+NumpyArrayWrapper                                         lead   2L
+NumpyArrayWrapper                                         doc    28L
+NumpyArrayWrapper.__init__                                doc    1L
+NumpyArrayWrapper.write_array                             doc    5L
+NumpyArrayWrapper.write_array#assign:buffersize           lead   1L
+NumpyArrayWrapper.write_array#if:array.dtype.hasobject/call:pickle.dump lead   3L
+NumpyArrayWrapper.read_array                              doc    5L
+NumpyArrayWrapper.read_array#if:self.dtype.hasobject      lead   1L
+NumpyArrayWrapper.read_array#if:self.dtype.hasobject/assign:array lead   1L
+NumpyArrayWrapper.read_array#if:self.dtype.hasobject/else/if:not PY3_OR_LATER and unpickler.np.compat.isfileobj(unpickler.file_handle)/assign:array lead   5L
+NumpyArrayWrapper.read_array#if:self.dtype.hasobject/else/if:not PY3_OR_LATER and unpickler.np.compat.isfileobj(unpickler.file_handle)/else/assign:max_read_count lead   7L
+NumpyArrayWrapper.read_mmap                               doc    1L
+NumpyArrayWrapper.read_mmap#call:unpickler.file_handle.seek lead   1L
+NumpyArrayWrapper.read                                    doc    13L
+NumpyArrayWrapper.read#if:unpickler.mmap_mode is not None and self.allow_mmap lead   1L
+NumpyArrayWrapper.read#if:hasattr(array, '__array_prepare__') and self.subclass not in (unpickler.np.ndarray, unpickler.np.memmap) lead   1L
+NumpyArrayWrapper.read#if:hasattr(array, '__array_prepare__') and self.subclass not in (unpickler.np.ndarray, unpickler.np.memmap)/assign:new_array lead   1L
+NumpyPickler                                              lead   2L
+NumpyPickler                                              doc    14L
+NumpyPickler.__init__#if:protocol is None                 lead   2L
+NumpyPickler.__init__#try                                 lead   1L
+NumpyPickler._create_array_wrapper                        doc    1L
+NumpyPickler.save                                         doc    9L
+NumpyPickler.save#if:self.np is not None and type(obj) in (self.np.ndarray, self.np.matrix, self.np.memmap)/if:type(obj) is self.np.memmap/assign:obj lead   1L
+NumpyPickler.save#if:self.np is not None and type(obj) in (self.np.ndarray, self.np.matrix, self.np.memmap)/assign:wrapper lead   1L
+NumpyPickler.save#if:self.np is not None and type(obj) in (self.np.ndarray, self.np.matrix, self.np.memmap)/if:self.proto >= 4 lead   5L
+NumpyPickler.save#if:self.np is not None and type(obj) in (self.np.ndarray, self.np.matrix, self.np.memmap)/call:wrapper.write_array lead   1L
+NumpyUnpickler                                            doc    15L
+NumpyUnpickler._dirname                                   lead   2L
+NumpyUnpickler.filename                                   lead   1L
+NumpyUnpickler.load_build                                 doc    7L
+NumpyUnpickler.load_build#if:isinstance(self.stack[-1], (NDArrayWrapper, NumpyArrayWrapper)) lead   1L
+NumpyUnpickler.load_build#if:isinstance(self.stack[-1], (NDArrayWrapper, NumpyArrayWrapper))/if:isinstance(array_wrapper, NDArrayWrapper) lead   3L
+NumpyUnpickler#if:PY3_OR_LATER                            lead   1L
+dump                                                      lead   2L
+dump                                                      doc    43L
+dump#assign:compress_method                               trail  1L
+dump#if:compress is True/assign:compress_level            lead   1L
+dump#if:compress is True/elif:isinstance(compress, tuple)/if:len(compress) != 2 lead   1L
+dump#if:compress_level is not False and compress_level not in range(10)/raise:ValueError lead   1L
+dump#if:compress_method not in _COMPRESSORS/raise:ValueError lead   1L
+dump#if:not is_filename and not is_fileobj/raise:ValueError lead   2L
+dump#if:is_filename and not isinstance(compress, tuple)/if:filename.endswith('.z') lead   3L
+dump#if:is_filename and not isinstance(compress, tuple)/if:filename.endswith('.z')/else/assign:compress_method lead   2L
+dump#if:is_filename and not isinstance(compress, tuple)/if:compress_method in _COMPRESSORS and compress_level == 0/assign:compress_level lead   2L
+dump#if:cache_size is not None/call:warnings.warn         lead   1L
+dump#if:is_fileobj                                        lead   1L
+dump#return                                               lead   2L
+_unpickle                                                 doc    1L
+_unpickle#assign:unpickler                                lead   6L
+_unpickle#try/except:UnicodeDecodeError/if:PY3_OR_LATER   lead   1L
+_unpickle#try/except:UnicodeDecodeError/raise             lead   1L
+load                                                      doc    30L
+load#if:hasattr(filename, "read")/else/with:open(filename, 'rb')/with:_read_fileobject(f, filename, mmap_mode)/if:isinstance(fobj, _basestring)/return lead   3L

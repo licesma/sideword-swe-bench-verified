@@ -1,0 +1,56 @@
+sideword/1  sklearn/externals/joblib/pool.py  55 records  ~3970 tok
+<module>                                                  doc     11L
+<module>                                                  lead    3L
+<module>#try~2/import:cPickle~1                           lead    1L
+<module>#import:pickle~2                                  lead    2L
+<module>#import:multiprocessing.pool                      lead    2L
+SYSTEM_SHARED_MEM_FS                                      lead    2L
+FOLDER_PERMISSIONS                                        lead    3L
+_get_backing_memmap                                       lead    2L
+_get_backing_memmap                                       doc     1L
+_get_backing_memmap#if:b is None/return                   lead    2L
+_get_backing_memmap#if:b is None/elif:isinstance(b, mmap)/return lead    1L
+_get_backing_memmap#if:b is None/else/return              lead    1L
+has_shareable_memory                                      doc     1L
+_strided_from_memmap                                      doc     1L
+_strided_from_memmap#if:mode == 'w+'/assign:mode          lead    1L
+_strided_from_memmap#if:strides is None/return            lead    1L
+_strided_from_memmap#if:strides is None/else/assign:base  lead    2L
+_reduce_memmap_backed                                     doc     6L
+_reduce_memmap_backed#assign:a_start, a_end               lead    1L
+_reduce_memmap_backed#assign:offset~2                     lead    1L
+_reduce_memmap_backed#if:m.flags['F_CONTIGUOUS']/else/assign:order lead    2L
+_reduce_memmap_backed#if:a.flags['F_CONTIGUOUS'] or a.flags['C_CONTIGUOUS']/assign:strides lead    1L
+_reduce_memmap_backed#if:a.flags['F_CONTIGUOUS'] or a.flags['C_CONTIGUOUS']/else/assign:strides lead    2L
+reduce_memmap                                             doc     1L
+reduce_memmap#if:m is not None/return                     lead    2L
+reduce_memmap#if:m is not None/else/return                lead    3L
+ArrayMemmapReducer                                        doc     22L
+ArrayMemmapReducer.__call__#if:m is not None/return       lead    1L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/try lead    2L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/assign:basename lead    2L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/if:not os.path.exists(filename) lead~1  2L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/if:not os.path.exists(filename) lead~2  3L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/if:not os.path.exists(filename)/if:self._prewarm/call:load(filename, mmap_mode=self._mmap_mode).max lead    2L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/return lead    1L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/else/if:self.verbose > 1 lead    2L
+CustomizablePickler                                       lead    2L
+CustomizablePickler                                       doc     14L
+CustomizablePickler.__init__                              lead    5L
+CustomizablePickler.dispatch                              lead    2L
+CustomizablePickler.dispatch_table                        lead    2L
+CustomizablePickler.register                              doc     1L
+CustomizablePickler.register.dispatcher                   lead    2L
+CustomizablePicklingQueue                                 doc     15L
+CustomizablePicklingQueue.put                             lead    1L
+PicklingPool                                              doc     15L
+delete_folder                                             doc     1L
+MemmapingPool                                             doc     70L
+MemmapingPool.__init__#assign:use_shared_mem              lead    3L
+MemmapingPool.__init__#if:temp_folder is None~2/if:os.path.exists(SYSTEM_SHARED_MEM_FS)/try/except:IOError/assign:temp_folder lead    2L
+MemmapingPool.__init__#if:temp_folder is None~3/assign:temp_folder lead    1L
+MemmapingPool.__init__#assign:pool_module_name            lead    5L
+MemmapingPool.__init__._cleanup#assign:delete_folder      lead    8L
+MemmapingPool.__init__#if:np is not None/if:prewarm == "auto" lead    3L
+MemmapingPool.__init__#if:np is not None/assign:backward_reduce_ndarray lead    4L
+MemmapingPool.terminate#for:i in range(n_retries)/try/except:OSError/if:isinstance(e, WindowsError)/call:sleep lead    2L

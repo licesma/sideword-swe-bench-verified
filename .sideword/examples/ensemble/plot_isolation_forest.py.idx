@@ -1,0 +1,7 @@
+sideword/1  examples/ensemble/plot_isolation_forest.py  6 records  ~340 tok
+<module>                doc   26L
+X                       lead  1L
+<module>#assign:X~2     lead  1L
+X_outliers              lead  1L
+clf                     lead  1L
+<module>#assign:xx, yy  lead  1L

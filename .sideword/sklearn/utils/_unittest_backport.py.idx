@@ -1,0 +1,10 @@
+sideword/1  sklearn/utils/_unittest_backport.py  9 records  ~1190 tok
+<module>                                                 doc   49L
+_AssertRaisesBaseContext.handle                          doc   6L
+_AssertRaisesBaseContext.handle#try/finally/assign:self  lead  1L
+_AssertRaisesContext                                     doc   1L
+TestCase._formatMessage                                  doc   9L
+TestCase._formatMessage#try/return                       lead  2L
+TestCase.assertRaises                                    doc   25L
+TestCase.assertRaises#try/finally/assign:context         lead  1L
+TestCase.assertRaisesRegex                               doc   11L

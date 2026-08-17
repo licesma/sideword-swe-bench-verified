@@ -1,0 +1,35 @@
+sideword/1  sklearn/covariance/shrunk_covariance_.py  34 records  ~3280 tok
+<module>                                                  doc     7L
+<module>#import:__future__                                lead~1  5L
+<module>#import:__future__                                lead~2  1L
+shrunk_covariance                                         lead    1L
+shrunk_covariance                                         doc     28L
+ShrunkCovariance                                          doc     42L
+ShrunkCovariance.fit                                      doc     17L
+ShrunkCovariance.fit#if:self.assume_centered              lead    2L
+ledoit_wolf_shrinkage                                     lead    1L
+ledoit_wolf_shrinkage                                     doc     34L
+ledoit_wolf_shrinkage#if:len(X.shape) == 2 and X.shape[1] == 1 lead    1L
+ledoit_wolf_shrinkage#if:not assume_centered              lead    1L
+ledoit_wolf_shrinkage#assign:n_splits                     lead~1  2L
+ledoit_wolf_shrinkage#assign:n_splits                     lead~2  1L
+ledoit_wolf_shrinkage#assign:beta_~1                      trail   1L
+ledoit_wolf_shrinkage#assign:delta_~1                     trail   1L
+ledoit_wolf_shrinkage#for:i in xrange(n_splits)           lead    1L
+ledoit_wolf_shrinkage#assign:beta~1                       lead    1L
+ledoit_wolf_shrinkage#assign:delta~1                      lead    1L
+ledoit_wolf_shrinkage#assign:beta~2                       lead    3L
+ledoit_wolf_shrinkage#assign:shrinkage                    lead    1L
+ledoit_wolf                                               doc     38L
+ledoit_wolf#if:len(X.shape) == 2 and X.shape[1] == 1      lead    1L
+ledoit_wolf#assign:shrinkage                              lead    1L
+LedoitWolf                                                doc     56L
+LedoitWolf.fit                                            doc     16L
+LedoitWolf.fit#assign:X                                   lead    2L
+oas                                                       lead    1L
+oas                                                       doc     35L
+oas#if:len(X.shape) == 2 and X.shape[1] == 1              lead    1L
+oas#assign:alpha                                          lead    1L
+OAS                                                       doc     54L
+OAS.fit                                                   doc     16L
+OAS.fit#if:self.assume_centered                           lead    2L

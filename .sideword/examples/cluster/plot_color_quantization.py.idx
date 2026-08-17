@@ -1,0 +1,9 @@
+sideword/1  examples/cluster/plot_color_quantization.py  8 records  ~400 tok
+<module>                    doc   19L
+<module>                    lead  5L
+china                       lead  1L
+<module>#assign:china~2     lead  3L
+<module>#assign:w, h, d     lead  1L
+<module>#call:print~4       lead  1L
+recreate_image              doc   1L
+<module>#call:plt.figure~1  lead  1L

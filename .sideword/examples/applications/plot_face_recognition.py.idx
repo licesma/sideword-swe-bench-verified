@@ -1,0 +1,16 @@
+sideword/1  examples/applications/plot_face_recognition.py  15 records  ~750 tok
+<module>                                          doc     29L
+<module>#call:logging.basicConfig                 lead    1L
+lfw_people                                        lead    2L
+<module>#assign:n_samples, h, w                   lead    1L
+X                                                 lead    2L
+y                                                 lead    1L
+<module>#assign:X_train, X_test, y_train, y_test  lead~1  2L
+<module>#assign:X_train, X_test, y_train, y_test  lead~2  1L
+n_components                                      lead    3L
+<module>#call:print~10                            lead    2L
+<module>#call:print~14                            lead    2L
+plot_gallery                                      lead    2L
+plot_gallery                                      doc     1L
+title                                             lead    1L
+eigenface_titles                                  lead    1L

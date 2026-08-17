@@ -1,0 +1,12 @@
+sideword/1  sklearn/metrics/cluster/unsupervised.py  11 records  ~1930 tok
+<module>                                                  doc   1L
+<module>#import:numpy                                     lead  4L
+silhouette_score                                          doc   69L
+silhouette_samples                                        doc   59L
+silhouette_samples#assign:intra_clust_dists               lead  2L
+silhouette_samples#assign:inter_clust_dists               lead  2L
+silhouette_samples#for:curr_label in range(len(unique_labels))/assign:mask lead  2L
+silhouette_samples#for:curr_label in range(len(unique_labels))/assign:n_samples_curr_lab lead  1L
+silhouette_samples#for:curr_label in range(len(unique_labels))/for:other_label in range(len(unique_labels)) lead  2L
+silhouette_samples#assign:sil_samples[n_samples_per_label.take(labels) == 1] lead  1L
+calinski_harabaz_score                                    doc   27L

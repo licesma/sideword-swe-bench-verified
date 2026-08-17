@@ -1,0 +1,16 @@
+sideword/1  examples/applications/wikipedia_principal_eigenvector.py  15 records  ~760 tok
+<module>                                                  doc    30L
+<module>#import:__future__                                lead   2L
+redirects_url                                             lead   2L
+memory                                                    lead   2L
+index                                                     doc    1L
+short_name                                                doc    1L
+get_redirects                                             doc    1L
+get_redirects#call:print~2                                lead   1L
+get_adjacency_matrix                                      lead   2L
+get_adjacency_matrix                                      doc    8L
+<module>#assign:X, redirects, index_map                   lead   1L
+<module>#call:print~4                                     lead   2L
+centrality_scores                                         doc    10L
+centrality_scores#assign:scores                           trail  1L
+centrality_scores#for:i in range(max_iter)/assign:scores_max lead   1L

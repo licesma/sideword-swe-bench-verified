@@ -1,0 +1,11 @@
+sideword/1  examples/ensemble/plot_voting_probas.py  10 records  ~330 tok
+<module>                   doc    21L
+probas                     lead   1L
+class1_1                   lead   1L
+N                          lead   1L
+N                          trail  1L
+ind#arg:N                  trail  1L
+width                      trail  1L
+p1                         lead   1L
+p3                         lead   1L
+<module>#call:plt.axvline  lead   1L

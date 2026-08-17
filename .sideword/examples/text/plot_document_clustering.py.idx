@@ -1,0 +1,11 @@
+sideword/1  examples/text/plot_document_clustering.py  10 records  ~870 tok
+<module>                           doc   50L
+<module>#import:__future__         lead  3L
+<module>#call:logging.basicConfig  lead  1L
+op                                 lead  1L
+argv                               lead  1L
+categories                         lead  2L
+categories                         post  2L
+hasher                             lead  1L
+svd                                lead  3L
+<module>#if:opts.minibatch         lead  2L

@@ -1,0 +1,5 @@
+sideword/1  sklearn/datasets/covtype.py  4 records  ~460 tok
+<module>#import:gzip                                      lead  3L
+ARCHIVE                                                   lead  2L
+fetch_covtype                                             doc   39L
+fetch_covtype#if:download_if_missing and not available/call:remove lead  1L

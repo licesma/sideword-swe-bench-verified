@@ -1,0 +1,7 @@
+sideword/1  sklearn/_build_utils/__init__.py  6 records  ~190 tok
+<module>                                                  doc   3L
+<module>                                                  lead  2L
+get_blas_info.atlas_not_found#for:x in def_macros/if:x[0] == "NO_ATLAS_INFO"/return lead  2L
+get_blas_info.atlas_not_found#for:x in def_macros/if:x[0] == "ATLAS_INFO"/if:"None" in x[1]/return lead  1L
+build_from_c_and_cpp_files                                doc   5L
+maybe_cythonize_extensions                                doc   1L

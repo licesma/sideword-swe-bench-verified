@@ -1,0 +1,10 @@
+sideword/1  sklearn/decomposition/truncated_svd.py  9 records  ~540 tok
+<module>                                                  doc    2L
+<module>#import:numpy                                     lead   4L
+TruncatedSVD.fit                                          doc    14L
+TruncatedSVD.fit_transform                                doc    14L
+TruncatedSVD.fit_transform#if:self.algorithm == "arpack"/assign:Sigma lead   2L
+TruncatedSVD.fit_transform#assign:X_transformed           lead   1L
+TruncatedSVD.singular_values_                             trail  1L
+TruncatedSVD.transform                                    doc    12L
+TruncatedSVD.inverse_transform                            doc    14L

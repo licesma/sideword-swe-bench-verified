@@ -1,0 +1,21 @@
+sideword/1  sklearn/multioutput.py  20 records  ~3670 tok
+<module>                                    doc   7L
+<module>#import:numpy                       lead  7L
+MultiOutputEstimator.partial_fit            doc   29L
+MultiOutputEstimator.fit                    doc   21L
+MultiOutputEstimator.predict                doc   14L
+MultiOutputRegressor                        doc   18L
+MultiOutputRegressor.partial_fit            doc   20L
+MultiOutputRegressor.score                  doc   31L
+MultiOutputRegressor.score#import:.metrics  lead  1L
+MultiOutputClassifier                       doc   24L
+MultiOutputClassifier.predict_proba         doc   15L
+MultiOutputClassifier.score                 doc   15L
+_BaseChain.fit                              doc   13L
+_BaseChain.predict                          doc   13L
+ClassifierChain                             doc   72L
+ClassifierChain.fit                         doc   12L
+ClassifierChain.predict_proba               doc   10L
+ClassifierChain.decision_function           doc   12L
+RegressorChain                              doc   63L
+RegressorChain.fit                          doc   13L

@@ -1,0 +1,10 @@
+sideword/1  sklearn/utils/class_weight.py  9 records  ~940 tok
+<module>                                                  lead  3L
+compute_class_weight                                      doc   28L
+compute_class_weight#import:..preprocessing               lead  1L
+compute_class_weight#if:class_weight is None or len(class_weight) == 0/assign:weight lead  1L
+compute_class_weight#if:class_weight is None or len(class_weight) == 0/elif:class_weight == 'balanced'/assign:le lead  1L
+compute_class_weight#if:class_weight is None or len(class_weight) == 0/else/assign:weight lead  1L
+compute_sample_weight                                     doc   37L
+compute_sample_weight#for:k in range(n_outputs)/if:indices is not None/assign:y_subsample lead  3L
+compute_sample_weight#for:k in range(n_outputs)/if:classes_missing/assign:weight_k[np.in1d(y_full, list(classes_missing))] lead  1L

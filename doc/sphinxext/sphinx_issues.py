@@ -1,26 +1,4 @@
 # -*- coding: utf-8 -*-
-"""A Sphinx extension for linking to your project's issue tracker.
-
-Copyright 2014 Steven Loria
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-"""
 
 from docutils import nodes, utils
 from sphinx.util.nodes import split_explicit_title
@@ -32,14 +10,6 @@ __license__ = 'MIT'
 
 def user_role(name, rawtext, text, lineno,
               inliner, options=None, content=None):
-    """Sphinx role for linking to a user profile. Defaults to linking to
-    GitHub profiles, but the profile URIS can be configured via the
-    ``issues_user_uri`` config value.
-
-    Example: ::
-
-        :user:`sloria`
-    """
     options = options or {}
     content = content or []
     has_explicit_title, title, target = split_explicit_title(text)
@@ -78,14 +48,6 @@ def _make_issue_node(issue_no, config, options=None):
 
 def issue_role(name, rawtext, text, lineno,
                inliner, options=None, content=None):
-    """Sphinx role for linking to an issue. Must have
-    `issues_uri` or `issues_github_path` configured in ``conf.py``.
-
-    Examples: ::
-
-        :issue:`123`
-        :issue:`42,45`
-    """
     options = options or {}
     content = content or []
     issue_nos = [each.strip() for each in utils.unescape(text).split(',')]
@@ -101,13 +63,8 @@ def issue_role(name, rawtext, text, lineno,
 
 
 def setup(app):
-    # Format template for issues URI
-    # e.g. 'https://github.com/sloria/marshmallow/issues/{issue}
     app.add_config_value('issues_uri', default=None, rebuild='html')
-    # Shortcut for GitHub, e.g. 'sloria/marshmallow'
     app.add_config_value('issues_github_path', default=None, rebuild='html')
-    # Format template for user profile URI
-    # e.g. 'https://github.com/{user}'
     app.add_config_value('issues_user_uri', default=None, rebuild='html')
     app.add_role('issue', issue_role)
     app.add_role('user', user_role)

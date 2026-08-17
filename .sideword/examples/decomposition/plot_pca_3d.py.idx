@@ -1,0 +1,6 @@
+sideword/1  examples/decomposition/plot_pca_3d.py  5 records  ~210 tok
+<module>                               doc   10L
+<module>#import:sklearn.decomposition  lead  4L
+e                                      lead  2L
+plot_figs                              lead  2L
+plot_figs#assign:pca                   lead  2L

@@ -1,0 +1,31 @@
+sideword/1  sklearn/neighbors/approximate.py  30 records  ~1750 tok
+<module>                                                  doc    1L
+<module>                                                  lead   2L
+_find_matching_indices                                    doc    5L
+_find_longest_prefix_match                                doc    4L
+_find_longest_prefix_match#assign:kept                    trail  1L
+ProjectionToHashMixin                                     doc    1L
+ProjectionToHashMixin._to_hash#assign:out                 lead   1L
+GaussianRandomProjectionHash                              doc    1L
+_array_of_arrays                                          doc    1L
+LSHForest._compute_distances                              doc    6L
+LSHForest._compute_distances#if:candidates.shape == (0,)/return lead   1L
+LSHForest._generate_masks                                 doc    1L
+LSHForest._generate_masks#assign:left_mask                lead   1L
+LSHForest._get_candidates                                 doc    5L
+LSHForest._get_candidates#assign:n_candidates             lead   3L
+LSHForest._get_candidates#if:candidates.shape[0] < n_neighbors lead   2L
+LSHForest._get_radius_neighbors                           doc    5L
+LSHForest.fit                                             doc    18L
+LSHForest.hash_functions_                                 lead   1L
+LSHForest.fit#for:i in range(self.n_estimators)/assign:hasher lead   4L
+LSHForest._query                                          doc    1L
+LSHForest._query#assign:bin_queries~1                     lead   1L
+LSHForest._query#assign:depths                            lead   1L
+LSHForest.kneighbors                                      doc    25L
+LSHForest.radius_neighbors                                doc    36L
+LSHForest.partial_fit                                     doc    10L
+LSHForest.partial_fit#for:i in range(self.n_estimators)/assign:positions lead   1L
+LSHForest.partial_fit#for:i in range(self.n_estimators)/assign:self.trees_[i] lead   1L
+LSHForest.partial_fit#for:i in range(self.n_estimators)/assign:self.original_indices_[i] lead   1L
+LSHForest.partial_fit#if:sparse.issparse(X) or sparse.issparse(self._fit_X) lead   1L

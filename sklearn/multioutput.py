@@ -1,18 +1,4 @@
-"""
-This module implements multioutput regression and classification.
 
-The estimators provided in this module are meta-estimators: they require
-a base estimator to be provided in their constructor. The meta-estimator
-extends single output estimators to multioutput estimators.
-"""
-
-# Author: Tim Head <betatim@gmail.com>
-# Author: Hugo Bowne-Anderson <hugobowne@gmail.com>
-# Author: Chris Rivera <chris.richard.rivera@gmail.com>
-# Author: Michael Williamson
-# Author: James Ashton Nichols <james.ashton.nichols@gmail.com>
-#
-# License: BSD 3 clause
 
 import numpy as np
 import scipy.sparse as sp
@@ -69,35 +55,6 @@ class MultiOutputEstimator(six.with_metaclass(ABCMeta, BaseEstimator,
 
     @if_delegate_has_method('estimator')
     def partial_fit(self, X, y, classes=None, sample_weight=None):
-        """Incrementally fit the model to data.
-        Fit a separate model for each output variable.
-
-        Parameters
-        ----------
-        X : (sparse) array-like, shape (n_samples, n_features)
-            Data.
-
-        y : (sparse) array-like, shape (n_samples, n_outputs)
-            Multi-output targets.
-
-        classes : list of numpy arrays, shape (n_outputs)
-            Each array is unique classes for one output in str/int
-            Can be obtained by via
-            ``[np.unique(y[:, i]) for i in range(y.shape[1])]``, where y is the
-            target matrix of the entire dataset.
-            This argument is required for the first call to partial_fit
-            and can be omitted in the subsequent calls.
-            Note that y doesn't need to contain all labels in `classes`.
-
-        sample_weight : array-like, shape = (n_samples) or None
-            Sample weights. If None, then samples are equally weighted.
-            Only supported if the underlying regressor supports sample
-            weights.
-
-        Returns
-        -------
-        self : object
-        """
         X, y = check_X_y(X, y,
                          multi_output=True,
                          accept_sparse=True)
@@ -122,27 +79,6 @@ class MultiOutputEstimator(six.with_metaclass(ABCMeta, BaseEstimator,
         return self
 
     def fit(self, X, y, sample_weight=None):
-        """ Fit the model to data.
-        Fit a separate model for each output variable.
-
-        Parameters
-        ----------
-        X : (sparse) array-like, shape (n_samples, n_features)
-            Data.
-
-        y : (sparse) array-like, shape (n_samples, n_outputs)
-            Multi-output targets. An indicator matrix turns on multilabel
-            estimation.
-
-        sample_weight : array-like, shape = (n_samples) or None
-            Sample weights. If None, then samples are equally weighted.
-            Only supported if the underlying regressor supports sample
-            weights.
-
-        Returns
-        -------
-        self : object
-        """
 
         if not hasattr(self.estimator, "fit"):
             raise ValueError("The base estimator should implement a fit method")
@@ -170,20 +106,6 @@ class MultiOutputEstimator(six.with_metaclass(ABCMeta, BaseEstimator,
         return self
 
     def predict(self, X):
-        """Predict multi-output variable using a model
-         trained for each target variable.
-
-        Parameters
-        ----------
-        X : (sparse) array-like, shape (n_samples, n_features)
-            Data.
-
-        Returns
-        -------
-        y : (sparse) array-like, shape (n_samples, n_outputs)
-            Multi-output targets predicted across multiple predictors.
-            Note: Separate models are generated for each predictor.
-        """
         check_is_fitted(self, 'estimators_')
         if not hasattr(self.estimator, "predict"):
             raise ValueError("The base estimator should implement a predict method")
@@ -198,136 +120,27 @@ class MultiOutputEstimator(six.with_metaclass(ABCMeta, BaseEstimator,
 
 
 class MultiOutputRegressor(MultiOutputEstimator, RegressorMixin):
-    """Multi target regression
-
-    This strategy consists of fitting one regressor per target. This is a
-    simple strategy for extending regressors that do not natively support
-    multi-target regression.
-
-    Parameters
-    ----------
-    estimator : estimator object
-        An estimator object implementing `fit` and `predict`.
-
-    n_jobs : int, optional, default=1
-        The number of jobs to run in parallel for `fit`. If -1,
-        then the number of jobs is set to the number of cores.
-        When individual estimators are fast to train or predict
-        using `n_jobs>1` can result in slower performance due
-        to the overhead of spawning processes.
-    """
 
     def __init__(self, estimator, n_jobs=1):
         super(MultiOutputRegressor, self).__init__(estimator, n_jobs)
 
     @if_delegate_has_method('estimator')
     def partial_fit(self, X, y, sample_weight=None):
-        """Incrementally fit the model to data.
-        Fit a separate model for each output variable.
-
-        Parameters
-        ----------
-        X : (sparse) array-like, shape (n_samples, n_features)
-            Data.
-
-        y : (sparse) array-like, shape (n_samples, n_outputs)
-            Multi-output targets.
-
-        sample_weight : array-like, shape = (n_samples) or None
-            Sample weights. If None, then samples are equally weighted.
-            Only supported if the underlying regressor supports sample
-            weights.
-
-        Returns
-        -------
-        self : object
-        """
         super(MultiOutputRegressor, self).partial_fit(
             X, y, sample_weight=sample_weight)
 
     def score(self, X, y, sample_weight=None):
-        """Returns the coefficient of determination R^2 of the prediction.
-
-        The coefficient R^2 is defined as (1 - u/v), where u is the residual
-        sum of squares ((y_true - y_pred) ** 2).sum() and v is the regression
-        sum of squares ((y_true - y_true.mean()) ** 2).sum().
-        Best possible score is 1.0 and it can be negative (because the
-        model can be arbitrarily worse). A constant model that always
-        predicts the expected value of y, disregarding the input features,
-        would get a R^2 score of 0.0.
-
-        Notes
-        -----
-        R^2 is calculated by weighting all the targets equally using
-        `multioutput='uniform_average'`.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Test samples.
-
-        y : array-like, shape (n_samples) or (n_samples, n_outputs)
-            True values for X.
-
-        sample_weight : array-like, shape [n_samples], optional
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            R^2 of self.predict(X) wrt. y.
-        """
-        # XXX remove in 0.19 when r2_score default for multioutput changes
         from .metrics import r2_score
         return r2_score(y, self.predict(X), sample_weight=sample_weight,
                         multioutput='uniform_average')
 
 
 class MultiOutputClassifier(MultiOutputEstimator, ClassifierMixin):
-    """Multi target classification
-
-    This strategy consists of fitting one classifier per target. This is a
-    simple strategy for extending classifiers that do not natively support
-    multi-target classification
-
-    Parameters
-    ----------
-    estimator : estimator object
-        An estimator object implementing `fit`, `score` and `predict_proba`.
-
-    n_jobs : int, optional, default=1
-        The number of jobs to use for the computation. If -1 all CPUs are used.
-        If 1 is given, no parallel computing code is used at all, which is
-        useful for debugging. For n_jobs below -1, (n_cpus + 1 + n_jobs) are
-        used. Thus for n_jobs = -2, all CPUs but one are used.
-        The number of jobs to use for the computation.
-        It does each target variable in y in parallel.
-
-    Attributes
-    ----------
-    estimators_ : list of ``n_output`` estimators
-        Estimators used for predictions.
-    """
 
     def __init__(self, estimator, n_jobs=1):
         super(MultiOutputClassifier, self).__init__(estimator, n_jobs)
 
     def predict_proba(self, X):
-        """Probability estimates.
-        Returns prediction probabilities for each class of each output.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Data
-
-        Returns
-        -------
-        p : array of shape = [n_samples, n_classes], or a list of n_outputs \
-            such arrays if n_outputs > 1.
-            The class probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute `classes_`.
-        """
         check_is_fitted(self, 'estimators_')
         if not hasattr(self.estimator, "predict_proba"):
             raise ValueError("The base estimator should implement"
@@ -338,21 +151,6 @@ class MultiOutputClassifier(MultiOutputEstimator, ClassifierMixin):
         return results
 
     def score(self, X, y):
-        """"Returns the mean accuracy on the given test data and labels.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            Test samples
-
-        y : array-like, shape [n_samples, n_outputs]
-            True values for X
-
-        Returns
-        -------
-        scores : float
-            accuracy_score of self.predict(X) versus y
-        """
         check_is_fitted(self, 'estimators_')
         n_outputs_ = len(self.estimators_)
         if y.ndim == 1:
@@ -375,19 +173,6 @@ class _BaseChain(six.with_metaclass(ABCMeta, BaseEstimator)):
 
     @abstractmethod
     def fit(self, X, Y):
-        """Fit the model to data matrix X and targets Y.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            The input data.
-        Y : array-like, shape (n_samples, n_classes)
-            The target values.
-
-        Returns
-        -------
-        self : object
-        """
         X, Y = check_X_y(X, Y, multi_output=True, accept_sparse=True)
 
         random_state = check_random_state(self.random_state)
@@ -438,19 +223,6 @@ class _BaseChain(six.with_metaclass(ABCMeta, BaseEstimator)):
         return self
 
     def predict(self, X):
-        """Predict on the data matrix X using the ClassifierChain model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        Y_pred : array-like, shape (n_samples, n_classes)
-            The predicted values.
-
-        """
         X = check_array(X, accept_sparse=True)
         Y_pred_chain = np.zeros((X.shape[0], len(self.estimators_)))
         for chain_idx, estimator in enumerate(self.estimators_):
@@ -472,92 +244,8 @@ class _BaseChain(six.with_metaclass(ABCMeta, BaseEstimator)):
 
 
 class ClassifierChain(_BaseChain, ClassifierMixin, MetaEstimatorMixin):
-    """A multi-label model that arranges binary classifiers into a chain.
-
-    Each model makes a prediction in the order specified by the chain using
-    all of the available features provided to the model plus the predictions
-    of models that are earlier in the chain.
-
-    Read more in the :ref:`User Guide <classifierchain>`.
-
-    Parameters
-    ----------
-    base_estimator : estimator
-        The base estimator from which the classifier chain is built.
-
-    order : array-like, shape=[n_outputs] or 'random', optional
-        By default the order will be determined by the order of columns in
-        the label matrix Y.::
-
-            order = [0, 1, 2, ..., Y.shape[1] - 1]
-
-        The order of the chain can be explicitly set by providing a list of
-        integers. For example, for a chain of length 5.::
-
-            order = [1, 3, 2, 4, 0]
-
-        means that the first model in the chain will make predictions for
-        column 1 in the Y matrix, the second model will make predictions
-        for column 3, etc.
-
-        If order is 'random' a random ordering will be used.
-
-    cv : int, cross-validation generator or an iterable, optional \
-    (default=None)
-        Determines whether to use cross validated predictions or true
-        labels for the results of previous estimators in the chain.
-        If cv is None the true labels are used when fitting. Otherwise
-        possible inputs for cv are:
-            * integer, to specify the number of folds in a (Stratified)KFold,
-            * An object to be used as a cross-validation generator.
-            * An iterable yielding train, test splits.
-
-    random_state : int, RandomState instance or None, optional (default=None)
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-        The random number generator is used to generate random chain orders.
-
-    Attributes
-    ----------
-    classes_ : list
-        A list of arrays of length ``len(estimators_)`` containing the
-        class labels for each estimator in the chain.
-
-    estimators_ : list
-        A list of clones of base_estimator.
-
-    order_ : list
-        The order of labels in the classifier chain.
-
-    See also
-    --------
-    RegressorChain: Equivalent for regression
-    MultioutputClassifier: Classifies each output independently rather than
-        chaining.
-
-    References
-    ----------
-    Jesse Read, Bernhard Pfahringer, Geoff Holmes, Eibe Frank, "Classifier
-    Chains for Multi-label Classification", 2009.
-
-    """
 
     def fit(self, X, Y):
-        """Fit the model to data matrix X and targets Y.
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            The input data.
-        Y : array-like, shape (n_samples, n_classes)
-            The target values.
-
-        Returns
-        -------
-        self : object
-        """
         super(ClassifierChain, self).fit(X, Y)
         self.classes_ = []
         for chain_idx, estimator in enumerate(self.estimators_):
@@ -566,16 +254,6 @@ class ClassifierChain(_BaseChain, ClassifierMixin, MetaEstimatorMixin):
 
     @if_delegate_has_method('base_estimator')
     def predict_proba(self, X):
-        """Predict probability estimates.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-
-        Returns
-        -------
-        Y_prob : array-like, shape (n_samples, n_classes)
-        """
         X = check_array(X, accept_sparse=True)
         Y_prob_chain = np.zeros((X.shape[0], len(self.estimators_)))
         Y_pred_chain = np.zeros((X.shape[0], len(self.estimators_)))
@@ -595,18 +273,6 @@ class ClassifierChain(_BaseChain, ClassifierMixin, MetaEstimatorMixin):
 
     @if_delegate_has_method('base_estimator')
     def decision_function(self, X):
-        """Evaluate the decision_function of the models in the chain.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-
-        Returns
-        -------
-        Y_decision : array-like, shape (n_samples, n_classes )
-            Returns the decision function of the sample for each model
-            in the chain.
-        """
         Y_decision_chain = np.zeros((X.shape[0], len(self.estimators_)))
         Y_pred_chain = np.zeros((X.shape[0], len(self.estimators_)))
         for chain_idx, estimator in enumerate(self.estimators_):
@@ -626,82 +292,6 @@ class ClassifierChain(_BaseChain, ClassifierMixin, MetaEstimatorMixin):
 
 
 class RegressorChain(_BaseChain, RegressorMixin, MetaEstimatorMixin):
-    """A multi-label model that arranges regressions into a chain.
-
-    Each model makes a prediction in the order specified by the chain using
-    all of the available features provided to the model plus the predictions
-    of models that are earlier in the chain.
-
-    Read more in the :ref:`User Guide <regressorchain>`.
-
-    Parameters
-    ----------
-    base_estimator : estimator
-        The base estimator from which the classifier chain is built.
-
-    order : array-like, shape=[n_outputs] or 'random', optional
-        By default the order will be determined by the order of columns in
-        the label matrix Y.::
-
-            order = [0, 1, 2, ..., Y.shape[1] - 1]
-
-        The order of the chain can be explicitly set by providing a list of
-        integers. For example, for a chain of length 5.::
-
-            order = [1, 3, 2, 4, 0]
-
-        means that the first model in the chain will make predictions for
-        column 1 in the Y matrix, the second model will make predictions
-        for column 3, etc.
-
-        If order is 'random' a random ordering will be used.
-
-    cv : int, cross-validation generator or an iterable, optional \
-    (default=None)
-        Determines whether to use cross validated predictions or true
-        labels for the results of previous estimators in the chain.
-        If cv is None the true labels are used when fitting. Otherwise
-        possible inputs for cv are:
-            * integer, to specify the number of folds in a (Stratified)KFold,
-            * An object to be used as a cross-validation generator.
-            * An iterable yielding train, test splits.
-
-    random_state : int, RandomState instance or None, optional (default=None)
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-        The random number generator is used to generate random chain orders.
-
-    Attributes
-    ----------
-    estimators_ : list
-        A list of clones of base_estimator.
-
-    order_ : list
-        The order of labels in the classifier chain.
-
-    See also
-    --------
-    ClassifierChain: Equivalent for classification
-    MultioutputRegressor: Learns each output independently rather than
-        chaining.
-
-    """
     def fit(self, X, Y):
-        """Fit the model to data matrix X and targets Y.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            The input data.
-        Y : array-like, shape (n_samples, n_classes)
-            The target values.
-
-        Returns
-        -------
-        self : object
-        """
         super(RegressorChain, self).fit(X, Y)
         return self

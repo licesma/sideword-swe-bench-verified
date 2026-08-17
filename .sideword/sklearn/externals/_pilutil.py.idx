@@ -1,0 +1,15 @@
+sideword/1  sklearn/externals/_pilutil.py  14 records  ~2160 tok
+<module>                                                  doc    42L
+<module>#try                                              lead   3L
+imread                                                    doc    51L
+fromimage                                                 doc    23L
+fromimage#if:mode is not None/elif:im.mode == 'P'/if:'transparency' in im.info lead   4L
+fromimage#if:flatten/elif:im.mode == '1'/assign:im        lead   6L
+toimage                                                   doc    29L
+toimage#if:len(shape) == 2/assign:shape/item:shape[1]     trail  1L
+toimage#if:len(shape) == 2/if:mode in [None, 'L', 'P']/if:pal is not None/call:image.putpalette/arg:asarray(pal, dtype=uint8).tostring()/arg:pal post   1L
+toimage#if:len(shape) == 2/if:mode in [None, 'L', 'P']/if:pal is not None/elif:mode == 'P' trail  1L
+toimage#if:len(shape) == 2/if:mode == '1'                 trail  1L
+toimage#if:channel_axis is None                           lead   2L
+toimage#assign:image                                      lead   1L
+imresize                                                  doc    41L

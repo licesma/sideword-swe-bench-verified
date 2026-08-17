@@ -1,0 +1,37 @@
+sideword/1  sklearn/grid_search.py  36 records  ~4310 tok
+<module>                                                  doc   4L
+<module>#import:abc                                       lead  5L
+ParameterGrid.__init__#if:isinstance(param_grid, Mapping)/assign:param_grid lead  2L
+ParameterGrid.__iter__                                    doc   8L
+ParameterGrid.__iter__#for:p in self.param_grid/assign:items lead  1L
+ParameterGrid.__len__                                     doc   1L
+ParameterGrid.__len__#assign:product                      lead  1L
+ParameterGrid.__getitem__                                 doc   12L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid lead  2L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/if:not sub_grid lead  1L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/assign:keys, values_lists lead  1L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/if:ind >= total/assign:ind lead  1L
+ParameterSampler.__iter__#assign:all_lists                lead  2L
+ParameterSampler.__iter__#if:all_lists/assign:param_grid  lead  1L
+ParameterSampler.__iter__#if:all_lists/else/assign:items  lead  1L
+ParameterSampler.__len__                                  doc   1L
+fit_grid_point                                            doc   56L
+_CVScoreTuple.__slots__                                   lead  8L
+_CVScoreTuple.__repr__                                    doc   1L
+BaseSearchCV                                              doc   1L
+BaseSearchCV.score                                        doc   26L
+BaseSearchCV.predict                                      doc   12L
+BaseSearchCV.predict_proba                                doc   12L
+BaseSearchCV.predict_log_proba                            doc   12L
+BaseSearchCV.decision_function                            doc   12L
+BaseSearchCV.transform                                    doc   12L
+BaseSearchCV.inverse_transform                            doc   12L
+BaseSearchCV._fit                                         doc   1L
+BaseSearchCV._fit#assign:n_fits                           lead  1L
+BaseSearchCV._fit#for:grid_start in range(0, n_fits, n_folds)/call:grid_scores.append lead  1L
+BaseSearchCV.grid_scores_                                 lead  1L
+BaseSearchCV._fit#assign:best                             lead  2L
+BaseSearchCV._fit#if:self.refit/assign:best_estimator     lead  2L
+GridSearchCV.fit                                          doc   14L
+RandomizedSearchCV                                        doc   173L
+RandomizedSearchCV.fit                                    doc   13L

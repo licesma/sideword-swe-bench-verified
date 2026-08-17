@@ -1,0 +1,13 @@
+sideword/1  examples/model_selection/plot_nested_cross_validation_iris.py  12 records  ~730 tok
+<module>                             doc   45L
+NUM_TRIALS                           lead  1L
+iris                                 lead  1L
+p_grid                               lead  1L
+svm                                  lead  1L
+non_nested_scores                    lead  1L
+<module>#for:i in range(NUM_TRIALS)  lead  1L
+inner_cv                             lead  3L
+clf                                  lead  1L
+nested_score                         lead  1L
+<module>#call:plt.figure             lead  1L
+<module>#call:plt.subplot~2          lead  1L

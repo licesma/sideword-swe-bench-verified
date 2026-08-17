@@ -1,0 +1,43 @@
+sideword/1  sklearn/linear_model/base.py  42 records  ~2780 tok
+<module>                                                  doc     3L
+<module>#import:__future__                                lead    10L
+SPARSE_INTERCEPT_DECAY                                    lead    2L
+SPARSE_INTERCEPT_DECAY                                    post    2L
+make_dataset                                              doc     5L
+make_dataset#assign:seed                                  lead    1L
+sparse_center_data                                        doc     5L
+sparse_center_data#if:fit_intercept/if:sp.isspmatrix(X) and X.getformat() == 'csr' lead    4L
+sparse_center_data#if:fit_intercept/if:normalize/assign:X_var lead    1L
+center_data                                               doc     6L
+center_data#if:fit_intercept/if:sp.issparse(X)/else/if:normalize lead    1L
+_preprocess_data                                          doc     17L
+_preprocess_data#if:fit_intercept/if:sp.issparse(X)/if:normalize/assign:X_var lead~1  3L
+_preprocess_data#if:fit_intercept/if:sp.issparse(X)/if:normalize/assign:X_var lead~2  1L
+_rescale_data                                             lead    3L
+_rescale_data                                             doc     1L
+LinearModel                                               doc     1L
+LinearModel.fit                                           doc     1L
+LinearModel.predict                                       doc     12L
+LinearModel._set_intercept                                doc     2L
+LinearClassifierMixin                                     lead    2L
+LinearClassifierMixin                                     doc     4L
+LinearClassifierMixin.decision_function                   doc     17L
+LinearClassifierMixin.predict                             doc     12L
+LinearClassifierMixin._predict_proba_lr                   doc     6L
+LinearClassifierMixin._predict_proba_lr#if:prob.ndim == 1/else/assign:prob lead    1L
+SparseCoefMixin                                           doc     4L
+SparseCoefMixin.densify                                   doc     11L
+SparseCoefMixin.sparsify                                  doc     23L
+LinearRegression                                          doc     43L
+LinearRegression.fit                                      doc     21L
+LinearRegression.fit#if:sample_weight is not None/assign:X, y lead    1L
+LinearRegression.fit#if:sp.issparse(X)/if:y.ndim < 2/else/assign:outs lead    1L
+_pre_fit                                                  doc     1L
+_pre_fit#if:sparse.isspmatrix(X)/assign:precompute        lead    1L
+_pre_fit#if:sparse.isspmatrix(X)/else/assign:X, y, X_offset, y_offset, X_scale lead    1L
+_pre_fit#if:hasattr(precompute, '__array__') and ( fit_intercept and not np.allclose(X_offset, np.zeros(n_features)) or normalize and not np.allclose(X_scale, np.ones(n_features)))/assign:precompute lead    1L
+_pre_fit#if:isinstance(precompute, six.string_types) and precompute == 'auto' lead    1L
+_pre_fit#if:precompute is True/assign:precompute          lead    1L
+_pre_fit#if:not hasattr(precompute, '__array__')/assign:Xy trail   1L
+_pre_fit#if:hasattr(precompute, '__array__') and Xy is None/if:y.ndim == 1/assign:Xy lead    1L
+_pre_fit#if:hasattr(precompute, '__array__') and Xy is None/if:y.ndim == 1/else/assign:n_targets lead    3L

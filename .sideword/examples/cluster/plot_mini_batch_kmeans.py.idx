@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_mini_batch_kmeans.py  9 records  ~360 tok
+<module>                      doc   14L
+<module>#call:np.random.seed  lead  2L
+k_means                       lead  2L
+mbk                           lead  2L
+fig                           lead  2L
+k_means_cluster_centers       lead  3L
+ax                            lead  1L
+<module>#assign:ax~2          lead  1L
+different                     lead  1L

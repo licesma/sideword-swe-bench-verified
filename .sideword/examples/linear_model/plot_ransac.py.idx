@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_ransac.py  6 records  ~140 tok
+<module>                      doc   9L
+<module>#call:np.random.seed  lead  1L
+lr                            lead  1L
+ransac                        lead  1L
+line_X                        lead  1L
+<module>#call:print~1         lead  1L

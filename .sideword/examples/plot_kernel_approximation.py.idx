@@ -1,0 +1,28 @@
+sideword/1  examples/plot_kernel_approximation.py  27 records  ~1140 tok
+<module>                                                  doc     43L
+<module>#import:matplotlib.pyplot                         lead~1  3L
+<module>#import:matplotlib.pyplot                         lead~2  1L
+<module>#import:sklearn                                   lead    1L
+digits                                                    lead    1L
+n_samples                                                 lead    2L
+<module>#assign:data_train, targets_train                 lead    1L
+<module>#assign:data_test, targets_test                   lead    1L
+<module>#assign:data_test, targets_test                   post    1L
+kernel_svm                                                lead    1L
+feature_map_fourier                                       lead    2L
+kernel_svm_time                                           lead    1L
+<module>#call:plt.figure~1                                lead    1L
+timescale                                                 lead    1L
+<module>#call:accuracy.plot~3                             lead    1L
+<module>#call:accuracy.plot~5                             lead    1L
+<module>#call:accuracy.set_title                          lead    1L
+pca                                                       lead    2L
+multiples                                                 lead    1L
+first                                                     lead    1L
+second                                                    lead    1L
+grid                                                      lead    1L
+titles                                                    lead    1L
+<module>#for:i, clf in enumerate((kernel_svm, nystroem_approx_svm, fourier_approx_svm)) lead    1L
+<module>#for:i, clf in enumerate((kernel_svm, nystroem_approx_svm, fourier_approx_svm))/call:plt.subplot lead    2L
+<module>#for:i, clf in enumerate((kernel_svm, nystroem_approx_svm, fourier_approx_svm))/assign:Z~2 lead    1L
+<module>#for:i, clf in enumerate((kernel_svm, nystroem_approx_svm, fourier_approx_svm))/call:plt.scatter lead    1L

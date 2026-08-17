@@ -1,0 +1,17 @@
+sideword/1  sklearn/datasets/twenty_newsgroups.py  16 records  ~1720 tok
+<module>                                                  doc   34L
+<module>                                                  lead  2L
+ARCHIVE                                                   lead  2L
+download_20newsgroups                                     doc   1L
+download_20newsgroups#assign:cache                        lead  1L
+strip_newsgroup_header                                    doc   4L
+strip_newsgroup_quoting                                   doc   5L
+strip_newsgroup_footer                                    doc   7L
+fetch_20newsgroups                                        doc   44L
+fetch_20newsgroups#if:categories is not None/call:labels.sort lead  1L
+fetch_20newsgroups#if:categories is not None/assign:data.target~2 lead  1L
+fetch_20newsgroups#if:categories is not None/assign:data_lst~1 lead  1L
+fetch_20newsgroups#if:shuffle/assign:data_lst~1           lead  1L
+fetch_20newsgroups_vectorized                             doc   40L
+fetch_20newsgroups_vectorized#assign:data_train           lead  1L
+fetch_20newsgroups_vectorized#assign:X_train              lead  2L

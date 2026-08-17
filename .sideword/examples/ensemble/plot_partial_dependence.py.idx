@@ -1,0 +1,6 @@
+sideword/1  examples/ensemble/plot_partial_dependence.py  5 records  ~630 tok
+<module>                                      doc    46L
+main#assign:X_train, X_test, y_train, y_test  lead   1L
+main#call:plt.subplots_adjust~1/arg:top       trail  1L
+main#call:ax.view_init                        lead   1L
+<module>#if:__name__ == '__main__'            lead   1L

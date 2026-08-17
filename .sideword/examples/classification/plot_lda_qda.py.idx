@@ -1,0 +1,18 @@
+sideword/1  examples/classification/plot_lda_qda.py  17 records  ~410 tok
+<module>                             doc    11L
+cmap                                 lead   2L
+dataset_fixed_cov                    lead   2L
+dataset_fixed_cov                    doc    1L
+dataset_cov                          doc    1L
+plot_data                            lead   2L
+plot_data#assign:tp                  trail  1L
+plot_data#call:plt.plot~1            lead   1L
+plot_data#call:plt.plot~2/arg:color  trail  1L
+plot_data#call:plt.plot~3            lead   1L
+plot_data#call:plt.plot~4/arg:color  trail  1L
+plot_data#assign:nx, ny              lead   1L
+plot_data#call:plt.plot~5            lead   1L
+plot_ellipse#assign:angle~2          trail  1L
+plot_ellipse#assign:ell              lead   1L
+lda                                  lead   1L
+qda                                  lead   1L

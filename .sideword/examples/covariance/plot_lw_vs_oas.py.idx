@@ -1,0 +1,6 @@
+sideword/1  examples/covariance/plot_lw_vs_oas.py  5 records  ~290 tok
+<module>                     doc   22L
+n_features                   lead  1L
+r                            lead  1L
+<module>#call:plt.subplot~1  lead  1L
+<module>#call:plt.subplot~2  lead  1L

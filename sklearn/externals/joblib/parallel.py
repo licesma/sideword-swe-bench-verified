@@ -1,9 +1,3 @@
-"""
-Helpers for embarrassingly parallel code.
-"""
-# Author: Gael Varoquaux < gael dot varoquaux at normalesup dot org >
-# Copyright: 2010, Gael Varoquaux
-# License: BSD 3 clause
 
 from __future__ import division
 
@@ -32,8 +26,6 @@ from ._parallel_backends import (FallbackToBackend, MultiprocessingBackend,
                                  ThreadingBackend, SequentialBackend)
 from ._compat import _basestring
 
-# Make sure that those two classes are part of the public joblib.parallel API
-# so that 3rd party backend implementers can import them from here.
 from ._parallel_backends import AutoBatchingMixin  # noqa
 from ._parallel_backends import ParallelBackendBase  # noqa
 
@@ -43,23 +35,16 @@ BACKENDS = {
     'sequential': SequentialBackend,
 }
 
-# name of the backend used by default by Parallel outside of any context
-# managed by ``parallel_backend``.
 DEFAULT_BACKEND = 'multiprocessing'
 DEFAULT_N_JOBS = 1
 
-# Thread local value that can be overridden by the ``parallel_backend`` context
-# manager
 _backend = threading.local()
 
 
 def get_active_backend():
-    """Return the active default backend"""
     active_backend_and_jobs = getattr(_backend, 'backend_and_jobs', None)
     if active_backend_and_jobs is not None:
         return active_backend_and_jobs
-    # We are outside of the scope of any parallel_backend context manager,
-    # create the default backend instance now
     active_backend = BACKENDS[DEFAULT_BACKEND]()
     return active_backend, DEFAULT_N_JOBS
 
@@ -98,7 +83,6 @@ def parallel_backend(backend, n_jobs=-1, **backend_params):
     old_backend_and_jobs = getattr(_backend, 'backend_and_jobs', None)
     try:
         _backend.backend_and_jobs = (backend, n_jobs)
-        # return the backend instance to make it easier to write tests
         yield backend, n_jobs
     finally:
         if old_backend_and_jobs is None:
@@ -108,11 +92,6 @@ def parallel_backend(backend, n_jobs=-1, **backend_params):
             _backend.backend_and_jobs = old_backend_and_jobs
 
 
-# Under Linux or OS X the default start method of multiprocessing
-# can cause third party libraries to crash. Under Python 3.4+ it is possible
-# to set an environment variable to switch the default start method from
-# 'fork' to 'forkserver' or 'spawn' to avoid this issue albeit at the cost
-# of causing semantic changes and some additional pool instantiation overhead.
 if hasattr(mp, 'get_context'):
     method = os.environ.get('JOBLIB_START_METHOD', '').strip() or None
     DEFAULT_MP_CONTEXT = mp.get_context(method=method)
@@ -121,7 +100,6 @@ else:
 
 
 class BatchedCalls(object):
-    """Wrap a sequence of (func, args, kwargs) tuples as a single callable"""
 
     def __init__(self, iterator_slice):
         self.items = list(iterator_slice)
@@ -134,25 +112,14 @@ class BatchedCalls(object):
         return self._size
 
 
-###############################################################################
-# CPU count that works also when multiprocessing has been disabled via
-# the JOBLIB_MULTIPROCESSING environment variable
 def cpu_count():
-    """Return the number of CPUs."""
     if mp is None:
         return 1
     return mp.cpu_count()
 
 
-###############################################################################
-# For verbosity
 
 def _verbosity_filter(index, verbose):
-    """ Returns False for indices increasingly apart, the distance
-        depending on the value of verbose.
-
-        We use a lag increasing as the square of index
-    """
     if not verbose:
         return True
     elif verbose > 10:
@@ -165,20 +132,7 @@ def _verbosity_filter(index, verbose):
     return (int(next_scale) == int(scale))
 
 
-###############################################################################
 def delayed(function, check_pickle=True):
-    """Decorator used to capture the arguments of a function.
-
-    Pass `check_pickle=False` when:
-
-    - performing a possibly repeated check is too costly and has been done
-      already once outside of the call to delayed.
-
-    - when used in conjunction `Parallel(backend='threading')`.
-
-    """
-    # Try to pickle the input function, to catch the problems early when
-    # using with multiprocessing:
     if check_pickle:
         pickle.dumps(function)
 
@@ -191,18 +145,7 @@ def delayed(function, check_pickle=True):
     return delayed_function
 
 
-###############################################################################
 class BatchCompletionCallBack(object):
-    """Callback used by joblib.Parallel's multiprocessing backend.
-
-    This callable is executed by the parent process whenever a worker process
-    has returned the results of a batch of tasks.
-
-    It is used for progress reporting, to update estimate of the batch
-    processing duration and to schedule the next batch of tasks to be
-    processed.
-
-    """
     def __init__(self, dispatch_timestamp, batch_size, parallel):
         self.dispatch_timestamp = dispatch_timestamp
         self.batch_size = batch_size
@@ -219,23 +162,7 @@ class BatchCompletionCallBack(object):
             self.parallel.dispatch_next()
 
 
-###############################################################################
 def register_parallel_backend(name, factory, make_default=False):
-    """Register a new Parallel backend factory.
-
-    The new backend can then be selected by passing its name as the backend
-    argument to the Parallel class. Moreover, the default backend can be
-    overwritten globally by setting make_default=True.
-
-    The factory can be any callable that takes no argument and return an
-    instance of ``ParallelBackendBase``.
-
-    Warning: this function is experimental and subject to change in a future
-    version of joblib.
-
-    .. versionadded:: 0.10
-
-    """
     BACKENDS[name] = factory
     if make_default:
         global DEFAULT_BACKEND
@@ -243,32 +170,10 @@ def register_parallel_backend(name, factory, make_default=False):
 
 
 def effective_n_jobs(n_jobs=-1):
-    """Determine the number of jobs that can actually run in parallel
-
-    n_jobs is the number of workers requested by the callers.
-    Passing n_jobs=-1 means requesting all available workers for instance
-    matching the number of CPU cores on the worker host(s).
-
-    This method should return a guesstimate of the number of workers that can
-    actually perform work concurrently with the currently enabled default
-    backend. The primary use case is to make it possible for the caller to know
-    in how many chunks to slice the work.
-
-    In general working on larger data chunks is more efficient (less
-    scheduling overhead and better use of CPU cache prefetching heuristics)
-    as long as all the workers have enough work to do.
-
-    Warning: this function is experimental and subject to change in a future
-    version of joblib.
-
-    .. versionadded:: 0.10
-
-    """
     backend, _ = get_active_backend()
     return backend.effective_n_jobs(n_jobs=n_jobs)
 
 
-###############################################################################
 class Parallel(Logger):
     ''' Helper class for readable parallel mapping.
 
@@ -475,8 +380,6 @@ class Parallel(Logger):
                  temp_folder=None, max_nbytes='1M', mmap_mode='r'):
         active_backend, default_n_jobs = get_active_backend()
         if backend is None and n_jobs == 1:
-            # If we are under a parallel_backend context manager, look up
-            # the default number of jobs and use that instead:
             n_jobs = default_n_jobs
         self.n_jobs = n_jobs
         self.verbose = verbose
@@ -498,12 +401,8 @@ class Parallel(Logger):
         if backend is None:
             backend = active_backend
         elif isinstance(backend, ParallelBackendBase):
-            # Use provided backend as is
             pass
         elif hasattr(backend, 'Pool') and hasattr(backend, 'Lock'):
-            # Make it possible to pass a custom multiprocessing context as
-            # backend to change the start method to forkserver or spawn or
-            # preload modules on the forkserver helper process.
             self._backend_args['context'] = backend
             backend = MultiprocessingBackend()
         else:
@@ -527,8 +426,6 @@ class Parallel(Logger):
         self._jobs = list()
         self._managed_backend = False
 
-        # This lock is used coordinate the main thread of this process with
-        # the async callback thread of our the pool.
         self._lock = threading.Lock()
 
     def __enter__(self):
@@ -541,7 +438,6 @@ class Parallel(Logger):
         self._managed_backend = False
 
     def _initialize_backend(self):
-        """Build a process or thread pool and return the number of workers"""
         try:
             n_jobs = self._backend.configure(n_jobs=self.n_jobs, parallel=self,
                                              **self._backend_args)
@@ -554,7 +450,6 @@ class Parallel(Logger):
                         self.timeout))
 
         except FallbackToBackend as e:
-            # Recursively initialize the backend in case of requested fallback.
             self._backend = e.backend
             n_jobs = self._initialize_backend()
 
@@ -570,13 +465,6 @@ class Parallel(Logger):
             self._backend.terminate()
 
     def _dispatch(self, batch):
-        """Queue the batch for computing, with or without multiprocessing
-
-        WARNING: this method is not thread-safe: it should be only called
-        indirectly via dispatch_one_batch.
-
-        """
-        # If job.get() catches an exception, it closes the queue:
         if self._aborting:
             return
 
@@ -589,46 +477,25 @@ class Parallel(Logger):
         self._jobs.append(job)
 
     def dispatch_next(self):
-        """Dispatch more data for parallel processing
-
-        This method is meant to be called concurrently by the multiprocessing
-        callback. We rely on the thread-safety of dispatch_one_batch to protect
-        against concurrent consumption of the unprotected iterator.
-
-        """
         if not self.dispatch_one_batch(self._original_iterator):
             self._iterating = False
             self._original_iterator = None
 
     def dispatch_one_batch(self, iterator):
-        """Prefetch the tasks for the next batch and dispatch them.
-
-        The effective size of the batch is computed here.
-        If there are no more jobs to dispatch, return False, else return True.
-
-        The iterator consumption and dispatching is protected by the same
-        lock so calling this function should be thread safe.
-
-        """
         if self.batch_size == 'auto':
             batch_size = self._backend.compute_batch_size()
         else:
-            # Fixed batch size strategy
             batch_size = self.batch_size
 
         with self._lock:
             tasks = BatchedCalls(itertools.islice(iterator, batch_size))
             if len(tasks) == 0:
-                # No more tasks available in the iterator: tell caller to stop.
                 return False
             else:
                 self._dispatch(tasks)
                 return True
 
     def _print(self, msg, msg_args):
-        """Display the message on stout or stderr depending on verbosity"""
-        # XXX: Not using the logger framework: need to
-        # learn to use logger better.
         if not self.verbose:
             return
         if self.verbose < 50:
@@ -639,18 +506,10 @@ class Parallel(Logger):
         writer('[%s]: %s\n' % (self, msg))
 
     def print_progress(self):
-        """Display the process of the parallel execution only a fraction
-           of time, controlled by self.verbose.
-        """
         if not self.verbose:
             return
         elapsed_time = time.time() - self._start_time
 
-        # Original job iterator becomes None once it has been fully
-        # consumed : at this point we know the total number of jobs and we are
-        # able to display an estimation of the remaining time based on already
-        # completed jobs. Otherwise, we simply display the number of completed
-        # tasks.
         if self._original_iterator is not None:
             if _verbosity_filter(self.n_dispatched_batches, self.verbose):
                 return
@@ -659,12 +518,8 @@ class Parallel(Logger):
                          short_format_time(elapsed_time), ))
         else:
             index = self.n_completed_tasks
-            # We are finished dispatching
             total_tasks = self.n_dispatched_tasks
-            # We always display the first loop
             if not index == 0:
-                # Display depending on the number of remaining items
-                # A message as soon as we finish dispatching, cursor is 0
                 cursor = (total_tasks - index + 1 -
                           self._pre_dispatch_amount)
                 frequency = (total_tasks // self.verbose) + 1
@@ -673,7 +528,6 @@ class Parallel(Logger):
                     return
             remaining_time = (elapsed_time / index) * \
                              (self.n_dispatched_tasks - index * 1.0)
-            # only display status if remaining time is greater or equal to 0
             self._print('Done %3i out of %3i | elapsed: %s remaining: %s',
                         (index,
                          total_tasks,
@@ -685,12 +539,8 @@ class Parallel(Logger):
         self._output = list()
         while self._iterating or len(self._jobs) > 0:
             if len(self._jobs) == 0:
-                # Wait for an async callback to dispatch new jobs
                 time.sleep(0.01)
                 continue
-            # We need to be careful: the job list can be filling up as
-            # we empty it and Python list are not thread-safe by default hence
-            # the use of the lock
             with self._lock:
                 job = self._jobs.pop(0)
 
@@ -701,30 +551,18 @@ class Parallel(Logger):
                     self._output.extend(job.get())
 
             except BaseException as exception:
-                # Note: we catch any BaseException instead of just Exception
-                # instances to also include KeyboardInterrupt.
 
-                # Stop dispatching any new job in the async callback thread
                 self._aborting = True
 
-                # If the backend allows it, cancel or kill remaining running
-                # tasks without waiting for the results as we will raise
-                # the exception we got back to the caller instead of returning
-                # any result.
                 backend = self._backend
                 if (backend is not None and
                         hasattr(backend, 'abort_everything')):
-                    # If the backend is managed externally we need to make sure
-                    # to leave it in a working state to allow for future jobs
-                    # scheduling.
                     ensure_ready = self._managed_backend
                     backend.abort_everything(ensure_ready=ensure_ready)
 
                 if not isinstance(exception, TransportableException):
                     raise
                 else:
-                    # Capture exception to add information on the local
-                    # stack in addition to the distant stack
                     this_report = format_outer_frames(context=10,
                                                       stack_start=1)
                     report = """Multiprocessing exception:
@@ -733,7 +571,6 @@ class Parallel(Logger):
 Sub-process traceback:
 ---------------------------------------------------------------------------
 %s""" % (this_report, exception.message)
-                    # Convert this to a JoblibException
                     exception_type = _mk_exception(exception.etype)[0]
                     exception = exception_type(report)
 
@@ -742,8 +579,6 @@ Sub-process traceback:
     def __call__(self, iterable):
         if self._jobs:
             raise ValueError('This Parallel instance is already running')
-        # A flag used to abort the dispatching of jobs in case an
-        # exception is found
         self._aborting = False
         if not self._managed_backend:
             n_jobs = self._initialize_backend()
@@ -754,7 +589,6 @@ Sub-process traceback:
         pre_dispatch = self.pre_dispatch
 
         if pre_dispatch == 'all' or n_jobs == 1:
-            # prevent further dispatch via multiprocessing callback thread
             self._original_iterator = None
             self._pre_dispatch_amount = 0
         else:
@@ -763,9 +597,6 @@ Sub-process traceback:
                 pre_dispatch = eval(pre_dispatch)
             self._pre_dispatch_amount = pre_dispatch = int(pre_dispatch)
 
-            # The main thread will consume the first pre_dispatch items and
-            # the remaining items will later be lazily dispatched by async
-            # callbacks upon task completions.
             iterator = itertools.islice(iterator, pre_dispatch)
 
         self._start_time = time.time()
@@ -773,21 +604,14 @@ Sub-process traceback:
         self.n_dispatched_tasks = 0
         self.n_completed_tasks = 0
         try:
-            # Only set self._iterating to True if at least a batch
-            # was dispatched. In particular this covers the edge
-            # case of Parallel used with an exhausted iterator.
             while self.dispatch_one_batch(iterator):
                 self._iterating = True
             else:
                 self._iterating = False
 
             if pre_dispatch == "all" or n_jobs == 1:
-                # The iterable was consumed all at once by the above for loop.
-                # No need to wait for async callbacks to trigger to
-                # consumption.
                 self._iterating = False
             self.retrieve()
-            # Make sure that we get a last message telling us we are done
             elapsed_time = time.time() - self._start_time
             self._print('Done %3i out of %3i | elapsed: %s finished',
                         (len(self._output), len(self._output),

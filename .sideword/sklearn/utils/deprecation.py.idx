@@ -1,0 +1,9 @@
+sideword/1  sklearn/utils/deprecation.py  8 records  ~240 tok
+deprecated.__init__                     lead  2L
+deprecated.__call__                     doc   6L
+deprecated._decorate_class#assign:init  lead  1L
+deprecated._decorate_fun                doc   1L
+_is_deprecated                          doc   1L
+DeprecationDict                         doc   7L
+DeprecationDict.get#try                 lead  1L
+DeprecationDict.add_warning             doc   1L

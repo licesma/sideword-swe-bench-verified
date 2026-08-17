@@ -1,0 +1,31 @@
+sideword/1  sklearn/tree/tree.py  30 records  ~5830 tok
+<module>                                                  doc    4L
+<module>#import:__future__                                lead   10L
+DTYPE                                                     lead   3L
+BaseDecisionTree                                          lead   3L
+BaseDecisionTree                                          doc    5L
+BaseDecisionTree.fit#assign:n_samples, self.n_features_   lead   1L
+BaseDecisionTree.fit#if:y.ndim == 1/assign:y              lead   2L
+BaseDecisionTree.fit#assign:max_depth                     lead   1L
+BaseDecisionTree.fit#if:isinstance(self.min_samples_leaf, (numbers.Integral, np.integer))/else trail  1L
+BaseDecisionTree.fit#if:isinstance(self.min_samples_split, (numbers.Integral, np.integer))/else trail  1L
+BaseDecisionTree.fit#if:isinstance(self.max_features, six.string_types)/else trail  1L
+BaseDecisionTree.fit#if:sample_weight is None             lead   1L
+BaseDecisionTree.fit#if:self.presort == 'auto'            lead   2L
+BaseDecisionTree.fit#if:X_idx_sorted is None and presort  lead   5L
+BaseDecisionTree.fit#assign:criterion                     lead   1L
+BaseDecisionTree.fit#if:max_leaf_nodes < 0                lead   1L
+BaseDecisionTree._validate_X_predict                      doc    1L
+BaseDecisionTree.predict                                  doc    22L
+BaseDecisionTree.predict#if:is_classifier(self)           lead   1L
+BaseDecisionTree.predict#if:is_classifier(self)/else      lead   1L
+BaseDecisionTree.apply                                    doc    24L
+BaseDecisionTree.decision_path                            doc    22L
+BaseDecisionTree.feature_importances_                     doc    10L
+DecisionTreeClassifier                                    lead   3L
+DecisionTreeClassifier.fit                                doc    33L
+DecisionTreeClassifier.predict_proba                      doc    26L
+DecisionTreeClassifier.predict_log_proba                  doc    16L
+DecisionTreeRegressor.fit                                 doc    32L
+ExtraTreeClassifier                                       doc    149L
+ExtraTreeRegressor                                        doc    134L

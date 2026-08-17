@@ -1,38 +1,4 @@
-"""
-=============================================
-Comparison of kernel ridge regression and SVR
-=============================================
 
-Both kernel ridge regression (KRR) and SVR learn a non-linear function by
-employing the kernel trick, i.e., they learn a linear function in the space
-induced by the respective kernel which corresponds to a non-linear function in
-the original space. They differ in the loss functions (ridge versus
-epsilon-insensitive loss). In contrast to SVR, fitting a KRR can be done in
-closed-form and is typically faster for medium-sized datasets. On the other
-hand, the learned model is non-sparse and thus slower than SVR at
-prediction-time.
-
-This example illustrates both methods on an artificial dataset, which
-consists of a sinusoidal target function and strong noise added to every fifth
-datapoint. The first figure compares the learned model of KRR and SVR when both
-complexity/regularization and bandwidth of the RBF kernel are optimized using
-grid-search. The learned functions are very similar; however, fitting KRR is
-approx. seven times faster than fitting SVR (both with grid-search). However,
-prediction of 100000 target values is more than tree times faster with SVR
-since it has learned a sparse model using only approx. 1/3 of the 100 training
-datapoints as support vectors.
-
-The next figure compares the time for fitting and prediction of KRR and SVR for
-different sizes of the training set. Fitting KRR is faster than SVR for medium-
-sized training sets (less than 1000 samples); however, for larger training sets
-SVR scales better. With regard to prediction time, SVR is faster than
-KRR for all sizes of the training set because of the learned sparse
-solution. Note that the degree of sparsity and thus the prediction time depends
-on the parameters epsilon and C of the SVR.
-"""
-
-# Authors: Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-# License: BSD 3 clause
 
 
 from __future__ import division
@@ -48,18 +14,13 @@ import matplotlib.pyplot as plt
 
 rng = np.random.RandomState(0)
 
-# #############################################################################
-# Generate sample data
 X = 5 * rng.rand(10000, 1)
 y = np.sin(X).ravel()
 
-# Add noise to targets
 y[::5] += 3 * (0.5 - rng.rand(X.shape[0] // 5))
 
 X_plot = np.linspace(0, 5, 100000)[:, None]
 
-# #############################################################################
-# Fit regression model
 train_size = 100
 svr = GridSearchCV(SVR(kernel='rbf', gamma=0.1), cv=5,
                    param_grid={"C": [1e0, 1e1, 1e2, 1e3],
@@ -97,8 +58,6 @@ print("KRR prediction for %d inputs in %.3f s"
       % (X_plot.shape[0], kr_predict))
 
 
-# #############################################################################
-# Look at the results
 sv_ind = svr.best_estimator_.support_
 plt.scatter(X[sv_ind], y[sv_ind], c='r', s=50, label='SVR support vectors',
             zorder=2, edgecolors=(0, 0, 0))
@@ -113,10 +72,8 @@ plt.ylabel('target')
 plt.title('SVR versus Kernel Ridge')
 plt.legend()
 
-# Visualize training and prediction time
 plt.figure()
 
-# Generate sample data
 X = 5 * rng.rand(10000, 1)
 y = np.sin(X).ravel()
 y[::5] += 3 * (0.5 - rng.rand(X.shape[0] // 5))
@@ -147,7 +104,6 @@ plt.ylabel("Time (seconds)")
 plt.title('Execution Time')
 plt.legend(loc="best")
 
-# Visualize learning curves
 plt.figure()
 
 svr = SVR(kernel='rbf', C=1e1, gamma=0.1)

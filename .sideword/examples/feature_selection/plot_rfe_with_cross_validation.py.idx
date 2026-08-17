@@ -1,0 +1,6 @@
+sideword/1  examples/feature_selection/plot_rfe_with_cross_validation.py  5 records  ~170 tok
+<module>                  doc   8L
+<module>#assign:X, y      lead  1L
+svc                       lead  1L
+rfecv                     lead  2L
+<module>#call:plt.figure  lead  1L

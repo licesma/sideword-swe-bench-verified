@@ -1,0 +1,18 @@
+sideword/1  examples/cluster/plot_feature_agglomeration_vs_univariate_selection.py  17 records  ~460 tok
+<module>                                         doc    14L
+<module>#call:print                              lead   2L
+n_samples                                        lead   2L
+size                                             trail  1L
+<module>#for:x in X                              trail  1L
+<module>#assign:y~2                              trail  1L
+cv                                               lead   2L
+cv#arg:2                                         trail  1L
+connectivity                                     lead   1L
+<module>#assign:clf~2                            lead   1L
+<module>#call:clf.fit~1/arg:X                    trail  1L
+f_regression                                     lead   1L
+f_regression#arg:feature_selection.f_regression  trail  1L
+<module>#assign:clf~4                            lead   1L
+<module>#call:clf.fit~2/arg:X                    trail  1L
+<module>#call:plt.close                          lead   2L
+<module>#call:shutil.rmtree                      lead   1L

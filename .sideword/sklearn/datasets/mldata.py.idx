@@ -1,0 +1,20 @@
+sideword/1  sklearn/datasets/mldata.py  19 records  ~540 tok
+<module>                                                  doc     1L
+<module>#import:os                                        lead    2L
+<module>#try/import:urllib2~1                             lead    1L
+<module>#try/except:ImportError/import:urllib.error       lead    1L
+mldata_filename                                           doc     12L
+fetch_mldata#assign:dataname                              lead    1L
+fetch_mldata#assign:data_home~1                           lead    1L
+fetch_mldata#if:not exists(filename)                      lead    1L
+fetch_mldata#if:not exists(filename)/try~2                lead    1L
+fetch_mldata#with:open(filename, 'rb')                    lead    1L
+fetch_mldata#assign:col_names                             lead~1  1L
+fetch_mldata#assign:col_names                             lead~2  1L
+fetch_mldata#if:isinstance(target_name, numbers.Integral) lead    1L
+fetch_mldata#assign:dataset                               lead    9L
+fetch_mldata#if:len(col_names) == 1                       lead    1L
+fetch_mldata#if:len(col_names) == 1/else                  lead    1L
+fetch_mldata#if:transpose_data                            lead    1L
+setup_module                                              lead    1L
+setup_module#import:sklearn.utils.testing                 lead    1L

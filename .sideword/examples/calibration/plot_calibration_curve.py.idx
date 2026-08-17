@@ -1,0 +1,11 @@
+sideword/1  examples/calibration/plot_calibration_curve.py  10 records  ~890 tok
+<module>                                                  doc    43L
+<module>#import:matplotlib.pyplot                         lead   3L
+<module>#assign:X, y                                      lead   2L
+plot_calibration_curve                                    doc    1L
+plot_calibration_curve#assign:isotonic                    lead   1L
+plot_calibration_curve#assign:sigmoid                     lead   1L
+plot_calibration_curve#assign:lr                          lead   1L
+plot_calibration_curve#for:clf, name in [(lr, 'Logistic'), (est, name), (isotonic, name + ' + Isotonic'), (sigmoid, name + ' + Sigmoid')]/if:hasattr(clf, "predict_proba")/else trail  1L
+<module>#call:plot_calibration_curve~1                    lead   1L
+<module>#call:plot_calibration_curve~2                    lead   1L

@@ -1,0 +1,11 @@
+sideword/1  examples/applications/plot_outlier_detection_housing.py  10 records  ~750 tok
+<module>                          doc    48L
+<module>#import:numpy             lead   2L
+X1                                lead   1L
+X1#item:[8, 10]/item:8            trail  1L
+X2#item:[5, 12]/item:5            trail  1L
+classifiers                       lead   1L
+<module>#assign:xx1, yy1          lead   1L
+<module>#call:plt.figure~1        lead   1L
+<module>#call:plt.figure~1/arg:1  trail  1L
+<module>#call:plt.figure~2/arg:2  trail  1L

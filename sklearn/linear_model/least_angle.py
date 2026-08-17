@@ -1,14 +1,5 @@
-"""
-Least Angle Regression algorithm. See the documentation on the
-Generalized Linear Model for a complete discussion.
-"""
 from __future__ import print_function
 
-# Author: Fabian Pedregosa <fabian.pedregosa@inria.fr>
-#         Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#         Gael Varoquaux
-#
-# License: BSD 3 clause
 
 from math import log
 import sys
@@ -35,115 +26,6 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
               eps=np.finfo(np.float).eps,
               copy_Gram=True, verbose=0, return_path=True,
               return_n_iter=False, positive=False):
-    """Compute Least Angle Regression or Lasso path using LARS algorithm [1]
-
-    The optimization objective for the case method='lasso' is::
-
-    (1 / (2 * n_samples)) * ||y - Xw||^2_2 + alpha * ||w||_1
-
-    in the case of method='lars', the objective function is only known in
-    the form of an implicit equation (see discussion in [1])
-
-    Read more in the :ref:`User Guide <least_angle_regression>`.
-
-    Parameters
-    -----------
-    X : array, shape: (n_samples, n_features)
-        Input data.
-
-    y : array, shape: (n_samples)
-        Input targets.
-
-    Xy : array-like, shape (n_samples,) or (n_samples, n_targets), \
-            optional
-        Xy = np.dot(X.T, y) that can be precomputed. It is useful
-        only when the Gram matrix is precomputed.
-
-    Gram : None, 'auto', array, shape: (n_features, n_features), optional
-        Precomputed Gram matrix (X' * X), if ``'auto'``, the Gram
-        matrix is precomputed from the given X, if there are more samples
-        than features.
-
-    max_iter : integer, optional (default=500)
-        Maximum number of iterations to perform, set to infinity for no limit.
-
-    alpha_min : float, optional (default=0)
-        Minimum correlation along the path. It corresponds to the
-        regularization parameter alpha parameter in the Lasso.
-
-    method : {'lar', 'lasso'}, optional (default='lar')
-        Specifies the returned model. Select ``'lar'`` for Least Angle
-        Regression, ``'lasso'`` for the Lasso.
-
-    copy_X : bool, optional (default=True)
-        If ``False``, ``X`` is overwritten.
-
-    eps : float, optional (default=``np.finfo(np.float).eps``)
-        The machine-precision regularization in the computation of the
-        Cholesky diagonal factors. Increase this for very ill-conditioned
-        systems.
-
-    copy_Gram : bool, optional (default=True)
-        If ``False``, ``Gram`` is overwritten.
-
-    verbose : int (default=0)
-        Controls output verbosity.
-
-    return_path : bool, optional (default=True)
-        If ``return_path==True`` returns the entire path, else returns only the
-        last point of the path.
-
-    return_n_iter : bool, optional (default=False)
-        Whether to return the number of iterations.
-
-    positive : boolean (default=False)
-        Restrict coefficients to be >= 0.
-        This option is only allowed with method 'lasso'. Note that the model
-        coefficients will not converge to the ordinary-least-squares solution
-        for small values of alpha. Only coefficients up to the smallest alpha
-        value (``alphas_[alphas_ > 0.].min()`` when fit_path=True) reached by
-        the stepwise Lars-Lasso algorithm are typically in congruence with the
-        solution of the coordinate descent lasso_path function.
-
-    Returns
-    --------
-    alphas : array, shape: [n_alphas + 1]
-        Maximum of covariances (in absolute value) at each iteration.
-        ``n_alphas`` is either ``max_iter``, ``n_features`` or the
-        number of nodes in the path with ``alpha >= alpha_min``, whichever
-        is smaller.
-
-    active : array, shape [n_alphas]
-        Indices of active variables at the end of the path.
-
-    coefs : array, shape (n_features, n_alphas + 1)
-        Coefficients along the path
-
-    n_iter : int
-        Number of iterations run. Returned only if return_n_iter is set
-        to True.
-
-    See also
-    --------
-    lasso_path
-    LassoLars
-    Lars
-    LassoLarsCV
-    LarsCV
-    sklearn.decomposition.sparse_encode
-
-    References
-    ----------
-    .. [1] "Least Angle Regression", Effron et al.
-           http://statweb.stanford.edu/~tibs/ftp/lars.pdf
-
-    .. [2] `Wikipedia entry on the Least-angle regression
-           <https://en.wikipedia.org/wiki/Least-angle_regression>`_
-
-    .. [3] `Wikipedia entry on the Lasso
-           <https://en.wikipedia.org/wiki/Lasso_(statistics)>`_
-
-    """
     if method == 'lar' and positive:
         warnings.warn('positive option is broken for Least'
                       ' Angle Regression (LAR). Use method="lasso".'
@@ -159,22 +41,13 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
         alphas = np.zeros(max_features + 1)
     else:
         coef, prev_coef = np.zeros(n_features), np.zeros(n_features)
-        alpha, prev_alpha = np.array([0.]), np.array([0.])  # better ideas?
+        alpha, prev_alpha = np.array([0.]), np.array([0.])
 
     n_iter, n_active = 0, 0
     active, indices = list(), np.arange(n_features)
-    # holds the sign of covariance
     sign_active = np.empty(max_features, dtype=np.int8)
     drop = False
 
-    # will hold the cholesky factorization. Only lower part is
-    # referenced.
-    # We are initializing this to "zeros" and not empty, because
-    # it is passed to scipy linalg functions and thus if it has NaNs,
-    # even if they are in the upper part that it not used, we
-    # get errors raised.
-    # Once we support only scipy > 0.12 we can use check_finite=False and
-    # go back to "empty"
     L = np.zeros((max_features, max_features), dtype=X.dtype)
     swap, nrm2 = linalg.get_blas_funcs(('swap', 'nrm2'), (X,))
     solve_cholesky, = get_lapack_funcs(('potrs',), (X,))
@@ -182,9 +55,6 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
     if Gram is None or Gram is False:
         Gram = None
         if copy_X:
-            # force copy. setting the array to be fortran-ordered
-            # speeds up the calculation of the (partial) Gram matrix
-            # and allows to easily swap columns
             X = X.copy('F')
 
     elif isinstance(Gram, string_types) and Gram == 'auto' or Gram is True:
@@ -207,7 +77,7 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
             sys.stdout.write('.')
             sys.stdout.flush()
 
-    tiny32 = np.finfo(np.float32).tiny  # to avoid division by 0 warning
+    tiny32 = np.finfo(np.float32).tiny
     equality_tolerance = np.finfo(np.float32).eps
 
     while True:
@@ -233,12 +103,9 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
             prev_coef = coefs[n_iter - 1]
 
         alpha[0] = C / n_samples
-        if alpha[0] <= alpha_min + equality_tolerance:  # early stopping
+        if alpha[0] <= alpha_min + equality_tolerance:
             if abs(alpha[0] - alpha_min) > equality_tolerance:
-                # interpolation factor 0 <= ss < 1
                 if n_iter > 0:
-                    # In the first iteration, all alphas are zero, the formula
-                    # below would make ss a NaN
                     ss = ((prev_alpha[0] - alpha_min) /
                           (prev_alpha[0] - alpha[0]))
                     coef[:] = prev_coef + ss * (coef - prev_coef)
@@ -252,14 +119,6 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
 
         if not drop:
 
-            ##########################################################
-            # Append x_j to the Cholesky factorization of (Xa * Xa') #
-            #                                                        #
-            #            ( L   0 )                                   #
-            #     L  ->  (       )  , where L * w = Xa' x_j          #
-            #            ( w   z )    and z = ||x_j||                #
-            #                                                        #
-            ##########################################################
 
             if positive:
                 sign_active[n_active] = np.ones_like(C_)
@@ -270,7 +129,7 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
             Cov[C_idx], Cov[0] = swap(Cov[C_idx], Cov[0])
             indices[n], indices[m] = indices[m], indices[n]
             Cov_not_shortened = Cov
-            Cov = Cov[1:]  # remove Cov[0]
+            Cov = Cov[1:]
 
             if Gram is None:
                 X.T[n], X.T[m] = swap(X.T[n], X.T[m])
@@ -278,14 +137,11 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
                 L[n_active, :n_active] = \
                     np.dot(X.T[n_active], X.T[:n_active].T)
             else:
-                # swap does only work inplace if matrix is fortran
-                # contiguous ...
                 Gram[m], Gram[n] = swap(Gram[m], Gram[n])
                 Gram[:, m], Gram[:, n] = swap(Gram[:, m], Gram[:, n])
                 c = Gram[n_active, n_active]
                 L[n_active, :n_active] = Gram[n_active, :n_active]
 
-            # Update the cholesky decomposition for the Gram matrix
             if n_active:
                 linalg.solve_triangular(L[:n_active, :n_active],
                                         L[n_active, :n_active],
@@ -298,15 +154,7 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
             L[n_active, n_active] = diag
 
             if diag < 1e-7:
-                # The system is becoming too ill-conditioned.
-                # We have degenerate vectors in our active set.
-                # We'll 'drop for good' the last regressor added.
 
-                # Note: this case is very rare. It is no longer triggered by
-                # the test suite. The `equality_tolerance` margin added in 0.16
-                # to get early stopping to work consistently on all versions of
-                # Python including 32 bit Python under Windows seems to make it
-                # very difficult to trigger the 'drop for good' strategy.
                 warnings.warn('Regressors in active set degenerate. '
                               'Dropping a regressor, after %i iterations, '
                               'i.e. alpha=%.3e, '
@@ -316,7 +164,6 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
                               % (n_iter, alpha, n_active, diag),
                               ConvergenceWarning)
 
-                # XXX: need to figure a 'drop for good' way
                 Cov = Cov_not_shortened
                 Cov[0] = 0
                 Cov[C_idx], Cov[0] = swap(Cov[C_idx], Cov[0])
@@ -330,10 +177,6 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
                                                       n_active, C))
 
         if method == 'lasso' and n_iter > 0 and prev_alpha[0] < alpha[0]:
-            # alpha is increasing. This is because the updates of Cov are
-            # bringing in too much numerical error that is greater than
-            # than the remaining correlation with the
-            # regressors. Time to bail out
             warnings.warn('Early stopping the lars path, as the residues '
                           'are small and the current value of alpha is no '
                           'longer well controlled. %i iterations, alpha=%.3e, '
@@ -343,21 +186,17 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
                           ConvergenceWarning)
             break
 
-        # least squares solution
         least_squares, info = solve_cholesky(L[:n_active, :n_active],
                                              sign_active[:n_active],
                                              lower=True)
 
         if least_squares.size == 1 and least_squares == 0:
-            # This happens because sign_active[:n_active] = 0
             least_squares[...] = 1
             AA = 1.
         else:
-            # is this really needed ?
             AA = 1. / np.sqrt(np.sum(least_squares * sign_active[:n_active]))
 
             if not np.isfinite(AA):
-                # L is too ill-conditioned
                 i = 0
                 L_ = L[:n_active, :n_active].copy()
                 while not np.isfinite(AA):
@@ -371,15 +210,9 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
             least_squares *= AA
 
         if Gram is None:
-            # equiangular direction of variables in the active set
             eq_dir = np.dot(X.T[:n_active].T, least_squares)
-            # correlation between each unactive variables and
-            # eqiangular vector
             corr_eq_dir = np.dot(X.T[n_active:], eq_dir)
         else:
-            # if huge number of features, this takes 50% of time, I
-            # think could be avoided if we just update it using an
-            # orthogonal (QR) decomposition of X
             corr_eq_dir = np.dot(Gram[:n_active, n_active:].T,
                                  least_squares)
 
@@ -390,15 +223,12 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
             g2 = arrayfuncs.min_pos((C + Cov) / (AA + corr_eq_dir + tiny32))
             gamma_ = min(g1, g2, C / AA)
 
-        # TODO: better names for these variables: z
         drop = False
         z = -coef[active] / (least_squares + tiny32)
         z_pos = arrayfuncs.min_pos(z)
         if z_pos < gamma_:
-            # some coefficients have changed sign
             idx = np.where(z == z_pos)[0][::-1]
 
-            # update the sign, important for LAR
             sign_active[idx] = -sign_active[idx]
 
             if method == 'lasso':
@@ -410,7 +240,6 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
         if return_path:
             if n_iter >= coefs.shape[0]:
                 del coef, alpha, prev_alpha, prev_coef
-                # resize the coefs and alphas array
                 add_features = 2 * max(1, (max_features - n_active))
                 coefs = np.resize(coefs, (n_iter + add_features, n_features))
                 coefs[-add_features:] = 0
@@ -419,37 +248,29 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
             coef = coefs[n_iter]
             prev_coef = coefs[n_iter - 1]
         else:
-            # mimic the effect of incrementing n_iter on the array references
             prev_coef = coef
             prev_alpha[0] = alpha[0]
             coef = np.zeros_like(coef)
 
         coef[active] = prev_coef[active] + gamma_ * least_squares
 
-        # update correlations
         Cov -= gamma_ * corr_eq_dir
 
-        # See if any coefficient has changed sign
         if drop and method == 'lasso':
 
-            # handle the case when idx is not length of 1
             [arrayfuncs.cholesky_delete(L[:n_active, :n_active], ii) for ii in
                 idx]
 
             n_active -= 1
             m, n = idx, n_active
-            # handle the case when idx is not length of 1
             drop_idx = [active.pop(ii) for ii in idx]
 
             if Gram is None:
-                # propagate dropped variable
                 for ii in idx:
                     for i in range(ii, n_active):
                         X.T[i], X.T[i + 1] = swap(X.T[i], X.T[i + 1])
-                        # yeah this is stupid
                         indices[i], indices[i + 1] = indices[i + 1], indices[i]
 
-                # TODO: this could be updated
                 residual = y - np.dot(X[:, :n_active], coef[active])
                 temp = np.dot(X.T[n_active], residual)
 
@@ -462,25 +283,19 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
                         Gram[:, i], Gram[:, i + 1] = swap(Gram[:, i],
                                                           Gram[:, i + 1])
 
-                # Cov_n = Cov_j + x_j * X + increment(betas) TODO:
-                # will this still work with multiple drops ?
 
-                # recompute covariance. Probably could be done better
-                # wrong as Xy is not swapped with the rest of variables
 
-                # TODO: this could be updated
                 residual = y - np.dot(X, coef)
                 temp = np.dot(X.T[drop_idx], residual)
                 Cov = np.r_[temp, Cov]
 
             sign_active = np.delete(sign_active, idx)
-            sign_active = np.append(sign_active, 0.)  # just to maintain size
+            sign_active = np.append(sign_active, 0.)
             if verbose > 1:
                 print("%s\t\t%s\t\t%s\t\t%s\t\t%s" % (n_iter, '', drop_idx,
                                                       n_active, abs(temp)))
 
     if return_path:
-        # resize coefs in case of early stop
         alphas = alphas[:n_iter + 1]
         coefs = coefs[:n_iter + 1]
 
@@ -495,8 +310,6 @@ def lars_path(X, y, Xy=None, Gram=None, max_iter=500,
             return alpha, active, coef
 
 
-###############################################################################
-# Estimator classes
 
 class Lars(LinearModel, RegressorMixin):
     """Least Angle Regression model a.k.a. LAR
@@ -622,7 +435,6 @@ class Lars(LinearModel, RegressorMixin):
         return precompute
 
     def _fit(self, X, y, max_iter, alpha, fit_path, Xy=None):
-        """Auxiliary method to fit the model using X, y as training data"""
         n_features = X.shape[1]
 
         X, y, X_offset, y_offset, X_scale = self._preprocess_data(X, y,
@@ -682,31 +494,11 @@ class Lars(LinearModel, RegressorMixin):
         return self
 
     def fit(self, X, y, Xy=None):
-        """Fit the model using X, y as training data.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data.
-
-        y : array-like, shape (n_samples,) or (n_samples, n_targets)
-            Target values.
-
-        Xy : array-like, shape (n_samples,) or (n_samples, n_targets), \
-                optional
-            Xy = np.dot(X.T, y) that can be precomputed. It is useful
-            only when the Gram matrix is precomputed.
-
-        Returns
-        -------
-        self : object
-            returns an instance of self.
-        """
         X, y = check_X_y(X, y, y_numeric=True, multi_output=True)
 
         alpha = getattr(self, 'alpha', 0.)
         if hasattr(self, 'n_nonzero_coefs'):
-            alpha = 0.  # n_nonzero_coefs parametrization takes priority
+            alpha = 0.
             max_iter = self.n_nonzero_coefs
         else:
             max_iter = self.max_iter
@@ -854,8 +646,6 @@ class LassoLars(Lars):
         self.fit_path = fit_path
 
 
-###############################################################################
-# Cross-validated estimator classes
 
 def _check_copy_and_writeable(array, copy=False):
     if copy or not array.flags.writeable:
@@ -867,85 +657,6 @@ def _lars_path_residues(X_train, y_train, X_test, y_test, Gram=None,
                         copy=True, method='lars', verbose=False,
                         fit_intercept=True, normalize=True, max_iter=500,
                         eps=np.finfo(np.float).eps, positive=False):
-    """Compute the residues on left-out data for a full LARS path
-
-    Parameters
-    -----------
-    X_train : array, shape (n_samples, n_features)
-        The data to fit the LARS on
-
-    y_train : array, shape (n_samples)
-        The target variable to fit LARS on
-
-    X_test : array, shape (n_samples, n_features)
-        The data to compute the residues on
-
-    y_test : array, shape (n_samples)
-        The target variable to compute the residues on
-
-    Gram : None, 'auto', array, shape: (n_features, n_features), optional
-        Precomputed Gram matrix (X' * X), if ``'auto'``, the Gram
-        matrix is precomputed from the given X, if there are more samples
-        than features
-
-    copy : boolean, optional
-        Whether X_train, X_test, y_train and y_test should be copied;
-        if False, they may be overwritten.
-
-    method : 'lar' | 'lasso'
-        Specifies the returned model. Select ``'lar'`` for Least Angle
-        Regression, ``'lasso'`` for the Lasso.
-
-    verbose : integer, optional
-        Sets the amount of verbosity
-
-    fit_intercept : boolean
-        whether to calculate the intercept for this model. If set
-        to false, no intercept will be used in calculations
-        (e.g. data is expected to be already centered).
-
-    positive : boolean (default=False)
-        Restrict coefficients to be >= 0. Be aware that you might want to
-        remove fit_intercept which is set True by default.
-        See reservations for using this option in combination with method
-        'lasso' for expected small values of alpha in the doc of LassoLarsCV
-        and LassoLarsIC.
-
-    normalize : boolean, optional, default True
-        This parameter is ignored when ``fit_intercept`` is set to False.
-        If True, the regressors X will be normalized before regression by
-        subtracting the mean and dividing by the l2-norm.
-        If you wish to standardize, please use
-        :class:`sklearn.preprocessing.StandardScaler` before calling ``fit``
-        on an estimator with ``normalize=False``.
-
-    max_iter : integer, optional
-        Maximum number of iterations to perform.
-
-    eps : float, optional
-        The machine-precision regularization in the computation of the
-        Cholesky diagonal factors. Increase this for very ill-conditioned
-        systems. Unlike the ``tol`` parameter in some iterative
-        optimization-based algorithms, this parameter does not control
-        the tolerance of the optimization.
-
-
-    Returns
-    --------
-    alphas : array, shape (n_alphas,)
-        Maximum of covariances (in absolute value) at each iteration.
-        ``n_alphas`` is either ``max_iter`` or ``n_features``, whichever
-        is smaller.
-
-    active : list
-        Indices of active variables at the end of the path.
-
-    coefs : array, shape (n_features, n_alphas)
-        Coefficients along the path
-
-    residues : array, shape (n_alphas, n_samples)
-        Residues of the prediction on the test data
-    """
     X_train = _check_copy_and_writeable(X_train, copy)
     y_train = _check_copy_and_writeable(y_train, copy)
     X_test = _check_copy_and_writeable(X_test, copy)
@@ -977,104 +688,6 @@ def _lars_path_residues(X_train, y_train, X_test, y_test, Gram=None,
 
 
 class LarsCV(Lars):
-    """Cross-validated Least Angle Regression model
-
-    Read more in the :ref:`User Guide <least_angle_regression>`.
-
-    Parameters
-    ----------
-    fit_intercept : boolean
-        whether to calculate the intercept for this model. If set
-        to false, no intercept will be used in calculations
-        (e.g. data is expected to be already centered).
-
-    verbose : boolean or integer, optional
-        Sets the verbosity amount
-
-    max_iter : integer, optional
-        Maximum number of iterations to perform.
-
-    normalize : boolean, optional, default True
-        This parameter is ignored when ``fit_intercept`` is set to False.
-        If True, the regressors X will be normalized before regression by
-        subtracting the mean and dividing by the l2-norm.
-        If you wish to standardize, please use
-        :class:`sklearn.preprocessing.StandardScaler` before calling ``fit``
-        on an estimator with ``normalize=False``.
-
-    precompute : True | False | 'auto' | array-like
-        Whether to use a precomputed Gram matrix to speed up
-        calculations. If set to ``'auto'`` let us decide. The Gram matrix
-        cannot be passed as argument since we will use only subsets of X.
-
-    cv : int, cross-validation generator or an iterable, optional
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - None, to use the default 3-fold cross-validation,
-        - integer, to specify the number of folds.
-        - An object to be used as a cross-validation generator.
-        - An iterable yielding train/test splits.
-
-        For integer/None inputs, :class:`KFold` is used.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-    max_n_alphas : integer, optional
-        The maximum number of points on the path used to compute the
-        residuals in the cross-validation
-
-    n_jobs : integer, optional
-        Number of CPUs to use during the cross validation. If ``-1``, use
-        all the CPUs
-
-    eps : float, optional
-        The machine-precision regularization in the computation of the
-        Cholesky diagonal factors. Increase this for very ill-conditioned
-        systems.
-
-    copy_X : boolean, optional, default True
-        If ``True``, X will be copied; else, it may be overwritten.
-
-    positive : boolean (default=False)
-        Restrict coefficients to be >= 0. Be aware that you might want to
-        remove fit_intercept which is set True by default.
-
-        .. deprecated:: 0.20
-            The option is broken and deprecated. It will be removed in v0.22.
-
-    Attributes
-    ----------
-    coef_ : array, shape (n_features,)
-        parameter vector (w in the formulation formula)
-
-    intercept_ : float
-        independent term in decision function
-
-    coef_path_ : array, shape (n_features, n_alphas)
-        the varying values of the coefficients along the path
-
-    alpha_ : float
-        the estimated regularization parameter alpha
-
-    alphas_ : array, shape (n_alphas,)
-        the different values of alpha along the path
-
-    cv_alphas_ : array, shape (n_cv_alphas,)
-        all the values of alpha along the path for the different folds
-
-    mse_path_ : array, shape (n_folds, n_cv_alphas)
-        the mean square error on left-out for each fold along the path
-        (alpha values given by ``cv_alphas``)
-
-    n_iter_ : array-like or int
-        the number of iterations run by Lars with the optimal alpha.
-
-    See also
-    --------
-    lars_path, LassoLars, LassoLarsCV
-    """
 
     method = 'lar'
 
@@ -1094,29 +707,12 @@ class LarsCV(Lars):
                                      positive=positive)
 
     def fit(self, X, y):
-        """Fit the model using X, y as training data.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data.
-
-        y : array-like, shape (n_samples,)
-            Target values.
-
-        Returns
-        -------
-        self : object
-            returns an instance of self.
-        """
         X, y = check_X_y(X, y, y_numeric=True)
         X = as_float_array(X, copy=self.copy_X)
         y = as_float_array(y, copy=self.copy_X)
 
-        # init cross-validation generator
         cv = check_cv(self.cv, classifier=False)
 
-        # As we use cross-validation, the Gram matrix is not precomputed here
         Gram = self.precompute
         if hasattr(Gram, '__array__'):
             warnings.warn("Parameter 'precompute' cannot be an array in "
@@ -1132,9 +728,7 @@ class LarsCV(Lars):
                 max_iter=self.max_iter, eps=self.eps, positive=self.positive)
             for train, test in cv.split(X, y))
         all_alphas = np.concatenate(list(zip(*cv_paths))[0])
-        # Unique also sorts
         all_alphas = np.unique(all_alphas)
-        # Take at most max_n_alphas values
         stride = int(max(1, int(len(all_alphas) / float(self.max_n_alphas))))
         all_alphas = all_alphas[::stride]
 
@@ -1157,18 +751,13 @@ class LarsCV(Lars):
         mask = np.all(np.isfinite(mse_path), axis=-1)
         all_alphas = all_alphas[mask]
         mse_path = mse_path[mask]
-        # Select the alpha that minimizes left-out error
         i_best_alpha = np.argmin(mse_path.mean(axis=-1))
         best_alpha = all_alphas[i_best_alpha]
 
-        # Store our parameters
         self.alpha_ = best_alpha
         self.cv_alphas_ = all_alphas
         self.mse_path_ = mse_path
 
-        # Now compute the full model
-        # it will call a lasso internally when self if LassoLarsCV
-        # as self.method == 'lasso'
         self._fit(X, y, max_iter=self.max_iter, alpha=best_alpha,
                   Xy=None, fit_path=True)
         return self
@@ -1177,7 +766,6 @@ class LarsCV(Lars):
     @deprecated("Attribute alpha is deprecated in 0.19 and "
                 "will be removed in 0.21. See ``alpha_`` instead")
     def alpha(self):
-        # impedance matching for the above Lars.fit (should not be documented)
         return self.alpha_
 
     @property
@@ -1188,125 +776,6 @@ class LarsCV(Lars):
 
 
 class LassoLarsCV(LarsCV):
-    """Cross-validated Lasso, using the LARS algorithm
-
-    The optimization objective for Lasso is::
-
-    (1 / (2 * n_samples)) * ||y - Xw||^2_2 + alpha * ||w||_1
-
-    Read more in the :ref:`User Guide <least_angle_regression>`.
-
-    Parameters
-    ----------
-    fit_intercept : boolean
-        whether to calculate the intercept for this model. If set
-        to false, no intercept will be used in calculations
-        (e.g. data is expected to be already centered).
-
-    verbose : boolean or integer, optional
-        Sets the verbosity amount
-
-    max_iter : integer, optional
-        Maximum number of iterations to perform.
-
-    normalize : boolean, optional, default True
-        This parameter is ignored when ``fit_intercept`` is set to False.
-        If True, the regressors X will be normalized before regression by
-        subtracting the mean and dividing by the l2-norm.
-        If you wish to standardize, please use
-        :class:`sklearn.preprocessing.StandardScaler` before calling ``fit``
-        on an estimator with ``normalize=False``.
-
-    precompute : True | False | 'auto'
-        Whether to use a precomputed Gram matrix to speed up
-        calculations. If set to ``'auto'`` let us decide. The Gram matrix
-        cannot be passed as argument since we will use only subsets of X.
-
-    cv : int, cross-validation generator or an iterable, optional
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - None, to use the default 3-fold cross-validation,
-        - integer, to specify the number of folds.
-        - An object to be used as a cross-validation generator.
-        - An iterable yielding train/test splits.
-
-        For integer/None inputs, :class:`KFold` is used.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-    max_n_alphas : integer, optional
-        The maximum number of points on the path used to compute the
-        residuals in the cross-validation
-
-    n_jobs : integer, optional
-        Number of CPUs to use during the cross validation. If ``-1``, use
-        all the CPUs
-
-    eps : float, optional
-        The machine-precision regularization in the computation of the
-        Cholesky diagonal factors. Increase this for very ill-conditioned
-        systems.
-
-    copy_X : boolean, optional, default True
-        If True, X will be copied; else, it may be overwritten.
-
-    positive : boolean (default=False)
-        Restrict coefficients to be >= 0. Be aware that you might want to
-        remove fit_intercept which is set True by default.
-        Under the positive restriction the model coefficients do not converge
-        to the ordinary-least-squares solution for small values of alpha.
-        Only coefficients up to the smallest alpha value (``alphas_[alphas_ >
-        0.].min()`` when fit_path=True) reached by the stepwise Lars-Lasso
-        algorithm are typically in congruence with the solution of the
-        coordinate descent Lasso estimator.
-        As a consequence using LassoLarsCV only makes sense for problems where
-        a sparse solution is expected and/or reached.
-
-    Attributes
-    ----------
-    coef_ : array, shape (n_features,)
-        parameter vector (w in the formulation formula)
-
-    intercept_ : float
-        independent term in decision function.
-
-    coef_path_ : array, shape (n_features, n_alphas)
-        the varying values of the coefficients along the path
-
-    alpha_ : float
-        the estimated regularization parameter alpha
-
-    alphas_ : array, shape (n_alphas,)
-        the different values of alpha along the path
-
-    cv_alphas_ : array, shape (n_cv_alphas,)
-        all the values of alpha along the path for the different folds
-
-    mse_path_ : array, shape (n_folds, n_cv_alphas)
-        the mean square error on left-out for each fold along the path
-        (alpha values given by ``cv_alphas``)
-
-    n_iter_ : array-like or int
-        the number of iterations run by Lars with the optimal alpha.
-
-    Notes
-    -----
-
-    The object solves the same problem as the LassoCV object. However,
-    unlike the LassoCV, it find the relevant alphas values by itself.
-    In general, because of this property, it will be more stable.
-    However, it is more fragile to heavily multicollinear datasets.
-
-    It is more efficient than the LassoCV if only a small number of
-    features are selected compared to the total number, for instance if
-    there are very few samples compared to the number of features.
-
-    See also
-    --------
-    lars_path, LassoLars, LarsCV, LassoCV
-    """
 
     method = 'lasso'
 
@@ -1325,8 +794,6 @@ class LassoLarsCV(LarsCV):
         self.eps = eps
         self.copy_X = copy_X
         self.positive = positive
-        # XXX : we don't use super(LarsCV, self).__init__
-        # to avoid setting n_nonzero_coefs
 
 
 class LassoLarsIC(LassoLars):
@@ -1461,24 +928,6 @@ class LassoLarsIC(LassoLars):
         self.fit_path = True
 
     def fit(self, X, y, copy_X=True):
-        """Fit the model using X, y as training data.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            training data.
-
-        y : array-like, shape (n_samples,)
-            target values. Will be cast to X's dtype if necessary
-
-        copy_X : boolean, optional, default True
-            If ``True``, X will be copied; else, it may be overwritten.
-
-        Returns
-        -------
-        self : object
-            returns an instance of self.
-        """
         X, y = check_X_y(X, y, y_numeric=True)
 
         X, y, Xmean, ymean, Xstd = LinearModel._preprocess_data(
@@ -1495,30 +944,27 @@ class LassoLarsIC(LassoLars):
         n_samples = X.shape[0]
 
         if self.criterion == 'aic':
-            K = 2  # AIC
+            K = 2
         elif self.criterion == 'bic':
-            K = log(n_samples)  # BIC
+            K = log(n_samples)
         else:
             raise ValueError('criterion should be either bic or aic')
 
-        R = y[:, np.newaxis] - np.dot(X, coef_path_)  # residuals
+        R = y[:, np.newaxis] - np.dot(X, coef_path_)
         mean_squared_error = np.mean(R ** 2, axis=0)
         sigma2 = np.var(y)
 
-        df = np.zeros(coef_path_.shape[1], dtype=np.int)  # Degrees of freedom
+        df = np.zeros(coef_path_.shape[1], dtype=np.int)
         for k, coef in enumerate(coef_path_.T):
             mask = np.abs(coef) > np.finfo(coef.dtype).eps
             if not np.any(mask):
                 continue
-            # get the number of degrees of freedom equal to:
-            # Xc = X[:, mask]
-            # Trace(Xc * inv(Xc.T, Xc) * Xc.T) ie the number of non-zero coefs
             df[k] = np.sum(mask)
 
         self.alphas_ = alphas_
         eps64 = np.finfo('float64').eps
         self.criterion_ = (n_samples * mean_squared_error / (sigma2 + eps64) +
-                           K * df)  # Eqns. 2.15--16 in (Zou et al, 2007)
+                           K * df)
         n_best = np.argmin(self.criterion_)
 
         self.alpha_ = alphas_[n_best]

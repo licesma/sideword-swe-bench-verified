@@ -16,12 +16,9 @@ def configuration(parent_package='', top_path=None):
 
     config = Configuration('sklearn', parent_package, top_path)
 
-    # submodules with build utilities
     config.add_subpackage('__check_build')
     config.add_subpackage('_build_utils')
 
-    # submodules which do not have their own setup.py
-    # we must manually add sub-submodules & tests
     config.add_subpackage('covariance')
     config.add_subpackage('covariance/tests')
     config.add_subpackage('cross_decomposition')
@@ -41,8 +38,6 @@ def configuration(parent_package='', top_path=None):
     config.add_subpackage('semi_supervised')
     config.add_subpackage('semi_supervised/tests')
 
-    # submodules which have their own setup.py
-    # leave out "linear_model" and "utils" for now; add them after cblas below
     config.add_subpackage('cluster')
     config.add_subpackage('datasets')
     config.add_subpackage('decomposition')
@@ -56,14 +51,12 @@ def configuration(parent_package='', top_path=None):
     config.add_subpackage('tree')
     config.add_subpackage('svm')
 
-    # add cython extension module for isotonic regression
     config.add_extension('_isotonic',
                          sources=['_isotonic.pyx'],
                          include_dirs=[numpy.get_include()],
                          libraries=libraries,
                          )
 
-    # some libs needs cblas, fortran-compiled BLAS will not be sufficient
     blas_info = get_info('blas_opt', 0)
     if (not blas_info) or (
             ('NO_ATLAS_INFO', 1) in blas_info.get('define_macros', [])):
@@ -71,12 +64,9 @@ def configuration(parent_package='', top_path=None):
                            sources=[join('src', 'cblas', '*.c')])
         warnings.warn(BlasNotFoundError.__doc__)
 
-    # the following packages depend on cblas, so they have to be build
-    # after the above.
     config.add_subpackage('linear_model')
     config.add_subpackage('utils')
 
-    # add the test directory
     config.add_subpackage('tests')
 
     maybe_cythonize_extensions(top_path, config)

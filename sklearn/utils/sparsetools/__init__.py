@@ -1,4 +1,3 @@
-# Remove in version 0.21
 
 from scipy.sparse.csgraph import connected_components as \
      scipy_connected_components

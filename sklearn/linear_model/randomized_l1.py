@@ -1,11 +1,4 @@
-"""
-Randomized Lasso/Logistic: feature selection based on Lasso and
-sparse Logistic Regression
-"""
 
-# Author: Gael Varoquaux, Alexandre Gramfort
-#
-# License: BSD 3 clause
 
 import warnings
 import itertools
@@ -29,14 +22,11 @@ from .logistic import LogisticRegression
 from ..exceptions import ConvergenceWarning
 
 
-###############################################################################
-# Randomized linear model: feature selection
 
 def _resample_model(estimator_func, X, y, scaling=.5, n_resampling=200,
                     n_jobs=1, verbose=False, pre_dispatch='3*n_jobs',
                     random_state=None, sample_fraction=.75, **params):
     random_state = check_random_state(random_state)
-    # We are generating 1 - weights, and not weights
     n_samples, n_features = X.shape
 
     if not (0 < scaling < 1):
@@ -64,12 +54,6 @@ def _resample_model(estimator_func, X, y, scaling=.5, n_resampling=200,
             " and will be removed in 0.21.")
 class BaseRandomizedLinearModel(six.with_metaclass(ABCMeta, BaseEstimator,
                                                    SelectorMixin)):
-    """Base class to implement randomized linear models for feature selection
-
-    This implements the strategy by Meinshausen and Buhlman:
-    stability selection with randomized sampling, and random re-weighting of
-    the penalty.
-    """
 
     @abstractmethod
     def __init__(self):
@@ -78,21 +62,6 @@ class BaseRandomizedLinearModel(six.with_metaclass(ABCMeta, BaseEstimator,
     _preprocess_data = staticmethod(_preprocess_data)
 
     def fit(self, X, y):
-        """Fit the model using X, y as training data.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-            Training data.
-
-        y : array-like, shape = [n_samples]
-            Target values. Will be cast to X's dtype if necessary
-
-        Returns
-        -------
-        self : object
-               Returns an instance of self.
-        """
         X, y = check_X_y(X, y, ['csr', 'csc'], y_numeric=True,
                          ensure_min_samples=2, estimator=self)
         X = as_float_array(X, copy=False)
@@ -129,24 +98,13 @@ class BaseRandomizedLinearModel(six.with_metaclass(ABCMeta, BaseEstimator,
         return self
 
     def _make_estimator_and_params(self, X, y):
-        """Return the parameters passed to the estimator"""
         raise NotImplementedError
 
     def _get_support_mask(self):
-        """Get the boolean mask indicating which features are selected.
-
-        Returns
-        -------
-        support : boolean array of shape [# input features]
-                  An element is True iff its corresponding feature is selected
-                  for retention.
-        """
         check_is_fitted(self, 'scores_')
         return self.scores_ > self.selection_threshold
 
 
-###############################################################################
-# Randomized lasso: regression settings
 
 def _randomized_lasso(X, y, weights, mask, alpha=1., verbose=False,
                       precompute=False, eps=np.finfo(np.float).eps,
@@ -154,7 +112,6 @@ def _randomized_lasso(X, y, weights, mask, alpha=1., verbose=False,
     X = X[safe_mask(X, mask)]
     y = y[mask]
 
-    # Center X and y to avoid fit the intercept
     X -= X.mean(axis=0)
     y -= y.mean()
 
@@ -171,7 +128,7 @@ def _randomized_lasso(X, y, weights, mask, alpha=1., verbose=False,
                                       max_iter=max_iter, eps=eps)
 
     if len(alpha) > 1:
-        if len(alphas_) > 1:  # np.min(alpha) < alpha_min
+        if len(alphas_) > 1:
             interpolator = interp1d(alphas_[::-1], coef_[:, ::-1],
                                     bounds_error=False, fill_value=0.)
             scores = (interpolator(alpha) != 0.0)
@@ -345,8 +302,6 @@ class RandomizedLasso(BaseRandomizedLinearModel):
             self.alpha_ = alpha = model.alpha_
 
         precompute = self.precompute
-        # A precomputed Gram array is useless, since _randomized_lasso
-        # change X a each iteration
         if hasattr(precompute, '__array__'):
             precompute = 'auto'
         assert precompute in (True, False, None, 'auto')
@@ -355,8 +310,6 @@ class RandomizedLasso(BaseRandomizedLinearModel):
                                        precompute=precompute)
 
 
-###############################################################################
-# Randomized logistic: classification settings
 
 def _randomized_logistic(X, y, weights, mask, C=1., verbose=False,
                          fit_intercept=True, tol=1e-3):
@@ -378,7 +331,6 @@ def _randomized_logistic(X, y, weights, mask, C=1., verbose=False,
     scores = np.zeros((X.shape[1], len(C)), dtype=np.bool)
 
     for this_C, this_scores in zip(C, scores.T):
-        # XXX : would be great to do it with a warm_start ...
         clf = LogisticRegression(C=this_C, tol=tol, penalty='l1', dual=False,
                                  fit_intercept=fit_intercept)
         clf.fit(X, y)
@@ -532,35 +484,26 @@ class RandomizedLogisticRegression(BaseRandomizedLinearModel):
         return _randomized_logistic, params
 
     def _preprocess_data(self, X, y, fit_intercept, normalize=False):
-        """Center the data in X but not in y"""
         X, _, X_offset, _, X_scale = _preprocess_data(X, y, fit_intercept,
                                                       normalize=normalize)
         return X, y, X_offset, y, X_scale
 
 
-###############################################################################
-# Stability paths
 def _lasso_stability_path(X, y, mask, weights, eps):
-    "Inner loop of lasso_stability_path"
     X = X * weights[np.newaxis, :]
     X = X[safe_mask(X, mask), :]
     y = y[mask]
 
     alpha_max = np.max(np.abs(np.dot(X.T, y))) / X.shape[0]
-    alpha_min = eps * alpha_max  # set for early stopping in path
+    alpha_min = eps * alpha_max
     with warnings.catch_warnings():
         warnings.simplefilter('ignore', ConvergenceWarning)
         alphas, _, coefs = lars_path(X, y, method='lasso', verbose=False,
                                      alpha_min=alpha_min)
-    # Scale alpha by alpha_max
     alphas /= alphas[0]
-    # Sort alphas in ascending order
     alphas = alphas[::-1]
     coefs = coefs[:, ::-1]
-    # Get rid of the alphas that are too small
     mask = alphas >= eps
-    # We also want to keep the first one: it should be close to the OLS
-    # solution
     mask[0] = True
     alphas = alphas[mask]
     coefs = coefs[:, mask]
@@ -574,55 +517,6 @@ def lasso_stability_path(X, y, scaling=0.5, random_state=None,
                          sample_fraction=0.75,
                          eps=4 * np.finfo(np.float).eps, n_jobs=1,
                          verbose=False):
-    """Stability path based on randomized Lasso estimates
-
-    Parameters
-    ----------
-    X : array-like, shape = [n_samples, n_features]
-        training data.
-
-    y : array-like, shape = [n_samples]
-        target values.
-
-    scaling : float, optional, default=0.5
-        The alpha parameter in the stability selection article used to
-        randomly scale the features. Should be between 0 and 1.
-
-    random_state : int, RandomState instance or None, optional, default=None
-        The generator used to randomize the design.  If int, random_state is
-        the seed used by the random number generator; If RandomState instance,
-        random_state is the random number generator; If None, the random number
-        generator is the RandomState instance used by `np.random`.
-
-    n_resampling : int, optional, default=200
-        Number of randomized models.
-
-    n_grid : int, optional, default=100
-        Number of grid points. The path is linearly reinterpolated
-        on a grid between 0 and 1 before computing the scores.
-
-    sample_fraction : float, optional, default=0.75
-        The fraction of samples to be used in each randomized design.
-        Should be between 0 and 1. If 1, all samples are used.
-
-    eps : float, optional
-        Smallest value of alpha / alpha_max considered
-
-    n_jobs : integer, optional
-        Number of CPUs to use during the resampling. If '-1', use
-        all the CPUs
-
-    verbose : boolean or integer, optional
-        Sets the verbosity amount
-
-    Returns
-    -------
-    alphas_grid : array, shape ~ [n_grid]
-        The grid points between 0 and 1: alpha/alpha_max
-
-    scores_path : array, shape = [n_features, n_grid]
-        The scores for each feature along the path.
-    """
     X, y = check_X_y(X, y, accept_sparse=['csr', 'csc', 'coo'])
     rng = check_random_state(random_state)
 
@@ -640,7 +534,6 @@ def lasso_stability_path(X, y, scaling=0.5, random_state=None,
         for k in range(n_resampling))
 
     all_alphas = sorted(list(set(itertools.chain(*[p[0] for p in paths]))))
-    # Take approximately n_grid values
     stride = int(max(1, int(len(all_alphas) / float(n_grid))))
     all_alphas = all_alphas[::stride]
     if not all_alphas[-1] == 1:

@@ -1,6 +1,3 @@
-"""Approximate nearest neighbor search"""
-# Author: Maheshakya Wijewardena <maheshakya.10@cse.mrt.ac.lk>
-#         Joel Nothman <joel.nothman@gmail.com>
 
 import numpy as np
 import warnings
@@ -22,11 +19,6 @@ MAX_HASH_SIZE = np.dtype(HASH_DTYPE).itemsize * 8
 
 
 def _find_matching_indices(tree, bin_X, left_mask, right_mask):
-    """Finds indices in sorted array of integers.
-
-    Most significant h bits in the binary representations of the
-    integers are matched with the items' most significant h bits.
-    """
     left_index = np.searchsorted(tree, bin_X & left_mask)
     right_index = np.searchsorted(tree, bin_X | right_mask,
                                   side='right')
@@ -35,10 +27,6 @@ def _find_matching_indices(tree, bin_X, left_mask, right_mask):
 
 def _find_longest_prefix_match(tree, bin_X, hash_size,
                                left_masks, right_masks):
-    """Find the longest prefix match in tree for each query in bin_X
-
-    Most significant bits are considered as the prefix.
-    """
     hi = np.empty_like(bin_X, dtype=np.intp)
     hi.fill(hash_size)
     lo = np.zeros_like(bin_X, dtype=np.intp)
@@ -51,7 +39,7 @@ def _find_longest_prefix_match(tree, bin_X, hash_size,
     res[found] = lo[found] = hash_size
 
     r = np.arange(bin_X.shape[0])
-    kept = r[lo < hi]  # indices remaining in bin_X mask
+    kept = r[lo < hi]
     while kept.shape[0]:
         mid = (lo.take(kept) + hi.take(kept)) // 2
 
@@ -71,13 +59,11 @@ def _find_longest_prefix_match(tree, bin_X, hash_size,
 
 
 class ProjectionToHashMixin(object):
-    """Turn a transformed real-valued array into a hash"""
     @staticmethod
     def _to_hash(projected):
         if projected.shape[1] % 8 != 0:
             raise ValueError('Require reduced dimensionality to be a multiple '
                              'of 8 for hashing')
-        # XXX: perhaps non-copying operation better
         out = np.packbits((projected > 0).astype(int)).view(dtype=HASH_DTYPE)
         return out.reshape(projected.shape[0], -1)
 
@@ -91,7 +77,6 @@ class ProjectionToHashMixin(object):
 
 class GaussianRandomProjectionHash(ProjectionToHashMixin,
                                    GaussianRandomProjection):
-    """Use GaussianRandomProjection to produce a cosine LSH fingerprint"""
     def __init__(self,
                  n_components=32,
                  random_state=None):
@@ -101,7 +86,6 @@ class GaussianRandomProjectionHash(ProjectionToHashMixin,
 
 
 def _array_of_arrays(list_of_arrays):
-    """Creates an array of array from list of arrays."""
     out = np.empty(len(list_of_arrays), dtype=object)
     out[:] = list_of_arrays
     return out
@@ -220,14 +204,7 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
                       DeprecationWarning)
 
     def _compute_distances(self, query, candidates):
-        """Computes the cosine distance.
-
-        Distance is from the query to points in the candidates array.
-        Returns argsort of distances in the candidates
-        array and sorted distances.
-        """
         if candidates.shape == (0,):
-            # needed since _fit_X[np.array([])] doesn't work if _fit_X sparse
             return np.empty(0, dtype=np.int), np.empty(0, dtype=float)
 
         if sparse.issparse(self._fit_X):
@@ -241,9 +218,7 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
         return distance_positions, distances
 
     def _generate_masks(self):
-        """Creates left and right masks for all hash lengths."""
         tri_size = MAX_HASH_SIZE + 1
-        # Called once on fitting, output is independent of hashes
         left_mask = np.tril(np.ones((tri_size, tri_size), dtype=int))[:, 1:]
         right_mask = left_mask[::-1, ::-1]
 
@@ -251,15 +226,7 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
         self._right_mask = np.packbits(right_mask).view(dtype=HASH_DTYPE)
 
     def _get_candidates(self, query, max_depth, bin_queries, n_neighbors):
-        """Performs the Synchronous ascending phase.
-
-        Returns an array of candidates, their distance ranks and
-        distances.
-        """
         index_size = self._fit_X.shape[0]
-        # Number of candidates considered including duplicates
-        # XXX: not sure whether this is being calculated correctly wrt
-        #      duplicates from different iterations through a single tree
         n_candidates = 0
         candidate_set = set()
         min_candidates = self.n_candidates * self.n_estimators
@@ -280,8 +247,6 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
 
         candidates = np.fromiter(candidate_set, count=len(candidate_set),
                                  dtype=np.intp)
-        # For insufficient candidates, candidates are filled.
-        # Candidates are filled from unselected indices uniformly.
         if candidates.shape[0] < n_neighbors:
             warnings.warn(
                 "Number of candidates is not sufficient to retrieve"
@@ -300,11 +265,6 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
                 distances[:n_neighbors])
 
     def _get_radius_neighbors(self, query, max_depth, bin_queries, radius):
-        """Finds radius neighbors from the candidates obtained.
-
-        Their distances from query are smaller than radius.
-        Returns radius neighbors and distances.
-        """
         ratio_within_radius = 1
         threshold = 1 - self.radius_cutoff_ratio
         total_candidates = np.array([], dtype=int)
@@ -337,28 +297,9 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
         return total_neighbors, total_distances
 
     def fit(self, X, y=None):
-        """Fit the LSH forest on the data.
-
-        This creates binary hashes of input data points by getting the
-        dot product of input points and hash_function then
-        transforming the projection into a binary string array based
-        on the sign (positive/negative) of the projection.
-        A sorted array of binary hashes is created.
-
-        Parameters
-        ----------
-        X : array_like or sparse (CSR) matrix, shape (n_samples, n_features)
-            List of n_features-dimensional data points. Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        self : object
-        """
 
         self._fit_X = check_array(X, accept_sparse='csr')
 
-        # Creates a g(p,x) for each tree
         self.hash_functions_ = []
         self.trees_ = []
         self.original_indices_ = []
@@ -367,10 +308,6 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
         int_max = np.iinfo(np.int32).max
 
         for i in range(self.n_estimators):
-            # This is g(p,x) for a particular tree.
-            # Builds a single tree. Hashing is done on an array of data points.
-            # `GaussianRandomProjection` is used for hashing.
-            # `n_components=hash size and n_features=n_dim.
             hasher = GaussianRandomProjectionHash(MAX_HASH_SIZE,
                                                   rng.randint(0, int_max))
             hashes = hasher.fit_transform(self._fit_X)[:, 0]
@@ -385,13 +322,10 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
         return self
 
     def _query(self, X):
-        """Performs descending phase to find maximum depth."""
-        # Calculate hashes of shape (n_samples, n_estimators, [hash_size])
         bin_queries = np.asarray([hasher.transform(X)[:, 0]
                                   for hasher in self.hash_functions_])
         bin_queries = np.rollaxis(bin_queries, 1)
 
-        # descend phase
         depths = [_find_longest_prefix_match(tree, tree_queries, MAX_HASH_SIZE,
                                              self._left_mask, self._right_mask)
                   for tree, tree_queries in zip(self.trees_,
@@ -400,31 +334,6 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
         return bin_queries, np.max(depths, axis=0)
 
     def kneighbors(self, X, n_neighbors=None, return_distance=True):
-        """Returns n_neighbors of approximate nearest neighbors.
-
-        Parameters
-        ----------
-        X : array_like or sparse (CSR) matrix, shape (n_samples, n_features)
-            List of n_features-dimensional data points.  Each row
-            corresponds to a single query.
-
-        n_neighbors : int, optional (default = None)
-            Number of neighbors required. If not provided, this will
-            return the number specified at the initialization.
-
-        return_distance : boolean, optional (default = True)
-            Returns the distances of neighbors if set to True.
-
-        Returns
-        -------
-        dist : array, shape (n_samples, n_neighbors)
-            Array representing the cosine distances to each point,
-            only present if return_distance=True.
-
-        ind : array, shape (n_samples, n_neighbors)
-            Indices of the approximate nearest points in the population
-            matrix.
-        """
         if not hasattr(self, 'hash_functions_'):
             raise ValueError("estimator should be fitted.")
 
@@ -449,42 +358,6 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
             return np.array(neighbors)
 
     def radius_neighbors(self, X, radius=None, return_distance=True):
-        """Finds the neighbors within a given radius of a point or points.
-
-        Return the indices and distances of some points from the dataset
-        lying in a ball with size ``radius`` around the points of the query
-        array. Points lying on the boundary are included in the results.
-
-        The result points are *not* necessarily sorted by distance to their
-        query point.
-
-        LSH Forest being an approximate method, some true neighbors from the
-        indexed dataset might be missing from the results.
-
-        Parameters
-        ----------
-        X : array_like or sparse (CSR) matrix, shape (n_samples, n_features)
-            List of n_features-dimensional data points. Each row
-            corresponds to a single query.
-
-        radius : float
-            Limiting distance of neighbors to return.
-            (default is the value passed to the constructor).
-
-        return_distance : boolean, optional (default = False)
-            Returns the distances of neighbors if set to True.
-
-        Returns
-        -------
-        dist : array, shape (n_samples,) of arrays
-            Each element is an array representing the cosine distances
-            to some points found within ``radius`` of the respective query.
-            Only present if ``return_distance=True``.
-
-        ind : array, shape (n_samples,) of arrays
-            Each element is an array of indices for neighbors within ``radius``
-            of the respective query.
-        """
         if not hasattr(self, 'hash_functions_'):
             raise ValueError("estimator should be fitted.")
 
@@ -508,16 +381,6 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
             return _array_of_arrays(neighbors)
 
     def partial_fit(self, X, y=None):
-        """
-        Inserts new data into the already fitted LSH Forest.
-        Cost is proportional to new total size, so additions
-        should be batched.
-
-        Parameters
-        ----------
-        X : array_like or sparse (CSR) matrix, shape (n_samples, n_features)
-            New data point to be inserted into the LSH Forest.
-        """
         X = check_array(X, accept_sparse='csr')
         if not hasattr(self, 'hash_functions_'):
             return self.fit(X)
@@ -530,19 +393,15 @@ class LSHForest(BaseEstimator, KNeighborsMixin, RadiusNeighborsMixin):
 
         for i in range(self.n_estimators):
             bin_X = self.hash_functions_[i].transform(X)[:, 0]
-            # gets the position to be added in the tree.
             positions = self.trees_[i].searchsorted(bin_X)
-            # adds the hashed value into the tree.
             self.trees_[i] = np.insert(self.trees_[i],
                                        positions, bin_X)
-            # add the entry into the original_indices_.
             self.original_indices_[i] = np.insert(self.original_indices_[i],
                                                   positions,
                                                   np.arange(n_indexed,
                                                             n_indexed +
                                                             n_samples))
 
-        # adds the entry into the input_array.
         if sparse.issparse(X) or sparse.issparse(self._fit_X):
             self._fit_X = sparse.vstack((self._fit_X, X))
         else:

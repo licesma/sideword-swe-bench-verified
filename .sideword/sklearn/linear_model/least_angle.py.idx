@@ -1,0 +1,69 @@
+sideword/1  sklearn/linear_model/least_angle.py  68 records  ~6290 tok
+<module>                                                  doc     4L
+<module>#import:math                                      lead    5L
+lars_path                                                 doc     109L
+lars_path#if:return_path~1/else/assign:alpha, prev_alpha/item:np.array([0.])~1/arg:[0.]/item:0. trail   1L
+lars_path#assign:sign_active                              lead    1L
+lars_path#assign:L                                        lead    8L
+lars_path#if:Gram is None or Gram is False/if:copy_X/assign:X lead    3L
+lars_path#assign:tiny32/arg:np.float32                    trail   1L
+lars_path#while:True/if:alpha[0] <= alpha_min + equality_tolerance trail   1L
+lars_path#while:True/if:alpha[0] <= alpha_min + equality_tolerance/if:abs(alpha[0] - alpha_min) > equality_tolerance/if:n_iter > 0 lead    1L
+lars_path#while:True/if:alpha[0] <= alpha_min + equality_tolerance/if:abs(alpha[0] - alpha_min) > equality_tolerance/if:n_iter > 0/assign:ss lead    2L
+lars_path#while:True/if:not drop/if:positive              lead    8L
+lars_path#while:True/if:not drop/assign:Cov               trail   1L
+lars_path#while:True/if:not drop/if:Gram is None/else/assign:Gram[m], Gram[n] lead    2L
+lars_path#while:True/if:not drop/if:n_active              lead    1L
+lars_path#while:True/if:not drop/if:diag < 1e-7/call:warnings.warn lead~1  3L
+lars_path#while:True/if:not drop/if:diag < 1e-7/call:warnings.warn lead~2  5L
+lars_path#while:True/if:not drop/if:diag < 1e-7/assign:Cov lead    1L
+lars_path#while:True/if:method == 'lasso' and n_iter > 0 and prev_alpha[0] < alpha[0]/call:warnings.warn lead    4L
+lars_path#while:True/assign:least_squares, info           lead    1L
+lars_path#while:True/if:least_squares.size == 1 and least_squares == 0/assign:least_squares[...] lead    1L
+lars_path#while:True/if:least_squares.size == 1 and least_squares == 0/else/assign:AA lead    1L
+lars_path#while:True/if:least_squares.size == 1 and least_squares == 0/else/if:not np.isfinite(AA)/assign:i lead    1L
+lars_path#while:True/if:Gram is None/assign:eq_dir        lead    1L
+lars_path#while:True/if:Gram is None/assign:corr_eq_dir   lead    2L
+lars_path#while:True/if:Gram is None/else/assign:corr_eq_dir lead    3L
+lars_path#while:True/assign:drop                          lead    1L
+lars_path#while:True/if:z_pos < gamma_/assign:idx         lead    1L
+lars_path#while:True/if:z_pos < gamma_/assign:sign_active[idx] lead    1L
+lars_path#while:True/if:return_path~2/if:n_iter >= coefs.shape[0]/assign:add_features lead    1L
+lars_path#while:True/if:return_path~2/else/assign:prev_coef lead    1L
+lars_path#while:True/assign:Cov                           lead    1L
+lars_path#while:True/if:drop and method == 'lasso'        lead    1L
+lars_path#while:True/if:drop and method == 'lasso'/expr:[arrayfuncs.cholesky_delete(L[:n_active, :n_active], ii) for ii in idx] lead    1L
+lars_path#while:True/if:drop and method == 'lasso'/assign:drop_idx lead    1L
+lars_path#while:True/if:drop and method == 'lasso'/if:Gram is None/for:ii in idx lead    1L
+lars_path#while:True/if:drop and method == 'lasso'/if:Gram is None/for:ii in idx/for:i in range(ii, n_active)/assign:indices[i], indices[i + 1] lead    1L
+lars_path#while:True/if:drop and method == 'lasso'/if:Gram is None/assign:residual lead    1L
+lars_path#while:True/if:drop and method == 'lasso'/if:Gram is None/else/assign:residual lead~1  2L
+lars_path#while:True/if:drop and method == 'lasso'/if:Gram is None/else/assign:residual lead~2  2L
+lars_path#while:True/if:drop and method == 'lasso'/if:Gram is None/else/assign:residual lead~3  1L
+lars_path#while:True/if:drop and method == 'lasso'/assign:sign_active~2/arg:sign_active trail   1L
+lars_path#if:return_path~2/assign:alphas                  lead    1L
+Lars                                                      lead    2L
+Lars._fit                                                 doc     1L
+Lars.fit                                                  doc     20L
+Lars.fit#if:hasattr(self, 'n_nonzero_coefs')/assign:alpha trail   1L
+_check_copy_and_writeable                                 lead    2L
+_lars_path_residues                                       doc     79L
+LarsCV                                                    doc     98L
+LarsCV.fit                                                doc     15L
+LarsCV.fit#assign:cv                                      lead    1L
+LarsCV.fit#assign:Gram                                    lead    1L
+LarsCV.fit#assign:all_alphas~2                            lead    1L
+LarsCV.fit#assign:stride                                  lead    1L
+LarsCV.fit#assign:i_best_alpha                            lead    1L
+LarsCV.alpha_                                             lead    1L
+LarsCV.fit#call:self._fit                                 lead    3L
+LarsCV.alpha#return                                       lead    1L
+LassoLarsCV                                               doc     119L
+LassoLarsCV.positive                                      post    2L
+LassoLarsIC.fit                                           doc     18L
+LassoLarsIC.fit#if:self.criterion == 'aic'/assign:K       trail   1L
+LassoLarsIC.fit#if:self.criterion == 'aic'/elif:self.criterion == 'bic'/assign:K/arg:n_samples trail   1L
+LassoLarsIC.fit#assign:R                                  trail   1L
+LassoLarsIC.fit#assign:df/arg:coef_path_.shape[1]         trail   1L
+LassoLarsIC.fit#for:k, coef in enumerate(coef_path_.T)/assign:df[k] lead    3L
+LassoLarsIC.criterion_                                    trail   1L

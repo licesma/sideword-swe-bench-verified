@@ -1,0 +1,3 @@
+sideword/1  benchmarks/bench_saga.py  2 records  ~110 tok
+<module>                                                  doc   5L
+fit_single#for:this_max_iter in range(1, max_iter + 1, 2)/for:(X, y) in [(X_train, y_train), (X_test, y_test)]/try/except:NotImplementedError/assign:y_pred lead  1L

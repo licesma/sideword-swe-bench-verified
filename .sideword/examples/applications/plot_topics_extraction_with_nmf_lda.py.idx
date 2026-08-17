@@ -1,0 +1,8 @@
+sideword/1  examples/applications/plot_topics_extraction_with_nmf_lda.py  7 records  ~470 tok
+<module>                    doc   22L
+<module>#import:__future__  lead  4L
+<module>#call:print~1       lead  4L
+<module>#call:print~3       lead  1L
+<module>#call:print~5       lead  1L
+<module>#call:print~8       lead  1L
+<module>#call:print~11      lead  1L

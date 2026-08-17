@@ -1,0 +1,3 @@
+sideword/1  benchmarks/bench_plot_fastkmeans.py  2 records  ~70 tok
+compute_bench#for:n_samples in samples_range/for:n_features in features_range/assign:mbkmeans lead   1L
+<module>#if:__name__ == '__main__'/import:mpl_toolkits.mplot3d/item:axes3d trail  1L

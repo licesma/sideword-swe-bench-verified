@@ -1,0 +1,9 @@
+sideword/1  sklearn/datasets/mlcomp.py  8 records  ~470 tok
+<module>                                                  lead  2L
+<module>                                                  doc   1L
+LOADERS                                                   lead  1L
+load_mlcomp                                               doc   37L
+load_mlcomp#if:isinstance(name_or_id, numbers.Integral)   lead  1L
+load_mlcomp#if:isinstance(name_or_id, numbers.Integral)/assign:dataset_path lead  1L
+load_mlcomp#if:isinstance(name_or_id, numbers.Integral)/else/assign:dataset_path lead  1L
+load_mlcomp#assign:metadata                               lead  1L

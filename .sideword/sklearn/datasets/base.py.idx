@@ -1,0 +1,19 @@
+sideword/1  sklearn/datasets/base.py  18 records  ~2540 tok
+<module>                                                  doc    3L
+<module>#import:__future__                                lead   4L
+get_data_home                                             doc    19L
+clear_data_home                                           doc    7L
+load_files                                                doc    87L
+load_files#assign:filenames~2                             lead   1L
+load_data                                                 doc    22L
+load_diabetes                                             doc    32L
+load_linnerud                                             doc    33L
+load_linnerud#assign:data_exercise                        lead   1L
+load_linnerud#with:open(data_filename)                    lead   1L
+load_boston#with:open(data_file_name)/assign:temp~2/arg:data_file trail  1L
+load_boston#return/arg:feature_names                      lead   1L
+load_sample_images#import:..externals._pilutil            lead   1L
+load_sample_images#assign:images                          lead   1L
+_pkl_filepath                                             doc    20L
+_sha256                                                   doc    1L
+_fetch_remote                                             doc    20L

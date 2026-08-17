@@ -1,0 +1,15 @@
+sideword/1  sklearn/neighbors/lof.py  14 records  ~2740 tok
+<module>                                                  lead   3L
+LocalOutlierFactor                                        doc    116L
+LocalOutlierFactor.fit_predict                            doc    16L
+LocalOutlierFactor.fit                                    doc    12L
+LocalOutlierFactor.fit#if:self.contamination not in ["auto", "legacy"] trail  1L
+LocalOutlierFactor.fit#assign:lrd_ratios_array            lead   1L
+LocalOutlierFactor.offset_                                lead   1L
+LocalOutlierFactor.fit#if:self.contamination == "auto"/elif:self.contamination == "legacy" trail  1L
+LocalOutlierFactor._predict                               doc    20L
+LocalOutlierFactor._decision_function                     doc    26L
+LocalOutlierFactor._score_samples                         doc    21L
+LocalOutlierFactor._score_samples#return                  lead   1L
+LocalOutlierFactor._local_reachability_density            doc    20L
+LocalOutlierFactor._local_reachability_density#return     lead   1L

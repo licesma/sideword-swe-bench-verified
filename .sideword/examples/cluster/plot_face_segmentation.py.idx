@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_face_segmentation.py  9 records  ~420 tok
+<module>                                                doc    19L
+<module>#import:time                                    lead   2L
+<module>#try                                            lead   1L
+<module>#try                                            trail  1L
+<module>#assign:face                                    lead   1L
+graph                                                   lead   2L
+beta                                                    lead   3L
+N_REGIONS                                               lead   2L
+<module>#for:assign_labels in ('kmeans', 'discretize')  lead   2L

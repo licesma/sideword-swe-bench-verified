@@ -1,23 +1,3 @@
-"""
-=====================================================
-Multiclass sparse logisitic regression on newgroups20
-=====================================================
-
-Comparison of multinomial logistic L1 vs one-versus-rest L1 logistic regression
-to classify documents from the newgroups20 dataset. Multinomial logistic
-regression yields more accurate results and is faster to train on the larger
-scale dataset.
-
-Here we use the l1 sparsity that trims the weights of not informative
-features to zero. This is good if the goal is to extract the strongly
-discriminative vocabulary of each class. If the goal is to get the best
-predictive accuracy, it is better to use the non sparsity-inducing l2 penalty
-instead.
-
-A more traditional (and possibly better) way to predict on a sparse subset of
-input features would be to use univariate feature selection followed by a
-traditional (l2-penalised) logistic regression model.
-"""
 import time
 
 import matplotlib.pyplot as plt
@@ -28,17 +8,13 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 print(__doc__)
-# Author: Arthur Mensch
 
 t0 = time.clock()
 
-# We use SAGA solver
 solver = 'saga'
 
-# Turn down for faster run time
 n_samples = 10000
 
-# Memorized fetch_rcv1 for faster access
 dataset = fetch_20newsgroups_vectorized('all')
 X = dataset.data
 y = dataset.target
@@ -59,14 +35,12 @@ models = {'ovr': {'name': 'One versus Rest', 'iters': [1, 3]},
           'multinomial': {'name': 'Multinomial', 'iters': [1, 3, 7]}}
 
 for model in models:
-    # Add initial chance-level values for plotting purpose
     accuracies = [1 / n_classes]
     times = [0]
     densities = [1]
 
     model_params = models[model]
 
-    # Small number of epochs for fast runtime
     for this_max_iter in model_params['iters']:
         print('[model=%s, solver=%s] Number of epochs: %s' %
               (model_params['name'], solver, this_max_iter))

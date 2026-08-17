@@ -1,0 +1,13 @@
+sideword/1  examples/cluster/plot_cluster_comparison.py  12 records  ~500 tok
+<module>                                                  doc   24L
+n_samples                                                 lead  4L
+random_state                                              lead  1L
+varied                                                    lead  1L
+<module>#call:plt.figure                                  lead  3L
+params                                                    lead  1L
+X                                                         lead  1L
+bandwidth                                                 lead  1L
+connectivity                                              lead  1L
+<module>#for:i_dataset, (dataset, algo_params) in enumerate(datasets)/assign:connectivity~2 lead  1L
+ms                                                        lead  3L
+<module>#for:i_dataset, (dataset, algo_params) in enumerate(datasets)/for:name, algorithm in clustering_algorithms/with:warnings.catch_warnings() lead  1L

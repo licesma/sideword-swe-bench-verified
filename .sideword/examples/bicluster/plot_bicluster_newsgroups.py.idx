@@ -1,0 +1,8 @@
+sideword/1  examples/bicluster/plot_bicluster_newsgroups.py  7 records  ~460 tok
+<module>                      doc   24L
+number_normalizer             doc   6L
+categories                    lead  1L
+bicluster_ncut#assign:weight  lead  2L
+most_common                   doc   4L
+counter                       lead  1L
+out_of_cluster_docs           lead  1L

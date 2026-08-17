@@ -1,0 +1,8 @@
+sideword/1  sklearn/setup.py  7 records  ~210 tok
+configuration#call:config.add_subpackage~1   lead  1L
+configuration#call:config.add_subpackage~3   lead  2L
+configuration#call:config.add_subpackage~21  lead  2L
+configuration#call:config.add_extension      lead  1L
+configuration#assign:blas_info               lead  1L
+configuration#call:config.add_subpackage~33  lead  2L
+configuration#call:config.add_subpackage~35  lead  1L

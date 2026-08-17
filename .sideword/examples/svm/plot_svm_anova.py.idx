@@ -1,0 +1,8 @@
+sideword/1  examples/svm/plot_svm_anova.py  7 records  ~270 tok
+<module>             doc   8L
+digits               lead  2L
+<module>#assign:y~2  lead  1L
+<module>#assign:X~3  lead  1L
+transform            lead  3L
+score_means          lead  2L
+this_scores          lead  1L

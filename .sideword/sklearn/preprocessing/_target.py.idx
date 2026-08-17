@@ -1,0 +1,9 @@
+sideword/1  sklearn/preprocessing/_target.py  8 records  ~580 tok
+<module>                                                  lead  3L
+TransformedTargetRegressor._fit_transformer#call:self.transformer_.fit lead  4L
+TransformedTargetRegressor.fit                            doc   19L
+TransformedTargetRegressor._training_dim                  lead  2L
+TransformedTargetRegressor.fit#if:y.ndim == 1             lead  2L
+TransformedTargetRegressor.fit#assign:y_trans             lead  1L
+TransformedTargetRegressor.fit#if:y_trans.ndim == 2 and y_trans.shape[1] == 1 lead  3L
+TransformedTargetRegressor.predict                        doc   16L

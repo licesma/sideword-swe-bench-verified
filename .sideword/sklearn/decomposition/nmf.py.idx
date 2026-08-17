@@ -1,0 +1,89 @@
+sideword/1  sklearn/decomposition/nmf.py  88 records  ~4710 tok
+<module>                                                  doc    2L
+<module>                                                  lead   5L
+norm                                                      doc    4L
+trace_dot                                                 doc    1L
+_beta_divergence                                          doc    26L
+_beta_divergence#if:not sp.issparse(X)                    lead   1L
+_beta_divergence#if:beta == 2                             lead   1L
+_beta_divergence#if:beta == 2/if:sp.issparse(X)           lead   1L
+_beta_divergence#if:sp.issparse(X)/assign:WH_data         lead   1L
+_beta_divergence#assign:indices                           lead   1L
+_beta_divergence#assign:WH_data[WH_data == 0]             lead   1L
+_beta_divergence#if:beta == 1                             lead   1L
+_beta_divergence#if:beta == 1/assign:sum_WH               lead   1L
+_beta_divergence#if:beta == 1/assign:div                  lead   1L
+_beta_divergence#if:beta == 1/assign:res~2                lead   1L
+_beta_divergence#if:beta == 1/elif:beta == 0              lead   1L
+_beta_divergence#if:beta == 1/else                        lead   1L
+_beta_divergence#if:beta == 1/else/if:sp.issparse(X)/assign:sum_WH_beta lead   2L
+_special_sparse_dot                                       doc    1L
+_compute_regularization                                   doc    1L
+_check_string_param#if:solver != 'mu' and beta_loss not in (2, 'frobenius') lead   1L
+_beta_loss_to_float                                       doc    1L
+_initialize_nmf                                           doc    56L
+_initialize_nmf#if:init == 'random'                       lead   1L
+_initialize_nmf#if:init == 'random'/call:np.abs~1         lead   3L
+_initialize_nmf#assign:U, S, V                            lead   1L
+_initialize_nmf#assign:W[:, 0]                            lead   2L
+_initialize_nmf#for:j in range(1, n_components)/assign:x_p, y_p lead   1L
+_initialize_nmf#for:j in range(1, n_components)/assign:x_p_nrm, y_p_nrm lead   1L
+_initialize_nmf#for:j in range(1, n_components)/if:m_p > m_n lead   1L
+_update_coordinate_descent                                doc    7L
+_update_coordinate_descent#if:l2_reg != 0.                lead   1L
+_update_coordinate_descent#if:l2_reg != 0./assign:HHt.flat[::n_components + 1] lead   1L
+_update_coordinate_descent#if:l1_reg != 0.                lead   1L
+_update_coordinate_descent#assign:permutation             lead   1L
+_fit_coordinate_descent                                   doc    69L
+_fit_coordinate_descent#assign:Ht                         lead   1L
+_fit_coordinate_descent#for:n_iter in range(max_iter)/assign:violation~2 lead   1L
+_fit_coordinate_descent#for:n_iter in range(max_iter)/if:update_H lead   1L
+_multiplicative_update_w                                  doc    1L
+_multiplicative_update_w#if:beta_loss == 2/if:XHt is None lead   1L
+_multiplicative_update_w#if:beta_loss == 2/if:update_H/assign:numerator lead   1L
+_multiplicative_update_w#if:beta_loss == 2/if:update_H/else/assign:numerator lead   1L
+_multiplicative_update_w#if:beta_loss == 2/if:HHt is None lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/assign:WH_safe_X lead   2L
+_multiplicative_update_w#if:beta_loss == 2/else/if:sp.issparse(X)/else/assign:WH lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss - 2. < 0 lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~1/elif:beta_loss == 0/assign:WH_safe_X_data~1 lead   2L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~1/elif:beta_loss == 0/assign:WH_safe_X_data~3 lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~1/else/assign:WH_safe_X_data~2 lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/assign:numerator lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~2 lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~2/if:H_sum is None/assign:H_sum/arg:H trail  1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~2/else/if:sp.issparse(X) lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~2/else/if:sp.issparse(X)/assign:WHHt lead   2L
+_multiplicative_update_w#if:l1_reg_W > 0                  lead   1L
+_multiplicative_update_w#if:gamma != 1                    lead   1L
+_multiplicative_update_h                                  doc    1L
+_multiplicative_update_h#if:beta_loss == 2/else/assign:WH_safe_X lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:sp.issparse(X)/else/assign:WH lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss - 2. < 0 lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~1/elif:beta_loss == 0/assign:WH_safe_X_data~1 lead   2L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~1/elif:beta_loss == 0/assign:WH_safe_X_data~3 lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~1/else/assign:WH_safe_X_data~2 lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/assign:numerator lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2 lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2/assign:W_sum/arg:W trail  1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2/else lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2/else/if:sp.issparse(X) lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2/else/if:sp.issparse(X)/assign:WtWH lead   2L
+_multiplicative_update_h#if:l1_reg_H > 0                  lead   1L
+_multiplicative_update_h#if:gamma != 1                    lead   1L
+_fit_multiplicative_update                                doc    66L
+_fit_multiplicative_update#if:beta_loss < 1               lead   1L
+_fit_multiplicative_update#assign:error_at_init           lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/assign:delta_W, H_sum, HHt, XHt lead   2L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:beta_loss < 1 lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:update_H lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:update_H/assign:H_sum, HHt, XHt lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:update_H/if:beta_loss <= 1 lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:tol > 0 and n_iter % 10 == 0 lead   1L
+_fit_multiplicative_update#if:verbose and (tol == 0 or n_iter % 10 != 0) lead   1L
+non_negative_factorization#if:init == 'custom' and update_H lead   1L
+non_negative_factorization#if:init == 'custom' and update_H/elif:not update_H/if:solver == 'mu' lead   1L
+NMF.fit_transform                                         doc    22L
+NMF.fit                                                   doc    13L
+NMF.transform                                             doc    12L
+NMF.inverse_transform                                     doc    14L

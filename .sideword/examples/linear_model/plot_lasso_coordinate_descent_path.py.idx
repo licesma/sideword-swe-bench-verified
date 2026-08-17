@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_lasso_coordinate_descent_path.py  6 records  ~150 tok
+<module>                      doc    10L
+<module>#import:itertools     lead   2L
+<module>#assign:X~2/arg:axis  trail  1L
+eps                           lead   1L
+eps                           trail  1L
+<module>#call:plt.figure~1    lead   1L

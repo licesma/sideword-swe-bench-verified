@@ -1,0 +1,14 @@
+sideword/1  sklearn/utils/optimize.py  13 records  ~880 tok
+<module>                                                  doc    10L
+<module>                                                  lead   4L
+_line_search_wolfe12                                      doc    11L
+_line_search_wolfe12#if:ret[0] is None~1/assign:ret       lead   1L
+_cg                                                       doc    24L
+_cg#while:i <= maxiter/assign:curv                        lead   1L
+_cg#while:i <= maxiter/if:0 <= curv <= 3 * np.finfo(np.float64).eps/elif:curv < 0/if:i > 0/else/assign:xsupi lead   1L
+_cg#while:i <= maxiter/assign:dri0                        trail  1L
+newton_cg                                                 doc    45L
+newton_cg#while:k < maxiter                               lead   1L
+newton_cg#while:k < maxiter/assign:fgrad, fhess_p         lead   2L
+newton_cg#while:k < maxiter/assign:xsupi                  lead   2L
+newton_cg#while:k < maxiter/assign:xk                     trail  1L

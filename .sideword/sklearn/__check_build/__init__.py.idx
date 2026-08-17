@@ -1,0 +1,4 @@
+sideword/1  sklearn/__check_build/__init__.py  3 records  ~110 tok
+<module>                                                  doc   3L
+raise_build_error#assign:local_dir                        lead  2L
+raise_build_error#if:local_dir == "sklearn/__check_build"/assign:msg lead  2L

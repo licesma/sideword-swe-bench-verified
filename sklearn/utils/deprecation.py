@@ -28,19 +28,11 @@ class deprecated(object):
           to be added to the deprecation messages
     """
 
-    # Adapted from http://wiki.python.org/moin/PythonDecoratorLibrary,
-    # but with many changes.
 
     def __init__(self, extra=''):
         self.extra = extra
 
     def __call__(self, obj):
-        """Call method
-
-        Parameters
-        ----------
-        obj : object
-        """
         if isinstance(obj, type):
             return self._decorate_class(obj)
         else:
@@ -51,7 +43,6 @@ class deprecated(object):
         if self.extra:
             msg += "; %s" % self.extra
 
-        # FIXME: we should probably reset __new__ for full generality
         init = cls.__init__
 
         def wrapped(*args, **kwargs):
@@ -66,7 +57,6 @@ class deprecated(object):
         return cls
 
     def _decorate_fun(self, fun):
-        """Decorate function fun"""
 
         msg = "Function %s is deprecated" % fun.__name__
         if self.extra:
@@ -91,7 +81,6 @@ class deprecated(object):
 
 
 def _is_deprecated(func):
-    """Helper to check if func is wraped by our deprecated decorator"""
     if sys.version_info < (3, 5):
         raise NotImplementedError("This is only available for python3.5 "
                                   "or above")
@@ -105,13 +94,6 @@ def _is_deprecated(func):
 
 
 class DeprecationDict(dict):
-    """A dict which raises a warning when some keys are looked up
-
-    Note, this does not raise a warning for __contains__ and iteration.
-
-    It also will raise a warning even after the key has been manually set by
-    the user.
-    """
     def __init__(self, *args, **kwargs):
         self._deprecations = {}
         super(DeprecationDict, self).__init__(*args, **kwargs)
@@ -123,12 +105,10 @@ class DeprecationDict(dict):
         return super(DeprecationDict, self).__getitem__(key)
 
     def get(self, key, default=None):
-        # dict does not implement it like this, hence it needs to be overridden
         try:
             return self[key]
         except KeyError:
             return default
 
     def add_warning(self, key, *args, **kwargs):
-        """Add a warning to be triggered when the specified key is read"""
         self._deprecations[key] = (args, kwargs)

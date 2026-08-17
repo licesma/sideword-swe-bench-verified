@@ -1,0 +1,5 @@
+sideword/1  sklearn/neighbors/regression.py  4 records  ~340 tok
+<module>                          doc   1L
+<module>#import:warnings          lead  9L
+KNeighborsRegressor.predict       doc   13L
+RadiusNeighborsRegressor.predict  doc   13L

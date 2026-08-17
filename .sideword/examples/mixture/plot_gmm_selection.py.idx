@@ -1,0 +1,9 @@
+sideword/1  examples/mixture/plot_gmm_selection.py  8 records  ~290 tok
+<module>                                                  doc    16L
+n_samples                                                 lead   1L
+<module>#call:np.random.seed                              lead   1L
+gmm                                                       lead   1L
+spl                                                       lead   1L
+splot                                                     lead   1L
+angle                                                     lead   1L
+<module>#for:i, (mean, cov, color) in enumerate(zip(clf.means_, clf.covariances_, color_iter))/assign:angle~2 trail  1L

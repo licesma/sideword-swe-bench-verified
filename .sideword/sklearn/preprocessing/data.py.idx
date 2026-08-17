@@ -1,0 +1,117 @@
+sideword/1  sklearn/preprocessing/data.py  116 records  ~10910 tok
+<module>                                                  lead   8L
+_handle_zeros_in_scale                                    doc    3L
+_handle_zeros_in_scale#if:np.isscalar(scale)              lead   1L
+_handle_zeros_in_scale#if:np.isscalar(scale)/elif:isinstance(scale, np.ndarray)/if:copy/assign:scale lead   1L
+scale                                                     doc    51L
+scale#if:sparse.issparse(X)/else/assign:Xr                lead   2L
+scale#if:sparse.issparse(X)/else/if:with_mean~2/if:not np.allclose(mean_1, 0) lead   5L
+scale#if:sparse.issparse(X)/else/if:with_std~2/if:with_mean/if:not np.allclose(mean_2, 0) lead   5L
+MinMaxScaler._reset                                       doc    4L
+MinMaxScaler._reset#if:hasattr(self, 'scale_')            lead   2L
+MinMaxScaler.fit                                          doc    8L
+MinMaxScaler.fit#call:self._reset                         lead   1L
+MinMaxScaler.partial_fit                                  doc    14L
+MinMaxScaler.partial_fit#if:not hasattr(self, 'n_samples_seen_') lead   1L
+MinMaxScaler.partial_fit#if:not hasattr(self, 'n_samples_seen_')/else lead   1L
+MinMaxScaler.transform                                    doc    7L
+MinMaxScaler.inverse_transform                            doc    7L
+minmax_scale                                              doc    49L
+minmax_scale#assign:X                                     lead   2L
+StandardScaler._reset                                     doc    4L
+StandardScaler._reset#if:hasattr(self, 'scale_')          lead   2L
+StandardScaler.fit                                        doc    11L
+StandardScaler.fit#call:self._reset                       lead   1L
+StandardScaler.partial_fit                                doc    19L
+StandardScaler.partial_fit#if:sparse.issparse(X)          lead   3L
+StandardScaler.partial_fit#if:sparse.issparse(X)/if:self.with_std/if:not hasattr(self, 'n_samples_seen_') lead   1L
+StandardScaler.partial_fit#if:sparse.issparse(X)/if:self.with_std/if:not hasattr(self, 'n_samples_seen_')/else lead   1L
+StandardScaler.partial_fit#if:sparse.issparse(X)/else/if:not hasattr(self, 'n_samples_seen_') lead   1L
+StandardScaler.transform                                  doc    12L
+StandardScaler.inverse_transform                          doc    14L
+MaxAbsScaler                                              doc    42L
+MaxAbsScaler._reset                                       doc    4L
+MaxAbsScaler._reset#if:hasattr(self, 'scale_')            lead   2L
+MaxAbsScaler.fit                                          doc    8L
+MaxAbsScaler.fit#call:self._reset                         lead   1L
+MaxAbsScaler.partial_fit                                  doc    14L
+MaxAbsScaler.partial_fit#if:not hasattr(self, 'n_samples_seen_') lead   1L
+MaxAbsScaler.partial_fit#if:not hasattr(self, 'n_samples_seen_')/else lead   1L
+MaxAbsScaler.transform                                    doc    7L
+MaxAbsScaler.inverse_transform                            doc    7L
+maxabs_scale                                              doc    32L
+maxabs_scale#param:X                                      post   1L
+maxabs_scale#assign:X                                     lead   1L
+RobustScaler                                              doc    75L
+RobustScaler._check_array                                 doc    1L
+RobustScaler.fit                                          doc    8L
+RobustScaler.transform                                    doc    10L
+RobustScaler.inverse_transform                            doc    7L
+robust_scale                                              doc    57L
+PolynomialFeatures.get_feature_names                      doc    14L
+PolynomialFeatures.fit                                    doc    13L
+PolynomialFeatures.transform                              doc    14L
+normalize                                                 doc    49L
+Normalizer                                                doc    42L
+Normalizer.fit                                            doc    9L
+Normalizer.transform                                      doc    13L
+binarize                                                  doc    25L
+Binarizer                                                 doc    38L
+Binarizer.fit                                             doc    9L
+Binarizer.transform                                       doc    14L
+KernelCenterer                                            doc    10L
+KernelCenterer.fit                                        doc    11L
+KernelCenterer.transform                                  doc    16L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:col~1 lead   1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:col~2 lead   1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:row lead   1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:data lead   1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indptr~1 lead   1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indptr~2 lead   1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indices lead   1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:data lead   1L
+_transform_selected                                       doc    20L
+_transform_selected#if:n_selected == 0/return             lead   1L
+_transform_selected#if:n_selected == 0/elif:n_selected == n_features/return lead   1L
+OneHotEncoder.fit                                         doc    11L
+OneHotEncoder._fit_transform                              doc    1L
+OneHotEncoder.fit_transform                               doc    10L
+OneHotEncoder._transform                                  doc    1L
+OneHotEncoder._transform#assign:mask                      lead   5L
+OneHotEncoder.transform                                   doc    12L
+QuantileTransformer._dense_fit                            doc    7L
+QuantileTransformer._dense_fit#assign:references          lead   2L
+QuantileTransformer._sparse_fit                           doc    8L
+QuantileTransformer._sparse_fit#assign:references         lead   2L
+QuantileTransformer._sparse_fit#for:feature_idx in range(n_features)/if:not column_data.size/call:self.quantiles_.append lead   2L
+QuantileTransformer.fit                                   doc    14L
+QuantileTransformer.references_                           lead   1L
+QuantileTransformer._transform_col                        doc    1L
+QuantileTransformer._transform_col#if:not inverse~1       lead   2L
+QuantileTransformer._transform_col#if:not inverse~1/else/assign:X_col lead   1L
+QuantileTransformer._transform_col#assign:lower_bounds_idx lead   1L
+QuantileTransformer._transform_col#if:not inverse~2/assign:X_col lead   7L
+QuantileTransformer._transform_col#if:not inverse~3       lead   1L
+QuantileTransformer._transform_col#if:not inverse~3/assign:clip_min lead   3L
+QuantileTransformer._check_inputs                         doc    1L
+QuantileTransformer._check_inputs#if:not accept_sparse_negative and not self.ignore_implicit_zeros and (sparse.issparse(X) and np.any(X.data < 0)) lead   2L
+QuantileTransformer._check_inputs#if:self.output_distribution not in ('normal', 'uniform') lead   1L
+QuantileTransformer._check_is_fitted                      doc    1L
+QuantileTransformer._check_is_fitted#if:X.shape[1] != self.quantiles_.shape[1] lead   1L
+QuantileTransformer._transform                            doc    16L
+QuantileTransformer.transform                             doc    15L
+QuantileTransformer.inverse_transform                     doc    15L
+PowerTransformer.fit                                      doc    17L
+PowerTransformer.transform                                doc    7L
+PowerTransformer.inverse_transform                        doc    14L
+PowerTransformer._check_input                             doc    15L
+CategoricalEncoder.fit                                    doc    12L
+CategoricalEncoder.transform                              doc    13L
+CategoricalEncoder.transform#for:i in range(n_features)/if:not np.all(valid_mask)/if:self.handle_unknown == 'error'/else/assign:X_mask[:, i] lead   3L
+CategoricalEncoder.inverse_transform                      doc    16L
+CategoricalEncoder.inverse_transform#assign:msg           lead   1L
+CategoricalEncoder.inverse_transform#assign:dt            lead   1L
+CategoricalEncoder.inverse_transform#if:self.encoding == 'ordinal'/else trail  1L
+CategoricalEncoder.inverse_transform#if:self.encoding == 'ordinal'/else/for:i in range(n_features)/assign:labels lead   1L
+CategoricalEncoder.inverse_transform#if:self.encoding == 'ordinal'/else/for:i in range(n_features)/if:self.handle_unknown == 'ignore'/assign:unknown lead   1L
+CategoricalEncoder.inverse_transform#if:self.encoding == 'ordinal'/else/if:found_unknown lead   2L

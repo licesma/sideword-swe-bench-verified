@@ -1,0 +1,13 @@
+sideword/1  examples/applications/svm_gui.py  12 records  ~360 tok
+<module>                                        doc   15L
+<module>#import:matplotlib                      lead  3L
+<module>#try/except:ImportError/import:Tkinter  lead  1L
+Model                                           doc   4L
+Model.changed                                   doc   1L
+Model.add_observer                              doc   1L
+Controller.fitted                               lead  1L
+Controller.add_example#call:self.refit          lead  1L
+Controller.refit                                doc   1L
+View                                            doc   1L
+View.remove_surface                             doc   1L
+View.plot_support_vectors                       doc   3L

@@ -1,9 +1,3 @@
-"""Spectral biclustering algorithms.
-
-Authors : Kemal Eren
-License: BSD 3 clause
-
-"""
 from abc import ABCMeta, abstractmethod
 
 import numpy as np
@@ -28,12 +22,6 @@ __all__ = ['SpectralCoclustering',
 
 
 def _scale_normalize(X):
-    """Normalize ``X`` by scaling rows and columns independently.
-
-    Returns the normalized matrix and the row and column scaling
-    factors.
-
-    """
     X = make_nonnegative(X)
     row_diag = np.asarray(1.0 / np.sqrt(X.sum(axis=1))).squeeze()
     col_diag = np.asarray(1.0 / np.sqrt(X.sum(axis=0))).squeeze()
@@ -50,13 +38,6 @@ def _scale_normalize(X):
 
 
 def _bistochastic_normalize(X, max_iter=1000, tol=1e-5):
-    """Normalize rows and columns of ``X`` simultaneously so that all
-    rows sum to one constant and all columns sum to a different
-    constant.
-
-    """
-    # According to paper, this can also be done more efficiently with
-    # deviation reduction and balancing algorithms.
     X = make_nonnegative(X)
     X_scaled = X
     dist = None
@@ -73,7 +54,6 @@ def _bistochastic_normalize(X, max_iter=1000, tol=1e-5):
 
 
 def _log_normalize(X):
-    """Normalize ``X`` according to Kluger's log-interactions scheme."""
     X = make_nonnegative(X, min_value=1)
     if issparse(X):
         raise ValueError("Cannot compute log of a sparse matrix,"
@@ -88,7 +68,6 @@ def _log_normalize(X):
 
 class BaseSpectral(six.with_metaclass(ABCMeta, BaseEstimator,
                                       BiclusterMixin)):
-    """Base class for spectral biclustering."""
 
     @abstractmethod
     def __init__(self, n_clusters=3, svd_method="randomized",
@@ -111,25 +90,12 @@ class BaseSpectral(six.with_metaclass(ABCMeta, BaseEstimator,
                                                    legal_svd_methods))
 
     def fit(self, X, y=None):
-        """Creates a biclustering for X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-
-        y : Ignored
-
-        """
         X = check_array(X, accept_sparse='csr', dtype=np.float64)
         self._check_parameters()
         self._fit(X)
         return self
 
     def _svd(self, array, n_components, n_discard):
-        """Returns first `n_components` left and right singular
-        vectors u and v, discarding the first `n_discard`.
-
-        """
         if self.svd_method == 'randomized':
             kwargs = {}
             if self.n_svd_vecs is not None:
@@ -141,19 +107,14 @@ class BaseSpectral(six.with_metaclass(ABCMeta, BaseEstimator,
         elif self.svd_method == 'arpack':
             u, _, vt = svds(array, k=n_components, ncv=self.n_svd_vecs)
             if np.any(np.isnan(vt)):
-                # some eigenvalues of A * A.T are negative, causing
-                # sqrt() to be np.nan. This causes some vectors in vt
-                # to be np.nan.
                 A = safe_sparse_dot(array.T, array)
                 random_state = check_random_state(self.random_state)
-                # initialize with [-1,1] as in ARPACK
                 v0 = random_state.uniform(-1, 1, A.shape[0])
                 _, v = eigsh(A, ncv=self.n_svd_vecs, v0=v0)
                 vt = v.T
             if np.any(np.isnan(u)):
                 A = safe_sparse_dot(array, array.T)
                 random_state = check_random_state(self.random_state)
-                # initialize with [-1,1] as in ARPACK
                 v0 = random_state.uniform(-1, 1, A.shape[0])
                 _, u = eigsh(A, ncv=self.n_svd_vecs, v0=v0)
 
@@ -180,93 +141,6 @@ class BaseSpectral(six.with_metaclass(ABCMeta, BaseEstimator,
 
 
 class SpectralCoclustering(BaseSpectral):
-    """Spectral Co-Clustering algorithm (Dhillon, 2001).
-
-    Clusters rows and columns of an array `X` to solve the relaxed
-    normalized cut of the bipartite graph created from `X` as follows:
-    the edge between row vertex `i` and column vertex `j` has weight
-    `X[i, j]`.
-
-    The resulting bicluster structure is block-diagonal, since each
-    row and each column belongs to exactly one bicluster.
-
-    Supports sparse matrices, as long as they are nonnegative.
-
-    Read more in the :ref:`User Guide <spectral_coclustering>`.
-
-    Parameters
-    ----------
-    n_clusters : integer, optional, default: 3
-        The number of biclusters to find.
-
-    svd_method : string, optional, default: 'randomized'
-        Selects the algorithm for finding singular vectors. May be
-        'randomized' or 'arpack'. If 'randomized', use
-        :func:`sklearn.utils.extmath.randomized_svd`, which may be faster
-        for large matrices. If 'arpack', use
-        :func:`scipy.sparse.linalg.svds`, which is more accurate, but
-        possibly slower in some cases.
-
-    n_svd_vecs : int, optional, default: None
-        Number of vectors to use in calculating the SVD. Corresponds
-        to `ncv` when `svd_method=arpack` and `n_oversamples` when
-        `svd_method` is 'randomized`.
-
-    mini_batch : bool, optional, default: False
-        Whether to use mini-batch k-means, which is faster but may get
-        different results.
-
-    init : {'k-means++', 'random' or an ndarray}
-         Method for initialization of k-means algorithm; defaults to
-         'k-means++'.
-
-    n_init : int, optional, default: 10
-        Number of random initializations that are tried with the
-        k-means algorithm.
-
-        If mini-batch k-means is used, the best initialization is
-        chosen and the algorithm runs once. Otherwise, the algorithm
-        is run for each initialization and the best solution chosen.
-
-    n_jobs : int, optional, default: 1
-        The number of jobs to use for the computation. This works by breaking
-        down the pairwise matrix into n_jobs even slices and computing them in
-        parallel.
-
-        If -1 all CPUs are used. If 1 is given, no parallel computing code is
-        used at all, which is useful for debugging. For n_jobs below -1,
-        (n_cpus + 1 + n_jobs) are used. Thus for n_jobs = -2, all CPUs but one
-        are used.
-
-    random_state : int, RandomState instance or None, optional, default: None
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    Attributes
-    ----------
-    rows_ : array-like, shape (n_row_clusters, n_rows)
-        Results of the clustering. `rows[i, r]` is True if
-        cluster `i` contains row `r`. Available only after calling ``fit``.
-
-    columns_ : array-like, shape (n_column_clusters, n_columns)
-        Results of the clustering, like `rows`.
-
-    row_labels_ : array-like, shape (n_rows,)
-        The bicluster label of each row.
-
-    column_labels_ : array-like, shape (n_cols,)
-        The bicluster label of each column.
-
-    References
-    ----------
-
-    * Dhillon, Inderjit S, 2001. `Co-clustering documents and words using
-      bipartite spectral graph partitioning
-      <http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.140.3011>`__.
-
-    """
     def __init__(self, n_clusters=3, svd_method='randomized',
                  n_svd_vecs=None, mini_batch=False, init='k-means++',
                  n_init=10, n_jobs=1, random_state=None):
@@ -299,106 +173,6 @@ class SpectralCoclustering(BaseSpectral):
 
 
 class SpectralBiclustering(BaseSpectral):
-    """Spectral biclustering (Kluger, 2003).
-
-    Partitions rows and columns under the assumption that the data has
-    an underlying checkerboard structure. For instance, if there are
-    two row partitions and three column partitions, each row will
-    belong to three biclusters, and each column will belong to two
-    biclusters. The outer product of the corresponding row and column
-    label vectors gives this checkerboard structure.
-
-    Read more in the :ref:`User Guide <spectral_biclustering>`.
-
-    Parameters
-    ----------
-    n_clusters : integer or tuple (n_row_clusters, n_column_clusters)
-        The number of row and column clusters in the checkerboard
-        structure.
-
-    method : string, optional, default: 'bistochastic'
-        Method of normalizing and converting singular vectors into
-        biclusters. May be one of 'scale', 'bistochastic', or 'log'.
-        The authors recommend using 'log'. If the data is sparse,
-        however, log normalization will not work, which is why the
-        default is 'bistochastic'. CAUTION: if `method='log'`, the
-        data must not be sparse.
-
-    n_components : integer, optional, default: 6
-        Number of singular vectors to check.
-
-    n_best : integer, optional, default: 3
-        Number of best singular vectors to which to project the data
-        for clustering.
-
-    svd_method : string, optional, default: 'randomized'
-        Selects the algorithm for finding singular vectors. May be
-        'randomized' or 'arpack'. If 'randomized', uses
-        `sklearn.utils.extmath.randomized_svd`, which may be faster
-        for large matrices. If 'arpack', uses
-        `scipy.sparse.linalg.svds`, which is more accurate, but
-        possibly slower in some cases.
-
-    n_svd_vecs : int, optional, default: None
-        Number of vectors to use in calculating the SVD. Corresponds
-        to `ncv` when `svd_method=arpack` and `n_oversamples` when
-        `svd_method` is 'randomized`.
-
-    mini_batch : bool, optional, default: False
-        Whether to use mini-batch k-means, which is faster but may get
-        different results.
-
-    init : {'k-means++', 'random' or an ndarray}
-         Method for initialization of k-means algorithm; defaults to
-         'k-means++'.
-
-    n_init : int, optional, default: 10
-        Number of random initializations that are tried with the
-        k-means algorithm.
-
-        If mini-batch k-means is used, the best initialization is
-        chosen and the algorithm runs once. Otherwise, the algorithm
-        is run for each initialization and the best solution chosen.
-
-    n_jobs : int, optional, default: 1
-        The number of jobs to use for the computation. This works by breaking
-        down the pairwise matrix into n_jobs even slices and computing them in
-        parallel.
-
-        If -1 all CPUs are used. If 1 is given, no parallel computing code is
-        used at all, which is useful for debugging. For n_jobs below -1,
-        (n_cpus + 1 + n_jobs) are used. Thus for n_jobs = -2, all CPUs but one
-        are used.
-
-    random_state : int, RandomState instance or None, optional, default: None
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    Attributes
-    ----------
-    rows_ : array-like, shape (n_row_clusters, n_rows)
-        Results of the clustering. `rows[i, r]` is True if
-        cluster `i` contains row `r`. Available only after calling ``fit``.
-
-    columns_ : array-like, shape (n_column_clusters, n_columns)
-        Results of the clustering, like `rows`.
-
-    row_labels_ : array-like, shape (n_rows,)
-        Row partition labels.
-
-    column_labels_ : array-like, shape (n_cols,)
-        Column partition labels.
-
-    References
-    ----------
-
-    * Kluger, Yuval, et. al., 2003. `Spectral biclustering of microarray
-      data: coclustering genes and conditions
-      <http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.135.1608>`__.
-
-    """
     def __init__(self, n_clusters=3, method='bistochastic',
                  n_components=6, n_best=3, svd_method='randomized',
                  n_svd_vecs=None, mini_batch=False, init='k-means++',
@@ -484,13 +258,6 @@ class SpectralBiclustering(BaseSpectral):
                                   for label in range(n_col_clusters))
 
     def _fit_best_piecewise(self, vectors, n_best, n_clusters):
-        """Find the ``n_best`` vectors that are best approximated by piecewise
-        constant vectors.
-
-        The piecewise vectors are found by k-means; the best is chosen
-        according to Euclidean distance.
-
-        """
         def make_piecewise(v):
             centroid, labels = self._k_means(v.reshape(-1, 1), n_clusters)
             return centroid[labels].ravel()
@@ -502,7 +269,6 @@ class SpectralBiclustering(BaseSpectral):
         return result
 
     def _project_and_cluster(self, data, vectors, n_clusters):
-        """Project ``data`` to ``vectors`` and cluster the result."""
         projected = safe_sparse_dot(data, vectors)
         _, labels = self._k_means(projected, n_clusters)
         return labels

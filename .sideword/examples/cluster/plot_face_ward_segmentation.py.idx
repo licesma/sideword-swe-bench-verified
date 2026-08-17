@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_face_ward_segmentation.py  9 records  ~330 tok
+<module>                  doc    9L
+<module>#call:print~1     lead   3L
+<module>#try              lead   2L
+<module>#try              trail  1L
+<module>#assign:face      lead   1L
+connectivity              lead   2L
+<module>#call:print~2     lead   2L
+n_clusters                trail  1L
+<module>#call:plt.figure  lead   2L

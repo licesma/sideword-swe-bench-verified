@@ -1,0 +1,10 @@
+sideword/1  sklearn/learning_curve.py  9 records  ~2300 tok
+<module>                                  doc   2L
+<module>                                  lead  3L
+learning_curve                            doc   101L
+learning_curve#assign:cv                  lead  1L
+learning_curve#if:cv[0][0].dtype == bool  lead  1L
+learning_curve#assign:train_sizes_abs     lead  3L
+_translate_train_sizes                    doc   23L
+_incremental_fit_estimator                doc   1L
+validation_curve                          doc   81L

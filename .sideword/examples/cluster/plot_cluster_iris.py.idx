@@ -1,0 +1,6 @@
+sideword/1  examples/cluster/plot_cluster_iris.py  5 records  ~250 tok
+<module>                              doc   15L
+<module>#import:numpy                 lead  3L
+<module>#import:mpl_toolkits.mplot3d  lead  2L
+<module>#assign:fig                   lead  1L
+<module>#assign:y~2                   lead  1L

@@ -1,0 +1,9 @@
+sideword/1  examples/svm/plot_svm_kernels.py  8 records  ~210 tok
+<module>                                                  doc   11L
+<module>#import:numpy                                     lead  2L
+X                                                         lead  1L
+X#item:(1.3, .8)                                          lead  1L
+fignum                                                    lead  1L
+<module>#for:kernel in ('linear', 'poly', 'rbf')          lead  1L
+<module>#for:kernel in ('linear', 'poly', 'rbf')/call:plt.figure~1 lead  1L
+<module>#for:kernel in ('linear', 'poly', 'rbf')/assign:Z~2 lead  1L

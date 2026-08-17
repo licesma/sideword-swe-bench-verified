@@ -1,0 +1,8 @@
+sideword/1  sklearn/preprocessing/_function_transformer.py  7 records  ~970 tok
+_identity                                                 doc   2L
+FunctionTransformer                                       doc   59L
+FunctionTransformer._check_inverse_transform              doc   1L
+FunctionTransformer.fit                                   doc   13L
+FunctionTransformer.transform                             doc   15L
+FunctionTransformer.inverse_transform                     doc   15L
+FunctionTransformer._transform#if:not isinstance(self.pass_y, string_types) or self.pass_y != 'deprecated'/assign:pass_y lead  1L

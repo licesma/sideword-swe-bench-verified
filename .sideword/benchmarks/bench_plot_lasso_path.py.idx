@@ -1,0 +1,8 @@
+sideword/1  benchmarks/bench_plot_lasso_path.py  7 records  ~280 tok
+<module>                                                  doc    4L
+compute_bench#for:n_samples in samples_range/for:n_features in features_range/assign:dataset_kwargs/key:bias lead   1L
+compute_bench#for:n_samples in samples_range/for:n_features in features_range/assign:G/arg:X.T trail  1L
+<module>#if:__name__ == '__main__'/import:mpl_toolkits.mplot3d/item:axes3d trail  1L
+<module>#if:__name__ == '__main__'/for:c, (label, timings) in zip('bcry', sorted(results.items()))/call:ax.plot_surface lead   1L
+<module>#if:__name__ == '__main__'/for:c, (label, timings) in zip('bcry', sorted(results.items()))/call:ax.set_xlabel lead   3L
+<module>#if:__name__ == '__main__'/for:c, (label, timings) in zip('bcry', sorted(results.items()))/assign:i lead   1L

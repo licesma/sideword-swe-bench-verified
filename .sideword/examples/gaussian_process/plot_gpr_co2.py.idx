@@ -1,0 +1,14 @@
+sideword/1  examples/gaussian_process/plot_gpr_co2.py  13 records  ~1000 tok
+<module>                   doc    59L
+<module>#import:numpy      lead   3L
+k1                         lead   1L
+k1                         trail  1L
+k2                         trail  1L
+k3                         lead   1L
+k4                         trail  1L
+<module>#assign:k1~2       lead   1L
+<module>#assign:k1~2       trail  1L
+<module>#assign:k2~2       trail  1L
+<module>#assign:k3~2       lead   1L
+<module>#assign:k4~2       trail  1L
+<module>#call:plt.scatter  lead   1L

@@ -1,0 +1,12 @@
+sideword/1  examples/covariance/plot_outlier_detection.py  11 records  ~590 tok
+<module>                                                  doc   32L
+n_samples                                                 lead  1L
+classifiers                                               lead  1L
+<module>#assign:xx, yy                                    lead  1L
+<module>#for:_, offset in enumerate(clusters_separation)  lead  1L
+X1                                                        lead  1L
+<module>#for:_, offset in enumerate(clusters_separation)/assign:X~2 lead  1L
+<module>#for:_, offset in enumerate(clusters_separation)/call:plt.figure lead  1L
+<module>#for:_, offset in enumerate(clusters_separation)/for:i, (clf_name, clf) in enumerate(classifiers.items())/if:clf_name == "Local Outlier Factor"~1 lead  1L
+<module>#for:_, offset in enumerate(clusters_separation)/for:i, (clf_name, clf) in enumerate(classifiers.items())/if:clf_name == "Local Outlier Factor"~2 lead  1L
+Z                                                         lead  1L

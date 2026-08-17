@@ -1,0 +1,8 @@
+sideword/1  build_tools/circle/list_versions.py  7 records  ~190 tok
+<module>#import:__future__                                lead  1L
+<module>#try/except:ImportError/import:urllib             lead  1L
+human_readable_data_quantity#if:quantity == 0             lead  1L
+dirs                                                      lead  1L
+<module>#for:src, dst in symlinks.items()                 lead  1L
+seen                                                      lead  1L
+<module>#for:name in (NAMED_DIRS + sorted((k for k in dirs if k[:1].isdigit()), key=LooseVersion, reverse=True)/if:version_num in seen/continue lead  1L

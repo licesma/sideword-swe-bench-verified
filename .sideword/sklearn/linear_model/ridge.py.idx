@@ -1,0 +1,54 @@
+sideword/1  sklearn/linear_model/ridge.py  53 records  ~6780 tok
+<module>                                                  doc    3L
+<module>                                                  lead   5L
+_solve_sparse_cg#for:i in range(y.shape[1])/if:n_features > n_samples/assign:C lead   2L
+_solve_sparse_cg#for:i in range(y.shape[1])/if:n_features > n_samples/else/assign:y_column lead   2L
+_solve_lsqr#assign:sqrt_alpha                             lead   1L
+_solve_cholesky#assign:n_samples, n_features              lead   1L
+_solve_cholesky_kernel#assign:n_samples                   lead   1L
+_solve_cholesky_kernel#if:has_sw/assign:sw                lead   2L
+_solve_cholesky_kernel#if:one_alpha/assign:K.flat[::n_samples + 1]~1 lead   1L
+_solve_cholesky_kernel#if:one_alpha/try/assign:dual_coef  lead   3L
+_solve_cholesky_kernel#if:one_alpha/assign:K.flat[::n_samples + 1]~2 lead   2L
+_solve_cholesky_kernel#if:one_alpha/else/assign:dual_coefs lead   1L
+_solve_svd#assign:idx                                     trail  1L
+ridge_regression                                          doc    119L
+ridge_regression#if:solver in ['sag', 'saga']             lead   1L
+ridge_regression#if:solver == 'auto'/if:not sparse.issparse(X) or has_sw lead   1L
+ridge_regression#if:has_sw/if:solver not in ['sag', 'saga']/assign:X, y lead   2L
+ridge_regression#assign:alpha                             lead   1L
+ridge_regression#if:solver == 'sparse_cg'/elif:solver == 'cholesky'/if:n_features > n_samples/try/except:linalg.LinAlgError/assign:solver lead   1L
+ridge_regression#if:solver == 'sparse_cg'/elif:solver == 'cholesky'/if:n_features > n_samples/else/try/except:linalg.LinAlgError/assign:solver lead   1L
+ridge_regression#if:solver == 'sparse_cg'/elif:solver in ['sag', 'saga']/assign:max_squared_sum lead   1L
+ridge_regression#if:ravel/assign:coef                     lead   1L
+_BaseRidge.fit#if:self.solver in ('sag', 'saga')/else/assign:_dtype lead   1L
+_BaseRidge.fit#if:sparse.issparse(X) and self.fit_intercept lead   1L
+Ridge.fit                                                 doc    17L
+RidgeClassifier                                           doc    109L
+RidgeClassifier.fit                                       doc    20L
+RidgeClassifier.fit#if:not self._label_binarizer.y_type_.startswith('multilabel')/else/raise:ValueError lead   1L
+RidgeClassifier.fit#if:self.class_weight/assign:sample_weight lead   1L
+_RidgeGCV                                                 doc    37L
+_RidgeGCV._pre_compute#assign:K                           lead   1L
+_RidgeGCV._pre_compute#if:centered_kernel                 lead   3L
+_RidgeGCV._decomp_diag#return                             lead   1L
+_RidgeGCV._diag_dot#if:len(B.shape) > 1                   lead   1L
+_RidgeGCV._diag_dot#if:len(B.shape) > 1/assign:D          lead   1L
+_RidgeGCV._errors_and_values_helper                       doc    7L
+_RidgeGCV._errors_and_values_helper#assign:w[constant_column] lead   1L
+_RidgeGCV._errors_and_values_helper#assign:w[constant_column] trail  1L
+_RidgeGCV._errors_and_values_helper#if:len(y.shape) != 1  lead   1L
+_RidgeGCV._pre_compute_svd#assign:U, s, _                 lead   2L
+_RidgeGCV._errors_and_values_svd_helper                   doc    3L
+_RidgeGCV._errors_and_values_svd_helper#assign:w          lead   1L
+_RidgeGCV._errors_and_values_svd_helper#assign:c          lead   1L
+_RidgeGCV._errors_and_values_svd_helper#if:len(y.shape) != 1/assign:G_diag lead   1L
+_RidgeGCV.fit                                             doc    17L
+_RidgeGCV.fit#if:gcv_mode is None or gcv_mode == 'auto'/elif:gcv_mode == "svd" and with_sw/call:warnings.warn lead   1L
+_RidgeGCV.fit#if:gcv_mode == 'eigen'/elif:gcv_mode == 'svd'/assign:_pre_compute lead   1L
+_RidgeGCV.fit.identity_estimator                          lead   3L
+_BaseRidgeCV.fit                                          doc    17L
+RidgeCV                                                   doc    96L
+RidgeClassifierCV                                         doc    87L
+RidgeClassifierCV.fit                                     doc    18L
+RidgeClassifierCV.fit#if:self.class_weight/assign:sample_weight lead   1L

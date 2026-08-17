@@ -1,14 +1,4 @@
-"""
-Graph utilities and algorithms
 
-Graphs are represented with their adjacency matrices, preferably using
-sparse matrices.
-"""
-
-# Authors: Aric Hagberg <hagberg@lanl.gov>
-#          Gael Varoquaux <gael.varoquaux@normalesup.org>
-#          Jake Vanderplas <vanderplas@astro.washington.edu>
-# License: BSD 3 clause
 
 from scipy import sparse
 from scipy.sparse import csgraph
@@ -17,9 +7,6 @@ from .graph_shortest_path import graph_shortest_path  # noqa
 from .deprecation import deprecated
 
 
-###############################################################################
-# Path and connected component analysis.
-# Code adapted from networkx
 
 def single_source_shortest_path_length(graph, source, cutoff=None):
     """Return the shortest path length from source to all reachable nodes.
@@ -54,20 +41,20 @@ def single_source_shortest_path_length(graph, source, cutoff=None):
         graph = graph.tolil()
     else:
         graph = sparse.lil_matrix(graph)
-    seen = {}                   # level (number of hops) when seen in BFS
-    level = 0                   # the current level
-    next_level = [source]       # dict of nodes to check at next level
+    seen = {}
+    level = 0
+    next_level = [source]
     while next_level:
-        this_level = next_level     # advance to next level
-        next_level = set()          # and start a new list (fringe)
+        this_level = next_level
+        next_level = set()
         for v in this_level:
             if v not in seen:
-                seen[v] = level     # set the level of vertex v
+                seen[v] = level
                 next_level.update(graph.rows[v])
         if cutoff is not None and cutoff <= level:
             break
         level += 1
-    return seen  # return all path lengths as dictionary
+    return seen
 
 
 @deprecated("sklearn.utils.graph.connected_components was deprecated in "

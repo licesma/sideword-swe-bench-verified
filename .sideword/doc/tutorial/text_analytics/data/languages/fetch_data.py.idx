@@ -1,0 +1,10 @@
+sideword/1  doc/tutorial/text_analytics/data/languages/fetch_data.py  9 records  ~350 tok
+<module>#import:os                                        lead  2L
+<module>#try/import:urllib2                               lead  1L
+<module>#try/except:ImportError/import:urllib.request     lead  1L
+pages                                                     lead  1L
+<module>#for:lang, page in pages.items()/if:not os.path.exists(html_filename)/call:request.add_header lead  2L
+<module>#for:lang, page in pages.items()/with:codecs.open(html_filename,'r','utf-8') lead  2L
+<module>#for:lang, page in pages.items()/for:p in tree.findall('//p')/if:len(content) < 100/continue lead  2L
+<module>#for:lang, page in pages.items()/for:p in tree.findall('//p')/if:lang in ('zh', 'ja') lead  2L
+<module>#for:lang, page in pages.items()/for:p in tree.findall('//p')/if:lang in ('zh', 'ja')/continue lead  1L

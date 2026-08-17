@@ -1,0 +1,22 @@
+sideword/1  sklearn/kernel_approximation.py  21 records  ~2700 tok
+<module>                                                  doc   4L
+<module>#import:warnings                                  lead  3L
+RBFSampler                                                doc   32L
+RBFSampler.fit                                            doc   15L
+RBFSampler.transform                                      doc   12L
+SkewedChi2Sampler                                         doc   32L
+SkewedChi2Sampler.fit                                     doc   15L
+SkewedChi2Sampler.random_weights_                         lead  1L
+SkewedChi2Sampler.transform                               doc   13L
+AdditiveChi2Sampler                                       doc   45L
+AdditiveChi2Sampler.fit                                   doc   1L
+AdditiveChi2Sampler.fit#if:self.sample_interval is None/if:self.sample_steps == 1 lead  1L
+AdditiveChi2Sampler.transform                             doc   13L
+AdditiveChi2Sampler.transform#if:((X.data if sparse else X) < 0).any() lead  1L
+AdditiveChi2Sampler.transform#if:((X.data if sparse else X) < 0).any() post  3L
+Nystroem                                                  doc   73L
+Nystroem.fit                                              doc   10L
+Nystroem.fit#if:self.n_components > n_samples             lead  1L
+Nystroem.fit#if:self.n_components > n_samples/assign:n_components lead  1L
+Nystroem.fit#assign:U, S, V                               lead  1L
+Nystroem.transform                                        doc   15L

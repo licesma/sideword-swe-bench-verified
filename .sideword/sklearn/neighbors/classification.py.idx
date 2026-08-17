@@ -1,0 +1,9 @@
+sideword/1  sklearn/neighbors/classification.py  8 records  ~580 tok
+<module>                                                  doc    1L
+<module>#import:numpy                                     lead   7L
+KNeighborsClassifier.predict                              doc    13L
+KNeighborsClassifier.predict_proba                        doc    15L
+KNeighborsClassifier.predict_proba#for:k, classes_k in enumerate(classes_)/for:i, idx in enumerate(pred_labels.T) lead   1L
+KNeighborsClassifier.predict_proba#for:k, classes_k in enumerate(classes_)/for:i, idx in enumerate(pred_labels.T) trail  1L
+KNeighborsClassifier.predict_proba#for:k, classes_k in enumerate(classes_)/assign:normalizer lead   1L
+RadiusNeighborsClassifier.predict                         doc    14L

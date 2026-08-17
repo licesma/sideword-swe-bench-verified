@@ -1,0 +1,9 @@
+sideword/1  examples/mixture/plot_concentration_prior.py  8 records  ~550 tok
+<module>                                                  doc   29L
+<module>                                                  lead  2L
+plot_ellipses#for:n in range(means.shape[0])/assign:angle~2 lead  1L
+plot_ellipses#for:n in range(means.shape[0])/assign:eig_vals lead  1L
+<module>#assign:random_state, n_components, n_features    lead  1L
+estimators                                                lead  1L
+rng                                                       lead  1L
+<module>#for:(title, estimator, concentrations_prior) in estimators lead  1L

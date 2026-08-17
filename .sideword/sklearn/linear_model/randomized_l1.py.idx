@@ -1,0 +1,25 @@
+sideword/1  sklearn/linear_model/randomized_l1.py  24 records  ~1250 tok
+<module>                                                  doc    4L
+<module>#import:warnings                                  lead   3L
+_resample_model                                           lead   2L
+_resample_model#assign:n_samples, n_features              lead   1L
+BaseRandomizedLinearModel                                 doc    6L
+BaseRandomizedLinearModel.fit                             doc    15L
+BaseRandomizedLinearModel._make_estimator_and_params      doc    1L
+BaseRandomizedLinearModel._get_support_mask               doc    8L
+_randomized_lasso                                         lead   2L
+_randomized_lasso#assign:X~2                              lead   1L
+_randomized_lasso#if:len(alpha) > 1/if:len(alphas_) > 1   trail  1L
+RandomizedLasso._make_estimator_and_params#if:hasattr(precompute, '__array__') lead   2L
+_randomized_logistic                                      lead   2L
+_randomized_logistic#for:this_C, this_scores in zip(C, scores.T)/assign:clf lead   1L
+RandomizedLogisticRegression._preprocess_data             doc    1L
+_lasso_stability_path                                     lead   2L
+_lasso_stability_path                                     doc    1L
+_lasso_stability_path#assign:alpha_min                    trail  1L
+_lasso_stability_path#assign:alphas~1                     lead   1L
+_lasso_stability_path#assign:alphas~2                     lead   1L
+_lasso_stability_path#assign:mask                         lead   1L
+_lasso_stability_path#assign:mask[0]                      lead   2L
+lasso_stability_path                                      doc    49L
+lasso_stability_path#assign:stride                        lead   1L

@@ -1,0 +1,25 @@
+sideword/1  sklearn/cluster/mean_shift_.py  24 records  ~2840 tok
+<module>                                                  doc    10L
+<module>#import:numpy                                     lead   4L
+estimate_bandwidth                                        doc    32L
+estimate_bandwidth#if:n_neighbors < 1                     trail  1L
+_mean_shift_single_seed                                   lead   1L
+_mean_shift_single_seed#assign:bandwidth                  lead   1L
+_mean_shift_single_seed#assign:stop_thresh                trail  1L
+_mean_shift_single_seed#while:True/assign:i_nbrs          lead   1L
+_mean_shift_single_seed#while:True/if:len(points_within) == 0/break trail  1L
+_mean_shift_single_seed#while:True/assign:my_old_mean     trail  1L
+_mean_shift_single_seed#while:True/if:np.linalg.norm(my_mean - my_old_mean) < stop_thresh or completed_iterations == max_iter lead   1L
+mean_shift                                                doc    71L
+mean_shift#assign:all_res                                 lead   1L
+mean_shift#for:i in range(len(seeds))                     lead   1L
+mean_shift#if:not center_intensity_dict/raise:ValueError  lead   1L
+mean_shift#assign:sorted_by_intensity                     lead   4L
+mean_shift#for:i, center in enumerate(sorted_centers)/if:unique[i]/assign:unique[i] trail  1L
+mean_shift#assign:nbrs~3                                  lead   1L
+get_bin_seeds                                             doc    28L
+get_bin_seeds#assign:bin_sizes                            lead   1L
+get_bin_seeds#assign:bin_seeds~1                          lead   1L
+MeanShift                                                 doc    87L
+MeanShift.fit                                             doc    10L
+MeanShift.predict                                         doc    12L

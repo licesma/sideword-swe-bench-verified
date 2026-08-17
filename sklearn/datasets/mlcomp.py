@@ -1,6 +1,3 @@
-# Copyright (c) 2010 Olivier Grisel <olivier.grisel@ensta.org>
-# License: BSD 3 clause
-"""Glue code to load http://mlcomp.org data as a scikit.learn dataset"""
 
 import os
 import numbers
@@ -16,7 +13,6 @@ def _load_document_classification(dataset_path, metadata, set_=None, **kwargs):
 
 LOADERS = {
     'DocumentClassification': _load_document_classification,
-    # TODO: implement the remaining domain formats
 }
 
 
@@ -24,43 +20,6 @@ LOADERS = {
             "in March 2017, the load_mlcomp function was deprecated "
             "in version 0.19 and will be removed in 0.21.")
 def load_mlcomp(name_or_id, set_="raw", mlcomp_root=None, **kwargs):
-    """Load a datasets as downloaded from http://mlcomp.org
-
-    Parameters
-    ----------
-
-    name_or_id : int or str
-        The integer id or the string name metadata of the MLComp
-        dataset to load
-
-    set_ : str, default='raw'
-        Select the portion to load: 'train', 'test' or 'raw'
-
-    mlcomp_root : str, optional
-        The filesystem path to the root folder where MLComp datasets
-        are stored, if mlcomp_root is None, the MLCOMP_DATASETS_HOME
-        environment variable is looked up instead.
-
-    **kwargs : domain specific kwargs to be passed to the dataset loader.
-
-    Read more in the :ref:`User Guide <datasets>`.
-
-    Returns
-    -------
-
-    data : Bunch
-        Dictionary-like object, the interesting attributes are:
-        'filenames', the files holding the raw to learn, 'target', the
-        classification labels (integer index), 'target_names',
-        the meaning of the labels, and 'DESCR', the full description of the
-        dataset.
-
-    Note on the lookup process: depending on the type of name_or_id,
-    will choose between integer id lookup or metadata name lookup by
-    looking at the unzipped archives and metadata file.
-
-    TODO: implement zip dataset loading too
-    """
 
     if mlcomp_root is None:
         try:
@@ -75,12 +34,9 @@ def load_mlcomp(name_or_id, set_="raw", mlcomp_root=None, **kwargs):
     if not os.path.exists(mlcomp_root):
         raise ValueError("Could not find folder: " + mlcomp_root)
 
-    # dataset lookup
     if isinstance(name_or_id, numbers.Integral):
-        # id lookup
         dataset_path = os.path.join(mlcomp_root, str(name_or_id))
     else:
-        # assume name based lookup
         dataset_path = None
         expected_name_line = "name: " + name_or_id
         for dataset in os.listdir(mlcomp_root):
@@ -96,7 +52,6 @@ def load_mlcomp(name_or_id, set_="raw", mlcomp_root=None, **kwargs):
             raise ValueError("Could not find dataset with metadata line: " +
                              expected_name_line)
 
-    # loading the dataset metadata
     metadata = dict()
     metadata_file = os.path.join(dataset_path, 'metadata')
     if not os.path.exists(metadata_file):

@@ -1,0 +1,122 @@
+sideword/1  sklearn/ensemble/gradient_boosting.py  121 records  ~11560 tok
+<module>                                                  doc    17L
+<module>#import:__future__~1                              lead   3L
+QuantileEstimator                                         doc    1L
+MeanEstimator                                             doc    1L
+LogOddsEstimator                                          doc    1L
+LogOddsEstimator.fit#if:sample_weight is None             lead   1L
+ScaledLogOddsEstimator                                    doc    1L
+PriorProbabilityEstimator                                 doc    3L
+ZeroEstimator                                             doc    1L
+ZeroEstimator.n_classes                                   lead   1L
+ZeroEstimator.fit#if:np.issubdtype(y.dtype, np.signedinteger)/else/assign:self.n_classes lead   1L
+LossFunction                                              doc    9L
+LossFunction.init_estimator                               doc    1L
+LossFunction.__call__                                     doc    1L
+LossFunction.negative_gradient                            doc    9L
+LossFunction.update_terminal_regions                      doc    27L
+LossFunction.update_terminal_regions#assign:terminal_regions lead   1L
+LossFunction.update_terminal_regions#assign:masked_terminal_regions lead   1L
+LossFunction.update_terminal_regions#for:leaf in np.where(tree.children_left == TREE_LEAF)[0] lead   1L
+LossFunction.update_terminal_regions#assign:y_pred[:, k]  lead   1L
+LossFunction._update_terminal_region                      doc    1L
+RegressionLossFunction                                    doc    1L
+LeastSquaresError                                         doc    2L
+LeastSquaresError.update_terminal_regions                 doc    4L
+LeastSquaresError.update_terminal_regions#assign:y_pred[:, k] lead   1L
+LeastAbsoluteError                                        doc    1L
+LeastAbsoluteError.negative_gradient                      doc    1L
+LeastAbsoluteError._update_terminal_region                doc    1L
+HuberLossFunction                                         doc    9L
+QuantileLossFunction                                      doc    5L
+ClassificationLossFunction                                doc    1L
+ClassificationLossFunction._score_to_proba                doc    4L
+ClassificationLossFunction._score_to_decision             doc    4L
+BinomialDeviance                                          doc    5L
+BinomialDeviance.__init__#call:super(BinomialDeviance, self).__init__ lead   1L
+BinomialDeviance.__call__                                 doc    1L
+BinomialDeviance.__call__#assign:pred                     lead   1L
+BinomialDeviance.negative_gradient                        doc    1L
+BinomialDeviance._update_terminal_region                  doc    8L
+BinomialDeviance._update_terminal_region#if:abs(denominator) < 1e-150 lead   1L
+MultinomialDeviance                                       doc    5L
+MultinomialDeviance.__call__#assign:Y                     lead   1L
+MultinomialDeviance.negative_gradient                     doc    1L
+MultinomialDeviance._update_terminal_region               doc    1L
+MultinomialDeviance._update_terminal_region#if:abs(denominator) < 1e-150 lead   1L
+ExponentialLoss                                           doc    8L
+ExponentialLoss.__init__#call:super(ExponentialLoss, self).__init__ lead   1L
+ExponentialLoss._update_terminal_region#if:abs(denominator) < 1e-150 lead   1L
+LOSS_FUNCTIONS#key:deviance                               trail  1L
+VerboseReporter                                           doc    6L
+VerboseReporter.init#assign:header_fields                 lead   1L
+VerboseReporter.init#if:est.subsample < 1                 lead   1L
+VerboseReporter.init#call:print                           lead   1L
+VerboseReporter.verbose_mod                               lead   1L
+VerboseReporter.update                                    doc    1L
+VerboseReporter.update#assign:i                           lead   1L
+VerboseReporter.update#assign:i                           trail  1L
+VerboseReporter.update#if:(i + 1) % self.verbose_mod == 0/if:self.verbose == 1 and ((i + 1) // (self.verbose_mod * 10) > 0)/assign:self.verbose_mod lead   1L
+BaseGradientBoosting                                      doc    1L
+BaseGradientBoosting._fit_stage                           doc    1L
+BaseGradientBoosting._fit_stage#for:k in range(loss.K)/assign:tree lead   1L
+BaseGradientBoosting._fit_stage#for:k in range(loss.K)/if:self.subsample < 1.0/assign:sample_weight lead   1L
+BaseGradientBoosting._fit_stage#for:k in range(loss.K)/if:X_csr is not None lead   1L
+BaseGradientBoosting._fit_stage#for:k in range(loss.K)/assign:self.estimators_[i, k] lead   1L
+BaseGradientBoosting._check_params                        doc    1L
+BaseGradientBoosting._check_params#if:isinstance(self.max_features, six.string_types)/if:self.max_features == "auto"/if:self.n_classes_ > 1 lead   1L
+BaseGradientBoosting._check_params#if:isinstance(self.max_features, six.string_types)/if:self.max_features == "auto"/if:self.n_classes_ > 1/else/assign:max_features lead   1L
+BaseGradientBoosting._check_params#if:isinstance(self.max_features, six.string_types)/else trail  1L
+BaseGradientBoosting._init_state                          doc    1L
+BaseGradientBoosting._init_state#if:self.subsample < 1.0  lead   1L
+BaseGradientBoosting._clear_state                         doc    1L
+BaseGradientBoosting._resize_state                        doc    1L
+BaseGradientBoosting._resize_state#assign:total_n_estimators lead   1L
+BaseGradientBoosting._resize_state#if:self.subsample < 1 or hasattr(self, 'oob_improvement_')/if:hasattr(self, 'oob_improvement_') lead   1L
+BaseGradientBoosting._check_initialized                   doc    1L
+BaseGradientBoosting.fit                                  doc    33L
+BaseGradientBoosting.fit#if:not self.warm_start           lead   1L
+BaseGradientBoosting.fit#assign:X, y                      lead   1L
+BaseGradientBoosting.fit#if:not self._is_initialized()/call:self._init_state lead   1L
+BaseGradientBoosting.fit#if:not self._is_initialized()/call:self.init_.fit lead   1L
+BaseGradientBoosting.fit#if:not self._is_initialized()/assign:y_pred lead   1L
+BaseGradientBoosting._rng                                 lead   1L
+BaseGradientBoosting.fit#if:not self._is_initialized()/else/if:self.n_estimators < self.estimators_.shape[0] lead   2L
+BaseGradientBoosting.fit#if:not self._is_initialized()/else/assign:X lead   3L
+BaseGradientBoosting.fit#if:presort == 'auto'             lead   2L
+BaseGradientBoosting.fit#assign:n_stages                  lead   1L
+BaseGradientBoosting.fit#if:n_stages != self.estimators_.shape[0] lead   1L
+BaseGradientBoosting._fit_stages                          doc    7L
+BaseGradientBoosting._fit_stages#if:self.min_weight_fraction_leaf != 0. and sample_weight is not None lead   1L
+BaseGradientBoosting._fit_stages#if:self.n_iter_no_change is not None/assign:y_val_pred_iter lead   2L
+BaseGradientBoosting._fit_stages#assign:i                 lead   1L
+BaseGradientBoosting._fit_stages#for:i in range(begin_at_stage, self.n_estimators)/if:do_oob~1 lead   1L
+BaseGradientBoosting._fit_stages#for:i in range(begin_at_stage, self.n_estimators)/if:do_oob~1/assign:old_oob_score lead   1L
+BaseGradientBoosting._fit_stages#for:i in range(begin_at_stage, self.n_estimators)/assign:y_pred lead   1L
+BaseGradientBoosting._fit_stages#for:i in range(begin_at_stage, self.n_estimators)/if:do_oob~2 lead   1L
+BaseGradientBoosting._fit_stages#for:i in range(begin_at_stage, self.n_estimators)/if:do_oob~2/else/assign:self.train_score_[i] lead   1L
+BaseGradientBoosting._fit_stages#for:i in range(begin_at_stage, self.n_estimators)/if:self.n_iter_no_change is not None lead   2L
+BaseGradientBoosting._fit_stages#for:i in range(begin_at_stage, self.n_estimators)/if:self.n_iter_no_change is not None/assign:validation_loss lead   2L
+BaseGradientBoosting._fit_stages#for:i in range(begin_at_stage, self.n_estimators)/if:self.n_iter_no_change is not None/if:np.any(validation_loss + self.tol < loss_history) lead   2L
+BaseGradientBoosting._make_estimator#raise:NotImplementedError lead   1L
+BaseGradientBoosting._init_decision_function              doc    1L
+BaseGradientBoosting._decision_function#assign:score      lead   2L
+BaseGradientBoosting._staged_decision_function            doc    20L
+BaseGradientBoosting.feature_importances_                 doc    7L
+BaseGradientBoosting.n_classes_                           lead   2L
+BaseGradientBoosting._validate_y#return                   lead   1L
+BaseGradientBoosting.apply                                doc    18L
+BaseGradientBoosting.apply#assign:n_estimators, n_classes lead   2L
+GradientBoostingClassifier                                doc    242L
+GradientBoostingClassifier.decision_function              doc    17L
+GradientBoostingClassifier.staged_decision_function       doc    20L
+GradientBoostingClassifier.staged_decision_function#for:dec in self._staged_decision_function(X)/yield lead   1L
+GradientBoostingClassifier.predict                        doc    14L
+GradientBoostingClassifier.staged_predict                 doc    17L
+GradientBoostingClassifier.predict_proba                  doc    20L
+GradientBoostingClassifier.predict_log_proba              doc    20L
+GradientBoostingClassifier.staged_predict_proba           doc    17L
+GradientBoostingRegressor                                 doc    237L
+GradientBoostingRegressor.predict                         doc    14L
+GradientBoostingRegressor.staged_predict                  doc    17L
+GradientBoostingRegressor.apply                           doc    17L

@@ -1,0 +1,6 @@
+sideword/1  examples/ensemble/plot_forest_importances.py  5 records  ~200 tok
+<module>                  doc   12L
+<module>#assign:X, y      lead  1L
+forest                    lead  1L
+<module>#call:print~2     lead  1L
+<module>#call:plt.figure  lead  1L

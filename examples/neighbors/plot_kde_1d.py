@@ -1,41 +1,9 @@
-"""
-===================================
-Simple 1D Kernel Density Estimation
-===================================
-This example uses the :class:`sklearn.neighbors.KernelDensity` class to
-demonstrate the principles of Kernel Density Estimation in one dimension.
-
-The first plot shows one of the problems with using histograms to visualize
-the density of points in 1D. Intuitively, a histogram can be thought of as a
-scheme in which a unit "block" is stacked above each point on a regular grid.
-As the top two panels show, however, the choice of gridding for these blocks
-can lead to wildly divergent ideas about the underlying shape of the density
-distribution.  If we instead center each block on the point it represents, we
-get the estimate shown in the bottom left panel.  This is a kernel density
-estimation with a "top hat" kernel.  This idea can be generalized to other
-kernel shapes: the bottom-right panel of the first figure shows a Gaussian
-kernel density estimate over the same distribution.
-
-Scikit-learn implements efficient kernel density estimation using either
-a Ball Tree or KD Tree structure, through the
-:class:`sklearn.neighbors.KernelDensity` estimator.  The available kernels
-are shown in the second figure of this example.
-
-The third figure compares kernel density estimates for a distribution of 100
-samples in 1 dimension.  Though this example uses 1D distributions, kernel
-density estimation is easily and efficiently extensible to higher dimensions
-as well.
-"""
-# Author: Jake Vanderplas <jakevdp@cs.washington.edu>
-#
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import norm
 from sklearn.neighbors import KernelDensity
 
 
-#----------------------------------------------------------------------
-# Plot the progression of histograms to kernels
 np.random.seed(1)
 N = 20
 X = np.concatenate((np.random.normal(0, 1, int(0.3 * N)),
@@ -46,21 +14,17 @@ bins = np.linspace(-5, 10, 10)
 fig, ax = plt.subplots(2, 2, sharex=True, sharey=True)
 fig.subplots_adjust(hspace=0.05, wspace=0.05)
 
-# histogram 1
 ax[0, 0].hist(X[:, 0], bins=bins, fc='#AAAAFF', normed=True)
 ax[0, 0].text(-3.5, 0.31, "Histogram")
 
-# histogram 2
 ax[0, 1].hist(X[:, 0], bins=bins + 0.75, fc='#AAAAFF', normed=True)
 ax[0, 1].text(-3.5, 0.31, "Histogram, bins shifted")
 
-# tophat KDE
 kde = KernelDensity(kernel='tophat', bandwidth=0.75).fit(X)
 log_dens = kde.score_samples(X_plot)
 ax[1, 0].fill(X_plot[:, 0], np.exp(log_dens), fc='#AAAAFF')
 ax[1, 0].text(-3.5, 0.31, "Tophat Kernel Density")
 
-# Gaussian KDE
 kde = KernelDensity(kernel='gaussian', bandwidth=0.75).fit(X)
 log_dens = kde.score_samples(X_plot)
 ax[1, 1].fill(X_plot[:, 0], np.exp(log_dens), fc='#AAAAFF')
@@ -77,8 +41,6 @@ for axi in ax[:, 0]:
 for axi in ax[1, :]:
     axi.set_xlabel('x')
 
-#----------------------------------------------------------------------
-# Plot all available kernels
 X_plot = np.linspace(-6, 6, 1000)[:, None]
 X_src = np.zeros((1, 1))
 
@@ -112,8 +74,6 @@ for i, kernel in enumerate(['gaussian', 'tophat', 'epanechnikov',
 
 ax[0, 1].set_title('Available Kernels')
 
-#----------------------------------------------------------------------
-# Plot a 1D density example
 N = 100
 np.random.seed(1)
 X = np.concatenate((np.random.normal(0, 1, int(0.3 * N)),

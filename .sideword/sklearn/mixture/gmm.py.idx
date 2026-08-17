@@ -1,0 +1,51 @@
+sideword/1  sklearn/mixture/gmm.py  50 records  ~2960 tok
+<module>                                                  doc     6L
+<module>#import:time                                      lead~1  3L
+<module>#import:time                                      lead~2  6L
+log_multivariate_normal_density                           doc     30L
+sample_gaussian                                           doc     27L
+_sample_gaussian#if:covariance_type == 'spherical'/else/call:s.clip/arg:0 trail   1L
+_GMMBase._get_covars                                      doc     10L
+_GMMBase._set_covars                                      doc     1L
+_GMMBase.score_samples                                    doc     21L
+_GMMBase.score                                            doc     13L
+_GMMBase.predict                                          doc     10L
+_GMMBase.predict_proba                                    doc     13L
+_GMMBase.sample                                           doc     12L
+_GMMBase.sample#assign:comps                              lead    1L
+_GMMBase.sample#for:comp in range(self.n_components)      lead    1L
+_GMMBase.sample#for:comp in range(self.n_components)/assign:comp_in_X lead    1L
+_GMMBase.sample#for:comp in range(self.n_components)/assign:num_comp_in_X lead    1L
+_GMMBase.fit_predict                                      doc     16L
+_GMMBase._fit                                             doc     20L
+_GMMBase._fit#assign:X                                    lead    1L
+_GMMBase._fit#for:init in range(self.n_init)/assign:current_log_likelihood lead    1L
+_GMMBase.converged_                                       lead    1L
+_GMMBase._fit#for:init in range(self.n_init)/for:i in range(self.n_iter)/assign:log_likelihoods, responsibilities lead    1L
+_GMMBase._fit#for:init in range(self.n_init)/for:i in range(self.n_iter)/if:prev_log_likelihood is not None lead    1L
+_GMMBase._fit#for:init in range(self.n_init)/for:i in range(self.n_iter)/call:self._do_mstep lead    1L
+_GMMBase._fit#for:init in range(self.n_init)/if:self.n_iter lead    1L
+_GMMBase._fit#if:np.isneginf(max_log_prob) and self.n_iter lead    2L
+_GMMBase._fit#if:self.n_iter/else                         trail   1L
+_GMMBase._fit#if:self.n_iter/else/assign:responsibilities lead    2L
+_GMMBase.fit                                              doc     18L
+_GMMBase._do_mstep                                        doc     2L
+_GMMBase._n_parameters                                    doc     1L
+_GMMBase.bic                                              doc     11L
+_GMMBase.aic                                              doc     11L
+GMM                                                       doc     8L
+_log_multivariate_normal_density_diag                     lead    3L
+_log_multivariate_normal_density_diag                     doc     1L
+_log_multivariate_normal_density_spherical                doc     1L
+_log_multivariate_normal_density_tied                     doc     1L
+_log_multivariate_normal_density_full                     doc     1L
+_log_multivariate_normal_density_full#for:c, (mu, cv) in enumerate(zip(means, covars))/try/except:linalg.LinAlgError/try lead    2L
+_validate_covars                                          doc     1L
+distribute_covar_matrix_to_match_covariance_type          doc     1L
+_covar_mstep_diag                                         doc     1L
+_covar_mstep_spherical                                    doc     1L
+_covar_mstep_full                                         doc     1L
+_covar_mstep_full#assign:n_features                       lead    2L
+_covar_mstep_full#for:c in range(gmm.n_components)/with:np.errstate(under='ignore')/assign:avg_cv lead    1L
+_covar_mstep_tied                                         doc     1L
+_covar_mstep_tied#assign:avg_X2                           lead    2L

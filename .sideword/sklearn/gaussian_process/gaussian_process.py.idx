@@ -1,0 +1,69 @@
+sideword/1  sklearn/gaussian_process/gaussian_process.py  68 records  ~3190 tok
+<module>#import:__future__                                lead    3L
+l1_cross_distances                                        doc     20L
+GaussianProcess.fit                                       doc     19L
+GaussianProcess.fit#call:self._check_params~1             lead    1L
+GaussianProcess.fit#assign:X, y                           lead    1L
+GaussianProcess.fit#assign:n_samples, n_features          lead    1L
+GaussianProcess.fit#call:self._check_params~2             lead    1L
+GaussianProcess.fit#if:self.normalize                     lead    1L
+GaussianProcess.fit#if:self.normalize/assign:X            lead    1L
+GaussianProcess.fit#assign:D, ij                          lead    1L
+GaussianProcess.fit#assign:F                              lead    1L
+GaussianProcess.X                                         lead    1L
+GaussianProcess.fit#if:self.thetaL is not None and self.thetaU is not None lead    1L
+GaussianProcess.fit#if:self.thetaL is not None and self.thetaU is not None/if:self.verbose lead    1L
+GaussianProcess.fit#if:self.thetaL is not None and self.thetaU is not None/else/if:self.verbose lead    1L
+GaussianProcess.fit#if:self.storage_mode == 'light'/if:self.verbose lead    2L
+GaussianProcess.predict                                   doc     34L
+GaussianProcess.predict#assign:X                          lead    1L
+GaussianProcess.predict#call:self._check_params           lead    1L
+GaussianProcess.predict#if:batch_size is None/assign:X    lead~1  2L
+GaussianProcess.predict#if:batch_size is None/assign:X    lead~2  1L
+GaussianProcess.predict#if:batch_size is None/assign:dx   lead    1L
+GaussianProcess.predict#if:batch_size is None/assign:f    lead    1L
+GaussianProcess.predict#if:batch_size is None/assign:y_   lead    1L
+GaussianProcess.predict#if:batch_size is None/assign:y    lead    1L
+GaussianProcess.predict#if:batch_size is None/if:eval_MSE lead    1L
+GaussianProcess.predict#if:batch_size is None/if:eval_MSE/if:C is None/if:self.verbose lead    1L
+GaussianProcess.predict#if:batch_size is None/if:eval_MSE/if:self.beta0 is None/assign:u lead    1L
+GaussianProcess.predict#if:batch_size is None/if:eval_MSE/if:self.beta0 is None/else/assign:u lead    1L
+GaussianProcess.predict#if:batch_size is None/if:eval_MSE/assign:MSE[MSE < 0.] lead    2L
+GaussianProcess.predict#if:batch_size is None/else/if:type(batch_size) is not int or batch_size <= 0 lead    1L
+GaussianProcess.reduced_likelihood_function               doc     37L
+GaussianProcess.reduced_likelihood_function#if:theta is None/assign:theta lead    1L
+GaussianProcess.reduced_likelihood_function#assign:reduced_likelihood_function_value~1 lead    1L
+GaussianProcess.reduced_likelihood_function#assign:n_samples lead    1L
+GaussianProcess.reduced_likelihood_function#if:D is None/assign:D, ij lead    1L
+GaussianProcess.reduced_likelihood_function#assign:r      lead    1L
+GaussianProcess.reduced_likelihood_function#try           lead    1L
+GaussianProcess.reduced_likelihood_function#assign:Ft     lead    1L
+GaussianProcess.reduced_likelihood_function#if:rcondG < 1e-10/assign:sv lead    1L
+GaussianProcess.reduced_likelihood_function#if:rcondG < 1e-10/if:condF > 1e15/else/return lead    1L
+GaussianProcess.reduced_likelihood_function#if:self.beta0 is None/assign:beta lead    1L
+GaussianProcess.reduced_likelihood_function#if:self.beta0 is None/else/assign:beta lead    1L
+GaussianProcess.reduced_likelihood_function#assign:detR   lead    2L
+GaussianProcess.reduced_likelihood_function#assign:reduced_likelihood_function_value~2 lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function      doc     22L
+GaussianProcess._arg_max_reduced_likelihood_function#assign:best_optimal_theta lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'Welch' and self.theta0.size == 1 lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/for:k in range(self.random_start)/if:k == 0/assign:theta0 lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/for:k in range(self.random_start)/if:k == 0/else/assign:log10theta0 lead    2L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/for:k in range(self.random_start)/try lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/for:k in range(self.random_start)/if:k > 0 lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/elif:self.optimizer == 'Welch'/assign:theta0, thetaL, thetaU lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/elif:self.optimizer == 'Welch'/assign:self.optimizer~1 lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/elif:self.optimizer == 'Welch'/if:verbose~1 lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/elif:self.optimizer == 'Welch'/if:verbose~2 lead    1L
+GaussianProcess._arg_max_reduced_likelihood_function#if:self.optimizer == 'fmin_cobyla'/elif:self.optimizer == 'Welch'/assign:self.theta0, self.thetaL, self.thetaU lead    1L
+GaussianProcess._check_params#if:not callable(self.regr)  lead    1L
+GaussianProcess._check_params#if:self.beta0 is not None   lead    1L
+GaussianProcess._check_params#if:self.beta0 is not None/if:self.beta0.shape[1] != 1/assign:self.beta0 lead    1L
+GaussianProcess._check_params#if:not callable(self.corr)  lead    1L
+GaussianProcess._check_params#if:self.storage_mode != 'full' and self.storage_mode != 'light' lead    1L
+GaussianProcess._check_params#assign:self.theta0          lead    1L
+GaussianProcess._check_params#assign:self.verbose         lead    1L
+GaussianProcess._check_params#assign:self.normalize       lead    1L
+GaussianProcess._check_params#assign:self.nugget          lead    1L
+GaussianProcess._check_params#if:self.optimizer not in self._optimizer_types lead    1L
+GaussianProcess._check_params#assign:self.random_start    lead    1L

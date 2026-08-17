@@ -1,0 +1,42 @@
+sideword/1  sklearn/mixture/dpgmm.py  41 records  ~3800 tok
+<module>                                                  doc     2L
+<module>#import:numpy                                     lead~1  7L
+<module>#import:numpy                                     lead~2  6L
+log_normalize                                             doc     1L
+wishart_log_det                                           doc     4L
+wishart_logz                                              doc     1L
+_bound_wishart                                            doc     2L
+_sym_quad_form                                            lead    3L
+_sym_quad_form                                            doc     1L
+_bound_state_log_lik                                      doc     1L
+_DPGMMBase                                                doc     91L
+_DPGMMBase._get_precisions                                doc     1L
+_DPGMMBase.score_samples                                  doc     23L
+_DPGMMBase.score_samples#del:dgamma1, dgamma2, sd         lead    1L
+_DPGMMBase._update_concentration                          doc     1L
+_DPGMMBase._update_means                                  doc     1L
+_DPGMMBase._update_precisions                             doc     1L
+_DPGMMBase._update_precisions#if:self.covariance_type == 'spherical'/for:k in range(self.n_components)/assign:sq_diff lead    1L
+_DPGMMBase._update_precisions#if:self.covariance_type == 'spherical'/elif:self.covariance_type == 'diag'/for:k in range(self.n_components)/assign:sq_diff trail   1L
+_DPGMMBase._monitor                                       doc     6L
+_DPGMMBase._do_mstep                                      doc     3L
+_DPGMMBase._initialize_gamma                              doc     1L
+_DPGMMBase._bound_concentration                           doc     1L
+_DPGMMBase._bound_means                                   doc     1L
+_DPGMMBase._bound_precisions                              doc     1L
+_DPGMMBase._bound_proportions                             doc     1L
+_DPGMMBase._bound_proportions#del:cz                      trail   1L
+_DPGMMBase.lower_bound                                    doc     1L
+_DPGMMBase._fit                                           doc     26L
+_DPGMMBase._fit#assign:X                                  lead    1L
+_DPGMMBase._fit#assign:current_log_likelihood             lead    1L
+_DPGMMBase.converged_                                     lead    1L
+_DPGMMBase._fit#for:i in range(self.n_iter)/assign:curr_logprob, z lead    1L
+_DPGMMBase._fit#for:i in range(self.n_iter)/if:prev_log_likelihood is not None lead    1L
+_DPGMMBase._fit#for:i in range(self.n_iter)/call:self._do_mstep lead    1L
+_DPGMMBase._fit#if:self.n_iter == 0/assign:z              lead    2L
+DPGMM                                                     doc     9L
+VBGMM                                                     doc     88L
+VBGMM._fit                                                doc     25L
+VBGMM.score_samples                                       doc     23L
+VBGMM._monitor                                            doc     6L

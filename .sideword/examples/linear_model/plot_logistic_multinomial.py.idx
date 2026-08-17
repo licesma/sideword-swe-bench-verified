@@ -1,0 +1,11 @@
+sideword/1  examples/linear_model/plot_logistic_multinomial.py  10 records  ~290 tok
+<module>                                                  doc    9L
+<module>#call:print/arg:__doc__                           post   2L
+centers                                                   lead   1L
+<module>#for:multi_class in ('multinomial', 'ovr')/call:print lead   1L
+h                                                         lead   1L
+h                                                         trail  1L
+Z                                                         lead   2L
+<module>#for:multi_class in ('multinomial', 'ovr')/assign:Z~2 lead   1L
+colors                                                    lead   1L
+<module>#for:multi_class in ('multinomial', 'ovr')/assign:xmin, xmax lead   1L

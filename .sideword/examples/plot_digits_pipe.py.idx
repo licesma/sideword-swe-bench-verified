@@ -1,0 +1,6 @@
+sideword/1  examples/plot_digits_pipe.py  5 records  ~170 tok
+<module>               doc   11L
+<module>#import:numpy  lead  3L
+<module>#call:pca.fit  lead  1L
+n_components           lead  1L
+estimator              lead  1L

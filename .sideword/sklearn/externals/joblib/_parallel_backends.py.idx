@@ -1,0 +1,52 @@
+sideword/1  sklearn/externals/joblib/_parallel_backends.py  51 records  ~2400 tok
+<module>                                                  doc    3L
+ParallelBackendBase                                       doc    1L
+ParallelBackendBase.effective_n_jobs                      doc    15L
+ParallelBackendBase.apply_async                           doc    1L
+ParallelBackendBase.configure                             doc    5L
+ParallelBackendBase.terminate                             doc    1L
+ParallelBackendBase.compute_batch_size                    doc    1L
+ParallelBackendBase.batch_completed                       doc    1L
+ParallelBackendBase.get_exceptions                        doc    1L
+ParallelBackendBase.abort_everything                      doc    19L
+ParallelBackendBase.abort_everything#pass                 lead   2L
+SequentialBackend                                         doc    5L
+SequentialBackend.effective_n_jobs                        doc    1L
+SequentialBackend.apply_async                             doc    1L
+PoolManagerMixin                                          doc    1L
+PoolManagerMixin.effective_n_jobs                         doc    1L
+PoolManagerMixin.effective_n_jobs#if:n_jobs == 0/elif:mp is None or n_jobs is None/return lead   2L
+PoolManagerMixin.terminate                                doc    1L
+PoolManagerMixin.terminate#if:self._pool is not None/call:self._pool.terminate trail  1L
+PoolManagerMixin.apply_async                              doc    1L
+PoolManagerMixin.abort_everything                         doc    1L
+AutoBatchingMixin                                         doc    1L
+AutoBatchingMixin.MIN_IDEAL_BATCH_DURATION                lead   4L
+AutoBatchingMixin.MAX_IDEAL_BATCH_DURATION                lead   2L
+AutoBatchingMixin._effective_batch_size                   lead   1L
+AutoBatchingMixin.compute_batch_size                      doc    1L
+AutoBatchingMixin.compute_batch_size#if:batch_duration > 0 and batch_duration < self.MIN_IDEAL_BATCH_DURATION/assign:ideal_batch_size lead   3L
+AutoBatchingMixin.compute_batch_size#if:batch_duration > 0 and batch_duration < self.MIN_IDEAL_BATCH_DURATION/assign:batch_size lead   1L
+AutoBatchingMixin.compute_batch_size#if:batch_duration > 0 and batch_duration < self.MIN_IDEAL_BATCH_DURATION/elif:batch_duration > self.MAX_IDEAL_BATCH_DURATION and old_batch_size >= 2/assign:batch_size lead   5L
+AutoBatchingMixin.compute_batch_size#if:batch_duration > 0 and batch_duration < self.MIN_IDEAL_BATCH_DURATION/else/assign:batch_size lead   1L
+AutoBatchingMixin.compute_batch_size#if:batch_size != old_batch_size/assign:self._smoothed_batch_duration lead   5L
+AutoBatchingMixin.batch_completed                         doc    1L
+AutoBatchingMixin.batch_completed#if:batch_size == self._effective_batch_size/assign:old_duration lead   2L
+AutoBatchingMixin.batch_completed#if:batch_size == self._effective_batch_size/if:old_duration == 0/assign:new_duration lead   2L
+AutoBatchingMixin.batch_completed#if:batch_size == self._effective_batch_size/if:old_duration == 0/else/assign:new_duration lead   2L
+ThreadingBackend                                          doc    8L
+ThreadingBackend.configure                                doc    1L
+ThreadingBackend.configure#if:n_jobs == 1/raise:FallbackToBackend lead   1L
+MultiprocessingBackend                                    doc    6L
+MultiprocessingBackend.JOBLIB_SPAWNED_PROCESS             lead   1L
+MultiprocessingBackend.effective_n_jobs                   doc    5L
+MultiprocessingBackend.effective_n_jobs#if:mp.current_process().daemon/if:n_jobs != 1 lead   1L
+MultiprocessingBackend.effective_n_jobs#if:not isinstance(threading.current_thread(), threading._MainThread)/call:warnings.warn lead   1L
+MultiprocessingBackend.configure                          doc    1L
+MultiprocessingBackend.configure#assign:os.environ[self.JOBLIB_SPAWNED_PROCESS] lead   1L
+MultiprocessingBackend.configure#call:gc.collect          lead   1L
+MultiprocessingBackend.terminate                          doc    1L
+ImmediateResult.results                                   lead   2L
+SafeFunction                                              doc    6L
+SafeFunction.__call__#try/except:KeyboardInterrupt/raise:WorkerInterrupt lead   3L
+FallbackToBackend                                         doc    1L

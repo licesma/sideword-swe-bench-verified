@@ -1,0 +1,9 @@
+sideword/1  examples/applications/plot_model_complexity_influence.py  8 records  ~310 tok
+<module>                      doc     15L
+<module>#import:time          lead    2L
+<module>#call:np.random.seed  lead~1  2L
+<module>#call:np.random.seed  lead~2  1L
+generate_data                 doc     1L
+benchmark_influence           doc     3L
+plot_influence                doc     3L
+regression_data               lead    2L

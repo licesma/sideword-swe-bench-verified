@@ -1,0 +1,12 @@
+sideword/1  sklearn/neural_network/_stochastic_optimizers.py  11 records  ~1440 tok
+<module>                        doc   2L
+<module>#import:numpy           lead  2L
+BaseOptimizer                   doc   17L
+BaseOptimizer.update_params     doc   8L
+BaseOptimizer.iteration_ends    doc   3L
+BaseOptimizer.trigger_stopping  doc   15L
+SGDOptimizer                    doc   42L
+SGDOptimizer.iteration_ends     doc   9L
+SGDOptimizer._get_updates       doc   13L
+AdamOptimizer                   doc   45L
+AdamOptimizer._get_updates      doc   13L

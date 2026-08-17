@@ -1,0 +1,84 @@
+sideword/1  sklearn/externals/joblib/memory.py  83 records  ~4860 tok
+<module>                                                  doc     5L
+<module>                                                  lead    3L
+<module>#import:.~1                                       lead    1L
+extract_first_line                                        lead~1  8L
+extract_first_line                                        lead~2  2L
+extract_first_line                                        doc     3L
+JobLibCollisionWarning                                    doc     2L
+_get_func_fullname                                        doc     4L
+_cache_key_to_dir                                         doc     4L
+_load_output                                              doc     1L
+_get_cache_items                                          doc     1L
+_get_cache_items#for:dirpath, dirnames, filenames in os.walk(root_path)/if:is_cache_hash_dir/try~1/except:OSError/try/except:OSError/continue lead    1L
+_get_cache_items#for:dirpath, dirnames, filenames in os.walk(root_path)/if:is_cache_hash_dir/try~2/except:OSError/continue lead    3L
+_get_cache_items_to_delete                                doc     1L
+_get_cache_items_to_delete#call:cache_items.sort          lead    2L
+concurrency_safe_write                                    doc     1L
+_FUNCTION_HASHES                                          lead    2L
+MemorizedResult                                           lead    3L
+MemorizedResult                                           doc     25L
+MemorizedResult.__init__#if:metadata is not None/else/try lead    1L
+MemorizedResult.get                                       doc     1L
+MemorizedResult.clear                                     doc     1L
+NotMemorizedResult                                        doc     4L
+NotMemorizedResult.__getstate__                           lead    1L
+NotMemorizedFunc                                          lead    3L
+NotMemorizedFunc                                          doc     10L
+NotMemorizedFunc.__init__                                 lead    1L
+NotMemorizedFunc.clear#pass                               lead    1L
+MemorizedFunc                                             lead    3L
+MemorizedFunc                                             doc     33L
+MemorizedFunc.__init__                                    lead    3L
+MemorizedFunc.__init__                                    doc     25L
+MemorizedFunc.__init__#if:inspect.isfunction(func)/assign:doc~2 lead    1L
+MemorizedFunc.__init__#if:inspect.isfunction(func)/assign:doc~3 lead    1L
+MemorizedFunc.__init__#if:inspect.isfunction(func)/else/assign:doc lead    1L
+MemorizedFunc._cached_call                                doc     15L
+MemorizedFunc._cached_call#assign:output_dir, argument_hash lead    2L
+MemorizedFunc._cached_call#if:not (self._check_previous_func_code(stacklevel=4) and os.path.isfile(output_pickle_path)) lead    1L
+MemorizedFunc._cached_call#if:not (self._check_previous_func_code(stacklevel=4) and os.path.isfile(output_pickle_path))/if:self.mmap_mode is not None/assign:out lead    2L
+MemorizedFunc._cached_call#if:not (self._check_previous_func_code(stacklevel=4) and os.path.isfile(output_pickle_path))/else/try/except:Exception/assign:_, signature lead    1L
+MemorizedFunc.call_and_shelve                             doc     14L
+MemorizedFunc.__reduce__                                  doc     4L
+MemorizedFunc._get_argument_hash                          lead    3L
+MemorizedFunc._get_output_dir                             doc     3L
+MemorizedFunc.get_output_dir                              trail   1L
+MemorizedFunc._get_func_dir                               doc     3L
+MemorizedFunc._hash_func                                  doc     1L
+MemorizedFunc._write_func_code                            doc     2L
+MemorizedFunc._write_func_code#assign:func_code           lead    5L
+MemorizedFunc._write_func_code#assign:is_named_callable   lead    1L
+MemorizedFunc._write_func_code#if:is_named_callable/assign:func_hash lead    2L
+MemorizedFunc._write_func_code#if:is_named_callable/try/except:TypeError/pass lead    1L
+MemorizedFunc._check_previous_func_code                   doc     4L
+MemorizedFunc._check_previous_func_code#try~1             lead    4L
+MemorizedFunc._check_previous_func_code#try~1/if:self.func in _FUNCTION_HASHES/assign:func_hash lead    3L
+MemorizedFunc._check_previous_func_code#try~1/except:TypeError/pass lead    1L
+MemorizedFunc._check_previous_func_code#assign:func_code, source_file, first_line lead    3L
+MemorizedFunc._check_previous_func_code#assign:_, func_name lead    3L
+MemorizedFunc._check_previous_func_code#if:not old_first_line == first_line and source_file is not None lead    4L
+MemorizedFunc._check_previous_func_code#if:self._verbose > 10 lead    2L
+MemorizedFunc.clear                                       doc     2L
+MemorizedFunc.call                                        doc     3L
+MemorizedFunc._persist_output                             lead    1L
+MemorizedFunc._persist_output                             doc     2L
+MemorizedFunc._persist_input                              doc     16L
+MemorizedFunc._persist_input#assign:metadata              lead    2L
+MemorizedFunc._persist_input#if:this_duration > this_duration_limit/call:warnings.warn lead    6L
+MemorizedFunc.__repr__                                    lead~1  1L
+MemorizedFunc.__repr__                                    lead~2  3L
+Memory                                                    lead    3L
+Memory                                                    doc     8L
+Memory.__init__                                           lead    3L
+Memory.__init__                                           doc     22L
+Memory.__init__#call:Logger.__init__                      lead    1L
+Memory.cache                                              doc     25L
+Memory.cache#if:func is None/return                       lead    2L
+Memory.clear                                              doc     2L
+Memory.reduce_size                                        doc     1L
+Memory.reduce_size#if:self.cachedir is not None and self.bytes_limit is not None/for:cache_item in cache_items_to_delete/try/except:OSError/pass lead    4L
+Memory.eval                                               doc     8L
+Memory.__repr__                                           lead    3L
+Memory.__reduce__                                         doc     4L
+Memory.__reduce__#assign:cachedir                         lead    1L

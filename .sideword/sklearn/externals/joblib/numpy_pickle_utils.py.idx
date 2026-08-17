@@ -1,0 +1,62 @@
+sideword/1  sklearn/externals/joblib/numpy_pickle_utils.py  61 records  ~2840 tok
+<module>                                                  doc    1L
+<module>#import:pickle                                    lead   3L
+<module>#try~4/import:bz2                                 lead   4L
+_ZFILE_PREFIX                                             lead   1L
+_ZFILE_PREFIX                                             trail  1L
+_COMPRESSORS                                              lead   1L
+_MAX_PREFIX_LEN                                           lead   1L
+_IO_BUFFER_SIZE                                           lead   1L
+_is_raw_file                                              doc    1L
+_detect_compressor                                        lead   2L
+_detect_compressor                                        doc    10L
+_detect_compressor#if:hasattr(fileobj, 'peek')            lead   1L
+_detect_compressor#if:hasattr(fileobj, 'peek')/assign:first_bytes lead   2L
+_detect_compressor#if:hasattr(fileobj, 'peek')/else/assign:first_bytes lead   1L
+_buffered_read_file                                       doc    1L
+_buffered_read_file#if:PY27 and bz2 is not None and isinstance(fobj, bz2.BZ2File)/return lead   2L
+_buffered_write_file                                      doc    1L
+_buffered_write_file#if:PY27 and bz2 is not None and isinstance(fobj, bz2.BZ2File)/return lead   4L
+_read_fileobject                                          doc    26L
+_read_fileobject#assign:compressor                        lead   1L
+_read_fileobject#if:compressor == 'compat'/call:warnings.warn lead   3L
+_read_fileobject#if:compressor == 'compat'/else/if:compressor == 'zlib' lead   2L
+_read_fileobject#if:compressor == 'compat'/else/if:compressor == 'zlib'/elif:compressor == 'bz2' and bz2 is not None/if:PY3_OR_LATER/else/assign:fileobj lead   2L
+_read_fileobject#if:compressor == 'compat'/else/if:compressor == 'zlib'/elif:compressor == 'lzma' or compressor == 'xz'/if:PY3_OR_LATER and lzma is not None/assign:fileobj lead   5L
+_read_fileobject#if:compressor == 'compat'/else/if:mmap_mode is not None lead   3L
+_write_fileobject                                         doc    1L
+_MODE_CLOSED                                              lead   2L
+BinaryZlibFile                                            doc    21L
+BinaryZlibFile._lock                                      lead   2L
+BinaryZlibFile.close                                      doc    5L
+BinaryZlibFile.closed                                     doc    1L
+BinaryZlibFile.fileno                                     doc    1L
+BinaryZlibFile.seekable                                   doc    1L
+BinaryZlibFile.readable                                   doc    1L
+BinaryZlibFile.writable                                   doc    1L
+BinaryZlibFile._check_not_closed                          lead   1L
+BinaryZlibFile._fill_buffer                               lead   1L
+BinaryZlibFile._fill_buffer#while:self._buffer_offset == len(self._buffer) lead   2L
+BinaryZlibFile._fill_buffer#while:self._buffer_offset == len(self._buffer)/try/except:EOFError/assign:self._mode lead   1L
+BinaryZlibFile._read_all                                  lead   2L
+BinaryZlibFile._read_all#assign:self._buffer              lead   1L
+BinaryZlibFile._read_block                                lead   2L
+BinaryZlibFile._read_block#assign:end                     lead   1L
+BinaryZlibFile._read_block#assign:self._buffer            lead   1L
+BinaryZlibFile.read                                       doc    5L
+BinaryZlibFile.readinto                                   doc    4L
+BinaryZlibFile.write                                      doc    6L
+BinaryZlibFile.write#with:self._lock/if:isinstance(data, memoryview) lead   1L
+BinaryZlibFile._rewind                                    lead   1L
+BinaryZlibFile.seek                                       doc    14L
+BinaryZlibFile.seek#with:self._lock/if:whence == 0        lead   1L
+BinaryZlibFile.seek#with:self._lock/if:whence == 0/elif:whence == 2/if:self._size < 0 lead   1L
+BinaryZlibFile.seek#with:self._lock/if:offset < self._pos lead   1L
+BinaryZlibFile.seek#with:self._lock/call:self._read_block lead   1L
+BinaryZlibFile.tell                                       doc    1L
+BinaryGzipFile                                            doc    12L
+BinaryGzipFile.wbits                                      trail  1L
+BUFFER_SIZE                                               lead   3L
+BUFFER_SIZE                                               trail  1L
+_read_bytes                                               doc    22L
+_read_bytes#while:True/try                                lead   3L

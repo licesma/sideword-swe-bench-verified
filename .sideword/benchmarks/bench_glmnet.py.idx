@@ -1,0 +1,7 @@
+sideword/1  benchmarks/bench_glmnet.py  6 records  ~220 tok
+<module>                                                  doc   18L
+alpha                                                     post  1L
+bench#assign:tstart                                       lead  1L
+bench#assign:delta                                        post  1L
+<module>#if:__name__ == '__main__'/import:matplotlib.pyplot lead  1L
+<module>#if:__name__ == '__main__'/assign:scikit_results~2 lead  2L

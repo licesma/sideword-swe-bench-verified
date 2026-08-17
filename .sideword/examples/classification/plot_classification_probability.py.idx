@@ -1,0 +1,7 @@
+sideword/1  examples/classification/plot_classification_probability.py  6 records  ~230 tok
+<module>                           doc    13L
+<module>#import:matplotlib.pyplot  lead   2L
+X#item::                           trail  1L
+kernel                             trail  1L
+classifiers                        lead   2L
+probas                             lead   1L

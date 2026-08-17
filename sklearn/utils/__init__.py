@@ -1,6 +1,3 @@
-"""
-The :mod:`sklearn.utils` module includes various utilities.
-"""
 from collections import Sequence
 
 import numpy as np
@@ -63,32 +60,10 @@ class Bunch(dict):
             raise AttributeError(key)
 
     def __setstate__(self, state):
-        # Bunch pickles generated with scikit-learn 0.16.* have an non
-        # empty __dict__. This causes a surprising behaviour when
-        # loading these pickles scikit-learn 0.17: reading bunch.key
-        # uses __dict__ but assigning to bunch.key use __setattr__ and
-        # only changes bunch['key']. More details can be found at:
-        # https://github.com/scikit-learn/scikit-learn/issues/6196.
-        # Overriding __setstate__ to be a noop has the effect of
-        # ignoring the pickled __dict__
         pass
 
 
 def safe_mask(X, mask):
-    """Return a mask which is safe to use on X.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}
-        Data on which to apply mask.
-
-    mask : array
-        Mask to be used on X.
-
-    Returns
-    -------
-        mask
-    """
     mask = np.asarray(mask)
     if np.issubdtype(mask.dtype, np.signedinteger):
         return mask
@@ -100,63 +75,23 @@ def safe_mask(X, mask):
 
 
 def axis0_safe_slice(X, mask, len_mask):
-    """
-    This mask is safer than safe_mask since it returns an
-    empty array, when a sparse matrix is sliced with a boolean mask
-    with all False, instead of raising an unhelpful error in older
-    versions of SciPy.
-
-    See: https://github.com/scipy/scipy/issues/5361
-
-    Also note that we can avoid doing the dot product by checking if
-    the len_mask is not zero in _huber_loss_and_gradient but this
-    is not going to be the bottleneck, since the number of outliers
-    and non_outliers are typically non-zero and it makes the code
-    tougher to follow.
-    """
     if len_mask != 0:
         return X[safe_mask(X, mask), :]
     return np.zeros(shape=(0, X.shape[1]))
 
 
 def safe_indexing(X, indices):
-    """Return items or rows from X using indices.
-
-    Allows simple indexing of lists or arrays.
-
-    Parameters
-    ----------
-    X : array-like, sparse-matrix, list, pandas.DataFrame, pandas.Series.
-        Data from which to sample rows or items.
-    indices : array-like of int
-        Indices according to which X will be subsampled.
-
-    Returns
-    -------
-    subset
-        Subset of X on first axis
-
-    Notes
-    -----
-    CSR, CSC, and LIL sparse matrices are supported. COO sparse matrices are
-    not supported.
-    """
     if hasattr(X, "iloc"):
-        # Work-around for indexing with read-only indices in pandas
         indices = indices if indices.flags.writeable else indices.copy()
-        # Pandas Dataframes and Series
         try:
             return X.iloc[indices]
         except ValueError:
-            # Cython typed memoryviews internally used in pandas do not support
-            # readonly buffers.
             warnings.warn("Copying input dataframe for slicing.",
                           DataConversionWarning)
             return X.copy().iloc[indices]
     elif hasattr(X, "shape"):
         if hasattr(X, 'take') and (hasattr(indices, 'dtype') and
                                    indices.dtype.kind == 'i'):
-            # This is often substantially faster than X[indices]
             return X.take(indices, axis=0)
         else:
             return X[indices]
@@ -264,11 +199,9 @@ def resample(*arrays, **options):
         random_state.shuffle(indices)
         indices = indices[:max_n_samples]
 
-    # convert sparse matrices to CSR for row-based indexing
     arrays = [a.tocsr() if issparse(a) else a for a in arrays]
     resampled_arrays = [safe_indexing(a, indices) for a in arrays]
     if len(resampled_arrays) == 1:
-        # syntactic sugar for the unit argument case
         return resampled_arrays[0]
     else:
         return resampled_arrays
@@ -344,20 +277,6 @@ def shuffle(*arrays, **options):
 
 
 def safe_sqr(X, copy=True):
-    """Element wise squaring of array-likes and sparse matrices.
-
-    Parameters
-    ----------
-    X : array like, matrix, sparse matrix
-
-    copy : boolean, optional, default True
-        Whether to create a copy of X and operate on it or to perform
-        inplace computation (default behaviour).
-
-    Returns
-    -------
-    X ** 2 : element wise square
-    """
     X = check_array(X, accept_sparse=['csr', 'csc', 'coo'], ensure_2d=False)
     if issparse(X):
         if copy:
@@ -470,12 +389,6 @@ def _get_n_jobs(n_jobs):
 
 
 def tosequence(x):
-    """Cast iterable x to a Sequence, avoiding a copy if possible.
-
-    Parameters
-    ----------
-    x : iterable
-    """
     if isinstance(x, np.ndarray):
         return np.asarray(x)
     elif isinstance(x, Sequence):
@@ -485,20 +398,6 @@ def tosequence(x):
 
 
 def indices_to_mask(indices, mask_length):
-    """Convert list of indices to boolean mask.
-
-    Parameters
-    ----------
-    indices : list-like
-        List of integers treated as indices.
-    mask_length : int
-        Length of boolean mask to be generated.
-
-    Returns
-    -------
-    mask : 1d boolean nd-array
-        Boolean array that is True where indices are present, else False.
-    """
     if mask_length <= np.max(indices):
         raise ValueError("mask_length must be greater than max(indices)")
 

@@ -1,0 +1,12 @@
+sideword/1  examples/preprocessing/plot_power_transformer.py  11 records  ~400 tok
+<module>                      doc   21L
+<module>#import:numpy         lead  2L
+X_lognormal                   lead  1L
+df                            lead  1L
+a                             lead  1L
+loc                           lead  1L
+X_uniform                     lead  1L
+<module>#assign:loc_a, loc_b  lead  1L
+distributions                 lead  1L
+X                             lead  1L
+X_trans                       lead  1L

@@ -1,0 +1,7 @@
+sideword/1  examples/ensemble/plot_forest_importances_faces.py  6 records  ~200 tok
+<module>                   doc    12L
+n_jobs                     lead   1L
+data                       lead   1L
+mask                       trail  1L
+<module>#call:print~2      lead   1L
+<module>#call:plt.matshow  lead   1L

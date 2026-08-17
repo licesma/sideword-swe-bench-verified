@@ -1,0 +1,19 @@
+sideword/1  sklearn/decomposition/factor_analysis.py  18 records  ~1760 tok
+<module>                                                  doc    14L
+<module>                                                  lead   3L
+<module>#import:warnings                                  lead   1L
+FactorAnalysis                                            doc    91L
+FactorAnalysis.fit                                        doc    13L
+FactorAnalysis.fit#assign:nsqrt                           lead   1L
+FactorAnalysis.fit#if:self.svd_method == 'lapack'         lead   2L
+FactorAnalysis.fit#for:i in xrange(self.max_iter)/assign:sqrt_psi lead   1L
+FactorAnalysis.fit#for:i in xrange(self.max_iter)/assign:W~1 lead   1L
+FactorAnalysis.fit#for:i in xrange(self.max_iter)/assign:ll~1 lead   1L
+FactorAnalysis.transform                                  doc    15L
+FactorAnalysis.get_covariance                             doc    9L
+FactorAnalysis.get_covariance#assign:cov.flat[::len(cov) + 1] trail  1L
+FactorAnalysis.get_precision                              doc    7L
+FactorAnalysis.get_precision#if:self.n_components == 0    lead   1L
+FactorAnalysis.get_precision#assign:components_           lead   1L
+FactorAnalysis.score_samples                              doc    12L
+FactorAnalysis.score                                      doc    14L

@@ -1,0 +1,8 @@
+sideword/1  sklearn/decomposition/sparse_pca.py  7 records  ~1610 tok
+<module>                doc   1L
+<module>                lead  2L
+SparsePCA               doc   69L
+SparsePCA.fit           doc   15L
+SparsePCA.transform     doc   28L
+MiniBatchSparsePCA      doc   69L
+MiniBatchSparsePCA.fit  doc   15L

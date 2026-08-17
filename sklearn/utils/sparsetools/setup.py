@@ -1,4 +1,3 @@
-# Remove in version 0.21
 
 
 def configuration(parent_package='', top_path=None):

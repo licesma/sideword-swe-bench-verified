@@ -1,0 +1,58 @@
+sideword/1  sklearn/externals/joblib/parallel.py  57 records  ~2800 tok
+<module>                                                  doc     3L
+<module>                                                  lead    3L
+<module>#import:._parallel_backends~2                     lead    2L
+DEFAULT_BACKEND                                           lead    2L
+_backend                                                  lead    2L
+get_active_backend                                        doc     1L
+get_active_backend#assign:active_backend                  lead    2L
+parallel_backend#try/yield                                lead    1L
+<module>#if:hasattr(mp, 'get_context')                    lead    5L
+BatchedCalls                                              doc     1L
+cpu_count                                                 lead    3L
+cpu_count                                                 doc     1L
+_verbosity_filter                                         lead    2L
+_verbosity_filter                                         doc     5L
+delayed                                                   lead    1L
+delayed                                                   doc     10L
+delayed#if:check_pickle                                   lead    2L
+BatchCompletionCallBack                                   lead    1L
+BatchCompletionCallBack                                   doc     10L
+register_parallel_backend                                 lead    1L
+register_parallel_backend                                 doc     15L
+effective_n_jobs                                          doc     21L
+Parallel                                                  lead    1L
+Parallel.__init__#if:backend is None and n_jobs == 1/assign:n_jobs lead    2L
+Parallel.__init__#if:backend is None/elif:isinstance(backend, ParallelBackendBase)/pass lead    1L
+Parallel.__init__#if:backend is None/elif:hasattr(backend, 'Pool') and hasattr(backend, 'Lock')/assign:self._backend_args['context'] lead    3L
+Parallel._lock                                            lead    2L
+Parallel._initialize_backend                              doc     1L
+Parallel._initialize_backend#try/except:FallbackToBackend/assign:self._backend lead    1L
+Parallel._dispatch                                        doc     6L
+Parallel._dispatch#if:self._aborting                      lead    1L
+Parallel.dispatch_next                                    doc     7L
+Parallel.dispatch_one_batch                               doc     9L
+Parallel.dispatch_one_batch#if:self.batch_size == 'auto'/else/assign:batch_size lead    1L
+Parallel.dispatch_one_batch#with:self._lock/if:len(tasks) == 0/return lead    1L
+Parallel._print                                           doc     1L
+Parallel._print#if:not self.verbose                       lead    2L
+Parallel.print_progress                                   doc     3L
+Parallel.print_progress#if:self._original_iterator is not None lead    5L
+Parallel.print_progress#if:self._original_iterator is not None/else/assign:total_tasks lead    1L
+Parallel.print_progress#if:self._original_iterator is not None/else/if:not index == 0 lead    1L
+Parallel.print_progress#if:self._original_iterator is not None/else/if:not index == 0/assign:cursor lead    2L
+Parallel.print_progress#if:self._original_iterator is not None/else/call:self._print lead    1L
+Parallel.retrieve#while:self._iterating or len(self._jobs) > 0/if:len(self._jobs) == 0/call:time.sleep lead    1L
+Parallel.retrieve#while:self._iterating or len(self._jobs) > 0/with:self._lock lead    3L
+Parallel._aborting                                        lead~1  2L
+Parallel._aborting                                        lead~2  1L
+Parallel.retrieve#while:self._iterating or len(self._jobs) > 0/try/except:BaseException/assign:backend lead    4L
+Parallel.retrieve#while:self._iterating or len(self._jobs) > 0/try/except:BaseException/if:backend is not None and hasattr(backend, 'abort_everything')/assign:ensure_ready lead    3L
+Parallel.retrieve#while:self._iterating or len(self._jobs) > 0/try/except:BaseException/if:not isinstance(exception, TransportableException)/else/assign:this_report lead    2L
+Parallel.retrieve#while:self._iterating or len(self._jobs) > 0/try/except:BaseException/if:not isinstance(exception, TransportableException)/else/assign:exception_type lead    1L
+Parallel.__call__#assign:self._aborting                   lead    2L
+Parallel.__call__#if:pre_dispatch == 'all' or n_jobs == 1/assign:self._original_iterator lead    1L
+Parallel.__call__#if:pre_dispatch == 'all' or n_jobs == 1/else/assign:iterator lead    3L
+Parallel.__call__#try/while:self.dispatch_one_batch(iterator) lead    3L
+Parallel.__call__#try/if:pre_dispatch == "all" or n_jobs == 1/assign:self._iterating lead    3L
+Parallel.__call__#try/assign:elapsed_time                 lead    1L

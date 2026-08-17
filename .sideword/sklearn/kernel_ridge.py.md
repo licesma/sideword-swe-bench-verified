@@ -1,0 +1,47 @@
+---
+style: numpy
+---
+
+## <module> {doc}
+Module :mod:`sklearn.kernel_ridge` implements kernel ridge regression.
+
+## <module>#import:numpy {lead}
+Authors: Mathieu Blondel <mathieu@mblondel.org>
+         Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
+License: BSD 3 clause
+
+## KernelRidge.fit {doc}
+Fit Kernel Ridge regression model
+
+        Parameters
+        ----------
+        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
+            Training data
+
+        y : array-like, shape = [n_samples] or [n_samples, n_targets]
+            Target values
+
+        sample_weight : float or array-like of shape [n_samples]
+            Individual weights for each sample, ignored if None is passed.
+
+        Returns
+        -------
+        self : returns an instance of self.
+        
+
+## KernelRidge.fit#assign:X, y {lead}
+Convert data
+
+## KernelRidge.predict {doc}
+Predict using the kernel ridge model
+
+        Parameters
+        ----------
+        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
+            Samples.
+
+        Returns
+        -------
+        C : array, shape = [n_samples] or [n_samples, n_targets]
+            Returns predicted values.
+        

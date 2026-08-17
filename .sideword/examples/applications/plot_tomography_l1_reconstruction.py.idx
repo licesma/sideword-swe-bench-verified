@@ -1,0 +1,8 @@
+sideword/1  examples/applications/plot_tomography_l1_reconstruction.py  7 records  ~710 tok
+<module>                   doc   36L
+<module>#import:numpy      lead  2L
+build_projection_operator  doc   15L
+generate_synthetic_data    doc   1L
+l                          lead  1L
+rgr_ridge                  lead  1L
+rgr_lasso                  lead  3L

@@ -1,0 +1,11 @@
+sideword/1  sklearn/datasets/kddcup99.py  10 records  ~1880 tok
+ARCHIVE                                                   lead  2L
+ARCHIVE_10_PERCENT                                        lead  2L
+fetch_kddcup99                                            doc   128L
+fetch_kddcup99#if:subset == 'SA'/assign:random_state      lead  1L
+fetch_kddcup99#if:subset == 'SF' or subset == 'http' or subset == 'smtp'/assign:s lead  1L
+_fetch_brute_kddcup99                                     doc   27L
+_fetch_brute_kddcup99#if:sys.version_info[0] == 3/assign:dir_suffix lead  3L
+_fetch_brute_kddcup99#if:sys.version_info[0] == 3/else/assign:dir_suffix lead  1L
+_fetch_brute_kddcup99#if:download_if_missing and not available/assign:y/item:: post  3L
+_mkdirp                                                   doc   3L

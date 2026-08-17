@@ -1,0 +1,28 @@
+sideword/1  sklearn/cluster/affinity_propagation_.py  27 records  ~2200 tok
+<module>                                                  doc    1L
+<module>                                                  lead   2L
+<module>#import:numpy                                     lead   1L
+_equal_similarities_and_preferences.all_equal_similarities#assign:mask lead   1L
+affinity_propagation                                      doc    72L
+affinity_propagation#if:n_samples == 1 or _equal_similarities_and_preferences(S, preference)/call:warnings.warn lead   2L
+affinity_propagation#assign:S.flat[::(n_samples + 1)]     lead   1L
+affinity_propagation#assign:R/arg:(n_samples, n_samples)/item:n_samples~1 trail  1L
+affinity_propagation#assign:tmp                           lead   1L
+affinity_propagation#assign:S~2                           lead   1L
+affinity_propagation#assign:e                             lead   1L
+affinity_propagation#for:it in range(max_iter)/call:np.add lead   1L
+affinity_propagation#for:it in range(max_iter)/assign:Y/item:ind trail  1L
+affinity_propagation#for:it in range(max_iter)/call:np.subtract lead   1L
+affinity_propagation#for:it in range(max_iter)/assign:tmp~1 lead   1L
+affinity_propagation#for:it in range(max_iter)/call:np.maximum lead   1L
+affinity_propagation#for:it in range(max_iter)/assign:tmp~2 lead   1L
+affinity_propagation#for:it in range(max_iter)/assign:tmp~3 lead   1L
+affinity_propagation#for:it in range(max_iter)/assign:E   lead   1L
+affinity_propagation#assign:K                             trail  1L
+affinity_propagation#if:K > 0/assign:c[I]~1/arg:K         trail  1L
+affinity_propagation#if:K > 0/for:k in range(K)           lead   1L
+affinity_propagation#if:K > 0/assign:cluster_centers_indices lead   1L
+AffinityPropagation                                       lead   1L
+AffinityPropagation                                       doc    81L
+AffinityPropagation.fit                                   doc    13L
+AffinityPropagation.predict                               doc    12L

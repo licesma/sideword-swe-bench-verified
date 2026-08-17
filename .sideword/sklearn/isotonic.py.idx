@@ -1,0 +1,31 @@
+sideword/1  sklearn/isotonic.py  30 records  ~2280 tok
+<module>                                                  lead  4L
+check_increasing                                          doc   31L
+check_increasing#assign:rho, _                            lead  1L
+check_increasing#if:rho not in [-1.0, 1.0] and len(x) > 3 lead  1L
+check_increasing#if:rho not in [-1.0, 1.0] and len(x) > 3/assign:rho_0 lead  2L
+check_increasing#if:rho not in [-1.0, 1.0] and len(x) > 3/if:np.sign(rho_0) != np.sign(rho_1) lead  1L
+isotonic_regression                                       doc   42L
+isotonic_regression#if:y_min is not None or y_max is not None/if:y_min is None lead  1L
+IsotonicRegression                                        doc   72L
+IsotonicRegression._build_f                               doc   1L
+IsotonicRegression._build_f#if:self.out_of_bounds not in ["raise", "nan", "clip"] lead  1L
+IsotonicRegression.f_                                     lead  1L
+IsotonicRegression._build_y                               doc   1L
+IsotonicRegression._build_y#if:self.increasing == 'auto'  lead  1L
+IsotonicRegression._build_y#if:sample_weight is not None  lead  2L
+IsotonicRegression._build_y#assign:self._X_               lead  2L
+IsotonicRegression._build_y#assign:self.X_min_, self.X_max_ lead  1L
+IsotonicRegression._build_y#if:trim_duplicates/assign:keep_data lead  1L
+IsotonicRegression._build_y#if:trim_duplicates/assign:keep_data[1:-1] lead  2L
+IsotonicRegression._build_y#if:trim_duplicates/else/return lead  4L
+IsotonicRegression.fit                                    doc   24L
+IsotonicRegression.fit#assign:X, y                        lead  2L
+IsotonicRegression.fit#assign:self._necessary_X_, self._necessary_y_ lead  4L
+IsotonicRegression.fit#call:self._build_f                 lead  1L
+IsotonicRegression.transform                              doc   12L
+IsotonicRegression.transform#if:self.out_of_bounds not in ["raise", "nan", "clip"] lead  1L
+IsotonicRegression.predict                                doc   12L
+IsotonicRegression.__getstate__                           doc   1L
+IsotonicRegression.__getstate__#call:state.pop            lead  1L
+IsotonicRegression.__setstate__                           doc   4L

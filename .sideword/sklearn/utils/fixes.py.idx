@@ -1,0 +1,16 @@
+sideword/1  sklearn/utils/fixes.py  15 records  ~610 tok
+<module>                                                  doc    5L
+<module>                                                  lead   6L
+_parse_version#for:x in version_string.split('.')/try/except:ValueError/call:version.append lead   1L
+<module>#try~2                                            lead   1L
+divide                                                    lead   2L
+<module>#try~3/with:warnings.catch_warnings(record=True)/call:warnings.simplefilter lead   2L
+<module>#try~3/with:warnings.catch_warnings(record=True)  post   2L
+<module>#if:sp_version < (0, 15)/import:._scipy_sparse_lsqr_backport lead   1L
+<module>#try~4                                            trail  1L
+_argmax~1                                                 post   2L
+_arg_min_or_max#if:axis is None                           lead   1L
+parallel_helper                                           doc    1L
+makedirs                                                  doc    9L
+MaskedArray.__getstate__                                  lead   3L
+MaskedArray.__getstate__                                  doc    4L
