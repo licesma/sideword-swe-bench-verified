@@ -2,14 +2,12 @@ import packaging.version
 from pallets_sphinx_themes import get_version
 from pallets_sphinx_themes import ProjectLink
 
-# Project --------------------------------------------------------------
 
 project = "Flask"
 copyright = "2010 Pallets"
 author = "Pallets"
 release, version = get_version("Flask")
 
-# General --------------------------------------------------------------
 
 master_doc = "index"
 extensions = [
@@ -33,7 +31,6 @@ intersphinx_mapping = {
 }
 issues_github_path = "pallets/flask"
 
-# HTML -----------------------------------------------------------------
 
 html_theme = "flask"
 html_theme_options = {"index_sidebar_logo": False}
@@ -59,11 +56,9 @@ html_logo = "_static/flask-icon.png"
 html_title = f"Flask Documentation ({version})"
 html_show_sourcelink = False
 
-# LaTeX ----------------------------------------------------------------
 
 latex_documents = [(master_doc, f"Flask-{version}.tex", html_title, author, "manual")]
 
-# Local Extensions -----------------------------------------------------
 
 
 def github_link(name, rawtext, text, lineno, inliner, options=None, content=None):

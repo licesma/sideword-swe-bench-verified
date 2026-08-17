@@ -26,23 +26,18 @@ if t.TYPE_CHECKING:
 
 
 class NoAppException(click.UsageError):
-    """Raised if an application cannot be found or loaded."""
+    pass
 
 
 def find_best_app(module):
-    """Given a module instance this tries to find the best possible
-    application in the module or raises an exception.
-    """
     from . import Flask
 
-    # Search for the most common names first.
     for attr_name in ("app", "application"):
         app = getattr(module, attr_name, None)
 
         if isinstance(app, Flask):
             return app
 
-    # Otherwise find the only object that is a Flask instance.
     matches = [v for v in module.__dict__.values() if isinstance(v, Flask)]
 
     if len(matches) == 1:
@@ -54,7 +49,6 @@ def find_best_app(module):
             " to specify the correct one."
         )
 
-    # Search for app factory functions.
     for attr_name in ("create_app", "make_app"):
         app_factory = getattr(module, attr_name, None)
 
@@ -83,39 +77,23 @@ def find_best_app(module):
 
 
 def _called_with_wrong_args(f):
-    """Check whether calling a function raised a ``TypeError`` because
-    the call failed or because something in the factory raised the
-    error.
-
-    :param f: The function that was called.
-    :return: ``True`` if the call failed.
-    """
     tb = sys.exc_info()[2]
 
     try:
         while tb is not None:
             if tb.tb_frame.f_code is f.__code__:
-                # In the function, it was called successfully.
                 return False
 
             tb = tb.tb_next
 
-        # Didn't reach the function.
         return True
     finally:
-        # Delete tb to break a circular reference.
-        # https://docs.python.org/2/library/sys.html#sys.exc_info
         del tb
 
 
 def find_app_by_string(module, app_name):
-    """Check if the given string is a variable name or a function. Call
-    a function to get the app instance, or return the variable directly.
-    """
     from . import Flask
 
-    # Parse app_name as a single expression to determine if it's a valid
-    # attribute name or function call.
     try:
         expr = ast.parse(app_name.strip(), mode="eval").body
     except SyntaxError:
@@ -128,7 +106,6 @@ def find_app_by_string(module, app_name):
         args = []
         kwargs = {}
     elif isinstance(expr, ast.Call):
-        # Ensure the function name is an attribute name only.
         if not isinstance(expr.func, ast.Name):
             raise NoAppException(
                 f"Function reference must be a simple name: {app_name!r}."
@@ -136,13 +113,10 @@ def find_app_by_string(module, app_name):
 
         name = expr.func.id
 
-        # Parse the positional and keyword arguments as literals.
         try:
             args = [ast.literal_eval(arg) for arg in expr.args]
             kwargs = {kw.arg: ast.literal_eval(kw.value) for kw in expr.keywords}
         except ValueError:
-            # literal_eval gives cryptic error messages, show a generic
-            # message with the full expression instead.
             raise NoAppException(
                 f"Failed to parse arguments as literal values: {app_name!r}."
             ) from None
@@ -158,8 +132,6 @@ def find_app_by_string(module, app_name):
             f"Failed to find attribute {name!r} in {module.__name__!r}."
         ) from e
 
-    # If the attribute is a function, call it with any args and kwargs
-    # to get the real application.
     if inspect.isfunction(attr):
         try:
             app = attr(*args, **kwargs)
@@ -185,9 +157,6 @@ def find_app_by_string(module, app_name):
 
 
 def prepare_import(path):
-    """Given a filename this will try to calculate the python path, add it
-    to the search path and return the actual module name that is expected.
-    """
     path = os.path.realpath(path)
 
     fname, ext = os.path.splitext(path)
@@ -199,7 +168,6 @@ def prepare_import(path):
 
     module_name = []
 
-    # move up until outside package structure (no __init__.py)
     while True:
         path, name = os.path.split(path)
         module_name.append(name)
@@ -217,8 +185,6 @@ def locate_app(module_name, app_name, raise_if_not_found=True):
     try:
         __import__(module_name)
     except ImportError:
-        # Reraise the ImportError if it occurred within the imported module.
-        # Determine this by checking whether the trace has a depth > 1.
         if sys.exc_info()[2].tb_next:
             raise NoAppException(
                 f"While importing {module_name!r}, an ImportError was"
@@ -264,13 +230,6 @@ version_option = click.Option(
 
 
 class ScriptInfo:
-    """Helper object to deal with Flask applications.  This is usually not
-    necessary to interface with as it's used internally in the dispatching
-    to click.  In future versions of Flask this object will most likely play
-    a bigger role.  Typically it's created automatically by the
-    :class:`FlaskGroup` but you can also manually create it and pass it
-    onwards as click object.
-    """
 
     def __init__(
         self,
@@ -278,22 +237,13 @@ class ScriptInfo:
         create_app: t.Callable[..., Flask] | None = None,
         set_debug_flag: bool = True,
     ) -> None:
-        #: Optionally the import path for the Flask application.
         self.app_import_path = app_import_path
-        #: Optionally a function that is passed the script info to create
-        #: the instance of the application.
         self.create_app = create_app
-        #: A dictionary with arbitrary data that can be associated with
-        #: this script info.
         self.data: t.Dict[t.Any, t.Any] = {}
         self.set_debug_flag = set_debug_flag
         self._loaded_app: Flask | None = None
 
     def load_app(self) -> Flask:
-        """Loads the Flask app (if not yet loaded) and returns it.  Calling
-        this multiple times will just result in the already loaded app to
-        be returned.
-        """
         if self._loaded_app is not None:
             return self._loaded_app
 
@@ -323,8 +273,6 @@ class ScriptInfo:
             )
 
         if self.set_debug_flag:
-            # Update the app's debug flag through the descriptor so that
-            # other values repopulate as well.
             app.debug = get_debug_flag()
 
         self._loaded_app = app
@@ -335,18 +283,6 @@ pass_script_info = click.make_pass_decorator(ScriptInfo, ensure=True)
 
 
 def with_appcontext(f):
-    """Wraps a callback so that it's guaranteed to be executed with the
-    script's application context.
-
-    Custom commands (and their options) registered under ``app.cli`` or
-    ``blueprint.cli`` will always have an app context available, this
-    decorator is not required in that case.
-
-    .. versionchanged:: 2.2
-        The app context is active for subcommands as well as the
-        decorated callback. The app context is always available to
-        ``app.cli`` command and parameter callbacks.
-    """
 
     @click.pass_context
     def decorator(__ctx, *args, **kwargs):
@@ -360,18 +296,8 @@ def with_appcontext(f):
 
 
 class AppGroup(click.Group):
-    """This works similar to a regular click :class:`~click.Group` but it
-    changes the behavior of the :meth:`command` decorator so that it
-    automatically wraps the functions in :func:`with_appcontext`.
-
-    Not to be confused with :class:`FlaskGroup`.
-    """
 
     def command(self, *args, **kwargs):
-        """This works exactly like the method of the same name on a regular
-        :class:`click.Group` but it wraps callbacks in :func:`with_appcontext`
-        unless it's disabled by passing ``with_appcontext=False``.
-        """
         wrap_for_ctx = kwargs.pop("with_appcontext", True)
 
         def decorator(f):
@@ -382,10 +308,6 @@ class AppGroup(click.Group):
         return decorator
 
     def group(self, *args, **kwargs):
-        """This works exactly like the method of the same name on a regular
-        :class:`click.Group` but it defaults the group class to
-        :class:`AppGroup`.
-        """
         kwargs.setdefault("cls", AppGroup)
         return click.Group.group(self, *args, **kwargs)
 
@@ -399,10 +321,6 @@ def _set_app(ctx: click.Context, param: click.Option, value: str | None) -> str 
     return value
 
 
-# This option is eager so the app will be available if --help is given.
-# --help is also eager, so --app must be before it in the param list.
-# no_args_is_help bypasses eager processing, so this option must be
-# processed manually in that case to ensure FLASK_APP gets picked up.
 _app_option = click.Option(
     ["-A", "--app"],
     metavar="IMPORT",
@@ -419,8 +337,6 @@ _app_option = click.Option(
 
 
 def _set_debug(ctx: click.Context, param: click.Option, value: bool) -> bool | None:
-    # If the flag isn't provided, it will default to False. Don't use
-    # that, let debug be set by env in that case.
     source = ctx.get_parameter_source(param.name)  # type: ignore[arg-type]
 
     if source is not None and source in (
@@ -429,8 +345,6 @@ def _set_debug(ctx: click.Context, param: click.Option, value: bool) -> bool | N
     ):
         return None
 
-    # Set with env var instead of ScriptInfo.load so that it can be
-    # accessed early during a factory function.
     os.environ["FLASK_DEBUG"] = "1" if value else "0"
     return value
 
@@ -460,14 +374,10 @@ def _env_file_callback(
             param=param,
         ) from None
 
-    # Don't check FLASK_SKIP_DOTENV, that only disables automatically
-    # loading .env and .flaskenv files.
     load_dotenv(value)
     return value
 
 
-# This option is eager so env vars are loaded as early as possible to be
-# used by other options.
 _env_file_option = click.Option(
     ["-e", "--env-file"],
     type=click.Path(exists=True, dir_okay=False),
@@ -479,33 +389,6 @@ _env_file_option = click.Option(
 
 
 class FlaskGroup(AppGroup):
-    """Special subclass of the :class:`AppGroup` group that supports
-    loading more commands from the configured Flask app.  Normally a
-    developer does not have to interface with this class but there are
-    some very advanced use cases for which it makes sense to create an
-    instance of this. see :ref:`custom-scripts`.
-
-    :param add_default_commands: if this is True then the default run and
-        shell commands will be added.
-    :param add_version_option: adds the ``--version`` option.
-    :param create_app: an optional callback that is passed the script info and
-        returns the loaded app.
-    :param load_dotenv: Load the nearest :file:`.env` and :file:`.flaskenv`
-        files to set environment variables. Will also change the working
-        directory to the directory containing the first file found.
-    :param set_debug_flag: Set the app's debug flag.
-
-    .. versionchanged:: 2.2
-        Added the ``-A/--app``, ``--debug/--no-debug``, ``-e/--env-file`` options.
-
-    .. versionchanged:: 2.2
-        An app context is pushed when running ``app.cli`` commands, so
-        ``@with_appcontext`` is no longer required for those commands.
-
-    .. versionchanged:: 1.0
-        If installed, python-dotenv will be used to load environment variables
-        from :file:`.env` and :file:`.flaskenv` files.
-    """
 
     def __init__(
         self,
@@ -517,10 +400,6 @@ class FlaskGroup(AppGroup):
         **extra: t.Any,
     ) -> None:
         params = list(extra.pop("params", None) or ())
-        # Processing is done with option callbacks instead of a group
-        # callback. This allows users to make a custom group callback
-        # without losing the behavior. --env-file must come first so
-        # that it is eagerly evaluated before --app.
         params.extend((_env_file_option, _app_option, _debug_option))
 
         if add_version_option:
@@ -551,9 +430,6 @@ class FlaskGroup(AppGroup):
         if sys.version_info >= (3, 10):
             from importlib import metadata
         else:
-            # Use a backport on Python < 3.10. We technically have
-            # importlib.metadata on 3.8+, but the API changed in 3.10,
-            # so use the backport for consistency.
             import importlib_metadata as metadata
 
         for ep in metadata.entry_points(group="flask.commands"):
@@ -563,8 +439,6 @@ class FlaskGroup(AppGroup):
 
     def get_command(self, ctx, name):
         self._load_plugin_commands()
-        # Look up built-in and plugin commands, which should be
-        # available even if the app fails to load.
         rv = super().get_command(ctx, name)
 
         if rv is not None:
@@ -572,17 +446,12 @@ class FlaskGroup(AppGroup):
 
         info = ctx.ensure_object(ScriptInfo)
 
-        # Look up commands provided by the app, showing an error and
-        # continuing if the app couldn't be loaded.
         try:
             app = info.load_app()
         except NoAppException as e:
             click.secho(f"Error: {e.format_message()}\n", err=True, fg="red")
             return None
 
-        # Push an app context for the loaded app unless it is already
-        # active somehow. This makes the context available to parameter
-        # and command callbacks without needing @with_appcontext.
         if not current_app or current_app._get_current_object() is not app:
             ctx.with_resource(app.app_context())
 
@@ -590,21 +459,14 @@ class FlaskGroup(AppGroup):
 
     def list_commands(self, ctx):
         self._load_plugin_commands()
-        # Start with the built-in and plugin commands.
         rv = set(super().list_commands(ctx))
         info = ctx.ensure_object(ScriptInfo)
 
-        # Add commands provided by the app, showing an error and
-        # continuing if the app couldn't be loaded.
         try:
             rv.update(info.load_app().cli.list_commands(ctx))
         except NoAppException as e:
-            # When an app couldn't be loaded, show the error message
-            # without the traceback.
             click.secho(f"Error: {e.format_message()}\n", err=True, fg="red")
         except Exception:
-            # When any other errors occurred during loading, show the
-            # full traceback.
             click.secho(f"{traceback.format_exc()}\n", err=True, fg="red")
 
         return sorted(rv)
@@ -616,13 +478,8 @@ class FlaskGroup(AppGroup):
         parent: click.Context | None = None,
         **extra: t.Any,
     ) -> click.Context:
-        # Set a flag to tell app.run to become a no-op. If app.run was
-        # not in a __name__ == __main__ guard, it would start the server
-        # when importing, blocking whatever command is being called.
         os.environ["FLASK_RUN_FROM_CLI"] = "true"
 
-        # Attempt to load .env and .flask env files. The --env-file
-        # option can cause another file to be loaded.
         if get_load_dotenv(self.load_dotenv):
             load_dotenv()
 
@@ -635,9 +492,6 @@ class FlaskGroup(AppGroup):
 
     def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
         if not args and self.no_args_is_help:
-            # Attempt to load --env-file and --app early in case they
-            # were given as env vars. Otherwise no_args_is_help will not
-            # see commands from app.cli.
             _env_file_option.handle_parse_result(ctx, {}, [])
             _app_option.handle_parse_result(ctx, {}, [])
 
@@ -645,38 +499,10 @@ class FlaskGroup(AppGroup):
 
 
 def _path_is_ancestor(path, other):
-    """Take ``other`` and remove the length of ``path`` from it. Then join it
-    to ``path``. If it is the original value, ``path`` is an ancestor of
-    ``other``."""
     return os.path.join(path, other[len(path) :].lstrip(os.sep)) == other
 
 
 def load_dotenv(path: str | os.PathLike | None = None) -> bool:
-    """Load "dotenv" files in order of precedence to set environment variables.
-
-    If an env var is already set it is not overwritten, so earlier files in the
-    list are preferred over later files.
-
-    This is a no-op if `python-dotenv`_ is not installed.
-
-    .. _python-dotenv: https://github.com/theskumar/python-dotenv#readme
-
-    :param path: Load the file at this location instead of searching.
-    :return: ``True`` if a file was loaded.
-
-    .. versionchanged:: 2.0
-        The current directory is not changed to the location of the
-        loaded file.
-
-    .. versionchanged:: 2.0
-        When loading the env files, set the default encoding to UTF-8.
-
-    .. versionchanged:: 1.1.0
-        Returns ``False`` when python-dotenv is not installed, or when
-        the given path isn't a file.
-
-    .. versionadded:: 1.0
-    """
     try:
         import dotenv
     except ImportError:
@@ -690,8 +516,6 @@ def load_dotenv(path: str | os.PathLike | None = None) -> bool:
 
         return False
 
-    # Always return after attempting to load a given path, don't load
-    # the default files.
     if path is not None:
         if os.path.isfile(path):
             return dotenv.load_dotenv(path, encoding="utf-8")
@@ -709,13 +533,10 @@ def load_dotenv(path: str | os.PathLike | None = None) -> bool:
         dotenv.load_dotenv(path, encoding="utf-8")
         loaded = True
 
-    return loaded  # True if at least one file was located and loaded.
+    return loaded
 
 
 def show_server_banner(debug, app_import_path):
-    """Show extra startup messages the first time the server is run,
-    ignoring the reloader.
-    """
     if is_running_from_reloader():
         return
 
@@ -727,10 +548,6 @@ def show_server_banner(debug, app_import_path):
 
 
 class CertParamType(click.ParamType):
-    """Click option type for the ``--cert`` option. Allows either an
-    existing file, the string ``'adhoc'``, or an import for a
-    :class:`~ssl.SSLContext` object.
-    """
 
     name = "path"
 
@@ -773,9 +590,6 @@ class CertParamType(click.ParamType):
 
 
 def _validate_key(ctx, param, value):
-    """The ``--key`` option must be specified when ``--cert`` is a file.
-    Modifies the ``cert`` param to be a ``(cert, key)`` pair if needed.
-    """
     cert = ctx.params.get("cert")
     is_adhoc = cert == "adhoc"
 
@@ -810,10 +624,6 @@ def _validate_key(ctx, param, value):
 
 
 class SeparatedPathType(click.Path):
-    """Click option type that accepts a list of values separated by the
-    OS's path separator (``:``, ``;`` on Windows). Each value is
-    validated as a :class:`click.Path` type.
-    """
 
     def convert(self, value, param, ctx):
         items = self.split_envvar_value(value)
@@ -885,20 +695,10 @@ def run_command(
     extra_files,
     exclude_patterns,
 ):
-    """Run a local development server.
-
-    This server is for development purposes only. It does not provide
-    the stability, security, or performance of production WSGI servers.
-
-    The reloader and debugger are enabled by default with the '--debug'
-    option.
-    """
     try:
         app = info.load_app()
     except Exception as e:
         if is_running_from_reloader():
-            # When reloading, print out the error immediately, but raise
-            # it later so the debugger or server can handle it.
             traceback.print_exc()
             err = e
 
@@ -906,8 +706,6 @@ def run_command(
                 raise err from None
 
         else:
-            # When not reloading, raise the error immediately so the
-            # command fails.
             raise e from None
 
     debug = get_debug_flag()
@@ -939,13 +737,6 @@ run_command.params.insert(0, _debug_option)
 @click.command("shell", short_help="Run a shell in the app context.")
 @with_appcontext
 def shell_command() -> None:
-    """Run an interactive Python shell in the context of a given
-    Flask application.  The application will populate the default
-    namespace of this shell according to its configuration.
-
-    This is useful for executing small snippets of management code
-    without having to manually configure the application.
-    """
     import code
 
     banner = (
@@ -955,8 +746,6 @@ def shell_command() -> None:
     )
     ctx: dict = {}
 
-    # Support the regular Python interpreter startup script if someone
-    # is using it.
     startup = os.environ.get("PYTHONSTARTUP")
     if startup and os.path.isfile(startup):
         with open(startup) as f:
@@ -964,9 +753,6 @@ def shell_command() -> None:
 
     ctx.update(current_app.make_shell_context())
 
-    # Site, customize, or startup script can set a hook to call when
-    # entering interactive mode. The default one sets up readline with
-    # tab and history completion.
     interactive_hook = getattr(sys, "__interactivehook__", None)
 
     if interactive_hook is not None:
@@ -976,8 +762,6 @@ def shell_command() -> None:
         except ImportError:
             pass
         else:
-            # rlcompleter uses __main__.__dict__ by default, which is
-            # flask.__main__. Use the shell context instead.
             readline.set_completer(Completer(ctx).complete)
 
         interactive_hook()
@@ -999,7 +783,6 @@ def shell_command() -> None:
 @click.option("--all-methods", is_flag=True, help="Show HEAD and OPTIONS methods.")
 @with_appcontext
 def routes_command(sort: str, all_methods: bool) -> None:
-    """Show all registered routes with endpoints and methods."""
 
     rules = list(current_app.url_map.iter_rules())
     if not rules:

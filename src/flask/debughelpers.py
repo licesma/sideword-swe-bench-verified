@@ -6,15 +6,10 @@ from .globals import request_ctx
 
 
 class UnexpectedUnicodeError(AssertionError, UnicodeError):
-    """Raised in places where we want some better error reporting for
-    unexpected unicode or binary data.
-    """
+    pass
 
 
 class DebugFilesKeyError(KeyError, AssertionError):
-    """Raised from request.files during debugging.  The idea is that it can
-    provide a better error message than just a generic KeyError/BadRequest.
-    """
 
     def __init__(self, request, key):
         form_matches = request.form.getlist(key)
@@ -39,11 +34,6 @@ class DebugFilesKeyError(KeyError, AssertionError):
 
 
 class FormDataRoutingRedirect(AssertionError):
-    """This exception is raised in debug mode if a routing redirect
-    would cause the browser to drop the method or body. This happens
-    when method is not GET, HEAD or OPTIONS and the status code is not
-    307 or 308.
-    """
 
     def __init__(self, request):
         exc = request.routing_exception
@@ -69,12 +59,6 @@ class FormDataRoutingRedirect(AssertionError):
 
 
 def attach_enctype_error_multidict(request):
-    """Patch ``request.files.__getitem__`` to raise a descriptive error
-    about ``enctype=multipart/form-data``.
-
-    :param request: The request to patch.
-    :meta private:
-    """
     oldcls = request.files.__class__
 
     class newcls(oldcls):
@@ -112,7 +96,6 @@ def _dump_loader_info(loader) -> t.Generator:
 
 
 def explain_template_loading_attempts(app: Flask, template, attempts) -> None:
-    """This should help developers understand what failed"""
     info = [f"Locating template {template!r}:"]
     total_found = 0
     blueprint = None
