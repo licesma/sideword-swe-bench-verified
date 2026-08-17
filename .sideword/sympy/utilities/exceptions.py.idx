@@ -1,0 +1,9 @@
+sideword/1  sympy/utilities/exceptions.py  8 records  ~640 tok
+<module>                                                  doc   3L
+SymPyDeprecationWarning                                   doc   41L
+SymPyDeprecationWarning._new#decorator:classmethod        lead  3L
+<module>#call:warnings.simplefilter                       lead  1L
+ignore_warnings#with:warnings.catch_warnings(record=True) lead  1L
+ignore_warnings#with:warnings.catch_warnings(record=True)/call:warnings.simplefilter lead  1L
+ignore_warnings#with:warnings.catch_warnings(record=True)/yield lead  1L
+ignore_warnings#for:w in warnrec                          lead  1L

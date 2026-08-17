@@ -1,0 +1,3 @@
+sideword/1  sympy/matrices/expressions/permutation.py  2 records  ~70 tok
+PermutationMatrix._eval_rewrite_as_BlockDiagMatrix#assign:a, b, c lead  1L
+PermutationMatrix._eval_rewrite_as_BlockDiagMatrix#assign:p lead  1L

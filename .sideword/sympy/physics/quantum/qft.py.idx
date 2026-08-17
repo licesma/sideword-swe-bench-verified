@@ -1,0 +1,15 @@
+sideword/1  sympy/physics/quantum/qft.py  14 records  ~420 tok
+<module>                                        doc   12L
+RkGate                                          lead  3L
+RkGate                                          doc   1L
+RkGate.__new__#assign:target                    lead  3L
+RkGate._eval_args#return                        lead  2L
+Fourier                                         doc   1L
+Fourier._represent_ZGate                        doc   3L
+Fourier._represent_ZGate#assign:arrayFT         lead  1L
+Fourier._represent_ZGate#if:self.label[0] != 0  lead  1L
+Fourier.size                                    doc   1L
+QFT                                             doc   1L
+QFT.decompose                                   doc   1L
+IQFT                                            doc   1L
+IQFT.decompose                                  doc   1L

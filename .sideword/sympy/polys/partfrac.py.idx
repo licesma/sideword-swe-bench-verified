@@ -1,0 +1,13 @@
+sideword/1  sympy/polys/partfrac.py  12 records  ~580 tok
+<module>                                                  doc    1L
+apart#try/except:PolynomialError/if:f.is_Mul              lead   1L
+apart#try/except:PolynomialError/if:f.is_Mul/else/for:e in pot/try/call:pot.skip trail  1L
+apart_undetermined_coeffs                                 doc    1L
+apart_full_decomposition                                  doc    18L
+apart_list_full_decomposition                             doc    18L
+assemble_partfrac_list#assign:common                      lead   1L
+assemble_partfrac_list#assign:polypart                    lead   1L
+assemble_partfrac_list#for:r, nf, df, ex in partial_list[2] lead   1L
+assemble_partfrac_list#for:r, nf, df, ex in partial_list[2]/if:isinstance(r, Poly)/assign:an, nu lead   1L
+assemble_partfrac_list#for:r, nf, df, ex in partial_list[2]/if:isinstance(r, Poly)/assign:de lead   1L
+assemble_partfrac_list#for:r, nf, df, ex in partial_list[2]/if:isinstance(r, Poly)/else/for:root in r lead   1L

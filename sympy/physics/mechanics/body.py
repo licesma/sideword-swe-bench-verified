@@ -5,8 +5,6 @@ from sympy.physics.mechanics import RigidBody, Particle, inertia
 __all__ = ['Body']
 
 
-# XXX: We use type:ignore because the classes RigidBody and Particle have
-# inconsistent parallel axis methods that take different numbers of arguments.
 class Body(RigidBody, Particle):  # type: ignore
     """
     Body is a common representation of either a RigidBody or a Particle SymPy
@@ -127,8 +125,6 @@ class Body(RigidBody, Particle):  # type: ignore
 
         masscenter.set_vel(frame, 0)
 
-        # If user passes masscenter and mass then a particle is created
-        # otherwise a rigidbody. As a result a body may or may not have inertia.
         if central_inertia is None and mass is not None:
             self.frame = frame
             self.masscenter = masscenter
@@ -143,17 +139,14 @@ class Body(RigidBody, Particle):  # type: ignore
 
     @property
     def x(self):
-        """The basis Vector for the Body, in the x direction. """
         return self.frame.x
 
     @property
     def y(self):
-        """The basis Vector for the Body, in the y direction. """
         return self.frame.y
 
     @property
     def z(self):
-        """The basis Vector for the Body, in the z direction. """
         return self.frame.z
 
     @property
@@ -294,7 +287,7 @@ class Body(RigidBody, Particle):  # type: ignore
 
         if not isinstance(point, Point):
             if point is None:
-                point = self.masscenter  # masscenter
+                point = self.masscenter
             else:
                 raise TypeError("Force must be applied to a point on the body.")
         if not isinstance(force, Vector):

@@ -30,10 +30,8 @@ def psi_n(n, x, m, omega):
 
     """
 
-    # sympify arguments
     n, x, m, omega = map(S, [n, x, m, omega])
     nu = m * omega / hbar
-    # normalization coefficient
     C = (nu/pi)**Rational(1, 4) * sqrt(1/(2**n*factorial(n)))
 
     return C * exp(-nu* x**2 /2) * hermite(n, sqrt(nu)*x)
@@ -72,17 +70,5 @@ def E_n(n, omega):
 
 
 def coherent_state(n, alpha):
-    """
-    Returns <n|alpha> for the coherent states of 1D harmonic oscillator.
-    See https://en.wikipedia.org/wiki/Coherent_states
-
-    Parameters
-    ==========
-
-    ``n`` :
-        The "nodal" quantum number.
-    ``alpha`` :
-        The eigen value of annihilation operator.
-    """
 
     return exp(- Abs(alpha)**2/2)*(alpha**n)/sqrt(factorial(n))

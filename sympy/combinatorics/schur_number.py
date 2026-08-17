@@ -1,7 +1,3 @@
-"""
-The Schur number S(k) is the largest integer n for which the interval [1,n]
-can be partitioned into k sum-free sets.(http://mathworld.wolfram.com/SchurNumber.html)
-"""
 import math
 from sympy.core import S
 from sympy.core.basic import Basic
@@ -51,12 +47,10 @@ class SchurNumber(Function):
 
     def lower_bound(self):
         f_ = self.args[0]
-        # Improved lower bounds known for S(6) and S(7)
         if f_ == 6:
             return Integer(536)
         if f_ == 7:
             return Integer(1680)
-        # For other cases, use general expression
         if f_.is_Integer:
             return 3*self.func(f_ - 1).lower_bound() - 1
         return (3**f_ - 1)/2

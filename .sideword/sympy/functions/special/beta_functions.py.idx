@@ -1,0 +1,11 @@
+sideword/1  sympy/functions/special/beta_functions.py  10 records  ~330 tok
+betainc_mpmath_fix                                        lead  1L
+beta                                                      lead  3L
+beta.fdiff#if:argindex == 1/return                        lead  1L
+beta.fdiff#if:argindex == 1/elif:argindex == 2/return     lead  1L
+betainc                                                   lead  3L
+betainc.fdiff#if:argindex == 3/return                     lead  1L
+betainc.fdiff#if:argindex == 3/elif:argindex == 4/return  lead  1L
+betainc_regularized                                       lead  3L
+betainc_regularized.fdiff#if:argindex == 3/return         lead  1L
+betainc_regularized.fdiff#if:argindex == 3/elif:argindex == 4/return lead  1L

@@ -1,0 +1,10 @@
+sideword/1  sympy/printing/tensorflow.py  9 records  ~230 tok
+TensorflowPrinter                                doc   4L
+TensorflowPrinter.mapping#key:sympy.ceiling      lead  1L
+TensorflowPrinter.mapping#key:sympy.cosh         lead  1L
+TensorflowPrinter.mapping#key:sympy.erf          lead  1L
+TensorflowPrinter.mapping#key:sympy.MatAdd       lead  1L
+TensorflowPrinter.mapping#key:sympy.Determinant  lead  1L
+TensorflowPrinter._print_Relational              lead  1L
+TensorflowPrinter._print_Pow#assign:base, exp    lead  2L
+TensorflowPrinter._print_CodeBlock#assign:ret    lead  1L

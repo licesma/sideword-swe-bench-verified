@@ -1,0 +1,49 @@
+sideword/1  sympy/series/gruntz.py  48 records  ~3500 tok
+<module>                                                  doc     118L
+compare                                                   doc     1L
+compare#assign:la, lb                                     lead    1L
+SubsSet                                                   doc     46L
+SubsSet.do_subs                                           doc     1L
+SubsSet.meets                                             doc     1L
+SubsSet.union                                             doc     1L
+SubsSet.copy                                              doc     1L
+mrv                                                       doc     2L
+mrv#if:not e.has(x)/elif:e.is_Mul or e.is_Add/assign:i, d/arg:x trail   1L
+mrv#if:not e.has(x)/elif:isinstance(e, exp) or (e.is_Pow and e.base == S.Exp1)/if:isinstance(e.exp, log) lead    2L
+mrv#if:not e.has(x)/elif:isinstance(e, exp) or (e.is_Pow and e.base == S.Exp1)/assign:li lead    3L
+mrv#if:not e.has(x)/elif:e.is_Function/if:len(l2) != 1/raise:NotImplementedError lead    1L
+mrv_max3                                                  doc     6L
+mrv_max1                                                  doc     6L
+sign                                                      doc     16L
+sign#assign:c0, e0                                        lead    1L
+limitinf                                                  doc     9L
+limitinf#param:e                                          post    1L
+limitinf#if:not e.has(x)/return                           trail   1L
+limitinf#if:not x.is_positive or x.is_integer/assign:p    lead    3L
+limitinf#if:sig == 1/return                               trail   1L
+limitinf#if:sig == 1/elif:sig == -1                       trail   1L
+limitinf#if:sig == 1/elif:sig == -1/if:s == 0             lead    1L
+limitinf#if:sig == 1/elif:sig == 0/return/arg:c0          trail   1L
+calculate_series                                          doc     4L
+calculate_series#for:t in e.lseries(x, logx=logx)/assign:t~1 lead    2L
+calculate_series#for:t in e.lseries(x, logx=logx)/assign:t~2 lead    8L
+mrv_leadterm                                              doc     1L
+mrv_leadterm#if:not Omega/return                          lead    1L
+mrv_leadterm#if:x in Omega/assign:Omega_up                lead    1L
+mrv_leadterm#if:x in Omega/assign:Omega                   lead    1L
+mrv_leadterm#assign:w                                     lead    7L
+mrv_leadterm#try/except:(ValueError, PoleError)/if:lt[0].has(w) lead    3L
+build_expression_tree                                     doc     14L
+rewrite                                                   doc     7L
+rewrite#for:t in Omega.keys()                             lead    1L
+rewrite#for:g, _ in Omega                                 lead    2L
+rewrite#if:sig == 1~1/assign:wsym                         trail   1L
+rewrite#assign:O2                                         lead    1L
+rewrite#import:sympy.simplify.powsimp                     lead~1  2L
+rewrite#import:sympy.simplify.powsimp                     lead~2  3L
+rewrite#assign:logw~1                                     lead    1L
+rewrite#if:sig == 1~2/assign:logw                         trail   1L
+rewrite#assign:exponent                                   lead    2L
+gruntz                                                    doc     16L
+gruntz#assign:r                                           lead    1L
+gruntz#return                                             lead    4L

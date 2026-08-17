@@ -1,0 +1,18 @@
+sideword/1  sympy/core/core.py  17 records  ~360 tok
+<module>                                               doc   1L
+ordering_of_classes                                    lead  3L
+ordering_of_classes#item:'One'                         lead  1L
+ordering_of_classes#item:'Float'                       lead  1L
+ordering_of_classes#item:'Pi'                          lead  1L
+ordering_of_classes#item:'Wild'                        lead  1L
+ordering_of_classes#item:'Pow'                         lead  1L
+ordering_of_classes#item:'Integral'                    lead  1L
+ordering_of_classes#item:'Abs'                         lead  1L
+ordering_of_classes#item:'Chebyshev'                   lead  1L
+ordering_of_classes#item:'Function'                    lead  1L
+ordering_of_classes#item:'Lambda'                      lead  1L
+ordering_of_classes#item:'Order'                       lead  1L
+ordering_of_classes#item:'Equality'                    lead  1L
+Registry                                               doc   9L
+all_classes                                            lead  1L
+BasicMeta.__cmp__#if:not isinstance(other, BasicMeta)  lead  2L

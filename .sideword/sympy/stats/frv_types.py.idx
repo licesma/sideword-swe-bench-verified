@@ -1,0 +1,5 @@
+sideword/1  sympy/stats/frv_types.py  4 records  ~170 tok
+<module>                                                  doc   17L
+FiniteRV#assign:kwargs['check']                           lead  1L
+DiscreteUniformDistribution.check#if:len(set(args)) != len(args) lead  2L
+BetaBinomialDistribution                                  lead  2L

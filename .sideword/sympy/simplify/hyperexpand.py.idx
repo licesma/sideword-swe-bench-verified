@@ -1,0 +1,134 @@
+sideword/1  sympy/simplify/hyperexpand.py  133 records  ~5220 tok
+<module>                                                  doc     15L
+<module>#import:collections                               lead    43L
+_mod1                                                     lead    1L
+_mod1#if:x.is_Number                                      lead    7L
+add_formulae                                              lead    1L
+add_formulae                                              doc     1L
+add_formulae#call:add~1                                   lead~1  2L
+add_formulae#call:add~1                                   lead~2  1L
+add_formulae#call:add~2                                   lead    1L
+add_formulae#call:addb~1                                  lead    1L
+add_formulae#call:addb~6                                  lead    3L
+add_formulae#call:addb~8                                  lead    1L
+add_formulae#call:addb~10                                 lead    1L
+add_formulae#call:addb~11                                 lead    1L
+add_formulae#call:addb~12                                 lead    1L
+add_formulae#call:add~3                                   lead    1L
+add_formulae#call:addb~15                                 lead    8L
+add_formulae#call:addb~16                                 lead    1L
+add_formulae#call:addb~17                                 lead    4L
+add_formulae#call:add~4                                   lead    1L
+add_formulae#assign:x~1                                   lead    1L
+add_formulae#call:addb~19                                 lead    1L
+add_formulae#call:addb~21                                 lead    1L
+add_formulae#call:addb~24                                 lead    4L
+add_formulae#call:addb~25                                 lead    4L
+add_formulae#call:addb~26                                 lead    4L
+add_formulae#call:addb~27                                 lead    1L
+add_formulae#call:addb~28                                 lead    10L
+add_meijerg_formulae.detect_3113                          doc     1L
+make_simp                                                 doc     1L
+make_simp.simp                                            doc     1L
+make_simp.simp#assign:c, numer, denom                     lead    1L
+Hyper_Function                                            doc     1L
+Hyper_Function.gamma                                      doc     5L
+Hyper_Function.difficulty                                 doc     2L
+Hyper_Function._is_suitable_origin                        doc     15L
+G_Function                                                doc     1L
+_x                                                        lead    1L
+Formula._compute_basis                                    doc     6L
+Formula.__init__#if:res is not None                       lead    3L
+Formula.find_instantiations                               doc     7L
+FormulaCollection                                         doc     1L
+FormulaCollection.__init__                                doc     1L
+FormulaCollection.__init__#for:f in self.formulae         lead    2L
+FormulaCollection.lookup_origin#if:sizes not in self.symbolic_formulae lead    1L
+FormulaCollection.lookup_origin#if:sizes not in self.symbolic_formulae/return trail   1L
+FormulaCollection.lookup_origin#call:possible.sort        lead    1L
+MeijerFormula                                             doc     9L
+MeijerFormula.try_instantiate                             doc     4L
+MeijerFormulaCollection                                   doc     3L
+MeijerFormulaCollection.lookup_origin                     doc     1L
+Operator                                                  doc     25L
+MultOperator                                              doc     1L
+ShiftA                                                    doc     1L
+ShiftB                                                    doc     1L
+UnShiftA                                                  doc     1L
+UnShiftA.__init__                                         doc     1L
+UnShiftB                                                  doc     1L
+UnShiftB.__init__                                         doc     1L
+MeijerShiftA                                              doc     1L
+MeijerShiftB                                              doc     1L
+MeijerShiftC                                              doc     1L
+MeijerShiftD                                              doc     1L
+MeijerUnShiftA                                            doc     1L
+MeijerUnShiftA.__init__                                   doc     1L
+MeijerUnShiftB                                            doc     1L
+MeijerUnShiftB.__init__                                   doc     1L
+MeijerUnShiftC                                            doc     1L
+MeijerUnShiftC.__init__                                   lead    5L
+MeijerUnShiftC.__init__                                   doc     1L
+MeijerUnShiftD                                            doc     1L
+MeijerUnShiftD.__init__                                   lead    2L
+MeijerUnShiftD.__init__                                   doc     1L
+MeijerUnShiftD.__init__#assign:B/arg:'B'                  trail   1L
+ReduceOrder                                               doc     1L
+ReduceOrder.__new__                                       doc     1L
+ReduceOrder._meijer                                       doc     2L
+_reduce_order                                             doc     1L
+_reduce_order#assign:operators                            lead    1L
+make_derivative_operator                                  doc     1L
+apply_operators                                           doc     4L
+devise_plan.do_shifts_a                                   doc     1L
+devise_plan.do_shifts_b                                   doc     1L
+devise_plan#for:r in sorted(list(abuckets.keys()) + list(bbuckets.keys()), key=default_sort_key)/if:len(al) == 0/assign:ops lead    1L
+devise_plan#for:r in sorted(list(abuckets.keys()) + list(bbuckets.keys()), key=default_sort_key)/if:len(al) == 0/elif:len(bk) == 0/assign:ops lead    1L
+devise_plan#for:r in sorted(list(abuckets.keys()) + list(bbuckets.keys()), key=default_sort_key)/if:len(al) == 0/else/if:namax - amax > 0/assign:ops~1 lead    1L
+devise_plan#for:r in sorted(list(abuckets.keys()) + list(bbuckets.keys()), key=default_sort_key)/if:len(al) == 0/else/if:namax - amax > 0/else/assign:ops~1 lead    1L
+try_shifted_sum                                           doc     1L
+try_polynomial                                            doc     2L
+try_lerchphi                                              doc     6L
+try_lerchphi#param:func                                   post    4L
+try_lerchphi#assign:abuckets, bbuckets                    lead    2L
+try_lerchphi#assign:paired[S.Zero]                        lead    1L
+try_lerchphi#for:key, (avalue, bvalue) in paired.items()/for:a, b in zip(avalue, bvalue) lead    3L
+try_lerchphi#assign:part                                  lead    4L
+try_lerchphi#assign:deriv                                 lead    6L
+build_hypergeometric_formula                              doc     4L
+build_hypergeometric_formula#assign:z                     lead    4L
+build_hypergeometric_formula#if:func.ap/else/assign:basis~1 lead    2L
+hyperexpand_special                                       doc     7L
+hyperexpand_special#assign:p, q                           lead    3L
+hyperexpand_special#if:p == 2 and q == 1/assign:a, b, c   lead    1L
+hyperexpand_special#if:p == 2 and q == 1/if:z == 1/return lead    1L
+hyperexpand_special#if:p == 2 and q == 1/if:z == -1 and simplify(a - b + c) == 1/if:b.is_integer and b.is_negative lead    1L
+hyperexpand_special#return                                lead    2L
+_hyperexpand                                              doc     10L
+_hyperexpand#global:_collection                           lead    4L
+_hyperexpand#assign:func, ops                             lead    1L
+_hyperexpand#assign:res~1                                 lead    1L
+_hyperexpand#assign:p~1                                   lead    1L
+_hyperexpand#assign:p~2                                   lead    1L
+_hyperexpand#if:unpolarify(z) in [1, -1] and (len(func.ap), len(func.bq)) == (2, 1) lead    1L
+_hyperexpand#assign:formula                               lead    1L
+_hyperexpand#if:formula is None~1                         lead    1L
+_hyperexpand#assign:ops                                   lead    1L
+_hyperexpand#assign:r                                     lead    1L
+devise_plan_meijer.try_shift                              lead    2L
+devise_plan_meijer.try_shift                              doc     7L
+_meijergexpand                                            doc     9L
+_meijergexpand#assign:z                                   lead    1L
+_meijergexpand#assign:f                                   lead    1L
+_meijergexpand#if:f is not None/assign:C~1                lead    1L
+_meijergexpand.can_do                                     lead    7L
+_meijergexpand.can_do                                     doc     1L
+_meijergexpand.do_slater#assign:func                      lead    2L
+_meijergexpand.do_slater#for:m in pbm/if:len(pbm[m]) == 1/assign:premult lead    2L
+_meijergexpand.do_slater#for:m in pbm/if:len(pbm[m]) == 1/else/assign:s lead    1L
+_meijergexpand.do_slater#for:m in pbm/if:len(pbm[m]) == 1/else/assign:integrand~2 lead    2L
+_meijergexpand.do_slater#for:m in pbm/if:len(pbm[m]) == 1/else/assign:au lead    1L
+_meijergexpand#if:m.delta > 0 or (m.delta == 0 and len(m.ap) == len(m.bq) and (re(m.nu) < -1) is not False and polar_lift(z0) == polar_lift(1))/if:cond1 is not False lead    5L
+_meijergexpand#if:cond1 is not False and cond2 is not False/if:place == 0 lead    1L
+_meijergexpand.weight#if:expr.has(oo, zoo, -oo, nan)/assign:c0 lead    3L
+_meijergexpand#assign:r                                   lead    3L

@@ -1,0 +1,6 @@
+sideword/1  sympy/assumptions/satask.py  5 records  ~220 tok
+<module>                                                  doc   3L
+check_satisfiability#if:not can_be_true and not can_be_false/raise:ValueError lead  3L
+extract_predargs#assign:lkeys~1                           lead  1L
+find_symbols                                              doc   9L
+get_all_relevant_facts#assign:i                           lead  4L

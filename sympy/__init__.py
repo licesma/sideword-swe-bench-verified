@@ -1,15 +1,3 @@
-"""
-SymPy is a Python library for symbolic mathematics. It aims to become a
-full-featured computer algebra system (CAS) while keeping the code as simple
-as possible in order to be comprehensible and easily extensible.  SymPy is
-written entirely in Python. It depends on mpmath, and other external libraries
-may be optionally for things like plotting support.
-
-See the webpage for more information and documentation:
-
-    https://sympy.org
-
-"""
 
 
 import sys
@@ -38,7 +26,6 @@ if 'dev' in __version__:
 
 
 def __sympy_debug():
-    # helper function so we don't import os globally
     import os
     debug_str = os.getenv('SYMPY_DEBUG', 'False')
     if debug_str in ('True', 'False'):
@@ -242,12 +229,6 @@ from .printing import (pager_print, pretty, pretty_print, pprint,
 
 from .testing import test, doctest
 
-# This module causes conflicts with other modules:
-# from .stats import *
-# Adds about .04-.05 seconds of import time
-# from combinatorics import *
-# This module is slow to import:
-#from physics import units
 from .plotting import plot, textplot, plot_backends, plot_implicit, plot_parametric
 from .interactive import init_session, init_printing, interactive_traversal
 
@@ -256,7 +237,6 @@ evalf._create_evalf_table()
 __all__ = [
     '__version__',
 
-    # sympy.core
     'sympify', 'SympifyError', 'cacheit', 'Basic', 'Atom',
     'preorder_traversal', 'S', 'Expr', 'AtomicExpr', 'UnevaluatedExpr',
     'Symbol', 'Wild', 'Dummy', 'symbols', 'var', 'Number', 'Float',
@@ -274,16 +254,13 @@ __all__ = [
     'EulerGamma', 'GoldenRatio', 'TribonacciConstant', 'bottom_up', 'use',
     'postorder_traversal', 'default_sort_key', 'ordered',
 
-    # sympy.logic
     'to_cnf', 'to_dnf', 'to_nnf', 'And', 'Or', 'Not', 'Xor', 'Nand', 'Nor',
     'Implies', 'Equivalent', 'ITE', 'POSform', 'SOPform', 'simplify_logic',
     'bool_map', 'true', 'false', 'satisfiable',
 
-    # sympy.assumptions
     'AppliedPredicate', 'Predicate', 'AssumptionsContext', 'assuming', 'Q',
     'ask', 'register_handler', 'remove_handler', 'refine',
 
-    # sympy.polys
     'Poly', 'PurePoly', 'poly_from_expr', 'parallel_poly_from_expr', 'degree',
     'total_degree', 'degree_list', 'LC', 'LM', 'LT', 'pdiv', 'prem', 'pquo',
     'pexquo', 'div', 'rem', 'quo', 'exquo', 'half_gcdex', 'gcdex', 'invert',
@@ -321,12 +298,10 @@ __all__ = [
     'Options', 'ring', 'xring', 'vring', 'sring', 'field', 'xfield', 'vfield',
     'sfield',
 
-    # sympy.series
     'Order', 'O', 'limit', 'Limit', 'gruntz', 'series', 'approximants',
     'residue', 'EmptySequence', 'SeqPer', 'SeqFormula', 'sequence', 'SeqAdd',
     'SeqMul', 'fourier_series', 'fps', 'difference_delta', 'limit_seq',
 
-    # sympy.functions
     'factorial', 'factorial2', 'rf', 'ff', 'binomial', 'RisingFactorial',
     'FallingFactorial', 'subfactorial', 'carmichael', 'fibonacci', 'lucas',
     'motzkin', 'tribonacci', 'harmonic', 'bernoulli', 'bell', 'euler', 'catalan',
@@ -355,7 +330,6 @@ __all__ = [
     'mathieus', 'mathieuc', 'mathieusprime', 'mathieucprime', 'riemann_xi','betainc',
     'betainc_regularized',
 
-    # sympy.ntheory
     'nextprime', 'prevprime', 'prime', 'primepi', 'primerange', 'randprime',
     'Sieve', 'sieve', 'primorial', 'cycle_length', 'composite', 'compositepi',
     'isprime', 'divisors', 'proper_divisors', 'factorint', 'multiplicity',
@@ -373,15 +347,12 @@ __all__ = [
     'continued_fraction_reduce', 'continued_fraction_convergents',
     'continued_fraction', 'egyptian_fraction',
 
-    # sympy.concrete
     'product', 'Product', 'summation', 'Sum',
 
-    # sympy.discrete
     'fft', 'ifft', 'ntt', 'intt', 'fwht', 'ifwht', 'mobius_transform',
     'inverse_mobius_transform', 'convolution', 'covering_product',
     'intersecting_product',
 
-    # sympy.simplify
     'simplify', 'hypersimp', 'hypersimilar', 'logcombine', 'separatevars',
     'posify', 'besselsimp', 'kroneckersimp', 'signsimp',
     'nsimplify', 'FU', 'fu', 'sqrtdenest', 'cse', 'epath', 'EPath',
@@ -389,14 +360,12 @@ __all__ = [
     'fraction', 'numer', 'denom', 'trigsimp', 'exptrigsimp', 'powsimp',
     'powdenest', 'combsimp', 'gammasimp', 'ratsimp', 'ratsimpmodprime',
 
-    # sympy.sets
     'Set', 'Interval', 'Union', 'EmptySet', 'FiniteSet', 'ProductSet',
     'Intersection', 'imageset', 'DisjointUnion', 'Complement', 'SymmetricDifference',
     'ImageSet', 'Range', 'ComplexRegion', 'Reals', 'Contains', 'ConditionSet',
     'Ordinal', 'OmegaPower', 'ord0', 'PowerSet', 'Naturals',
     'Naturals0', 'UniversalSet', 'Integers', 'Rationals', 'Complexes',
 
-    # sympy.solvers
     'solve', 'solve_linear_system', 'solve_linear_system_LU',
     'solve_undetermined_coeffs', 'nsolve', 'solve_linear', 'checksol',
     'det_quick', 'inv_quick', 'check_assumptions', 'failing_assumptions',
@@ -410,7 +379,6 @@ __all__ = [
     'solve_univariate_inequality', 'decompogen', 'solveset', 'linsolve',
     'linear_eq_to_matrix', 'nonlinsolve', 'substitution',
 
-    # sympy.matrices
     'ShapeError', 'NonSquareMatrixError', 'GramSchmidt', 'casoratian', 'diag',
     'eye', 'hessian', 'jordan_cell', 'list2numpy', 'matrix2numpy',
     'matrix_multiply_elementwise', 'ones', 'randMatrix', 'rot_axis1',
@@ -427,21 +395,18 @@ __all__ = [
     'kronecker_product', 'KroneckerProduct', 'PermutationMatrix',
     'MatrixPermute', 'Permanent', 'per',
 
-    # sympy.geometry
     'Point', 'Point2D', 'Point3D', 'Line', 'Ray', 'Segment', 'Line2D',
     'Segment2D', 'Ray2D', 'Line3D', 'Segment3D', 'Ray3D', 'Plane', 'Ellipse',
     'Circle', 'Polygon', 'RegularPolygon', 'Triangle', 'rad', 'deg',
     'are_similar', 'centroid', 'convex_hull', 'idiff', 'intersection',
     'closest_points', 'farthest_points', 'GeometryError', 'Curve', 'Parabola',
 
-    # sympy.utilities
     'flatten', 'group', 'take', 'subsets', 'variations', 'numbered_symbols',
     'cartes', 'capture', 'dict_merge', 'prefixes', 'postfixes', 'sift',
     'topological_sort', 'unflatten', 'has_dups', 'has_variety', 'reshape',
     'rotations', 'filldedent', 'lambdify', 'source', 'threaded', 'xthreaded',
     'public', 'memoize_property', 'timed',
 
-    # sympy.integrals
     'integrate', 'Integral', 'line_integrate', 'mellin_transform',
     'inverse_mellin_transform', 'MellinTransform', 'InverseMellinTransform',
     'laplace_transform', 'inverse_laplace_transform', 'LaplaceTransform',
@@ -453,27 +418,22 @@ __all__ = [
     'hankel_transform', 'inverse_hankel_transform', 'HankelTransform',
     'InverseHankelTransform', 'singularityintegrate',
 
-    # sympy.tensor
     'IndexedBase', 'Idx', 'Indexed', 'get_contraction_structure',
     'get_indices', 'shape', 'MutableDenseNDimArray', 'ImmutableDenseNDimArray',
     'MutableSparseNDimArray', 'ImmutableSparseNDimArray', 'NDimArray',
     'tensorproduct', 'tensorcontraction', 'tensordiagonal', 'derive_by_array',
     'permutedims', 'Array', 'DenseNDimArray', 'SparseNDimArray',
 
-    # sympy.parsing
     'parse_expr',
 
-    # sympy.calculus
     'euler_equations', 'singularities', 'is_increasing',
     'is_strictly_increasing', 'is_decreasing', 'is_strictly_decreasing',
     'is_monotonic', 'finite_diff_weights', 'apply_finite_diff',
     'differentiate_finite', 'periodicity', 'not_empty_in',
     'AccumBounds', 'is_convex', 'stationary_points', 'minimum', 'maximum',
 
-    # sympy.algebras
     'Quaternion',
 
-    # sympy.printing
     'pager_print', 'pretty', 'pretty_print', 'pprint', 'pprint_use_unicode',
     'pprint_try_use_unicode', 'latex', 'print_latex', 'multiline_latex',
     'mathml', 'print_mathml', 'python', 'print_python', 'pycode', 'ccode',
@@ -483,29 +443,14 @@ __all__ = [
     'preview', 'srepr', 'print_tree', 'StrPrinter', 'sstr', 'sstrrepr',
     'TableForm', 'dotprint', 'maple_code', 'print_maple_code',
 
-    # sympy.plotting
     'plot', 'textplot', 'plot_backends', 'plot_implicit', 'plot_parametric',
 
-    # sympy.interactive
     'init_session', 'init_printing', 'interactive_traversal',
 
-    # sympy.testing
     'test', 'doctest',
 ]
 
 
-#===========================================================================#
-#                                                                           #
-# XXX: The names below were importable before SymPy 1.6 using               #
-#                                                                           #
-#          from sympy import *                                              #
-#                                                                           #
-# This happened implicitly because there was no __all__ defined in this     #
-# __init__.py file. Not every package is imported. The list matches what    #
-# would have been imported before. It is possible that these packages will  #
-# not be imported by a star-import from sympy in future.                    #
-#                                                                           #
-#===========================================================================#
 
 
 __all__.extend((

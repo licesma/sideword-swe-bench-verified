@@ -1,0 +1,58 @@
+sideword/1  sympy/physics/quantum/identitysearch.py  57 records  ~2240 tok
+__all__#item:'generate_gate_rules'                        lead    1L
+__all__#item:'is_scalar_sparse_matrix'                    lead    1L
+is_scalar_sparse_matrix                                   doc     20L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)        lead    2L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else   lead    2L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:dense_matrix lead~1  3L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:dense_matrix lead~2  1L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:bool_real lead    3L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:bool_imag lead    1L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:corrected_real lead    1L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:corrected_imag~2 lead    1L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:corrected_dense lead    1L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:row_indices lead    1L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:bool_indices lead    2L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/if:first_element == 0.0 + 0.0j lead    2L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:trace_of_corrected lead    3L
+is_scalar_sparse_matrix#if:isinstance(matrix, int)/else/assign:real_is_one lead    2L
+is_scalar_nonsparse_matrix                                doc     18L
+is_scalar_nonsparse_matrix#if:isinstance(matrix, Number)  lead    2L
+is_scalar_nonsparse_matrix#if:isinstance(matrix, Number)/else lead    2L
+is_scalar_nonsparse_matrix#if:isinstance(matrix, Number)/else/assign:matrix_trace lead    1L
+is_scalar_nonsparse_matrix#if:isinstance(matrix, Number)/else/assign:adjusted_matrix_trace lead    2L
+is_scalar_nonsparse_matrix#if:isinstance(matrix, Number)/else/return lead    2L
+ll_op#if:len(left) > 0 and ll_gate_is_unitary/assign:new_left lead    1L
+ll_op#if:len(left) > 0 and ll_gate_is_unitary/assign:new_right lead    1L
+ll_op#if:len(left) > 0 and ll_gate_is_unitary/return      lead    1L
+lr_op#if:len(left) > 0 and lr_gate_is_unitary/assign:new_left lead    1L
+lr_op#if:len(left) > 0 and lr_gate_is_unitary/assign:new_right lead    1L
+lr_op#if:len(left) > 0 and lr_gate_is_unitary/return      lead    1L
+rl_op#if:len(right) > 0 and rl_gate_is_unitary/assign:new_right lead    1L
+rl_op#if:len(right) > 0 and rl_gate_is_unitary/assign:new_left lead    1L
+rl_op#if:len(right) > 0 and rl_gate_is_unitary/return     lead    1L
+rr_op#if:len(right) > 0 and rr_gate_is_unitary/assign:new_right lead    1L
+rr_op#if:len(right) > 0 and rr_gate_is_unitary/assign:new_left lead    1L
+rr_op#if:len(right) > 0 and rr_gate_is_unitary/return     lead    1L
+generate_gate_rules#assign:queue                          lead    7L
+generate_gate_rules#assign:rules                          lead    1L
+generate_gate_rules#assign:max_ops                        lead    1L
+generate_gate_rules.process_new_rule#if:new_rule is not None/if:ops + 1 < max_ops lead    1L
+generate_gate_rules#while:len(queue) > 0/assign:new_rule~1 lead    1L
+generate_gate_rules#while:len(queue) > 0/assign:new_rule~2 lead    1L
+generate_gate_rules#while:len(queue) > 0/assign:new_rule~3 lead    1L
+generate_gate_rules#while:len(queue) > 0/assign:new_rule~4 lead    1L
+generate_gate_rules#if:return_as_muls/assign:mul_rules    lead    1L
+generate_equivalent_ids#assign:eq_ids                     lead~1  2L
+generate_equivalent_ids#assign:eq_ids                     lead~2  1L
+GateIdentity.__new__#assign:obj                           lead    1L
+GateIdentity.__str__                                      doc     1L
+is_degenerate#for:an_id in identity_set                   lead    2L
+is_reducible#for:ndx in reversed(range(begin, end))       lead    1L
+is_reducible#for:ndx in reversed(range(begin, end))/if:is_scalar_matrix(current_circuit, nqubits, False) lead    1L
+bfs_identity_search#assign:queue                          lead    1L
+bfs_identity_search#assign:ids                            lead    1L
+bfs_identity_search#while:len(queue) > 0                  lead    1L
+bfs_identity_search#while:len(queue) > 0/for:next_gate in gate_list/assign:circuit_reducible lead    1L
+bfs_identity_search#while:len(queue) > 0/for:next_gate in gate_list/if:is_scalar_matrix(new_circuit, nqubits, id_only) and not is_degenerate(ids, new_circuit) and not circuit_reducible lead    2L
+random_identity_search                                    doc     6L

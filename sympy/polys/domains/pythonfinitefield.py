@@ -1,4 +1,3 @@
-"""Implementation of :class:`PythonFiniteField` class. """
 
 
 from sympy.polys.domains.finitefield import FiniteField
@@ -8,7 +7,6 @@ from sympy.utilities import public
 
 @public
 class PythonFiniteField(FiniteField):
-    """Finite field based on Python's integers. """
 
     alias = 'FF_python'
 

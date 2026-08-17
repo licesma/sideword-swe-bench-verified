@@ -1,6 +1,3 @@
-"""
-Several methods to simplify expressions involving unit objects.
-"""
 from functools import reduce
 from collections.abc import Iterable
 from typing import Optional
@@ -154,12 +151,9 @@ def quantity_simplify(expr, across_dimensions: bool=False, unit_system=None):
     if expr.is_Atom or not expr.has(Prefix, Quantity):
         return expr
 
-    # replace all prefixes with numerical values
     p = expr.atoms(Prefix)
     expr = expr.xreplace({p: p.scale_factor for p in p})
 
-    # replace all quantities of given dimension with a canonical
-    # quantity, chosen from those in the expression
     d = sift(expr.atoms(Quantity), lambda i: i.dimension)
     for k in d:
         if len(d[k]) == 1:
@@ -169,8 +163,6 @@ def quantity_simplify(expr, across_dimensions: bool=False, unit_system=None):
         expr = expr.xreplace({vi: ref*vi.scale_factor for vi in v[1:]})
 
     if across_dimensions:
-        # combine quantities of different dimensions into a single
-        # quantity that is equivalent to the original expression
 
         if unit_system is None:
             raise ValueError("unit_system must be specified if across_dimensions is True")
@@ -187,7 +179,6 @@ def quantity_simplify(expr, across_dimensions: bool=False, unit_system=None):
                 break
 
         if target_dimension is None:
-            # if we can't find a target dimension, we can't do anything. unsure how to handle this case.
             return expr
 
         target_unit = unit_system.derived_units.get(target_dimension)
@@ -198,21 +189,11 @@ def quantity_simplify(expr, across_dimensions: bool=False, unit_system=None):
 
 
 def check_dimensions(expr, unit_system="SI"):
-    """Return expr if units in addends have the same
-    base dimensions, else raise a ValueError."""
-    # the case of adding a number to a dimensional quantity
-    # is ignored for the sake of SymPy core routines, so this
-    # function will raise an error now if such an addend is
-    # found.
-    # Also, when doing substitutions, multiplicative constants
-    # might be introduced, so remove those now
 
     from sympy.physics.units import UnitSystem
     unit_system = UnitSystem.get_unit_system(unit_system)
 
     def addDict(dict1, dict2):
-        """Merge dictionaries by adding values of common keys and
-        removing keys with value of 0."""
         dict3 = {**dict1, **dict2}
         for key, value in dict3.items():
             if key in dict1 and key in dict2:
@@ -245,8 +226,6 @@ def check_dimensions(expr, unit_system="SI"):
                     raise ValueError(
                         "addends have incompatible dimensions: {}".format(deset))
 
-    # clear multiplicative constants on Dimensions which may be
-    # left after substitution
     reps = {}
     for m in expr.atoms(Mul):
         if any(isinstance(i, Dimension) for i in m.args):

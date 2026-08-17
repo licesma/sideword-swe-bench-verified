@@ -1,0 +1,38 @@
+sideword/1  sympy/assumptions/handlers/sets.py  37 records  ~1380 tok
+<module>                                                  doc   3L
+_IntegerPredicate_number                                  lead  1L
+_IntegerPredicate_number#try                              lead  1L
+_~4                                                       doc   5L
+_~5                                                       doc   6L
+_~8#decorator:RationalPredicate.register                  lead  1L
+_~12                                                      doc   5L
+_~13                                                      doc   5L
+_~18#decorator:IrrationalPredicate.register               lead  1L
+_RealPredicate_number                                     lead  1L
+_RealPredicate_number#assign:i                            lead  2L
+_RealPredicate_number#if:i._prec != 1                     post  2L
+_~23                                                      doc   4L
+_~24                                                      doc   5L
+_~25                                                      doc   15L
+_~25#if:expr.base.func == exp or (expr.base.is_Pow and expr.base.base == E)/assign:i lead  4L
+_~25#if:ask(Q.imaginary(expr.exp), assumptions)/if:imlog is not None/return lead  2L
+_~30#decorator:ExtendedRealPredicate.register             lead  1L
+_~33#decorator:HermitianPredicate.register                lead  1L
+_~34                                                      doc   4L
+_~35                                                      doc   7L
+_~36                                                      doc   3L
+_~40#decorator:ComplexPredicate.register_many             lead  1L
+_Imaginary_number                                         lead  1L
+_Imaginary_number#assign:r                                lead  2L
+_Imaginary_number#if:r._prec != 1                         post  2L
+_~49                                                      doc   5L
+_~49#for:arg in expr.args/else/if:reals in (1, len(expr.args))/return lead  1L
+_~50                                                      doc   4L
+_~51                                                      doc   11L
+_~51#if:ask(Q.imaginary(expr.exp), assumptions)/if:imlog is not None/return lead  1L
+_~52#if:expr.args[0].func == exp or (expr.args[0].is_Pow and expr.args[0].base == E) lead  4L
+_~56#decorator:AntihermitianPredicate.register            lead  1L
+_~57                                                      doc   4L
+_~58                                                      doc   7L
+_~59                                                      doc   5L
+_~61#decorator:AlgebraicPredicate.register_many           lead  1L

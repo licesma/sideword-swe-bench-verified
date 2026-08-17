@@ -1,0 +1,8 @@
+sideword/1  sympy/assumptions/refine.py  7 records  ~220 tok
+refine#if:not expr.is_Atom/assign:expr                    lead  1L
+refine_abs#if:ask(Q.real(arg), assumptions) and fuzzy_not(ask(Q.negative(arg), assumptions))/return lead  1L
+refine_abs#if:isinstance(arg, Mul)                        lead  1L
+refine_Pow#if:ask(Q.real(expr.base), assumptions)/if:expr.base is S.NegativeOne/if:expr.exp.is_Add/assign:coeff, terms lead  5L
+refine_Pow#if:ask(Q.real(expr.base), assumptions)/if:expr.base is S.NegativeOne/if:expr.exp.is_Add/assign:e2 lead  1L
+_refine_reim#assign:expanded                              lead  1L
+_refine_reim#return                                       lead  1L

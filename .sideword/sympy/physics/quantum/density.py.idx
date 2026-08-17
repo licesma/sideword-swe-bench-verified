@@ -1,0 +1,7 @@
+sideword/1  sympy/physics/quantum/density.py  6 records  ~190 tok
+Density._eval_args#assign:args                            lead   1L
+Density._eval_args#for:arg in args/if:not (isinstance(arg, Tuple) and len(arg) == 2) lead   1L
+Density.doit#for:(state, prob) in self.args/assign:state  trail  1L
+Density._generate_outer_prod#if:isinstance(nc_part1[0], TensorProduct) and len(nc_part1) == 1 and len(nc_part2) == 1 lead   2L
+Density.entropy                                           doc    4L
+entropy#if:isinstance(density, Density)/assign:density/arg:density trail  1L

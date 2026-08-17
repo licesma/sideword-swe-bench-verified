@@ -1,7 +1,3 @@
-"""
-Do NOT manually edit this file.
-Instead, run ./bin/ask_update.py.
-"""
 
 from sympy.assumptions.ask import Q
 from sympy.assumptions.cnf import Literal
@@ -9,9 +5,6 @@ from sympy.core.cache import cacheit
 
 @cacheit
 def get_all_known_facts():
-    """
-    Known facts between unary predicates as CNF clauses.
-    """
     return {
         frozenset((Literal(Q.algebraic, False), Literal(Q.imaginary, True), Literal(Q.transcendental, False))),
         frozenset((Literal(Q.algebraic, False), Literal(Q.negative, True), Literal(Q.transcendental, False))),
@@ -88,14 +81,6 @@ def get_all_known_facts():
 
 @cacheit
 def get_known_facts_dict():
-    """
-    Logical relations between unary predicates as dictionary.
-
-    Each key is a predicate, and item is two groups of predicates.
-    First group contains the predicates which are implied by the key, and
-    second group contains the predicates which are rejected by the key.
-
-    """
     return {
         Q.algebraic: (set([Q.algebraic, Q.commutative, Q.complex, Q.finite]),
         set([Q.infinite, Q.negative_infinite, Q.positive_infinite,

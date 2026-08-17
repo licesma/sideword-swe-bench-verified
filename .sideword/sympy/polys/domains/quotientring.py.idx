@@ -1,0 +1,12 @@
+sideword/1  sympy/polys/domains/quotientring.py  11 records  ~270 tok
+<module>                                   doc    1L
+QuotientRingElement#decorator:public       lead   4L
+QuotientRingElement                        doc    8L
+QuotientRing.new                           doc    1L
+QuotientRing.new#return                    lead   1L
+QuotientRing.__eq__                        doc    1L
+QuotientRing.from_ZZ                       doc    1L
+QuotientRing.poly_ring                     doc    1L
+QuotientRing.frac_field                    doc    1L
+QuotientRing.revert                        doc    3L
+QuotientRing.revert#try/except:ValueError  trail  1L

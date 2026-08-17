@@ -1,8 +1,3 @@
-"""
-MKS unit system.
-
-MKS stands for "meter, kilogram, second, ampere".
-"""
 
 from typing import List
 
@@ -27,10 +22,8 @@ all_units.extend(units)
 all_units.append(Z0)
 
 dimsys_MKSA = dimsys_length_weight_time.extend([
-    # Dimensional dependencies for base dimensions (MKSA not in MKS)
     current,
 ], new_dim_deps=dict(
-    # Dimensional dependencies for derived dimensions
     voltage=dict(mass=1, length=2, current=-1, time=-3),
     impedance=dict(mass=1, length=2, current=-2, time=-3),
     conductance=dict(mass=-1, length=-2, current=2, time=3),

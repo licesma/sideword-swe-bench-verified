@@ -1,0 +1,15 @@
+sideword/1  sympy/physics/mechanics/jointsmethod.py  14 records  ~410 tok
+JointsMethod.bodies                                       doc    1L
+JointsMethod.loads                                        doc    1L
+JointsMethod.q                                            doc    1L
+JointsMethod.u                                            doc    1L
+JointsMethod.kdes                                         doc    1L
+JointsMethod.forcing_full                                 doc    1L
+JointsMethod.mass_matrix_full                             doc    1L
+JointsMethod.mass_matrix                                  doc    1L
+JointsMethod.forcing                                      doc    1L
+JointsMethod.method                                       doc    1L
+JointsMethod._convert_bodies#assign:bodylist              lead   1L
+JointsMethod.form_eoms#if:issubclass(method, LagrangesMethod) trail  1L
+JointsMethod.form_eoms#if:issubclass(method, LagrangesMethod)/else trail  1L
+JointsMethod.rhs                                          doc    25L

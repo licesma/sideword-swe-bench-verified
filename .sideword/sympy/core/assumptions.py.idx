@@ -1,0 +1,29 @@
+sideword/1  sympy/core/assumptions.py  28 records  ~1400 tok
+assumptions                                               doc    1L
+assumptions#if:n.is_Symbol/assign:rv                      trail  1L
+common_assumptions#assign:assume                          lead   1L
+common_assumptions#for:i, e in enumerate(assume)          lead   1L
+common_assumptions#assign:common                          lead   1L
+common_assumptions#assign:a                               lead   1L
+failing_assumptions#return                                trail  1L
+StdFactKB                                                 doc    4L
+StdFactKB.__init__#if:not facts                           lead   1L
+as_property                                               doc    1L
+make_property                                             doc    1L
+_ask                                                      doc    23L
+_ask#assign:assumptions                                   lead   1L
+_ask#assign:handler_map                                   lead   1L
+_ask#assign:facts_to_check                                lead   1L
+_ask#for:fact_i in facts_to_check                         lead   1L
+_ask#for:fact_i in facts_to_check/if:fact_i in assumptions lead   6L
+_ask#for:fact_i in facts_to_check/assign:fact_i_value     lead   1L
+_ask#for:fact_i in facts_to_check/if:fact_i_value is not None lead   4L
+_ask#for:fact_i in facts_to_check/assign:fact_value       lead   7L
+_ask#for:fact_i in facts_to_check/assign:new_facts_to_check lead   7L
+_ask#if:fact in assumptions                               lead   7L
+_ask#call:assumptions._tell                               lead   9L
+ManagedProperties                                         doc    1L
+ManagedProperties.__init__#for:k, v in cls.default_assumptions.items() lead   1L
+ManagedProperties.__init__#assign:derived_from_bases      lead   1L
+ManagedProperties.__init__#for:base in cls.__bases__/if:default_assumptions is not None lead   1L
+ManagedProperties.__init__#for:fact in _assume_defined    lead   1L

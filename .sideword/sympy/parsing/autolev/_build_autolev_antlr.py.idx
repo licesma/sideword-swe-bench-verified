@@ -1,0 +1,3 @@
+sideword/1  sympy/parsing/autolev/_build_autolev_antlr.py  2 records  ~130 tok
+build_parser#for:path in (glob.glob(os.path.join(output_dir, "Autolev*.*")) or glob.glob(os.path.join(output_dir, "autolev*.*")) lead  2L
+build_parser#for:path in (glob.glob(os.path.join(output_dir, "Autolev*.*")) or glob.glob(os.path.join(output_dir, "autolev*.*"))/if:not path.endswith(".py") lead  1L

@@ -17,7 +17,6 @@ def do_sample_pymc(dist):
     return None
 
 
-# CRV:
 
 @do_sample_pymc.register(BetaDistribution)
 def _(dist: BetaDistribution):
@@ -69,7 +68,6 @@ def _(dist: UniformDistribution):
     return pymc.Uniform('X', lower=float(dist.left), upper=float(dist.right))
 
 
-# DRV:
 
 @do_sample_pymc.register(GeometricDistribution)
 def _(dist: GeometricDistribution):
@@ -87,7 +85,6 @@ def _(dist: PoissonDistribution):
     return pymc.Poisson('X', mu=float(dist.lamda))
 
 
-# FRV:
 
 @do_sample_pymc.register(BernoulliDistribution)
 def _(dist: BernoulliDistribution):

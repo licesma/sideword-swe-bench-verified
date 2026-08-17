@@ -1,9 +1,3 @@
-"""Hilbert spaces for quantum mechanics.
-
-Authors:
-* Brian Granger
-* Matt Curry
-"""
 
 from functools import reduce
 
@@ -26,17 +20,11 @@ __all__ = [
     'FockSpace'
 ]
 
-#-----------------------------------------------------------------------------
-# Main objects
-#-----------------------------------------------------------------------------
 
 
 class HilbertSpaceError(QuantumError):
     pass
 
-#-----------------------------------------------------------------------------
-# Main objects
-#-----------------------------------------------------------------------------
 
 
 class HilbertSpace(Basic):
@@ -65,7 +53,6 @@ class HilbertSpace(Basic):
 
     @property
     def dimension(self):
-        """Return the Hilbert dimension of the space."""
         raise NotImplementedError('This Hilbert space has no dimension.')
 
     def __add__(self, other):
@@ -87,12 +74,6 @@ class HilbertSpace(Basic):
         return TensorPowerHilbertSpace(self, other)
 
     def __contains__(self, other):
-        """Is the operator or state in this Hilbert space.
-
-        This is checked by comparing the classes of the Hilbert spaces, not
-        the instances. This is to allow Hilbert Spaces with symbolic
-        dimensions.
-        """
         if other.hilbert_space.__class__ == self.__class__:
             return True
         else:
@@ -334,10 +315,8 @@ class TensorProductHilbertSpace(HilbertSpace):
 
     @classmethod
     def eval(cls, args):
-        """Evaluates the direct product."""
         new_args = []
         recall = False
-        #flatten arguments
         for arg in args:
             if isinstance(arg, TensorProductHilbertSpace):
                 new_args.extend(arg.args)
@@ -347,7 +326,6 @@ class TensorProductHilbertSpace(HilbertSpace):
             else:
                 raise TypeError('Hilbert spaces can only be multiplied by \
                 other Hilbert spaces: %r' % arg)
-        #combine like arguments into direct powers
         comb_args = []
         prev_arg = None
         for new_arg in new_args:
@@ -387,7 +365,6 @@ class TensorProductHilbertSpace(HilbertSpace):
 
     @property
     def spaces(self):
-        """A tuple of the Hilbert spaces in this tensor product."""
         return self.args
 
     def _spaces_printer(self, printer, *args):
@@ -478,10 +455,8 @@ class DirectSumHilbertSpace(HilbertSpace):
 
     @classmethod
     def eval(cls, args):
-        """Evaluates the direct product."""
         new_args = []
         recall = False
-        #flatten arguments
         for arg in args:
             if isinstance(arg, DirectSumHilbertSpace):
                 new_args.extend(arg.args)
@@ -506,7 +481,6 @@ class DirectSumHilbertSpace(HilbertSpace):
 
     @property
     def spaces(self):
-        """A tuple of the Hilbert spaces in this direct sum."""
         return self.args
 
     def _sympyrepr(self, printer, *args):
@@ -597,13 +571,10 @@ class TensorPowerHilbertSpace(HilbertSpace):
     def eval(cls, args):
         new_args = args[0], sympify(args[1])
         exp = new_args[1]
-        #simplify hs**1 -> hs
         if exp is S.One:
             return args[0]
-        #simplify hs**0 -> 1
         if exp is S.Zero:
             return S.One
-        #check (and allow) for hs**(x+42+y...) case
         if len(exp.atoms()) == 1:
             if not (exp.is_Integer and exp >= 0 or exp.is_Symbol):
                 raise ValueError('Hilbert spaces can only be raised to \

@@ -1,0 +1,13 @@
+sideword/1  sympy/polys/numberfields/basis.py  12 records  ~680 tok
+<module>                                                  doc    1L
+_apply_Dedekind_criterion                                 doc    4L
+nilradical_mod_p                                          doc    32L
+_second_enlargement                                       doc    3L
+round_two#if:T.domain == QQ/try/except:CoercionFailed/pass trail  1L
+round_two#assign:_, F                                     lead   2L
+round_two#while:F/assign:p, e                             lead   1L
+round_two#while:F/assign:U                                lead   2L
+round_two#while:F/assign:H                                lead   4L
+round_two#while:F/assign:q                                lead   2L
+round_two#if:nilrad is not None and isinstance(radicals, dict) lead   7L
+round_two#assign:ZK._starts_with_unity                    lead   1L

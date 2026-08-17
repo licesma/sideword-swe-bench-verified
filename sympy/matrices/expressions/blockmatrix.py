@@ -90,26 +90,21 @@ class BlockMatrix(MatrixExpr):
         rows = args[0] if args else []
         if not isMat(rows):
             if rows and isMat(rows[0]):
-                rows = [rows]  # rows is not list of lists or []
-            # regularity check
-            # same number of matrices in each row
+                rows = [rows]
             blocky = ok = len({len(r) for r in rows}) == 1
             if ok:
-                # same number of rows for each matrix in a row
                 for r in rows:
                     ok = len({i.rows for i in r}) == 1
                     if not ok:
                         break
                 blocky = ok
                 if ok:
-                    # same number of cols for each matrix in each col
                     for c in range(len(rows[0])):
                         ok = len({rows[i][c].cols
                             for i in range(len(rows))}) == 1
                         if not ok:
                             break
             if not ok:
-                # same total cols in each row
                 ok = len({
                     sum([i.cols for i in r]) for r in rows}) == 1
                 if blocky and ok:
@@ -178,20 +173,14 @@ class BlockMatrix(MatrixExpr):
         return self + other
 
     def _eval_transpose(self):
-        # Flip all the individual matrices
         matrices = [transpose(matrix) for matrix in self.blocks]
-        # Make a copy
         M = Matrix(self.blockshape[0], self.blockshape[1], matrices)
-        # Transpose the block structure
         M = M.transpose()
         return BlockMatrix(M)
 
     def _eval_adjoint(self):
-        # Adjoint all the individual matrices
         matrices = [adjoint(matrix) for matrix in self.blocks]
-        # Make a copy
         M = Matrix(self.blockshape[0], self.blockshape[1], matrices)
-        # Transpose the block structure
         M = M.transpose()
         return BlockMatrix(M)
 
@@ -329,7 +318,6 @@ class BlockMatrix(MatrixExpr):
                     return B - A * inv * D
                 elif mat == 'D':
                     return A - B * inv * C
-                #For matrices where no sub-matrix is square
                 return self
             except NonInvertibleMatrixError:
                 raise NonInvertibleMatrixError('The given matrix is not invertible. Please set generalized=True \
@@ -516,7 +504,6 @@ class BlockMatrix(MatrixExpr):
             raise ShapeError("Block LU decomposition is supported only for 2x2 block matrices")
 
     def _entry(self, i, j, **kwargs):
-        # Find row entry
         orig_i, orig_j = i, j
         for row_block, numrows in enumerate(self.rowblocksizes):
             cmp = i < numrows
@@ -525,7 +512,6 @@ class BlockMatrix(MatrixExpr):
             elif cmp == False:
                 i -= numrows
             elif row_block < self.blockshape[0] - 1:
-                # Can't tell which block and it's not the last one, return unevaluated
                 return MatrixElement(self, orig_i, orig_j)
         for col_block, numcols in enumerate(self.colblocksizes):
             cmp = j < numcols
@@ -622,20 +608,16 @@ class BlockDiagMatrix(BlockMatrix):
         return [block.cols for block in self.args]
 
     def _all_square_blocks(self):
-        """Returns true if all blocks are square"""
         return all(mat.is_square for mat in self.args)
 
     def _eval_determinant(self):
         if self._all_square_blocks():
             return Mul(*[det(mat) for mat in self.args])
-        # At least one block is non-square.  Since the entire matrix must be square we know there must
-        # be at least two blocks in this matrix, in which case the entire matrix is necessarily rank-deficient
         return S.Zero
 
     def _eval_inverse(self, expand='ignored'):
         if self._all_square_blocks():
             return BlockDiagMatrix(*[mat.inverse() for mat in self.args])
-        # See comment in _eval_determinant()
         raise NonInvertibleMatrixError('Matrix det == 0; not invertible.')
 
     def _eval_transpose(self):
@@ -771,7 +753,6 @@ def bc_block_plus_ident(expr):
     return expr
 
 def bc_dist(expr):
-    """ Turn  a*[X, Y] into [a*X, a*Y] """
     factor, mat = expr.as_coeff_mmul()
     if factor == 1:
         return expr
@@ -838,7 +819,6 @@ def blockinverse_1x1(expr):
 
 def blockinverse_2x2(expr):
     if isinstance(expr.arg, BlockMatrix) and expr.arg.blockshape == (2, 2):
-        # See: Inverses of 2x2 Block Matrices, Tzon-Tzer Lu and Sheng-Hua Shiou
         [[A, B],
          [C, D]] = expr.arg.blocks.tolist()
 
@@ -862,17 +842,6 @@ def blockinverse_2x2(expr):
 
 
 def _choose_2x2_inversion_formula(A, B, C, D):
-    """
-    Assuming [[A, B], [C, D]] would form a valid square block matrix, find
-    which of the classical 2x2 block matrix inversion formulas would be
-    best suited.
-
-    Returns 'A', 'B', 'C', 'D' to represent the algorithm involving inversion
-    of the given argument or None if the matrix cannot be inverted using
-    any of those formulas.
-    """
-    # Try to find a known invertible matrix.  Note that the Schur complement
-    # is currently not being considered for this
     A_inv = ask(Q.invertible(A))
     if A_inv == True:
         return 'A'
@@ -885,7 +854,6 @@ def _choose_2x2_inversion_formula(A, B, C, D):
     D_inv = ask(Q.invertible(D))
     if D_inv == True:
         return 'D'
-    # Otherwise try to find a matrix that isn't known to be non-invertible
     if A_inv != False:
         return 'A'
     if B_inv != False:
@@ -898,11 +866,10 @@ def _choose_2x2_inversion_formula(A, B, C, D):
 
 
 def deblock(B):
-    """ Flatten a BlockMatrix of BlockMatrices """
     if not isinstance(B, BlockMatrix) or not B.blocks.has(BlockMatrix):
         return B
     wrap = lambda x: x if isinstance(x, BlockMatrix) else BlockMatrix([[x]])
-    bb = B.blocks.applyfunc(wrap)  # everything is a block
+    bb = B.blocks.applyfunc(wrap)
 
     try:
         MM = Matrix(0, sum(bb[0, i].blocks.shape[1] for i in range(bb.shape[1])), [])
@@ -918,20 +885,14 @@ def deblock(B):
 
 
 def reblock_2x2(expr):
-    """
-    Reblock a BlockMatrix so that it has 2x2 blocks of block matrices.  If
-    possible in such a way that the matrix continues to be invertible using the
-    classical 2x2 block inversion formulas.
-    """
     if not isinstance(expr, BlockMatrix) or not all(d > 2 for d in expr.blockshape):
         return expr
 
-    BM = BlockMatrix  # for brevity's sake
+    BM = BlockMatrix
     rowblocks, colblocks = expr.blockshape
     blocks = expr.blocks
     for i in range(1, rowblocks):
         for j in range(1, colblocks):
-            # try to split rows at i and cols at j
             A = bc_unpack(BM(blocks[:i, :j]))
             B = bc_unpack(BM(blocks[:i, j:]))
             C = bc_unpack(BM(blocks[i:, :j]))
@@ -941,7 +902,6 @@ def reblock_2x2(expr):
             if formula is not None:
                 return BlockMatrix([[A, B], [C, D]])
 
-    # else: nothing worked, just split upper left corner
     return BM([[blocks[0, 0], BM(blocks[0, 1:])],
                [BM(blocks[1:, 0]), BM(blocks[1:, 1:])]])
 

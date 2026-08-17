@@ -1,4 +1,3 @@
-"""Low-level linear systems solver. """
 
 
 from sympy.utilities.exceptions import sympy_deprecation_warning
@@ -16,21 +15,10 @@ from sympy.polys.domainmatrix import DomainMatrix
 
 
 class PolyNonlinearError(Exception):
-    """Raised by solve_lin_sys for nonlinear equations"""
     pass
 
 
 class RawMatrix(MutableDenseMatrix):
-    """
-    .. deprecated:: 1.9
-
-       This class fundamentally is broken by design. Use ``DomainMatrix`` if
-       you want a matrix over the polys domains or ``Matrix`` for a matrix
-       with ``Expr`` elements. The ``RawMatrix`` class will be removed/broken
-       in future in order to reestablish the invariant that the elements of a
-       Matrix should be of type ``Expr``.
-
-    """
     _sympify = staticmethod(lambda x: x)
 
     def __init__(self, *args, **kwargs):
@@ -179,7 +167,6 @@ def sympy_eqs_to_ring(eqs, symbols):
     try:
         K, eqs_K = sring(eqs, symbols, field=True, extension=True)
     except NotInvertible:
-        # https://github.com/sympy/sympy/issues/18874
         K, eqs_K = sring(eqs, symbols, domain=EX)
     return eqs_K, K.to_domain()
 
@@ -289,7 +276,6 @@ def solve_lin_sys(eqs, ring, _raw=True):
 
         tresult = {to_sympy(sym): to_sympy(val) for sym, val in result.items()}
 
-        # Remove 1.0x
         result = {}
         for k, v in tresult.items():
             if k.is_Mul:
@@ -394,17 +380,13 @@ def _solve_lin_sys_component(eqs_coeffs, eqs_rhs, ring):
     solve_lin_sys: This function is used internally by :func:`solve_lin_sys`.
     """
 
-    # transform from equations to matrix form
     matrix = eqs_to_matrix(eqs_coeffs, eqs_rhs, ring.gens, ring.domain)
 
-    # convert to a field for rref
     if not matrix.domain.is_Field:
         matrix = matrix.to_field()
 
-    # solve by row-reduction
     echelon, pivots = matrix.rref()
 
-    # construct the returnable form of the solutions
     keys = ring.gens
 
     if pivots and pivots[-1] == len(keys):
@@ -419,7 +401,6 @@ def _solve_lin_sys_component(eqs_coeffs, eqs_rhs, ring):
     else:
         sols = {}
         g = ring.gens
-        # Extract ground domain coefficients and convert to the ring:
         if hasattr(ring, 'ring'):
             convert = ring.ring.ground_new
         else:

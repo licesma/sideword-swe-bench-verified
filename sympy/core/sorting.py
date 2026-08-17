@@ -135,14 +135,12 @@ def default_sort_key(item, order=None):
             args = item
             unordered = True
         else:
-            # e.g. tuple, list
             args = list(item)
             unordered = False
 
         args = [default_sort_key(arg, order=order) for arg in args]
 
         if unordered:
-            # e.g. dict, set
             args = sorted(args)
 
         cls_index, args = 10, (len(args), tuple(args))
@@ -151,15 +149,11 @@ def default_sort_key(item, order=None):
             try:
                 item = sympify(item, strict=True)
             except SympifyError:
-                # e.g. lambda x: x
                 pass
             else:
                 if isinstance(item, Basic):
-                    # e.g int -> Integer
                     return default_sort_key(item)
-                # e.g. UndefinedFunction
 
-        # e.g. str
         cls_index, args = 0, (1, (str(item),))
 
     return (cls_index, 0, item.__class__.__name__
@@ -167,23 +161,12 @@ def default_sort_key(item, order=None):
 
 
 def _node_count(e):
-    # this not only counts nodes, it affirms that the
-    # args are Basic (i.e. have an args property). If
-    # some object has a non-Basic arg, it needs to be
-    # fixed since it is intended that all Basic args
-    # are of Basic type (though this is not easy to enforce).
     if e.is_Float:
         return 0.5
     return 1 + sum(map(_node_count, e.args))
 
 
 def _nodes(e):
-    """
-    A helper for ordered() which returns the node count of ``e`` which
-    for Basic objects is the number of Basic nodes in the expression tree
-    but for other objects is 1 (unless the object is an iterable or dict
-    for which the sum of nodes is returned).
-    """
     from .basic import Basic
     from .function import Derivative
 

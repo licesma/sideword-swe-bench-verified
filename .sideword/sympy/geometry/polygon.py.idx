@@ -1,0 +1,40 @@
+sideword/1  sympy/geometry/polygon.py  39 records  ~1060 tok
+Polygon.__new__#if:n/if:len(args) == 2                    lead   1L
+Polygon.__new__#if:n/if:len(args) == 2                    trail  1L
+Polygon.__new__#if:n/if:len(args) == 2/elif:len(args) == 3 trail  1L
+Polygon.__new__#assign:nodup                              lead   1L
+Polygon.__new__#if:len(nodup) > 1 and nodup[-1] == nodup[0]/call:nodup.pop trail  1L
+Polygon.__new__#assign:i                                  lead   1L
+Polygon.angles#assign:args                                lead   1L
+Polygon.second_moment_of_area#assign:I_xx_c               lead   1L
+Polygon.section_modulus#if:point is None/assign:x_min, y_min, x_max, y_max lead   1L
+Polygon.section_modulus#if:point is None/else/assign:y    lead   1L
+Polygon.bounds                                            doc    4L
+Polygon.is_convex#assign:args                             lead   1L
+Polygon.is_convex#assign:sides                            lead   1L
+Polygon.is_convex#for:i, si in enumerate(sides)/for:j in range(1 if i == len(sides) - 1 else 0, i - 1) lead   1L
+Polygon.encloses_point#assign:lit                         lead   1L
+Polygon.encloses_point#for:v in self.vertices/call:lit.append/arg:v - p trail  1L
+Polygon.encloses_point#assign:args                        lead   3L
+Polygon.cut_section#assign:a                              lead   1L
+Polygon.cut_section#assign:prev                           lead   1L
+Polygon.cut_section#for:point in points/assign:compare    lead   2L
+Polygon.cut_section#for:point in points/if:compare > 0    lead   1L
+Polygon.cut_section#for:point in points/if:compare > 0/if:not prev/assign:edge lead   2L
+Polygon._svg                                              doc    10L
+Polygon.bisectors#call:pts.append/arg:pts[0]              trail  1L
+RegularPolygon.__new__#if:n.is_Number/call:as_int/arg:n   trail  1L
+RegularPolygon.encloses_point#if:d >= self.radius/else/return lead   1L
+RegularPolygon.rotate#assign:r/arg:self                   trail  1L
+RegularPolygon.reflect#assign:l1                          lead   2L
+RegularPolygon.reflect#return                             lead   1L
+Triangle.__new__#assign:nodup                             lead   1L
+Triangle.__new__#if:len(nodup) > 1 and nodup[-1] == nodup[0]/call:nodup.pop trail  1L
+Triangle.__new__#assign:i                                 lead   1L
+Triangle.is_similar#return                                lead   1L
+Triangle.bisectors#assign:s                               lead   3L
+rad                                                       doc    1L
+deg                                                       doc    1L
+_asa                                                      doc    1L
+_sss                                                      doc    1L
+_sas                                                      doc    1L

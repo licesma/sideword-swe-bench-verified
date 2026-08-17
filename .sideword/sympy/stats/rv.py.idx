@@ -1,0 +1,62 @@
+sideword/1  sympy/stats/rv.py  61 records  ~2610 tok
+<module>                                                  doc     14L
+RandomDomain                                              doc     9L
+SingleDomain                                              doc     9L
+MatrixDomain                                              doc     4L
+ConditionalDomain                                         doc     9L
+PSpace                                                    doc     16L
+SinglePSpace                                              doc     4L
+RandomSymbol                                              doc     27L
+RandomSymbol.__new__#if:pspace is None/assign:pspace      lead    1L
+RandomIndexedSymbol.__new__#if:pspace is None/assign:pspace lead    1L
+RandomMatrixSymbol.__new__#if:pspace is None/assign:pspace lead    1L
+ProductPSpace                                             doc     10L
+IndependentProductPSpace                                  doc     6L
+IndependentProductPSpace.__new__#import:sympy.stats.joint_rv lead    1L
+IndependentProductPSpace.probability#if:isinstance(condition, Ne)/elif:isinstance(condition, And) trail   1L
+IndependentProductPSpace.probability#if:isinstance(condition, Ne)/elif:isinstance(condition, Or) trail   1L
+IndependentProductPSpace.probability#if:any(pspace(rv).is_Continuous for rv in rvs)/if:expr in self.values/assign:randomsymbols lead    1L
+IndependentProductPSpace.conditional_space#if:normalize/assign:density lead    2L
+ProductDomain                                             doc     8L
+ProductDomain.__new__#assign:domains2~1                   lead    1L
+ProductDomain.__contains__#for:domain in self.domains     lead    1L
+ProductDomain.__contains__#for:domain in self.domains/assign:elem lead    1L
+ProductDomain.__contains__#for:domain in self.domains/if:elem not in domain lead    1L
+ProductDomain.__contains__#return                         lead    1L
+random_symbols                                            doc     3L
+pspace#if:all(rv.pspace == rvs[0].pspace for rv in rvs)   lead    1L
+pspace#return                                             lead    1L
+sumsets                                                   doc     3L
+rs_swap                                                   doc     12L
+given#if:isinstance(condition, Eq) and len(condsymbols) == 1 and not isinstance(pspace(expr).domain, ConditionalDomain)/for:res in results/if:temp != False/if:sums == 0 and isinstance(expr, Relational) lead    5L
+given#assign:fullspace                                    lead    1L
+given#assign:space                                        lead    1L
+given#assign:swapdict                                     lead    2L
+given#assign:expr                                         lead    1L
+expectation#if:not is_random(expr)                        trail   1L
+Density.doit#if:condition is not None/assign:expr         lead    1L
+cdf#if:condition is not None                              trail   1L
+cdf#if:condition is not None/return                       lead    1L
+cdf#assign:result                                         lead    1L
+where#if:given_condition is not None                      trail   1L
+where#if:given_condition is not None/return               lead    1L
+where#return                                              lead    1L
+sample_iter#if:library in ('pymc', 'pymc3')/assign:fn     lead    2L
+sample_iter.return_generator_infinite#while:count < numsamples/assign:d/arg:size trail   1L
+sample_iter.return_generator_infinite#while:count < numsamples/if:condition is not None trail   1L
+sample_iter.return_generator_infinite#while:count < numsamples/if:condition is not None/try lead    2L
+sample_iter.return_generator_infinite#while:count < numsamples/if:condition is not None/if:not gd trail   1L
+sample_iter.return_generator_finite#while:faulty/assign:d/arg:library trail   1L
+sample_iter.return_generator_finite#while:faulty/while:count < numsamples and not faulty/if:condition is not None trail   1L
+sample_iter.return_generator_finite#while:faulty/while:count < numsamples and not faulty/if:condition is not None/try lead    2L
+sample_iter.return_generator_finite#while:faulty/while:count < numsamples and not faulty/if:condition is not None/if:not gd trail   1L
+sample_iter.return_generator_finite#while:count < numsamples/try lead    2L
+sampling_P                                                doc     11L
+sampling_E                                                doc     10L
+sampling_density                                          doc     9L
+dependent#return                                          lead    2L
+pspace_independent                                        doc     11L
+rv_subs                                                   doc     5L
+Distribution.sample                                       doc     1L
+Distribution.sample#if:library == 'scipy'/import:sympy.stats.sampling.sample_scipy lead~1  2L
+Distribution.sample#if:library == 'scipy'/import:sympy.stats.sampling.sample_scipy lead~2  4L

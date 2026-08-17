@@ -1,0 +1,9 @@
+sideword/1  sympy/physics/quantum/boson.py  8 records  ~290 tok
+<module>                                                  doc   1L
+BosonOp._eval_commutator_BosonOp#if:self.name == other.name/if:not self.is_annihilation and other.is_annihilation lead  1L
+BosonOp._eval_commutator_BosonOp#if:self.name == other.name/elif:'independent' in hints and hints['independent']/return lead  1L
+BosonOp._eval_anticommutator_BosonOp#if:'independent' in hints and hints['independent']/return lead  1L
+BosonFockKet                                              doc   9L
+BosonFockBra                                              doc   9L
+BosonCoherentKet                                          doc   9L
+BosonCoherentBra                                          doc   9L

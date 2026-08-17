@@ -1,0 +1,10 @@
+sideword/1  sympy/tensor/array/ndim_array.py  9 records  ~300 tok
+NDimArray._parse_index#for:i in range(self._rank)         lead   1L
+NDimArray._check_symbolic_index#assign:tuple_index        lead   1L
+NDimArray._handle_ndarray_creation_inputs#if:shape is None/if:iterable is None/elif:isinstance(iterable, SparseNDimArray) lead   1L
+NDimArray._handle_ndarray_creation_inputs#if:shape is None/if:iterable is None/elif:isinstance(iterable, NDimArray) lead   1L
+NDimArray._handle_ndarray_creation_inputs#if:shape is None/if:iterable is None/elif:isinstance(iterable, Iterable) lead   1L
+NDimArray._handle_ndarray_creation_inputs#if:shape is None/if:iterable is None/elif:isinstance(iterable, MatrixBase) lead   1L
+NDimArray._eval_derivative#return                         lead   1L
+NDimArray._sympystr.f#return                              trail  1L
+NDimArray._get_slice_data_for_array_assignment#return     lead   1L

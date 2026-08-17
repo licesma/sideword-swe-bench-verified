@@ -69,7 +69,6 @@ class PlotCamera:
         pgl.glMatrixMode(pgl.GL_PROJECTION)
         pgl.glLoadIdentity()
         if self.ortho:
-            # yep, this is pseudo ortho (don't tell anyone)
             pgl.gluPerspective(
                 0.3, float(self.window.width)/float(self.window.height),
                 self.min_ortho_dist - 0.01, self.max_ortho_dist + 0.01)

@@ -1,21 +1,3 @@
-"""Integration method that emulates by-hand techniques.
-
-This module also provides functionality to get the steps used to evaluate a
-particular integral, in the ``integral_steps`` function. This will return
-nested namedtuples representing the integration rules used. The
-``manualintegrate`` function computes the integral using those steps given
-an integrand; given the steps, ``_manualintegrate`` will evaluate them.
-
-The integrator can be extended with new heuristics and evaluation
-techniques. To do so, write a function that accepts an ``IntegralInfo``
-object and returns either a namedtuple representing a rule or
-``None``. Then, write another function that accepts the namedtuple's fields
-and returns the antiderivative, and decorate it with
-``@evaluates(namedtuple_type)``.  If the new technique requires a new
-match, add the key and call to the antiderivative function to integral_steps.
-To enable simple substitutions, add the match to find_substitutions.
-
-"""
 
 from __future__ import annotations
 from typing import NamedTuple, Type, Callable
@@ -65,7 +47,6 @@ from sympy.utilities.misc import debug
 
 
 def Rule(name, props=""):
-    # GOTCHA: namedtuple class name not considered!
     def __eq__(self, other):
         return self.__class__ == other.__class__ and tuple.__eq__(self, other)
     __neq__ = lambda self, other: not __eq__(self, other)
@@ -155,13 +136,6 @@ def contains_dont_know(rule):
 
 
 def manual_diff(f, symbol):
-    """Derivative of f in form expected by find_substitutions
-
-    SymPy's derivatives for some trig functions (like cot) are not in a form
-    that works well with finding substitutions; this replaces the
-    derivatives for those particular forms with something that works better.
-
-    """
     if f.args:
         arg = f.args[0]
         if isinstance(f, tan):
@@ -180,10 +154,6 @@ def manual_diff(f, symbol):
     return f.diff(symbol)
 
 def manual_subs(expr, *args):
-    """
-    A wrapper for `expr.subs(*args)` with additional logic for substitution
-    of invertible functions.
-    """
     if len(args) == 1:
         sequence = args[0]
         if isinstance(sequence, (Dict, Mapping)):
@@ -198,10 +168,6 @@ def manual_subs(expr, *args):
     new_subs = []
     for old, new in sequence:
         if isinstance(old, log):
-            # If log(x) = y, then exp(a*log(x)) = exp(a*y)
-            # that is, x**a = exp(a*y). Replace nontrivial powers of x
-            # before subs turns them into `exp(y)**a`, but
-            # do not replace x itself yet, to avoid `log(exp(y))`.
             x0 = old.args[0]
             expr = expr.replace(lambda x: x.is_Pow and x.base == x0,
                 lambda x: exp(x.exp*new))
@@ -209,8 +175,6 @@ def manual_subs(expr, *args):
 
     return expr.subs(list(sequence) + new_subs)
 
-# Method based on that on SIN, described in "Symbolic Integration: The
-# Stormy Decade"
 
 inverse_trig_functions = (atan, asin, acos, acot, acsc, asec)
 
@@ -227,7 +191,6 @@ def find_substitutions(integrand, symbol, u_var):
 
         if symbol in substituted.free_symbols:
             return False
-        # avoid increasing the degree of a rational function
         if integrand.is_rational_function(symbol) and substituted.is_rational_function(u_var):
             deg_before = max([degree(t, symbol) for t in integrand.as_numer_denom()])
             deg_after = max([degree(t, u_var) for t in substituted.as_numer_denom()])
@@ -303,7 +266,6 @@ def find_substitutions(integrand, symbol, u_var):
     return results
 
 def rewriter(condition, rewrite):
-    """Strategy that rewrites an integrand."""
     def _rewriter(integral):
         integrand, symbol = integral
         debug("Integral: {} is rewritten with {} on symbol: {}".format(integrand, rewrite, symbol))
@@ -319,7 +281,6 @@ def rewriter(condition, rewrite):
     return _rewriter
 
 def proxy_rewriter(condition, rewrite):
-    """Strategy that rewrites an integrand based on some other criteria."""
     def _proxy_rewriter(criteria):
         criteria, integral = criteria
         integrand, symbol = integral
@@ -335,7 +296,6 @@ def proxy_rewriter(condition, rewrite):
     return _proxy_rewriter
 
 def multiplexer(conditions):
-    """Apply the rule that matches the condition, else None"""
     def multiplexer_rl(expr):
         for key, rule in conditions.items():
             if key(expr):
@@ -343,7 +303,6 @@ def multiplexer(conditions):
     return multiplexer_rl
 
 def alternatives(*rules):
-    """Strategy that makes an AlternativeRule out of multiple possible results."""
     def _alternatives(integral):
         alts = []
         count = 0
@@ -437,9 +396,6 @@ def special_function_rule(integral):
         e = Wild('e', exclude=[_symbol], properties=[
             lambda x: not (x.is_nonnegative and x.is_integer)])
         _wilds.extend((a, b, c, d, e))
-        # patterns consist of a SymPy class, a wildcard expr, an optional
-        # condition coded as a lambda (when Wild properties are not enough),
-        # followed by an applicable rule
         linear_pattern = a*_symbol + b
         quadratic_pattern = a*_symbol**2 + b*_symbol + c
         _special_function_patterns.extend((
@@ -487,10 +443,6 @@ def _add_degenerate_step(generic_cond, generic_step, degenerate_step):
 
 
 def inverse_trig_rule(integral: IntegralInfo, degenerate=True):
-    """
-    Set degenerate=False on recursive call where coefficient of quadratic term
-    is assumed non-zero.
-    """
     integrand, symbol = integral
     base, exp = integrand.as_base_exp()
     a = Wild('a', exclude=[symbol])
@@ -503,7 +455,7 @@ def inverse_trig_rule(integral: IntegralInfo, degenerate=True):
 
     def make_inverse_trig(RuleClass, a, sign_a, c, sign_c, h):
         u_var = Dummy("u")
-        rewritten = 1/sqrt(sign_a*a + sign_c*c*(symbol-h)**2)  # a>0, c>0
+        rewritten = 1/sqrt(sign_a*a + sign_c*c*(symbol-h)**2)
         quadratic_base = sqrt(c/a)*(symbol-h)
         constant = 1/sqrt(c)
         u_func = None
@@ -530,14 +482,13 @@ def inverse_trig_rule(integral: IntegralInfo, degenerate=True):
         degenerate_step = sqrt_linear_rule(IntegralInfo((a + b * symbol) ** exp, symbol))
 
     if simplify(2*exp + 1) == 0:
-        h, k = -b/(2*c), a - b**2/(4*c)  # rewrite base to k + c*(symbol-h)**2
+        h, k = -b/(2*c), a - b**2/(4*c)
         step = general_rule = ReciprocalSqrtQuadraticRule(a, b, c, integrand, symbol)
         if k.is_real and c.is_real:
-            # list of ((rule, base_exp, a, sign_a, b, sign_b), condition)
             possibilities = []
-            for args, cond in (  # don't apply ArccoshRule to x**2-1
-                ((ArcsinRule, k, 1, -c, -1, h), And(k > 0, c < 0)),  # 1-x**2
-                ((ArcsinhRule, k, 1, c, 1, h), And(k > 0, c > 0)),  # 1+x**2
+            for args, cond in (
+                ((ArcsinRule, k, 1, -c, -1, h), And(k > 0, c < 0)),
+                ((ArcsinhRule, k, 1, c, 1, h), And(k > 0, c > 0)),
             ):
                 if cond is S.true:
                     return make_inverse_trig(*args)
@@ -545,7 +496,7 @@ def inverse_trig_rule(integral: IntegralInfo, degenerate=True):
                     possibilities.append((args, cond))
             if possibilities:
                 rules = [(make_inverse_trig(*args), cond) for args, cond in possibilities]
-                if not k.is_positive:  # conditions are not thorough, need fall back rule
+                if not k.is_positive:
                     rules.append((general_rule, S.true))
                 step = PiecewiseRule(rules, integrand, symbol)
             else:
@@ -566,7 +517,6 @@ def add_rule(integral):
 def mul_rule(integral: IntegralInfo):
     integrand, symbol = integral
 
-    # Constant times function case
     coeff, f = integrand.as_independent(symbol)
     if coeff != 1:
         next_step = integral_steps(f, symbol)
@@ -575,11 +525,8 @@ def mul_rule(integral: IntegralInfo):
 
 
 def _parts_rule(integrand, symbol):
-    # LIATE rule:
-    # log, inverse trig, algebraic, trigonometric, exponential
     def pull_out_algebraic(integrand):
         integrand = integrand.cancel().together()
-        # iterating over Piecewise args would not work here
         algebraic = ([] if isinstance(integrand, Piecewise) or not integrand.is_Mul
             else [arg for arg in integrand.args if arg.is_algebraic_expr(symbol)])
         if algebraic:
@@ -605,7 +552,6 @@ def _parts_rule(integrand, symbol):
 
 
     dummy = Dummy("temporary")
-    # we can integrate log(x) and atan(x) by setting dv = 1
     if isinstance(integrand, (log, *inverse_trig_functions)):
         integrand = dummy * integrand
 
@@ -615,24 +561,20 @@ def _parts_rule(integrand, symbol):
         if result:
             u, dv = result
 
-            # Don't pick u to be a constant if possible
             if symbol not in u.free_symbols and not u.has(dummy):
                 return
 
             u = u.subs(dummy, 1)
             dv = dv.subs(dummy, 1)
 
-            # Don't pick a non-polynomial algebraic to be differentiated
             if rule == pull_out_algebraic and not u.is_polynomial(symbol):
                 return
-            # Don't trade one logarithm for another
             if isinstance(u, log):
                 rec_dv = 1/dv
                 if (rec_dv.is_polynomial(symbol) and
                     degree(rec_dv, symbol) == 1):
                         return
 
-            # Can integrate a polynomial times OrthogonalPolynomial
             if rule == pull_out_algebraic:
                 if dv.is_Derivative or dv.has(TrigonometricFunction) or \
                         isinstance(dv, OrthogonalPolynomial):
@@ -644,9 +586,8 @@ def _parts_rule(integrand, symbol):
                         v = _manualintegrate(v_step)
                         return u, dv, v, du, v_step
 
-            # make sure dv is amenable to integration
             accept = False
-            if index < 2:  # log and inverse trig are usually worth trying
+            if index < 2:
                 accept = True
             elif (rule == pull_out_algebraic and dv.args and
                 all(isinstance(a, (sin, cos, exp))
@@ -682,14 +623,12 @@ def parts_rule(integral):
         if isinstance(v, Integral):
             return
 
-        # Set a limit on the number of times u can be used
         if isinstance(u, (sin, cos, exp, sinh, cosh)):
             cachekey = u.xreplace({symbol: _cache_dummy})
             if _parts_u_cache[cachekey] > 2:
                 return
             _parts_u_cache[cachekey] += 1
 
-        # Try cyclic integration by parts a few times
         for _ in range(4):
             debug("Cyclic integration {} with v: {}, du: {}, integrand: {}".format(_, v, du, integrand))
             coefficient = ((v * du) / integrand).cancel()
@@ -707,7 +646,6 @@ def parts_rule(integral):
                                              constant * integrand, symbol)
                 return rule
 
-            # _parts_rule is sensitive to constants, factor it out
             next_constant, next_integrand = (v * du).as_coeff_Mul()
             result = _parts_rule(next_integrand, symbol)
 
@@ -744,7 +682,7 @@ def trig_rule(integral):
         arg = integrand.args[0]
 
         if not isinstance(arg, Symbol):
-            return  # perhaps a substitution can deal with it
+            return
 
         if isinstance(integrand, sin):
             func = 'sin'
@@ -883,32 +821,29 @@ def quadratic_denom_rule(integral):
 
 
 def sqrt_linear_rule(integral: IntegralInfo):
-    """
-    Substitute common (a+b*x)**(1/n)
-    """
     integrand, x = integral
     a = Wild('a', exclude=[x])
     b = Wild('b', exclude=[x, 0])
     a0 = b0 = 0
     bases, qs, bs = [], [], []
-    for pow_ in integrand.find(Pow):  # collect all (a+b*x)**(p/q)
+    for pow_ in integrand.find(Pow):
         base, exp_ = pow_.base, pow_.exp
-        if exp_.is_Integer or x not in base.free_symbols:  # skip 1/x and sqrt(2)
+        if exp_.is_Integer or x not in base.free_symbols:
             continue
-        if not exp_.is_Rational:  # exclude x**pi
+        if not exp_.is_Rational:
             return
         match = base.match(a+b*x)
-        if not match:  # skip non-linear
-            continue  # for sqrt(x+sqrt(x)), although base is non-linear, we can still substitute sqrt(x)
+        if not match:
+            continue
         a1, b1 = match[a], match[b]
-        if a0*b1 != a1*b0 or not (b0/b1).is_nonnegative:  # cannot transform sqrt(x) to sqrt(x+1) or sqrt(-x)
+        if a0*b1 != a1*b0 or not (b0/b1).is_nonnegative:
             return
-        if b0 == 0 or (b0/b1 > 1) is S.true:  # choose the latter of sqrt(2*x) and sqrt(x) as representative
+        if b0 == 0 or (b0/b1 > 1) is S.true:
             a0, b0 = a1, b1
         bases.append(base)
         bs.append(b1)
         qs.append(exp_.q)
-    if b0 == 0:  # no such pattern found
+    if b0 == 0:
         return
     q0: Integer = lcm_list(qs)
     u_x = (a0 + b0*x)**(1/q0)
@@ -919,7 +854,7 @@ def sqrt_linear_rule(integral: IntegralInfo):
     if not contains_dont_know(substep):
         step = URule(u, u_x, None, substep, integrand, x)
         generic_cond = Ne(b0, 0)
-        if generic_cond is not S.true:  # possible degenerate case
+        if generic_cond is not S.true:
             simplified = integrand.subs({b: 0 for b in bs})
             degenerate_step = integral_steps(simplified, x)
             step = PiecewiseRule([(step, generic_cond), (degenerate_step, S.true)], integrand, x)
@@ -953,9 +888,7 @@ def sqrt_quadratic_rule(integral: IntegralInfo, degenerate=True):
         denom = sqrt(a+b*x+c*x**2)
         deg = numer_poly.degree()
         if deg <= 1:
-            # integrand == (d+e*x)/sqrt(a+b*x+c*x**2)
             e, d = numer_poly.all_coeffs() if deg == 1 else (S.Zero, numer_poly.as_expr())
-            # rewrite numerator to A*(2*c*x+b) + B
             A = e/(2*c)
             B = d-A*b
             pre_substitute = (2*c*x+b)/denom
@@ -980,7 +913,7 @@ def sqrt_quadratic_rule(integral: IntegralInfo, degenerate=True):
             step = SqrtQuadraticDenomRule(a, b, c, coeffs, integrand, x)
         return step
 
-    if n > 0:  # rewrite poly * sqrt(s)**(2*k-1) to poly*s**k / sqrt(s)
+    if n > 0:
         numer_poly = f_poly * (a+b*x+c*x**2)**((n+1)/2)
         rewritten = numer_poly.as_expr()/sqrt(a+b*x+c*x**2)
         substep = sqrt_quadratic_denom_rule(numer_poly, rewritten)
@@ -988,7 +921,7 @@ def sqrt_quadratic_rule(integral: IntegralInfo, degenerate=True):
     elif n == -1:
         generic_step = sqrt_quadratic_denom_rule(f_poly, integrand)
     else:
-        return  # todo: handle n < -1 case
+        return
     return _add_degenerate_step(generic_cond, generic_step, degenerate_step)
 
 
@@ -1218,25 +1151,17 @@ def trig_substitution_rule(integral):
         b_negative = ((b.is_number and b < 0) or b.is_negative)
         x_func = None
         if a_positive and b_positive:
-            # a**2 + b*x**2. Assume sec(theta) > 0, -pi/2 < theta < pi/2
             x_func = (sqrt(a)/sqrt(b)) * tan(theta)
-            # Do not restrict the domain: tan(theta) takes on any real
-            # value on the interval -pi/2 < theta < pi/2 so x takes on
-            # any value
             restriction = True
         elif a_positive and b_negative:
-            # a**2 - b*x**2. Assume cos(theta) > 0, -pi/2 < theta < pi/2
             constant = sqrt(a)/sqrt(-b)
             x_func = constant * sin(theta)
             restriction = And(symbol > -constant, symbol < constant)
         elif a_negative and b_positive:
-            # b*x**2 - a**2. Assume sin(theta) > 0, 0 < theta < pi
             constant = sqrt(-a)/sqrt(b)
             x_func = constant * sec(theta)
             restriction = And(symbol > -constant, symbol < constant)
         if x_func:
-            # Manually simplify sqrt(trig(theta)**2) to trig(theta)
-            # Valid due to assumed domain restriction
             substitutions = {}
             for f in [sin, cos, tan,
                       sec, csc, cot]:
@@ -1265,7 +1190,6 @@ def heaviside_rule(integral):
     pattern, m, b, g = heaviside_pattern(symbol)
     match = integrand.match(pattern)
     if match and 0 != match[g]:
-        # f = Heaviside(m*x + b)*g
         v_step = integral_steps(match[g], symbol)
         result = _manualintegrate(v_step)
         m, b = match[m], match[b]
@@ -1352,8 +1276,6 @@ partial_fractions_rule = rewriter(
     lambda integrand, symbol: integrand.apart(symbol))
 
 cancel_rule = rewriter(
-    # lambda integrand, symbol: integrand.is_algebraic_expr(),
-    # lambda integrand, symbol: isinstance(integrand, Mul),
     lambda integrand, symbol: True,
     lambda integrand, symbol: integrand.cancel())
 
@@ -1365,7 +1287,6 @@ distribute_expand_rule = rewriter(
     lambda integrand, symbol: integrand.expand())
 
 trig_expand_rule = rewriter(
-    # If there are trig functions with different arguments, expand them
     lambda integrand, symbol: (
         len({a.args[0] for a in integrand.atoms(TrigonometricFunction)}) > 1),
     lambda integrand, symbol: integrand.expand(trig=True))
@@ -1394,9 +1315,6 @@ def rewrites_rule(integral):
 def fallback_rule(integral):
     return DontKnowRule(*integral)
 
-# Cache is used to break cyclic integrals.
-# Need to use the same dummy variable in cached expressions for them to match.
-# Also record "u" of integration by parts, to avoid infinite repetition.
 _integral_cache: dict[Expr, Expr | None] = {}
 _parts_u_cache: dict[Expr, int] = defaultdict(int)
 _cache_dummy = Dummy("z")
@@ -1452,11 +1370,8 @@ def integral_steps(integrand, symbol, **options):
     cachekey = integrand.xreplace({symbol: _cache_dummy})
     if cachekey in _integral_cache:
         if _integral_cache[cachekey] is None:
-            # Stop this attempt, because it leads around in a loop
             return DontKnowRule(integrand, symbol)
         else:
-            # TODO: This is for future development, as currently
-            # _integral_cache gets no values other than None
             return (_integral_cache[cachekey].xreplace(_cache_dummy, symbol),
                 symbol)
     else:
@@ -1555,7 +1470,6 @@ def eval_add(substeps, integrand, symbol):
 def eval_u(u_var, u_func, constant, substep, integrand, symbol):
     result = _manualintegrate(substep)
     if u_func.is_Pow and u_func.exp == -1:
-        # avoid needless -log(1/x) from substitution
         result = result.subs(log(u_var), -log(u_func.base))
     return result.subs(u_var, u_func)
 
@@ -1631,12 +1545,6 @@ def eval_reciprocal_sqrt_quadratic(a, b, c, integrand, x):
 
 @evaluates(SqrtQuadraticDenomRule)
 def eval_sqrt_quadratic_denom(a, b, c, coeffs: list[Expr], integrand, x):
-    # Integrate poly/sqrt(a+b*x+c*x**2) using recursion.
-    # coeffs are coefficients of the polynomial.
-    # Let I_n = x**n/sqrt(a+b*x+c*x**2), then
-    # I_n = A * x**(n-1)*sqrt(a+b*x+c*x**2) - B * I_{n-1} - C * I_{n-2}
-    # where A = 1/(n*c), B = (2*n-1)*b/(2*n*c), C = (n-1)*a/(n*c)
-    # See https://github.com/sympy/sympy/pull/23608 for proof.
     result_coeffs = []
     coeffs = coeffs.copy()
     for i in range(len(coeffs)-2):
@@ -1720,7 +1628,6 @@ def eval_trigsubstitution(theta, func, rewritten, substep, restriction, integran
 
 @evaluates(DerivativeRule)
 def eval_derivativerule(integrand, symbol):
-    # isinstance(integrand, Derivative) should be True
     variable_count = list(integrand.variable_count)
     for i, (var, count) in enumerate(variable_count):
         if var == symbol:
@@ -1730,10 +1637,6 @@ def eval_derivativerule(integrand, symbol):
 
 @evaluates(HeavisideRule)
 def eval_heaviside(harg, ibnd, substep, integrand, symbol):
-    # If we are integrating over x and the integrand has the form
-    #       Heaviside(m*x+b)*g(x) == Heaviside(harg)*g(symbol)
-    # then there needs to be continuity at -b/m == ibnd,
-    # so we subtract the appropriate term.
     return Heaviside(harg)*(substep - substep.subs(symbol, ibnd))
 
 
@@ -1911,9 +1814,7 @@ def manualintegrate(f, var):
     sympy.integrals.integrals.Integral
     """
     result = _manualintegrate(integral_steps(f, var))
-    # Clear the cache of u-parts
     _parts_u_cache.clear()
-    # If we got Piecewise with two parts, put generic first
     if isinstance(result, Piecewise) and len(result.args) == 2:
         cond = result.args[0][1]
         if isinstance(cond, Eq) and result.args[1][1] == True:

@@ -1,14 +1,5 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-A tool to generate AUTHORS. We started tracking authors before moving to git,
-so we have to do some manual rearrangement of the git history authors in order
-to get the order in AUTHORS. bin/mailmap_check.py should be run before
-committing the results.
-
-See here for instructions on using this script:
-https://github.com/sympy/sympy/wiki/Development-workflow#update-mailmap
-"""
 
 from __future__ import unicode_literals
 from __future__ import print_function
@@ -26,7 +17,6 @@ if sys.version_info < (3, 8):
 def sympy_dir():
     return Path(__file__).resolve().parent.parent
 
-# put sympy on the path
 sys.path.insert(0, str(sympy_dir()))
 import sympy
 from sympy.utilities.misc import filldedent
@@ -51,7 +41,6 @@ def main(*args):
     if not check_git_version():
         return 1
 
-    # find who git knows ahout
     try:
         git_people = get_authors_from_git()
         if args.skip_last_commit:
@@ -65,8 +54,6 @@ def main(*args):
     lines_mailmap = read_lines(mailmap_path())
 
     def key(line):
-        # return lower case first address on line or
-        # raise an error if not an entry
         if '#' in line:
             line = line.split('#')[0]
         L, R = line.count("<"), line.count(">")
@@ -85,11 +72,6 @@ def main(*args):
     ambiguous = False
     dups = defaultdict(list)
 
-    #
-    # Here we use the git people with the most recent commit skipped. This
-    # means we don't need to add .mailmap entries for the temporary merge
-    # commit created in CI on a PR.
-    #
     for person in git_people_skip:
         email = key(person)
         dups[email].append(person)
@@ -137,10 +119,6 @@ def main(*args):
         problems = True
         print(red("The mailmap file was reordered"))
 
-    # Check if changes to AUTHORS file are also needed
-    #
-    # Here we don't skip the last commit. We need authors from the most recent
-    # commit if the AUTHORS file was updated.
     lines_authors = make_authors_file_lines(git_people)
     old_lines_authors = read_lines(authors_path())
 
@@ -158,7 +136,6 @@ def main(*args):
     else:
         print(green("No changes needed in .mailmap"))
 
-    # Actually update the AUTHORS file (if --update-authors was passed)
     authors_changed = update_authors_file(lines_authors, old_lines_authors, args.update_authors)
 
     return int(problems) + int(authors_changed)
@@ -170,12 +147,10 @@ def update_authors_file(lines, old_lines, update_yesno):
         print(green('No changes needed in AUTHORS.'))
         return 0
 
-    # Actually write changes to the file?
     if update_yesno:
         write_lines(authors_path(), lines)
         print(red("Changes were made in the authors file"))
 
-    # check for new additions
     new_authors = []
     for i in sorted(set(lines) - set(old_lines)):
         try:
@@ -202,7 +177,6 @@ def update_authors_file(lines, old_lines, update_yesno):
 
 
 def check_git_version():
-    # check git version
     minimal = '1.8.4.2'
     git_ver = run(['git', '--version'], stdout=PIPE, encoding='utf-8').stdout[12:]
     if version_tuple(git_ver) < version_tuple(minimal):
@@ -242,21 +216,14 @@ def get_authors_from_git(skip_last=False):
     git_command = ["git", "log", "--topo-order", "--reverse", "--format=%aN <%aE>"]
 
     if skip_last:
-        # Skip the most recent commit. Used to ignore the merge commit created
-        # when this script runs in CI. We use HEAD^2 rather than HEAD^1 to
-        # select the parent commit that is part of the PR rather than the
-        # parent commit that was the previous tip of master.
         git_command.append("HEAD^2")
 
     git_people = run(git_command, stdout=PIPE, encoding='utf-8').stdout.strip().split("\n")
 
-    # remove duplicates, keeping the original order
     git_people = list(OrderedDict.fromkeys(git_people))
 
-    # Do the few changes necessary in order to reproduce AUTHORS:
     def move(l, i1, i2, who):
         x = l.pop(i1)
-        # this will fail if the .mailmap is not right
         assert who == author_name(x), \
             '%s was not found at line %i' % (who, i1)
         l.insert(i2, x)
@@ -267,7 +234,6 @@ def get_authors_from_git(skip_last=False):
     git_people.insert(4, "*Marc-Etienne M.Leveille <protonyc@gmail.com>")
     move(git_people, 10, 5, 'Brian Jorgensen')
     git_people.insert(11, "*Ulrich Hecht <ulrich.hecht@gmail.com>")
-    # this will fail if the .mailmap is not right
     assert 'Kirill Smelkov' == author_name(git_people.pop(12)
         ), 'Kirill Smelkov was not found at line 12'
     move(git_people, 12, 32, 'Sebastian Krämer')
@@ -279,7 +245,6 @@ def get_authors_from_git(skip_last=False):
     move(git_people, 79, 76, 'Kevin Goodsell')
     git_people.insert(84, "*Chu-Ching Huang <cchuang@mail.cgu.edu.tw>")
     move(git_people, 93, 92, 'James Pearson')
-    # this will fail if the .mailmap is not right
     assert 'Sergey B Kirpichev' == author_name(git_people.pop(226)
         ), 'Sergey B Kirpichev was not found at line 226.'
 
@@ -296,7 +261,6 @@ def get_authors_from_git(skip_last=False):
 
 
 def make_authors_file_lines(git_people):
-    # define new lines for the file
     header = filldedent("""
         All people who contributed to SymPy by sending at least a patch or
         more (in the order of the date of their first contribution), except

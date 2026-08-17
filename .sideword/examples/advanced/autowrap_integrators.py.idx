@@ -1,0 +1,27 @@
+sideword/1  examples/advanced/autowrap_integrators.py  26 records  ~1340 tok
+<module>                                                  doc    25L
+basis_dimension                                           lead   3L
+basis_dimension                                           trail  1L
+omega2                                                    trail  1L
+orbital_momentum_l                                        trail  1L
+hydrogen_n                                                trail  1L
+rmax                                                      trail  1L
+gridsize                                                  trail  1L
+main                                                      lead   1L
+main#assign:m                                             lead   1L
+main#assign:basis_ho                                      lead   1L
+main#for:n in range(basis_dimension)~1/assign:expr~1      lead   1L
+main#for:n in range(basis_dimension)~1/assign:expr~2      lead   1L
+main#for:n in range(basis_dimension)~1/assign:basis_ho[n] lead   1L
+main#assign:H_ufunc                                       lead   2L
+main#assign:binary_integrator                             lead   20L
+main#for:n in range(basis_dimension)~2/assign:psi_ho      lead   13L
+main#for:n in range(basis_dimension)~2/assign:psi         lead   3L
+main#for:n in range(basis_dimension)~2/assign:step        lead   3L
+main#for:n in range(basis_dimension)~2/assign:step/arg:'step' trail  1L
+main#for:n in range(basis_dimension)~2/assign:expr        lead   4L
+main#for:n in range(basis_dimension)~2/assign:binary_integrator[n] lead   4L
+main#for:n in range(basis_dimension)~2/call:print         lead   1L
+main#assign:grid, stepsize                                lead   1L
+main#assign:diff                                          lead   1L
+main#if:pylab                                             lead   1L

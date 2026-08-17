@@ -1,0 +1,31 @@
+sideword/1  sympy/physics/control/lti.py  30 records  ~810 tok
+_roots                                                    doc    1L
+LinearTimeInvariant                                       doc    1L
+LinearTimeInvariant.__new__                               lead   1L
+LinearTimeInvariant.is_SISO                               doc    1L
+SISOLinearTimeInvariant                                   doc    1L
+SISOLinearTimeInvariant._is_SISO                          lead   1L
+MIMOLinearTimeInvariant                                   doc    1L
+MIMOLinearTimeInvariant._is_SISO                          lead   1L
+TransferFunction.__truediv__#if:isinstance(other, Parallel) and len(other.args) == 2 and isinstance(other.args[0], TransferFunction) and isinstance(other.args[1], (Series, TransferFunction))/if:other.args[1] == self/return lead   1L
+Series.to_expr                                            doc    1L
+_mat_mul_compatible                                       doc    1L
+MIMOSeries.num_inputs                                     doc    1L
+MIMOSeries.num_outputs                                    doc    1L
+MIMOSeries.shape                                          doc    1L
+MIMOSeries.__mul__#if:isinstance(other, MIMOSeries)/return/arg:*other_arg_list trail  1L
+Parallel.to_expr                                          doc    1L
+MIMOParallel.num_inputs                                   doc    1L
+MIMOParallel.num_outputs                                  doc    1L
+MIMOParallel.shape                                        doc    1L
+Feedback.sign                                             doc    4L
+Feedback.doit#assign:F_n, unit                            lead   1L
+_is_invertible                                            doc    4L
+MIMOFeedback.sign                                         doc    4L
+_to_TFM                                                   doc    1L
+TransferFunctionMatrix.__new__#if:isinstance(arg, (tuple, list, Tuple))/assign:arg lead   1L
+TransferFunctionMatrix.transpose                          doc    1L
+TransferFunctionMatrix._flat                              doc    1L
+TransferFunctionMatrix._eval_evalf                        doc    1L
+TransferFunctionMatrix._eval_simplify                     doc    1L
+TransferFunctionMatrix.expand                             doc    1L

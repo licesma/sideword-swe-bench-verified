@@ -1,0 +1,118 @@
+sideword/1  sympy/solvers/ode/riccati.py  117 records  ~6330 tok
+<module>                                                  doc     197L
+riccati_normal                                            doc     16L
+riccati_inverse_normal                                    doc     4L
+riccati_inverse_normal#if:bp is None                      lead    2L
+riccati_inverse_normal#return                             lead    1L
+riccati_reduced                                           doc     4L
+riccati_reduced#if:not match                              lead    1L
+riccati_reduced#assign:b0, b1, b2                         lead    1L
+riccati_reduced#return                                    lead    1L
+linsolve_dict                                             doc     3L
+linsolve_dict#assign:sol                                  lead    2L
+match_riccati                                             doc     18L
+match_riccati#if:isinstance(eq, Eq)                       lead    1L
+match_riccati#if:cf != 0 and isinstance(eq, Add)          lead    3L
+match_riccati#if:cf != 0 and isinstance(eq, Add)/assign:eq lead    2L
+match_riccati#if:cf != 0 and isinstance(eq, Add)/assign:b1 lead    1L
+match_riccati#if:cf != 0 and isinstance(eq, Add)/if:any(len(x.atoms(Symbol)) > 1 or len(x.atoms(Float)) for x in funcs) lead    1L
+match_riccati#if:cf != 0 and isinstance(eq, Add)/if:len(b0.atoms(f)) or not all((b2 != 0, b0.is_rational_function(x), b1.is_rational_function(x), b2.is_rational_function(x))) lead    1L
+val_at_inf#return                                         lead    1L
+check_necessary_conds                                     doc     14L
+inverse_transform_poly                                    doc     6L
+inverse_transform_poly#assign:one                         lead    1L
+inverse_transform_poly#assign:pwr                         lead    1L
+inverse_transform_poly#if:pwr >= 0/if:num.expr != 0       lead    2L
+inverse_transform_poly#if:pwr >= 0/else/assign:num        lead    2L
+limit_at_inf                                              doc     4L
+limit_at_inf#assign:pwr                                   lead    1L
+limit_at_inf#if:pwr > 0                                   lead    3L
+limit_at_inf#if:pwr > 0/elif:pwr == 0                     lead    2L
+limit_at_inf#if:pwr > 0/else                              lead    2L
+construct_c_case_1#assign:num1, den1                      lead    2L
+construct_c_case_1#if:r != -S(1)/4                        lead    2L
+construct_c_case_2#param:num                              post    2L
+construct_c_case_2#assign:ri                              lead    1L
+construct_c_case_2#assign:ser                             lead    1L
+construct_c_case_2#assign:cplus                           lead    2L
+construct_c_case_2#assign:cplus[ri-1]                     lead    1L
+construct_c_case_2#assign:s                               lead    1L
+construct_c_case_2#assign:cminus                          lead    1L
+construct_c_case_2#assign:cplus[0]                        lead    1L
+construct_c_case_2#if:cplus != cminus                     lead    1L
+construct_c_case_3#return                                 lead    2L
+construct_c                                               doc     4L
+construct_c#for:pole, mul in zip(poles, muls)/if:mul == 1 lead    1L
+construct_c#for:pole, mul in zip(poles, muls)/if:mul == 1/call:c[-1].extend lead    1L
+construct_c#for:pole, mul in zip(poles, muls)/if:mul == 1/elif:mul == 2 lead    1L
+construct_c#for:pole, mul in zip(poles, muls)/if:mul == 1/elif:mul == 2/call:c[-1].extend lead    1L
+construct_c#for:pole, mul in zip(poles, muls)/if:mul == 1/else lead    1L
+construct_c#for:pole, mul in zip(poles, muls)/if:mul == 1/else/call:c[-1].extend lead    1L
+construct_d_case_4#assign:dplus                           lead    1L
+construct_d_case_4#assign:dplus[N]                        lead    1L
+construct_d_case_4#for:s in range(N-1, -2, -1)            lead    2L
+construct_d_case_4#assign:dminus                          lead    1L
+construct_d_case_4#assign:dplus[-1]                       lead    2L
+construct_d_case_5#assign:dplus                           lead    1L
+construct_d_case_5#assign:dplus[0]                        lead    1L
+construct_d_case_5#assign:dplus[-1]                       lead    1L
+construct_d_case_5#assign:dminus                          lead    2L
+construct_d_case_6#assign:s_inf                           lead    2L
+construct_d_case_6#if:s_inf != -S(1)/4                    lead    1L
+construct_d                                               doc     5L
+construct_d#assign:mul                                    lead    1L
+construct_d#if:val_inf < 0                                lead    1L
+construct_d#if:val_inf < 0/elif:val_inf == 0              lead    1L
+construct_d#if:val_inf < 0/else                           lead    1L
+rational_laurent_series                                   doc     41L
+rational_laurent_series#if:r == oo/assign:num, den        lead    3L
+rational_laurent_series#if:r/assign:num                   lead    2L
+rational_laurent_series#assign:num, den                   lead    2L
+rational_laurent_series#assign:maxdegree                  lead    1L
+rational_laurent_series#assign:recursion                  lead    1L
+compute_m_ybar                                            doc     10L
+compute_m_ybar#assign:dybar                               lead    2L
+compute_m_ybar#for:i, polei in enumerate(poles)/assign:m/arg:choice[i][0] trail   1L
+compute_m_ybar#for:i in range(N+1)                        lead    1L
+solve_aux_eq                                              doc     5L
+solve_aux_eq#assign:psyms                                 lead    2L
+solve_aux_eq#assign:auxeq                                 lead    1L
+solve_aux_eq#if:m != 0/return                             lead    1L
+solve_aux_eq#if:m != 0/else/return                        lead    1L
+remove_redundant_sols                                     doc     4L
+remove_redundant_sols#param:sol1                          post    3L
+remove_redundant_sols#assign:e                            lead    1L
+remove_redundant_sols#assign:syms                         lead    1L
+remove_redundant_sols#if:len(syms)/assign:redn            lead    1L
+remove_redundant_sols#if:len(syms)/if:len(redn)/if:len(syms1) > len(syms2) lead    1L
+remove_redundant_sols#if:len(syms)/if:len(redn)/if:len(syms1) > len(syms2)/elif:len(syms1) == len(syms2) lead    1L
+get_gen_sol_from_part_sol                                 doc     14L
+get_gen_sol_from_part_sol#if:len(part_sols) == 0          lead    2L
+get_gen_sol_from_part_sol#if:len(part_sols) == 0/elif:len(part_sols) == 1 lead    3L
+get_gen_sol_from_part_sol#if:len(part_sols) == 0/elif:len(part_sols) == 2 lead    4L
+get_gen_sol_from_part_sol#if:len(part_sols) == 0/elif:len(part_sols) == 2/if:len(y1.atoms(Dummy)) + len(y2.atoms(Dummy)) > 0 lead    1L
+get_gen_sol_from_part_sol#if:len(part_sols) == 0/elif:len(part_sols) == 2/if:len(y1.atoms(Dummy)) + len(y2.atoms(Dummy)) > 0/else lead    1L
+get_gen_sol_from_part_sol#if:len(part_sols) == 0/else     lead    2L
+solve_riccati                                             doc     5L
+solve_riccati#assign:a                                    lead    1L
+solve_riccati#assign:presol~1                             lead    1L
+solve_riccati#if:num == 0                                 lead    1L
+solve_riccati#if:num == 0/elif:x not in num.free_symbols.union(den.free_symbols) lead    1L
+solve_riccati#assign:poles                                lead    1L
+solve_riccati#if:len(poles)/if:not check_necessary_conds(val_inf, muls) lead    1L
+solve_riccati#if:len(poles)/assign:c                      lead    2L
+solve_riccati#if:len(poles)/assign:d                      lead    1L
+solve_riccati#if:len(poles)/call:c.append                 lead~1  3L
+solve_riccati#if:len(poles)/call:c.append                 lead~2  10L
+solve_riccati#if:len(poles)/for:choice in choices/if:m.is_nonnegative == True and m.is_integer == True lead    2L
+solve_riccati#if:len(poles)/for:choice in choices/if:m.is_nonnegative == True and m.is_integer == True/assign:psol, coeffs, exists lead    1L
+solve_riccati#if:len(poles)/for:choice in choices/if:m.is_nonnegative == True and m.is_integer == True/if:exists lead    1L
+solve_riccati#if:len(poles)/for:choice in choices/if:m.is_nonnegative == True and m.is_integer == True/if:exists/if:psol == 1 and coeffs == 0 lead    1L
+solve_riccati#if:len(poles)/for:choice in choices/if:m.is_nonnegative == True and m.is_integer == True/if:exists/if:psol == 1 and coeffs == 0/call:presol.append lead    1L
+solve_riccati#if:len(poles)/for:choice in choices/if:m.is_nonnegative == True and m.is_integer == True/if:exists/if:psol == 1 and coeffs == 0/elif:len(coeffs) lead    1L
+solve_riccati#if:len(poles)/for:choice in choices/if:m.is_nonnegative == True and m.is_integer == True/if:exists/if:psol == 1 and coeffs == 0/elif:len(coeffs)/assign:psol lead    1L
+solve_riccati#if:len(poles)/for:choice in choices/if:m.is_nonnegative == True and m.is_integer == True/if:exists/if:psol == 1 and coeffs == 0/elif:len(coeffs)/call:presol.append lead    1L
+solve_riccati#assign:remove                               lead    1L
+solve_riccati#assign:bp                                   lead    1L
+solve_riccati#if:gensol                                   lead    1L
+solve_riccati#assign:presol~2                             lead    1L

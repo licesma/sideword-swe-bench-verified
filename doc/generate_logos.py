@@ -1,13 +1,5 @@
 #!/usr/bin/env python
 
-"""
-This script creates logos of different formats from the source "sympy.svg"
-
-Requirements:
-    rsvg-convert    - for converting to *.png format
-                    (librsvg2-bin deb package)
-    imagemagick     - for converting to *.ico favicon format
-"""
 
 from argparse import ArgumentParser
 import xml.dom.minidom
@@ -21,7 +13,6 @@ default_source_dir = os.path.join(os.path.dirname(__file__), "src", "logo")
 default_output_dir = os.path.join(os.path.dirname(__file__), "_build", "logo")
 default_source_svg = "sympy.svg"
 
-# those are the options for resizing versions without tail or text
 svg_sizes = {}
 svg_sizes['notail'] = {
     "prefix":"notail", "dx":-70, "dy":-20, "size":690,
@@ -33,7 +24,6 @@ svg_sizes['notext'] = {
     "prefix":"notext", "dx":-7, "dy":90, "size":750,
     "title":"SymPy Logo, with no text"}
 
-# The list of identifiers of various versions
 versions = ['notail', 'notail-notext', 'notext']
 
 parser = ArgumentParser(usage="%(prog)s [options ...]")
@@ -200,8 +190,6 @@ def convert_to_png(fn_source, output_dir, sizes):
 
 
 def convert_to_ico(fn_source, output_dir, sizes):
-    # firstly prepare *.png files, which will be embedded
-    # into the *.ico files.
     convert_to_png(fn_source, output_dir, sizes)
 
     svgs = list(versions)
@@ -230,7 +218,6 @@ def convert_to_ico(fn_source, output_dir, sizes):
         basename = os.path.basename(fn_svg)
         name, ext = os.path.splitext(basename)
 
-        # calculate the list of *.png files
         pngs = []
         for size in sizes:
             fn_png= "%s-%dpx.png" % (name, size)
@@ -238,7 +225,6 @@ def convert_to_ico(fn_source, output_dir, sizes):
                 fn_png = os.path.join(output_dir, fn_png)
             pngs.append(fn_png)
 
-        # convert them to *.ico
         fn_out = "%s-favicon.ico" % name
         if system()[0:3].lower() != "win":
             fn_out = os.path.join(output_dir, fn_out)
@@ -275,11 +261,6 @@ def get_svg_filename_from_versionkey(fn_source, ver):
     return fn_out
 
 def searchElementById(node, Id, tagname):
-    """
-    Search element by id in all the children and descendants of node.
-
-    id is lower case, not ID which is usually used for getElementById
-    """
     nodes = node.getElementsByTagName(tagname)
     for node in nodes:
         an = node.getAttributeNode('id')

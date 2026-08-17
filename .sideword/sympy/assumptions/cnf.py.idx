@@ -1,0 +1,8 @@
+sideword/1  sympy/assumptions/cnf.py  7 records  ~220 tok
+<module>                                            doc    6L
+OR                                                  doc    3L
+AND                                                 doc    3L
+to_NNF#if:isinstance(expr, Not)/assign:tmp/arg:arg  trail  1L
+distribute_AND_over_OR                              doc    5L
+CNF.CNF_to_cnf                                      doc    4L
+EncodedCNF                                          doc    3L

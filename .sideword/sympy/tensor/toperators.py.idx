@@ -1,0 +1,10 @@
+sideword/1  sympy/tensor/toperators.py  9 records  ~440 tok
+PartialDerivative.__new__#if:isinstance(expr, PartialDerivative) lead   1L
+PartialDerivative._expand_partial_derivative#if:not args[0].free_symbols/elif:isinstance(obj.expr, TensAdd)/assign:result lead   1L
+PartialDerivative._expand_partial_derivative#if:not args[0].free_symbols/elif:isinstance(obj.expr, TensMul)/if:len(obj.variables) == 1 lead   1L
+PartialDerivative._expand_partial_derivative#if:not args[0].free_symbols/elif:isinstance(obj.expr, TensMul)/if:len(obj.variables) == 1/assign:terms lead   1L
+PartialDerivative._expand_partial_derivative#if:not args[0].free_symbols/elif:isinstance(obj.expr, TensMul)/if:len(obj.variables) == 1/for:ind in range(len(mulargs))/if:not isinstance(sympify(mulargs[ind]), Number)/assign:d lead   2L
+PartialDerivative._expand_partial_derivative#if:not args[0].free_symbols/elif:isinstance(obj.expr, TensMul)/if:len(obj.variables) == 1/else/assign:result lead   4L
+PartialDerivative._expand_partial_derivative#if:not args[0].free_symbols/elif:isinstance(obj.expr, TensMul)/if:len(obj.variables) == 1/else/assign:result trail  1L
+PartialDerivative._expand_partial_derivative#if:not args[0].free_symbols/elif:isinstance(obj.expr, TensMul)/if:len(obj.variables) == 1/else/for:v in obj.variables/assign:result/arg:result post   1L
+PartialDerivative._extract_data#for:variable in self.variables/assign:coeff_index lead   1L

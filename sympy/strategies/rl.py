@@ -1,11 +1,6 @@
-""" Generic Rules for SymPy
-
-This file assumes knowledge of Basic and little else.
-"""
 from sympy.utilities.iterables import sift
 from .util import new
 
-# Functions that create rules
 
 def rm_id(isid, new=new):
     """ Create a rule to remove identities.
@@ -27,11 +22,10 @@ def rm_id(isid, new=new):
         unpack
     """
     def ident_remove(expr):
-        """ Remove identities """
         ids = list(map(isid, expr.args))
-        if sum(ids) == 0:           # No identities. Common case
+        if sum(ids) == 0:
             return expr
-        elif sum(ids) != len(ids):  # there is at least one non-identity
+        elif sum(ids) != len(ids):
             return new(expr.__class__,
                        *[arg for arg, x in zip(expr.args, ids) if not x])
         else:
@@ -67,7 +61,6 @@ def glom(key, count, combine):
     2*x
     """
     def conglomerate(expr):
-        """ Conglomerate together identical args x + x -> 2x """
         groups = sift(expr.args, key)
         counts = {k: sum(map(count, args)) for k, args in groups.items()}
         newargs = [combine(cnt, mat) for mat, cnt in counts.items()]
@@ -120,7 +113,6 @@ def distribute(A, B):
     return distribute_rl
 
 def subs(a, b):
-    """ Replace expressions exactly """
     def subs_rl(expr):
         if expr == a:
             return b
@@ -128,7 +120,6 @@ def subs(a, b):
             return expr
     return subs_rl
 
-# Functions that are rules
 
 def unpack(expr):
     """ Rule to unpack singleton args
@@ -144,7 +135,6 @@ def unpack(expr):
         return expr
 
 def flatten(expr, new=new):
-    """ Flatten T(a, b, T(c, d), T2(e)) to T(a, b, c, d, T2(e)) """
     cls = expr.__class__
     args = []
     for arg in expr.args:
@@ -155,15 +145,6 @@ def flatten(expr, new=new):
     return new(expr.__class__, *args)
 
 def rebuild(expr):
-    """ Rebuild a SymPy tree.
-
-    Explanation
-    ===========
-
-    This function recursively calls constructors in the expression tree.
-    This forces canonicalization and removes ugliness introduced by the use of
-    Basic.__new__
-    """
     if expr.is_Atom:
         return expr
     else:

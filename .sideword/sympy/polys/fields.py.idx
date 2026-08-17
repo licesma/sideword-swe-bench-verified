@@ -1,0 +1,17 @@
+sideword/1  sympy/polys/fields.py  16 records  ~370 tok
+<module>                                                  doc   1L
+field                                                     doc   1L
+xfield                                                    doc   1L
+vfield                                                    doc   1L
+sfield#if:opt.domain is None/assign:coeffs                lead  2L
+FracField                                                 doc   1L
+FracField._gens                                           doc   1L
+FracField._rebuild_expr._rebuild#if:generator is not None/elif:expr.is_Pow or isinstance(expr, (ExpBase, Exp1))/for:gen, (bg, eg) in powers lead  1L
+FracElement                                               doc   1L
+FracElement.__pos__                                       doc   1L
+FracElement.__neg__                                       doc   1L
+FracElement.__add__                                       doc   1L
+FracElement.__sub__                                       doc   1L
+FracElement.__mul__                                       doc   1L
+FracElement.__truediv__                                   doc   1L
+FracElement.__pow__                                       doc   1L

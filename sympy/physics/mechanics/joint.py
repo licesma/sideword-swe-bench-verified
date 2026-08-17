@@ -13,114 +13,6 @@ __all__ = ['Joint', 'PinJoint', 'PrismaticJoint']
 
 
 class Joint(ABC):
-    """Abstract base class for all specific joints.
-
-    Explanation
-    ===========
-
-    A joint subtracts degrees of freedom from a body. This is the base class
-    for all specific joints and holds all common methods acting as an interface
-    for all joints. Custom joint can be created by inheriting Joint class and
-    defining all abstract functions.
-
-    The abstract methods are:
-
-    - ``_generate_coordinates``
-    - ``_generate_speeds``
-    - ``_orient_frames``
-    - ``_set_angular_velocity``
-    - ``_set_linar_velocity``
-
-    Parameters
-    ==========
-
-    name : string
-        A unique name for the joint.
-    parent : Body
-        The parent body of joint.
-    child : Body
-        The child body of joint.
-    coordinates: List of dynamicsymbols, optional
-        Generalized coordinates of the joint.
-    speeds : List of dynamicsymbols, optional
-        Generalized speeds of joint.
-    parent_joint_pos : Vector, optional
-        Vector from the parent body's mass center to the point where the parent
-        and child are connected. The default value is the zero vector.
-    child_joint_pos : Vector, optional
-        Vector from the child body's mass center to the point where the parent
-        and child are connected. The default value is the zero vector.
-    parent_axis : Vector, optional
-        Axis fixed in the parent body which aligns with an axis fixed in the
-        child body. The default is x axis in parent's reference frame.
-    child_axis : Vector, optional
-        Axis fixed in the child body which aligns with an axis fixed in the
-        parent body. The default is x axis in child's reference frame.
-
-    Attributes
-    ==========
-
-    name : string
-        The joint's name.
-    parent : Body
-        The joint's parent body.
-    child : Body
-        The joint's child body.
-    coordinates : list
-        List of the joint's generalized coordinates.
-    speeds : list
-        List of the joint's generalized speeds.
-    parent_point : Point
-        The point fixed in the parent body that represents the joint.
-    child_point : Point
-        The point fixed in the child body that represents the joint.
-    parent_axis : Vector
-        The axis fixed in the parent frame that represents the joint.
-    child_axis : Vector
-        The axis fixed in the child frame that represents the joint.
-    kdes : list
-        Kinematical differential equations of the joint.
-
-    Notes
-    =====
-
-    The direction cosine matrix between the child and parent is formed using a
-    simple rotation about an axis that is normal to both ``child_axis`` and
-    ``parent_axis``. In general, the normal axis is formed by crossing the
-    ``child_axis`` into the ``parent_axis`` except if the child and parent axes
-    are in exactly opposite directions. In that case the rotation vector is chosen
-    using the rules in the following table where ``C`` is the child reference
-    frame and ``P`` is the parent reference frame:
-
-    .. list-table::
-       :header-rows: 1
-
-       * - ``child_axis``
-         - ``parent_axis``
-         - ``rotation_axis``
-       * - ``-C.x``
-         - ``P.x``
-         - ``P.z``
-       * - ``-C.y``
-         - ``P.y``
-         - ``P.x``
-       * - ``-C.z``
-         - ``P.z``
-         - ``P.y``
-       * - ``-C.x-C.y``
-         - ``P.x+P.y``
-         - ``P.z``
-       * - ``-C.y-C.z``
-         - ``P.y+P.z``
-         - ``P.x``
-       * - ``-C.x-C.z``
-         - ``P.x+P.z``
-         - ``P.y``
-       * - ``-C.x-C.y-C.z``
-         - ``P.x+P.y+P.z``
-         - ``(P.x+P.y+P.z) × P.x``
-
-    """
 
     def __init__(self, name, parent, child, coordinates=None, speeds=None,
                  parent_joint_pos=None, child_joint_pos=None, parent_axis=None,
@@ -164,62 +56,50 @@ class Joint(ABC):
 
     @property
     def parent(self):
-        """Parent body of Joint."""
         return self._parent
 
     @property
     def child(self):
-        """Child body of Joint."""
         return self._child
 
     @property
     def coordinates(self):
-        """List generalized coordinates of the joint."""
         return self._coordinates
 
     @property
     def speeds(self):
-        """List generalized coordinates of the joint.."""
         return self._speeds
 
     @property
     def kdes(self):
-        """Kinematical differential equations of the joint."""
         return self._kdes
 
     @property
     def parent_axis(self):
-        """The axis of parent frame."""
         return self._parent_axis
 
     @property
     def child_axis(self):
-        """The axis of child frame."""
         return self._child_axis
 
     @property
     def parent_point(self):
-        """The joint's point where parent body is connected to the joint."""
         return self._parent_point
 
     @property
     def child_point(self):
-        """The joint's point where child body is connected to the joint."""
         return self._child_point
 
     @abstractmethod
     def _generate_coordinates(self, coordinates):
-        """Generate list generalized coordinates of the joint."""
         pass
 
     @abstractmethod
     def _generate_speeds(self, speeds):
-        """Generate list generalized speeds of the joint."""
         pass
 
     @abstractmethod
     def _orient_frames(self):
-        """Orient frames as per the joint."""
         pass
 
     @abstractmethod
@@ -262,7 +142,6 @@ class Joint(ABC):
         return body.masscenter.locatenew(point_name, joint_pos)
 
     def _alignment_rotation(self, parent, child):
-        # Returns the axis and angle between two axis(vectors).
         angle = parent.angle_between(child)
         axis = cross(child, parent).normalize()
         return angle, axis
@@ -289,7 +168,6 @@ class Joint(ABC):
             return parent_frame.y
 
     def _set_orientation(self):
-        #Helper method for `orient_axis()`
         self.child.frame.orient_axis(self.parent.frame, self.parent_axis, 0)
         angle, axis = self._alignment_rotation(self.parent_axis,
                                                 self.child_axis)

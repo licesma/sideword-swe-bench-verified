@@ -1,0 +1,11 @@
+sideword/1  sympy/utilities/decorator.py  10 records  ~600 tok
+<module>                                                  doc    1L
+threaded_factory                                          doc    1L
+threaded                                                  doc    16L
+xthreaded                                                 doc    16L
+conserve_mpmath_dps                                       doc    2L
+doctest_depends_on                                        doc    13L
+doctest_depends_on.skiptests#try/except:DependencyError/return trail  1L
+doctest_depends_on.skiptests#try/else/return              trail  1L
+memoize_property                                          doc    3L
+deprecated.deprecated_decorator#if:hasattr(wrapped, '__mro__') trail  1L

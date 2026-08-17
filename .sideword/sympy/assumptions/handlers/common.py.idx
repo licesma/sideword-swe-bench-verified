@@ -1,0 +1,11 @@
+sideword/1  sympy/assumptions/handlers/common.py  10 records  ~200 tok
+<module>                                         doc   4L
+AskHandler                                       doc   1L
+CommonHandler.AlwaysTrue#decorator:staticmethod  lead  1L
+CommonHandler                                    doc   1L
+_~1#decorator:CommutativePredicate.register      lead  1L
+_~1                                              doc   1L
+_~5#decorator:IsTruePredicate.register           lead  1L
+_~9#if:arg.is_Symbol/return                      lead  1L
+test_closed_group                                lead  1L
+test_closed_group                                doc   4L

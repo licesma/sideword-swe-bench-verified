@@ -1,0 +1,16 @@
+sideword/1  sympy/physics/quantum/hilbert.py  15 records  ~420 tok
+<module>                                               doc   6L
+HilbertSpaceError                                      lead  3L
+HilbertSpace                                           lead  3L
+HilbertSpace.dimension                                 doc   1L
+HilbertSpace.__contains__                              doc   6L
+TensorProductHilbertSpace.eval                         doc   1L
+TensorProductHilbertSpace.eval#for:arg in args         lead  1L
+TensorProductHilbertSpace.eval#assign:comb_args        lead  1L
+TensorProductHilbertSpace.spaces                       doc   1L
+DirectSumHilbertSpace.eval                             doc   1L
+DirectSumHilbertSpace.eval#for:arg in args             lead  1L
+DirectSumHilbertSpace.spaces                           doc   1L
+TensorPowerHilbertSpace.eval#if:exp is S.One           lead  1L
+TensorPowerHilbertSpace.eval#if:exp is S.Zero          lead  1L
+TensorPowerHilbertSpace.eval#if:len(exp.atoms()) == 1  lead  1L

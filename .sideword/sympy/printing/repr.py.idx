@@ -1,0 +1,12 @@
+sideword/1  sympy/printing/repr.py  11 records  ~340 tok
+<module>                                                  doc   6L
+ReprPrinter.reprify                                       doc   3L
+ReprPrinter.emptyPrinter                                  doc   3L
+ReprPrinter._print_Permutation#if:perm_cyclic/assign:s    lead  2L
+ReprPrinter._print_Heaviside#assign:r~1                   lead  2L
+ReprPrinter._print_MatrixBase#if:(expr.rows == 0) ^ (expr.cols == 0) lead  1L
+ReprPrinter._print_Mul#if:self.order not in ('old', 'none')/else/assign:args lead  1L
+ReprPrinter._print_Symbol#if:expr.is_Dummy                lead  1L
+ReprPrinter._print_AppliedPredicate#assign:args           lead  1L
+ReprPrinter._print_MonogenicFiniteExtension#return        lead  2L
+srepr                                                     doc   1L

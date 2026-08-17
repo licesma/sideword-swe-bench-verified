@@ -1,4 +1,3 @@
-"""Solvers of systems of polynomial equations. """
 import itertools
 
 from sympy.core import S
@@ -13,7 +12,7 @@ from sympy.utilities.misc import filldedent
 
 
 class SolveFailed(Exception):
-    """Raised when solver's conditions were not met. """
+    pass
 
 
 def solve_poly_system(seq, *gens, strict=False, **args):
@@ -126,7 +125,6 @@ def solve_biquadratic(f, g, opt):
     x, y = opt.gens
     p, q = G
     if not p.gcd(q).is_ground:
-        # not 0-dimensional
         raise SolveFailed
 
     p = Poly(p, x, expand=False)
@@ -239,7 +237,6 @@ def solve_generic(polys, opt, strict=False):
 
     """
     def _is_univariate(f):
-        """Returns True if 'f' is univariate in its last variable. """
         for monom in f.monoms():
             if any(monom[:-1]):
                 return False
@@ -247,7 +244,6 @@ def solve_generic(polys, opt, strict=False):
         return True
 
     def _subs_root(f, gen, zero):
-        """Replace generator with a root so that the result is nice. """
         p = f.as_expr({gen: zero})
 
         if f.degree(gen) >= 2:
@@ -256,10 +252,7 @@ def solve_generic(polys, opt, strict=False):
         return p
 
     def _solve_reduced_system(system, gens, entry=False):
-        """Recursively solves reduced polynomial systems. """
         if len(system) == len(gens) == 1:
-            # the below line will produce UnsolvableFactorError if
-            # strict=True and the produced by roots is incomplete
             zeros = list(roots(system[0], gens[-1], strict=strict).keys())
             return [(zero,) for zero in zeros]
 
@@ -290,8 +283,6 @@ def solve_generic(polys, opt, strict=False):
         gens = f.gens
         gen = gens[-1]
 
-        # the below line will produce UnsolvableFactorError if
-        # strict=True and the produced by roots is incomplete
         zeros = list(roots(f.ltrim(gen), strict=strict).keys())
 
         if not zeros:

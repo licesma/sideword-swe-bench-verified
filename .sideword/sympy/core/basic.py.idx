@@ -1,0 +1,90 @@
+sideword/1  sympy/core/basic.py  89 records  ~3120 tok
+<module>                                                  doc    1L
+as_Basic                                                  doc    3L
+Basic.__slots__#item:'_mhash'                             trail  1L
+Basic.__slots__#item:'_args'                              trail  1L
+Basic.is_number                                           lead   1L
+Basic.__new__#assign:obj._mhash                           trail  1L
+Basic.__new__#assign:obj._args                            trail  1L
+Basic.__hash__#assign:h                                   lead   2L
+Basic._hashable_content                                   doc    7L
+Basic.compare#if:self is other                            lead   2L
+Basic.compare#assign:st                                   lead   0L
+Basic.class_key                                           doc    1L
+Basic.sort_key.inner_key                                  lead   1L
+Basic._do_eq_sympify                                      doc    10L
+Basic.__eq__                                              doc    20L
+Basic.__eq__#if:not (self.is_Number and other.is_Number) and ( type(self) != type(other)) lead   1L
+Basic.__eq__#for:a, b in zip(a, b)                        lead   1L
+Basic.__ne__                                              doc    8L
+Basic.free_symbols                                        doc    13L
+Basic.as_dummy.can#assign:free                            lead   1L
+Basic.as_dummy.can#assign:x~2                             lead   1L
+Basic.as_dummy.can#return                                 lead   1L
+Basic.canonical_variables#assign:bound                    lead   2L
+Basic._recursive_call                                     doc    1L
+Basic._recursive_call#if:callable(expr_to_call) and the_call_method_is_overridden(expr_to_call)/if:isinstance(expr_to_call, Symbol) trail  1L
+Basic._recursive_call#if:callable(expr_to_call) and the_call_method_is_overridden(expr_to_call)/if:isinstance(expr_to_call, Symbol)/return trail  1L
+Basic.is_comparable#assign:n, i                           lead   2L
+Basic.is_comparable#if:i/return                           lead   4L
+Basic._sorted_args                                        doc    5L
+Basic.as_content_primitive                                doc    8L
+Basic.subs#for:i, s in enumerate(sequence)/if:isinstance(s[0], str)/assign:s lead   1L
+Basic.subs#for:i, s in enumerate(sequence)/try/except:SympifyError/assign:sequence[i] lead   1L
+Basic.subs#for:i, s in enumerate(sequence)/assign:sequence[i] lead   1L
+Basic.subs#if:unordered/assign:k                          lead   6L
+Basic.subs#if:unordered/if:not simultaneous               lead   1L
+Basic.subs#if:simultaneous                                trail  1L
+Basic.subs#if:simultaneous/for:old, new in sequence/assign:rv lead   3L
+Basic.subs#if:simultaneous/assign:reps[m]                 trail  1L
+Basic._subs.fallback                                      doc    3L
+Basic._subs.fallback#if:hit/if:hack2 and self.is_Mul and not rv.is_Mul trail  1L
+Basic._eval_subs                                          doc    8L
+Basic._xreplace                                           doc    3L
+Basic._has#assign:type_set                                lead   1L
+Basic._has#assign:type_set                                trail  1L
+Basic._has#assign:p_set                                   trail  1L
+Basic._has#for:p in patterns/if:not isinstance(p, Basic)/try/except:SympifyError/continue trail  1L
+Basic._has#for:p in patterns/call:p_set.add/arg:p         trail  1L
+Basic._has#for:p in patterns/call:p_set.add/arg:p         post   1L
+Basic._has#assign:types/arg:type_set                      trail  0L
+Basic._has#for:i in iterargs(self)                        trail  0L
+Basic._has#for:i in iterargs(self)/if:i in p_set          trail  1L
+Basic._has#for:i in p_set - type_set                      lead   3L
+Basic._has#for:i in p_set - type_set                      trail  1L
+Basic._has#return                                         lead   1L
+Basic.replace#if:isinstance(query, type)/elif:isinstance(query, Basic)/if:isinstance(value, Basic)/elif:callable(value)/if:exact lead   4L
+Basic.replace.walk                                        doc    2L
+Basic.replace.walk#if:args is not None/if:args/if:args != newargs/if:simultaneous/for:i, e in enumerate(args) lead   3L
+Basic.replace#assign:mapping                              trail  1L
+Basic.find                                                doc    1L
+Basic.count                                               doc    1L
+Basic.matches#assign:d                                    trail  1L
+Basic.matches#for:arg, other_arg in zip(self.args, expr.args)/if:arg.is_Relational/try/except:TypeError trail  1L
+Basic.match#assign:canonical                              lead   1L
+Basic.match#if:set(m) - wild                              lead   1L
+Basic.match#assign:bwild                                  lead   1L
+Basic.match#assign:wpat                                   lead   2L
+Basic.match#assign:w                                      lead   1L
+Basic.match#if:w                                          lead   1L
+Basic.match#return                                        lead   1L
+Basic.count_ops                                           doc    1L
+Basic.simplify                                            doc    1L
+Basic.refine                                              doc    1L
+Basic._eval_derivative_n_times#import:.numbers            lead   6L
+Basic.rewrite#if:isinstance(rule, str)                    lead   1L
+Basic.rewrite#if:isinstance(rule, str)/elif:hasattr(rule, "__name__")/assign:clsname lead   1L
+Basic.rewrite#if:isinstance(rule, str)/else/assign:clsname lead   1L
+Basic.rewrite#if:pattern                                  post   1L
+Basic._exec_constructor_postprocessors#param:cls          post   1L
+Basic._exec_constructor_postprocessors#assign:clsname     lead   5L
+Basic._sage_                                              doc    5L
+Basic._sage_#call:sympy_init                              trail  1L
+Basic._sage_#if:old_method == self._sage_/else/return     lead   1L
+Basic.could_extract_minus_sign#return                     trail  1L
+Atom                                                      doc    9L
+Atom._sorted_args#raise:AttributeError                    lead   4L
+_ne#import:.numbers                                       lead   4L
+_ne#if:isinstance(a, Number) and isinstance(b, Number)    lead   1L
+_make_find_query                                          doc    1L
+<module>#import:.singleton                                lead   1L

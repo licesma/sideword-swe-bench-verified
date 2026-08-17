@@ -1,0 +1,118 @@
+sideword/1  sympy/core/evalf.py  117 records  ~4790 tok
+<module>                                                  doc    4L
+bitcount                                                  doc    2L
+INF                                                       lead   3L
+DEFAULT_MAXPREC                                           lead   1L
+<module>#expr:""" An mpf value tuple is a tuple of integers (sign, man, exp, bc) representing a floating-point number: [1, -1][sign]*man*2**exp where sign is 0 or 1 and bc should correspond to the number of bits used to represent the mantissa (man) in binary notation, e.g. """ lead   5L
+MPF_TUP#item:int~1                                        trail  1L
+TMP_RES                                                   trail  1L
+TMP_RES                                                   post   6L
+OPT_DICT                                                  lead   1L
+SCALED_ZERO_TUP                                           lead   1L
+complex_accuracy                                          doc    12L
+get_complex_part                                          doc    1L
+get_complex_part#while:1/if:(not value) or accuracy >= prec or -value[2] > prec lead   1L
+chop_parts                                                doc    3L
+chop_parts#if:re and re not in _infs_nan and (fastlog(re) < -prec + 4) lead   1L
+chop_parts#if:re and im                                   lead   1L
+get_integer_part                                          doc    6L
+get_integer_part#assign:assumed_size                      lead   1L
+get_integer_part#if:ire and iim                           lead   2L
+get_integer_part#if:ire and iim/else/if:return_ints       lead   1L
+get_integer_part.calc_part                                lead   3L
+get_integer_part.calc_part#if:is_int/assign:ire, iim, ire_acc, iim_acc lead   3L
+get_integer_part.calc_part#if:is_int/assign:ire, iim, ire_acc, iim_acc/arg:re_im - nint trail  1L
+get_integer_part.calc_part#if:is_int/assign:size          trail  1L
+get_integer_part.calc_part#if:not is_int/assign:s         lead   3L
+get_integer_part.calc_part#if:not is_int/if:s/for:v in s.values() lead   2L
+add_terms                                                 lead   5L
+add_terms                                                 doc    21L
+add_terms#assign:special                                  lead   1L
+add_terms#for:x, accuracy in terms/if:exp >= sum_exp/if:(delta > working_prec) and ((not sum_man) or delta - bitcount(abs(sum_man)) > working_prec) lead   2L
+add_terms#for:x, accuracy in terms/if:exp >= sum_exp/else/if:delta - bc > working_prec lead   1L
+evalf_mul#if:res/assign:_, h                              lead   1L
+evalf_mul#assign:has_zero                                 lead   1L
+evalf_mul#assign:acc                                      lead   4L
+evalf_mul#assign:working_prec                             lead   1L
+evalf_mul#assign:start                                    lead   1L
+evalf_mul#assign:last                                     lead   4L
+evalf_mul#if:not complex_factors/if:direction & 1         lead   1L
+evalf_mul#if:not complex_factors/else/if:(man, exp, bc) != start lead   1L
+evalf_mul#if:not complex_factors/else/if:(man, exp, bc) != start/assign:re, im lead   1L
+evalf_mul#if:not complex_factors/else/if:(man, exp, bc) != start/else/assign:wre, wim, wre_acc, wim_acc lead   1L
+evalf_mul#if:not complex_factors/else/for:wre, wim, wre_acc, wim_acc in complex_factors[i0:]/assign:acc lead   2L
+evalf_mul#if:not complex_factors/else/if:direction & 1    lead   1L
+evalf_pow#if:exp.is_Integer                               lead   3L
+evalf_pow#if:exp.is_Integer/if:not p                      lead   1L
+evalf_pow#if:exp.is_Integer/assign:prec                   lead   2L
+evalf_pow#if:exp.is_Integer/if:re and not im              lead   1L
+evalf_pow#if:exp.is_Integer/if:im and not re              lead   1L
+evalf_pow#if:exp.is_Integer/if:not re                     lead   1L
+evalf_pow#if:exp.is_Integer/assign:re, im                 lead   1L
+evalf_pow#if:exp.is_Integer/return                        lead   1L
+evalf_pow#if:exp is S.Half                                lead   1L
+evalf_pow#if:exp is S.Half/if:xim                         lead   1L
+evalf_pow#if:exp is S.Half/if:mpf_lt(xre, fzero)          lead   1L
+evalf_pow#if:exp is S.Half/return                         lead   1L
+evalf_pow#assign:prec                                     lead   2L
+evalf_pow#if:not (yre or yim)                             lead   1L
+evalf_pow#if:ysize > 5                                    lead   2L
+evalf_pow#if:base is S.Exp1                               lead   1L
+evalf_pow#if:not (xre or xim)                             lead   1L
+evalf_pow#if:not (xre or xim)/if:yre[0] == 1              trail  1L
+evalf_pow#if:yim                                          lead   1L
+evalf_pow#if:xim                                          lead   1L
+evalf_pow#if:xim/elif:mpf_lt(xre, fzero)                  lead   1L
+evalf_pow#if:xim/else                                     lead   1L
+evalf_exp                                                 lead   5L
+evalf_trig                                                doc    5L
+evalf_trig#assign:xprec                                   lead   2L
+evalf_trig#assign:xsize                                   lead   2L
+evalf_trig#if:xsize < 1                                   lead   3L
+evalf_trig#if:xsize >= 10                                 lead   1L
+evalf_trig#while:1                                        lead   2L
+evalf_log#if:xre is xim is None                           lead   2L
+evalf_log#if:xre is xim is None/assign:xre                lead   6L
+evalf_log#if:xim/assign:re                                lead   1L
+evalf_log#if:prec - size > workprec and re != fzero/assign:add lead   1L
+evalf_log#if:prec - size > workprec and re != fzero/assign:re lead   1L
+evalf_subs                                                doc    1L
+evalf_piecewise#raise:NotImplementedError                 lead   1L
+as_mpmath                                                 lead   5L
+as_mpmath#assign:result                                   lead   1L
+do_integral#if:xlow == xhigh/elif:x not in func.free_symbols/if:xhigh.free_symbols & xlow.free_symbols lead   4L
+do_integral#with:workprec(prec + 5)/import:sympy.functions.elementary.trigonometric lead   5L
+do_integral#with:workprec(prec + 5)/if:options.get('quad') == 'osc'/assign:quadrature_error lead   1L
+do_integral#if:have_part[0]/if:re == fzero/assign:re/arg:re_s trail  1L
+do_integral#if:have_part[1]/if:im == fzero/assign:im/arg:im_s trail  1L
+evalf_integral#while:1/if:accuracy >= prec                trail  1L
+evalf_integral#while:1/if:workprec >= maxprec             trail  1L
+evalf_integral#while:1/if:accuracy == -1/assign:workprec  lead   3L
+check_convergence                                         doc    22L
+hypsum                                                    doc    6L
+hypsum#if:h > 0 or (h == 0 and abs(g) > 1)                lead   1L
+hypsum#if:h > 0 or (h == 0 and abs(g) > 1)/else/assign:vold lead   1L
+hypsum#if:h > 0 or (h == 0 and abs(g) > 1)/else/while:True/assign:prec2 lead   3L
+hypsum#if:h > 0 or (h == 0 and abs(g) > 1)/else/while:True/assign:prec trail  1L
+evalf_sum#try/assign:v                                    lead   1L
+evalf_sum#try/except:NotImplementedError/assign:eps       lead   1L
+evalf_symbol                                              lead   5L
+evalf                                                     doc    30L
+evalf#try/except:KeyError/if:'subs' in options            lead   1L
+evalf#try/except:KeyError/if:as_real_imag is None/raise:NotImplementedError trail  1L
+evalf#if:options.get("verbose")/call:print~3/arg:"### raw" trail  1L
+evalf#if:chop/if:chop is True/else/assign:chop_prec       lead   3L
+quad_to_mpmath                                            doc    1L
+EvalfMixin                                                doc    1L
+EvalfMixin.evalf#if:n == 1 and isinstance(self, Number)   lead   1L
+EvalfMixin.evalf#try/except:NotImplementedError/if:hasattr(self, 'subs') and subs is not None lead   1L
+EvalfMixin.evalf#try/except:NotImplementedError/if:hasattr(self, 'subs') and subs is not None trail  1L
+EvalfMixin.evalf#try/except:NotImplementedError/try/assign:result lead   1L
+EvalfMixin.evalf#try/except:NotImplementedError/try/except:NotImplementedError/return lead   1L
+EvalfMixin._evalf                                         doc    1L
+EvalfMixin._to_mpmath#assign:errmsg                       lead   1L
+EvalfMixin._to_mpmath#try/except:NotImplementedError/assign:re, im lead   1L
+N#return                                                  lead   2L
+_evalf_with_bounded_error                                 doc    26L
+_evalf_with_bounded_error#assign:nr, ni                   lead   5L
+_evalf_with_bounded_error#assign:p                        lead   3L

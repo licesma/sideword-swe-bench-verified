@@ -1,0 +1,27 @@
+sideword/1  sympy/physics/quantum/matrixutils.py  26 records  ~540 tok
+<module>                             doc   1L
+np                                   lead  2L
+sympy_to_numpy                       doc   1L
+sympy_to_scipy_sparse                doc   1L
+scipy_sparse_to_sympy                doc   1L
+numpy_to_sympy                       doc   1L
+to_sympy                             doc   1L
+to_numpy                             doc   1L
+to_scipy_sparse                      doc   1L
+flatten_scalar                       doc   1L
+matrix_dagger                        doc   1L
+_sympy_tensor_product                lead  1L
+_sympy_tensor_product                doc   2L
+_numpy_tensor_product                doc   1L
+_scipy_sparse_tensor_product         doc   1L
+_scipy_sparse_tensor_product#return  lead  2L
+matrix_tensor_product                doc   1L
+_numpy_eye                           doc   1L
+_scipy_sparse_eye                    doc   1L
+matrix_eye                           doc   1L
+_numpy_zeros                         doc   1L
+_scipy_sparse_zeros                  doc   1L
+matrix_zeros                         doc   1L
+_numpy_matrix_to_zero                doc   1L
+_scipy_sparse_matrix_to_zero         doc   1L
+matrix_to_zero                       doc   1L

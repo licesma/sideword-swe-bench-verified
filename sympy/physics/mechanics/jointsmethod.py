@@ -91,52 +91,42 @@ class JointsMethod(_Methods):
 
     @property
     def bodies(self):
-        """List of bodies in they system."""
         return self._bodies
 
     @property
     def loads(self):
-        """List of loads on the system."""
         return self._loads
 
     @property
     def q(self):
-        """List of the generalized coordinates."""
         return self._q
 
     @property
     def u(self):
-        """List of the generalized speeds."""
         return self._u
 
     @property
     def kdes(self):
-        """List of the generalized coordinates."""
         return self._kdes
 
     @property
     def forcing_full(self):
-        """The "forcing vector" for the u's and q's."""
         return self.method.forcing_full
 
     @property
     def mass_matrix_full(self):
-        """The "mass matrix" for the u's and q's."""
         return self.method.mass_matrix_full
 
     @property
     def mass_matrix(self):
-        """The system's mass matrix."""
         return self.method.mass_matrix
 
     @property
     def forcing(self):
-        """The system's forcing vector."""
         return self.method.forcing
 
     @property
     def method(self):
-        """Object of method used to form equations of systems."""
         return self._method
 
     def _generate_bodylist(self):
@@ -179,7 +169,6 @@ class JointsMethod(_Methods):
         return kd_ind
 
     def _convert_bodies(self):
-        # Convert `Body` to `Particle` and `RigidBody`
         bodylist = []
         for body in self.bodies:
             if body.is_rigidbody:
@@ -239,40 +228,15 @@ class JointsMethod(_Methods):
         """
 
         bodylist = self._convert_bodies()
-        if issubclass(method, LagrangesMethod): #LagrangesMethod or similar
+        if issubclass(method, LagrangesMethod):
             L = Lagrangian(self.frame, *bodylist)
             self._method = method(L, self.q, self.loads, bodylist, self.frame)
-        else: #KanesMethod or similar
+        else:
             self._method = method(self.frame, q_ind=self.q, u_ind=self.u, kd_eqs=self.kdes,
                                     forcelist=self.loads, bodies=bodylist)
         soln = self.method._form_eoms()
         return soln
 
     def rhs(self, inv_method=None):
-        """Returns equations that can be solved numerically.
-
-        Parameters
-        ==========
-
-        inv_method : str
-            The specific sympy inverse matrix calculation method to use. For a
-            list of valid methods, see
-            :meth:`~sympy.matrices.matrices.MatrixBase.inv`
-
-        Returns
-        ========
-
-        Matrix
-            Numerically solveable equations.
-
-        See Also
-        ========
-
-        sympy.physics.mechanics.kane.KanesMethod.rhs():
-            KanesMethod's rhs function.
-        sympy.physics.mechanics.lagrange.LagrangesMethod.rhs():
-            LagrangesMethod's rhs function.
-
-        """
 
         return self.method.rhs(inv_method=inv_method)

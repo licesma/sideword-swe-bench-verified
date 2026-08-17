@@ -1,0 +1,9 @@
+sideword/1  sympy/ntheory/elliptic_curve.py  8 records  ~310 tok
+EllipticCurve                               doc    21L
+EllipticCurve.__init__#assign:b2            lead   1L
+EllipticCurve.points_x                      doc    1L
+EllipticCurve.is_singular                   doc    3L
+EllipticCurve.rank                          doc    5L
+EllipticCurvePoint.order                    doc    4L
+EllipticCurvePoint.order#if:self.y == 0     trail  1L
+EllipticCurvePoint.order#if:p.y == -self.y  trail  1L

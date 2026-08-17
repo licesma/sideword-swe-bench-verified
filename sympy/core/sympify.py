@@ -1,4 +1,3 @@
-"""sympify -- convert objects SymPy internal format"""
 
 import typing
 if typing.TYPE_CHECKING:
@@ -30,10 +29,8 @@ class SympifyError(ValueError):
 
 converter = {}  # type: tDict[Type[Any], Callable[[Any], Basic]]
 
-#holds the conversions defined in SymPy itself, i.e. non-user defined conversions
 _sympy_converter = {} # type: tDict[Type[Any], Callable[[Any], Basic]]
 
-#alias for clearer use in the library
 _external_converter = converter
 
 class CantSympify:
@@ -66,19 +63,11 @@ class CantSympify:
 
 
 def _is_numpy_instance(a):
-    """
-    Checks if an object is an instance of a type from the numpy module.
-    """
-    # This check avoids unnecessarily importing NumPy.  We check the whole
-    # __mro__ in case any base type is a numpy type.
     return any(type_.__module__ == 'numpy'
                for type_ in type(a).__mro__)
 
 
 def _convert_numpy_types(a, **sympify_args):
-    """
-    Converts a numpy datatype input to an appropriate SymPy type.
-    """
     import numpy as np
     if not isinstance(a, np.floating):
         if np.iscomplex(a):
@@ -89,8 +78,6 @@ def _convert_numpy_types(a, **sympify_args):
         try:
             from .numbers import Float
             prec = np.finfo(a).nmant + 1
-            # E.g. double precision means prec=53 but nmant=52
-            # Leading bit of mantissa is always 1, so is not stored
             a = str(list(np.reshape(np.asarray(a),
                                     (1, np.size(a)))[0]))[1:-1]
             return Float(a, precision=prec)
@@ -351,14 +338,6 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
         and the result will be returned.
 
     """
-    # XXX: If a is a Basic subclass rather than instance (e.g. sin rather than
-    # sin(x)) then a.__sympy__ will be the property. Only on the instance will
-    # a.__sympy__ give the *value* of the property (True). Since sympify(sin)
-    # was used for a long time we allow it to pass. However if strict=True as
-    # is the case in internal calls to _sympify then we only allow
-    # is_sympy=True.
-    #
-    # https://github.com/sympy/sympy/issues/20124
     is_sympy = getattr(a, '__sympy__', None)
     if is_sympy is True:
         return a
@@ -373,12 +352,9 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
 
     cls = getattr(a, "__class__", None)
 
-    #Check if there exists a converter for any of the types in the mro
     for superclass in getmro(cls):
-        #First check for user defined converters
         conv = _external_converter.get(superclass)
         if conv is None:
-            #if none exists, check for SymPy defined converters
             conv = _sympy_converter.get(superclass)
         if conv is not None:
             return conv(a)
@@ -392,7 +368,6 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
     if evaluate is None:
         evaluate = global_parameters.evaluate
 
-    # Support for basic numpy datatypes
     if _is_numpy_instance(a):
         import numpy as np
         if np.isscalar(a):
@@ -404,29 +379,22 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
     if _sympy_ is not None:
         try:
             return a._sympy_()
-        # XXX: Catches AttributeError: 'SymPyConverter' object has no
-        # attribute 'tuple'
-        # This is probably a bug somewhere but for now we catch it here.
         except AttributeError:
             pass
 
     if not strict:
-        # Put numpy array conversion _before_ float/int, see
-        # <https://github.com/sympy/sympy/issues/13924>.
         flat = getattr(a, "flat", None)
         if flat is not None:
             shape = getattr(a, "shape", None)
             if shape is not None:
                 from sympy.tensor.array import Array
-                return Array(a.flat, a.shape)  # works with e.g. NumPy arrays
+                return Array(a.flat, a.shape)
 
     if not isinstance(a, str):
         if _is_numpy_instance(a):
             import numpy as np
             assert not isinstance(a, np.number)
             if isinstance(a, np.ndarray):
-                # Scalar arrays (those with zero dimensions) have sympify
-                # called on the scalar element.
                 if a.ndim == 0:
                     try:
                         return sympify(a.item(),
@@ -438,8 +406,6 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
                     except SympifyError:
                         pass
         else:
-            # float and int can coerce size-one numpy arrays to their lone
-            # element.  See issue https://github.com/numpy/numpy/issues/10404.
             for coerce in (float, int):
                 try:
                     return sympify(coerce(a))
@@ -454,7 +420,6 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
                 rational=rational, evaluate=evaluate) for x in a])
         except TypeError:
-            # Not all iterables are rebuildable with their type.
             pass
 
     if not isinstance(a, str):
@@ -561,25 +526,14 @@ def kernS(s):
         if s.count('(') != s.count(")"):
             raise SympifyError('unmatched left parenthesis')
 
-        # strip all space from s
         s = ''.join(s.split())
         olds = s
-        # now use space to represent a symbol that
-        # will
-        # step 1. turn potential 2-arg Muls into 3-arg versions
-        # 1a. *( -> * *(
         s = s.replace('*(', '* *(')
-        # 1b. close up exponentials
         s = s.replace('** *', '**')
-        # 2. handle the implied multiplication of a negated
-        # parenthesized expression in two steps
-        # 2a:  -(...)  -->  -( *(...)
         target = '-( *('
         s = s.replace('-(', target)
-        # 2b: double the matching closing parenthesis
-        # -( *(...)  -->  -( *(...))
         i = nest = 0
-        assert target.endswith('(')  # assumption below
+        assert target.endswith('(')
         while True:
             j = s.find(target, i)
             if j == -1:
@@ -593,9 +547,8 @@ def kernS(s):
                 if nest == 0:
                     break
             s = s[:j] + ")" + s[j:]
-            i = j + 2  # the first char after 2nd )
+            i = j + 2
         if ' ' in s:
-            # get a unique kern
             kern = '_'
             while kern in s:
                 kern += choice(string.ascii_letters + string.digits)
@@ -608,12 +561,12 @@ def kernS(s):
         try:
             expr = sympify(s)
             break
-        except TypeError:  # the kern might cause unknown errors...
+        except TypeError:
             if hit:
-                s = olds  # maybe it didn't like the kern; use un-kerned s
+                s = olds
                 hit = False
                 continue
-            expr = sympify(s)  # let original error raise
+            expr = sympify(s)
 
     if not hit:
         return expr
@@ -627,9 +580,7 @@ def kernS(s):
             return expr.subs(rep, hack2=True)
         return expr
     expr = _clear(expr)
-    # hope that kern is not there anymore
     return expr
 
 
-# Avoid circular import
 from .basic import Basic

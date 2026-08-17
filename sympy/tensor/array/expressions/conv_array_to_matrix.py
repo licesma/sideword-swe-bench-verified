@@ -39,12 +39,9 @@ def _get_candidate_for_matmul_from_contraction(scan_indices: List[Optional[int]]
             continue
         for index in scan_indices_int:
             if candidate_index != -1 and candidate_index != index:
-                # A candidate index has already been selected, check
-                # repetitions only for that index:
                 continue
             if index in arg_with_ind2.indices:
                 if set(arg_with_ind2.indices) == {index}:
-                    # Index repeated twice in arg_with_ind2
                     candidate = None
                     break
                 if candidate is None:
@@ -52,7 +49,6 @@ def _get_candidate_for_matmul_from_contraction(scan_indices: List[Optional[int]]
                     candidate_index = index
                     transpose = (index == arg_with_ind2.indices[1])
                 else:
-                    # Index repeated more than twice, break
                     candidate = None
                     break
     return candidate, transpose, candidate_index
@@ -116,11 +112,9 @@ def _support_function_tp1_recognize(contraction_indices, args):
                     new_arge.indices = [first_index, other_index]
                 set_indices = set(new_arge.indices)
                 if len(set_indices) == 1 and set_indices != {None}:
-                    # This is a trace:
                     new_arge.element = Trace(new_arge.element)._normalize()
                     new_arge.indices = []
                 editor.args_with_ind[i] = new_arge
-                # TODO: is this break necessary?
                 break
 
         if flag_stop:
@@ -131,13 +125,7 @@ def _support_function_tp1_recognize(contraction_indices, args):
 
 
 def _find_trivial_matrices_rewrite(expr: ArrayTensorProduct):
-    # If there are matrices of trivial shape in the tensor product (i.e. shape
-    # (1, 1)), try to check if there is a suitable non-trivial MatMul where the
-    # expression can be inserted.
 
-    # For example, if "a" has shape (1, 1) and "b" has shape (k, 1), the
-    # expressions "_array_tensor_product(a, b*b.T)" can be rewritten as
-    # "b*a*b.T"
 
     trivial_matrices = []
     pos: Optional[int] = None
@@ -177,11 +165,9 @@ def _find_trivial_kronecker_products_broadcast(expr: ArrayTensorProduct):
         current_range = [count_dims-i for i in range(len(shape), 0, -1)]
         if (shape == (1, 1) and len(newargs) > 0 and 1 not in get_shape(newargs[-1]) and
             isinstance(newargs[-1], MatrixExpr) and isinstance(arg, MatrixExpr)):
-            # KroneckerProduct object allows the trick of broadcasting:
             newargs[-1] = KroneckerProduct(newargs[-1], arg)
             removed.extend(current_range)
         elif 1 not in shape and len(newargs) > 0 and get_shape(newargs[-1]) == (1, 1):
-            # Broadcast:
             newargs[-1] = KroneckerProduct(newargs[-1], arg)
             prev_range = [i for i in range(min(current_range)) if i not in removed]
             removed.extend(prev_range[-2:])
@@ -293,7 +279,6 @@ def _(expr: PermuteDims):
         mat_mul_lines = _array2matrix(expr.expr)
         if not isinstance(mat_mul_lines, ArrayTensorProduct):
             return _permute_dims(mat_mul_lines, expr.permutation)
-        # TODO: this assumes that all arguments are matrices, it may not be the case:
         permutation = Permutation(2*len(mat_mul_lines.args)-1)*expr.permutation
         permuted = [permutation(i) for i in range(2*len(mat_mul_lines.args))]
         args_array = [None for i in mat_mul_lines.args]
@@ -348,10 +333,6 @@ def _remove_trivial_dims(expr):
 
 @_remove_trivial_dims.register(ArrayTensorProduct)
 def _(expr: ArrayTensorProduct):
-    # Recognize expressions like [x, y] with shape (k, 1, k, 1) as `x*y.T`.
-    # The matrix expression has to be equivalent to the tensor product of the
-    # matrices, with trivial dimensions (i.e. dim=1) dropped.
-    # That is, add contractions over trivial dimensions:
 
     removed = []
     newargs = []
@@ -370,12 +351,10 @@ def _(expr: ArrayTensorProduct):
             continue
         elif getattr(arg, "is_Identity", False) and arg.shape == (1, 1):
             if arg.shape == (1, 1):
-                # Ignore identity matrices of shape (1, 1) - they are equivalent to scalar 1.
                 removed.extend(current_range)
             continue
         elif arg.shape == (1, 1):
             arg, _ = _remove_trivial_dims(arg)
-            # Matrix is equivalent to scalar:
             if len(newargs) == 0:
                 newargs.append(arg)
             elif 1 in get_shape(newargs[-1]):
@@ -444,7 +423,6 @@ def _(expr: PermuteDims):
     shift = list(accumulate([1 if i in subremoved else 0 for i in range(len(p))]))
     premoved = [pinv[i] for i in subremoved]
     p2 = [e - shift[e] for i, e in enumerate(p) if e not in subremoved]
-    # TODO: check if subremoved should be permuted as well...
     newexpr = _permute_dims(subexpr, p2)
     premoved = sorted(premoved)
     if newexpr != expr:
@@ -468,12 +446,10 @@ def _(expr: ArrayContraction):
     newexpr, removed2 = _remove_trivial_dims(expr.expr)
     shifts = list(accumulate([1 if i in removed2 else 0 for i in range(get_rank(expr.expr))]))
     new_contraction_indices = [tuple(j for j in i if j not in removed2) for i in expr.contraction_indices]
-    # Remove possible empty tuples "()":
     new_contraction_indices = [i for i in new_contraction_indices if len(i) > 0]
     contraction_indices_flat = [j for i in expr.contraction_indices for j in i]
     removed2 = [i for i in removed2 if i not in contraction_indices_flat]
     new_contraction_indices = [tuple(j - shifts[j] for j in i) for i in new_contraction_indices]
-    # Shift removed2:
     removed2 = ArrayContraction._push_indices_up(expr.contraction_indices, removed2)
     removed = _combine_removed(rank1, removed1, removed2)
     return _array_contraction(newexpr, *new_contraction_indices), list(removed)
@@ -519,8 +495,6 @@ def _(expr: ArrayDiagonal):
     rank = get_rank(expr.expr)
     removed = ArrayDiagonal._push_indices_up(expr.diagonal_indices, removed, rank)
     removed = sorted({i for i in removed})
-    # If there are single axes to diagonalize remaining, it means that their
-    # corresponding dimension has been removed, they no longer need diagonalization:
     new_diag_indices = [i for i in new_diag_indices if len(i) > 0]
     if len(new_diag_indices) > 0:
         newexpr2 = _array_diagonal(newexpr, *new_diag_indices, allow_trivial_diags=True)
@@ -538,7 +512,6 @@ def _(expr: ArrayDiagonal):
 def _(expr: ElementwiseApplyFunction):
     subexpr, removed = _remove_trivial_dims(expr.expr)
     if subexpr.shape == (1, 1):
-        # TODO: move this to ElementwiseApplyFunction
         return expr.function(subexpr), removed + [0, 1]
     return ElementwiseApplyFunction(expr.function, subexpr), []
 
@@ -759,28 +732,21 @@ def identify_hadamard_products(expr: tUnion[ArrayContraction, ArrayDiagonal]):
     for k, v in map_contr_to_args.items():
         make_trace: bool = False
         if len(k) == 1 and next(iter(k)) >= 0 and sum([next(iter(k)) in i for i in map_contr_to_args]) == 1:
-            # This is a trace: the arguments are fully contracted with only one
-            # index, and the index isn't used anywhere else:
             make_trace = True
             first_element = S.One
         elif len(k) != 2:
-            # Hadamard product only defined for matrices:
             continue
         if len(v) == 1:
-            # Hadamard product with a single argument makes no sense:
             continue
         for ind in k:
             if map_ind_to_inds[ind] <= 2:
-                # There is no other contraction, skip:
                 continue
 
         def check_transpose(x):
             x = [i if i >= 0 else -1-i for i in x]
             return x == sorted(x)
 
-        # Check if expression is a trace:
         if all([map_ind_to_inds[j] == len(v) and j >= 0 for j in k]) and all([j >= 0 for j in k]):
-            # This is a trace
             make_trace = True
             first_element = v[0].element
             if not check_transpose(v[0].indices):
@@ -789,7 +755,6 @@ def identify_hadamard_products(expr: tUnion[ArrayContraction, ArrayDiagonal]):
         else:
             hadamard_factors = v
 
-        # This is a Hadamard product:
 
         hp = hadamard_product(*[i.element if check_transpose(i.indices) else Transpose(i.element) for i in hadamard_factors])
         hp_indices = v[0].indices
@@ -814,25 +779,17 @@ def identify_removable_identity_matrices(expr):
         for arg_with_ind in editor.args_with_ind:
             if isinstance(arg_with_ind.element, Identity):
                 k = arg_with_ind.element.shape[0]
-                # Candidate for removal:
                 if arg_with_ind.indices == [None, None]:
-                    # Free identity matrix, will be cleared by _remove_trivial_dims:
                     continue
                 elif None in arg_with_ind.indices:
                     ind = [j for j in arg_with_ind.indices if j is not None][0]
                     counted = editor.count_args_with_index(ind)
                     if counted == 1:
-                        # Identity matrix contracted only on one index with itself,
-                        # transform to a OneArray(k) element:
                         editor.insert_after(arg_with_ind, OneArray(k))
                         editor.args_with_ind.remove(arg_with_ind)
                         flag = True
                         break
                     elif counted > 2:
-                        # Case counted = 2 is a matrix multiplication by identity matrix, skip it.
-                        # Case counted > 2 is a multiple contraction,
-                        # this is a case where the contraction becomes a diagonalization if the
-                        # identity matrix is dropped.
                         continue
                 elif arg_with_ind.indices[0] == arg_with_ind.indices[1]:
                     ind = arg_with_ind.indices[0]
@@ -842,7 +799,6 @@ def identify_removable_identity_matrices(expr):
                         flag = True
                         break
                     else:
-                        # This is a trace, skip it as it will be recognized somewhere else:
                         pass
             elif ask(Q.diagonal(arg_with_ind.element)):
                 if arg_with_ind.indices == [None, None]:
@@ -853,7 +809,6 @@ def identify_removable_identity_matrices(expr):
                     ind = arg_with_ind.indices[0]
                     counted = editor.count_args_with_index(ind)
                     if counted == 3:
-                        # A_ai B_bi D_ii ==> A_ai D_ij B_bj
                         ind_new = editor.get_new_contraction_index()
                         other_args = [j for j in editor.args_with_ind if j != arg_with_ind]
                         other_args[1].indices = [ind_new if j == ind else j for j in other_args[1].indices]
@@ -879,23 +834,16 @@ def remove_identity_matrices(expr: ArrayContraction):
         args = editor.get_args_with_index(ind)
         identity_matrices = [i for i in args if isinstance(i.element, Identity)]
         number_identity_matrices = len(identity_matrices)
-        # If the contraction involves a non-identity matrix and multiple identity matrices:
         if number_identity_matrices != len(args) - 1 or number_identity_matrices == 0:
             continue
-        # Get the non-identity element:
         non_identity = [i for i in args if not isinstance(i.element, Identity)][0]
-        # Check that all identity matrices have at least one free index
-        # (otherwise they would be contractions to some other elements)
         if any([None not in i.indices for i in identity_matrices]):
             continue
-        # Mark the identity matrices for removal:
         for i in identity_matrices:
             i.element = None
             removed.extend(range(free_map[i], free_map[i] + len([j for j in i.indices if j is None])))
         last_removed = removed.pop(-1)
         update_pairs[last_removed, ind] = non_identity.indices[:]
-        # Remove the indices from the non-identity matrix, as the contraction
-        # no longer exists:
         non_identity.indices = [None if i == ind else i for i in non_identity.indices]
 
     removed.sort()
@@ -930,8 +878,6 @@ def remove_identity_matrices(expr: ArrayContraction):
 
 
 def _combine_removed(dim: int, removed1: List[int], removed2: List[int]) -> List[int]:
-    # Concatenate two axis removal operations as performed by
-    # _remove_trivial_dims,
     removed1 = sorted(removed1)
     removed2 = sorted(removed2)
     i = 0
@@ -973,7 +919,6 @@ def _array_contraction_to_diagonal_multiple_identity(expr: ArrayContraction):
             continue
         new_diag_ind = -1 - diag_index_counter
         diag_index_counter += 1
-        # Variable "flag" to control whether to skip this contraction set:
         flag: bool = True
         for i1, id1 in enumerate(identities):
             if None not in id1.indices:
@@ -995,7 +940,6 @@ def _array_contraction_to_diagonal_multiple_identity(expr: ArrayContraction):
         if e.element is None:
             editor._track_permutation[j] = None # type: ignore
     editor._track_permutation = [i for i in editor._track_permutation if i is not None] # type: ignore
-    # Renumber permutation array form in order to deal with deleted positions:
     remap = {e: i for i, e in enumerate(sorted({k for j in editor._track_permutation for k in j}))}
     editor._track_permutation = [[remap[j] for j in i] for i in editor._track_permutation]
     editor.args_with_ind = [i for i in editor.args_with_ind if i.element is not None]

@@ -1,0 +1,7 @@
+sideword/1  sympy/polys/domains/expressionrawdomain.py  6 records  ~130 tok
+<module>                          doc  1L
+ExpressionRawDomain               doc  1L
+ExpressionRawDomain.to_sympy      doc  1L
+ExpressionRawDomain.from_sympy    doc  1L
+ExpressionRawDomain.convert_from  doc  1L
+ExpressionRawDomain.get_field     doc  1L

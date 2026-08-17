@@ -1,0 +1,9 @@
+sideword/1  sympy/assumptions/relation/equality.py  8 records  ~350 tok
+<module>                                                  doc    15L
+EqualityPredicate.handler                                 trail  1L
+EqualityPredicate.eval#if:assumptions == True/assign:assumptions lead   1L
+UnequalityPredicate.eval#if:assumptions == True/assign:assumptions lead   1L
+StrictGreaterThanPredicate.eval#if:assumptions == True/assign:assumptions lead   1L
+GreaterThanPredicate.eval#if:assumptions == True/assign:assumptions lead   1L
+StrictLessThanPredicate.eval#if:assumptions == True/assign:assumptions lead   1L
+LessThanPredicate.eval#if:assumptions == True/assign:assumptions lead   1L

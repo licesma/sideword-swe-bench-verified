@@ -1,4 +1,3 @@
-"""Transform a string with Python-like source code into SymPy expression. """
 
 from tokenize import (generate_tokens, untokenize, TokenError,
     NUMBER, STRING, NAME, OP, ENDMARKER, ERRORTOKEN, NEWLINE)
@@ -29,13 +28,6 @@ DICT = tDict[str, Any]
 TRANS = Callable[[List[TOKEN], DICT, DICT], List[TOKEN]]
 
 def _token_splittable(token_name: str) -> bool:
-    """
-    Predicate for whether a token name can be split into multiple tokens.
-
-    A token is splittable if it does not contain an underscore character and
-    it is not the name of a Greek letter. This is used to implicitly convert
-    expressions like 'xyz' into 'x*y*z'.
-    """
     if '_' in token_name:
         return False
     try:
@@ -45,12 +37,6 @@ def _token_splittable(token_name: str) -> bool:
 
 
 def _token_callable(token: TOKEN, local_dict: DICT, global_dict: DICT, nextToken=None):
-    """
-    Predicate for whether a token name represents a callable function.
-
-    Essentially wraps ``callable``, but looks up the token name in the
-    locals and globals.
-    """
     func = local_dict.get(token[1])
     if not func:
         func = global_dict.get(token[1])
@@ -86,16 +72,10 @@ def _add_factorial_tokens(name: str, result: List[TOKEN]) -> List[TOKEN]:
 
 
 class ParenthesisGroup(List[TOKEN]):
-    """List of tokens representing an expression in parentheses."""
     pass
 
 
 class AppliedFunction:
-    """
-    A group of tokens representing a function and its arguments.
-
-    `exponent` is for handling the shorthand sin^2, ln^2, etc.
-    """
     def __init__(self, function: TOKEN, args: ParenthesisGroup, exponent=None):
         if exponent is None:
             exponent = []
@@ -105,7 +85,6 @@ class AppliedFunction:
         self.items = ['function', 'args', 'exponent']
 
     def expand(self) -> List[TOKEN]:
-        """Return a list of tokens representing the function"""
         return [self.function, *self.args]
 
     def __getitem__(self, index):
@@ -128,11 +107,6 @@ def _flatten(result: List[tUnion[TOKEN, AppliedFunction]]):
 
 def _group_parentheses(recursor: TRANS):
     def _inner(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-        """Group tokens between parentheses with ParenthesisGroup.
-
-        Also processes those tokens recursively.
-
-        """
         result: List[tUnion[TOKEN, ParenthesisGroup]] = []
         stacks: List[ParenthesisGroup] = []
         stacklevel = 0
@@ -146,12 +120,8 @@ def _group_parentheses(recursor: TRANS):
                     stack = stacks.pop()
 
                     if len(stacks) > 0:
-                        # We don't recurse here since the upper-level stack
-                        # would reprocess these tokens
                         stacks[-1].extend(stack)
                     else:
-                        # Recurse here to handle nested parentheses
-                        # Strip off the outer parentheses to avoid an infinite loop
                         inner = stack[1:-1]
                         inner = recursor(inner,
                                          local_dict,
@@ -171,12 +141,6 @@ def _group_parentheses(recursor: TRANS):
 
 
 def _apply_functions(tokens: List[tUnion[TOKEN, ParenthesisGroup]], local_dict: DICT, global_dict: DICT):
-    """Convert a NAME token + ParenthesisGroup into an AppliedFunction.
-
-    Note that ParenthesisGroups, if not applied to any function, are
-    converted back into lists of tokens.
-
-    """
     result: List[tUnion[TOKEN, AppliedFunction]] = []
     symbol = None
     for tok in tokens:
@@ -196,21 +160,6 @@ def _apply_functions(tokens: List[tUnion[TOKEN, ParenthesisGroup]], local_dict: 
 
 
 def _implicit_multiplication(tokens: List[tUnion[TOKEN, AppliedFunction]], local_dict: DICT, global_dict: DICT):
-    """Implicitly adds '*' tokens.
-
-    Cases:
-
-    - Two AppliedFunctions next to each other ("sin(x)cos(x)")
-
-    - AppliedFunction next to an open parenthesis ("sin x (cos x + 1)")
-
-    - A close parenthesis next to an AppliedFunction ("(x+2)sin x")\
-
-    - A close parenthesis next to an open parenthesis ("(x+2)(x+3)")
-
-    - AppliedFunction next to an implicitly applied function ("sin(x)cos x")
-
-    """
     result: List[tUnion[TOKEN, AppliedFunction]] = []
     skip = False
     for tok, nextTok in zip(tokens, tokens[1:]):
@@ -219,41 +168,32 @@ def _implicit_multiplication(tokens: List[tUnion[TOKEN, AppliedFunction]], local
             skip = False
             continue
         if tok[0] == OP and tok[1] == '.' and nextTok[0] == NAME:
-            # Dotted name. Do not do implicit multiplication
             skip = True
             continue
         if isinstance(tok, AppliedFunction):
             if isinstance(nextTok, AppliedFunction):
                 result.append((OP, '*'))
             elif nextTok == (OP, '('):
-                # Applied function followed by an open parenthesis
                 if tok.function[1] == "Function":
                     tok.function = (tok.function[0], 'Symbol')
                 result.append((OP, '*'))
             elif nextTok[0] == NAME:
-                # Applied function followed by implicitly applied function
                 result.append((OP, '*'))
         else:
             if tok == (OP, ')'):
                 if isinstance(nextTok, AppliedFunction):
-                    # Close parenthesis followed by an applied function
                     result.append((OP, '*'))
                 elif nextTok[0] == NAME:
-                    # Close parenthesis followed by an implicitly applied function
                     result.append((OP, '*'))
                 elif nextTok == (OP, '('):
-                    # Close parenthesis followed by an open parenthesis
                     result.append((OP, '*'))
             elif tok[0] == NAME and not _token_callable(tok, local_dict, global_dict):
                 if isinstance(nextTok, AppliedFunction) or \
                     (nextTok[0] == NAME and _token_callable(nextTok, local_dict, global_dict)):
-                    # Constant followed by (implicitly applied) function
                     result.append((OP, '*'))
                 elif nextTok == (OP, '('):
-                    # Constant followed by parenthesis
                     result.append((OP, '*'))
                 elif nextTok[0] == NAME:
-                    # Constant followed by constant
                     result.append((OP, '*'))
     if tokens:
         result.append(tokens[-1])
@@ -261,33 +201,22 @@ def _implicit_multiplication(tokens: List[tUnion[TOKEN, AppliedFunction]], local
 
 
 def _implicit_application(tokens: List[tUnion[TOKEN, AppliedFunction]], local_dict: DICT, global_dict: DICT):
-    """Adds parentheses as needed after functions."""
     result: List[tUnion[TOKEN, AppliedFunction]] = []
-    appendParen = 0  # number of closing parentheses to add
-    skip = 0  # number of tokens to delay before adding a ')' (to
-              # capture **, ^, etc.)
-    exponentSkip = False  # skipping tokens before inserting parentheses to
-                          # work with function exponentiation
+    appendParen = 0
+    skip = 0
+    exponentSkip = False
     for tok, nextTok in zip(tokens, tokens[1:]):
         result.append(tok)
         if (tok[0] == NAME and nextTok[0] not in [OP, ENDMARKER, NEWLINE]):
             if _token_callable(tok, local_dict, global_dict, nextTok):  # type: ignore
                 result.append((OP, '('))
                 appendParen += 1
-        # name followed by exponent - function exponentiation
         elif (tok[0] == NAME and nextTok[0] == OP and nextTok[1] == '**'):
             if _token_callable(tok, local_dict, global_dict):  # type: ignore
                 exponentSkip = True
         elif exponentSkip:
-            # if the last token added was an applied function (i.e. the
-            # power of the function exponent) OR a multiplication (as
-            # implicit multiplication would have added an extraneous
-            # multiplication)
             if (isinstance(tok, AppliedFunction)
                 or (tok[0] == OP and tok[1] == '*')):
-                # don't add anything if the next token is a multiplication
-                # or if there's already a parenthesis (if parenthesis, still
-                # stop skipping tokens)
                 if not (nextTok[0] == OP and nextTok[1] == '*'):
                     if not(nextTok[0] == OP and nextTok[1] == '('):
                         result.append((OP, '('))
@@ -336,10 +265,8 @@ def function_exponentiation(tokens: List[TOKEN], local_dict: DICT, global_dict: 
                 tok = (NAME, 'Symbol')
             exponent.append(tok)
 
-            # only want to stop after hitting )
             if tok[0] == nextTok[0] == OP and tok[1] == ')' and nextTok[1] == '(':
                 consuming_exponent = False
-            # if implicit multiplication was used, we may have )*( instead
             if tok[0] == nextTok[0] == OP and tok[1] == '*' and nextTok[1] == '(':
                 consuming_exponent = False
                 del exponent[-1]
@@ -392,7 +319,6 @@ def split_symbols_custom(predicate: Callable[[str], bool]):
 
         for tok in tokens:
             if split_previous:
-                # throw out closing parenthesis of Symbol that was split
                 split_previous=False
                 continue
             split_previous=False
@@ -404,8 +330,8 @@ def split_symbols_custom(predicate: Callable[[str], bool]):
                 symbol = tok[1][1:-1]
 
                 if predicate(symbol):
-                    tok_type = result[-2][1]  # Symbol or Function
-                    del result[-2:]  # Get rid of the call to Symbol
+                    tok_type = result[-2][1]
+                    del result[-2:]
 
                     i = 0
                     while i < len(symbol):
@@ -428,8 +354,6 @@ def split_symbols_custom(predicate: Callable[[str], bool]):
                                            (NAME, "'%s'" % char), (OP, ')')])
                         i += 1
 
-                    # Set split_previous=True so will skip
-                    # the closing parenthesis of the original Symbol
                     split = False
                     split_previous = True
                     continue
@@ -444,12 +368,6 @@ def split_symbols_custom(predicate: Callable[[str], bool]):
     return _split_symbols
 
 
-#: Splits symbol names for implicit multiplication.
-#:
-#: Intended to let expressions like ``xyz`` be parsed as ``x*y*z``. Does not
-#: split Greek character names, so ``theta`` will *not* become
-#: ``t*h*e*t*a``. Generally this should be used with
-#: ``implicit_multiplication``.
 split_symbols = split_symbols_custom(_token_splittable)
 
 
@@ -469,7 +387,6 @@ def implicit_multiplication(tokens: List[TOKEN], local_dict: DICT,
     >>> parse_expr('3 x y', transformations=transformations)
     3*x*y
     """
-    # These are interdependent steps, so we don't expose them separately
     res1 = _group_parentheses(implicit_multiplication)(tokens, local_dict, global_dict)
     res2 = _apply_functions(res1, local_dict, global_dict)
     res3 = _implicit_multiplication(res2, local_dict, global_dict)
@@ -533,11 +450,10 @@ def implicit_multiplication_application(result: List[TOKEN], local_dict: DICT,
 
 
 def auto_symbol(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-    """Inserts calls to ``Symbol``/``Function`` for undefined variables."""
     result: List[TOKEN] = []
     prevTok = (-1, '')
 
-    tokens.append((-1, ''))  # so zip traverses all tokens
+    tokens.append((-1, ''))
     for tok, nextTok in zip(tokens, tokens[1:]):
         tokNum, tokVal = tok
         nextTokNum, nextTokVal = nextTok
@@ -546,12 +462,9 @@ def auto_symbol(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
             if (name in ['True', 'False', 'None']
                     or iskeyword(name)
-                    # Don't convert attribute access
                     or (prevTok[0] == OP and prevTok[1] == '.')
-                    # Don't convert keyword arguments
                     or (prevTok[0] == OP and prevTok[1] in ('(', ',')
                         and nextTokNum == OP and nextTokVal == '=')
-                    # the name has already been defined
                     or name in local_dict and local_dict[name] is not null):
                 result.append((NAME, name))
                 continue
@@ -584,11 +497,6 @@ def auto_symbol(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
 
 def lambda_notation(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-    """Substitutes "lambda" with its SymPy equivalent Lambda().
-    However, the conversion does not take place if only "lambda"
-    is passed because that is a syntax error.
-
-    """
     result: List[TOKEN] = []
     flag = False
     toknum, tokval = tokens[0]
@@ -596,8 +504,6 @@ def lambda_notation(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
     if toknum == NAME and tokval == 'lambda':
         if tokLen == 2 or tokLen == 3 and tokens[1][0] == NEWLINE:
-            # In Python 3.6.7+, inputs without a newline get NEWLINE added to
-            # the tokens
             result.extend(tokens)
         elif tokLen > 2:
             result.extend([
@@ -624,7 +530,6 @@ def lambda_notation(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
 
 def factorial_notation(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-    """Allows standard notation for factorial."""
     result: List[TOKEN] = []
     nfactorial = 0
     for toknum, tokval in tokens:
@@ -648,7 +553,6 @@ def factorial_notation(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT)
 
 
 def convert_xor(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-    """Treats XOR, ``^``, as exponentiation, ``**``."""
     result: List[TOKEN] = []
     for toknum, tokval in tokens:
         if toknum == OP:
@@ -663,18 +567,11 @@ def convert_xor(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
 
 def repeated_decimals(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-    """
-    Allows 0.2[1] notation to represent the repeated decimal 0.2111... (19/90)
-
-    Run this before auto_number.
-
-    """
     result: List[TOKEN] = []
 
     def is_digit(s):
         return all(i in '0123456789_' for i in s)
 
-    # num will running match any DECIMAL [ INTEGER ]
     num: List[TOKEN] = []
     for toknum, tokval in tokens:
         if toknum == NUMBER:
@@ -684,8 +581,6 @@ def repeated_decimals(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
             elif is_digit(tokval)and  len(num) == 2:
                 num.append((toknum, tokval))
             elif is_digit(tokval) and len(num) == 3 and is_digit(num[-1][1]):
-                # Python 2 tokenizes 00123 as '00', '123'
-                # Python 3 tokenizes 01289 as '012', '89'
                 num.append((toknum, tokval))
             else:
                 num = []
@@ -695,7 +590,6 @@ def repeated_decimals(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
             elif tokval == ']' and len(num) >= 3:
                 num.append((OP, tokval))
             elif tokval == '.' and not num:
-                # handle .[1]
                 num.append((NUMBER, '0.'))
             else:
                 num = []
@@ -705,8 +599,6 @@ def repeated_decimals(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
         result.append((toknum, tokval))
 
         if num and num[-1][1] == ']':
-            # pre.post[repetend] = a + b/c + d/e where a = pre, b/c = post,
-            # and d/e = repetend
             result = result[:-len(num)]
             pre, post = num[0][1].split('.')
             repetend = num[2][1]
@@ -719,7 +611,6 @@ def repeated_decimals(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
             zeros = '0'*len(post)
             post, repetends = [w.lstrip('0') for w in [post, repetend]]
-                                        # or else interpreted as octal
 
             a = pre or '0'
             b, c = post or '0', '1' + zeros
@@ -754,13 +645,6 @@ def repeated_decimals(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
 
 def auto_number(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-    """
-    Converts numeric literals to use SymPy equivalents.
-
-    Complex numbers use ``I``, integer literals use ``Integer``, and float
-    literals use ``Float``.
-
-    """
     result: List[TOKEN] = []
 
     for toknum, tokval in tokens:
@@ -788,7 +672,6 @@ def auto_number(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
 
 def rationalize(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-    """Converts floats into ``Rational``. Run AFTER ``auto_number``."""
     result: List[TOKEN] = []
     passed_float = False
     for toknum, tokval in tokens:
@@ -807,19 +690,6 @@ def rationalize(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
 
 
 def _transform_equals_sign(tokens: List[TOKEN], local_dict: DICT, global_dict: DICT):
-    """Transforms the equals sign ``=`` to instances of Eq.
-
-    This is a helper function for ``convert_equals_signs``.
-    Works with expressions containing one equals sign and no
-    nesting. Expressions like ``(1=2)=False`` will not work with this
-    and should be used with ``convert_equals_signs``.
-
-    Examples: 1=2     to Eq(1,2)
-              1*2=x   to Eq(1*2, x)
-
-    This does not deal with function arguments yet.
-
-    """
     result: List[TOKEN] = []
     if (OP, "=") in tokens:
         result.append((NAME, "Eq"))
@@ -871,9 +741,6 @@ def convert_equals_signs(tokens: List[TOKEN], local_dict: DICT,
     return result
 
 
-#: Standard transformations for :func:`parse_expr`.
-#: Inserts calls to :class:`~.Symbol`, :class:`~.Integer`, and other SymPy
-#: datatypes and allows the use of standard factorial notation (e.g. ``x!``).
 standard_transformations: tTuple[TRANS, ...] \
     = (lambda_notation, auto_symbol, repeated_decimals, auto_number,
        factorial_notation)
@@ -881,11 +748,6 @@ standard_transformations: tTuple[TRANS, ...] \
 
 def stringify_expr(s: str, local_dict: DICT, global_dict: DICT,
         transformations: tTuple[TRANS, ...]) -> str:
-    """
-    Converts the string ``s`` to Python code, in ``local_dict``
-
-    Generally, ``parse_expr`` should be used.
-    """
 
     tokens = []
     input_code = StringIO(s.strip())
@@ -899,13 +761,8 @@ def stringify_expr(s: str, local_dict: DICT, global_dict: DICT,
 
 
 def eval_expr(code, local_dict: DICT, global_dict: DICT):
-    """
-    Evaluate Python code generated by ``stringify_expr``.
-
-    Generally, ``parse_expr`` should be used.
-    """
     expr = eval(
-        code, global_dict, local_dict)  # take local objects in preference
+        code, global_dict, local_dict)
     return expr
 
 
@@ -1090,24 +947,18 @@ def parse_expr(s: str, local_dict: Optional[DICT] = None,
 
     try:
         rv = eval_expr(code, local_dict, global_dict)
-        # restore neutral definitions for names
         for i in local_dict.pop(null, ()):
             local_dict[i] = null
         return rv
     except Exception as e:
-        # restore neutral definitions for names
         for i in local_dict.pop(null, ()):
             local_dict[i] = null
         raise e from ValueError(f"Error from parse_expr with transformed code: {code!r}")
 
 
 def evaluateFalse(s: str):
-    """
-    Replaces operators with the SymPy equivalent and sets evaluate=False.
-    """
     node = ast.parse(s)
     transformed_node = EvaluateFalseTransformer().visit(node)
-    # node is a Module, we want an Expression
     transformed_node = ast.Expression(transformed_node.body[0].value)
 
     return ast.fix_missing_locations(transformed_node)
@@ -1183,7 +1034,7 @@ class EvaluateFalseTransformer(ast.NodeTransformer):
                     kwargs=None
                 )
 
-            if rev:  # undo reversal
+            if rev:
                 left, right = right, left
             new_node = ast.Call(
                 func=ast.Name(id=sympy_class, ctx=ast.Load()),
@@ -1194,7 +1045,6 @@ class EvaluateFalseTransformer(ast.NodeTransformer):
             )
 
             if sympy_class in ('Add', 'Mul'):
-                # Denest Add or Mul as appropriate
                 new_node.args = self.flatten(new_node.args, sympy_class)
 
             return new_node
@@ -1207,7 +1057,7 @@ class EvaluateFalseTransformer(ast.NodeTransformer):
         return new_node
 
 
-_transformation = {  # items can be added but never re-ordered
+_transformation = {
 0: lambda_notation,
 1: auto_symbol,
 2: repeated_decimals,

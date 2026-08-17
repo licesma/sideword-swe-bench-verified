@@ -1,0 +1,14 @@
+sideword/1  sympy/ntheory/ecm.py  13 records  ~1000 tok
+Point                                                     lead  5L
+Point                                                     doc   16L
+Point.__init__                                            doc   11L
+Point.__eq__                                              doc   2L
+_ecm_one_factor                                           doc   41L
+_ecm_one_factor#while:curve <= max_curve/assign:sigma     lead  1L
+_ecm_one_factor#while:curve <= max_curve/try/except:ValueError/return lead  1L
+_ecm_one_factor#while:curve <= max_curve/if:g != 1 and g != n~1 lead  1L
+_ecm_one_factor#while:curve <= max_curve/if:g != 1 and g != n~1/elif:g == n lead  1L
+_ecm_one_factor#while:curve <= max_curve/assign:S[1]      lead  1L
+_ecm_one_factor#while:curve <= max_curve/for:r in range(B, B2, 2*D)/assign:T, R lead  1L
+_ecm_one_factor#while:curve <= max_curve/if:g != 1 and g != n~2 lead  1L
+_ecm_one_factor#raise:ValueError                          lead  1L

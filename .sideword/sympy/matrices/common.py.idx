@@ -1,0 +1,94 @@
+sideword/1  sympy/matrices/common.py  93 records  ~3400 tok
+<module>                                                  doc    5L
+ShapeError                                                doc    1L
+NonInvertibleMatrixError                                  doc    1L
+NonPositiveDefiniteMatrixError                            doc    1L
+MatrixRequired                                            doc    2L
+MatrixRequired._new                                       doc    3L
+MatrixRequired.__getitem__                                doc    4L
+MatrixRequired.__len__                                    doc    1L
+MatrixShaping                                             doc    1L
+MatrixShaping._eval_vec.entry#assign:j                    lead   1L
+MatrixShaping.col_del                                     doc    1L
+MatrixShaping.col_insert#if:not self                      lead   1L
+MatrixShaping.col_join#if:self.rows == 0 and self.cols != other.cols lead   1L
+MatrixShaping.extract#if:rowsList and all(isinstance(i, bool) for i in rowsList) lead   1L
+MatrixShaping.extract#assign:rowsList                     lead   1L
+MatrixShaping.row_del                                     doc    1L
+MatrixShaping.row_insert#if:not self                      lead   1L
+MatrixShaping.row_join#if:self.cols == 0 and self.rows != other.rows lead   1L
+MatrixSpecial                                             doc    1L
+MatrixSpecial._eval_diag                                  doc    2L
+MatrixSpecial.diag#assign:diag_entries                    lead   1L
+MatrixSpecial.diag#assign:rmax                            trail  1L
+MatrixSpecial.diag#for:m in args/if:isinstance(m, list)/if:strict/assign:_ lead   1L
+MatrixSpecial.diag#for:m in args/if:isinstance(m, list)/if:strict/else/assign:m trail  1L
+MatrixSpecial.diag#for:m in args/if:isinstance(m, list)/elif:hasattr(m, 'shape') trail  1L
+MatrixSpecial.diag#for:m in args/if:isinstance(m, list)/elif:hasattr(m, 'shape')/assign:r, c lead   1L
+MatrixSpecial.diag#for:m in args/if:isinstance(m, list)/else trail  1L
+MatrixSpecial.diag#for:m in args/for:i, mi in enumerate(m) lead   1L
+MatrixSpecial.eye                                         doc    12L
+MatrixSpecial.ones                                        doc    12L
+MatrixSpecial.zeros                                       doc    12L
+MatrixProperties                                          doc    1L
+MatrixProperties._eval_is_matrix_hermitian                lead   3L
+MatrixProperties.is_anti_symmetric#assign:simpfunc        lead   1L
+MatrixProperties.values                                   doc    1L
+MatrixOperations                                          doc    2L
+MatrixOperations._eval_permute_cols#assign:mapping        lead   1L
+MatrixOperations._eval_permute_rows#assign:mapping        lead   1L
+MatrixOperations.adjoint                                  doc    1L
+MatrixOperations.as_real_imag                             doc    1L
+MatrixOperations.as_real_imag#return                      lead   1L
+MatrixOperations.evalf                                    doc    1L
+MatrixOperations.permute#if:direction == 'forwards'       lead   1L
+MatrixOperations.permute#assign:max_index                 lead   1L
+MatrixOperations.permute_cols                             doc    8L
+MatrixOperations.permute_rows                             doc    8L
+MatrixOperations.subs                                     trail  1L
+MatrixOperations.T                                        doc    1L
+MatrixOperations.C                                        doc    1L
+MatrixOperations.n                                        doc    1L
+MatrixOperations.xreplace                                 trail  1L
+MatrixOperations._eval_simplify#return                    lead   2L
+MatrixArithmetic                                          doc    2L
+MatrixArithmetic._eval_matrix_mul.entry#try/except:(TypeError, SympifyError)/return lead   3L
+MatrixArithmetic.__abs__                                  lead   1L
+MatrixArithmetic.__abs__                                  doc    1L
+MatrixArithmetic.__add__                                  doc    1L
+MatrixArithmetic.__add__#if:isinstance(other, NDimArray)  trail  1L
+MatrixArithmetic.__add__#if:hasattr(other, 'shape')       lead   2L
+MatrixArithmetic.__add__#if:getattr(other, 'is_Matrix', False) lead   1L
+MatrixArithmetic.__add__#if:getattr(other, 'is_Matrix', False)/assign:a, b lead   1L
+MatrixArithmetic.__add__#if:getattr(other, 'is_MatrixLike', False) lead   1L
+MatrixArithmetic.multiply                                 doc    10L
+MatrixArithmetic.multiply#if:hasattr(other, 'shape') and len(other.shape) == 2 and (getattr(other, 'is_Matrix', True) or getattr(other, 'is_MatrixLike', True)) lead   2L
+MatrixArithmetic.multiply#if:getattr(other, 'is_Matrix', False) lead   1L
+MatrixArithmetic.multiply#if:getattr(other, 'is_MatrixLike', False) lead   1L
+MatrixArithmetic.multiply#if:not isinstance(other, Iterable) lead   1L
+MatrixArithmetic.__pow__                                  doc    1L
+MatrixArithmetic.pow                                      doc    17L
+MatrixArithmetic.pow#if:method == 'jordan'                lead   3L
+MatrixArithmetic.pow#if:method == 'jordan'/elif:method is None and exp.is_Number and exp % 1 == 0/if:a.rows == 2 and exp > 100000 lead   1L
+MatrixArithmetic.pow#if:jordan_pow/try/except:NonInvertibleMatrixError/if:exp.is_integer is False or exp.is_nonnegative is False lead   4L
+MatrixArithmetic.rmultiply                                doc    10L
+MatrixArithmetic.rmultiply#if:hasattr(other, 'shape') and len(other.shape) == 2 and (getattr(other, 'is_Matrix', True) or getattr(other, 'is_MatrixLike', True)) lead   2L
+MatrixArithmetic.rmultiply#if:getattr(other, 'is_Matrix', False) lead   1L
+MatrixArithmetic.rmultiply#if:getattr(other, 'is_MatrixLike', False) lead   1L
+MatrixArithmetic.rmultiply#if:not isinstance(other, Iterable) lead   1L
+MatrixCommon                                              doc    2L
+_MinimalMatrix                                            doc    8L
+_MinimalMatrix.__init__#if:isfunction(mat)/assign:mat     lead   1L
+_MinimalMatrix.__init__#try/if:cols is None and mat is None lead   1L
+_MinimalMatrix.__getitem__._normalize_slices              doc    3L
+_MinimalMatrix.__getitem__._coord_to_index                doc    2L
+_MinimalMatrix.__getitem__#if:isinstance(key, tuple)/if:isinstance(i, slice) or isinstance(j, slice)/assign:i, j lead   2L
+_MinimalMatrix.__getitem__#if:isinstance(key, tuple)/assign:key lead   2L
+_CastableMatrix                                           trail  1L
+_MatrixWrapper                                            doc    6L
+_MatrixWrapper.is_Matrix                                  trail  1L
+_MatrixWrapper.__iter__                                   trail  1L
+_matrixify                                                doc    3L
+_matrixify#if:hasattr(mat, 'shape')                       trail  1L
+_matrixify#if:hasattr(mat, 'shape')/elif:hasattr(mat, 'rows') and hasattr(mat, 'cols') trail  1L
+a2idx                                                     doc    1L

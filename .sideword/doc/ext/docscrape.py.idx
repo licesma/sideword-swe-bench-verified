@@ -1,0 +1,22 @@
+sideword/1  doc/ext/docscrape.py  21 records  ~510 tok
+<module>                                                  doc    3L
+Reader                                                    doc    3L
+Reader.__init__                                           doc    7L
+Reader.__init__#if:isinstance(data, list)/else/assign:self._str/arg:'\n' trail  1L
+Reader._l                                                 trail  1L
+NumpyDocString._parsed_data#key:Warnings                  lead   1L
+NumpyDocString._parsed_data#key:index                     lead   1L
+NumpyDocString._is_at_section#assign:l1                   trail  1L
+NumpyDocString._is_at_section#assign:l2/arg:1             trail  1L
+NumpyDocString._read_to_next_section#while:not self._is_at_section() and not self._doc.eof()/if:not self._doc.peek(-1).strip() trail  1L
+NumpyDocString._read_sections#while:not self._doc.eof()/if:name.startswith('..') trail  1L
+NumpyDocString._parse_see_also                            doc    7L
+NumpyDocString._parse_see_also.parse_item_name            doc    1L
+NumpyDocString._parse_index                               doc    5L
+NumpyDocString._parse_summary                             doc    1L
+NumpyDocString._parse_summary#while:True                  lead   1L
+NumpyDocString._parse#if:has_returns and has_yields       lead   1L
+NumpyDocString._str_header                                lead   1L
+dedent_lines                                              doc    1L
+FunctionDoc._role                                         trail  1L
+FunctionDoc.__init__#if:not self['Signature'] and func is not None/try/assign:argspec~1 lead   1L

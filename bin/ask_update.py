@@ -1,16 +1,6 @@
 #!/usr/bin/env python
 
-""" Update the ``ask_generated.py`` file.
 
-This must be run each time ``known_facts()`` in ``assumptions.facts`` module
-is changed.
-
-Should be run from sympy root directory.
-
-$ python bin/ask_update.py
-"""
-
-# hook in-tree SymPy into Python path, if possible
 import os
 import sys
 
@@ -69,7 +59,6 @@ def generate_code():
     x = Symbol('x')
     fact = get_known_facts(x)
 
-    # Generate CNF of facts between known unary predicates
     cnf = CNF.to_CNF(fact)
     p = LINE.join(sorted([
         'frozenset(('
@@ -77,7 +66,6 @@ def generate_code():
                      for lit in sorted(clause, key=str))
         + '))' for clause in cnf.clauses]))
 
-    # Generate dictionary of facts between known unary predicates
     keys = [pred(x) for pred in get_known_facts_keys()]
     mapping = generate_known_facts_dict(keys, fact)
     items = sorted(mapping.items(), key=str)

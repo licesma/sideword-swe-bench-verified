@@ -1,0 +1,5 @@
+sideword/1  sympy/assumptions/predicates/common.py  4 records  ~140 tok
+CommutativePredicate                                      doc   10L
+CommutativePredicate.name                                 lead  1L
+IsTruePredicate.__call__#if:isinstance(arg, AppliedPredicate) lead  1L
+IsTruePredicate.__call__#if:getattr(arg, "is_Relational", False) lead  1L

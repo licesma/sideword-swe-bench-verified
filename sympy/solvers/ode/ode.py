@@ -1,232 +1,3 @@
-r"""
-This module contains :py:meth:`~sympy.solvers.ode.dsolve` and different helper
-functions that it uses.
-
-:py:meth:`~sympy.solvers.ode.dsolve` solves ordinary differential equations.
-See the docstring on the various functions for their uses.  Note that partial
-differential equations support is in ``pde.py``.  Note that hint functions
-have docstrings describing their various methods, but they are intended for
-internal use.  Use ``dsolve(ode, func, hint=hint)`` to solve an ODE using a
-specific hint.  See also the docstring on
-:py:meth:`~sympy.solvers.ode.dsolve`.
-
-**Functions in this module**
-
-    These are the user functions in this module:
-
-    - :py:meth:`~sympy.solvers.ode.dsolve` - Solves ODEs.
-    - :py:meth:`~sympy.solvers.ode.classify_ode` - Classifies ODEs into
-      possible hints for :py:meth:`~sympy.solvers.ode.dsolve`.
-    - :py:meth:`~sympy.solvers.ode.checkodesol` - Checks if an equation is the
-      solution to an ODE.
-    - :py:meth:`~sympy.solvers.ode.homogeneous_order` - Returns the
-      homogeneous order of an expression.
-    - :py:meth:`~sympy.solvers.ode.infinitesimals` - Returns the infinitesimals
-      of the Lie group of point transformations of an ODE, such that it is
-      invariant.
-    - :py:meth:`~sympy.solvers.ode.checkinfsol` - Checks if the given infinitesimals
-      are the actual infinitesimals of a first order ODE.
-
-    These are the non-solver helper functions that are for internal use.  The
-    user should use the various options to
-    :py:meth:`~sympy.solvers.ode.dsolve` to obtain the functionality provided
-    by these functions:
-
-    - :py:meth:`~sympy.solvers.ode.ode.odesimp` - Does all forms of ODE
-      simplification.
-    - :py:meth:`~sympy.solvers.ode.ode.ode_sol_simplicity` - A key function for
-      comparing solutions by simplicity.
-    - :py:meth:`~sympy.solvers.ode.constantsimp` - Simplifies arbitrary
-      constants.
-    - :py:meth:`~sympy.solvers.ode.ode.constant_renumber` - Renumber arbitrary
-      constants.
-    - :py:meth:`~sympy.solvers.ode.ode._handle_Integral` - Evaluate unevaluated
-      Integrals.
-
-    See also the docstrings of these functions.
-
-**Currently implemented solver methods**
-
-The following methods are implemented for solving ordinary differential
-equations.  See the docstrings of the various hint functions for more
-information on each (run ``help(ode)``):
-
-  - 1st order separable differential equations.
-  - 1st order differential equations whose coefficients or `dx` and `dy` are
-    functions homogeneous of the same order.
-  - 1st order exact differential equations.
-  - 1st order linear differential equations.
-  - 1st order Bernoulli differential equations.
-  - Power series solutions for first order differential equations.
-  - Lie Group method of solving first order differential equations.
-  - 2nd order Liouville differential equations.
-  - Power series solutions for second order differential equations
-    at ordinary and regular singular points.
-  - `n`\th order differential equation that can be solved with algebraic
-    rearrangement and integration.
-  - `n`\th order linear homogeneous differential equation with constant
-    coefficients.
-  - `n`\th order linear inhomogeneous differential equation with constant
-    coefficients using the method of undetermined coefficients.
-  - `n`\th order linear inhomogeneous differential equation with constant
-    coefficients using the method of variation of parameters.
-
-**Philosophy behind this module**
-
-This module is designed to make it easy to add new ODE solving methods without
-having to mess with the solving code for other methods.  The idea is that
-there is a :py:meth:`~sympy.solvers.ode.classify_ode` function, which takes in
-an ODE and tells you what hints, if any, will solve the ODE.  It does this
-without attempting to solve the ODE, so it is fast.  Each solving method is a
-hint, and it has its own function, named ``ode_<hint>``.  That function takes
-in the ODE and any match expression gathered by
-:py:meth:`~sympy.solvers.ode.classify_ode` and returns a solved result.  If
-this result has any integrals in it, the hint function will return an
-unevaluated :py:class:`~sympy.integrals.integrals.Integral` class.
-:py:meth:`~sympy.solvers.ode.dsolve`, which is the user wrapper function
-around all of this, will then call :py:meth:`~sympy.solvers.ode.ode.odesimp` on
-the result, which, among other things, will attempt to solve the equation for
-the dependent variable (the function we are solving for), simplify the
-arbitrary constants in the expression, and evaluate any integrals, if the hint
-allows it.
-
-**How to add new solution methods**
-
-If you have an ODE that you want :py:meth:`~sympy.solvers.ode.dsolve` to be
-able to solve, try to avoid adding special case code here.  Instead, try
-finding a general method that will solve your ODE, as well as others.  This
-way, the :py:mod:`~sympy.solvers.ode` module will become more robust, and
-unhindered by special case hacks.  WolphramAlpha and Maple's
-DETools[odeadvisor] function are two resources you can use to classify a
-specific ODE.  It is also better for a method to work with an `n`\th order ODE
-instead of only with specific orders, if possible.
-
-To add a new method, there are a few things that you need to do.  First, you
-need a hint name for your method.  Try to name your hint so that it is
-unambiguous with all other methods, including ones that may not be implemented
-yet.  If your method uses integrals, also include a ``hint_Integral`` hint.
-If there is more than one way to solve ODEs with your method, include a hint
-for each one, as well as a ``<hint>_best`` hint.  Your ``ode_<hint>_best()``
-function should choose the best using min with ``ode_sol_simplicity`` as the
-key argument.  See
-:obj:`~sympy.solvers.ode.single.HomogeneousCoeffBest`, for example.
-The function that uses your method will be called ``ode_<hint>()``, so the
-hint must only use characters that are allowed in a Python function name
-(alphanumeric characters and the underscore '``_``' character).  Include a
-function for every hint, except for ``_Integral`` hints
-(:py:meth:`~sympy.solvers.ode.dsolve` takes care of those automatically).
-Hint names should be all lowercase, unless a word is commonly capitalized
-(such as Integral or Bernoulli).  If you have a hint that you do not want to
-run with ``all_Integral`` that does not have an ``_Integral`` counterpart (such
-as a best hint that would defeat the purpose of ``all_Integral``), you will
-need to remove it manually in the :py:meth:`~sympy.solvers.ode.dsolve` code.
-See also the :py:meth:`~sympy.solvers.ode.classify_ode` docstring for
-guidelines on writing a hint name.
-
-Determine *in general* how the solutions returned by your method compare with
-other methods that can potentially solve the same ODEs.  Then, put your hints
-in the :py:data:`~sympy.solvers.ode.allhints` tuple in the order that they
-should be called.  The ordering of this tuple determines which hints are
-default.  Note that exceptions are ok, because it is easy for the user to
-choose individual hints with :py:meth:`~sympy.solvers.ode.dsolve`.  In
-general, ``_Integral`` variants should go at the end of the list, and
-``_best`` variants should go before the various hints they apply to.  For
-example, the ``undetermined_coefficients`` hint comes before the
-``variation_of_parameters`` hint because, even though variation of parameters
-is more general than undetermined coefficients, undetermined coefficients
-generally returns cleaner results for the ODEs that it can solve than
-variation of parameters does, and it does not require integration, so it is
-much faster.
-
-Next, you need to have a match expression or a function that matches the type
-of the ODE, which you should put in :py:meth:`~sympy.solvers.ode.classify_ode`
-(if the match function is more than just a few lines.  It should match the
-ODE without solving for it as much as possible, so that
-:py:meth:`~sympy.solvers.ode.classify_ode` remains fast and is not hindered by
-bugs in solving code.  Be sure to consider corner cases.  For example, if your
-solution method involves dividing by something, make sure you exclude the case
-where that division will be 0.
-
-In most cases, the matching of the ODE will also give you the various parts
-that you need to solve it.  You should put that in a dictionary (``.match()``
-will do this for you), and add that as ``matching_hints['hint'] = matchdict``
-in the relevant part of :py:meth:`~sympy.solvers.ode.classify_ode`.
-:py:meth:`~sympy.solvers.ode.classify_ode` will then send this to
-:py:meth:`~sympy.solvers.ode.dsolve`, which will send it to your function as
-the ``match`` argument.  Your function should be named ``ode_<hint>(eq, func,
-order, match)`.  If you need to send more information, put it in the ``match``
-dictionary.  For example, if you had to substitute in a dummy variable in
-:py:meth:`~sympy.solvers.ode.classify_ode` to match the ODE, you will need to
-pass it to your function using the `match` dict to access it.  You can access
-the independent variable using ``func.args[0]``, and the dependent variable
-(the function you are trying to solve for) as ``func.func``.  If, while trying
-to solve the ODE, you find that you cannot, raise ``NotImplementedError``.
-:py:meth:`~sympy.solvers.ode.dsolve` will catch this error with the ``all``
-meta-hint, rather than causing the whole routine to fail.
-
-Add a docstring to your function that describes the method employed.  Like
-with anything else in SymPy, you will need to add a doctest to the docstring,
-in addition to real tests in ``test_ode.py``.  Try to maintain consistency
-with the other hint functions' docstrings.  Add your method to the list at the
-top of this docstring.  Also, add your method to ``ode.rst`` in the
-``docs/src`` directory, so that the Sphinx docs will pull its docstring into
-the main SymPy documentation.  Be sure to make the Sphinx documentation by
-running ``make html`` from within the doc directory to verify that the
-docstring formats correctly.
-
-If your solution method involves integrating, use :py:obj:`~.Integral` instead of
-:py:meth:`~sympy.core.expr.Expr.integrate`.  This allows the user to bypass
-hard/slow integration by using the ``_Integral`` variant of your hint.  In
-most cases, calling :py:meth:`sympy.core.basic.Basic.doit` will integrate your
-solution.  If this is not the case, you will need to write special code in
-:py:meth:`~sympy.solvers.ode.ode._handle_Integral`.  Arbitrary constants should be
-symbols named ``C1``, ``C2``, and so on.  All solution methods should return
-an equality instance.  If you need an arbitrary number of arbitrary constants,
-you can use ``constants = numbered_symbols(prefix='C', cls=Symbol, start=1)``.
-If it is possible to solve for the dependent function in a general way, do so.
-Otherwise, do as best as you can, but do not call solve in your
-``ode_<hint>()`` function.  :py:meth:`~sympy.solvers.ode.ode.odesimp` will attempt
-to solve the solution for you, so you do not need to do that.  Lastly, if your
-ODE has a common simplification that can be applied to your solutions, you can
-add a special case in :py:meth:`~sympy.solvers.ode.ode.odesimp` for it.  For
-example, solutions returned from the ``1st_homogeneous_coeff`` hints often
-have many :obj:`~sympy.functions.elementary.exponential.log` terms, so
-:py:meth:`~sympy.solvers.ode.ode.odesimp` calls
-:py:meth:`~sympy.simplify.simplify.logcombine` on them (it also helps to write
-the arbitrary constant as ``log(C1)`` instead of ``C1`` in this case).  Also
-consider common ways that you can rearrange your solution to have
-:py:meth:`~sympy.solvers.ode.constantsimp` take better advantage of it.  It is
-better to put simplification in :py:meth:`~sympy.solvers.ode.ode.odesimp` than in
-your method, because it can then be turned off with the simplify flag in
-:py:meth:`~sympy.solvers.ode.dsolve`.  If you have any extraneous
-simplification in your function, be sure to only run it using ``if
-match.get('simplify', True):``, especially if it can be slow or if it can
-reduce the domain of the solution.
-
-Finally, as with every contribution to SymPy, your method will need to be
-tested.  Add a test for each method in ``test_ode.py``.  Follow the
-conventions there, i.e., test the solver using ``dsolve(eq, f(x),
-hint=your_hint)``, and also test the solution using
-:py:meth:`~sympy.solvers.ode.checkodesol` (you can put these in a separate
-tests and skip/XFAIL if it runs too slow/does not work).  Be sure to call your
-hint specifically in :py:meth:`~sympy.solvers.ode.dsolve`, that way the test
-will not be broken simply by the introduction of another matching hint.  If your
-method works for higher order (>1) ODEs, you will need to run ``sol =
-constant_renumber(sol, 'C', 1, order)`` for each solution, where ``order`` is
-the order of the ODE.  This is because ``constant_renumber`` renumbers the
-arbitrary constants by printing order, which is platform dependent.  Try to
-test every corner case of your solver, including a range of orders if it is a
-`n`\th order solver, but if your solver is slow, such as if it involves hard
-integration, try to keep the test run time down.
-
-Feel free to refactor existing hints to avoid duplicating code or creating
-inconsistencies.  If you can show that your method exactly duplicates an
-existing method, including in the simplicity and speed of obtaining the
-solutions, then you can remove the old, less general method.  The existing
-code is tested extensively in ``test_ode.py``, so if anything is broken, one
-of those tests will surely fail.
-
-"""
 
 from sympy.core import Add, S, Mul, Pow, oo
 from sympy.core.containers import Tuple
@@ -260,20 +31,6 @@ from sympy.utilities.iterables import uniq, sift, iterable
 from sympy.solvers.deutils import _preprocess, ode_order, _desolve
 
 
-#: This is a list of hints in the order that they should be preferred by
-#: :py:meth:`~sympy.solvers.ode.classify_ode`. In general, hints earlier in the
-#: list should produce simpler solutions than those later in the list (for
-#: ODEs that fit both).  For now, the order of this list is based on empirical
-#: observations by the developers of SymPy.
-#:
-#: The hint used by :py:meth:`~sympy.solvers.ode.dsolve` for a specific ODE
-#: can be overridden (see the docstring).
-#:
-#: In general, ``_Integral`` hints are grouped at the end of the list, unless
-#: there is a method that returns an unevaluable integral most of the time
-#: (which go near the end of the list anyway).  ``default``, ``all``,
-#: ``best``, and ``all_Integral`` meta-hints should not be included in this
-#: list, but ``_best`` and ``_Integral`` hints should be included.
 allhints = (
     "factorable",
     "nth_algebraic",
@@ -325,10 +82,6 @@ allhints = (
 
 
 def get_numbered_constants(eq, num=1, start=1, prefix='C'):
-    """
-    Returns a list of constants that do not occur
-    in eq already.
-    """
 
     ncs = iter_numbered_constants(eq, start, prefix)
     Cs = [next(ncs) for i in range(num)]
@@ -336,10 +89,6 @@ def get_numbered_constants(eq, num=1, start=1, prefix='C'):
 
 
 def iter_numbered_constants(eq, start=1, prefix='C'):
-    """
-    Returns an iterator of constants that do not occur
-    in eq already.
-    """
 
     if isinstance(eq, (Expr, Eq)):
         eq = [eq]
@@ -550,11 +299,6 @@ def dsolve(eq, func=None, hint="default", simplify=True,
     if iterable(eq):
         from sympy.solvers.ode.systems import dsolve_system
 
-        # This may have to be changed in future
-        # when we have weakly and strongly
-        # connected components. This have to
-        # changed to show the systems that haven't
-        # been solved.
         try:
             sol = dsolve_system(eq, funcs=func, ics=ics, doit=True)
             return sol[0] if len(sol) == 1 else sol
@@ -568,7 +312,6 @@ def dsolve(eq, func=None, hint="default", simplify=True,
         func = match['func']
         t = list(list(eq[0].atoms(Derivative))[0].atoms(Symbol))[0]
 
-        # keep highest order term coefficient positive
         for i in range(len(eq)):
             for func_ in func:
                 if isinstance(func_, list):
@@ -599,9 +342,8 @@ def dsolve(eq, func=None, hint="default", simplify=True,
                 return [sol.subs(solved_constants) for sol in sols]
             return sols
     else:
-        given_hint = hint  # hint given by the user
+        given_hint = hint
 
-        # See the docstring of _desolve for more details.
         hints = _desolve(eq, func=func,
             hint=hint, simplify=True, xi=xi, eta=eta, type='ode', ics=ics,
             x0=x0, n=n, **kwargs)
@@ -635,17 +377,10 @@ def dsolve(eq, func=None, hint="default", simplify=True,
             return retdict
 
         else:
-            # The key 'hint' stores the hint needed to be solved for.
             hint = hints['hint']
             return _helper_simplify(eq, hint, hints, simplify, ics=ics)
 
 def _helper_simplify(eq, hint, match, simplify=True, ics=None, **kwargs):
-    r"""
-    Helper function of dsolve that calls the respective
-    :py:mod:`~sympy.solvers.ode` functions to solve for the ordinary
-    differential equations. This minimizes the computation in calling
-    :py:meth:`~sympy.solvers.deutils._desolve` multiple times.
-    """
     r = match
     func = r['func']
     order = r['order']
@@ -662,9 +397,6 @@ def _helper_simplify(eq, hint, match, simplify=True, ics=None, **kwargs):
     cons = lambda s: s.free_symbols.difference(free)
 
     if simplify:
-        # odesimp() will attempt to integrate, if necessary, apply constantsimp(),
-        # attempt to solve for func, and apply any other hint specific
-        # simplifications
         if isinstance(solvefunc, SingleODESolver):
             sols = solvefunc.get_general_solution()
         else:
@@ -674,11 +406,10 @@ def _helper_simplify(eq, hint, match, simplify=True, ics=None, **kwargs):
         else:
             rv =  odesimp(eq, sols, func, hint)
     else:
-        # We still want to integrate (you can disable it separately with the hint)
         if isinstance(solvefunc, SingleODESolver):
             exprs = solvefunc.get_general_solution(simplify=False)
         else:
-            match['simplify'] = False  # Some hints can take advantage of this option
+            match['simplify'] = False
             exprs = solvefunc(eq, func, order, match)
         if isinstance(exprs, list):
             rv = [_handle_Integral(expr, func, hint) for expr in exprs]
@@ -742,10 +473,6 @@ def solve_ics(sols, funcs, constants, ics):
     Eq(f(x), 2*exp(x))
 
     """
-    # Assume ics are of the form f(x0): value or Subs(diff(f(x), x, n), (x,
-    # x0)): value (currently checked by classify_ode). To solve, replace x
-    # with x0, f(x0) with value, then solve for constants. For f^(n)(x0),
-    # differentiate the solution n times, so that f^(n)(x) appears.
     x = funcs[0].args[0]
     diff_sols = []
     subs_sols = []
@@ -757,8 +484,6 @@ def solve_ics(sols, funcs, constants, ics):
             S = sols
         elif isinstance(funcarg, (Subs, Derivative)):
             if isinstance(funcarg, Subs):
-                # Make sure it stays a subs. Otherwise subs below will produce
-                # a different looking term.
                 funcarg = funcarg.doit()
             if isinstance(funcarg, Subs):
                 deriv = funcarg.expr
@@ -783,21 +508,15 @@ def solve_ics(sols, funcs, constants, ics):
                 sol2 = sol
                 sol2 = sol2.subs(x, x0)
                 sol2 = sol2.subs(funcarg, value)
-                # This check is necessary because of issue #15724
                 if not isinstance(sol2, BooleanAtom) or not subs_sols:
                     subs_sols = [s for s in subs_sols if not isinstance(s, BooleanAtom)]
                     subs_sols.append(sol2)
 
-    # TODO: Use solveset here
     try:
         solved_constants = solve(subs_sols, constants, dict=True)
     except NotImplementedError:
         solved_constants = []
 
-    # XXX: We can't differentiate between the solution not existing because of
-    # invalid initial conditions, and not existing because solve is not smart
-    # enough. If we could use solveset, this might be improvable, but for now,
-    # we use NotImplementedError in this case.
     if not solved_constants:
         raise ValueError("Couldn't solve for initial conditions")
 
@@ -945,7 +664,6 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
     if isinstance(eq, Equality):
         eq = eq.lhs - eq.rhs
 
-    # Some methods want the unprocessed equation
     eq_orig = eq
 
     if prep or func is None:
@@ -958,8 +676,6 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
     terms = 5 if n is None else n
 
     order = ode_order(eq, f(x))
-    # hint:matchdict or hint:(tuple of matchdicts)
-    # Also will contain "default":<default hint> and "order":order items.
     matching_hints = {"order": order}
 
     df = f(x).diff(x)
@@ -971,23 +687,18 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
     a3 = Wild('a3', exclude=[f(x), df, f(x).diff(x, 2)])
     b3 = Wild('b3', exclude=[f(x), df, f(x).diff(x, 2)])
     c3 = Wild('c3', exclude=[f(x), df, f(x).diff(x, 2)])
-    boundary = {}  # Used to extract initial conditions
+    boundary = {}
     C1 = Symbol("C1")
 
-    # Preprocessing to get the initial conditions out
     if ics is not None:
         for funcarg in ics:
-            # Separating derivatives
             if isinstance(funcarg, (Subs, Derivative)):
-                # f(x).diff(x).subs(x, 0) is a Subs, but f(x).diff(x).subs(x,
-                # y) is a Derivative
                 if isinstance(funcarg, Subs):
                     deriv = funcarg.expr
                     old = funcarg.variables[0]
                     new = funcarg.point[0]
                 elif isinstance(funcarg, Derivative):
                     deriv = funcarg
-                    # No information on this. Just assume it was x
                     old = x
                     new = funcarg.variables[0]
 
@@ -1004,7 +715,6 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
                     raise ValueError("Invalid boundary conditions for Derivatives")
 
 
-            # Separating functions
             elif isinstance(funcarg, AppliedUndef):
                 if (funcarg.func == f and len(funcarg.args) == 1 and
                     not funcarg.args[0].has(x) and x not in ics[funcarg].free_symbols):
@@ -1017,14 +727,10 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
 
     ode = SingleODEProblem(eq_orig, func, x, prep=prep, xi=xi, eta=eta)
     user_hint = kwargs.get('hint', 'default')
-    # Used when dsolve is called without an explicit hint.
-    # We exit early to return the first valid match
     early_exit = (user_hint=='default')
     if user_hint.endswith('_Integral'):
         user_hint = user_hint[:-len('_Integral')]
     user_map = solver_map
-    # An explicit hint has been given to dsolve
-    # Skip matching code for other hints
     if user_hint not in ['default', 'all', 'all_Integral', 'best'] and user_hint in solver_map:
         user_map = {user_hint: solver_map[user_hint]}
 
@@ -1039,7 +745,6 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
                 return matching_hints
 
     eq = expand(eq)
-    # Precondition to try remove f(x) from highest order derivative
     reduced_eq = None
     if eq.is_Add:
         deriv_coef = eq.coeff(f(x).diff(x, order))
@@ -1053,7 +758,6 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
 
     if order == 1:
 
-        # NON-REDUCED FORM OF EQUATION matches
         r = collect(eq, df, exact=True).match(d + e * df)
         if r:
             r['d'] = d
@@ -1062,11 +766,6 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
             r[d] = r[d].subs(f(x), y)
             r[e] = r[e].subs(f(x), y)
 
-            # FIRST ORDER POWER SERIES WHICH NEEDS INITIAL CONDITIONS
-            # TODO: Hint first order series should match only if d/e is analytic.
-            # For now, only d/e and (d/e).diff(arg) is checked for existence at
-            # at a given point.
-            # This is currently done internally in ode_1st_power_series.
             point = boundary.get('f0', 0)
             value = boundary.get('f0val', C1)
             check = cancel(r[d]/r[e])
@@ -1081,10 +780,6 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
                     matching_hints["1st_power_series"] = rseries
 
     elif order == 2:
-        # Homogeneous second order differential equation of the form
-        # a3*f(x).diff(x, 2) + b3*f(x).diff(x) + c3
-        # It has a definite power series solution at point x0 if, b3/a3 and c3/a3
-        # are analytic at x0.
         deq = a3*(f(x).diff(x, 2)) + b3*df + c3*f(x)
         r = collect(reduced_eq,
             [f(x).diff(x, 2), f(x).diff(x), f(x)]).match(deq)
@@ -1096,8 +791,8 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
                 r = collect(reduced_eq,
                     [f(x).diff(x, 2), f(x).diff(x), f(x)]).match(deq)
         if r and r[a3] != 0:
-            p = cancel(r[b3]/r[a3])  # Used below
-            q = cancel(r[c3]/r[a3])  # Used below
+            p = cancel(r[b3]/r[a3])
+            q = cancel(r[c3]/r[a3])
             point = kwargs.get('x0', 0)
             check = p.subs(x, point)
             if not check.has(oo, nan, zoo, -oo):
@@ -1107,9 +802,6 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
                     r.update({'a3': a3, 'b3': b3, 'c3': c3, 'x0': point, 'terms': terms})
                     matching_hints["2nd_power_series_ordinary"] = r
 
-            # Checking if the differential equation has a regular singular point
-            # at x0. It has a regular singular point at x0, if (b3/a3)*(x - x0)
-            # and (c3/a3)*((x - x0)**2) are analytic at x0.
             if not ordinary:
                 p = cancel((x - point)*p)
                 check = p.subs(x, point)
@@ -1121,11 +813,8 @@ def classify_ode(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta
                         matching_hints["2nd_power_series_regular"] = coeff_dict
 
 
-    # Order keys based on allhints.
     retlist = [i for i in allhints if i in matching_hints]
     if dict:
-        # Dictionaries are ordered arbitrarily, so make note of which
-        # hint would come first for dsolve().  Use an ordered dict in Py 3.
         matching_hints["default"] = retlist[0] if retlist else None
         matching_hints["ordered_hints"] = tuple(retlist)
         return matching_hints
@@ -1205,8 +894,6 @@ def classify_sysode(eq, funcs=None, **kwargs):
 
     """
 
-    # Sympify equations and convert iterables of equations into
-    # a list of equations
     def _sympify(eq):
         return list(map(sympify, eq if iterable(eq) else [eq]))
 
@@ -1222,7 +909,6 @@ def classify_sysode(eq, funcs=None, **kwargs):
         raise ValueError("classify_sysode() works for systems of ODEs. "
         "For scalar ODEs, classify_ode should be used")
 
-    # find all the functions if not given
     order = {}
     if funcs==[None]:
         funcs = _extract_funcs(eq)
@@ -1231,8 +917,6 @@ def classify_sysode(eq, funcs=None, **kwargs):
     if len(funcs) != len(eq):
         raise ValueError("Number of functions given is not equal to the number of equations %s" % funcs)
 
-    # This logic of list of lists in funcs to
-    # be replaced later.
     func_dict = {}
     for func in funcs:
         if not order.get(func, False):
@@ -1261,14 +945,8 @@ def classify_sysode(eq, funcs=None, **kwargs):
                 raise ValueError("dsolve() and classify_sysode() work with "
                 "functions of one variable only, not %s" % func)
 
-    # find the order of all equation in system of odes
     matching_hints["order"] = order
 
-    # find coefficients of terms f(t), diff(f(t),t) and higher derivatives
-    # and similarly for other functions g(t), diff(g(t),t) in all equations.
-    # Here j denotes the equation number, funcs[l] denotes the function about
-    # which we are talking about and k denotes the order of function funcs[l]
-    # whose coefficient we are calculating.
     def linearity_check(eqs, j, func, is_linear_):
         for k in range(order[func] + 1):
             func_coef[j, func, k] = collect(eqs.expand(), [diff(func, t, k)]).coeff(diff(func, t, k))
@@ -1317,10 +995,6 @@ def classify_sysode(eq, funcs=None, **kwargs):
                     type_of_equation = check_linear_2eq_order1(eq, funcs, func_coef)
                 else:
                     type_of_equation = None
-            # If the equation does not match up with any of the
-            # general case solvers in systems.py and the number
-            # of equations is greater than 2, then NotImplementedError
-            # should be raised.
             else:
                 type_of_equation = None
 
@@ -1351,8 +1025,6 @@ def check_linear_2eq_order1(eq, func, func_coef):
     fc = func_coef
     t = list(list(eq[0].atoms(Derivative))[0].atoms(Symbol))[0]
     r = {}
-    # for equations Eq(a1*diff(x(t),t), b1*x(t) + c1*y(t) + d1)
-    # and Eq(a2*diff(y(t),t), b2*x(t) + c2*y(t) + d2)
     r['a1'] = fc[0,x(t),1] ; r['a2'] = fc[1,y(t),1]
     r['b1'] = -fc[0,x(t),0]/fc[0,x(t),1] ; r['b2'] = -fc[1,x(t),0]/fc[1,y(t),1]
     r['c1'] = -fc[0,y(t),0]/fc[0,x(t),1] ; r['c2'] = -fc[1,y(t),0]/fc[1,y(t),1]
@@ -1362,15 +1034,11 @@ def check_linear_2eq_order1(eq, func, func_coef):
             if not j.has(x(t), y(t)):
                 forcing[i] += j
     if not (forcing[0].has(t) or forcing[1].has(t)):
-        # We can handle homogeneous case and simple constant forcings
         r['d1'] = forcing[0]
         r['d2'] = forcing[1]
     else:
-        # Issue #9244: nonhomogeneous linear systems are not supported
         return None
 
-    # Conditions to check for type 6 whose equations are Eq(diff(x(t),t), f(t)*x(t) + g(t)*y(t)) and
-    # Eq(diff(y(t),t), a*[f(t) + a*h(t)]x(t) + a*[g(t) - h(t)]*y(t))
     p = 0
     q = 0
     p1 = cancel(r['b2']/(cancel(r['b2']/r['c2']).as_numer_denom()[0]))
@@ -1385,7 +1053,6 @@ def check_linear_2eq_order1(eq, func, func_coef):
             elif q and n==1:
                 if ((r['b1']/j - r['b2'])/(r['c2'] - r['c1']/j)) == j:
                     p = 2
-    # End of condition for type 6
 
     if r['d1']!=0 or r['d2']!=0:
         return None
@@ -1398,7 +1065,6 @@ def check_linear_2eq_order1(eq, func, func_coef):
             if p:
                 return "type6"
             else:
-                # Equations for type 7 are Eq(diff(x(t),t), f(t)*x(t) + g(t)*y(t)) and Eq(diff(y(t),t), h(t)*x(t) + p(t)*y(t))
                 return "type7"
 def check_nonlinear_2eq_order1(eq, func, func_coef):
     t = list(list(eq[0].atoms(Derivative))[0].atoms(Symbol))[0]
@@ -1466,7 +1132,6 @@ def check_nonlinear_2eq_order1(eq, func, func_coef):
         (r2[g].subs(x(t),u).subs(y(t),v))).as_numer_denom()
     R1 = num.match(f1*g1)
     R2 = den.match(f2*g2)
-    # phi = (r1[f].subs(x(t),u).subs(y(t),v))/num
     if R1 and R2:
         return 'type4'
     return None
@@ -1623,35 +1288,22 @@ def odesimp(ode, eq, func, hint):
     C1 = get_numbered_constants(eq, num=1)
     constants = eq.free_symbols - ode.free_symbols
 
-    # First, integrate if the hint allows it.
     eq = _handle_Integral(eq, func, hint)
     if hint.startswith("nth_linear_euler_eq_nonhomogeneous"):
         eq = simplify(eq)
     if not isinstance(eq, Equality):
         raise TypeError("eq should be an instance of Equality")
 
-    # Second, clean up the arbitrary constants.
-    # Right now, nth linear hints can put as many as 2*order constants in an
-    # expression.  If that number grows with another hint, the third argument
-    # here should be raised accordingly, or constantsimp() rewritten to handle
-    # an arbitrary number of constants.
     eq = constantsimp(eq, constants)
 
-    # Lastly, now that we have cleaned up the expression, try solving for func.
-    # When CRootOf is implemented in solve(), we will want to return a CRootOf
-    # every time instead of an Equality.
 
-    # Get the f(x) on the left if possible.
     if eq.rhs == func and not eq.lhs.has(func):
         eq = [Eq(eq.rhs, eq.lhs)]
 
-    # make sure we are working with lists of solutions in simplified form.
     if eq.lhs == func and not eq.rhs.has(func):
-        # The solution is already solved
         eq = [eq]
 
     else:
-        # The solution is not solved, so try to solve it
         try:
             floats = any(i.is_Float for i in eq.atoms(Number))
             eqsol = solve(eq, func, force=True, rational=False if floats else None)
@@ -1668,13 +1320,8 @@ def odesimp(ode, eq, func, hint):
                 else:
                     return powsimp(expr.expand(), combine='exp', deep=True)
 
-            # XXX: the rest of odesimp() expects each ``t`` to be in a
-            # specific normal form: rational expression with numerator
-            # expanded, but with combined exponential functions (at
-            # least in this setup all tests pass).
             eq = [Eq(f(x), _expand(t)) for t in eqsol]
 
-        # special simplification of the lhs.
         if hint.startswith("1st_homogeneous_coeff"):
             for j, eqi in enumerate(eq):
                 newi = logcombine(eqi, force=True)
@@ -1682,15 +1329,10 @@ def odesimp(ode, eq, func, hint):
                     newi = Eq(newi.lhs.args[0]/C1, C1)
                 eq[j] = newi
 
-    # We cleaned up the constants before solving to help the solve engine with
-    # a simpler expression, but the solved expression could have introduced
-    # things like -C1, so rerun constantsimp() one last time before returning.
     for i, eqi in enumerate(eq):
         eq[i] = constantsimp(eqi, constants)
         eq[i] = constant_renumber(eq[i], ode.free_symbols)
 
-    # If there is only 1 solution, return it;
-    # otherwise return the list of solutions.
     if len(eq) == 1:
         eq = eq[0]
     return eq
@@ -1771,14 +1413,9 @@ def ode_sol_simplicity(sol, func, trysolving=True):
     Eq(f(x)/tan(f(x)/(2*x)), C1)
 
     """
-    # TODO: if two solutions are solved for f(x), we still want to be
-    # able to get the simpler of the two
 
-    # See the docstring for the coercion rules.  We check easier (faster)
-    # things here first, to save time.
 
     if iterable(sol):
-        # See if there are Integrals
         for i in sol:
             if ode_sol_simplicity(i, func, trysolving=trysolving) == oo:
                 return oo
@@ -1788,15 +1425,10 @@ def ode_sol_simplicity(sol, func, trysolving=True):
     if sol.has(Integral):
         return oo
 
-    # Next, try to solve for func.  This code will change slightly when CRootOf
-    # is implemented in solve().  Probably a CRootOf solution should fall
-    # somewhere between a normal solution and an unsolvable expression.
 
-    # First, see if they are already solved
     if sol.lhs == func and not sol.rhs.has(func) or \
             sol.rhs == func and not sol.lhs.has(func):
         return -2
-    # We are not so lucky, try solving manually
     if trysolving:
         try:
             sols = solve(sol, func)
@@ -1807,16 +1439,7 @@ def ode_sol_simplicity(sol, func, trysolving=True):
         else:
             return -1
 
-    # Finally, a naive computation based on the length of the string version
-    # of the expression.  This may favor combined fractions because they
-    # will not have duplicate denominators, and may slightly favor expressions
-    # with fewer additions and subtractions, as those are separated by spaces
-    # by the printer.
 
-    # Additional ideas for simplicity heuristics are welcome, like maybe
-    # checking if a equation has a larger domain, or if constantsimp has
-    # introduced arbitrary constants numbered higher than the order of a
-    # given ODE that sol is a solution of.
     return len(str(sol))
 
 
@@ -1899,7 +1522,6 @@ def __remove_linear_redundancies(expr, Cs):
                 for hs in [dlhs, drhs]:
                     if i not in hs:
                         hs[i] = [0]
-            # this calculation can be simplified
             lhs = Add(*dlhs[False]) - Add(*drhs[False])
             rhs = Add(*drhs[True]) - Add(*dlhs[True])
         elif lhs.func in (Mul, Symbol) and rhs.func in (Mul, Symbol):
@@ -1978,11 +1600,6 @@ def constantsimp(expr, constants):
     C1 + C3*x
 
     """
-    # This function works recursively.  The idea is that, for Mul,
-    # Add, Pow, and Function, if the class has a constant in it, then
-    # we can simplify it, which we do by recursing down and
-    # simplifying up.  Otherwise, we can skip that part of the
-    # expression.
 
     Cs = constants
 
@@ -1997,7 +1614,6 @@ def constantsimp(expr, constants):
             xes.sort(key=str)
             expr = expr.subs(xe, xes[0])
 
-    # try to perform common sub-expression elimination of constant terms
     try:
         commons, rexpr = cse(expr)
         commons.reverse()
@@ -2018,7 +1634,6 @@ def constantsimp(expr, constants):
     def _conditional_term_factoring(expr):
         new_expr = terms_gcd(expr, clear=False, deep=True, expand=False)
 
-        # we do not want to factor exponentials, so handle this separately
         if new_expr.is_Mul:
             infac = False
             asfac = False
@@ -2035,7 +1650,6 @@ def constantsimp(expr, constants):
 
     expr = _conditional_term_factoring(expr)
 
-    # call recursively if more simplification is possible
     if orig_expr != expr:
         return constantsimp(expr, Cs)
     return expr
@@ -2090,23 +1704,19 @@ def constant_renumber(expr, variables=None, newconstants=None):
 
     """
 
-    # System of expressions
     if isinstance(expr, (set, list, tuple)):
         return type(expr)(constant_renumber(Tuple(*expr),
                         variables=variables, newconstants=newconstants))
 
-    # Symbols in solution but not ODE are constants
     if variables is not None:
         variables = set(variables)
         free_symbols = expr.free_symbols
         constantsymbols = list(free_symbols - variables)
-    # Any Cn is a constant...
     else:
         variables = set()
         isconstant = lambda s: s.startswith('C') and s[1:].isdigit()
         constantsymbols = [sym for sym in expr.free_symbols if isconstant(sym.name)]
 
-    # Find new constants checking that they aren't already in the ODE
     if newconstants is None:
         iter_constants = numbered_symbols(start=1, prefix='C', exclude=variables)
     else:
@@ -2114,18 +1724,11 @@ def constant_renumber(expr, variables=None, newconstants=None):
 
     constants_found = []
 
-    # make a mapping to send all constantsymbols to S.One and use
-    # that to make sure that term ordering is not dependent on
-    # the indexed value of C
     C_1 = [(ci, S.One) for ci in constantsymbols]
     sort_key=lambda arg: default_sort_key(arg.subs(C_1))
 
     def _constant_renumber(expr):
-        r"""
-        We need to have an internal recursive function
-        """
 
-        # For system of expressions
         if isinstance(expr, Tuple):
             renumbered = [_constant_renumber(e) for e in expr]
             return Tuple(*renumbered)
@@ -2137,8 +1740,6 @@ def constant_renumber(expr, variables=None, newconstants=None):
 
         if type(expr) not in (Mul, Add, Pow) and not expr.is_Function and \
                 not expr.has(*constantsymbols):
-            # Base case, as above.  Hope there aren't constants inside
-            # of some other class, because they won't be renumbered.
             return expr
         elif expr.is_Piecewise:
             return expr
@@ -2155,10 +1756,8 @@ def constant_renumber(expr, variables=None, newconstants=None):
             return expr.func(*[_constant_renumber(x) for x in sortedargs])
     expr = _constant_renumber(expr)
 
-    # Don't renumber symbols present in the ODE.
     constants_found = [c for c in constants_found if c not in variables]
 
-    # Renumbering happens here
     subs_dict = {var: cons for var, cons in zip(constants_found, iter_constants)}
     expr = expr.subs(subs_dict, simultaneous=True)
 
@@ -2166,12 +1765,6 @@ def constant_renumber(expr, variables=None, newconstants=None):
 
 
 def _handle_Integral(expr, func, hint):
-    r"""
-    Converts a solution with Integrals in it into an actual solution.
-
-    For most hints, this simply runs ``expr.doit()``.
-
-    """
     if hint == "nth_linear_constant_coeff_homogeneous":
         sol = expr
     elif not hint.endswith("_Integral"):
@@ -2181,7 +1774,6 @@ def _handle_Integral(expr, func, hint):
     return sol
 
 
-# XXX: Should this function maybe go somewhere else?
 
 
 def homogeneous_order(eq, *symbols):
@@ -2231,18 +1823,15 @@ def homogeneous_order(eq, *symbols):
     symset = set(symbols)
     eq = sympify(eq)
 
-    # The following are not supported
     if eq.has(Order, Derivative):
         return None
 
-    # These are all constants
     if (eq.is_Number or
         eq.is_NumberSymbol or
         eq.is_number
             ):
         return S.Zero
 
-    # Replace all functions with dummy variables
     dum = numbered_symbols(prefix='d', cls=Dummy)
     newsyms = set()
     for i in [j for j in symset if getattr(j, 'is_Function')]:
@@ -2259,16 +1848,14 @@ def homogeneous_order(eq, *symbols):
     if not eq.free_symbols & symset:
         return None
 
-    # assuming order of a nested function can only be equal to zero
     if isinstance(eq, Function):
         return None if homogeneous_order(
             eq.args[0], *tuple(symset)) != 0 else S.Zero
 
-    # make the replacement of x with x*t and see if t can be factored out
-    t = Dummy('t', positive=True)  # It is sufficient that t > 0
+    t = Dummy('t', positive=True)
     eqs = separatevars(eq.subs([(i, t*i) for i in symset]), [t], dict=True)[t]
     if eqs is S.One:
-        return S.Zero  # there was no term with only t
+        return S.Zero
     i, d = eqs.as_independent(t, as_Add=False)
     b, e = d.as_base_exp()
     if b == t:
@@ -2325,14 +1912,6 @@ def ode_2nd_power_series_ordinary(eq, func, order, match):
     seriesdict = {}
     recurr = Function("r")
 
-    # Generating the recurrence relation which works this way:
-    # for the second order term the summation begins at n = 2. The coefficients
-    # p is multiplied with an*(n - 1)*(n - 2)*x**n-2 and a substitution is made such that
-    # the exponent of x becomes n.
-    # For example, if p is x, then the second degree recurrence term is
-    # an*(n - 1)*(n - 2)*x**n-1, substituting (n - 1) as n, it transforms to
-    # an+1*n*(n - 1)*x**n.
-    # A similar process is done with the first order and zeroth order term.
 
     coefflist = [(recurr(n), r), (n*recurr(n), q), (n*(n - 1)*recurr(n), p)]
     for index, coeff in enumerate(coefflist):
@@ -2348,9 +1927,6 @@ def ode_2nd_power_series_ordinary(eq, func, order, match):
                 if not powm[k].is_Symbol:
                     term = term.subs(n, n - powm[k].as_independent(n)[0])
                 startind = powm[k].subs(n, index)
-                # Seeing if the startterm can be reduced further.
-                # If it vanishes for n lesser than startind, it is
-                # equal to summation from n.
                 if startind:
                     for i in reversed(range(startind)):
                         if not term.subs(n, i):
@@ -2361,7 +1937,6 @@ def ode_2nd_power_series_ordinary(eq, func, order, match):
                 else:
                     seriesdict[term] = S.Zero
 
-    # Stripping of terms so that the sum starts with the same number.
     teq = S.Zero
     suminit = seriesdict.values()
     rkeys = seriesdict.keys()
@@ -2386,7 +1961,6 @@ def ode_2nd_power_series_ordinary(eq, func, order, match):
                 sol = sol[0]
             finaldict[maxf] = sol
 
-    # Finding the recurrence relation in terms of the largest term.
     fargs = req.atoms(AppliedUndef)
     maxf = max(fargs, key = lambda x: x.args[0])
     minf = min(fargs, key = lambda x: x.args[0])
@@ -2399,17 +1973,15 @@ def ode_2nd_power_series_ordinary(eq, func, order, match):
     if isinstance(rhs, list):
         rhs = rhs[0]
 
-    # Checking how many values are already present
     tcounter = len([t for t in finaldict.values() if t])
 
-    for _ in range(tcounter, terms - 3):  # Assuming c0 and c1 to be arbitrary
+    for _ in range(tcounter, terms - 3):
         check = rhs.subs(n, startiter)
         nlhs = lhs.subs(n, startiter)
         nrhs = check.subs(finaldict)
         finaldict[nlhs] = nrhs
         startiter += 1
 
-    # Post processing
     series = C0 + C1*(x - x0)
     for term in finaldict:
         if finaldict[term]:
@@ -2477,13 +2049,12 @@ def ode_2nd_power_series_regular(eq, func, order, match):
     x = func.args[0]
     f = func.func
     C0, C1 = get_numbered_constants(eq, num=2)
-    m = Dummy("m")  # for solving the indicial equation
+    m = Dummy("m")
     x0 = match['x0']
     terms = match['terms']
     p = match['p']
     q = match['q']
 
-    # Generating the indicial equation
     indicial = []
     for term in [p, q]:
         if not term.has(x):
@@ -2505,7 +2076,6 @@ def ode_2nd_power_series_regular(eq, func, order, match):
         serdict1 = {}
         serdict2 = {}
         if len(sollist) == 1:
-            # Only one series solution exists in this case.
             m1 = m2 = sollist.pop()
             if terms-m1-1 <= 0:
               return Eq(f(x), Order(terms))
@@ -2516,14 +2086,10 @@ def ode_2nd_power_series_regular(eq, func, order, match):
             m2 = sollist[1]
             if m1 < m2:
                 m1, m2 = m2, m1
-            # Irrespective of whether m1 - m2 is an integer or not, one
-            # Frobenius series solution exists.
             serdict1 = _frobenius(terms-m1-1, m1, p0, q0, p, q, x0, x, C0)
             if not (m1 - m2).is_integer:
-                # Second frobenius series solution exists.
                 serdict2 = _frobenius(terms-m2-1, m2, p0, q0, p, q, x0, x, C1)
             else:
-                # Check if second frobenius series solution exists.
                 serdict2 = _frobenius(terms-m2-1, m2, p0, q0, p, q, x0, x, C1, check=m1)
 
         if serdict1:
@@ -2544,11 +2110,7 @@ def ode_2nd_power_series_regular(eq, func, order, match):
 
 
 def _frobenius(n, m, p0, q0, p, q, x0, x, c, check=None):
-    r"""
-    Returns a dict with keys as coefficients and values as their values in terms of C0
-    """
     n = int(n)
-    # In cases where m1 - m2 is not an integer
     m2 = check
 
     d = Dummy("d")
@@ -2556,17 +2118,13 @@ def _frobenius(n, m, p0, q0, p, q, x0, x, c, check=None):
     numsyms = [next(numsyms) for i in range(n + 1)]
     serlist = []
     for ser in [p, q]:
-        # Order term not present
         if ser.is_polynomial(x) and Poly(ser, x).degree() <= n:
             if x0:
                 ser = ser.subs(x, x + x0)
             dict_ = Poly(ser, x).as_dict()
-        # Order term present
         else:
             tseries = series(ser, x=x0, n=n+1)
-            # Removing order
             dict_ = Poly(list(ordered(tseries.args))[: -1], x).as_dict()
-        # Fill in with zeros, if coefficients are zero.
         for i in range(n + 1):
             if (i,) not in dict_:
                 dict_[(i,)] = S.Zero
@@ -2582,9 +2140,6 @@ def _frobenius(n, m, p0, q0, p, q, x0, x, c, check=None):
             sym = Symbol("C" + str(j))
             num += frobdict[sym]*((m + j)*pseries[(i - j,)] + qseries[(i - j,)])
 
-        # Checking for cases when m1 - m2 is an integer. If num equals zero
-        # then a second Frobenius series solution cannot be found. If num is not zero
-        # then set constant as zero and proceed.
         if m2 is not None and i == m2 - m:
             if num:
                 return False
@@ -2596,28 +2151,6 @@ def _frobenius(n, m, p0, q0, p, q, x0, x, c, check=None):
     return frobdict
 
 def _remove_redundant_solutions(eq, solns, order, var):
-    r"""
-    Remove redundant solutions from the set of solutions.
-
-    This function is needed because otherwise dsolve can return
-    redundant solutions. As an example consider:
-
-        eq = Eq((f(x).diff(x, 2))*f(x).diff(x), 0)
-
-    There are two ways to find solutions to eq. The first is to solve f(x).diff(x, 2) = 0
-    leading to solution f(x)=C1 + C2*x. The second is to solve the equation f(x).diff(x) = 0
-    leading to the solution f(x) = C1. In this particular case we then see
-    that the second solution is a special case of the first and we do not
-    want to return it.
-
-    This does not always happen. If we have
-
-        eq = Eq((f(x)**2-4)*(f(x).diff(x)-4), 0)
-
-    then we get the algebraic solution f(x) = [-2, 2] and the integral solution
-    f(x) = x + C1 and in this case the two solutions are not equivalent wrt
-    initial conditions so both should be returned.
-    """
     def is_special_case_of(soln1, soln2):
         return _is_special_case_of(soln1, soln2, eq, order, var)
 
@@ -2634,28 +2167,10 @@ def _remove_redundant_solutions(eq, solns, order, var):
     return unique_solns
 
 def _is_special_case_of(soln1, soln2, eq, order, var):
-    r"""
-    True if soln1 is found to be a special case of soln2 wrt some value of the
-    constants that appear in soln2. False otherwise.
-    """
-    # The solutions returned by dsolve may be given explicitly or implicitly.
-    # We will equate the sol1=(soln1.rhs - soln1.lhs), sol2=(soln2.rhs - soln2.lhs)
-    # of the two solutions.
-    #
-    # Since this is supposed to hold for all x it also holds for derivatives.
-    # For an order n ode we should be able to differentiate
-    # each solution n times to get n+1 equations.
-    #
-    # We then try to solve those n+1 equations for the integrations constants
-    # in sol2. If we can find a solution that does not depend on x then it
-    # means that some value of the constants in sol1 is a special case of
-    # sol2 corresponding to a particular choice of the integration constants.
 
-    # In case the solution is in implicit form we subtract the sides
     soln1 = soln1.rhs - soln1.lhs
     soln2 = soln2.rhs - soln2.lhs
 
-    # Work for the series solution
     if soln1.has(Order) and soln2.has(Order):
         if soln1.getO() == soln2.getO():
             soln1 = soln1.removeO()
@@ -2674,7 +2189,6 @@ def _is_special_case_of(soln1, soln2, eq, order, var):
     for c_old, c_new in zip(constants1, constants1_new):
         soln1 = soln1.subs(c_old, c_new)
 
-    # n equations for sol1 = sol2, sol1'=sol2', ...
     lhs = soln1
     rhs = soln2
     eqns = [Eq(lhs, rhs)]
@@ -2684,7 +2198,6 @@ def _is_special_case_of(soln1, soln2, eq, order, var):
         eq = Eq(lhs, rhs)
         eqns.append(eq)
 
-    # BooleanTrue/False awkwardly show up for trivial equations
     if any(isinstance(eq, BooleanFalse) for eq in eqns):
         return False
     eqns = [eq for eq in eqns if not isinstance(eq, BooleanTrue)]
@@ -2694,19 +2207,15 @@ def _is_special_case_of(soln1, soln2, eq, order, var):
     except NotImplementedError:
         return False
 
-    # Sometimes returns a dict and sometimes a list of dicts
     if isinstance(constant_solns, dict):
         constant_solns = [constant_solns]
 
-    # after solving the issue 17418, maybe we don't need the following checksol code.
     for constant_soln in constant_solns:
         for eq in eqns:
             eq=eq.rhs-eq.lhs
             if checksol(eq, constant_soln) is not True:
                 return False
 
-    # If any solution gives all constants as expressions that don't depend on
-    # x then there exists constants for soln2 that give soln1
     for constant_soln in constant_solns:
         if not any(c.has(var) for c in constant_soln.values()):
             return True
@@ -2761,17 +2270,14 @@ def ode_1st_power_series(eq, func, order, match):
     value = match['f0val']
     terms = match['terms']
 
-    # First term
     F = h
     if not h:
         return Eq(f(x), value)
 
-    # Initialization
     series = value
     if terms > 1:
         hc = h.subs({x: point, y: value})
         if hc.has(oo) or hc.has(nan) or hc.has(zoo):
-            # Derivative does not exist, not analytic
             return Eq(f(x), oo)
         elif hc:
             series += hc*(x - point)
@@ -2779,7 +2285,6 @@ def ode_1st_power_series(eq, func, order, match):
     for factcount in range(2, terms):
         Fnew = F.diff(x) + F.diff(y)*h
         Fnewc = Fnew.subs({x: point, y: value})
-        # Same logic as above
         if Fnewc.has(oo) or Fnewc.has(nan) or Fnewc.has(-oo) or Fnewc.has(zoo):
             return Eq(f(x), oo)
         series += Fnewc*((x - point)**factcount)/factorial(factcount)
@@ -2789,31 +2294,6 @@ def ode_1st_power_series(eq, func, order, match):
 
 
 def checkinfsol(eq, infinitesimals, func=None, order=None):
-    r"""
-    This function is used to check if the given infinitesimals are the
-    actual infinitesimals of the given first order differential equation.
-    This method is specific to the Lie Group Solver of ODEs.
-
-    As of now, it simply checks, by substituting the infinitesimals in the
-    partial differential equation.
-
-
-    .. math:: \frac{\partial \eta}{\partial x} + \left(\frac{\partial \eta}{\partial y}
-                - \frac{\partial \xi}{\partial x}\right)*h
-                - \frac{\partial \xi}{\partial y}*h^{2}
-                - \xi\frac{\partial h}{\partial x} - \eta\frac{\partial h}{\partial y} = 0
-
-
-    where `\eta`, and `\xi` are the infinitesimals and `h(x,y) = \frac{dy}{dx}`
-
-    The infinitesimals should be given in the form of a list of dicts
-    ``[{xi(x, y): inf, eta(x, y): inf}]``, corresponding to the
-    output of the function infinitesimals. It returns a list
-    of values of the form ``[(True/False, sol)]`` where ``sol`` is the value
-    obtained after substituting the infinitesimals in the PDE. If it
-    is ``True``, then ``sol`` would be 0.
-
-    """
     if isinstance(eq, Equality):
         eq = eq.lhs - eq.rhs
     if not func:
@@ -2843,7 +2323,7 @@ def checkinfsol(eq, infinitesimals, func=None, order=None):
                     raise NotImplementedError("Infinitesimals for the "
                         "first order ODE could not be found")
                 else:
-                    h = sol[0]  # Find infinitesimals for one solution
+                    h = sol[0]
 
             y = Dummy('y')
             h = h.subs(func, y)
@@ -2876,8 +2356,6 @@ def sysode_linear_2eq_order1(match_):
     for i in range(2):
         eq[i] = Add(*[terms/fc[i,func[i],1] for terms in Add.make_args(eq[i])])
 
-    # for equations Eq(a1*diff(x(t),t), a*x(t) + b*y(t) + k1)
-    # and Eq(a2*diff(x(t),t), c*x(t) + d*y(t) + k2)
     r['a'] = -fc[0,x(t),0]/fc[0,x(t),1]
     r['c'] = -fc[1,x(t),0]/fc[1,y(t),1]
     r['b'] = -fc[0,y(t),0]/fc[0,x(t),1]
@@ -2901,26 +2379,6 @@ def sysode_linear_2eq_order1(match_):
     return sol
 
 def _linear_2eq_order1_type6(x, y, t, r, eq):
-    r"""
-    The equations of this type of ode are .
-
-    .. math:: x' = f(t) x + g(t) y
-
-    .. math:: y' = a [f(t) + a h(t)] x + a [g(t) - h(t)] y
-
-    This is solved by first multiplying the first equation by `-a` and adding
-    it to the second equation to obtain
-
-    .. math:: y' - a x' = -a h(t) (y - a x)
-
-    Setting `U = y - ax` and integrating the equation we arrive at
-
-    .. math:: y - ax = C_1 e^{-a \int h(t) \,dt}
-
-    and on substituting the value of y in first equation give rise to first order ODEs. After solving for
-    `x`, we can obtain `y` by substituting the value of `x` in second equation.
-
-    """
     C1, C2, C3, C4 = get_numbered_constants(eq, num=4)
     p = 0
     q = 0
@@ -2954,40 +2412,6 @@ def _linear_2eq_order1_type6(x, y, t, r, eq):
     return [Eq(x(t), sol1), Eq(y(t), sol2)]
 
 def _linear_2eq_order1_type7(x, y, t, r, eq):
-    r"""
-    The equations of this type of ode are .
-
-    .. math:: x' = f(t) x + g(t) y
-
-    .. math:: y' = h(t) x + p(t) y
-
-    Differentiating the first equation and substituting the value of `y`
-    from second equation will give a second-order linear equation
-
-    .. math:: g x'' - (fg + gp + g') x' + (fgp - g^{2} h + f g' - f' g) x = 0
-
-    This above equation can be easily integrated if following conditions are satisfied.
-
-    1. `fgp - g^{2} h + f g' - f' g = 0`
-
-    2. `fgp - g^{2} h + f g' - f' g = ag, fg + gp + g' = bg`
-
-    If first condition is satisfied then it is solved by current dsolve solver and in second case it becomes
-    a constant coefficient differential equation which is also solved by current solver.
-
-    Otherwise if the above condition fails then,
-    a particular solution is assumed as `x = x_0(t)` and `y = y_0(t)`
-    Then the general solution is expressed as
-
-    .. math:: x = C_1 x_0(t) + C_2 x_0(t) \int \frac{g(t) F(t) P(t)}{x_0^{2}(t)} \,dt
-
-    .. math:: y = C_1 y_0(t) + C_2 [\frac{F(t) P(t)}{x_0(t)} + y_0(t) \int \frac{g(t) F(t) P(t)}{x_0^{2}(t)} \,dt]
-
-    where C1 and C2 are arbitrary constants and
-
-    .. math:: F(t) = e^{\int f(t) \,dt}, P(t) = e^{\int p(t) \,dt}
-
-    """
     C1, C2, C3, C4 = get_numbered_constants(eq, num=4)
     e1 = r['a']*r['b']*r['c'] - r['b']**2*r['c'] + r['a']*diff(r['b'],t) - diff(r['a'],t)*r['b']
     e2 = r['a']*r['c']*r['d'] - r['b']*r['c']**2 + diff(r['c'],t)*r['d'] - r['c']*diff(r['d'],t)
@@ -3006,7 +2430,7 @@ def _linear_2eq_order1_type7(x, y, t, r, eq):
         sol2 = dsolve(diff(y(t),t,t) - (m2/r['c'])*diff(y(t),t) - (e2/r['c'])*y(t)).rhs
         sol1 = dsolve(diff(x(t),t) - r['a']*x(t) - r['b']*sol2).rhs
     else:
-        x0 = Function('x0')(t)    # x0 and y0 being particular solutions
+        x0 = Function('x0')(t)
         y0 = Function('y0')(t)
         F = exp(Integral(r['a'],t))
         P = exp(Integral(r['d'],t))
@@ -3042,30 +2466,6 @@ def sysode_nonlinear_2eq_order1(match_):
 
 
 def _nonlinear_2eq_order1_type1(x, y, t, eq):
-    r"""
-    Equations:
-
-    .. math:: x' = x^n F(x,y)
-
-    .. math:: y' = g(y) F(x,y)
-
-    Solution:
-
-    .. math:: x = \varphi(y), \int \frac{1}{g(y) F(\varphi(y),y)} \,dy = t + C_2
-
-    where
-
-    if `n \neq 1`
-
-    .. math:: \varphi = [C_1 + (1-n) \int \frac{1}{g(y)} \,dy]^{\frac{1}{1-n}}
-
-    if `n = 1`
-
-    .. math:: \varphi = C_1 e^{\int \frac{1}{g(y)} \,dy}
-
-    where `C_1` and `C_2` are arbitrary constants.
-
-    """
     C1, C2 = get_numbered_constants(eq, num=2)
     n = Wild('n', exclude=[x(t),y(t)])
     f = Wild('f')
@@ -3087,30 +2487,6 @@ def _nonlinear_2eq_order1_type1(x, y, t, eq):
     return sol
 
 def _nonlinear_2eq_order1_type2(x, y, t, eq):
-    r"""
-    Equations:
-
-    .. math:: x' = e^{\lambda x} F(x,y)
-
-    .. math:: y' = g(y) F(x,y)
-
-    Solution:
-
-    .. math:: x = \varphi(y), \int \frac{1}{g(y) F(\varphi(y),y)} \,dy = t + C_2
-
-    where
-
-    if `\lambda \neq 0`
-
-    .. math:: \varphi = -\frac{1}{\lambda} log(C_1 - \lambda \int \frac{1}{g(y)} \,dy)
-
-    if `\lambda = 0`
-
-    .. math:: \varphi = C_1 + \int \frac{1}{g(y)} \,dy
-
-    where `C_1` and `C_2` are arbitrary constants.
-
-    """
     C1, C2 = get_numbered_constants(eq, num=2)
     n = Wild('n', exclude=[x(t),y(t)])
     f = Wild('f')
@@ -3132,23 +2508,6 @@ def _nonlinear_2eq_order1_type2(x, y, t, eq):
     return sol
 
 def _nonlinear_2eq_order1_type3(x, y, t, eq):
-    r"""
-    Autonomous system of general form
-
-    .. math:: x' = F(x,y)
-
-    .. math:: y' = G(x,y)
-
-    Assuming `y = y(x, C_1)` where `C_1` is an arbitrary constant is the general
-    solution of the first-order equation
-
-    .. math:: F(x,y) y'_x = G(x,y)
-
-    Then the general solution of the original system of equations has the form
-
-    .. math:: \int \frac{1}{F(x,y(x,C_1))} \,dx = t + C_1
-
-    """
     C1, C2, C3, C4 = get_numbered_constants(eq, num=4)
     v = Function('v')
     u = Symbol('u')
@@ -3170,24 +2529,6 @@ def _nonlinear_2eq_order1_type3(x, y, t, eq):
     return sol
 
 def _nonlinear_2eq_order1_type4(x, y, t, eq):
-    r"""
-    Equation:
-
-    .. math:: x' = f_1(x) g_1(y) \phi(x,y,t)
-
-    .. math:: y' = f_2(x) g_2(y) \phi(x,y,t)
-
-    First integral:
-
-    .. math:: \int \frac{f_2(x)}{f_1(x)} \,dx - \int \frac{g_1(y)}{g_2(y)} \,dy = C
-
-    where `C` is an arbitrary constant.
-
-    On solving the first integral for `x` (resp., `y` ) and on substituting the
-    resulting expression into either equation of the original solution, one
-    arrives at a first-order equation for determining `y` (resp., `x` ).
-
-    """
     C1, C2 = get_numbered_constants(eq, num=2)
     u, v = symbols('u, v')
     U, V = symbols('U, V', cls=Function)
@@ -3217,27 +2558,6 @@ def _nonlinear_2eq_order1_type4(x, y, t, eq):
     return set(sol)
 
 def _nonlinear_2eq_order1_type5(func, t, eq):
-    r"""
-    Clairaut system of ODEs
-
-    .. math:: x = t x' + F(x',y')
-
-    .. math:: y = t y' + G(x',y')
-
-    The following are solutions of the system
-
-    `(i)` straight lines:
-
-    .. math:: x = C_1 t + F(C_1, C_2), y = C_2 t + G(C_1, C_2)
-
-    where `C_1` and `C_2` are arbitrary constants;
-
-    `(ii)` envelopes of the above lines;
-
-    `(iii)` continuously differentiable lines made up from segments of the lines
-    `(i)` and `(ii)`.
-
-    """
     C1, C2 = get_numbered_constants(eq, num=2)
     f = Wild('f')
     g = Wild('g')
@@ -3284,27 +2604,6 @@ def sysode_nonlinear_3eq_order1(match_):
     return sol
 
 def _nonlinear_3eq_order1_type1(x, y, z, t, eq):
-    r"""
-    Equations:
-
-    .. math:: a x' = (b - c) y z, \enspace b y' = (c - a) z x, \enspace c z' = (a - b) x y
-
-    First Integrals:
-
-    .. math:: a x^{2} + b y^{2} + c z^{2} = C_1
-
-    .. math:: a^{2} x^{2} + b^{2} y^{2} + c^{2} z^{2} = C_2
-
-    where `C_1` and `C_2` are arbitrary constants. On solving the integrals for `y` and
-    `z` and on substituting the resulting expressions into the first equation of the
-    system, we arrives at a separable first-order equation on `x`. Similarly doing that
-    for other two equations, we will arrive at first order equation on `y` and `z` too.
-
-    References
-    ==========
-    -http://eqworld.ipmnet.ru/en/solutions/sysode/sode0401.pdf
-
-    """
     C1, C2 = get_numbered_constants(eq, num=2)
     u, v, w = symbols('u, v, w')
     p = Wild('p', exclude=[x(t), y(t), z(t), t])
@@ -3334,31 +2633,6 @@ def _nonlinear_3eq_order1_type1(x, y, z, t, eq):
 
 
 def _nonlinear_3eq_order1_type2(x, y, z, t, eq):
-    r"""
-    Equations:
-
-    .. math:: a x' = (b - c) y z f(x, y, z, t)
-
-    .. math:: b y' = (c - a) z x f(x, y, z, t)
-
-    .. math:: c z' = (a - b) x y f(x, y, z, t)
-
-    First Integrals:
-
-    .. math:: a x^{2} + b y^{2} + c z^{2} = C_1
-
-    .. math:: a^{2} x^{2} + b^{2} y^{2} + c^{2} z^{2} = C_2
-
-    where `C_1` and `C_2` are arbitrary constants. On solving the integrals for `y` and
-    `z` and on substituting the resulting expressions into the first equation of the
-    system, we arrives at a first-order differential equations on `x`. Similarly doing
-    that for other two equations we will arrive at first order equation on `y` and `z`.
-
-    References
-    ==========
-    -http://eqworld.ipmnet.ru/en/solutions/sysode/sode0402.pdf
-
-    """
     C1, C2 = get_numbered_constants(eq, num=2)
     u, v, w = symbols('u, v, w')
     p = Wild('p', exclude=[x(t), y(t), z(t), t])
@@ -3389,33 +2663,6 @@ def _nonlinear_3eq_order1_type2(x, y, z, t, eq):
     return [sol1, sol2, sol3]
 
 def _nonlinear_3eq_order1_type3(x, y, z, t, eq):
-    r"""
-    Equations:
-
-    .. math:: x' = c F_2 - b F_3, \enspace y' = a F_3 - c F_1, \enspace z' = b F_1 - a F_2
-
-    where `F_n = F_n(x, y, z, t)`.
-
-    1. First Integral:
-
-    .. math:: a x + b y + c z = C_1,
-
-    where C is an arbitrary constant.
-
-    2. If we assume function `F_n` to be independent of `t`,i.e, `F_n` = `F_n (x, y, z)`
-    Then, on eliminating `t` and `z` from the first two equation of the system, one
-    arrives at the first-order equation
-
-    .. math:: \frac{dy}{dx} = \frac{a F_3 (x, y, z) - c F_1 (x, y, z)}{c F_2 (x, y, z) -
-                b F_3 (x, y, z)}
-
-    where `z = \frac{1}{c} (C_1 - a x - b y)`
-
-    References
-    ==========
-    -http://eqworld.ipmnet.ru/en/solutions/sysode/sode0404.pdf
-
-    """
     C1 = get_numbered_constants(eq, num=1)
     u, v, w = symbols('u, v, w')
     fu, fv, fw = symbols('u, v, w', cls=Function)
@@ -3449,33 +2696,6 @@ def _nonlinear_3eq_order1_type3(x, y, z, t, eq):
     return [sol1, sol2, sol3]
 
 def _nonlinear_3eq_order1_type4(x, y, z, t, eq):
-    r"""
-    Equations:
-
-    .. math:: x' = c z F_2 - b y F_3, \enspace y' = a x F_3 - c z F_1, \enspace z' = b y F_1 - a x F_2
-
-    where `F_n = F_n (x, y, z, t)`
-
-    1. First integral:
-
-    .. math:: a x^{2} + b y^{2} + c z^{2} = C_1
-
-    where `C` is an arbitrary constant.
-
-    2. Assuming the function `F_n` is independent of `t`: `F_n = F_n (x, y, z)`. Then on
-    eliminating `t` and `z` from the first two equations of the system, one arrives at
-    the first-order equation
-
-    .. math:: \frac{dy}{dx} = \frac{a x F_3 (x, y, z) - c z F_1 (x, y, z)}
-                {c z F_2 (x, y, z) - b y F_3 (x, y, z)}
-
-    where `z = \pm \sqrt{\frac{1}{c} (C_1 - a x^{2} - b y^{2})}`
-
-    References
-    ==========
-    -http://eqworld.ipmnet.ru/en/solutions/sysode/sode0405.pdf
-
-    """
     C1 = get_numbered_constants(eq, num=1)
     u, v, w = symbols('u, v, w')
     p = Wild('p', exclude=[x(t), y(t), z(t), t])
@@ -3508,24 +2728,6 @@ def _nonlinear_3eq_order1_type4(x, y, z, t, eq):
     return [sol1, sol2, sol3]
 
 def _nonlinear_3eq_order1_type5(x, y, z, t, eq):
-    r"""
-    .. math:: x' = x (c F_2 - b F_3), \enspace y' = y (a F_3 - c F_1), \enspace z' = z (b F_1 - a F_2)
-
-    where `F_n = F_n (x, y, z, t)` and are arbitrary functions.
-
-    First Integral:
-
-    .. math:: \left|x\right|^{a} \left|y\right|^{b} \left|z\right|^{c} = C_1
-
-    where `C` is an arbitrary constant. If the function `F_n` is independent of `t`,
-    then, by eliminating `t` and `z` from the first two equations of the system, one
-    arrives at a first-order equation.
-
-    References
-    ==========
-    -http://eqworld.ipmnet.ru/en/solutions/sysode/sode0406.pdf
-
-    """
     C1 = get_numbered_constants(eq, num=1)
     u, v, w = symbols('u, v, w')
     fu, fv, fw = symbols('u, v, w', cls=Function)
@@ -3559,5 +2761,4 @@ def _nonlinear_3eq_order1_type5(x, y, z, t, eq):
     return [sol1, sol2, sol3]
 
 
-#This import is written at the bottom to avoid circular imports.
 from .single import SingleODEProblem, SingleODESolver, solver_map

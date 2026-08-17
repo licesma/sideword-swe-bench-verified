@@ -1,0 +1,2 @@
+sideword/1  sympy/ntheory/digits.py  1 record  ~25 tok
+count_digits#expr:rv.pop(b) if b in rv else rv.pop(-b)  trail  1L

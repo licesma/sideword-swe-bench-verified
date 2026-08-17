@@ -1,0 +1,6 @@
+sideword/1  sympy/solvers/decompogen.py  5 records  ~130 tok
+decompogen#if:isinstance(f, (Function, Pow))              lead  1L
+decompogen#if:isinstance(f, (Min, Max))                   lead  1L
+decompogen#if:isinstance(f, (Min, Max))/for:i, a in enumerate(args)/if:d0 is None/elif:d[1:] != d0/assign:d lead  2L
+decompogen#assign:fp                                      lead  1L
+decompogen#try                                            lead  1L

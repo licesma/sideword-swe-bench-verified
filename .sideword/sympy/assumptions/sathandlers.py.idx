@@ -1,0 +1,14 @@
+sideword/1  sympy/assumptions/sathandlers.py  13 records  ~300 tok
+allargs                                           lead~1  1L
+allargs                                           lead~2  1L
+ClassFactRegistry                                 lead    1L
+x                                                 lead    1L
+_~1#decorator:class_fact_registry.multiregister   lead    1L
+_~2#decorator:class_fact_registry.multiregister   lead    1L
+_~4#decorator:class_fact_registry.multiregister   lead    1L
+_~5#assign:allargs_prime                          lead    4L
+_~6#assign:allargs_imag_or_real                   lead    1L
+_~8#assign:allargs_integer                        lead    3L
+_~9#decorator:class_fact_registry.register        lead    1L
+_~10#decorator:class_fact_registry.multiregister  lead    1L
+_old_assump_getters                               lead    1L

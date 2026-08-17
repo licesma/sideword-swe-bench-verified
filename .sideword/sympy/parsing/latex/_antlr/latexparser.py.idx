@@ -1,0 +1,26 @@
+sideword/1  sympy/parsing/latex/_antlr/latexparser.py  25 records  ~440 tok
+<module>#import:antlr4                    lead   9L
+LaTeXParser._la                           trail  1L
+LaTeXParser.additive#assign:self._la      trail  1L
+LaTeXParser.mp#assign:self._la            trail  1L
+LaTeXParser.mp_nofunc#assign:self._la     trail  1L
+LaTeXParser.unary#assign:self._la         trail  1L
+LaTeXParser.unary_nofunc#assign:self._la  trail  1L
+LaTeXParser.atom#assign:self._la          trail  1L
+LaTeXParser.bra#assign:self._la           trail  1L
+LaTeXParser.ket#assign:self._la           trail  1L
+LaTeXParser.mathit_text#assign:self._la   trail  1L
+LaTeXParser.FracContext.upperd            trail  1L
+LaTeXParser.FracContext.upper             trail  1L
+LaTeXParser.FracContext.lowerd            trail  1L
+LaTeXParser.FracContext.lower             trail  1L
+LaTeXParser.BinomContext.n                trail  1L
+LaTeXParser.BinomContext.k                trail  1L
+LaTeXParser.binom#assign:self._la         trail  1L
+LaTeXParser.FloorContext.val              trail  1L
+LaTeXParser.CeilContext.val               trail  1L
+LaTeXParser.func_normal#assign:self._la   trail  1L
+LaTeXParser.FuncContext.root              trail  1L
+LaTeXParser.FuncContext.base              trail  1L
+LaTeXParser.func#assign:self._la          trail  1L
+LaTeXParser.limit_sub#assign:self._la     trail  1L

@@ -83,11 +83,6 @@ from .dense import (
 
 
 class DDM(list):
-    """Dense matrix based on polys domain elements
-
-    This is a list subclass and is a wrapper for a list of lists that supports
-    basic matrix arithmetic +, -, *, **.
-    """
 
     fmt = 'dense'
 
@@ -244,21 +239,18 @@ class DDM(list):
             raise DMShapeError(msg)
 
     def add(a, b):
-        """a + b"""
         a._check(a, '+', b, a.shape, b.shape)
         c = a.copy()
         ddm_iadd(c, b)
         return c
 
     def sub(a, b):
-        """a - b"""
         a._check(a, '-', b, a.shape, b.shape)
         c = a.copy()
         ddm_isub(c, b)
         return c
 
     def neg(a):
-        """-a"""
         b = a.copy()
         ddm_ineg(b)
         return b
@@ -274,7 +266,6 @@ class DDM(list):
         return c
 
     def matmul(a, b):
-        """a @ b (matrix product)"""
         m, o = a.shape
         o2, n = b.shape
         a._check(a, '*', b, o, o2)
@@ -380,7 +371,6 @@ class DDM(list):
         return a.to_sdm().scc()
 
     def rref(a):
-        """Reduced-row echelon form of a and list of pivots"""
         b = a.copy()
         K = a.domain
         partial_pivot = K.is_RealField or K.is_ComplexField
@@ -409,7 +399,6 @@ class DDM(list):
         return a.to_sdm().particular().to_ddm()
 
     def det(a):
-        """Determinant of a"""
         m, n = a.shape
         if m != n:
             raise DMShapeError("Determinant of non-square matrix")
@@ -419,7 +408,6 @@ class DDM(list):
         return deta
 
     def inv(a):
-        """Inverse of a"""
         m, n = a.shape
         if m != n:
             raise DMShapeError("Determinant of non-square matrix")
@@ -429,7 +417,6 @@ class DDM(list):
         return ainv
 
     def lu(a):
-        """L, U decomposition of a"""
         m, n = a.shape
         K = a.domain
 
@@ -440,7 +427,6 @@ class DDM(list):
         return L, U, swaps
 
     def lu_solve(a, b):
-        """x where a*x = b"""
         m, n = a.shape
         m2, o = b.shape
         a._check(a, 'lu_solve', b, m, m2)
@@ -451,7 +437,6 @@ class DDM(list):
         return x
 
     def charpoly(a):
-        """Coefficients of characteristic polynomial of a"""
         K = a.domain
         m, n = a.shape
         if m != n:
@@ -461,25 +446,14 @@ class DDM(list):
         return coeffs
 
     def is_zero_matrix(self):
-        """
-        Says whether this matrix has all zero entries.
-        """
         zero = self.domain.zero
         return all(Mij == zero for Mij in self.flatiter())
 
     def is_upper(self):
-        """
-        Says whether this matrix is upper-triangular. True can be returned
-        even if the matrix is not square.
-        """
         zero = self.domain.zero
         return all(Mij == zero for i, Mi in enumerate(self) for Mij in Mi[:i])
 
     def is_lower(self):
-        """
-        Says whether this matrix is lower-triangular. True can be returned
-        even if the matrix is not square.
-        """
         zero = self.domain.zero
         return all(Mij == zero for i, Mi in enumerate(self) for Mij in Mi[i+1:])
 

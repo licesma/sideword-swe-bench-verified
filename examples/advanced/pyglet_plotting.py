@@ -1,10 +1,5 @@
 #!/usr/bin/env python
 
-"""
-Plotting Examples
-
-Suggested Usage:    python -i pyglet_plotting.py
-"""
 
 
 from sympy import symbols, sin, cos, pi, sqrt
@@ -16,9 +11,7 @@ from time import sleep, perf_counter
 def main():
     x, y, z = symbols('x,y,z')
 
-    # toggle axes visibility with F5, colors with F6
     axes_options = 'visible=false; colored=true; label_ticks=true; label_axes=true; overlay=true; stride=0.5'
-    # axes_options = 'colored=false; overlay=false; stride=(1.0, 0.5, 0.5)'
 
     p = PygletPlot(
         width=600,
@@ -44,9 +37,6 @@ def main():
         p[5] = x**2 - y**2, [20], [20]
         p[6] = y**2 - x**2, [20], [20]
         p.wait_for_calculations()
-        # although the calculation is complete,
-        # we still need to wait for it to be
-        # rendered, so we'll sleep to be sure.
         sleep(1)
         p.saveimage("plot_example.png")
 
@@ -76,7 +66,7 @@ def main():
     def polar_flower():
         p[8] = 1.5*sin(4*x), [160], 'mode=polar'
         p[8].color = z, x, y, (0.5, 0.5, 0.5), (
-            0.8, 0.8, 0.8), (x, y, None, z)  # z is used for t
+            0.8, 0.8, 0.8), (x, y, None, z)
 
     @example_wrapper
     def simple_cylinder():
@@ -84,7 +74,6 @@ def main():
 
     @example_wrapper
     def cylindrical_hyperbola():
-        # (note that polar is an alias for cylindrical)
         p[10] = 1/y, 'mode=polar', [x], [y, -2, 2, 20]
 
     @example_wrapper
@@ -94,13 +83,13 @@ def main():
 
     @example_wrapper
     def torus():
-        a, b = 1, 0.5  # radius, thickness
+        a, b = 1, 0.5
         p[13] = (a + b*cos(x))*cos(y), (a + b*cos(x)) *\
             sin(y), b*sin(x), [x, 0, pi*2, 40], [y, 0, pi*2, 40]
 
     @example_wrapper
     def warped_torus():
-        a, b = 2, 1  # radius, thickness
+        a, b = 2, 1
         p[13] = (a + b*cos(x))*cos(y), (a + b*cos(x))*sin(y), b *\
             sin(x) + 0.5*sin(4*y), [x, 0, pi*2, 40], [y, 0, pi*2, 40]
 
@@ -112,8 +101,6 @@ def main():
     @example_wrapper
     def multistep_gradient():
         p[1] = 1, 'mode=spherical', 'style=both'
-        # p[1] = exp(-x**2-y**2+(x*y)/4), [-1.7,1.7,100], [-1.7,1.7,100], 'style=solid'
-        # p[1] = 5*x*y*exp(-x**2-y**2), [-2,2,100], [-2,2,100]
         gradient = [0.0, (0.3, 0.3, 1.0),
                     0.30, (0.3, 1.0, 0.3),
                     0.55, (0.95, 1.0, 0.2),
@@ -121,8 +108,6 @@ def main():
                     0.85, (1.0, 0.7, 0.2),
                     1.0, (1.0, 0.3, 0.2)]
         p[1].color = z, [None, None, z], gradient
-        # p[1].color = 'zfade'
-        # p[1].color = 'zfade3'
 
     @example_wrapper
     def lambda_vs_sympy_evaluation():
@@ -147,10 +132,6 @@ def main():
             from pyglet.gl import glVertex3f, glEnd, GL_LINES
 
             def draw_gradient_vectors(f, iu, iv):
-                """
-                Create a function which draws vectors
-                representing the gradient of f.
-                """
                 dx, dy, dz = f.diff(x), f.diff(y), 0
                 FF = lambdify([x, y], [x, y, f])
                 FG = lambdify([x, y], [dx, dy, dz])
@@ -161,9 +142,6 @@ def main():
                            for u in iu.frange())
 
                 def draw_arrow(p1, p2):
-                    """
-                    Draw a single vector.
-                    """
                     glColor3f(0.4, 0.4, 0.9)
                     glVertex3f(*p1)
 
@@ -171,10 +149,6 @@ def main():
                     glVertex3f(*p2)
 
                 def draw():
-                    """
-                    Iterate through the calculated
-                    vectors and draw them.
-                    """
                     glBegin(GL_LINES)
                     for u in Gvl:
                         for v in u:
@@ -214,7 +188,7 @@ def main():
             print("Not a valid example.\n")
         print(p)
 
-    example(0)  # 0 - 15 are defined above
+    example(0)
     print(help_str())
 
 if __name__ == "__main__":

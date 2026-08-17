@@ -12,33 +12,11 @@ __all__ = ['Vector']
 
 
 class Vector(Printable, EvalfMixin):
-    """The class used to define vectors.
-
-    It along with ReferenceFrame are the building blocks of describing a
-    classical mechanics system in PyDy and sympy.physics.vector.
-
-    Attributes
-    ==========
-
-    simp : Boolean
-        Let certain methods use trigsimp on their outputs
-
-    """
 
     simp = False
     is_number = False
 
     def __init__(self, inlist):
-        """This is the constructor for the Vector class.  You should not be
-        calling this, it should only be used by other functions. You should be
-        treating Vectors like you would with if you were doing the math by
-        hand, and getting the first 3 from the standard basis vectors from a
-        ReferenceFrame.
-
-        The only exception is to create a zero vector:
-        zv = Vector(0)
-
-        """
 
         self.args = []
         if inlist == 0:
@@ -59,14 +37,12 @@ class Vector(Printable, EvalfMixin):
 
     @property
     def func(self):
-        """Returns the class Vector. """
         return Vector
 
     def __hash__(self):
         return hash(tuple(self.args))
 
     def __add__(self, other):
-        """The add operator for Vector. """
         if other == 0:
             return self
         other = _check_vector(other)
@@ -116,20 +92,9 @@ class Vector(Printable, EvalfMixin):
             return out
 
     def __truediv__(self, other):
-        """This uses mul and inputs self and 1 divided by other. """
         return self.__mul__(S.One / other)
 
     def __eq__(self, other):
-        """Tests for equality.
-
-        It is very import to note that this is only as good as the SymPy
-        equality test; False does not always mean they are not equivalent
-        Vectors.
-        If other is 0, and self is empty, returns True.
-        If other is 0 and self is not empty, returns False.
-        If none of the above, only accepts other as a Vector.
-
-        """
 
         if other == 0:
             other = Vector(0)
@@ -205,9 +170,6 @@ class Vector(Printable, EvalfMixin):
         ol = Dyadic(0)
         for i, v in enumerate(self.args):
             for i2, v2 in enumerate(other.args):
-                # it looks this way because if we are in the same frame and
-                # use the enumerate function on the same frame in a nested
-                # fashion, then bad things happen
                 ol += Dyadic([(v[0][0] * v2[0][0], v[1].x, v2[1].x)])
                 ol += Dyadic([(v[0][0] * v2[0][1], v[1].x, v2[1].y)])
                 ol += Dyadic([(v[0][0] * v2[0][2], v[1].x, v2[1].z)])
@@ -220,23 +182,18 @@ class Vector(Printable, EvalfMixin):
         return ol
 
     def _latex(self, printer):
-        """Latex Printing method. """
 
-        ar = self.args  # just to shorten things
+        ar = self.args
         if len(ar) == 0:
             return str(0)
-        ol = []  # output list, to be concatenated to a string
+        ol = []
         for i, v in enumerate(ar):
             for j in 0, 1, 2:
-                # if the coef of the basis vector is 1, we skip the 1
                 if ar[i][0][j] == 1:
                     ol.append(' + ' + ar[i][1].latex_vecs[j])
-                # if the coef of the basis vector is -1, we skip the 1
                 elif ar[i][0][j] == -1:
                     ol.append(' - ' + ar[i][1].latex_vecs[j])
                 elif ar[i][0][j] != 0:
-                    # If the coefficient of the basis vector is not 1 or -1;
-                    # also, we might wrap it in parentheses, for readability.
                     arg_str = printer._print(ar[i][0][j])
                     if isinstance(ar[i][0][j], Add):
                         arg_str = "(%s)" % arg_str
@@ -254,31 +211,26 @@ class Vector(Printable, EvalfMixin):
         return outstr
 
     def _pretty(self, printer):
-        """Pretty Printing method. """
         from sympy.printing.pretty.stringpict import prettyForm
         e = self
 
         class Fake:
 
             def render(self, *args, **kwargs):
-                ar = e.args  # just to shorten things
+                ar = e.args
                 if len(ar) == 0:
                     return str(0)
-                pforms = []  # output list, to be concatenated to a string
+                pforms = []
                 for i, v in enumerate(ar):
                     for j in 0, 1, 2:
-                        # if the coef of the basis vector is 1, we skip the 1
                         if ar[i][0][j] == 1:
                             pform = printer._print(ar[i][1].pretty_vecs[j])
-                        # if the coef of the basis vector is -1, we skip the 1
                         elif ar[i][0][j] == -1:
                             pform = printer._print(ar[i][1].pretty_vecs[j])
                             pform = prettyForm(*pform.left(" - "))
                             bin = prettyForm.NEG
                             pform = prettyForm(binding=bin, *pform)
                         elif ar[i][0][j] != 0:
-                            # If the basis vector coeff is not 1 or -1,
-                            # we might wrap it in parentheses, for readability.
                             pform = printer._print(ar[i][0][j])
 
                             if isinstance(ar[i][0][j], Add):
@@ -326,9 +278,6 @@ class Vector(Printable, EvalfMixin):
         ol = Dyadic(0)
         for i, v in enumerate(other.args):
             for i2, v2 in enumerate(self.args):
-                # it looks this way because if we are in the same frame and
-                # use the enumerate function on the same frame in a nested
-                # fashion, then bad things happen
                 ol += Dyadic([(v[0][0] * v2[0][0], v[1].x, v2[1].x)])
                 ol += Dyadic([(v[0][0] * v2[0][1], v[1].x, v2[1].y)])
                 ol += Dyadic([(v[0][0] * v2[0][2], v[1].x, v2[1].z)])
@@ -344,7 +293,6 @@ class Vector(Printable, EvalfMixin):
         return (-1 * self) + other
 
     def _sympystr(self, printer, order=True):
-        """Printing method. """
         if not order or len(self.args) == 1:
             ar = list(self.args)
         elif len(self.args) == 0:
@@ -355,18 +303,14 @@ class Vector(Printable, EvalfMixin):
             ar = []
             for key in keys:
                 ar.append((d[key], key))
-        ol = []  # output list, to be concatenated to a string
+        ol = []
         for i, v in enumerate(ar):
             for j in 0, 1, 2:
-                # if the coef of the basis vector is 1, we skip the 1
                 if ar[i][0][j] == 1:
                     ol.append(' + ' + ar[i][1].str_vecs[j])
-                # if the coef of the basis vector is -1, we skip the 1
                 elif ar[i][0][j] == -1:
                     ol.append(' - ' + ar[i][1].str_vecs[j])
                 elif ar[i][0][j] != 0:
-                    # If the coefficient of the basis vector is not 1 or -1;
-                    # also, we might wrap it in parentheses, for readability.
                     arg_str = printer._print(ar[i][0][j])
                     if isinstance(ar[i][0][j], Add):
                         arg_str = "(%s)" % arg_str
@@ -384,7 +328,6 @@ class Vector(Printable, EvalfMixin):
         return outstr
 
     def __sub__(self, other):
-        """The subtraction operator. """
         return self.__add__(other * -1)
 
     def __xor__(self, other):
@@ -424,12 +367,6 @@ class Vector(Printable, EvalfMixin):
             return Vector(0)
 
         def _det(mat):
-            """This is needed as a little method for to find the determinant
-            of a list in python; needs to work for a 3x3 list.
-            SymPy's Matrix will not take in Vector, so need a custom function.
-            You should not be calling this.
-
-            """
 
             return (mat[0][0] * (mat[1][1] * mat[2][2] - mat[1][2] * mat[2][1])
                     + mat[0][1] * (mat[1][2] * mat[2][0] - mat[1][0] *
@@ -437,7 +374,7 @@ class Vector(Printable, EvalfMixin):
                     mat[1][1] * mat[2][0]))
 
         outlist = []
-        ar = other.args  # For brevity
+        ar = other.args
         for i, v in enumerate(ar):
             tempx = v[1].x
             tempy = v[1].y
@@ -546,12 +483,10 @@ class Vector(Printable, EvalfMixin):
             if component_frame == frame:
                 inlist += [(measure_number.diff(var), frame)]
             else:
-                # If the direction cosine matrix relating the component frame
-                # with the derivative frame does not contain the variable.
                 if not var_in_dcm or (frame.dcm(component_frame).diff(var) ==
                                       zeros(3, 3)):
                     inlist += [(measure_number.diff(var), component_frame)]
-                else:  # else express in the frame
+                else:
                     reexp_vec_comp = Vector([vector_component]).express(frame)
                     deriv = reexp_vec_comp.args[0][0].diff(var)
                     inlist += Vector([(deriv, frame)]).args
@@ -630,31 +565,16 @@ class Vector(Printable, EvalfMixin):
                        reference_frame]).reshape(3, 1)
 
     def doit(self, **hints):
-        """Calls .doit() on each term in the Vector"""
         d = {}
         for v in self.args:
             d[v[1]] = v[0].applyfunc(lambda x: x.doit(**hints))
         return Vector(d)
 
     def dt(self, otherframe):
-        """
-        Returns a Vector which is the time derivative of
-        the self Vector, taken in frame otherframe.
-
-        Calls the global time_derivative method
-
-        Parameters
-        ==========
-
-        otherframe : ReferenceFrame
-            The frame to calculate the time derivative in
-
-        """
         from sympy.physics.vector import time_derivative
         return time_derivative(self, otherframe)
 
     def simplify(self):
-        """Returns a simplified Vector."""
         d = {}
         for v in self.args:
             d[v[1]] = _simplify_matrix(v[0])
@@ -682,25 +602,12 @@ class Vector(Printable, EvalfMixin):
         return Vector(d)
 
     def magnitude(self):
-        """Returns the magnitude (Euclidean norm) of self.
-
-        Warnings
-        ========
-
-        Python ignores the leading negative sign so that might
-        give wrong results.
-        ``-A.x.magnitude()`` would be treated as ``-(A.x.magnitude())``,
-        instead of ``(-A.x).magnitude()``.
-
-        """
         return sqrt(self & self)
 
     def normalize(self):
-        """Returns a Vector of magnitude 1, codirectional with self."""
         return Vector(self.args + []) / self.magnitude()
 
     def applyfunc(self, f):
-        """Apply a function to each component of a vector."""
         if not callable(f):
             raise TypeError("`f` must be callable.")
 
@@ -748,44 +655,10 @@ class Vector(Printable, EvalfMixin):
         return angle
 
     def free_symbols(self, reference_frame):
-        """Returns the free symbols in the measure numbers of the vector
-        expressed in the given reference frame.
-
-        Parameters
-        ==========
-        reference_frame : ReferenceFrame
-            The frame with respect to which the free symbols of the given
-            vector is to be determined.
-
-        Returns
-        =======
-        set of Symbol
-            set of symbols present in the measure numbers of
-            ``reference_frame``.
-
-        """
 
         return self.to_matrix(reference_frame).free_symbols
 
     def free_dynamicsymbols(self, reference_frame):
-        """Returns the free dynamic symbols (functions of time ``t``) in the
-        measure numbers of the vector expressed in the given reference frame.
-
-        Parameters
-        ==========
-        reference_frame : ReferenceFrame
-            The frame with respect to which the free dynamic symbols of the
-            given vector is to be determined.
-
-        Returns
-        =======
-        set
-            Set of functions of time ``t``, e.g.
-            ``Function('f')(me.dynamicsymbols._t)``.
-
-        """
-        # TODO : Circular dependency if imported at top. Should move
-        # find_dynamicsymbols into physics.vector.functions.
         from sympy.physics.mechanics.functions import find_dynamicsymbols
 
         return find_dynamicsymbols(self, reference_frame=reference_frame)

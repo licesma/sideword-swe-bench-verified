@@ -1,0 +1,16 @@
+sideword/1  sympy/core/cache.py  15 records  ~340 tok
+<module>                                                  doc    1L
+_cache                                                    doc    1L
+_cache.print_cache                                        doc    1L
+_cache.clear_cache                                        doc    1L
+CACHE                                                     lead   1L
+print_cache                                               lead   1L
+__cacheit                                                 post   1L
+__cacheit_debug                                           doc    1L
+__cacheit_debug.func_wrapper.wrapper#assign:r1            lead   1L
+__cacheit_debug.func_wrapper.wrapper#expr:hash(r1), hash(r2) lead   9L
+__cacheit_debug.func_wrapper.wrapper#if:r1 != r2          lead   1L
+USE_CACHE                                                 lead   1L
+scs                                                       lead   4L
+<module>#if:USE_CACHE == 'no'/elif:USE_CACHE == 'debug'/assign:cacheit/arg:SYMPY_CACHE_SIZE trail  1L
+cached_property                                           doc    1L

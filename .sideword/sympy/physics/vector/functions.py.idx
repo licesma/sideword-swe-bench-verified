@@ -1,0 +1,20 @@
+sideword/1  sympy/physics/vector/functions.py  19 records  ~650 tok
+express#if:isinstance(expr, Vector)/if:variables          lead  1L
+express#if:isinstance(expr, Vector)/if:variables/assign:frame_list lead  2L
+express#if:isinstance(expr, Vector)/assign:outvec         lead  1L
+express#if:isinstance(expr, Dyadic)/else/if:variables/assign:frame_set lead  1L
+express#if:isinstance(expr, Dyadic)/else/if:variables/for:x in expr.free_symbols lead  1L
+kinematic_equations#assign:approved_orders                lead  1L
+kinematic_equations#assign:rot_order                      lead  1L
+kinematic_equations#if:rot_type in ['body', 'space']/assign:w1, w2, w3 lead  1L
+kinematic_equations#if:rot_type in ['body', 'space']/elif:rot_type == 'quaternion'/assign:e0, e1, e2, e3 lead  1L
+get_motion_params._process_vector_differential            doc   7L
+get_motion_params._process_vector_differential#if:condition != 0 lead  1L
+get_motion_params._process_vector_differential#if:vectdiff == Vector(0) lead  1L
+get_motion_params._process_vector_differential#assign:vectdiff1 lead  1L
+get_motion_params._process_vector_differential#assign:vectdiff2 lead  1L
+get_motion_params._process_vector_differential#assign:vectdiff0 lead  1L
+get_motion_params._process_vector_differential#for:dim in frame/assign:vectdiff0 lead  2L
+get_motion_params._process_vector_differential#return     lead  1L
+get_motion_params#if:'acceleration' in kwargs             lead  1L
+get_motion_params#assign:conditions                       lead  4L

@@ -1,0 +1,33 @@
+sideword/1  sympy/physics/mechanics/linearize.py  32 records  ~1790 tok
+Linearizer                                                doc   20L
+Linearizer.__init__                                       doc   21L
+Linearizer.f_0                                            lead  1L
+Linearizer.q                                              lead  1L
+Linearizer._qd                                            lead  1L
+Linearizer.__init__#assign:dup_vars                       lead  3L
+Linearizer.__init__#assign:l                              lead  1L
+Linearizer._setup#call:self._form_permutation_matrices    lead  2L
+Linearizer._form_permutation_matrices                     doc   1L
+Linearizer._form_permutation_matrices#assign:l, m, n, o, s, k lead  1L
+Linearizer._form_permutation_matrices#if:n != 0           lead  1L
+Linearizer._form_permutation_matrices#assign:P_col1       lead  1L
+Linearizer._form_coefficient_matrices                     doc   1L
+Linearizer._form_coefficient_matrices#assign:l, m, n, o, s, k lead  1L
+Linearizer._form_coefficient_matrices#if:l > 0            lead  3L
+Linearizer._form_coefficient_matrices#if:m > 0            lead  3L
+Linearizer._form_block_matrices                           doc   1L
+Linearizer._form_block_matrices#assign:l, m, n, o, s, k   lead  1L
+Linearizer._form_block_matrices#if:n != 0                 lead  2L
+Linearizer.linearize                                      doc   36L
+Linearizer.linearize#if:not self._setup_done              lead  1L
+Linearizer.linearize#if:isinstance(op_point, dict)        lead  1L
+Linearizer.linearize#assign:l, m, n, o, s, k              lead  1L
+Linearizer.linearize#assign:M_qq                          lead  1L
+Linearizer.linearize#if:o != 0~1                          lead  4L
+Linearizer.linearize#if:n != 0~2                          lead  5L
+Linearizer.linearize#if:o != 0~2                          lead  1L
+Linearizer.linearize#if:s != 0 and o - m + k != 0         lead  3L
+Linearizer.linearize#if:A_and_B                           lead  2L
+Linearizer.linearize#if:A_and_B/if:Bmat_eq/else/assign:B_cont lead  1L
+Linearizer.linearize#if:A_and_B/else                      lead  2L
+permutation_matrix                                        doc   17L

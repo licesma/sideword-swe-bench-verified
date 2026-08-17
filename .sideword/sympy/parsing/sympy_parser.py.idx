@@ -1,0 +1,67 @@
+sideword/1  sympy/parsing/sympy_parser.py  66 records  ~3180 tok
+<module>                                                  doc     1L
+_token_splittable                                         doc     7L
+_token_callable                                           doc     6L
+ParenthesisGroup                                          doc     1L
+AppliedFunction                                           doc     5L
+AppliedFunction.expand                                    doc     1L
+_group_parentheses._inner                                 doc     5L
+_group_parentheses._inner#for:token in tokens/if:token[0] == OP/if:token[1] == '('/elif:token[1] == ')'/if:len(stacks) > 0/call:stacks[-1].extend lead    2L
+_group_parentheses._inner#for:token in tokens/if:token[0] == OP/if:token[1] == '('/elif:token[1] == ')'/if:len(stacks) > 0/else/assign:inner~1 lead    2L
+_apply_functions                                          doc     6L
+_implicit_multiplication                                  doc     15L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:tok[0] == OP and tok[1] == '.' and nextTok[0] == NAME/assign:skip lead    1L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:isinstance(tok, AppliedFunction)/if:isinstance(nextTok, AppliedFunction)/elif:nextTok == (OP, '(')/if:tok.function[1] == "Function" lead    1L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:isinstance(tok, AppliedFunction)/if:isinstance(nextTok, AppliedFunction)/elif:nextTok[0] == NAME/call:result.append lead    1L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:isinstance(tok, AppliedFunction)/else/if:tok == (OP, ')')/if:isinstance(nextTok, AppliedFunction)/call:result.append lead    1L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:isinstance(tok, AppliedFunction)/else/if:tok == (OP, ')')/if:isinstance(nextTok, AppliedFunction)/elif:nextTok[0] == NAME/call:result.append lead    1L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:isinstance(tok, AppliedFunction)/else/if:tok == (OP, ')')/if:isinstance(nextTok, AppliedFunction)/elif:nextTok == (OP, '(')/call:result.append lead    1L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:isinstance(tok, AppliedFunction)/else/if:tok == (OP, ')')/elif:tok[0] == NAME and not _token_callable(tok, local_dict, global_dict)/if:isinstance(nextTok, AppliedFunction) or (nextTok[0] == NAME and _token_callable(nextTok, local_dict, global_dict))/call:result.append lead    1L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:isinstance(tok, AppliedFunction)/else/if:tok == (OP, ')')/elif:tok[0] == NAME and not _token_callable(tok, local_dict, global_dict)/if:isinstance(nextTok, AppliedFunction) or (nextTok[0] == NAME and _token_callable(nextTok, local_dict, global_dict))/elif:nextTok == (OP, '(')/call:result.append lead    1L
+_implicit_multiplication#for:tok, nextTok in zip(tokens, tokens[1:])/if:isinstance(tok, AppliedFunction)/else/if:tok == (OP, ')')/elif:tok[0] == NAME and not _token_callable(tok, local_dict, global_dict)/if:isinstance(nextTok, AppliedFunction) or (nextTok[0] == NAME and _token_callable(nextTok, local_dict, global_dict))/elif:nextTok[0] == NAME/call:result.append lead    1L
+_implicit_application                                     doc     1L
+_implicit_application#assign:appendParen                  trail   1L
+_implicit_application#assign:skip                         trail   1L
+_implicit_application#assign:skip                         post    1L
+_implicit_application#assign:exponentSkip                 trail   1L
+_implicit_application#assign:exponentSkip                 post    1L
+_implicit_application#for:tok, nextTok in zip(tokens, tokens[1:])/if:tok[0] == NAME and nextTok[0] not in [OP, ENDMARKER, NEWLINE]/elif:tok[0] == NAME and nextTok[0] == OP and nextTok[1] == '**' lead    1L
+_implicit_application#for:tok, nextTok in zip(tokens, tokens[1:])/if:tok[0] == NAME and nextTok[0] not in [OP, ENDMARKER, NEWLINE]/elif:exponentSkip/if:isinstance(tok, AppliedFunction) or (tok[0] == OP and tok[1] == '*') lead    4L
+_implicit_application#for:tok, nextTok in zip(tokens, tokens[1:])/if:tok[0] == NAME and nextTok[0] not in [OP, ENDMARKER, NEWLINE]/elif:exponentSkip/if:isinstance(tok, AppliedFunction) or (tok[0] == OP and tok[1] == '*')/if:not (nextTok[0] == OP and nextTok[1] == '*') lead    3L
+function_exponentiation#for:tok, nextTok in zip(tokens, tokens[1:])/if:tok[0] == NAME and nextTok[0] == OP and nextTok[1] == '**'/elif:consuming_exponent/if:tok[0] == nextTok[0] == OP and tok[1] == ')' and nextTok[1] == '(' lead    1L
+function_exponentiation#for:tok, nextTok in zip(tokens, tokens[1:])/if:tok[0] == NAME and nextTok[0] == OP and nextTok[1] == '**'/elif:consuming_exponent/if:tok[0] == nextTok[0] == OP and tok[1] == '*' and nextTok[1] == '(' lead    1L
+split_symbols_custom._split_symbols#for:tok in tokens/if:split_previous/assign:split_previous lead    1L
+split_symbols_custom._split_symbols#for:tok in tokens/if:tok[0] == NAME and tok[1] in ['Symbol', 'Function']/elif:split and tok[0] == NAME/if:predicate(symbol)/assign:tok_type trail   1L
+split_symbols_custom._split_symbols#for:tok in tokens/if:tok[0] == NAME and tok[1] in ['Symbol', 'Function']/elif:split and tok[0] == NAME/if:predicate(symbol)/del:result[-2:] trail   1L
+split_symbols_custom._split_symbols#for:tok in tokens/if:tok[0] == NAME and tok[1] in ['Symbol', 'Function']/elif:split and tok[0] == NAME/if:predicate(symbol)/assign:split lead    2L
+split_symbols                                             lead    6L
+implicit_multiplication#assign:res1                       lead    1L
+auto_symbol                                               doc     1L
+auto_symbol#call:tokens.append/arg:(-1, '')/item:-1       trail   1L
+auto_symbol#for:tok, nextTok in zip(tokens, tokens[1:])/if:tokNum == NAME/assign:name post~1  1L
+auto_symbol#for:tok, nextTok in zip(tokens, tokens[1:])/if:tokNum == NAME/assign:name post~2  1L
+auto_symbol#for:tok, nextTok in zip(tokens, tokens[1:])/if:tokNum == NAME/assign:name post~3  1L
+lambda_notation                                           doc     5L
+lambda_notation#if:toknum == NAME and tokval == 'lambda'/if:tokLen == 2 or tokLen == 3 and tokens[1][0] == NEWLINE/call:result.extend lead    2L
+factorial_notation                                        doc     1L
+convert_xor                                               doc     1L
+repeated_decimals                                         doc     6L
+repeated_decimals#assign:num                              lead    1L
+repeated_decimals#for:toknum, tokval in tokens/if:toknum == NUMBER/if:not num and '.' in tokval and 'e' not in tokval.lower() and 'j' not in tokval.lower()/elif:is_digit(tokval) and len(num) == 3 and is_digit(num[-1][1])/call:num.append lead    2L
+repeated_decimals#for:toknum, tokval in tokens/if:toknum == NUMBER/elif:toknum == OP/if:tokval == '[' and len(num) == 1/elif:tokval == '.' and not num/call:num.append lead    1L
+repeated_decimals#for:toknum, tokval in tokens/if:num and num[-1][1] == ']'/assign:result lead    2L
+repeated_decimals#for:toknum, tokval in tokens/if:num and num[-1][1] == ']'/assign:post, repetends post    1L
+auto_number                                               doc     7L
+rationalize                                               doc     1L
+_transform_equals_sign                                    doc     13L
+standard_transformations                                  lead    3L
+stringify_expr                                            doc     5L
+eval_expr                                                 doc     5L
+eval_expr#assign:expr/arg:code                            trail   1L
+parse_expr#try/for:i in local_dict.pop(null, ())          lead    1L
+parse_expr#try/except:Exception/for:i in local_dict.pop(null, ()) lead    1L
+evaluateFalse                                             doc     3L
+evaluateFalse#assign:transformed_node~2                   lead    1L
+EvaluateFalseTransformer.visit_BinOp#if:node.op.__class__ in self.operators/if:rev trail   1L
+EvaluateFalseTransformer.visit_BinOp#if:node.op.__class__ in self.operators/if:sympy_class in ('Add', 'Mul')/assign:new_node.args lead    1L
+_transformation                                           lead    1L

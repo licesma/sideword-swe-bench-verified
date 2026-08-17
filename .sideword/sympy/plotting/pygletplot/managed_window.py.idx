@@ -1,0 +1,9 @@
+sideword/1  sympy/plotting/pygletplot/managed_window.py  8 records  ~360 tok
+ManagedWindow                                             doc   5L
+ManagedWindow.__init__                                    doc   5L
+ManagedWindow.__init__#if:win_args.get('runfromdoctester', False) lead  1L
+ManagedWindow.__event_loop__                              doc   4L
+ManagedWindow.close                                       doc   3L
+ManagedWindow.setup                                       doc   6L
+ManagedWindow.update                                      doc   6L
+ManagedWindow.draw                                        doc   5L

@@ -1,0 +1,21 @@
+sideword/1  sympy/physics/quantum/grover.py  20 records  ~870 tok
+<module>                                                  doc    9L
+OracleGateFunction                                        doc    1L
+OracleGate._eval_args#decorator:classmethod               lead   3L
+OracleGate._eval_hilbert_space                            doc    1L
+OracleGate.search_function#decorator:property             lead   3L
+OracleGate.search_function                                doc    1L
+OracleGate.targets                                        doc    1L
+OracleGate._apply_operator_Qubit                          lead   3L
+OracleGate._apply_operator_Qubit                          doc    14L
+OracleGate._apply_operator_Qubit#if:self.search_function(qubits) lead   1L
+OracleGate._apply_operator_Qubit#if:qubits.nqubits != self.nqubits/raise:QuantumError post   1L
+OracleGate._represent_ZGate                               lead   3L
+OracleGate._represent_ZGate                               doc    3L
+OracleGate._represent_ZGate#assign:nbasis                 trail  1L
+OracleGate._represent_ZGate#for:i in range(nbasis)        lead   1L
+WGate                                                     doc    12L
+WGate.targets#decorator:property                          lead   3L
+WGate._apply_operator_Qubit                               lead   3L
+WGate._apply_operator_Qubit                               doc    4L
+WGate._apply_operator_Qubit#assign:basis_states           lead   4L

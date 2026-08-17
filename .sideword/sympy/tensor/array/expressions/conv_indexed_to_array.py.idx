@@ -1,0 +1,8 @@
+sideword/1  sympy/tensor/array/expressions/conv_indexed_to_array.py  7 records  ~250 tok
+_convert_indexed_to_array#if:isinstance(expr, Sum)/assign:kronecker_indices~1 lead  1L
+_convert_indexed_to_array#if:isinstance(expr, Sum)/assign:shape lead  1L
+_convert_indexed_to_array#if:isinstance(expr, Mul)/assign:kronecker_delta_repl lead  1L
+_convert_indexed_to_array#if:isinstance(expr, Mul)/for:arg in args/assign:i, j lead  1L
+_convert_indexed_to_array#if:isinstance(expr, Mul)/assign:newargs lead  2L
+_convert_indexed_to_array#if:isinstance(expr, Add)/assign:index0 lead  1L
+_convert_indexed_to_array#if:isinstance(expr, Add)/for:i, (arg, arg_indices) in enumerate(zip(args, indices))/assign:args[i] lead  1L

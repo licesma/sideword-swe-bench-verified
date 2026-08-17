@@ -1,0 +1,8 @@
+sideword/1  sympy/polys/orderings.py  7 records  ~330 tok
+<module>                doc  1L
+MonomialOrder           doc  1L
+LexOrder                doc  1L
+GradedLexOrder          doc  1L
+ReversedGradedLexOrder  doc  1L
+monomial_key            doc  22L
+_ItemGetter             doc  1L

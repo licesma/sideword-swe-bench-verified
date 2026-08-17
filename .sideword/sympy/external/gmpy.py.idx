@@ -1,0 +1,15 @@
+sideword/1  sympy/external/gmpy.py  14 records  ~540 tok
+__all__#item:'GROUND_TYPES'                               lead  4L
+__all__#item:'HAS_GMPY'                                   lead  3L
+__all__#item:'SYMPY_INTS'                                 lead  2L
+__all__#item:'MPQ'                                        lead  2L
+__all__#item:'MPZ'                                        lead  1L
+__all__#item:'factorial'                                  lead  1L
+__all__#item:'sqrt'                                       lead  1L
+GROUND_TYPES                                              lead  3L
+<module>#if:GROUND_TYPES in ('auto', 'gmpy', 'gmpy2')     lead  5L
+gmpy                                                      lead  1L
+<module>#if:GROUND_TYPES in ('auto', 'gmpy', 'gmpy2')/if:gmpy is None and GROUND_TYPES in ('gmpy', 'gmpy2') lead  1L
+<module>#if:GROUND_TYPES in ('auto', 'gmpy', 'gmpy2')/elif:GROUND_TYPES == 'python'/assign:gmpy lead  1L
+<module>#if:GROUND_TYPES in ('auto', 'gmpy', 'gmpy2')/else/import:warnings lead  1L
+SYMPY_INTS                                                lead  6L

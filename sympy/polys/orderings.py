@@ -1,4 +1,3 @@
-"""Definitions of monomial orderings. """
 
 
 from typing import Optional
@@ -9,7 +8,6 @@ from sympy.core import Symbol
 from sympy.utilities.iterables import iterable
 
 class MonomialOrder:
-    """Base class for monomial orderings. """
 
     alias = None  # type: Optional[str]
     is_global = None  # type: Optional[bool]
@@ -34,7 +32,6 @@ class MonomialOrder:
         return not (self == other)
 
 class LexOrder(MonomialOrder):
-    """Lexicographic order of monomials. """
 
     alias = 'lex'
     is_global = True
@@ -44,7 +41,6 @@ class LexOrder(MonomialOrder):
         return monomial
 
 class GradedLexOrder(MonomialOrder):
-    """Graded lexicographic order of monomials. """
 
     alias = 'grlex'
     is_global = True
@@ -53,7 +49,6 @@ class GradedLexOrder(MonomialOrder):
         return (sum(monomial), monomial)
 
 class ReversedGradedLexOrder(MonomialOrder):
-    """Reversed graded lexicographic order of monomials. """
 
     alias = 'grevlex'
     is_global = True
@@ -198,28 +193,6 @@ _monomial_key = {
 }
 
 def monomial_key(order=None, gens=None):
-    """
-    Return a function defining admissible order on monomials.
-
-    The result of a call to :func:`monomial_key` is a function which should
-    be used as a key to :func:`sorted` built-in function, to provide order
-    in a set of monomials of the same length.
-
-    Currently supported monomial orderings are:
-
-    1. lex       - lexicographic order (default)
-    2. grlex     - graded lexicographic order
-    3. grevlex   - reversed graded lexicographic order
-    4. ilex, igrlex, igrevlex - the corresponding inverse orders
-
-    If the ``order`` input argument is not a string but has ``__call__``
-    attribute, then it will pass through with an assumption that the
-    callable object defines an admissible order on monomials.
-
-    If the ``gens`` input argument contains a list of generators, the
-    resulting key function can be used to sort SymPy ``Expr`` objects.
-
-    """
     if order is None:
         order = lex
 
@@ -241,7 +214,6 @@ def monomial_key(order=None, gens=None):
         raise ValueError("monomial ordering specification must be a string or a callable, got %s" % order)
 
 class _ItemGetter:
-    """Helper class to return a subsequence of values."""
 
     def __init__(self, seq):
         self.seq = tuple(seq)

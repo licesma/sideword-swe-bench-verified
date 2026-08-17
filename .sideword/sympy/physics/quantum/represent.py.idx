@@ -1,0 +1,12 @@
+sideword/1  sympy/physics/quantum/represent.py  11 records  ~530 tok
+<module>                                                  doc   7L
+_sympy_to_scalar                                          lead  3L
+_sympy_to_scalar                                          doc   1L
+represent#if:isinstance(expr, QExpr) and not isinstance(expr, OuterProduct)/try/except:NotImplementedError/assign:options['replace_none'] lead  3L
+represent#if:isinstance(expr, QExpr) and not isinstance(expr, OuterProduct)/elif:isinstance(expr, Add)/for:args in expr.args[1:]/assign:result lead  1L
+represent#if:isinstance(expr, QExpr) and not isinstance(expr, OuterProduct)/elif:isinstance(expr, Pow)/if:format == 'scipy.sparse' and exp < 0 lead  2L
+represent#if:isinstance(expr, QExpr) and not isinstance(expr, OuterProduct)/elif:not isinstance(expr, (Mul, OuterProduct))/if:format in ('numpy', 'scipy.sparse') lead  1L
+represent#for:arg in reversed(expr.args[:-1])/if:format == 'numpy' and isinstance(next_arg, np.ndarray)/assign:result lead  1L
+represent#assign:result~2                                 lead  2L
+integrate_result#for:coord in coords/if:coord in result.free_symbols/assign:basis_op lead  1L
+_make_default#try                                         lead  3L

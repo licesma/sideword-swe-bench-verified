@@ -1,0 +1,5 @@
+sideword/1  sympy/stats/stochastic_process.py  4 records  ~280 tok
+StochasticPSpace                      doc  15L
+StochasticPSpace.process              doc  3L
+StochasticPSpace.probability          doc  5L
+StochasticPSpace.compute_expectation  doc  5L

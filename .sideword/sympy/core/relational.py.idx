@@ -1,0 +1,61 @@
+sideword/1  sympy/core/relational.py  60 records  ~2240 tok
+_canonical                                                lead   3L
+_canonical#assign:reps                                    lead   1L
+_canonical#return/arg:reps                                post   2L
+_canonical_coeff#assign:rel                               lead   2L
+_canonical_coeff#if:not rel.is_Relational or rel.rhs.is_Boolean/return trail  1L
+Relational.__new__                                        lead   2L
+Relational.__new__#if:cls is not Relational               lead   1L
+Relational.__new__#assign:cls                             lead   5L
+Relational.__new__#if:not issubclass(cls, (Eq, Ne))/if:any(map(_nontrivBool, (lhs, rhs))) lead   4L
+Relational.lhs                                            doc    1L
+Relational.rhs                                            doc    1L
+Relational.negated#return                                 lead   4L
+Relational.canonical#if:LHS_CEMS and LHS_CEMS()           lead   1L
+Relational.canonical#if:LHS_CEMS and LHS_CEMS()/elif:not r.rhs.is_number and RHS_CEMS and RHS_CEMS()/assign:expr1, _ lead   5L
+Relational.equals                                         doc    4L
+Relational._eval_simplify#if:r.is_Relational/assign:v     lead   2L
+Relational._eval_simplify#if:r.is_Relational/if:dif.is_comparable/elif:dif.equals(0) trail  1L
+Relational._eval_simplify#if:r.is_Relational/assign:free  lead   2L
+Relational._eval_simplify#if:r.is_Relational/if:len(free) == 1/try/if:m.is_zero is False/if:m.is_negative/assign:r lead   2L
+Relational._eval_simplify#if:r.is_Relational/if:len(free) == 1/try/except:ValueError/import:sympy.polys.polyerrors lead   1L
+Relational._eval_simplify#if:r.is_Relational/if:len(free) == 1/elif:len(free) >= 2/try/if:scale.is_zero is False/if:constant != 0/assign:newexpr lead   1L
+Relational._eval_simplify#if:r.is_Relational/if:len(free) == 1/elif:len(free) >= 2/try/if:scale.is_zero is False/if:constant != 0/else/assign:lhsterm lead   1L
+Relational._eval_simplify#assign:r~3                      lead   1L
+Relational._eval_as_set#import:sympy.solvers.inequalities lead   1L
+Relational._eval_as_set#try/except:NotImplementedError/assign:xset lead   2L
+Relational.binary_symbols#return                          lead   1L
+Equality._eval_rewrite_as_Add#if:evaluate/return          lead   1L
+Equality._eval_rewrite_as_Add#if:evaluate is None/return  lead   1L
+Equality._eval_rewrite_as_Add#return                      lead   1L
+Equality._eval_simplify#assign:e                          lead   1L
+Equality.integrate                                        doc    1L
+Unequality._eval_simplify#assign:eq                       lead   1L
+Unequality._eval_simplify#if:isinstance(eq, Equality)/return lead   1L
+Unequality._eval_simplify#return                          trail  1L
+_Inequality                                               doc    6L
+_Inequality.__new__#if:evaluate/return                    lead   8L
+_Inequality.__new__#return                                lead   1L
+_Greater                                                  doc    6L
+_Less                                                     doc    6L
+<module>#assign:Relational.ValidRelationOperator          lead   3L
+_n2                                                       doc    3L
+_n2#if:a.is_comparable and b.is_comparable                lead   2L
+is_lt                                                     doc    4L
+is_gt                                                     doc    4L
+is_le                                                     doc    4L
+is_ge#if:retval is not None/else/if:n2 is not None/if:n2 in (S.Infinity, S.NegativeInfinity) lead   2L
+is_neq                                                    doc    4L
+is_eq#for:side1, side2 in (lhs, rhs), (rhs, lhs)          lead   3L
+is_eq#if:lhs == rhs                                       lead   2L
+is_eq#if:lhs == rhs/return                                trail  1L
+is_eq#if:lhs == rhs/elif:all(isinstance(i, BooleanAtom) for i in (rhs, lhs))/return trail  1L
+is_eq#if:lhs == rhs/elif:not (lhs.is_Symbol or rhs.is_Symbol) and ( isinstance(lhs, Boolean) != isinstance(rhs, Boolean))/return trail  1L
+is_eq#if:_lhs.is_infinite or _rhs.is_infinite/assign:I    lead   1L
+is_eq#if:_lhs.is_infinite or _rhs.is_infinite/assign:arglhs lead   1L
+is_eq#if:_lhs.is_infinite or _rhs.is_infinite/if:not (arglhs == S.NaN and argrhs == S.NaN) lead   1L
+is_eq#if:all(isinstance(i, Expr) for i in (lhs, rhs))/assign:dif lead   1L
+is_eq#if:all(isinstance(i, Expr) for i in (lhs, rhs))/if:z is not None/if:z is False and _dif.is_commutative trail  1L
+is_eq#if:all(isinstance(i, Expr) for i in (lhs, rhs))/assign:n, d lead   1L
+is_eq#if:all(isinstance(i, Expr) for i in (lhs, rhs))/if:_n.is_zero/elif:_n.is_finite/if:_d.is_infinite/elif:_n.is_zero is False/if:rv is None/import:sympy.simplify.simplify lead   3L
+is_eq#if:all(isinstance(i, Expr) for i in (lhs, rhs))/if:_n.is_zero/elif:any(is_infinite(a, assumptions) for a in Add.make_args(n))/assign:rv lead   1L

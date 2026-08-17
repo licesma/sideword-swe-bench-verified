@@ -1,0 +1,24 @@
+sideword/1  sympy/printing/str.py  23 records  ~850 tok
+<module>                                                  doc    3L
+StrPrinter._print_Heaviside#return                        lead   2L
+StrPrinter._print_Mul#assign:args                         lead   4L
+StrPrinter._print_Mul#if:args[0] is S.One or any( isinstance(a, Number) or a.is_Pow and all(ai.is_Integer for ai in a.args) for a in args[1:])/if:n and n[0].could_extract_minus_sign() lead   1L
+StrPrinter._print_Mul#if:args[0] is S.One or any( isinstance(a, Number) or a.is_Pow and all(ai.is_Integer for ai in a.args) for a in args[1:])/if:len(d) > 1 and d[0].could_extract_minus_sign() lead   1L
+StrPrinter._print_Mul#assign:a~1                          trail  1L
+StrPrinter._print_Mul#assign:b                            trail  1L
+StrPrinter._print_Mul#assign:pow_paren                    trail  1L
+StrPrinter._print_Mul#if:self.order not in ('old', 'none')/else/assign:args lead   1L
+StrPrinter._print_Mul.apow                                lead   1L
+StrPrinter._print_Mul#for:item in args/if:item.is_commutative and isinstance(item, Pow) and bool(item.exp.as_coeff_Mul()[0] < 0)/if:item.exp is not S.NegativeOne/else/if:len(item.args[0].args) != 1 and isinstance(item.base, (Mul, Pow))/call:pow_paren.append lead   1L
+StrPrinter._print_Mul#for:item in pow_paren               lead   1L
+StrPrinter._print_Permutation#if:perm_cyclic/assign:s~1   lead   2L
+StrPrinter._print_TensMul#assign:sign, args               lead   1L
+StrPrinter._print_Pow#if:expr.is_commutative/if:-expr.exp is S.Half and not rational/return lead   2L
+StrPrinter._print_Pow#if:expr.is_commutative/if:expr.exp is -S.One/return lead   1L
+StrPrinter._print_Pow#if:self.printmethod == '_sympyrepr' and expr.exp.is_Rational and expr.exp.q != 1/if:e.startswith('(Rational') lead   2L
+StrPrinter._print_Float#if:rv.startswith('+')/assign:rv   lead   1L
+StrPrinter._print_DMP#try/if:p.ring is not None/return    lead   1L
+StrPrinter._print_Tr#return                               lead   1L
+StrReprPrinter                                            doc    1L
+StrReprPrinter._print_Str#return                          lead   1L
+sstrrepr                                                  doc    7L

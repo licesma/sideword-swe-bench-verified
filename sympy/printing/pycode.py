@@ -1,8 +1,3 @@
-"""
-Python code printers
-
-This module contains Python code printers for plain Python as well as NumPy & SciPy enabled code.
-"""
 from collections import defaultdict
 from itertools import chain
 from sympy.core import S
@@ -52,8 +47,7 @@ _known_functions_math = {
     'Sqrt': 'sqrt',
     'tan': 'tan',
     'tanh': 'tanh'
-}  # Not used from ``math``: [copysign isclose isfinite isinf isnan ldexp frexp pow modf
-# radians trunc fmod fsum gcd degrees fabs]
+}
 _known_constants_math = {
     'Exp1': 'e',
     'Pi': 'pi',
@@ -78,7 +72,7 @@ class AbstractPythonCodePrinter(CodePrinter):
     printmethod = "_pythoncode"
     language = "Python"
     reserved_words = _kw
-    modules = None  # initialized to a set in __init__
+    modules = None
     tab = '    '
     _kf = dict(chain(
         _known_functions.items(),
@@ -99,7 +93,6 @@ class AbstractPythonCodePrinter(CodePrinter):
     def __init__(self, settings=None):
         super().__init__(settings)
 
-        # Python standard handler
         std = self._settings['standard']
         if std is None:
             import sys
@@ -110,7 +103,6 @@ class AbstractPythonCodePrinter(CodePrinter):
 
         self.module_imports = defaultdict(set)
 
-        # Known functions and constants handler
         self.known_functions = dict(self._kf, **(settings or {}).get(
             'user_functions', {}))
         self.known_constants = dict(self._kc, **(settings or {}).get(
@@ -139,19 +131,6 @@ class AbstractPythonCodePrinter(CodePrinter):
         return "  # {}".format(text)
 
     def _expand_fold_binary_op(self, op, args):
-        """
-        This method expands a fold on binary operations.
-
-        ``functools.reduce`` is an example of a folded operation.
-
-        For example, the expression
-
-        `A + B + C + D`
-
-        is folded into
-
-        `((A + B) + C) + D`
-        """
         if len(args) == 1:
             return self._print(args[0])
         else:
@@ -162,19 +141,6 @@ class AbstractPythonCodePrinter(CodePrinter):
             )
 
     def _expand_reduce_binary_op(self, op, args):
-        """
-        This method expands a reductin on binary operations.
-
-        Notice: this is NOT the same as ``functools.reduce``.
-
-        For example, the expression
-
-        `A + B + C + D`
-
-        is reduced into:
-
-        `(A + B) + (C + D)`
-        """
         if len(args) == 1:
             return self._print(args[0])
         else:
@@ -226,7 +192,6 @@ class AbstractPythonCodePrinter(CodePrinter):
         return ''.join(result)
 
     def _print_Relational(self, expr):
-        "Relational printer for Equality and Unequality"
         op = {
             '==' :'equal',
             '!=' :'not_equal',
@@ -312,10 +277,10 @@ class AbstractPythonCodePrinter(CodePrinter):
 
     def _print_Print(self, prnt):
         print_args = ', '.join(map(lambda arg: self._print(arg), prnt.print_args))
-        if prnt.format_string != None: # Must be '!= None', cannot be 'is not None'
+        if prnt.format_string != None:
             print_args = '{} % ({})'.format(
                 self._print(prnt.format_string), print_args)
-        if prnt.file != None: # Must be '!= None', cannot be 'is not None'
+        if prnt.file != None:
             print_args += ', file=%s' % self._print(prnt.file)
 
         return 'print(%s)' % print_args
@@ -524,8 +489,6 @@ class ArrayPrinter:
         )
 
     def _print_Assignment(self, expr):
-        #XXX: maybe this needs to happen at a higher level e.g. at _print or
-        #doprint?
         lhs = self._print(self._arrayify(expr.lhs))
         rhs = self._print(self._arrayify(expr.rhs))
         return "%s = %s" % ( lhs, rhs )
@@ -571,7 +534,7 @@ class PythonCodePrinter(AbstractPythonCodePrinter):
                        'reserved keyword in this language.')
                 raise ValueError(msg.format(name))
             return name + self._settings['reserved_word_suffix']
-        elif '{' in name:   # Remove curly braces from subscripted variables
+        elif '{' in name:
             return name.replace('{', '').replace('}', '')
         else:
             return name
@@ -644,12 +607,6 @@ _known_constants_mpmath = {
 
 
 def _unpack_integral_limits(integral_expr):
-    """ helper function for _print_Integral that
-        - accepts an Integral expression
-        - returns a tuple of
-           - a list variables of integration
-           - a list of tuples of the upper and lower limits of integration
-    """
     integration_vars = []
     limits = []
     for integration_range in integral_expr.limits:
@@ -663,9 +620,6 @@ def _unpack_integral_limits(integral_expr):
 
 
 class MpmathPrinter(PythonCodePrinter):
-    """
-    Lambda printer for mpmath which maintains precision for floats
-    """
     printmethod = "_mpmathcode"
 
     language = "Python with mpmath"
@@ -677,11 +631,7 @@ class MpmathPrinter(PythonCodePrinter):
     _kc = {k: 'mpmath.'+v for k, v in _known_constants_mpmath.items()}
 
     def _print_Float(self, e):
-        # XXX: This does not handle setting mpmath.mp.dps. It is assumed that
-        # the caller of the lambdified function will have set it to sufficient
-        # precision to match the Floats in the expression.
 
-        # Remove 'mpz' if gmpy is installed.
         args = str(tuple(map(int, e._mpf_)))
         return '{func}({args})'.format(func=self._module_format('mpmath.mpf'), args=args)
 

@@ -1,0 +1,40 @@
+sideword/1  sympy/printing/octave.py  39 records  ~1430 tok
+<module>                                                  doc    11L
+known_fcns_src1                                           lead   2L
+known_fcns_src2                                           lead   2L
+known_fcns_src2#key:arg                                   trail  1L
+OctaveCodePrinter                                         doc    3L
+OctaveCodePrinter._default_settings                       post   3L
+OctaveCodePrinter._traverse_matrix_indices#assign:rows, cols lead   1L
+OctaveCodePrinter._get_loop_opening_ending#for:i in indices/assign:var, start, stop lead   1L
+OctaveCodePrinter._print_Mul#if:expr.is_number and expr.is_imaginary and (S.ImaginaryUnit*expr).is_Integer lead   1L
+OctaveCodePrinter._print_Mul#assign:prec                  lead   1L
+OctaveCodePrinter._print_Mul#assign:a~1                   trail  1L
+OctaveCodePrinter._print_Mul#assign:b                     trail  1L
+OctaveCodePrinter._print_Mul#assign:pow_paren             trail  1L
+OctaveCodePrinter._print_Mul#if:self.order not in ('old', 'none')/else/assign:args lead   1L
+OctaveCodePrinter._print_Mul#for:item in args             lead   1L
+OctaveCodePrinter._print_Mul#for:item in args/if:item.is_commutative and item.is_Pow and item.exp.is_Rational and item.exp.is_negative/if:item.exp != -1/else/if:len(item.args[0].args) != 1 and isinstance(item.base, Mul) trail  1L
+OctaveCodePrinter._print_Mul#for:item in pow_paren        lead   1L
+OctaveCodePrinter._print_Mul.multjoin                     lead   1L
+OctaveCodePrinter._print_Mul.multjoin#assign:r            lead   1L
+OctaveCodePrinter._print_GoldenRatio#return               lead   2L
+OctaveCodePrinter._print_Assignment#assign:lhs            lead   1L
+OctaveCodePrinter._print_Assignment#if:not self._settings["inline"] and isinstance(expr.rhs, Piecewise) lead   1L
+OctaveCodePrinter._print_Assignment#if:not self._settings["inline"] and isinstance(expr.rhs, Piecewise)/assign:expressions lead   2L
+OctaveCodePrinter._print_Assignment#if:self._settings["contract"] and (lhs.has(IndexedBase) or rhs.has(IndexedBase))/return lead   2L
+OctaveCodePrinter._print_MatrixBase                       lead   2L
+OctaveCodePrinter._print_MatrixBase#if:(A.rows, A.cols) == (0, 0) lead   1L
+OctaveCodePrinter._print_MatrixBase#if:(A.rows, A.cols) == (0, 0)/elif:(A.rows, A.cols) == (1, 1)/return lead   1L
+OctaveCodePrinter._print_SparseRepMatrix#assign:I         lead   1L
+OctaveCodePrinter._print_lowergamma#return                lead   1L
+OctaveCodePrinter._print_sinc#return                      lead   1L
+OctaveCodePrinter._print_jn                               lead   1L
+OctaveCodePrinter._print_Piecewise#if:expr.args[-1].cond != True/raise:ValueError lead   2L
+OctaveCodePrinter._print_Piecewise#if:self._settings["inline"]/assign:ecpairs lead   3L
+OctaveCodePrinter._print_Piecewise#if:self._settings["inline"]/return lead   2L
+OctaveCodePrinter._print_zeta#if:len(expr.args) == 1/else/return lead   1L
+OctaveCodePrinter.indent_code                             doc    1L
+OctaveCodePrinter.indent_code#if:isinstance(code, str)    lead   1L
+OctaveCodePrinter.indent_code#assign:code                 lead   1L
+print_octave_code                                         doc    4L

@@ -1,0 +1,6 @@
+sideword/1  sympy/sets/handlers/power.py  5 records  ~140 tok
+_~5                                                       doc   4L
+_~5#if:((s2 > s1) if exponent > 0 else (x.end > -x.start)) == True/assign:sleft lead  1L
+_~5#if:((s2 > s1) if exponent > 0 else (x.end > -x.start)) == True/else/assign:left_open lead  1L
+_~5#if:exponent.is_odd                                    lead  1L
+_~6#if:b.start.is_nonnegative                             lead  1L

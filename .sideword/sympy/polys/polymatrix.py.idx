@@ -1,0 +1,16 @@
+sideword/1  sympy/polys/polymatrix.py  15 records  ~520 tok
+MutablePolyDenseMatrix.__new__#if:not args/if:ring is None lead  1L
+MutablePolyDenseMatrix.__new__#if:not args/elif:isinstance(args[0], list)/if:not elements/assign:rows, cols, items lead  1L
+MutablePolyDenseMatrix.__new__#if:not args/elif:isinstance(args[0], list)/if:not elements/elif:isinstance(elements[0], (list, tuple))/assign:rows, cols lead  1L
+MutablePolyDenseMatrix.__new__#if:not args/elif:isinstance(args[0], list)/if:not elements/else/assign:rows, cols lead  1L
+MutablePolyDenseMatrix.__new__#if:not args/elif:[type(a) for a in args[:3]] == [int, int, list]/assign:rows, cols, items, gens lead  1L
+MutablePolyDenseMatrix.__new__#if:not args/elif:[type(a) for a in args[:3]] == [int, int, type(lambda: 0)]/assign:rows, cols, func, gens lead  1L
+MutablePolyDenseMatrix.__new__#if:len(gens) == 1 and isinstance(gens[0], tuple) lead  1L
+MutablePolyDenseMatrix.__new__#if:len(gens) == 1 and isinstance(gens[0], tuple)/assign:gens post  1L
+MutablePolyDenseMatrix.from_list#assign:items             lead  1L
+MutablePolyDenseMatrix.from_list#if:ring is not None      lead  1L
+MutablePolyDenseMatrix.from_list#if:ring is not None/if:isinstance(ring, str) lead  1L
+MutablePolyDenseMatrix.from_list#if:polys                 lead  1L
+MutablePolyDenseMatrix.from_list#assign:elements_lol      lead  1L
+MutablePolyDenseMatrix.rref#if:not (self.domain.is_Field and all(p.is_ground for p in self)) lead  1L
+MutablePolyDenseMatrix.nullspace#if:not (self.domain.is_Field and all(p.is_ground for p in self)) lead  1L

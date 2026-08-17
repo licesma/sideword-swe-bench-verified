@@ -1,0 +1,23 @@
+sideword/1  sympy/solvers/ode/hypergeometric.py  22 records  ~1040 tok
+<module>                                                  doc   24L
+equivalence_hypergeometric#assign:x                       lead  2L
+equivalence_hypergeometric#assign:I1                      lead  1L
+equivalence_hypergeometric#assign:J1                      lead  1L
+equivalence_hypergeometric._power_counting                lead  3L
+equivalence_hypergeometric#assign:I0~1                    lead  1L
+equivalence_hypergeometric#if:not I0.is_rational_function(x) lead  4L
+equivalence_hypergeometric#for:arg in dem_args            lead  1L
+equivalence_hypergeometric#for:arg in dem_args/if:arg.has(x)/if:isinstance(arg, Pow)/call:dem_pow.append lead  1L
+equivalence_hypergeometric#for:arg in dem_args/if:arg.has(x)/if:isinstance(arg, Pow)/else/call:dem_pow.append lead  1L
+equivalence_hypergeometric#call:dem_pow.sort              post  1L
+match_2nd_2F1_hypergeometric#assign:I0                    lead  1L
+match_2nd_2F1_hypergeometric#if:sing_point != [0, 1]/assign:eqs lead  1L
+match_2nd_2F1_hypergeometric#if:sing_point != [0, 1]/for:i in range(3) lead  1L
+match_2nd_2F1_hypergeometric#if:sing_point != [0, 1]/assign:_beta lead  1L
+match_2nd_2F1_hypergeometric#assign:I~1                   lead  1L
+match_2nd_2F1_hypergeometric#assign:dict_I0               lead  2L
+match_2nd_2F1_hypergeometric#call:dict_I.update           lead  1L
+match_2nd_2F1_hypergeometric#for:key in [x**2, x, 1]      lead  2L
+match_2nd_2F1_hypergeometric#assign:_c                    lead  4L
+equivalence#param:max_num_pow                             post  6L
+get_sol_2F1_hypergeometric#if:sol/assign:subs             lead  1L

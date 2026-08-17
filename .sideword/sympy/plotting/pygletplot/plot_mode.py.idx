@@ -1,0 +1,41 @@
+sideword/1  sympy/plotting/pygletplot/plot_mode.py  40 records  ~1550 tok
+PlotMode                                                  doc     11L
+PlotMode#assign:i_vars, d_vars                            lead    4L
+PlotMode.draw                                             lead    4L
+PlotMode._mode_alias_list                                 lead~1  5L
+PlotMode._mode_alias_list                                 lead~2  1L
+PlotMode._mode_map                                        trail   1L
+PlotMode._mode_default_map                                trail   1L
+PlotMode.__new__                                          doc     6L
+PlotMode.__new__#assign:d_vars, intervals                 lead    1L
+PlotMode.__new__#assign:subcls                            lead    1L
+PlotMode.__new__#assign:o                                 lead    1L
+PlotMode.__new__#assign:o.d_vars                          lead    1L
+PlotMode._get_mode                                        doc     26L
+PlotMode._get_mode#try                                    lead    4L
+PlotMode._get_mode#if:isinstance(mode_arg, str)           lead    1L
+PlotMode._get_mode#if:isinstance(mode_arg, str)/if:not mode_arg lead    2L
+PlotMode._get_mode#if:isinstance(mode_arg, str)/if:not mode_arg/else lead    2L
+PlotMode._get_default_mode#try/except:KeyError/if:i < PlotMode._i_var_max lead    3L
+PlotMode._get_aliased_mode#try/except:TypeError/if:i < PlotMode._i_var_max lead    3L
+PlotMode._register                                        doc     5L
+PlotMode._register#try/for:a in cls.aliases               lead    2L
+PlotMode._register#try/for:a in cls.aliases/if:a not in PlotMode._mode_alias_list/call:PlotMode._mode_alias_list.append lead    3L
+PlotMode._register#try/if:cls.is_default/assign:PlotMode._mode_default_map[d][i] lead    3L
+PlotMode._init_mode                                       doc     8L
+PlotMode._init_mode#assign:cls.i_vars                     lead    2L
+PlotMode._init_mode#assign:cls.i_var_count                lead    2L
+PlotMode._init_mode#if:len(cls.aliases) > 0               lead    1L
+PlotMode._init_mode#for:i in range(cls.i_var_count)/if:len(di[i]) != 3 lead    2L
+PlotMode._init_mode#for:i in range(cls.i_var_count)/assign:di[i] lead    3L
+PlotMode._init_mode#assign:cls._was_initialized           lead    2L
+PlotMode._find_i_vars#decorator:staticmethod              lead    1L
+PlotMode._find_i_vars#for:i in intervals                  lead    3L
+PlotMode._find_i_vars#for:f in functions                  lead    3L
+PlotMode.i_vars                                           lead    1L
+PlotMode._fill_i_vars#for:i in range(len(i_vars))         lead    1L
+PlotMode._fill_intervals#assign:self.intervals            lead    1L
+PlotMode._fill_intervals#assign:v_used                    lead    1L
+PlotMode._fill_intervals#for:i in range(len(intervals))   lead    2L
+PlotMode._fill_intervals#for:i in range(len(self.intervals)) lead    2L
+var_count_error                                           doc     4L

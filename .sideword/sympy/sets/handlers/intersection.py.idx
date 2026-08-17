@@ -1,0 +1,44 @@
+sideword/1  sympy/sets/handlers/intersection.py  43 records  ~1500 tok
+_~6#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar) lead    1L
+_~6#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar)/elif:self.polar and other.polar lead    1L
+_~6#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar)/elif:self.polar and other.polar/if:(2*S.Pi in theta1 and S.Zero in theta2) or (2*S.Pi in theta2 and S.Zero in theta1) lead    1L
+_~6#if:other.is_subset(S.Reals)/if:not self.polar         lead    1L
+_~6#if:other.is_subset(S.Reals)/if:not self.polar/elif:self.polar lead    1L
+_~8#if:not all(i.is_number for i in a.args + b.args[:2])  lead    1L
+_~8#if:a.size == 0                                        lead    1L
+_~8#assign:start                                          lead    2L
+_~10#if:not all(all(v.is_number for v in r.args) for r in [a, b]) lead    1L
+_~10#if:not b                                             lead    1L
+_~10#assign:r1~1                                          lead    1L
+_~10#if:r1.start.is_infinite~2                            lead    2L
+_~10#assign:eq                                            lead    2L
+_~10#assign:va, vb                                        lead    3L
+_~10#assign:no_solution                                   lead    1L
+_~10#assign:a0                                            lead~1  2L
+_~10#assign:a0                                            lead~2  1L
+_._first_finite_point                                     lead    2L
+_._first_finite_point#assign:st                           lead    2L
+_._first_finite_point#assign:s1                           lead    4L
+_._first_finite_point#if:s1 == r1.start/else/if:sign(r1.step) != sign(st) lead    3L
+_~10#assign:step                                          lead    1L
+_._updated_range                                          lead    4L
+_~10#if:sign(r1.step) < 0                                 lead    1L
+_~10#assign:start                                         lead    2L
+_~12#if:len(self.lamda.variables) > 1 or self.lamda.signature != self.lamda.variables lead    1L
+_~12#if:base_set is S.Integers                            lead    7L
+_~12#if:base_set is S.Integers/if:isinstance(other, ImageSet) and other.base_sets == (S.Integers,)/assign:m lead    1L
+_~12#if:base_set is S.Integers/if:gm is not None/try/except:(TypeError, NotImplementedError)/return lead    2L
+_~12#if:base_set is S.Integers/if:gm is not None/if:len(solns) == 0 lead    6L
+_._solution_union#assign:sols                             lead    2L
+_~12#if:other == S.Reals/if:im.is_zero/pass               lead    3L
+_~12#if:other == S.Reals/if:im.is_zero/else/assign:base_set lead    4L
+_~12#if:other == S.Reals/assign:base_set                  lead    1L
+_~12#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:g2 == n post    2L
+_~12#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:any(i is None for i in (new_sup, new_inf)) lead    1L
+_~12#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:all(i.is_real for i in (new_sup, new_inf))/if:new_inf > new_sup lead    2L
+_~14#assign:infty                                         lead    1L
+_~14#if:not a._is_comparable(b)                           lead    1L
+_~14#if:a.start <= b.end and b.start <= a.end/if:a.start < b.start lead    1L
+_~14#if:a.start <= b.end and b.start <= a.end/if:a.start < b.start/else/assign:start lead    3L
+_~18#try/except:TypeError/return                          trail   1L
+_intlike_interval#try/return/arg:s                        trail   1L

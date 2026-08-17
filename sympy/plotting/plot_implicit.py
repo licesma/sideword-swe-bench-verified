@@ -1,32 +1,3 @@
-"""Implicit plotting module for SymPy.
-
-Explanation
-===========
-
-The module implements a data series called ImplicitSeries which is used by
-``Plot`` class to plot implicit plots for different backends. The module,
-by default, implements plotting using interval arithmetic. It switches to a
-fall back algorithm if the expression cannot be plotted using interval arithmetic.
-It is also possible to specify to use the fall back algorithm for all plots.
-
-Boolean combinations of expressions cannot be plotted by the fall back
-algorithm.
-
-See Also
-========
-
-sympy.plotting.plot
-
-References
-==========
-
-.. [1] Jeffrey Allen Tupper. Reliable Two-Dimensional Graphing Methods for
-Mathematical Formulae with Two Free Variables.
-
-.. [2] Jeffrey Allen Tupper. Graphing Equations with Generalized Interval
-Arithmetic. Master's thesis. University of Toronto, 1996
-
-"""
 
 
 from .plot import BaseSeries, Plot
@@ -47,7 +18,6 @@ import warnings
 
 
 class ImplicitSeries(BaseSeries):
-    """ Representation for Implicit plot """
     is_implicit = True
 
     def __init__(self, expr, var_start_end_x, var_start_end_y,
@@ -63,8 +33,7 @@ class ImplicitSeries(BaseSeries):
         self.start_y = float(var_start_end_y[1])
         self.end_y = float(var_start_end_y[2])
         self.get_points = self.get_raster
-        self.has_equality = has_equality  # If the expression has equality, i.e.
-                                         #Eq, Greaterthan, LessThan.
+        self.has_equality = has_equality
         self.nb_of_points = nb_of_points
         self.use_interval_math = use_interval_math
         self.depth = 4 + depth
@@ -87,9 +56,6 @@ class ImplicitSeries(BaseSeries):
         try:
             func(xinterval, yinterval)
         except AttributeError:
-            # XXX: AttributeError("'list' object has no attribute 'is_real'")
-            # That needs fixing somehow - we shouldn't be catching
-            # AttributeError here.
             if self.use_interval_math:
                 warnings.warn("Adaptive meshing could not be applied to the"
                             " expression. Using uniform meshing.", stacklevel=7)
@@ -101,17 +67,12 @@ class ImplicitSeries(BaseSeries):
             return self._get_meshes_grid()
 
     def _get_raster_interval(self, func):
-        """ Uses interval math to adaptively mesh and obtain the plot"""
         k = self.depth
         interval_list = []
-        #Create initial 32 divisions
         np = import_module('numpy')
         xsample = np.linspace(self.start_x, self.end_x, 33)
         ysample = np.linspace(self.start_y, self.end_y, 33)
 
-        #Add a small jitter so that there are no false positives for equality.
-        # Ex: y==x becomes True for x interval(1, 2) and y interval(1, 2)
-        #which will draw a rectangle.
         jitterx = (np.random.rand(
             len(xsample)) * 2 - 1) * (self.end_x - self.start_x) / 2**20
         jittery = (np.random.rand(
@@ -126,27 +87,19 @@ class ImplicitSeries(BaseSeries):
         interval_list = [[x, y] for x in xinter for y in yinter]
         plot_list = []
 
-        #recursive call refinepixels which subdivides the intervals which are
-        #neither True nor False according to the expression.
         def refine_pixels(interval_list):
-            """ Evaluates the intervals and subdivides the interval if the
-            expression is partially satisfied."""
             temp_interval_list = []
             plot_list = []
             for intervals in interval_list:
 
-                #Convert the array indices to x and y values
                 intervalx = intervals[0]
                 intervaly = intervals[1]
                 func_eval = func(intervalx, intervaly)
-                #The expression is valid in the interval. Change the contour
-                #array values to 1.
                 if func_eval[1] is False or func_eval[0] is False:
                     pass
                 elif func_eval == (True, True):
                     plot_list.append([intervalx, intervaly])
                 elif func_eval[1] is None or func_eval[0] is None:
-                    #Subdivide
                     avgx = intervalx.mid
                     avgy = intervaly.mid
                     a = interval(intervalx.start, avgx)
@@ -163,10 +116,6 @@ class ImplicitSeries(BaseSeries):
             interval_list, plot_list_temp = refine_pixels(interval_list)
             plot_list.extend(plot_list_temp)
             k = k - 1
-        #Check whether the expression represents an equality
-        #If it represents an equality, then none of the intervals
-        #would have satisfied the expression due to floating point
-        #differences. Add all the undecided values to the plot.
         if self.has_equality:
             for intervals in interval_list:
                 intervalx = intervals[0]
@@ -177,11 +126,6 @@ class ImplicitSeries(BaseSeries):
         return plot_list, 'fill'
 
     def _get_meshes_grid(self):
-        """Generates the mesh for generating a contour.
-
-        In the case of equality, ``contour`` function of matplotlib can
-        be used. In other cases, matplotlib's ``contourf`` is used.
-        """
         equal = False
         if isinstance(self.expr, Equality):
             expr = self.expr.lhs - self.expr.rhs
@@ -354,13 +298,9 @@ def plot_implicit(expr, x_var=None, y_var=None, adaptive=True, depth=0,
         >>> p8 = plot_implicit(y - 1, y_var=y)
         >>> p9 = plot_implicit(x - 1, x_var=x)
     """
-    has_equality = False  # Represents whether the expression contains an Equality,
-                     #GreaterThan or LessThan
+    has_equality = False
 
     def arg_expand(bool_expr):
-        """
-        Recursively expands the arguments of an Boolean Function
-        """
         for arg in bool_expr.args:
             if isinstance(arg, BooleanFunction):
                 arg_expand(arg)
@@ -371,7 +311,6 @@ def plot_implicit(expr, x_var=None, y_var=None, adaptive=True, depth=0,
     if isinstance(expr, BooleanFunction):
         arg_expand(expr)
 
-    #Check whether there is an equality in the expression provided.
         if any(isinstance(e, (Equality, GreaterThan, LessThan))
                for e in arg_list):
             has_equality = True
@@ -390,7 +329,6 @@ def plot_implicit(expr, x_var=None, y_var=None, adaptive=True, depth=0,
         raise NotImplementedError("Implicit plotting is not implemented for "
                                   "more than 2 variables")
 
-    #Create default ranges if the range is not provided.
     default_range = Tuple(-5, 5)
     def _range_tuple(s):
         if isinstance(s, Symbol):
@@ -410,7 +348,6 @@ def plot_implicit(expr, x_var=None, y_var=None, adaptive=True, depth=0,
             xyvar.append(undeclared.pop())
     var_start_end_y = _range_tuple(xyvar[1])
 
-    #Check whether the depth is greater than 4 or less than 0.
     if depth > 4:
         depth = 4
     elif depth < 0:
@@ -420,10 +357,8 @@ def plot_implicit(expr, x_var=None, y_var=None, adaptive=True, depth=0,
                                     has_equality, adaptive, depth,
                                     points, line_color)
 
-    #set the x and y limits
     kwargs['xlim'] = tuple(float(x) for x in var_start_end_x[1:])
     kwargs['ylim'] = tuple(float(y) for y in var_start_end_y[1:])
-    # set the x and y labels
     kwargs.setdefault('xlabel', var_start_end_x[0])
     kwargs.setdefault('ylabel', var_start_end_y[0])
     p = Plot(series_argument, **kwargs)

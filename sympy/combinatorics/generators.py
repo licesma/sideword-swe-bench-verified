@@ -96,9 +96,6 @@ def dihedral(n):
 
 
 def rubik_cube_generators():
-    """Return the permutations of the 3x3 Rubik's cube, see
-    http://www.gap-system.org/Doc/Examples/rubik.html
-    """
     a = [
         [(1, 3, 8, 6), (2, 5, 7, 4), (9, 33, 25, 17), (10, 34, 26, 18),
          (11, 35, 27, 19)],
@@ -117,18 +114,10 @@ def rubik_cube_generators():
 
 
 def rubik(n):
-    """Return permutations for an nxn Rubik's cube.
-
-    Permutations returned are for rotation of each of the slice
-    from the face up to the last face for each of the 3 sides (in this order):
-    front, right and bottom. Hence, the first n - 1 permutations are for the
-    slices from the front.
-    """
 
     if n < 2:
         raise ValueError('dimension of cube must be > 1')
 
-    # 1-based reference to rows and columns in Matrix
     def getr(f, i):
         return faces[f].col(n - i)
 
@@ -153,7 +142,6 @@ def rubik(n):
     def setd(f, i, s):
         faces[f][n - i, :] = Matrix(1, n, s)
 
-    # motion of a single face
     def cw(F, r=1):
         for _ in range(r):
             face = faces[F]
@@ -166,9 +154,6 @@ def rubik(n):
     def ccw(F):
         cw(F, 3)
 
-    # motion of plane i from the F side;
-    # fcw(0) moves the F face, fcw(1) moves the plane
-    # just behind the front face, etc...
     def fcw(i, r=1):
         for _ in range(r):
             if i == 0:
@@ -184,7 +169,6 @@ def rubik(n):
     def fccw(i):
         fcw(i, 3)
 
-    # motion of the entire cube from the F side
     def FCW(r=1):
         for _ in range(r):
             cw(F)
@@ -202,7 +186,6 @@ def rubik(n):
     def FCCW():
         FCW(3)
 
-    # motion of the entire cube from the U side
     def UCW(r=1):
         for _ in range(r):
             cw(U)
@@ -216,11 +199,9 @@ def rubik(n):
     def UCCW():
         UCW(3)
 
-    # defining the permutations for the cube
 
     U, F, R, B, L, D = names = symbols('U, F, R, B, L, D')
 
-    # the faces are represented by nxn matrices
     faces = {}
     count = 0
     for fi in range(6):
@@ -230,10 +211,7 @@ def rubik(n):
             count += 1
         faces[names[fi]] = Matrix(n, n, f)
 
-    # this will either return the value of the current permutation
-    # (show != 1) or else append the permutation to the group, g
     def perm(show=0):
-        # add perm to the list of perms
         p = []
         for f in names:
             p.extend(faces[f])
@@ -241,59 +219,39 @@ def rubik(n):
             return p
         g.append(Permutation(p))
 
-    g = []  # container for the group's permutations
-    I = list(range(6*n**2))  # the identity permutation used for checking
+    g = []
+    I = list(range(6*n**2))
 
-    # define permutations corresponding to cw rotations of the planes
-    # up TO the last plane from that direction; by not including the
-    # last plane, the orientation of the cube is maintained.
 
-    # F slices
     for i in range(n - 1):
         fcw(i)
         perm()
-        fccw(i)  # restore
+        fccw(i)
     assert perm(1) == I
 
-    # R slices
-    # bring R to front
     UCW()
     for i in range(n - 1):
         fcw(i)
-        # put it back in place
         UCCW()
-        # record
         perm()
-        # restore
-        # bring face to front
         UCW()
         fccw(i)
-    # restore
     UCCW()
     assert perm(1) == I
 
-    # D slices
-    # bring up bottom
     FCW()
     UCCW()
     FCCW()
     for i in range(n - 1):
-        # turn strip
         fcw(i)
-        # put bottom back on the bottom
         FCW()
         UCW()
         FCCW()
-        # record
         perm()
-        # restore
-        # bring up bottom
         FCW()
         UCCW()
         FCCW()
-        # turn strip
         fccw(i)
-    # put bottom back on the bottom
     FCW()
     UCW()
     FCCW()

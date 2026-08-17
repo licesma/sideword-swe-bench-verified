@@ -1,0 +1,6 @@
+sideword/1  sympy/combinatorics/pc_groups.py  5 records  ~390 tok
+PolycyclicGroup.__init__                           doc   17L
+Collector                                          doc   8L
+Collector.__init__                                 doc   21L
+Collector.minimal_uncollected_subword#if:not word  lead  1L
+Collector.constructive_membership_test             doc   3L

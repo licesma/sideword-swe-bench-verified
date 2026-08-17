@@ -1,0 +1,16 @@
+sideword/1  sympy/core/containers.py  15 records  ~410 tok
+<module>                                 doc    7L
+Tuple.tuple_count                        lead   2L
+Tuple.tuple_count                        doc    1L
+Tuple.index                              doc    1L
+Tuple.index#param:self                   post   12L
+Dict.__new__#assign:obj._dict/arg:items  trail  1L
+Dict.__getitem__                         doc    1L
+Dict.items                               doc    2L
+Dict.keys                                doc    1L
+Dict.values                              doc    1L
+Dict.__iter__                            doc    1L
+Dict.__len__                             doc    1L
+Dict.get                                 doc    1L
+Dict.__contains__                        doc    1L
+<module>#assign:_sympy_converter[dict]   lead   1L

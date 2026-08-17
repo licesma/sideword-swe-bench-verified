@@ -1,0 +1,8 @@
+sideword/1  sympy/core/_print_helpers.py  7 records  ~520 tok
+<module>                  doc   6L
+Printable                 doc   10L
+Printable.__slots__       lead  3L
+Printable.__str__         lead  2L
+Printable._repr_disabled  doc   10L
+Printable._repr_png_      lead  4L
+Printable._repr_latex_    doc   8L

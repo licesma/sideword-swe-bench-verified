@@ -1,0 +1,21 @@
+sideword/1  sympy/geometry/plane.py  20 records  ~560 tok
+<module>                                                  doc    7L
+Plane.arbitrary_point#if:x.is_zero and y.is_zero          lead   1L
+Plane.arbitrary_point#assign:x2, y2, z2                   lead   1L
+Plane.distance#assign:a                                   lead   1L
+Plane.intersection#if:isinstance(o, (LinearEntity, LinearEntity3D))/assign:p1, p2 lead   1L
+Plane.intersection#if:isinstance(o, (LinearEntity, LinearEntity3D))/if:o in self/else/assign:t trail  1L
+Plane.intersection#if:isinstance(o, (LinearEntity, LinearEntity3D))/if:o in self/else/assign:c lead   1L
+Plane.intersection#if:isinstance(o, (LinearEntity, LinearEntity3D))/if:o in self/else/if:not c/else/if:p not in o/return trail  1L
+Plane.is_coplanar#if:isinstance(o, Point3D)/elif:isinstance(o, GeometryEntity) trail  1L
+Plane.perpendicular_plane#if:l in n                       trail  1L
+Plane.perpendicular_plane#if:l in n/assign:x, y, z        lead   1L
+Plane.perpendicular_plane#if:l in n/if:x == y == 0/assign:p3 lead   1L
+Plane.perpendicular_plane#if:l in n/if:x == y == 0/assign:p3/arg:0~1 trail  1L
+Plane.perpendicular_plane#if:l in n/if:x == y == 0/else/assign:p3 lead   1L
+Plane.perpendicular_plane#if:l in n/if:x == y == 0/else/assign:p3/arg:0~1 trail  1L
+Plane.perpendicular_plane#if:l in n/if:p3 in l            lead   1L
+Plane.perpendicular_plane#if:l in n/if:p3 in l/assign:p3  trail  1L
+Plane.perpendicular_plane#if:l in n/else/assign:p3        trail  1L
+Plane.projection_line#if:a == b/return                    lead   3L
+Plane.parameter_value#return                              trail  1L

@@ -1,13 +1,7 @@
-"""
-Generating and counting primes.
-
-"""
 
 import random
 from bisect import bisect
 from itertools import count
-# Using arrays for sieving instead of lists greatly reduces
-# memory consumption
 from array import array as _array
 
 from sympy.core.function import Function
@@ -29,8 +23,6 @@ def _arange(a, b):
 
 
 def _as_int_ceiling(a):
-    """ Wrapping ceiling in as_int will raise an error if there was a problem
-        determining whether the expression was exactly an integer or not."""
     from sympy.functions.elementary.integers import ceiling
     return as_int(ceiling(a))
 
@@ -52,12 +44,11 @@ class Sieve:
     array('l', [2, 3, 5, 7, 11, 13, 17, 19, 23])
     """
 
-    # data shared (and updated) by all Sieve instances
     def __init__(self):
         self._n = 6
-        self._list = _aset(2, 3, 5, 7, 11, 13) # primes
-        self._tlist = _aset(0, 1, 1, 2, 2, 4) # totient
-        self._mlist = _aset(0, 1, -1, -1, 0, -1) # mobius
+        self._list = _aset(2, 3, 5, 7, 11, 13)
+        self._tlist = _aset(0, 1, 1, 2, 2, 4)
+        self._mlist = _aset(0, 1, -1, -1, 0, -1)
         assert all(len(i) == self._n for i in (self._list, self._tlist, self._mlist))
 
     def __repr__(self):
@@ -75,8 +66,6 @@ class Sieve:
                  self._mlist[2], self._mlist[-2], self._mlist[-1])
 
     def _reset(self, prime=None, totient=None, mobius=None):
-        """Reset all caches (default). To reset one or more set the
-            desired keyword to True."""
         if all(i is None for i in (prime, totient, mobius)):
             prime = totient = mobius = True
         if prime:
@@ -102,25 +91,17 @@ class Sieve:
         if n <= self._list[-1]:
             return
 
-        # We need to sieve against all bases up to sqrt(n).
-        # This is a recursive call that will do nothing if there are enough
-        # known bases already.
         maxbase = int(n**0.5) + 1
         self.extend(maxbase)
 
-        # Create a new sieve starting from sqrt(n)
         begin = self._list[-1] + 1
         newsieve = _arange(begin, n + 1)
 
-        # Now eliminate all multiples of primes in [2, sqrt(n)]
         for p in self.primerange(maxbase):
-            # Start counting at a multiple of p, offsetting
-            # the index to account for the new sieve's base index
             startindex = (-begin) % p
             for i in range(startindex, len(newsieve), p):
                 newsieve[i] = 0
 
-        # Merge the sieves
         self._list += _array('l', [x for x in newsieve if x])
 
     def extend_to_no(self, i):
@@ -318,27 +299,19 @@ class Sieve:
             yield self[n]
 
     def __getitem__(self, n):
-        """Return the nth prime number"""
         if isinstance(n, slice):
             self.extend_to_no(n.stop)
-            # Python 2.7 slices have 0 instead of None for start, so
-            # we can't default to 1.
             start = n.start if n.start is not None else 0
             if start < 1:
-                # sieve[:5] would be empty (starting at -1), let's
-                # just be explicit and raise.
                 raise IndexError("Sieve indices start at 1.")
             return self._list[start - 1:n.stop - 1:n.step]
         else:
             if n < 1:
-                # offset is one, so forbid explicit access to sieve[0]
-                # (would surprisingly return the last one).
                 raise IndexError("Sieve indices start at 1.")
             n = as_int(n)
             self.extend_to_no(n)
             return self._list[n - 1]
 
-# Generate a global object for repeated use in trial division etc
 sieve = Sieve()
 
 
@@ -399,8 +372,8 @@ def prime(nth):
 
     from sympy.functions.elementary.exponential import log
     from sympy.functions.special.error_functions import li
-    a = 2 # Lower bound for binary search
-    b = int(n*(log(n) + log(log(n)))) # Upper bound for the search.
+    a = 2
+    b = int(n*(log(n) + log(log(n))))
 
     while a < b:
         mid = (a + b) >> 1
@@ -524,8 +497,6 @@ class primepi(Function):
             arr1[i] = i - 1
             arr2[i] = n // i - 1
         for i in range(2, lim + 1):
-            # Presently, arr1[k]=phi(k,i - 1),
-            # arr2[k] = phi(n // k,i - 1)
             if arr1[i] == arr1[i - 1]:
                 continue
             p = arr1[i - 1]
@@ -735,11 +706,9 @@ def primerange(a, b=None):
         a, b = 2, a
     if a >= b:
         return
-    # if we already have the range, return it
     if b <= sieve._list[-1]:
         yield from sieve.primerange(a, b)
         return
-    # otherwise compute, without storing, the desired range.
 
     a = _as_int_ceiling(a) - 1
     b = _as_int_ceiling(b)
@@ -909,13 +878,12 @@ def cycle_length(f, x0, nmax=None, values=False):
 
     nmax = int(nmax or 0)
 
-    # main phase: search successive powers of two
     power = lam = 1
-    tortoise, hare = x0, f(x0)  # f(x0) is the element/node next to x0.
+    tortoise, hare = x0, f(x0)
     i = 0
     while tortoise != hare and (not nmax or i < nmax):
         i += 1
-        if power == lam:   # time to start a new power of two?
+        if power == lam:
             tortoise = hare
             power *= 2
             lam = 0
@@ -930,7 +898,6 @@ def cycle_length(f, x0, nmax=None, values=False):
             yield nmax, None
             return
     if not values:
-        # Find the position of the first repetition of length lambda
         mu = 0
         tortoise = hare = x0
         for i in range(lam):
@@ -989,8 +956,8 @@ def composite(nth):
 
     from sympy.functions.elementary.exponential import log
     from sympy.functions.special.error_functions import li
-    a = 4 # Lower bound for binary search
-    b = int(n*(log(n) + log(log(n)))) # Upper bound for the search.
+    a = 4
+    b = int(n*(log(n) + log(log(n))))
 
     while a < b:
         mid = (a + b) >> 1

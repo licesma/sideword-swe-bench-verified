@@ -1,0 +1,12 @@
+sideword/1  sympy/polys/matrices/domainmatrix.py  11 records  ~470 tok
+<module>                                         doc   11L
+DomainMatrix.__new__                             doc   17L
+DomainMatrix._unify_domain                       doc   1L
+DomainMatrix._unify_fmt                          doc   6L
+DomainMatrix.transpose                           doc   1L
+DomainMatrix.is_upper                            doc   4L
+DomainMatrix.is_lower                            doc   4L
+DomainMatrix.__mul__                             doc   1L
+DomainMatrix.__pow__                             doc   1L
+DomainMatrix.__truediv__                         doc   1L
+DomainMatrix._solve#if:A.shape[0] != b.shape[0]  lead  2L

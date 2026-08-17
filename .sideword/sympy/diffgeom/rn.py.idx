@@ -1,0 +1,14 @@
+sideword/1  sympy/diffgeom/rn.py  13 records  ~450 tok
+<module>                                                  doc   9L
+R2                                                        lead  3L
+<module>#with:warnings.catch_warnings()~1                 lead  1L
+<module>#assign:R2.x, R2.y                                lead  2L
+<module>#assign:R2.e_x, R2.e_y                            lead  2L
+<module>#assign:R2.dx, R2.dy                              lead  2L
+R3                                                        lead  3L
+<module>#with:warnings.catch_warnings()~2                 lead  1L
+<module>#with:warnings.catch_warnings()~2/call:R3_r.connect_to~2 lead  1L
+<module>#with:warnings.catch_warnings()~2/call:R3_c.connect_to~2 lead  1L
+<module>#assign:R3_r.x, R3_r.y, R3_r.z                    lead  1L
+<module>#assign:R3_r.e_x, R3_r.e_y, R3_r.e_z              lead  1L
+<module>#assign:R3_r.dx, R3_r.dy, R3_r.dz                 lead  1L

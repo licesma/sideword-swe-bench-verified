@@ -1,0 +1,6 @@
+sideword/1  sympy/physics/mechanics/rigidbody.py  5 records  ~230 tok
+RigidBody.inertia~2#import:sympy.physics.mechanics.functions lead  3L
+RigidBody.central_inertia                                 doc   1L
+RigidBody.parallel_axis                                   lead  2L
+RigidBody.parallel_axis                                   doc   17L
+RigidBody.parallel_axis#import:sympy.physics.mechanics.functions lead  1L

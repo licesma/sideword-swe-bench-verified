@@ -1,0 +1,12 @@
+sideword/1  sympy/physics/continuum_mechanics/truss.py  11 records  ~290 tok
+<module>               doc  4L
+Truss.__init__         doc  3L
+Truss.nodes            doc  3L
+Truss.node_labels      doc  3L
+Truss.node_positions   doc  3L
+Truss.members          doc  3L
+Truss.member_labels    doc  3L
+Truss.supports         doc  4L
+Truss.loads            doc  3L
+Truss.reaction_loads   doc  3L
+Truss.internal_forces  doc  3L

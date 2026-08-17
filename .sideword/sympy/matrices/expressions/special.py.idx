@@ -1,0 +1,11 @@
+sideword/1  sympy/matrices/expressions/special.py  10 records  ~300 tok
+ZeroMatrix._eval_power#if:(exp < 0) == True      lead  1L
+GenericZeroMatrix                                doc   6L
+GenericZeroMatrix.__new__#return                 lead  2L
+GenericZeroMatrix.__eq__                         lead  1L
+GenericIdentity                                  doc   6L
+GenericIdentity.__new__#return                   lead  2L
+GenericIdentity.__eq__                           lead  1L
+OneMatrix                                        doc   3L
+OneMatrix._eval_power#if:self._is_1x1() == True  lead  1L
+OneMatrix._is_1x1                                doc   1L

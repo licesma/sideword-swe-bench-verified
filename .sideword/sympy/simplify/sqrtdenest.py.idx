@@ -1,0 +1,27 @@
+sideword/1  sympy/simplify/sqrtdenest.py  26 records  ~1100 tok
+is_sqrt                                                   doc    1L
+_sqrt_match#if:p.is_Number/elif:p.is_Add/assign:v         lead   3L
+_sqrt_match#if:p.is_Number/elif:p.is_Add/if:nmax[0] == 0/else/assign:depth, _, i lead   1L
+_sqrt_match#if:p.is_Number/elif:p.is_Add/if:nmax[0] == 0/else/assign:a1 lead   1L
+_sqrtdenest0                                              doc    1L
+_sqrtdenest0#if:is_sqrt(expr)/if:d is S.One               trail  1L
+_sqrtdenest1                                              doc    2L
+_sqrtdenest1#assign:d2                                    lead   1L
+_sqrtdenest1#if:d2.is_Rational/if:d2.is_positive/else/assign:dr2 lead   3L
+_sqrtdenest1#assign:av0                                   lead   1L
+_sqrt_numeric_denest                                      doc    5L
+_sqrt_numeric_denest#if:sqrt_depth(s) < sqrt_depth(r) + 1 or (s**2).is_Rational lead   4L
+sqrt_biquadratic_denest#for:x in (x1, x2)                 lead   1L
+_denester                                                 doc    22L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested) trail  1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/for:f in _subsets(len(nested)) trail  1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/for:f in _subsets(len(nested))/if:sqp.is_Rational/return/item:sqp trail  1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/return lead   1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/else/if:av0[0] is not None/else/for:v in values/if:v[2] trail  1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/else/if:av0[0] is not None/else/if:R is None/return lead   1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/else/if:not any(f[i] for i in range(len(nested)))/else/if:not f[len(nested)] trail  1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/else/if:not any(f[i] for i in range(len(nested)))/else/if:not f[len(nested)]/if:vad <= 0/return lead   1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/else/if:not any(f[i] for i in range(len(nested)))/else/if:not f[len(nested)]/return/item:res post   1L
+_denester#if:av0[0] is None and all(n.is_Number for n in nested)/else/if:not any(f[i] for i in range(len(nested)))/else/if:not f[len(nested)]/else trail  1L
+_sqrt_ratcomb.find                                        lead   1L
+_sqrt_ratcomb#assign:cs[i1]                               lead   1L

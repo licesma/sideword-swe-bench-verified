@@ -1,0 +1,24 @@
+sideword/1  sympy/core/logic.py  23 records  ~530 tok
+<module>                                                  doc    8L
+FuzzyBool                                                 lead   1L
+fuzzy_and#for:ai in args/if:rv                            trail  1L
+fuzzy_or#for:ai in args/if:rv is False                    trail  1L
+fuzzy_xor                                                 doc    2L
+fuzzy_nand                                                doc    2L
+Logic                                                     doc    1L
+Logic.op_2class                                           lead   1L
+Logic.fromstring                                          doc    6L
+Logic.fromstring#assign:lexpr                             trail  1L
+Logic.fromstring#assign:schedop                           trail  1L
+Logic.fromstring#for:term in text.split()/if:term in '&|' lead   1L
+Logic.fromstring#for:term in text.split()/if:schedop      lead   1L
+Logic.fromstring#for:term in text.split()/if:lexpr is not None lead   1L
+Logic.fromstring#if:schedop is not None                   lead   1L
+Logic.fromstring#return                                   lead   1L
+AndOr_Base.__new__#for:a in args~1/if:a == cls.op_x_notx/elif:a == (not cls.op_x_notx)/continue trail  1L
+AndOr_Base.flatten#assign:args_queue                      lead   1L
+And._eval_propagate_not#return                            lead   1L
+And.expand                                                lead   1L
+And.expand#for:i, arg in enumerate(self.args)             lead   1L
+Or._eval_propagate_not#return                             lead   1L
+Not.__new__#if:isinstance(arg, str)/elif:isinstance(arg, Logic)/assign:arg lead   1L

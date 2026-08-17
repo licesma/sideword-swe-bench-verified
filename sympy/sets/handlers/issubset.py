@@ -19,7 +19,6 @@ def _(a, b):
 
 @is_subset_sets.register(Interval, Interval)
 def _(a, b):
-    # This is correct but can be made more comprehensive...
     if fuzzy_bool(a.start < b.start):
         return False
     if fuzzy_bool(a.end > b.end):
@@ -31,8 +30,6 @@ def _(a, b):
 
 @is_subset_sets.register(Interval, FiniteSet)
 def _(a_interval, b_fs):
-    # An Interval can only be a subset of a finite set if it is finite
-    # which can only happen if it has zero measure.
     if fuzzy_not(a_interval.measure.is_zero):
         return False
 
@@ -76,20 +73,14 @@ def _(a_range, b_finiteset):
     try:
         a_size = a_range.size
     except ValueError:
-        # symbolic Range of unknown size
         return None
     if a_size > len(b_finiteset):
         return False
     elif any(arg.has(Symbol) for arg in a_range.args):
         return fuzzy_and(b_finiteset.contains(x) for x in a_range)
     else:
-        # Checking A \ B == EmptySet is more efficient than repeated naive
-        # membership checks on an arbitrary FiniteSet.
         a_set = set(a_range)
         b_remaining = len(b_finiteset)
-        # Symbolic expressions and numbers of unknown type (integer or not) are
-        # all counted as "candidates", i.e. *potentially* matching some a in
-        # a_range.
         cnt_candidate = 0
         for b in b_finiteset:
             if b.is_Integer:

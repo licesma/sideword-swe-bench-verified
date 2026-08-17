@@ -1,0 +1,50 @@
+sideword/1  sympy/physics/mechanics/kane.py  49 records  ~2350 tok
+KanesMethod.__init__                                      doc   1L
+KanesMethod._initialize_vectors                           doc   1L
+KanesMethod._initialize_vectors#assign:q_dep              lead  1L
+KanesMethod._initialize_vectors#assign:u_dep              lead  1L
+KanesMethod._initialize_constraint_matrices               doc   1L
+KanesMethod._initialize_constraint_matrices#assign:o      lead  1L
+KanesMethod._initialize_constraint_matrices#assign:config lead  1L
+KanesMethod._initialize_constraint_matrices#assign:vel    lead  1L
+KanesMethod._initialize_constraint_matrices#if:vel/if:self._qdot_u_map is not None lead  5L
+KanesMethod._initialize_constraint_matrices#if:vel/if:not acc lead  1L
+KanesMethod._initialize_constraint_matrices#if:vel/assign:B_ind lead  4L
+KanesMethod._initialize_kindiffeq_matrices                doc   10L
+KanesMethod._initialize_kindiffeq_matrices#if:kdeqs/assign:k_ku~1 lead  5L
+KanesMethod._initialize_kindiffeq_matrices#if:kdeqs/assign:dy_syms lead  2L
+KanesMethod._initialize_kindiffeq_matrices#if:kdeqs/assign:f_k~2 lead  8L
+KanesMethod._form_fr                                      doc   1L
+KanesMethod._form_fr#assign:vel_list, f_list              lead  1L
+KanesMethod._form_fr#assign:o                             lead  1L
+KanesMethod._form_fr#if:self._udep                        lead  1L
+KanesMethod._form_frstar                                  doc   1L
+KanesMethod._form_frstar#assign:udot_zero                 lead  1L
+KanesMethod._form_frstar#assign:q_ddot_u_map              lead  1L
+KanesMethod._form_frstar.get_partial_velocity             lead  6L
+KanesMethod._form_frstar#assign:o                         lead  2L
+KanesMethod._form_frstar#for:i, body in enumerate(bl)/if:isinstance(body, RigidBody)/for:j in range(o)/for:k in range(o)/assign:MM[j, k]~1 lead  1L
+KanesMethod._form_frstar#for:i, body in enumerate(bl)/if:isinstance(body, RigidBody)/for:j in range(o)/for:k in range(o)/assign:MM[j, k]~2 lead  1L
+KanesMethod._form_frstar#assign:MM~2                      lead  1L
+KanesMethod._form_frstar#if:self._udep                    lead  1L
+KanesMethod._form_frstar#if:self._udep/assign:MMi         lead  1L
+KanesMethod.to_linearizer                                 doc   4L
+KanesMethod.to_linearizer#assign:f_c                      lead  2L
+KanesMethod.to_linearizer#assign:u_zero                   lead  1L
+KanesMethod.to_linearizer#assign:f_0                      lead  1L
+KanesMethod.to_linearizer#assign:f_2                      lead  1L
+KanesMethod.to_linearizer#assign:q                        lead  1L
+KanesMethod.to_linearizer#assign:uaux                     lead  1L
+KanesMethod.to_linearizer#assign:sym_list                 lead  2L
+KanesMethod.to_linearizer#assign:r                        lead  2L
+KanesMethod.to_linearizer#for:i in r                      lead  1L
+KanesMethod.linearize                                     lead  1L
+KanesMethod.linearize                                     doc   26L
+KanesMethod.kanes_equations                               doc   24L
+KanesMethod.rhs                                           doc   18L
+KanesMethod.kindiffdict                                   doc   1L
+KanesMethod.auxiliary_eqs                                 doc   1L
+KanesMethod.mass_matrix                                   doc   1L
+KanesMethod.mass_matrix_full                              doc   2L
+KanesMethod.forcing                                       doc   1L
+KanesMethod.forcing_full                                  doc   2L

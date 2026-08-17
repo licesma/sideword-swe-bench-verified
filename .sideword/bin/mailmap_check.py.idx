@@ -1,0 +1,18 @@
+sideword/1  bin/mailmap_check.py  17 records  ~590 tok
+<module>                                                  doc   9L
+<module>#call:sys.path.insert                             lead  1L
+main#try                                                  lead  1L
+main.key#if:'#' in line                                   lead  2L
+main#for:person in git_people_skip                        lead  5L
+main#assign:lines_authors                                 lead  4L
+main#assign:authors_changed                               lead  1L
+update_authors_file#if:update_yesno                       lead  1L
+update_authors_file#assign:new_authors                    lead  1L
+check_git_version#assign:minimal                          lead  1L
+get_authors_from_git#if:skip_last/call:git_command.append lead  4L
+get_authors_from_git#assign:git_people~2                  lead  1L
+get_authors_from_git.move                                 lead  1L
+get_authors_from_git.move#assert:who == author_name(x)    lead  1L
+get_authors_from_git#assert:'Kirill Smelkov' == author_name(git_people.pop(12) ) lead  1L
+get_authors_from_git#assert:'Sergey B Kirpichev' == author_name(git_people.pop(226) ) lead  1L
+make_authors_file_lines#assign:header                     lead  1L

@@ -1,0 +1,79 @@
+sideword/1  sympy/concrete/summations.py  78 records  ~2780 tok
+Sum._eval_is_zero#if:self.function.is_zero or self.has_empty_sequence lead   4L
+Sum.doit#assign:reps                                      lead   2L
+Sum.doit#if:reps/if:isinstance(did, tuple)                trail  1L
+Sum.doit#for:n, limit in enumerate(self.limits)/if:dif == -1/return lead   1L
+Sum.doit#if:hints.get('deep', True)~2/if:not isinstance(f, Piecewise) lead   3L
+Sum.eval_zeta_function                                    doc    5L
+Sum._eval_derivative                                      doc    11L
+Sum._eval_derivative#if:isinstance(x, Symbol) and x not in self.free_symbols lead   4L
+Sum._eval_derivative#assign:f, limits                     lead   1L
+Sum._eval_derivative#if:limits                            trail  1L
+Sum._eval_simplify#assign:terms                           lead   1L
+Sum._eval_simplify#assign:s_t                             trail  1L
+Sum._eval_simplify#assign:o_t                             trail  1L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/assign:subterms lead   3L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/for:subterm in subterms/if:isinstance(subterm, Sum) lead   1L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/for:subterm in subterms/if:isinstance(subterm, Sum)/call:out_terms.append lead   1L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/for:subterm in subterms/if:isinstance(subterm, Sum)/else/call:out_terms.append lead   1L
+Sum._eval_simplify#for:term in terms/if:term.has(Sum)/call:s_t.append lead   1L
+Sum._eval_simplify#import:sympy.simplify.simplify         lead   1L
+Sum.is_convergent#if:lower_limit is S.NegativeInfinity    lead   2L
+Sum.is_convergent#if:sequence_term.is_Piecewise           lead   1L
+Sum.is_convergent#if:sequence_term.is_Piecewise/for:func, cond in sequence_term.args/if:cond == True or cond.as_set().sup is S.Infinity lead   1L
+Sum.is_convergent#try~1                                   lead   1L
+Sum.is_convergent#assign:p_series_test                    lead   1L
+Sum.is_convergent#assign:n_log_test                       lead   2L
+Sum.is_convergent#try~3                                   lead   2L
+Sum.is_convergent#assign:next_sequence_term               lead   1L
+Sum.is_convergent#if:lim_ratio == 1                       lead   1L
+Sum.is_convergent#if:lim_ratio == 1                       trail  1L
+Sum.is_convergent#try~5                                   lead   2L
+Sum.is_convergent#assign:dict_val                         lead   1L
+Sum.is_convergent#assign:check_interval                   lead   1L
+Sum.is_convergent#if:order.expr.is_Mul                    lead   19L
+Sum.is_convergent#if:order.expr.is_Mul/assign:m           lead   1L
+Sum.is_convergent._bounded_convergent_test                lead   1L
+Sum.euler_maclaurin#if:m/if:not eps or f.is_polynomial(i)/else/if:term/if:test == True/elif:not (test == False)/return lead   1L
+telescopic                                                doc    5L
+telescopic#assign:k                                       lead   4L
+telescopic#if:sol and k in sol/if:not (s.is_Integer and L.subs(i, i + s) + R == 0)/assign:s lead   1L
+telescopic#if:s is None                                   lead   2L
+eval_sum#if:isinstance(f, Piecewise)~1/if:not any(i in arg.args[1].free_symbols for arg in f.args)/assign:newargs lead   3L
+eval_sum#if:definite and (dif < 100)                      lead   1L
+eval_sum#assign:value                                     lead   2L
+eval_sum#if:definite                                      lead   1L
+eval_sum_direct                                           doc    4L
+eval_sum_direct#if:expr.is_Mul                            lead   1L
+eval_sum_direct#if:expr.is_Mul/assign:without_i, with_i   lead   1L
+eval_sum_direct#if:expr.is_Mul/if:without_i != 1/else/assign:L, R lead   1L
+eval_sum_direct#try                                       lead   4L
+eval_sum_direct#try/assign:expr/arg:expr                  trail  1L
+eval_sum_direct#if:expr.is_Add/assign:without_i, with_i   lead   1L
+eval_sum_direct#if:expr.is_Add/if:without_i != 0/else/assign:L, R lead   1L
+eval_sum_symbolic#if:f.is_Mul                             lead   1L
+eval_sum_symbolic#if:f.is_Mul/assign:without_i, with_i    lead   1L
+eval_sum_symbolic#if:f.is_Mul/if:without_i != 1/else/assign:L, R lead   1L
+eval_sum_symbolic#try                                     lead   4L
+eval_sum_symbolic#if:f.is_Add/assign:without_i, with_i    lead   1L
+eval_sum_symbolic#if:f.is_Add/if:without_i != 0/else/assign:lsum lead   1L
+eval_sum_symbolic#assign:n                                lead   1L
+eval_sum_symbolic#if:not (a.has(S.Infinity, S.NegativeInfinity) or b.has(S.Infinity, S.NegativeInfinity))/assign:c1 lead   1L
+eval_sum_symbolic#if:not (a.has(S.Infinity, S.NegativeInfinity) or b.has(S.Infinity, S.NegativeInfinity))/assign:e lead   3L
+_eval_sum_hyper                                           doc    1L
+_eval_sum_hyper#assign:ap                                 lead   2L
+eval_sum_hyper#if:(b - a).is_Integer/return               lead   1L
+eval_sum_hyper#if:b != S.Infinity/if:a is S.NegativeInfinity/else/assign:res1 lead   1L
+eval_sum_hyper#assign:res                                 lead   1L
+eval_sum_residue.is_even_function                         doc    1L
+eval_sum_residue#assign:z                                 lead   1L
+eval_sum_residue#if:f.free_symbols - set([i])             lead   1L
+eval_sum_residue#if:a != S.NegativeInfinity and b != S.Infinity lead   1L
+eval_sum_residue#if:not is_even_function(numer, denom)/assign:shift lead   3L
+eval_sum_residue#if:int_roots/if:not len(int_roots) == int_roots_max - int_roots_min + 1 lead   2L
+eval_sum_residue#if:int_roots/if:a <= max(int_roots)      lead   1L
+eval_sum_residue#if:not int_roots/assign:half_sum         lead   2L
+eval_sum_residue#if:not int_roots/assign:extraneous_neg   lead   1L
+eval_sum_residue#assign:half_sum                          lead   1L
+eval_sum_residue#assign:extraneous                        lead   1L
+_dummy_with_inherited_properties_concrete                 doc    7L

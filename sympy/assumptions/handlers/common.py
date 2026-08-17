@@ -1,7 +1,3 @@
-"""
-This module defines base class for handlers and some core handlers:
-``Q.commutative`` and ``Q.is_true``.
-"""
 
 from sympy.assumptions import Q, ask, AppliedPredicate
 from sympy.core import Basic, Symbol
@@ -15,7 +11,6 @@ from ..predicates.common import CommutativePredicate, IsTruePredicate
 
 
 class AskHandler:
-    """Base class that all Ask Handlers must inherit."""
     def __new__(cls, *args, **kwargs):
         sympy_deprecation_warning(
             """
@@ -29,8 +24,6 @@ class AskHandler:
 
 
 class CommonHandler(AskHandler):
-    # Deprecated
-    """Defines some useful methods common to most Handlers. """
 
     @staticmethod
     def AlwaysTrue(expr, assumptions):
@@ -47,11 +40,9 @@ class CommonHandler(AskHandler):
     NaN = AlwaysFalse
 
 
-# CommutativePredicate
 
 @CommutativePredicate.register(Symbol)
 def _(expr, assumptions):
-    """Objects are expected to be commutative unless otherwise stated"""
     assumps = conjuncts(assumptions)
     if expr.is_commutative is not None:
         return expr.is_commutative and not ~Q.commutative(expr) in assumps
@@ -77,7 +68,6 @@ def _(expr, assumptions):
     return True
 
 
-# IsTruePredicate
 
 @IsTruePredicate.register(bool)
 def _(expr, assumptions):
@@ -99,7 +89,6 @@ def _(expr, assumptions):
 def _(expr, assumptions):
     arg = expr.args[0]
     if arg.is_Symbol:
-        # symbol used as abstract boolean object
         return None
     value = ask(arg, assumptions=assumptions)
     if value in (True, False):
@@ -146,11 +135,6 @@ def _(expr, assumptions):
     return pt == qt
 
 
-#### Helper methods
 def test_closed_group(expr, assumptions, key):
-    """
-    Test for membership in a group with respect
-    to the current operation.
-    """
     return _fuzzy_group(
         (ask(key(a), assumptions) for a in expr.args), quick_exit=True)

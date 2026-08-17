@@ -1,0 +1,7 @@
+sideword/1  sympy/solvers/recurr.py  6 records  ~280 tok
+rsolve_poly#if:N <= r/if:solutions is not None/else/return trail  1L
+rsolve_hyper#if:not f.is_zero/for:i, g in enumerate(inhomogeneous)/assign:R lead   3L
+rsolve_hyper#for:A, B in factors/for:z in roots(poly, Z).keys()/if:d == 0 and 0 != Add(*[recurr_coeffs[j]*j for j in range(1, r + 1)])/assign:sol lead   2L
+rsolve_hyper#for:A, B in factors/for:z in roots(poly, Z).keys()/for:C in sol/assign:n0 lead   3L
+rsolve_hyper#if:hints.get('symbols', False)/assign:symbols lead   1L
+rsolve#assign:f                                           lead   2L

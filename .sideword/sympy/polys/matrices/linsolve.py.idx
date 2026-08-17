@@ -1,0 +1,19 @@
+sideword/1  sympy/polys/matrices/linsolve.py  18 records  ~730 tok
+<module>                                                  lead  27L
+_linsolve#assign:nsyms                                    lead  1L
+_linsolve#assign:eqsdict, rhs                             lead  1L
+_linsolve#if:K.is_RealField or K.is_ComplexField          lead  3L
+_linsolve#assign:Arref, pivots, nzcols                    lead  1L
+_linsolve#if:pivots and pivots[-1] == nsyms               lead  1L
+_linsolve#assign:P                                        lead  1L
+_linsolve#assign:V, nonpivots                             lead  2L
+_linsolve#assign:sol~1                                    lead  1L
+_linsolve#assign:sol~2                                    lead  1L
+_linsolve#assign:zero                                     lead  1L
+_linsolve#return                                          lead  1L
+sympy_dict_to_dm                                          doc   1L
+_expand_eqs_deprecated                                    doc   5L
+_linear_eq_to_dict                                        doc   1L
+_linear_eq_to_dict#try/except:PolyNonlinearError/assign:eqs lead  1L
+_linear_eq_to_dict_inner                                  doc   1L
+_lin_eq2dict                                              doc   1L

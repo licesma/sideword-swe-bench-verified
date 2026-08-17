@@ -1,0 +1,40 @@
+sideword/1  sympy/tensor/array/expressions/conv_array_to_matrix.py  39 records  ~2140 tok
+_get_candidate_for_matmul_from_contraction#for:arg_with_ind2 in remaining_args/for:index in scan_indices_int/if:candidate_index != -1 and candidate_index != index/continue lead  2L
+_get_candidate_for_matmul_from_contraction#for:arg_with_ind2 in remaining_args/for:index in scan_indices_int/if:index in arg_with_ind2.indices/if:set(arg_with_ind2.indices) == {index}/assign:candidate lead  1L
+_get_candidate_for_matmul_from_contraction#for:arg_with_ind2 in remaining_args/for:index in scan_indices_int/if:index in arg_with_ind2.indices/if:candidate is None/else/assign:candidate lead  1L
+_support_function_tp1_recognize#while:True/for:i, arg_with_ind in enumerate(editor.args_with_ind)/if:candidate is not None/if:len(set_indices) == 1 and set_indices != {None}/assign:new_arge.element lead  1L
+_support_function_tp1_recognize#while:True/for:i, arg_with_ind in enumerate(editor.args_with_ind)/if:candidate is not None/break lead  1L
+_find_trivial_matrices_rewrite#param:expr                 post  3L
+_find_trivial_matrices_rewrite#assign:trivial_matrices    lead  3L
+_find_trivial_kronecker_products_broadcast#for:i, arg in enumerate(expr.args)/if:shape == (1, 1) and len(newargs) > 0 and 1 not in get_shape(newargs[-1]) and isinstance(newargs[-1], MatrixExpr) and isinstance(arg, MatrixExpr)/assign:newargs[-1] lead  1L
+_find_trivial_kronecker_products_broadcast#for:i, arg in enumerate(expr.args)/if:shape == (1, 1) and len(newargs) > 0 and 1 not in get_shape(newargs[-1]) and isinstance(newargs[-1], MatrixExpr) and isinstance(arg, MatrixExpr)/elif:1 not in shape and len(newargs) > 0 and get_shape(newargs[-1]) == (1, 1)/assign:newargs[-1] lead  1L
+_~5#if:expr.permutation.array_form == [1, 0]/elif:isinstance(expr.expr, ArrayContraction)/assign:permutation lead  1L
+_~9#param:expr                                            post  4L
+_~9#for:i, arg in enumerate(expr.args)/if:not isinstance(arg, (MatrixExpr, MatrixCommon))/elif:getattr(arg, "is_Identity", False) and arg.shape == (1, 1)/if:arg.shape == (1, 1)/call:removed.extend lead  1L
+_~9#for:i, arg in enumerate(expr.args)/if:not isinstance(arg, (MatrixExpr, MatrixCommon))/elif:arg.shape == (1, 1)/if:len(newargs) == 0 lead  1L
+_~11#assign:newexpr                                       lead  1L
+_~12#assign:new_contraction_indices~2                     lead  1L
+_~12#assign:removed2~2                                    lead  1L
+_~13#assign:new_diag_indices~2                            lead  2L
+_~14#if:subexpr.shape == (1, 1)/return                    lead  1L
+identify_hadamard_products#for:k, v in map_contr_to_args.items()/if:len(k) == 1 and next(iter(k)) >= 0 and sum([next(iter(k)) in i for i in map_contr_to_args]) == 1/assign:make_trace lead  2L
+identify_hadamard_products#for:k, v in map_contr_to_args.items()/if:len(k) == 1 and next(iter(k)) >= 0 and sum([next(iter(k)) in i for i in map_contr_to_args]) == 1/elif:len(k) != 2/continue lead  1L
+identify_hadamard_products#for:k, v in map_contr_to_args.items()/if:len(v) == 1/continue lead  1L
+identify_hadamard_products#for:k, v in map_contr_to_args.items()/for:ind in k/if:map_ind_to_inds[ind] <= 2/continue lead  1L
+identify_hadamard_products#for:k, v in map_contr_to_args.items()/if:all([map_ind_to_inds[j] == len(v) and j >= 0 for j in k]) and all([j >= 0 for j in k]) lead  1L
+identify_hadamard_products#for:k, v in map_contr_to_args.items()/if:all([map_ind_to_inds[j] == len(v) and j >= 0 for j in k]) and all([j >= 0 for j in k])/assign:make_trace lead  1L
+identify_hadamard_products#for:k, v in map_contr_to_args.items()/assign:hp lead  1L
+identify_removable_identity_matrices#while:flag/for:arg_with_ind in editor.args_with_ind/if:isinstance(arg_with_ind.element, Identity)/if:arg_with_ind.indices == [None, None] lead  1L
+identify_removable_identity_matrices#while:flag/for:arg_with_ind in editor.args_with_ind/if:isinstance(arg_with_ind.element, Identity)/if:arg_with_ind.indices == [None, None]/continue lead  1L
+identify_removable_identity_matrices#while:flag/for:arg_with_ind in editor.args_with_ind/if:isinstance(arg_with_ind.element, Identity)/if:arg_with_ind.indices == [None, None]/elif:None in arg_with_ind.indices/if:counted == 1/call:editor.insert_after lead  2L
+identify_removable_identity_matrices#while:flag/for:arg_with_ind in editor.args_with_ind/if:isinstance(arg_with_ind.element, Identity)/if:arg_with_ind.indices == [None, None]/elif:None in arg_with_ind.indices/if:counted == 1/elif:counted > 2/continue lead  4L
+identify_removable_identity_matrices#while:flag/for:arg_with_ind in editor.args_with_ind/if:isinstance(arg_with_ind.element, Identity)/if:arg_with_ind.indices == [None, None]/elif:arg_with_ind.indices[0] == arg_with_ind.indices[1]/if:counted > 1/else/pass lead  1L
+identify_removable_identity_matrices#while:flag/for:arg_with_ind in editor.args_with_ind/if:isinstance(arg_with_ind.element, Identity)/elif:ask(Q.diagonal(arg_with_ind.element))/if:arg_with_ind.indices == [None, None]/elif:arg_with_ind.indices[0] == arg_with_ind.indices[1]/if:counted == 3/assign:ind_new lead  1L
+remove_identity_matrices#for:ind in range(editor.number_of_contraction_indices)/if:number_identity_matrices != len(args) - 1 or number_identity_matrices == 0 lead  1L
+remove_identity_matrices#for:ind in range(editor.number_of_contraction_indices)/assign:non_identity lead  1L
+remove_identity_matrices#for:ind in range(editor.number_of_contraction_indices)/if:any([None not in i.indices for i in identity_matrices]) lead  2L
+remove_identity_matrices#for:ind in range(editor.number_of_contraction_indices)/for:i in identity_matrices lead  1L
+remove_identity_matrices#for:ind in range(editor.number_of_contraction_indices)/assign:non_identity.indices lead  2L
+_combine_removed#assign:removed1                          lead  2L
+_array_contraction_to_diagonal_multiple_identity#for:i in range(editor.number_of_contraction_indices)/assign:flag lead  1L
+_array_contraction_to_diagonal_multiple_identity#assign:remap lead  1L

@@ -1,0 +1,75 @@
+sideword/1  sympy/ntheory/factor_.py  74 records  ~2440 tok
+<module>                                                  doc     3L
+MERSENNE_PRIME_EXPONENTS                                  lead    2L
+PERFECT                                                   lead    1L
+PERFECT#item:6                                            trail   1L
+MERSENNES#item:3                                          trail   1L
+_ismersenneprime#while:n > MERSENNES[-1] and j < len(MERSENNE_PRIME_EXPONENTS)/call:MERSENNES.append lead    1L
+_isperfect#if:n % 2 == 0/while:n > PERFECT[-1] and j < len(MERSENNE_PRIME_EXPONENTS)/assign:t lead    1L
+smoothness#if:n == 1/return/item:1~1                      trail   1L
+smoothness_p#if:visual in (1, 0)                          lead    1L
+trailing#assign:z                                         lead    1L
+trailing#if:z < 300/assign:t                              lead    1L
+trailing#assign:t                                         lead    2L
+multiplicity#while:not rem/if:m > 5/assign:e              lead    2L
+multiplicity_in_factorial#assign:test                     lead    3L
+multiplicity_in_factorial#for:k in list(factors.keys())   lead    1L
+multiplicity_in_factorial#for:i in factors/assign:mi      lead    1L
+multiplicity_in_factorial#for:i in factors/assign:mp      lead    4L
+perfect_power#if:n <= 3/return                            lead    2L
+perfect_power#assign:max_possible                         trail   1L
+perfect_power#assign:not_square                           trail   1L
+perfect_power#for:fac, e in zip(_factors(), candidates)/if:factor and n % fac == 0 lead    1L
+perfect_power#for:fac, e in zip(_factors(), candidates)/if:factor and n % fac == 0/if:fac == 2 lead    1L
+perfect_power#for:fac, e in zip(_factors(), candidates)/if:factor and n % fac == 0/if:e == 1 lead    1L
+perfect_power#for:fac, e in zip(_factors(), candidates)/if:factor and n % fac == 0/assign:r, exact lead    1L
+perfect_power#for:fac, e in zip(_factors(), candidates)/if:factor and n % fac == 0/if:not exact/assign:m lead    5L
+perfect_power#for:fac, e in zip(_factors(), candidates)/if:logn/e < 40 lead    1L
+perfect_power#for:fac, e in zip(_factors(), candidates)/assign:r, exact lead    1L
+pollard_rho#for:i in range(retries + 1)/while:1/assign:V/arg:F(V)/arg:V trail   1L
+pollard_rho#for:i in range(retries + 1)/assign:a/arg:1    trail   1L
+pollard_pm1#for:i in range(retries + 1)                   lead    3L
+pollard_pm1#for:i in range(retries + 1)/assign:a          lead    5L
+_trial                                                    doc     6L
+_check_termination                                        doc     5L
+_check_termination#assign:p                               lead    2L
+_factorint_small                                          doc     12L
+_factorint_small.done                                     doc     3L
+_factorint_small#assign:m~2                               lead    1L
+_factorint_small#if:limit*limit > n                       lead    2L
+_factorint_small#while:fails < fail_max/assign:m~1        lead    2L
+_factorint_small#while:fails < fail_max/assign:m~2        lead    2L
+_factorint_small#while:fails < fail_max/assign:d~2        lead    1L
+factorint#if:factordict and isinstance(n, (Mul, dict))/for:key in list(factordict.keys()) lead    1L
+factorint#if:isinstance(n, factorial)/if:x >= 20/assign:m trail   1L
+factorint#if:isinstance(n, factorial)/if:x >= 20/else/assign:n lead    2L
+factorint#if:n < 0                                        lead    1L
+factorint#if:limit and limit < 2/elif:n < 10/return       lead    2L
+factorint#if:verbose                                      lead    1L
+factorint#if:use_trial/assign:small~1                     lead    1L
+factorint#try                                             lead~1  1L
+factorint#try                                             lead~2  3L
+factorint#try/if:limit and next_p > limit/return          post    1L
+factorint#try/if:limit and next_p > limit/else/assign:sqrt_n lead    4L
+factorint#try/if:limit and next_p > limit/else/for:i in range(3)/assign:b2 trail   1L
+factorint#try/if:limit and next_p > limit/else/call:_check_termination lead    1L
+factorint#assign:low, high                                lead    2L
+factorint#assign:limit~2                                  lead    1L
+factorint#while:1~1/try/if:use_trial                      lead    1L
+factorint#while:1~1/try/if:not found_trial                lead    1L
+factorint#while:1~1/try/if:not found_trial/if:use_pm1 or use_rho/if:use_pm1 lead    1L
+factorint#while:1~1/try/if:not found_trial/if:use_pm1 or use_rho/if:use_pm1/if:c/assign:ps lead    1L
+factorint#while:1~1/try/if:not found_trial/if:use_pm1 or use_rho/if:use_rho lead    1L
+factorint#while:1~1/try/if:not found_trial/if:use_pm1 or use_rho/if:use_rho/if:c/assign:ps lead    1L
+factorint#while:1~1/assign:iteration                      lead    3L
+_divisors                                                 doc     1L
+_udivisors                                                doc     1L
+_antidivisors                                             doc     1L
+reduced_totient._from_factors                             doc     2L
+reduced_totient._from_distinct_primes                     doc     3L
+divisor_sigma.eval#if:n.is_integer                        trail   1L
+is_perfect#assign:iknow                                   lead    2L
+is_perfect#if:iknow <= len(PERFECT) - 1 and n <= PERFECT[iknow]/return lead    3L
+is_perfect#if:n%2 == 0/else/if:n < 10**2000               trail   1L
+is_perfect#if:n%2 == 0/else/if:n % 105 == 0               trail   1L
+is_perfect#if:n%2 == 0/else/if:not any(n%m == r for m, r in [(12, 1), (468, 117), (324, 81)]) post    6L

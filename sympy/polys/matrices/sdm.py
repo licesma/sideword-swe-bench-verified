@@ -1,8 +1,3 @@
-"""
-
-Module for the SDM class.
-
-"""
 
 from operator import add, neg, pos, sub, mul
 from collections import defaultdict
@@ -133,8 +128,6 @@ class SDM(dict):
         if not (-n <= min(cols) <= max(cols) < n):
             raise IndexError('Column index out of range')
 
-        # rows and cols can contain duplicates e.g. M[[1, 2, 2], [0, 1]]
-        # Build a map from row/col in self to list of rows/cols in output
         rowmap = defaultdict(list)
         colmap = defaultdict(list)
         for i2, i1 in enumerate(rows):
@@ -142,7 +135,6 @@ class SDM(dict):
         for j2, j1 in enumerate(cols):
             colmap[j1 % n].append(j2)
 
-        # Used to efficiently skip zero rows/cols
         rowset = set(rowmap)
         colset = set(colmap)
 
@@ -425,7 +417,6 @@ class SDM(dict):
         return A.neg()
 
     def __mul__(A, B):
-        """A * B"""
         if isinstance(B, SDM):
             return A.matmul(B)
         elif B in A.domain:
@@ -832,23 +823,12 @@ class SDM(dict):
         return A.to_ddm().charpoly()
 
     def is_zero_matrix(self):
-        """
-        Says whether this matrix has all zero entries.
-        """
         return not self
 
     def is_upper(self):
-        """
-        Says whether this matrix is upper-triangular. True can be returned
-        even if the matrix is not square.
-        """
         return all(i <= j for i, row in self.items() for j in row)
 
     def is_lower(self):
-        """
-        Says whether this matrix is lower-triangular. True can be returned
-        even if the matrix is not square.
-        """
         return all(i >= j for i, row in self.items() for j in row)
 
 
@@ -923,22 +903,6 @@ def sdm_transpose(M):
 
 
 def sdm_matmul(A, B, K, m, o):
-    #
-    # Should be fast if A and B are very sparse.
-    # Consider e.g. A = B = eye(1000).
-    #
-    # The idea here is that we compute C = A*B in terms of the rows of C and
-    # B since the dict of dicts representation naturally stores the matrix as
-    # rows. The ith row of C (Ci) is equal to the sum of Aik * Bk where Bk is
-    # the kth row of B. The algorithm below loops over each nonzero element
-    # Aik of A and if the corresponding row Bj is nonzero then we do
-    #    Ci += Aik * Bk.
-    # To make this more efficient we don't need to loop over all elements Aik.
-    # Instead for each row Ai we compute the intersection of the nonzero
-    # columns in Ai with the nonzero rows in B. That gives the k such that
-    # Aik and Bk are both nonzero. In Python the intersection of two sets
-    # of int can be computed very efficiently.
-    #
     if K.is_EXRAW:
         return sdm_matmul_exraw(A, B, K, m, o)
 
@@ -967,12 +931,6 @@ def sdm_matmul(A, B, K, m, o):
 
 
 def sdm_matmul_exraw(A, B, K, m, o):
-    #
-    # Like sdm_matmul above except that:
-    #
-    # - Handles cases like 0*oo -> nan (sdm_matmul skips multipication by zero)
-    # - Uses K.sum (Add(*items)) for efficient addition of Expr
-    #
     zero = K.zero
     C = {}
     B_knz = set(B)
@@ -980,25 +938,21 @@ def sdm_matmul_exraw(A, B, K, m, o):
         Ci_list = defaultdict(list)
         Ai_knz = set(Ai)
 
-        # Nonzero row/column pair
         for k in Ai_knz & B_knz:
             Aik = Ai[k]
             if zero * Aik == zero:
-                # This is the main inner loop:
                 for j, Bkj in B[k].items():
                     Ci_list[j].append(Aik * Bkj)
             else:
                 for j in range(o):
                     Ci_list[j].append(Aik * B[k].get(j, zero))
 
-        # Zero row in B, check for infinities in A
         for k in Ai_knz - B_knz:
             zAik = zero * Ai[k]
             if zAik != zero:
                 for j in range(o):
                     Ci_list[j].append(zAik)
 
-        # Add terms using K.sum (Add(*terms)) for efficiency
         Ci = {}
         for j, Cij_list in Ci_list.items():
             Cij = K.sum(Cij_list)
@@ -1007,21 +961,17 @@ def sdm_matmul_exraw(A, B, K, m, o):
         if Ci:
             C[i] = Ci
 
-    # Find all infinities in B
     for k, Bk in B.items():
         for j, Bkj in Bk.items():
             if zero * Bkj != zero:
                 for i in range(m):
                     Aik = A.get(i, {}).get(k, zero)
-                    # If Aik is not zero then this was handled above
                     if Aik == zero:
                         Ci = C.get(i, {})
                         Cij = Ci.get(j, zero) + Aik * Bkj
                         if Cij != zero:
                             Ci[j] = Cij
                         else:  # pragma: no cover
-                            # Not sure how we could get here but let's raise an
-                            # exception just in case.
                             raise RuntimeError
                         C[i] = Ci
 
@@ -1078,61 +1028,22 @@ def sdm_irref(A):
     fine. No attempt is made to handle inexact arithmetic.
 
     """
-    #
-    # Any zeros in the matrix are not stored at all so an element is zero if
-    # its row dict has no index at that key. A row is entirely zero if its
-    # row index is not in the outer dict. Since rref reorders the rows and
-    # removes zero rows we can completely discard the row indices. The first
-    # step then copies the row dicts into a list sorted by the index of the
-    # first nonzero column in each row.
-    #
-    # The algorithm then processes each row Ai one at a time. Previously seen
-    # rows are used to cancel their pivot columns from Ai. Then a pivot from
-    # Ai is chosen and is cancelled from all previously seen rows. At this
-    # point Ai joins the previously seen rows. Once all rows are seen all
-    # elimination has occurred and the rows are sorted by pivot column index.
-    #
-    # The previously seen rows are stored in two separate groups. The reduced
-    # group consists of all rows that have been reduced to a single nonzero
-    # element (the pivot). There is no need to attempt any further reduction
-    # with these. Rows that still have other nonzeros need to be considered
-    # when Ai is cancelled from the previously seen rows.
-    #
-    # A dict nonzerocolumns is used to map from a column index to a set of
-    # previously seen rows that still have a nonzero element in that column.
-    # This means that we can cancel the pivot from Ai into the previously seen
-    # rows without needing to loop over each row that might have a zero in
-    # that column.
-    #
 
-    # Row dicts sorted by index of first nonzero column
-    # (Maybe sorting is not needed/useful.)
     Arows = sorted((Ai.copy() for Ai in A.values()), key=min)
 
-    # Each processed row has an associated pivot column.
-    # pivot_row_map maps from the pivot column index to the row dict.
-    # This means that we can represent a set of rows purely as a set of their
-    # pivot indices.
     pivot_row_map = {}
 
-    # Set of pivot indices for rows that are fully reduced to a single nonzero.
     reduced_pivots = set()
 
-    # Set of pivot indices for rows not fully reduced
     nonreduced_pivots = set()
 
-    # Map from column index to a set of pivot indices representing the rows
-    # that have a nonzero at that column.
     nonzero_columns = defaultdict(set)
 
     while Arows:
-        # Select pivot element and row
         Ai = Arows.pop()
 
-        # Nonzero columns from fully reduced pivot rows can be removed
         Ai = {j: Aij for j, Aij in Ai.items() if j not in reduced_pivots}
 
-        # Others require full row cancellation
         for j in nonreduced_pivots & set(Ai):
             Aj = pivot_row_map[j]
             Aij = Ai[j]
@@ -1149,26 +1060,18 @@ def sdm_irref(A):
                 else:
                     Ai.pop(k)
 
-        # We have now cancelled previously seen pivots from Ai.
-        # If it is zero then discard it.
         if not Ai:
             continue
 
-        # Choose a pivot from Ai:
         j = min(Ai)
         Aij = Ai[j]
         pivot_row_map[j] = Ai
         Ainz = set(Ai)
 
-        # Normalise the pivot row to make the pivot 1.
-        #
-        # This approach is slow for some domains. Cross cancellation might be
-        # better for e.g. QQ(x) with division delayed to the final steps.
         Aijinv = Aij**-1
         for l in Ai:
             Ai[l] *= Aijinv
 
-        # Use Aij to cancel column j from all previously seen rows
         for k in nonzero_columns.pop(j, ()):
             Ak = pivot_row_map[k]
             Akj = Ak[j]
@@ -1183,7 +1086,6 @@ def sdm_irref(A):
                 if Akl:
                     Ak[l] = Akl
                 else:
-                    # Drop nonzero elements
                     Ak.pop(l)
                     if l != j:
                         nonzero_columns[l].remove(k)
@@ -1199,7 +1101,6 @@ def sdm_irref(A):
                 if l != j:
                     nonzero_columns[l].add(j)
 
-    # All done!
     pivots = sorted(reduced_pivots | nonreduced_pivots)
     pivot2row = {p: n for n, p in enumerate(pivots)}
     nonzero_columns = {c: set(pivot2row[p] for p in s) for c, s in nonzero_columns.items()}
@@ -1209,7 +1110,6 @@ def sdm_irref(A):
 
 
 def sdm_nullspace_from_rref(A, one, ncols, pivots, nonzero_cols):
-    """Get nullspace from A which is in RREF"""
     nonpivots = sorted(set(range(ncols)) - set(pivots))
 
     K = []
@@ -1223,7 +1123,6 @@ def sdm_nullspace_from_rref(A, one, ncols, pivots, nonzero_cols):
 
 
 def sdm_particular_from_rref(A, ncols, pivots):
-    """Get a particular solution from A which is in RREF"""
     P = {}
     for i, j in enumerate(pivots):
         Ain = A[i].get(ncols-1, None)

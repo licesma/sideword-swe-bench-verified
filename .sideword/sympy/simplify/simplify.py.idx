@@ -1,0 +1,110 @@
+sideword/1  sympy/simplify/simplify.py  109 records  ~4450 tok
+_separatevars#if:expr.is_Mul                              lead    1L
+_separatevars#if:expr.is_Pow and expr.base != S.Exp1      lead    1L
+_separatevars#assign:expr~1                               lead    1L
+_separatevars#assign:args                                 lead    1L
+_separatevars#assign:commonc~3                            trail   1L
+_separatevars#for:i, a in enumerate(args)                 lead    1L
+_separatevars_dict#for:i in Mul.make_args(expr)/if:len(intersection) == 0/call:ret['coeff'].append lead    1L
+_separatevars_dict#for:k, v in ret.items()                lead    1L
+hypersimp                                                 doc     29L
+hypersimilar                                              doc     13L
+signsimp#assign:e~1                                       lead    1L
+simplify.shorter                                          doc     4L
+simplify#if:isinstance(expr, Expr) and expr.is_zero       lead    1L
+simplify#if:not isinstance(expr, Basic) or not expr.args  trail   1L
+simplify#if:inverse and expr.has(Function)/if:not expr.args trail   1L
+simplify#assign:handled                                   lead    1L
+simplify#assign:expr~2/arg:lambda x: isinstance(x, Expr) and x.args and not isinstance( x, handled) lead    5L
+simplify#assign:floats                                    lead~1  3L
+simplify#assign:floats                                    lead~2  1L
+simplify#assign:expr1/arg:_mexpand(_e).cancel()/arg:_e    trail   1L
+simplify#if:not isinstance(expr, Basic)                   trail   1L
+simplify#if:expr.has(sign)                                lead    1L
+simplify#if:expr.has(Piecewise)                           lead    1L
+simplify#if:expr.has(Piecewise)/assign:expr~1             lead    1L
+simplify#if:expr.has(Piecewise)/assign:expr~2             lead    1L
+simplify#if:expr.has(Piecewise)/if:expr.has(Piecewise)    lead    1L
+simplify#if:expr.has(Piecewise)/if:expr.has(Piecewise)/assign:expr lead    2L
+simplify#if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(KroneckerDelta) lead    1L
+simplify#if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(Piecewise) lead    1L
+simplify#if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(Piecewise)/assign:expr lead    2L
+simplify#if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(Piecewise) lead    1L
+simplify#if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(Piecewise)/assign:expr lead    1L
+simplify#if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(Piecewise)/if:expr.has(Piecewise)/return lead    2L
+simplify#assign:expr~6                                    lead    2L
+simplify#if:expr.has(CombinatorialFunction, gamma)/assign:expr lead    2L
+simplify#assign:hollow_mul                                lead    1L
+simplify#if:floats and rational is None                   lead    1L
+sum_simplify                                              doc     1L
+sum_simplify#assign:s_t                                   trail   1L
+sum_simplify#assign:o_t                                   trail   1L
+sum_combine                                               doc     5L
+factor_sum#assign:kwargs                                  lead    1L
+sum_add                                                   doc     1L
+sum_add.__refactor                                        lead    3L
+product_simplify                                          doc     1L
+product_simplify#assign:p_t                               trail   1L
+product_simplify#assign:o_t                               trail   1L
+product_mul                                               doc     1L
+_nthroot_solve                                            doc     4L
+logcombine.f.gooda#return                                 lead~1  2L
+logcombine.f.gooda#return                                 lead~2  1L
+logcombine.f.goodlog#assign:a                             lead    1L
+logcombine.f#if:len(other) == 1 and isinstance(other[0], log) lead    2L
+logcombine.f#if:not logs and all(len(log1[k]) == 1 and log1[k][0] == [] for k in log1) lead    2L
+logcombine.f#for:o, e, l in logs                          lead    6L
+logcombine.f#for:o, e, l in logs/if:isinstance(l, log)    trail   1L
+logcombine.f#for:k in list(log1.keys())                   lead    1L
+logcombine.f#for:k in ordered(list(log1.keys()))          lead    1L
+logcombine.f#for:k in ordered(list(log1.keys()))/if:k not in log1 trail   1L
+logcombine.f#for:k in ordered(list(log1.keys()))/if:-k in log1/assign:num, den lead    2L
+kroneckersimp.cancel_kronecker_mul#for:delta1, delta2 in subsets(deltas, 2)/if:args_cancel(args1, args2)/return trail   1L
+besselsimp.replacer                                       lead    4L
+nsimplify#if:tolerance is None                            lead    3L
+nsimplify#assign:prec                                     lead    2L
+nsimplify#if:not (re.is_Number and im.is_Number)          lead    1L
+nsimplify.nsimplify_real#try/if:not (tolerance or full)   lead    1L
+nsimplify.nsimplify_real#try/if:x and not expr            trail   1L
+nsimplify.nsimplify_real#try/finally/assign:mpmath.mp.dps lead    2L
+nsimplify#if:rv != expr or rational is False              lead    2L
+_real_to_rational#for:fl in p.atoms(Float)/if:reduce_num is not None/else/if:fl and not r lead    1L
+nc_simplify._overlaps                                     lead    1L
+nc_simplify._overlaps#assign:m                            lead    9L
+nc_simplify._reduce_inverses#assign:inv_tot               lead    5L
+nc_simplify._reduce_inverses#assign:inv_tot               trail   1L
+nc_simplify.get_score#if:isinstance(s, _Pow)              lead    3L
+nc_simplify.compare#if:s != alt_s and get_score(alt_s) < get_score(s) lead    2L
+nc_simplify.compare                                       post    1L
+nc_simplify#if:isinstance(expr, _Pow)/else/assign:c_args, args lead    1L
+nc_simplify#assign:invert                                 lead    3L
+nc_simplify#assign:simps                                  lead    4L
+nc_simplify#assign:max_simp_coeff                         lead    7L
+nc_simplify#assign:simp                                   trail   1L
+nc_simplify#for:i in range(1, len(args))/assign:l         trail   1L
+nc_simplify#for:i in range(1, len(args))/assign:p         trail   1L
+nc_simplify#for:i in range(1, len(args))/assign:start     trail   1L
+nc_simplify#for:i in range(1, len(args))/assign:end       trail   1L
+nc_simplify#for:i in range(1, len(args))/if:i == len(args)-1 or rep == [0]/if:isinstance(args[i], _Pow) and not isinstance(args[i].args[0], _Symbol) lead    3L
+nc_simplify#for:i in range(1, len(args))/if:i == len(args)-1 or rep == [0]/if:isinstance(args[i], _Pow) and not isinstance(args[i].args[0], _Symbol)/if:args[i-l:i] == subterm/assign:p lead    3L
+nc_simplify#for:i in range(1, len(args))/if:i == len(args)-1 or rep == [0]/if:isinstance(args[i], _Pow) and not isinstance(args[i].args[0], _Symbol)/if:args[i+1:i+1+l] == subterm/assign:p lead    1L
+nc_simplify#for:i in range(1, len(args))/if:i == len(args)-1 or rep == [0]/else/assign:l trail   1L
+nc_simplify#for:i in range(1, len(args))/if:subterm in simps and simps[subterm] >= start/continue lead    2L
+nc_simplify#for:i in range(1, len(args))/while:end < len(args) lead    1L
+nc_simplify#for:i in range(1, len(args))/while:end < len(args)/if:l in m[end-1][0]/elif:isinstance(args[end], _Pow) and args[end].args[0].args == subterm/assign:p lead    1L
+nc_simplify#for:i in range(1, len(args))/assign:pre_exp   lead    3L
+nc_simplify#for:i in range(1, len(args))/if:post_exp and exp % 2 == 0 and start > 0 lead    9L
+nc_simplify#if:simp/if:pre != 1 or post != 1/assign:simp  lead    2L
+nc_simplify#if:not isinstance(expr, MatrixExpr)           lead    1L
+dotprodsimp                                               doc     14L
+dotprodsimp.count_ops_alg                                 doc     14L
+dotprodsimp.count_ops_alg#while:args/if:a.is_Rational/if:a is not S.One trail   1L
+dotprodsimp.count_ops_alg#while:args/if:a.is_Rational/elif:a.is_Mul/if:n.is_Integer/call:args.append/arg:d trail   1L
+dotprodsimp.count_ops_alg#while:args/if:a.is_Rational/elif:a.is_Mul/if:n.is_Integer/elif:d is not S.One/call:args.append/arg:n trail   1L
+dotprodsimp.count_ops_alg#while:args/if:a.is_Rational/elif:a.is_Add/assign:ops trail   1L
+dotprodsimp.nonalg_subs_dummies                           doc     3L
+dotprodsimp#assign:simplified                             trail   1L
+dotprodsimp#if:isinstance(expr, Basic) and (expr.is_Add or expr.is_Mul or expr.is_Pow)/if:exprops >= 6 trail   1L
+dotprodsimp#if:isinstance(expr, Basic) and (expr.is_Add or expr.is_Mul or expr.is_Pow)/if:exprops >= 6/if:ratfunc/if:expr2 is expr or count_ops_alg(expr2)[0] >= 6 trail   1L
+dotprodsimp#if:isinstance(expr, Basic) and (expr.is_Add or expr.is_Mul or expr.is_Pow)/if:exprops >= 6/elif:exprops == 5 and expr.is_Add and expr.args [0].is_Mul and expr.args [1].is_Mul and expr.args [0].args [-1].is_Pow and expr.args [1].args [-1].is_Pow and expr.args [0].args [-1].exp is S.NegativeOne and expr.args [1].args [-1].exp is S.NegativeOne lead    1L
+walk                                                      lead    2L

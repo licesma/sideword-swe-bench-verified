@@ -1,0 +1,26 @@
+sideword/1  setup.py  25 records  ~810 tok
+<module>                                                  doc    29L
+dir_setup                                                 lead   1L
+<module>#try/except:ImportError/import:sympy.external.importtools lead   1L
+modules                                                   lead   2L
+audit                                                     doc    4L
+clean                                                     doc    3L
+test_sympy                                                doc    2L
+test_sympy.user_options                                   trail  1L
+test_sympy.args                                           trail  1L
+test_sympy.initialize_options                             trail  1L
+test_sympy.finalize_options                               trail  1L
+run_benchmarks                                            doc    1L
+run_benchmarks.user_options                               trail  1L
+run_benchmarks.args                                       trail  1L
+run_benchmarks.initialize_options                         trail  1L
+run_benchmarks.finalize_options                           trail  1L
+run_benchmarks.run                                        lead   7L
+antlr                                                     doc    1L
+antlr.user_options                                        trail  1L
+antlr.args                                                trail  1L
+antlr.initialize_options                                  trail  1L
+antlr.finalize_options                                    trail  1L
+sdist_sympy.run#assign:commit_hash                        lead   2L
+tests                                                     lead   2L
+<module>#with:open(os.path.join(dir_setup, 'sympy', 'release.py'))/call:exec lead   1L

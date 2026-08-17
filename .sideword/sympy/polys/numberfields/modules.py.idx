@@ -1,0 +1,78 @@
+sideword/1  sympy/polys/numberfields/modules.py  77 records  ~5580 tok
+to_col                                                    doc   1L
+Module                                                    doc   14L
+Module.n                                                  doc   1L
+Module.parent                                             doc   20L
+Module.ancestors                                          doc   11L
+Module.power_basis_ancestor                               doc   9L
+Module.nearest_common_ancestor                            doc   14L
+Module.number_field                                       doc   18L
+Module.is_compat_col                                      doc   1L
+Module.starts_with_unity                                  doc   1L
+Module.basis_elements                                     doc   4L
+Module.zero                                               doc   1L
+Module.one                                                doc   5L
+Module.whole_submodule                                    doc   11L
+Module.endomorphism_ring                                  doc   1L
+PowerBasis                                                doc   1L
+PowerBasis.__init__                                       doc   11L
+PowerBasis.__init__#assign:T                              lead  2L
+PowerBasis.represent                                      doc   11L
+PowerBasis.element_from_poly                              doc   15L
+PowerBasis._element_from_rep_and_mod                      doc   20L
+PowerBasis.element_from_ANP                               doc   1L
+PowerBasis.element_from_alg_num                           doc   1L
+Submodule                                                 doc   1L
+Submodule.__init__                                        doc   16L
+Submodule.reduced                                         doc   16L
+Submodule.discard_before                                  doc   4L
+Submodule.basis_element_pullbacks                         doc   4L
+Submodule.represent                                       doc   11L
+Submodule.represent#if:elt.module == self/elif:elt.module == self.parent/try/assign:A lead  3L
+Submodule.add                                             doc   27L
+Submodule.mul                                             doc   33L
+Submodule.mul#if:is_rat(other)/elif:isinstance(other, ModuleElement) and other.module == self.parent/assign:gens lead  2L
+Submodule.mul#if:is_rat(other)/elif:self.is_compat_submodule(other)/assign:alphas, betas lead  2L
+is_sq_maxrank_HNF                                         doc   17L
+make_mod_elt                                              doc   5L
+ModuleElement                                             doc   7L
+ModuleElement.__init__                                    doc   13L
+ModuleElement.reduced                                     doc   4L
+ModuleElement.reduced_mod_p                               doc   4L
+ModuleElement.from_int_list                               doc   4L
+ModuleElement.n                                           doc   1L
+ModuleElement.column                                      doc   3L
+ModuleElement.QQ_col                                      doc   10L
+ModuleElement.to_parent                                   doc   4L
+ModuleElement.to_ancestor                                 doc   10L
+ModuleElement.over_power_basis                            doc   4L
+ModuleElement.is_compat                                   doc   4L
+ModuleElement.unify                                       doc   25L
+ModuleElement.equiv                                       doc   33L
+ModuleElement.__add__                                     doc   15L
+ModuleElement.__mul__                                     doc   17L
+ModuleElement.__mod__                                     doc   17L
+PowerBasisElement                                         doc   4L
+PowerBasisElement.T                                       doc   1L
+PowerBasisElement.numerator                               doc   1L
+PowerBasisElement.poly                                    doc   1L
+PowerBasisElement.is_rational                             doc   1L
+PowerBasisElement.generator                               doc   8L
+PowerBasisElement.as_expr                                 doc   1L
+PowerBasisElement.norm                                    doc   1L
+PowerBasisElement.to_ANP                                  doc   1L
+PowerBasisElement.to_alg_num                              doc   28L
+ModuleHomomorphism                                        doc   1L
+ModuleHomomorphism.matrix                                 doc   18L
+ModuleHomomorphism.kernel                                 doc   19L
+ModuleHomomorphism.kernel#assign:K                        lead  10L
+ModuleEndomorphism                                        doc   1L
+ModuleEndomorphism.__init__                               doc   13L
+InnerEndomorphism                                         doc   4L
+InnerEndomorphism.__init__                                doc   11L
+EndomorphismRing                                          doc   1L
+EndomorphismRing.__init__                                 doc   8L
+EndomorphismRing.inner_endomorphism                       doc   15L
+EndomorphismRing.represent#if:isinstance(element, ModuleEndomorphism) and element.domain == self.domain/assign:m, n lead  2L
+find_min_poly#for:k in range(1, R.n + 1)/try/except:DMBadInputError/assign:powers_matrix lead  1L
+find_min_poly#for:k in range(1, R.n + 1)/try/else/assign:coeffs lead  2L

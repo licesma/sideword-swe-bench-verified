@@ -5,9 +5,7 @@ from sympy.ntheory.residue_ntheory import (discrete_log,
         _discrete_log_pollard_rho, _discrete_log_pohlig_hellman)
 
 
-# Cyclic group (Z/pZ)* with p prime, order p - 1 and generator g
 data_set_1 = [
-        # p, p - 1, g
         [191, 190, 19],
         [46639, 46638, 6],
         [14789363, 14789362, 2],
@@ -21,10 +19,7 @@ data_set_1 = [
     ]
 
 
-# Cyclic sub-groups of (Z/nZ)* with prime order p and generator g
-# (n, p are primes and n = 2 * p + 1)
 data_set_2 = [
-        # n, p, g
         [227, 113, 3],
         [2447, 1223, 2],
         [24527, 12263, 2],
@@ -41,9 +36,7 @@ data_set_2 = [
     ]
 
 
-# Cyclic sub-groups of (Z/nZ)* with smooth order o and generator g
 data_set_3 = [
-        # n, o, g
         [2**118, 2**116, 3],
     ]
 

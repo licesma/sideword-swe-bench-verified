@@ -1,0 +1,3 @@
+sideword/1  sympy/benchmarks/bench_meijerint.py  2 records  ~55 tok
+<module>#import:sympy.core.numbers                        lead  1L
+bench#item:'LT((t-apos)**bpos*exp(-cpos*(t-apos))*Heaviside(t-apos), t, s)' lead  1L

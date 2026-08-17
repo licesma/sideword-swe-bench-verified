@@ -1,4 +1,3 @@
-"""Advanced tools for dense recursive polynomials in ``K[x]`` or ``K[X]``. """
 
 
 from sympy.polys.densearith import (
@@ -104,7 +103,6 @@ def dmp_integrate(f, m, u, K):
 
 
 def _rec_integrate_in(g, m, v, i, j, K):
-    """Recursive helper for :func:`dmp_integrate_in`."""
     if i == j:
         return dmp_integrate(g, m, v, K)
 
@@ -226,7 +224,6 @@ def dmp_diff(f, m, u, K):
 
 
 def _rec_diff_in(g, m, v, i, j, K):
-    """Recursive helper for :func:`dmp_diff_in`."""
     if i == j:
         return dmp_diff(g, m, v, K)
 
@@ -315,7 +312,6 @@ def dmp_eval(f, a, u, K):
 
 
 def _rec_eval_in(g, a, v, i, j, K):
-    """Recursive helper for :func:`dmp_eval_in`."""
     if i == j:
         return dmp_eval(g, a, v, K)
 
@@ -349,7 +345,6 @@ def dmp_eval_in(f, a, j, u, K):
 
 
 def _rec_eval_tail(g, i, A, u, K):
-    """Recursive helper for :func:`dmp_eval_tail`."""
     if i == u:
         return dup_eval(g, A[-1], K)
     else:
@@ -394,7 +389,6 @@ def dmp_eval_tail(f, A, u, K):
 
 
 def _rec_diff_eval(g, m, a, v, i, j, K):
-    """Recursive helper for :func:`dmp_diff_eval`."""
     if i == j:
         return dmp_eval(dmp_diff(g, m, v, K), a, v, K)
 
@@ -980,7 +974,6 @@ def dmp_compose(f, g, u, K):
 
 
 def _dup_right_decompose(f, s, K):
-    """Helper function for :func:`_dup_decompose`."""
     n = len(f) - 1
     lc = dup_LC(f, K)
 
@@ -1008,7 +1001,6 @@ def _dup_right_decompose(f, s, K):
 
 
 def _dup_left_decompose(f, h, K):
-    """Helper function for :func:`_dup_decompose`."""
     g, i = {}, 0
 
     while f:
@@ -1024,7 +1016,6 @@ def _dup_left_decompose(f, h, K):
 
 
 def _dup_decompose(f, K):
-    """Helper function for :func:`dup_decompose`."""
     df = len(f) - 1
 
     for s in range(2, df):
@@ -1205,7 +1196,6 @@ def dup_clear_denoms(f, K0, K1=None, convert=False):
 
 
 def _rec_clear_denoms(g, v, K0, K1):
-    """Recursive helper for :func:`dmp_clear_denoms`."""
     common = K1.one
 
     if not v:

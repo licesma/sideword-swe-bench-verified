@@ -1,0 +1,161 @@
+sideword/1  sympy/logic/boolalg.py  160 records  ~6260 tok
+<module>                                                  doc     3L
+Boolean                                                   doc     1L
+Boolean.__invert__                                        doc     1L
+Boolean.to_nnf#return                                     lead    1L
+Boolean.as_set#if:len(free) == 1/if:x.kind is NumberKind/if:new.func != self.func/return trail   1L
+BooleanAtom                                               doc     3L
+BooleanAtom._op_priority                                  trail   1L
+BooleanAtom.__lt__                                        lead    1L
+BooleanAtom.__ge__                                        post    1L
+<module>#assign:S.true                                    lead    4L
+BooleanFunction                                           doc     4L
+BooleanFunction.diff                                      lead    1L
+BooleanFunction._eval_derivative#if:x in self.binary_symbols/elif:x in self.free_symbols/pass lead    2L
+And._eval_subs#for:i in self.args/try/except:TypeError/if:bad is None lead    1L
+And._eval_subs#if:bad is not None/call:bad.subs           lead    1L
+And._eval_subs#if:isinstance(old, And)                    lead    2L
+And._eval_simplify#assign:rv                              lead    1L
+And._eval_simplify#assign:Rel, nonRel                     lead    2L
+And._eval_simplify#if:eqs/assign:sifted~2                 lead    1L
+And._eval_simplify#if:eqs/while:1 in sifted/for:free, e in sifted.pop(1)/if:x in reps/else/call:nonlineqs.append lead    1L
+Or._eval_subs#for:i in self.args/try/except:TypeError/if:bad is None lead    1L
+Or._eval_subs#if:bad is not None/call:bad.subs            lead    1L
+Or._eval_subs#if:isinstance(old, Or)                      lead    2L
+Or._eval_simplify#assign:rv                               lead    1L
+Or.to_anf#assign:args~3/arg:args                          trail   1L
+Not.eval#if:arg.is_Relational                             lead    1L
+Xor.__new__#assign:odd                                    trail   1L
+Xor.args#decorator:property                               lead    2L
+Xor._eval_simplify#assign:rv                              lead    3L
+Xor._eval_simplify#if:not isinstance(rv, Xor)             trail   1L
+Xor._eval_subs#if:isinstance(old, Xor)                    lead    2L
+Equivalent.__new__#for:x in args/if:isinstance(x, Number) or x in [True, False] trail   1L
+Equivalent.args#decorator:property                        lead    2L
+ITE.__new__#if:isinstance(a, (Eq, Ne))                    lead    1L
+ITE.__new__#if:isinstance(a, (Eq, Ne))/assign:b, c        lead    3L
+ITE.__new__#if:isinstance(a, (Eq, Ne))/if:len(set(a.args) - bin_syms) == 1/assign:_a lead    1L
+ITE.__new__#if:isinstance(a, (Eq, Ne))/if:len(set(a.args) - bin_syms) == 1/if:a.lhs is S.true/else/assign:a lead    1L
+ITE.eval#assign:a, b, c                                   lead    1L
+ITE.eval#if:b == c/else/if:b is S.true and c is S.false   lead    2L
+conjuncts                                                 lead    1L
+_distribute                                               doc     3L
+to_cnf#if:is_cnf(expr)                                    lead    1L
+to_dnf#if:is_dnf(expr)                                    lead    1L
+_is_form                                                  doc     4L
+to_int_repr#assign:symbols                                lead    1L
+integer_to_term                                           trail   1L
+_check_pair                                               doc     4L
+_check_pair#assign:index                                  lead    2L
+_check_pair#for:x, i in enumerate(minterm1)               trail   1L
+_convert_to_varsSOP                                       doc     4L
+_convert_to_varsPOS                                       doc     4L
+_convert_to_varsANF                                       doc     11L
+_get_odd_parity_terms                                     doc     4L
+_get_even_parity_terms                                    doc     4L
+_simplified_pairs                                         doc     4L
+_simplified_pairs#assign:termdict                         lead    2L
+_simplified_pairs#for:k in range(variables)/for:i in termdict[k]/for:j in termdict[k+1]/if:index != -1/assign:todo[i] lead    1L
+_simplified_pairs#for:k in range(variables)/for:i in termdict[k]/for:j in termdict[k+1]/if:index != -1/assign:newterm lead    1L
+_simplified_pairs#for:k in range(variables)/for:i in termdict[k]/for:j in termdict[k+1]/if:index != -1/assign:newterm[index] lead    1L
+_simplified_pairs#for:k in range(variables)/for:i in termdict[k]/for:j in termdict[k+1]/if:index != -1/if:newterm not in simplified_terms lead    1L
+_simplified_pairs#if:simplified_terms/assign:simplified_terms lead    1L
+_simplified_pairs#call:simplified_terms.extend            lead    1L
+_rem_redundancy                                           doc     5L
+_rem_redundancy#assign:dommatrix                          lead    1L
+_rem_redundancy#for:primei, prime in enumerate(l1)/for:termi, term in enumerate(terms)/if:all(t == 3 or t == mt for t, mt in zip(prime, term)) lead    1L
+_rem_redundancy#assign:anythingchanged                    lead    1L
+_rem_redundancy#while:anythingchanged                     lead    1L
+_rem_redundancy#while:anythingchanged/for:rowi in range(nterms)/if:rowcount[rowi] lead    1L
+_rem_redundancy#while:anythingchanged/for:rowi in range(nterms)/if:rowcount[rowi]/for:row2i in range(nterms)/if:rowi != row2i and rowcount[rowi] and (rowcount[rowi] <= rowcount[row2i]) lead    1L
+_rem_redundancy#while:anythingchanged/for:rowi in range(nterms)/if:rowcount[rowi]/for:row2i in range(nterms)/if:rowi != row2i and rowcount[rowi] and (rowcount[rowi] <= rowcount[row2i])/if:all(row2[n] >= row[n] for n in range(nl1))/assign:rowcount[row2i] lead    1L
+_rem_redundancy#while:anythingchanged/for:rowi in range(nterms)/if:rowcount[rowi]/for:row2i in range(nterms)/if:rowi != row2i and rowcount[rowi] and (rowcount[rowi] <= rowcount[row2i])/if:all(row2[n] >= row[n] for n in range(nl1))/for:primei, prime in enumerate(row2)/if:prime/assign:dommatrix[row2i][primei] lead    1L
+_rem_redundancy#while:anythingchanged/for:coli in range(nl1)/if:colcount[coli] lead    1L
+_rem_redundancy#while:anythingchanged/for:coli in range(nl1)/if:colcount[coli]/for:col2i in range(nl1)/if:coli != col2i and colcount[col2i] and (colcount[coli] >= colcount[col2i]) lead    1L
+_rem_redundancy#while:anythingchanged/for:coli in range(nl1)/if:colcount[coli]/for:col2i in range(nl1)/if:coli != col2i and colcount[col2i] and (colcount[coli] >= colcount[col2i])/if:all(col[n] >= col2[n] for n in range(nterms))/assign:colcount[col2i] lead    1L
+_rem_redundancy#while:anythingchanged/for:coli in range(nl1)/if:colcount[coli]/for:col2i in range(nl1)/if:coli != col2i and colcount[col2i] and (colcount[coli] >= colcount[col2i])/if:all(col[n] >= col2[n] for n in range(nterms))/for:termi, term in enumerate(col2)/if:term and dommatrix[termi][col2i]/assign:dommatrix[termi][col2i] lead    1L
+_rem_redundancy#while:anythingchanged/if:not anythingchanged/assign:maxterms lead    1L
+_rem_redundancy#while:anythingchanged/if:not anythingchanged/if:bestcolidx != -1 and maxterms > 1 lead    1L
+_rem_redundancy#while:anythingchanged/if:not anythingchanged/if:bestcolidx != -1 and maxterms > 1/for:primei, prime in enumerate(l1)/if:primei != bestcolidx/for:termi, term in enumerate(colcache[bestcolidx])/if:term and dommatrix[termi][primei]/assign:dommatrix[termi][primei] lead    1L
+_find_predicates                                          doc     6L
+simplify_logic#if:form                                    lead    2L
+simplify_logic#assign:repl                                lead    2L
+simplify_logic#assign:variables~2                         lead    1L
+simplify_logic#assign:c, v                                lead    1L
+simplify_logic#assign:c                                   lead    1L
+_get_truthtable                                           doc     2L
+bool_map.match                                            doc     12L
+bool_map.match#if:function1.__class__ != function2.__class__ lead    1L
+bool_map.match#if:function1.__class__ != function2.__class__/return trail   1L
+bool_map.match#if:len(function1.args) != len(function2.args)/return trail   1L
+bool_map.match#assign:f1                                  lead    1L
+bool_map.match#if:len(f1) != len(f2)                      lead    1L
+bool_map.match#assign:matchdict                           lead    1L
+_apply_patternbased_simplification                        doc     30L
+_apply_patternbased_simplification#assign:Rel, nonRel     lead    1L
+_apply_patternbased_twoterm_simplification                doc     1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/assign:Rel~1 lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/assign:Rel~2 lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/assign:rtmp lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/assign:results lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/for:((i, pi), (j, pj)) in combinations(enumerate(rtmp), 2) lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/for:((i, pi), (j, pj)) in combinations(enumerate(rtmp), 2)/for:pattern, simp in patterns/for:p1, p2 in product(pi, pj)/assign:oldexpr lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/for:((i, pi), (j, pj)) in combinations(enumerate(rtmp), 2)/for:pattern, simp in patterns/if:res/for:tmpres, oldexpr in res/assign:np lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/for:((i, pi), (j, pj)) in combinations(enumerate(rtmp), 2)/for:pattern, simp in patterns/if:res/for:tmpres, oldexpr in res/if:np == dominatingvalue/return lead    2L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/for:((i, pi), (j, pj)) in combinations(enumerate(rtmp), 2)/for:pattern, simp in patterns/if:res/for:tmpres, oldexpr in res/if:not isinstance(np, ITE) and not np.has(Min, Max) lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/for:((i, pi), (j, pj)) in combinations(enumerate(rtmp), 2)/for:pattern, simp in patterns/if:res/for:tmpres, oldexpr in res/if:not isinstance(np, ITE) and not np.has(Min, Max)/assign:costsaving lead    2L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/if:results/assign:results lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/if:results/assign:replacement lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/if:results/for:index in reversed(idx) lead    1L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/if:results/if:dominatingvalue is None or newrel != Not(dominatingvalue)/if:newrel.func == func lead    2L
+_apply_patternbased_twoterm_simplification#while:changed and len(Rel) >= 2/if:results/assign:changed lead    1L
+_apply_patternbased_threeterm_simplification              doc     1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/assign:Rel~1 lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/assign:Rel~2 lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/assign:results lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/assign:rtmp lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/for:((i, pi), (j, pj), (k, pk)) in permutations(enumerate(rtmp), 3) lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/for:((i, pi), (j, pj), (k, pk)) in permutations(enumerate(rtmp), 3)/for:pattern, simp in patterns/for:p1, p2, p3 in product(pi, pj, pk)/assign:oldexpr lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/for:((i, pi), (j, pj), (k, pk)) in permutations(enumerate(rtmp), 3)/for:pattern, simp in patterns/if:res/for:tmpres, oldexpr in res/assign:np lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/for:((i, pi), (j, pj), (k, pk)) in permutations(enumerate(rtmp), 3)/for:pattern, simp in patterns/if:res/for:tmpres, oldexpr in res/if:np == dominatingvalue/return lead    2L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/for:((i, pi), (j, pj), (k, pk)) in permutations(enumerate(rtmp), 3)/for:pattern, simp in patterns/if:res/for:tmpres, oldexpr in res/if:not isinstance(np, ITE) and not np.has(Min, Max) lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/for:((i, pi), (j, pj), (k, pk)) in permutations(enumerate(rtmp), 3)/for:pattern, simp in patterns/if:res/for:tmpres, oldexpr in res/if:not isinstance(np, ITE) and not np.has(Min, Max)/assign:costsaving lead    2L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/if:results/assign:results lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/if:results/assign:replacement lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/if:results/for:index in reversed(idx) lead    1L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/if:results/if:dominatingvalue is None or newrel != Not(dominatingvalue)/if:newrel.func == func lead    2L
+_apply_patternbased_threeterm_simplification#while:changed and len(Rel) >= 3/if:results/assign:changed lead    1L
+_simplify_patterns_and                                    doc     1L
+_simplify_patterns_and#assign:_matchers_and               lead    3L
+_simplify_patterns_and#assign:_matchers_and/item:(Tuple(Lt(b, a), Lt(a, b)), S.false) lead    3L
+_simplify_patterns_and#assign:_matchers_and/item:(Tuple(Le(b, a), Le(a, b)), Eq(a, b)) lead    2L
+_simplify_patterns_and#assign:_matchers_and/item:(Tuple(Le(a, b), Lt(a, b)), Lt(a, b)) lead    2L
+_simplify_patterns_and#assign:_matchers_and/item:(Tuple(Eq(a, b), Eq(a, -b)), And(Eq(a, S.Zero), Eq(b, S.Zero))) lead    1L
+_simplify_patterns_and#assign:_matchers_and/item:(Tuple(Le(b, a), Le(c, a)), Ge(a, Max(b, c))) lead    1L
+_simplify_patterns_and3                                   doc     1L
+_simplify_patterns_and3#assign:_matchers_and              lead    3L
+_simplify_patterns_and3#assign:_matchers_and/item:(Tuple(Ge(a, b), Ge(a, c), Ge(b, c)), And(Ge(a, b), Ge(b, c))) lead    3L
+_simplify_patterns_and3#assign:_matchers_and/item:(Tuple(Ge(a, b), Gt(a, c), Gt(b, c)), And(Ge(a, b), Gt(b, c))) lead    1L
+_simplify_patterns_and3#assign:_matchers_and/item:(Tuple(Ge(a, c), Gt(a, b), Gt(b, c)), And(Gt(a, b), Gt(b, c))) lead    1L
+_simplify_patterns_and3#assign:_matchers_and/item:(Tuple(Ge(b, a), Ge(c, a), Ge(b, c)), And(Ge(c, a), Ge(b, c))) lead    2L
+_simplify_patterns_and3#assign:_matchers_and/item:(Tuple(Ge(b, a), Gt(c, a), Gt(b, c)), And(Gt(c, a), Gt(b, c))) lead    1L
+_simplify_patterns_and3#assign:_matchers_and/item:(Tuple(Ge(c, a), Gt(b, a), Gt(b, c)), And(Ge(c, a), Gt(b, c))) lead    1L
+_simplify_patterns_and3#assign:_matchers_and/item:(Tuple(Ge(a, b), Ge(b, c), Ge(c, a)), And(Eq(a, b), Eq(b, c))) lead    1L
+_simplify_patterns_or                                     doc     1L
+_simplify_patterns_or#assign:_matchers_or                 lead    3L
+_simplify_patterns_or#assign:_matchers_or/item:(Tuple(Le(b, a), Ne(a, b)), S.true) lead    1L
+_simplify_patterns_or#assign:_matchers_or/item:(Tuple(Eq(a, b), Le(a, b)), Le(a, b)) lead    4L
+_simplify_patterns_or#assign:_matchers_or/item:(Tuple(Lt(b, a), Lt(a, b)), Ne(a, b)) lead    1L
+_simplify_patterns_or#assign:_matchers_or/item:(Tuple(Le(b, a), Le(c, a)), Ge(a, Min(b, c))) lead    2L
+_simplify_patterns_or#assign:_matchers_or/item:(Tuple(Le(b, a), Lt(c, a)), ITE(b > c, Gt(a, c), Ge(a, b))) lead    1L
+_simplify_patterns_or#assign:_matchers_or/item:(Tuple(Le(a, b), Le(a, c)), Le(a, Max(b, c))) lead    1L
+_simplify_patterns_or#assign:_matchers_or/item:(Tuple(Le(a, b), Lt(a, c)), ITE(b >= c, Le(a, b), Lt(a, c))) lead    1L
+_simplify_patterns_or#assign:_matchers_or/item:(Tuple(Le(a, b), Le(c, a)), ITE(b >= c, S.true, Or(Le(a, b), Ge(a, c)))) lead    1L
+_simplify_patterns_xor                                    doc     1L
+_simplify_patterns_xor#assign:_matchers_xor               lead~1  3L
+_simplify_patterns_xor#assign:_matchers_xor               lead~2  1L
+_simplify_patterns_xor#assign:_matchers_xor/item:(Tuple(Eq(a, b), Le(a, b)), Lt(a, b)) lead    3L
+_simplify_patterns_xor#assign:_matchers_xor/item:(Tuple(Lt(b, a), Ne(a, b)), Lt(a, b)) lead    1L
+_simplify_patterns_xor#assign:_matchers_xor/item:(Tuple(Le(b, a), Le(c, a)), And(Ge(a, Min(b, c)), Lt(a, Max(b, c)))) lead    4L
+simplify_univariate                                       doc     1L
+BooleanGates                                              lead    2L

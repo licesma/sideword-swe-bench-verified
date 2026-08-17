@@ -1,0 +1,183 @@
+sideword/1  sympy/combinatorics/perm_groups.py  182 records  ~8590 tok
+PermutationGroup.__new__                                  doc    3L
+PermutationGroup._base                                    lead   1L
+PermutationGroup._random_gens                             lead   1L
+PermutationGroup._fp_presentation                         lead   1L
+PermutationGroup.equals#if:set_self_gens == set_other_gens lead   3L
+PermutationGroup.equals#for:gen1 in set_self_gens         lead   2L
+PermutationGroup._random_pr_init                          doc    41L
+PermutationGroup._random_pr_init#if:_random_prec_n is None lead   1L
+PermutationGroup._union_find_merge                        doc    31L
+PermutationGroup._union_find_merge#if:rep_first != rep_second/if:ranks[rep_first] >= ranks[rep_second] lead   1L
+PermutationGroup._union_find_rep                          doc    30L
+PermutationGroup._union_find_rep#assign:temp, parent      lead   1L
+PermutationGroup.baseswap#assign:transversals, basic_orbits, strong_gens_distr lead   2L
+PermutationGroup.baseswap#assign:size                     lead   2L
+PermutationGroup.baseswap#if:pos + 2 > base_len - 1       lead   1L
+PermutationGroup.baseswap#if:randomized is True           lead   1L
+PermutationGroup.baseswap#if:randomized is True/while:len(_orbit(degree, T, base[pos])) != size lead   1L
+PermutationGroup.baseswap#if:randomized is True/else      lead   1L
+PermutationGroup.baseswap#if:randomized is True/else/while:len(_orbit(degree, T, base[pos])) != size lead   2L
+PermutationGroup.baseswap#if:randomized is True/else/while:len(_orbit(degree, T, base[pos])) != size/assign:temp/arg:base[pos + 1] trail  1L
+PermutationGroup.baseswap#assign:strong_gens_new_distr    lead   1L
+PermutationGroup.basic_stabilizers#if:not base            trail  1L
+PermutationGroup.coset_transversal                        doc    4L
+PermutationGroup.coset_transversal#call:self._schreier_sims/arg:base trail  1L
+PermutationGroup.coset_transversal#for:l, t in enumerate(transversals) lead   3L
+PermutationGroup.coset_transversal#if:len(g_stabs) > len(h_stabs) lead   4L
+PermutationGroup._coset_representative                    doc    4L
+PermutationGroup._coset_representative#if:not(self.base[:len(H.base)] == H.base) lead   1L
+PermutationGroup.coset_table                              doc    3L
+PermutationGroup.coset_table#param:self                   post   3L
+PermutationGroup.coset_table#assign:A~2                   lead   3L
+PermutationGroup.centralizer.test#return                  lead   4L
+PermutationGroup.coset_factor#if:len(g) != self._degree/raise:ValueError lead   3L
+PermutationGroup.generator_product                        doc    6L
+PermutationGroup.coset_unrank                             doc    6L
+PermutationGroup.identity                                 doc    4L
+PermutationGroup.generate_dimino#for:i in range(len(gens))/assign:D lead   1L
+PermutationGroup.generate_dimino#for:i in range(len(gens))/while:N/for:a in A/for:g in gens[:i + 1]/if:tuple(ag) not in set_element_list/for:d in D lead   1L
+PermutationGroup.generate_schreier_sims#assign:stg        lead   1L
+PermutationGroup.generate_schreier_sims#while:1/if:pos[h] >= posmax[h] lead   1L
+PermutationGroup._eval_is_alt_sym_naive                   doc    1L
+PermutationGroup._eval_is_alt_sym_monte_carlo             doc    20L
+PermutationGroup.minimal_blocks._number_blocks#assign:n   lead   4L
+PermutationGroup.minimal_blocks#for:orb in orbits/if:x != 0/assign:rep lead   1L
+PermutationGroup.minimal_blocks#for:orb in orbits/if:x != 0/assign:minimal lead   2L
+PermutationGroup.minimal_blocks#for:orb in orbits/if:x != 0/for:i, r in enumerate(rep_blocks)/if:len(r) > len(rep) and rep.issubset(r)/assign:blocks_remove_mask[i] lead   1L
+PermutationGroup.minimal_blocks#for:orb in orbits/if:x != 0/for:i, r in enumerate(rep_blocks)/if:len(r) > len(rep) and rep.issubset(r)/elif:len(r) < len(rep) and r.issubset(rep)/assign:minimal lead   1L
+PermutationGroup.minimal_blocks#for:orb in orbits/if:x != 0/assign:blocks lead   1L
+PermutationGroup.is_transitive#if:self._is_transitive     trail  1L
+PermutationGroup.is_transitive#if:strict/if:self._is_transitive is not None trail  1L
+PermutationGroup.minimal_block#assign:parents             lead   1L
+PermutationGroup.minimal_block#if:k > self.max_div        lead   1L
+PermutationGroup.minimal_block#while:i < len_not_rep/for:gen in gens/assign:delta lead   2L
+PermutationGroup.minimal_block#while:i < len_not_rep/for:gen in gens/assign:temp lead   2L
+PermutationGroup.minimal_block#for:i in range(n)/call:self._union_find_rep lead   2L
+PermutationGroup.minimal_block#assign:new_reps            lead   1L
+PermutationGroup.conjugacy_class#assign:new_class         lead   2L
+PermutationGroup.orbit_rep#while:k != -1/assign:beta/arg:beta trail  1L
+PermutationGroup._distinct_primes_lemma                   doc    2L
+PermutationGroup.make_perm#assign:result                  lead   1L
+PermutationGroup.random                                   doc    2L
+PermutationGroup.random_pr                                doc    16L
+PermutationGroup.random_pr#if:_random_prec is None        lead   1L
+PermutationGroup.random_stab                              doc    11L
+PermutationGroup._schreier_sims#for:i, slp in enumerate(slps) lead   1L
+PermutationGroup.schreier_sims_incremental#if:len(gens) == 1 and gens[0].is_Identity lead   1L
+PermutationGroup.schreier_sims_incremental#assign:_base, _gens lead   1L
+PermutationGroup.schreier_sims_incremental#assign:_gens   lead   1L
+PermutationGroup.schreier_sims_incremental#for:gen in _gens lead   1L
+PermutationGroup.schreier_sims_incremental#for:gen in _gens/if:all(x == gen._array_form[x] for x in _base)/for:new in id_af/else/assert:None trail  1L
+PermutationGroup.schreier_sims_incremental#assign:strong_gens_distr lead   1L
+PermutationGroup.schreier_sims_incremental#assign:orbs    lead   1L
+PermutationGroup.schreier_sims_incremental#assign:i       lead   2L
+PermutationGroup.schreier_sims_incremental#while:i >= 0/assign:continue_i lead   2L
+PermutationGroup.schreier_sims_incremental#while:i >= 0/assign:db lead   1L
+PermutationGroup.schreier_sims_incremental#while:i >= 0/for:beta, u_beta in list(transversals[i].items())/for:j, gen in enumerate(strong_gens_distr[i])/if:g1 != u1/assign:y lead   2L
+PermutationGroup.schreier_sims_incremental#while:i >= 0/for:beta, u_beta in list(transversals[i].items())/for:j, gen in enumerate(strong_gens_distr[i])/if:g1 != u1/if:j <= base_len/assign:y lead   1L
+PermutationGroup.schreier_sims_incremental#while:i >= 0/for:beta, u_beta in list(transversals[i].items())/for:j, gen in enumerate(strong_gens_distr[i])/if:g1 != u1/if:j <= base_len/elif:h/assign:y lead   1L
+PermutationGroup.schreier_sims_incremental#while:i >= 0/for:beta, u_beta in list(transversals[i].items())/for:j, gen in enumerate(strong_gens_distr[i])/if:g1 != u1/if:y is False/assign:h lead   2L
+PermutationGroup.schreier_sims_incremental#while:i >= 0/for:beta, u_beta in list(transversals[i].items())/for:j, gen in enumerate(strong_gens_distr[i])/if:g1 != u1/if:y is False/assign:continue_i lead   1L
+PermutationGroup.schreier_sims_incremental#if:slp_dict/for:k, slp in strong_gens_slp lead   3L
+PermutationGroup.schreier_sims_incremental#if:slp_dict/for:g in _gens lead   1L
+PermutationGroup.schreier_sims_random#for:gen in gens     lead   1L
+PermutationGroup.schreier_sims_random#assign:strong_gens_distr lead   1L
+PermutationGroup.schreier_sims_random#assign:transversals lead   1L
+PermutationGroup.schreier_sims_random#assign:c            lead   1L
+PermutationGroup.schreier_sims_random#while:c < consec_succ lead   2L
+PermutationGroup.schreier_sims_random#while:c < consec_succ/if:j <= base_len lead   1L
+PermutationGroup.schreier_sims_random#while:c < consec_succ/if:y is False lead   2L
+PermutationGroup.schreier_sims_random#assign:strong_gens  lead   1L
+PermutationGroup.subgroup                                 doc    4L
+PermutationGroup.subgroup_search.get_reps                 lead   1L
+PermutationGroup.subgroup_search.get_reps#return          lead   1L
+PermutationGroup.subgroup_search.update_nu#if:temp_index >= len(sorted_orbits[l]) lead   1L
+PermutationGroup.subgroup_search#call:base_ordering.append~1 lead   1L
+PermutationGroup.subgroup_search#call:base_ordering.append~2 lead   1L
+PermutationGroup.subgroup_search#assign:strong_gens_distr lead   1L
+PermutationGroup.subgroup_search#if:init_subgroup is None lead   1L
+PermutationGroup.subgroup_search#assign:res               lead   1L
+PermutationGroup.subgroup_search#assign:res_base          lead   1L
+PermutationGroup.subgroup_search#assign:res_base, res_strong_gens lead   1L
+PermutationGroup.subgroup_search#assign:orbit_reps        lead   1L
+PermutationGroup.subgroup_search#assign:orbits            lead   1L
+PermutationGroup.subgroup_search#call:orbit_reps[f].remove lead   2L
+PermutationGroup.subgroup_search#assign:c                 lead   1L
+PermutationGroup.subgroup_search#assign:mu                lead   1L
+PermutationGroup.subgroup_search#assign:mu[l]             lead   1L
+PermutationGroup.subgroup_search#assign:computed_words    lead   1L
+PermutationGroup.subgroup_search#while:True               lead   1L
+PermutationGroup.subgroup_search#while:True/while:l < base_len - 1 and computed_words[l](base[l]) in orbit_reps[l] and base_ordering[mu[l]] < base_ordering[computed_words[l](base[l])] < base_ordering[nu[l]] and tests[l](computed_words) lead   1L
+PermutationGroup.subgroup_search#while:True/while:l < base_len - 1 and computed_words[l](base[l]) in orbit_reps[l] and base_ordering[mu[l]] < base_ordering[computed_words[l](base[l])] < base_ordering[nu[l]] and tests[l](computed_words)/assign:new_point lead   1L
+PermutationGroup.subgroup_search#while:True/while:l < base_len - 1 and computed_words[l](base[l]) in orbit_reps[l] and base_ordering[mu[l]] < base_ordering[computed_words[l](base[l])] < base_ordering[nu[l]] and tests[l](computed_words)/assign:orbits lead   2L
+PermutationGroup.subgroup_search#while:True/while:l < base_len - 1 and computed_words[l](base[l]) in orbit_reps[l] and base_ordering[mu[l]] < base_ordering[computed_words[l](base[l])] < base_ordering[nu[l]] and tests[l](computed_words)/assign:l lead   1L
+PermutationGroup.subgroup_search#while:True/while:l < base_len - 1 and computed_words[l](base[l]) in orbit_reps[l] and base_ordering[mu[l]] < base_ordering[computed_words[l](base[l])] < base_ordering[nu[l]] and tests[l](computed_words)/assign:new_mu lead   1L
+PermutationGroup.subgroup_search#while:True/while:l < base_len - 1 and computed_words[l](base[l]) in orbit_reps[l] and base_ordering[mu[l]] < base_ordering[computed_words[l](base[l])] < base_ordering[nu[l]] and tests[l](computed_words)/assign:c[l] lead   1L
+PermutationGroup.subgroup_search#while:True/while:l < base_len - 1 and computed_words[l](base[l]) in orbit_reps[l] and base_ordering[mu[l]] < base_ordering[computed_words[l](base[l])] < base_ordering[nu[l]] and tests[l](computed_words)/assign:computed_words[l] lead   1L
+PermutationGroup.subgroup_search#while:True/assign:g      lead   1L
+PermutationGroup.subgroup_search#while:True/if:l == base_len - 1 and base_ordering[mu[l]] < base_ordering[temp_point] < base_ordering[nu[l]] and temp_point in orbit_reps[l] and tests[l](computed_words) and prop(g)/call:res_generators.append lead   1L
+PermutationGroup.subgroup_search#while:True/if:l == base_len - 1 and base_ordering[mu[l]] < base_ordering[temp_point] < base_ordering[nu[l]] and temp_point in orbit_reps[l] and tests[l](computed_words) and prop(g)/call:res_strong_gens.append lead   1L
+PermutationGroup.subgroup_search#while:True/if:l == base_len - 1 and base_ordering[mu[l]] < base_ordering[temp_point] < base_ordering[nu[l]] and temp_point in orbit_reps[l] and tests[l](computed_words) and prop(g)/assign:orbit_reps[f] lead   2L
+PermutationGroup.subgroup_search#while:True/while:l >= 0 and c[l] == len(basic_orbits[l]) - 1 lead   2L
+PermutationGroup.subgroup_search#while:True/if:l == -1    lead   1L
+PermutationGroup.subgroup_search#while:True/if:l < f      lead   1L
+PermutationGroup.subgroup_search#while:True/if:l < f/assign:f lead   1L
+PermutationGroup.subgroup_search#while:True/if:l < f/assign:temp_orbits lead   1L
+PermutationGroup.subgroup_search#while:True/if:l < f/assign:mu[l] lead   1L
+PermutationGroup.subgroup_search#while:True/assign:c[l]   lead   2L
+PermutationGroup.transitivity_degree#if:self._transitivity_degree is None/for:i in range(n) lead   6L
+PermutationGroup._p_elements_group                        doc    5L
+PermutationGroup._p_elements_group#for:i in range(len(gens))/assign:x_p lead   1L
+PermutationGroup._p_elements_group#for:i in range(len(gens))/if:x**(x_order/p) not in P/else/assign:g lead   2L
+PermutationGroup._p_elements_group#for:i in range(len(gens))/if:x**(x_order/p) not in P/else/del:gens[i] lead   1L
+PermutationGroup._sylow_alt_sym                           doc    42L
+PermutationGroup._sylow_alt_sym#assign:alt                lead   2L
+PermutationGroup._sylow_alt_sym#assign:coeffs             lead   1L
+PermutationGroup._sylow_alt_sym#for:i in range(1, power+1) lead   3L
+PermutationGroup._sylow_alt_sym#for:i in range(1, power+1)/if:i == 1 and alt/continue lead   1L
+PermutationGroup._sylow_alt_sym#assign:start              lead   2L
+PermutationGroup._sylow_alt_sym#while:power > 0/for:_ in range(a) lead   2L
+PermutationGroup._sylow_alt_sym#while:power > 0/for:_ in range(a)/if:start > 0/for:i, gen in enumerate(gens[:j])/assign:gen lead   2L
+PermutationGroup.sylow_subgroup.is_p_group#assign:m       lead   2L
+PermutationGroup.sylow_subgroup._sylow_reduce#assign:Q~1  lead   3L
+PermutationGroup.sylow_subgroup#assign:orbits             lead   3L
+PermutationGroup.sylow_subgroup#if:not self.is_transitive()/assign:orbits lead   1L
+PermutationGroup.sylow_subgroup#if:len(blocks) > 1/assign:mu lead   1L
+PermutationGroup.sylow_subgroup#if:len(blocks) > 1/elif:len(blocks) == 1/if:any(e != 0 for e in block)/assign:mu lead   1L
+PermutationGroup.sylow_subgroup#assign:g~1                lead   1L
+PermutationGroup._block_verify#assign:p                   lead   2L
+PermutationGroup._block_verify#assign:B/item:[]           trail  1L
+PermutationGroup._block_verify#assign:u                   trail  1L
+PermutationGroup._block_verify#assign:m                   trail  1L
+PermutationGroup._block_verify#while:rho <= m/for:g in self.generators/if:sigma < 0/assign:m lead   1L
+PermutationGroup._block_verify#while:rho <= m/for:g in self.generators/if:sigma < 0/for:gamma in B[rho][1:]/if:p[i_d] < 0/else/assign:s lead   1L
+PermutationGroup._block_verify#while:rho <= m/for:g in self.generators/if:sigma < 0/else/for:h in B[rho][1:]/if:h^g not in B[sigma]/assign:s lead   1L
+PermutationGroup._verify#assign:gammas                    lead   1L
+PermutationGroup._verify#assign:betas                     lead   1L
+PermutationGroup._verify#assign:rels                      lead   1L
+PermutationGroup.strong_presentation#assign:gen_syms      lead   2L
+PermutationGroup.strong_presentation#while:stabs/while:new_gens lead   1L
+PermutationGroup.strong_presentation#while:stabs/while:new_gens/if:orbit_k == orbit lead   1L
+PermutationGroup.strong_presentation#while:stabs/while:new_gens/if:orbit_k == orbit/elif:len(orbit_k) == 1/assign:success, new_rels lead   6L
+PermutationGroup.strong_presentation#while:stabs/while:new_gens/if:orbit_k == orbit/else/assign:check, block lead   2L
+PermutationGroup.strong_presentation#while:stabs/while:new_gens/if:orbit_k == orbit/else/if:check/assign:t lead   4L
+PermutationGroup.strong_presentation#while:stabs/while:new_gens/if:orbit_k == orbit/else/if:check/assign:m trail  1L
+PermutationGroup.strong_presentation#while:stabs/while:new_gens/if:orbit_k == orbit/else/if:check/assign:p lead   4L
+PermutationGroup.strong_presentation#while:stabs/while:new_gens/if:orbit_k == orbit/else/if:check/assign:images lead   2L
+PermutationGroup.presentation                             doc    6L
+PermutationGroup.presentation#if:len_g == 1/if:order == 1 lead   1L
+PermutationGroup.presentation#assign:n/arg:C              trail  1L
+PermutationGroup.presentation#assign:images               lead   1L
+PermutationGroup.presentation#assign:rels                 lead   1L
+PermutationGroup.presentation#assign:T                    lead   1L
+PermutationGroup.presentation#assign:transversal          lead   1L
+PermutationGroup.presentation#for:i in range(2*len_h)     lead   1L
+PermutationGroup.presentation#while:not C_p.is_complete()/while:C_p.table[beta][x] == C[beta][x] lead   1L
+PermutationGroup.presentation#while:not C_p.is_complete()/assign:gen lead   1L
+PermutationGroup.presentation#while:not C_p.is_complete()/assign:G_p lead   1L
+PermutationGroup.polycyclic_group                         doc    18L
+_orbits#while:I/assign:I                                  lead   1L
+SymmetricPermutationGroup                                 doc    6L
+Coset                                                     doc    24L
+Coset.as_list                                             doc    3L

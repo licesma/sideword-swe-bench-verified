@@ -1,10 +1,3 @@
-"""Module for SymPy containers
-
-    (SymPy objects that store other SymPy objects)
-
-    The containers implemented in this module are subclassed to Basic.
-    They are supposed to work seamlessly within the SymPy framework.
-"""
 
 from collections import OrderedDict
 from collections.abc import MutableSet
@@ -117,26 +110,10 @@ class Tuple(Basic):
     def __le__(self, other):
         return _sympify(self.args <= other.args)
 
-    # XXX: Basic defines count() as something different, so we can't
-    # redefine it here. Originally this lead to cse() test failure.
     def tuple_count(self, value):
-        """T.count(value) -> integer -- return number of occurrences of value"""
         return self.args.count(value)
 
     def index(self, value, start=None, stop=None):
-        """Searches and returns the first index of the value."""
-        # XXX: One would expect:
-        #
-        # return self.args.index(value, start, stop)
-        #
-        # here. Any trouble with that? Yes:
-        #
-        # >>> (1,).index(1, None, None)
-        # Traceback (most recent call last):
-        #   File "<stdin>", line 1, in <module>
-        # TypeError: slice indices must be integers or None or have an __index__ method
-        #
-        # See: http://bugs.python.org/issue13340
 
         if start is None and stop is None:
             return self.args.index(value)
@@ -262,11 +239,10 @@ class Dict(Basic):
         elements = frozenset(items)
         obj = Basic.__new__(cls, *ordered(items))
         obj.elements = elements
-        obj._dict = dict(items)  # In case Tuple decides it wants to sympify
+        obj._dict = dict(items)
         return obj
 
     def __getitem__(self, key):
-        """x.__getitem__(y) <==> x[y]"""
         try:
             key = _sympify(key)
         except SympifyError:
@@ -278,28 +254,21 @@ class Dict(Basic):
         raise NotImplementedError("SymPy Dicts are Immutable")
 
     def items(self):
-        '''Returns a set-like object providing a view on dict's items.
-        '''
         return self._dict.items()
 
     def keys(self):
-        '''Returns the list of the dict's keys.'''
         return self._dict.keys()
 
     def values(self):
-        '''Returns the list of the dict's values.'''
         return self._dict.values()
 
     def __iter__(self):
-        '''x.__iter__() <==> iter(x)'''
         return iter(self._dict)
 
     def __len__(self):
-        '''x.__len__() <==> len(x)'''
         return self._dict.__len__()
 
     def get(self, key, default=None):
-        '''Returns the value for key if the key is in the dictionary.'''
         try:
             key = _sympify(key)
         except SympifyError:
@@ -307,7 +276,6 @@ class Dict(Basic):
         return self._dict.get(key, default)
 
     def __contains__(self, key):
-        '''D.__contains__(k) -> True if D has a key k, else False'''
         try:
             key = _sympify(key)
         except SympifyError:
@@ -328,7 +296,6 @@ class Dict(Basic):
 
     __hash__ : Callable[[Basic], Any] = Basic.__hash__
 
-# this handles dict, defaultdict, OrderedDict
 _sympy_converter[dict] = lambda d: Dict(*d.items())
 
 class OrderedSet(MutableSet):

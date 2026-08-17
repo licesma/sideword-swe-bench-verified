@@ -1,0 +1,7 @@
+sideword/1  sympy/physics/mechanics/body.py  6 records  ~180 tok
+Body                                                      lead   2L
+Body.__init__#if:central_inertia is None and mass is not None lead   2L
+Body.x                                                    doc    1L
+Body.y                                                    doc    1L
+Body.z                                                    doc    1L
+Body.apply_force#if:not isinstance(point, Point)/if:point is None/assign:point trail  1L

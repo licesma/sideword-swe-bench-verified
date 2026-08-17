@@ -1,0 +1,29 @@
+sideword/1  sympy/matrices/expressions/blockmatrix.py  28 records  ~860 tok
+BlockMatrix.__new__#if:not isMat(rows)/if:rows and isMat(rows[0])/assign:rows/item:rows trail  1L
+BlockMatrix.__new__#if:not isMat(rows)/assign:blocky      lead   2L
+BlockMatrix.__new__#if:not isMat(rows)/if:ok/for:r in rows lead   1L
+BlockMatrix.__new__#if:not isMat(rows)/if:ok/if:ok/for:c in range(len(rows[0])) lead   1L
+BlockMatrix.__new__#if:not isMat(rows)/if:not ok/assign:ok lead   1L
+BlockMatrix._eval_transpose#assign:matrices               lead   1L
+BlockMatrix._eval_transpose#assign:M~1                    lead   1L
+BlockMatrix._eval_transpose#assign:M~2                    lead   1L
+BlockMatrix._eval_adjoint#assign:matrices                 lead   1L
+BlockMatrix._eval_adjoint#assign:M~1                      lead   1L
+BlockMatrix._eval_adjoint#assign:M~2                      lead   1L
+BlockMatrix.schur#if:self.blockshape == (2, 2)/try/return lead   1L
+BlockMatrix._entry#assign:orig_i, orig_j                  lead   1L
+BlockMatrix._entry#for:row_block, numrows in enumerate(self.rowblocksizes)/if:cmp == True/elif:row_block < self.blockshape[0] - 1/return lead   1L
+BlockDiagMatrix._all_square_blocks                        doc    1L
+BlockDiagMatrix._eval_determinant#return                  lead   2L
+BlockDiagMatrix._eval_inverse#raise:NonInvertibleMatrixError lead   1L
+bc_dist                                                   doc    1L
+blockinverse_2x2#if:isinstance(expr.arg, BlockMatrix) and expr.arg.blockshape == (2, 2)/assign:[[A, B], [C, D]] lead   1L
+_choose_2x2_inversion_formula                             doc    9L
+_choose_2x2_inversion_formula#assign:A_inv                lead   2L
+_choose_2x2_inversion_formula#if:A_inv != False           lead   1L
+deblock                                                   doc    1L
+deblock#assign:bb/arg:wrap                                trail  1L
+reblock_2x2                                               doc    5L
+reblock_2x2#assign:BM                                     trail  1L
+reblock_2x2#for:i in range(1, rowblocks)/for:j in range(1, colblocks)/assign:A lead   1L
+reblock_2x2#return                                        lead   1L

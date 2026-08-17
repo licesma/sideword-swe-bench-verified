@@ -1,0 +1,60 @@
+sideword/1  sympy/solvers/ode/single.py  59 records  ~2130 tok
+<module>                                                  lead   3L
+ODEMatchError                                             doc    1L
+SingleODEProblem.eq                                       lead   1L
+SingleODEProblem.eq_high_order_free#assign:reduced_eq     lead   1L
+SingleODEProblem.get_numbered_constants                   doc    4L
+SingleODEProblem.iter_numbered_constants                  doc    4L
+SingleODEProblem.get_linear_coefficients                  post   5L
+SingleODESolver.hint                                      lead   2L
+SingleODESolver.has_integral                              lead   2L
+SingleODESolver.ode_problem                               lead   1L
+SingleODESolver._matched                                  lead   1L
+SingleODESolver.order                                     lead   2L
+SinglePatternODESolver                                    doc    1L
+NthAlgebraic.has_integral                                 trail  1L
+NthAlgebraic._matches                                     doc    7L
+NthAlgebraic._matches#assign:diffx                        lead   1L
+NthAlgebraic._matches.replace                             lead   1L
+NthAlgebraic._matches.unreplace                           lead   1L
+NthAlgebraic._matches#try/assign:solns                    lead   3L
+NthAlgebraic._diffx_stored                                lead   5L
+NthAlgebraic._get_diffx.diffx                             lead   1L
+NthAlgebraic._get_diffx.diffx.inverse#return              lead   3L
+FirstExact._verify#if:numerator.is_zero/return            lead   1L
+FirstExact._verify#if:numerator.is_zero/return            post   6L
+FirstExact._verify#if:numerator.is_zero/else/if:y not in factor_n.free_symbols/assign:factor lead   2L
+FirstExact._verify#if:numerator.is_zero/else/if:y not in factor_n.free_symbols/elif:x not in factor_m.free_symbols/assign:factor lead   2L
+FirstExact._verify#if:numerator.is_zero/else/if:y not in factor_n.free_symbols/else/return lead   1L
+AlmostLinear._verify#assign:c, b                          post   4L
+AlmostLinear.ly#arg:b                                     trail  1L
+AlmostLinear.cx                                           trail  1L
+Factorable._matches#if:len(roots)>0/assign:matches        lead   1L
+RationalRiccati._get_general_solution#assign:b0, b1, b2   lead   1L
+Liouville._equation#assign:d, e, k                        lead   4L
+Separable.m1                                              lead   1L
+SeparableReduced._degree#for:val in expr                  lead   4L
+SeparableReduced._powers#assign:pows                      lead   2L
+SeparableReduced._verify#assign:num, dem                  lead   3L
+HomogeneousCoeffBest._get_general_solution#assign:sol1    lead   3L
+LinearCoefficients._verify#if:params/assign:dummy_eq~1    lead   1L
+LinearCoefficients._verify#if:params/assign:r2            lead   1L
+LinearCoefficients._linear_coeff_match.abc                doc    5L
+LinearCoefficients._linear_coeff_match.match              doc    6L
+NthOrderReducible._matches#assign:eq                      lead   4L
+NthOrderReducible._matches#assert:len(func.args) == 1     lead   1L
+NthOrderReducible._matches#assign:D                       lead   1L
+NthOrderReducible._get_general_solution#assign:names      lead   1L
+NthOrderReducible._get_general_solution#assign:fsol       lead   1L
+NthOrderReducible._get_general_solution#for:gsoli in gsol/assign:fsoli/arg:gsoli.subs(g(x), w)/arg:g(x)/arg:x trail  1L
+SecondHypergeometric._matches#if:r/if:d                   post   1L
+NthLinearConstantCoeffHomogeneous._get_general_solution#assign:constants lead   1L
+NthLinearConstantCoeffVariationOfParameters._get_general_solution#assign:constants lead   1L
+NthLinearConstantCoeffUndeterminedCoefficients._get_general_solution#assign:constants lead   1L
+SecondLinearBessel._matches#if:r and r[a3] != 0/assign:coeff lead   1L
+SecondLinearBessel._matches#if:r and r[a3] != 0/if:coeff/if:coeff[b4] == 0 lead   1L
+SecondLinearBessel._matches#if:r and r[a3] != 0/assign:r[a3] lead   1L
+SecondLinearBessel._matches#if:r and r[a3] != 0/assign:coeff1 lead   1L
+SecondLinearBessel._matches#if:r and r[a3] != 0/assign:_coeff2 lead   3L
+SecondLinearBessel._matches#if:r and r[a3] != 0/assign:coeff2 lead   1L
+<module>#import:.ode                                      lead   1L

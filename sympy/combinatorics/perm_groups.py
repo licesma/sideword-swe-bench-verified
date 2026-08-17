@@ -122,9 +122,6 @@ class PermutationGroup(Basic):
     is_group = True
 
     def __new__(cls, *args, dups=True, **kwargs):
-        """The default constructor. Accepts Cycle and Permutation forms.
-        Removes duplicates unless ``dups`` keyword is ``False``.
-        """
         if not args:
             args = [Permutation()]
         else:
@@ -165,7 +162,6 @@ class PermutationGroup(Basic):
         self._r = len(self._generators)
         self._degree = self._generators[0].size
 
-        # these attributes are assigned after running schreier_sims
         self._base = []
         self._strong_gens = []
         self._strong_gens_slp = []
@@ -173,10 +169,8 @@ class PermutationGroup(Basic):
         self._transversals = []
         self._transversal_slp = []
 
-        # these attributes are assigned after running _random_pr_init
         self._random_gens = []
 
-        # finite presentation of the group as an instance of `FpGroup`
         self._fp_presentation = None
 
     def __getitem__(self, i):
@@ -225,14 +219,9 @@ class PermutationGroup(Basic):
         set_self_gens = set(self.generators)
         set_other_gens = set(other.generators)
 
-        # before reaching the general case there are also certain
-        # optimisation and obvious cases requiring less or no actual
-        # computation.
         if set_self_gens == set_other_gens:
             return True
 
-        # in the most general case it will check that each generator of
-        # one group belongs to the other PermutationGroup and vice-versa
         for gen1 in set_self_gens:
             if not other.contains(gen1):
                 return False
@@ -285,47 +274,6 @@ class PermutationGroup(Basic):
         return PermutationGroup(gens)
 
     def _random_pr_init(self, r, n, _random_prec_n=None):
-        r"""Initialize random generators for the product replacement algorithm.
-
-        Explanation
-        ===========
-
-        The implementation uses a modification of the original product
-        replacement algorithm due to Leedham-Green, as described in [1],
-        pp. 69-71; also, see [2], pp. 27-29 for a detailed theoretical
-        analysis of the original product replacement algorithm, and [4].
-
-        The product replacement algorithm is used for producing random,
-        uniformly distributed elements of a group `G` with a set of generators
-        `S`. For the initialization ``_random_pr_init``, a list ``R`` of
-        `\max\{r, |S|\}` group generators is created as the attribute
-        ``G._random_gens``, repeating elements of `S` if necessary, and the
-        identity element of `G` is appended to ``R`` - we shall refer to this
-        last element as the accumulator. Then the function ``random_pr()``
-        is called ``n`` times, randomizing the list ``R`` while preserving
-        the generation of `G` by ``R``. The function ``random_pr()`` itself
-        takes two random elements ``g, h`` among all elements of ``R`` but
-        the accumulator and replaces ``g`` with a randomly chosen element
-        from `\{gh, g(~h), hg, (~h)g\}`. Then the accumulator is multiplied
-        by whatever ``g`` was replaced by. The new value of the accumulator is
-        then returned by ``random_pr()``.
-
-        The elements returned will eventually (for ``n`` large enough) become
-        uniformly distributed across `G` ([5]). For practical purposes however,
-        the values ``n = 50, r = 11`` are suggested in [1].
-
-        Notes
-        =====
-
-        THIS FUNCTION HAS SIDE EFFECTS: it changes the attribute
-        self._random_gens
-
-        See Also
-        ========
-
-        random_pr
-
-        """
         deg = self.degree
         random_gens = [x._array_form for x in self.generators]
         k = len(random_gens)
@@ -336,7 +284,6 @@ class PermutationGroup(Basic):
         random_gens.append(acc)
         self._random_gens = random_gens
 
-        # handle randomized input for testing purposes
         if _random_prec_n is None:
             for i in range(n):
                 self.random_pr()
@@ -345,41 +292,9 @@ class PermutationGroup(Basic):
                 self.random_pr(_random_prec=_random_prec_n[i])
 
     def _union_find_merge(self, first, second, ranks, parents, not_rep):
-        """Merges two classes in a union-find data structure.
-
-        Explanation
-        ===========
-
-        Used in the implementation of Atkinson's algorithm as suggested in [1],
-        pp. 83-87. The class merging process uses union by rank as an
-        optimization. ([7])
-
-        Notes
-        =====
-
-        THIS FUNCTION HAS SIDE EFFECTS: the list of class representatives,
-        ``parents``, the list of class sizes, ``ranks``, and the list of
-        elements that are not representatives, ``not_rep``, are changed due to
-        class merging.
-
-        See Also
-        ========
-
-        minimal_block, _union_find_rep
-
-        References
-        ==========
-
-        .. [1] Holt, D., Eick, B., O'Brien, E.
-               "Handbook of computational group theory"
-
-        .. [7] http://www.algorithmist.com/index.php/Union_Find
-
-        """
         rep_first = self._union_find_rep(first, parents)
         rep_second = self._union_find_rep(second, parents)
         if rep_first != rep_second:
-            # union by rank
             if ranks[rep_first] >= ranks[rep_second]:
                 new_1, new_2 = rep_first, rep_second
             else:
@@ -394,41 +309,10 @@ class PermutationGroup(Basic):
         return 0
 
     def _union_find_rep(self, num, parents):
-        """Find representative of a class in a union-find data structure.
-
-        Explanation
-        ===========
-
-        Used in the implementation of Atkinson's algorithm as suggested in [1],
-        pp. 83-87. After the representative of the class to which ``num``
-        belongs is found, path compression is performed as an optimization
-        ([7]).
-
-        Notes
-        =====
-
-        THIS FUNCTION HAS SIDE EFFECTS: the list of class representatives,
-        ``parents``, is altered due to path compression.
-
-        See Also
-        ========
-
-        minimal_block, _union_find_merge
-
-        References
-        ==========
-
-        .. [1] Holt, D., Eick, B., O'Brien, E.
-               "Handbook of computational group theory"
-
-        .. [7] http://www.algorithmist.com/index.php/Union_Find
-
-        """
         rep, parent = num, parents[num]
         while parent != rep:
             rep = parent
             parent = parents[rep]
-        # path compression
         temp, parent = num, parents[num]
         while parent != rep:
             parents[temp] = rep
@@ -549,43 +433,33 @@ class PermutationGroup(Basic):
         discussion of the algorithm.
 
         """
-        # construct the basic orbits, generators for the stabilizer chain
-        # and transversal elements from whatever was provided
         transversals, basic_orbits, strong_gens_distr = \
             _handle_precomputed_bsgs(base, strong_gens, transversals,
                                  basic_orbits, strong_gens_distr)
         base_len = len(base)
         degree = self.degree
-        # size of orbit of base[pos] under the stabilizer we seek to insert
-        # in the stabilizer chain at position pos + 1
         size = len(basic_orbits[pos])*len(basic_orbits[pos + 1]) \
             //len(_orbit(degree, strong_gens_distr[pos], base[pos + 1]))
-        # initialize the wanted stabilizer by a subgroup
         if pos + 2 > base_len - 1:
             T = []
         else:
             T = strong_gens_distr[pos + 2][:]
-        # randomized version
         if randomized is True:
             stab_pos = PermutationGroup(strong_gens_distr[pos])
             schreier_vector = stab_pos.schreier_vector(base[pos + 1])
-            # add random elements of the stabilizer until they generate it
             while len(_orbit(degree, T, base[pos])) != size:
                 new = stab_pos.random_stab(base[pos + 1],
                                            schreier_vector=schreier_vector)
                 T.append(new)
-        # deterministic version
         else:
             Gamma = set(basic_orbits[pos])
             Gamma.remove(base[pos])
             if base[pos + 1] in Gamma:
                 Gamma.remove(base[pos + 1])
-            # add elements of the stabilizer until they generate it by
-            # ruling out member of the basic orbit of base[pos] along the way
             while len(_orbit(degree, T, base[pos])) != size:
                 gamma = next(iter(Gamma))
                 x = transversals[pos][gamma]
-                temp = x._array_form.index(base[pos + 1]) # (~x)(base[pos + 1])
+                temp = x._array_form.index(base[pos + 1])
                 if temp not in basic_orbits[pos + 1]:
                     Gamma = Gamma - _orbit(degree, T, gamma)
                 else:
@@ -594,7 +468,6 @@ class PermutationGroup(Basic):
                     if el(base[pos]) not in _orbit(degree, T, base[pos]):
                         T.append(el)
                         Gamma = Gamma - _orbit(degree, T, base[pos])
-        # build the new base and strong generating set
         strong_gens_new_distr = strong_gens_distr[:]
         strong_gens_new_distr[pos + 1] = T
         base_new = base[:]
@@ -678,7 +551,7 @@ class PermutationGroup(Basic):
             self.schreier_sims()
         strong_gens = self._strong_gens
         base = self._base
-        if not base: # e.g. if self is trivial
+        if not base:
             return []
         strong_gens_distr = _distribute_gens_by_base(base, strong_gens)
         basic_stabilizers = []
@@ -794,10 +667,6 @@ class PermutationGroup(Basic):
         return series
 
     def coset_transversal(self, H):
-        """Return a transversal of the right cosets of self by its subgroup H
-        using the second method described in [1], Subsection 4.6.7
-
-        """
 
         if not H.is_subgroup(self):
             raise ValueError("The argument must be a subgroup")
@@ -805,16 +674,13 @@ class PermutationGroup(Basic):
         if H.order() == 1:
             return self._elements
 
-        self._schreier_sims(base=H.base) # make G.base an extension of H.base
+        self._schreier_sims(base=H.base)
 
         base = self.base
         base_ordering = _base_ordering(base, self.degree)
         identity = Permutation(self.degree - 1)
 
         transversals = self.basic_transversals[:]
-        # transversals is a list of dictionaries. Get rid of the keys
-        # so that it is a list of lists and sort each list in
-        # the increasing order of base[l]^x
         for l, t in enumerate(transversals):
             transversals[l] = sorted(t.values(),
                                 key = lambda x: base_ordering[base[l]^x])
@@ -825,10 +691,6 @@ class PermutationGroup(Basic):
 
         indices = [x.order()//y.order() for x, y in zip(g_stabs, h_stabs)]
 
-        # T^(l) should be a right transversal of H^(l) in G^(l) for
-        # 1<=l<=len(base). While H^(l) is the trivial group, T^(l)
-        # contains all the elements of G^(l) so we might just as well
-        # start with l = len(h_stabs)-1
         if len(g_stabs) > len(h_stabs):
             T = g_stabs[len(h_stabs)]._elements
         else:
@@ -857,13 +719,8 @@ class PermutationGroup(Basic):
         return T
 
     def _coset_representative(self, g, H):
-        """Return the representative of Hg from the transversal that
-        would be computed by ``self.coset_transversal(H)``.
-
-        """
         if H.order() == 1:
             return g
-        # The base of self must be an extension of H.base.
         if not(self.base[:len(H.base)] == H.base):
             self._schreier_sims(base=H.base)
         orbits = H.basic_orbits[:]
@@ -884,12 +741,6 @@ class PermutationGroup(Basic):
         return step(0, g)
 
     def coset_table(self, H):
-        """Return the standardised (right) coset table of self in H as
-        a list of lists.
-        """
-        # Maybe this should be made to return an instance of CosetTable
-        # from fp_groups.py but the class would need to be changed first
-        # to be compatible with PermutationGroups
 
         if not H.is_subgroup(self):
             raise ValueError("The argument must be a subgroup")
@@ -905,9 +756,6 @@ class PermutationGroup(Basic):
             row = [T.index(r) for r in row]
             table.append(row)
 
-        # standardize (this is the same as the algorithm used in coset_table)
-        # If CosetTable is made compatible with PermutationGroups, this
-        # should be replaced by table.standardize()
         A = range(len(A))
         gamma = 1
         for alpha, a in product(range(n), A):
@@ -1064,10 +912,6 @@ class PermutationGroup(Basic):
                         im = g._array_form[base[l]]
                         im_rep = g._array_form[rep]
                         tr_el = transversals[rep_orb_index][base[l]]
-                        # using the definition of transversal,
-                        # base[l]^g = rep^(tr_el*g);
-                        # if g belongs to the centralizer, then
-                        # base[l]^g = (rep^g)^tr_el
                         return im == tr_el._array_form[im_rep]
                     tests[l] = test
 
@@ -1192,9 +1036,6 @@ class PermutationGroup(Basic):
         if isinstance(g, (Cycle, Permutation)):
             g = g.list()
         if len(g) != self._degree:
-            # this could either adjust the size or return [] immediately
-            # but we don't choose between the two and just signal a possible
-            # error
             raise ValueError('g should be the same size as permutations of G')
         I = list(range(self._degree))
         basic_orbits = self.basic_orbits
@@ -1221,12 +1062,6 @@ class PermutationGroup(Basic):
         return factors
 
     def generator_product(self, g, original=False):
-        r'''
-        Return a list of strong generators `[s1, \dots, sn]`
-        s.t `g = sn \times \dots \times s1`. If ``original=True``, make the
-        list contain only the original group generators
-
-        '''
         product = []
         if g.is_identity:
             return []
@@ -1309,12 +1144,6 @@ class PermutationGroup(Basic):
         return rank
 
     def coset_unrank(self, rank, af=False):
-        """unrank using Schreier-Sims representation
-
-        coset_unrank is the inverse operation of coset_rank
-        if 0 <= rank < order; otherwise it returns None.
-
-        """
         if rank < 0 or rank >= self.order():
             return None
         base = self.base
@@ -1367,10 +1196,6 @@ class PermutationGroup(Basic):
 
     @property
     def identity(self):
-        '''
-        Return the identity element of the permutation group.
-
-        '''
         return _af_new(list(range(self.degree)))
 
     @property
@@ -1586,7 +1411,6 @@ class PermutationGroup(Basic):
         gens = [p._array_form for p in self.generators]
 
         for i in range(len(gens)):
-            # D elements of the subgroup G_i generated by gens[:i]
             D = element_list[:]
             N = [idn]
             while N:
@@ -1596,7 +1420,6 @@ class PermutationGroup(Basic):
                     for g in gens[:i + 1]:
                         ag = _af_rmul(a, g)
                         if tuple(ag) not in set_element_list:
-                            # produce G_i*g
                             for d in D:
                                 order += 1
                                 ap = _af_rmul(d, ag)
@@ -1648,14 +1471,12 @@ class PermutationGroup(Basic):
 
         u = list(reversed(u))
         basic_orbits = basic_orbits[::-1]
-        # stg stack of group elements
         stg = [list(range(n))]
         posmax = [len(x) for x in u]
         n1 = len(posmax) - 1
         pos = [0]*n1
         h = 0
         while 1:
-            # backtrack when finished iterating over coset
             if pos[h] >= posmax[h]:
                 if h == 0:
                     return
@@ -1911,7 +1732,6 @@ class PermutationGroup(Basic):
         return self.is_abelian and all(g.order() == p for g in self.generators)
 
     def _eval_is_alt_sym_naive(self, only_sym=False, only_alt=False):
-        """A naive test using the group order."""
         if only_sym and only_alt:
             raise ValueError(
                 "Both {} and {} cannot be set to True"
@@ -1938,26 +1758,6 @@ class PermutationGroup(Basic):
         return False
 
     def _eval_is_alt_sym_monte_carlo(self, eps=0.05, perms=None):
-        """A test using monte-carlo algorithm.
-
-        Parameters
-        ==========
-
-        eps : float, optional
-            The criterion for the incorrect ``False`` return.
-
-        perms : list[Permutation], optional
-            If explicitly given, it tests over the given candidats
-            for testing.
-
-            If ``None``, it randomly computes ``N_eps`` and chooses
-            ``N_eps`` sample of the permutation from the group.
-
-        See Also
-        ========
-
-        _check_cycles_alt_sym
-        """
         if perms is None:
             n = self.degree
             if n < 17:
@@ -2213,10 +2013,6 @@ class PermutationGroup(Basic):
 
         '''
         def _number_blocks(blocks):
-            # number the blocks of a block system
-            # in order and return the number of
-            # blocks and the tuple with the
-            # reordering
             n = len(blocks)
             appeared = {}
             m = 0
@@ -2249,21 +2045,15 @@ class PermutationGroup(Basic):
             if x != 0:
                 block = self.minimal_block([0, x])
                 num_block, _ = _number_blocks(block)
-                # a representative block (containing 0)
                 rep = {j for j in range(self.degree) if num_block[j] == 0}
-                # check if the system is minimal with
-                # respect to the already discovere ones
                 minimal = True
                 blocks_remove_mask = [False] * len(blocks)
                 for i, r in enumerate(rep_blocks):
                     if len(r) > len(rep) and rep.issubset(r):
-                        # i-th block system is not minimal
                         blocks_remove_mask[i] = True
                     elif len(r) < len(rep) and r.issubset(rep):
-                        # the system being checked is not minimal
                         minimal = False
                         break
-                # remove non-minimal representative blocks
                 blocks = [b for i, b in enumerate(blocks) if not blocks_remove_mask[i]]
                 num_blocks = [n for i, n in enumerate(num_blocks) if not blocks_remove_mask[i]]
                 rep_blocks = [r for i, r in enumerate(rep_blocks) if not blocks_remove_mask[i]]
@@ -2424,10 +2214,10 @@ class PermutationGroup(Basic):
         False
 
         """
-        if self._is_transitive:  # strict or not, if True then True
+        if self._is_transitive:
             return self._is_transitive
         if strict:
-            if self._is_transitive is not None:  # we only store strict=True
+            if self._is_transitive is not None:
                 return self._is_transitive
 
             ans = len(self.orbit(0)) == self.degree
@@ -2590,12 +2380,10 @@ class PermutationGroup(Basic):
             return False
         n = self.degree
         gens = self.generators
-        # initialize the list of equivalence class representatives
         parents = list(range(n))
         ranks = [1]*n
         not_rep = []
         k = len(points)
-        # the block size must divide the degree of the group
         if k > self.max_div:
             return [0]*n
         for i in range(k - 1):
@@ -2608,22 +2396,15 @@ class PermutationGroup(Basic):
             gamma = not_rep[i]
             i += 1
             for gen in gens:
-                # find has side effects: performs path compression on the list
-                # of representatives
                 delta = self._union_find_rep(gamma, parents)
-                # union has side effects: performs union by rank on the list
-                # of representatives
                 temp = self._union_find_merge(gen(gamma), gen(delta), ranks,
                                               parents, not_rep)
                 if temp == -1:
                     return [0]*n
                 len_not_rep += temp
         for i in range(n):
-            # force path compression to get the final state of the equivalence
-            # relation
             self._union_find_rep(i, parents)
 
-        # rewrite result so that block representatives are minimal
         new_reps = {}
         return [new_reps.setdefault(r, i) for i, r in enumerate(parents)]
 
@@ -2667,8 +2448,6 @@ class PermutationGroup(Basic):
         feasible for permutation groups of relatively small order, but is like
         the orbit() function itself in that respect.
         """
-        # Ref: "Computing the conjugacy classes of finite groups"; Butler, G.
-        # Groups '93 Galway/St Andrews; edited by Campbell, C. M.
         new_class = {x}
         last_iteration = new_class
 
@@ -2890,7 +2669,7 @@ class PermutationGroup(Basic):
         a = []
         while k != -1:
             a.append(gens[k])
-            beta = gens[k].index(beta) # beta = (~gens[k])(beta)
+            beta = gens[k].index(beta)
             k = schreier_vector[beta]
         if a:
             return _af_new(_af_rmuln(*a))
@@ -3131,8 +2910,6 @@ class PermutationGroup(Basic):
 
     @classmethod
     def _distinct_primes_lemma(cls, primes):
-        """Subroutine to test if there is only one cyclic group for the
-        order."""
         primes = sorted(primes)
         l = len(primes)
         for i in range(l):
@@ -3326,7 +3103,6 @@ class PermutationGroup(Basic):
                 raise ValueError('n must be an integer or a sequence.')
         randomrange = _randrange(seed)
 
-        # start with the identity permutation
         result = Permutation(list(range(self.degree)))
         m = len(self)
         for _ in range(n):
@@ -3335,34 +3111,15 @@ class PermutationGroup(Basic):
         return result
 
     def random(self, af=False):
-        """Return a random group element
-        """
         rank = randrange(self.order())
         return self.coset_unrank(rank, af)
 
     def random_pr(self, gen_count=11, iterations=50, _random_prec=None):
-        """Return a random group element using product replacement.
-
-        Explanation
-        ===========
-
-        For the details of the product replacement algorithm, see
-        ``_random_pr_init`` In ``random_pr`` the actual 'product replacement'
-        is performed. Notice that if the attribute ``_random_gens``
-        is empty, it needs to be initialized by ``_random_pr_init``.
-
-        See Also
-        ========
-
-        _random_pr_init
-
-        """
         if self._random_gens == []:
             self._random_pr_init(gen_count, iterations)
         random_gens = self._random_gens
         r = len(random_gens) - 1
 
-        # handle randomized input for testing purposes
         if _random_prec is None:
             s = randrange(r)
             t = randrange(r - 1)
@@ -3387,17 +3144,6 @@ class PermutationGroup(Basic):
         return _af_new(random_gens[r])
 
     def random_stab(self, alpha, schreier_vector=None, _random_prec=None):
-        """Random element from the stabilizer of ``alpha``.
-
-        The schreier vector for ``alpha`` is an optional argument used
-        for speeding up repeated calls. The algorithm is described in [1], p.81
-
-        See Also
-        ========
-
-        random_pr, orbit_rep
-
-        """
         if schreier_vector is None:
             schreier_vector = self.schreier_vector(alpha)
         if _random_prec is None:
@@ -3455,7 +3201,6 @@ class PermutationGroup(Basic):
         basic_orbits, transversals, slps = _orbits_transversals_from_bsgs(base,\
                 strong_gens_distr, slp=True)
 
-        # rewrite the indices stored in slps in terms of strong_gens
         for i, slp in enumerate(slps):
             gens = strong_gens_distr[i]
             for k in slp:
@@ -3531,28 +3276,22 @@ class PermutationGroup(Basic):
             gens = self.generators[:]
         degree = self.degree
         id_af = list(range(degree))
-        # handle the trivial group
         if len(gens) == 1 and gens[0].is_Identity:
             if slp_dict:
                 return base, gens, {gens[0]: [gens[0]]}
             return base, gens
-        # prevent side effects
         _base, _gens = base[:], gens[:]
-        # remove the identity as a generator
         _gens = [x for x in _gens if not x.is_Identity]
-        # make sure no generator fixes all base points
         for gen in _gens:
             if all(x == gen._array_form[x] for x in _base):
                 for new in id_af:
                     if gen._array_form[new] != new:
                         break
                 else:
-                    assert None  # can this ever happen?
+                    assert None
                 _base.append(new)
-        # distribute generators according to basic stabilizers
         strong_gens_distr = _distribute_gens_by_base(_base, _gens)
         strong_gens_slp = []
-        # initialize the basic stabilizers, basic orbits and basic transversals
         orbs = {}
         transversals = {}
         slps = {}
@@ -3562,14 +3301,9 @@ class PermutationGroup(Basic):
                 _base[i], pairs=True, af=True, slp=True)
             transversals[i] = dict(transversals[i])
             orbs[i] = list(transversals[i].keys())
-        # main loop: amend the stabilizer chain until we have generators
-        # for all stabilizers
         i = base_len - 1
         while i >= 0:
-            # this flag is used to continue with the main loop from inside
-            # a nested loop
             continue_i = False
-            # test the generators for being a strong generating set
             db = {}
             for beta, u_beta in list(transversals[i].items()):
                 for j, gen in enumerate(strong_gens_distr[i]):
@@ -3579,8 +3313,6 @@ class PermutationGroup(Basic):
                     slp = [(i, g) for g in slps[i][beta]]
                     slp = [(i, j)] + slp
                     if g1 != u1:
-                        # test if the schreier generator is in the i+1-th
-                        # would-be basic stabilizer
                         y = True
                         try:
                             u1_inv = db[gb]
@@ -3593,10 +3325,8 @@ class PermutationGroup(Basic):
                         slp = u1_inv_slp + slp
                         h, j, slp = _strip_af(schreier_gen, _base, orbs, transversals, i, slp=slp, slps=slps)
                         if j <= base_len:
-                            # new strong generator h at level j
                             y = False
                         elif h:
-                            # h fixes all base points
                             y = False
                             moved = 0
                             while h[moved] == moved:
@@ -3605,8 +3335,6 @@ class PermutationGroup(Basic):
                             base_len += 1
                             strong_gens_distr.append([])
                         if y is False:
-                            # if a new strong generator is found, update the
-                            # data structures and start over
                             h = _af_new(h)
                             strong_gens_slp.append((h, slp))
                             for l in range(i + 1, j):
@@ -3617,7 +3345,6 @@ class PermutationGroup(Basic):
                                 transversals[l] = dict(transversals[l])
                                 orbs[l] = list(transversals[l].keys())
                             i = j - 1
-                            # continue main loop using the flag
                             continue_i = True
                     if continue_i is True:
                         break
@@ -3630,9 +3357,6 @@ class PermutationGroup(Basic):
         strong_gens = _gens[:]
 
         if slp_dict:
-            # create the list of the strong generators strong_gens and
-            # rewrite the indices of strong_gens_slp in terms of the
-            # elements of strong_gens
             for k, slp in strong_gens_slp:
                 strong_gens.append(k)
                 for i in range(len(slp)):
@@ -3642,7 +3366,6 @@ class PermutationGroup(Basic):
                     else:
                         slp[i] = strong_gens_distr[s[0]][s[1]]
             strong_gens_slp = dict(strong_gens_slp)
-            # add the original generators
             for g in _gens:
                 strong_gens_slp[g] = [g]
             return (_base, strong_gens, strong_gens_slp)
@@ -3725,7 +3448,6 @@ class PermutationGroup(Basic):
             gens = self.generators
         base_len = len(base)
         n = self.degree
-        # make sure no generator fixes all base points
         for gen in gens:
             if all(gen(x) == x for x in base):
                 new = 0
@@ -3733,19 +3455,14 @@ class PermutationGroup(Basic):
                     new += 1
                 base.append(new)
                 base_len += 1
-        # distribute generators according to basic stabilizers
         strong_gens_distr = _distribute_gens_by_base(base, gens)
-        # initialize the basic stabilizers, basic transversals and basic orbits
         transversals = {}
         orbs = {}
         for i in range(base_len):
             transversals[i] = dict(_orbit_transversal(n, strong_gens_distr[i],
                 base[i], pairs=True))
             orbs[i] = list(transversals[i].keys())
-        # initialize the number of consecutive elements sifted
         c = 0
-        # start sifting random elements while the number of consecutive sifts
-        # is less than consec_succ
         while c < consec_succ:
             if _random_prec is None:
                 g = self.random_pr()
@@ -3753,7 +3470,6 @@ class PermutationGroup(Basic):
                 g = _random_prec['g'].pop()
             h, j = _strip(g, base, orbs, transversals)
             y = True
-            # determine whether a new base point is needed
             if j <= base_len:
                 y = False
             elif not h.is_Identity:
@@ -3764,8 +3480,6 @@ class PermutationGroup(Basic):
                 base.append(moved)
                 base_len += 1
                 strong_gens_distr.append([])
-            # if the element doesn't sift, amend the strong generators and
-            # associated stabilizers and orbits
             if y is False:
                 for l in range(1, j):
                     strong_gens_distr[l].append(h)
@@ -3775,7 +3489,6 @@ class PermutationGroup(Basic):
                 c = 0
             else:
                 c += 1
-        # build the strong generating set
         strong_gens = strong_gens_distr[0][:]
         for gen in strong_gens_distr[1]:
             if gen not in strong_gens:
@@ -3895,10 +3608,6 @@ class PermutationGroup(Basic):
         return self._strong_gens
 
     def subgroup(self, gens):
-        """
-           Return the subgroup generated by `gens` which is a list of
-           elements of the group
-        """
 
         if not all(g in self for g in gens):
             raise ValueError("The group does not contain the supplied generators")
@@ -3983,16 +3692,13 @@ class PermutationGroup(Basic):
         function ``.stabilizer(...)`` on the previous basic stabilizer.
 
         """
-        # initialize BSGS and basic group properties
         def get_reps(orbits):
-            # get the minimal element in the base ordering
             return [min(orbit, key = lambda x: base_ordering[x]) \
               for orbit in orbits]
 
         def update_nu(l):
             temp_index = len(basic_orbits[l]) + 1 -\
                          len(res_basic_orbits_init_base[l])
-            # this corresponds to the element larger than all points
             if temp_index >= len(sorted_orbits[l]):
                 nu[l] = base_ordering[degree]
             else:
@@ -4004,15 +3710,11 @@ class PermutationGroup(Basic):
         degree = self.degree
         identity = _af_new(list(range(degree)))
         base_ordering = _base_ordering(base, degree)
-        # add an element larger than all points
         base_ordering.append(degree)
-        # add an element smaller than all points
         base_ordering.append(-1)
-        # compute BSGS-related structures
         strong_gens_distr = _distribute_gens_by_base(base, strong_gens)
         basic_orbits, transversals = _orbits_transversals_from_bsgs(base,
                                      strong_gens_distr)
-        # handle subgroup initialization and tests
         if init_subgroup is None:
             init_subgroup = PermutationGroup([identity])
         if tests is None:
@@ -4020,13 +3722,10 @@ class PermutationGroup(Basic):
             tests = []
             for i in range(base_len):
                 tests.append(trivial_test)
-        # line 1: more initializations.
         res = init_subgroup
         f = base_len - 1
         l = base_len - 1
-        # line 2: set the base for K to the base for G
         res_base = base[:]
-        # line 3: compute BSGS and related structures for K
         res_base, res_strong_gens = res.schreier_sims_incremental(
             base=res_base)
         res_strong_gens_distr = _distribute_gens_by_base(res_base,
@@ -4035,55 +3734,40 @@ class PermutationGroup(Basic):
         res_basic_orbits_init_base = \
         [_orbit(degree, res_strong_gens_distr[i], res_base[i])\
          for i in range(base_len)]
-        # initialize orbit representatives
         orbit_reps = [None]*base_len
-        # line 4: orbit representatives for f-th basic stabilizer of K
         orbits = _orbits(degree, res_strong_gens_distr[f])
         orbit_reps[f] = get_reps(orbits)
-        # line 5: remove the base point from the representatives to avoid
-        # getting the identity element as a generator for K
         orbit_reps[f].remove(base[f])
-        # line 6: more initializations
         c = [0]*base_len
         u = [identity]*base_len
         sorted_orbits = [None]*base_len
         for i in range(base_len):
             sorted_orbits[i] = basic_orbits[i][:]
             sorted_orbits[i].sort(key=lambda point: base_ordering[point])
-        # line 7: initializations
         mu = [None]*base_len
         nu = [None]*base_len
-        # this corresponds to the element smaller than all points
         mu[l] = degree + 1
         update_nu(l)
-        # initialize computed words
         computed_words = [identity]*base_len
-        # line 8: main loop
         while True:
-            # apply all the tests
             while l < base_len - 1 and \
                 computed_words[l](base[l]) in orbit_reps[l] and \
                 base_ordering[mu[l]] < \
                 base_ordering[computed_words[l](base[l])] < \
                 base_ordering[nu[l]] and \
                     tests[l](computed_words):
-                # line 11: change the (partial) base of K
                 new_point = computed_words[l](base[l])
                 res_base[l] = new_point
                 new_stab_gens = _stabilizer(degree, res_strong_gens_distr[l],
                         new_point)
                 res_strong_gens_distr[l + 1] = new_stab_gens
-                # line 12: calculate minimal orbit representatives for the
-                # l+1-th basic stabilizer
                 orbits = _orbits(degree, new_stab_gens)
                 orbit_reps[l + 1] = get_reps(orbits)
-                # line 13: amend sorted orbits
                 l += 1
                 temp_orbit = [computed_words[l - 1](point) for point
                              in basic_orbits[l]]
                 temp_orbit.sort(key=lambda point: base_ordering[point])
                 sorted_orbits[l] = temp_orbit
-                # lines 14 and 15: update variables used minimality tests
                 new_mu = degree + 1
                 for i in range(l):
                     if base[l] in res_basic_orbits_init_base[i]:
@@ -4092,14 +3776,11 @@ class PermutationGroup(Basic):
                             new_mu = candidate
                 mu[l] = new_mu
                 update_nu(l)
-                # line 16: determine the new transversal element
                 c[l] = 0
                 temp_point = sorted_orbits[l][c[l]]
                 gamma = computed_words[l - 1]._array_form.index(temp_point)
                 u[l] = transversals[l][gamma]
-                # update computed words
                 computed_words[l] = rmul(computed_words[l - 1], u[l])
-            # lines 17 & 18: apply the tests to the group element found
             g = computed_words[l]
             temp_point = g(base[l])
             if l == base_len - 1 and \
@@ -4108,36 +3789,25 @@ class PermutationGroup(Basic):
                 temp_point in orbit_reps[l] and \
                 tests[l](computed_words) and \
                     prop(g):
-                # line 19: reset the base of K
                 res_generators.append(g)
                 res_base = base[:]
-                # line 20: recalculate basic orbits (and transversals)
                 res_strong_gens.append(g)
                 res_strong_gens_distr = _distribute_gens_by_base(res_base,
                                                           res_strong_gens)
                 res_basic_orbits_init_base = \
                 [_orbit(degree, res_strong_gens_distr[i], res_base[i]) \
                  for i in range(base_len)]
-                # line 21: recalculate orbit representatives
-                # line 22: reset the search depth
                 orbit_reps[f] = get_reps(orbits)
                 l = f
-            # line 23: go up the tree until in the first branch not fully
-            # searched
             while l >= 0 and c[l] == len(basic_orbits[l]) - 1:
                 l = l - 1
-            # line 24: if the entire tree is traversed, return K
             if l == -1:
                 return PermutationGroup(res_generators)
-            # lines 25-27: update orbit representatives
             if l < f:
-                # line 26
                 f = l
                 c[l] = 0
-                # line 27
                 temp_orbits = _orbits(degree, res_strong_gens_distr[f])
                 orbit_reps[f] = get_reps(temp_orbits)
-                # line 28: update variables used for minimality testing
                 mu[l] = degree + 1
                 temp_index = len(basic_orbits[l]) + 1 - \
                     len(res_basic_orbits_init_base[l])
@@ -4145,8 +3815,6 @@ class PermutationGroup(Basic):
                     nu[l] = base_ordering[degree]
                 else:
                     nu[l] = sorted_orbits[l][temp_index]
-            # line 29: set the next element from the current branch and update
-            # accordingly
             c[l] += 1
             if l == 0:
                 gamma  = sorted_orbits[l][c[l]]
@@ -4193,12 +3861,6 @@ class PermutationGroup(Basic):
         if self._transitivity_degree is None:
             n = self.degree
             G = self
-            # if G is k-transitive, a tuple (a_0,..,a_k)
-            # can be brought to (b_0,...,b_(k-1), b_k)
-            # where b_0,...,b_(k-1) are fixed points;
-            # consider the group G_k which stabilizes b_0,...,b_(k-1)
-            # if G_k is transitive on the subset excluding b_0,...,b_(k-1)
-            # then G is (k+1)-transitive
             for i in range(n):
                 orb = G.orbit(i)
                 if len(orb) != n - i:
@@ -4211,11 +3873,6 @@ class PermutationGroup(Basic):
             return self._transitivity_degree
 
     def _p_elements_group(self, p):
-        '''
-        For an abelian p-group, return the subgroup consisting of
-        all elements of order p (and the identity)
-
-        '''
         gens = self.generators[:]
         gens = sorted(gens, key=lambda x: x.order(), reverse=True)
         gens_p = [g**(g.order()/p) for g in gens]
@@ -4223,7 +3880,6 @@ class PermutationGroup(Basic):
         for i in range(len(gens)):
             x = gens[i]
             x_order = x.order()
-            # x_p has order p
             x_p = x**(x_order/p)
             if i > 0:
                 P = PermutationGroup(gens_p[:i])
@@ -4232,13 +3888,10 @@ class PermutationGroup(Basic):
             if x**(x_order/p) not in P:
                 gens_r.append(x**(x_order/p))
             else:
-                # replace x by an element of order (x.order()/p)
-                # so that gens still generates G
                 g = P.generator_product(x_p, original=True)
                 for s in g:
                     x = x*s**-1
                 x_order = x_order/p
-                # insert x to gens so that the sorting is preserved
                 del gens[i]
                 del gens_p[i]
                 j = i - 1
@@ -4249,56 +3902,11 @@ class PermutationGroup(Basic):
         return PermutationGroup(gens_r)
 
     def _sylow_alt_sym(self, p):
-        '''
-        Return a p-Sylow subgroup of a symmetric or an
-        alternating group.
-
-        Explanation
-        ===========
-
-        The algorithm for this is hinted at in [1], Chapter 4,
-        Exercise 4.
-
-        For Sym(n) with n = p^i, the idea is as follows. Partition
-        the interval [0..n-1] into p equal parts, each of length p^(i-1):
-        [0..p^(i-1)-1], [p^(i-1)..2*p^(i-1)-1]...[(p-1)*p^(i-1)..p^i-1].
-        Find a p-Sylow subgroup of Sym(p^(i-1)) (treated as a subgroup
-        of ``self``) acting on each of the parts. Call the subgroups
-        P_1, P_2...P_p. The generators for the subgroups P_2...P_p
-        can be obtained from those of P_1 by applying a "shifting"
-        permutation to them, that is, a permutation mapping [0..p^(i-1)-1]
-        to the second part (the other parts are obtained by using the shift
-        multiple times). The union of this permutation and the generators
-        of P_1 is a p-Sylow subgroup of ``self``.
-
-        For n not equal to a power of p, partition
-        [0..n-1] in accordance with how n would be written in base p.
-        E.g. for p=2 and n=11, 11 = 2^3 + 2^2 + 1 so the partition
-        is [[0..7], [8..9], {10}]. To generate a p-Sylow subgroup,
-        take the union of the generators for each of the parts.
-        For the above example, {(0 1), (0 2)(1 3), (0 4), (1 5)(2 7)}
-        from the first part, {(8 9)} from the second part and
-        nothing from the third. This gives 4 generators in total, and
-        the subgroup they generate is p-Sylow.
-
-        Alternating groups are treated the same except when p=2. In this
-        case, (0 1)(s s+1) should be added for an appropriate s (the start
-        of a part) for each part in the partitions.
-
-        See Also
-        ========
-
-        sylow_subgroup, is_alt_sym
-
-        '''
         n = self.degree
         gens = []
         identity = Permutation(n-1)
-        # the case of 2-sylow subgroups of alternating groups
-        # needs special treatment
         alt = p == 2 and all(g.is_even for g in self.generators)
 
-        # find the presentation of n in base p
         coeffs = []
         m = n
         while m > 0:
@@ -4306,12 +3914,8 @@ class PermutationGroup(Basic):
             m = m // p
 
         power = len(coeffs)-1
-        # for a symmetric group, gens[:i] is the generating
-        # set for a p-Sylow subgroup on [0..p**(i-1)-1]. For
-        # alternating groups, the same is given by gens[:2*(i-1)]
         for i in range(1, power+1):
             if i == 1 and alt:
-                # (0 1) shouldn't be added for alternating groups
                 continue
             gen = Permutation([(j + p**(i-1)) % p**i for j in range(p**i)])
             gens.append(identity*gen)
@@ -4319,15 +3923,11 @@ class PermutationGroup(Basic):
                 gen = Permutation(0, 1)*gen*Permutation(0, 1)*gen
                 gens.append(gen)
 
-        # the first point in the current part (see the algorithm
-        # description in the docstring)
         start = 0
 
         while power > 0:
             a = coeffs[power]
 
-            # make the permutation shifting the start of the first
-            # part ([0..p^i-1] for some i) to the current one
             for _ in range(a):
                 shift = Permutation()
                 if start > 0:
@@ -4344,8 +3944,6 @@ class PermutationGroup(Basic):
                     for i, gen in enumerate(gens[:j]):
                         if alt and i % 2 == 1:
                             continue
-                        # shift the generator to the start of the
-                        # partition part
                         gen = shift*gen*shift
                         gens.append(gen)
 
@@ -4400,8 +3998,6 @@ class PermutationGroup(Basic):
             raise ValueError("p must be a prime")
 
         def is_p_group(G):
-            # check if the order of G is a power of p
-            # and return the power
             m = G.order()
             n = 0
             while m % p == 0:
@@ -4412,9 +4008,6 @@ class PermutationGroup(Basic):
             return False, n
 
         def _sylow_reduce(mu, nu):
-            # reduction based on two homomorphisms
-            # mu and nu with trivially intersecting
-            # kernels
             Q = mu.image().sylow_subgroup(p)
             Q = mu.invert_subgroup(Q)
             nu = nu.restrict_to(Q)
@@ -4431,9 +4024,6 @@ class PermutationGroup(Basic):
         if self.is_alt_sym():
             return PermutationGroup(self._sylow_alt_sym(p))
 
-        # if there is a non-trivial orbit with size not divisible
-        # by p, the sylow subgroup is contained in its stabilizer
-        # (by orbit-stabilizer theorem)
         orbits = self.orbits()
         non_p_orbits = [o for o in orbits if len(o) % p != 0 and len(o) != 1]
         if non_p_orbits:
@@ -4441,7 +4031,6 @@ class PermutationGroup(Basic):
             return G.sylow_subgroup(p)
 
         if not self.is_transitive():
-            # apply _sylow_reduce to orbit actions
             orbits = sorted(orbits, key=len)
             omega1 = orbits.pop()
             omega2 = orbits[0].union(*orbits)
@@ -4451,20 +4040,17 @@ class PermutationGroup(Basic):
 
         blocks = self.minimal_blocks()
         if len(blocks) > 1:
-            # apply _sylow_reduce to block system actions
             mu = block_homomorphism(self, blocks[0])
             nu = block_homomorphism(self, blocks[1])
             return _sylow_reduce(mu, nu)
         elif len(blocks) == 1:
             block = list(blocks)[0]
             if any(e != 0 for e in block):
-                # self is imprimitive
                 mu = block_homomorphism(self, block)
                 if not is_p_group(mu.image())[0]:
                     S = mu.image().sylow_subgroup(p)
                     return mu.invert_subgroup(S).sylow_subgroup(p)
 
-        # find an element of order p
         g = self.random()
         g_order = g.order()
         while g_order % p != 0 or g_order == 0:
@@ -4491,13 +4077,11 @@ class PermutationGroup(Basic):
 
     def _block_verify(self, L, alpha):
         delta = sorted(list(self.orbit(alpha)))
-        # p[i] will be the number of the block
-        # delta[i] belongs to
         p = [-1]*len(delta)
         blocks = [-1]*len(delta)
 
-        B = [[]] # future list of blocks
-        u = [0]*len(delta) # u[i] in L s.t. alpha^u[i] = B[0][i]
+        B = [[]]
+        u = [0]*len(delta)
 
         t = L.orbit_transversal(alpha, pairs=True)
         for a, beta in t:
@@ -4508,7 +4092,7 @@ class PermutationGroup(Basic):
             u[i_a] = beta
 
         rho = 0
-        m = 0 # number of blocks - 1
+        m = 0
 
         while rho <= m:
             beta = B[rho][0]
@@ -4517,7 +4101,6 @@ class PermutationGroup(Basic):
                 i_d = delta.index(d)
                 sigma = p[i_d]
                 if sigma < 0:
-                    # define a new block
                     m += 1
                     sigma = m
                     u[i_d] = u[delta.index(beta)]*g
@@ -4535,7 +4118,6 @@ class PermutationGroup(Basic):
                             blocks[i_d] = rep
                             newb.append(d)
                         else:
-                            # B[rho] is not a block
                             s = u[i_gamma]*g*u[i_d]**(-1)
                             return False, s
 
@@ -4543,7 +4125,6 @@ class PermutationGroup(Basic):
                 else:
                     for h in B[rho][1:]:
                         if h^g not in B[sigma]:
-                            # B[rho] is not a block
                             s = u[delta.index(beta)]*g*u[i_d]**(-1)
                             return False, s
             rho += 1
@@ -4601,7 +4182,6 @@ class PermutationGroup(Basic):
 
         K_beta = K.stabilizer(beta)
 
-        # orbit representatives of K_beta
         gammas = [alpha, beta]
         orbits = list({tuple(K_beta.orbit(o)) for o in orbit})
         orbit_reps = [orb[0] for orb in orbits]
@@ -4609,7 +4189,6 @@ class PermutationGroup(Basic):
             if rep not in gammas:
                 gammas.append(rep)
 
-        # orbit transversal of K
         betas = [alpha, beta]
         transversal = {alpha: phi.invert(H.identity), beta: phi.invert(z**-1)}
 
@@ -4632,7 +4211,6 @@ class PermutationGroup(Basic):
                         union = union.union(K.orbit(r))
                         break
 
-        # compute relators
         rels = []
 
         for b in betas:
@@ -4702,8 +4280,6 @@ class PermutationGroup(Basic):
         stabs = self.basic_stabilizers[:]
         base = self.base[:]
 
-        # injection from a free group on len(strong_gens)
-        # generators into G
         gen_syms = [('x_%d'%i) for i in range(len(strong_gens))]
         F = free_group(', '.join(gen_syms))[0]
         phi = homomorphism(F, self, F.generators, strong_gens)
@@ -4721,7 +4297,6 @@ class PermutationGroup(Basic):
                 intermediate_gens = [z]
                 K = PermutationGroup(intermediate_gens)
 
-            # add generators one at a time building up from K to H
             while new_gens:
                 z = new_gens.pop()
                 intermediate_gens = [z] + intermediate_gens
@@ -4729,7 +4304,6 @@ class PermutationGroup(Basic):
                 orbit = K_s.orbit(alpha)
                 orbit_k = K.orbit(alpha)
 
-                # split into cases based on the orbit of K_s
                 if orbit_k == orbit:
                     if z in K:
                         rel = phi.invert(z)
@@ -4742,37 +4316,19 @@ class PermutationGroup(Basic):
                         rel = rel*phi.invert(g)**-1
                     new_rels = [rel]
                 elif len(orbit_k) == 1:
-                    # `success` is always true because `strong_gens`
-                    # and `base` are already a verified BSGS. Later
-                    # this could be changed to start with a randomly
-                    # generated (potential) BSGS, and then new elements
-                    # would have to be appended to it when `success`
-                    # is false.
                     success, new_rels = K_s._verify(K, phi, z, alpha)
                 else:
-                    # K.orbit(alpha) should be a block
-                    # under the action of K_s on K_s.orbit(alpha)
                     check, block = K_s._block_verify(K, alpha)
                     if check:
-                        # apply _verify to the action of K_s
-                        # on the block system; for convenience,
-                        # add the blocks as additional points
-                        # that K_s should act on
                         t = block_homomorphism(K_s, block)
-                        m = t.codomain.degree # number of blocks
+                        m = t.codomain.degree
                         d = K_s.degree
 
-                        # conjugating with p will shift
-                        # permutations in t.image() to
-                        # higher numbers, e.g.
-                        # p*(0 1)*p = (m m+1)
                         p = Permutation()
                         for i in range(m):
                             p *= Permutation(i, i+d)
 
                         t_img = t.images
-                        # combine generators of K_s with their
-                        # action on the block system
                         images = {g: g*p*t_img[g]*p for g in t_img}
                         for g in self.strong_gens[:-len(K_s.generators)]:
                             images[g] = g
@@ -4791,12 +4347,6 @@ class PermutationGroup(Basic):
         return simplify_presentation(group)
 
     def presentation(self, eliminate_gens=True):
-        '''
-        Return an `FpGroup` presentation of the group.
-
-        The algorithm is described in [1], Chapter 6.1.
-
-        '''
         from sympy.combinatorics.fp_groups import (FpGroup,
                                             simplify_presentation)
         from sympy.combinatorics.coset_table import CosetTable
@@ -4817,7 +4367,6 @@ class PermutationGroup(Basic):
 
         if len_g == 1:
             order = gens[0].order()
-            # handle the trivial group
             if order == 1:
                 return free_group([])[0]
             F, x = free_group('x')
@@ -4833,31 +4382,26 @@ class PermutationGroup(Basic):
         len_h = len(H_p.generators)
 
         C = self.coset_table(H)
-        n = len(C) # subgroup index
+        n = len(C)
 
         gen_syms = [('x_%d'%i) for i in range(len(gens))]
         F = free_group(', '.join(gen_syms))[0]
 
-        # mapping generators of H_p to those of F
         images = [F.generators[i] for i in range(len_h)]
         R = homomorphism(H_p, F, H_p.generators, images, check=False)
 
-        # rewrite relators
         rels = R(H_p.relators)
         G_p = FpGroup(F, rels)
 
-        # injective homomorphism from G_p into self
         T = homomorphism(G_p, self, G_p.generators, gens)
 
         C_p = CosetTable(G_p, [])
 
         C_p.table = [[None]*(2*len_g) for i in range(n)]
 
-        # initiate the coset transversal
         transversal = [None]*n
         transversal[0] = G_p.identity
 
-        # fill in the coset table as much as possible
         for i in range(2*len_h):
             C_p.table[0][i] = 0
 
@@ -4877,13 +4421,11 @@ class PermutationGroup(Basic):
         beta = x = 0
 
         while not C_p.is_complete():
-            # find the first undefined entry
             while C_p.table[beta][x] == C[beta][x]:
                 x = (x + 1) % (2*len_g)
                 if x == 0:
                     beta = (beta + 1) % n
 
-            # define a new relator
             gen = G_p.generators[x//2]**((-1)**(x % 2))
             new_rel = transversal[beta]*gen*transversal[C[beta][x]]**-1
             perm = T(new_rel)
@@ -4892,7 +4434,6 @@ class PermutationGroup(Basic):
                 nxt = nxt*T.invert(s)**-1
             new_rel = new_rel*nxt
 
-            # continue coset enumeration
             G_p = _factor_group_by_rels(G_p, [new_rel])
             C_p.scan_and_fill(0, new_rel)
             C_p = G_p.coset_enumeration([], strategy="coset_table",
@@ -4902,24 +4443,6 @@ class PermutationGroup(Basic):
         return self._fp_presentation
 
     def polycyclic_group(self):
-        """
-        Return the PolycyclicGroup instance with below parameters:
-
-        Explanation
-        ===========
-
-        * ``pc_sequence`` : Polycyclic sequence is formed by collecting all
-          the missing generators between the adjacent groups in the
-          derived series of given permutation group.
-
-        * ``pc_series`` : Polycyclic series is formed by adding all the missing
-          generators of ``der[i+1]`` in ``der[i]``, where ``der`` represents
-          the derived series.
-
-        * ``relative_order`` : A list, computed by the ratio of adjacent groups in
-          pc_series.
-
-        """
         from sympy.combinatorics.pc_groups import PolycyclicGroup
         if not self.is_polycyclic:
             raise ValueError("The group must be solvable")
@@ -5047,7 +4570,6 @@ def _orbits(degree, generators):
         i = sorted_I[0]
         orb = _orbit(degree, generators, i)
         orbs.append(orb)
-        # remove all indices that are in this orbit
         I -= orb
         sorted_I = [i for i in sorted_I if i not in orb]
     return orbs
@@ -5173,12 +4695,6 @@ PermGroup = PermutationGroup
 
 
 class SymmetricPermutationGroup(Basic):
-    """
-    The class defining the lazy form of SymmetricGroup.
-
-    deg : int
-
-    """
     def __new__(cls, deg):
         deg = _sympify(deg)
         obj = Basic.__new__(cls, deg)
@@ -5257,30 +4773,6 @@ class SymmetricPermutationGroup(Basic):
 
 
 class Coset(Basic):
-    """A left coset of a permutation group with respect to an element.
-
-    Parameters
-    ==========
-
-    g : Permutation
-
-    H : PermutationGroup
-
-    dir : "+" or "-", If not specified by default it will be "+"
-        here ``dir`` specified the type of coset "+" represent the
-        right coset and "-" represent the left coset.
-
-    G : PermutationGroup, optional
-        The group which contains *H* as its subgroup and *g* as its
-        element.
-
-        If not specified, it would automatically become a symmetric
-        group ``SymmetricPermutationGroup(g.size)`` and
-        ``SymmetricPermutationGroup(H.degree)`` if ``g.size`` and ``H.degree``
-        are matching.``SymmetricPermutationGroup`` is a lazy form of SymmetricGroup
-        used for representation purpose.
-
-    """
 
     def __new__(cls, g, H, G=None, dir="+"):
         g = _sympify(g)
@@ -5361,9 +4853,6 @@ class Coset(Basic):
         return str(self._dir) == '+'
 
     def as_list(self):
-        """
-        Return all the elements of coset in the form of list.
-        """
         g = self.args[0]
         H = self.args[1]
         cst = []

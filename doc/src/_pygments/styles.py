@@ -1,31 +1,12 @@
-"""
-Pygments styles used for syntax highlighting.
-
-These are based on the Sphinx style (see
-https://github.com/sphinx-doc/sphinx/blob/master/sphinx/pygments_styles.py)
-for light mode and the Friendly style for dark mode.
-
-The styles here have been adjusted so that they are WCAG AA compatible. The
-tool at https://github.com/mpchadwick/pygments-high-contrast-stylesheets was
-used to identify colors that should be adjusted.
-
-"""
 from pygments.style import Style
 from pygments.styles.friendly import FriendlyStyle
 from pygments.styles.native import NativeStyle
 from pygments.token import Comment, Generic, Literal, Name, Number, Text
 
 class SphinxHighContrastStyle(Style):
-    """
-    Like Sphinx (which is like friendly, but a bit darker to enhance contrast
-    on the green background) but with higher contrast colors.
-
-    """
 
     @property
     def _pre_style(self):
-        # This is used instead of the default 125% so that multiline Unicode
-        # pprint output looks good
         return 'line-height: 120%;'
 
     background_color = '#eeffcc'
@@ -33,12 +14,9 @@ class SphinxHighContrastStyle(Style):
 
     styles = FriendlyStyle.styles
     styles.update({
-        # These are part of the Sphinx modification to "friendly"
         Generic.Output: '#333',
         Number: '#208050',
 
-        # These are adjusted from "friendly" (Comment is adjusted from
-        # "sphinx") to have better color contrast against the background.
         Comment: 'italic #3c7a88',
         Comment.Hashbang: 'italic #3c7a88',
         Comment.Multiline: 'italic #3c7a88',
@@ -65,18 +43,12 @@ class SphinxHighContrastStyle(Style):
 
 
 class NativeHighContrastStyle(NativeStyle):
-    """
-    Like native, but with higher contrast colors.
-    """
     @property
     def _pre_style(self):
-        # This is used instead of the default 125% so that multiline Unicode
-        # pprint output looks good
         return 'line-height: 120%;'
 
     styles = NativeStyle.styles
 
-    # These are adjusted to have better color contrast against the background
     styles.update({
         Comment.Preproc: 'bold #e15a5a',
         Comment.Special: 'bold #f75050 bg:#520000',
@@ -85,10 +57,8 @@ class NativeHighContrastStyle(NativeStyle):
         Generic.Traceback: '#e75959',
         Literal.Number: '#438dc4',
         Name.Builtin: '#2594a1',
-        # We also remove the underline here from the original style
         Name.Class: '#548bd3',
         Name.Function: '#548bd3',
-        # We also remove the underline here from the original style
         Name.Namespace: '#548bd3',
         Text.Whitespace: '#878787',
         Literal.Number.Bin: '#438dc4',

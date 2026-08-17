@@ -1,0 +1,8 @@
+sideword/1  sympy/polys/dispersion.py  7 records  ~180 tok
+dispersionset#assign:same                                 lead  1L
+dispersionset#if:not p.gen == q.gen                       lead  1L
+dispersionset#if:p.degree() < 1 or q.degree() < 1         lead  1L
+dispersionset#assign:fp                                   lead  1L
+dispersionset#assign:J                                    lead  1L
+dispersionset#for:s, unused in fp[1]/for:t, unused in fq[1]/assign:anm1 lead  3L
+dispersion#if:not J/assign:j                              lead  1L

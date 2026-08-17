@@ -1,0 +1,19 @@
+sideword/1  sympy/tensor/index_methods.py  18 records  ~750 tok
+<module>                                                  doc     11L
+_get_indices_Pow#assign:symmetries                        lead    1L
+_get_indices_Add#assign:non_scalars                       lead    1L
+_get_indices_Add#if:not reduce(lambda x, y: x != y or y, syms)/else/assign:symmetries lead    1L
+get_indices#if:isinstance(expr, Indexed)                  lead~1  1L
+get_indices#if:isinstance(expr, Indexed)                  lead~2  1L
+get_indices#if:isinstance(expr, Indexed)/else             lead    1L
+get_indices#if:isinstance(expr, Indexed)/else/if:expr.is_Mul/elif:isinstance(expr, Piecewise)/return lead    1L
+get_indices#if:isinstance(expr, Indexed)/else/if:expr.is_Mul/elif:isinstance(expr, Function)/assign:ind0 lead    3L
+get_indices#if:isinstance(expr, Indexed)/else/if:expr.is_Mul/elif:not expr.has(Indexed) lead    1L
+get_contraction_structure#if:isinstance(expr, Indexed)    lead    1L
+get_contraction_structure#if:isinstance(expr, Indexed)/elif:expr.is_Mul/assign:nested lead    1L
+get_contraction_structure#if:isinstance(expr, Indexed)/elif:expr.is_Pow or isinstance(expr, exp)/assign:b, e lead    2L
+get_contraction_structure#if:isinstance(expr, Indexed)/elif:expr.is_Add/assign:result lead    4L
+get_contraction_structure#if:isinstance(expr, Indexed)/elif:expr.is_Add/for:term in expr.args/assign:d lead    1L
+get_contraction_structure#if:isinstance(expr, Indexed)/elif:isinstance(expr, Piecewise)/return lead    1L
+get_contraction_structure#if:isinstance(expr, Indexed)/elif:isinstance(expr, Function)/assign:deeplist lead    3L
+get_contraction_structure#if:isinstance(expr, Indexed)/elif:not expr.has(Indexed) lead    1L

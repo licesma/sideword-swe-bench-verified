@@ -1,0 +1,36 @@
+sideword/1  sympy/polys/numberfields/minpoly.py  35 records  ~1490 tok
+<module>                                                  doc    1L
+_choose_factor                                            doc    4L
+_choose_factor#while:prec1 <= prec/assign:fe              lead   2L
+_choose_factor#while:prec1 <= prec/for:n in subsets(range(bound), k=len(symbols), repetition=True) lead   1L
+_choose_factor#while:prec1 <= prec/for:n in subsets(range(bound), k=len(symbols), repetition=True)/assign:candidates lead   1L
+_choose_factor#while:prec1 <= prec/for:n in subsets(range(bound), k=len(symbols), repetition=True)/if:any(i in _illegal for i, _ in candidates) lead   2L
+_choose_factor#while:prec1 <= prec/for:n in subsets(range(bound), k=len(symbols), repetition=True)/assign:can lead   3L
+_choose_factor#while:prec1 <= prec/for:n in subsets(range(bound), k=len(symbols), repetition=True)/if:b > a * 10**6 trail  1L
+_separate_sq#assign:a                                     lead   1L
+_separate_sq#if:a[-1][1] is S.One/return                  lead   1L
+_minimal_polynomial_sq#assign:p~2                         lead   1L
+_minimal_polynomial_sq#if:n == 1                          lead   3L
+_minimal_polynomial_sq#assign:factors                     lead   2L
+_minpoly_op_algebraic_element#if:op is Add/if:dom == QQ   lead   1L
+_minpoly_op_algebraic_element#if:op is Mul and deg1 == 1 or deg2 == 1/return lead   2L
+_invertx                                                  doc    3L
+_muly                                                     doc    3L
+_minpoly_add                                              doc    3L
+_minpoly_mul                                              doc    3L
+_minpoly_sin                                              doc    4L
+_minpoly_sin#if:a is pi/if:c.is_rational/if:q.is_prime/assign:a lead   3L
+_minpoly_sin#if:a is pi/if:c.is_rational/if:n % 2 == 1/assign:a~1 lead   3L
+_minpoly_cos                                              doc    4L
+_minpoly_cos#if:a is pi/if:c.is_rational/assign:n         lead   1L
+_minpoly_tan                                              doc    4L
+_minpoly_exp                                              doc    3L
+_minpoly_exp#if:a == I*pi/if:c.is_rational/assign:factors lead   1L
+_minpoly_rootof                                           doc    3L
+_minpoly_compose#if:dom.is_QQ and _is_sum_surds(ex)/assign:ex lead   1L
+_minpoly_compose#if:ex.is_Add/elif:ex.is_Mul/if:r[True] and dom == QQ/assign:mp2 lead   5L
+minimal_polynomial#if:ex.is_number/assign:ex              lead   1L
+_minpoly_groebner.bottom_up_scan                          doc    27L
+_minpoly_groebner.simpler_inverse                         doc    4L
+_minpoly_groebner#if:ex.is_AlgebraicNumber/else/if:res is None/assign:result lead   1L
+minpoly                                                   doc    1L

@@ -1,14 +1,3 @@
-"""
-
-Module for the DomainMatrix class.
-
-A DomainMatrix represents a matrix with elements that are in a particular
-Domain. Each DomainMatrix internally wraps a DDM which is used for the
-lower-level operations. The idea is that the DomainMatrix class provides the
-convenience routines for converting between Expr and the poly domains as well
-as unifying matrices with different domains.
-
-"""
 from functools import reduce
 from typing import Union as tUnion, Tuple as tTuple
 
@@ -103,23 +92,6 @@ class DomainMatrix:
     domain: Domain
 
     def __new__(cls, rows, shape, domain, *, fmt=None):
-        """
-        Creates a :py:class:`~.DomainMatrix`.
-
-        Parameters
-        ==========
-
-        rows : Represents elements of DomainMatrix as list of lists
-        shape : Represents dimension of DomainMatrix
-        domain : Represents :py:class:`~.Domain` of DomainMatrix
-
-        Raises
-        ======
-
-        TypeError
-            If any of rows, shape and domain are not provided
-
-        """
         if isinstance(rows, (DDM, SDM)):
             raise TypeError("Use from_rep to initialise from SDM/DDM")
         elif isinstance(rows, list):
@@ -543,7 +515,6 @@ class DomainMatrix:
 
     @classmethod
     def _unify_domain(cls, *matrices):
-        """Convert matrices to a common domain"""
         domains = {matrix.domain for matrix in matrices}
         if len(domains) == 1:
             return matrices
@@ -552,12 +523,6 @@ class DomainMatrix:
 
     @classmethod
     def _unify_fmt(cls, *matrices, fmt=None):
-        """Convert matrices to the same format.
-
-        If all matrices have the same format, then return unmodified.
-        Otherwise convert both to the preferred format given as *fmt* which
-        should be 'dense' or 'sparse'.
-        """
         formats = {matrix.rep.fmt for matrix in matrices}
         if len(formats) == 1:
             return matrices
@@ -675,7 +640,6 @@ class DomainMatrix:
         return 'DomainMatrix(%s, %r, %r)' % (str(self.rep), self.shape, self.domain)
 
     def transpose(self):
-        """Matrix transpose of ``self``"""
         return self.from_rep(self.rep.transpose())
 
     def flat(self):
@@ -688,18 +652,10 @@ class DomainMatrix:
 
     @property
     def is_upper(self):
-        """
-        Says whether this matrix is upper-triangular. True can be returned
-        even if the matrix is not square.
-        """
         return self.rep.is_upper()
 
     @property
     def is_lower(self):
-        """
-        Says whether this matrix is lower-triangular. True can be returned
-        even if the matrix is not square.
-        """
         return self.rep.is_lower()
 
     @property
@@ -807,7 +763,6 @@ class DomainMatrix:
         return A.neg()
 
     def __mul__(A, B):
-        """A * B"""
         if isinstance(B, DomainMatrix):
             A, B = A.unify(B, fmt='dense')
             return A.matmul(B)
@@ -829,7 +784,6 @@ class DomainMatrix:
             return NotImplemented
 
     def __pow__(A, n):
-        """A ** n"""
         if not isinstance(n, int):
             return NotImplemented
         return A.pow(n)
@@ -1083,7 +1037,6 @@ class DomainMatrix:
         return A.from_rep(A.rep.mul_elementwise(B.rep))
 
     def __truediv__(A, lamda):
-        """ Method for Scalar Divison"""
         if isinstance(lamda, int) or ZZ.of_type(lamda):
             lamda = DomainScalar(ZZ(lamda), ZZ)
 
@@ -1525,8 +1478,6 @@ class DomainMatrix:
         return self.from_rep(sol)
 
     def _solve(A, b):
-        # XXX: Not sure about this method or its signature. It is just created
-        # because it is needed by the holonomic module.
         if A.shape[0] != b.shape[0]:
             raise DMShapeError("Shape")
         if A.domain != b.domain or not A.domain.is_Field:

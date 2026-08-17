@@ -1,0 +1,13 @@
+sideword/1  sympy/printing/preview.py  12 records  ~390 tok
+_check_output_no_window#if:os.name == 'nt'                lead   2L
+_check_output_no_window#if:os.name == 'nt'/assign:creation_flag trail  1L
+_check_output_no_window#if:os.name == 'nt'/else/assign:creation_flag trail  1L
+system_default_viewer                                     doc    6L
+system_default_viewer#with:tempfile.NamedTemporaryFile(prefix='sympy-preview-', suffix=os.path.splitext(fname)[1], delete=False) lead   1L
+_get_latex_main                                           doc    3L
+preview#if:viewer is None and output == "png"             lead   1L
+preview#if:viewer is None~1                               lead   1L
+preview#if:viewer is None~1/assign:candidates             lead   2L
+preview#if:viewer is None~2                               lead   1L
+preview#with:tempfile.TemporaryDirectory()/if:output != "dvi"/assign:commandnames lead   1L
+preview#with:tempfile.TemporaryDirectory()/if:output != "dvi"/for:cmd_variant in cmd_variants lead   1L

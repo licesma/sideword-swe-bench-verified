@@ -1,0 +1,8 @@
+sideword/1  sympy/matrices/utilities.py  7 records  ~260 tok
+_dotprodsimp                   doc    1L
+_get_intermediate_simp         doc    10L
+_get_intermediate_simp#return  trail  1L
+_get_intermediate_simp_bool    doc    2L
+_iszero                        doc    1L
+_is_zero_after_expand_mul      doc    2L
+_simplify                      doc    1L

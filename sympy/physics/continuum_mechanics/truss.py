@@ -1,7 +1,3 @@
-"""
-This module can be used to solve problems related
-to 2D Trusses.
-"""
 
 from sympy.core.symbol import Symbol
 from sympy.core.sympify import sympify
@@ -45,9 +41,6 @@ class Truss:
     """
 
     def __init__(self):
-        """
-        Initializes the class
-        """
         self._nodes = []
         self._members = {}
         self._loads = {}
@@ -62,66 +55,38 @@ class Truss:
 
     @property
     def nodes(self):
-        """
-        Returns the nodes of the truss along with their positions.
-        """
         return self._nodes
 
     @property
     def node_labels(self):
-        """
-        Returns the node labels of the truss.
-        """
         return self._node_labels
 
     @property
     def node_positions(self):
-        """
-        Returns the positions of the nodes of the truss.
-        """
         return self._node_positions
 
     @property
     def members(self):
-        """
-        Returns the members of the truss along with the start and end points.
-        """
         return self._members
 
     @property
     def member_labels(self):
-        """
-        Returns the members of the truss along with the start and end points.
-        """
         return self._member_labels
 
     @property
     def supports(self):
-        """
-        Returns the nodes with provided supports along with the kind of support provided i.e.
-        pinned or roller.
-        """
         return self._supports
 
     @property
     def loads(self):
-        """
-        Returns the loads acting on the truss.
-        """
         return self._loads
 
     @property
     def reaction_loads(self):
-        """
-        Returns the reaction forces for all supports which are all initialized to 0.
-        """
         return self._reaction_loads
 
     @property
     def internal_forces(self):
-        """
-        Returns the internal forces for all members which are all initialized to 0.
-        """
         return self._internal_forces
 
     def add_node(self, label, x, y):

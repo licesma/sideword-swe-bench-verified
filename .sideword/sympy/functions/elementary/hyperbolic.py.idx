@@ -1,0 +1,61 @@
+sideword/1  sympy/functions/elementary/hyperbolic.py  60 records  ~1680 tok
+HyperbolicFunction                                        lead   3L
+HyperbolicFunction                                        doc    8L
+sinh.fdiff                                                doc    3L
+sinh.inverse                                              doc    3L
+sinh.taylor_term                                          doc    3L
+sinh.as_real_imag                                         doc    3L
+sinh._eval_expand_trig#if:arg.is_Add                      trail  1L
+sinh._eval_is_real#assign:re, im                          lead   2L
+cosh._eval_expand_trig#if:arg.is_Add                      trail  1L
+cosh._eval_is_real#if:arg.is_real or arg.is_imaginary     lead   1L
+cosh._eval_is_real#assign:re, im                          lead   3L
+cosh._eval_is_positive#assign:z                           lead   5L
+cosh._eval_is_positive#if:yzero                           lead   1L
+cosh._eval_is_positive#if:xzero is False                  lead   1L
+cosh._eval_is_positive#return/arg:[ yzero, fuzzy_and([ xzero, fuzzy_or([ymod < pi/2, ymod > 3*pi/2]) ]) ]/item:yzero lead   1L
+cosh._eval_is_positive#return/arg:[ yzero, fuzzy_and([ xzero, fuzzy_or([ymod < pi/2, ymod > 3*pi/2]) ]) ]/item:fuzzy_and([ xzero, fuzzy_or([ymod < pi/2, ymod > 3*pi/2]) ]) lead   1L
+cosh._eval_is_nonnegative#if:yzero                        lead   1L
+cosh._eval_is_nonnegative#if:xzero is False               lead   1L
+cosh._eval_is_nonnegative#return/arg:[ yzero, fuzzy_and([ xzero, fuzzy_or([ymod <= pi/2, ymod >= 3*pi/2]) ]) ]/item:yzero lead   1L
+cosh._eval_is_nonnegative#return/arg:[ yzero, fuzzy_and([ xzero, fuzzy_or([ymod <= pi/2, ymod >= 3*pi/2]) ]) ]/item:fuzzy_and([ xzero, fuzzy_or([ymod <= pi/2, ymod >= 3*pi/2]) ]) lead   1L
+tanh.inverse                                              doc    3L
+tanh.eval#if:arg.is_Number/else/if:arg.is_Add/if:m/if:tanhm is S.ComplexInfinity/else trail  1L
+tanh._eval_expand_trig#if:arg.is_Add/assign:p/item:0~1    trail  1L
+tanh._eval_is_real#if:re == 0 and im % pi == pi/2         lead   1L
+tanh._eval_is_real#return                                 lead   2L
+coth.inverse                                              doc    3L
+coth.eval#if:arg.is_Number/else/if:arg.is_Add/if:m/if:cothm is S.ComplexInfinity/else trail  1L
+ReciprocalHyperbolicFunction                              doc    1L
+ReciprocalHyperbolicFunction._reciprocal_of               lead   1L
+ReciprocalHyperbolicFunction._call_reciprocal#assign:o    lead   1L
+ReciprocalHyperbolicFunction._calculate_reciprocal#assign:t lead   2L
+ReciprocalHyperbolicFunction._rewrite_reciprocal#assign:t lead   2L
+csch.fdiff                                                doc    3L
+csch.taylor_term                                          doc    3L
+InverseHyperbolicFunction                                 lead   3L
+InverseHyperbolicFunction                                 doc    1L
+asinh._eval_as_leading_term                               trail  1L
+asinh._eval_as_leading_term#if:x0 in (-S.ImaginaryUnit, S.ImaginaryUnit, S.ComplexInfinity) lead   1L
+asinh._eval_as_leading_term#if:(1 + x0**2).is_negative    lead   1L
+asinh.inverse                                             doc    3L
+acosh._eval_as_leading_term                               trail  1L
+acosh._eval_as_leading_term#if:x0 in (-S.One, S.Zero, S.One, S.ComplexInfinity) lead   1L
+acosh._eval_as_leading_term#if:(x0 - 1).is_negative       lead   1L
+acosh.inverse                                             doc    3L
+atanh._eval_as_leading_term                               trail  1L
+atanh._eval_as_leading_term#if:x0 in (-S.One, S.One, S.ComplexInfinity) lead   1L
+atanh._eval_as_leading_term#if:(1 - x0**2).is_negative    lead   1L
+atanh.inverse                                             doc    3L
+acoth._eval_as_leading_term                               trail  1L
+acoth._eval_as_leading_term#if:x0 in (-S.One, S.One, S.Zero) lead   1L
+acoth._eval_as_leading_term#if:x0.is_real and (1 - x0**2).is_positive lead   1L
+acoth.inverse                                             doc    3L
+asech._eval_as_leading_term                               trail  1L
+asech._eval_as_leading_term#if:x0 in (-S.One, S.Zero, S.One, S.ComplexInfinity) lead   1L
+asech._eval_as_leading_term#if:x0.is_negative or (1 - x0).is_negative lead   1L
+asech.inverse                                             doc    3L
+acsch._eval_as_leading_term                               trail  1L
+acsch._eval_as_leading_term#if:x0 in (-S.ImaginaryUnit, S.ImaginaryUnit, S.Zero) lead   1L
+acsch._eval_as_leading_term#if:x0.is_imaginary and (1 + x0**2).is_positive lead   1L
+acsch.inverse                                             doc    3L

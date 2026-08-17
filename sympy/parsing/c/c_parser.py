@@ -58,14 +58,11 @@ if cin:
     import tempfile
 
     class BaseParser:
-        """Base Class for the C parser"""
 
         def __init__(self):
-            """Initializes the Base parser creating a Clang AST index"""
             self.index = cin.Index.create()
 
         def diagnostics(self, out):
-            """Diagostics function for the Clang AST"""
             for diag in self.tu.diagnostics:
                 print('%s %s (line %s, col %s) %s' % (
                         {
@@ -82,14 +79,8 @@ if cin:
                     ), file=out)
 
     class CCodeConverter(BaseParser):
-        """The Code Convereter for Clang AST
-
-        The converter object takes the C source code or file as input and
-        converts them to SymPy Expressions.
-        """
 
         def __init__(self):
-            """Initializes the code converter"""
             super().__init__()
             self._py_nodes = []
             self._data_types = {
@@ -117,30 +108,6 @@ if cin:
             }
 
         def parse(self, filenames, flags):
-            """Function to parse a file with C source code
-
-            It takes the filename as an attribute and creates a Clang AST
-            Translation Unit parsing the file.
-            Then the transformation function is called on the transaltion unit,
-            whose reults are collected into a list which is returned by the
-            function.
-
-            Parameters
-            ==========
-
-            filenames : string
-                Path to the C file to be parsed
-
-            flags: list
-                Arguments to be passed to Clang while parsing the C code
-
-            Returns
-            =======
-
-            py_nodes: list
-                A list of SymPy AST nodes
-
-            """
             filename = os.path.abspath(filenames)
             self.tu = self.index.parse(
                 filename,
@@ -157,30 +124,6 @@ if cin:
             return self._py_nodes
 
         def parse_str(self, source, flags):
-            """Function to parse a string with C source code
-
-            It takes the source code as an attribute, stores it in a temporary
-            file and creates a Clang AST Translation Unit parsing the file.
-            Then the transformation function is called on the transaltion unit,
-            whose reults are collected into a list which is returned by the
-            function.
-
-            Parameters
-            ==========
-
-            source : string
-                Path to the C file to be parsed
-
-            flags: list
-                Arguments to be passed to Clang while parsing the C code
-
-            Returns
-            =======
-
-            py_nodes: list
-                A list of SymPy AST nodes
-
-            """
             file = tempfile.NamedTemporaryFile(mode = 'w+', suffix = '.cpp')
             file.write(source)
             file.seek(0)
@@ -200,18 +143,6 @@ if cin:
             return self._py_nodes
 
         def transform(self, node):
-            """Transformation Function for Clang AST nodes
-
-            It determines the kind of node and calls the respective
-            transformation function for that node.
-
-            Raises
-            ======
-
-            NotImplementedError : if the transformation for the provided node
-            is not implemented
-
-            """
             try:
                 handler = getattr(self, 'transform_%s' % node.kind.name.lower())
             except AttributeError:
@@ -229,44 +160,6 @@ if cin:
                 return result
 
         def transform_var_decl(self, node):
-            """Transformation Function for Variable Declaration
-
-            Used to create nodes for variable declarations and assignments with
-            values or function call for the respective nodes in the clang AST
-
-            Returns
-            =======
-
-            A variable node as Declaration, with the initial value if given
-
-            Raises
-            ======
-
-            NotImplementedError : if called for data types not currently
-            implemented
-
-            Notes
-            =====
-
-            The function currently supports following data types:
-
-            Boolean:
-                bool, _Bool
-
-            Integer:
-                8-bit: signed char and unsigned char
-                16-bit: short, short int, signed short,
-                    signed short int, unsigned short, unsigned short int
-                32-bit: int, signed int, unsigned int
-                64-bit: long, long int, signed long,
-                    signed long int, unsigned long, unsigned long int
-
-            Floating point:
-                Single Precision: float
-                Double Precision: double
-                Extended Precision: long double
-
-            """
             if node.type.kind in self._data_types["int"]:
                 type = self._data_types["int"][node.type.kind]
             elif node.type.kind in self._data_types["float"]:
@@ -279,7 +172,6 @@ if cin:
             try:
                 children = node.get_children()
                 child = next(children)
-                #ignoring namespace and type details for the variable
                 while child.kind == cin.CursorKind.NAMESPACE_REF:
                     child = next(children)
 
@@ -349,20 +241,6 @@ if cin:
                 )
 
         def transform_function_decl(self, node):
-            """Transformation Function For Function Declaration
-
-            Used to create nodes for function declarations and definitions for
-            the respective nodes in the clang AST
-
-            Returns
-            =======
-
-            function : Codegen AST node
-                - FunctionPrototype node if function body is not present
-                - FunctionDefinition node if the function body is present
-
-
-            """
 
             if node.result_type.kind in self._data_types["int"]:
                 ret_type = self._data_types["int"][node.result_type.kind]
@@ -381,9 +259,6 @@ if cin:
                 children = node.get_children()
                 child = next(children)
 
-                # If the node has any children, the first children will be the
-                # return type and namespace for the function declaration. These
-                # nodes can be ignored.
                 while child.kind == cin.CursorKind.NAMESPACE_REF:
                     child = next(children)
 
@@ -391,7 +266,6 @@ if cin:
                     child = next(children)
 
 
-                # Subsequent nodes will be the parameters for the function.
                 try:
                     while True:
                         decl = self.transform(child)
@@ -424,23 +298,6 @@ if cin:
             return function
 
         def transform_parm_decl(self, node):
-            """Transformation function for Parameter Declaration
-
-            Used to create parameter nodes for the required functions for the
-            respective nodes in the clang AST
-
-            Returns
-            =======
-
-            param : Codegen AST Node
-                Variable node with the value and type of the variable
-
-            Raises
-            ======
-
-            ValueError if multiple children encountered in the parameter node
-
-            """
             if node.type.kind in self._data_types["int"]:
                 type = self._data_types["int"][node.type.kind]
             elif node.type.kind in self._data_types["float"]:
@@ -454,13 +311,11 @@ if cin:
                 children = node.get_children()
                 child = next(children)
 
-                # Any namespace nodes can be ignored
                 while child.kind in [cin.CursorKind.NAMESPACE_REF,
                                      cin.CursorKind.TYPE_REF,
                                      cin.CursorKind.TEMPLATE_REF]:
                     child = next(children)
 
-                # If there is a child, it is the default value of the parameter.
                 lit = self.transform(child)
                 if node.type.kind in self._data_types["int"]:
                     val = Integer(lit)
@@ -494,106 +349,30 @@ if cin:
             return param
 
         def transform_integer_literal(self, node):
-            """Transformation function for integer literal
-
-            Used to get the value and type of the given integer literal.
-
-            Returns
-            =======
-
-            val : list
-                List with two arguments type and Value
-                type contains the type of the integer
-                value contains the value stored in the variable
-
-            Notes
-            =====
-
-            Only Base Integer type supported for now
-
-            """
             try:
                 value = next(node.get_tokens()).spelling
             except StopIteration:
-                # No tokens
                 value = node.literal
             return int(value)
 
         def transform_floating_literal(self, node):
-            """Transformation function for floating literal
-
-            Used to get the value and type of the given floating literal.
-
-            Returns
-            =======
-
-            val : list
-                List with two arguments type and Value
-                type contains the type of float
-                value contains the value stored in the variable
-
-            Notes
-            =====
-
-            Only Base Float type supported for now
-
-            """
             try:
                 value = next(node.get_tokens()).spelling
             except (StopIteration, ValueError):
-                # No tokens
                 value = node.literal
             return float(value)
 
         def transform_string_literal(self, node):
-            #TODO: No string type in AST
-            #type =
-            #try:
-            #    value = next(node.get_tokens()).spelling
-            #except (StopIteration, ValueError):
-                # No tokens
-            #    value = node.literal
-            #val = [type, value]
-            #return val
             pass
 
         def transform_character_literal(self, node):
-            """Transformation function for character literal
-
-            Used to get the value of the given character literal.
-
-            Returns
-            =======
-
-            val : int
-                val contains the ascii value of the character literal
-
-            Notes
-            =====
-
-            Only for cases where character is assigned to a integer value,
-            since character literal is not in SymPy AST
-
-            """
             try:
                value = next(node.get_tokens()).spelling
             except (StopIteration, ValueError):
-                # No tokens
                value = node.literal
             return ord(str(value[1]))
 
         def transform_cxx_bool_literal_expr(self, node):
-            """Transformation function for boolean literal
-
-            Used to get the value of the given boolean literal.
-
-            Returns
-            =======
-
-            value : bool
-                value contains the boolean value of the variable
-
-            """
             try:
                 value = next(node.get_tokens()).spelling
             except (StopIteration, ValueError):
@@ -601,32 +380,9 @@ if cin:
             return True if value == 'true' else False
 
         def transform_unexposed_decl(self,node):
-            """Transformation function for unexposed declarations"""
             pass
 
         def transform_unexposed_expr(self, node):
-            """Transformation function for unexposed expression
-
-            Unexposed expressions are used to wrap float, double literals and
-            expressions
-
-            Returns
-            =======
-
-            expr : Codegen AST Node
-                the result from the wrapped expression
-
-            None : NoneType
-                No childs are found for the node
-
-            Raises
-            ======
-
-            ValueError if the expression contains multiple children
-
-            """
-            # Ignore unexposed nodes; pass whatever is the first
-            # (and should be only) child unaltered.
             try:
                 children = node.get_children()
                 expr = self.transform(next(children))
@@ -642,22 +398,9 @@ if cin:
             return expr
 
         def transform_decl_ref_expr(self, node):
-            """Returns the name of the declaration reference"""
             return node.spelling
 
         def transform_call_expr(self, node):
-            """Transformation function for a call expression
-
-            Used to create function call nodes for the function calls present
-            in the C code
-
-            Returns
-            =======
-
-            FunctionCall : Codegen AST Node
-                FunctionCall node with parameters if any parameters are present
-
-            """
             param = []
             children = node.get_children()
             child = next(children)
@@ -683,22 +426,9 @@ if cin:
                 return FunctionCall(first_child)
 
         def transform_return_stmt(self, node):
-            """Returns the Return Node for a return statement"""
             return Return(next(node.get_children()).spelling)
 
         def transform_compound_stmt(self, node):
-            """Transformation function for compond statemets
-
-            Returns
-            =======
-
-            expr : list
-                list of Nodes for the expressions present in the statement
-
-            None : NoneType
-                if the compound statement is empty
-
-            """
             try:
                 expr = []
                 children = node.get_children()
@@ -709,26 +439,6 @@ if cin:
             return expr
 
         def transform_decl_stmt(self, node):
-            """Transformation function for declaration statements
-
-            These statements are used to wrap different kinds of declararions
-            like variable or function declaration
-            The function calls the transformer function for the child of the
-            given node
-
-            Returns
-            =======
-
-            statement : Codegen AST Node
-                contains the node returned by the children node for the type of
-                declaration
-
-            Raises
-            ======
-
-            ValueError if multiple children present
-
-            """
             try:
                 children = node.get_children()
                 statement = self.transform(next(children))
@@ -744,57 +454,17 @@ if cin:
             return statement
 
         def transform_paren_expr(self, node):
-            """Transformation function for Parenthesized expressions
-
-            Returns the result from its children nodes
-
-            """
             return self.transform(next(node.get_children()))
 
         def transform_compound_assignment_operator(self, node):
-            """Transformation function for handling shorthand operators
-
-            Returns
-            =======
-
-            augmented_assignment_expression: Codegen AST node
-                    shorthand assignment expression represented as Codegen AST
-
-            Raises
-            ======
-
-            NotImplementedError
-                If the shorthand operator for bitwise operators
-                (~=, ^=, &=, |=, <<=, >>=) is encountered
-
-            """
             return self.transform_binary_operator(node)
 
         def transform_unary_operator(self, node):
-            """Transformation function for handling unary operators
-
-            Returns
-            =======
-
-            unary_expression: Codegen AST node
-                    simplified unary expression represented as Codegen AST
-
-            Raises
-            ======
-
-            NotImplementedError
-                If dereferencing operator(*), address operator(&) or
-                bitwise NOT operator(~) is encountered
-
-            """
-            # supported operators list
             operators_list = ['+', '-', '++', '--', '!']
             tokens = [token for token in node.get_tokens()]
 
-            # it can be either pre increment/decrement or any other operator from the list
             if tokens[0].spelling in operators_list:
                 child = self.transform(next(node.get_children()))
-                # (decl_ref) e.g.; int a = ++b; or simply ++b;
                 if isinstance(child, str):
                     if tokens[0].spelling == '+':
                         return Symbol(child)
@@ -806,7 +476,6 @@ if cin:
                         return PreDecrement(Symbol(child))
                     if tokens[0].spelling == '!':
                         return Not(Symbol(child))
-                # e.g.; int a = -1; or int b = -(1 + 2);
                 else:
                     if tokens[0].spelling == '+':
                         return child
@@ -815,8 +484,6 @@ if cin:
                     if tokens[0].spelling == '!':
                         return Not(sympify(bool(child)))
 
-            # it can be either post increment/decrement
-            # since variable name is obtained in token[0].spelling
             elif tokens[1].spelling in ['++', '--']:
                 child = self.transform(next(node.get_children()))
                 if tokens[1].spelling == '++':
@@ -829,54 +496,23 @@ if cin:
                     "have not been implemented yet!")
 
         def transform_binary_operator(self, node):
-            """Transformation function for handling binary operators
-
-            Returns
-            =======
-
-            binary_expression: Codegen AST node
-                    simplified binary expression represented as Codegen AST
-
-            Raises
-            ======
-
-            NotImplementedError
-                If a bitwise operator or
-                unary operator(which is a child of any binary
-                operator in Clang AST) is encountered
-
-            """
-            # get all the tokens of assignment
-            # and store it in the tokens list
             tokens = [token for token in node.get_tokens()]
 
-            # supported operators list
             operators_list = ['+', '-', '*', '/', '%','=',
             '>', '>=', '<', '<=', '==', '!=', '&&', '||', '+=', '-=',
             '*=', '/=', '%=']
 
-            # this stack will contain variable content
-            # and type of variable in the rhs
             combined_variables_stack = []
 
-            # this stack will contain operators
-            # to be processed in the rhs
             operators_stack = []
 
-            # iterate through every token
             for token in tokens:
-                # token is either '(', ')' or
-                # any of the supported operators from the operator list
                 if token.kind == cin.TokenKind.PUNCTUATION:
 
-                    # push '(' to the operators stack
                     if token.spelling == '(':
                         operators_stack.append('(')
 
                     elif token.spelling == ')':
-                        # keep adding the expression to the
-                        # combined variables stack unless
-                        # '(' is found
                         while (operators_stack
                             and operators_stack[-1] != '('):
                             if len(combined_variables_stack) < 2:
@@ -891,10 +527,8 @@ if cin:
                                 self.perform_operation(
                                 lhs, rhs, operator))
 
-                        # pop '('
                         operators_stack.pop()
 
-                    # token is an operator (supported)
                     elif token.spelling in operators_list:
                         while (operators_stack
                             and self.priority_of(token.spelling)
@@ -912,16 +546,13 @@ if cin:
                                 self.perform_operation(
                                 lhs, rhs, operator))
 
-                        # push current operator
                         operators_stack.append(token.spelling)
 
-                    # token is a bitwise operator
                     elif token.spelling in ['&', '|', '^', '<<', '>>']:
                         raise NotImplementedError(
                             "Bitwise operator has not been "
                             "implemented yet!")
 
-                    # token is a shorthand bitwise operator
                     elif token.spelling in ['&=', '|=', '^=', '<<=',
                     '>>=']:
                         raise NotImplementedError(
@@ -932,17 +563,14 @@ if cin:
                             "Given token {} is not implemented yet!"
                             .format(token.spelling))
 
-                # token is an identifier(variable)
                 elif token.kind == cin.TokenKind.IDENTIFIER:
                     combined_variables_stack.append(
                         [token.spelling, 'identifier'])
 
-                # token is a literal
                 elif token.kind == cin.TokenKind.LITERAL:
                     combined_variables_stack.append(
                         [token.spelling, 'literal'])
 
-                # token is a keyword, either true or false
                 elif (token.kind == cin.TokenKind.KEYWORD
                     and token.spelling in ['true', 'false']):
                     combined_variables_stack.append(
@@ -952,7 +580,6 @@ if cin:
                         "Given token {} is not implemented yet!"
                         .format(token.spelling))
 
-            # process remaining operators
             while operators_stack:
                 if len(combined_variables_stack) < 2:
                     raise NotImplementedError(
@@ -968,7 +595,6 @@ if cin:
             return combined_variables_stack[-1][0]
 
         def priority_of(self, op):
-            """To get the priority of given operator"""
             if op in ['=', '+=', '-=', '*=', '/=', '%=']:
                 return 1
             if op in ['&&', '||']:
@@ -982,15 +608,6 @@ if cin:
             return 0
 
         def perform_operation(self, lhs, rhs, op):
-            """Performs operation supported by the SymPy core
-
-            Returns
-            =======
-
-            combined_variable: list
-                contains variable content and type of variable
-
-            """
             lhs_value = self.get_expr_for_operand(lhs)
             rhs_value = self.get_expr_for_operand(rhs)
             if op == '+':
@@ -1015,13 +632,6 @@ if cin:
                 return [aug_assign(Variable(lhs_value), op[0], rhs_value), 'expr']
 
         def get_expr_for_operand(self, combined_variable):
-            """Gives out SymPy Codegen AST node
-
-            AST node returned is corresponding to
-            combined variable passed.Combined variable contains
-            variable content and type of variable
-
-            """
             if combined_variable[1] == 'identifier':
                 return Symbol(combined_variable[0])
             if combined_variable[1] == 'literal':
@@ -1035,20 +645,9 @@ if cin:
                     return true if combined_variable[0] == 'true' else false
 
         def transform_null_stmt(self, node):
-            """Handles Null Statement and returns None"""
             return none
 
         def transform_while_stmt(self, node):
-            """Transformation function for handling while statement
-
-            Returns
-            =======
-
-            while statement : Codegen AST Node
-                contains the while statement node having condition and
-                statement block
-
-            """
             children = node.get_children()
 
             condition = self.transform(next(children))
@@ -1070,18 +669,6 @@ else:
 
 
 def parse_c(source):
-    """Function for converting a C source code
-
-    The function reads the source code present in the given file and parses it
-    to give out SymPy Expressions
-
-    Returns
-    =======
-
-    src : list
-        List of Python expression strings
-
-    """
     converter = CCodeConverter()
     if os.path.exists(source):
         src = converter.parse(source, flags = [])

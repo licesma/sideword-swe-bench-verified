@@ -1,0 +1,4 @@
+sideword/1  sympy/combinatorics/schur_number.py  3 records  ~100 tok
+<module>                                  doc   4L
+SchurNumber.lower_bound#if:f_ == 6        lead  1L
+SchurNumber.lower_bound#if:f_.is_Integer  lead  1L

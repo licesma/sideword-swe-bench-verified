@@ -1,0 +1,5 @@
+sideword/1  sympy/assumptions/predicates/calculus.py  4 records  ~130 tok
+InfinitePredicate          doc   7L
+InfinitePredicate.name     lead  1L
+PositiveInfinitePredicate  doc   5L
+NegativeInfinitePredicate  doc   5L

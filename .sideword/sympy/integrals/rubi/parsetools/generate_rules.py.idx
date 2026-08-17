@@ -1,0 +1,5 @@
+sideword/1  sympy/integrals/rubi/parsetools/generate_rules.py  4 records  ~150 tok
+generate_rules_from_downvalues                            doc    4L
+generate_rules_from_downvalues#for:k in range(0, 18)/for:i in permanent_variable_replacement lead   1L
+generate_rules_from_downvalues#for:k in range(0, 18)/for:i in parse_full_form(fullform) trail  1L
+generate_rules_from_downvalues#for:k in range(0, 18)/for:i in temporary_variable_replacement~2 lead   1L

@@ -1,0 +1,7 @@
+sideword/1  sympy/physics/control/control_plots.py  6 records  ~200 tok
+np                                                       trail  1L
+_check_system                                            doc    2L
+_check_system#if:sys.has(exp)/raise:NotImplementedError  lead   2L
+pole_zero_numerical_data#assign:system                   trail  1L
+bode_magnitude_plot                                      doc    5L
+bode_phase_plot                                          doc    5L

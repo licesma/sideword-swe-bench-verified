@@ -1,0 +1,18 @@
+sideword/1  sympy/vector/functions.py  17 records  ~580 tok
+express#if:isinstance(expr, Vector)/if:variables          lead  1L
+express#if:isinstance(expr, Vector)/if:variables/assign:system_list lead  2L
+express#if:isinstance(expr, Vector)/assign:outvec         lead  1L
+express#if:isinstance(expr, Vector)/else/if:variables/assign:system_set lead  1L
+express#if:isinstance(expr, Vector)/else/if:variables/for:x in expr.atoms(BaseScalar) lead  1L
+directional_derivative#if:len(coord_sys) > 0/assign:coord_sys lead  1L
+is_conservative#if:not isinstance(field, Vector)          lead  3L
+is_solenoidal#if:not isinstance(field, Vector)            lead  3L
+scalar_potential#if:not is_conservative(field)            lead  1L
+scalar_potential#if:not isinstance(coord_sys, CoordSys3D) lead  2L
+scalar_potential#assign:temp_function                     lead  1L
+scalar_potential_difference#if:isinstance(field, Vector)/assign:scalar_fn lead  1L
+scalar_potential_difference#if:isinstance(field, Vector)/else/assign:scalar_fn lead  1L
+scalar_potential_difference#assign:origin                 lead  1L
+scalar_potential_difference#assign:subs_dict1             lead  1L
+_path                                                     doc   7L
+orthogonalize#for:i, term in enumerate(vlist)/if:simplify(term).equals(Vector.zero) lead  3L

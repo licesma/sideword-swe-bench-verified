@@ -282,10 +282,9 @@ _assume_defined = frozenset(_assume_defined)
 
 
 def assumptions(expr, _check=None):
-    """return the T/F assumptions of ``expr``"""
     n = sympify(expr)
     if n.is_Symbol:
-        rv = n.assumptions0  # are any important ones missing?
+        rv = n.assumptions0
         if _check is not None:
             rv = {k: rv[k] for k in set(rv) & set(_check)}
         return rv
@@ -320,14 +319,10 @@ def common_assumptions(exprs, check=None):
     if not check or not exprs:
         return {}
 
-    # get all assumptions for each
     assume = [assumptions(i, _check=check) for i in sympify(exprs)]
-    # focus on those of interest that are True
     for i, e in enumerate(assume):
         assume[i] = {k: e[k] for k in set(e) & check}
-    # what assumptions are in common?
     common = set.intersection(*[set(i) for i in assume])
-    # which ones hold the same value
     a = assume[0]
     return {k: a[k] for k in common if all(a[k] == b[k]
         for b in assume)}
@@ -363,7 +358,7 @@ def failing_assumptions(expr, **assumptions):
         test = getattr(expr, 'is_%s' % k, None)
         if test is not assumptions[k]:
             failed[k] = test
-    return failed  # {} or {assumption: value != desired}
+    return failed
 
 
 def check_assumptions(expr, against=None, **assume):
@@ -442,13 +437,8 @@ def check_assumptions(expr, against=None, **assume):
 
 
 class StdFactKB(FactKB):
-    """A FactKB specialized for the built-in rules
-
-    This is the only kind of FactKB that Basic objects should use.
-    """
     def __init__(self, facts=None):
         super().__init__(_assume_rules)
-        # save a copy of the facts dict
         if not facts:
             self._generator = {}
         elif not isinstance(facts, FactKB):
@@ -467,12 +457,10 @@ class StdFactKB(FactKB):
 
 
 def as_property(fact):
-    """Convert a fact name to the name of the corresponding property"""
     return 'is_%s' % fact
 
 
 def make_property(fact):
-    """Create the automagic property corresponding to a fact."""
 
     def getit(self):
         try:
@@ -487,112 +475,43 @@ def make_property(fact):
 
 
 def _ask(fact, obj):
-    """
-    Find the truth value for a property of an object.
-
-    This function is called when a request is made to see what a fact
-    value is.
-
-    For this we use several techniques:
-
-    First, the fact-evaluation function is tried, if it exists (for
-    example _eval_is_integer). Then we try related facts. For example
-
-        rational   -->   integer
-
-    another example is joined rule:
-
-        integer & !odd  --> even
-
-    so in the latter case if we are looking at what 'even' value is,
-    'integer' and 'odd' facts will be asked.
-
-    In all cases, when we settle on some fact value, its implications are
-    deduced, and the result is cached in ._assumptions.
-    """
-    # FactKB which is dict-like and maps facts to their known values:
     assumptions = obj._assumptions
 
-    # A dict that maps facts to their handlers:
     handler_map = obj._prop_handler
 
-    # This is our queue of facts to check:
     facts_to_check = [fact]
     facts_queued = {fact}
 
-    # Loop over the queue as it extends
     for fact_i in facts_to_check:
 
-        # If fact_i has already been determined then we don't need to rerun the
-        # handler. There is a potential race condition for multithreaded code
-        # though because it's possible that fact_i was checked in another
-        # thread. The main logic of the loop below would potentially skip
-        # checking assumptions[fact] in this case so we check it once after the
-        # loop to be sure.
         if fact_i in assumptions:
             continue
 
-        # Now we call the associated handler for fact_i if it exists.
         fact_i_value = None
         handler_i = handler_map.get(fact_i)
         if handler_i is not None:
             fact_i_value = handler_i(obj)
 
-        # If we get a new value for fact_i then we should update our knowledge
-        # of fact_i as well as any related facts that can be inferred using the
-        # inference rules connecting the fact_i and any other fact values that
-        # are already known.
         if fact_i_value is not None:
             assumptions.deduce_all_facts(((fact_i, fact_i_value),))
 
-        # Usually if assumptions[fact] is now not None then that is because of
-        # the call to deduce_all_facts above. The handler for fact_i returned
-        # True or False and knowing fact_i (which is equal to fact in the first
-        # iteration) implies knowing a value for fact. It is also possible
-        # though that independent code e.g. called indirectly by the handler or
-        # called in another thread in a multithreaded context might have
-        # resulted in assumptions[fact] being set. Either way we return it.
         fact_value = assumptions.get(fact)
         if fact_value is not None:
             return fact_value
 
-        # Extend the queue with other facts that might determine fact_i. Here
-        # we randomise the order of the facts that are checked. This should not
-        # lead to any non-determinism if all handlers are logically consistent
-        # with the inference rules for the facts. Non-deterministic assumptions
-        # queries can result from bugs in the handlers that are exposed by this
-        # call to shuffle. These are pushed to the back of the queue meaning
-        # that the inference graph is traversed in breadth-first order.
         new_facts_to_check = list(_assume_rules.prereq[fact_i] - facts_queued)
         shuffle(new_facts_to_check)
         facts_to_check.extend(new_facts_to_check)
         facts_queued.update(new_facts_to_check)
 
-    # The above loop should be able to handle everything fine in a
-    # single-threaded context but in multithreaded code it is possible that
-    # this thread skipped computing a particular fact that was computed in
-    # another thread (due to the continue). In that case it is possible that
-    # fact was inferred and is now stored in the assumptions dict but it wasn't
-    # checked for in the body of the loop. This is an obscure case but to make
-    # sure we catch it we check once here at the end of the loop.
     if fact in assumptions:
         return assumptions[fact]
 
-    # This query can not be answered. It's possible that e.g. another thread
-    # has already stored None for fact but assumptions._tell does not mind if
-    # we call _tell twice setting the same value. If this raises
-    # InconsistentAssumptions then it probably means that another thread
-    # attempted to compute this and got a value of True or False rather than
-    # None. In that case there must be a bug in at least one of the handlers.
-    # If the handlers are all deterministic and are consistent with the
-    # inference rules then the same value should be computed for fact in all
-    # threads.
     assumptions._tell(fact, None)
     return None
 
 
 class ManagedProperties(BasicMeta):
-    """Metaclass for classes with old-style assumptions"""
     def __init__(cls, *args, **kws):
         BasicMeta.__init__(cls, *args, **kws)
 
@@ -621,15 +540,12 @@ class ManagedProperties(BasicMeta):
             if eval_is_meth is not None:
                 cls._prop_handler[k] = eval_is_meth
 
-        # Put definite results directly into the class dict, for speed
         for k, v in cls.default_assumptions.items():
             setattr(cls, as_property(k), v)
 
-        # protection e.g. for Integer.is_even=F <- (Rational.is_integer=F)
         derived_from_bases = set()
         for base in cls.__bases__:
             default_assumptions = getattr(base, 'default_assumptions', None)
-            # is an assumption-aware class
             if default_assumptions is not None:
                 derived_from_bases.update(default_assumptions)
 
@@ -638,7 +554,6 @@ class ManagedProperties(BasicMeta):
             if pname not in cls.__dict__:
                 setattr(cls, pname, make_property(fact))
 
-        # Finally, add any missing automagic property (e.g. for Basic)
         for fact in _assume_defined:
             pname = as_property(fact)
             if not hasattr(cls, pname):

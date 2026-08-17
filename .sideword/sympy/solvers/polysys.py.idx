@@ -1,0 +1,9 @@
+sideword/1  sympy/solvers/polysys.py  8 records  ~220 tok
+<module>                                                  doc   1L
+SolveFailed                                               doc   1L
+solve_biquadratic#if:not p.gcd(q).is_ground/raise:SolveFailed lead  1L
+solve_generic._is_univariate                              doc   1L
+solve_generic._subs_root                                  doc   1L
+solve_generic._solve_reduced_system                       doc   1L
+solve_generic._solve_reduced_system#if:len(system) == len(gens) == 1/assign:zeros lead  2L
+solve_generic._solve_reduced_system#assign:zeros          lead  2L

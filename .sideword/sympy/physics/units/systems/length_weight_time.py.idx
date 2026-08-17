@@ -1,0 +1,12 @@
+sideword/1  sympy/physics/units/systems/length_weight_time.py  11 records  ~310 tok
+dimsys_length_weight_time#arg:[ length, mass, time, ]/item:length lead  1L
+dimsys_length_weight_time#arg:dimensional_dependencies/arg:velocity lead  1L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~1 lead  1L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~2 lead  1L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~4 lead  1L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~9 lead  1L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~10 lead  1L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~12 lead  2L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~13 lead  1L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~14 lead  2L
+<module>#call:dimsys_length_weight_time.set_quantity_dimension~15 lead  2L

@@ -1,0 +1,8 @@
+sideword/1  sympy/sets/handlers/union.py  7 records  ~210 tok
+_~8#if:b.is_subset(S.Reals)/assign:b                      lead  1L
+_~8#if:b.is_ComplexRegion/if:(not a.polar) and (not b.polar) lead  1L
+_~8#if:b.is_ComplexRegion/if:(not a.polar) and (not b.polar)/elif:a.polar and b.polar lead  1L
+_~13#if:a._is_comparable(b)/assign:end                    lead  1L
+_~15#assign:open_left_in_b_and_finite                     lead  3L
+_~15#if:open_left_in_b_and_finite or open_right_in_b_and_finite/assign:open_left lead  1L
+_~17#if:any(b.contains(x) == True for x in a)             lead  1L

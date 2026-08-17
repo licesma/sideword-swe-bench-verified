@@ -1,0 +1,11 @@
+sideword/1  sympy/physics/quantum/operatorordering.py  10 records  ~550 tok
+<module>                                                  doc   1L
+_expand_powers                                            doc   5L
+_normal_ordered_form_factor                               doc   7L
+_normal_ordered_form_factor#while:n < len(factors) - 1/if:isinstance(factors[n], BosonOp)/if:not isinstance(factors[n + 1], BosonOp) lead  1L
+_normal_ordered_form_factor#while:n < len(factors) - 1/if:isinstance(factors[n], BosonOp)/elif:isinstance(factors[n], FermionOp)/if:not isinstance(factors[n + 1], FermionOp) lead  1L
+_normal_ordered_form_terms                                doc   5L
+_normal_order_factor                                      doc   5L
+_normal_order_factor#while:n < len(factors) - 1/if:isinstance(factors[n], BosonOp) and factors[n].is_annihilation/if:not isinstance(factors[n + 1], BosonOp) lead  1L
+_normal_order_factor#while:n < len(factors) - 1/if:isinstance(factors[n], BosonOp) and factors[n].is_annihilation/elif:isinstance(factors[n], FermionOp) and factors[n].is_annihilation/if:not isinstance(factors[n + 1], FermionOp) lead  1L
+_normal_order_terms                                       doc   5L

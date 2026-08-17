@@ -1,0 +1,30 @@
+sideword/1  sympy/polys/matrices/dense.py  29 records  ~530 tok
+ddm_transpose                                             doc    1L
+ddm_iadd                                                  doc    1L
+ddm_isub                                                  doc    1L
+ddm_ineg                                                  doc    1L
+ddm_imatmul                                               doc    1L
+ddm_irref                                                 doc    1L
+ddm_irref#assign:m                                        lead   1L
+ddm_irref#for:j in range(n)/if:_partial_pivot             lead   5L
+ddm_irref#for:j in range(n)/assign:aij                    lead   1L
+ddm_irref#for:j in range(n)/if:not aij                    lead   1L
+ddm_irref#for:j in range(n)/if:not aij/for:ip in range(i+1, m)/if:aij lead   1L
+ddm_irref#for:j in range(n)/if:not aij/for:ip in range(i+1, m)/else/continue lead   1L
+ddm_irref#for:j in range(n)/assign:ai                     lead   1L
+ddm_irref#for:j in range(n)/for:l in range(j, n)/assign:ai[l] trail  1L
+ddm_irref#for:j in range(n)/for:k, ak in enumerate(a)     lead   1L
+ddm_irref#for:j in range(n)/for:k, ak in enumerate(a)/assign:ak[j] trail  1L
+ddm_irref#for:j in range(n)/call:pivots.append            lead   1L
+ddm_irref#for:j in range(n)/if:i >= m                     lead   1L
+ddm_idet                                                  doc    1L
+ddm_idet#param:a                                          post   2L
+ddm_idet#assign:m                                         lead   1L
+ddm_idet#assign:uf                                        lead   1L
+ddm_iinv#assign:m                                         lead   1L
+ddm_ilu_split                                             doc    1L
+ddm_ilu                                                   doc    1L
+ddm_ilu#for:i in range(min(m, n))/if:not a[i][i]/for:ip in range(i+1, m)/else/continue lead   1L
+ddm_ilu_solve                                             doc    1L
+ddm_ilu_solve#assign:y                                    lead   1L
+ddm_ilu_solve#for:k in range(o)~2                         lead   1L

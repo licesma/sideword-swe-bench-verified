@@ -1,0 +1,119 @@
+sideword/1  sympy/physics/quantum/gate.py  118 records  ~5420 tok
+<module>                                                  doc     14L
+__all__#item:'CNOT'                                       lead    1L
+_normalized                                               lead    3L
+normalized                                                doc     12L
+_validate_targets_controls#for:bit in tandc               lead    1L
+_validate_targets_controls#if:len(list(set(tandc))) != len(tandc) lead    1L
+Gate                                                      doc     15L
+Gate._eval_args#decorator:classmethod                     lead    3L
+Gate._eval_hilbert_space                                  doc     1L
+Gate.nqubits#decorator:property                           lead    3L
+Gate.nqubits                                              doc     5L
+Gate.min_qubits                                           doc     1L
+Gate.targets                                              doc     1L
+Gate.get_target_matrix                                    lead    3L
+Gate.get_target_matrix                                    doc     7L
+Gate._apply_operator_IntQubit                             lead    3L
+Gate._apply_operator_IntQubit                             doc     1L
+Gate._apply_operator_Qubit                                doc     1L
+Gate._apply_operator_Qubit#if:qubits.nqubits < self.min_qubits lead    1L
+Gate._apply_operator_Qubit#if:isinstance(self, CGate)     lead    1L
+Gate._apply_operator_Qubit#assign:column_index            lead    1L
+Gate._apply_operator_Qubit#assign:result                  lead    1L
+Gate._apply_operator_Qubit#for:index in range(column.rows)/assign:new_qubit lead    4L
+Gate._apply_operator_Qubit#for:index in range(column.rows)/for:bit, target in enumerate(targets) lead    1L
+Gate._apply_operator_Qubit#for:index in range(column.rows)/assign:result lead    2L
+Gate._represent_default_basis                             lead    3L
+Gate._represent_ZGate#if:nqubits < self.min_qubits        lead    1L
+Gate._sympystr                                            lead    3L
+CGate                                                     doc     17L
+CGate.control_value                                       lead    1L
+CGate._eval_args#decorator:classmethod                    lead    3L
+CGate._eval_args#assign:controls~1                        lead    1L
+CGate._eval_hilbert_space                                 doc     1L
+CGate.nqubits#decorator:property                          lead    3L
+CGate.nqubits                                             doc     5L
+CGate.min_qubits                                          doc     1L
+CGate.targets                                             doc     1L
+CGate.controls                                            doc     1L
+CGate.gate                                                doc     1L
+CGate.get_target_matrix                                   lead    3L
+CGate.eval_controls                                       doc     1L
+CGate.decompose                                           doc     1L
+CGate._print_label                                        lead    3L
+CGate.plot_gate                                           doc     4L
+CGate._eval_dagger                                        lead    3L
+CGateS                                                    doc     3L
+UGate                                                     doc     9L
+UGate._eval_args#decorator:classmethod                    lead    3L
+UGate._eval_args#assign:mat~2                             lead    1L
+UGate._eval_hilbert_space                                 doc     1L
+UGate.targets#decorator:property                          lead    3L
+UGate.targets                                             doc     1L
+UGate.get_target_matrix                                   lead    3L
+UGate.get_target_matrix                                   doc     7L
+UGate._pretty                                             lead    3L
+OneQubitGate                                              doc     1L
+TwoQubitGate                                              doc     1L
+IdentityGate                                              lead    3L
+IdentityGate                                              doc     11L
+XGate                                                     doc     11L
+YGate                                                     doc     11L
+ZGate                                                     doc     11L
+PhaseGate                                                 doc     14L
+TGate                                                     doc     14L
+H                                                         lead    1L
+CNotGate                                                  lead    3L
+CNotGate._eval_args#decorator:classmethod                 lead    3L
+CNotGate._eval_hilbert_space                              doc     1L
+CNotGate.min_qubits#decorator:property                    lead    3L
+CNotGate.min_qubits                                       doc     1L
+CNotGate.targets                                          doc     1L
+CNotGate.controls                                         doc     1L
+CNotGate.gate                                             doc     1L
+CNotGate._print_label                                     lead~1  3L
+CNotGate._print_label                                     lead~2  2L
+CNotGate._eval_commutator_ZGate                           lead    3L
+CNotGate._eval_commutator_ZGate                           doc     1L
+CNotGate._eval_commutator_TGate                           doc     1L
+CNotGate._eval_commutator_PhaseGate                       doc     1L
+CNotGate._eval_commutator_XGate                           doc     1L
+CNotGate._eval_commutator_CNotGate                        doc     1L
+SwapGate                                                  doc     13L
+SwapGate.decompose                                        doc     1L
+SwapGate._represent_ZGate                                 doc     6L
+CNOT                                                      lead    1L
+represent_zbasis                                          lead    3L
+represent_zbasis                                          doc     35L
+represent_zbasis#assign:op11                              lead    1L
+represent_zbasis#if:len(controls) == 0 and len(targets) == 1 lead    1L
+represent_zbasis#if:len(controls) == 0 and len(targets) == 1/if:bit != nqubits - 1 lead    2L
+represent_zbasis#if:len(controls) == 0 and len(targets) == 1/elif:len(targets) == 1 and len(controls) >= 1 lead    1L
+represent_zbasis#if:len(controls) == 0 and len(targets) == 1/elif:len(targets) == 1 and len(controls) >= 1/assign:product2 lead    1L
+represent_zbasis#if:len(controls) == 0 and len(targets) == 1/else lead    1L
+gate_simp                                                 lead    3L
+gate_simp                                                 doc     5L
+gate_simp#assign:circuit                                  lead    1L
+gate_simp#if:isinstance(circuit, Add)                     lead    3L
+gate_simp#for:i in range(len(circuit_args))               lead    1L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow) lead    2L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/assign:newargs lead    2L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/assign:circuit lead    1L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/elif:isinstance(circuit_args[i].base, PhaseGate)/assign:newargs~1 lead    2L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/elif:isinstance(circuit_args[i].base, PhaseGate)/assign:newargs~2 lead    1L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/elif:isinstance(circuit_args[i].base, PhaseGate)/assign:newargs~3 lead    1L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/elif:isinstance(circuit_args[i].base, PhaseGate)/assign:circuit lead    1L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/elif:isinstance(circuit_args[i].base, TGate)/assign:newargs~1 lead    1L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/elif:isinstance(circuit_args[i].base, TGate)/assign:newargs~2 lead    1L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/elif:isinstance(circuit_args[i].base, TGate)/assign:newargs~3 lead    1L
+gate_simp#for:i in range(len(circuit_args))/if:isinstance(circuit_args[i], Pow)/if:isinstance(circuit_args[i].base, (HadamardGate, XGate, YGate, ZGate)) and isinstance(circuit_args[i].exp, Number)/elif:isinstance(circuit_args[i].base, TGate)/assign:circuit lead    1L
+gate_sort                                                 doc     9L
+gate_sort#if:isinstance(circuit, Add)                     lead    1L
+gate_sort#while:changes/for:i in range(len(circ_array) - 1)/if:isinstance(circ_array[i], (Gate, Pow)) and isinstance(circ_array[i + 1], (Gate, Pow)) lead    1L
+gate_sort#while:changes/for:i in range(len(circ_array) - 1)/if:isinstance(circ_array[i], (Gate, Pow)) and isinstance(circ_array[i + 1], (Gate, Pow))/assign:first_base, first_exp lead    1L
+gate_sort#while:changes/for:i in range(len(circ_array) - 1)/if:isinstance(circ_array[i], (Gate, Pow)) and isinstance(circ_array[i + 1], (Gate, Pow))/if:first_base.compare(second_base) > 0 lead    3L
+random_circuit                                            lead    3L
+random_circuit                                            doc     16L
+zx_basis_transform                                        doc     1L
+zy_basis_transform                                        doc     1L

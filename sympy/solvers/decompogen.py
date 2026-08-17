@@ -40,7 +40,6 @@ def decompogen(f, symbol):
         return [f]
 
 
-    # ===== Simple Functions ===== #
     if isinstance(f, (Function, Pow)):
         if f.is_Pow and f.base == S.Exp1:
             arg = f.exp
@@ -50,7 +49,6 @@ def decompogen(f, symbol):
             return [f]
         return [f.subs(arg, symbol)] + decompogen(arg, symbol)
 
-    # ===== Min/Max Functions ===== #
     if isinstance(f, (Min, Max)):
         args = list(f.args)
         d0 = None
@@ -63,8 +61,6 @@ def decompogen(f, symbol):
             if d0 is None:
                 d0 = d[1:]
             elif d[1:] != d0:
-                # decomposition is not the same for each arg:
-                # mark as having no decomposition
                 d = [symbol]
                 break
             args[i] = d[0]
@@ -72,7 +68,6 @@ def decompogen(f, symbol):
             return [f]
         return [f.func(*args)] + d0
 
-    # ===== Convert to Polynomial ===== #
     fp = Poly(f)
     gens = list(filter(lambda x: symbol in x.free_symbols, fp.gens))
 
@@ -81,7 +76,6 @@ def decompogen(f, symbol):
         f2 = gens[0]
         return [f1] + decompogen(f2, symbol)
 
-    # ===== Polynomial decompose() ====== #
     try:
         return decompose(f)
     except ValueError:

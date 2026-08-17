@@ -1,21 +1,3 @@
-"""
-Finite difference weights
-=========================
-
-This module implements an algorithm for efficient generation of finite
-difference weights for ordinary differentials of functions for
-derivatives from 0 (interpolation) up to arbitrary order.
-
-The core algorithm is provided in the finite difference weight generating
-function (``finite_diff_weights``), and two convenience functions are provided
-for:
-
-- estimating a derivative (or interpolate) directly from a series of points
-    is also provided (``apply_finite_diff``).
-- differentiating by using finite difference approximations
-    (``differentiate_finite``).
-
-"""
 
 from sympy.core.function import Derivative
 from sympy.core.singleton import S
@@ -161,7 +143,6 @@ def finite_diff_weights(order, x_list, x0=S.One):
             (1988); 699-706; doi:10.1090/S0025-5718-1988-0935077-0
 
     """
-    # The notation below closely corresponds to the one used in the paper.
     order = S(order)
     if not order.is_number:
         raise ValueError("Cannot handle symbolic order.")
@@ -264,9 +245,6 @@ def apply_finite_diff(order, x_list, y_list, x0=S.Zero):
 
     """
 
-    # In the original paper the following holds for the notation:
-    # M = order
-    # N = len(x_list) - 1
 
     N = len(x_list) - 1
     if len(x_list) != len(y_list):
@@ -382,14 +360,10 @@ def _as_finite_diff(derivative, points=1, x0=None, wrt=None):
     if not iterable(points):
         if getattr(points, 'is_Function', False) and wrt in points.args:
             points = points.subs(wrt, x0)
-        # points is simply the step-size, let's make it a
-        # equidistant sequence centered around x0
         if order % 2 == 0:
-            # even order => odd number of points, grid point included
             points = [x0 + points*i for i
                       in range(-order//2, order//2 + 1)]
         else:
-            # odd order => even number of points, half-way wrt grid point
             points = [x0 + points*S(i)/2 for i
                       in range(-order, order + 1, 2)]
     others = [wrt, 0]

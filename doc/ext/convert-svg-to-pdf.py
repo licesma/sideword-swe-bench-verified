@@ -22,7 +22,6 @@ class Converter(ImageConverter):
     ]
 
     def is_available(self) -> bool:
-        """Confirms if converter is available or not."""
         return True
 
     def chrome_command(self) -> str | None:
@@ -69,7 +68,6 @@ class Converter(ImageConverter):
         return os.system(command)
 
     def convert(self, _from: str, _to: str) -> bool:
-        """Converts the image from SVG to PDF using chrome."""
         with open(_from, 'r') as f:
             svg = f.read()
 

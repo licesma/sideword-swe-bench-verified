@@ -121,9 +121,6 @@ class Quaternion(Expr):
         c = y * s
         d = z * s
 
-        # note that this quaternion is already normalized by construction:
-        # c^2 + (s*x)^2 + (s*y)^2 + (s*z)^2 = c^2 + s^2*(x^2 + y^2 + z^2) = c^2 + s^2 * 1 = c^2 + s^2 = 1
-        # so, what we return is a normalized quaternion
 
         return cls(a, b, c, d)
 
@@ -247,7 +244,6 @@ class Quaternion(Expr):
         q1 = self
         q2 = sympify(other)
 
-        # If q2 is a number or a SymPy expression instead of a quaternion
         if not isinstance(q2, Quaternion):
             if q1.real_field and q2.is_complex:
                 return Quaternion(re(q2) + q1.a, im(q2) + q1.b, q1.c, q1.d)
@@ -342,11 +338,9 @@ class Quaternion(Expr):
         (2 + 3*I)*(3 + 4*I) + (2 + 3*I)*(2 + 5*I)*i + 0*j + (2 + 3*I)*(7 + 8*I)*k
 
         """
-        # None is a Quaternion:
         if not isinstance(q1, Quaternion) and not isinstance(q2, Quaternion):
             return q1 * q2
 
-        # If q1 is a number or a SymPy expression instead of a quaternion
         if not isinstance(q1, Quaternion):
             if q2.real_field and q1.is_complex:
                 return Quaternion(re(q1), im(q1), 0, 0) * q2
@@ -355,7 +349,6 @@ class Quaternion(Expr):
             else:
                 raise ValueError("Only commutative expressions can be multiplied with a Quaternion.")
 
-        # If q2 is a number or a SymPy expression instead of a quaternion
         if not isinstance(q2, Quaternion):
             if q1.real_field and q2.is_complex:
                 return q1 * Quaternion(re(q2), im(q2), 0, 0)
@@ -370,25 +363,19 @@ class Quaternion(Expr):
                           q1.b*q2.c - q1.c*q2.b + q1.d*q2.a + q1.a * q2.d)
 
     def _eval_conjugate(self):
-        """Returns the conjugate of the quaternion."""
         q = self
         return Quaternion(q.a, -q.b, -q.c, -q.d)
 
     def norm(self):
-        """Returns the norm of the quaternion."""
         q = self
-        # trigsimp is used to simplify sin(x)^2 + cos(x)^2 (these terms
-        # arise when from_axis_angle is used).
         return sqrt(trigsimp(q.a**2 + q.b**2 + q.c**2 + q.d**2))
 
     def normalize(self):
-        """Returns the normalized form of the quaternion."""
         q = self
         return q * (1/q.norm())
 
 
     def inverse(self):
-        """Returns the inverse of the quaternion."""
         q = self
         if not q.norm():
             raise ValueError("Cannot compute inverse for a quaternion with zero norm")
@@ -461,7 +448,6 @@ class Quaternion(Expr):
         + 4*sqrt(29)*E*sin(sqrt(29))/29*k
 
         """
-        # exp(q) = e^a(cos||v|| + v/||v||*sin||v||)
         q = self
         vector_norm = sqrt(q.b**2 + q.c**2 + q.d**2)
         a = exp(q.a) * cos(vector_norm)
@@ -486,7 +472,6 @@ class Quaternion(Expr):
         + 4*sqrt(29)*acos(sqrt(30)/30)/29*k
 
         """
-        # _ln(q) = _ln||q|| + v/||v||*arccos(a/||q||)
         q = self
         vector_norm = sqrt(q.b**2 + q.c**2 + q.d**2)
         q_norm = q.norm()
@@ -549,8 +534,6 @@ class Quaternion(Expr):
         + 3600*sqrt(29)*sin(4*acos(sqrt(30)/30))/29*k
 
         """
-        # q = ||q||*(cos(a) + u*sin(a))
-        # q^p = ||q||^p * (cos(p*a) + u*sin(p*a))
 
         q = self
         (v, angle) = q.to_axis_angle()
@@ -586,7 +569,6 @@ class Quaternion(Expr):
         4 + 8*i + 12*j + 16*k
 
         """
-        # TODO: is this expression correct?
         return Quaternion(integrate(self.a, *args), integrate(self.b, *args),
                           integrate(self.c, *args), integrate(self.d, *args))
 
@@ -627,10 +609,8 @@ class Quaternion(Expr):
 
         """
         if isinstance(r, tuple):
-            # if r is of the form (vector, angle)
             q = Quaternion.from_axis_angle(r[0], r[1])
         else:
-            # if r is a quaternion
             q = r.normalize()
         pout = q * Quaternion(0, pin[0], pin[1], pin[2]) * conjugate(q)
         return (pout.b, pout.c, pout.d)
@@ -663,7 +643,6 @@ class Quaternion(Expr):
         q = q.normalize()
         angle = trigsimp(2 * acos(q.a))
 
-        # Since quaternion is normalised, q.a is less than 1.
         s = sqrt(1 - q.a*q.a)
 
         x = trigsimp(q.b / s)

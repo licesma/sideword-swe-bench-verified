@@ -22,13 +22,11 @@ from sympy.printing.pretty.pretty_symbology import hobj, vobj, xobj, \
     xsym, pretty_symbol, pretty_atom, pretty_use_unicode, greek_unicode, U, \
     pretty_try_use_unicode,  annotated
 
-# rename for usage from outside
 pprint_use_unicode = pretty_use_unicode
 pprint_try_use_unicode = pretty_try_use_unicode
 
 
 class PrettyPrinter(Printer):
-    """Printer, which converts an expression into 2D ASCII-art figure."""
     printmethod = "_pretty"
 
     _default_settings = {
@@ -65,7 +63,6 @@ class PrettyPrinter(Printer):
     def doprint(self, expr):
         return self._print(expr).render(**self._settings)
 
-    # empty op so _print(stringPict) returns the same
     def _print_stringPict(self, e):
         return e
 
@@ -85,8 +82,6 @@ class PrettyPrinter(Printer):
         return self._print_Symbol(e, self._settings['mat_symbol_style'] == "bold")
 
     def _print_Float(self, e):
-        # we will use StrPrinter's Float printer, but we need to handle the
-        # full_prec ourselves, according to the self._print_level
         full_prec = self._settings["full_prec"]
         if full_prec == "auto":
             full_prec = self._print_level == 1
@@ -152,12 +147,10 @@ class PrettyPrinter(Printer):
 
     def _print_Atom(self, e):
         try:
-            # print atoms like Exp1 or Pi
             return prettyForm(pretty_atom(e.__class__.__name__, printer=self))
         except KeyError:
             return self.emptyPrinter(e)
 
-    # Infinity inherits from Number, so we have to override _print_XXX order
     _print_Infinity = _print_Atom
     _print_NegativeInfinity = _print_Atom
     _print_EmptySet = _print_Atom
@@ -179,7 +172,6 @@ class PrettyPrinter(Printer):
     def _print_subfactorial(self, e):
         x = e.args[0]
         pform = self._print(x)
-        # Add parentheses if needed
         if not ((x.is_Integer and x.is_nonnegative) or x.is_Symbol):
             pform = prettyForm(*pform.parens())
         pform = prettyForm(*pform.left('!'))
@@ -188,7 +180,6 @@ class PrettyPrinter(Printer):
     def _print_factorial(self, e):
         x = e.args[0]
         pform = self._print(x)
-        # Add parentheses if needed
         if not ((x.is_Integer and x.is_nonnegative) or x.is_Symbol):
             pform = prettyForm(*pform.parens())
         pform = prettyForm(*pform.right('!'))
@@ -197,7 +188,6 @@ class PrettyPrinter(Printer):
     def _print_factorial2(self, e):
         x = e.args[0]
         pform = self._print(x)
-        # Add parentheses if needed
         if not ((x.is_Integer and x.is_nonnegative) or x.is_Symbol):
             pform = prettyForm(*pform.parens())
         pform = prettyForm(*pform.right('!!'))
@@ -371,13 +361,11 @@ class PrettyPrinter(Printer):
 
     def _print_Cycle(self, dc):
         from sympy.combinatorics.permutations import Permutation, Cycle
-        # for Empty Cycle
         if dc == Cycle():
             cyc = stringPict('')
             return prettyForm(*cyc.parens())
 
         dc_list = Permutation(dc.list()).cyclic_form
-        # for Identity Cycle
         if dc_list == []:
             cyc = self._print(dc.size - 1)
             return prettyForm(*cyc.parens())
@@ -428,46 +416,35 @@ class PrettyPrinter(Printer):
     def _print_Integral(self, integral):
         f = integral.function
 
-        # Add parentheses if arg involves addition of terms and
-        # create a pretty form for the argument
         prettyF = self._print(f)
-        # XXX generalize parens
         if f.is_Add:
             prettyF = prettyForm(*prettyF.parens())
 
-        # dx dy dz ...
         arg = prettyF
         for x in integral.limits:
             prettyArg = self._print(x[0])
-            # XXX qparens (parens if needs-parens)
             if prettyArg.width() > 1:
                 prettyArg = prettyForm(*prettyArg.parens())
 
             arg = prettyForm(*arg.right(' d', prettyArg))
 
-        # \int \int \int ...
         firstterm = True
         s = None
         for lim in integral.limits:
-            # Create bar based on the height of the argument
             h = arg.height()
             H = h + 2
 
-            # XXX hack!
             ascii_mode = not self._use_unicode
             if ascii_mode:
                 H += 2
 
             vint = vobj('int', H)
 
-            # Construct the pretty form with the integral sign and the argument
             pform = prettyForm(vint)
             pform.baseline = arg.baseline + (
-                H - h)//2    # covering the whole argument
+                H - h)//2
 
             if len(lim) > 1:
-                # Create pretty forms for endpoints, if definite integral.
-                # Do not print empty endpoints.
                 if len(lim) == 2:
                     prettyA = prettyForm("")
                     prettyB = self._print(lim[1])
@@ -475,9 +452,7 @@ class PrettyPrinter(Printer):
                     prettyA = self._print(lim[1])
                     prettyB = self._print(lim[2])
 
-                if ascii_mode:  # XXX hack
-                    # Add spacing so that endpoint can more easily be
-                    # identified with the correct integral sign
+                if ascii_mode:
                     spc = max(1, 3 - prettyB.width())
                     prettyB = prettyForm(*prettyB.left(' ' * spc))
 
@@ -487,11 +462,11 @@ class PrettyPrinter(Printer):
                 pform = prettyForm(*pform.above(prettyB))
                 pform = prettyForm(*pform.below(prettyA))
 
-            if not ascii_mode:  # XXX hack
+            if not ascii_mode:
                 pform = prettyForm(*pform.right(' '))
 
             if firstterm:
-                s = pform   # first term
+                s = pform
                 firstterm = False
             else:
                 s = prettyForm(*s.left(pform))
@@ -509,7 +484,6 @@ class PrettyPrinter(Printer):
         vertical_chr = xobj('|', 1)
 
         if self._use_unicode:
-            # use unicode corners
             horizontal_chr = xobj('-', 1)
             corner_chr = '\N{BOX DRAWINGS LIGHT DOWN AND HORIZONTAL}'
 
@@ -615,12 +589,11 @@ class PrettyPrinter(Printer):
 
         prettyF = self._print(f)
 
-        if f.is_Add:  # add parens
+        if f.is_Add:
             prettyF = prettyForm(*prettyF.parens())
 
         H = prettyF.height() + 2
 
-        # \sum \sum \sum ...
         first = True
         max_upper = 0
         sign_height = 0
@@ -630,7 +603,6 @@ class PrettyPrinter(Printer):
 
             max_upper = max(max_upper, prettyUpper.height())
 
-            # Create sum sign based on the height of the argument
             d, h, slines, adjustment = asum(
                 H, prettyLower.width(), prettyUpper.width(), ascii_mode)
             prettySign = stringPict('')
@@ -643,20 +615,15 @@ class PrettyPrinter(Printer):
             prettySign = prettyForm(*prettySign.below(prettyLower))
 
             if first:
-                # change F baseline so it centers on the sign
                 prettyF.baseline -= d - (prettyF.height()//2 -
                                          prettyF.baseline)
                 first = False
 
-            # put padding to the right
             pad = stringPict('')
             pad = prettyForm(*pad.stack(*[' ']*h))
             prettySign = prettyForm(*prettySign.right(pad))
-            # put the present prettyF to the right
             prettyF = prettyForm(*prettySign.right(prettyF))
 
-        # adjust baseline of ascii mode sigma with an odd height so that it is
-        # exactly through the center
         ascii_adjustment = ascii_mode if not adjustment else 0
         prettyF.baseline = max_upper + sign_height//2 + ascii_adjustment
 
@@ -692,26 +659,20 @@ class PrettyPrinter(Printer):
         return Lim
 
     def _print_matrix_contents(self, e):
-        """
-        This method factors out what is essentially grid printing.
-        """
-        M = e   # matrix
-        Ms = {}  # i,j -> pretty(M[i,j])
+        M = e
+        Ms = {}
         for i in range(M.rows):
             for j in range(M.cols):
                 Ms[i, j] = self._print(M[i, j])
 
-        # h- and v- spacers
         hsep = 2
         vsep = 1
 
-        # max width for columns
         maxw = [-1] * M.cols
 
         for j in range(M.cols):
             maxw[j] = max([Ms[i, j].width() for i in range(M.rows)] or [0])
 
-        # drawing result
         D = None
 
         for i in range(M.rows):
@@ -720,13 +681,8 @@ class PrettyPrinter(Printer):
             for j in range(M.cols):
                 s = Ms[i, j]
 
-                # reshape s to maxw
-                # XXX this should be generalized, and go to stringPict.reshape ?
                 assert s.width() <= maxw[j]
 
-                # hcenter it, +0.5 to the right                        2
-                # ( it's better to align formula starts for say 0 and r )
-                # XXX this is not good in all cases -- maybe introduce vbaseline?
                 wdelta = maxw[j] - s.width()
                 wleft = wdelta // 2
                 wright = wdelta - wleft
@@ -734,29 +690,25 @@ class PrettyPrinter(Printer):
                 s = prettyForm(*s.right(' '*wright))
                 s = prettyForm(*s.left(' '*wleft))
 
-                # we don't need vcenter cells -- this is automatically done in
-                # a pretty way because when their baselines are taking into
-                # account in .right()
 
                 if D_row is None:
-                    D_row = s   # first box in a row
+                    D_row = s
                     continue
 
-                D_row = prettyForm(*D_row.right(' '*hsep))  # h-spacer
+                D_row = prettyForm(*D_row.right(' '*hsep))
                 D_row = prettyForm(*D_row.right(s))
 
             if D is None:
-                D = D_row       # first row in a picture
+                D = D_row
                 continue
 
-            # v-spacer
             for _ in range(vsep):
                 D = prettyForm(*D.below(' '))
 
             D = prettyForm(*D.below(D_row))
 
         if D is None:
-            D = prettyForm('')  # Empty Matrix
+            D = prettyForm('')
 
         return D
 
@@ -779,7 +731,6 @@ class PrettyPrinter(Printer):
             return self._print_MatrixBase(mat, lparens='|', rparens='|')
 
     def _print_TensorProduct(self, expr):
-        # This should somehow share the code with _print_WedgeProduct:
         if self._use_unicode:
             circled_times = "\u2297"
         else:
@@ -788,7 +739,6 @@ class PrettyPrinter(Printer):
             parenthesize=lambda x: precedence_traditional(x) <= PRECEDENCE["Mul"])
 
     def _print_WedgeProduct(self, expr):
-        # This should somehow share the code with _print_TensorProduct:
         if self._use_unicode:
             wedge_symbol = "\u2227"
         else:
@@ -818,7 +768,6 @@ class PrettyPrinter(Printer):
             pform = prettyForm(binding=prettyForm.FUNC,
                     *stringPict.next(prettyFunc, prettyIndices))
 
-            # store pform parts so it can be reassembled e.g. when powered
             pform.prettyFunc = prettyFunc
             pform.prettyArgs = prettyIndices
 
@@ -826,7 +775,6 @@ class PrettyPrinter(Printer):
 
 
     def _print_MatrixSlice(self, m):
-        # XXX works only for applied functions
         from sympy.matrices import MatrixSymbol
         prettyFunc = self._print(m.parent)
         if not isinstance(m.parent, MatrixSymbol):
@@ -846,7 +794,6 @@ class PrettyPrinter(Printer):
         pform = prettyForm(
             binding=prettyForm.FUNC, *stringPict.next(prettyFunc, prettyArgs))
 
-        # store pform parts so it can be reassembled e.g. when powered
         pform.prettyFunc = prettyFunc
         pform.prettyArgs = prettyArgs
 
@@ -886,7 +833,7 @@ class PrettyPrinter(Printer):
         for item in expr.args:
             pform = self._print(item)
             if s is None:
-                s = pform     # First element
+                s = pform
             else:
                 coeff = item.as_coeff_mmul()[0]
                 if S(coeff).could_extract_minus_sign():
@@ -957,7 +904,6 @@ class PrettyPrinter(Printer):
                 parenthesize=lambda x: isinstance(x, (MatAdd, MatMul, HadamardProduct)))
 
     def _print_HadamardPower(self, expr):
-        # from sympy import MatAdd, MatMul
         if self._use_unicode:
             circ = pretty_atom('Ring')
         else:
@@ -1021,7 +967,7 @@ class PrettyPrinter(Printer):
         for item in expr.args:
             pform = self._print(item)
             if s is None:
-                s = pform     # First element
+                s = pform
             else:
                 s = prettyForm(*stringPict.next(s))
                 s.baseline = s.height()//2
@@ -1035,7 +981,7 @@ class PrettyPrinter(Printer):
         for item in expr.args:
             pform = self._print(item)
             if s is None:
-                s = pform     # First element
+                s = pform
             else:
                 s = prettyForm(*stringPict.next(s))
                 s.baseline = s.height()//2
@@ -1043,7 +989,6 @@ class PrettyPrinter(Printer):
                 if isinstance(item, TransferFunctionMatrix):
                     s.baseline = s.height() - 1
                 s = prettyForm(*stringPict.next(s, pform))
-            # s.baseline = s.height()//2
         return s
 
     def _print_Feedback(self, expr):
@@ -1125,66 +1070,52 @@ class PrettyPrinter(Printer):
             inneritems = list(vect.components.items())
             inneritems.sort(key = lambda x: x[0].__str__())
             for k, v in inneritems:
-                #if the coef of the basis vector is 1
-                #we skip the 1
                 if v == 1:
                     o1.append("" +
                               k._pretty_form)
-                #Same for -1
                 elif v == -1:
                     o1.append("(-1) " +
                               k._pretty_form)
-                #For a general expr
                 else:
-                    #We always wrap the measure numbers in
-                    #parentheses
                     arg_str = self._print(
                         v).parens()[0]
 
                     o1.append(arg_str + ' ' + k._pretty_form)
                 vectstrs.append(k._pretty_form)
 
-        #outstr = u("").join(o1)
         if o1[0].startswith(" + "):
             o1[0] = o1[0][3:]
         elif o1[0].startswith(" "):
             o1[0] = o1[0][1:]
-        #Fixing the newlines
         lengths = []
         strs = ['']
         flag = []
         for i, partstr in enumerate(o1):
             flag.append(0)
-            # XXX: What is this hack?
             if '\n' in partstr:
                 tempstr = partstr
                 tempstr = tempstr.replace(vectstrs[i], '')
-                if '\N{RIGHT PARENTHESIS EXTENSION}' in tempstr:   # If scalar is a fraction
+                if '\N{RIGHT PARENTHESIS EXTENSION}' in tempstr:
                     for paren in range(len(tempstr)):
                         flag[i] = 1
                         if tempstr[paren] == '\N{RIGHT PARENTHESIS EXTENSION}' and tempstr[paren + 1] == '\n':
-                            # We want to place the vector string after all the right parentheses, because
-                            # otherwise, the vector will be in the middle of the string
                             tempstr = tempstr[:paren] + '\N{RIGHT PARENTHESIS EXTENSION}'\
                                          + ' '  + vectstrs[i] + tempstr[paren + 1:]
                             break
                 elif '\N{RIGHT PARENTHESIS LOWER HOOK}' in tempstr:
-                    # We want to place the vector string after all the right parentheses, because
-                    # otherwise, the vector will be in the middle of the string. For this reason,
-                    # we insert the vector string at the rightmost index.
                     index = tempstr.rfind('\N{RIGHT PARENTHESIS LOWER HOOK}')
-                    if index != -1: # then this character was found in this string
+                    if index != -1:
                         flag[i] = 1
                         tempstr = tempstr[:index] + '\N{RIGHT PARENTHESIS LOWER HOOK}'\
                                      + ' '  + vectstrs[i] + tempstr[index + 1:]
                 o1[i] = tempstr
 
         o1 = [x.split('\n') for x in o1]
-        n_newlines = max([len(x) for x in o1])  # Width of part in its pretty form
+        n_newlines = max([len(x) for x in o1])
 
-        if 1 in flag:                           # If there was a fractional scalar
+        if 1 in flag:
             for i, parts in enumerate(o1):
-                if len(parts) == 1:             # If part has no newline
+                if len(parts) == 1:
                     parts.insert(0, ' ' * (len(parts[0])))
                     flag[i] = 1
 
@@ -1217,7 +1148,6 @@ class PrettyPrinter(Printer):
 
         level_str = [[]] + [[] for i in range(expr.rank())]
         shape_ranges = [list(range(i)) for i in expr.shape]
-        # leave eventual matrix elements unflattened
         mat = lambda x: ImmutableMatrix(x, evaluate=False)
         for outer_i in itertools.product(*shape_ranges):
             level_str[-1].append(expr[outer_i])
@@ -1361,12 +1291,9 @@ class PrettyPrinter(Printer):
         vsep = 1
         len_args = len(pexpr.args)
 
-        # max widths
         maxw = [max([P[i, j].width() for i in range(len_args)])
                 for j in range(2)]
 
-        # FIXME: Refactor this code and matrix into some tabular environment.
-        # drawing result
         D = None
 
         for i in range(len_args):
@@ -1386,13 +1313,12 @@ class PrettyPrinter(Printer):
                     D_row = p
                     continue
 
-                D_row = prettyForm(*D_row.right(' '*hsep))  # h-spacer
+                D_row = prettyForm(*D_row.right(' '*hsep))
                 D_row = prettyForm(*D_row.right(p))
             if D is None:
-                D = D_row       # first row in a picture
+                D = D_row
                 continue
 
-            # v-spacer
             for _ in range(vsep):
                 D = prettyForm(*D.below(' '))
 
@@ -1432,37 +1358,30 @@ class PrettyPrinter(Printer):
                                delimiter=delimiter)
 
     def _print_hyper(self, e):
-        # FIXME refactor Matrix, Piecewise, and this into a tabular environment
         ap = [self._print(a) for a in e.ap]
         bq = [self._print(b) for b in e.bq]
 
         P = self._print(e.argument)
         P.baseline = P.height()//2
 
-        # Drawing result - first create the ap, bq vectors
         D = None
         for v in [ap, bq]:
             D_row = self._hprint_vec(v)
             if D is None:
-                D = D_row       # first row in a picture
+                D = D_row
             else:
                 D = prettyForm(*D.below(' '))
                 D = prettyForm(*D.below(D_row))
 
-        # make sure that the argument `z' is centred vertically
         D.baseline = D.height()//2
 
-        # insert horizontal separator
         P = prettyForm(*P.left(' '))
         D = prettyForm(*D.right(' '))
 
-        # insert separating `|`
         D = self._hprint_vseparator(D, P)
 
-        # add parens
         D = prettyForm(*D.parens('(', ')'))
 
-        # create the F symbol
         above = D.height()//2 - 1
         below = D.height() - above - 1
 
@@ -1480,7 +1399,6 @@ class PrettyPrinter(Printer):
         return D
 
     def _print_meijerg(self, e):
-        # FIXME refactor Matrix, Piecewise, and this into a tabular environment
 
         v = {}
         v[(0, 0)] = [self._print(a) for a in e.an]
@@ -1510,20 +1428,15 @@ class PrettyPrinter(Printer):
         D2 = prettyForm(*vp[(1, 0)].right('  ', vp[(1, 1)]))
         D = prettyForm(*D1.below(D2))
 
-        # make sure that the argument `z' is centred vertically
         D.baseline = D.height()//2
 
-        # insert horizontal separator
         P = prettyForm(*P.left(' '))
         D = prettyForm(*D.right(' '))
 
-        # insert separating `|`
         D = self._hprint_vseparator(D, P)
 
-        # add parens
         D = prettyForm(*D.parens('(', ')'))
 
-        # create the G symbol
         above = D.height()//2 - 1
         below = D.height() - above - 1
 
@@ -1564,8 +1477,6 @@ class PrettyPrinter(Printer):
         return D
 
     def _print_ExpBase(self, e):
-        # TODO should exp_polar be printed differently?
-        #      what about exp_polar(0), exp_polar(1)?
         base = prettyForm(pretty_atom('Exp1', 'e'))
         return base ** self._print(e.args[0])
 
@@ -1574,8 +1485,6 @@ class PrettyPrinter(Printer):
 
     def _print_Function(self, e, sort=False, func_name=None, left='(',
                         right=')'):
-        # optional argument func_name for supplying custom names
-        # XXX works only for applied functions
         return self._helper_print_function(e.func, e.args, sort=sort, func_name=func_name, left=left, right=right)
 
     def _print_mathieuc(self, e):
@@ -1621,7 +1530,6 @@ class PrettyPrinter(Printer):
         pform = prettyForm(
             binding=prettyForm.FUNC, *stringPict.next(prettyFunc, prettyArgs))
 
-        # store pform parts so it can be reassembled e.g. when powered
         pform.prettyFunc = prettyFunc
         pform.prettyArgs = prettyArgs
 
@@ -1660,7 +1568,6 @@ class PrettyPrinter(Printer):
         return prettyForm(pretty_symbol(func_name))
 
     def _print_GeometryEntity(self, expr):
-        # GeometryEntity is based on Tuple but should not print like a Tuple
         return self.emptyPrinter(expr)
 
     def _print_lerchphi(self, e):
@@ -1811,15 +1718,12 @@ class PrettyPrinter(Printer):
         return self._print_Function(e)
 
     def _print_Chi(self, e):
-        # This needs a special case since otherwise it comes out as greek
-        # letter chi...
         prettyFunc = prettyForm("Chi")
         prettyArgs = prettyForm(*self._print_seq(e.args).parens())
 
         pform = prettyForm(
             binding=prettyForm.FUNC, *stringPict.next(prettyFunc, prettyArgs))
 
-        # store pform parts so it can be reassembled e.g. when powered
         pform.prettyFunc = prettyFunc
         pform.prettyArgs = prettyArgs
 
@@ -1892,8 +1796,6 @@ class PrettyPrinter(Printer):
         pforms, indices = [], []
 
         def pretty_negative(pform, index):
-            """Prepend a minus sign to a pretty form. """
-            #TODO: Move this code to prettyForm
             if index == 0:
                 if pform.height() > 1:
                     pform_neg = '- '
@@ -1908,8 +1810,6 @@ class PrettyPrinter(Printer):
             else:
                 p = pform
             p = stringPict.next(pform_neg, p)
-            # Lower the binding to NEG, even if it was higher. Otherwise, it
-            # will print as a + ( - (b)), instead of a - (b).
             return prettyForm(binding=prettyForm.NEG, *p)
 
         for i, term in enumerate(terms):
@@ -1962,16 +1862,9 @@ class PrettyPrinter(Printer):
     def _print_Mul(self, product):
         from sympy.physics.units import Quantity
 
-        # Check for unevaluated Mul. In this case we need to make sure the
-        # identities are visible, multiple Rational factors are not combined
-        # etc so we display in a straight-forward form that fully preserves all
-        # args and their order.
         args = product.args
         if args[0] is S.One or any(isinstance(arg, Number) for arg in args[1:]):
             strargs = list(map(self._print, args))
-            # XXX: This is a hack to work around the fact that
-            # prettyForm.__mul__ absorbs a leading -1 in the args. Probably it
-            # would be better to fix this in prettyForm.__mul__ instead.
             negone = strargs[0] == '-1'
             if negone:
                 strargs[0] = prettyForm('1', 0, 0)
@@ -1980,19 +1873,17 @@ class PrettyPrinter(Printer):
                 obj = prettyForm('-' + obj.s, obj.baseline, obj.binding)
             return obj
 
-        a = []  # items in the numerator
-        b = []  # items that are in the denominator (if any)
+        a = []
+        b = []
 
         if self.order not in ('old', 'none'):
             args = product.as_ordered_factors()
         else:
             args = list(product.args)
 
-        # If quantities are present append them at the back
         args = sorted(args, key=lambda x: isinstance(x, Quantity) or
                      (isinstance(x, Pow) and isinstance(x.base, Quantity)))
 
-        # Gather terms for numerator/denominator
         for item in args:
             if item.is_commutative and item.is_Pow and item.exp.is_Rational and item.exp.is_negative:
                 if item.exp != -1:
@@ -2007,11 +1898,9 @@ class PrettyPrinter(Printer):
             else:
                 a.append(item)
 
-        # Convert to pretty forms. Parentheses are added by `__mul__`.
         a = [self._print(ai) for ai in a]
         b = [self._print(bi) for bi in b]
 
-        # Construct a pretty form
         if len(b) == 0:
             return prettyForm.__mul__(*a)
         else:
@@ -2019,46 +1908,33 @@ class PrettyPrinter(Printer):
                 a.append( self._print(S.One) )
             return prettyForm.__mul__(*a)/prettyForm.__mul__(*b)
 
-    # A helper function for _print_Pow to print x**(1/n)
     def _print_nth_root(self, base, root):
         bpretty = self._print(base)
 
-        # In very simple cases, use a single-char root sign
         if (self._settings['use_unicode_sqrt_char'] and self._use_unicode
             and root == 2 and bpretty.height() == 1
             and (bpretty.width() == 1
                  or (base.is_Integer and base.is_nonnegative))):
             return prettyForm(*bpretty.left('\N{SQUARE ROOT}'))
 
-        # Construct root sign, start with the \/ shape
         _zZ = xobj('/', 1)
         rootsign = xobj('\\', 1) + _zZ
-        # Constructing the number to put on root
         rpretty = self._print(root)
-        # roots look bad if they are not a single line
         if rpretty.height() != 1:
             return self._print(base)**self._print(1/root)
-        # If power is half, no number should appear on top of root sign
         exp = '' if root == 2 else str(rpretty).ljust(2)
         if len(exp) > 2:
             rootsign = ' '*(len(exp) - 2) + rootsign
-        # Stack the exponent
         rootsign = stringPict(exp + '\n' + rootsign)
         rootsign.baseline = 0
-        # Diagonal: length is one less than height of base
         linelength = bpretty.height() - 1
         diagonal = stringPict('\n'.join(
             ' '*(linelength - i - 1) + _zZ + ' '*i
             for i in range(linelength)
         ))
-        # Put baseline just below lowest line: next to exp
         diagonal.baseline = linelength - 1
-        # Make the root symbol
         rootsign = prettyForm(*rootsign.right(diagonal))
-        # Det the baseline to match contents to fix the height
-        # but if the height of bpretty is one, the rootsign must be one higher
         rootsign.baseline = max(1, bpretty.baseline)
-        #build result
         s = prettyForm(hobj('_', 2 + bpretty.width()))
         s = prettyForm(*bpretty.above(s))
         s = prettyForm(*s.left(rootsign))
@@ -2092,12 +1968,8 @@ class PrettyPrinter(Printer):
             else:
                 return prettyForm(str(p))
         elif abs(p) >= 10 and abs(q) >= 10:
-            # If more than one digit in numer and denom, print larger fraction
             if p < 0:
                 return prettyForm(str(p), binding=prettyForm.NEG)/prettyForm(str(q))
-                # Old printing method:
-                #pform = prettyForm(str(-p))/prettyForm(str(q))
-                #return prettyForm(binding=prettyForm.NEG, *pform.left('- '))
             else:
                 return prettyForm(str(p))/prettyForm(str(q))
         else:
@@ -2222,11 +2094,6 @@ class PrettyPrinter(Printer):
         signature = fun.signature
         expr = self._print(fun.expr)
 
-        # TODO: the stuff to the left of the | and the stuff to the right of
-        # the | should have independent baselines, that way something like
-        # ImageSet(Lambda(x, 1/x**2), S.Naturals) prints the "x in N" part
-        # centered on the right instead of aligned with the fraction bar on
-        # the left. The same also applies to ConditionSet and ComplexRegion
         if len(signature) == 1:
             S = self._print_seq((signature[0], inn, sets[0]),
                                 delimiter=' ')
@@ -2244,8 +2111,6 @@ class PrettyPrinter(Printer):
     def _print_ConditionSet(self, ts):
         if self._use_unicode:
             inn = "\N{SMALL ELEMENT OF}"
-            # using _and because and is a keyword and it is bad practice to
-            # overwrite them
             _and = "\N{LOGICAL AND}"
         else:
             inn = 'in'
@@ -2354,10 +2219,6 @@ class PrettyPrinter(Printer):
             else:
                 s = prettyForm(*stringPict.next(*pforms))
 
-                # XXX: Under the tests from #15686 the above raises:
-                # AttributeError: 'Fake' object has no attribute 'baseline'
-                # This is caught below but that is not the right way to
-                # fix it.
 
         except AttributeError:
             s = None
@@ -2366,7 +2227,6 @@ class PrettyPrinter(Printer):
                 if parenthesize(item):
                     pform = prettyForm(*pform.parens())
                 if s is None:
-                    # first element
                     s = pform
                 else :
                     s = prettyForm(*stringPict.next(s, delimiter))
@@ -2596,8 +2456,6 @@ class PrettyPrinter(Printer):
         return pform
 
     def _print_number_function(self, e, name):
-        # Print name_arg[0] for one argument or name_arg[0](arg[1])
-        # for more than one argument
         pform = prettyForm(name)
         arg = self._print(e.args[0])
         pform_arg = prettyForm(" "*arg.width())
@@ -2606,7 +2464,6 @@ class PrettyPrinter(Printer):
         if len(e.args) == 1:
             return pform
         m, x = e.args
-        # TODO: copy-pasted from _print_Function: can we do better?
         prettyFunc = pform
         prettyArgs = prettyForm(*self._print_seq([x]).parens())
         pform = prettyForm(
@@ -2675,7 +2532,6 @@ class PrettyPrinter(Printer):
     def _print_DMP(self, p):
         try:
             if p.ring is not None:
-                # TODO incorporate order
                 return self._print(p.ring.to_sympy(p))
         except SympifyError:
             pass
@@ -2710,8 +2566,6 @@ class PrettyPrinter(Printer):
 
         circle = xsym(".")
 
-        # All components of the morphism have names and it is thus
-        # possible to build the name of the composite.
         component_names_list = [pretty_symbol(component.name) for
                                 component in morphism.components]
         component_names_list.reverse()
@@ -2726,7 +2580,6 @@ class PrettyPrinter(Printer):
 
     def _print_Diagram(self, diagram):
         if not diagram.premises:
-            # This is an empty diagram.
             return self._print(S.EmptySet)
 
         pretty_result = self._print(diagram.premises)
@@ -2747,7 +2600,6 @@ class PrettyPrinter(Printer):
         return self._print_matrix_contents(matrix)
 
     def _print_FreeModuleElement(self, m):
-        # Print as row vector for convenience, for now.
         return self._print_seq(m, '[', ']')
 
     def _print_SubModule(self, M):
@@ -2810,7 +2662,6 @@ class PrettyPrinter(Printer):
             return prettyForm(*pform.left(d))
 
     def _print_Tr(self, p):
-        #TODO: Handle indices
         pform = self._print(p.args[0])
         pform = prettyForm(*pform.left('%s(' % (p.__class__.__name__)))
         pform = prettyForm(*pform.right(')'))
@@ -2856,14 +2707,8 @@ class PrettyPrinter(Printer):
 
 @print_function(PrettyPrinter)
 def pretty(expr, **settings):
-    """Returns a string containing the prettified form of expr.
-
-    For information on keyword arguments see pretty_print function.
-
-    """
     pp = PrettyPrinter(settings)
 
-    # XXX: this is an ugly hack, but at least it works
     use_unicode = pp._settings['use_unicode']
     uflag = pretty_use_unicode(use_unicode)
 
@@ -2874,66 +2719,14 @@ def pretty(expr, **settings):
 
 
 def pretty_print(expr, **kwargs):
-    """Prints expr in pretty form.
-
-    pprint is just a shortcut for this function.
-
-    Parameters
-    ==========
-
-    expr : expression
-        The expression to print.
-
-    wrap_line : bool, optional (default=True)
-        Line wrapping enabled/disabled.
-
-    num_columns : int or None, optional (default=None)
-        Number of columns before line breaking (default to None which reads
-        the terminal width), useful when using SymPy without terminal.
-
-    use_unicode : bool or None, optional (default=None)
-        Use unicode characters, such as the Greek letter pi instead of
-        the string pi.
-
-    full_prec : bool or string, optional (default="auto")
-        Use full precision.
-
-    order : bool or string, optional (default=None)
-        Set to 'none' for long expressions if slow; default is None.
-
-    use_unicode_sqrt_char : bool, optional (default=True)
-        Use compact single-character square root symbol (when unambiguous).
-
-    root_notation : bool, optional (default=True)
-        Set to 'False' for printing exponents of the form 1/n in fractional form.
-        By default exponent is printed in root form.
-
-    mat_symbol_style : string, optional (default="plain")
-        Set to "bold" for printing MatrixSymbols using a bold mathematical symbol face.
-        By default the standard face is used.
-
-    imaginary_unit : string, optional (default="i")
-        Letter to use for imaginary unit when use_unicode is True.
-        Can be "i" (default) or "j".
-    """
     print(pretty(expr, **kwargs))
 
 pprint = pretty_print
 
 
 def pager_print(expr, **settings):
-    """Prints expr using the pager, in pretty form.
-
-    This invokes a pager command using pydoc. Lines are not wrapped
-    automatically. This routine is meant to be used with a pager that allows
-    sideways scrolling, like ``less -S``.
-
-    Parameters are the same as for ``pretty_print``. If you wish to wrap lines,
-    pass ``num_columns=None`` to auto-detect the width of the terminal.
-
-    """
     from pydoc import pager
     from locale import getpreferredencoding
     if 'num_columns' not in settings:
-        settings['num_columns'] = 500000  # disable line wrap
+        settings['num_columns'] = 500000
     pager(pretty(expr, **settings).encode(getpreferredencoding()))

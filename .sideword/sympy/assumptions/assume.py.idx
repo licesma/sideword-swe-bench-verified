@@ -1,0 +1,21 @@
+sideword/1  sympy/assumptions/assume.py  20 records  ~560 tok
+<module>                                                  doc    1L
+AssumptionsContext.add                                    doc    1L
+AppliedPredicate.arg#assign:args                          lead   1L
+AppliedPredicate.arg#if:len(args) == 2/return             lead   1L
+AppliedPredicate.function                                 doc    3L
+AppliedPredicate.function#return                          lead   1L
+AppliedPredicate.arguments                                doc    3L
+AppliedPredicate.arguments#return                         lead   1L
+PredicateMeta.__new__#if:"handler" not in dct             lead   1L
+PredicateMeta.__doc__#if:cls is not Predicate and handler is not None/assign:docs lead   1L
+Predicate.name#return                                     lead   1L
+Predicate.register                                        doc    3L
+Predicate.register_many                                   doc    3L
+Predicate.register_many._#for:t in types/if:not is_sequence(t)/assign:t/item:t trail  1L
+Predicate.eval                                            doc    5L
+Predicate._eval_refine#return                             lead   1L
+UndefinedPredicate.__new__#if:not isinstance(name, Str)   lead   1L
+UndefinedPredicate.eval#call:sympy_deprecation_warning    lead   2L
+UndefinedPredicate.eval#for:handler in self.handlers/for:subclass in mro/if:res is None lead   2L
+UndefinedPredicate.eval#for:handler in self.handlers/for:subclass in mro/if:_res is None/else/if:_res != res lead   1L

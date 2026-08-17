@@ -1,4 +1,3 @@
-"""Implementation of the Kronecker product"""
 from functools import reduce
 from math import prod
 
@@ -181,7 +180,6 @@ class KroneckerProduct(MatrixExpr):
         >>> KroneckerProduct(A, B).structurally_equal(C)
         False
         '''
-        # Inspired by BlockMatrix
         return (isinstance(other, KroneckerProduct)
                 and self.shape == other.shape
                 and len(self.args) == len(other.args)
@@ -238,7 +236,6 @@ def validate(*args):
         raise TypeError("Mix of Matrix and Scalar symbols")
 
 
-# rules
 
 def extract_commutative(kron):
     c_part = []
@@ -298,29 +295,21 @@ def matrix_kronecker_product(*matrices):
 
     .. [1] https://en.wikipedia.org/wiki/Kronecker_product
     """
-    # Make sure we have a sequence of Matrices
     if not all(isinstance(m, MatrixBase) for m in matrices):
         raise TypeError(
             'Sequence of Matrices expected, got: %s' % repr(matrices)
         )
 
-    # Pull out the first element in the product.
     matrix_expansion = matrices[-1]
-    # Do the kronecker product working from right to left.
     for mat in reversed(matrices[:-1]):
         rows = mat.rows
         cols = mat.cols
-        # Go through each row appending kronecker product to.
-        # running matrix_expansion.
         for i in range(rows):
             start = matrix_expansion*mat[i*cols]
-            # Go through each column joining each item
             for j in range(cols - 1):
                 start = start.row_join(
                     matrix_expansion*mat[i*cols + j + 1]
                 )
-            # If this is the first element, make it the start of the
-            # new row.
             if i == 0:
                 next = start
             else:
@@ -335,7 +324,6 @@ def matrix_kronecker_product(*matrices):
 
 
 def explicit_kronecker_product(kron):
-    # Make sure we have a sequence of Matrices
     if not all(isinstance(m, MatrixBase) for m in kron.args):
         return kron
 
@@ -374,7 +362,6 @@ def kronecker_mat_add(expr):
 
 
 def kronecker_mat_mul(expr):
-    # modified from block matrix code
     factor, matrices = expr.as_coeff_matrices()
 
     i = 0

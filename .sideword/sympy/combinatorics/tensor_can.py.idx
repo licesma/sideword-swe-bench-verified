@@ -1,0 +1,40 @@
+sideword/1  sympy/combinatorics/tensor_can.py  39 records  ~1500 tok
+dummy_sgs#if:sym is not None                              lead   1L
+dummy_sgs#for:j in dummies[:-3:2]                         lead   1L
+_trace_S                                                  doc    5L
+_trace_D                                                  doc    5L
+_dumx_remove                                              doc    3L
+double_coset_can_rep#assign:dsgsx                         lead   1L
+double_coset_can_rep#assign:TAB                           lead   2L
+double_coset_can_rep#for:i in range(size - 2)/if:all_metrics_with_sym lead   1L
+double_coset_can_rep#for:i in range(size - 2)/for:ii in range(num_types) lead   1L
+double_coset_can_rep#for:i in range(size - 2)/for:ii in range(num_types)/if:p_i in dumx[ii]/if:sym[ii] is not None lead   1L
+double_coset_can_rep#for:i in range(size - 2)/for:ii in range(num_types)/if:p_i in dumx[ii]/if:sym[ii] is not None/else/assign:p_i_index lead   2L
+double_coset_can_rep#for:i in range(size - 2)/while:TAB/assign:dg lead   1L
+double_coset_can_rep#for:i in range(size - 2)/while:TAB/for:j in NEXT lead   9L
+double_coset_can_rep#for:i in range(size - 2)/while:TAB/for:j in NEXT/if:testb/assign:s1 lead   4L
+double_coset_can_rep#for:i in range(size - 2)/while:TAB/for:j in NEXT/if:Dxtrav lead   7L
+double_coset_can_rep#for:i in range(size - 2)/while:TAB/for:j in NEXT/assert:d1[dg[j]] == p_i trail  1L
+double_coset_can_rep#for:i in range(size - 2)/while:TAB/for:j in NEXT/call:TAB1.append lead   1L
+double_coset_can_rep#for:i in range(size - 2)/call:TAB1.sort lead   2L
+double_coset_can_rep#for:i in range(size - 2)/assign:sgensx lead   1L
+canonical_free#for:i, transv in enumerate(transversals)/assign:s lead   2L
+canonicalize#for:base_i, gens_i, n_i, sym_i in v/if:not _is_minimal_bsgs(base_i, gens_i) lead   3L
+canonicalize#assign:size1, sbase, sgens                   lead   1L
+canonicalize#assign:g1                                    lead   1L
+canonicalize#assign:sign                                  lead   1L
+canonicalize#assign:start                                 lead   3L
+canonicalize#for:i, (base_i, gens_i, n_i, sym_i) in enumerate(v)/for:j in range(n_i) lead   1L
+canonicalize#for:i, (base_i, gens_i, n_i, sym_i) in enumerate(v)/for:j in range(n_i)/assign:h lead   1L
+canonicalize#for:i, (base_i, gens_i, n_i, sym_i) in enumerate(v)/for:j in range(n_i)/for:k in free lead   1L
+canonicalize#assign:size, sbase, sgens                    lead   2L
+canonicalize#assign:pos_free                              lead   1L
+canonicalize#assign:g3                                    lead   1L
+get_transversals                                          doc    3L
+tensor_gens._get_bsgs                                     doc    3L
+tensor_gens#if:not base and list_free_indices.count([]) < 2 lead   3L
+tensor_gens#if:any(list_free_indices)                     lead   2L
+tensor_gens#assign:no_free                                lead   2L
+tensor_gens#if:sym is None or not no_free                 lead   1L
+tensor_gens#assign:base_comm                              lead   7L
+tensor_gens#for:i in base_comm                            lead   1L

@@ -1,0 +1,4 @@
+sideword/1  sympy/parsing/latex/_build_latex_antlr.py  3 records  ~160 tok
+build_parser#assign:args/item:"-no-visitor"               lead  1L
+build_parser#for:path in (glob.glob(os.path.join(output_dir, "LaTeX*.*")) or glob.glob(os.path.join(output_dir, "latex*.*")) lead  2L
+build_parser#for:path in (glob.glob(os.path.join(output_dir, "LaTeX*.*")) or glob.glob(os.path.join(output_dir, "latex*.*"))/if:not path.endswith(".py") lead  1L

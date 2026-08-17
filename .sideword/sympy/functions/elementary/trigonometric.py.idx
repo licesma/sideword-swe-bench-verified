@@ -1,0 +1,110 @@
+sideword/1  sympy/functions/elementary/trigonometric.py  109 records  ~3230 tok
+_imaginary_unit_as_coefficient                            lead    3L
+_imaginary_unit_as_coefficient                            doc     1L
+TrigonometricFunction                                     lead    3L
+TrigonometricFunction                                     doc     1L
+_pi_coeff#if:arg is pi/elif:arg.is_Mul/if:cx/assign:c, x  trail   1L
+_pi_coeff#if:arg is pi/elif:arg.is_Mul/if:cx/if:c.is_Float/assign:f lead    1L
+_pi_coeff#if:arg is pi/elif:arg.is_Mul/if:cx/if:x.is_integer/if:c2 == 1/elif:not c2/if:x.is_even is not None trail   1L
+sin.eval#if:pi_coeff is not None/if:(2*pi_coeff).is_integer/if:pi_coeff.is_even is False lead    2L
+sin.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational  lead    2L
+sin._eval_expand_trig#if:arg.is_Add                       trail   1L
+sin._eval_expand_trig#if:arg.is_Add/assign:x, y           lead    1L
+sin._eval_expand_trig#if:arg.is_Add/elif:arg.is_Mul/if:n.is_Integer trail   1L
+sin._eval_expand_trig#if:arg.is_Add/elif:arg.is_Mul/assign:n, x/arg:rational post    1L
+sin._eval_expand_trig#if:arg.is_Add/elif:arg.is_Mul/if:n.is_Integer/if:n.is_odd lead    1L
+cos.eval#if:arg.is_Number/if:arg is S.NaN/elif:arg in (S.Infinity, S.NegativeInfinity)/return lead    4L
+cos.eval#if:pi_coeff is not None/if:(2*pi_coeff).is_integer/if:pi_coeff.is_even is False lead    2L
+cos.eval#if:pi_coeff is not None/assign:cst_table_some    lead    7L
+cos.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational/assign:table2 lead    4L
+cos._eval_rewrite_as_sqrt.migcdex#if:len(x) == 1          lead    6L
+cos._eval_rewrite_as_sqrt#if:pi_coeff.is_integer/return   lead    1L
+cos._eval_rewrite_as_sqrt._cospi257                       doc     5L
+cos._eval_rewrite_as_sqrt#assign:cst_table_some           lead    3L
+cos._eval_rewrite_as_sqrt._fermatCoords#assign:primes     lead    3L
+cos._eval_rewrite_as_sqrt#if:not pi_coeff.q % 2           trail   1L
+cos._eval_expand_trig#if:arg.is_Add                       trail   1L
+tan.inverse                                               doc     3L
+tan.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational/assign:table10 lead    1L
+tan.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational/assign:cresult, sresult lead    2L
+tan.eval#if:arg.is_Add/if:m/if:tanm is S.ComplexInfinity/else trail   1L
+tan._eval_is_extended_real#return                         lead    1L
+cot.inverse                                               doc     3L
+cot.eval#if:pi_coeff is not None/if:pi_coeff.is_Rational/assign:cresult, sresult lead    2L
+cot.eval#if:arg.is_Add/if:m/if:cotm is S.ComplexInfinity/else trail   1L
+cot._eval_expand_trig#return/arg:arg                      trail   1L
+ReciprocalTrigonometricFunction                           doc     1L
+ReciprocalTrigonometricFunction._reciprocal_of            trail   1L
+ReciprocalTrigonometricFunction._is_even                  lead~1  3L
+ReciprocalTrigonometricFunction._is_even                  lead~2  1L
+ReciprocalTrigonometricFunction._call_reciprocal#assign:o lead    1L
+ReciprocalTrigonometricFunction._calculate_reciprocal#assign:t lead    2L
+ReciprocalTrigonometricFunction._rewrite_reciprocal#assign:t lead    2L
+sec.taylor_term#if:n < 0 or n % 2 == 1                    lead    2L
+sinc.fdiff#if:argindex == 1/return                        lead    6L
+InverseTrigonometricFunction                              lead    3L
+InverseTrigonometricFunction                              doc     1L
+InverseTrigonometricFunction._asin_table#return           lead    2L
+InverseTrigonometricFunction._atan_table#return           lead    2L
+InverseTrigonometricFunction._acsc_table#return           lead    2L
+asin.eval#if:isinstance(arg, sin)/if:ang.is_comparable/assign:ang trail   1L
+asin.eval#if:isinstance(arg, sin)/if:ang.is_comparable/if:ang > pi trail   1L
+asin.eval#if:isinstance(arg, sin)/if:ang.is_comparable/if:ang > pi/2 lead    1L
+asin.eval#if:isinstance(arg, cos)                         trail   1L
+asin._eval_as_leading_term                                trail   1L
+asin._eval_as_leading_term#if:x0 in (-S.One, S.One, S.ComplexInfinity) lead    1L
+asin._eval_as_leading_term#if:(1 - x0**2).is_negative     lead    1L
+asin._eval_nseries                                        trail   1L
+asin._eval_nseries#if:arg0 is S.One/if:not g.is_meromorphic(x, 0) trail   1L
+asin._eval_nseries#if:arg0 is S.NegativeOne/if:not g.is_meromorphic(x, 0) trail   1L
+asin.inverse                                              doc     3L
+acos.eval#if:isinstance(arg, cos)/if:ang.is_comparable/assign:ang trail   1L
+acos.eval#if:isinstance(arg, cos)/if:ang.is_comparable/if:ang > pi trail   1L
+acos.eval#if:isinstance(arg, sin)                         trail   1L
+acos._eval_as_leading_term                                trail   1L
+acos._eval_as_leading_term#if:x0 == 1                     lead    1L
+acos._eval_as_leading_term#if:(1 - x0**2).is_negative     lead    1L
+acos._eval_nseries                                        trail   1L
+acos._eval_nseries#if:arg0 is S.One/if:not g.is_meromorphic(x, 0) trail   1L
+acos._eval_nseries#if:arg0 is S.NegativeOne/if:not g.is_meromorphic(x, 0) trail   1L
+acos.inverse                                              doc     3L
+atan.eval#if:isinstance(arg, tan)/if:ang.is_comparable/assign:ang trail   1L
+atan.eval#if:isinstance(arg, tan)/if:ang.is_comparable/if:ang > pi/2 trail   1L
+atan.eval#if:isinstance(arg, cot)                         trail   1L
+atan.eval#if:isinstance(arg, cot)/if:ang.is_comparable/if:ang > pi/2 trail   1L
+atan._eval_as_leading_term                                trail   1L
+atan._eval_as_leading_term#if:x0 in (-S.ImaginaryUnit, S.ImaginaryUnit, S.ComplexInfinity) lead    1L
+atan._eval_as_leading_term#if:(1 + x0**2).is_negative     lead    1L
+atan._eval_nseries                                        trail   1L
+atan.inverse                                              doc     3L
+acot.eval#if:arg.is_number/if:arg in atan_table/if:ang > pi/2 trail   1L
+acot.eval#if:isinstance(arg, cot)/if:ang.is_comparable/assign:ang trail   1L
+acot.eval#if:isinstance(arg, cot)/if:ang.is_comparable/if:ang > pi/2 trail   1L
+acot.eval#if:isinstance(arg, tan)                         trail   1L
+acot.eval#if:isinstance(arg, tan)/if:ang.is_comparable/if:ang > pi/2 trail   1L
+acot.taylor_term#if:n == 0/return                         trail   1L
+acot._eval_as_leading_term                                trail   1L
+acot._eval_as_leading_term#if:x0 in (-S.ImaginaryUnit, S.ImaginaryUnit, S.Zero) lead    1L
+acot._eval_as_leading_term#if:x0.is_imaginary and (1 + x0**2).is_positive lead    1L
+acot._eval_nseries                                        trail   1L
+acot.inverse                                              doc     3L
+asec.eval#if:isinstance(arg, sec)/if:ang.is_comparable/assign:ang trail   1L
+asec.eval#if:isinstance(arg, sec)/if:ang.is_comparable/if:ang > pi trail   1L
+asec.eval#if:isinstance(arg, csc)                         trail   1L
+asec.inverse                                              doc     3L
+asec._eval_as_leading_term                                trail   1L
+asec._eval_as_leading_term#if:x0 == 1                     lead    1L
+asec._eval_as_leading_term#if:x0.is_real and (1 - x0**2).is_positive lead    1L
+asec._eval_nseries                                        trail   1L
+acsc.eval#if:isinstance(arg, csc)/if:ang.is_comparable/assign:ang trail   1L
+acsc.eval#if:isinstance(arg, csc)/if:ang.is_comparable/if:ang > pi trail   1L
+acsc.eval#if:isinstance(arg, csc)/if:ang.is_comparable/if:ang > pi/2 lead    1L
+acsc.eval#if:isinstance(arg, sec)                         trail   1L
+acsc.inverse                                              doc     3L
+acsc._eval_as_leading_term                                trail   1L
+acsc._eval_as_leading_term#if:x0 in (-S.One, S.One, S.Zero) lead    1L
+acsc._eval_as_leading_term#if:x0.is_real and (1 - x0**2).is_positive lead    1L
+acsc._eval_nseries                                        trail   1L
+atan2.eval#if:x is S.NegativeInfinity/if:y.is_zero/return lead    1L
+atan2.fdiff#if:argindex == 1/return                       lead    1L
+atan2.fdiff#if:argindex == 1/elif:argindex == 2/return    lead    1L

@@ -1,0 +1,24 @@
+sideword/1  sympy/polys/numberfields/subfield.py  23 records  ~1040 tok
+<module>                                                  doc    33L
+is_isomorphism_possible                                   doc    1L
+field_isomorphism_pslq                                    doc    1L
+field_isomorphism_pslq#for:i in range(1, 5)/if:coeffs is None/break lead   1L
+field_isomorphism_pslq#for:i in range(1, 5)/if:coeffs != prev/else/break lead   1L
+field_isomorphism_pslq#for:i in range(1, 5)/assign:coeffs~2 lead   5L
+field_isomorphism_pslq#for:i in range(1, 5)/while:not coeffs[-1] lead   1L
+field_isomorphism_pslq#for:i in range(1, 5)/if:f.compose(h).rem(g).is_zero lead   1L
+field_isomorphism_pslq#for:i in range(1, 5)/if:f.compose(h).rem(g).is_zero/return lead   3L
+field_isomorphism_factor                                  doc    1L
+field_isomorphism_factor#for:f, _ in factors/if:f.degree() == 1/assign:c lead   3L
+field_isomorphism_factor#for:f, _ in factors/if:f.degree() == 1/assign:coeffs lead   1L
+field_isomorphism_factor#for:f, _ in factors/if:f.degree() == 1/if:a.minpoly.same_root(r, a) lead   1L
+field_isomorphism_factor#return                           lead   2L
+_switch_domain#assign:frep                                lead   3L
+_linsolve#assign:c, d                                     lead   1L
+primitive_element#assign:K/arg:(f, gen)/item:f            trail  1L
+primitive_element#assign:reps/item:K.unit                 trail  1L
+primitive_element#for:ext in extension[1:]/if:ext.is_Rational/call:coeffs.append/arg:0 trail  1L
+primitive_element#for:ext in extension[1:]/if:ext.is_Rational/call:reps.append/arg:K.convert(ext)/arg:ext trail  1L
+primitive_element#for:ext in extension[1:]/assign:erep/arg:h.gcd(p)/arg:p trail  1L
+primitive_element#for:ext in extension[1:]/assign:ogen    trail  1L
+primitive_element#if:K.ext.root.is_Rational               trail  1L

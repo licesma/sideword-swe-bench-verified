@@ -1,0 +1,7 @@
+sideword/1  sympy/concrete/products.py  6 records  ~210 tok
+Product._eval_is_zero#if:self.has_finite_limits/return    lead   1L
+Product.doit#assign:reps                                  lead   2L
+Product.doit#if:reps/if:isinstance(did, tuple)            trail  1L
+Product._eval_product#if:definite and (dif < 100)/elif:term.is_Mul/assign:without_k, with_k lead   1L
+Product._eval_product#if:definite and (dif < 100)/elif:term.is_Mul/if:len(with_k) >= 2/assign:exclude, include lead   1L
+Product._eval_product#if:definite and (dif < 100)/elif:term.is_Mul/if:len(with_k) >= 2/else/assign:p lead   1L

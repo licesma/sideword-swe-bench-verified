@@ -1,0 +1,28 @@
+sideword/1  sympy/physics/units/dimensions.py  27 records  ~1440 tok
+<module>                                                  doc    11L
+_QuantityMapper.set_quantity_scale_factor#assign:scale_factor~2 lead   1L
+_QuantityMapper.set_quantity_scale_factor#assign:scale_factor~3 lead   1L
+_QuantityMapper.get_quantity_dimension#if:unit in self._quantity_dimension_map lead   1L
+Dimension._dimensional_dependencies                       lead   1L
+Dimension.is_positive                                     lead   1L
+Dimension.__str__                                         doc    3L
+Dimension.__sub__#return                                  lead   2L
+Dimension.__rsub__#return                                 lead   2L
+Dimension.__mul__#if:isinstance(other, Basic)/if:not other.free_symbols trail  1L
+Dimension.has_integer_powers                              doc    7L
+DimensionSystem                                           lead   3L
+DimensionSystem                                           doc    14L
+DimensionSystem.__new__#assign:dimensional_dependencies~2 lead   1L
+DimensionSystem.__new__#for:dim in derived_dims/if:dim not in dimensional_dependencies/assign:dimensional_dependencies[dim] lead   1L
+DimensionSystem._get_dimensional_dependencies_for_name#if:dimension.name.is_Symbol/return lead   2L
+DimensionSystem.is_dimensionless                          doc    5L
+DimensionSystem.list_can_dims                             doc    7L
+DimensionSystem.inv_can_transf_matrix                     doc    16L
+DimensionSystem.can_transf_matrix                         doc    10L
+DimensionSystem.can_transf_matrix#return                  lead   2L
+DimensionSystem.dim_can_vector                            doc    7L
+DimensionSystem.dim_vector                                doc    8L
+DimensionSystem.print_dim_base                            doc    3L
+DimensionSystem.dim                                       doc    9L
+DimensionSystem.is_consistent                             doc    7L
+DimensionSystem.is_consistent#return                      lead   3L

@@ -25,16 +25,10 @@ from mpmath.libmp import sqrtrem as mpmath_sqrtrem
 
 
 def isqrt(n):
-    """Return the largest integer less than or equal to sqrt(n)."""
     if n < 0:
         raise ValueError("n must be nonnegative")
     n = int(n)
 
-    # Fast path: with IEEE 754 binary64 floats and a correctly-rounded
-    # math.sqrt, int(math.sqrt(n)) works for any integer n satisfying 0 <= n <
-    # 4503599761588224 = 2**52 + 2**27. But Python doesn't guarantee either
-    # IEEE 754 format floats *or* correct rounding of math.sqrt, so check the
-    # answer and fall back to the slow method if necessary.
     if n < 4503599761588224:
         s = int(_sqrt(n))
         if 0 <= n - s*s <= 2*s:
@@ -76,9 +70,6 @@ def integer_nthroot(y, n):
     if n < 1:
         raise ValueError("n must be positive")
     if HAS_GMPY and n < 2**63:
-        # Currently it works only for n < 2**63, else it produces TypeError
-        # sympy issue: https://github.com/sympy/sympy/issues/18374
-        # gmpy2 issue: https://github.com/aleaxit/gmpy/issues/257
         if HAS_GMPY >= 2:
             x, t = gmpy.iroot(y, n)
         else:
@@ -96,8 +87,6 @@ def _integer_nthroot_python(y, n):
         return int(x), not rem
     if n >= y.bit_length():
         return 1, False
-    # Get initial estimate for Newton's method. Care must be taken to
-    # avoid overflow
     try:
         guess = int(y**(1./n) + 0.5)
     except OverflowError:
@@ -108,7 +97,6 @@ def _integer_nthroot_python(y, n):
         else:
             guess = int(2.0**exp)
     if guess > 2**50:
-        # Newton iteration
         xprev, x = -1, guess
         while 1:
             t = x**(n - 1)
@@ -117,7 +105,6 @@ def _integer_nthroot_python(y, n):
                 break
     else:
         x = guess
-    # Compensate
     t = x**n
     while t < y:
         x += 1
@@ -125,7 +112,7 @@ def _integer_nthroot_python(y, n):
     while t > y:
         x -= 1
         t = x**n
-    return int(x), t == y  # int converts long to int if possible
+    return int(x), t == y
 
 
 def integer_log(y, x):
@@ -184,94 +171,6 @@ def integer_log(y, x):
 
 
 class Pow(Expr):
-    """
-    Defines the expression x**y as "x raised to a power y"
-
-    .. deprecated:: 1.7
-
-       Using arguments that aren't subclasses of :class:`~.Expr` in core
-       operators (:class:`~.Mul`, :class:`~.Add`, and :class:`~.Pow`) is
-       deprecated. See :ref:`non-expr-args-deprecated` for details.
-
-    Singleton definitions involving (0, 1, -1, oo, -oo, I, -I):
-
-    +--------------+---------+-----------------------------------------------+
-    | expr         | value   | reason                                        |
-    +==============+=========+===============================================+
-    | z**0         | 1       | Although arguments over 0**0 exist, see [2].  |
-    +--------------+---------+-----------------------------------------------+
-    | z**1         | z       |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | (-oo)**(-1)  | 0       |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | (-1)**-1     | -1      |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | S.Zero**-1   | zoo     | This is not strictly true, as 0**-1 may be    |
-    |              |         | undefined, but is convenient in some contexts |
-    |              |         | where the base is assumed to be positive.     |
-    +--------------+---------+-----------------------------------------------+
-    | 1**-1        | 1       |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | oo**-1       | 0       |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | 0**oo        | 0       | Because for all complex numbers z near        |
-    |              |         | 0, z**oo -> 0.                                |
-    +--------------+---------+-----------------------------------------------+
-    | 0**-oo       | zoo     | This is not strictly true, as 0**oo may be    |
-    |              |         | oscillating between positive and negative     |
-    |              |         | values or rotating in the complex plane.      |
-    |              |         | It is convenient, however, when the base      |
-    |              |         | is positive.                                  |
-    +--------------+---------+-----------------------------------------------+
-    | 1**oo        | nan     | Because there are various cases where         |
-    | 1**-oo       |         | lim(x(t),t)=1, lim(y(t),t)=oo (or -oo),       |
-    |              |         | but lim( x(t)**y(t), t) != 1.  See [3].       |
-    +--------------+---------+-----------------------------------------------+
-    | b**zoo       | nan     | Because b**z has no limit as z -> zoo         |
-    +--------------+---------+-----------------------------------------------+
-    | (-1)**oo     | nan     | Because of oscillations in the limit.         |
-    | (-1)**(-oo)  |         |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | oo**oo       | oo      |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | oo**-oo      | 0       |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | (-oo)**oo    | nan     |                                               |
-    | (-oo)**-oo   |         |                                               |
-    +--------------+---------+-----------------------------------------------+
-    | oo**I        | nan     | oo**e could probably be best thought of as    |
-    | (-oo)**I     |         | the limit of x**e for real x as x tends to    |
-    |              |         | oo. If e is I, then the limit does not exist  |
-    |              |         | and nan is used to indicate that.             |
-    +--------------+---------+-----------------------------------------------+
-    | oo**(1+I)    | zoo     | If the real part of e is positive, then the   |
-    | (-oo)**(1+I) |         | limit of abs(x**e) is oo. So the limit value  |
-    |              |         | is zoo.                                       |
-    +--------------+---------+-----------------------------------------------+
-    | oo**(-1+I)   | 0       | If the real part of e is negative, then the   |
-    | -oo**(-1+I)  |         | limit is 0.                                   |
-    +--------------+---------+-----------------------------------------------+
-
-    Because symbolic computations are more flexible than floating point
-    calculations and we prefer to never return an incorrect answer,
-    we choose not to conform to all IEEE 754 conventions.  This helps
-    us avoid extra test-case code in the calculation of limits.
-
-    See Also
-    ========
-
-    sympy.core.numbers.Infinity
-    sympy.core.numbers.NegativeInfinity
-    sympy.core.numbers.NaN
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Exponentiation
-    .. [2] https://en.wikipedia.org/wiki/Exponentiation#Zero_to_the_power_of_zero
-    .. [3] https://en.wikipedia.org/wiki/Indeterminate_forms
-
-    """
     is_Pow = True
 
     __slots__ = ('is_commutative',)
@@ -287,13 +186,10 @@ class Pow(Expr):
         b = _sympify(b)
         e = _sympify(e)
 
-        # XXX: This can be removed when non-Expr args are disallowed rather
-        # than deprecated.
         from .relational import Relational
         if isinstance(b, Relational) or isinstance(e, Relational):
             raise TypeError('Relational cannot be used in Pow')
 
-        # XXX: This should raise TypeError once deprecation period is over:
         for arg in [b, e]:
             if not isinstance(arg, Expr):
                 sympy_deprecation_warning(
@@ -331,12 +227,6 @@ class Pow(Expr):
                 if b == S.Exp1:
                     from sympy.calculus.accumulationbounds import AccumBounds
                     return AccumBounds(Pow(b, e.min), Pow(b, e.max))
-            # autosimplification if base is a number and exp odd/even
-            # if base is Number then the base will end up positive; we
-            # do not do this with arbitrary expressions since symbolic
-            # cancellation might occur as in (x - 1)/(1 - x) -> -1. If
-            # we returned Piecewise((-1, Ne(x, 1))) for such cases then
-            # we could do this...but we don't
             elif (e.is_Symbol and e.is_integer or e.is_Integer
                     ) and (b.is_number and b.is_Mul or b.is_Number
                     ) and b.could_extract_minus_sign():
@@ -344,14 +234,13 @@ class Pow(Expr):
                     b = -b
                 elif e.is_odd:
                     return -Pow(-b, e)
-            if S.NaN in (b, e):  # XXX S.NaN**x -> S.NaN under assumption that x != 0
+            if S.NaN in (b, e):
                 return S.NaN
             elif b is S.One:
                 if abs(e).is_infinite:
                     return S.NaN
                 return S.One
             else:
-                # recognize base as E
                 from sympy.functions.elementary.exponential import exp_polar
                 if not e.is_Atom and b is not S.Exp1 and not isinstance(b, exp_polar):
                     from .exprtools import factor_terms
@@ -415,48 +304,38 @@ class Pow(Expr):
     def _eval_power(self, other):
         b, e = self.as_base_exp()
         if b is S.NaN:
-            return (b**e)**other  # let __new__ handle it
+            return (b**e)**other
 
         s = None
         if other.is_integer:
             s = 1
-        elif b.is_polar:  # e.g. exp_polar, besselj, var('p', polar=True)...
+        elif b.is_polar:
             s = 1
         elif e.is_extended_real is not None:
             from sympy.functions.elementary.complexes import arg, im, re, sign
             from sympy.functions.elementary.exponential import exp, log
             from sympy.functions.elementary.integers import floor
-            # helper functions ===========================
             def _half(e):
-                """Return True if the exponent has a literal 2 as the
-                denominator, else None."""
                 if getattr(e, 'q', None) == 2:
                     return True
                 n, d = e.as_numer_denom()
                 if n.is_integer and d == 2:
                     return True
             def _n2(e):
-                """Return ``e`` evaluated to a Number with 2 significant
-                digits, else None."""
                 try:
                     rv = e.evalf(2, strict=True)
                     if rv.is_Number:
                         return rv
                 except PrecisionExhausted:
                     pass
-            # ===================================================
             if e.is_extended_real:
-                # we need _half(other) with constant floor or
-                # floor(S.Half - e*arg(b)/2/pi) == 0
 
 
-                # handle -1 as special case
                 if e == -1:
-                    # floor arg. is 1/2 + arg(b)/2/pi
                     if _half(other):
                         if b.is_negative is True:
                             return S.NegativeOne**other*Pow(-b, e*other)
-                        elif b.is_negative is False:  # XXX ok if im(b) != 0?
+                        elif b.is_negative is False:
                             return Pow(b, -other)
                 elif e.is_even:
                     if b.is_extended_real:
@@ -465,11 +344,11 @@ class Pow(Expr):
                         b = abs(im(b))*S.ImaginaryUnit
 
                 if (abs(e) < 1) == True or e == 1:
-                    s = 1  # floor = 0
+                    s = 1
                 elif b.is_extended_nonnegative:
-                    s = 1  # floor = 0
+                    s = 1
                 elif re(b).is_extended_nonnegative and (abs(e) < 2) == True:
-                    s = 1  # floor = 0
+                    s = 1
                 elif _half(other):
                     s = exp(2*S.Pi*S.ImaginaryUnit*other*floor(
                         S.Half - e*arg(b)/(2*S.Pi)))
@@ -478,14 +357,9 @@ class Pow(Expr):
                     else:
                         s = None
             else:
-                # e.is_extended_real is False requires:
-                #     _half(other) with constant floor or
-                #     floor(S.Half - im(e*log(b))/2/pi) == 0
                 try:
                     s = exp(2*S.ImaginaryUnit*S.Pi*other*
                         floor(S.Half - im(e*log(b))/2/S.Pi))
-                    # be careful to test that s is -1 or 1 b/c sign(I) == I:
-                    # so check that s is real
                     if s.is_extended_real and _n2(sign(s) - s) == 0:
                         s = sign(s)
                     else:
@@ -497,28 +371,6 @@ class Pow(Expr):
             return s*Pow(b, e*other)
 
     def _eval_Mod(self, q):
-        r"""A dispatched function to compute `b^e \bmod q`, dispatched
-        by ``Mod``.
-
-        Notes
-        =====
-
-        Algorithms:
-
-        1. For unevaluated integer power, use built-in ``pow`` function
-        with 3 arguments, if powers are not too large wrt base.
-
-        2. For very large powers, use totient reduction if $e \ge \log(m)$.
-        Bound on m, is for safe factorization memory wise i.e. $m^{1/4}$.
-        For pollard-rho to be faster than built-in pow $\log(e) > m^{1/4}$
-        check is added.
-
-        3. For any unevaluated power found in `b` or `e`, the step 2
-        will be recursed down to the base and the exponent
-        such that the $b \bmod q$ becomes the new base and
-        $\phi(q) + e \bmod \phi(q)$ becomes the new exponent, and then
-        the computation for the reduced expression can be done.
-        """
 
         base, exp = self.base, self.exp
 
@@ -544,9 +396,6 @@ class Pow(Expr):
 
             if isinstance(exp, Pow) and exp.is_integer and exp.is_number:
                 bit_length = int(q).bit_length()
-                # XXX Mod-Pow actually attempts to do a hanging evaluation
-                # if this dispatched function returns None.
-                # May need some fixes in the dispatcher itself.
                 if bit_length <= 80:
                     phi = totient(q)
                     exp = phi + Mod(exp, phi)
@@ -637,14 +486,13 @@ class Pow(Expr):
                 elif (1 - abs(self.base)).is_extended_negative:
                     return self.exp.is_extended_negative
         elif self.base.is_finite and self.exp.is_negative:
-            # when self.base.is_zero is None
             return False
 
     def _eval_is_integer(self):
         b, e = self.args
         if b.is_rational:
             if b.is_integer is False and e.is_positive:
-                return False  # rat**nonneg
+                return False
         if b.is_integer and e.is_integer:
             if b is S.NegativeOne:
                 return True
@@ -723,10 +571,10 @@ class Pow(Expr):
                 if ok is not None:
                     return ok
 
-        if real_b is False and real_e: # we already know it's not imag
+        if real_b is False and real_e:
             from sympy.functions.elementary.complexes import arg
             i = arg(self.base)*self.exp/S.Pi
-            if i.is_complex: # finite
+            if i.is_complex:
                 return i.is_integer
 
     def _eval_is_complex(self):
@@ -750,10 +598,8 @@ class Pow(Expr):
 
         if self.base == S.Exp1:
             f = 2 * self.exp / (S.Pi*S.ImaginaryUnit)
-            # exp(pi*integer) = 1 or -1, so not imaginary
             if f.is_even:
                 return False
-            # exp(pi*integer + pi/2) = I or -I, so it is imaginary
             if f.is_odd:
                 return True
             return None
@@ -762,7 +608,7 @@ class Pow(Expr):
             from sympy.functions.elementary.exponential import log
             imlog = log(self.base).is_imaginary
             if imlog is not None:
-                return False  # I**i -> real; (2*I)**i -> complex ==> not imaginary
+                return False
 
         if self.base.is_extended_real and self.exp.is_extended_real:
             if self.base.is_positive:
@@ -779,7 +625,7 @@ class Pow(Expr):
                         return self.base.is_negative
                     return half
 
-        if self.base.is_extended_real is False:  # we already know it's not imag
+        if self.base.is_extended_real is False:
             from sympy.functions.elementary.complexes import arg
             i = arg(self.base)*self.exp/S.Pi
             isodd = (2*i).is_odd
@@ -812,16 +658,10 @@ class Pow(Expr):
                 return True
 
     def _eval_is_prime(self):
-        '''
-        An integer raised to the n(>=2)-th power cannot be a prime.
-        '''
         if self.base.is_integer and self.exp.is_integer and (self.exp - 1).is_positive:
             return False
 
     def _eval_is_composite(self):
-        """
-        A power is composite if both base and exponent are greater than 1
-        """
         if (self.base.is_integer and self.exp.is_integer and
             ((self.base - 1).is_positive and (self.exp - 1).is_positive or
             (self.base + 1).is_negative and self.exp.is_positive and self.exp.is_even)):
@@ -843,46 +683,26 @@ class Pow(Expr):
         from sympy.functions.elementary.exponential import exp, log
 
         def _check(ct1, ct2, old):
-            """Return (bool, pow, remainder_pow) where, if bool is True, then the
-            exponent of Pow `old` will combine with `pow` so the substitution
-            is valid, otherwise bool will be False.
-
-            For noncommutative objects, `pow` will be an integer, and a factor
-            `Pow(old.base, remainder_pow)` needs to be included. If there is
-            no such factor, None is returned. For commutative objects,
-            remainder_pow is always None.
-
-            cti are the coefficient and terms of an exponent of self or old
-            In this _eval_subs routine a change like (b**(2*x)).subs(b**x, y)
-            will give y**2 since (b**x)**2 == b**(2*x); if that equality does
-            not hold then the substitution should not occur so `bool` will be
-            False.
-
-            """
             coeff1, terms1 = ct1
             coeff2, terms2 = ct2
             if terms1 == terms2:
                 if old.is_commutative:
-                    # Allow fractional powers for commutative objects
                     pow = coeff1/coeff2
                     try:
                         as_int(pow, strict=False)
                         combines = True
                     except ValueError:
                         b, e = old.as_base_exp()
-                        # These conditions ensure that (b**e)**f == b**(e*f) for any f
                         combines = b.is_positive and e.is_real or b.is_nonnegative and e.is_nonnegative
 
                     return combines, pow, None
                 else:
-                    # With noncommutative symbols, substitute only integer powers
                     if not isinstance(terms1, tuple):
                         terms1 = (terms1,)
                     if not all(term.is_integer for term in terms1):
                         return False, None, None
 
                     try:
-                        # Round pow toward zero
                         pow, remainder = divmod(as_int(coeff1), as_int(coeff2))
                         if pow < 0 and remainder != 0:
                             pow += 1
@@ -895,7 +715,6 @@ class Pow(Expr):
 
                         return True, pow, remainder_pow
                     except ValueError:
-                        # Can't substitute
                         pass
 
             return False, None, None
@@ -906,7 +725,6 @@ class Pow(Expr):
             else:
                 return new**self.exp._subs(old, new)
 
-        # issue 10829: (4**x - 3*y + 2).subs(2**x, y) -> y**2 - 3*y + 2
         if isinstance(old, self.func) and self.exp == old.exp:
             l = log(self.base, old.base)
             if l.is_Number:
@@ -918,13 +736,11 @@ class Pow(Expr):
                 ct2 = old.exp.as_independent(Symbol, as_Add=False)
                 ok, pow, remainder_pow = _check(ct1, ct2, old)
                 if ok:
-                    # issue 5180: (x**(6*y)).subs(x**(3*y),z)->z**2
                     result = self.func(new, pow)
                     if remainder_pow is not None:
                         result = Mul(result, Pow(old.base, remainder_pow))
                     return result
-            else:  # b**(6*x + a).subs(b**(3*x), y) -> y**2 * b**a
-                # exp(exp(x) + exp(x**2)).subs(exp(exp(x)), w) -> w * exp(exp(x**2))
+            else:
                 oarg = old.exp
                 new_l = []
                 o_al = []
@@ -939,8 +755,6 @@ class Pow(Expr):
                             o_al.append(remainder_pow)
                         continue
                     elif not old.is_commutative and not newa.is_integer:
-                        # If any term in the exponent is non-integer,
-                        # we do not do any substitutions in the noncommutative case
                         return
                     o_al.append(newa)
                 if new_l:
@@ -954,7 +768,7 @@ class Pow(Expr):
                 Symbol, as_Add=False)
             ok, pow, remainder_pow = _check(ct1, ct2, old)
             if ok:
-                result = self.func(new, pow)  # (2**x).subs(exp(x*log(2)), z) -> z
+                result = self.func(new, pow)
                 if remainder_pow is not None:
                     result = Mul(result, Pow(old.base, remainder_pow))
                 return result
@@ -1027,7 +841,6 @@ class Pow(Expr):
                 return transpose(expanded)
 
     def _eval_expand_power_exp(self, **hints):
-        """a**(n + m) -> a**n*a**m"""
         b = self.base
         e = self.exp
         if b == S.Exp1:
@@ -1040,7 +853,6 @@ class Pow(Expr):
         return self.func(b, e)
 
     def _eval_expand_power_base(self, **hints):
-        """(a*b)**n -> a**n * b**n"""
         force = hints.get('force', False)
 
         b = self.base
@@ -1050,9 +862,6 @@ class Pow(Expr):
 
         cargs, nc = b.args_cnc(split_1=False)
 
-        # expand each term - this is top-level-only
-        # expansion but we have to watch out for things
-        # that don't have an _eval_expand method
         if nc:
             nc = [i._eval_expand_power_base(**hints)
                 if hasattr(i, '_eval_expand_power_base') else i
@@ -1072,7 +881,6 @@ class Pow(Expr):
 
             nc = [Mul(*nc)]
 
-        # sift the commutative bases
         other, maybe_real = sift(cargs, lambda x: x.is_extended_real is False,
             binary=True)
         def pred(x):
@@ -1112,21 +920,14 @@ class Pow(Expr):
                 other.append(I)
             del imag
 
-        # bring out the bases that can be separated from the base
 
         if force or e.is_integer:
-            # treat all commutatives the same and put nc in other
             cargs = nonneg + neg + other
             other = nc
         else:
-            # this is just like what is happening automatically, except
-            # that now we are doing it for an arbitrary exponent for which
-            # no automatic expansion is done
 
             assert not e.is_Integer
 
-            # handle negatives by making them all positive and putting
-            # the residual -1 in other
             if len(neg) > 1:
                 o = S.One
                 if not other and neg[0].is_Number:
@@ -1163,7 +964,6 @@ class Pow(Expr):
         return rv
 
     def _eval_expand_multinomial(self, **hints):
-        """(a + b + ..)**n -> a**n + n*a**(n-1)*b + .., n is nonzero integer"""
 
         base, exp = self.args
         result = self
@@ -1198,7 +998,6 @@ class Pow(Expr):
                         other_terms.append(b)
 
                 if order_terms:
-                    # (f(x) + O(x^n))^m -> f(x)^m + m*f(x)^{m-1} *O(x^n)
                     f = Add(*other_terms)
                     o = Add(*order_terms)
 
@@ -1209,8 +1008,6 @@ class Pow(Expr):
                         return expand_mul(f*g, deep=False) + n*g*o
 
                 if base.is_number:
-                    # Efficiently expand expressions of the form (a + b*I)**n
-                    # where 'a' and 'b' are real numbers and 'n' is integer.
                     a, b = base.as_real_imag()
 
                     if a.is_Rational and b.is_Rational:
@@ -1244,16 +1041,9 @@ class Pow(Expr):
                             return Integer(c)/k + I*d/k
 
                 p = other_terms
-                # (x + y)**3 -> x**3 + 3*x**2*y + 3*x*y**2 + y**3
-                # in this particular example:
-                # p = [x,y]; n = 3
-                # so now it's easy to get the correct result -- we get the
-                # coefficients first:
                 from sympy.ntheory.multinomial import multinomial_coefficients
                 from sympy.polys.polyutils import basic_from_dict
                 expansion_dict = multinomial_coefficients(len(p), n)
-                # in our example: {(3, 0): 1, (1, 2): 3, (0, 3): 1, (2, 1): 3}
-                # and now construct the expression.
                 return basic_from_dict(expansion_dict, *p)
             else:
                 if n == 2:
@@ -1264,14 +1054,11 @@ class Pow(Expr):
                         return Add(*[f*g for f in base.args
                             for g in multi.args])
                     else:
-                        # XXX can this ever happen if base was an Add?
                         return Add(*[f*multi for f in base.args])
         elif (exp.is_Rational and exp.p < 0 and base.is_Add and
                 abs(exp.p) > exp.q):
             return 1 / self.func(base, -exp)._eval_expand_multinomial()
         elif exp.is_Add and base.is_Number:
-            #  a + b      a  b
-            #  n      --> n  n, where n, a, b are Numbers
 
             coeff, tail = S.One, S.Zero
             for term in exp.args:
@@ -1295,28 +1082,24 @@ class Pow(Expr):
             a, b = symbols('a b', cls=Dummy)
             if exp >= 0:
                 if re_e.is_Number and im_e.is_Number:
-                    # We can be more efficient in this case
                     expr = expand_multinomial(self.base**exp)
                     if expr != self:
                         return expr.as_real_imag()
 
                 expr = poly(
-                    (a + b)**exp)  # a = re, b = im; expr = (a + b*I)**exp
+                    (a + b)**exp)
             else:
                 mag = re_e**2 + im_e**2
                 re_e, im_e = re_e/mag, -im_e/mag
                 if re_e.is_Number and im_e.is_Number:
-                    # We can be more efficient in this case
                     expr = expand_multinomial((re_e + im_e*S.ImaginaryUnit)**-exp)
                     if expr != self:
                         return expr.as_real_imag()
 
                 expr = poly((a + b)**-exp)
 
-            # Terms with even b powers will be real
             r = [i for i in expr.terms() if not i[0][1] % 2]
             re_part = Add(*[cc*a**aa*b**bb for (aa, bb), cc in r])
-            # Terms with odd b powers will be imaginary
             r = [i for i in expr.terms() if i[0][1] % 4 == 1]
             im_part1 = Add(*[cc*a**aa*b**bb for (aa, bb), cc in r])
             r = [i for i in expr.terms() if i[0][1] % 4 == 3]
@@ -1336,9 +1119,6 @@ class Pow(Expr):
                 if re_e.is_extended_nonpositive:
                     return S.Zero, (-self.base)**self.exp
 
-            # XXX: This is not totally correct since for x**(p/q) with
-            #      x being imaginary there are actually q roots, but
-            #      only a single one is returned from here.
             r = self.func(self.func(re_e, 2) + self.func(im_e, 2), S.Half)
 
             t = atan2(im_e, re_e)
@@ -1376,7 +1156,6 @@ class Pow(Expr):
     def _eval_evalf(self, prec):
         base, exp = self.as_base_exp()
         if base == S.Exp1:
-            # Use mpmath function associated to class "exp":
             from sympy.functions.elementary.exponential import exp as exp_function
             return exp_function(self.exp, evaluate=False)._eval_evalf(prec)
         base = base._evalf(prec)
@@ -1399,25 +1178,20 @@ class Pow(Expr):
             return True
 
     def _eval_is_rational(self):
-        # The evaluation of self.func below can be very expensive in the case
-        # of integer**integer if the exponent is large.  We should try to exit
-        # before that if possible:
         if (self.exp.is_integer and self.base.is_rational
                 and fuzzy_not(fuzzy_and([self.exp.is_negative, self.base.is_zero]))):
             return True
-        p = self.func(*self.as_base_exp())  # in case it's unevaluated
+        p = self.func(*self.as_base_exp())
         if not p.is_Pow:
             return p.is_rational
         b, e = p.as_base_exp()
         if e.is_Rational and b.is_Rational:
-            # we didn't check that e is not an Integer
-            # because Rational**Integer autosimplifies
             return False
         if e.is_integer:
             if b.is_rational:
                 if fuzzy_not(b.is_zero) or e.is_nonnegative:
                     return True
-                if b == e:  # always rational, even for 0**0
+                if b == e:
                     return True
             elif b.is_irrational:
                 return e.is_zero
@@ -1430,7 +1204,6 @@ class Pow(Expr):
             try:
                 return (expr - 1).is_zero
             except ValueError:
-                # when the operation is not allowed
                 return False
 
         if self.base.is_zero or _is_one(self.base):
@@ -1475,9 +1248,6 @@ class Pow(Expr):
             return True
 
     def _eval_is_meromorphic(self, x, a):
-        # f**g is meromorphic if g is an integer and f is meromorphic.
-        # E**(log(f)*g) is meromorphic if log(f)*g is meromorphic
-        # and finite.
         base_merom = self.base._eval_is_meromorphic(x, a)
         exp_integer = self.exp.is_Integer
         if exp_integer:
@@ -1485,29 +1255,24 @@ class Pow(Expr):
 
         exp_merom = self.exp._eval_is_meromorphic(x, a)
         if base_merom is False:
-            # f**g = E**(log(f)*g) may be meromorphic if the
-            # singularities of log(f) and g cancel each other,
-            # for example, if g = 1/log(f). Hence,
             return False if exp_merom else None
         elif base_merom is None:
             return None
 
         b = self.base.subs(x, a)
-        # b is extended complex as base is meromorphic.
-        # log(base) is finite and meromorphic when b != 0, zoo.
         b_zero = b.is_zero
         if b_zero:
             log_defined = False
         else:
             log_defined = fuzzy_and((b.is_finite, fuzzy_not(b_zero)))
 
-        if log_defined is False: # zero or pole of base
-            return exp_integer  # False or None
+        if log_defined is False:
+            return exp_integer
         elif log_defined is None:
             return None
 
         if not exp_merom:
-            return exp_merom  # False or None
+            return exp_merom
 
         return self.exp.subs(x, a).is_finite
 
@@ -1528,8 +1293,6 @@ class Pow(Expr):
             return base**expo
 
         if base.has(Symbol):
-            # delay evaluation if expo is non symbolic
-            # (as exp(x*log(5)) automatically reduces to x**5)
             if global_parameters.exp_is_pow:
                 return Pow(S.Exp1, log(base)*expo, evaluate=expo.has(Symbol))
             else:
@@ -1544,17 +1307,10 @@ class Pow(Expr):
             return self, S.One
         base, exp = self.as_base_exp()
         n, d = base.as_numer_denom()
-        # this should be the same as ExpBase.as_numer_denom wrt
-        # exponent handling
         neg_exp = exp.is_negative
         if exp.is_Mul and not neg_exp and not exp.is_positive:
             neg_exp = exp.could_extract_minus_sign()
         int_exp = exp.is_integer
-        # the denominator cannot be separated from the numerator if
-        # its sign is unknown unless the exponent is an integer, e.g.
-        # sqrt(a/b) != sqrt(a)/sqrt(b) when a=1 and b=-1. But if the
-        # denominator is negative the numerator and denominator can
-        # be negated and the denominator (now positive) separated.
         if not (d.is_extended_real or int_exp):
             n = base
             d = S.One
@@ -1579,19 +1335,16 @@ class Pow(Expr):
         if repl_dict is None:
             repl_dict = {}
 
-        # special case, pattern = 1 and expr.exp can match to 0
         if expr is S.One:
             d = self.exp.matches(S.Zero, repl_dict)
             if d is not None:
                 return d
 
-        # make sure the expression to be matched is an Expr
         if not isinstance(expr, Expr):
             return None
 
         b, e = expr.as_base_exp()
 
-        # special case number
         sb, se = self.as_base_exp()
         if sb.is_Symbol and se.is_Integer and expr:
             if e.is_rational:
@@ -1609,18 +1362,6 @@ class Pow(Expr):
         return d
 
     def _eval_nseries(self, x, n, logx, cdir=0):
-        # NOTE! This function is an important part of the gruntz algorithm
-        #       for computing limits. It has to return a generalized power
-        #       series with coefficients in C(log, log(x)). In more detail:
-        # It has to return an expression
-        #     c_0*x**e_0 + c_1*x**e_1 + ... (finitely many terms)
-        # where e_i are numbers (not necessarily integers) and c_i are
-        # expressions involving only numbers, the log function, and log(x).
-        # The series expansion of b**e is computed as follows:
-        # 1) We express b as f*(1 + g) where f is the leading term of b.
-        #    g has order O(x**d) where d is strictly positive.
-        # 2) Then b**e = (f**e)*((1 + g)**e).
-        #    (1 + g)**e is computed using binomial series.
         from sympy.functions.elementary.exponential import exp, log
         from sympy.series.limits import limit
         from sympy.series.order import Order
@@ -1635,7 +1376,6 @@ class Pow(Expr):
                 return self
             t = e_series - e0
             exp_series = term = exp(e0)
-            # series of exp(e0 + t) in t
             for i in range(1, n):
                 term *= t/i
                 term = term.nseries(x, n=n, logx=logx)
@@ -1723,14 +1463,10 @@ class Pow(Expr):
             c, d = g.leadterm(x, logx=logx)
         except (ValueError, NotImplementedError):
             if limit(g/x**maxpow, x, 0) == 0:
-                # g has higher order zero
-                return f**e + e*f**e*g  # first term of binomial series
+                return f**e + e*f**e*g
             else:
                 raise NotImplementedError()
         if c.is_Float and d == S.Zero:
-            # Convert floats like 0.5 to exact SymPy numbers like S.Half, to
-            # prevent rounding errors which can induce wrong values of d leading
-            # to execution of an inappropriate code block (line 1741 - 1750)
             from sympy.simplify.simplify import nsimplify
             _, d = nsimplify(g).leadterm(x, logx=logx)
         if not d.is_positive:
@@ -1812,9 +1548,6 @@ class Pow(Expr):
             if not e.is_integer and f.is_negative:
                 ndir = (b - f).dir(x, cdir)
                 if im(ndir).is_negative:
-                    # Normally, f**e would evaluate to exp(e*log(f)) but on branch cuts
-                    # an other value is expected through the following computation
-                    # exp(e*(log(f) - 2*pi*I)) == f**e*exp(-2*e*pi*I) == f**e*(-1)**(-2*e).
                     return self.func(f, e) * (-1)**(-2*e)
                 elif im(ndir).is_zero:
                     log_leadterm = log(b)._eval_as_leading_term(x, logx=logx, cdir=cdir)
@@ -1823,7 +1556,7 @@ class Pow(Expr):
             return self.func(f, e)
 
     @cacheit
-    def _taylor_term(self, n, x, *previous_terms): # of (1 + x)**e
+    def _taylor_term(self, n, x, *previous_terms):
         from sympy.functions.combinatorial.factorials import binomial
         return binomial(self.exp, n) * self.func(x, n)
 
@@ -1916,16 +1649,6 @@ class Pow(Expr):
         b = _keep_coeff(*b.as_content_primitive(radical=radical, clear=clear))
         ce, pe = e.as_content_primitive(radical=radical, clear=clear)
         if b.is_Rational:
-            #e
-            #= ce*pe
-            #= ce*(h + t)
-            #= ce*h + ce*t
-            #=> self
-            #= b**(ce*h)*b**(ce*t)
-            #= b**(cehp/cehq)*b**(ce*t)
-            #= b**(iceh + r/cehq)*b**(ce*t)
-            #= b**(iceh)*b**(r/cehq)*b**(ce*t)
-            #= b**(iceh)*b**(ce*t + r/cehq)
             h, t = pe.as_coeff_Add()
             if h.is_Rational and b != S.Zero:
                 ceh = ce*h
@@ -1936,17 +1659,11 @@ class Pow(Expr):
                     c = self.func(b, iceh)
                 return c, self.func(b, _keep_coeff(ce, t + r/ce/ceh.q))
         e = _keep_coeff(ce, pe)
-        # b**e = (h*t)**e = h**e*t**e = c*m*t**e
         if e.is_Rational and b.is_Mul:
-            h, t = b.as_content_primitive(radical=radical, clear=clear)  # h is positive
-            c, m = self.func(h, e).as_coeff_Mul()  # so c is positive
+            h, t = b.as_content_primitive(radical=radical, clear=clear)
+            c, m = self.func(h, e).as_coeff_Mul()
             m, me = m.as_base_exp()
-            if m is S.One or me == e:  # probably always true
-                # return the following, not return c, m*Pow(t, e)
-                # which would change Pow into Mul; we let SymPy
-                # decide what to do by using the unevaluated Mul, e.g
-                # should it stay as sqrt(2 + 2*sqrt(5)) or become
-                # sqrt(2)*sqrt(1 + sqrt(5))
+            if m is S.One or me == e:
                 return c, self.func(_keep_coeff(m, t), e)
         return S.One, self.func(b, e)
 
@@ -1956,7 +1673,7 @@ class Pow(Expr):
             expr = expr.simplify()
         b, e = expr.as_base_exp()
         bz = b.equals(0)
-        if bz:  # recalculate with assumptions in case it's unevaluated
+        if bz:
             new = b**e
             if new != expr:
                 return new.is_constant()

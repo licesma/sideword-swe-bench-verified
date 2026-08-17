@@ -84,11 +84,6 @@ def fullsplit(line):
     return fixcommand(words[0]), [s.strip() for s in rest.split(',')]
 
 def fixcommand(c):
-    """Fix Qasm command names.
-
-    Remove all of forbidden characters from command c, and
-    replace 'def' with 'qdef'.
-    """
     forbidden_characters = ['-']
     c = c.lower()
     for char in forbidden_characters:
@@ -108,7 +103,7 @@ def stripquotes(s):
     >>> stripquotes('S') == 'S'
     True
     """
-    s = s.replace('"', '') # Remove second set of quotes?
+    s = s.replace('"', '')
     s = s.replace("'", '')
     return s
 
@@ -134,7 +129,7 @@ class Qasm:
     def add(self, *lines):
         for line in nonblank(lines):
             command, rest = fullsplit(line)
-            if self.defs.get(command): #defs come first, since you can override built-in
+            if self.defs.get(command):
                 function = self.defs.get(command)
                 indices = self.indices(rest)
                 if len(indices) == 1:

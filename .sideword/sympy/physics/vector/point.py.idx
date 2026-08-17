@@ -1,0 +1,6 @@
+sideword/1  sympy/physics/vector/point.py  5 records  ~370 tok
+Point.__init__                                            doc    1L
+Point._pdict_list                                         doc    26L
+Point.vel#if:not (frame in self._vel_dict)/while:queue    trail  1L
+Point.vel#if:not (frame in self._vel_dict)/while:queue/if:node not in visited/for:neighbor, neighbor_pos in node._pos_dict.items()/try~1/call:neighbor_pos.express lead   1L
+Point.vel#if:not (frame in self._vel_dict)/while:queue/if:node not in visited/for:neighbor, neighbor_pos in node._pos_dict.items()/try~2/assign:neighbor_velocity lead   1L

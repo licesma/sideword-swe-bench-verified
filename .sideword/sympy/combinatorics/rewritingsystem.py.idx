@@ -1,0 +1,44 @@
+sideword/1  sympy/combinatorics/rewritingsystem.py  43 records  ~1980 tok
+RewritingSystem                                           doc    13L
+RewritingSystem.maxeqns                                   lead   1L
+RewritingSystem.maxeqns                                   trail  1L
+RewritingSystem.tidyint                                   trail  1L
+RewritingSystem._max_exceeded                             lead   2L
+RewritingSystem.reduction_automaton                       lead   1L
+RewritingSystem.rules                                     lead   1L
+RewritingSystem.__init__#assign:generators~1              lead   1L
+RewritingSystem.__init__#assign:self.reduction_automaton~2 lead   1L
+RewritingSystem.set_max                                   doc    4L
+RewritingSystem.is_confluent                              doc    4L
+RewritingSystem._add_rule                                 doc    5L
+RewritingSystem._add_rule#if:self.reduction_automaton     lead   1L
+RewritingSystem.add_rule#if:len(s1) - len(s2) < 3         lead   6L
+RewritingSystem.add_rule#while:len(s1) - len(s2) > -1     lead   1L
+RewritingSystem.add_rule#while:len(w1) - len(w2) > -1     lead   1L
+RewritingSystem._remove_redundancies                      doc    8L
+RewritingSystem.make_confluent                            doc    5L
+RewritingSystem.make_confluent._process_overlap#if:s != t/if:check/return lead   1L
+RewritingSystem.make_confluent#while:i < len(lhs)/assign:j lead   6L
+RewritingSystem.make_confluent#while:i < len(lhs)/while:j < len(lhs)/for:w in overlaps/if:new_keys/elif:new_keys == False/return lead   2L
+RewritingSystem.make_confluent#while:i < len(lhs)/while:j < len(lhs)/if:added > self.tidyint and not check/assign:r, a lead   1L
+RewritingSystem.make_confluent#while:i < len(lhs)/while:j < len(lhs)/if:added > self.tidyint and not check/if:r/assign:i lead   1L
+RewritingSystem.make_confluent#while:i < len(lhs)/while:j < len(lhs)/if:added > self.tidyint and not check/if:r1 in r/break lead   1L
+RewritingSystem.reduce                                    doc    5L
+RewritingSystem.reduce#assign:again                       lead   3L
+RewritingSystem._compute_inverse_rules                    doc    11L
+RewritingSystem.construct_automaton                       doc    8L
+RewritingSystem._add_to_automaton                         doc    11L
+RewritingSystem._add_to_automaton#assign:automaton_alphabet~1 lead   1L
+RewritingSystem._add_to_automaton#assign:all_rules        lead   1L
+RewritingSystem._add_to_automaton#assign:accept_states    lead   1L
+RewritingSystem._add_to_automaton#for:rule in all_rules/assign:automaton_alphabet lead   2L
+RewritingSystem._add_to_automaton#for:rule in all_rules/assign:proper_prefixes[rule]~1 lead   1L
+RewritingSystem._add_to_automaton#for:rule in all_rules/for:i in range (1, len_letter_word_array)/assign:elem lead   1L
+RewritingSystem._add_to_automaton#for:rule in all_rules/if:rule in accept_states lead   1L
+RewritingSystem._add_to_automaton#for:rule in all_rules/if:rule not in self.reduction_automaton.states lead   1L
+RewritingSystem._add_to_automaton#for:state in self.reduction_automaton.states lead   1L
+RewritingSystem._add_to_automaton#for:state in self.reduction_automaton.states/if:current_state_type == 's' lead   3L
+RewritingSystem._add_to_automaton#for:state in self.reduction_automaton.states/if:current_state_type == 's'/elif:current_state_type == 'a'/for:letter in automaton_alphabet lead   1L
+RewritingSystem._add_to_automaton#if:len(self.reduction_automaton.automaton_alphabet) != len(automaton_alphabet) lead   2L
+RewritingSystem.reduce_using_automaton                    doc    13L
+RewritingSystem.reduce_using_automaton#if:self._new_rules lead   1L

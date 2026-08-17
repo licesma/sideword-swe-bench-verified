@@ -1,0 +1,34 @@
+sideword/1  sympy/solvers/ode/nonhomogeneous.py  33 records  ~1860 tok
+<module>                                                  doc    10L
+_test_term                                                doc    7L
+_get_euler_characteristic_eq_sols                         doc    8L
+_get_euler_characteristic_eq_sols#assign:chareq, symbol   lead   1L
+_get_euler_characteristic_eq_sols#assign:constants        lead   1L
+_get_euler_characteristic_eq_sols#assign:charroots        lead   1L
+_get_euler_characteristic_eq_sols#for:i, reroot, imroot in collectterms lead   1L
+_solve_variation_of_parameters                            doc    17L
+_solve_variation_of_parameters#if:simplify_flag~1/assign:wr~1/arg:wr trail  1L
+_solve_variation_of_parameters#if:simplify_flag~1/assign:wr~1/arg:wr post   1L
+_solve_variation_of_parameters#if:simplify_flag~1/assign:wr~2 lead   1L
+_solve_variation_of_parameters#if:not wr/raise:NotImplementedError lead   2L
+_get_const_characteristic_eq_sols                         doc    9L
+_get_const_characteristic_eq_sols#assign:chareq, symbol   lead   1L
+_get_const_characteristic_eq_sols#assign:chareqroots      lead   2L
+_get_const_characteristic_eq_sols#assign:charroots        lead   1L
+_get_const_characteristic_eq_sols#assign:collectterms     lead   2L
+_get_const_characteristic_eq_sols#assign:conjugate_roots  trail  1L
+_get_const_characteristic_eq_sols#for:root in chareqroots~2 lead   1L
+_get_const_characteristic_eq_sols#for:root in chareqroots~2/if:root not in charroots lead   1L
+_get_const_characteristic_eq_sols#for:root in chareqroots~2/for:i in range(multiplicity)/if:imroot.has(atan2) and reroot.has(atan2)/call:gensols.append lead   2L
+_get_const_characteristic_eq_sols#for:root in chareqroots~2/for:i in range(multiplicity)/if:imroot.has(atan2) and reroot.has(atan2)/else/assign:collectterms lead   1L
+_get_simplified_sol                                       lead   2L
+_get_simplified_sol                                       doc    9L
+_undetermined_coefficients_match#assign:expr/arg:expr     trail  1L
+_undetermined_coefficients_match._test_term               doc    3L
+_undetermined_coefficients_match._test_term#if:not expr.has(x)/elif:expr.is_Mul/if:expr.has(sin, cos)/for:i in expr.args lead   2L
+_undetermined_coefficients_match._get_trial_set           doc    8L
+_undetermined_coefficients_match._get_trial_set._remove_coefficient doc    6L
+_undetermined_coefficients_match._get_trial_set#if:expr.is_Add/else/while:tmpset != oldset/assign:oldset lead   2L
+_undetermined_coefficients_match.is_homogeneous_solution  doc    2L
+_undetermined_coefficients_match#if:retdict['test']/assign:temp_set lead   6L
+_solve_undetermined_coefficients                          doc    20L

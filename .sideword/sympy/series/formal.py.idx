@@ -1,0 +1,47 @@
+sideword/1  sympy/series/formal.py  46 records  ~2470 tok
+<module>                                                  doc    1L
+rational_algorithm#assign:ds                              trail  1L
+rational_algorithm#for:i in range(order + 1)/if:diff.is_rational_function(x)/for:t in Add.make_args(terms)/if:not den.has(x)/else/if:isinstance(den, Mul)/assign:ind lead   1L
+rational_algorithm#for:i in range(order + 1)/if:diff.is_rational_function(x)/for:t in Add.make_args(terms)/if:not den.has(x)/else/assign:den, j lead   1L
+rational_algorithm#for:i in range(order + 1)/if:diff.is_rational_function(x)/for:t in Add.make_args(terms)/if:not den.has(x)/else/if:not a lead   1L
+rational_algorithm#for:i in range(order + 1)/if:diff.is_rational_function(x)/if:coeff.is_zero lead   1L
+rational_algorithm#for:i in range(order + 1)/if:diff.is_rational_function(x)/for:j in range(i)/assign:sep~2/arg:x trail  1L
+simpleDE                                                  doc    19L
+_compute_formula                                          doc    1L
+_rsolve_hypergeometric                                    doc    12L
+_rsolve_hypergeometric#assign:proots, qroots              lead   1L
+_rsolve_hypergeometric#assign:qroots~1                    lead   1L
+_rsolve_hypergeometric#if:not isinstance(l, Limit) and l != 0 trail  1L
+_rsolve_hypergeometric#for:i in range(k_max + m + 1)/if:r.is_finite is False/assign:ind~2/arg:x trail  1L
+_rsolve_hypergeometric#for:i in range(k_max + m + 1)/if:r.is_finite is False/elif:r/if:pow_x > mp/assign:mp trail  1L
+rsolve_hypergeometric#for:res, cond in sol_list/assign:sol_dict[cond] trail  1L
+rsolve_hypergeometric#if:s < 0                            lead   2L
+_solve_hyper_RE                                           doc    1L
+_solve_explike_DE                                         doc    1L
+_solve_simple                                             doc    1L
+_transform_explike_DE                                     doc    1L
+_transform_DE_RE                                          doc    1L
+_transform_DE_RE#if:sol/for:i in range(order)             trail  1L
+hyper_algorithm#assign:des                                trail  1L
+hyper_algorithm#for:DE in des                             lead   2L
+_compute_fps                                              doc    4L
+_compute_fps#if:isinstance(f, Add)                        lead   4L
+_compute_fps#assign:syms                                  lead   2L
+_compute_fps#assign:k                                     lead   1L
+compute_fps                                               doc    53L
+Coeff                                                     doc    3L
+FormalPowerSeries                                         doc    16L
+FormalPowerSeries.infinite                                doc    1L
+FormalPowerSeries._get_pow_x                              doc    1L
+FormalPowerSeries.polynomial                              doc    9L
+FormalPowerSeries.truncate                                doc    11L
+FormalPowerSeries._eval_term#try/assign:pt_ak/arg:pt      trail  1L
+FormalPowerSeries.integrate#assign:ind~2/arg:x            trail  1L
+FormalPowerSeries.coeff_bell                              doc    24L
+FiniteFormalPowerSeries                                   doc    1L
+FormalPowerSeriesProduct                                  doc    20L
+FormalPowerSeriesProduct.function                         doc    1L
+FormalPowerSeriesCompose                                  doc    23L
+FormalPowerSeriesCompose.function                         doc    1L
+FormalPowerSeriesInverse                                  doc    21L
+FormalPowerSeriesInverse.function                         doc    1L

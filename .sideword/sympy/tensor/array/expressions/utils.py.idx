@@ -1,0 +1,4 @@
+sideword/1  sympy/tensor/array/expressions/utils.py  3 records  ~100 tok
+_get_diagonal_indices#for:i, ind in enumerate(flattened_indices)/if:isinstance(ind, (int, Integer))/continue lead  1L
+_get_diagonal_indices#assign:ret_indices~1                lead  1L
+_apply_permutation_to_list                                doc   3L

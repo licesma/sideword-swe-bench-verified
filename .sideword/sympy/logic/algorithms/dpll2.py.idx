@@ -1,0 +1,43 @@
+sideword/1  sympy/logic/algorithms/dpll2.py  42 records  ~1320 tok
+<module>                                                  doc     10L
+dpll_satisfiable#if:{0} in expr.data                      lead    1L
+dpll_satisfiable#try/except:StopIteration                 post    2L
+dpll_satisfiable#try/except:StopIteration/return          post~1  1L
+dpll_satisfiable#try/except:StopIteration/return          post~2  1L
+SATSolver                                                 doc     5L
+SATSolver.heur_clause_added                               post    2L
+SATSolver.levels                                          lead    1L
+SATSolver.num_decisions                                   lead    1L
+SATSolver._initialize_variables                           doc     1L
+SATSolver._initialize_clauses                             doc     7L
+SATSolver._initialize_clauses#for:i, clause in enumerate(self.clauses)/if:1 == len(clause) lead    1L
+SATSolver._find_model#assign:flip_var                     lead    2L
+SATSolver._find_model#call:self._simplify                 lead    1L
+SATSolver._find_model#while:True                          lead    1L
+SATSolver._find_model#while:True/if:self.num_decisions % self.INTERVAL == 0 lead    1L
+SATSolver._find_model#while:True/if:flip_var/assign:flip_var lead    1L
+SATSolver._find_model#while:True/if:flip_var/else/assign:lit lead    1L
+SATSolver._find_model#while:True/if:flip_var/else/if:0 == lit lead    1L
+SATSolver._find_model#while:True/if:flip_var/else/call:self.levels.append lead    1L
+SATSolver._find_model#while:True/call:self._assign_literal lead    1L
+SATSolver._find_model#while:True/call:self._simplify      lead    1L
+SATSolver._find_model#while:True/if:self.is_unsatisfied   lead    1L
+SATSolver._find_model#while:True/if:self.is_unsatisfied/while:self._current_level.flipped lead    1L
+SATSolver._find_model#while:True/if:self.is_unsatisfied/while:self._current_level.flipped/if:1 == len(self.levels) lead    1L
+SATSolver._find_model#while:True/if:self.is_unsatisfied/call:self.add_learned_clause lead    1L
+SATSolver._find_model#while:True/if:self.is_unsatisfied/assign:flip_lit lead    1L
+SATSolver._current_level#decorator:property               lead    3L
+SATSolver._assign_literal#for:cls in sentinel_list/if:not self._clause_sat(cls)/if:other_sentinel lead    1L
+SATSolver._undo#for:lit in self._current_level.var_settings lead    1L
+SATSolver._undo#call:self.levels.pop                      lead    1L
+SATSolver#expr:""" Propagation methods should attempt to soundly simplify the boolean theory, and return True if any simplification occurred and False otherwise. """ lead    3L
+SATSolver._unit_prop                                      doc     1L
+SATSolver._pure_literal                                   doc     1L
+SATSolver._vsids_init                                     lead    3L
+SATSolver._vsids_init                                     doc     1L
+SATSolver._vsids_decay#for:lit in self.lit_scores.keys()  lead    2L
+SATSolver._vsids_calculate#while:self.variable_set[abs(self.lit_heap[0][1])] lead    1L
+SATSolver._vsids_lit_assigned                             doc     1L
+SATSolver._simple_add_learned_clause                      lead    3L
+SATSolver._simple_clean_clauses                           doc     1L
+Level                                                     doc     4L

@@ -1,0 +1,10 @@
+sideword/1  sympy/series/limits.py  9 records  ~540 tok
+heuristics                                                doc    6L
+heuristics#if:abs(z0) is S.Infinity/elif:e.is_Mul or e.is_Add or e.is_Pow or e.is_Function/for:a in e.args/if:l.has(S.Infinity) and l.is_finite is None/if:isinstance(e, Add)/if:not isinstance(m, Mul)~1 trail  1L
+heuristics#if:abs(z0) is S.Infinity/elif:e.is_Mul or e.is_Add or e.is_Pow or e.is_Function/for:a in e.args/if:l.has(S.Infinity) and l.is_finite is None/if:isinstance(e, Add)/if:not isinstance(m, Mul)~2 trail  1L
+Limit.doit                                                doc    12L
+Limit.doit#if:e.has(Float)/import:sympy.simplify.simplify lead   4L
+Limit.doit#if:e.is_meromorphic(z, z0)/if:abs(z0) is S.Infinity/assign:cdir lead   1L
+Limit.doit#if:abs(z0) is S.Infinity/assign:cdir           lead   1L
+Limit.doit#try~1/except:(ValueError, NotImplementedError, PoleError)/import:sympy.simplify.powsimp lead   1L
+Limit.doit#if:z0.is_extended_positive                     lead   4L

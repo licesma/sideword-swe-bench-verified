@@ -38,7 +38,6 @@ import os
 import sys
 import traceback
 
-# add local sympy to the module path
 this_file = os.path.abspath(__file__)
 sympy_dir = os.path.join(os.path.dirname(this_file), "..")
 sympy_dir = os.path.normpath(sympy_dir)
@@ -86,7 +85,6 @@ EXAMPLE_DIR = os.path.dirname(__file__)
 
 
 def load_example_module(example):
-    """Loads modules based upon the given package name"""
     from importlib import import_module
 
     exmod = os.path.split(EXAMPLE_DIR)[1]
@@ -95,11 +93,6 @@ def load_example_module(example):
 
 
 def run_examples(*, windowed=False, quiet=False, summary=True):
-    """Run all examples in the list of modules.
-
-    Returns a boolean value indicating whether all the examples were
-    successful.
-    """
     successes = []
     failures = []
     examples = TERMINAL_EXAMPLES
@@ -127,10 +120,6 @@ def run_examples(*, windowed=False, quiet=False, summary=True):
 
 
 def run_example(example, *, reporter=None):
-    """Run a specific example.
-
-    Returns a boolean value indicating whether the example was successful.
-    """
     if reporter:
         reporter.write(example)
     else:
@@ -160,7 +149,6 @@ class DummyFile:
 
 
 def suppress_output(fn):
-    """Suppresses the output of fn on sys.stdout."""
     save_stdout = sys.stdout
     try:
         sys.stdout = DummyFile()
@@ -170,7 +158,6 @@ def suppress_output(fn):
 
 
 def show_summary(successes, failures, *, reporter=None):
-    """Shows a summary detailing which examples were successful and which failed."""
     if reporter:
         reporter.write("-" * reporter.terminal_width)
         if failures:
@@ -196,7 +183,6 @@ def show_summary(successes, failures, *, reporter=None):
 
 
 def main(*args, **kws):
-    """Main script runner"""
     parser = optparse.OptionParser()
     parser.add_option('-w', '--windowed', action="store_true", dest="windowed",
         help="also run examples requiring windowed environment")

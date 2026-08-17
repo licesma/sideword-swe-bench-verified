@@ -1,0 +1,16 @@
+sideword/1  release/authors.py  15 records  ~790 tok
+main                                                      doc    3L
+main#with:open(outdir / 'authors.txt', 'w')               lead   1L
+get_authors                                               doc    11L
+get_authors.lastnamekey                                   doc    8L
+get_authors.lastnamekey#param:name                        post   4L
+get_authors.lastnamekey#return                            lead   1L
+get_authors#assign:old_release_tag                        lead   4L
+get_previous_version_tag                                  doc    3L
+get_previous_version_tag#param:version                    post   3L
+get_previous_version_tag#assign:shortversion              lead   6L
+get_previous_version_tag#while:True/if:shortversion in curtag/assign:cmdline lead   3L
+get_previous_version_tag#while:True/if:shortversion in curtag/assign:curcommit lead   4L
+get_previous_version_tag#while:True/if:shortversion in curtag/assign:curcommit trail  1L
+get_sympy_short_version                                   doc    4L
+get_sympy_short_version#if:not parts[-1].isdigit()        lead   2L

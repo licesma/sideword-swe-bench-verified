@@ -1,10 +1,3 @@
-"""Curves in 2-dimensional Euclidean space.
-
-Contains
-========
-Curve
-
-"""
 
 from sympy.functions.elementary.miscellaneous import sqrt
 from sympy.core import diff

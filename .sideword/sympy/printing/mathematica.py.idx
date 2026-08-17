@@ -1,0 +1,14 @@
+sideword/1  sympy/printing/mathematica.py  13 records  ~480 tok
+<module>                                                  doc    3L
+known_functions                                           lead   1L
+known_functions#key:sqrt/item:(lambda x: True, "Sqrt")/item:lambda x: True trail  1L
+MCodePrinter                                              doc    3L
+MCodePrinter.__init__                                     doc    1L
+MCodePrinter._print_Zero                                  lead   1L
+MCodePrinter._print_Infinity                              lead   1L
+MCodePrinter._print_Exp1                                  lead   1L
+MCodePrinter._print_ImmutableSparseNDimArray.to_mathematica_index doc    6L
+MCodePrinter._print_ImmutableSparseNDimArray.print_rule   doc    1L
+MCodePrinter._print_ImmutableSparseNDimArray.print_data   doc    9L
+MCodePrinter._print_ImmutableSparseNDimArray.print_dims   doc    7L
+MCodePrinter._print_Function#if:expr.func.__name__ in self.known_functions/elif:expr.func.__name__ in self._rewriteable_functions/assign:target_f, required_fs lead   1L

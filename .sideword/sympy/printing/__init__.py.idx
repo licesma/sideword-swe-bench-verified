@@ -1,0 +1,23 @@
+sideword/1  sympy/printing/__init__.py  22 records  ~310 tok
+<module>                         doc   1L
+__all__#item:'pretty'            lead  1L
+__all__#item:'latex'             lead  1L
+__all__#item:'mathml'            lead  1L
+__all__#item:'python'            lead  1L
+__all__#item:'pycode'            lead  1L
+__all__#item:'ccode'             lead  1L
+__all__#item:'glsl_code'         lead  1L
+__all__#item:'rcode'             lead  1L
+__all__#item:'jscode'            lead  1L
+__all__#item:'julia_code'        lead  1L
+__all__#item:'mathematica_code'  lead  1L
+__all__#item:'octave_code'       lead  1L
+__all__#item:'rust_code'         lead  1L
+__all__#item:'print_gtk'         lead  1L
+__all__#item:'preview'           lead  1L
+__all__#item:'srepr'             lead  1L
+__all__#item:'print_tree'        lead  1L
+__all__#item:'sstr'              lead  1L
+__all__#item:'TableForm'         lead  1L
+__all__#item:'dotprint'          lead  1L
+__all__#item:'maple_code'        lead  1L

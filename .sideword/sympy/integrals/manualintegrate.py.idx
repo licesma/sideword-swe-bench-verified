@@ -1,0 +1,66 @@
+sideword/1  sympy/integrals/manualintegrate.py  65 records  ~2600 tok
+<module>                                                  doc     18L
+Rule.__eq__                                               lead    1L
+manual_diff                                               doc     7L
+manual_subs                                               doc     4L
+manual_subs#for:old, new in sequence/if:isinstance(old, log)/assign:x0 lead    4L
+inverse_trig_functions                                    lead    2L
+find_substitutions.test_subterm#if:integrand.is_rational_function(symbol) and substituted.is_rational_function(u_var) lead    1L
+rewriter                                                  doc     1L
+proxy_rewriter                                            doc     1L
+multiplexer                                               doc     1L
+alternatives                                              doc     1L
+special_function_rule#if:not _special_function_patterns/assign:linear_pattern lead    3L
+inverse_trig_rule                                         doc     4L
+inverse_trig_rule.make_inverse_trig#assign:rewritten      trail   1L
+inverse_trig_rule#if:simplify(2*exp + 1) == 0/assign:h, k/item:-b/(2*c) trail   1L
+inverse_trig_rule#if:simplify(2*exp + 1) == 0/if:k.is_real and c.is_real/assign:possibilities lead    1L
+inverse_trig_rule#if:simplify(2*exp + 1) == 0/if:k.is_real and c.is_real/for:args, cond in ( ((ArcsinRule, k, 1, -c, -1, h), And(k > 0, c < 0)), ((ArcsinhRule, k, 1, c, 1, h), And(k > 0, c > 0)), ) lead~1  1L
+inverse_trig_rule#if:simplify(2*exp + 1) == 0/if:k.is_real and c.is_real/for:args, cond in ( ((ArcsinRule, k, 1, -c, -1, h), And(k > 0, c < 0)), ((ArcsinhRule, k, 1, c, 1, h), And(k > 0, c > 0)), ) lead~2  1L
+inverse_trig_rule#if:simplify(2*exp + 1) == 0/if:k.is_real and c.is_real/for:args, cond in ( ((ArcsinRule, k, 1, -c, -1, h), And(k > 0, c < 0)), ((ArcsinhRule, k, 1, c, 1, h), And(k > 0, c > 0)), ) lead~3  1L
+inverse_trig_rule#if:simplify(2*exp + 1) == 0/if:k.is_real and c.is_real/if:possibilities/if:not k.is_positive trail   1L
+mul_rule#assign:coeff, f                                  lead    1L
+_parts_rule.pull_out_algebraic                            lead    2L
+_parts_rule.pull_out_algebraic#assign:algebraic           lead    1L
+_parts_rule#if:isinstance(integrand, (log, *inverse_trig_functions)) lead    1L
+_parts_rule#for:index, rule in enumerate(liate_rules)/if:result/if:symbol not in u.free_symbols and not u.has(dummy) lead    1L
+_parts_rule#for:index, rule in enumerate(liate_rules)/if:result/if:rule == pull_out_algebraic and not u.is_polynomial(symbol) lead    1L
+_parts_rule#for:index, rule in enumerate(liate_rules)/if:result/if:isinstance(u, log) lead    1L
+_parts_rule#for:index, rule in enumerate(liate_rules)/if:result/if:rule == pull_out_algebraic lead    1L
+_parts_rule#for:index, rule in enumerate(liate_rules)/if:result/assign:accept lead    1L
+_parts_rule#for:index, rule in enumerate(liate_rules)/if:result/if:index < 2 trail   1L
+parts_rule#if:result/if:isinstance(u, (sin, cos, exp, sinh, cosh)) lead    1L
+parts_rule#if:result/for:_ in range(4)                    lead    1L
+parts_rule#if:result/for:_ in range(4)/assign:next_constant, next_integrand lead    1L
+trig_rule#if:isinstance(integrand, (sin, cos))/if:not isinstance(arg, Symbol)/return trail   1L
+sqrt_linear_rule                                          doc     3L
+sqrt_linear_rule#for:pow_ in integrand.find(Pow)          trail   1L
+sqrt_linear_rule#for:pow_ in integrand.find(Pow)/if:exp_.is_Integer or x not in base.free_symbols trail   1L
+sqrt_linear_rule#for:pow_ in integrand.find(Pow)/if:not exp_.is_Rational trail   1L
+sqrt_linear_rule#for:pow_ in integrand.find(Pow)/if:not match trail   1L
+sqrt_linear_rule#for:pow_ in integrand.find(Pow)/if:not match/continue trail   1L
+sqrt_linear_rule#for:pow_ in integrand.find(Pow)/if:a0*b1 != a1*b0 or not (b0/b1).is_nonnegative trail   1L
+sqrt_linear_rule#for:pow_ in integrand.find(Pow)/if:b0 == 0 or (b0/b1 > 1) is S.true trail   1L
+sqrt_linear_rule#if:b0 == 0                               trail   1L
+sqrt_linear_rule#if:not contains_dont_know(substep)/if:generic_cond is not S.true trail   1L
+sqrt_quadratic_rule.sqrt_quadratic_denom_rule#if:deg <= 1/assign:e, d lead    1L
+sqrt_quadratic_rule.sqrt_quadratic_denom_rule#if:deg <= 1/assign:A lead    1L
+sqrt_quadratic_rule#if:n > 0                              trail   1L
+sqrt_quadratic_rule#if:n > 0/else/return                  trail   1L
+trig_substitution_rule#for:expr in matches/if:a_positive and b_positive/assign:x_func lead    1L
+trig_substitution_rule#for:expr in matches/if:a_positive and b_positive/assign:restriction lead    3L
+trig_substitution_rule#for:expr in matches/if:a_positive and b_positive/elif:a_positive and b_negative/assign:constant lead    1L
+trig_substitution_rule#for:expr in matches/if:a_positive and b_positive/elif:a_negative and b_positive/assign:constant lead    1L
+trig_substitution_rule#for:expr in matches/if:x_func/assign:substitutions lead    2L
+heaviside_rule#if:match and 0 != match[g]/assign:v_step   lead    1L
+cancel_rule#arg:lambda integrand, symbol: True            lead    2L
+trig_expand_rule#arg:lambda integrand, symbol: ( len({a.args[0] for a in integrand.atoms(TrigonometricFunction)}) > 1) lead    1L
+_integral_cache                                           lead    3L
+integral_steps#if:cachekey in _integral_cache/if:_integral_cache[cachekey] is None/return lead    1L
+integral_steps#if:cachekey in _integral_cache/if:_integral_cache[cachekey] is None/else/return lead    2L
+eval_u#if:u_func.is_Pow and u_func.exp == -1/assign:result lead    1L
+eval_sqrt_quadratic_denom#assign:result_coeffs            lead    6L
+eval_derivativerule#assign:variable_count                 lead    1L
+eval_heaviside#return                                     lead    4L
+manualintegrate#call:_parts_u_cache.clear                 lead    1L
+manualintegrate#if:isinstance(result, Piecewise) and len(result.args) == 2 lead    1L
