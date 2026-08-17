@@ -1,16 +1,5 @@
-"""
-==========
-Kernel PCA
-==========
-
-This example shows that Kernel PCA is able to find a projection of the data
-that makes data linearly separable.
-"""
 print(__doc__)
 
-# Authors: Mathieu Blondel
-#          Andreas Mueller
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -28,7 +17,6 @@ X_back = kpca.inverse_transform(X_kpca)
 pca = PCA()
 X_pca = pca.fit_transform(X)
 
-# Plot results
 
 plt.figure()
 plt.subplot(2, 2, 1, aspect='equal')
@@ -45,7 +33,6 @@ plt.ylabel("$x_2$")
 
 X1, X2 = np.meshgrid(np.linspace(-1.5, 1.5, 50), np.linspace(-1.5, 1.5, 50))
 X_grid = np.array([np.ravel(X1), np.ravel(X2)]).T
-# projection on the first principal component (in the phi space)
 Z_grid = kpca.transform(X_grid)[:, 0].reshape(X1.shape)
 plt.contour(X1, X2, Z_grid, colors='grey', linewidths=1, origin='lower')
 

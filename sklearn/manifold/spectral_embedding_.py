@@ -1,8 +1,4 @@
-"""Spectral Embedding"""
 
-# Author: Gael Varoquaux <gael.varoquaux@normalesup.org>
-#         Wei LI <kuantkid@gmail.com>
-# License: BSD 3 clause
 
 
 import warnings
@@ -23,28 +19,8 @@ from ..neighbors import kneighbors_graph, NearestNeighbors
 
 
 def _graph_connected_component(graph, node_id):
-    """Find the largest graph connected components that contains one
-    given node
-
-    Parameters
-    ----------
-    graph : array-like, shape: (n_samples, n_samples)
-        adjacency matrix of the graph, non-zero weight means an edge
-        between the nodes
-
-    node_id : int
-        The index of the query node of the graph
-
-    Returns
-    -------
-    connected_components_matrix : array-like, shape: (n_samples,)
-        An array of bool value indicating the indexes of the nodes
-        belonging to the largest connected components of the given query
-        node
-    """
     n_node = graph.shape[0]
     if sparse.issparse(graph):
-        # speed up row-wise access to boolean connection mask
         graph = graph.tocsr()
     connected_nodes = np.zeros(n_node, dtype=np.bool)
     nodes_to_explore = np.zeros(n_node, dtype=np.bool)
@@ -66,50 +42,15 @@ def _graph_connected_component(graph, node_id):
 
 
 def _graph_is_connected(graph):
-    """ Return whether the graph is connected (True) or Not (False)
-
-    Parameters
-    ----------
-    graph : array-like or sparse matrix, shape: (n_samples, n_samples)
-        adjacency matrix of the graph, non-zero weight means an edge
-        between the nodes
-
-    Returns
-    -------
-    is_connected : bool
-        True means the graph is fully connected and False means not
-    """
     if sparse.isspmatrix(graph):
-        # sparse graph, find all the connected components
         n_connected_components, _ = connected_components(graph)
         return n_connected_components == 1
     else:
-        # dense graph, find all connected components start from node 0
         return _graph_connected_component(graph, 0).sum() == graph.shape[0]
 
 
 def _set_diag(laplacian, value, norm_laplacian):
-    """Set the diagonal of the laplacian matrix and convert it to a
-    sparse format well suited for eigenvalue decomposition
-
-    Parameters
-    ----------
-    laplacian : array or sparse matrix
-        The graph laplacian
-    value : float
-        The value of the diagonal
-    norm_laplacian : bool
-        Whether the value of the diagonal should be changed or not
-
-    Returns
-    -------
-    laplacian : array or sparse matrix
-        An array of matrix in a form that is well suited to fast
-        eigenvalue decomposition, depending on the band width of the
-        matrix.
-    """
     n_nodes = laplacian.shape[0]
-    # We need all entries in the diagonal to values
     if not sparse.isspmatrix(laplacian):
         if norm_laplacian:
             laplacian.flat[::n_nodes + 1] = value
@@ -118,16 +59,10 @@ def _set_diag(laplacian, value, norm_laplacian):
         if norm_laplacian:
             diag_idx = (laplacian.row == laplacian.col)
             laplacian.data[diag_idx] = value
-        # If the matrix has a small number of diagonals (as in the
-        # case of structured matrices coming from images), the
-        # dia format might be best suited for matvec products:
         n_diags = np.unique(laplacian.row - laplacian.col).size
         if n_diags <= 7:
-            # 3 or less outer diagonals on each side
             laplacian = laplacian.todia()
         else:
-            # csr has the fastest matvec and is thus best suited to
-            # arpack
             laplacian = laplacian.tocsr()
     return laplacian
 
@@ -135,80 +70,6 @@ def _set_diag(laplacian, value, norm_laplacian):
 def spectral_embedding(adjacency, n_components=8, eigen_solver=None,
                        random_state=None, eigen_tol=0.0,
                        norm_laplacian=True, drop_first=True):
-    """Project the sample on the first eigenvectors of the graph Laplacian.
-
-    The adjacency matrix is used to compute a normalized graph Laplacian
-    whose spectrum (especially the eigenvectors associated to the
-    smallest eigenvalues) has an interpretation in terms of minimal
-    number of cuts necessary to split the graph into comparably sized
-    components.
-
-    This embedding can also 'work' even if the ``adjacency`` variable is
-    not strictly the adjacency matrix of a graph but more generally
-    an affinity or similarity matrix between samples (for instance the
-    heat kernel of a euclidean distance matrix or a k-NN matrix).
-
-    However care must taken to always make the affinity matrix symmetric
-    so that the eigenvector decomposition works as expected.
-
-    Note : Laplacian Eigenmaps is the actual algorithm implemented here.
-
-    Read more in the :ref:`User Guide <spectral_embedding>`.
-
-    Parameters
-    ----------
-    adjacency : array-like or sparse graph, shape: (n_samples, n_samples)
-        The adjacency matrix of the graph to embed.
-
-    n_components : integer, optional, default 8
-        The dimension of the projection subspace.
-
-    eigen_solver : {None, 'arpack', 'lobpcg', or 'amg'}, default None
-        The eigenvalue decomposition strategy to use. AMG requires pyamg
-        to be installed. It can be faster on very large, sparse problems,
-        but may also lead to instabilities.
-
-    random_state : int, RandomState instance or None, optional, default: None
-        A pseudo random number generator used for the initialization of the
-        lobpcg eigenvectors decomposition.  If int, random_state is the seed
-        used by the random number generator; If RandomState instance,
-        random_state is the random number generator; If None, the random number
-        generator is the RandomState instance used by `np.random`. Used when
-        ``solver`` == 'amg'.
-
-    eigen_tol : float, optional, default=0.0
-        Stopping criterion for eigendecomposition of the Laplacian matrix
-        when using arpack eigen_solver.
-
-    norm_laplacian : bool, optional, default=True
-        If True, then compute normalized Laplacian.
-
-    drop_first : bool, optional, default=True
-        Whether to drop the first eigenvector. For spectral embedding, this
-        should be True as the first eigenvector should be constant vector for
-        connected graph, but for spectral clustering, this should be kept as
-        False to retain the first eigenvector.
-
-    Returns
-    -------
-    embedding : array, shape=(n_samples, n_components)
-        The reduced samples.
-
-    Notes
-    -----
-    Spectral Embedding (Laplacian Eigenmaps) is most useful when the graph
-    has one connected component. If there graph has many components, the first
-    few eigenvectors will simply uncover the connected components of the graph.
-
-    References
-    ----------
-    * https://en.wikipedia.org/wiki/LOBPCG
-
-    * Toward the Optimal Preconditioned Eigensolver: Locally Optimal
-      Block Preconditioned Conjugate Gradient Method
-      Andrew V. Knyazev
-      https://doi.org/10.1137%2FS1064827500366124
-    """
     adjacency = check_symmetric(adjacency)
 
     try:
@@ -228,7 +89,6 @@ def spectral_embedding(adjacency, n_components=8, eigen_solver=None,
     random_state = check_random_state(random_state)
 
     n_nodes = adjacency.shape[0]
-    # Whether to drop the first eigenvector
     if drop_first:
         n_components = n_components + 1
 
@@ -240,31 +100,9 @@ def spectral_embedding(adjacency, n_components=8, eigen_solver=None,
                                       return_diag=True)
     if (eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and
        (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)):
-        # lobpcg used with eigen_solver='amg' has bugs for low number of nodes
-        # for details see the source code in scipy:
-        # https://github.com/scipy/scipy/blob/v0.11.0/scipy/sparse/linalg/eigen
-        # /lobpcg/lobpcg.py#L237
-        # or matlab:
-        # https://www.mathworks.com/matlabcentral/fileexchange/48-lobpcg-m
         laplacian = _set_diag(laplacian, 1, norm_laplacian)
 
-        # Here we'll use shift-invert mode for fast eigenvalues
-        # (see https://docs.scipy.org/doc/scipy/reference/tutorial/arpack.html
-        #  for a short explanation of what this means)
-        # Because the normalized Laplacian has eigenvalues between 0 and 2,
-        # I - L has eigenvalues between -1 and 1.  ARPACK is most efficient
-        # when finding eigenvalues of largest magnitude (keyword which='LM')
-        # and when these eigenvalues are very large compared to the rest.
-        # For very large, very sparse graphs, I - L can have many, many
-        # eigenvalues very near 1.0.  This leads to slow convergence.  So
-        # instead, we'll use ARPACK's shift-invert mode, asking for the
-        # eigenvalues near 1.0.  This effectively spreads-out the spectrum
-        # near 1.0 and leads to much faster convergence: potentially an
-        # orders-of-magnitude speedup over simply using keyword which='LA'
-        # in standard mode.
         try:
-            # We are computing the opposite of the laplacian inplace so as
-            # to spare a memory allocation of a possibly very large array
             laplacian *= -1
             v0 = random_state.uniform(-1, 1, laplacian.shape[0])
             _, diffusion_map = eigsh(
@@ -274,31 +112,16 @@ def spectral_embedding(adjacency, n_components=8, eigen_solver=None,
             if norm_laplacian:
                 embedding = embedding / dd
         except RuntimeError:
-            # When submatrices are exactly singular, an LU decomposition
-            # in arpack fails. We fallback to lobpcg
             eigen_solver = "lobpcg"
-            # Revert the laplacian to its opposite to have lobpcg work
             laplacian *= -1
 
     elif eigen_solver == 'amg':
-        # Use AMG to get a preconditioner and speed up the eigenvalue
-        # problem.
         if not sparse.issparse(laplacian):
             warnings.warn("AMG works better for sparse matrices")
-        # lobpcg needs double precision floats
         laplacian = check_array(laplacian, dtype=np.float64,
                                 accept_sparse=True)
         laplacian = _set_diag(laplacian, 1, norm_laplacian)
 
-        # The Laplacian matrix is always singular, having at least one zero
-        # eigenvalue, corresponding to the trivial eigenvector, which is a
-        # constant. Using a singular matrix for preconditioning may result in
-        # random failures in LOBPCG and is not supported by the existing
-        # theory:
-        #     see https://doi.org/10.1007/s10208-015-9297-1
-        # Shift the Laplacian so its diagononal is not all ones. The shift
-        # does change the eigenpairs however, so we'll feed the shifted
-        # matrix to the solver and afterward set it back to the original.
         diag_shift = 1e-5 * sparse.eye(laplacian.shape[0])
         laplacian += diag_shift
         ml = smoothed_aggregation_solver(check_array(laplacian, 'csr'))
@@ -316,13 +139,9 @@ def spectral_embedding(adjacency, n_components=8, eigen_solver=None,
             raise ValueError
 
     if eigen_solver == "lobpcg":
-        # lobpcg needs double precision floats
         laplacian = check_array(laplacian, dtype=np.float64,
                                 accept_sparse=True)
         if n_nodes < 5 * n_components + 1:
-            # see note above under arpack why lobpcg has problems with small
-            # number of nodes
-            # lobpcg will fallback to eigh, so we short circuit it
             if sparse.isspmatrix(laplacian):
                 laplacian = laplacian.toarray()
             _, diffusion_map = eigh(laplacian)
@@ -331,8 +150,6 @@ def spectral_embedding(adjacency, n_components=8, eigen_solver=None,
                 embedding = embedding / dd
         else:
             laplacian = _set_diag(laplacian, 1, norm_laplacian)
-            # We increase the number of eigenvectors requested, as lobpcg
-            # doesn't behave well in low dimension
             X = random_state.rand(laplacian.shape[0], n_components + 1)
             X[:, 0] = dd.ravel()
             _, diffusion_map = lobpcg(laplacian, X, tol=1e-15,
@@ -462,24 +279,6 @@ class SpectralEmbedding(BaseEstimator):
                                  "precomputed_nearest_neighbors"]
 
     def _get_affinity_matrix(self, X, Y=None):
-        """Calculate the affinity matrix from data
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vector, where n_samples is the number of samples
-            and n_features is the number of features.
-
-            If affinity is "precomputed"
-            X : array-like, shape (n_samples, n_samples),
-            Interpret X as precomputed adjacency graph computed from
-            samples.
-
-        Y: Ignored
-
-        Returns
-        -------
-        affinity_matrix, shape (n_samples, n_samples)
-        """
         if self.affinity == 'precomputed':
             self.affinity_matrix_ = X
             return self.affinity_matrix_
@@ -503,7 +302,6 @@ class SpectralEmbedding(BaseEstimator):
                 self.affinity_matrix_ = kneighbors_graph(X, self.n_neighbors_,
                                                          include_self=True,
                                                          n_jobs=self.n_jobs)
-                # currently only symmetric affinity_matrix supported
                 self.affinity_matrix_ = 0.5 * (self.affinity_matrix_ +
                                                self.affinity_matrix_.T)
                 return self.affinity_matrix_
@@ -516,24 +314,6 @@ class SpectralEmbedding(BaseEstimator):
         return self.affinity_matrix_
 
     def fit(self, X, y=None):
-        """Fit the model from data in X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training vector, where n_samples is the number of samples
-            and n_features is the number of features.
-
-            If affinity is "precomputed"
-            X : {array-like, sparse matrix}, shape (n_samples, n_samples),
-            Interpret X as precomputed adjacency graph computed from
-            samples.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
 
         X = check_array(X, accept_sparse='csr', ensure_min_samples=2,
                         estimator=self)
@@ -557,22 +337,5 @@ class SpectralEmbedding(BaseEstimator):
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit the model from data in X and transform X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training vector, where n_samples is the number of samples
-            and n_features is the number of features.
-
-            If affinity is "precomputed"
-            X : {array-like, sparse matrix}, shape (n_samples, n_samples),
-            Interpret X as precomputed adjacency graph computed from
-            samples.
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-        """
         self.fit(X)
         return self.embedding_

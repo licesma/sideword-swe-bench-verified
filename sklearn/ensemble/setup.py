@@ -11,7 +11,6 @@ def configuration(parent_package="", top_path=None):
 
     config.add_subpackage("tests")
 
-    # Histogram-based gradient boosting files
     config.add_extension(
         "_hist_gradient_boosting._gradient_boosting",
         sources=["_hist_gradient_boosting/_gradient_boosting.pyx"],

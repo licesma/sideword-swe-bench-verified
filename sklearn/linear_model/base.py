@@ -1,17 +1,4 @@
-"""
-Generalized Linear models.
-"""
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-# Fabian Pedregosa <fabian.pedregosa@inria.fr>
-# Olivier Grisel <olivier.grisel@ensta.org>
-#         Vincent Michel <vincent.michel@inria.fr>
-#         Peter Prettenhofer <peter.prettenhofer@gmail.com>
-#         Mathieu Blondel <mathieu@mblondel.org>
-#         Lars Buitinck
-#         Maryan Morel <maryan.morel@polytechnique.edu>
-#         Giorgio Patrini <giorgio.patrini@anu.edu.au>
-# License: BSD 3 clause
 
 from abc import ABCMeta, abstractmethod
 import numbers
@@ -37,46 +24,13 @@ from ..utils.seq_dataset import ArrayDataset64, CSRDataset64
 from ..utils.validation import check_is_fitted
 from ..preprocessing.data import normalize as f_normalize
 
-# TODO: bayesian_ridge_regression and bayesian_regression_ard
-# should be squashed into its respective objects.
 
 SPARSE_INTERCEPT_DECAY = 0.01
-# For sparse data intercept updates are scaled by this decay factor to avoid
-# intercept oscillation.
 
 
 def make_dataset(X, y, sample_weight, random_state=None):
-    """Create ``Dataset`` abstraction for sparse and dense inputs.
-
-    This also returns the ``intercept_decay`` which is different
-    for sparse datasets.
-
-    Parameters
-    ----------
-    X : array_like, shape (n_samples, n_features)
-        Training data
-
-    y : array_like, shape (n_samples, )
-        Target values.
-
-    sample_weight : numpy array of shape (n_samples,)
-        The weight of each sample
-
-    random_state : int, RandomState instance or None (default)
-        Determines random number generation for dataset shuffling and noise.
-        Pass an int for reproducible output across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    Returns
-    -------
-    dataset
-        The ``Dataset`` abstraction
-    intercept_decay
-        The intercept decay
-    """
 
     rng = check_random_state(random_state)
-    # seed should never be 0 in SequentialDataset64
     seed = rng.randint(1, np.iinfo(np.int32).max)
 
     if X.dtype == np.float32:
@@ -100,23 +54,6 @@ def make_dataset(X, y, sample_weight, random_state=None):
 
 def _preprocess_data(X, y, fit_intercept, normalize=False, copy=True,
                      sample_weight=None, return_mean=False, check_input=True):
-    """
-    Centers data to have mean zero along axis 0. If fit_intercept=False or if
-    the X is a sparse matrix, no centering is done, but normalization can still
-    be applied. The function returns the statistics necessary to reconstruct
-    the input data, which are X_offset, y_offset, X_scale, such that the output
-
-        X = (X - X_offset) / X_scale
-
-    X_scale is the L2 norm of X - X_offset. If sample_weight is not None,
-    then the weighted mean of X and y is zero, and not the mean itself. If
-    return_mean=True, the mean, eventually weighted, is returned, independently
-    of whether X was centered (option used for optimization with sparse data in
-    coordinate_descend).
-
-    This is here because nearly all linear models will want their data to be
-    centered. This function also systematically makes y consistent with X.dtype
-    """
 
     if isinstance(sample_weight, numbers.Number):
         sample_weight = None
@@ -140,11 +77,7 @@ def _preprocess_data(X, y, fit_intercept, normalize=False, copy=True,
 
             if normalize:
 
-                # TODO: f_normalize could be used here as well but the function
-                # inplace_csr_row_normalize_l2 must be changed such that it
-                # can return also the norms computed internally
 
-                # transform variance to norm in-place
                 X_var *= X.shape[0]
                 X_scale = np.sqrt(X_var, X_var)
                 del X_var
@@ -174,12 +107,8 @@ def _preprocess_data(X, y, fit_intercept, normalize=False, copy=True,
     return X, y, X_offset, y_offset, X_scale
 
 
-# TODO: _rescale_data should be factored into _preprocess_data.
-# Currently, the fact that sag implements its own way to deal with
-# sample_weight makes the refactoring tricky.
 
 def _rescale_data(X, y, sample_weight):
-    """Rescale data so as to support sample_weight"""
     n_samples = X.shape[0]
     sample_weight = np.full(n_samples, sample_weight,
                             dtype=np.array(sample_weight).dtype)
@@ -192,11 +121,10 @@ def _rescale_data(X, y, sample_weight):
 
 
 class LinearModel(BaseEstimator, metaclass=ABCMeta):
-    """Base class for Linear Models"""
 
     @abstractmethod
     def fit(self, X, y):
-        """Fit model."""
+        pass
 
     def _decision_function(self, X):
         check_is_fitted(self)
@@ -206,25 +134,11 @@ class LinearModel(BaseEstimator, metaclass=ABCMeta):
                                dense_output=True) + self.intercept_
 
     def predict(self, X):
-        """Predict using the linear model
-
-        Parameters
-        ----------
-        X : array_like or sparse matrix, shape (n_samples, n_features)
-            Samples.
-
-        Returns
-        -------
-        C : array, shape (n_samples,)
-            Returns predicted values.
-        """
         return self._decision_function(X)
 
     _preprocess_data = staticmethod(_preprocess_data)
 
     def _set_intercept(self, X_offset, y_offset, X_scale):
-        """Set the intercept_
-        """
         if self.fit_intercept:
             self.coef_ = self.coef_ / X_scale
             self.intercept_ = y_offset - np.dot(X_offset, self.coef_.T)
@@ -232,32 +146,9 @@ class LinearModel(BaseEstimator, metaclass=ABCMeta):
             self.intercept_ = 0.
 
 
-# XXX Should this derive from LinearModel? It should be a mixin, not an ABC.
-# Maybe the n_features checking can be moved to LinearModel.
 class LinearClassifierMixin(ClassifierMixin):
-    """Mixin for linear classifiers.
-
-    Handles prediction for sparse and dense X.
-    """
 
     def decision_function(self, X):
-        """Predict confidence scores for samples.
-
-        The confidence score for a sample is the signed distance of that
-        sample to the hyperplane.
-
-        Parameters
-        ----------
-        X : array_like or sparse matrix, shape (n_samples, n_features)
-            Samples.
-
-        Returns
-        -------
-        array, shape=(n_samples,) if n_classes == 2 else (n_samples, n_classes)
-            Confidence scores per (sample, class) combination. In the binary
-            case, confidence score for self.classes_[1] where >0 means this
-            class would be predicted.
-        """
         check_is_fitted(self)
 
         X = check_array(X, accept_sparse='csr')
@@ -272,18 +163,6 @@ class LinearClassifierMixin(ClassifierMixin):
         return scores.ravel() if scores.shape[1] == 1 else scores
 
     def predict(self, X):
-        """Predict class labels for samples in X.
-
-        Parameters
-        ----------
-        X : array_like or sparse matrix, shape (n_samples, n_features)
-            Samples.
-
-        Returns
-        -------
-        C : array, shape [n_samples]
-            Predicted class label per sample.
-        """
         scores = self.decision_function(X)
         if len(scores.shape) == 1:
             indices = (scores > 0).astype(np.int)
@@ -292,40 +171,18 @@ class LinearClassifierMixin(ClassifierMixin):
         return self.classes_[indices]
 
     def _predict_proba_lr(self, X):
-        """Probability estimation for OvR logistic regression.
-
-        Positive class probabilities are computed as
-        1. / (1. + np.exp(-self.decision_function(X)));
-        multiclass is handled by normalizing that over all classes.
-        """
         prob = self.decision_function(X)
         expit(prob, out=prob)
         if prob.ndim == 1:
             return np.vstack([1 - prob, prob]).T
         else:
-            # OvR normalization, like LibLinear's predict_probability
             prob /= prob.sum(axis=1).reshape((prob.shape[0], -1))
             return prob
 
 
 class SparseCoefMixin:
-    """Mixin for converting coef_ to and from CSR format.
-
-    L1-regularizing estimators should inherit this.
-    """
 
     def densify(self):
-        """Convert coefficient matrix to dense array format.
-
-        Converts the ``coef_`` member (back) to a numpy.ndarray. This is the
-        default format of ``coef_`` and is required for fitting, so calling
-        this method is only required on models that have previously been
-        sparsified; otherwise, it is a no-op.
-
-        Returns
-        -------
-        self : estimator
-        """
         msg = "Estimator, %(name)s, must be fitted before densifying."
         check_is_fitted(self, msg=msg)
         if sp.issparse(self.coef_):
@@ -333,29 +190,6 @@ class SparseCoefMixin:
         return self
 
     def sparsify(self):
-        """Convert coefficient matrix to sparse format.
-
-        Converts the ``coef_`` member to a scipy.sparse matrix, which for
-        L1-regularized models can be much more memory- and storage-efficient
-        than the usual numpy.ndarray representation.
-
-        The ``intercept_`` member is not converted.
-
-        Notes
-        -----
-        For non-sparse models, i.e. when there are not many zeros in ``coef_``,
-        this may actually *increase* memory usage, so use this method with
-        care. A rule of thumb is that the number of zero elements, which can
-        be computed with ``(coef_ == 0).sum()``, must be more than 50% for this
-        to provide significant benefits.
-
-        After calling this method, further fitting with the partial_fit
-        method (if any) will not work until you call densify.
-
-        Returns
-        -------
-        self : estimator
-        """
         msg = "Estimator, %(name)s, must be fitted before sparsifying."
         check_is_fitted(self, msg=msg)
         self.coef_ = sp.csr_matrix(self.coef_)
@@ -441,27 +275,6 @@ class LinearRegression(MultiOutputMixin, RegressorMixin, LinearModel):
         self.n_jobs = n_jobs
 
     def fit(self, X, y, sample_weight=None):
-        """
-        Fit linear model.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape (n_samples, n_features)
-            Training data
-
-        y : array_like, shape (n_samples, n_targets)
-            Target values. Will be cast to X's dtype if necessary
-
-        sample_weight : numpy array of shape [n_samples]
-            Individual weights for each sample
-
-            .. versionadded:: 0.17
-               parameter *sample_weight* support to LinearRegression.
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
 
         n_jobs_ = self.n_jobs
         X, y = check_X_y(X, y, accept_sparse=['csr', 'csc', 'coo'],
@@ -476,7 +289,6 @@ class LinearRegression(MultiOutputMixin, RegressorMixin, LinearModel):
             return_mean=True)
 
         if sample_weight is not None:
-            # Sample weight can be implemented via a simple rescaling.
             X, y = _rescale_data(X, y, sample_weight)
 
         if sp.issparse(X):
@@ -497,7 +309,6 @@ class LinearRegression(MultiOutputMixin, RegressorMixin, LinearModel):
                 self.coef_ = out[0]
                 self._residues = out[3]
             else:
-                # sparse_lstsq cannot handle y with shape (M, K)
                 outs = Parallel(n_jobs=n_jobs_)(
                     delayed(sparse_lsqr)(X_centered, y[:, j].ravel())
                     for j in range(y.shape[1]))
@@ -516,17 +327,14 @@ class LinearRegression(MultiOutputMixin, RegressorMixin, LinearModel):
 
 def _pre_fit(X, y, Xy, precompute, normalize, fit_intercept, copy,
              check_input=True):
-    """Aux function used at beginning of fit in linear models"""
     n_samples, n_features = X.shape
 
     if sparse.isspmatrix(X):
-        # copy is not needed here as X is not modified inplace when X is sparse
         precompute = False
         X, y, X_offset, y_offset, X_scale = _preprocess_data(
             X, y, fit_intercept=fit_intercept, normalize=normalize,
             copy=False, return_mean=True, check_input=check_input)
     else:
-        # copy was done in fit if necessary
         X, y, X_offset, y_offset, X_scale = _preprocess_data(
             X, y, fit_intercept=fit_intercept, normalize=normalize, copy=copy,
             check_input=check_input)
@@ -537,33 +345,26 @@ def _pre_fit(X, y, Xy, precompute, normalize, fit_intercept, copy,
                       " to fit intercept, "
                       "or X was normalized : recomputing Gram matrix.",
                       UserWarning)
-        # recompute Gram
         precompute = 'auto'
         Xy = None
 
-    # precompute if n_samples > n_features
     if isinstance(precompute, str) and precompute == 'auto':
         precompute = (n_samples > n_features)
 
     if precompute is True:
-        # make sure that the 'precompute' array is contiguous.
         precompute = np.empty(shape=(n_features, n_features), dtype=X.dtype,
                               order='C')
         np.dot(X.T, X, out=precompute)
 
     if not hasattr(precompute, '__array__'):
-        Xy = None  # cannot use Xy if precompute is not Gram
+        Xy = None
 
     if hasattr(precompute, '__array__') and Xy is None:
         common_dtype = np.find_common_type([X.dtype, y.dtype], [])
         if y.ndim == 1:
-            # Xy is 1d, make sure it is contiguous.
             Xy = np.empty(shape=n_features, dtype=common_dtype, order='C')
             np.dot(X.T, y, out=Xy)
         else:
-            # Make sure that Xy is always F contiguous even if X or y are not
-            # contiguous: the goal is to make it fast to extract the data for a
-            # specific target.
             n_targets = y.shape[1]
             Xy = np.empty(shape=(n_features, n_targets), dtype=common_dtype,
                           order='F')

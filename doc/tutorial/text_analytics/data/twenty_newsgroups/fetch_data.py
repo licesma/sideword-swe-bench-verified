@@ -1,4 +1,3 @@
-"""Script to download the 20 newsgroups text classification set"""
 
 import os
 import tarfile

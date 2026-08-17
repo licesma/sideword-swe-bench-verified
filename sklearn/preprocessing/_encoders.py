@@ -1,6 +1,3 @@
-# Authors: Andreas Mueller <amueller@ais.uni-bonn.de>
-#          Joris Van den Bossche <jorisvandenbossche@gmail.com>
-# License: BSD 3 clause
 
 import numpy as np
 from scipy import sparse
@@ -20,26 +17,9 @@ __all__ = [
 
 
 class _BaseEncoder(TransformerMixin, BaseEstimator):
-    """
-    Base class for encoders that includes the code to categorize and
-    transform the input features.
-
-    """
 
     def _check_X(self, X):
-        """
-        Perform custom check_array:
-        - convert list of strings to object dtype
-        - check for missing values for object dtype data (check_array does
-          not do that)
-        - return list of features (arrays): this list of features is
-          constructed feature by feature to preserve the data types
-          of pandas DataFrame columns, as otherwise information is lost
-          and cannot be used, eg for the `categories_` attribute.
-
-        """
         if not (hasattr(X, 'iloc') and getattr(X, 'ndim', 0) == 2):
-            # if not a dataframe, do normal check_array validation
             X_temp = check_array(X, dtype=None)
             if (not hasattr(X, 'dtype')
                     and np.issubdtype(X_temp.dtype, np.str_)):
@@ -48,8 +28,6 @@ class _BaseEncoder(TransformerMixin, BaseEstimator):
                 X = X_temp
             needs_validation = False
         else:
-            # pandas dataframe, do validation later column by column, in order
-            # to keep the dtype information to be used in the encoder.
             needs_validation = True
 
         n_samples, n_features = X.shape
@@ -65,9 +43,7 @@ class _BaseEncoder(TransformerMixin, BaseEstimator):
 
     def _get_feature(self, X, feature_idx):
         if hasattr(X, 'iloc'):
-            # pandas dataframes
             return X.iloc[:, feature_idx]
-        # numpy arrays, sparse arrays
         return X[:, feature_idx]
 
     def _fit(self, X, handle_unknown='error'):
@@ -123,12 +99,7 @@ class _BaseEncoder(TransformerMixin, BaseEstimator):
                            " during transform".format(diff, i))
                     raise ValueError(msg)
                 else:
-                    # Set the problematic rows to an acceptable value and
-                    # continue `The rows are marked `X_mask` and will be
-                    # removed later.
                     X_mask[:, i] = valid_mask
-                    # cast Xi into the largest string type necessary
-                    # to handle different lengths of numpy strings
                     if (self.categories_[i].dtype.kind in ('U', 'S')
                             and self.categories_[i].itemsize > Xi.itemsize):
                         Xi = Xi.astype(self.categories_[i].dtype)
@@ -136,8 +107,6 @@ class _BaseEncoder(TransformerMixin, BaseEstimator):
                         Xi = Xi.copy()
 
                     Xi[~valid_mask] = self.categories_[i][0]
-            # We use check_unknown=False, since _encode_check_unknown was
-            # already called above.
             _, encoded = _encode(Xi, self.categories_[i], encode=True,
                                  check_unknown=False)
             X_int[:, i] = encoded
@@ -278,9 +247,6 @@ class OneHotEncoder(_BaseEncoder):
             msg = ("handle_unknown should be either 'error' or 'ignore', "
                    "got {0}.".format(self.handle_unknown))
             raise ValueError(msg)
-        # If we have both dropped columns and ignored unknown
-        # values, there will be ambiguous cells. This creates difficulties
-        # in interpreting the model.
         if self.drop is not None and self.handle_unknown != 'error':
             raise ValueError(
                 "`handle_unknown` must be 'error' when the drop parameter is "
@@ -324,55 +290,17 @@ class OneHotEncoder(_BaseEncoder):
             raise ValueError(msg.format(type(self.drop)))
 
     def fit(self, X, y=None):
-        """Fit OneHotEncoder to X.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to determine the categories of each feature.
-
-        Returns
-        -------
-        self
-        """
         self._validate_keywords()
         self._fit(X, handle_unknown=self.handle_unknown)
         self.drop_idx_ = self._compute_drop_idx()
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit OneHotEncoder to X, then transform X.
-
-        Equivalent to fit(X).transform(X) but more convenient.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to encode.
-
-        Returns
-        -------
-        X_out : sparse matrix if sparse=True else a 2-d array
-            Transformed input.
-        """
         self._validate_keywords()
         return super().fit_transform(X, y)
 
     def transform(self, X):
-        """Transform X using one-hot encoding.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to encode.
-
-        Returns
-        -------
-        X_out : sparse matrix if sparse=True else a 2-d array
-            Transformed input.
-        """
         check_is_fitted(self)
-        # validation of X happens in _check_X called by _transform
         X_int, X_mask = self._transform(X, handle_unknown=self.handle_unknown)
 
         n_samples, n_features = X_int.shape
@@ -380,8 +308,6 @@ class OneHotEncoder(_BaseEncoder):
         if self.drop is not None:
             to_drop = self.drop_idx_.reshape(1, -1)
 
-            # We remove all the dropped categories from mask, and decrement all
-            # categories that occur after them to avoid an empty column.
 
             keep_cells = X_int != to_drop
             X_mask &= keep_cells
@@ -407,22 +333,6 @@ class OneHotEncoder(_BaseEncoder):
             return out
 
     def inverse_transform(self, X):
-        """Convert the back data to the original representation.
-
-        In case unknown categories are encountered (all zeros in the
-        one-hot encoding), ``None`` is used to represent this category.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape [n_samples, n_encoded_features]
-            The transformed data.
-
-        Returns
-        -------
-        X_tr : array-like, shape [n_samples, n_features]
-            Inverse transformed array.
-
-        """
         check_is_fitted(self)
         X = check_array(X, accept_sparse='csr')
 
@@ -435,13 +345,11 @@ class OneHotEncoder(_BaseEncoder):
             n_transformed_features = sum(len(cats) - 1
                                          for cats in self.categories_)
 
-        # validate shape of passed X
         msg = ("Shape of the passed X data is not correct. Expected {0} "
                "columns, got {1}.")
         if X.shape[1] != n_transformed_features:
             raise ValueError(msg.format(n_transformed_features, X.shape[1]))
 
-        # create resulting array of appropriate dtype
         dt = np.find_common_type([cat.dtype for cat in self.categories_], [])
         X_tr = np.empty((n_samples, n_features), dtype=dt)
 
@@ -455,25 +363,17 @@ class OneHotEncoder(_BaseEncoder):
                 cats = np.delete(self.categories_[i], self.drop_idx_[i])
             n_categories = len(cats)
 
-            # Only happens if there was a column with a unique
-            # category. In this case we just fill the column with this
-            # unique category value.
             if n_categories == 0:
                 X_tr[:, i] = self.categories_[i][self.drop_idx_[i]]
                 j += n_categories
                 continue
             sub = X[:, j:j + n_categories]
-            # for sparse X argmax returns 2D matrix, ensure 1D array
             labels = np.asarray(_argmax(sub, axis=1)).flatten()
             X_tr[:, i] = cats[labels]
             if self.handle_unknown == 'ignore':
                 unknown = np.asarray(sub.sum(axis=1) == 0).flatten()
-                # ignored unknown categories: we have a row of all zero
                 if unknown.any():
                     found_unknown[i] = unknown
-            # drop will either be None or handle_unknown will be error. If
-            # self.drop is not None, then we can safely assume that all of
-            # the nulls in each column are the dropped value
             elif self.drop is not None:
                 dropped = np.asarray(sub.sum(axis=1) == 0).flatten()
                 if dropped.any():
@@ -481,8 +381,6 @@ class OneHotEncoder(_BaseEncoder):
 
             j += n_categories
 
-        # if ignored are found: potentially need to upcast result to
-        # insert None values
         if found_unknown:
             if X_tr.dtype != object:
                 X_tr = X_tr.astype(object)
@@ -493,19 +391,6 @@ class OneHotEncoder(_BaseEncoder):
         return X_tr
 
     def get_feature_names(self, input_features=None):
-        """Return feature names for output features.
-
-        Parameters
-        ----------
-        input_features : list of string, length n_features, optional
-            String names for input features if available. By default,
-            "x0", "x1", ... "xn_features" is used.
-
-        Returns
-        -------
-        output_feature_names : array of string, length n_output_features
-
-        """
         check_is_fitted(self)
         cats = self.categories_
         if input_features is None:
@@ -592,66 +477,26 @@ class OrdinalEncoder(_BaseEncoder):
         self.dtype = dtype
 
     def fit(self, X, y=None):
-        """Fit the OrdinalEncoder to X.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to determine the categories of each feature.
-
-        Returns
-        -------
-        self
-
-        """
         self._fit(X)
 
         return self
 
     def transform(self, X):
-        """Transform X to ordinal codes.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to encode.
-
-        Returns
-        -------
-        X_out : sparse matrix or a 2-d array
-            Transformed input.
-
-        """
         X_int, _ = self._transform(X)
         return X_int.astype(self.dtype, copy=False)
 
     def inverse_transform(self, X):
-        """Convert the data back to the original representation.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape [n_samples, n_encoded_features]
-            The transformed data.
-
-        Returns
-        -------
-        X_tr : array-like, shape [n_samples, n_features]
-            Inverse transformed array.
-
-        """
         check_is_fitted(self)
         X = check_array(X, accept_sparse='csr')
 
         n_samples, _ = X.shape
         n_features = len(self.categories_)
 
-        # validate shape of passed X
         msg = ("Shape of the passed X data is not correct. Expected {0} "
                "columns, got {1}.")
         if X.shape[1] != n_features:
             raise ValueError(msg.format(n_features, X.shape[1]))
 
-        # create resulting array of appropriate dtype
         dt = np.find_common_type([cat.dtype for cat in self.categories_], [])
         X_tr = np.empty((n_samples, n_features), dtype=dt)
 

@@ -1,15 +1,4 @@
-"""
-=============================================
-Neighborhood Components Analysis Illustration
-=============================================
 
-This example illustrates a learned distance metric that maximizes
-the nearest neighbors classification accuracy. It provides a visual
-representation of this metric compared to the original point
-space. Please refer to the :ref:`User Guide <nca>` for more information.
-"""
-
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -20,13 +9,6 @@ from sklearn.utils.fixes import logsumexp
 
 print(__doc__)
 
-##############################################################################
-# Original points
-# ---------------
-# First we create a data set of 9 samples from 3 classes, and plot the points
-# in the original space. For this example, we focus on the classification of
-# point no. 3. The thickness of a link between point no. 3 and another point
-# is proportional to their distance.
 
 X, y = make_classification(n_samples=9, n_features=2, n_informative=2,
                            n_redundant=0, n_classes=3, n_clusters_per_class=1,
@@ -41,7 +23,7 @@ for i in range(X.shape[0]):
 ax.set_title("Original points")
 ax.axes.get_xaxis().set_visible(False)
 ax.axes.get_yaxis().set_visible(False)
-ax.axis('equal')  # so that boundaries are displayed correctly as circles
+ax.axis('equal')
 
 
 def link_thickness_i(X, i):
@@ -50,8 +32,6 @@ def link_thickness_i(X, i):
                               diff_embedded)
     dist_embedded[i] = np.inf
 
-    # compute exponentiated distances (use the log-sum-exp trick to
-    # avoid numerical instabilities
     exp_dist_embedded = np.exp(-dist_embedded -
                                logsumexp(-dist_embedded))
     return exp_dist_embedded
@@ -71,12 +51,6 @@ i = 3
 relate_point(X, i, ax)
 plt.show()
 
-##############################################################################
-# Learning an embedding
-# ---------------------
-# We use :class:`~sklearn.neighbors.NeighborhoodComponentsAnalysis` to learn an
-# embedding and plot the points after the transformation. We then take the
-# embedding and find the nearest neighbors.
 
 nca = NeighborhoodComponentsAnalysis(max_iter=30, random_state=0)
 nca = nca.fit(X, y)

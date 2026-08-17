@@ -1,16 +1,3 @@
-"""
-Common code for all metrics
-
-"""
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Arnaud Joly <a.joly@ulg.ac.be>
-#          Jochen Wersdorfer <jochen@wersdoerfer.de>
-#          Lars Buitinck
-#          Joel Nothman <joel.nothman@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-# License: BSD 3 clause
 
 from itertools import combinations
 
@@ -22,48 +9,6 @@ from ..utils.multiclass import type_of_target
 
 def _average_binary_score(binary_metric, y_true, y_score, average,
                           sample_weight=None):
-    """Average a binary metric for multilabel classification
-
-    Parameters
-    ----------
-    y_true : array, shape = [n_samples] or [n_samples, n_classes]
-        True binary labels in binary label indicators.
-
-    y_score : array, shape = [n_samples] or [n_samples, n_classes]
-        Target scores, can either be probability estimates of the positive
-        class, confidence values, or binary decisions.
-
-    average : string, [None, 'micro', 'macro' (default), 'samples', 'weighted']
-        If ``None``, the scores for each class are returned. Otherwise,
-        this determines the type of averaging performed on the data:
-
-        ``'micro'``:
-            Calculate metrics globally by considering each element of the label
-            indicator matrix as a label.
-        ``'macro'``:
-            Calculate metrics for each label, and find their unweighted
-            mean.  This does not take label imbalance into account.
-        ``'weighted'``:
-            Calculate metrics for each label, and find their average, weighted
-            by support (the number of true instances for each label).
-        ``'samples'``:
-            Calculate metrics for each instance, and find their average.
-
-        Will be ignored when ``y_true`` is binary.
-
-    sample_weight : array-like of shape = [n_samples], optional
-        Sample weights.
-
-    binary_metric : callable, returns shape [n_classes]
-        The binary metric function to use.
-
-    Returns
-    -------
-    score : float or array of shape [n_classes]
-        If not ``None``, average the score, else return the score for each
-        classes.
-
-    """
     average_options = (None, 'micro', 'macro', 'weighted', 'samples')
     if average not in average_options:
         raise ValueError('average has to be one of {0}'
@@ -100,7 +45,6 @@ def _average_binary_score(binary_metric, y_true, y_score, average,
             return 0
 
     elif average == 'samples':
-        # swap average_weight <-> score_weight
         average_weight = score_weight
         score_weight = None
         not_average_axis = 0
@@ -119,11 +63,8 @@ def _average_binary_score(binary_metric, y_true, y_score, average,
         score[c] = binary_metric(y_true_c, y_score_c,
                                  sample_weight=score_weight)
 
-    # Average the results
     if average is not None:
         if average_weight is not None:
-            # Scores with 0 weights are forced to be 0, preventing the average
-            # score from being affected by 0-weighted NaN elements.
             average_weight = np.asarray(average_weight)
             score[average_weight == 0] = 0
         return np.average(score, weights=average_weight)
@@ -133,45 +74,6 @@ def _average_binary_score(binary_metric, y_true, y_score, average,
 
 def _average_multiclass_ovo_score(binary_metric, y_true, y_score,
                                   average='macro'):
-    """Average one-versus-one scores for multiclass classification.
-
-    Uses the binary metric for one-vs-one multiclass classification,
-    where the score is computed according to the Hand & Till (2001) algorithm.
-
-    Parameters
-    ----------
-    binary_metric : callable
-        The binary metric function to use that accepts the following as input
-            y_true_target : array, shape = [n_samples_target]
-                Some sub-array of y_true for a pair of classes designated
-                positive and negative in the one-vs-one scheme.
-            y_score_target : array, shape = [n_samples_target]
-                Scores corresponding to the probability estimates
-                of a sample belonging to the designated positive class label
-
-    y_true : array-like, shape = (n_samples, )
-        True multiclass labels.
-
-    y_score : array-like, shape = (n_samples, n_classes)
-        Target scores corresponding to probability estimates of a sample
-        belonging to a particular class
-
-    average : 'macro' or 'weighted', optional (default='macro')
-        Determines the type of averaging performed on the pairwise binary
-        metric scores
-        ``'macro'``:
-            Calculate metrics for each label, and find their unweighted
-            mean. This does not take label imbalance into account. Classes
-            are assumed to be uniformly distributed.
-        ``'weighted'``:
-            Calculate metrics for each label, taking into account the
-            prevalence of the classes.
-
-    Returns
-    -------
-    score : float
-        Average of the pairwise binary metric scores
-    """
     check_consistent_length(y_true, y_score)
 
     y_true_unique = np.unique(y_true)
@@ -182,8 +84,6 @@ def _average_multiclass_ovo_score(binary_metric, y_true, y_score,
     is_weighted = average == "weighted"
     prevalence = np.empty(n_pairs) if is_weighted else None
 
-    # Compute scores treating a as positive class and b as negative class,
-    # then b as positive class and a as negative class
     for ix, (a, b) in enumerate(combinations(y_true_unique, 2)):
         a_mask = y_true == a
         b_mask = y_true == b

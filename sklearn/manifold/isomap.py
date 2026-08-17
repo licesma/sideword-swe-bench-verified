@@ -1,7 +1,4 @@
-"""Isomap for manifold learning"""
 
-# Author: Jake Vanderplas  -- <vanderplas@astro.washington.edu>
-# License: BSD 3 clause (C) 2011
 
 import numpy as np
 from ..base import BaseEstimator, TransformerMixin
@@ -175,95 +172,23 @@ class Isomap(TransformerMixin, BaseEstimator):
         return self.nbrs_._fit_X
 
     def reconstruction_error(self):
-        """Compute the reconstruction error for the embedding.
-
-        Returns
-        -------
-        reconstruction_error : float
-
-        Notes
-        -----
-        The cost function of an isomap embedding is
-
-        ``E = frobenius_norm[K(D) - K(D_fit)] / n_samples``
-
-        Where D is the matrix of distances for the input data X,
-        D_fit is the matrix of distances for the output embedding X_fit,
-        and K is the isomap kernel:
-
-        ``K(D) = -0.5 * (I - 1/n_samples) * D^2 * (I - 1/n_samples)``
-        """
         G = -0.5 * self.dist_matrix_ ** 2
         G_center = KernelCenterer().fit_transform(G)
         evals = self.kernel_pca_.lambdas_
         return np.sqrt(np.sum(G_center ** 2) - np.sum(evals ** 2)) / G.shape[0]
 
     def fit(self, X, y=None):
-        """Compute the embedding vectors for data X
-
-        Parameters
-        ----------
-        X : {array-like, sparse graph, BallTree, KDTree, NearestNeighbors}
-            Sample data, shape = (n_samples, n_features), in the form of a
-            numpy array, sparse graph, precomputed tree, or NearestNeighbors
-            object.
-
-        y : Ignored
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
         self._fit_transform(X)
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit the model from data in X and transform X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse graph, BallTree, KDTree}
-            Training vector, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        y : Ignored
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-        """
         self._fit_transform(X)
         return self.embedding_
 
     def transform(self, X):
-        """Transform X.
-
-        This is implemented by linking the points X into the graph of geodesic
-        distances of the training data. First the `n_neighbors` nearest
-        neighbors of X are found in the training data, and from these the
-        shortest geodesic distances from each point in X to each point in
-        the training data are computed in order to construct the kernel.
-        The embedding of X is the projection of this kernel onto the
-        embedding vectors of the training set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_queries, n_features)
-            If neighbors_algorithm='precomputed', X is assumed to be a
-            distance matrix or a sparse graph of shape
-            (n_queries, n_samples_fit).
-
-        Returns
-        -------
-        X_new : array-like, shape (n_queries, n_components)
-        """
         check_is_fitted(self)
         distances, indices = self.nbrs_.kneighbors(X, return_distance=True)
 
-        # Create the graph of shortest distances from X to
-        # training data via the nearest neighbors of X.
-        # This can be done as a single array operation, but it potentially
-        # takes a lot of memory.  To avoid that, use a loop:
 
         n_samples_fit = self.nbrs_.n_samples_fit_
         n_queries = distances.shape[0]

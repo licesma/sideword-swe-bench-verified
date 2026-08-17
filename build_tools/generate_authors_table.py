@@ -1,11 +1,3 @@
-"""
-This script generates an html table of contributors, with names and avatars.
-The list is generated from scikit-learn's teams on GitHub, plus a small number
-of hard-coded contributors.
-
-The table should be updated for each new inclusion in the teams.
-Generating the table requires admin rights.
-"""
 import sys
 import requests
 import getpass
@@ -35,7 +27,6 @@ def get(url):
 
 
 def group_iterable(iterable, size):
-    """Group iterable into lines"""
     group = []
     for element in iterable:
         group.append(element)
@@ -47,46 +38,36 @@ def group_iterable(iterable, size):
 
 
 def get_contributors():
-    """Get the list of contributor profiles. Require admin rights."""
-    # get members of scikit-learn core-dev on GitHub
     core_devs = []
     team = 11523
-    for page in [1, 2]:  # 30 per page
+    for page in [1, 2]:
         reply = get("https://api.github.com/teams/%d/members?page=%d" %
                     (team, page))
         core_devs.extend(reply.json())
 
-    # get members of scikit-learn on GitHub
     members = []
-    for page in [1, 2]:  # 30 per page
+    for page in [1, 2]:
         reply = get(
             "https://api.github.com/orgs/scikit-learn/members?page=%d" %
             (page, ))
         members.extend(reply.json())
 
-    # keep only the logins
     core_devs = [c['login'] for c in core_devs]
     members = [c['login'] for c in members]
 
-    # add missing contributors with GitHub accounts
     members.extend(['dubourg', 'mbrucher', 'thouis', 'jarrodmillman'])
-    # add missing contributors without GitHub accounts
     members.extend(['Angel Soler Gollonet'])
-    # remove CI bots
     members.remove('sklearn-ci')
     members.remove('sklearn-lgtm')
     members.remove('sklearn-wheels')
 
-    # remove duplicate, and get the difference of the two sets
     core_devs = set(core_devs)
     members = set(members)
     emeritus = members.difference(core_devs)
 
-    # get profiles from GitHub
     core_devs = [get_profile(login) for login in core_devs]
     emeritus = [get_profile(login) for login in emeritus]
 
-    # sort by last name
     core_devs = sorted(core_devs, key=key)
     emeritus = sorted(emeritus, key=key)
 
@@ -94,7 +75,6 @@ def get_contributors():
 
 
 def get_profile(login):
-    """Get the GitHub profile from login"""
     print("get profile for %s" % (login, ))
     try:
         profile = get("https://api.github.com/users/%s" % login).json()
@@ -104,7 +84,6 @@ def get_profile(login):
     if profile["name"] is None:
         profile["name"] = profile["login"]
 
-    # fix missing names
     missing_names = {
         'bthirion': 'Bertrand Thirion',
         'dubourg': 'Vincent Dubourg',
@@ -120,7 +99,6 @@ def get_profile(login):
 
 
 def key(profile):
-    """Get the last name in lower case"""
     return profile["name"].split(' ')[-1].lower()
 
 

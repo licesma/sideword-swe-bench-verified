@@ -1,22 +1,4 @@
-"""
-The :mod:`sklearn.metrics.scorer` submodule implements a flexible
-interface for model selection and evaluation using
-arbitrary score functions.
 
-A scorer object is a callable that can be passed to
-:class:`sklearn.model_selection.GridSearchCV` or
-:func:`sklearn.model_selection.cross_val_score` as the ``scoring``
-parameter, to specify how a model should be evaluated.
-
-The signature of the call is ``(estimator, X, y)`` where ``estimator``
-is the model to be evaluated, ``X`` is the test data and ``y`` is the
-ground truth labeling (or ``None`` in the case of unsupervised models).
-"""
-
-# Authors: Andreas Mueller <amueller@ais.uni-bonn.de>
-#          Lars Buitinck
-#          Arnaud Joly <arnaud.v.joly@gmail.com>
-# License: Simplified BSD
 
 from collections.abc import Iterable
 from functools import partial
@@ -47,7 +29,6 @@ from ..base import is_regressor
 
 
 def _cached_call(cache, estimator, method, *args, **kwargs):
-    """Call estimator with method and args and kwargs."""
     if cache is None:
         return getattr(estimator, method)(*args, **kwargs)
 
@@ -60,23 +41,10 @@ def _cached_call(cache, estimator, method, *args, **kwargs):
 
 
 class _MultimetricScorer:
-    """Callable for multimetric scoring used to avoid repeated calls
-    to `predict_proba`, `predict`, and `decision_function`.
-
-    `_MultimetricScorer` will return a dictionary of scores corresponding to
-    the scorers in the dictionary. Note that `_MultimetricScorer` can be
-    created with a dictionary with one key  (i.e. only one actual scorer).
-
-    Parameters
-    ----------
-    scorers : dict
-        Dictionary mapping names to callable scorers.
-    """
     def __init__(self, **scorers):
         self._scorers = scorers
 
     def __call__(self, estimator, *args, **kwargs):
-        """Evaluate predicted target values."""
         scores = {}
         cache = {} if self._use_cache(estimator) else None
         cached_call = partial(_cached_call, cache)
@@ -91,19 +59,7 @@ class _MultimetricScorer:
         return scores
 
     def _use_cache(self, estimator):
-        """Return True if using a cache is beneficial.
-
-        Caching may be beneficial when one of these conditions holds:
-          - `_ProbaScorer` will be called twice.
-          - `_PredictScorer` will be called twice.
-          - `_ThresholdScorer` will be called twice.
-          - `_ThresholdScorer` and `_PredictScorer` are called and
-             estimator is a regressor.
-          - `_ThresholdScorer` and `_ProbaScorer` are called and
-             estimator does not have a `decision_function` attribute.
-
-        """
-        if len(self._scorers) == 1:  # Only one scorer
+        if len(self._scorers) == 1:
             return False
 
         counter = Counter([type(v) for v in self._scorers.values()])
@@ -126,8 +82,6 @@ class _BaseScorer:
         self._kwargs = kwargs
         self._score_func = score_func
         self._sign = sign
-        # XXX After removing the deprecated scorers (v0.24) remove the
-        # XXX deprecation_msg property again and remove __call__'s body again
         self._deprecation_msg = None
 
     def __repr__(self):
@@ -139,28 +93,6 @@ class _BaseScorer:
                    self._factory_args(), kwargs_string))
 
     def __call__(self, estimator, X, y_true, sample_weight=None):
-        """Evaluate predicted target values for X relative to y_true.
-
-        Parameters
-        ----------
-        estimator : object
-            Trained estimator to use for scoring. Must have a predict_proba
-            method; the output of that is used to compute the score.
-
-        X : array-like or sparse matrix
-            Test data that will be fed to estimator.predict.
-
-        y_true : array-like
-            Gold standard target values for X.
-
-        sample_weight : array-like, optional (default=None)
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            Score function applied to prediction of estimator on X.
-        """
         if self._deprecation_msg is not None:
             warnings.warn(self._deprecation_msg,
                           category=DeprecationWarning,
@@ -169,38 +101,11 @@ class _BaseScorer:
                            sample_weight=sample_weight)
 
     def _factory_args(self):
-        """Return non-default make_scorer arguments for repr."""
         return ""
 
 
 class _PredictScorer(_BaseScorer):
     def _score(self, method_caller, estimator, X, y_true, sample_weight=None):
-        """Evaluate predicted target values for X relative to y_true.
-
-        Parameters
-        ----------
-        method_caller : callable
-            Returns predictions given an estimator, method name, and other
-            arguments, potentially caching results.
-
-        estimator : object
-            Trained estimator to use for scoring. Must have a predict_proba
-            method; the output of that is used to compute the score.
-
-        X : array-like or sparse matrix
-            Test data that will be fed to estimator.predict.
-
-        y_true : array-like
-            Gold standard target values for X.
-
-        sample_weight : array-like, optional (default=None)
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            Score function applied to prediction of estimator on X.
-        """
 
         y_pred = method_caller(estimator, "predict", X)
         if sample_weight is not None:
@@ -214,33 +119,6 @@ class _PredictScorer(_BaseScorer):
 
 class _ProbaScorer(_BaseScorer):
     def _score(self, method_caller, clf, X, y, sample_weight=None):
-        """Evaluate predicted probabilities for X relative to y_true.
-
-        Parameters
-        ----------
-        method_caller : callable
-            Returns predictions given an estimator, method name, and other
-            arguments, potentially caching results.
-
-        clf : object
-            Trained classifier to use for scoring. Must have a predict_proba
-            method; the output of that is used to compute the score.
-
-        X : array-like or sparse matrix
-            Test data that will be fed to clf.predict_proba.
-
-        y : array-like
-            Gold standard target values for X. These must be class labels,
-            not probabilities.
-
-        sample_weight : array-like, optional (default=None)
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            Score function applied to prediction of estimator on X.
-        """
 
         y_type = type_of_target(y)
         y_pred = method_caller(clf, "predict_proba", X)
@@ -265,35 +143,6 @@ class _ProbaScorer(_BaseScorer):
 
 class _ThresholdScorer(_BaseScorer):
     def _score(self, method_caller, clf, X, y, sample_weight=None):
-        """Evaluate decision function output for X relative to y_true.
-
-        Parameters
-        ----------
-        method_caller : callable
-            Returns predictions given an estimator, method name, and other
-            arguments, potentially caching results.
-
-        clf : object
-            Trained classifier to use for scoring. Must have either a
-            decision_function method or a predict_proba method; the output of
-            that is used to compute the score.
-
-        X : array-like or sparse matrix
-            Test data that will be fed to clf.decision_function or
-            clf.predict_proba.
-
-        y : array-like
-            Gold standard target values for X. These must be class labels,
-            not decision function values.
-
-        sample_weight : array-like, optional (default=None)
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            Score function applied to prediction of estimator on X.
-        """
 
         y_type = type_of_target(y)
         if y_type not in ("binary", "multilabel-indicator"):
@@ -305,7 +154,6 @@ class _ThresholdScorer(_BaseScorer):
             try:
                 y_pred = method_caller(clf, "decision_function", X)
 
-                # For multi-output multi-class estimator
                 if isinstance(y_pred, list):
                     y_pred = np.vstack([p for p in y_pred]).T
 
@@ -336,22 +184,9 @@ class _ThresholdScorer(_BaseScorer):
 
 
 def get_scorer(scoring):
-    """Get a scorer from string
-
-    Parameters
-    ----------
-    scoring : str | callable
-        scoring method as string. If callable it is returned as is.
-
-    Returns
-    -------
-    scorer : callable
-        The scorer.
-    """
     if isinstance(scoring, str):
         try:
             if scoring == 'brier_score_loss':
-                # deprecated
                 scorer = brier_score_loss_scorer
             else:
                 scorer = SCORERS[scoring]
@@ -365,42 +200,16 @@ def get_scorer(scoring):
 
 
 def _passthrough_scorer(estimator, *args, **kwargs):
-    """Function that wraps estimator.score"""
     return estimator.score(*args, **kwargs)
 
 
 def check_scoring(estimator, scoring=None, allow_none=False):
-    """Determine scorer from user options.
-
-    A TypeError will be thrown if the estimator cannot be scored.
-
-    Parameters
-    ----------
-    estimator : estimator object implementing 'fit'
-        The object to use to fit the data.
-
-    scoring : string, callable or None, optional, default: None
-        A string (see model evaluation documentation) or
-        a scorer callable object / function with signature
-        ``scorer(estimator, X, y)``.
-
-    allow_none : boolean, optional, default: False
-        If no scoring is specified and the estimator has no score function, we
-        can either return None or raise an exception.
-
-    Returns
-    -------
-    scoring : callable
-        A scorer callable object / function with signature
-        ``scorer(estimator, X, y)``.
-    """
     if not hasattr(estimator, 'fit'):
         raise TypeError("estimator should be an estimator implementing "
                         "'fit' method, %r was passed" % estimator)
     if isinstance(scoring, str):
         return get_scorer(scoring)
     elif callable(scoring):
-        # Heuristic to ensure user has not passed a metric
         module = getattr(scoring, '__module__', None)
         if hasattr(module, 'startswith') and \
            module.startswith('sklearn.metrics.') and \
@@ -432,40 +241,6 @@ def check_scoring(estimator, scoring=None, allow_none=False):
 
 
 def _check_multimetric_scoring(estimator, scoring=None):
-    """Check the scoring parameter in cases when multiple metrics are allowed
-
-    Parameters
-    ----------
-    estimator : sklearn estimator instance
-        The estimator for which the scoring will be applied.
-
-    scoring : string, callable, list/tuple, dict or None, default: None
-        A single string (see :ref:`scoring_parameter`) or a callable
-        (see :ref:`scoring`) to evaluate the predictions on the test set.
-
-        For evaluating multiple metrics, either give a list of (unique) strings
-        or a dict with names as keys and callables as values.
-
-        NOTE that when using custom scorers, each scorer should return a single
-        value. Metric functions returning a list/array of values can be wrapped
-        into multiple scorers that return one value each.
-
-        See :ref:`multimetric_grid_search` for an example.
-
-        If None the estimator's score method is used.
-        The return value in that case will be ``{'score': <default_scorer>}``.
-        If the estimator's score method is not available, a ``TypeError``
-        is raised.
-
-    Returns
-    -------
-    scorers_dict : dict
-        A dict mapping each scorer name to its validated scorer.
-
-    is_multimetric : bool
-        True if scorer is a list/tuple or dict of callables
-        False if scorer is None/str/callable
-    """
     if callable(scoring) or scoring is None or isinstance(scoring,
                                                           str):
         scorers = {"score": check_scoring(estimator, scoring=scoring)}
@@ -610,7 +385,6 @@ def make_scorer(score_func, greater_is_better=True, needs_proba=False,
     return cls(score_func, sign, kwargs)
 
 
-# Standard regression scores
 explained_variance_scorer = make_scorer(explained_variance_score)
 r2_scorer = make_scorer(r2_score)
 max_error_scorer = make_scorer(max_error,
@@ -634,11 +408,9 @@ neg_mean_gamma_deviance_scorer = make_scorer(
     mean_gamma_deviance, greater_is_better=False
 )
 
-# Standard Classification Scores
 accuracy_scorer = make_scorer(accuracy_score)
 balanced_accuracy_scorer = make_scorer(balanced_accuracy_score)
 
-# Score functions that need decision values
 roc_auc_scorer = make_scorer(roc_auc_score, greater_is_better=True,
                              needs_threshold=True)
 average_precision_scorer = make_scorer(average_precision_score,
@@ -654,7 +426,6 @@ roc_auc_ovr_weighted_scorer = make_scorer(roc_auc_score, needs_threshold=True,
                                           multi_class='ovr',
                                           average='weighted')
 
-# Score function for probabilistic classification
 neg_log_loss_scorer = make_scorer(log_loss, greater_is_better=False,
                                   needs_proba=True)
 neg_brier_score_scorer = make_scorer(brier_score_loss,
@@ -669,7 +440,6 @@ deprecation_msg = ('Scoring method brier_score_loss was renamed to '
 brier_score_loss_scorer._deprecation_msg = deprecation_msg
 
 
-# Clustering scores
 adjusted_rand_scorer = make_scorer(adjusted_rand_score)
 homogeneity_scorer = make_scorer(homogeneity_score)
 completeness_scorer = make_scorer(completeness_score)
@@ -699,7 +469,6 @@ SCORERS = dict(explained_variance=explained_variance_scorer,
                average_precision=average_precision_scorer,
                neg_log_loss=neg_log_loss_scorer,
                neg_brier_score=neg_brier_score_scorer,
-               # Cluster metrics that use supervised evaluation
                adjusted_rand_score=adjusted_rand_scorer,
                homogeneity_score=homogeneity_scorer,
                completeness_score=completeness_scorer,

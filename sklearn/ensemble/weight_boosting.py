@@ -1,27 +1,4 @@
-"""Weight Boosting
 
-This module contains weight boosting estimators for both classification and
-regression.
-
-The module structure is the following:
-
-- The ``BaseWeightBoosting`` base class implements a common ``fit`` method
-  for all the estimators in the module. Regression and classification
-  only differ from each other in the loss function that is optimized.
-
-- ``AdaBoostClassifier`` implements adaptive boosting (AdaBoost-SAMME) for
-  classification problems.
-
-- ``AdaBoostRegressor`` implements adaptive boosting (AdaBoost.R2) for
-  regression problems.
-"""
-
-# Authors: Noel Dawe <noel@dawe.me>
-#          Gilles Louppe <g.louppe@gmail.com>
-#          Hamzeh Alsalhi <ha258@cornell.edu>
-#          Arnaud Joly <arnaud.v.joly@gmail.com>
-#
-# License: BSD 3 clause
 
 from abc import ABCMeta, abstractmethod
 
@@ -48,11 +25,6 @@ __all__ = [
 
 
 class BaseWeightBoosting(BaseEnsemble, metaclass=ABCMeta):
-    """Base class for AdaBoost estimators.
-
-    Warning: This class should not be used directly. Use derived classes
-    instead.
-    """
 
     @abstractmethod
     def __init__(self,
@@ -72,8 +44,6 @@ class BaseWeightBoosting(BaseEnsemble, metaclass=ABCMeta):
 
     def _validate_data(self, X, y=None):
 
-        # Accept or convert to these sparse matrix formats so we can
-        # use safe_indexing
         accept_sparse = ['csr', 'csc']
         if y is None:
             ret = check_array(X,
@@ -91,51 +61,25 @@ class BaseWeightBoosting(BaseEnsemble, metaclass=ABCMeta):
         return ret
 
     def fit(self, X, y, sample_weight=None):
-        """Build a boosted classifier/regressor from the training set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        y : array-like of shape = [n_samples]
-            The target values (class labels in classification, real numbers in
-            regression).
-
-        sample_weight : array-like of shape = [n_samples], optional
-            Sample weights. If None, the sample weights are initialized to
-            1 / n_samples.
-
-        Returns
-        -------
-        self : object
-        """
-        # Check parameters
         if self.learning_rate <= 0:
             raise ValueError("learning_rate must be greater than zero")
 
         X, y = self._validate_data(X, y)
 
         if sample_weight is None:
-            # Initialize weights to 1 / n_samples
             sample_weight = np.empty(_num_samples(X), dtype=np.float64)
             sample_weight[:] = 1. / _num_samples(X)
         else:
             sample_weight = check_array(sample_weight, ensure_2d=False)
-            # Normalize existing weights
             sample_weight = sample_weight / sample_weight.sum(dtype=np.float64)
 
-            # Check that the sample weights sum is positive
             if sample_weight.sum() <= 0:
                 raise ValueError(
                     "Attempting to fit with a non-positive "
                     "weighted number of samples.")
 
-        # Check parameters
         self._validate_estimator()
 
-        # Clear any previous fit results
         self.estimators_ = []
         self.estimator_weights_ = np.zeros(self.n_estimators, dtype=np.float64)
         self.estimator_errors_ = np.ones(self.n_estimators, dtype=np.float64)
@@ -143,99 +87,36 @@ class BaseWeightBoosting(BaseEnsemble, metaclass=ABCMeta):
         random_state = check_random_state(self.random_state)
 
         for iboost in range(self.n_estimators):
-            # Boosting step
             sample_weight, estimator_weight, estimator_error = self._boost(
                 iboost,
                 X, y,
                 sample_weight,
                 random_state)
 
-            # Early termination
             if sample_weight is None:
                 break
 
             self.estimator_weights_[iboost] = estimator_weight
             self.estimator_errors_[iboost] = estimator_error
 
-            # Stop if error is zero
             if estimator_error == 0:
                 break
 
             sample_weight_sum = np.sum(sample_weight)
 
-            # Stop if the sum of sample weights has become non-positive
             if sample_weight_sum <= 0:
                 break
 
             if iboost < self.n_estimators - 1:
-                # Normalize
                 sample_weight /= sample_weight_sum
 
         return self
 
     @abstractmethod
     def _boost(self, iboost, X, y, sample_weight, random_state):
-        """Implement a single boost.
-
-        Warning: This method needs to be overridden by subclasses.
-
-        Parameters
-        ----------
-        iboost : int
-            The index of the current boost iteration.
-
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        y : array-like of shape = [n_samples]
-            The target values (class labels).
-
-        sample_weight : array-like of shape = [n_samples]
-            The current sample weights.
-
-        random_state : RandomState
-            The current random number generator
-
-        Returns
-        -------
-        sample_weight : array-like of shape = [n_samples] or None
-            The reweighted sample weights.
-            If None then boosting has terminated early.
-
-        estimator_weight : float
-            The weight for the current boost.
-            If None then boosting has terminated early.
-
-        error : float
-            The classification error for the current boost.
-            If None then boosting has terminated early.
-        """
         pass
 
     def staged_score(self, X, y, sample_weight=None):
-        """Return staged scores for X, y.
-
-        This generator method yields the ensemble score after each iteration of
-        boosting and therefore allows monitoring, such as to determine the
-        score on a test set after each boost.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        y : array-like, shape = [n_samples]
-            Labels for X.
-
-        sample_weight : array-like, shape = [n_samples], optional
-            Sample weights.
-
-        Returns
-        -------
-        z : float
-        """
         X = self._validate_data(X)
 
         for y_pred in self.staged_predict(X):
@@ -246,13 +127,6 @@ class BaseWeightBoosting(BaseEnsemble, metaclass=ABCMeta):
 
     @property
     def feature_importances_(self):
-        """Return the feature importances (the higher, the more important the
-           feature).
-
-        Returns
-        -------
-        feature_importances_ : array, shape = [n_features]
-        """
         if self.estimators_ is None or len(self.estimators_) == 0:
             raise ValueError("Estimator not fitted, "
                              "call `fit` before `feature_importances_`.")
@@ -271,18 +145,8 @@ class BaseWeightBoosting(BaseEnsemble, metaclass=ABCMeta):
 
 
 def _samme_proba(estimator, n_classes, X):
-    """Calculate algorithm 4, step 2, equation c) of Zhu et al [1].
-
-    References
-    ----------
-    .. [1] J. Zhu, H. Zou, S. Rosset, T. Hastie, "Multi-class AdaBoost", 2009.
-
-    """
     proba = estimator.predict_proba(X)
 
-    # Displace zero probabilities so the log is defined.
-    # Also fix negative elements which may occur with
-    # negative sample weights.
     np.clip(proba, np.finfo(proba.dtype).eps, None, out=proba)
     log_proba = np.log(proba)
 
@@ -403,38 +267,15 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
         self.algorithm = algorithm
 
     def fit(self, X, y, sample_weight=None):
-        """Build a boosted classifier from the training set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        y : array-like of shape = [n_samples]
-            The target values (class labels).
-
-        sample_weight : array-like of shape = [n_samples], optional
-            Sample weights. If None, the sample weights are initialized to
-            ``1 / n_samples``.
-
-        Returns
-        -------
-        self : object
-        """
-        # Check that algorithm is supported
         if self.algorithm not in ('SAMME', 'SAMME.R'):
             raise ValueError("algorithm %s is not supported" % self.algorithm)
 
-        # Fit
         return super().fit(X, y, sample_weight)
 
     def _validate_estimator(self):
-        """Check the estimator and set the base_estimator_ attribute."""
         super()._validate_estimator(
             default=DecisionTreeClassifier(max_depth=1))
 
-        #  SAMME-R requires predict_proba-enabled base estimators
         if self.algorithm == 'SAMME.R':
             if not hasattr(self.base_estimator_, 'predict_proba'):
                 raise TypeError(
@@ -448,52 +289,14 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
                              % self.base_estimator_.__class__.__name__)
 
     def _boost(self, iboost, X, y, sample_weight, random_state):
-        """Implement a single boost.
-
-        Perform a single boost according to the real multi-class SAMME.R
-        algorithm or to the discrete SAMME algorithm and return the updated
-        sample weights.
-
-        Parameters
-        ----------
-        iboost : int
-            The index of the current boost iteration.
-
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples.
-
-        y : array-like of shape = [n_samples]
-            The target values (class labels).
-
-        sample_weight : array-like of shape = [n_samples]
-            The current sample weights.
-
-        random_state : RandomState
-            The current random number generator
-
-        Returns
-        -------
-        sample_weight : array-like of shape = [n_samples] or None
-            The reweighted sample weights.
-            If None then boosting has terminated early.
-
-        estimator_weight : float
-            The weight for the current boost.
-            If None then boosting has terminated early.
-
-        estimator_error : float
-            The classification error for the current boost.
-            If None then boosting has terminated early.
-        """
         if self.algorithm == 'SAMME.R':
             return self._boost_real(iboost, X, y, sample_weight, random_state)
 
-        else:  # elif self.algorithm == "SAMME":
+        else:
             return self._boost_discrete(iboost, X, y, sample_weight,
                                         random_state)
 
     def _boost_real(self, iboost, X, y, sample_weight, random_state):
-        """Implement a single boost using the SAMME.R real algorithm."""
         estimator = self._make_estimator(random_state=random_state)
 
         estimator.fit(X, y, sample_weight=sample_weight)
@@ -507,43 +310,27 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
         y_predict = self.classes_.take(np.argmax(y_predict_proba, axis=1),
                                        axis=0)
 
-        # Instances incorrectly classified
         incorrect = y_predict != y
 
-        # Error fraction
         estimator_error = np.mean(
             np.average(incorrect, weights=sample_weight, axis=0))
 
-        # Stop if classification is perfect
         if estimator_error <= 0:
             return sample_weight, 1., 0.
 
-        # Construct y coding as described in Zhu et al [2]:
-        #
-        #    y_k = 1 if c == k else -1 / (K - 1)
-        #
-        # where K == n_classes_ and c, k in [0, K) are indices along the second
-        # axis of the y coding with c being the index corresponding to the true
-        # class label.
         n_classes = self.n_classes_
         classes = self.classes_
         y_codes = np.array([-1. / (n_classes - 1), 1.])
         y_coding = y_codes.take(classes == y[:, np.newaxis])
 
-        # Displace zero probabilities so the log is defined.
-        # Also fix negative elements which may occur with
-        # negative sample weights.
-        proba = y_predict_proba  # alias for readability
+        proba = y_predict_proba
         np.clip(proba, np.finfo(proba.dtype).eps, None, out=proba)
 
-        # Boost weight using multi-class AdaBoost SAMME.R alg
         estimator_weight = (-1. * self.learning_rate
                             * ((n_classes - 1.) / n_classes)
                             * xlogy(y_coding, y_predict_proba).sum(axis=1))
 
-        # Only boost the weights if it will fit again
         if not iboost == self.n_estimators - 1:
-            # Only boost positive weights
             sample_weight *= np.exp(estimator_weight *
                                     ((sample_weight > 0) |
                                      (estimator_weight < 0)))
@@ -551,7 +338,6 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
         return sample_weight, 1., estimator_error
 
     def _boost_discrete(self, iboost, X, y, sample_weight, random_state):
-        """Implement a single boost using the SAMME discrete algorithm."""
         estimator = self._make_estimator(random_state=random_state)
 
         estimator.fit(X, y, sample_weight=sample_weight)
@@ -562,20 +348,16 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
             self.classes_ = getattr(estimator, 'classes_', None)
             self.n_classes_ = len(self.classes_)
 
-        # Instances incorrectly classified
         incorrect = y_predict != y
 
-        # Error fraction
         estimator_error = np.mean(
             np.average(incorrect, weights=sample_weight, axis=0))
 
-        # Stop if classification is perfect
         if estimator_error <= 0:
             return sample_weight, 1., 0.
 
         n_classes = self.n_classes_
 
-        # Stop if the error is at least as bad as random guessing
         if estimator_error >= 1. - (1. / n_classes):
             self.estimators_.pop(-1)
             if len(self.estimators_) == 0:
@@ -584,36 +366,17 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
                                  'can not be fit.')
             return None, None, None
 
-        # Boost weight using multi-class AdaBoost SAMME alg
         estimator_weight = self.learning_rate * (
             np.log((1. - estimator_error) / estimator_error) +
             np.log(n_classes - 1.))
 
-        # Only boost the weights if I will fit again
         if not iboost == self.n_estimators - 1:
-            # Only boost positive weights
             sample_weight *= np.exp(estimator_weight * incorrect *
                                     (sample_weight > 0))
 
         return sample_weight, estimator_weight, estimator_error
 
     def predict(self, X):
-        """Predict classes for X.
-
-        The predicted class of an input sample is computed as the weighted mean
-        prediction of the classifiers in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        Returns
-        -------
-        y : array of shape = [n_samples]
-            The predicted classes.
-        """
         X = self._validate_data(X)
 
         pred = self.decision_function(X)
@@ -624,26 +387,6 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
         return self.classes_.take(np.argmax(pred, axis=1), axis=0)
 
     def staged_predict(self, X):
-        """Return staged predictions for X.
-
-        The predicted class of an input sample is computed as the weighted mean
-        prediction of the classifiers in the ensemble.
-
-        This generator method yields the ensemble prediction after each
-        iteration of boosting and therefore allows monitoring, such as to
-        determine the prediction on a test set after each boost.
-
-        Parameters
-        ----------
-        X : array-like of shape = [n_samples, n_features]
-            The input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        Returns
-        -------
-        y : generator of array, shape = [n_samples]
-            The predicted classes.
-        """
         X = self._validate_data(X)
 
         n_classes = self.n_classes_
@@ -659,24 +402,6 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
                     np.argmax(pred, axis=1), axis=0))
 
     def decision_function(self, X):
-        """Compute the decision function of ``X``.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        Returns
-        -------
-        score : array, shape = [n_samples, k]
-            The decision function of the input samples. The order of
-            outputs is the same of that of the :term:`classes_` attribute.
-            Binary classification is a special cases with ``k == 1``,
-            otherwise ``k==n_classes``. For binary classification,
-            values closer to -1 or 1 mean more like the first or second
-            class in ``classes_``, respectively.
-        """
         check_is_fitted(self)
         X = self._validate_data(X)
 
@@ -684,10 +409,9 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
         classes = self.classes_[:, np.newaxis]
 
         if self.algorithm == 'SAMME.R':
-            # The weights are all 1. for SAMME.R
             pred = sum(_samme_proba(estimator, n_classes, X)
                        for estimator in self.estimators_)
-        else:  # self.algorithm == "SAMME"
+        else:
             pred = sum((estimator.predict(X) == classes).T * w
                        for estimator, w in zip(self.estimators_,
                                                self.estimator_weights_))
@@ -699,27 +423,6 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
         return pred
 
     def staged_decision_function(self, X):
-        """Compute decision function of ``X`` for each boosting iteration.
-
-        This method allows monitoring (i.e. determine error on testing set)
-        after each boosting iteration.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        Returns
-        -------
-        score : generator of array, shape = [n_samples, k]
-            The decision function of the input samples. The order of
-            outputs is the same of that of the :term:`classes_` attribute.
-            Binary classification is a special cases with ``k == 1``,
-            otherwise ``k==n_classes``. For binary classification,
-            values closer to -1 or 1 mean more like the first or second
-            class in ``classes_``, respectively.
-        """
         check_is_fitted(self)
         X = self._validate_data(X)
 
@@ -733,9 +436,8 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
             norm += weight
 
             if self.algorithm == 'SAMME.R':
-                # The weights are all 1. for SAMME.R
                 current_pred = _samme_proba(estimator, n_classes, X)
-            else:  # elif self.algorithm == "SAMME":
+            else:
                 current_pred = estimator.predict(X)
                 current_pred = (current_pred == classes).T * weight
 
@@ -753,17 +455,6 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
 
     @staticmethod
     def _compute_proba_from_decision(decision, n_classes):
-        """Compute probabilities from the decision function.
-
-        This is based eq. (4) of [1] where:
-            p(y=c|X) = exp((1 / K-1) f_c(X)) / sum_k(exp((1 / K-1) f_k(X)))
-                     = softmax((1 / K-1) * f(X))
-
-        References
-        ----------
-        .. [1] J. Zhu, H. Zou, S. Rosset, T. Hastie, "Multi-class AdaBoost",
-               2009.
-        """
         if n_classes == 2:
             decision = np.vstack([-decision, decision]).T / 2
         else:
@@ -771,24 +462,6 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
         return softmax(decision, copy=False)
 
     def predict_proba(self, X):
-        """Predict class probabilities for X.
-
-        The predicted class probabilities of an input sample is computed as
-        the weighted mean predicted class probabilities of the classifiers
-        in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        Returns
-        -------
-        p : array of shape = [n_samples, n_classes]
-            The class probabilities of the input samples. The order of
-            outputs is the same of that of the :term:`classes_` attribute.
-        """
         check_is_fitted(self)
         X = self._validate_data(X)
 
@@ -801,29 +474,6 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
         return self._compute_proba_from_decision(decision, n_classes)
 
     def staged_predict_proba(self, X):
-        """Predict class probabilities for X.
-
-        The predicted class probabilities of an input sample is computed as
-        the weighted mean predicted class probabilities of the classifiers
-        in the ensemble.
-
-        This generator method yields the ensemble predicted class probabilities
-        after each iteration of boosting and therefore allows monitoring, such
-        as to determine the predicted class probabilities on a test set after
-        each boost.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        Returns
-        -------
-        p : generator of array, shape = [n_samples]
-            The class probabilities of the input samples. The order of
-            outputs is the same of that of the :term:`classes_` attribute.
-        """
         X = self._validate_data(X)
 
         n_classes = self.n_classes_
@@ -832,24 +482,6 @@ class AdaBoostClassifier(ClassifierMixin, BaseWeightBoosting):
             yield self._compute_proba_from_decision(decision, n_classes)
 
     def predict_log_proba(self, X):
-        """Predict class log-probabilities for X.
-
-        The predicted class log-probabilities of an input sample is computed as
-        the weighted mean predicted class log-probabilities of the classifiers
-        in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        Returns
-        -------
-        p : array of shape = [n_samples, n_classes]
-            The class probabilities of the input samples. The order of
-            outputs is the same of that of the :term:`classes_` attribute.
-        """
         X = self._validate_data(X)
         return np.log(self.predict_proba(X))
 
@@ -956,89 +588,25 @@ class AdaBoostRegressor(RegressorMixin, BaseWeightBoosting):
         self.random_state = random_state
 
     def fit(self, X, y, sample_weight=None):
-        """Build a boosted regressor from the training set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        y : array-like of shape = [n_samples]
-            The target values (real numbers).
-
-        sample_weight : array-like of shape = [n_samples], optional
-            Sample weights. If None, the sample weights are initialized to
-            1 / n_samples.
-
-        Returns
-        -------
-        self : object
-        """
-        # Check loss
         if self.loss not in ('linear', 'square', 'exponential'):
             raise ValueError(
                 "loss must be 'linear', 'square', or 'exponential'")
 
-        # Fit
         return super().fit(X, y, sample_weight)
 
     def _validate_estimator(self):
-        """Check the estimator and set the base_estimator_ attribute."""
         super()._validate_estimator(
             default=DecisionTreeRegressor(max_depth=3))
 
     def _boost(self, iboost, X, y, sample_weight, random_state):
-        """Implement a single boost for regression
-
-        Perform a single boost according to the AdaBoost.R2 algorithm and
-        return the updated sample weights.
-
-        Parameters
-        ----------
-        iboost : int
-            The index of the current boost iteration.
-
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples.
-
-        y : array-like of shape = [n_samples]
-            The target values (class labels in classification, real numbers in
-            regression).
-
-        sample_weight : array-like of shape = [n_samples]
-            The current sample weights.
-
-        random_state : RandomState
-            The current random number generator
-
-        Returns
-        -------
-        sample_weight : array-like of shape = [n_samples] or None
-            The reweighted sample weights.
-            If None then boosting has terminated early.
-
-        estimator_weight : float
-            The weight for the current boost.
-            If None then boosting has terminated early.
-
-        estimator_error : float
-            The regression error for the current boost.
-            If None then boosting has terminated early.
-        """
         estimator = self._make_estimator(random_state=random_state)
 
-        # Weighted sampling of the training set with replacement
-        # For NumPy >= 1.7.0 use np.random.choice
         cdf = stable_cumsum(sample_weight)
         cdf /= cdf[-1]
         uniform_samples = random_state.random_sample(_num_samples(X))
         bootstrap_idx = cdf.searchsorted(uniform_samples, side='right')
-        # searchsorted returns a scalar
         bootstrap_idx = np.array(bootstrap_idx, copy=False)
 
-        # Fit on the bootstrapped sample and obtain a prediction
-        # for all samples in the training set
         X_ = safe_indexing(X, bootstrap_idx)
         y_ = safe_indexing(y, bootstrap_idx)
         estimator.fit(X_, y_)
@@ -1055,22 +623,18 @@ class AdaBoostRegressor(RegressorMixin, BaseWeightBoosting):
         elif self.loss == 'exponential':
             error_vect = 1. - np.exp(- error_vect)
 
-        # Calculate the average loss
         estimator_error = (sample_weight * error_vect).sum()
 
         if estimator_error <= 0:
-            # Stop if fit is perfect
             return sample_weight, 1., 0.
 
         elif estimator_error >= 0.5:
-            # Discard current estimator only if it isn't the only one
             if len(self.estimators_) > 1:
                 self.estimators_.pop(-1)
             return None, None, None
 
         beta = estimator_error / (1. - estimator_error)
 
-        # Boost weight using AdaBoost.R2 alg
         estimator_weight = self.learning_rate * np.log(1. / beta)
 
         if not iboost == self.n_estimators - 1:
@@ -1081,65 +645,26 @@ class AdaBoostRegressor(RegressorMixin, BaseWeightBoosting):
         return sample_weight, estimator_weight, estimator_error
 
     def _get_median_predict(self, X, limit):
-        # Evaluate predictions of all estimators
         predictions = np.array([
             est.predict(X) for est in self.estimators_[:limit]]).T
 
-        # Sort the predictions
         sorted_idx = np.argsort(predictions, axis=1)
 
-        # Find index of median prediction for each sample
         weight_cdf = stable_cumsum(self.estimator_weights_[sorted_idx], axis=1)
         median_or_above = weight_cdf >= 0.5 * weight_cdf[:, -1][:, np.newaxis]
         median_idx = median_or_above.argmax(axis=1)
 
         median_estimators = sorted_idx[np.arange(_num_samples(X)), median_idx]
 
-        # Return median predictions
         return predictions[np.arange(_num_samples(X)), median_estimators]
 
     def predict(self, X):
-        """Predict regression value for X.
-
-        The predicted regression value of an input sample is computed
-        as the weighted median prediction of the classifiers in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrix can be CSC, CSR, COO,
-            DOK, or LIL. COO, DOK, and LIL are converted to CSR.
-
-        Returns
-        -------
-        y : array of shape = [n_samples]
-            The predicted regression values.
-        """
         check_is_fitted(self)
         X = self._validate_data(X)
 
         return self._get_median_predict(X, len(self.estimators_))
 
     def staged_predict(self, X):
-        """Return staged predictions for X.
-
-        The predicted regression value of an input sample is computed
-        as the weighted median prediction of the classifiers in the ensemble.
-
-        This generator method yields the ensemble prediction after each
-        iteration of boosting and therefore allows monitoring, such as to
-        determine the prediction on a test set after each boost.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples.
-
-        Returns
-        -------
-        y : generator of array, shape = [n_samples]
-            The predicted regression values.
-        """
         check_is_fitted(self)
         X = self._validate_data(X)
 

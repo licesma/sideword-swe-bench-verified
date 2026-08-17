@@ -2,8 +2,6 @@ import warnings as _warnings
 
 with _warnings.catch_warnings():
     _warnings.simplefilter("ignore")
-    # joblib imports may raise DeprecationWarning on certain Python
-    # versions
     import joblib
     from joblib import logger
     from joblib import dump, load

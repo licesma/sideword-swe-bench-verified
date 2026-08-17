@@ -1,37 +1,5 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
-"""
-======================
-Feature discretization
-======================
-
-A demonstration of feature discretization on synthetic classification datasets.
-Feature discretization decomposes each feature into a set of bins, here equally
-distributed in width. The discrete values are then one-hot encoded, and given
-to a linear classifier. This preprocessing enables a non-linear behavior even
-though the classifier is linear.
-
-On this example, the first two rows represent linearly non-separable datasets
-(moons and concentric circles) while the third is approximately linearly
-separable. On the two linearly non-separable datasets, feature discretization
-largely increases the performance of linear classifiers. On the linearly
-separable dataset, feature discretization decreases the performance of linear
-classifiers. Two non-linear classifiers are also shown for comparison.
-
-This example should be taken with a grain of salt, as the intuition conveyed
-does not necessarily carry over to real datasets. Particularly in
-high-dimensional spaces, data can more easily be separated linearly. Moreover,
-using feature discretization and one-hot encoding increases the number of
-features, which easily lead to overfitting when the number of samples is small.
-
-The plots show training points in solid colors and testing points
-semi-transparent. The lower right shows the classification accuracy on the test
-set.
-"""
-# Code source: Tom Dupré la Tour
-# Adapted from plot_classifier_comparison by Gaël Varoquaux and Andreas Müller
-#
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -50,7 +18,7 @@ from sklearn.exceptions import ConvergenceWarning
 
 print(__doc__)
 
-h = .02  # step size in the mesh
+h = .02
 
 
 def get_name(estimator):
@@ -61,7 +29,6 @@ def get_name(estimator):
     return name
 
 
-# list of (estimator, param_grid), where param_grid is used in GridSearchCV
 classifiers = [
     (LogisticRegression(random_state=0), {
         'C': np.logspace(-2, 7, 10)
@@ -105,29 +72,23 @@ fig, axes = plt.subplots(nrows=len(datasets), ncols=len(classifiers) + 1,
 cm = plt.cm.PiYG
 cm_bright = ListedColormap(['#b30065', '#178000'])
 
-# iterate over datasets
 for ds_cnt, (X, y) in enumerate(datasets):
     print('\ndataset %d\n---------' % ds_cnt)
 
-    # preprocess dataset, split into training and test part
     X = StandardScaler().fit_transform(X)
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=.5, random_state=42)
 
-    # create the grid for background colors
     x_min, x_max = X[:, 0].min() - .5, X[:, 0].max() + .5
     y_min, y_max = X[:, 1].min() - .5, X[:, 1].max() + .5
     xx, yy = np.meshgrid(
         np.arange(x_min, x_max, h), np.arange(y_min, y_max, h))
 
-    # plot the dataset first
     ax = axes[ds_cnt, 0]
     if ds_cnt == 0:
         ax.set_title("Input data")
-    # plot the training points
     ax.scatter(X_train[:, 0], X_train[:, 1], c=y_train, cmap=cm_bright,
                edgecolors='k')
-    # and testing points
     ax.scatter(X_test[:, 0], X_test[:, 1], c=y_test, cmap=cm_bright, alpha=0.6,
                edgecolors='k')
     ax.set_xlim(xx.min(), xx.max())
@@ -135,7 +96,6 @@ for ds_cnt, (X, y) in enumerate(datasets):
     ax.set_xticks(())
     ax.set_yticks(())
 
-    # iterate over classifiers
     for est_idx, (name, (estimator, param_grid)) in \
             enumerate(zip(names, classifiers)):
         ax = axes[ds_cnt, est_idx + 1]
@@ -146,21 +106,16 @@ for ds_cnt, (X, y) in enumerate(datasets):
         score = clf.score(X_test, y_test)
         print('%s: %.2f' % (name, score))
 
-        # plot the decision boundary. For that, we will assign a color to each
-        # point in the mesh [x_min, x_max]*[y_min, y_max].
         if hasattr(clf, "decision_function"):
             Z = clf.decision_function(np.c_[xx.ravel(), yy.ravel()])
         else:
             Z = clf.predict_proba(np.c_[xx.ravel(), yy.ravel()])[:, 1]
 
-        # put the result into a color plot
         Z = Z.reshape(xx.shape)
         ax.contourf(xx, yy, Z, cmap=cm, alpha=.8)
 
-        # plot the training points
         ax.scatter(X_train[:, 0], X_train[:, 1], c=y_train, cmap=cm_bright,
                    edgecolors='k')
-        # and testing points
         ax.scatter(X_test[:, 0], X_test[:, 1], c=y_test, cmap=cm_bright,
                    edgecolors='k', alpha=0.6)
         ax.set_xlim(xx.min(), xx.max())
@@ -177,7 +132,6 @@ for ds_cnt, (X, y) in enumerate(datasets):
 
 plt.tight_layout()
 
-# Add suptitles above the figure
 plt.subplots_adjust(top=0.90)
 suptitles = [
     'Linear classifiers',

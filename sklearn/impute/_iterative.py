@@ -228,45 +228,6 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
                             neighbor_feat_idx,
                             estimator=None,
                             fit_mode=True):
-        """Impute a single feature from the others provided.
-
-        This function predicts the missing values of one of the features using
-        the current estimates of all the other features. The ``estimator`` must
-        support ``return_std=True`` in its ``predict`` method for this function
-        to work.
-
-        Parameters
-        ----------
-        X_filled : ndarray
-            Input data with the most recent imputations.
-
-        mask_missing_values : ndarray
-            Input data's missing indicator matrix.
-
-        feat_idx : int
-            Index of the feature currently being imputed.
-
-        neighbor_feat_idx : ndarray
-            Indices of the features to be used in imputing ``feat_idx``.
-
-        estimator : object
-            The estimator to use at this step of the round-robin imputation.
-            If ``sample_posterior`` is True, the estimator must support
-            ``return_std`` in its ``predict`` method.
-            If None, it will be cloned from self._estimator.
-
-        fit_mode : boolean, default=True
-            Whether to fit and predict with the estimator or just predict.
-
-        Returns
-        -------
-        X_filled : ndarray
-            Input data with ``X_filled[missing_row_mask, feat_idx]`` updated.
-
-        estimator : estimator with sklearn API
-            The fitted estimator used to impute
-            ``X_filled[missing_row_mask, feat_idx]``.
-        """
         if estimator is None and fit_mode is False:
             raise ValueError("If fit_mode is False, then an already-fitted "
                              "estimator should be passed in.")
@@ -282,26 +243,20 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
                                     ~missing_row_mask)
             estimator.fit(X_train, y_train)
 
-        # if no missing values, don't predict
         if np.sum(missing_row_mask) == 0:
             return X_filled, estimator
 
-        # get posterior samples if there is at least one missing value
         X_test = safe_indexing(X_filled[:, neighbor_feat_idx],
                                missing_row_mask)
         if self.sample_posterior:
             mus, sigmas = estimator.predict(X_test, return_std=True)
             imputed_values = np.zeros(mus.shape, dtype=X_filled.dtype)
-            # two types of problems: (1) non-positive sigmas
-            # (2) mus outside legal range of min_value and max_value
-            # (results in inf sample)
             positive_sigmas = sigmas > 0
             imputed_values[~positive_sigmas] = mus[~positive_sigmas]
             mus_too_low = mus < self._min_value
             imputed_values[mus_too_low] = self._min_value
             mus_too_high = mus > self._max_value
             imputed_values[mus_too_high] = self._max_value
-            # the rest can be sampled without statistical issues
             inrange_mask = positive_sigmas & ~mus_too_low & ~mus_too_high
             mus = mus[inrange_mask]
             sigmas = sigmas[inrange_mask]
@@ -309,7 +264,6 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
             b = (self._max_value - mus) / sigmas
 
             if scipy.__version__ < LooseVersion('0.18'):
-                # bug with vector-valued `a` in old scipy
                 imputed_values[inrange_mask] = [
                     stats.truncnorm(a=a_, b=b_,
                                     loc=loc_, scale=scale_).rvs(
@@ -327,7 +281,6 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
                                      self._min_value,
                                      self._max_value)
 
-        # update the feature
         X_filled[missing_row_mask, feat_idx] = imputed_values
         return X_filled, estimator
 
@@ -335,30 +288,6 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
                                n_features,
                                feat_idx,
                                abs_corr_mat):
-        """Get a list of other features to predict ``feat_idx``.
-
-        If self.n_nearest_features is less than or equal to the total
-        number of features, then use a probability proportional to the absolute
-        correlation between ``feat_idx`` and each other feature to randomly
-        choose a subsample of the other features (without replacement).
-
-        Parameters
-        ----------
-        n_features : int
-            Number of features in ``X``.
-
-        feat_idx : int
-            Index of the feature currently being imputed.
-
-        abs_corr_mat : ndarray, shape (n_features, n_features)
-            Absolute correlation matrix of ``X``. The diagonal has been zeroed
-            out and each feature has been normalized to sum to 1. Can be None.
-
-        Returns
-        -------
-        neighbor_feat_idx : array-like
-            The features to use to impute ``feat_idx``.
-        """
         if (self.n_nearest_features is not None and
                 self.n_nearest_features < n_features):
             p = abs_corr_mat[:, feat_idx]
@@ -372,25 +301,6 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
         return neighbor_feat_idx
 
     def _get_ordered_idx(self, mask_missing_values):
-        """Decide in what order we will update the features.
-
-        As a homage to the MICE R package, we will have 4 main options of
-        how to order the updates, and use a random order if anything else
-        is specified.
-
-        Also, this function skips features which have no missing values.
-
-        Parameters
-        ----------
-        mask_missing_values : array-like, shape (n_samples, n_features)
-            Input data's missing indicator matrix, where "n_samples" is the
-            number of samples and "n_features" is the number of features.
-
-        Returns
-        -------
-        ordered_idx : ndarray, shape (n_features,)
-            The order in which to impute the features.
-        """
         frac_of_missing_values = mask_missing_values.mean(axis=0)
         if self.skip_complete:
             missing_values_idx = np.flatnonzero(frac_of_missing_values)
@@ -419,66 +329,19 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
         return ordered_idx
 
     def _get_abs_corr_mat(self, X_filled, tolerance=1e-6):
-        """Get absolute correlation matrix between features.
-
-        Parameters
-        ----------
-        X_filled : ndarray, shape (n_samples, n_features)
-            Input data with the most recent imputations.
-
-        tolerance : float, optional (default=1e-6)
-            ``abs_corr_mat`` can have nans, which will be replaced
-            with ``tolerance``.
-
-        Returns
-        -------
-        abs_corr_mat : ndarray, shape (n_features, n_features)
-            Absolute correlation matrix of ``X`` at the beginning of the
-            current round. The diagonal has been zeroed out and each feature's
-            absolute correlations with all others have been normalized to sum
-            to 1.
-        """
         n_features = X_filled.shape[1]
         if (self.n_nearest_features is None or
                 self.n_nearest_features >= n_features):
             return None
         with np.errstate(invalid='ignore'):
-            # if a feature in the neighboorhood has only a single value
-            # (e.g., categorical feature), the std. dev. will be null and
-            # np.corrcoef will raise a warning due to a division by zero
             abs_corr_mat = np.abs(np.corrcoef(X_filled.T))
-        # np.corrcoef is not defined for features with zero std
         abs_corr_mat[np.isnan(abs_corr_mat)] = tolerance
-        # ensures exploration, i.e. at least some probability of sampling
         np.clip(abs_corr_mat, tolerance, None, out=abs_corr_mat)
-        # features are not their own neighbors
         np.fill_diagonal(abs_corr_mat, 0)
-        # needs to sum to 1 for np.random.choice sampling
         abs_corr_mat = normalize(abs_corr_mat, norm='l1', axis=0, copy=False)
         return abs_corr_mat
 
     def _initial_imputation(self, X):
-        """Perform initial imputation for input X.
-
-        Parameters
-        ----------
-        X : ndarray, shape (n_samples, n_features)
-            Input data, where "n_samples" is the number of samples and
-            "n_features" is the number of features.
-
-        Returns
-        -------
-        Xt : ndarray, shape (n_samples, n_features)
-            Input data, where "n_samples" is the number of samples and
-            "n_features" is the number of features.
-
-        X_filled : ndarray, shape (n_samples, n_features)
-            Input data with the most recent imputations.
-
-        mask_missing_values : ndarray, shape (n_samples, n_features)
-            Input data's missing indicator matrix, where "n_samples" is the
-            number of samples and "n_features" is the number of features.
-        """
         if is_scalar_nan(self.missing_values):
             force_all_finite = "allow-nan"
         else:
@@ -505,21 +368,6 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
         return Xt, X_filled, mask_missing_values
 
     def fit_transform(self, X, y=None):
-        """Fits the imputer on X and return the transformed X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Input data, where "n_samples" is the number of samples and
-            "n_features" is the number of features.
-
-        y : ignored.
-
-        Returns
-        -------
-        Xt : array-like, shape (n_samples, n_features)
-             The imputed input data.
-        """
         self.random_state_ = getattr(self, "random_state_",
                                      check_random_state(self.random_state))
 
@@ -561,15 +409,10 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
             self.n_iter_ = 0
             return Xt
 
-        # Edge case: a single feature. We return the initial ...
         if Xt.shape[1] == 1:
             self.n_iter_ = 0
             return Xt
 
-        # order in which to impute
-        # note this is probably too slow for large feature data (d > 100000)
-        # and a better way would be good.
-        # see: https://goo.gl/KyCNwj and subsequent comments
         ordered_idx = self._get_ordered_idx(mask_missing_values)
         self.n_features_with_missing_ = len(ordered_idx)
 
@@ -628,21 +471,6 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
         return Xt
 
     def transform(self, X):
-        """Imputes all missing values in X.
-
-        Note that this is stochastic, and that if random_state is not fixed,
-        repeated calls, or permuted input, will yield different results.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-            The input data to complete.
-
-        Returns
-        -------
-        Xt : array-like, shape (n_samples, n_features)
-             The imputed input data.
-        """
         check_is_fitted(self)
 
         if self.add_indicator:
@@ -682,21 +510,6 @@ class IterativeImputer(TransformerMixin, BaseEstimator):
         return Xt
 
     def fit(self, X, y=None):
-        """Fits the imputer on X and return self.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Input data, where "n_samples" is the number of samples and
-            "n_features" is the number of features.
-
-        y : ignored
-
-        Returns
-        -------
-        self : object
-            Returns self.
-        """
         self.fit_transform(X)
         return self
 

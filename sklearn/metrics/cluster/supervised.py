@@ -1,18 +1,4 @@
-"""Utilities to evaluate the clustering performance of models.
 
-Functions named as *_score return a scalar value to maximize: the higher the
-better.
-"""
-
-# Authors: Olivier Grisel <olivier.grisel@ensta.org>
-#          Wei LI <kuantkid@gmail.com>
-#          Diego Molla <dmolla-aliod@gmail.com>
-#          Arnaud Fouchet <foucheta@gmail.com>
-#          Thierry Guillemot <thierry.guillemot.work@gmail.com>
-#          Gregory Stupp <stuppie@gmail.com>
-#          Joel Nothman <joel.nothman@gmail.com>
-#          Arya McCarthy <arya@jhu.edu>
-# License: BSD 3 clause
 
 
 from math import log
@@ -26,26 +12,13 @@ from ...utils.fixes import comb, _astype_copy_false
 
 
 def _comb2(n):
-    # the exact version is faster for k == 2: use it by default globally in
-    # this module instead of the float approximate variant
     return comb(n, 2, exact=1)
 
 
 def check_clusterings(labels_true, labels_pred):
-    """Check that the labels arrays are 1D and of same dimension.
-
-    Parameters
-    ----------
-    labels_true : int array, shape = [n_samples]
-        The true labels
-
-    labels_pred : int array, shape = [n_samples]
-        The predicted labels
-    """
     labels_true = np.asarray(labels_true)
     labels_pred = np.asarray(labels_pred)
 
-    # input checks
     if labels_true.ndim != 1:
         raise ValueError(
             "labels_true must be 1D: shape is %r" % (labels_true.shape,))
@@ -60,7 +33,6 @@ def check_clusterings(labels_true, labels_pred):
 
 
 def _generalized_average(U, V, average_method):
-    """Return a particular mean of two numbers."""
     if average_method == "min":
         return min(U, V)
     elif average_method == "geometric":
@@ -75,36 +47,6 @@ def _generalized_average(U, V, average_method):
 
 
 def contingency_matrix(labels_true, labels_pred, eps=None, sparse=False):
-    """Build a contingency matrix describing the relationship between labels.
-
-    Parameters
-    ----------
-    labels_true : int array, shape = [n_samples]
-        Ground truth class labels to be used as a reference
-
-    labels_pred : array, shape = [n_samples]
-        Cluster labels to evaluate
-
-    eps : None or float, optional.
-        If a float, that value is added to all values in the contingency
-        matrix. This helps to stop NaN propagation.
-        If ``None``, nothing is adjusted.
-
-    sparse : boolean, optional.
-        If True, return a sparse CSR continency matrix. If ``eps is not None``,
-        and ``sparse is True``, will throw ValueError.
-
-        .. versionadded:: 0.18
-
-    Returns
-    -------
-    contingency : {array-like, sparse}, shape=[n_classes_true, n_classes_pred]
-        Matrix :math:`C` such that :math:`C_{i, j}` is the number of samples in
-        true class :math:`i` and in predicted class :math:`j`. If
-        ``eps is None``, the dtype of this array will be integer. If ``eps`` is
-        given, the dtype will be float.
-        Will be a ``scipy.sparse.csr_matrix`` if ``sparse=True``.
-    """
 
     if eps is not None and sparse:
         raise ValueError("Cannot set 'eps' when sparse=True")
@@ -113,9 +55,6 @@ def contingency_matrix(labels_true, labels_pred, eps=None, sparse=False):
     clusters, cluster_idx = np.unique(labels_pred, return_inverse=True)
     n_classes = classes.shape[0]
     n_clusters = clusters.shape[0]
-    # Using coo_matrix to accelerate simple histogram calculation,
-    # i.e. bins are consecutive integers
-    # Currently, coo_matrix is faster than histogram2d for simple cases
     contingency = sp.coo_matrix((np.ones(class_idx.shape[0]),
                                  (class_idx, cluster_idx)),
                                 shape=(n_classes, n_clusters),
@@ -126,12 +65,10 @@ def contingency_matrix(labels_true, labels_pred, eps=None, sparse=False):
     else:
         contingency = contingency.toarray()
         if eps is not None:
-            # don't use += as contingency is integer
             contingency = contingency + eps
     return contingency
 
 
-# clustering measures
 
 def adjusted_rand_score(labels_true, labels_pred):
     """Rand index adjusted for chance.
@@ -219,15 +156,11 @@ def adjusted_rand_score(labels_true, labels_pred):
     n_classes = np.unique(labels_true).shape[0]
     n_clusters = np.unique(labels_pred).shape[0]
 
-    # Special limit cases: no clustering since the data is not split;
-    # or trivial clustering where each document is assigned a unique cluster.
-    # These are perfect matches hence return 1.0.
     if (n_classes == n_clusters == 1 or
             n_classes == n_clusters == 0 or
             n_classes == n_clusters == n_samples):
         return 1.0
 
-    # Compute the ARI using the contingency data
     contingency = contingency_matrix(labels_true, labels_pred, sparse=True)
     sum_comb_c = sum(_comb2(n_c) for n_c in np.ravel(contingency.sum(axis=1)))
     sum_comb_k = sum(_comb2(n_k) for n_k in np.ravel(contingency.sum(axis=0)))
@@ -239,64 +172,6 @@ def adjusted_rand_score(labels_true, labels_pred):
 
 
 def homogeneity_completeness_v_measure(labels_true, labels_pred, beta=1.0):
-    """Compute the homogeneity and completeness and V-Measure scores at once.
-
-    Those metrics are based on normalized conditional entropy measures of
-    the clustering labeling to evaluate given the knowledge of a Ground
-    Truth class labels of the same samples.
-
-    A clustering result satisfies homogeneity if all of its clusters
-    contain only data points which are members of a single class.
-
-    A clustering result satisfies completeness if all the data points
-    that are members of a given class are elements of the same cluster.
-
-    Both scores have positive values between 0.0 and 1.0, larger values
-    being desirable.
-
-    Those 3 metrics are independent of the absolute values of the labels:
-    a permutation of the class or cluster label values won't change the
-    score values in any way.
-
-    V-Measure is furthermore symmetric: swapping ``labels_true`` and
-    ``label_pred`` will give the same score. This does not hold for
-    homogeneity and completeness. V-Measure is identical to
-    :func:`normalized_mutual_info_score` with the arithmetic averaging
-    method.
-
-    Read more in the :ref:`User Guide <homogeneity_completeness>`.
-
-    Parameters
-    ----------
-    labels_true : int array, shape = [n_samples]
-        ground truth class labels to be used as a reference
-
-    labels_pred : array, shape = [n_samples]
-        cluster labels to evaluate
-
-    beta : float
-        Ratio of weight attributed to ``homogeneity`` vs ``completeness``.
-        If ``beta`` is greater than 1, ``completeness`` is weighted more
-        strongly in the calculation. If ``beta`` is less than 1,
-        ``homogeneity`` is weighted more strongly.
-
-    Returns
-    -------
-    homogeneity : float
-       score between 0.0 and 1.0. 1.0 stands for perfectly homogeneous labeling
-
-    completeness : float
-       score between 0.0 and 1.0. 1.0 stands for perfectly complete labeling
-
-    v_measure : float
-        harmonic mean of the first two
-
-    See also
-    --------
-    homogeneity_score
-    completeness_score
-    v_measure_score
-    """
     labels_true, labels_pred = check_clusterings(labels_true, labels_pred)
 
     if len(labels_true) == 0:
@@ -561,58 +436,6 @@ def v_measure_score(labels_true, labels_pred, beta=1.0):
 
 
 def mutual_info_score(labels_true, labels_pred, contingency=None):
-    """Mutual Information between two clusterings.
-
-    The Mutual Information is a measure of the similarity between two labels of
-    the same data. Where :math:`|U_i|` is the number of the samples
-    in cluster :math:`U_i` and :math:`|V_j|` is the number of the
-    samples in cluster :math:`V_j`, the Mutual Information
-    between clusterings :math:`U` and :math:`V` is given as:
-
-    .. math::
-
-        MI(U,V)=\\sum_{i=1}^{|U|} \\sum_{j=1}^{|V|} \\frac{|U_i\\cap V_j|}{N}
-        \\log\\frac{N|U_i \\cap V_j|}{|U_i||V_j|}
-
-    This metric is independent of the absolute values of the labels:
-    a permutation of the class or cluster label values won't change the
-    score value in any way.
-
-    This metric is furthermore symmetric: switching ``label_true`` with
-    ``label_pred`` will return the same score value. This can be useful to
-    measure the agreement of two independent label assignments strategies
-    on the same dataset when the real ground truth is not known.
-
-    Read more in the :ref:`User Guide <mutual_info_score>`.
-
-    Parameters
-    ----------
-    labels_true : int array, shape = [n_samples]
-        A clustering of the data into disjoint subsets.
-
-    labels_pred : array, shape = [n_samples]
-        A clustering of the data into disjoint subsets.
-
-    contingency : {None, array, sparse matrix}, \
-                  shape = [n_classes_true, n_classes_pred]
-        A contingency matrix given by the :func:`contingency_matrix` function.
-        If value is ``None``, it will be computed, otherwise the given value is
-        used, with ``labels_true`` and ``labels_pred`` ignored.
-
-    Returns
-    -------
-    mi : float
-       Mutual information, a non-negative value
-
-    Notes
-    -----
-    The logarithm used is the natural logarithm (base-e).
-
-    See also
-    --------
-    adjusted_mutual_info_score: Adjusted against chance Mutual Information
-    normalized_mutual_info_score: Normalized Mutual Information
-    """
     if contingency is None:
         labels_true, labels_pred = check_clusterings(labels_true, labels_pred)
         contingency = contingency_matrix(labels_true, labels_pred, sparse=True)
@@ -622,11 +445,9 @@ def mutual_info_score(labels_true, labels_pred, contingency=None):
                                   dtype=[int, np.int32, np.int64])
 
     if isinstance(contingency, np.ndarray):
-        # For an array
         nzx, nzy = np.nonzero(contingency)
         nz_val = contingency[nzx, nzy]
     elif sp.issparse(contingency):
-        # For a sparse matrix
         nzx, nzy, nz_val = sp.find(contingency)
     else:
         raise ValueError("Unsupported type for 'contingency': %s" %
@@ -637,7 +458,6 @@ def mutual_info_score(labels_true, labels_pred, contingency=None):
     pj = np.ravel(contingency.sum(axis=0))
     log_contingency_nm = np.log(nz_val)
     contingency_nm = nz_val / contingency_sum
-    # Don't need to calculate the full outer product, just for non-zeroes
     outer = (pi.take(nzx).astype(np.int64, copy=False)
              * pj.take(nzy).astype(np.int64, copy=False))
     log_outer = -np.log(outer) + log(pi.sum()) + log(pj.sum())
@@ -738,27 +558,18 @@ def adjusted_mutual_info_score(labels_true, labels_pred,
     n_samples = labels_true.shape[0]
     classes = np.unique(labels_true)
     clusters = np.unique(labels_pred)
-    # Special limit cases: no clustering since the data is not split.
-    # This is a perfect match hence return 1.0.
     if (classes.shape[0] == clusters.shape[0] == 1 or
             classes.shape[0] == clusters.shape[0] == 0):
         return 1.0
     contingency = contingency_matrix(labels_true, labels_pred, sparse=True)
     contingency = contingency.astype(np.float64,
                                      **_astype_copy_false(contingency))
-    # Calculate the MI for the two clusterings
     mi = mutual_info_score(labels_true, labels_pred,
                            contingency=contingency)
-    # Calculate the expected value for the mutual information
     emi = expected_mutual_information(contingency, n_samples)
-    # Calculate entropy for each labeling
     h_true, h_pred = entropy(labels_true), entropy(labels_pred)
     normalizer = _generalized_average(h_true, h_pred, average_method)
     denominator = normalizer - emi
-    # Avoid 0.0 / 0.0 when expectation equals maximum, i.e a perfect match.
-    # normalizer should always be >= emi, but because of floating-point
-    # representation, sometimes emi is slightly larger. Correct this
-    # by preserving the sign.
     if denominator < 0:
         denominator = min(denominator, -np.finfo('float64').eps)
     else:
@@ -846,22 +657,16 @@ def normalized_mutual_info_score(labels_true, labels_pred,
     labels_true, labels_pred = check_clusterings(labels_true, labels_pred)
     classes = np.unique(labels_true)
     clusters = np.unique(labels_pred)
-    # Special limit cases: no clustering since the data is not split.
-    # This is a perfect match hence return 1.0.
     if (classes.shape[0] == clusters.shape[0] == 1 or
             classes.shape[0] == clusters.shape[0] == 0):
         return 1.0
     contingency = contingency_matrix(labels_true, labels_pred, sparse=True)
     contingency = contingency.astype(np.float64,
                                      **_astype_copy_false(contingency))
-    # Calculate the MI for the two clusterings
     mi = mutual_info_score(labels_true, labels_pred,
                            contingency=contingency)
-    # Calculate the expected value for the mutual information
-    # Calculate entropy for each labeling
     h_true, h_pred = entropy(labels_true), entropy(labels_pred)
     normalizer = _generalized_average(h_true, h_pred, average_method)
-    # Avoid 0.0 / 0.0 when either entropy is zero.
     normalizer = max(normalizer, np.finfo('float64').eps)
     nmi = mi / normalizer
     return nmi
@@ -945,23 +750,10 @@ def fowlkes_mallows_score(labels_true, labels_pred, sparse=False):
 
 
 def entropy(labels):
-    """Calculates the entropy for a labeling.
-
-    Parameters
-    ----------
-    labels : int array, shape = [n_samples]
-        The labels
-
-    Notes
-    -----
-    The logarithm used is the natural logarithm (base-e).
-    """
     if len(labels) == 0:
         return 1.0
     label_idx = np.unique(labels, return_inverse=True)[1]
     pi = np.bincount(label_idx).astype(np.float64)
     pi = pi[pi > 0]
     pi_sum = np.sum(pi)
-    # log(a / b) should be calculated as log(a) - log(b) for
-    # possible loss of precision
     return -np.sum((pi / pi_sum) * (np.log(pi) - log(pi_sum)))

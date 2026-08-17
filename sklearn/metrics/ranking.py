@@ -1,21 +1,4 @@
-"""Metrics to assess performance on classification task given scores
 
-Functions named as ``*_score`` return a scalar value to maximize: the higher
-the better
-
-Function named as ``*_error`` or ``*_loss`` return a scalar value to minimize:
-the lower the better
-"""
-
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Arnaud Joly <a.joly@ulg.ac.be>
-#          Jochen Wersdorfer <jochen@wersdoerfer.de>
-#          Lars Buitinck
-#          Joel Nothman <joel.nothman@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-# License: BSD 3 clause
 
 
 import warnings
@@ -94,9 +77,6 @@ def auc(x, y):
 
     area = direction * np.trapz(y, x)
     if isinstance(area, np.memmap):
-        # Reductions such as .sum used internally in np.trapz do not return a
-        # scalar by default for numpy.memmap instances contrary to
-        # regular numpy.ndarray instances.
         area = area.dtype.type(area)
     return area
 
@@ -194,9 +174,6 @@ def average_precision_score(y_true, y_score, average="macro", pos_label=1,
             y_true, y_score, pos_label=1, sample_weight=None):
         precision, recall, _ = precision_recall_curve(
             y_true, y_score, pos_label=pos_label, sample_weight=sample_weight)
-        # Return the step function integral
-        # The following works because the last entry of precision is
-        # guaranteed to be 1, as returned by precision_recall_curve
         return -np.sum(np.diff(recall) * np.array(precision)[:-1])
 
     y_type = type_of_target(y_true)
@@ -216,7 +193,6 @@ def average_precision_score(y_true, y_score, average="macro", pos_label=1,
 
 
 def _binary_roc_auc_score(y_true, y_score, sample_weight=None, max_fpr=None):
-    """Binary roc auc score"""
     if len(np.unique(y_true)) != 2:
         raise ValueError("Only one class present in y_true. ROC AUC score "
                          "is not defined in that case.")
@@ -228,7 +204,6 @@ def _binary_roc_auc_score(y_true, y_score, sample_weight=None, max_fpr=None):
     if max_fpr <= 0 or max_fpr > 1:
         raise ValueError("Expected max_fpr in range (0, 1], got: %r" % max_fpr)
 
-    # Add a single point at max_fpr by linear interpolation
     stop = np.searchsorted(fpr, max_fpr, 'right')
     x_interp = [fpr[stop - 1], fpr[stop]]
     y_interp = [tpr[stop - 1], tpr[stop]]
@@ -236,8 +211,6 @@ def _binary_roc_auc_score(y_true, y_score, sample_weight=None, max_fpr=None):
     fpr = np.append(fpr[:stop], max_fpr)
     partial_auc = auc(fpr, tpr)
 
-    # McClish correction: standardize result to be 0.5 if non-discriminant
-    # and 1 if maximal
     min_area = 0.5 * max_fpr**2
     max_area = max_fpr
     return 0.5 * (1 + (partial_auc - min_area) / (max_area - min_area))
@@ -351,7 +324,6 @@ def roc_auc_score(y_true, y_score, average="macro", sample_weight=None,
     if y_type == "multiclass" or (y_type == "binary" and
                                   y_score.ndim == 2 and
                                   y_score.shape[1] > 2):
-        # do not support partial ROC computation for multiclass
         if max_fpr is not None and max_fpr != 1.:
             raise ValueError("Partial AUC computation not available in "
                              "multiclass setting, 'max_fpr' must be"
@@ -368,7 +340,7 @@ def roc_auc_score(y_true, y_score, average="macro", sample_weight=None,
                                              max_fpr=max_fpr),
                                      y_true, y_score, average,
                                      sample_weight=sample_weight)
-    else:  # multilabel-indicator
+    else:
         return _average_binary_score(partial(_binary_roc_auc_score,
                                              max_fpr=max_fpr),
                                      y_true, y_score, average,
@@ -377,52 +349,11 @@ def roc_auc_score(y_true, y_score, average="macro", sample_weight=None,
 
 def _multiclass_roc_auc_score(y_true, y_score, labels,
                               multi_class, average, sample_weight):
-    """Multiclass roc auc score
-
-    Parameters
-    ----------
-    y_true : array-like, shape = (n_samples, )
-        True multiclass labels.
-
-    y_score : array-like, shape = (n_samples, n_classes)
-        Target scores corresponding to probability estimates of a sample
-        belonging to a particular class
-
-    labels : array, shape = [n_classes] or None, optional (default=None)
-        List of labels to index ``y_score`` used for multiclass. If ``None``,
-        the lexical order of ``y_true`` is used to index ``y_score``.
-
-    multi_class : string, 'ovr' or 'ovo'
-        Determines the type of multiclass configuration to use.
-        ``'ovr'``:
-            Calculate metrics for the multiclass case using the one-vs-rest
-            approach.
-        ``'ovo'``:
-            Calculate metrics for the multiclass case using the one-vs-one
-            approach.
-
-    average : 'macro' or 'weighted', optional (default='macro')
-        Determines the type of averaging performed on the pairwise binary
-        metric scores
-        ``'macro'``:
-            Calculate metrics for each label, and find their unweighted
-            mean. This does not take label imbalance into account. Classes
-            are assumed to be uniformly distributed.
-        ``'weighted'``:
-            Calculate metrics for each label, taking into account the
-            prevalence of the classes.
-
-    sample_weight : array-like of shape = [n_samples], optional
-        Sample weights.
-
-    """
-    # validation of the input y_score
     if not np.allclose(1, y_score.sum(axis=1)):
         raise ValueError(
             "Target scores need to be probabilities for multiclass "
             "roc_auc, i.e. they should sum up to 1.0 over classes")
 
-    # validation for multiclass parameter specifications
     average_options = ("macro", "weighted")
     if average not in average_options:
         raise ValueError("average must be one of {0} for "
@@ -463,12 +394,10 @@ def _multiclass_roc_auc_score(y_true, y_score, labels,
                              "for multiclass one-vs-one ROC AUC, "
                              "'sample_weight' must be None in this case.")
         _, y_true_encoded = _encode(y_true, uniques=classes, encode=True)
-        # Hand & Till (2001) implementation (ovo)
         return _average_multiclass_ovo_score(_binary_roc_auc_score,
                                              y_true_encoded,
                                              y_score, average=average)
     else:
-        # ovr is same as multi-label
         y_true_multilabel = label_binarize(y_true, classes)
         return _average_binary_score(_binary_roc_auc_score, y_true_multilabel,
                                      y_score, average,
@@ -476,40 +405,6 @@ def _multiclass_roc_auc_score(y_true, y_score, labels,
 
 
 def _binary_clf_curve(y_true, y_score, pos_label=None, sample_weight=None):
-    """Calculate true and false positives per binary classification threshold.
-
-    Parameters
-    ----------
-    y_true : array, shape = [n_samples]
-        True targets of binary classification
-
-    y_score : array, shape = [n_samples]
-        Estimated probabilities or decision function
-
-    pos_label : int or str, default=None
-        The label of the positive class
-
-    sample_weight : array-like of shape = [n_samples], optional
-        Sample weights.
-
-    Returns
-    -------
-    fps : array, shape = [n_thresholds]
-        A count of false positives, at index i being the number of negative
-        samples assigned a score >= thresholds[i]. The total number of
-        negative samples is equal to fps[-1] (thus true negatives are given by
-        fps[-1] - fps).
-
-    tps : array, shape = [n_thresholds <= len(np.unique(y_score))]
-        An increasing count of true positives, at index i being the number
-        of positive samples assigned a score >= thresholds[i]. The total
-        number of positive samples is equal to tps[-1] (thus false negatives
-        are given by tps[-1] - tps).
-
-    thresholds : array, shape = [n_thresholds]
-        Decreasing score values.
-    """
-    # Check to make sure y_true is valid
     y_type = type_of_target(y_true)
     if not (y_type == "binary" or
             (y_type == "multiclass" and pos_label is not None)):
@@ -524,7 +419,6 @@ def _binary_clf_curve(y_true, y_score, pos_label=None, sample_weight=None):
     if sample_weight is not None:
         sample_weight = column_or_1d(sample_weight)
 
-    # ensure binary classification if pos_label is not specified
     classes = np.unique(y_true)
     if (pos_label is None and
         not (np.array_equal(classes, [0, 1]) or
@@ -536,10 +430,8 @@ def _binary_clf_curve(y_true, y_score, pos_label=None, sample_weight=None):
     elif pos_label is None:
         pos_label = 1.
 
-    # make y_true a boolean vector
     y_true = (y_true == pos_label)
 
-    # sort scores and corresponding truth values
     desc_score_indices = np.argsort(y_score, kind="mergesort")[::-1]
     y_score = y_score[desc_score_indices]
     y_true = y_true[desc_score_indices]
@@ -548,17 +440,11 @@ def _binary_clf_curve(y_true, y_score, pos_label=None, sample_weight=None):
     else:
         weight = 1.
 
-    # y_score typically has many tied values. Here we extract
-    # the indices associated with the distinct values. We also
-    # concatenate a value for the end of the curve.
     distinct_value_indices = np.where(np.diff(y_score))[0]
     threshold_idxs = np.r_[distinct_value_indices, y_true.size - 1]
 
-    # accumulate the true positives with decreasing threshold
     tps = stable_cumsum(y_true * weight)[threshold_idxs]
     if sample_weight is not None:
-        # express fps as a cumsum to ensure fps is increasing even in
-        # the presence of floating point errors
         fps = stable_cumsum((1 - y_true) * weight)[threshold_idxs]
     else:
         fps = 1 + threshold_idxs - tps
@@ -647,8 +533,6 @@ def precision_recall_curve(y_true, probas_pred, pos_label=None,
     precision[np.isnan(precision)] = 0
     recall = tps / tps[-1]
 
-    # stop when full recall attained
-    # and reverse the outputs so recall is decreasing
     last_ind = tps.searchsorted(tps[-1])
     sl = slice(last_ind, None, -1)
     return np.r_[precision[sl], 1], np.r_[recall[sl], 0], thresholds[sl]
@@ -741,15 +625,6 @@ def roc_curve(y_true, y_score, pos_label=None, sample_weight=None,
     fps, tps, thresholds = _binary_clf_curve(
         y_true, y_score, pos_label=pos_label, sample_weight=sample_weight)
 
-    # Attempt to drop thresholds corresponding to points in between and
-    # collinear with other points. These are always suboptimal and do not
-    # appear on a plotted ROC curve (and thus do not affect the AUC).
-    # Here np.diff(_, 2) is used as a "second derivative" to tell if there
-    # is a corner at the point. Both fps and tps must be tested to handle
-    # thresholds with multiple data points (which are combined in
-    # _binary_clf_curve). This keeps all cases where the point should be kept,
-    # but does not drop more complicated cases like fps = [1, 3, 7],
-    # tps = [1, 2, 4]; there is no harm in keeping too many thresholds.
     if drop_intermediate and len(fps) > 2:
         optimal_idxs = np.where(np.r_[True,
                                       np.logical_or(np.diff(fps, 2),
@@ -759,8 +634,6 @@ def roc_curve(y_true, y_score, pos_label=None, sample_weight=None,
         tps = tps[optimal_idxs]
         thresholds = thresholds[optimal_idxs]
 
-    # Add an extra threshold position
-    # to make sure that the curve starts at (0, 0)
     tps = np.r_[0, tps]
     fps = np.r_[0, fps]
     thresholds = np.r_[thresholds[0] + 1, thresholds]
@@ -833,7 +706,6 @@ def label_ranking_average_precision_score(y_true, y_score, sample_weight=None):
     if y_true.shape != y_score.shape:
         raise ValueError("y_true and y_score have different shape")
 
-    # Handle badly formatted array and the degenerate case with one label
     y_type = type_of_target(y_true)
     if (y_type != "multilabel-indicator" and
             not (y_type == "binary" and y_true.ndim == 2)):
@@ -849,8 +721,6 @@ def label_ranking_average_precision_score(y_true, y_score, sample_weight=None):
         relevant = y_true.indices[start:stop]
 
         if (relevant.size == 0 or relevant.size == n_labels):
-            # If all labels are relevant or unrelevant, the score is also
-            # equal to 1. The label ranking has no meaning.
             aux = 1.
         else:
             scores_i = y_score[i]
@@ -871,45 +741,6 @@ def label_ranking_average_precision_score(y_true, y_score, sample_weight=None):
 
 
 def coverage_error(y_true, y_score, sample_weight=None):
-    """Coverage error measure
-
-    Compute how far we need to go through the ranked scores to cover all
-    true labels. The best value is equal to the average number
-    of labels in ``y_true`` per sample.
-
-    Ties in ``y_scores`` are broken by giving maximal rank that would have
-    been assigned to all tied values.
-
-    Note: Our implementation's score is 1 greater than the one given in
-    Tsoumakas et al., 2010. This extends it to handle the degenerate case
-    in which an instance has 0 true labels.
-
-    Read more in the :ref:`User Guide <coverage_error>`.
-
-    Parameters
-    ----------
-    y_true : array, shape = [n_samples, n_labels]
-        True binary labels in binary indicator format.
-
-    y_score : array, shape = [n_samples, n_labels]
-        Target scores, can either be probability estimates of the positive
-        class, confidence values, or non-thresholded measure of decisions
-        (as returned by "decision_function" on some classifiers).
-
-    sample_weight : array-like of shape = [n_samples], optional
-        Sample weights.
-
-    Returns
-    -------
-    coverage_error : float
-
-    References
-    ----------
-    .. [1] Tsoumakas, G., Katakis, I., & Vlahavas, I. (2010).
-           Mining multi-label data. In Data mining and knowledge discovery
-           handbook (pp. 667-685). Springer US.
-
-    """
     y_true = check_array(y_true, ensure_2d=False)
     y_score = check_array(y_score, ensure_2d=False)
     check_consistent_length(y_true, y_score, sample_weight)
@@ -930,45 +761,6 @@ def coverage_error(y_true, y_score, sample_weight=None):
 
 
 def label_ranking_loss(y_true, y_score, sample_weight=None):
-    """Compute Ranking loss measure
-
-    Compute the average number of label pairs that are incorrectly ordered
-    given y_score weighted by the size of the label set and the number of
-    labels not in the label set.
-
-    This is similar to the error set size, but weighted by the number of
-    relevant and irrelevant labels. The best performance is achieved with
-    a ranking loss of zero.
-
-    Read more in the :ref:`User Guide <label_ranking_loss>`.
-
-    .. versionadded:: 0.17
-       A function *label_ranking_loss*
-
-    Parameters
-    ----------
-    y_true : array or sparse matrix, shape = [n_samples, n_labels]
-        True binary labels in binary indicator format.
-
-    y_score : array, shape = [n_samples, n_labels]
-        Target scores, can either be probability estimates of the positive
-        class, confidence values, or non-thresholded measure of decisions
-        (as returned by "decision_function" on some classifiers).
-
-    sample_weight : array-like of shape = [n_samples], optional
-        Sample weights.
-
-    Returns
-    -------
-    loss : float
-
-    References
-    ----------
-    .. [1] Tsoumakas, G., Katakis, I., & Vlahavas, I. (2010).
-           Mining multi-label data. In Data mining and knowledge discovery
-           handbook (pp. 667-685). Springer US.
-
-    """
     y_true = check_array(y_true, ensure_2d=False, accept_sparse='csr')
     y_score = check_array(y_score, ensure_2d=False)
     check_consistent_length(y_true, y_score, sample_weight)
@@ -986,7 +778,6 @@ def label_ranking_loss(y_true, y_score, sample_weight=None):
 
     loss = np.zeros(n_samples)
     for i, (start, stop) in enumerate(zip(y_true.indptr, y_true.indptr[1:])):
-        # Sort and bin the label scores
         unique_scores, unique_inverse = np.unique(y_score[i],
                                                   return_inverse=True)
         true_at_reversed_rank = np.bincount(
@@ -996,10 +787,6 @@ def label_ranking_loss(y_true, y_score, sample_weight=None):
                                         minlength=len(unique_scores))
         false_at_reversed_rank = all_at_reversed_rank - true_at_reversed_rank
 
-        # if the scores are ordered, it's possible to count the number of
-        # incorrectly ordered paires in linear time by cumulatively counting
-        # how many false labels of a given score have a score higher than the
-        # accumulated true labels with lower score.
         loss[i] = np.dot(true_at_reversed_rank.cumsum(),
                          false_at_reversed_rank)
 
@@ -1007,8 +794,6 @@ def label_ranking_loss(y_true, y_score, sample_weight=None):
     with np.errstate(divide="ignore", invalid="ignore"):
         loss /= ((n_labels - n_positives) * n_positives)
 
-    # When there is no positive or no negative labels, those values should
-    # be consider as correct, i.e. the ranking doesn't matter.
     loss[np.logical_or(n_positives == 0, n_positives == n_labels)] = 0.
 
     return np.average(loss, weights=sample_weight)
@@ -1016,50 +801,6 @@ def label_ranking_loss(y_true, y_score, sample_weight=None):
 
 def _dcg_sample_scores(y_true, y_score, k=None,
                        log_base=2, ignore_ties=False):
-    """Compute Discounted Cumulative Gain.
-
-    Sum the true scores ranked in the order induced by the predicted scores,
-    after applying a logarithmic discount.
-
-    This ranking metric yields a high value if true labels are ranked high by
-    ``y_score``.
-
-    Parameters
-    ----------
-    y_true : ndarray, shape (n_samples, n_labels)
-        True targets of multilabel classification, or true scores of entities
-        to be ranked.
-
-    y_score : ndarray, shape (n_samples, n_labels)
-        Target scores, can either be probability estimates, confidence values,
-        or non-thresholded measure of decisions (as returned by
-        "decision_function" on some classifiers).
-
-    k : int, optional (default=None)
-        Only consider the highest k scores in the ranking. If None, use all
-        outputs.
-
-    log_base : float, optional (default=2)
-        Base of the logarithm used for the discount. A low value means a
-        sharper discount (top results are more important).
-
-    ignore_ties : bool, optional (default=False)
-        Assume that there are no ties in y_score (which is likely to be the
-        case if y_score is continuous) for efficiency gains.
-
-    Returns
-    -------
-    discounted_cumulative_gain : ndarray, shape (n_samples,)
-        The DCG score for each sample.
-
-    See also
-    --------
-    ndcg_score :
-        The Discounted Cumulative Gain divided by the Ideal Discounted
-        Cumulative Gain (the DCG obtained for a perfect ranking), in order to
-        have a score between 0 and 1.
-
-    """
     discount = 1 / (np.log(np.arange(y_true.shape[1]) + 2) / np.log(log_base))
     if k is not None:
         discount[k:] = 0
@@ -1076,42 +817,6 @@ def _dcg_sample_scores(y_true, y_score, k=None,
 
 
 def _tie_averaged_dcg(y_true, y_score, discount_cumsum):
-    """
-    Compute DCG by averaging over possible permutations of ties.
-
-    The gain (`y_true`) of an index falling inside a tied group (in the order
-    induced by `y_score`) is replaced by the average gain within this group.
-    The discounted gain for a tied group is then the average `y_true` within
-    this group times the sum of discounts of the corresponding ranks.
-
-    This amounts to averaging scores for all possible orderings of the tied
-    groups.
-
-    (note in the case of dcg@k the discount is 0 after index k)
-
-    Parameters
-    ----------
-    y_true : ndarray
-        The true relevance scores
-
-    y_score : ndarray
-        Predicted scores
-
-    discount_cumsum : ndarray
-        Precomputed cumulative sum of the discounts.
-
-    Returns
-    -------
-    The discounted cumulative gain.
-
-    References
-    ----------
-    McSherry, F., & Najork, M. (2008, March). Computing information retrieval
-    performance measures efficiently in the presence of tied scores. In
-    European conference on information retrieval (pp. 414-421). Springer,
-    Berlin, Heidelberg.
-
-    """
     _, inv, counts = np.unique(
         - y_score, return_inverse=True, return_counts=True)
     ranked = np.zeros(len(counts))
@@ -1241,49 +946,7 @@ def dcg_score(y_true, y_score, k=None,
 
 
 def _ndcg_sample_scores(y_true, y_score, k=None, ignore_ties=False):
-    """Compute Normalized Discounted Cumulative Gain.
-
-    Sum the true scores ranked in the order induced by the predicted scores,
-    after applying a logarithmic discount. Then divide by the best possible
-    score (Ideal DCG, obtained for a perfect ranking) to obtain a score between
-    0 and 1.
-
-    This ranking metric yields a high value if true labels are ranked high by
-    ``y_score``.
-
-    Parameters
-    ----------
-    y_true : ndarray, shape (n_samples, n_labels)
-        True targets of multilabel classification, or true scores of entities
-        to be ranked.
-
-    y_score : ndarray, shape (n_samples, n_labels)
-        Target scores, can either be probability estimates, confidence values,
-        or non-thresholded measure of decisions (as returned by
-        "decision_function" on some classifiers).
-
-    k : int, optional (default=None)
-        Only consider the highest k scores in the ranking. If None, use all
-        outputs.
-
-    ignore_ties : bool, optional (default=False)
-        Assume that there are no ties in y_score (which is likely to be the
-        case if y_score is continuous) for efficiency gains.
-
-    Returns
-    -------
-    normalized_discounted_cumulative_gain : ndarray, shape (n_samples,)
-        The NDCG score for each sample (float in [0., 1.]).
-
-    See also
-    --------
-    dcg_score : Discounted Cumulative Gain (not normalized).
-
-    """
     gain = _dcg_sample_scores(y_true, y_score, k, ignore_ties=ignore_ties)
-    # Here we use the order induced by y_true so we can ignore ties since
-    # the gain associated to tied indices is the same (permuting ties doesn't
-    # change the value of the re-ordered y_true)
     normalizing_gain = _dcg_sample_scores(y_true, y_true, k, ignore_ties=True)
     all_irrelevant = normalizing_gain == 0
     gain[all_irrelevant] = 0

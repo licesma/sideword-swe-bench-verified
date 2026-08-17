@@ -1,14 +1,3 @@
-"""Compatibility fixes for older version of python, numpy and scipy
-
-If you add content to this file, please give the version of the package
-at which the fixe is no longer needed.
-"""
-# Authors: Emmanuelle Gouillart <emmanuelle.gouillart@normalesup.org>
-#          Gael Varoquaux <gael.varoquaux@normalesup.org>
-#          Fabian Pedregosa <fpedregosa@acm.org>
-#          Lars Buitinck
-#
-# License: BSD 3 clause
 
 from distutils.version import LooseVersion
 
@@ -24,7 +13,6 @@ def _parse_version(version_string):
         try:
             version.append(int(x))
         except ValueError:
-            # x may be of the form dev-1ea1592
             version.append(x)
     return tuple(version)
 
@@ -33,7 +21,7 @@ np_version = _parse_version(np.__version__)
 sp_version = _parse_version(scipy.__version__)
 
 
-try:  # SciPy >= 0.19
+try:
     from scipy.special import comb, logsumexp
 except ImportError:
     from scipy.misc import comb, logsumexp  # noqa
@@ -41,13 +29,9 @@ except ImportError:
 if sp_version >= (1, 4):
     from scipy.sparse.linalg import lobpcg
 else:
-    # Backport of lobpcg functionality from scipy 1.4.0, can be removed
-    # once support for sp_version < (1, 4) is dropped
     from ..externals._lobpcg import lobpcg  # noqa
 
 if sp_version >= (1, 3):
-    # Preserves earlier default choice of pinvh cutoff `cond` value.
-    # Can be removed once issue #14055 is fully addressed.
     from ..externals._scipy_linalg import pinvh
 else:
     from scipy.linalg import pinvh # noqa
@@ -56,8 +40,6 @@ if sp_version >= (0, 19):
     def _argmax(arr_or_spmatrix, axis=None):
         return arr_or_spmatrix.argmax(axis=axis)
 else:
-    # Backport of argmax functionality from scipy 0.19.1, can be removed
-    # once support for scipy 0.18 and below is dropped
 
     def _find_missing_index(ind, n):
         for k, a in enumerate(ind):
@@ -112,7 +94,6 @@ else:
             raise ValueError("Sparse matrices do not support "
                              "an 'out' parameter.")
 
-        # validateaxis(axis)
 
         if axis is None:
             if 0 in self.shape:
@@ -155,29 +136,12 @@ else:
 
 
 def parallel_helper(obj, methodname, *args, **kwargs):
-    """Workaround for Python 2 limitations of pickling instance methods
-
-    Parameters
-    ----------
-    obj
-    methodname
-    *args
-    **kwargs
-
-    """
     return getattr(obj, methodname)(*args, **kwargs)
 
 
 if np_version < (1, 12):
     class MaskedArray(np.ma.MaskedArray):
-        # Before numpy 1.12, np.ma.MaskedArray object is not picklable
-        # This fix is needed to make our model_selection.GridSearchCV
-        # picklable as the ``cv_results_`` param uses MaskedArray
         def __getstate__(self):
-            """Return the internal state of the masked array, for pickling
-            purposes.
-
-            """
             cf = 'CF'[self.flags.fnc]
             data_state = super(np.ma.MaskedArray, self).__reduce__()[2]
             return data_state + (np.ma.getmaskarray(self).tostring(cf),
@@ -186,10 +150,6 @@ else:
     from numpy.ma import MaskedArray    # noqa
 
 
-# Fix for behavior inconsistency on numpy.equal for object dtypes.
-# For numpy versions < 1.13, numpy.equal tests element-wise identity of objects
-# instead of equality. This fix returns the mask of NaNs in an array of
-# numerical or object values for all numpy versions.
 if np_version < (1, 13):
     def _object_dtype_isnan(X):
         return np.frompyfunc(lambda x: x != x, 1, 1)(X).astype(bool)
@@ -198,12 +158,7 @@ else:
         return X != X
 
 
-# TODO: replace by copy=False, when only scipy > 1.1 is supported.
 def _astype_copy_false(X):
-    """Returns the copy=False parameter for
-    {ndarray, csr_matrix, csc_matrix}.astype when possible,
-    otherwise don't specify
-    """
     if sp_version >= (1, 1) or not sp.issparse(X):
         return {'copy': False}
     else:
@@ -211,26 +166,6 @@ def _astype_copy_false(X):
 
 
 def _joblib_parallel_args(**kwargs):
-    """Set joblib.Parallel arguments in a compatible way for 0.11 and 0.12+
-
-    For joblib 0.11 this maps both ``prefer`` and ``require`` parameters to
-    a specific ``backend``.
-
-    Parameters
-    ----------
-
-    prefer : str in {'processes', 'threads'} or None
-        Soft hint to choose the default backend if no specific backend
-        was selected with the parallel_backend context manager.
-
-    require : 'sharedmem' or None
-        Hard condstraint to select the backend. If set to 'sharedmem',
-        the selected backend will be single-host and thread-based even
-        if the user asked for a non-thread based backend with
-        parallel_backend.
-
-    See joblib.Parallel documentation for more details
-    """
     import joblib
 
     if joblib.__version__ >= LooseVersion('0.12'):

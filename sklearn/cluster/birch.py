@@ -1,7 +1,3 @@
-# Authors: Manoj Kumar <manojkumarsivaraj334@gmail.com>
-#          Alexandre Gramfort <alexandre.gramfort@telecom-paristech.fr>
-#          Joel Nothman <joel.nothman@gmail.com>
-# License: BSD 3 clause
 
 import warnings
 import numpy as np
@@ -18,10 +14,6 @@ from .hierarchical import AgglomerativeClustering
 
 
 def _iterate_sparse_X(X):
-    """This little hack returns a densified row when iterating over a sparse
-    matrix, instead of constructing a sparse matrix for every row that is
-    expensive.
-    """
     n_samples = X.shape[0]
     X_indices = X.indices
     X_data = X.data
@@ -36,15 +28,6 @@ def _iterate_sparse_X(X):
 
 
 def _split_node(node, threshold, branching_factor):
-    """The node has to be split if there is no place for a new subcluster
-    in the node.
-    1. Two empty nodes and two empty subclusters are initialized.
-    2. The pair of distant subclusters are found.
-    3. The properties of the empty subclusters and nodes are updated
-       according to the nearest distance between the subclusters to the
-       pair of distant subclusters.
-    4. The two nodes are set as children to the two subclusters.
-    """
     new_subcluster1 = _CFSubcluster()
     new_subcluster2 = _CFSubcluster()
     new_node1 = _CFNode(
@@ -86,60 +69,12 @@ def _split_node(node, threshold, branching_factor):
 
 
 class _CFNode:
-    """Each node in a CFTree is called a CFNode.
-
-    The CFNode can have a maximum of branching_factor
-    number of CFSubclusters.
-
-    Parameters
-    ----------
-    threshold : float
-        Threshold needed for a new subcluster to enter a CFSubcluster.
-
-    branching_factor : int
-        Maximum number of CF subclusters in each node.
-
-    is_leaf : bool
-        We need to know if the CFNode is a leaf or not, in order to
-        retrieve the final subclusters.
-
-    n_features : int
-        The number of features.
-
-    Attributes
-    ----------
-    subclusters_ : array-like
-        list of subclusters for a particular CFNode.
-
-    prev_leaf_ : _CFNode
-        prev_leaf. Useful only if is_leaf is True.
-
-    next_leaf_ : _CFNode
-        next_leaf. Useful only if is_leaf is True.
-        the final subclusters.
-
-    init_centroids_ : ndarray, shape (branching_factor + 1, n_features)
-        manipulate ``init_centroids_`` throughout rather than centroids_ since
-        the centroids are just a view of the ``init_centroids_`` .
-
-    init_sq_norm_ : ndarray, shape (branching_factor + 1,)
-        manipulate init_sq_norm_ throughout. similar to ``init_centroids_``.
-
-    centroids_ : ndarray
-        view of ``init_centroids_``.
-
-    squared_norm_ : ndarray
-        view of ``init_sq_norm_``.
-
-    """
     def __init__(self, threshold, branching_factor, is_leaf, n_features):
         self.threshold = threshold
         self.branching_factor = branching_factor
         self.is_leaf = is_leaf
         self.n_features = n_features
 
-        # The list of subclusters, centroids and squared norms
-        # to manipulate throughout.
         self.subclusters_ = []
         self.init_centroids_ = np.zeros((branching_factor + 1, n_features))
         self.init_sq_norm_ = np.zeros((branching_factor + 1))
@@ -153,17 +88,11 @@ class _CFNode:
         self.init_centroids_[n_samples] = subcluster.centroid_
         self.init_sq_norm_[n_samples] = subcluster.sq_norm_
 
-        # Keep centroids and squared norm as views. In this way
-        # if we change init_centroids and init_sq_norm_, it is
-        # sufficient,
         self.centroids_ = self.init_centroids_[:n_samples + 1, :]
         self.squared_norm_ = self.init_sq_norm_[:n_samples + 1]
 
     def update_split_subclusters(self, subcluster,
                                  new_subcluster1, new_subcluster2):
-        """Remove a subcluster from a node and update it with the
-        split subclusters.
-        """
         ind = self.subclusters_.index(subcluster)
         self.subclusters_[ind] = new_subcluster1
         self.init_centroids_[ind] = new_subcluster1.centroid_
@@ -171,29 +100,23 @@ class _CFNode:
         self.append_subcluster(new_subcluster2)
 
     def insert_cf_subcluster(self, subcluster):
-        """Insert a new subcluster into the node."""
         if not self.subclusters_:
             self.append_subcluster(subcluster)
             return False
 
         threshold = self.threshold
         branching_factor = self.branching_factor
-        # We need to find the closest subcluster among all the
-        # subclusters so that we can insert our new subcluster.
         dist_matrix = np.dot(self.centroids_, subcluster.centroid_)
         dist_matrix *= -2.
         dist_matrix += self.squared_norm_
         closest_index = np.argmin(dist_matrix)
         closest_subcluster = self.subclusters_[closest_index]
 
-        # If the subcluster has a child, we need a recursive strategy.
         if closest_subcluster.child_ is not None:
             split_child = closest_subcluster.child_.insert_cf_subcluster(
                 subcluster)
 
             if not split_child:
-                # If it is determined that the child need not be split, we
-                # can just update the closest_subcluster
                 closest_subcluster.update(subcluster)
                 self.init_centroids_[closest_index] = \
                     self.subclusters_[closest_index].centroid_
@@ -201,9 +124,6 @@ class _CFNode:
                     self.subclusters_[closest_index].sq_norm_
                 return False
 
-            # things not too good. we need to redistribute the subclusters in
-            # our child node, and add a new subcluster in the parent
-            # subcluster to accommodate the new child.
             else:
                 new_subcluster1, new_subcluster2 = _split_node(
                     closest_subcluster.child_, threshold, branching_factor)
@@ -214,7 +134,6 @@ class _CFNode:
                     return True
                 return False
 
-        # good to go!
         else:
             merged = closest_subcluster.merge_subcluster(
                 subcluster, self.threshold)
@@ -225,54 +144,16 @@ class _CFNode:
                     closest_subcluster.sq_norm_
                 return False
 
-            # not close to any other subclusters, and we still
-            # have space, so add.
             elif len(self.subclusters_) < self.branching_factor:
                 self.append_subcluster(subcluster)
                 return False
 
-            # We do not have enough space nor is it closer to an
-            # other subcluster. We need to split.
             else:
                 self.append_subcluster(subcluster)
                 return True
 
 
 class _CFSubcluster:
-    """Each subcluster in a CFNode is called a CFSubcluster.
-
-    A CFSubcluster can have a CFNode has its child.
-
-    Parameters
-    ----------
-    linear_sum : ndarray, shape (n_features,), optional
-        Sample. This is kept optional to allow initialization of empty
-        subclusters.
-
-    Attributes
-    ----------
-    n_samples_ : int
-        Number of samples that belong to each subcluster.
-
-    linear_sum_ : ndarray
-        Linear sum of all the samples in a subcluster. Prevents holding
-        all sample data in memory.
-
-    squared_sum_ : float
-        Sum of the squared l2 norms of all samples belonging to a subcluster.
-
-    centroid_ : ndarray
-        Centroid of the subcluster. Prevent recomputing of centroids when
-        ``CFNode.centroids_`` is called.
-
-    child_ : _CFNode
-        Child Node of the subcluster. Once a given _CFNode is set as the child
-        of the _CFNode, it is set to ``self.child_``.
-
-    sq_norm_ : ndarray
-        Squared norm of the subcluster. Used to prevent recomputing when
-        pairwise minimum distances are computed.
-    """
     def __init__(self, linear_sum=None):
         if linear_sum is None:
             self.n_samples_ = 0
@@ -293,9 +174,6 @@ class _CFSubcluster:
         self.sq_norm_ = np.dot(self.centroid_, self.centroid_)
 
     def merge_subcluster(self, nominee_cluster, threshold):
-        """Check if a cluster is worthy enough to be merged. If
-        yes then merge.
-        """
         new_ss = self.squared_sum_ + nominee_cluster.squared_sum_
         new_ls = self.linear_sum_ + nominee_cluster.linear_sum_
         new_n = self.n_samples_ + nominee_cluster.n_samples_
@@ -312,7 +190,6 @@ class _CFSubcluster:
 
     @property
     def radius(self):
-        """Return radius of the subcluster"""
         dot_product = -2 * np.dot(self.linear_sum_, self.centroid_)
         return sqrt(
             ((self.squared_sum_ + dot_product) / self.n_samples_) +
@@ -430,17 +307,6 @@ class Birch(ClusterMixin, TransformerMixin, BaseEstimator):
         self.copy = copy
 
     def fit(self, X, y=None):
-        """
-        Build a CF Tree for the input data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Input data.
-
-        y : Ignored
-
-        """
         self.fit_, self.partial_fit_ = True, False
         return self._fit(X)
 
@@ -453,22 +319,17 @@ class Birch(ClusterMixin, TransformerMixin, BaseEstimator):
             raise ValueError("Branching_factor should be greater than one.")
         n_samples, n_features = X.shape
 
-        # If partial_fit is called for the first time or fit is called, we
-        # start a new tree.
         partial_fit = getattr(self, 'partial_fit_')
         has_root = getattr(self, 'root_', None)
         if getattr(self, 'fit_') or (partial_fit and not has_root):
-            # The first root is the leaf. Manipulate this object throughout.
             self.root_ = _CFNode(threshold, branching_factor, is_leaf=True,
                                  n_features=n_features)
 
-            # To enable getting back subclusters.
             self.dummy_leaf_ = _CFNode(threshold, branching_factor,
                                        is_leaf=True, n_features=n_features)
             self.dummy_leaf_.next_leaf_ = self.root_
             self.root_.prev_leaf_ = self.dummy_leaf_
 
-        # Cannot vectorize. Enough to convince to use cython.
         if not sparse.issparse(X):
             iter_func = iter
         else:
@@ -496,14 +357,6 @@ class Birch(ClusterMixin, TransformerMixin, BaseEstimator):
         return self
 
     def _get_leaves(self):
-        """
-        Retrieve the leaves of the CF Node.
-
-        Returns
-        -------
-        leaves : array-like
-            List of the leaf nodes.
-        """
         leaf_ptr = self.dummy_leaf_.next_leaf_
         leaves = []
         while leaf_ptr is not None:
@@ -512,21 +365,8 @@ class Birch(ClusterMixin, TransformerMixin, BaseEstimator):
         return leaves
 
     def partial_fit(self, X=None, y=None):
-        """
-        Online learning. Prevents rebuilding of CFTree from scratch.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features), None
-            Input data. If X is not provided, only the global clustering
-            step is done.
-
-        y : Ignored
-
-        """
         self.partial_fit_, self.fit_ = True, False
         if X is None:
-            # Perform just the final global clustering step.
             self._global_clustering()
             return self
         else:
@@ -543,21 +383,6 @@ class Birch(ClusterMixin, TransformerMixin, BaseEstimator):
                 "not have same number of features.")
 
     def predict(self, X):
-        """
-        Predict data using the ``centroids_`` of subclusters.
-
-        Avoid computation of the row norms of X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        labels : ndarray, shape(n_samples)
-            Labelled data.
-        """
         X = check_array(X, accept_sparse='csr')
         self._check_fit(X)
         reduced_distance = safe_sparse_dot(X, self.subcluster_centers_.T)
@@ -566,39 +391,18 @@ class Birch(ClusterMixin, TransformerMixin, BaseEstimator):
         return self.subcluster_labels_[np.argmin(reduced_distance, axis=1)]
 
     def transform(self, X):
-        """
-        Transform X into subcluster centroids dimension.
-
-        Each dimension represents the distance from the sample point to each
-        cluster centroid.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        X_trans : {array-like, sparse matrix}, shape (n_samples, n_clusters)
-            Transformed data.
-        """
         check_is_fitted(self)
         return euclidean_distances(X, self.subcluster_centers_)
 
     def _global_clustering(self, X=None):
-        """
-        Global clustering for the subclusters obtained after fitting
-        """
         clusterer = self.n_clusters
         centroids = self.subcluster_centers_
         compute_labels = (X is not None) and self.compute_labels
 
-        # Preprocessing for the global clustering.
         not_enough_centroids = False
         if isinstance(clusterer, int):
             clusterer = AgglomerativeClustering(
                 n_clusters=self.n_clusters)
-            # There is no need to perform the global clustering step.
             if len(centroids) < self.n_clusters:
                 not_enough_centroids = True
         elif (clusterer is not None and not
@@ -606,7 +410,6 @@ class Birch(ClusterMixin, TransformerMixin, BaseEstimator):
             raise ValueError("n_clusters should be an instance of "
                              "ClusterMixin or an int")
 
-        # To use in predict to avoid recalculation.
         self._subcluster_norms = row_norms(
             self.subcluster_centers_, squared=True)
 
@@ -618,9 +421,6 @@ class Birch(ClusterMixin, TransformerMixin, BaseEstimator):
                     "than (%d). Decrease the threshold."
                     % (len(centroids), self.n_clusters), ConvergenceWarning)
         else:
-            # The global clustering step that clusters the subclusters of
-            # the leaves. It assumes the centroids of the subclusters as
-            # samples and finds the final centroids.
             self.subcluster_labels_ = clusterer.fit_predict(
                 self.subcluster_centers_)
 

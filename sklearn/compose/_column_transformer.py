@@ -1,11 +1,3 @@
-"""
-The :mod:`sklearn.compose._column_transformer` module implements utilities
-to work with heterogeneous data and to apply different transformers to
-different columns.
-"""
-# Author: Andreas Mueller
-#         Joris Van den Bossche
-# License: BSD
 import warnings
 from itertools import chain
 
@@ -182,12 +174,6 @@ boolean mask array or callable
 
     @property
     def _transformers(self):
-        """
-        Internal list of transformer only containing the name and
-        transformers, dropping the columns. This is for the implementation
-        of get_params via BaseComposition._get_params which expects lists
-        of tuples of len 2.
-        """
         return [(name, trans) for name, trans, _ in self.transformers]
 
     @_transformers.setter
@@ -197,59 +183,26 @@ boolean mask array or callable
             in zip(value, self.transformers)]
 
     def get_params(self, deep=True):
-        """Get parameters for this estimator.
-
-        Parameters
-        ----------
-        deep : boolean, optional
-            If True, will return the parameters for this estimator and
-            contained subobjects that are estimators.
-
-        Returns
-        -------
-        params : mapping of string to any
-            Parameter names mapped to their values.
-        """
         return self._get_params('_transformers', deep=deep)
 
     def set_params(self, **kwargs):
-        """Set the parameters of this estimator.
-
-        Valid parameter keys can be listed with ``get_params()``.
-
-        Returns
-        -------
-        self
-        """
         self._set_params('_transformers', **kwargs)
         return self
 
     def _iter(self, fitted=False, replace_strings=False):
-        """
-        Generate (name, trans, column, weight) tuples.
-
-        If fitted=True, use the fitted transformers, else use the
-        user specified transformers updated with converted column names
-        and potentially appended with transformer for remainder.
-
-        """
         if fitted:
             transformers = self.transformers_
         else:
-            # interleave the validated column specifiers
             transformers = [
                 (name, trans, column) for (name, trans, _), column
                 in zip(self.transformers, self._columns)
             ]
-            # add transformer tuple for remainder
             if self._remainder[2] is not None:
                 transformers = chain(transformers, [self._remainder])
         get_weight = (self.transformer_weights or {}).get
 
         for name, trans, column in transformers:
             if replace_strings:
-                # replace 'passthrough' with identity transformer and
-                # skip in case of 'drop'
                 if trans == 'passthrough':
                     trans = FunctionTransformer(
                         accept_sparse=True, check_inverse=False
@@ -267,10 +220,8 @@ boolean mask array or callable
 
         names, transformers, _ = zip(*self.transformers)
 
-        # validate names
         self._validate_names(names)
 
-        # validate estimators
         for t in transformers:
             if t in ('drop', 'passthrough'):
                 continue
@@ -282,9 +233,6 @@ boolean mask array or callable
                                 (t, type(t)))
 
     def _validate_column_callables(self, X):
-        """
-        Converts callable column specifications.
-        """
         columns = []
         for _, _, column in self.transformers:
             if callable(column):
@@ -293,10 +241,6 @@ boolean mask array or callable
         self._columns = columns
 
     def _validate_remainder(self, X):
-        """
-        Validates ``remainder`` and defines ``_remainder`` targeting
-        the remaining columns.
-        """
         is_transformer = ((hasattr(self.remainder, "fit")
                            or hasattr(self.remainder, "fit_transform"))
                           and hasattr(self.remainder, "transform"))
@@ -307,7 +251,6 @@ boolean mask array or callable
                 "'passthrough', or estimator. '%s' was passed instead" %
                 self.remainder)
 
-        # Make it possible to check for reordered named columns on transform
         if (hasattr(X, 'columns') and
                 any(_determine_key_type(cols) == 'str'
                     for cols in self._columns)):
@@ -324,25 +267,10 @@ boolean mask array or callable
 
     @property
     def named_transformers_(self):
-        """Access the fitted transformer by name.
-
-        Read-only attribute to access any transformer by given name.
-        Keys are transformer names and values are the fitted transformer
-        objects.
-
-        """
-        # Use Bunch object to improve autocomplete
         return Bunch(**{name: trans for name, trans, _
                         in self.transformers_})
 
     def get_feature_names(self):
-        """Get feature names from all transformers.
-
-        Returns
-        -------
-        feature_names : list of strings
-            Names of the features produced by transform.
-        """
         check_is_fitted(self)
         feature_names = []
         for name, trans, _, _ in self._iter(fitted=True):
@@ -361,7 +289,6 @@ boolean mask array or callable
         return feature_names
 
     def _update_fitted_transformers(self, transformers):
-        # transformers are fitted; excludes 'drop' cases
         fitted_transformers = iter(transformers)
         transformers_ = []
 
@@ -369,8 +296,6 @@ boolean mask array or callable
             if old == 'drop':
                 trans = 'drop'
             elif old == 'passthrough':
-                # FunctionTransformer is present in list of transformers,
-                # so get next transformer, but save original string
                 next(fitted_transformers)
                 trans = 'passthrough'
             elif _is_empty_column_selection(column):
@@ -379,15 +304,10 @@ boolean mask array or callable
                 trans = next(fitted_transformers)
             transformers_.append((name, trans, column))
 
-        # sanity check that transformers is exhausted
         assert not list(fitted_transformers)
         self.transformers_ = transformers_
 
     def _validate_output(self, result):
-        """
-        Ensure that the output of each transformer is 2D. Otherwise
-        hstack can raise an error or produce incorrect results.
-        """
         names = [name for name, _, _, _ in self._iter(fitted=True,
                                                       replace_strings=True)]
         for Xs, name in zip(result, names):
@@ -397,11 +317,6 @@ boolean mask array or callable
                     "matrix, array, or pandas DataFrame).".format(name))
 
     def _validate_features(self, n_features, feature_names):
-        """Ensures feature counts and names are the same during fit and
-        transform.
-
-        TODO: It should raise an error from v0.24
-        """
 
         if ((self._feature_names_in is None or feature_names is None)
                 and self._n_features == n_features):
@@ -430,13 +345,6 @@ boolean mask array or callable
         return '(%d of %d) Processing %s' % (idx, total, name)
 
     def _fit_transform(self, X, y, func, fitted=False):
-        """
-        Private function to fit and/or transform on demand.
-
-        Return value (transformers and/or transformed X data) depends
-        on the passed function.
-        ``fitted=True`` ensures the fitted transformers are used.
-        """
         transformers = list(
             self._iter(fitted=fitted, replace_strings=True))
         try:
@@ -457,50 +365,10 @@ boolean mask array or callable
                 raise
 
     def fit(self, X, y=None):
-        """Fit all transformers using X.
-
-        Parameters
-        ----------
-        X : array-like or DataFrame of shape [n_samples, n_features]
-            Input data, of which specified subsets are used to fit the
-            transformers.
-
-        y : array-like, shape (n_samples, ...), optional
-            Targets for supervised learning.
-
-        Returns
-        -------
-        self : ColumnTransformer
-            This estimator
-
-        """
-        # we use fit_transform to make sure to set sparse_output_ (for which we
-        # need the transformed data) to have consistent output type in predict
         self.fit_transform(X, y=y)
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit all transformers, transform the data and concatenate results.
-
-        Parameters
-        ----------
-        X : array-like or DataFrame of shape [n_samples, n_features]
-            Input data, of which specified subsets are used to fit the
-            transformers.
-
-        y : array-like, shape (n_samples, ...), optional
-            Targets for supervised learning.
-
-        Returns
-        -------
-        X_t : array-like or sparse matrix, shape (n_samples, sum_n_components)
-            hstack of results of transformers. sum_n_components is the
-            sum of n_components (output dimension) over transformers. If
-            any result is a sparse matrix, everything will be converted to
-            sparse matrices.
-
-        """
-        # TODO: this should be `feature_names_in_` when we start having it
         if hasattr(X, "columns"):
             self._feature_names_in = np.asarray(X.columns)
         else:
@@ -514,12 +382,10 @@ boolean mask array or callable
 
         if not result:
             self._update_fitted_transformers([])
-            # All transformers are None
             return np.zeros((X.shape[0], 0))
 
         Xs, transformers = zip(*result)
 
-        # determine if concatenated output will be sparse or not
         if any(sparse.issparse(X) for X in Xs):
             nnz = sum(X.nnz if sparse.issparse(X) else X.size for X in Xs)
             total = sum(X.shape[0] * X.shape[1] if sparse.issparse(X)
@@ -535,22 +401,6 @@ boolean mask array or callable
         return self._hstack(list(Xs))
 
     def transform(self, X):
-        """Transform X separately by each transformer, concatenate results.
-
-        Parameters
-        ----------
-        X : array-like or DataFrame of shape [n_samples, n_features]
-            The data to be transformed by subset.
-
-        Returns
-        -------
-        X_t : array-like or sparse matrix, shape (n_samples, sum_n_components)
-            hstack of results of transformers. sum_n_components is the
-            sum of n_components (output dimension) over transformers. If
-            any result is a sparse matrix, everything will be converted to
-            sparse matrices.
-
-        """
         check_is_fitted(self)
         X = _check_X(X)
         if hasattr(X, "columns"):
@@ -565,9 +415,6 @@ boolean mask array or callable
                              'and input n_features is {1}.'
                              .format(self._n_features, X.shape[1]))
 
-        # No column reordering allowed for named cols combined with remainder
-        # TODO: remove this mechanism in 0.24, once we enforce strict column
-        # name order and count. See #14237 for details.
         if (self._remainder[2] is not None and
                 hasattr(self, '_df_columns') and
                 hasattr(X, 'columns')):
@@ -584,26 +431,13 @@ boolean mask array or callable
         self._validate_output(Xs)
 
         if not Xs:
-            # All transformers are None
             return np.zeros((X.shape[0], 0))
 
         return self._hstack(list(Xs))
 
     def _hstack(self, Xs):
-        """Stacks Xs horizontally.
-
-        This allows subclasses to control the stacking behavior, while reusing
-        everything else from ColumnTransformer.
-
-        Parameters
-        ----------
-        Xs : List of numpy arrays, sparse arrays, or DataFrames
-        """
         if self.sparse_output_:
             try:
-                # since all columns should be numeric before stacking them
-                # in a sparse matrix, `check_array` is used for the
-                # dtype conversion if necessary.
                 converted_Xs = [check_array(X,
                                             accept_sparse=True,
                                             force_all_finite=False)
@@ -619,18 +453,12 @@ boolean mask array or callable
 
 
 def _check_X(X):
-    """Use check_array only on lists and other non-array-likes / sparse"""
     if hasattr(X, '__array__') or sparse.issparse(X):
         return X
     return check_array(X, force_all_finite='allow-nan', dtype=np.object)
 
 
 def _is_empty_column_selection(column):
-    """
-    Return True if the column selection is empty (empty list or all-False
-    boolean array).
-
-    """
     if hasattr(column, 'dtype') and np.issubdtype(column.dtype, np.bool_):
         return not column.any()
     elif hasattr(column, '__len__'):
@@ -640,10 +468,6 @@ def _is_empty_column_selection(column):
 
 
 def _get_transformer_list(estimators):
-    """
-    Construct (name, trans, column) tuples from list
-
-    """
     transformers, columns = zip(*estimators)
     names, _ = zip(*_name_estimators(transformers))
 
@@ -735,8 +559,6 @@ boolean mask array or callable
                                      ['categorical_column'])])
 
     """
-    # transformer_weights keyword is not passed through because the user
-    # would need to know the automatically generated names of the transformers
     n_jobs = kwargs.pop('n_jobs', None)
     remainder = kwargs.pop('remainder', 'drop')
     sparse_threshold = kwargs.pop('sparse_threshold', 0.3)
@@ -752,7 +574,6 @@ boolean mask array or callable
 
 
 def _is_negative_indexing(key):
-    # TODO: remove in v0.24
     def is_neg(x): return isinstance(x, numbers.Integral) and x < 0
     if isinstance(key, slice):
         return is_neg(key.start) or is_neg(key.stop)

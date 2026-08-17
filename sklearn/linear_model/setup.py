@@ -21,7 +21,6 @@ def configuration(parent_package='', top_path=None):
                          include_dirs=numpy.get_include(),
                          libraries=libraries)
 
-    # generate sag_fast from template
     sag_cython_file = 'sklearn/linear_model/sag_fast.pyx.tp'
     sag_file = sag_cython_file.replace('.tp', '')
 
@@ -40,7 +39,6 @@ def configuration(parent_package='', top_path=None):
                          sources=['sag_fast.pyx'],
                          include_dirs=numpy.get_include())
 
-    # add other directories
     config.add_subpackage('tests')
 
     return config

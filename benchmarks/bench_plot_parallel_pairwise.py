@@ -1,5 +1,3 @@
-# Author: Mathieu Blondel <mathieu@mblondel.org>
-# License: BSD 3 clause
 import time
 
 import matplotlib.pyplot as plt

@@ -1,50 +1,3 @@
-"""
-=====================================
-Approximate nearest neighbors in TSNE
-=====================================
-
-This example presents how to chain KNeighborsTransformer and TSNE in a
-pipeline. It also shows how to wrap the packages `annoy` and `nmslib` to
-replace KNeighborsTransformer and perform approximate nearest neighbors.
-These packages can be installed with `pip install annoy nmslib`.
-
-Note: Currently `TSNE(metric='precomputed')` does not modify the precomputed
-distances, and thus assumes that precomputed euclidean distances are squared.
-In future versions, a parameter in TSNE will control the optional squaring of
-precomputed distances (see #12401).
-
-Note: In KNeighborsTransformer we use the definition which includes each
-training point as its own neighbor in the count of `n_neighbors`, and for
-compatibility reasons, one extra neighbor is computed when
-`mode == 'distance'`. Please note that we do the same in the proposed wrappers.
-
-Sample output:
-
-```
-Benchmarking on MNIST_2000:
----------------------------
-AnnoyTransformer:                    0.583 sec
-NMSlibTransformer:                   0.321 sec
-KNeighborsTransformer:               1.225 sec
-TSNE with AnnoyTransformer:          4.903 sec
-TSNE with NMSlibTransformer:         5.009 sec
-TSNE with KNeighborsTransformer:     6.210 sec
-TSNE with internal NearestNeighbors: 6.365 sec
-
-Benchmarking on MNIST_10000:
-----------------------------
-AnnoyTransformer:                    4.457 sec
-NMSlibTransformer:                   2.080 sec
-KNeighborsTransformer:               30.680 sec
-TSNE with AnnoyTransformer:          30.225 sec
-TSNE with NMSlibTransformer:         43.295 sec
-TSNE with KNeighborsTransformer:     64.845 sec
-TSNE with internal NearestNeighbors: 64.984 sec
-```
-"""
-# Author: Tom Dupre la Tour
-#
-# License: BSD 3 clause
 import time
 import sys
 
@@ -77,7 +30,6 @@ print(__doc__)
 
 
 class NMSlibTransformer(TransformerMixin, BaseEstimator):
-    """Wrapper for using nmslib as sklearn's KNeighborsTransformer"""
 
     def __init__(self, n_neighbors=5, metric='euclidean', method='sw-graph',
                  n_jobs=1):
@@ -89,8 +41,6 @@ class NMSlibTransformer(TransformerMixin, BaseEstimator):
     def fit(self, X):
         self.n_samples_fit_ = X.shape[0]
 
-        # see more metric in the manual
-        # https://github.com/nmslib/nmslib/tree/master/manual
         space = {
             'sqeuclidean': 'l2',
             'euclidean': 'l2',
@@ -107,8 +57,6 @@ class NMSlibTransformer(TransformerMixin, BaseEstimator):
     def transform(self, X):
         n_samples_transform = X.shape[0]
 
-        # For compatibility reasons, as each sample is considered as its own
-        # neighbor, one extra neighbor will be computed.
         n_neighbors = self.n_neighbors + 1
 
         results = self.nmslib_.knnQueryBatch(X, k=n_neighbors,
@@ -129,7 +77,6 @@ class NMSlibTransformer(TransformerMixin, BaseEstimator):
 
 
 class AnnoyTransformer(TransformerMixin, BaseEstimator):
-    """Wrapper for using annoy.AnnoyIndex as sklearn's KNeighborsTransformer"""
 
     def __init__(self, n_neighbors=5, metric='euclidean', n_trees=10,
                  search_k=-1):
@@ -154,12 +101,9 @@ class AnnoyTransformer(TransformerMixin, BaseEstimator):
         return self.fit(X)._transform(X=None)
 
     def _transform(self, X):
-        """As `transform`, but handles X is None for faster `fit_transform`."""
 
         n_samples_transform = self.n_samples_fit_ if X is None else X.shape[0]
 
-        # For compatibility reasons, as each sample is considered as its own
-        # neighbor, one extra neighbor will be computed.
         n_neighbors = self.n_neighbors + 1
 
         indices = np.empty((n_samples_transform, n_neighbors),
@@ -191,8 +135,6 @@ class AnnoyTransformer(TransformerMixin, BaseEstimator):
 
 
 def test_transformers():
-    """Test that AnnoyTransformer and KNeighborsTransformer give same results
-    """
     X = np.random.RandomState(42).randn(10, 2)
 
     knn = KNeighborsTransformer()
@@ -209,7 +151,6 @@ def test_transformers():
 
 
 def load_mnist(n_samples):
-    """Load MNIST, shuffle the data, and return only n_samples."""
     mnist = fetch_openml(data_id=41063)
     X, y = shuffle(mnist.data, mnist.target, random_state=42)
     return X[:n_samples], y[:n_samples]
@@ -223,9 +164,6 @@ def run_benchmark():
 
     n_iter = 500
     perplexity = 30
-    # TSNE requires a certain number of neighbors which depends on the
-    # perplexity parameter.
-    # Add one since we include each sample as its own neighbor.
     n_neighbors = int(3. * perplexity + 1) + 1
 
     transformers = [
@@ -253,7 +191,6 @@ def run_benchmark():
               random_state=42, n_iter=n_iter)),
     ]
 
-    # init the plot
     nrows = len(datasets)
     ncols = np.sum([1 for name, model in transformers if 'TSNE' in name])
     fig, axes = plt.subplots(nrows=nrows, ncols=ncols, squeeze=False,
@@ -271,12 +208,10 @@ def run_benchmark():
             Xt = transformer.fit_transform(X)
             duration = time.time() - start
 
-            # print the duration report
             longest = np.max([len(name) for name, model in transformers])
             whitespaces = ' ' * (longest - len(transformer_name))
             print('%s: %s%.3f sec' % (transformer_name, whitespaces, duration))
 
-            # plot TSNE embedding which should be very similar across methods
             if 'TSNE' in transformer_name:
                 axes[i_ax].set_title(transformer_name + '\non ' + dataset_name)
                 axes[i_ax].scatter(Xt[:, 0], Xt[:, 1], c=y, alpha=0.2,

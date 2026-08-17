@@ -1,7 +1,3 @@
-"""
-Benchmarks for sampling without replacement of integer.
-
-"""
 import gc
 import sys
 import optparse
@@ -16,25 +12,20 @@ from sklearn.utils.random import sample_without_replacement
 
 
 def compute_time(t_start, delta):
-    mu_second = 0.0 + 10 ** 6  # number of microseconds in a second
+    mu_second = 0.0 + 10 ** 6
 
     return delta.seconds + delta.microseconds / mu_second
 
 
 def bench_sample(sampling, n_population, n_samples):
     gc.collect()
-    # start time
     t_start = datetime.now()
     sampling(n_population, n_samples)
     delta = (datetime.now() - t_start)
-    # stop time
     time = compute_time(t_start, delta)
     return time
 
 if __name__ == "__main__":
-    ###########################################################################
-    # Option parser
-    ###########################################################################
     op = optparse.OptionParser()
     op.add_option("--n-times",
                   dest="n_times", default=5, type=int,
@@ -59,9 +50,6 @@ if __name__ == "__main__":
                   help="Comma-separated list of transformer to benchmark. "
                        "Default: %default. \nAvailable: %default")
 
-    # op.add_option("--random-seed",
-    #               dest="random_seed", default=13, type=int,
-    #               help="Seed used by the random number generators.")
 
     (opts, args) = op.parse_args()
     if len(args) > 0:
@@ -74,29 +62,17 @@ if __name__ == "__main__":
             raise ValueError("Unknown sampling algorithm \"%s\" not in (%s)."
                              % (key, default_algorithms))
 
-    ###########################################################################
-    # List sampling algorithm
-    ###########################################################################
-    # We assume that sampling algorithm has the following signature:
-    #   sample(n_population, n_sample)
-    #
     sampling_algorithm = {}
 
-    ###########################################################################
-    # Set Python core input
     sampling_algorithm["python-core-sample"] = \
         lambda n_population, n_sample: \
         random.sample(range(n_population), n_sample)
 
-    ###########################################################################
-    # Set custom automatic method selection
     sampling_algorithm["custom-auto"] = \
         lambda n_population, n_samples, random_state=None: \
         sample_without_replacement(n_population, n_samples, method="auto",
                                    random_state=random_state)
 
-    ###########################################################################
-    # Set custom tracking based method
     sampling_algorithm["custom-tracking-selection"] = \
         lambda n_population, n_samples, random_state=None: \
         sample_without_replacement(n_population,
@@ -104,8 +80,6 @@ if __name__ == "__main__":
                                    method="tracking_selection",
                                    random_state=random_state)
 
-    ###########################################################################
-    # Set custom reservoir based method
     sampling_algorithm["custom-reservoir-sampling"] = \
         lambda n_population, n_samples, random_state=None: \
         sample_without_replacement(n_population,
@@ -113,8 +87,6 @@ if __name__ == "__main__":
                                    method="reservoir_sampling",
                                    random_state=random_state)
 
-    ###########################################################################
-    # Set custom reservoir based method
     sampling_algorithm["custom-pool"] = \
         lambda n_population, n_samples, random_state=None: \
         sample_without_replacement(n_population,
@@ -122,21 +94,14 @@ if __name__ == "__main__":
                                    method="pool",
                                    random_state=random_state)
 
-    ###########################################################################
-    # Numpy permutation based
     sampling_algorithm["numpy-permutation"] = \
         lambda n_population, n_sample: \
         np.random.permutation(n_population)[:n_sample]
 
-    ###########################################################################
-    # Remove unspecified algorithm
     sampling_algorithm = {key: value
                           for key, value in sampling_algorithm.items()
                           if key in selected_algorithm}
 
-    ###########################################################################
-    # Perform benchmark
-    ###########################################################################
     time = {}
     n_samples = np.linspace(start=0, stop=opts.n_population,
         num=opts.n_steps).astype(np.int)
@@ -163,8 +128,6 @@ if __name__ == "__main__":
         time[name] = np.mean(time[name], axis=1)
     print("done\n")
 
-    # Print results
-    ###########################################################################
     print("Script arguments")
     print("===========================")
     arguments = vars(opts)
@@ -192,7 +155,6 @@ if __name__ == "__main__":
     ax.set_ylabel('Time (s)')
     ax.legend()
 
-    # Sort legend labels
     handles, labels = ax.get_legend_handles_labels()
     hl = sorted(zip(handles, labels), key=operator.itemgetter(1))
     handles2, labels2 = zip(*hl)

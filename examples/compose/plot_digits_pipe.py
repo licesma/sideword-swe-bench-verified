@@ -1,23 +1,9 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 
-"""
-=========================================================
-Pipelining: chaining a PCA and a logistic regression
-=========================================================
-
-The PCA does an unsupervised dimensionality reduction, while the logistic
-regression does the prediction.
-
-We use a GridSearchCV to set the dimensionality of the PCA
-
-"""
 print(__doc__)
 
 
-# Code source: Gaël Varoquaux
-# Modified for documentation by Jaques Grobler
-# License: BSD 3 clause
 
 
 import numpy as np
@@ -31,16 +17,12 @@ from sklearn.pipeline import Pipeline
 from sklearn.model_selection import GridSearchCV
 
 
-# Define a pipeline to search for the best combination of PCA truncation
-# and classifier regularization.
 pca = PCA()
-# set the tolerance to a large value to make the example faster
 logistic = LogisticRegression(max_iter=10000, tol=0.1)
 pipe = Pipeline(steps=[('pca', pca), ('logistic', logistic)])
 
 X_digits, y_digits = datasets.load_digits(return_X_y=True)
 
-# Parameters of pipelines can be set using ‘__’ separated parameter names:
 param_grid = {
     'pca__n_components': [5, 20, 30, 40, 50, 64],
     'logistic__C': np.logspace(-4, 4, 5),
@@ -50,7 +32,6 @@ search.fit(X_digits, y_digits)
 print("Best parameter (CV score=%0.3f):" % search.best_score_)
 print(search.best_params_)
 
-# Plot the PCA spectrum
 pca.fit(X_digits)
 
 fig, (ax0, ax1) = plt.subplots(nrows=2, sharex=True, figsize=(6, 6))
@@ -61,7 +42,6 @@ ax0.axvline(search.best_estimator_.named_steps['pca'].n_components,
             linestyle=':', label='n_components chosen')
 ax0.legend(prop=dict(size=12))
 
-# For each number of components, find the best classifier results
 results = pd.DataFrame(search.cv_results_)
 components_col = 'param_pca__n_components'
 best_clfs = results.groupby(components_col).apply(

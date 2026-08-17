@@ -10,15 +10,11 @@ def configuration(parent_package='', top_path=None):
 
     config.add_subpackage('tests')
 
-    # Section LibSVM
 
-    # we compile both libsvm and libsvm_sparse
     config.add_library('libsvm-skl',
                        sources=[join('src', 'libsvm', 'libsvm_template.cpp')],
                        depends=[join('src', 'libsvm', 'svm.cpp'),
                                 join('src', 'libsvm', 'svm.h')],
-                       # Force C++ linking in case gcc is picked up instead
-                       # of g++ under windows with some versions of MinGW
                        extra_link_args=['-lstdc++'],
                        )
 
@@ -36,7 +32,6 @@ def configuration(parent_package='', top_path=None):
                          depends=libsvm_depends,
                          )
 
-    # liblinear module
     libraries = []
     if os.name == 'posix':
         libraries.append('m')
@@ -54,12 +49,9 @@ def configuration(parent_package='', top_path=None):
                                        join('..', 'utils'),
                                        numpy.get_include()],
                          depends=liblinear_depends,
-                         # extra_compile_args=['-O0 -fno-inline'],
                          )
 
-    # end liblinear module
 
-    # this should go *after* libsvm-skl
     libsvm_sparse_sources = ['libsvm_sparse.pyx']
     config.add_extension('libsvm_sparse', libraries=['libsvm-skl'],
                          sources=libsvm_sparse_sources,

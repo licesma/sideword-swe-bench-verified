@@ -1,34 +1,3 @@
-"""
-========================================================================
-Concentration Prior Type Analysis of Variation Bayesian Gaussian Mixture
-========================================================================
-
-This example plots the ellipsoids obtained from a toy dataset (mixture of three
-Gaussians) fitted by the ``BayesianGaussianMixture`` class models with a
-Dirichlet distribution prior
-(``weight_concentration_prior_type='dirichlet_distribution'``) and a Dirichlet
-process prior (``weight_concentration_prior_type='dirichlet_process'``). On
-each figure, we plot the results for three different values of the weight
-concentration prior.
-
-The ``BayesianGaussianMixture`` class can adapt its number of mixture
-components automatically. The parameter ``weight_concentration_prior`` has a
-direct link with the resulting number of components with non-zero weights.
-Specifying a low value for the concentration prior will make the model put most
-of the weight on few components set the remaining components weights very close
-to zero. High values of the concentration prior will allow a larger number of
-components to be active in the mixture.
-
-The Dirichlet process prior allows to define an infinite number of components
-and automatically selects the correct number of components: it activates a
-component only if it is necessary.
-
-On the contrary the classical finite mixture model with a Dirichlet
-distribution prior will favor more uniformly weighted components and therefore
-tends to divide natural clusters into unnecessary sub-components.
-"""
-# Author: Thierry Guillemot <thierry.guillemot.work@gmail.com>
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib as mpl
@@ -45,9 +14,7 @@ def plot_ellipses(ax, weights, means, covars):
         eig_vals, eig_vecs = np.linalg.eigh(covars[n])
         unit_eig_vec = eig_vecs[0] / np.linalg.norm(eig_vecs[0])
         angle = np.arctan2(unit_eig_vec[1], unit_eig_vec[0])
-        # Ellipse needs degrees
         angle = 180 * angle / np.pi
-        # eigenvector normalization
         eig_vals = 2 * np.sqrt(2) * np.sqrt(eig_vals)
         ell = mpl.patches.Ellipse(means[n], eig_vals[0], eig_vals[1],
                                   180 + angle, edgecolor='black')
@@ -84,7 +51,6 @@ def plot_results(ax1, ax2, estimator, X, y, title, plot_title=False):
         ax1.set_ylabel('Estimated Mixtures')
         ax2.set_ylabel('Weight of each component')
 
-# Parameters of the dataset
 random_state, n_components, n_features = 2, 3, 2
 colors = np.array(['#0072B2', '#F0E442', '#D55E00'])
 
@@ -96,7 +62,6 @@ means = np.array([[.0, -.70],
                   [.0, .0],
                   [.0, .70]])
 
-# mean_precision_prior= 0.8 to minimize the influence of the prior
 estimators = [
     ("Finite mixture with a Dirichlet distribution\nprior and "
      r"$\gamma_0=$", BayesianGaussianMixture(
@@ -111,7 +76,6 @@ estimators = [
         max_iter=1500, mean_precision_prior=.8,
         random_state=random_state), [1, 1000, 100000])]
 
-# Generate data
 rng = np.random.RandomState(random_state)
 X = np.vstack([
     rng.multivariate_normal(means[j], covars[j], samples[j])
@@ -119,7 +83,6 @@ X = np.vstack([
 y = np.concatenate([np.full(samples[j], j, dtype=int)
                     for j in range(n_components)])
 
-# Plot results in two different figures
 for (title, estimator, concentrations_prior) in estimators:
     plt.figure(figsize=(4.7 * 3, 8))
     plt.subplots_adjust(bottom=.04, top=0.90, hspace=.05, wspace=.05,

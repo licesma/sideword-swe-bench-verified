@@ -1,8 +1,4 @@
-"""Incremental Principal Components Analysis."""
 
-# Author: Kyle Kastner <kastnerkyle@gmail.com>
-#         Giorgio Patrini
-# License: BSD 3 clause
 
 import numpy as np
 from scipy import linalg, sparse
@@ -167,21 +163,6 @@ class IncrementalPCA(_BasePCA):
         self.batch_size = batch_size
 
     def fit(self, X, y=None):
-        """Fit the model with X, using minibatches of size batch_size.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        y : Ignored
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self.components_ = None
         self.n_samples_seen_ = 0
         self.mean_ = .0
@@ -211,23 +192,6 @@ class IncrementalPCA(_BasePCA):
         return self
 
     def partial_fit(self, X, y=None, check_input=True):
-        """Incremental fit with X. All of X is processed as a single batch.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples and
-            n_features is the number of features.
-        check_input : bool
-            Run check_array on X.
-
-        y : Ignored
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         if check_input:
             if sparse.issparse(X):
                 raise TypeError(
@@ -262,27 +226,22 @@ class IncrementalPCA(_BasePCA):
                              "setting n_components to a fixed value." %
                              (self.components_.shape[0], self.n_components_))
 
-        # This is the first partial_fit
         if not hasattr(self, 'n_samples_seen_'):
             self.n_samples_seen_ = 0
             self.mean_ = .0
             self.var_ = .0
 
-        # Update stats - they are 0 if this is the fisrt step
         col_mean, col_var, n_total_samples = \
             _incremental_mean_and_var(
                 X, last_mean=self.mean_, last_variance=self.var_,
                 last_sample_count=np.repeat(self.n_samples_seen_, X.shape[1]))
         n_total_samples = n_total_samples[0]
 
-        # Whitening
         if self.n_samples_seen_ == 0:
-            # If it is the first step, simply whiten X
             X -= col_mean
         else:
             col_batch_mean = np.mean(X, axis=0)
             X -= col_batch_mean
-            # Build matrix of combined previous basis and new data
             mean_correction = \
                 np.sqrt((self.n_samples_seen_ * n_samples) /
                         n_total_samples) * (self.mean_ - col_batch_mean)

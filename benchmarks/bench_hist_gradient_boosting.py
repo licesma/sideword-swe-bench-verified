@@ -4,7 +4,6 @@ import argparse
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.model_selection import train_test_split
-# To use this experimental feature, we need to explicitly ask for it:
 from sklearn.experimental import enable_hist_gradient_boosting  # noqa
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -85,11 +84,9 @@ def one_run(n_samples):
     loss = args.loss
     if args.problem == 'classification':
         if loss == 'default':
-            # loss='auto' does not work with get_equivalent_estimator()
             loss = 'binary_crossentropy' if args.n_classes == 2 else \
                 'categorical_crossentropy'
     else:
-        # regression
         if loss == 'default':
             loss = 'least_squares'
     est.set_params(loss=loss)

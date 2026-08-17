@@ -1,4 +1,3 @@
-# Import necessary to preserve backward compatibility of pickles
 import sys
 import warnings
 

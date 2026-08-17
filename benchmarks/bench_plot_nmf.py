@@ -1,10 +1,3 @@
-"""
-Benchmarks of Non-Negative Matrix Factorization
-"""
-# Authors: Tom Dupre la Tour (benchmark)
-#          Chih-Jen Linn (original projected gradient NMF implementation)
-#          Anthony Di Franco (projected gradient, Python and NumPy port)
-# License: BSD 3 clause
 
 from time import time
 import sys
@@ -30,77 +23,17 @@ from sklearn.utils.validation import check_is_fitted, check_non_negative
 
 mem = Memory(cachedir='.', verbose=0)
 
-###################
-# Start of _PGNMF #
-###################
-# This class implements a projected gradient solver for the NMF.
-# The projected gradient solver was removed from scikit-learn in version 0.19,
-# and a simplified copy is used here for comparison purpose only.
-# It is not tested, and it may change or disappear without notice.
 
 
 def _norm(x):
-    """Dot product-based Euclidean norm implementation
-    See: http://fseoane.net/blog/2011/computing-the-vector-norm/
-    """
     return np.sqrt(squared_norm(x))
 
 
 def _nls_subproblem(X, W, H, tol, max_iter, alpha=0., l1_ratio=0.,
                     sigma=0.01, beta=0.1):
-    """Non-negative least square solver
-    Solves a non-negative least squares subproblem using the projected
-    gradient descent algorithm.
-    Parameters
-    ----------
-    X : array-like, shape (n_samples, n_features)
-        Constant matrix.
-    W : array-like, shape (n_samples, n_components)
-        Constant matrix.
-    H : array-like, shape (n_components, n_features)
-        Initial guess for the solution.
-    tol : float
-        Tolerance of the stopping condition.
-    max_iter : int
-        Maximum number of iterations before timing out.
-    alpha : double, default: 0.
-        Constant that multiplies the regularization terms. Set it to zero to
-        have no regularization.
-    l1_ratio : double, default: 0.
-        The regularization mixing parameter, with 0 <= l1_ratio <= 1.
-        For l1_ratio = 0 the penalty is an L2 penalty.
-        For l1_ratio = 1 it is an L1 penalty.
-        For 0 < l1_ratio < 1, the penalty is a combination of L1 and L2.
-    sigma : float
-        Constant used in the sufficient decrease condition checked by the line
-        search.  Smaller values lead to a looser sufficient decrease condition,
-        thus reducing the time taken by the line search, but potentially
-        increasing the number of iterations of the projected gradient
-        procedure. 0.01 is a commonly used value in the optimization
-        literature.
-    beta : float
-        Factor by which the step size is decreased (resp. increased) until
-        (resp. as long as) the sufficient decrease condition is satisfied.
-        Larger values allow to find a better step size but lead to longer line
-        search. 0.1 is a commonly used value in the optimization literature.
-    Returns
-    -------
-    H : array-like, shape (n_components, n_features)
-        Solution to the non-negative least squares problem.
-    grad : array-like, shape (n_components, n_features)
-        The gradient.
-    n_iter : int
-        The number of iterations done by the algorithm.
-    References
-    ----------
-    C.-J. Lin. Projected gradient methods for non-negative matrix
-    factorization. Neural Computation, 19(2007), 2756-2779.
-    https://www.csie.ntu.edu.tw/~cjlin/nmf/
-    """
     WtX = safe_sparse_dot(W.T, X)
     WtW = np.dot(W.T, W)
 
-    # values justified in the paper (alpha is renamed gamma)
     gamma = 1
     for n_iter in range(1, max_iter + 1):
         grad = np.dot(WtW, H) - WtX
@@ -109,17 +42,13 @@ def _nls_subproblem(X, W, H, tol, max_iter, alpha=0., l1_ratio=0.,
         elif alpha > 0:
             grad += alpha * (l1_ratio + (1 - l1_ratio) * H)
 
-        # The following multiplication with a boolean array is more than twice
-        # as fast as indexing into grad.
         if _norm(grad * np.logical_or(grad < 0, H > 0)) < tol:
             break
 
         Hp = H
 
         for inner_iter in range(20):
-            # Gradient step.
             Hn = H - gamma * grad
-            # Projection step.
             Hn *= Hn > 0
             d = Hn - H
             gradd = np.dot(grad.ravel(), d.ravel())
@@ -156,19 +85,16 @@ def _fit_projected_gradient(X, W, H, tol, max_iter, nls_max_iter, alpha,
              safe_sparse_dot(W.T, X, dense_output=True))
 
     init_grad = squared_norm(gradW) + squared_norm(gradH.T)
-    # max(0.001, tol) to force alternating minimizations of W and H
     tolW = max(0.001, tol) * np.sqrt(init_grad)
     tolH = tolW
 
     for n_iter in range(1, max_iter + 1):
-        # stopping condition as discussed in paper
         proj_grad_W = squared_norm(gradW * np.logical_or(gradW < 0, W > 0))
         proj_grad_H = squared_norm(gradH * np.logical_or(gradH < 0, H > 0))
 
         if (proj_grad_W + proj_grad_H) / init_grad < tol ** 2:
             break
 
-        # update W
         Wt, gradWt, iterW = _nls_subproblem(X.T, H.T, W.T, tolW, nls_max_iter,
                                             alpha=alpha, l1_ratio=l1_ratio)
         W, gradW = Wt.T, gradWt.T
@@ -176,13 +102,12 @@ def _fit_projected_gradient(X, W, H, tol, max_iter, nls_max_iter, alpha,
         if iterW == 1:
             tolW = 0.1 * tolW
 
-        # update H
         H, gradH, iterH = _nls_subproblem(X, W, H, tolH, nls_max_iter,
                                           alpha=alpha, l1_ratio=l1_ratio)
         if iterH == 1:
             tolH = 0.1 * tolH
 
-    H[H == 0] = 0   # fix up negative zeros
+    H[H == 0] = 0
 
     if n_iter == max_iter:
         Wt, _, _ = _nls_subproblem(X.T, H.T, W.T, tolW, nls_max_iter,
@@ -193,12 +118,6 @@ def _fit_projected_gradient(X, W, H, tol, max_iter, nls_max_iter, alpha,
 
 
 class _PGNMF(NMF):
-    """Non-Negative Matrix Factorization (NMF) with projected gradient solver.
-
-    This class is private and for comparison purpose only.
-    It may change or disappear without notice.
-
-    """
     def __init__(self, n_components=None, solver='pg', init=None,
                  tol=1e-4, max_iter=200, random_state=None,
                  alpha=0., l1_ratio=0., nls_max_iter=10):
@@ -248,7 +167,6 @@ class _PGNMF(NMF):
             raise ValueError("Tolerance for stopping criteria must be "
                              "positive; got (tol=%r)" % self.tol)
 
-        # check W and H, or initialize them
         if self.init == 'custom' and update_H:
             _check_init(H, (n_components, n_features), "NMF (input H)")
             _check_init(W, (n_samples, n_components), "NMF (input W)")
@@ -259,11 +177,11 @@ class _PGNMF(NMF):
             W, H = _initialize_nmf(X, n_components, init=self.init,
                                    random_state=self.random_state)
 
-        if update_H:  # fit_transform
+        if update_H:
             W, H, n_iter = _fit_projected_gradient(
                 X, W, H, self.tol, self.max_iter, self.nls_max_iter,
                 self.alpha, self.l1_ratio)
-        else:  # transform
+        else:
             Wt, _, n_iter = _nls_subproblem(X.T, H.T, W.T, self.tol,
                                             self.nls_max_iter,
                                             alpha=self.alpha,
@@ -277,9 +195,6 @@ class _PGNMF(NMF):
 
         return W, H, n_iter
 
-#################
-# End of _PGNMF #
-#################
 
 
 def plot_results(results_df, plot_name):
@@ -310,8 +225,6 @@ def plot_results(results_df, plot_name):
 
 
 @ignore_warnings(category=ConvergenceWarning)
-# use joblib to cache the results.
-# X_shape is specified in arguments for avoiding hashing X
 @mem.cache(ignore=['X', 'W0', 'H0'])
 def bench_one(name, X, W0, H0, X_shape, clf_type, clf_params, init,
               n_components, random_state):
@@ -353,17 +266,14 @@ def run_bench(X, clfs, plot_name, n_components, tol, alpha, l1_ratio):
 
                 init_name = "init='%s'" % init
                 results.append((name, this_loss, duration, init_name))
-                # print("loss: %.6f, time: %.3f sec" % (this_loss, duration))
                 print(".", end="")
                 sys.stdout.flush()
             print(" ")
 
-    # Use a panda dataframe to organize the results
     results_df = pandas.DataFrame(results,
                                   columns="method loss time init".split())
     print("Total time = %0.3f sec\n" % (time() - start))
 
-    # plot the results
     plot_results(results_df, plot_name)
     return results_df
 
@@ -401,7 +311,6 @@ if __name__ == '__main__':
     n_components = 10
     tol = 1e-15
 
-    # first benchmark on 20 newsgroup dataset: sparse, shape(11314, 39116)
     plot_name = "20 Newsgroups sparse dataset"
     cd_iters = np.arange(1, 30)
     pg_iters = np.arange(1, 6)
@@ -410,7 +319,6 @@ if __name__ == '__main__':
     X_20news = load_20news()
     run_bench(X_20news, clfs, plot_name, n_components, tol, alpha, l1_ratio)
 
-    # second benchmark on Olivetti faces dataset: dense, shape(400, 4096)
     plot_name = "Olivetti Faces dense dataset"
     cd_iters = np.arange(1, 30)
     pg_iters = np.arange(1, 12)

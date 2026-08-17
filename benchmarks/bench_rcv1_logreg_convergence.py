@@ -1,7 +1,3 @@
-# Authors: Tom Dupre la Tour <tom.dupre-la-tour@m4x.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#
-# License: BSD 3 clause
 
 import matplotlib.pyplot as plt
 from joblib import Memory
@@ -21,7 +17,6 @@ except ImportError:
 m = Memory(cachedir='.', verbose=0)
 
 
-# compute logistic loss
 def get_loss(w, intercept, myX, myy, C):
     n_samples = myX.shape[0]
     w = w.ravel()
@@ -31,9 +26,6 @@ def get_loss(w, intercept, myX, myy, C):
     return p
 
 
-# We use joblib to cache individual fits. Note that we do not pass the dataset
-# as argument as the hashing would be too slow, so we assume that the dataset
-# never changes.
 @m.cache()
 def bench_one(name, clf_type, clf_params, n_iter):
     clf = clf_type(**clf_params)
@@ -140,24 +132,20 @@ def plot_dloss(clfs):
 
 
 def get_max_squared_sum(X):
-    """Get the maximum row-wise sum of squares"""
     return np.sum(X ** 2, axis=1).max()
 
 rcv1 = fetch_rcv1()
 X = rcv1.data
 n_samples, n_features = X.shape
 
-# consider the binary classification problem 'CCAT' vs the rest
 ccat_idx = rcv1.target_names.tolist().index('CCAT')
 y = rcv1.target.tocsc()[:, ccat_idx].toarray().ravel().astype(np.float64)
 y[y == 0] = -1
 
-# parameters
 C = 1.
 fit_intercept = True
 tol = 1.0e-14
 
-# max_iter range
 sgd_iter_range = list(range(1, 121, 10))
 newton_iter_range = list(range(1, 25, 3))
 lbfgs_iter_range = list(range(1, 242, 12))
@@ -196,7 +184,6 @@ clfs = [
 
 if lightning_clf is not None and not fit_intercept:
     alpha = 1. / C / n_samples
-    # compute the same step_size than in LR-sag
     max_squared_sum = get_max_squared_sum(X)
     step_size = get_auto_step_size(max_squared_sum, alpha, "log",
                                    fit_intercept)
@@ -212,8 +199,6 @@ if lightning_clf is not None and not fit_intercept:
                                      tol=tol, loss="log"),
          sag_iter_range, [], [], [], []))
 
-    # We keep only 200 features, to have a dense dataset,
-    # and compare to lightning SAG, which seems incorrect in the sparse case.
     X_csc = X.tocsc()
     nnz_in_each_features = X_csc.indptr[1:] - X_csc.indptr[:-1]
     X = X_csc[:, np.argsort(nnz_in_each_features)[-200:]]
@@ -221,8 +206,6 @@ if lightning_clf is not None and not fit_intercept:
     print("dataset: %.3f MB" % (X.nbytes / 1e6))
 
 
-# Split training and testing. Switch train and test subset compared to
-# LYRL2004 split, to have a larger training dataset.
 n = 23149
 X_test = X[:n, :]
 y_test = y[:n]
