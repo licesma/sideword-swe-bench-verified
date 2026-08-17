@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import astropy.config as _config
 from astropy.utils.compat import optional_deps
@@ -45,9 +44,6 @@ __all__ = [
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy.table`.
-    """
 
     auto_colname = _config.ConfigItem(
         "col{0}",
@@ -80,8 +76,6 @@ class Conf(_config.ConfigNamespace):
 
 conf = Conf()
 
-# Finally import the formats for the read and write method but delay building
-# the documentation until all are loaded. (#5275)
 from astropy.io import registry
 
 from . import connect
@@ -114,7 +108,6 @@ from .table import (
 )
 
 with registry.delay_doc_updates(Table):
-    # Import routines that connect readers/writers to astropy.table
     import astropy.io.ascii.connect
     import astropy.io.fits.connect
     import astropy.io.misc.connect

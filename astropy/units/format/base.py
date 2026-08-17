@@ -1,25 +1,16 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 from . import utils
 
 
 class Base:
-    """
-    The abstract base class of all unit formats.
-    """
 
     registry = {}
     _space = " "
     _scale_unit_separator = " "
 
     def __new__(cls, *args, **kwargs):
-        # This __new__ is to make it clear that there is no reason to
-        # instantiate a Formatter--if you try to you'll just get back the
-        # class
         return cls
 
     def __init_subclass__(cls, **kwargs):
-        # Keep a registry of all formats.  Key by the class name unless a name
-        # is explicitly set (i.e., one *not* inherited from a superclass).
         if "name" not in cls.__dict__:
             cls.name = cls.__name__.lower()
 
@@ -32,22 +23,6 @@ class Base:
 
     @classmethod
     def format_exponential_notation(cls, val, format_spec="g"):
-        """
-        Formats a value in exponential notation.
-
-        Parameters
-        ----------
-        val : number
-            The value to be formatted
-
-        format_spec : str, optional
-            Format used to split up mantissa and exponent
-
-        Returns
-        -------
-        str
-            The value in exponential notation in a this class's format.
-        """
         return format(val, format_spec)
 
     @classmethod
@@ -56,11 +31,6 @@ class Base:
 
     @classmethod
     def _format_unit_power(cls, unit, power=1):
-        """Format the unit for this format class raised to the given power.
-
-        This is overridden in Latex where the name of the unit can depend on the power
-        (e.g., for degrees).
-        """
         name = cls._get_unit_name(unit)
         if power != 1:
             name += cls._format_superscript(utils.format_power(power))
@@ -88,39 +58,11 @@ class Base:
 
     @classmethod
     def to_string(cls, unit, *, fraction=True):
-        """Convert a unit to its string representation.
-
-        Implementation for `~astropy.units.UnitBase.to_string`.
-
-        Parameters
-        ----------
-        unit : |Unit|
-            The unit to convert.
-        fraction : {False|True|'inline'|'multiline'}, optional
-            Options are as follows:
-
-            - `False` : display unit bases with negative powers as they are
-              (e.g., ``km s-1``);
-            - 'inline' or `True` : use a single-line fraction (e.g., ``km / s``);
-            - 'multiline' : use a multiline fraction (available for the
-              ``latex``, ``console`` and ``unicode`` formats only; e.g.,
-              ``$\\mathrm{\\frac{km}{s}}$``).
-
-        Raises
-        ------
-        ValueError
-            If ``fraction`` is not recognized.
-        """
-        # First the scale.  Normally unity, in which case we omit
-        # it, but non-unity scale can happen, e.g., in decompositions
-        # like u.Ry.decompose(), which gives "2.17987e-18 kg m2 / s2".
         if unit.scale == 1:
             s = ""
         else:
             s = cls.format_exponential_notation(unit.scale)
 
-        # Now the unit baes, taking care that dimensionless does not have any
-        # (but can have a scale; e.g., u.percent.decompose() gives "0.01").
         if len(unit.bases):
             if s:
                 s += cls._scale_unit_separator
@@ -145,7 +87,4 @@ class Base:
 
     @classmethod
     def parse(cls, s):
-        """
-        Convert a string to a unit object.
-        """
         raise NotImplementedError(f"Can not parse with {cls.__name__} format")

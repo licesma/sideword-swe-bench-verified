@@ -1,12 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
-# This file defines the AngleFormatterLocator class which is a class that
-# provides both a method for a formatter and one for a locator, for a given
-# label spacing. The advantage of keeping the two connected is that we need to
-# make sure that the formatter can correctly represent the spacing requested and
-# vice versa. For example, a format of dd:mm cannot work with a tick spacing
-# that is not a multiple of one arcminute.
 
 import re
 import warnings
@@ -26,8 +19,6 @@ DSEC_RE = re.compile("^s(.(s)+)?$")
 SCAL_RE = re.compile("^x(.(x)+)?$")
 
 
-# Units with custom representations - see the note where it is used inside
-# AngleFormatterLocator.formatter for more details.
 
 CUSTOM_UNITS = {
     u.degree: u.def_unit(
@@ -58,9 +49,6 @@ CUSTOM_UNITS = {
 
 
 class BaseFormatterLocator:
-    """
-    A joint formatter/locator.
-    """
 
     def __init__(
         self,
@@ -153,9 +141,6 @@ class BaseFormatterLocator:
 
 
 class AngleFormatterLocator(BaseFormatterLocator):
-    """
-    A joint formatter/locator.
-    """
 
     def __init__(
         self,
@@ -332,34 +317,22 @@ class AngleFormatterLocator(BaseFormatterLocator):
 
     def locator(self, value_min, value_max):
         if self.values is not None:
-            # values were manually specified
             return self.values, 1.1 * u.arcsec
 
         else:
-            # In the special case where value_min is the same as value_max, we
-            # don't locate any ticks. This can occur for example when taking a
-            # slice for a cube (along the dimension sliced). We return a
-            # non-zero spacing in case the caller needs to format a single
-            # coordinate, e.g. for mousover.
             if value_min == value_max:
                 return [] * self._unit, 1 * u.arcsec
 
             if self.spacing is not None:
-                # spacing was manually specified
                 spacing_value = self.spacing.to_value(self._unit)
 
             elif self.number is not None:
-                # number of ticks was specified, work out optimal spacing
 
-                # first compute the exact spacing
                 dv = abs(float(value_max - value_min)) / self.number * self._unit
 
                 if self.format is not None and dv < self.base_spacing:
-                    # if the spacing is less than the minimum spacing allowed by the format, simply
-                    # use the format precision instead.
                     spacing_value = self.base_spacing.to_value(self._unit)
                 else:
-                    # otherwise we clip to the nearest 'sensible' spacing
                     if self.decimal:
                         from .utils import select_step_scalar
 
@@ -376,8 +349,6 @@ class AngleFormatterLocator(BaseFormatterLocator):
 
                             spacing_value = select_step_hour(dv).to_value(self._unit)
 
-            # We now find the interval values as multiples of the spacing and
-            # generate the tick positions from this.
             values = self._locate_values(value_min, value_max, spacing_value)
             return values * spacing_value * self._unit, spacing_value * self._unit
 
@@ -394,18 +365,6 @@ class AngleFormatterLocator(BaseFormatterLocator):
 
             if self.format is None:
                 if decimal:
-                    # Here we assume the spacing can be arbitrary, so for example
-                    # 1.000223 degrees, in which case we don't want to have a
-                    # format that rounds to degrees. So we find the number of
-                    # decimal places we get from representing the spacing as a
-                    # string in the desired units. The easiest way to find
-                    # the smallest number of decimal places required is to
-                    # format the number as a decimal float and strip any zeros
-                    # from the end. We do this rather than just trusting e.g.
-                    # str() because str(15.) == 15.0. We format using 10 decimal
-                    # places by default before stripping the zeros since this
-                    # corresponds to a resolution of less than a microarcecond,
-                    # which should be sufficient.
                     spacing = spacing.to_value(unit)
                     fields = 0
                     precision = len(
@@ -464,9 +423,6 @@ class AngleFormatterLocator(BaseFormatterLocator):
                     elif is_latex:
                         fmt = "latex"
                     else:
-                        # Here we still use LaTeX but this is for Matplotlib's
-                        # LaTeX engine - we can't use fmt='latex' as this
-                        # doesn't produce LaTeX output that respects the fonts.
                         sep = (
                             r"$\mathregular{^h}$",
                             r"$\mathregular{^m}$",
@@ -490,9 +446,6 @@ class AngleFormatterLocator(BaseFormatterLocator):
 
 
 class ScalarFormatterLocator(BaseFormatterLocator):
-    """
-    A joint formatter/locator.
-    """
 
     def __init__(
         self,
@@ -577,23 +530,16 @@ class ScalarFormatterLocator(BaseFormatterLocator):
 
     def locator(self, value_min, value_max):
         if self.values is not None:
-            # values were manually specified
             return self.values, 1.1 * self._unit
         else:
-            # In the special case where value_min is the same as value_max, we
-            # don't locate any ticks. This can occur for example when taking a
-            # slice for a cube (along the dimension sliced).
             if value_min == value_max:
                 return [] * self._unit, 0 * self._unit
 
             if self.spacing is not None:
-                # spacing was manually specified
                 spacing = self.spacing.to_value(self._unit)
 
             elif self.number is not None:
-                # number of ticks was specified, work out optimal spacing
 
-                # first compute the exact spacing
                 dv = abs(float(value_max - value_min)) / self.number * self._unit
 
                 if (
@@ -601,8 +547,6 @@ class ScalarFormatterLocator(BaseFormatterLocator):
                     and (not self.format.startswith("%"))
                     and dv < self.base_spacing
                 ):
-                    # if the spacing is less than the minimum spacing allowed by the format, simply
-                    # use the format precision instead.
                     spacing = self.base_spacing.to_value(self._unit)
                 else:
                     from .utils import select_step_scalar
@@ -611,8 +555,6 @@ class ScalarFormatterLocator(BaseFormatterLocator):
                         dv.to_value(self._format_unit)
                     ) * self._format_unit.to(self._unit)
 
-            # We now find the interval values as multiples of the spacing and
-            # generate the tick positions from this
 
             values = self._locate_values(value_min, value_max, spacing)
             return values * spacing * self._unit, spacing * self._unit

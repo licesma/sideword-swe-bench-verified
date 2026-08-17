@@ -1,9 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This package defines the CGS units.  They are also available in the
-top-level `astropy.units` namespace.
-
-"""
 
 from fractions import Fraction
 
@@ -24,8 +18,6 @@ deg_C = si.deg_C
 mol = si.mol
 
 
-##########################################################################
-# ACCELERATION
 
 def_unit(
     ["Gal", "gal"],
@@ -36,10 +28,7 @@ def_unit(
 )
 
 
-##########################################################################
-# ENERGY
 
-# Use CGS definition of erg
 def_unit(
     ["erg"],
     g * cm**2 / s**2,
@@ -49,8 +38,6 @@ def_unit(
 )
 
 
-##########################################################################
-# FORCE
 
 def_unit(
     ["dyn", "dyne"],
@@ -61,8 +48,6 @@ def_unit(
 )
 
 
-##########################################################################
-# PRESSURE
 
 def_unit(
     ["Ba", "Barye", "barye"],
@@ -73,8 +58,6 @@ def_unit(
 )
 
 
-##########################################################################
-# DYNAMIC VISCOSITY
 
 def_unit(
     ["P", "poise"],
@@ -85,8 +68,6 @@ def_unit(
 )
 
 
-##########################################################################
-# KINEMATIC VISCOSITY
 
 def_unit(
     ["St", "stokes"],
@@ -97,8 +78,6 @@ def_unit(
 )
 
 
-##########################################################################
-# WAVENUMBER
 
 def_unit(
     ["k", "Kayser", "kayser"],
@@ -109,8 +88,6 @@ def_unit(
 )
 
 
-###########################################################################
-# ELECTRICAL
 
 def_unit(
     ["D", "Debye", "debye"],
@@ -144,8 +121,6 @@ def_unit(
     doc="abcoulomb: CGS (EMU) of charge",
 )
 
-###########################################################################
-# MAGNETIC
 
 def_unit(
     ["G", "Gauss", "gauss"],
@@ -162,14 +137,10 @@ def_unit(
 )
 
 
-###########################################################################
-# BASES
 
 bases = {cm, g, s, rad, cd, K, mol}
 
 
-###########################################################################
-# CLEANUP
 
 del UnitBase
 del def_unit
@@ -177,12 +148,8 @@ del si
 del Fraction
 
 
-###########################################################################
-# DOCSTRING
 
 if __doc__ is not None:
-    # This generates a docstring for this module that describes all of the
-    # standard units defined here.
     from .utils import generate_unit_summary as _generate_unit_summary
 
     __doc__ += _generate_unit_summary(globals())

@@ -1,10 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Contains a class to handle a validation result for a single VOTable
-file.
-"""
 
-# STDLIB
 import hashlib
 import http.client
 import os
@@ -17,7 +11,6 @@ import urllib.request
 import warnings
 from xml.parsers.expat import ExpatError
 
-# VO
 from astropy.io.votable import exceptions, table, xmlutil
 
 
@@ -52,7 +45,6 @@ class Result:
     def get_vo_xml_path(self):
         return os.path.join(self.get_dirpath(), "vo.xml")
 
-    # ATTRIBUTES
 
     def load_attributes(self):
         path = self.get_attribute_path()
@@ -81,7 +73,6 @@ class Result:
     def __contains__(self, key):
         return key in self._attributes
 
-    # VO XML
 
     def download_xml_content(self):
         path = self.get_vo_xml_path()
@@ -170,12 +161,8 @@ class Result:
             self["version"] = version = "1.0"
 
         if "xmllint" not in self:
-            # Now check the VO schema based on the version in
-            # the file.
             try:
                 success, stdout, stderr = xmlutil.validate_schema(path, version)
-            # OSError is raised when XML file eats all memory and
-            # system sends kill signal.
             except OSError as e:
                 self["xmllint"] = None
                 self["xmllint_content"] = str(e)

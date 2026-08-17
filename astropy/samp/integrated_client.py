@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 from .client import SAMPClient
@@ -10,39 +9,6 @@ __doctest_skip__ = ["SAMPIntegratedClient.*"]
 
 
 class SAMPIntegratedClient:
-    """
-    A Simple SAMP client.
-
-    This class is meant to simplify the client usage providing a proxy class
-    that merges the :class:`~astropy.samp.SAMPClient` and
-    :class:`~astropy.samp.SAMPHubProxy` functionalities in a
-    simplified API.
-
-    Parameters
-    ----------
-    name : str, optional
-        Client name (corresponding to ``samp.name`` metadata keyword).
-
-    description : str, optional
-        Client description (corresponding to ``samp.description.text`` metadata
-        keyword).
-
-    metadata : dict, optional
-        Client application metadata in the standard SAMP format.
-
-    addr : str, optional
-        Listening address (or IP). This defaults to 127.0.0.1 if the internet
-        is not reachable, otherwise it defaults to the host name.
-
-    port : int, optional
-        Listening XML-RPC server socket port. If left set to 0 (the default),
-        the operating system will select a free port.
-
-    callable : bool, optional
-        Whether the client can receive calls and notifications. If set to
-        `False`, then the client can send notifications and calls, but can not
-        receive any.
-    """
 
     def __init__(
         self,
@@ -73,55 +39,19 @@ class SAMPIntegratedClient:
         self.client = None
         "The client will be instantiated upon connect()."
 
-    # GENERAL
 
     @property
     def is_connected(self):
-        """
-        Testing method to verify the client connection with a running Hub.
-
-        Returns
-        -------
-        is_connected : bool
-            True if the client is connected to a Hub, False otherwise.
-        """
         return self.hub.is_connected and self.client.is_running
 
     def connect(self, hub=None, hub_params=None, pool_size=20):
-        """
-        Connect with the current or specified SAMP Hub, start and register the
-        client.
-
-        Parameters
-        ----------
-        hub : `~astropy.samp.SAMPHubServer`, optional
-            The hub to connect to.
-
-        hub_params : dict, optional
-            Optional dictionary containing the lock-file content of the Hub
-            with which to connect. This dictionary has the form
-            ``{<token-name>: <token-string>, ...}``.
-
-        pool_size : int, optional
-            The number of socket connections opened to communicate with the
-            Hub.
-        """
         self.hub.connect(hub, hub_params, pool_size)
 
-        # The client has to be instantiated here and not in __init__() because
-        # this allows disconnecting and reconnecting to the HUB. Nonetheless,
-        # the client_arguments are set in __init__() because the
-        # instantiation of the client used to happen there and this retains
-        # backwards compatibility.
         self.client = SAMPClient(self.hub, **self.client_arguments)
         self.client.start()
         self.client.register()
 
     def disconnect(self):
-        """
-        Unregister the client from the current SAMP Hub, stop the client and
-        disconnect from the Hub.
-        """
         if self.is_connected:
             try:
                 self.client.unregister()
@@ -130,43 +60,22 @@ class SAMPIntegratedClient:
                     self.client.stop()
                 self.hub.disconnect()
 
-    # HUB
     def ping(self):
-        """
-        Proxy to ``ping`` SAMP Hub method (Standard Profile only).
-        """
         return self.hub.ping()
 
     def declare_metadata(self, metadata):
-        """
-        Proxy to ``declareMetadata`` SAMP Hub method.
-        """
         return self.client.declare_metadata(metadata)
 
     def get_metadata(self, client_id):
-        """
-        Proxy to ``getMetadata`` SAMP Hub method.
-        """
         return self.hub.get_metadata(self.get_private_key(), client_id)
 
     def get_subscriptions(self, client_id):
-        """
-        Proxy to ``getSubscriptions`` SAMP Hub method.
-        """
         return self.hub.get_subscriptions(self.get_private_key(), client_id)
 
     def get_registered_clients(self):
-        """
-        Proxy to ``getRegisteredClients`` SAMP Hub method.
-
-        This returns all the registered clients, excluding the current client.
-        """
         return self.hub.get_registered_clients(self.get_private_key())
 
     def get_subscribed_clients(self, mtype):
-        """
-        Proxy to ``getSubscribedClients`` SAMP Hub method.
-        """
         return self.hub.get_subscribed_clients(self.get_private_key(), mtype)
 
     def _format_easy_msg(self, mtype, params):
@@ -183,9 +92,6 @@ class SAMPIntegratedClient:
         return msg
 
     def notify(self, recipient_id, message):
-        """
-        Proxy to ``notify`` SAMP Hub method.
-        """
         return self.hub.notify(self.get_private_key(), recipient_id, message)
 
     def enotify(self, recipient_id, mtype, **params):
@@ -222,9 +128,6 @@ class SAMPIntegratedClient:
         return self.notify(recipient_id, self._format_easy_msg(mtype, params))
 
     def notify_all(self, message):
-        """
-        Proxy to ``notifyAll`` SAMP Hub method.
-        """
         return self.hub.notify_all(self.get_private_key(), message)
 
     def enotify_all(self, mtype, **params):
@@ -259,9 +162,6 @@ class SAMPIntegratedClient:
         return self.notify_all(self._format_easy_msg(mtype, params))
 
     def call(self, recipient_id, msg_tag, message):
-        """
-        Proxy to ``call`` SAMP Hub method.
-        """
         return self.hub.call(self.get_private_key(), recipient_id, msg_tag, message)
 
     def ecall(self, recipient_id, msg_tag, mtype, **params):
@@ -302,9 +202,6 @@ class SAMPIntegratedClient:
         return self.call(recipient_id, msg_tag, self._format_easy_msg(mtype, params))
 
     def call_all(self, msg_tag, message):
-        """
-        Proxy to ``callAll`` SAMP Hub method.
-        """
         return self.hub.call_all(self.get_private_key(), msg_tag, message)
 
     def ecall_all(self, msg_tag, mtype, **params):
@@ -342,9 +239,6 @@ class SAMPIntegratedClient:
         self.call_all(msg_tag, self._format_easy_msg(mtype, params))
 
     def call_and_wait(self, recipient_id, message, timeout):
-        """
-        Proxy to ``callAndWait`` SAMP Hub method.
-        """
         return self.hub.call_and_wait(
             self.get_private_key(), recipient_id, message, timeout
         )
@@ -389,9 +283,6 @@ class SAMPIntegratedClient:
         )
 
     def reply(self, msg_id, response):
-        """
-        Proxy to ``reply`` SAMP Hub method.
-        """
         return self.hub.reply(self.get_private_key(), msg_id, response)
 
     def _format_easy_response(self, status, result, error):
@@ -434,7 +325,6 @@ class SAMPIntegratedClient:
         """
         return self.reply(msg_id, self._format_easy_response(status, result, error))
 
-    # CLIENT
 
     def receive_notification(self, private_key, sender_id, message):
         return self.client.receive_notification(private_key, sender_id, message)

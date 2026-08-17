@@ -1,13 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This subpackage provides classes to communicate with other applications via the
-`Simple Application Messaging Protocol (SAMP)
-<http://www.ivoa.net/documents/SAMP/>`_.
-
-Before integration into Astropy it was known as
-`SAMPy <https://pypi.org/project/sampy/>`_, and was developed by Luigi Paioro
-(INAF - Istituto Nazionale di Astrofisica).
-"""
 
 from astropy import config as _config
 
@@ -21,9 +11,6 @@ from .utils import *
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy.samp`.
-    """
 
     use_internet = _config.ConfigItem(
         True,

@@ -1,9 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This package defines miscellaneous units. They are also
-available in the `astropy.units` namespace.
-"""
 
 
 from astropy.constants import si as _si
@@ -11,15 +6,12 @@ from astropy.constants import si as _si
 from . import si
 from .core import UnitBase, binary_prefixes, def_unit, set_enabled_units, si_prefixes
 
-# To ensure si units of the constants can be interpreted.
 set_enabled_units([si])
 
 import numpy as _np  # noqa: E402
 
 _ns = globals()
 
-###########################################################################
-# AREAS
 
 def_unit(
     ["barn", "barn"],
@@ -30,8 +22,6 @@ def_unit(
 )
 
 
-###########################################################################
-# ANGULAR MEASUREMENTS
 
 def_unit(
     ["cycle", "cy"],
@@ -48,8 +38,6 @@ def_unit(
     doc="spat: the solid angle of the sphere, 4pi sr",
 )
 
-##########################################################################
-# PRESSURE
 
 def_unit(
     ["bar"],
@@ -58,10 +46,6 @@ def_unit(
     prefixes=[(["m"], ["milli"], 1.0e-3)],
     doc="bar: pressure",
 )
-# The torr is almost the same as mmHg but not quite.
-# See https://en.wikipedia.org/wiki/Torr
-# Define the unit here despite it not being an astrophysical unit.
-# It may be moved if more similar units are created later.
 def_unit(
     ["Torr", "torr"],
     _si.atm.value / 760.0 * si.Pa,
@@ -73,8 +57,6 @@ def_unit(
     ),
 )
 
-###########################################################################
-# MASS
 
 def_unit(
     ["M_p"],
@@ -90,7 +72,6 @@ def_unit(
     doc="Electron mass",
     format={"latex": r"M_{e}", "unicode": "Mₑ"},
 )
-# Unified atomic mass unit
 def_unit(
     ["u", "Da", "Dalton"],
     _si.u,
@@ -101,8 +82,6 @@ def_unit(
 )
 
 
-###########################################################################
-# COMPUTER
 
 def_unit(
     (["bit", "b"], ["bit"]),
@@ -131,19 +110,13 @@ def_unit(
 )
 
 
-###########################################################################
-# CLEANUP
 
 del UnitBase
 del def_unit
 del si
 
-###########################################################################
-# DOCSTRING
 
 if __doc__ is not None:
-    # This generates a docstring for this module that describes all of the
-    # standard units defined here.
     from .utils import generate_unit_summary as _generate_unit_summary
 
     __doc__ += _generate_unit_summary(globals())

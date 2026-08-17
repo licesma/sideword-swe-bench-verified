@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import numpy as np
 
@@ -49,8 +48,6 @@ def quantity_support(format="latex_inline"):
 
     class MplQuantityConverter(units.ConversionInterface):
         def __init__(self):
-            # Keep track of original converter in case the context manager is
-            # used in a nested way.
             self._original_converter = {u.Quantity: units.registry.get(u.Quantity)}
             units.registry[u.Quantity] = self
 

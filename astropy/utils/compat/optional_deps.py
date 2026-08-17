@@ -1,14 +1,6 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""Checks for optional dependencies using lazy import from
-`PEP 562 <https://www.python.org/dev/peps/pep-0562/>`_.
-"""
 import importlib
 import warnings
 
-# First, the top-level packages:
-# TODO: This list is a duplicate of the dependencies in setup.cfg "all", but
-# some of the package names are different from the pip-install name (e.g.,
-# beautifulsoup4 -> bs4).
 _optional_deps = [
     "asdf",
     "asdf_astropy",
@@ -35,10 +27,9 @@ _optional_deps = [
     "pyarrow",
     "pytest_mpl",
 ]
-_formerly_optional_deps = ["yaml"]  # for backward compatibility
+_formerly_optional_deps = ["yaml"]
 _deps = {k.upper(): k for k in _optional_deps + _formerly_optional_deps}
 
-# Any subpackages that have different import behavior:
 _deps["PLT"] = "matplotlib.pyplot"
 
 __all__ = [f"HAS_{pkg}" for pkg in _deps]

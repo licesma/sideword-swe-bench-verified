@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import warnings
 
 from asdf import tagged
@@ -99,7 +98,6 @@ class CompoundType(TransformType):
                 message=r"asdf.tests.helpers is deprecated.*",
             )
             from asdf.tests.helpers import assert_tree_match
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert_tree_match(a.left, b.left)
         assert_tree_match(a.right, b.right)

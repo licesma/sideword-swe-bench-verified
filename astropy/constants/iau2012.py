@@ -1,14 +1,8 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Astronomical and physics constants in SI units.  See :mod:`astropy.constants`
-for a complete listing of constants defined in Astropy.
-"""
 
 import numpy as np
 
 from .constant import Constant
 
-# ASTRONOMICAL CONSTANTS
 
 
 class IAU2012(Constant):
@@ -17,9 +11,7 @@ class IAU2012(Constant):
     _has_incompatible_units = set()
 
 
-# DISTANCE
 
-# Astronomical Unit
 au = IAU2012(
     "au",
     "Astronomical Unit",
@@ -30,7 +22,6 @@ au = IAU2012(
     system="si",
 )
 
-# Parsec
 
 pc = IAU2012(
     "pc",
@@ -42,7 +33,6 @@ pc = IAU2012(
     system="si",
 )
 
-# Kiloparsec
 kpc = IAU2012(
     "kpc",
     "Kiloparsec",
@@ -53,7 +43,6 @@ kpc = IAU2012(
     system="si",
 )
 
-# Luminosity not defined till 2015 (https://arxiv.org/abs/1510.06262)
 L_bol0 = IAU2012(
     "L_bol0",
     "Luminosity for absolute bolometric magnitude 0",
@@ -65,9 +54,7 @@ L_bol0 = IAU2012(
 )
 
 
-# SOLAR QUANTITIES
 
-# Solar luminosity
 L_sun = IAU2012(
     "L_sun",
     "Solar luminosity",
@@ -78,7 +65,6 @@ L_sun = IAU2012(
     system="si",
 )
 
-# Solar mass
 M_sun = IAU2012(
     "M_sun",
     "Solar mass",
@@ -89,7 +75,6 @@ M_sun = IAU2012(
     system="si",
 )
 
-# Solar radius
 R_sun = IAU2012(
     "R_sun",
     "Solar radius",
@@ -101,9 +86,7 @@ R_sun = IAU2012(
 )
 
 
-# OTHER SOLAR SYSTEM QUANTITIES
 
-# Jupiter mass
 M_jup = IAU2012(
     "M_jup",
     "Jupiter mass",
@@ -114,7 +97,6 @@ M_jup = IAU2012(
     system="si",
 )
 
-# Jupiter equatorial radius
 R_jup = IAU2012(
     "R_jup",
     "Jupiter equatorial radius",
@@ -125,7 +107,6 @@ R_jup = IAU2012(
     system="si",
 )
 
-# Earth mass
 M_earth = IAU2012(
     "M_earth",
     "Earth mass",
@@ -136,7 +117,6 @@ M_earth = IAU2012(
     system="si",
 )
 
-# Earth equatorial radius
 R_earth = IAU2012(
     "R_earth",
     "Earth equatorial radius",

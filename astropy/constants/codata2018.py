@@ -1,14 +1,7 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Astronomical and physics constants in SI units.  See :mod:`astropy.constants`
-for a complete listing of constants defined in Astropy.
-"""
 import math
 
 from .constant import Constant, EMConstant
 
-# PHYSICAL CONSTANTS
-# https://en.wikipedia.org/wiki/2019_redefinition_of_SI_base_units
 
 
 class CODATA2018(Constant):
@@ -127,9 +120,6 @@ sigma_T = CODATA2018(
     system="si",
 )
 
-# Formula taken from NIST wall chart.
-# The numerical factor is from a numerical solution to the equation for the
-# maximum. See https://en.wikipedia.org/wiki/Wien%27s_displacement_law
 b_wien = CODATA2018(
     "b_wien",
     "Wien wavelength displacement law constant",
@@ -139,9 +129,6 @@ b_wien = CODATA2018(
     system="si",
 )
 
-# CGS constants.
-# Only constants that cannot be converted directly from S.I. are defined here.
-# Because both e and c are exact, these are also exact by definition.
 
 e_esu = EMCODATA2018(
     e.abbrev, e.name, e.value * c.value * 10.0, "statC", 0.0, system="esu"

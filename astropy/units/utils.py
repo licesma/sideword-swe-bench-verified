@@ -1,10 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Miscellaneous utilities for `astropy.units`.
-
-None of the functions in the module are meant for use outside of the
-package.
-"""
 
 import io
 import re
@@ -14,17 +7,11 @@ import numpy as np
 from numpy import finfo
 
 _float_finfo = finfo(float)
-# take float here to ensure comparison with another float is fast
-# give a little margin since often multiple calculations happened
 _JUST_BELOW_UNITY = float(1.0 - 4.0 * _float_finfo.epsneg)
 _JUST_ABOVE_UNITY = float(1.0 + 4.0 * _float_finfo.eps)
 
 
 def _get_first_sentence(s):
-    """
-    Get the first sentence from a string and remove any carriage
-    returns.
-    """
     x = re.match(r".*?\S\.\s", s)
     if x is not None:
         s = x.group(0)
@@ -32,33 +19,22 @@ def _get_first_sentence(s):
 
 
 def _iter_unit_summary(namespace):
-    """
-    Generates the ``(unit, doc, represents, aliases, prefixes)``
-    tuple used to format the unit summary docs in `generate_unit_summary`.
-    """
     from . import core
 
-    # Get all of the units, and keep track of which ones have SI
-    # prefixes
     units = []
     has_prefixes = set()
     for key, val in namespace.items():
-        # Skip non-unit items
         if not isinstance(val, core.UnitBase):
             continue
 
-        # Skip aliases
         if key != val.name:
             continue
 
         if isinstance(val, core.PrefixUnit):
-            # This will return the root unit that is scaled by the prefix
-            # attached to it
             has_prefixes.add(val._represents.bases[0].name)
         else:
             units.append(val)
 
-    # Sort alphabetically, case insensitive
     units.sort(key=lambda x: x.name.lower())
 
     for unit in units:
@@ -78,21 +54,6 @@ def _iter_unit_summary(namespace):
 
 
 def generate_unit_summary(namespace):
-    """
-    Generates a summary of units from a given namespace.  This is used
-    to generate the docstring for the modules that define the actual
-    units.
-
-    Parameters
-    ----------
-    namespace : dict
-        A namespace containing units.
-
-    Returns
-    -------
-    docstring : str
-        A docstring containing a summary table of the units.
-    """
     docstring = io.StringIO()
 
     docstring.write(
@@ -122,22 +83,6 @@ def generate_unit_summary(namespace):
 
 
 def generate_prefixonly_unit_summary(namespace):
-    """
-    Generates table entries for units in a namespace that are just prefixes
-    without the base unit.  Note that this is intended to be used *after*
-    `generate_unit_summary` and therefore does not include the table header.
-
-    Parameters
-    ----------
-    namespace : dict
-        A namespace containing units that are prefixes but do *not* have the
-        base unit in their namespace.
-
-    Returns
-    -------
-    docstring : str
-        A docstring containing a summary table of the units.
-    """
     from . import PrefixUnit
 
     faux_namespace = {}
@@ -161,11 +106,9 @@ def generate_prefixonly_unit_summary(namespace):
 
 
 def is_effectively_unity(value):
-    # value is *almost* always real, except, e.g., for u.mag**0.5, when
-    # it will be complex.  Use try/except to ensure normal case is fast
     try:
         return _JUST_BELOW_UNITY <= value <= _JUST_ABOVE_UNITY
-    except TypeError:  # value is complex
+    except TypeError:
         return (
             _JUST_BELOW_UNITY <= value.real <= _JUST_ABOVE_UNITY
             and _JUST_BELOW_UNITY <= value.imag + 1 <= _JUST_ABOVE_UNITY
@@ -176,17 +119,12 @@ def sanitize_scale(scale):
     if is_effectively_unity(scale):
         return 1.0
 
-    # Maximum speed for regular case where scale is a float.
     if scale.__class__ is float:
         return scale
 
-    # We cannot have numpy scalars, since they don't autoconvert to
-    # complex if necessary.  They are also slower.
     if hasattr(scale, "dtype"):
         scale = scale.item()
 
-    # All classes that scale can be (int, float, complex, Fraction)
-    # have an "imag" attribute.
     if scale.imag:
         if abs(scale.real) > abs(scale.imag):
             if is_effectively_unity(scale.imag / scale.real + 1):
@@ -202,19 +140,10 @@ def sanitize_scale(scale):
 
 
 def maybe_simple_fraction(p, max_denominator=100):
-    """Fraction very close to x with denominator at most max_denominator.
-
-    The fraction has to be such that fraction/x is unity to within 4 ulp.
-    If such a fraction does not exist, returns the float number.
-
-    The algorithm is that of `fractions.Fraction.limit_denominator`, but
-    sped up by not creating a fraction to start with.
-    """
     if p == 0 or p.__class__ is int:
         return p
     n, d = p.as_integer_ratio()
     a = n // d
-    # Normally, start with 0,1 and 1,0; here we have applied first iteration.
     n0, d0 = 1, 0
     n1, d1 = a, 1
     while d1 <= max_denominator:
@@ -229,19 +158,6 @@ def maybe_simple_fraction(p, max_denominator=100):
 
 
 def validate_power(p):
-    """Convert a power to a floating point value, an integer, or a Fraction.
-
-    If a fractional power can be represented exactly as a floating point
-    number, convert it to a float, to make the math much faster; otherwise,
-    retain it as a `fractions.Fraction` object to avoid losing precision.
-    Conversely, if the value is indistinguishable from a rational number with a
-    low-numbered denominator, convert to a Fraction object.
-
-    Parameters
-    ----------
-    p : float, int, Rational, Fraction
-        Power to be converted
-    """
     denom = getattr(p, "denominator", None)
     if denom is None:
         try:
@@ -254,35 +170,22 @@ def validate_power(p):
             else:
                 raise
 
-        # This returns either a (simple) Fraction or the same float.
         p = maybe_simple_fraction(p)
-        # If still a float, nothing more to be done.
         if isinstance(p, float):
             return p
 
-        # Otherwise, check for simplifications.
         denom = p.denominator
 
     if denom == 1:
         p = p.numerator
 
     elif (denom & (denom - 1)) == 0:
-        # Above is a bit-twiddling hack to see if denom is a power of two.
-        # If so, float does not lose precision and will speed things up.
         p = float(p)
 
     return p
 
 
 def resolve_fractions(a, b):
-    """
-    If either input is a Fraction, convert the other to a Fraction
-    (at least if it does not have a ridiculous denominator).
-    This ensures that any operation involving a Fraction will use
-    rational arithmetic and preserve precision.
-    """
-    # We short-circuit on the most common cases of int and float, since
-    # isinstance(a, Fraction) is very slow for any non-Fraction instances.
     a_is_fraction = (
         a.__class__ is not int and a.__class__ is not float and isinstance(a, Fraction)
     )
@@ -306,6 +209,5 @@ def quantity_asanyarray(a, dtype=None):
     ):
         return Quantity(a, dtype=dtype)
     else:
-        # skip over some dtype deprecation deprecation.
         dtype = np.float64 if dtype is np.inexact else dtype
         return np.asanyarray(a, dtype=dtype)

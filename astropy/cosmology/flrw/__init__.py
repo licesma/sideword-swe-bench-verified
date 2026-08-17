@@ -1,5 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""Astropy FLRW classes."""
 
 from . import base, lambdacdm, w0cdm, w0wacdm, w0wzcdm, wpwazpcdm
 from .base import *
@@ -20,7 +18,6 @@ __all__ = (
 
 
 def __getattr__(attr):
-    """Lazy import deprecated private API."""
     base_attrs = (
         "H0units_to_invs",
         "a_B_c2",

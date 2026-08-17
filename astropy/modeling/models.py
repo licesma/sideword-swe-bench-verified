@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Creates a common namespace for all pre-defined models.
-"""
 
 from . import math_functions as math
 from .core import custom_model, fix_inputs, hide_inverse
@@ -16,8 +12,6 @@ from .rotations import *
 from .spline import *
 from .tabular import *
 
-# Attach a docstring explaining constraints to all models which support them.
-# Note: add new models to this list
 
 CONSTRAINTS_DOC = """
     Other Parameters

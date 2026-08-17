@@ -1,11 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-# The idea for this module (but no code) was borrowed from the
-# quantities (http://pythonhosted.org/quantities/) package.
-"""Helper functions for Quantity.
-
-In particular, this implements the logic that determines scaling and result
-units for a given ufunc, given input units.
-"""
 
 from fractions import Fraction
 
@@ -30,38 +22,27 @@ def _d(unit):
 
 
 def get_converter(from_unit, to_unit):
-    """Like Unit._get_converter, except returns None if no scaling is needed,
-    i.e., if the inferred scale is unity.
-    """
     converter = from_unit._get_converter(to_unit)
     return None if converter is unit_scale_converter else converter
 
 
 def get_converters_and_unit(f, unit1, unit2):
     converters = [None, None]
-    # By default, we try adjusting unit2 to unit1, so that the result will
-    # be unit1 as well. But if there is no second unit, we have to try
-    # adjusting unit1 (to dimensionless, see below).
     if unit2 is None:
         if unit1 is None:
-            # No units for any input -- e.g., np.add(a1, a2, out=q)
             return converters, dimensionless_unscaled
         changeable = 0
-        # swap units.
         unit2 = unit1
         unit1 = None
     elif unit2 is unit1:
-        # ensure identical units is fast ("==" is slow, so avoid that).
         return converters, unit1
     else:
         changeable = 1
 
-    # Try to get a converter from unit2 to unit1.
     if unit1 is None:
         try:
             converters[changeable] = get_converter(unit2, dimensionless_unscaled)
         except UnitsError:
-            # special case: would be OK if unitless number is zero, inf, nan
             converters[1 - changeable] = False
             return converters, unit2
         else:
@@ -78,13 +59,6 @@ def get_converters_and_unit(f, unit1, unit2):
         return converters, unit1
 
 
-# SINGLE ARGUMENT UFUNC HELPERS
-#
-# The functions below take a single argument, which is the quantity upon which
-# the ufunc is being used. The output of the helper function should be two
-# values: a list with a single converter to be used to scale the input before
-# it is being passed to the ufunc (or None if no conversion is needed), and
-# the unit the output will be in.
 
 
 def helper_onearg_test(f, unit):
@@ -103,7 +77,7 @@ def helper_reciprocal(f, unit):
     return ([None], unit**-1 if unit is not None else dimensionless_unscaled)
 
 
-one_half = 0.5  # faster than Fraction(1, 2)
+one_half = 0.5
 one_third = Fraction(1, 3)
 
 
@@ -202,12 +176,6 @@ def helper_frexp(f, unit):
     return [None], (None, None)
 
 
-# TWO ARGUMENT UFUNC HELPERS
-#
-# The functions below take a two arguments. The output of the helper function
-# should be two values: a tuple of two converters to be used to scale the
-# inputs before being passed to the ufunc (None if no conversion is needed),
-# and the unit the output will be in.
 
 
 def helper_multiplication(f, unit1, unit2):
@@ -219,8 +187,6 @@ def helper_division(f, unit1, unit2):
 
 
 def helper_power(f, unit1, unit2):
-    # TODO: find a better way to do this, currently need to signal that one
-    # still needs to raise power of unit1 in main code
     if unit2 is None:
         return [None, None], False
 
@@ -238,7 +204,6 @@ def helper_ldexp(f, unit1, unit2):
 
 
 def helper_copysign(f, unit1, unit2):
-    # if first arg is not a quantity, just return plain array
     if unit1 is None:
         return [None, None], None
     else:
@@ -272,8 +237,6 @@ def helper_two_arg_dimensionless(f, unit1, unit2):
     return ([converter1, converter2], dimensionless_unscaled)
 
 
-# This used to be a separate function that just called get_converters_and_unit.
-# Using it directly saves a few us; keeping the clearer name.
 helper_twoarg_invariant = get_converters_and_unit
 
 
@@ -300,7 +263,6 @@ def helper_divmod(f, unit1, unit2):
 
 
 def helper_clip(f, unit1, unit2, unit3):
-    # Treat the array being clipped as primary.
     converters = [None]
     if unit1 is None:
         result_unit = dimensionless_unscaled
@@ -322,7 +284,6 @@ def helper_clip(f, unit1, unit2, unit3):
                 converter = get_converter(_d(unit), result_unit)
             except UnitsError:
                 if unit is None:
-                    # special case: OK if unitless number is zero, inf, nan
                     converters.append(False)
                 else:
                     raise UnitConversionError(
@@ -335,8 +296,6 @@ def helper_clip(f, unit1, unit2, unit3):
     return converters, result_unit
 
 
-# list of ufuncs:
-# https://numpy.org/doc/stable/reference/ufuncs.html#available-ufuncs
 
 UNSUPPORTED_UFUNCS |= {
     np.bitwise_and,
@@ -354,15 +313,11 @@ UNSUPPORTED_UFUNCS |= {
     np.lcm,
 }
 
-# SINGLE ARGUMENT UFUNCS
 
-# ufuncs that do not care about the unit and do not return a Quantity
-# (but rather a boolean, or -1, 0, or +1 for np.sign).
 onearg_test_ufuncs = (np.isfinite, np.isinf, np.isnan, np.sign, np.signbit)
 for ufunc in onearg_test_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_onearg_test
 
-# ufuncs that return a value with the same unit as the input
 invariant_ufuncs = (
     np.absolute,
     np.fabs,
@@ -379,7 +334,6 @@ invariant_ufuncs = (
 for ufunc in invariant_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_invariant
 
-# ufuncs that require dimensionless input and and give dimensionless output
 dimensionless_to_dimensionless_ufuncs = (
     np.exp,
     np.expm1,
@@ -389,16 +343,12 @@ dimensionless_to_dimensionless_ufuncs = (
     np.log2,
     np.log1p,
 )
-# Default numpy does not ship an "erf" ufunc, but some versions hacked by
-# intel do.  This is bad, since it means code written for that numpy will
-# not run on non-hacked numpy.  But still, we might as well support it.
 if isinstance(getattr(np.core.umath, "erf", None), np.ufunc):
     dimensionless_to_dimensionless_ufuncs += (np.core.umath.erf,)
 
 for ufunc in dimensionless_to_dimensionless_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_dimensionless_to_dimensionless
 
-# ufuncs that require dimensionless input and give output in radians
 dimensionless_to_radian_ufuncs = (
     np.arccos,
     np.arcsin,
@@ -410,22 +360,18 @@ dimensionless_to_radian_ufuncs = (
 for ufunc in dimensionless_to_radian_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_dimensionless_to_radian
 
-# ufuncs that require input in degrees and give output in radians
 degree_to_radian_ufuncs = (np.radians, np.deg2rad)
 for ufunc in degree_to_radian_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_degree_to_radian
 
-# ufuncs that require input in radians and give output in degrees
 radian_to_degree_ufuncs = (np.degrees, np.rad2deg)
 for ufunc in radian_to_degree_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_radian_to_degree
 
-# ufuncs that require input in radians and give dimensionless output
 radian_to_dimensionless_ufuncs = (np.cos, np.sin, np.tan, np.cosh, np.sinh, np.tanh)
 for ufunc in radian_to_dimensionless_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_radian_to_dimensionless
 
-# ufuncs handled as special cases
 UFUNC_HELPERS[np.sqrt] = helper_sqrt
 UFUNC_HELPERS[np.square] = helper_square
 UFUNC_HELPERS[np.reciprocal] = helper_reciprocal
@@ -435,15 +381,11 @@ UFUNC_HELPERS[np.modf] = helper_modf
 UFUNC_HELPERS[np.frexp] = helper_frexp
 
 
-# TWO ARGUMENT UFUNCS
 
-# two argument ufuncs that require dimensionless input and and give
-# dimensionless output
 two_arg_dimensionless_ufuncs = (np.logaddexp, np.logaddexp2)
 for ufunc in two_arg_dimensionless_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_two_arg_dimensionless
 
-# two argument ufuncs that return a value with the same unit as the input
 twoarg_invariant_ufuncs = (
     np.add,
     np.subtract,
@@ -460,7 +402,6 @@ twoarg_invariant_ufuncs = (
 for ufunc in twoarg_invariant_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_twoarg_invariant
 
-# two argument ufuncs that need compatible inputs and return a boolean
 twoarg_comparison_ufuncs = (
     np.greater,
     np.greater_equal,
@@ -472,15 +413,12 @@ twoarg_comparison_ufuncs = (
 for ufunc in twoarg_comparison_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_twoarg_comparison
 
-# two argument ufuncs that do inverse trigonometry
 twoarg_invtrig_ufuncs = (np.arctan2,)
-# another private function in numpy; use getattr in case it disappears
 if isinstance(getattr(np.core.umath, "_arg", None), np.ufunc):
     twoarg_invtrig_ufuncs += (np.core.umath._arg,)
 for ufunc in twoarg_invtrig_ufuncs:
     UFUNC_HELPERS[ufunc] = helper_twoarg_invtrig
 
-# ufuncs handled as special cases
 UFUNC_HELPERS[np.multiply] = helper_multiplication
 if isinstance(getattr(np, "matmul", None), np.ufunc):
     UFUNC_HELPERS[np.matmul] = helper_multiplication
@@ -493,7 +431,6 @@ UFUNC_HELPERS[np.floor_divide] = helper_twoarg_floor_divide
 UFUNC_HELPERS[np.heaviside] = helper_heaviside
 UFUNC_HELPERS[np.float_power] = helper_power
 UFUNC_HELPERS[np.divmod] = helper_divmod
-# Check for clip ufunc; note that np.clip is a wrapper function, not the ufunc.
 if isinstance(getattr(np.core.umath, "clip", None), np.ufunc):
     UFUNC_HELPERS[np.core.umath.clip] = helper_clip
 
