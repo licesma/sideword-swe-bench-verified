@@ -1,9 +1,3 @@
-"""
-====
-Menu
-====
-
-"""
 
 import matplotlib.artist as artist
 import matplotlib.patches as patches
@@ -40,14 +34,12 @@ class MenuItem(artist.Artist):
 
         self.on_select = on_select
 
-        # Setting the transform to IdentityTransform() lets us specify
-        # coordinates directly in pixels.
         self.label = fig.text(0, 0, labelstr, transform=IdentityTransform(),
                               size=props.fontsize)
         self.text_bbox = self.label.get_window_extent(
             fig.canvas.get_renderer())
 
-        self.rect = patches.Rectangle((0, 0), 1, 1)  # Will be updated later.
+        self.rect = patches.Rectangle((0, 0), 1, 1)
 
         self.set_hover_props(False)
 
@@ -75,9 +67,6 @@ class MenuItem(artist.Artist):
         self.rect.set(facecolor=props.bgcolor, alpha=props.alpha)
 
     def set_hover(self, event):
-        """
-        Update the hover status of event and return whether it was changed.
-        """
         b, _ = self.rect.contains(event)
         changed = (b != self.hover)
         if changed:

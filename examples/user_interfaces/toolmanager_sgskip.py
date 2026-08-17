@@ -1,17 +1,3 @@
-"""
-============
-Tool Manager
-============
-
-This example demonstrates how to
-
-* modify the Toolbar
-* create tools
-* add tools
-* remove tools
-
-using `matplotlib.backend_managers.ToolManager`.
-"""
 
 import matplotlib.pyplot as plt
 from matplotlib.backend_tools import ToolBase, ToolToggleBase
@@ -21,8 +7,7 @@ plt.rcParams['toolbar'] = 'toolmanager'
 
 
 class ListTools(ToolBase):
-    """List all the tools controlled by the `ToolManager`."""
-    default_keymap = 'm'  # keyboard shortcut
+    default_keymap = 'm'
     description = 'List Tools'
 
     def trigger(self, *args, **kwargs):
@@ -46,7 +31,6 @@ class ListTools(ToolBase):
 
 
 class GroupHideTool(ToolToggleBase):
-    """Show lines with a given gid."""
     default_keymap = 'S'
     description = 'Show by gid'
     default_toggled = True
@@ -74,19 +58,13 @@ plt.plot([1, 2, 3], gid='mygroup')
 plt.plot([2, 3, 4], gid='unknown')
 plt.plot([3, 2, 1], gid='mygroup')
 
-# Add the custom tools that we created
 fig.canvas.manager.toolmanager.add_tool('List', ListTools)
 fig.canvas.manager.toolmanager.add_tool('Show', GroupHideTool, gid='mygroup')
 
-# Add an existing tool to new group `foo`.
-# It can be added as many times as we want
 fig.canvas.manager.toolbar.add_tool('zoom', 'foo')
 
-# Remove the forward button
 fig.canvas.manager.toolmanager.remove_tool('forward')
 
-# To add a custom tool to the toolbar at specific location inside
-# the navigation group
 fig.canvas.manager.toolbar.add_tool('Show', 'navigation', 1)
 
 plt.show()

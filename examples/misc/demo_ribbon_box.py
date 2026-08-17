@@ -1,9 +1,3 @@
-"""
-==========
-Ribbon Box
-==========
-
-"""
 
 import numpy as np
 
@@ -83,7 +77,7 @@ def main():
 
     background_gradient = np.zeros((2, 2, 4))
     background_gradient[:, :, :3] = [1, 1, 0]
-    background_gradient[:, :, 3] = [[0.1, 0.3], [0.3, 0.5]]  # alpha channel
+    background_gradient[:, :, 3] = [[0.1, 0.3], [0.3, 0.5]]
     ax.imshow(background_gradient, interpolation="bicubic", zorder=0.1,
               extent=(0, 1, 0, 1), transform=ax.transAxes, aspect="auto")
 

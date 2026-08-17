@@ -4,7 +4,7 @@ from .. import _api, cbook
 from . import backend_agg, backend_gtk4
 from .backend_gtk4 import Gtk, _BackendGTK4
 
-import cairo  # Presence of cairo is already checked by _backend_gtk.
+import cairo
 
 
 class FigureCanvasGTK4Agg(backend_agg.FigureCanvasAgg,

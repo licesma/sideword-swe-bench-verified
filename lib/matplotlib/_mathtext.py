@@ -1,6 +1,3 @@
-"""
-Implementation details for :mod:`.mathtext`.
-"""
 
 import copy
 from collections import namedtuple
@@ -31,36 +28,17 @@ ParserElement.enablePackrat()
 _log = logging.getLogger("matplotlib.mathtext")
 
 
-##############################################################################
-# FONTS
 
 
 @_api.delete_parameter("3.6", "math")
-def get_unicode_index(symbol, math=False):  # Publicly exported.
-    r"""
-    Return the integer index (from the Unicode table) of *symbol*.
-
-    Parameters
-    ----------
-    symbol : str
-        A single (Unicode) character, a TeX command (e.g. r'\pi') or a Type1
-        symbol name (e.g. 'phi').
-    math : bool, default: False
-        If True (deprecated), replace ASCII hyphen-minus by Unicode minus.
-    """
-    # From UTF #25: U+2212 minus sign is the preferred
-    # representation of the unary and binary minus sign rather than
-    # the ASCII-derived U+002D hyphen-minus, because minus sign is
-    # unambiguous and because it is rendered with a more desirable
-    # length, usually longer than a hyphen.
-    # Remove this block when the 'math' parameter is deleted.
+def get_unicode_index(symbol, math=False):
     if math and symbol == '-':
         return 0x2212
-    try:  # This will succeed if symbol is a single Unicode char
+    try:
         return ord(symbol)
     except TypeError:
         pass
-    try:  # Is symbol a TeX symbol (i.e. \alpha)
+    try:
         return tex2uni[symbol.strip("\\")]
     except KeyError as err:
         raise ValueError(
@@ -89,17 +67,11 @@ raster *image*.  The offsets *ox*, *oy* are always zero.
 
 
 class Output:
-    r"""
-    Result of `ship`\ping a box: lists of positioned glyphs and rectangles.
-
-    This class is not exposed to end users, but converted to a `VectorParse` or
-    a `RasterParse` by `.MathTextParser.parse`.
-    """
 
     def __init__(self, box):
         self.box = box
-        self.glyphs = []  # (ox, oy, info)
-        self.rects = []  # (x1, y1, x2, y2)
+        self.glyphs = []
+        self.rects = []
 
     def to_vector(self):
         w, h, d = map(
@@ -111,8 +83,6 @@ class Output:
         return VectorParse(w, h + d, d, gs, rs)
 
     def to_raster(self):
-        # Metrics y's and mathtext y's are oriented in opposite directions,
-        # hence the switch between ymin and ymax.
         xmin = min([*[ox + info.metrics.xmin for ox, oy, info in self.glyphs],
                     *[x1 for x1, y1, x2, y2 in self.rects], 0]) - 1
         ymin = min([*[oy - info.metrics.ymax for ox, oy, info in self.glyphs],
@@ -126,10 +96,6 @@ class Output:
         d = ymax - ymin - self.box.height
         image = FT2Image(np.ceil(w), np.ceil(h + max(d, 0)))
 
-        # Ideally, we could just use self.glyphs and self.rects here, shifting
-        # their coordinates by (-xmin, -ymin), but this yields slightly
-        # different results due to floating point slop; shipping twice is the
-        # old approach and keeps baseline images backcompat.
         shifted = ship(self.box, (-xmin, -ymin))
 
         for ox, oy, info in shifted.glyphs:
@@ -148,131 +114,44 @@ class Output:
 
 
 class Fonts:
-    """
-    An abstract base class for a system of fonts to use for mathtext.
-
-    The class must be able to take symbol keys and font file names and
-    return the character metrics.  It also delegates to a backend class
-    to do the actual drawing.
-    """
 
     def __init__(self, default_font_prop, load_glyph_flags):
-        """
-        Parameters
-        ----------
-        default_font_prop : `~.font_manager.FontProperties`
-            The default non-math font, or the base font for Unicode (generic)
-            font rendering.
-        load_glyph_flags : int
-            Flags passed to the glyph loader (e.g. ``FT_Load_Glyph`` and
-            ``FT_Load_Char`` for FreeType-based fonts).
-        """
         self.default_font_prop = default_font_prop
         self.load_glyph_flags = load_glyph_flags
 
     def get_kern(self, font1, fontclass1, sym1, fontsize1,
                  font2, fontclass2, sym2, fontsize2, dpi):
-        """
-        Get the kerning distance for font between *sym1* and *sym2*.
-
-        See `~.Fonts.get_metrics` for a detailed description of the parameters.
-        """
         return 0.
 
     def get_metrics(self, font, font_class, sym, fontsize, dpi):
-        r"""
-        Parameters
-        ----------
-        font : str
-            One of the TeX font names: "tt", "it", "rm", "cal", "sf", "bf",
-            "default", "regular", "bb", "frak", "scr".  "default" and "regular"
-            are synonyms and use the non-math font.
-        font_class : str
-            One of the TeX font names (as for *font*), but **not** "bb",
-            "frak", or "scr".  This is used to combine two font classes.  The
-            only supported combination currently is ``get_metrics("frak", "bf",
-            ...)``.
-        sym : str
-            A symbol in raw TeX form, e.g., "1", "x", or "\sigma".
-        fontsize : float
-            Font size in points.
-        dpi : float
-            Rendering dots-per-inch.
-
-        Returns
-        -------
-        object
-
-            The returned object has the following attributes (all floats,
-            except *slanted*):
-
-            - *advance*: The advance distance (in points) of the glyph.
-            - *height*: The height of the glyph in points.
-            - *width*: The width of the glyph in points.
-            - *xmin*, *xmax*, *ymin*, *ymax*: The ink rectangle of the glyph
-            - *iceberg*: The distance from the baseline to the top of the
-              glyph.  (This corresponds to TeX's definition of "height".)
-            - *slanted*: Whether the glyph should be considered as "slanted"
-              (currently used for kerning sub/superscripts).
-        """
         info = self._get_info(font, font_class, sym, fontsize, dpi)
         return info.metrics
 
     def render_glyph(
             self, output, ox, oy, font, font_class, sym, fontsize, dpi):
-        """
-        At position (*ox*, *oy*), draw the glyph specified by the remaining
-        parameters (see `get_metrics` for their detailed description).
-        """
         info = self._get_info(font, font_class, sym, fontsize, dpi)
         output.glyphs.append((ox, oy, info))
 
     def render_rect_filled(self, output, x1, y1, x2, y2):
-        """
-        Draw a filled rectangle from (*x1*, *y1*) to (*x2*, *y2*).
-        """
         output.rects.append((x1, y1, x2, y2))
 
     def get_xheight(self, font, fontsize, dpi):
-        """
-        Get the xheight for the given *font* and *fontsize*.
-        """
         raise NotImplementedError()
 
     def get_underline_thickness(self, font, fontsize, dpi):
-        """
-        Get the line thickness that matches the given font.  Used as a
-        base unit for drawing lines such as in a fraction or radical.
-        """
         raise NotImplementedError()
 
     def get_used_characters(self):
-        """
-        Get the set of characters that were used in the math
-        expression.  Used by backends that need to subset fonts so
-        they know which glyphs to include.
-        """
         return self.used_characters
 
     def get_sized_alternatives_for_symbol(self, fontname, sym):
-        """
-        Override if your font provides multiple sizes of the same
-        symbol.  Should return a list of symbols matching *sym* in
-        various sizes.  The expression renderer will select the most
-        appropriate size for a given situation from this list.
-        """
         return [(fontname, sym)]
 
 
 class TruetypeFonts(Fonts):
-    """
-    A generic base class for all font setups that use Truetype fonts
-    (through FT2Font).
-    """
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Per-instance cache.
         self._get_info = functools.lru_cache(None)(self._get_info)
         self._fonts = {}
 
@@ -299,7 +178,6 @@ class TruetypeFonts(Fonts):
             return (glyph.height / 64 / 2) + (fontsize/3 * dpi/72)
         return 0.
 
-    # The return value of _get_info is cached per-instance.
     def _get_info(self, fontname, font_class, sym, fontsize, dpi):
         font, num, slanted = self._get_glyph(fontname, font_class, sym)
         font.set_size(fontsize, dpi)
@@ -315,7 +193,6 @@ class TruetypeFonts(Fonts):
             xmax    = xmax,
             ymin    = ymin+offset,
             ymax    = ymax+offset,
-            # iceberg is the equivalent of TeX's "height"
             iceberg = glyph.horiBearingY/64.0 + offset,
             slanted = slanted
             )
@@ -335,7 +212,6 @@ class TruetypeFonts(Fonts):
         font.set_size(fontsize, dpi)
         pclt = font.get_sfnt_table('pclt')
         if pclt is None:
-            # Some fonts don't store the xHeight, so we do a poor man's xHeight
             metrics = self.get_metrics(
                 fontname, mpl.rcParams['mathtext.default'], 'x', fontsize, dpi)
             return metrics.iceberg
@@ -343,9 +219,6 @@ class TruetypeFonts(Fonts):
         return xHeight
 
     def get_underline_thickness(self, font, fontsize, dpi):
-        # This function used to grab underline thickness from the font
-        # metrics, but that information is just too un-reliable, so it
-        # is now hardcoded.
         return ((0.75 / 12.0) * fontsize * dpi) / 72.0
 
     def get_kern(self, font1, fontclass1, sym1, fontsize1,
@@ -360,12 +233,6 @@ class TruetypeFonts(Fonts):
 
 
 class BakomaFonts(TruetypeFonts):
-    """
-    Use the Bakoma TrueType fonts for rendering.
-
-    Symbols are strewn about a number of font files, each of which has
-    its own proprietary 8-bit encoding.
-    """
     _fontmap = {
         'cal': 'cmsy10',
         'rm':  'cmr10',
@@ -404,9 +271,6 @@ class BakomaFonts(TruetypeFonts):
         else:
             return self._stix_fallback._get_glyph(fontname, font_class, sym)
 
-    # The Bakoma fonts contain many pre-sized alternatives for the
-    # delimiters.  The AutoSizedChar class will use these alternatives
-    # and select the best (closest sized) glyph.
     _size_alternatives = {
         '(':           [('rm', '('), ('ex', '\xa1'), ('ex', '\xb3'),
                         ('ex', '\xb5'), ('ex', '\xc3')],
@@ -416,8 +280,6 @@ class BakomaFonts(TruetypeFonts):
                         ('ex', '\xbd'), ('ex', '\x28')],
         '}':           [('cal', '}'), ('ex', '\xaa'), ('ex', '\x6f'),
                         ('ex', '\xbe'), ('ex', '\x29')],
-        # The fourth size of '[' is mysteriously missing from the BaKoMa
-        # font, so I've omitted it for both '[' and ']'
         '[':           [('rm', '['), ('ex', '\xa3'), ('ex', '\x68'),
                         ('ex', '\x22')],
         ']':           [('rm', ']'), ('ex', '\xa4'), ('ex', '\x69'),
@@ -465,27 +327,13 @@ class BakomaFonts(TruetypeFonts):
 
 
 class UnicodeFonts(TruetypeFonts):
-    """
-    An abstract base class for handling Unicode fonts.
 
-    While some reasonably complete Unicode fonts (such as DejaVu) may
-    work in some situations, the only Unicode font I'm aware of with a
-    complete set of math symbols is STIX.
-
-    This class will "fallback" on the Bakoma fonts when a required
-    symbol can not be found in the font.
-    """
-
-    # Some glyphs are not present in the `cmr10` font, and must be brought in
-    # from `cmsy10`. Map the Unicode indices of those glyphs to the indices at
-    # which they are found in `cmsy10`.
     _cmr10_substitutions = {
-        0x00D7: 0x00A3,  # Multiplication sign.
-        0x2212: 0x00A1,  # Minus sign.
+        0x00D7: 0x00A3,
+        0x2212: 0x00A1,
     }
 
     def __init__(self, *args, **kwargs):
-        # This must come first so the backend's owner is set correctly
         fallback_rc = mpl.rcParams['mathtext.fallback']
         font_cls = {'stix': StixFonts,
                     'stixsans': StixSansFonts,
@@ -503,7 +351,6 @@ class UnicodeFonts(TruetypeFonts):
         font = findfont(prop)
         self.fontmap['ex'] = font
 
-        # include STIX sized alternatives for glyphs if fallback is STIX
         if isinstance(self._fallback_font, StixFonts):
             stixsizedaltfonts = {
                  0: 'STIXGeneral',
@@ -537,8 +384,6 @@ class UnicodeFonts(TruetypeFonts):
 
         new_fontname = fontname
 
-        # Only characters in the "Letter" class should be italicized in 'it'
-        # mode.  Greek capital letters should be Roman.
         if found_symbol:
             if fontname == 'it' and uniindex < 0x10000:
                 char = chr(uniindex)
@@ -580,7 +425,7 @@ class UnicodeFonts(TruetypeFonts):
                              "[U+{:x}], substituting with a dummy "
                              "symbol.".format(new_fontname, sym, uniindex))
                 font = self._get_font('rm')
-                uniindex = 0xA4  # currency char, for lack of anything better
+                uniindex = 0xA4
                 slanted = False
 
         return font, uniindex, slanted
@@ -595,7 +440,6 @@ class UnicodeFonts(TruetypeFonts):
 class DejaVuFonts(UnicodeFonts):
 
     def __init__(self, *args, **kwargs):
-        # This must come first so the backend's owner is set correctly
         if isinstance(self, DejaVuSerifFonts):
             self._fallback_font = StixFonts(*args, **kwargs)
         else:
@@ -603,7 +447,6 @@ class DejaVuFonts(UnicodeFonts):
         self.bakoma = BakomaFonts(*args, **kwargs)
         TruetypeFonts.__init__(self, *args, **kwargs)
         self.fontmap = {}
-        # Include Stix sized alternatives for glyphs
         self._fontmap.update({
             1: 'STIXSizeOneSym',
             2: 'STIXSizeTwoSym',
@@ -617,27 +460,19 @@ class DejaVuFonts(UnicodeFonts):
             self.fontmap[name] = fullpath
 
     def _get_glyph(self, fontname, font_class, sym):
-        # Override prime symbol to use Bakoma.
         if sym == r'\prime':
             return self.bakoma._get_glyph(fontname, font_class, sym)
         else:
-            # check whether the glyph is available in the display font
             uniindex = get_unicode_index(sym)
             font = self._get_font('ex')
             if font is not None:
                 glyphindex = font.get_char_index(uniindex)
                 if glyphindex != 0:
                     return super()._get_glyph('ex', font_class, sym)
-            # otherwise return regular glyph
             return super()._get_glyph(fontname, font_class, sym)
 
 
 class DejaVuSerifFonts(DejaVuFonts):
-    """
-    A font handling class for the DejaVu Serif fonts
-
-    If a glyph is not found it will fallback to Stix Serif
-    """
     _fontmap = {
         'rm': 'DejaVu Serif',
         'it': 'DejaVu Serif:italic',
@@ -650,11 +485,6 @@ class DejaVuSerifFonts(DejaVuFonts):
 
 
 class DejaVuSansFonts(DejaVuFonts):
-    """
-    A font handling class for the DejaVu Sans fonts
-
-    If a glyph is not found it will fallback to Stix Sans
-    """
     _fontmap = {
         'rm': 'DejaVu Sans',
         'it': 'DejaVu Sans:italic',
@@ -667,17 +497,6 @@ class DejaVuSansFonts(DejaVuFonts):
 
 
 class StixFonts(UnicodeFonts):
-    """
-    A font handling class for the STIX fonts.
-
-    In addition to what UnicodeFonts provides, this class:
-
-    - supports "virtual fonts" which are complete alpha numeric
-      character sets with different font styles at special Unicode
-      code points, such as "Blackboard".
-
-    - handles sized alternative characters for the STIXSizeX fonts.
-    """
     _fontmap = {
         'rm': 'STIXGeneral',
         'it': 'STIXGeneral:italic',
@@ -704,8 +523,6 @@ class StixFonts(UnicodeFonts):
             self.fontmap[name] = fullpath
 
     def _map_virtual_font(self, fontname, font_class, uniindex):
-        # Handle these "fonts" that are actually embedded in
-        # other fonts.
         mapping = stix_virtual_fonts.get(fontname)
         if (self._sans and mapping is None
                 and fontname not in ('regular', 'default')):
@@ -721,7 +538,6 @@ class StixFonts(UnicodeFonts):
                 except KeyError:
                     mapping = mapping['rm']
 
-            # Binary search for the source glyph
             lo = 0
             hi = len(mapping)
             while lo < hi:
@@ -738,15 +554,12 @@ class StixFonts(UnicodeFonts):
                 uniindex = uniindex - range[0] + range[3]
                 fontname = range[2]
             elif not doing_sans_conversion:
-                # This will generate a dummy character
                 uniindex = 0x1
                 fontname = mpl.rcParams['mathtext.default']
 
-        # Fix some incorrect glyphs.
         if fontname in ('rm', 'it'):
             uniindex = stix_glyph_fixes.get(uniindex, uniindex)
 
-        # Handle private use area glyphs
         if fontname in ('it', 'rm', 'bf') and 0xe000 <= uniindex <= 0xf8ff:
             fontname = 'nonuni' + fontname
 
@@ -766,85 +579,36 @@ class StixFonts(UnicodeFonts):
             return [(fontname, sym)]
         alternatives = [(i, chr(uniindex)) for i in range(6)
                         if self._get_font(i).get_char_index(uniindex) != 0]
-        # The largest size of the radical symbol in STIX has incorrect
-        # metrics that cause it to be disconnected from the stem.
         if sym == r'\__sqrt__':
             alternatives = alternatives[:-1]
         return alternatives
 
 
 class StixSansFonts(StixFonts):
-    """
-    A font handling class for the STIX fonts (that uses sans-serif
-    characters by default).
-    """
     _sans = True
 
 
-##############################################################################
-# TeX-LIKE BOX MODEL
 
-# The following is based directly on the document 'woven' from the
-# TeX82 source code.  This information is also available in printed
-# form:
-#
-#    Knuth, Donald E.. 1986.  Computers and Typesetting, Volume B:
-#    TeX: The Program.  Addison-Wesley Professional.
-#
-# The most relevant "chapters" are:
-#    Data structures for boxes and their friends
-#    Shipping pages out (ship())
-#    Packaging (hpack() and vpack())
-#    Data structures for math mode
-#    Subroutines for math mode
-#    Typesetting math formulas
-#
-# Many of the docstrings below refer to a numbered "node" in that
-# book, e.g., node123
-#
-# Note that (as TeX) y increases downward, unlike many other parts of
-# matplotlib.
 
-# How much text shrinks when going to the next-smallest level.
 SHRINK_FACTOR   = 0.7
-# The number of different sizes of chars to use, beyond which they will not
-# get any smaller
 NUM_SIZE_LEVELS = 6
 
 
 class FontConstantsBase:
-    """
-    A set of constants that controls how certain things, such as sub-
-    and superscripts are laid out.  These are all metrics that can't
-    be reliably retrieved from the font metrics in the font itself.
-    """
-    # Percentage of x-height of additional horiz. space after sub/superscripts
     script_space = 0.05
 
-    # Percentage of x-height that sub/superscripts drop below the baseline
     subdrop = 0.4
 
-    # Percentage of x-height that superscripts are raised from the baseline
     sup1 = 0.7
 
-    # Percentage of x-height that subscripts drop below the baseline
     sub1 = 0.3
 
-    # Percentage of x-height that subscripts drop below the baseline when a
-    # superscript is present
     sub2 = 0.5
 
-    # Percentage of x-height that sub/superscripts are offset relative to the
-    # nucleus edge for non-slanted nuclei
     delta = 0.025
 
-    # Additional percentage of last character height above 2/3 of the
-    # x-height that superscripts are offset relative to the subscript
-    # for slanted nuclei
     delta_slanted = 0.2
 
-    # Percentage of x-height that superscripts and subscripts are offset for
-    # integrals
     delta_integral = 0.1
 
 
@@ -883,7 +647,6 @@ class DejaVuSansFontConstants(FontConstantsBase):
     pass
 
 
-# Maps font family names to the FontConstantBase subclass to use
 _font_constant_mapping = {
     'DejaVu Sans': DejaVuSansFontConstants,
     'DejaVu Sans Mono': DejaVuSansFontConstants,
@@ -902,7 +665,6 @@ _font_constant_mapping = {
     'STIXSizeThreeSym': STIXFontConstants,
     'STIXSizeTwoSym': STIXFontConstants,
     'STIXSizeOneSym': STIXFontConstants,
-    # Map the fonts we used to ship, just for good measure
     'Bitstream Vera Sans': DejaVuSansFontConstants,
     'Bitstream Vera': DejaVuSansFontConstants,
     }
@@ -911,8 +673,6 @@ _font_constant_mapping = {
 def _get_font_constant_set(state):
     constants = _font_constant_mapping.get(
         state.fontset._get_font(state.font).family_name, FontConstantsBase)
-    # STIX sans isn't really its own fonts, just different code points
-    # in the STIX fonts, so we have to detect this one separately.
     if (constants is STIXFontConstants and
             isinstance(state.fontset, StixSansFonts)):
         return STIXSansFontConstants
@@ -920,7 +680,6 @@ def _get_font_constant_set(state):
 
 
 class Node:
-    """A node in the TeX box model."""
 
     def __init__(self):
         self.size = 0
@@ -932,18 +691,13 @@ class Node:
         return 0.0
 
     def shrink(self):
-        """
-        Shrinks one level smaller.  There are only three levels of
-        sizes, after which things will no longer get smaller.
-        """
         self.size += 1
 
     def render(self, output, x, y):
-        """Render this node."""
+        pass
 
 
 class Box(Node):
-    """A node with a physical location."""
 
     def __init__(self, width, height, depth):
         super().__init__()
@@ -963,31 +717,18 @@ class Box(Node):
 
 
 class Vbox(Box):
-    """A box with only height (zero width)."""
 
     def __init__(self, height, depth):
         super().__init__(0., height, depth)
 
 
 class Hbox(Box):
-    """A box with only width (zero height and depth)."""
 
     def __init__(self, width):
         super().__init__(width, 0., 0.)
 
 
 class Char(Node):
-    """
-    A single character.
-
-    Unlike TeX, the font information and metrics are stored with each `Char`
-    to make it easier to lookup the font metrics when needed.  Note that TeX
-    boxes have a width, height, and depth, unlike Type1 and TrueType which use
-    a full bounding box and an advance in the x-direction.  The metrics must
-    be converted to the TeX model, and the advance (if different from width)
-    must be converted into a `Kern` node when the `Char` is added to its parent
-    `Hlist`.
-    """
 
     def __init__(self, c, state):
         super().__init__()
@@ -997,8 +738,6 @@ class Char(Node):
         self.font_class = state.font_class
         self.fontsize = state.fontsize
         self.dpi = state.dpi
-        # The real width, height and depth will be set during the
-        # pack phase, after we know the real fontsize
         self._update_metrics()
 
     def __repr__(self):
@@ -1018,12 +757,6 @@ class Char(Node):
         return self._metrics.slanted
 
     def get_kerning(self, next):
-        """
-        Return the amount of kerning between this and the given character.
-
-        This method is called when characters are strung together into `Hlist`
-        to create `Kern` nodes.
-        """
         advance = self._metrics.advance - self.width
         kern = 0.
         if isinstance(next, Char):
@@ -1048,11 +781,6 @@ class Char(Node):
 
 
 class Accent(Char):
-    """
-    The font metrics need to be dealt with differently for accents,
-    since they are already offset correctly from the baseline in
-    TrueType fonts.
-    """
     def _update_metrics(self):
         metrics = self._metrics = self.fontset.get_metrics(
             self.font, self.font_class, self.c, self.fontsize, self.dpi)
@@ -1071,16 +799,14 @@ class Accent(Char):
 
 
 class List(Box):
-    """A list of nodes (either horizontal or vertical)."""
 
     def __init__(self, elements):
         super().__init__(0., 0., 0.)
-        self.shift_amount = 0.   # An arbitrary offset
-        self.children     = elements  # The child nodes of this list
-        # The following parameters are set in the vpack and hpack functions
-        self.glue_set     = 0.   # The glue setting of this list
-        self.glue_sign    = 0    # 0: normal, -1: shrinking, 1: stretching
-        self.glue_order   = 0    # The order of infinity (0 - 3) for the glue
+        self.shift_amount = 0.
+        self.children     = elements
+        self.glue_set     = 0.
+        self.glue_sign    = 0
+        self.glue_order   = 0
 
     def __repr__(self):
         return '%s<w=%.02f h=%.02f d=%.02f s=%.02f>[%s]' % (
@@ -1091,7 +817,6 @@ class List(Box):
 
     def _set_glue(self, x, sign, totals, error_type):
         self.glue_order = o = next(
-            # Highest order of glue used by the members of this list.
             (i for i in range(len(totals))[::-1] if totals[i] != 0), 0)
         self.glue_sign = sign
         if totals[o] != 0.:
@@ -1114,7 +839,6 @@ class List(Box):
 
 
 class Hlist(List):
-    """A horizontal list of boxes."""
 
     def __init__(self, elements, w=0., m='additional', do_kern=True):
         super().__init__(elements)
@@ -1123,13 +847,6 @@ class Hlist(List):
         self.hpack(w=w, m=m)
 
     def kern(self):
-        """
-        Insert `Kern` nodes between `Char` nodes to set kerning.
-
-        The `Char` nodes themselves determine the amount of kerning they need
-        (in `~Char.get_kerning`), and this function just creates the correct
-        linked list.
-        """
         new_children = []
         num_children = len(self.children)
         if num_children:
@@ -1147,43 +864,8 @@ class Hlist(List):
                     new_children.append(kern)
             self.children = new_children
 
-    # This is a failed experiment to fake cross-font kerning.
-#     def get_kerning(self, next):
-#         if len(self.children) >= 2 and isinstance(self.children[-2], Char):
-#             if isinstance(next, Char):
-#                 print "CASE A"
-#                 return self.children[-2].get_kerning(next)
-#             elif (isinstance(next, Hlist) and len(next.children)
-#                   and isinstance(next.children[0], Char)):
-#                 print "CASE B"
-#                 result = self.children[-2].get_kerning(next.children[0])
-#                 print result
-#                 return result
-#         return 0.0
 
     def hpack(self, w=0., m='additional'):
-        r"""
-        Compute the dimensions of the resulting boxes, and adjust the glue if
-        one of those dimensions is pre-specified.  The computed sizes normally
-        enclose all of the material inside the new box; but some items may
-        stick out if negative glue is used, if the box is overfull, or if a
-        ``\vbox`` includes other boxes that have been shifted left.
-
-        Parameters
-        ----------
-        w : float, default: 0
-            A width.
-        m : {'exactly', 'additional'}, default: 'additional'
-            Whether to produce a box whose width is 'exactly' *w*; or a box
-            with the natural width of the contents, plus *w* ('additional').
-
-        Notes
-        -----
-        The defaults produce a box with the natural width of the contents.
-        """
-        # I don't know why these get reset in TeX.  Shift_amount is pretty
-        # much useless if we do.
-        # self.shift_amount = 0.
         h = 0.
         d = 0.
         x = 0.
@@ -1227,34 +909,12 @@ class Hlist(List):
 
 
 class Vlist(List):
-    """A vertical list of boxes."""
 
     def __init__(self, elements, h=0., m='additional'):
         super().__init__(elements)
         self.vpack(h=h, m=m)
 
     def vpack(self, h=0., m='additional', l=np.inf):
-        """
-        Compute the dimensions of the resulting boxes, and to adjust the glue
-        if one of those dimensions is pre-specified.
-
-        Parameters
-        ----------
-        h : float, default: 0
-            A height.
-        m : {'exactly', 'additional'}, default: 'additional'
-            Whether to produce a box whose height is 'exactly' *h*; or a box
-            with the natural height of the contents, plus *h* ('additional').
-        l : float, default: np.inf
-            The maximum height.
-
-        Notes
-        -----
-        The defaults produce a box with the natural height of the contents.
-        """
-        # I don't know why these get reset in TeX.  Shift_amount is pretty
-        # much useless if we do.
-        # self.shift_amount = 0.
         w = 0.
         d = 0.
         x = 0.
@@ -1306,15 +966,6 @@ class Vlist(List):
 
 
 class Rule(Box):
-    """
-    A solid black rectangle.
-
-    It has *width*, *depth*, and *height* fields just as in an `Hlist`.
-    However, if any of these dimensions is inf, the actual value will be
-    determined by running the rule up to the boundary of the innermost
-    enclosing box.  This is called a "running dimension".  The width is never
-    running in an `Hlist`; the height and depth are never running in a `Vlist`.
-    """
 
     def __init__(self, width, height, depth, state):
         super().__init__(width, height, depth)
@@ -1325,7 +976,6 @@ class Rule(Box):
 
 
 class Hrule(Rule):
-    """Convenience class to create a horizontal rule."""
 
     def __init__(self, state, thickness=None):
         if thickness is None:
@@ -1335,7 +985,6 @@ class Hrule(Rule):
 
 
 class Vrule(Rule):
-    """Convenience class to create a vertical rule."""
 
     def __init__(self, state):
         thickness = state.get_current_underline_thickness()
@@ -1357,12 +1006,6 @@ _GlueSpec._named = {
 
 
 class Glue(Node):
-    """
-    Most of the information in this object is stored in the underlying
-    ``_GlueSpec`` class, which is shared between multiple glue objects.
-    (This is a memory optimization which probably doesn't matter anymore, but
-    it's easier to stick to what TeX does.)
-    """
 
     def __init__(self, glue_type):
         super().__init__()
@@ -1382,35 +1025,18 @@ class Glue(Node):
 
 
 class HCentered(Hlist):
-    """
-    A convenience class to create an `Hlist` whose contents are
-    centered within its enclosing box.
-    """
 
     def __init__(self, elements):
         super().__init__([Glue('ss'), *elements, Glue('ss')], do_kern=False)
 
 
 class VCentered(Vlist):
-    """
-    A convenience class to create a `Vlist` whose contents are
-    centered within its enclosing box.
-    """
 
     def __init__(self, elements):
         super().__init__([Glue('ss'), *elements, Glue('ss')])
 
 
 class Kern(Node):
-    """
-    A `Kern` node has a width field to specify a (normally
-    negative) amount of spacing. This spacing correction appears in
-    horizontal lists between letters like A and V when the font
-    designer said that it looks better to move them closer together or
-    further apart. A kern node can also appear in a vertical list,
-    when its *width* denotes additional spacing in the vertical
-    direction.
-    """
 
     height = 0
     depth = 0
@@ -1429,13 +1055,6 @@ class Kern(Node):
 
 
 class AutoHeightChar(Hlist):
-    """
-    A character as close to the given height and depth as possible.
-
-    When using a font with multiple height versions of some characters (such as
-    the BaKoMa fonts), the correct glyph will be selected, otherwise this will
-    always just return a scaled version of the glyph.
-    """
 
     def __init__(self, c, height, depth, state, always=False, factor=None):
         alternatives = state.fontset.get_sized_alternatives_for_symbol(
@@ -1449,8 +1068,6 @@ class AutoHeightChar(Hlist):
         for fontname, sym in alternatives:
             state.font = fontname
             char = Char(sym, state)
-            # Ensure that size 0 is chosen when the text is regular sized but
-            # with descender glyphs by subtracting 0.2 * xHeight
             if char.height + char.depth >= target_total - 0.2 * xHeight:
                 break
 
@@ -1468,13 +1085,6 @@ class AutoHeightChar(Hlist):
 
 
 class AutoWidthChar(Hlist):
-    """
-    A character as close to the given width as possible.
-
-    When using a font with multiple width versions of some characters (such as
-    the BaKoMa fonts), the correct glyph will be selected, otherwise this will
-    always just return a scaled version of the glyph.
-    """
 
     def __init__(self, c, width, state, always=False, char_class=Char):
         alternatives = state.fontset.get_sized_alternatives_for_symbol(
@@ -1496,15 +1106,6 @@ class AutoWidthChar(Hlist):
 
 
 def ship(box, xy=(0, 0)):
-    """
-    Ship out *box* at offset *xy*, converting it to an `Output`.
-
-    Since boxes can be inside of boxes inside of boxes, the main work of `ship`
-    is done by two mutually recursive routines, `hlist_out` and `vlist_out`,
-    which traverse the `Hlist` nodes and `Vlist` nodes inside of horizontal
-    and vertical boxes.  The global variables used in TeX to store state as it
-    processes have become local variables here.
-    """
     ox, oy = xy
     cur_v = 0.
     cur_h = 0.
@@ -1532,7 +1133,6 @@ def ship(box, xy=(0, 0)):
             elif isinstance(p, Kern):
                 cur_h += p.width
             elif isinstance(p, List):
-                # node623
                 if len(p.children) == 0:
                     cur_h += p.width
                 else:
@@ -1541,12 +1141,10 @@ def ship(box, xy=(0, 0)):
                     if isinstance(p, Hlist):
                         hlist_out(p)
                     else:
-                        # p.vpack(box.height + box.depth, 'exactly')
                         vlist_out(p)
                     cur_h = edge + p.width
                     cur_v = base_line
             elif isinstance(p, Box):
-                # node624
                 rule_height = p.height
                 rule_depth = p.depth
                 rule_width = p.width
@@ -1562,11 +1160,10 @@ def ship(box, xy=(0, 0)):
                     cur_v = base_line
                 cur_h += rule_width
             elif isinstance(p, Glue):
-                # node625
                 glue_spec = p.glue_spec
                 rule_width = glue_spec.width - cur_g
-                if glue_sign != 0:  # normal
-                    if glue_sign == 1:  # stretching
+                if glue_sign != 0:
+                    if glue_sign == 1:
                         if glue_spec.stretch_order == glue_order:
                             cur_glue += glue_spec.stretch
                             cur_g = round(clamp(box.glue_set * cur_glue))
@@ -1619,12 +1216,12 @@ def ship(box, xy=(0, 0)):
             elif isinstance(p, Glue):
                 glue_spec = p.glue_spec
                 rule_height = glue_spec.width - cur_g
-                if glue_sign != 0:  # normal
-                    if glue_sign == 1:  # stretching
+                if glue_sign != 0:
+                    if glue_sign == 1:
                         if glue_spec.stretch_order == glue_order:
                             cur_glue += glue_spec.stretch
                             cur_g = round(clamp(box.glue_set * cur_glue))
-                    elif glue_spec.shrink_order == glue_order:  # shrinking
+                    elif glue_spec.shrink_order == glue_order:
                         cur_glue += glue_spec.shrink
                         cur_g = round(clamp(box.glue_set * cur_glue))
                 rule_height += cur_g
@@ -1637,12 +1234,9 @@ def ship(box, xy=(0, 0)):
     return output
 
 
-##############################################################################
-# PARSER
 
 
 def Error(msg):
-    """Helper class to raise parser errors."""
     def raise_error(s, loc, toks):
         raise ParseFatalException(s, loc, msg)
 
@@ -1650,15 +1244,6 @@ def Error(msg):
 
 
 class ParserState:
-    """
-    Parser state.
-
-    States are pushed and popped from a stack as necessary, and the "current"
-    state is always at the top of the stack.
-
-    Upon entering and leaving a group { } or math/non-math, the stack is pushed
-    and popped accordingly.
-    """
 
     def __init__(self, fontset, font, font_class, fontsize, dpi):
         self.fontset = fontset
@@ -1681,22 +1266,11 @@ class ParserState:
         self._font = name
 
     def get_current_underline_thickness(self):
-        """Return the underline thickness for this state."""
         return self.fontset.get_underline_thickness(
             self.font, self.fontsize, self.dpi)
 
 
 def cmd(expr, args):
-    r"""
-    Helper to define TeX commands.
-
-    ``cmd("\cmd", args)`` is equivalent to
-    ``"\cmd" - (args | Error("Expected \cmd{arg}{...}"))`` where the names in
-    the error message are taken from element names in *args*.  If *expr*
-    already includes arguments (e.g. "\cmd{arg}{...}"), then they are stripped
-    when constructing the parse element, but kept (and *expr* is used as is) in
-    the error message.
-    """
 
     def names(elt):
         if isinstance(elt, ParseExpression):
@@ -1712,13 +1286,6 @@ def cmd(expr, args):
 
 
 class Parser:
-    """
-    A pyparsing-based parser for strings containing math expressions.
-
-    Raw text may also appear outside of pairs of ``$``.
-
-    The grammar is based directly on that in TeX, though it cuts a few corners.
-    """
 
     class _MathStyle(enum.Enum):
         DISPLAYSTYLE = 0
@@ -1802,15 +1369,11 @@ class Parser:
         def set_names_and_parse_actions():
             for key, val in vars(p).items():
                 if not key.startswith('_'):
-                    # Set names on everything -- very useful for debugging
                     val.setName(key)
-                    # Set actions
                     if hasattr(self, key):
                         val.setParseAction(getattr(self, key))
 
-        # Root definitions.
 
-        # In TeX parlance, a csname is a control sequence name (a "\foo").
         def csnames(group, names):
             ends_with_alpha = []
             ends_with_nonalpha = []
@@ -1846,10 +1409,8 @@ class Parser:
 
         p.delim          = oneOf(self._delims)
 
-        set_names_and_parse_actions()  # for root definitions.
+        set_names_and_parse_actions()
 
-        # Mutually recursive definitions.  (Minimizing the number of Forward
-        # elements is important for speed.)
         p.accent           = Forward()
         p.auto_delim       = Forward()
         p.binom            = Forward()
@@ -1871,7 +1432,7 @@ class Parser:
         p.token            = Forward()
         p.underset         = Forward()
 
-        set_names_and_parse_actions()  # for mutually recursive definitions.
+        set_names_and_parse_actions()
 
         p.customspace <<= cmd(r"\hspace", "{" + p.float_literal("space") + "}")
 
@@ -1920,9 +1481,8 @@ class Parser:
             p.optional_group("annotation") + p.optional_group("body"))
 
         p.placeable     <<= (
-            p.accent     # Must be before symbol as all accents are symbols
-            | p.symbol   # Must be second to catch all named symbols and single
-                         # chars not in a group
+            p.accent
+            | p.symbol
             | p.function
             | p.operatorname
             | p.group
@@ -1954,7 +1514,7 @@ class Parser:
         p.token         <<= (
             p.simple
             | p.auto_delim
-            | p.unknown_symbol  # Must be last
+            | p.unknown_symbol
         )
 
         p.auto_delim    <<= (
@@ -1963,53 +1523,40 @@ class Parser:
             + r"\right" - (p.delim("right") | Error("Expected a delimiter"))
         )
 
-        # Leaf definitions.
         p.math          = OneOrMore(p.token)
         p.math_string   = QuotedString('$', '\\', unquoteResults=False)
         p.non_math      = Regex(r"(?:(?:\\[$])|[^$])*").leaveWhitespace()
         p.main          = (
             p.non_math + ZeroOrMore(p.math_string + p.non_math) + StringEnd()
         )
-        set_names_and_parse_actions()  # for leaf definitions.
+        set_names_and_parse_actions()
 
         self._expression = p.main
         self._math_expression = p.math
 
-        # To add space to nucleus operators after sub/superscripts
         self._in_subscript_or_superscript = False
 
     def parse(self, s, fonts_object, fontsize, dpi):
-        """
-        Parse expression *s* using the given *fonts_object* for
-        output, at the given *fontsize* and *dpi*.
-
-        Returns the parse tree of `Node` instances.
-        """
         self._state_stack = [
             ParserState(fonts_object, 'default', 'rm', fontsize, dpi)]
         self._em_width_cache = {}
         try:
             result = self._expression.parseString(s)
         except ParseBaseException as err:
-            # explain becomes a plain method on pyparsing 3 (err.explain(0)).
             raise ValueError("\n" + ParseException.explain(err, 0)) from None
         self._state_stack = None
         self._in_subscript_or_superscript = False
-        # prevent operator spacing from leaking into a new expression
         self._em_width_cache = {}
         self._expression.resetCache()
         return result[0]
 
     def get_state(self):
-        """Get the current `State` of the parser."""
         return self._state_stack[-1]
 
     def pop_state(self):
-        """Pop a `State` off of the stack."""
         self._state_stack.pop()
 
     def push_state(self):
-        """Push a new `State` onto the stack, copying the current state."""
         self._state_stack.append(self.get_state().copy())
 
     def main(self, s, loc, toks):
@@ -2027,7 +1574,6 @@ class Parser:
         s = toks[0].replace(r'\$', '$')
         symbols = [Char(c, self.get_state()) for c in s]
         hlist = Hlist(symbols)
-        # We're going into math now, so set font to 'it'
         self.push_state()
         self.get_state().font = mpl.rcParams['mathtext.default']
         return [hlist]
@@ -2035,11 +1581,6 @@ class Parser:
     float_literal = staticmethod(pyparsing_common.convertToFloat)
 
     def _make_space(self, percentage):
-        # In TeX, an em (the unit usually used to measure horizontal lengths)
-        # is not the width of the character 'm'; it is the same in different
-        # font styles (e.g. roman or italic). Mathtext, however, uses 'm' in
-        # the italic style so that horizontal spaces don't depend on the
-        # current font style.
         state = self.get_state()
         key = (state.font, state.fontsize, state.dpi)
         width = self._em_width_cache.get(key)
@@ -2052,18 +1593,18 @@ class Parser:
         return Kern(width * percentage)
 
     _space_widths = {
-        r'\,':         0.16667,   # 3/18 em = 3 mu
-        r'\thinspace': 0.16667,   # 3/18 em = 3 mu
-        r'\/':         0.16667,   # 3/18 em = 3 mu
-        r'\>':         0.22222,   # 4/18 em = 4 mu
-        r'\:':         0.22222,   # 4/18 em = 4 mu
-        r'\;':         0.27778,   # 5/18 em = 5 mu
-        r'\ ':         0.33333,   # 6/18 em = 6 mu
-        r'~':          0.33333,   # 6/18 em = 6 mu, nonbreakable
-        r'\enspace':   0.5,       # 9/18 em = 9 mu
-        r'\quad':      1,         # 1 em = 18 mu
-        r'\qquad':     2,         # 2 em = 36 mu
-        r'\!':         -0.16667,  # -3/18 em = -3 mu
+        r'\,':         0.16667,
+        r'\thinspace': 0.16667,
+        r'\/':         0.16667,
+        r'\>':         0.22222,
+        r'\:':         0.22222,
+        r'\;':         0.27778,
+        r'\ ':         0.33333,
+        r'~':          0.33333,
+        r'\enspace':   0.5,
+        r'\quad':      1,
+        r'\qquad':     2,
+        r'\!':         -0.16667,
     }
 
     def space(self, s, loc, toks):
@@ -2077,11 +1618,6 @@ class Parser:
     def symbol(self, s, loc, toks):
         c = toks["sym"]
         if c == "-":
-            # "U+2212 minus sign is the preferred representation of the unary
-            # and binary minus sign rather than the ASCII-derived U+002D
-            # hyphen-minus, because minus sign is unambiguous and because it
-            # is rendered with a more desirable length, usually longer than a
-            # hyphen." (https://www.unicode.org/reports/tr25/)
             c = "\N{MINUS SIGN}"
         try:
             char = Char(c, self.get_state())
@@ -2090,10 +1626,7 @@ class Parser:
                                       "Unknown symbol: %s" % c) from err
 
         if c in self._spaced_symbols:
-            # iterate until we find previous character, needed for cases
-            # such as ${ -2}$, $ -2$, or $   -2$.
             prev_char = next((c for c in s[:loc][::-1] if c != ' '), '')
-            # Binary operators at start of string should not be spaced
             if (c in self._binary_operators and
                     (len(s[:loc].split()) == 0 or prev_char == '{' or
                      prev_char in self._left_delims)):
@@ -2107,12 +1640,10 @@ class Parser:
             prev_char = next((c for c in s[:loc][::-1] if c != ' '), '')
             next_char = next((c for c in s[loc + 1:] if c != ' '), '')
 
-            # Do not space commas between brackets
             if c == ',':
                 if prev_char == '{' and next_char == '}':
                     return [char]
 
-            # Do not space dots as decimal separators
             if c == '.' and prev_char.isdigit() and next_char.isdigit():
                 return [char]
             else:
@@ -2178,7 +1709,6 @@ class Parser:
         state = self.get_state()
         state.font = 'rm'
         hlist_list = []
-        # Change the font of Chars, but leave Kerns alone
         name = toks["name"]
         for c in name:
             if isinstance(c, Char):
@@ -2196,11 +1726,8 @@ class Parser:
         delimiters = self._delims | {'^', '_'}
         if (next_char not in delimiters and
                 name not in self._overunder_functions):
-            # Add thin space except when followed by parenthesis, bracket, etc.
             hlist_list += [self._make_space(self._space_widths[r'\,'])]
         self.pop_state()
-        # if followed by a super/subscript, set flag to true
-        # This flag tells subsuper to add space after this operator
         if next_char in {'^', '_'}:
             self._in_subscript_or_superscript = True
         else:
@@ -2210,7 +1737,6 @@ class Parser:
 
     def start_group(self, s, loc, toks):
         self.push_state()
-        # Deal with LaTeX-style font tokens
         if toks.get("font"):
             self.get_state().font = toks.get("font")
         return []
@@ -2283,12 +1809,9 @@ class Parser:
                 super = Hlist([])
             for i in range(napostrophes):
                 super.children.extend(self.symbol(s, loc, {"sym": "\\prime"}))
-            # kern() and hpack() needed to get the metrics right after
-            # extending
             super.kern()
             super.hpack()
 
-        # Handle over/under symbols, such as sum or prod
         if self.is_overunder(nucleus):
             vlist = []
             shift = 0.
@@ -2318,39 +1841,28 @@ class Parser:
             result = Hlist([vlist])
             return [result]
 
-        # We remove kerning on the last character for consistency (otherwise
-        # it will compute kerning based on non-shrunk characters and may put
-        # them too close together when superscripted)
-        # We change the width of the last character to match the advance to
-        # consider some fonts with weird metrics: e.g. stix's f has a width of
-        # 7.75 and a kerning of -4.0 for an advance of 3.72, and we want to put
-        # the superscript at the advance
         last_char = nucleus
         if isinstance(nucleus, Hlist):
             new_children = nucleus.children
             if len(new_children):
-                # remove last kern
                 if (isinstance(new_children[-1], Kern) and
                         hasattr(new_children[-2], '_metrics')):
                     new_children = new_children[:-1]
                 last_char = new_children[-1]
                 if hasattr(last_char, '_metrics'):
                     last_char.width = last_char._metrics.advance
-            # create new Hlist without kerning
             nucleus = Hlist(new_children, do_kern=False)
         else:
             if isinstance(nucleus, Char):
                 last_char.width = last_char._metrics.advance
             nucleus = Hlist([nucleus])
 
-        # Handle regular sub/superscripts
         constants = _get_font_constant_set(state)
         lc_height   = last_char.height
         lc_baseline = 0
         if self.is_dropsub(last_char):
             lc_baseline = last_char.depth
 
-        # Compute kerning for sub and super
         superkern = constants.delta * xHeight
         subkern = constants.delta * xHeight
         if self.is_slanted(last_char):
@@ -2366,7 +1878,6 @@ class Parser:
                 subkern = 0
 
         if super is None:
-            # node757
             x = Hlist([Kern(subkern), sub])
             x.shrink()
             if self.is_dropsub(last_char):
@@ -2383,14 +1894,13 @@ class Parser:
                 shift_up = constants.sup1 * xHeight
             if sub is None:
                 x.shift_amount = -shift_up
-            else:  # Both sub and superscript
+            else:
                 y = Hlist([Kern(subkern), sub])
                 y.shrink()
                 if self.is_dropsub(last_char):
                     shift_down = lc_baseline + constants.subdrop * xHeight
                 else:
                     shift_down = constants.sub2 * xHeight
-                # If sub and superscript collide, move super up
                 clr = (2.0 * rule_thickness -
                        ((shift_up - x.depth) - (y.height - shift_down)))
                 if clr > 0.:
@@ -2404,8 +1914,6 @@ class Parser:
         if not self.is_dropsub(last_char):
             x.width += constants.script_space * xHeight
 
-        # Do we need to add a space after the nucleus?
-        # To find out, check the flag set by operatorname
         spaced_nucleus = [nucleus, x]
         if self._in_subscript_or_superscript:
             spaced_nucleus += [self._make_space(self._space_widths[r'\,'])]
@@ -2426,15 +1934,13 @@ class Parser:
         width = max(num.width, den.width)
         cnum.hpack(width, 'exactly')
         cden.hpack(width, 'exactly')
-        vlist = Vlist([cnum,                      # numerator
-                       Vbox(0, thickness * 2.0),  # space
-                       Hrule(state, rule),        # rule
-                       Vbox(0, thickness * 2.0),  # space
-                       cden                       # denominator
+        vlist = Vlist([cnum,
+                       Vbox(0, thickness * 2.0),
+                       Hrule(state, rule),
+                       Vbox(0, thickness * 2.0),
+                       cden
                        ])
 
-        # Shift so the fraction line sits in the middle of the
-        # equals sign
         metrics = state.fontset.get_metrics(
             state.font, mpl.rcParams['mathtext.default'],
             '=', state.fontsize, state.dpi)
@@ -2489,21 +1995,18 @@ class Parser:
         cbody.hpack(width, 'exactly')
 
         vgap = thickness * 3
-        if s[loc + 1] == "u":  # \underset
-            vlist = Vlist([cbody,                       # body
-                           Vbox(0, vgap),               # space
-                           cannotation                  # annotation
+        if s[loc + 1] == "u":
+            vlist = Vlist([cbody,
+                           Vbox(0, vgap),
+                           cannotation
                            ])
-            # Shift so the body sits in the same vertical position
             vlist.shift_amount = cbody.depth + cannotation.height + vgap
-        else:  # \overset
-            vlist = Vlist([cannotation,                 # annotation
-                           Vbox(0, vgap),               # space
-                           cbody                        # body
+        else:
+            vlist = Vlist([cannotation,
+                           Vbox(0, vgap),
+                           cbody
                            ])
 
-        # To add horizontal gap between symbols: wrap the Vlist into
-        # an Hlist and extend it with an Hbox(0, horizontal_gap)
         return vlist
 
     overset = underset = _genset
@@ -2514,23 +2017,17 @@ class Parser:
         state = self.get_state()
         thickness = state.get_current_underline_thickness()
 
-        # Determine the height of the body, and add a little extra to
-        # the height so it doesn't seem cramped
         height = body.height - body.shift_amount + thickness * 5.0
         depth = body.depth + body.shift_amount
         check = AutoHeightChar(r'\__sqrt__', height, depth, state, always=True)
         height = check.height - check.shift_amount
         depth = check.depth + check.shift_amount
 
-        # Put a little extra space to the left and right of the body
         padded_body = Hlist([Hbox(2 * thickness), body, Hbox(2 * thickness)])
         rightside = Vlist([Hrule(state), Glue('fill'), padded_body])
-        # Stretch the glue between the hrule and the body
         rightside.vpack(height + (state.fontsize * state.dpi) / (100.0 * 12.0),
                         'exactly', depth)
 
-        # Add the root and shift it upward so it is above the tick.
-        # The value of 0.6 is a hard-coded hack ;)
         if not root:
             root = Box(check.width * 0.5, 0., 0.)
         else:
@@ -2541,11 +2038,10 @@ class Parser:
         root_vlist = Vlist([Hlist([root])])
         root_vlist.shift_amount = -height * 0.6
 
-        hlist = Hlist([root_vlist,               # Root
-                       # Negative kerning to put root over tick
+        hlist = Hlist([root_vlist,
                        Kern(-check.width * 0.5),
-                       check,                    # Check
-                       rightside])               # Body
+                       check,
+                       rightside])
         return [hlist]
 
     def overline(self, s, loc, toks):
@@ -2557,10 +2053,8 @@ class Parser:
         height = body.height - body.shift_amount + thickness * 3.0
         depth = body.depth + body.shift_amount
 
-        # Place overline above body
         rightside = Vlist([Hrule(state), Glue('fill'), Hlist([body])])
 
-        # Stretch the glue between the hrule and the body
         rightside.vpack(height + (state.fontsize * state.dpi) / (100.0 * 12.0),
                         'exactly', depth)
 
@@ -2578,7 +2072,6 @@ class Parser:
             depth = 0
             factor = 1.0
         parts = []
-        # \left. and \right. aren't supposed to produce any symbols
         if front != '.':
             parts.append(
                 AutoHeightChar(front, height, depth, state, factor=factor))
@@ -2592,6 +2085,5 @@ class Parser:
     def auto_delim(self, s, loc, toks):
         return self._auto_sized_delimiter(
             toks["left"],
-            # if "mid" in toks ... can be removed when requiring pyparsing 3.
             toks["mid"].asList() if "mid" in toks else [],
             toks["right"])

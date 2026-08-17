@@ -1,13 +1,4 @@
-"""
-A module for parsing and generating `fontconfig patterns`_.
 
-.. _fontconfig patterns:
-   https://www.freedesktop.org/software/fontconfig/fontconfig-user.html
-"""
-
-# This class logically belongs in `matplotlib.font_manager`, but placing it
-# there would have created cyclical dependency problems, because it also needs
-# to be available from `matplotlib.rcsetup` (for parsing matplotlibrc files).
 
 from functools import lru_cache, partial
 import re
@@ -54,7 +45,7 @@ _CONSTANTS = {
 }
 
 
-@lru_cache  # The parser instance is a singleton.
+@lru_cache
 def _make_fontconfig_parser():
     def comma_separated(elem):
         return elem + ZeroOrMore(Suppress(",") + elem)
@@ -63,7 +54,6 @@ def _make_fontconfig_parser():
     size = Regex(r"([0-9]+\.?[0-9]*|\.[0-9]+)")
     name = Regex(r"[a-z]+")
     value = Regex(r"([^%s]|(\\[%s]))*" % (_value_punc, _value_punc))
-    # replace trailing `| name` by oneOf(_CONSTANTS) in mpl 3.9.
     prop = (name + Suppress("=") + comma_separated(value)) | name
     return (
         Optional(comma_separated(family)("families"))
@@ -73,21 +63,12 @@ def _make_fontconfig_parser():
     )
 
 
-# `parse_fontconfig_pattern` is a bottleneck during the tests because it is
-# repeatedly called when the rcParams are reset (to validate the default
-# fonts).  In practice, the cache size doesn't grow beyond a few dozen entries
-# during the test suite.
 @lru_cache
 def parse_fontconfig_pattern(pattern):
-    """
-    Parse a fontconfig *pattern* into a dict that can initialize a
-    `.font_manager.FontProperties` object.
-    """
     parser = _make_fontconfig_parser()
     try:
         parse = parser.parseString(pattern)
     except ParseException as err:
-        # explain becomes a plain method on pyparsing 3 (err.explain(0)).
         raise ValueError("\n" + ParseException.explain(err, 0)) from None
     parser.resetCache()
     props = {}
@@ -110,11 +91,8 @@ def parse_fontconfig_pattern(pattern):
 
 
 def generate_fontconfig_pattern(d):
-    """Convert a `.FontProperties` to a fontconfig pattern string."""
     kvs = [(k, getattr(d, f"get_{k}")())
            for k in ["style", "variant", "weight", "stretch", "file", "size"]]
-    # Families is given first without a leading keyword.  Other entries (which
-    # are necessarily scalar) are given as key=value, skipping Nones.
     return (",".join(_family_escape(f) for f in d.get_family())
             + "".join(f":{k}={_value_escape(str(v))}"
                       for k, v in kvs if v is not None))

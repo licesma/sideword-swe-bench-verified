@@ -46,41 +46,19 @@ def _restore_foreground_window_at_end():
 
 
 _blit_args = {}
-# Initialize to a non-empty string that is not a Tcl command
 _blit_tcl_name = "mpl_blit_" + uuid.uuid4().hex
 
-TK_PHOTO_COMPOSITE_OVERLAY = 0  # apply transparency rules pixel-wise
-TK_PHOTO_COMPOSITE_SET = 1  # set image buffer directly
+TK_PHOTO_COMPOSITE_OVERLAY = 0
+TK_PHOTO_COMPOSITE_SET = 1
 
 
 def _blit(argsid):
-    """
-    Thin wrapper to blit called via tkapp.call.
-
-    *argsid* is a unique string identifier to fetch the correct arguments from
-    the ``_blit_args`` dict, since arguments cannot be passed directly.
-    """
     photoimage, dataptr, offsets, bboxptr, comp_rule = _blit_args.pop(argsid)
     _tkagg.blit(photoimage.tk.interpaddr(), str(photoimage), dataptr,
                 comp_rule, offsets, bboxptr)
 
 
 def blit(photoimage, aggimage, offsets, bbox=None):
-    """
-    Blit *aggimage* to *photoimage*.
-
-    *offsets* is a tuple describing how to fill the ``offset`` field of the
-    ``Tk_PhotoImageBlock`` struct: it should be (0, 1, 2, 3) for RGBA8888 data,
-    (2, 1, 0, 3) for little-endian ARBG32 (i.e. GBRA8888) data and (1, 2, 3, 0)
-    for big-endian ARGB32 (i.e. ARGB8888) data.
-
-    If *bbox* is passed, it defines the region that gets blitted. That region
-    will be composed with the previous data according to the alpha channel.
-    Blitting will be clipped to pixels inside the canvas, including silently
-    doing nothing if the *bbox* region is entirely outside the canvas.
-
-    Tcl events must be dispatched to trigger a blit from a non-Tcl thread.
-    """
     data = np.asarray(aggimage)
     height, width = data.shape[:2]
     dataptr = (height, width, data.ctypes.data)
@@ -98,16 +76,8 @@ def blit(photoimage, aggimage, offsets, bbox=None):
         bboxptr = (0, width, 0, height)
         comp_rule = TK_PHOTO_COMPOSITE_SET
 
-    # NOTE: _tkagg.blit is thread unsafe and will crash the process if called
-    # from a thread (GH#13293). Instead of blanking and blitting here,
-    # use tkapp.call to post a cross-thread event if this function is called
-    # from a non-Tcl thread.
 
-    # tkapp.call coerces all arguments to strings, so to avoid string parsing
-    # within _blit, pack up the arguments into a global data structure.
     args = photoimage, dataptr, offsets, bboxptr, comp_rule
-    # Need a unique key to avoid thread races.
-    # Again, make the key a string to avoid string parsing in _blit.
     argsid = str(id(args))
     _blit_args[argsid] = args
 
@@ -121,7 +91,6 @@ def blit(photoimage, aggimage, offsets, bbox=None):
 
 
 class TimerTk(TimerBase):
-    """Subclass of `backend_bases.TimerBase` using Tk timer events."""
 
     def __init__(self, parent, *args, **kwargs):
         self._timer = None
@@ -139,18 +108,10 @@ class TimerTk(TimerBase):
 
     def _on_timer(self):
         super()._on_timer()
-        # Tk after() is only a single shot, so we need to add code here to
-        # reset the timer if we're not operating in single shot mode.  However,
-        # if _timer is None, this means that _timer_stop has been called; so
-        # don't recreate the timer in that case.
         if not self._single and self._timer:
             if self._interval > 0:
                 self._timer = self.parent.after(self._interval, self._on_timer)
             else:
-                # Edge case: Tcl after 0 *prepends* events to the queue
-                # so a 0 interval does not allow any other events to run.
-                # This incantation is cancellable and runs as fast as possible
-                # while also allowing events and drawing every frame. GH#18236
                 self._timer = self.parent.after_idle(
                     lambda: self.parent.after(self._interval, self._on_timer)
                 )
@@ -190,18 +151,11 @@ class FigureCanvasTk(FigureCanvasBase):
                 "<ButtonRelease-1>", "<ButtonRelease-2>", "<ButtonRelease-3>"]:
             self._tkcanvas.bind(name, self.button_release_event)
 
-        # Mouse wheel on Linux generates button 4/5 events
         for name in "<Button-4>", "<Button-5>":
             self._tkcanvas.bind(name, self.scroll_event)
-        # Mouse wheel for windows goes to the window with the focus.
-        # Since the canvas won't usually have the focus, bind the
-        # event to the window containing the canvas instead.
-        # See https://wiki.tcl-lang.org/3893 (mousewheel) for details
         root = self._tkcanvas.winfo_toplevel()
         root.bind("<MouseWheel>", self.scroll_event_windows, "+")
 
-        # Can't get destroy events by binding to _tkcanvas. Therefore, bind
-        # to the window and filter.
         def filter_destroy(event):
             if event.widget is self._tkcanvas:
                 CloseEvent("close_event", self)._process()
@@ -213,21 +167,14 @@ class FigureCanvasTk(FigureCanvasBase):
         self._rubberband_rect_white = None
 
     def _update_device_pixel_ratio(self, event=None):
-        # Tk gives scaling with respect to 72 DPI, but Windows screens are
-        # scaled vs 96 dpi, and pixel ratio settings are given in whole
-        # percentages, so round to 2 digits.
         ratio = round(self._tkcanvas.tk.call('tk', 'scaling') / (96 / 72), 2)
         if self._set_device_pixel_ratio(ratio):
-            # The easiest way to resize the canvas is to resize the canvas
-            # widget itself, since we implement all the logic for resizing the
-            # canvas backing store on that event.
             w, h = self.get_width_height(physical=True)
             self._tkcanvas.configure(width=w, height=h)
 
     def resize(self, event):
         width, height = event.width, event.height
 
-        # compute desired figure size in inches
         dpival = self.figure.dpi
         winch = width / dpival
         hinch = height / dpival
@@ -242,7 +189,6 @@ class FigureCanvasTk(FigureCanvasBase):
         self.draw_idle()
 
     def draw_idle(self):
-        # docstring inherited
         if self._idle_draw_id:
             return
 
@@ -255,19 +201,10 @@ class FigureCanvasTk(FigureCanvasBase):
         self._idle_draw_id = self._tkcanvas.after_idle(idle_draw)
 
     def get_tk_widget(self):
-        """
-        Return the Tk widget used to implement FigureCanvasTkAgg.
-
-        Although the initial implementation uses a Tk canvas,  this routine
-        is intended to hide that fact.
-        """
         return self._tkcanvas
 
     def _event_mpl_coords(self, event):
-        # calling canvasx/canvasy allows taking scrollbars into account (i.e.
-        # the top of the widget may have been scrolled out of view).
         return (self._tkcanvas.canvasx(event.x),
-                # flipy so y=0 is bottom of canvas
                 self.figure.bbox.height - self._tkcanvas.canvasy(event.y))
 
     def motion_notify_event(self, event):
@@ -289,11 +226,10 @@ class FigureCanvasTk(FigureCanvasBase):
                       guiEvent=event)._process()
 
     def button_press_event(self, event, dblclick=False):
-        # set focus to the canvas so that it can receive keyboard events
         self._tkcanvas.focus_set()
 
         num = getattr(event, 'num', None)
-        if sys.platform == 'darwin':  # 2 and 3 are reversed.
+        if sys.platform == 'darwin':
             num = {2: 3, 3: 2}.get(num, num)
         MouseEvent("button_press_event", self,
                    *self._event_mpl_coords(event), num, dblclick=dblclick,
@@ -305,7 +241,7 @@ class FigureCanvasTk(FigureCanvasBase):
 
     def button_release_event(self, event):
         num = getattr(event, 'num', None)
-        if sys.platform == 'darwin':  # 2 and 3 are reversed.
+        if sys.platform == 'darwin':
             num = {2: 3, 3: 2}.get(num, num)
         MouseEvent("button_release_event", self,
                    *self._event_mpl_coords(event), num,
@@ -321,8 +257,6 @@ class FigureCanvasTk(FigureCanvasBase):
                    guiEvent=event)._process()
 
     def scroll_event_windows(self, event):
-        """MouseWheel event processor"""
-        # need to find the window that contains the mouse
         w = event.widget.winfo_containing(event.x_root, event.y_root)
         if w != self._tkcanvas:
             return
@@ -336,14 +270,6 @@ class FigureCanvasTk(FigureCanvasBase):
 
     @staticmethod
     def _mpl_modifiers(event, *, exclude=None):
-        # add modifier keys to the key string. Bit details originate from
-        # http://effbot.org/tkinterbook/tkinter-events-and-bindings.htm
-        # BIT_SHIFT = 0x001; BIT_CAPSLOCK = 0x002; BIT_CONTROL = 0x004;
-        # BIT_LEFT_ALT = 0x008; BIT_NUMLOCK = 0x010; BIT_RIGHT_ALT = 0x080;
-        # BIT_MB_1 = 0x100; BIT_MB_2 = 0x200; BIT_MB_3 = 0x400;
-        # In general, the modifier key is excluded from the modifier flag,
-        # however this is not the case on "darwin", so double check that
-        # we aren't adding repeat modifier flags to a modifier key.
         modifiers = [
             ("ctrl", 1 << 2, "control"),
             ("alt", 1 << 17, "alt"),
@@ -367,7 +293,6 @@ class FigureCanvasTk(FigureCanvasBase):
         key = cbook._unikey_or_keysym_to_mplkey(unikey, event.keysym)
         if key is not None:
             mods = self._mpl_modifiers(event, exclude=key)
-            # shift is not added to the keys as this is already accounted for.
             if "shift" in mods and unikey:
                 mods.remove("shift")
             return "+".join([*mods, key])
@@ -383,15 +308,12 @@ class FigureCanvasTk(FigureCanvasBase):
                  guiEvent=event)._process()
 
     def new_timer(self, *args, **kwargs):
-        # docstring inherited
         return TimerTk(self._tkcanvas, *args, **kwargs)
 
     def flush_events(self):
-        # docstring inherited
         self._tkcanvas.update()
 
     def start_event_loop(self, timeout=0):
-        # docstring inherited
         if timeout > 0:
             milliseconds = int(1000 * timeout)
             if milliseconds > 0:
@@ -403,7 +325,6 @@ class FigureCanvasTk(FigureCanvasBase):
         self._tkcanvas.mainloop()
 
     def stop_event_loop(self):
-        # docstring inherited
         if self._event_loop_id:
             self._tkcanvas.after_cancel(self._event_loop_id)
             self._event_loop_id = None
@@ -417,18 +338,6 @@ class FigureCanvasTk(FigureCanvasBase):
 
 
 class FigureManagerTk(FigureManagerBase):
-    """
-    Attributes
-    ----------
-    canvas : `FigureCanvas`
-        The FigureCanvas instance
-    num : int or str
-        The Figure number
-    toolbar : tk.Toolbar
-        The tk.Toolbar
-    window : tk.Window
-        The tk.Window
-    """
 
     _owns_mainloop = False
 
@@ -436,13 +345,8 @@ class FigureManagerTk(FigureManagerBase):
         self.window = window
         super().__init__(canvas, num)
         self.window.withdraw()
-        # packing toolbar first, because if space is getting low, last packed
-        # widget is getting shrunk first (-> the canvas)
         self.canvas._tkcanvas.pack(side=tk.TOP, fill=tk.BOTH, expand=1)
 
-        # If the window has per-monitor DPI awareness, then setup a Tk variable
-        # to store the DPI, which will be updated by the C code, and the trace
-        # will handle it on the Python side.
         window_frame = int(window.wm_frame(), 16)
         self._window_dpi = tk.IntVar(master=window, value=96,
                                      name=f'window_dpi{window_frame}')
@@ -455,7 +359,6 @@ class FigureManagerTk(FigureManagerBase):
 
     @classmethod
     def create_with_canvas(cls, canvas_class, figure, num):
-        # docstring inherited
         with _restore_foreground_window_at_end():
             if cbook._get_running_interactive_framework() is None:
                 cbook._setup_new_guiapp()
@@ -463,12 +366,6 @@ class FigureManagerTk(FigureManagerBase):
             window = tk.Tk(className="matplotlib")
             window.withdraw()
 
-            # Put a Matplotlib icon on the window rather than the default tk
-            # icon. See https://www.tcl.tk/man/tcl/TkCmd/wm.html#M50
-            #
-            # `ImageTk` can be replaced with `tk` whenever the minimum
-            # supported Tk version is increased to 8.6, as Tk 8.6+ natively
-            # supports PNG images.
             icon_fname = str(cbook._get_data_path(
                 'images/matplotlib.png'))
             icon_img = ImageTk.PhotoImage(file=icon_fname, master=window)
@@ -480,7 +377,6 @@ class FigureManagerTk(FigureManagerBase):
             try:
                 window.iconphoto(False, icon_img_large, icon_img)
             except Exception as exc:
-                # log the failure (due e.g. to Tk version), but carry on
                 _log.info('Could not load matplotlib icon: %s', exc)
 
             canvas = canvas_class(figure, master=window)
@@ -512,7 +408,7 @@ class FigureManagerTk(FigureManagerBase):
         self.canvas._update_device_pixel_ratio()
 
     def resize(self, width, height):
-        max_size = 1_400_000  # the measured max on xorg 1.20.8 was 1_409_023
+        max_size = 1_400_000
 
         if (width > max_size or height > max_size) and sys.platform == 'linux':
             raise ValueError(
@@ -548,11 +444,6 @@ class FigureManagerTk(FigureManagerBase):
         if self._window_dpi_cbname:
             self._window_dpi.trace_remove('write', self._window_dpi_cbname)
 
-        # NOTE: events need to be flushed before issuing destroy (GH #9956),
-        # however, self.window.update() can break user code. An async callback
-        # is the safest way to achieve a complete draining of the event queue,
-        # but it leaks if no tk event loop is running. Therefore we explicitly
-        # check for an event loop and choose our best guess.
         def delayed_destroy():
             self.window.destroy()
 
@@ -560,7 +451,6 @@ class FigureManagerTk(FigureManagerBase):
                 self.window.quit()
 
         if cbook._get_running_interactive_framework() == "tk":
-            # "after idle after 0" avoids Tcl error/race (GH #19940)
             self.window.after_idle(self.window.after, 0, delayed_destroy)
         else:
             self.window.update()
@@ -582,19 +472,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
         property(lambda self: self.master))
 
     def __init__(self, canvas, window=None, *, pack_toolbar=True):
-        """
-        Parameters
-        ----------
-        canvas : `FigureCanvas`
-            The figure canvas on which to operate.
-        window : tk.Window
-            The tk.Window which owns this toolbar.
-        pack_toolbar : bool, default: True
-            If True, add the toolbar to the parent's pack manager's packing
-            list during initialization with ``side="bottom"`` and ``fill="x"``.
-            If you want to use the toolbar with a different layout manager, use
-            ``pack_toolbar=False``.
-        """
 
         if window is None:
             window = canvas.get_tk_widget().master
@@ -604,7 +481,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
         self._buttons = {}
         for text, tooltip_text, image_file, callback in self.toolitems:
             if text is None:
-                # Add a spacer; return value is unused.
                 self._Spacer()
             else:
                 self._buttons[text] = button = self._Button(
@@ -618,10 +494,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
 
         self._label_font = tkinter.font.Font(root=window, size=10)
 
-        # This filler item ensures the toolbar is always at least two text
-        # lines high. Otherwise the canvas gets redrawn as the mouse hovers
-        # over images because those use two-line messages which resize the
-        # toolbar.
         label = tk.Label(master=self, font=self._label_font,
                          text='\N{NO-BREAK SPACE}\n\N{NO-BREAK SPACE}')
         label.pack(side=tk.RIGHT)
@@ -637,38 +509,26 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
             self.pack(side=tk.BOTTOM, fill=tk.X)
 
     def _rescale(self):
-        """
-        Scale all children of the toolbar to current DPI setting.
-
-        Before this is called, the Tk scaling setting will have been updated to
-        match the new DPI. Tk widgets do not update for changes to scaling, but
-        all measurements made after the change will match the new scaling. Thus
-        this function re-applies all the same sizes in points, which Tk will
-        scale correctly to pixels.
-        """
         for widget in self.winfo_children():
             if isinstance(widget, (tk.Button, tk.Checkbutton)):
                 if hasattr(widget, '_image_file'):
-                    # Explicit class because ToolbarTk calls _rescale.
                     NavigationToolbar2Tk._set_image_for_button(self, widget)
                 else:
-                    # Text-only button is handled by the font setting instead.
                     pass
             elif isinstance(widget, tk.Frame):
                 widget.configure(height='22p', pady='1p')
                 widget.pack_configure(padx='4p')
             elif isinstance(widget, tk.Label):
-                pass  # Text is handled by the font setting instead.
+                pass
             else:
                 _log.warning('Unknown child class %s', widget.winfo_class)
         self._label_font.configure(size=10)
 
     def _update_buttons_checked(self):
-        # sync button checkstates to match active mode
         for text, mode in [('Zoom', _Mode.ZOOM), ('Pan', _Mode.PAN)]:
             if text in self._buttons:
                 if self.mode == mode:
-                    self._buttons[text].select()  # NOT .invoke()
+                    self._buttons[text].select()
                 else:
                     self._buttons[text].deselect()
 
@@ -684,7 +544,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
         self.message.set(s)
 
     def draw_rubberband(self, event, x0, y0, x1, y1):
-        # Block copied from remove_rubberband for backend_tools convenience.
         if self.canvas._rubberband_rect_white:
             self.canvas._tkcanvas.delete(self.canvas._rubberband_rect_white)
         if self.canvas._rubberband_rect_black:
@@ -711,24 +570,15 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
         property(lambda self: self.canvas._rubberband_rect_black))
 
     def _set_image_for_button(self, button):
-        """
-        Set the image for a button based on its pixel size.
-
-        The pixel size is determined by the DPI scaling of the window.
-        """
         if button._image_file is None:
             return
 
-        # Allow _image_file to be relative to Matplotlib's "images" data
-        # directory.
         path_regular = cbook._get_data_path('images', button._image_file)
         path_large = path_regular.with_name(
             path_regular.name.replace('.png', '_large.png'))
         size = button.winfo_pixels('18p')
 
-        # Nested functions because ToolbarTk calls  _Button.
         def _get_color(color_name):
-            # `winfo_rgb` returns an (r, g, b) tuple in the range 0-65535
             return button.winfo_rgb(button.cget(color_name))
 
         def _is_dark(color):
@@ -742,13 +592,11 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
             image_data[black_mask, :3] = color
             return Image.fromarray(image_data, mode="RGBA")
 
-        # Use the high-resolution (48x48 px) icon if it exists and is needed
         with Image.open(path_large if (size > 24 and path_large.exists())
                         else path_regular) as im:
             image = ImageTk.PhotoImage(im.resize((size, size)), master=self)
             button._ntimage = image
 
-            # create a version of the icon with the button's text color
             foreground = (255 / 65535) * np.array(
                 button.winfo_rgb(button.cget("foreground")))
             im_alt = _recolor_icon(im, foreground)
@@ -757,16 +605,9 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
             button._ntimage_alt = image_alt
 
         if _is_dark("background"):
-            # For Checkbuttons, we need to set `image` and `selectimage` at
-            # the same time. Otherwise, when updating the `image` option
-            # (such as when changing DPI), if the old `selectimage` has
-            # just been overwritten, Tk will throw an error.
             image_kwargs = {"image": image_alt}
         else:
             image_kwargs = {"image": image}
-        # Checkbuttons may switch the background to `selectcolor` in the
-        # checked state, so check separately which image it needs to use in
-        # that state to still ensure enough contrast with the background.
         if (
             isinstance(button, tk.Checkbutton)
             and button.cget("selectcolor") != ""
@@ -774,9 +615,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
             if self._windowingsystem != "x11":
                 selectcolor = "selectcolor"
             else:
-                # On X11, selectcolor isn't used directly for indicator-less
-                # buttons. See `::tk::CheckEnter` in the Tk button.tcl source
-                # code for details.
                 r1, g1, b1 = _get_color("selectcolor")
                 r2, g2, b2 = _get_color("activebackground")
                 selectcolor = ((r1+r2)/2, (g1+g2)/2, (b1+b2)/2)
@@ -794,11 +632,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
                 relief="flat", overrelief="groove", borderwidth=1,
             )
         else:
-            # There is a bug in tkinter included in some python 3.6 versions
-            # that without this variable, produces a "visual" toggling of
-            # other near checkbuttons
-            # https://bugs.python.org/issue29402
-            # https://bugs.python.org/issue25684
             var = tk.IntVar(master=self)
             b = tk.Checkbutton(
                 master=self, text=text, command=command, indicatoron=False,
@@ -808,7 +641,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
             b.var = var
         b._image_file = image_file
         if image_file is not None:
-            # Explicit class because ToolbarTk calls _Button.
             NavigationToolbar2Tk._set_image_for_button(self, b)
         else:
             b.configure(font=self._label_font)
@@ -816,7 +648,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
         return b
 
     def _Spacer(self):
-        # Buttons are also 18pt high.
         s = tk.Frame(master=self, height='18p', relief=tk.RIDGE, bg='DarkGray')
         s.pack(side=tk.LEFT, padx='3p')
         return s
@@ -825,18 +656,11 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
         filetypes = self.canvas.get_supported_filetypes().copy()
         default_filetype = self.canvas.get_default_filetype()
 
-        # Tk doesn't provide a way to choose a default filetype,
-        # so we just have to put it first
         default_filetype_name = filetypes.pop(default_filetype)
         sorted_filetypes = ([(default_filetype, default_filetype_name)]
                             + sorted(filetypes.items()))
         tk_filetypes = [(name, '*.%s' % ext) for ext, name in sorted_filetypes]
 
-        # adding a default extension seems to break the
-        # asksaveasfilename dialog when you choose various save types
-        # from the dropdown.  Passing in the empty string seems to
-        # work - JDH!
-        # defaultextension = self.canvas.get_default_filetype()
         defaultextension = ''
         initialdir = os.path.expanduser(mpl.rcParams['savefig.directory'])
         initialfile = self.canvas.get_default_filename()
@@ -851,12 +675,10 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
 
         if fname in ["", ()]:
             return
-        # Save dir for next time, unless empty str (i.e., use cwd).
         if initialdir != "":
             mpl.rcParams['savefig.directory'] = (
                 os.path.dirname(str(fname)))
         try:
-            # This method will handle the delegation to the correct type
             self.canvas.figure.savefig(fname)
         except Exception as e:
             tkinter.messagebox.showerror("Error saving file", str(e))
@@ -874,10 +696,6 @@ class NavigationToolbar2Tk(NavigationToolbar2, tk.Frame):
 
 
 class ToolTip:
-    """
-    Tooltip recipe from
-    http://www.voidspace.org.uk/python/weblog/arch_d7_2006_07_01.shtml#e387
-    """
     @staticmethod
     def createToolTip(widget, text):
         toolTip = ToolTip(widget)
@@ -895,7 +713,6 @@ class ToolTip:
         self.x = self.y = 0
 
     def showtip(self, text):
-        """Display text in tooltip window."""
         self.text = text
         if self.tipwindow or not self.text:
             return
@@ -906,7 +723,6 @@ class ToolTip:
         tw.wm_overrideredirect(1)
         tw.wm_geometry("+%d+%d" % (x, y))
         try:
-            # For Mac OS
             tw.tk.call("::tk::unsupported::MacWindowStyle",
                        "style", tw._w,
                        "help", "noActivates")

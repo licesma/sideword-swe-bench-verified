@@ -1,23 +1,3 @@
-"""
-=================================
-Pausing and Resuming an Animation
-=================================
-
-This example showcases:
-
-- using the Animation.pause() method to pause an animation.
-- using the Animation.resume() method to resume an animation.
-
-.. note::
-    This example exercises the interactive capabilities of Matplotlib, and this
-    will not appear in the static documentation. Please run this code on your
-    machine to see the interactivity.
-
-    You can copy and paste individual parts, or download the entire example
-    using the link at the bottom of the page.
-
-Output generate via `matplotlib.animation.Animation.to_jshtml`.
-"""
 
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
@@ -30,7 +10,6 @@ class PauseAnimation:
         ax.set_title('Click to pause/resume the animation')
         x = np.linspace(-0.1, 0.1, 1000)
 
-        # Start with a normal distribution
         self.n0 = (1.0 / ((4 * np.pi * 2e-4 * 0.1) ** 0.5)
                    * np.exp(-x ** 2 / (4 * 2e-4 * 0.1)))
         self.p, = ax.plot(x, self.n0)

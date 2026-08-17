@@ -28,42 +28,7 @@ from matplotlib.transforms import Affine2D, Affine2DBase
 _log = logging.getLogger(__name__)
 
 
-# ----------------------------------------------------------------------
-# SimpleXMLWriter class
-#
-# Based on an original by Fredrik Lundh, but modified here to:
-#   1. Support modern Python idioms
-#   2. Remove encoding support (it's handled by the file writer instead)
-#   3. Support proper indentation
-#   4. Minify things a little bit
 
-# --------------------------------------------------------------------
-# The SimpleXMLWriter module is
-#
-# Copyright (c) 2001-2004 by Fredrik Lundh
-#
-# By obtaining, using, and/or copying this software and/or its
-# associated documentation, you agree that you have read, understood,
-# and will comply with the following terms and conditions:
-#
-# Permission to use, copy, modify, and distribute this software and
-# its associated documentation for any purpose and without fee is
-# hereby granted, provided that the above copyright notice appears in
-# all copies, and that both that copyright notice and this permission
-# notice appear in supporting documentation, and that the name of
-# Secret Labs AB or the author not be used in advertising or publicity
-# pertaining to distribution of the software without specific, written
-# prior permission.
-#
-# SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD
-# TO THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANT-
-# ABILITY AND FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR
-# BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY
-# DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
-# WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
-# ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
-# OF THIS SOFTWARE.
-# --------------------------------------------------------------------
 
 
 @_api.deprecated("3.6", alternative="a vendored copy of _escape_cdata")
@@ -117,31 +82,21 @@ def short_float_fmt(x):
 
 
 def _short_float_fmt(x):
-    """
-    Create a short string representation of a float, which is %f
-    formatting with trailing zeros and the decimal point removed.
-    """
     return '{0:f}'.format(x).rstrip('0').rstrip('.')
 
 
 class XMLWriter:
-    """
-    Parameters
-    ----------
-    file : writable text file-like object
-    """
 
     def __init__(self, file):
         self.__write = file.write
         if hasattr(file, "flush"):
             self.flush = file.flush
-        self.__open = 0  # true if start tag is open
+        self.__open = 0
         self.__tags = []
         self.__data = []
         self.__indentation = " " * 64
 
     def __flush(self, indent=True):
-        # flush internal buffers
         if self.__open:
             if indent:
                 self.__write(">\n")
@@ -154,24 +109,6 @@ class XMLWriter:
             self.__data = []
 
     def start(self, tag, attrib={}, **extra):
-        """
-        Open a new element.  Attributes can be given as keyword
-        arguments, or as a string/string dictionary. The method returns
-        an opaque identifier that can be passed to the :meth:`close`
-        method, to close all open elements up to and including this one.
-
-        Parameters
-        ----------
-        tag
-            Element tag.
-        attrib
-            Attribute dictionary.  Alternatively, attributes can be given as
-            keyword arguments.
-
-        Returns
-        -------
-        An element identifier.
-        """
         self.__flush()
         tag = _escape_cdata(tag)
         self.__data = []
@@ -187,40 +124,14 @@ class XMLWriter:
         return len(self.__tags) - 1
 
     def comment(self, comment):
-        """
-        Add a comment to the output stream.
-
-        Parameters
-        ----------
-        comment : str
-            Comment text.
-        """
         self.__flush()
         self.__write(self.__indentation[:len(self.__tags)])
         self.__write("<!-- %s -->\n" % _escape_comment(comment))
 
     def data(self, text):
-        """
-        Add character data to the output stream.
-
-        Parameters
-        ----------
-        text : str
-            Character data.
-        """
         self.__data.append(text)
 
     def end(self, tag=None, indent=True):
-        """
-        Close the current element (opened by the most recent call to
-        :meth:`start`).
-
-        Parameters
-        ----------
-        tag
-            Element tag.  If given, the tag must match the start tag.  If
-            omitted, the current element is closed.
-        """
         if tag:
             assert self.__tags, "unbalanced end(%s)" % tag
             assert _escape_cdata(tag) == self.__tags[-1], \
@@ -239,32 +150,17 @@ class XMLWriter:
         self.__write("</%s>\n" % tag)
 
     def close(self, id):
-        """
-        Close open elements, up to (and including) the element identified
-        by the given identifier.
-
-        Parameters
-        ----------
-        id
-            Element identifier, as returned by the :meth:`start` method.
-        """
         while len(self.__tags) > id:
             self.end()
 
     def element(self, tag, text=None, attrib={}, **extra):
-        """
-        Add an entire element.  This is the same as calling :meth:`start`,
-        :meth:`data`, and :meth:`end` in sequence. The *text* argument can be
-        omitted.
-        """
         self.start(tag, attrib, **extra)
         if text:
             self.data(text)
         self.end(indent=False)
 
     def flush(self):
-        """Flush the output stream."""
-        pass  # replaced by the constructor
+        pass
 
 
 def _generate_transform(transform_list):
@@ -321,7 +217,7 @@ class RendererSVG(RendererBase):
         self.width = width
         self.height = height
         self.writer = XMLWriter(svgwriter)
-        self.image_dpi = image_dpi  # actual dpi at which we rasterize stuff
+        self.image_dpi = image_dpi
 
         if basename is None:
             basename = getattr(svgwriter, "name", "")
@@ -361,9 +257,6 @@ class RendererSVG(RendererBase):
         self.writer.flush()
 
     def _write_metadata(self, metadata):
-        # Add metadata following the Dublin Core Metadata Initiative, and the
-        # Creative Commons Rights Expression Language. This is mainly for
-        # compatibility with Inkscape.
         if metadata is None:
             metadata = {}
         metadata = {
@@ -380,7 +273,6 @@ class RendererSVG(RendererBase):
             _check_is_str(title, 'Title')
             writer.element('title', text=title)
 
-        # Special handling.
         date = metadata.get('Date', None)
         if date is not None:
             if isinstance(date, str):
@@ -405,9 +297,6 @@ class RendererSVG(RendererBase):
                                 f'of the same, not {type(date)}.')
             metadata['Date'] = '/'.join(dates)
         elif 'Date' not in metadata:
-            # Do not add `Date` if the user explicitly set `Date` to `None`
-            # Get source date from SOURCE_DATE_EPOCH, if set.
-            # See https://reproducible-builds.org/specs/source-date-epoch/
             date = os.getenv("SOURCE_DATE_EPOCH")
             if date:
                 date = datetime.datetime.utcfromtimestamp(int(date))
@@ -433,7 +322,6 @@ class RendererSVG(RendererBase):
             mid = ensure_metadata(mid)
             writer.element('dc:type', attrib={'rdf:resource': uri})
 
-        # Single value only.
         for key in ['Title', 'Coverage', 'Date', 'Description', 'Format',
                     'Identifier', 'Language', 'Relation', 'Source']:
             info = metadata.pop(key, None)
@@ -442,7 +330,6 @@ class RendererSVG(RendererBase):
                 _check_is_str(info, key)
                 writer.element(f'dc:{key.lower()}', text=info)
 
-        # Multiple Agent values.
         for key in ['Creator', 'Contributor', 'Publisher', 'Rights']:
             agents = metadata.pop(key, None)
             if agents is None:
@@ -452,7 +339,6 @@ class RendererSVG(RendererBase):
                 agents = [agents]
 
             _check_is_iterable_of_str(agents, key)
-            # Now we know that we have an iterable of str
             mid = ensure_metadata(mid)
             writer.start(f'dc:{key.lower()}')
             for agent in agents:
@@ -461,13 +347,11 @@ class RendererSVG(RendererBase):
                 writer.end('cc:Agent')
             writer.end(f'dc:{key.lower()}')
 
-        # Multiple values.
         keywords = metadata.pop('Keywords', None)
         if keywords is not None:
             if isinstance(keywords, str):
                 keywords = [keywords]
             _check_is_iterable_of_str(keywords, 'Keywords')
-            # Now we know that we have an iterable of str
             mid = ensure_metadata(mid)
             writer.start('dc:subject')
             writer.start('rdf:Bag')
@@ -505,9 +389,6 @@ class RendererSVG(RendererBase):
         return transform + Affine2D().scale(1, -1).translate(0, self.height)
 
     def _get_hatch(self, gc, rgbFace):
-        """
-        Create a new hatch pattern
-        """
         if rgbFace is not None:
             rgbFace = tuple(rgbFace)
         edge = gc.get_hatch_color()
@@ -567,7 +448,6 @@ class RendererSVG(RendererBase):
         writer.end('defs')
 
     def _get_style_dict(self, gc, rgbFace):
-        """Generate a style string from the GraphicsContext and rgbFace."""
         attrib = {}
 
         forced_alpha = gc.get_forced_alpha()
@@ -661,7 +541,6 @@ class RendererSVG(RendererBase):
         writer.end('defs')
 
     def open_group(self, s, gid=None):
-        # docstring inherited
         if gid:
             self.writer.start('g', id=gid)
         else:
@@ -669,11 +548,9 @@ class RendererSVG(RendererBase):
             self.writer.start('g', id="%s_%d" % (s, self._groupd[s]))
 
     def close_group(self, s):
-        # docstring inherited
         self.writer.end('g')
 
     def option_image_nocomposite(self):
-        # docstring inherited
         return not mpl.rcParams['image.composite_image']
 
     def _convert_path(self, path, transform=None, clip=None, simplify=None,
@@ -687,7 +564,6 @@ class RendererSVG(RendererBase):
             [b'M', b'L', b'Q', b'C', b'z'], False).decode('ascii')
 
     def draw_path(self, gc, path, transform, rgbFace=None):
-        # docstring inherited
         trans_and_flip = self._make_flip_transform(transform)
         clip = (rgbFace is None and gc.get_hatch_path() is None)
         simplify = path.should_simplify and clip
@@ -704,7 +580,6 @@ class RendererSVG(RendererBase):
 
     def draw_markers(
             self, gc, marker_path, marker_trans, path, trans, rgbFace=None):
-        # docstring inherited
 
         if not len(path.vertices):
             return
@@ -745,11 +620,6 @@ class RendererSVG(RendererBase):
                              offsets, offset_trans, facecolors, edgecolors,
                              linewidths, linestyles, antialiaseds, urls,
                              offset_position):
-        # Is the optimization worth it? Rough calculation:
-        # cost of emitting a path in-line is
-        #    (len_path + 5) * uses_per_path
-        # cost of definition+use is
-        #    (len_path + 3) + 9 * uses_per_path
         len_path = len(paths[0].vertices) if len(paths) > 0 else 0
         uses_per_path = self._iter_collection_uses_per_path(
             paths, all_transforms, offsets, facecolors, edgecolors)
@@ -800,20 +670,9 @@ class RendererSVG(RendererBase):
         self._path_collection_id += 1
 
     def draw_gouraud_triangle(self, gc, points, colors, trans):
-        # docstring inherited
         self._draw_gouraud_triangle(gc, points, colors, trans)
 
     def _draw_gouraud_triangle(self, gc, points, colors, trans):
-        # This uses a method described here:
-        #
-        #   http://www.svgopen.org/2005/papers/Converting3DFaceToSVG/index.html
-        #
-        # that uses three overlapping linear gradients to simulate a
-        # Gouraud triangle.  Each gradient goes from fully opaque in
-        # one corner to fully transparent along the opposite edge.
-        # The line between the stop points is perpendicular to the
-        # opposite edge.  Underlying these three gradients is a solid
-        # triangle whose color is the average of all three points.
 
         writer = self.writer
         if not self._has_gouraud:
@@ -828,7 +687,6 @@ class RendererSVG(RendererBase):
                 operator='arithmetic',
                 k2="1", k3="1")
             writer.end('filter')
-            # feColorMatrix filter to correct opacity
             writer.start(
                 'filter',
                 id='colorMat')
@@ -841,7 +699,6 @@ class RendererSVG(RendererBase):
 
         avg_color = np.average(colors, axis=0)
         if avg_color[-1] == 0:
-            # Skip fully-transparent triangles
             return
 
         trans_and_flip = self._make_flip_transform(trans)
@@ -890,7 +747,6 @@ class RendererSVG(RendererBase):
 
         writer.end('defs')
 
-        # triangle formation using "path"
         dpath = "M " + _short_float_fmt(x1)+',' + _short_float_fmt(y1)
         dpath += " L " + _short_float_fmt(x2) + ',' + _short_float_fmt(y2)
         dpath += " " + _short_float_fmt(x3) + ',' + _short_float_fmt(y3) + " Z"
@@ -942,14 +798,12 @@ class RendererSVG(RendererBase):
         self.writer.end('g')
 
     def option_scale_image(self):
-        # docstring inherited
         return True
 
     def get_image_magnification(self):
         return self.image_dpi / 72.0
 
     def draw_image(self, gc, x, y, im, transform=None):
-        # docstring inherited
 
         h, w = im.shape[:2]
 
@@ -958,8 +812,6 @@ class RendererSVG(RendererBase):
 
         clip_attrs = self._get_clip_attrs(gc)
         if clip_attrs:
-            # Can't apply clip-path directly to the image because the image has
-            # a transformation, which would also be applied to the clip-path.
             self.writer.start('g', **clip_attrs)
 
         url = gc.get_url()
@@ -1028,16 +880,11 @@ class RendererSVG(RendererBase):
             self.writer.end('g')
 
     def _update_glyph_map_defs(self, glyph_map_new):
-        """
-        Emit definitions for not-yet-defined glyphs, and record them as having
-        been defined.
-        """
         writer = self.writer
         if glyph_map_new:
             writer.start('defs')
             for char_id, (vertices, codes) in glyph_map_new.items():
                 char_id = self._adjust_char_id(char_id)
-                # x64 to go back to FreeType's internal (integral) units.
                 path_data = self._convert_path(
                     Path(vertices * 64, codes), simplify=False)
                 writer.element(
@@ -1050,7 +897,6 @@ class RendererSVG(RendererBase):
         return char_id.replace("%20", "_")
 
     def _draw_text_as_path(self, gc, x, y, s, prop, angle, ismath, mtext=None):
-        # docstring inherited
         writer = self.writer
 
         writer.comment(s)
@@ -1148,25 +994,18 @@ class RendererSVG(RendererBase):
 
             def _expand_family_entry(fn):
                 fn = _normalize_sans(fn)
-                # prepend generic font families with all configured font names
                 if fn in fm.font_family_aliases:
-                    # get all of the font names and fix spelling of sans-serif
-                    # (we accept 3 ways CSS only supports 1)
                     for name in fm.FontManager._expand_aliases(fn):
                         yield _normalize_sans(name)
-                # whether a generic name or a family name, it must appear at
-                # least once
                 yield fn
 
             def _get_all_quoted_names(prop):
-                # only quote specific names, not generic names
                 return [name if name in fm.font_family_aliases else repr(name)
                         for entry in prop.get_family()
                         for name in _expand_family_entry(entry)]
 
             font_parts.extend([
                 f'{_short_float_fmt(prop.get_size())}px',
-                # ensure expansion, quoting, and dedupe of font names
                 ", ".join(dict.fromkeys(_get_all_quoted_names(prop)))
             ])
             style['font'] = ' '.join(font_parts)
@@ -1175,17 +1014,11 @@ class RendererSVG(RendererBase):
             attrib['style'] = _generate_css(style)
 
             if mtext and (angle == 0 or mtext.get_rotation_mode() == "anchor"):
-                # If text anchoring can be supported, get the original
-                # coordinates and add alignment information.
 
-                # Get anchor coordinates.
                 transform = mtext.get_transform()
                 ax, ay = transform.transform(mtext.get_unitless_position())
                 ay = self.height - ay
 
-                # Don't do vertical anchor alignment. Most applications do not
-                # support 'alignment-baseline' yet. Apply the vertical layout
-                # to the anchor point manually for now.
                 angle_rad = np.deg2rad(angle)
                 dir_vert = np.array([np.sin(angle_rad), np.cos(angle_rad)])
                 v_offset = np.dot(dir_vert, [(x - ax), (y - ay)])
@@ -1215,8 +1048,6 @@ class RendererSVG(RendererBase):
             width, height, descent, glyphs, rects = \
                 self._text2path.mathtext_parser.parse(s, 72, prop)
 
-            # Apply attributes to 'g', not 'text', because we likely have some
-            # rectangles as well with the same style and transformation.
             writer.start('g',
                          style=_generate_css(style),
                          transform=_generate_transform([
@@ -1226,7 +1057,6 @@ class RendererSVG(RendererBase):
 
             writer.start('text')
 
-            # Sort the characters by font, and output one tspan for each.
             spans = {}
             for font, fontsize, thetext, new_x, new_y in glyphs:
                 entry = fm.ttfFontProperty(font)
@@ -1239,20 +1069,20 @@ class RendererSVG(RendererBase):
                     font_parts.append(f'{entry.weight}')
                 font_parts.extend([
                     f'{_short_float_fmt(fontsize)}px',
-                    f'{entry.name!r}',  # ensure quoting
+                    f'{entry.name!r}',
                 ])
                 style = {'font': ' '.join(font_parts)}
                 if entry.stretch != 'normal':
                     style['font-stretch'] = entry.stretch
                 style = _generate_css(style)
                 if thetext == 32:
-                    thetext = 0xa0  # non-breaking space
+                    thetext = 0xa0
                 spans.setdefault(style, []).append((new_x, -new_y, thetext))
 
             for style, chars in spans.items():
                 chars.sort()
 
-                if len({y for x, y, t in chars}) == 1:  # Are all y's the same?
+                if len({y for x, y, t in chars}) == 1:
                     ys = str(chars[0][1])
                 else:
                     ys = ' '.join(str(c[1]) for c in chars)
@@ -1282,12 +1112,9 @@ class RendererSVG(RendererBase):
             writer.end('g')
 
     def draw_text(self, gc, x, y, s, prop, angle, ismath=False, mtext=None):
-        # docstring inherited
 
         clip_attrs = self._get_clip_attrs(gc)
         if clip_attrs:
-            # Cannot apply clip-path directly to the text, because
-            # it has a transformation
             self.writer.start('g', **clip_attrs)
 
         if gc.get_url() is not None:
@@ -1305,15 +1132,12 @@ class RendererSVG(RendererBase):
             self.writer.end('g')
 
     def flipy(self):
-        # docstring inherited
         return True
 
     def get_canvas_width_height(self):
-        # docstring inherited
         return self.width, self.height
 
     def get_text_width_height_descent(self, s, prop, ismath):
-        # docstring inherited
         return self._text2path.get_text_width_height_descent(s, prop, ismath)
 
 
@@ -1324,37 +1148,6 @@ class FigureCanvasSVG(FigureCanvasBase):
     fixed_dpi = 72
 
     def print_svg(self, filename, *, bbox_inches_restore=None, metadata=None):
-        """
-        Parameters
-        ----------
-        filename : str or path-like or file-like
-            Output target; if a string, a file will be opened for writing.
-
-        metadata : dict[str, Any], optional
-            Metadata in the SVG file defined as key-value pairs of strings,
-            datetimes, or lists of strings, e.g., ``{'Creator': 'My software',
-            'Contributor': ['Me', 'My Friend'], 'Title': 'Awesome'}``.
-
-            The standard keys and their value types are:
-
-            * *str*: ``'Coverage'``, ``'Description'``, ``'Format'``,
-              ``'Identifier'``, ``'Language'``, ``'Relation'``, ``'Source'``,
-              ``'Title'``, and ``'Type'``.
-            * *str* or *list of str*: ``'Contributor'``, ``'Creator'``,
-              ``'Keywords'``, ``'Publisher'``, and ``'Rights'``.
-            * *str*, *date*, *datetime*, or *tuple* of same: ``'Date'``. If a
-              non-*str*, then it will be formatted as ISO 8601.
-
-            Values have been predefined for ``'Creator'``, ``'Date'``,
-            ``'Format'``, and ``'Type'``. They can be removed by setting them
-            to `None`.
-
-            Information is encoded as `Dublin Core Metadata`__.
-
-            .. _DC: https://www.dublincore.org/specifications/dublin-core/
-
-            __ DC_
-        """
         with cbook.open_file_cm(filename, "w", encoding="utf-8") as fh:
             if not cbook.file_requires_unicode(fh):
                 fh = codecs.getwriter('utf-8')(fh)

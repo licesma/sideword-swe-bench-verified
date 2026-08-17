@@ -1,8 +1,3 @@
-"""
-A PDF Matplotlib backend.
-
-Author: Jouni K Seppänen <jks@iki.fi> and others.
-"""
 
 import codecs
 from datetime import datetime
@@ -44,52 +39,9 @@ from . import _backend_pdf_ps
 
 _log = logging.getLogger(__name__)
 
-# Overview
-#
-# The low-level knowledge about pdf syntax lies mainly in the pdfRepr
-# function and the classes Reference, Name, Operator, and Stream.  The
-# PdfFile class knows about the overall structure of pdf documents.
-# It provides a "write" method for writing arbitrary strings in the
-# file, and an "output" method that passes objects through the pdfRepr
-# function before writing them in the file.  The output method is
-# called by the RendererPdf class, which contains the various draw_foo
-# methods.  RendererPdf contains a GraphicsContextPdf instance, and
-# each draw_foo calls self.check_gc before outputting commands.  This
-# method checks whether the pdf graphics state needs to be modified
-# and outputs the necessary commands.  GraphicsContextPdf represents
-# the graphics state, and its "delta" method returns the commands that
-# modify the state.
 
-# Add "pdf.use14corefonts: True" in your configuration file to use only
-# the 14 PDF core fonts. These fonts do not need to be embedded; every
-# PDF viewing application is required to have them. This results in very
-# light PDF files you can use directly in LaTeX or ConTeXt documents
-# generated with pdfTeX, without any conversion.
 
-# These fonts are: Helvetica, Helvetica-Bold, Helvetica-Oblique,
-# Helvetica-BoldOblique, Courier, Courier-Bold, Courier-Oblique,
-# Courier-BoldOblique, Times-Roman, Times-Bold, Times-Italic,
-# Times-BoldItalic, Symbol, ZapfDingbats.
-#
-# Some tricky points:
-#
-# 1. The clip path can only be widened by popping from the state
-# stack.  Thus the state must be pushed onto the stack before narrowing
-# the clip path.  This is taken care of by GraphicsContextPdf.
-#
-# 2. Sometimes it is necessary to refer to something (e.g., font,
-# image, or extended graphics state, which contains the alpha value)
-# in the page stream by a name that needs to be defined outside the
-# stream.  PdfFile provides the methods fontName, imageObject, and
-# alphaState for this purpose.  The implementations of these methods
-# should perhaps be generalized.
 
-# TODOs:
-#
-# * encoding of fonts, including mathtext fonts and Unicode support
-# * TTF support has lots of small TODOs, e.g., how do you know if a font
-#   is serif/sans-serif, or symbolic/non-symbolic?
-# * draw_quad_mesh
 
 
 @_api.deprecated("3.6", alternative="a vendored copy of _fill")
@@ -98,12 +50,6 @@ def fill(strings, linelen=75):
 
 
 def _fill(strings, linelen=75):
-    """
-    Make one string from sequence of strings, with whitespace in between.
-
-    The whitespace is chosen to form lines of at most *linelen* characters,
-    if possible.
-    """
     currpos = 0
     lasti = 0
     result = []
@@ -120,37 +66,7 @@ def _fill(strings, linelen=75):
 
 
 def _create_pdf_info_dict(backend, metadata):
-    """
-    Create a PDF infoDict based on user-supplied metadata.
 
-    A default ``Creator``, ``Producer``, and ``CreationDate`` are added, though
-    the user metadata may override it. The date may be the current time, or a
-    time set by the ``SOURCE_DATE_EPOCH`` environment variable.
-
-    Metadata is verified to have the correct keys and their expected types. Any
-    unknown keys/types will raise a warning.
-
-    Parameters
-    ----------
-    backend : str
-        The name of the backend to use in the Producer value.
-
-    metadata : dict[str, Union[str, datetime, Name]]
-        A dictionary of metadata supplied by the user with information
-        following the PDF specification, also defined in
-        `~.backend_pdf.PdfPages` below.
-
-        If any value is *None*, then the key will be removed. This can be used
-        to remove any pre-defined values.
-
-    Returns
-    -------
-    dict[str, Union[str, datetime, Name]]
-        A validated dictionary of metadata.
-    """
-
-    # get source date from SOURCE_DATE_EPOCH, if set
-    # See https://reproducible-builds.org/specs/source-date-epoch/
     source_date_epoch = os.getenv("SOURCE_DATE_EPOCH")
     if source_date_epoch:
         source_date = datetime.utcfromtimestamp(int(source_date_epoch))
@@ -207,11 +123,6 @@ def _create_pdf_info_dict(backend, metadata):
 
 
 def _datetime_to_pdf(d):
-    """
-    Convert a datetime to a PDF string representing it.
-
-    Used for PDF and PGF.
-    """
     r = d.strftime('D:%Y%m%d%H%M%S')
     z = d.utcoffset()
     if z is not None:
@@ -231,9 +142,6 @@ def _datetime_to_pdf(d):
 
 
 def _calculate_quad_point_coordinates(x, y, width, height, angle=0):
-    """
-    Calculate the coordinates of rectangle when rotated by angle around x, y
-    """
 
     angle = math.radians(-angle)
     sin_angle = math.sin(angle)
@@ -248,19 +156,10 @@ def _calculate_quad_point_coordinates(x, y, width, height, angle=0):
 
 
 def _get_coordinates_of_block(x, y, width, height, angle=0):
-    """
-    Get the coordinates of rotated rectangle and rectangle that covers the
-    rotated rectangle.
-    """
 
     vertices = _calculate_quad_point_coordinates(x, y, width,
                                                  height, angle)
 
-    # Find min and max values for rectangle
-    # adjust so that QuadPoints is inside Rect
-    # PDF docs says that QuadPoints should be ignored if any point lies
-    # outside Rect, but for Acrobat it is enough that QuadPoints is on the
-    # border of Rect.
 
     pad = 0.00001 if angle % 90 else 0
     min_x = min(v[0] for v in vertices) - pad
@@ -272,9 +171,6 @@ def _get_coordinates_of_block(x, y, width, height, angle=0):
 
 
 def _get_link_annotation(gc, x, y, width, height, angle=0):
-    """
-    Create a link annotation object for embedding URLs.
-    """
     quadpoints, rect = _get_coordinates_of_block(x, y, width, height, angle)
     link_annotation = {
         'Type': Name('Annot'),
@@ -287,65 +183,41 @@ def _get_link_annotation(gc, x, y, width, height, angle=0):
         },
     }
     if angle % 90:
-        # Add QuadPoints
         link_annotation['QuadPoints'] = quadpoints
     return link_annotation
 
 
-# PDF strings are supposed to be able to include any eight-bit data, except
-# that unbalanced parens and backslashes must be escaped by a backslash.
-# However, sf bug #2708559 shows that the carriage return character may get
-# read as a newline; these characters correspond to \gamma and \Omega in TeX's
-# math font encoding. Escaping them fixes the bug.
 _str_escapes = str.maketrans({
     '\\': '\\\\', '(': '\\(', ')': '\\)', '\n': '\\n', '\r': '\\r'})
 
 
 def pdfRepr(obj):
-    """Map Python objects to PDF syntax."""
 
-    # Some objects defined later have their own pdfRepr method.
     if hasattr(obj, 'pdfRepr'):
         return obj.pdfRepr()
 
-    # Floats. PDF does not have exponential notation (1.0e-10) so we
-    # need to use %f with some precision.  Perhaps the precision
-    # should adapt to the magnitude of the number?
     elif isinstance(obj, (float, np.floating)):
         if not np.isfinite(obj):
             raise ValueError("Can only output finite numbers in PDF")
         r = b"%.10f" % obj
         return r.rstrip(b'0').rstrip(b'.')
 
-    # Booleans. Needs to be tested before integers since
-    # isinstance(True, int) is true.
     elif isinstance(obj, bool):
         return [b'false', b'true'][obj]
 
-    # Integers are written as such.
     elif isinstance(obj, (int, np.integer)):
         return b"%d" % obj
 
-    # Non-ASCII Unicode strings are encoded in UTF-16BE with byte-order mark.
     elif isinstance(obj, str):
         return pdfRepr(obj.encode('ascii') if obj.isascii()
                        else codecs.BOM_UTF16_BE + obj.encode('UTF-16BE'))
 
-    # Strings are written in parentheses, with backslashes and parens
-    # escaped. Actually balanced parens are allowed, but it is
-    # simpler to escape them all. TODO: cut long strings into lines;
-    # I believe there is some maximum line length in PDF.
-    # Despite the extra decode/encode, translate is faster than regex.
     elif isinstance(obj, bytes):
         return (
             b'(' +
             obj.decode('latin-1').translate(_str_escapes).encode('latin-1')
             + b')')
 
-    # Dictionaries. The keys must be PDF names, so if we find strings
-    # there, we make Name objects from them. The values may be
-    # anything, so the caller must ensure that PDF names are
-    # represented as Name objects.
     elif isinstance(obj, dict):
         return _fill([
             b"<<",
@@ -353,19 +225,15 @@ def pdfRepr(obj):
             b">>",
         ])
 
-    # Lists.
     elif isinstance(obj, (list, tuple)):
         return _fill([b"[", *[pdfRepr(val) for val in obj], b"]"])
 
-    # The null keyword.
     elif obj is None:
         return b'null'
 
-    # A date.
     elif isinstance(obj, datetime):
         return pdfRepr(_datetime_to_pdf(obj))
 
-    # A bounding box
     elif isinstance(obj, BboxBase):
         return _fill([pdfRepr(val) for val in obj.bounds])
 
@@ -375,13 +243,6 @@ def pdfRepr(obj):
 
 
 def _font_supports_glyph(fonttype, glyph):
-    """
-    Returns True if the font is able to provide codepoint *glyph* in a PDF.
-
-    For a Type 3 font, this method returns True only for single-byte
-    characters. For Type 42 fonts this method return True if the character is
-    from the Basic Multilingual Plane.
-    """
     if fonttype == 3:
         return glyph <= 255
     if fonttype == 42:
@@ -390,11 +251,6 @@ def _font_supports_glyph(fonttype, glyph):
 
 
 class Reference:
-    """
-    PDF reference object.
-
-    Use PdfFile.reserveObject() to create References.
-    """
 
     def __init__(self, id):
         self.id = id
@@ -414,7 +270,6 @@ class Reference:
 
 @total_ordering
 class Name:
-    """PDF name object."""
     __slots__ = ('name',)
     _hexify = {c: '#%02x' % c
                for c in {*range(256)} - {*range(ord('!'), ord('~') + 1)}}
@@ -466,7 +321,6 @@ class Operator:
 
 
 class Verbatim:
-    """Store verbatim PDF command content for later inclusion in the stream."""
     def __init__(self, x):
         self._x = x
 
@@ -475,7 +329,6 @@ class Verbatim:
 
 
 class Op(Enum):
-    """PDF operators (not an exhaustive list)."""
 
     close_fill_stroke = b'b'
     fill_stroke = b'B'
@@ -522,16 +375,6 @@ class Op(Enum):
 
     @classmethod
     def paint_path(cls, fill, stroke):
-        """
-        Return the PDF operator to paint a path.
-
-        Parameters
-        ----------
-        fill : bool
-            Fill the path with the fill color.
-        stroke : bool
-            Stroke the outline of the path with the line color.
-        """
         if stroke:
             if fill:
                 return cls.fill_stroke
@@ -545,35 +388,14 @@ class Op(Enum):
 
 
 class Stream:
-    """
-    PDF stream object.
-
-    This has no pdfRepr method. Instead, call begin(), then output the
-    contents of the stream by calling write(), and finally call end().
-    """
     __slots__ = ('id', 'len', 'pdfFile', 'file', 'compressobj', 'extra', 'pos')
 
     def __init__(self, id, len, file, extra=None, png=None):
-        """
-        Parameters
-        ----------
-        id : int
-            Object id of the stream.
-        len : Reference or None
-            An unused Reference object for the length of the stream;
-            None means to use a memory buffer so the length can be inlined.
-        file : PdfFile
-            The underlying object to write the stream to.
-        extra : dict from Name to anything, or None
-            Extra key-value pairs to include in the stream header.
-        png : dict or None
-            If the data is already png encoded, the decode parameters.
-        """
-        self.id = id            # object id
-        self.len = len          # id of length object
+        self.id = id
+        self.len = len
         self.pdfFile = file
-        self.file = file.fh      # file to which the stream is written
-        self.compressobj = None  # compression object
+        self.file = file.fh
+        self.compressobj = None
         if extra is None:
             self.extra = dict()
         else:
@@ -604,7 +426,6 @@ class Stream:
         write(b"\nstream\n")
 
     def end(self):
-        """Finalize stream."""
 
         self._flush()
         if self.len is None:
@@ -620,7 +441,6 @@ class Stream:
             self.pdfFile.writeObject(self.len, length)
 
     def write(self, data):
-        """Write some data on the stream."""
 
         if self.compressobj is None:
             self.file.write(data)
@@ -629,7 +449,6 @@ class Stream:
             self.file.write(compressed)
 
     def _flush(self):
-        """Flush the compression object."""
 
         if self.compressobj is not None:
             compressed = self.compressobj.flush()
@@ -639,73 +458,44 @@ class Stream:
 
 def _get_pdf_charprocs(font_path, glyph_ids):
     font = get_font(font_path, hinting_factor=1)
-    conv = 1000 / font.units_per_EM  # Conversion to PS units (1/1000's).
+    conv = 1000 / font.units_per_EM
     procs = {}
     for glyph_id in glyph_ids:
         g = font.load_glyph(glyph_id, LOAD_NO_SCALE)
-        # NOTE: We should be using round(), but instead use
-        # "(x+.5).astype(int)" to keep backcompat with the old ttconv code
-        # (this is different for negative x's).
         d1 = (np.array([g.horiAdvance, 0, *g.bbox]) * conv + .5).astype(int)
         v, c = font.get_path()
-        v = (v * 64).astype(int)  # Back to TrueType's internal units (1/64's).
-        # Backcompat with old ttconv code: control points between two quads are
-        # omitted if they are exactly at the midpoint between the control of
-        # the quad before and the quad after, but ttconv used to interpolate
-        # *after* conversion to PS units, causing floating point errors.  Here
-        # we reproduce ttconv's logic, detecting these "implicit" points and
-        # re-interpolating them.  Note that occasionally (e.g. with DejaVu Sans
-        # glyph "0") a point detected as "implicit" is actually explicit, and
-        # will thus be shifted by 1.
+        v = (v * 64).astype(int)
         quads, = np.nonzero(c == 3)
         quads_on = quads[1::2]
         quads_mid_on = np.array(
             sorted({*quads_on} & {*(quads - 1)} & {*(quads + 1)}), int)
         implicit = quads_mid_on[
-            (v[quads_mid_on]  # As above, use astype(int), not // division
+            (v[quads_mid_on]
              == ((v[quads_mid_on - 1] + v[quads_mid_on + 1]) / 2).astype(int))
             .all(axis=1)]
         if (font.postscript_name, glyph_id) in [
-                ("DejaVuSerif-Italic", 77),  # j
-                ("DejaVuSerif-Italic", 135),  # \AA
+                ("DejaVuSerif-Italic", 77),
+                ("DejaVuSerif-Italic", 135),
         ]:
-            v[:, 0] -= 1  # Hard-coded backcompat (FreeType shifts glyph by 1).
-        v = (v * conv + .5).astype(int)  # As above re: truncation vs rounding.
-        v[implicit] = ((  # Fix implicit points; again, truncate.
+            v[:, 0] -= 1
+        v = (v * conv + .5).astype(int)
+        v[implicit] = ((
             (v[implicit - 1] + v[implicit + 1]) / 2).astype(int))
         procs[font.get_glyph_name(glyph_id)] = (
             " ".join(map(str, d1)).encode("ascii") + b" d1\n"
             + _path.convert_to_string(
                 Path(v, c), None, None, False, None, -1,
-                # no code for quad Beziers triggers auto-conversion to cubics.
                 [b"m", b"l", b"", b"c", b"h"], True)
             + b"f")
     return procs
 
 
 class PdfFile:
-    """PDF file object."""
 
     def __init__(self, filename, metadata=None):
-        """
-        Parameters
-        ----------
-        filename : str or path-like or file-like
-            Output target; if a string, a file will be opened for writing.
-
-        metadata : dict from strings to strings and dates
-            Information dictionary object (see PDF reference section 10.2.1
-            'Document Information Dictionary'), e.g.:
-            ``{'Creator': 'My software', 'Author': 'Me', 'Title': 'Awesome'}``.
-
-            The standard keys are 'Title', 'Author', 'Subject', 'Keywords',
-            'Creator', 'Producer', 'CreationDate', 'ModDate', and
-            'Trapped'. Values have been predefined for 'Creator', 'Producer'
-            and 'CreationDate'. They can be removed by setting them to `None`.
-        """
         super().__init__()
 
-        self._object_seq = itertools.count(1)  # consumed by reserveObject
+        self._object_seq = itertools.count(1)
         self.xrefTable = [[0, 65535, 'the zero object']]
         self.passed_in_file_object = False
         self.original_file_like = None
@@ -722,11 +512,8 @@ class PdfFile:
                 self.passed_in_file_object = True
 
         self.fh = fh
-        self.currentstream = None  # stream object to write to, if any
-        fh.write(b"%PDF-1.4\n")    # 1.4 is the first version to have alpha
-        # Output some eight-bit chars as a comment so various utilities
-        # recognize the file as binary by looking at the first few
-        # lines (see note in section 3.4.1 of the PDF reference).
+        self.currentstream = None
+        fh.write(b"%PDF-1.4\n")
         fh.write(b"%\254\334 \253\272\n")
 
         self.rootObject = self.reserveObject('root')
@@ -745,14 +532,13 @@ class PdfFile:
 
         self.infoDict = _create_pdf_info_dict('pdf', metadata or {})
 
-        self.fontNames = {}     # maps filenames to internal font names
+        self.fontNames = {}
         self._internal_font_seq = (Name(f'F{i}') for i in itertools.count(1))
-        self.dviFontInfo = {}   # maps dvi font names to embedding information
-        # differently encoded Type-1 fonts may share the same descriptor
+        self.dviFontInfo = {}
         self.type1Descriptors = {}
         self._character_tracker = _backend_pdf_ps.CharacterTracker()
 
-        self.alphaStates = {}   # maps alpha values to graphics state objects
+        self.alphaStates = {}
         self._alpha_state_seq = (Name(f'A{i}') for i in itertools.count(1))
         self._soft_mask_states = {}
         self._soft_mask_seq = (Name(f'SM{i}') for i in itertools.count(1))
@@ -769,20 +555,11 @@ class PdfFile:
 
         self.paths = []
 
-        # A list of annotations for each page. Each entry is a tuple of the
-        # overall Annots object reference that's inserted into the page object,
-        # followed by a list of the actual annotations.
         self._annotations = []
-        # For annotations added before a page is created; mostly for the
-        # purpose of newTextnote.
         self.pageAnnotations = []
 
-        # The PDF spec recommends to include every procset
         procsets = [Name(x) for x in "PDF Text ImageB ImageC ImageI".split()]
 
-        # Write resource dictionary.
-        # Possibly TODO: more general ExtGState (graphics state dictionaries)
-        #                ColorSpace Pattern Shading Properties
         resources = {'Font': self.fontObject,
                      'XObject': self.XObjectObject,
                      'ExtGState': self._extGStateObject,
@@ -811,17 +588,13 @@ class PdfFile:
 
         self.beginStream(contentObject.id,
                          self.reserveObject('length of content stream'))
-        # Initialize the pdf graphics state to match the default Matplotlib
-        # graphics context (colorspace and joinstyle).
         self.output(Name('DeviceRGB'), Op.setcolorspace_stroke)
         self.output(Name('DeviceRGB'), Op.setcolorspace_nonstroke)
         self.output(GraphicsContextPdf.joinstyles['round'], Op.setlinejoin)
 
-        # Clear the list of annotations for the next page
         self.pageAnnotations = []
 
     def newTextnote(self, text, positionRect=[-100, -100, 0, 0]):
-        # Create a new annotation of type text
         theNote = {'Type': Name('Annot'),
                    'Subtype': Name('Text'),
                    'Contents': text,
@@ -838,15 +611,12 @@ class PdfFile:
                     toStr(n // base, base) + string.ascii_uppercase[n % base]
                 )
 
-        # encode to string using base 26
         hashed = hash(frozenset(charmap.keys())) % ((sys.maxsize + 1) * 2)
         prefix = toStr(hashed, 26)
 
-        # get first 6 characters from prefix
         return prefix[:6] + "+" + ps_name
 
     def finalize(self):
-        """Write out the various deferred objects and the pdf end matter."""
 
         self.endStream()
         self._write_annotations()
@@ -874,12 +644,10 @@ class PdfFile:
                           'Count': len(self.pageList)})
         self.writeInfoDict()
 
-        # Finalize the file
         self.writeXref()
         self.writeTrailer()
 
     def close(self):
-        """Flush all buffers and free all resources."""
 
         self.endStream()
         if self.passed_in_file_object:
@@ -918,11 +686,6 @@ class PdfFile:
             self.writeObject(annotsObject, annotations)
 
     def fontName(self, fontprop):
-        """
-        Select a font based on fontprop and return a name suitable for
-        Op.selectfont. If fontprop is a string, it will be interpreted
-        as the filename of the font.
-        """
 
         if isinstance(fontprop, str):
             filenames = [fontprop]
@@ -944,16 +707,9 @@ class PdfFile:
                 if not first_Fx:
                     first_Fx = Fx
 
-        # find_fontsprop's first value always adheres to
-        # findfont's value, so technically no behaviour change
         return first_Fx
 
     def dviFontName(self, dvifont):
-        """
-        Given a dvi font object, return a name suitable for Op.selectfont.
-        This registers the font information in ``self.dviFontInfo`` if not yet
-        registered.
-        """
 
         dvi_info = self.dviFontInfo.get(dvifont.texname)
         if dvi_info is not None:
@@ -988,11 +744,9 @@ class PdfFile:
             Fx = self.fontNames[filename]
             _log.debug('Embedding font %s.', filename)
             if filename.endswith('.afm'):
-                # from pdf.use14corefonts
                 _log.debug('Writing AFM font.')
                 fonts[Fx] = self._write_afm_font(filename)
             else:
-                # a normal TrueType font
                 _log.debug('Writing TrueType font.')
                 chars = self._character_tracker.used.get(filename)
                 if chars:
@@ -1015,11 +769,9 @@ class PdfFile:
         _log.debug('Embedding TeX font %s - fontinfo=%s',
                    fontinfo.dvifont.texname, fontinfo.__dict__)
 
-        # Widths
         widthsObject = self.reserveObject('font widths')
         self.writeObject(widthsObject, fontinfo.dvifont.widths)
 
-        # Font dictionary
         fontdictObject = self.reserveObject('font dictionary')
         fontdict = {
             'Type':      Name('Font'),
@@ -1029,7 +781,6 @@ class PdfFile:
             'Widths':    widthsObject,
             }
 
-        # Encoding (if needed)
         if fontinfo.encodingfile is not None:
             fontdict['Encoding'] = {
                 'Type': Name('Encoding'),
@@ -1037,7 +788,6 @@ class PdfFile:
                     0, *map(Name, dviread._parse_enc(fontinfo.encodingfile))],
             }
 
-        # If no file is specified, stop short
         if fontinfo.fontfile is None:
             _log.warning(
                 "Because of TeX configuration (pdftex.map, see updmap option "
@@ -1049,15 +799,11 @@ class PdfFile:
             self.writeObject(fontdictObject, fontdict)
             return fontdictObject
 
-        # We have a font file to embed - read it in and apply any effects
         t1font = _type1font.Type1Font(fontinfo.fontfile)
         if fontinfo.effects:
             t1font = t1font.transform(fontinfo.effects)
         fontdict['BaseFont'] = Name(t1font.prop['FontName'])
 
-        # Font descriptors may be shared between differently encoded
-        # Type-1 fonts, so only create a new descriptor if there is no
-        # existing descriptor for this font.
         effects = (fontinfo.effects.get('slant', 0.0),
                    fontinfo.effects.get('extend', 1.0))
         fontdesc = self.type1Descriptors.get((fontinfo.fontfile, effects))
@@ -1070,8 +816,6 @@ class PdfFile:
         return fontdictObject
 
     def createType1Descriptor(self, t1font, fontfile):
-        # Create and write the font descriptor and the font file
-        # of a Type-1 font
         fontdescObject = self.reserveObject('font descriptor')
         fontfileObject = self.reserveObject('font file')
 
@@ -1079,28 +823,20 @@ class PdfFile:
         fixed_pitch = t1font.prop['isFixedPitch']
 
         flags = 0
-        # fixed width
         if fixed_pitch:
             flags |= 1 << 0
-        # TODO: serif
         if 0:
             flags |= 1 << 1
-        # TODO: symbolic (most TeX fonts are)
         if 1:
             flags |= 1 << 2
-        # non-symbolic
         else:
             flags |= 1 << 5
-        # italic
         if italic_angle:
             flags |= 1 << 6
-        # TODO: all caps
         if 0:
             flags |= 1 << 16
-        # TODO: small caps
         if 0:
             flags |= 1 << 17
-        # TODO: force bold
         if 0:
             flags |= 1 << 18
 
@@ -1114,13 +850,11 @@ class PdfFile:
             'ItalicAngle': italic_angle,
             'Ascent':      ft2font.ascender,
             'Descent':     ft2font.descender,
-            'CapHeight':   1000,  # TODO: find this out
-            'XHeight':     500,  # TODO: this one too
+            'CapHeight':   1000,
+            'XHeight':     500,
             'FontFile':    fontfileObject,
             'FontFamily':  t1font.prop['FamilyName'],
-            'StemV':       50,  # TODO
-            # (see also revision 3874; but not all TeX distros have AFM files!)
-            # 'FontWeight': a number where 400 = Regular, 700 = Bold
+            'StemV':       50,
             }
 
         self.writeObject(fontdescObject, descriptor)
@@ -1161,24 +895,20 @@ end
 end"""
 
     def embedTTF(self, filename, characters):
-        """Embed the TTF font from the named file into the document."""
 
         font = get_font(filename)
         fonttype = mpl.rcParams['pdf.fonttype']
 
         def cvt(length, upe=font.units_per_EM, nearest=True):
-            """Convert font coordinates to PDF glyph coordinates."""
             value = length / upe * 1000
             if nearest:
                 return round(value)
-            # Best(?) to round away from zero for bounding boxes and the like.
             if value < 0:
                 return math.floor(value)
             else:
                 return math.ceil(value)
 
         def embedTTFType3(font, characters, descriptor):
-            """The Type 3-specific part of embedding a Truetype font"""
             widthsObject = self.reserveObject('font widths')
             fontdescObject = self.reserveObject('font descriptor')
             fontdictObject = self.reserveObject('font dictionary')
@@ -1206,24 +936,17 @@ end"""
 
             from encodings import cp1252
 
-            # Make the "Widths" array
             def get_char_width(charcode):
                 s = ord(cp1252.decoding_table[charcode])
                 width = font.load_char(
                     s, flags=LOAD_NO_SCALE | LOAD_NO_HINTING).horiAdvance
                 return cvt(width)
             with warnings.catch_warnings():
-                # Ignore 'Required glyph missing from current font' warning
-                # from ft2font: here we're just building the widths table, but
-                # the missing glyphs may not even be used in the actual string.
                 warnings.filterwarnings("ignore")
                 widths = [get_char_width(charcode)
                           for charcode in range(firstchar, lastchar+1)]
             descriptor['MaxWidth'] = max(widths)
 
-            # Make the "Differences" array, sort the ccodes < 255 from
-            # the multi-byte ccodes, and build the whole set of glyph ids
-            # that we need from this font.
             glyph_ids = []
             differences = []
             multi_byte_chars = set()
@@ -1245,37 +968,25 @@ end"""
                 differencesArray.append(Name(name))
                 last_c = c
 
-            # Make the charprocs array.
             rawcharprocs = _get_pdf_charprocs(filename, glyph_ids)
             charprocs = {}
             for charname in sorted(rawcharprocs):
                 stream = rawcharprocs[charname]
                 charprocDict = {}
-                # The 2-byte characters are used as XObjects, so they
-                # need extra info in their dictionary
                 if charname in multi_byte_chars:
                     charprocDict = {'Type': Name('XObject'),
                                     'Subtype': Name('Form'),
                                     'BBox': bbox}
-                    # Each glyph includes bounding box information,
-                    # but xpdf and ghostscript can't handle it in a
-                    # Form XObject (they segfault!!!), so we remove it
-                    # from the stream here.  It's not needed anyway,
-                    # since the Form XObject includes it in its BBox
-                    # value.
                     stream = stream[stream.find(b"d1") + 2:]
                 charprocObject = self.reserveObject('charProc')
                 self.outputStream(charprocObject, stream, extra=charprocDict)
 
-                # Send the glyphs with ccode > 255 to the XObject dictionary,
-                # and the others to the font itself
                 if charname in multi_byte_chars:
                     name = self._get_xobject_glyph_name(filename, charname)
                     self.multi_byte_charprocs[name] = charprocObject
                 else:
                     charprocs[charname] = charprocObject
 
-            # Write everything out
             self.writeObject(fontdictObject, fontdict)
             self.writeObject(fontdescObject, descriptor)
             self.writeObject(widthsObject, widths)
@@ -1284,7 +995,6 @@ end"""
             return fontdictObject
 
         def embedTTFType42(font, characters, descriptor):
-            """The Type 42-specific part of embedding a Truetype font"""
             fontdescObject = self.reserveObject('font descriptor')
             cidFontDictObject = self.reserveObject('CID font dictionary')
             type0FontDictObject = self.reserveObject('Type 0 font dictionary')
@@ -1301,12 +1011,8 @@ end"""
                 os.stat(filename).st_size, fontdata.getbuffer().nbytes
             )
 
-            # We need this ref for XObjects
             full_font = font
 
-            # reload the font object from the subset
-            # (all the necessary data could probably be obtained directly
-            # using fontLib.ttLib)
             font = FT2Font(fontdata)
 
             cidFontDict = {
@@ -1331,14 +1037,11 @@ end"""
                 'ToUnicode': toUnicodeMapObject
                 }
 
-            # Make fontfile stream
             descriptor['FontFile2'] = fontfileObject
             self.outputStream(
                 fontfileObject, fontdata.getvalue(),
                 extra={'Length1': fontdata.getbuffer().nbytes})
 
-            # Make the 'W' (Widths) array, CidToGidMap and ToUnicode CMap
-            # at the same time
             cid_to_gid_map = ['\0'] * 65536
             widths = []
             max_ccode = 0
@@ -1371,7 +1074,6 @@ end"""
 
             unicode_bfrange = []
             for start, end in unicode_groups:
-                # Ensure the CID map contains only chars from BMP
                 if start > 65535:
                     continue
                 end = min(65535, end)
@@ -1383,7 +1085,6 @@ end"""
             unicode_cmap = (self._identityToUnicodeCMap %
                             (len(unicode_groups), b"\n".join(unicode_bfrange)))
 
-            # Add XObjects for unsupported chars
             glyph_ids = []
             for ccode in characters:
                 if not _font_supports_glyph(fonttype, ccode):
@@ -1397,12 +1098,6 @@ end"""
                 charprocDict = {'Type': Name('XObject'),
                                 'Subtype': Name('Form'),
                                 'BBox': bbox}
-                # Each glyph includes bounding box information,
-                # but xpdf and ghostscript can't handle it in a
-                # Form XObject (they segfault!!!), so we remove it
-                # from the stream here.  It's not needed anyway,
-                # since the Form XObject includes it in its BBox
-                # value.
                 stream = stream[stream.find(b"d1") + 2:]
                 charprocObject = self.reserveObject('charProc')
                 self.outputStream(charprocObject, stream, extra=charprocDict)
@@ -1410,16 +1105,13 @@ end"""
                 name = self._get_xobject_glyph_name(filename, charname)
                 self.multi_byte_charprocs[name] = charprocObject
 
-            # CIDToGIDMap stream
             cid_to_gid_map = "".join(cid_to_gid_map).encode("utf-16be")
             self.outputStream(cidToGidMapObject, cid_to_gid_map)
 
-            # ToUnicode CMap
             self.outputStream(toUnicodeMapObject, unicode_cmap)
 
             descriptor['MaxWidth'] = max_width
 
-            # Write everything out
             self.writeObject(cidFontDictObject, cidFontDict)
             self.writeObject(type0FontDictObject, type0FontDict)
             self.writeObject(fontdescObject, descriptor)
@@ -1427,7 +1119,6 @@ end"""
 
             return type0FontDictObject
 
-        # Beginning of main embedTTF function...
 
         ps_name = self._get_subsetted_psname(
             font.postscript_name,
@@ -1441,10 +1132,10 @@ end"""
         sf = font.style_flags
 
         flags = 0
-        symbolic = False  # ps_name.name in ('Cmsy10', 'Cmmi10', 'Cmex10')
+        symbolic = False
         if ff & FIXED_WIDTH:
             flags |= 1 << 0
-        if 0:  # TODO: serif
+        if 0:
             flags |= 1 << 1
         if symbolic:
             flags |= 1 << 2
@@ -1452,11 +1143,11 @@ end"""
             flags |= 1 << 5
         if sf & ITALIC:
             flags |= 1 << 6
-        if 0:  # TODO: all caps
+        if 0:
             flags |= 1 << 16
-        if 0:  # TODO: small caps
+        if 0:
             flags |= 1 << 17
-        if 0:  # TODO: force bold
+        if 0:
             flags |= 1 << 18
 
         descriptor = {
@@ -1468,8 +1159,8 @@ end"""
             'Descent': cvt(font.descender, nearest=False),
             'CapHeight': cvt(pclt['capHeight'], nearest=False),
             'XHeight': cvt(pclt['xHeight']),
-            'ItalicAngle': post['italicAngle'][1],  # ???
-            'StemV': 0  # ???
+            'ItalicAngle': post['italicAngle'][1],
+            'StemV': 0
             }
 
         if fonttype == 3:
@@ -1478,7 +1169,6 @@ end"""
             return embedTTFType42(font, characters, descriptor)
 
     def alphaState(self, alpha):
-        """Return name of an ExtGState that sets alpha to the given value."""
 
         state = self.alphaStates.get(alpha, None)
         if state is not None:
@@ -1491,19 +1181,6 @@ end"""
         return name
 
     def _soft_mask_state(self, smask):
-        """
-        Return an ExtGState that sets the soft mask to the given shading.
-
-        Parameters
-        ----------
-        smask : Reference
-            Reference to a shading in DeviceGray color space, whose luminosity
-            is to be used as the alpha channel.
-
-        Returns
-        -------
-        Name
-        """
 
         state = self._soft_mask_states.get(smask, None)
         if state is not None:
@@ -1558,7 +1235,6 @@ end"""
             self.endStream()
 
     def hatchPattern(self, hatch_style):
-        # The colors may come in as numpy arrays, which aren't hashable
         if hatch_style is not None:
             edge, face, hatch = hatch_style
             if edge is not None:
@@ -1590,7 +1266,6 @@ end"""
                  'BBox': [0, 0, sidelen, sidelen],
                  'XStep': sidelen, 'YStep': sidelen,
                  'Resources': res,
-                 # Change origin to match Agg at top-left.
                  'Matrix': [1, 0, 0, 1, 0, self.height * 72]})
 
             stroke_rgb, fill_rgb, hatch = hatch_style
@@ -1614,23 +1289,6 @@ end"""
         self.writeObject(self.hatchObject, hatchDict)
 
     def addGouraudTriangles(self, points, colors):
-        """
-        Add a Gouraud triangle shading.
-
-        Parameters
-        ----------
-        points : np.ndarray
-            Triangle vertices, shape (n, 3, 2)
-            where n = number of triangles, 3 = vertices, 2 = x, y.
-        colors : np.ndarray
-            Vertex colors, shape (n, 3, 1) or (n, 3, 4)
-            as with points, but last dimension is either (gray,)
-            or (r, g, b, alpha).
-
-        Returns
-        -------
-        Name, Reference
-        """
         name = Name('GT%d' % len(self.gouraudTriangles))
         ob = self.reserveObject(f'Gouraud triangle {name}')
         self.gouraudTriangles.append((name, ob, points, colors))
@@ -1646,7 +1304,6 @@ end"""
             assert colordim in (1, 4)
             flat_colors = colors.reshape((shape[0] * shape[1], colordim))
             if colordim == 4:
-                # strip the alpha channel
                 colordim = 3
             points_min = np.min(flat_points, axis=0) - (1 << 8)
             points_max = np.max(flat_points, axis=0) + (1 << 8)
@@ -1681,7 +1338,6 @@ end"""
         self.writeObject(self.gouraudObject, gouraudDict)
 
     def imageObject(self, image):
-        """Return name of an image XObject representing the given image."""
 
         entry = self._images.get(id(image), None)
         if entry is not None:
@@ -1693,18 +1349,12 @@ end"""
         return name
 
     def _unpack(self, im):
-        """
-        Unpack image array *im* into ``(data, alpha)``, which have shape
-        ``(height, width, 3)`` (RGB) or ``(height, width, 1)`` (grayscale or
-        alpha), except that alpha is None if the image is fully opaque.
-        """
         im = im[::-1]
         if im.ndim == 2:
             return im, None
         else:
             rgb = im[:, :, :3]
             rgb = np.array(rgb, order='C')
-            # PDF needs a separate alpha image
             if im.shape[2] == 4:
                 alpha = im[:, :, 3][..., None]
                 if np.all(alpha == 255):
@@ -1716,10 +1366,6 @@ end"""
             return rgb, alpha
 
     def _writePng(self, img):
-        """
-        Write the image *img* into the pdf file using png
-        predictors with Flate compression.
-        """
         buffer = BytesIO()
         img.save(buffer, format="png")
         buffer.seek(8)
@@ -1741,16 +1387,10 @@ end"""
                 break
             else:
                 buffer.seek(length, 1)
-            buffer.seek(4, 1)   # skip CRC
+            buffer.seek(4, 1)
         return png_data, bit_depth, palette
 
     def _writeImg(self, data, id, smask=None):
-        """
-        Write the image *data*, of shape ``(height, width, 1)`` (grayscale) or
-        ``(height, width, 3)`` (RGB), as pdf object *id* and with the soft mask
-        (alpha channel) *smask*, which should be either None or a ``(height,
-        width, 1)`` array.
-        """
         height, width, color_channels = data.shape
         obj = {'Type': Name('XObject'),
                'Subtype': Name('Image'),
@@ -1767,11 +1407,7 @@ end"""
             img = Image.fromarray(data)
             img_colors = img.getcolors(maxcolors=256)
             if color_channels == 3 and img_colors is not None:
-                # Convert to indexed color if there are 256 colors or fewer
-                # This can significantly reduce the file size
                 num_colors = len(img_colors)
-                # These constants were converted to IntEnums and deprecated in
-                # Pillow 9.2
                 dither = getattr(Image, 'Dither', Image).NONE
                 pmode = getattr(Image, 'Palette', Image).ADAPTIVE
                 img = img.convert(
@@ -1780,7 +1416,7 @@ end"""
                 png_data, bit_depth, palette = self._writePng(img)
                 if bit_depth is None or palette is None:
                     raise RuntimeError("invalid PNG header")
-                palette = palette[:num_colors * 3]  # Trim padding
+                palette = palette[:num_colors * 3]
                 obj['ColorSpace'] = Verbatim(
                     b'[/Indexed /DeviceRGB %d %s]'
                     % (num_colors - 1, pdfRepr(palette)))
@@ -1815,19 +1451,6 @@ end"""
 
     def markerObject(self, path, trans, fill, stroke, lw, joinstyle,
                      capstyle):
-        """Return name of a marker XObject representing the given path."""
-        # self.markers used by markerObject, writeMarkers, close:
-        # mapping from (path operations, fill?, stroke?) to
-        #   [name, object reference, bounding box, linewidth]
-        # This enables different draw_markers calls to share the XObject
-        # if the gc is sufficiently similar: colors etc can vary, but
-        # the choices of whether to fill and whether to stroke cannot.
-        # We need a bounding box enclosing all of the XObject path,
-        # but since line width may vary, we store the maximum of all
-        # occurring line widths in self.markers.
-        # close() is somewhat tightly coupled in that it expects the
-        # first two components of each value in self.markers to be the
-        # name and object reference.
         pathops = self.pathOperations(path, trans, simplify=False)
         key = (tuple(pathops), bool(fill), bool(stroke), joinstyle, capstyle)
         result = self.markers.get(key)
@@ -1845,13 +1468,6 @@ end"""
     def writeMarkers(self):
         for ((pathops, fill, stroke, joinstyle, capstyle),
              (name, ob, bbox, lw)) in self.markers.items():
-            # bbox wraps the exact limits of the control points, so half a line
-            # will appear outside it. If the join style is miter and the line
-            # is not parallel to the edge, then the line will extend even
-            # further. From the PDF specification, Section 8.4.3.5, the miter
-            # limit is miterLength / lineWidth and from Table 52, the default
-            # is 10. With half the miter length outside, that works out to the
-            # following padding:
             bbox = bbox.padded(lw * 5)
             self.beginStream(
                 ob.id, None,
@@ -1914,12 +1530,6 @@ end"""
         self.output(*cmds)
 
     def reserveObject(self, name=''):
-        """
-        Reserve an ID for an indirect object.
-
-        The name is used for debugging in case we forget to print out
-        the object with writeObject.
-        """
         id = next(self._object_seq)
         self.xrefTable.append([None, 0, name])
         return Reference(id)
@@ -1932,7 +1542,6 @@ end"""
         object.write(contents, self)
 
     def writeXref(self):
-        """Write out the xref table."""
         self.startxref = self.fh.tell() - self.tell_base
         self.write(b"xref\n0 %d\n" % len(self.xrefTable))
         for i, (offset, generation, name) in enumerate(self.xrefTable):
@@ -1945,20 +1554,17 @@ end"""
                 self.write(text)
 
     def writeInfoDict(self):
-        """Write out the info dictionary, checking it for good form"""
 
         self.infoObject = self.reserveObject('info')
         self.writeObject(self.infoObject, self.infoDict)
 
     def writeTrailer(self):
-        """Write out the PDF trailer."""
 
         self.write(b"trailer\n")
         self.write(pdfRepr(
             {'Size': len(self.xrefTable),
              'Root': self.rootObject,
              'Info': self.infoObject}))
-        # Could add 'ID'
         self.write(b"\nstartxref\n%d\n%%%%EOF\n" % self.startxref)
 
 
@@ -1983,9 +1589,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
         orig_alphas = getattr(gc, '_effective_alphas', (1.0, 1.0))
 
         if gc.get_rgb() is None:
-            # It should not matter what color here since linewidth should be
-            # 0 unless affected by global settings in rcParams, hence setting
-            # zero alpha just in case.
             gc.set_foreground((0, 0, 0, 0), isRGBA=True)
 
         if gc._forced_alpha:
@@ -1999,7 +1602,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
         if delta:
             self.file.output(*delta)
 
-        # Restore gc to avoid unwanted side effects
         gc._fillcolor = orig_fill
         gc._effective_alphas = orig_alphas
 
@@ -2007,14 +1609,12 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
         return self.image_dpi/72.0
 
     def draw_image(self, gc, x, y, im, transform=None):
-        # docstring inherited
 
         h, w = im.shape[:2]
         if w == 0 or h == 0:
             return
 
         if transform is None:
-            # If there's no transform, alpha has already been applied
             gc.set_alpha(1.0)
 
         self.check_gc(gc)
@@ -2037,7 +1637,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
                              imob, Op.use_xobject, Op.grestore)
 
     def draw_path(self, gc, path, transform, rgbFace=None):
-        # docstring inherited
         self.check_gc(gc, rgbFace)
         self.file.writePath(
             path, transform,
@@ -2049,9 +1648,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
                              offsets, offset_trans, facecolors, edgecolors,
                              linewidths, linestyles, antialiaseds, urls,
                              offset_position):
-        # We can only reuse the objects if the presence of fill and
-        # stroke (and the amount of alpha for each) is the same for
-        # all of them
         can_do_optimization = True
         facecolors = np.asarray(facecolors)
         edgecolors = np.asarray(edgecolors)
@@ -2075,10 +1671,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
             else:
                 can_do_optimization = False
 
-        # Is the optimization worth it? Rough calculation:
-        # cost of emitting a path in-line is len_path * uses_per_path
-        # cost of XObject is len_path + 5 for the definition,
-        #    uses_per_path for the uses
         len_path = len(paths[0].vertices) if len(paths) > 0 else 0
         uses_per_path = self._iter_collection_uses_per_path(
             paths, all_transforms, offsets, facecolors, edgecolors)
@@ -2117,9 +1709,7 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
 
     def draw_markers(self, gc, marker_path, marker_trans, path, trans,
                      rgbFace=None):
-        # docstring inherited
 
-        # Same logic as in draw_path_collection
         len_marker_path = len(marker_path)
         uses = len(path)
         if len_marker_path * uses < len_marker_path + uses + 5:
@@ -2176,7 +1766,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
         output = self.file.output
 
         if colors.shape[2] == 1:
-            # grayscale
             gc.set_alpha(1.0)
             self.check_gc(gc)
             output(name, Op.shading)
@@ -2184,12 +1773,10 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
 
         alpha = colors[0, 0, 3]
         if np.allclose(alpha, colors[:, :, 3]):
-            # single alpha value
             gc.set_alpha(alpha)
             self.check_gc(gc)
             output(name, Op.shading)
         else:
-            # varying alpha: use a soft mask
             alpha = colors[:, :, 3][:, :, None]
             _, smask_ob = self.file.addGouraudTriangles(tpoints, alpha)
             gstate = self.file._soft_mask_state(smask_ob)
@@ -2208,7 +1795,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
             self.file.output(0, 0, Op.textpos)
 
     def draw_mathtext(self, gc, x, y, s, prop, angle):
-        # TODO: fix positioning and encoding
         width, height, descent, glyphs, rects = \
             self._text2path.mathtext_parser.parse(s, 72, prop)
 
@@ -2218,7 +1804,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
 
         fonttype = mpl.rcParams['pdf.fonttype']
 
-        # Set up a global transformation matrix for the whole math expression
         a = math.radians(angle)
         self.file.output(Op.gsave)
         self.file.output(math.cos(a), math.sin(a),
@@ -2235,8 +1820,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
             self.file._character_tracker.track_glyph(font, num)
             fontname = font.fname
             if not _font_supports_glyph(fonttype, num):
-                # Unsupported chars (i.e. multibyte in Type 3 or beyond BMP in
-                # Type 42) must be emitted separately (below).
                 unsupported_chars.append((font, fontsize, ox, oy, num))
             else:
                 self._setup_textpos(ox, oy, 0, oldx, oldy)
@@ -2253,16 +1836,13 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
             self._draw_xobject_glyph(
                 font, fontsize, font.get_char_index(num), ox, oy)
 
-        # Draw any horizontal lines in the math layout
         for ox, oy, width, height in rects:
             self.file.output(Op.gsave, ox, oy, width, height,
                              Op.rectangle, Op.fill, Op.grestore)
 
-        # Pop off the global transformation
         self.file.output(Op.grestore)
 
     def draw_tex(self, gc, x, y, s, prop, angle, *, mtext=None):
-        # docstring inherited
         texmanager = self.get_texmanager()
         fontsize = prop.get_size_in_points()
         dvifile = texmanager.make_dvi(s, fontsize)
@@ -2273,15 +1853,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
             self.file._annotations[-1][1].append(_get_link_annotation(
                 gc, x, y, page.width, page.height, angle))
 
-        # Gather font information and do some setup for combining
-        # characters into strings. The variable seq will contain a
-        # sequence of font and text entries. A font entry is a list
-        # ['font', name, size] where name is a Name object for the
-        # font. A text entry is ['text', x, y, glyphs, x+w] where x
-        # and y are the starting coordinates, w is the width, and
-        # glyphs is a list; in this phase it will always contain just
-        # one one-character string, but later it may have longer
-        # strings interspersed with kern amounts.
         oldfont, seq = None, []
         for x1, y1, dvifont, glyph, width in page.text:
             if dvifont != oldfont:
@@ -2290,9 +1861,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
                 oldfont = dvifont
             seq += [['text', x1, y1, [bytes([glyph])], x1+width]]
 
-        # Find consecutive text strings with constant y coordinate and
-        # combine into a sequence of strings and kerns, or just one
-        # string (if any kerns would be less than 0.1 points).
         i, curx, fontsize = 0, 0, None
         while i < len(seq)-1:
             elt, nxt = seq[i:i+2]
@@ -2310,10 +1878,8 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
                 continue
             i += 1
 
-        # Create a transform to map the dvi contents to the canvas.
         mytrans = Affine2D().rotate_deg(angle).translate(x, y)
 
-        # Output the text.
         self.check_gc(gc, gc._rgb)
         self.file.output(Op.begin_text)
         curx, cury, oldx, oldy = 0, 0, 0, 0
@@ -2332,8 +1898,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
                 assert False
         self.file.output(Op.end_text)
 
-        # Then output the boxes (e.g., variable-length lines of square
-        # roots).
         boxgc = self.new_gc()
         boxgc.copy_properties(gc)
         boxgc.set_linewidth(0)
@@ -2350,9 +1914,7 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
         return s.encode('utf-16be', 'replace')
 
     def draw_text(self, gc, x, y, s, prop, angle, ismath=False, mtext=None):
-        # docstring inherited
 
-        # TODO: combine consecutive texts into one BT/ET delimited section
 
         self.check_gc(gc, gc._rgb)
         if ismath:
@@ -2374,8 +1936,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
             self.file._annotations[-1][1].append(_get_link_annotation(
                 gc, x, y, width / 64, height / 64, angle))
 
-        # If fonttype is neither 3 nor 42, emit the whole string at once
-        # without manual kerning.
         if fonttype not in [3, 42]:
             self.file.output(Op.begin_text,
                              self.file.fontName(prop), fontsize, Op.selectfont)
@@ -2383,23 +1943,8 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
             self.file.output(self.encode_string(s, fonttype),
                              Op.show, Op.end_text)
 
-        # A sequence of characters is broken into multiple chunks. The chunking
-        # serves two purposes:
-        #   - For Type 3 fonts, there is no way to access multibyte characters,
-        #     as they cannot have a CIDMap.  Therefore, in this case we break
-        #     the string into chunks, where each chunk contains either a string
-        #     of consecutive 1-byte characters or a single multibyte character.
-        #   - A sequence of 1-byte characters is split into chunks to allow for
-        #     kerning adjustments between consecutive chunks.
-        #
-        # Each chunk is emitted with a separate command: 1-byte characters use
-        # the regular text show command (TJ) with appropriate kerning between
-        # chunks, whereas multibyte characters use the XObject command (Do).
         else:
-            # List of (ft_object, start_x, [prev_kern, char, char, ...]),
-            # w/o zero kerns.
             singlebyte_chunks = []
-            # List of (ft_object, start_x, glyph_index).
             multibyte_glyphs = []
             prev_was_multibyte = True
             prev_font = font
@@ -2418,14 +1963,11 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
                         (item.ft_object, item.x, item.glyph_idx)
                     )
                     prev_was_multibyte = True
-            # Do the rotation and global translation as a single matrix
-            # concatenation up front
             self.file.output(Op.gsave)
             a = math.radians(angle)
             self.file.output(math.cos(a), math.sin(a),
                              -math.sin(a), math.cos(a),
                              x, y, Op.concat_matrix)
-            # Emit all the 1-byte characters in a BT/ET group.
 
             self.file.output(Op.begin_text)
             prev_start_x = 0
@@ -2434,15 +1976,12 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
                 self.file.output(ft_name, fontsize, Op.selectfont)
                 self._setup_textpos(start_x, 0, 0, prev_start_x, 0, 0)
                 self.file.output(
-                    # See pdf spec "Text space details" for the 1000/fontsize
-                    # (aka. 1000/T_fs) factor.
-                    [-1000 * next(group) / fontsize if tp == float  # a kern
+                    [-1000 * next(group) / fontsize if tp == float
                      else self.encode_string("".join(group), fonttype)
                      for tp, group in itertools.groupby(kerns_or_chars, type)],
                     Op.showkern)
                 prev_start_x = start_x
             self.file.output(Op.end_text)
-            # Then emit all the multibyte characters, one at a time.
             for ft_object, start_x, glyph_idx in multibyte_glyphs:
                 self._draw_xobject_glyph(
                     ft_object, fontsize, glyph_idx, start_x, 0
@@ -2450,7 +1989,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
             self.file.output(Op.grestore)
 
     def _draw_xobject_glyph(self, font, fontsize, glyph_idx, x, y):
-        """Draw a multibyte character from a Type 3 font as an XObject."""
         glyph_name = font.get_glyph_name(glyph_idx)
         name = self.file._get_xobject_glyph_name(font.fname, glyph_name)
         self.file.output(
@@ -2461,7 +1999,6 @@ class RendererPdf(_backend_pdf_ps.RendererPDFPSBase):
         )
 
     def new_gc(self):
-        # docstring inherited
         return GraphicsContextPdf(self.file)
 
 
@@ -2481,23 +2018,10 @@ class GraphicsContextPdf(GraphicsContextBase):
         return repr(d)
 
     def stroke(self):
-        """
-        Predicate: does the path need to be stroked (its outline drawn)?
-        This tests for the various conditions that disable stroking
-        the path, in which case it would presumably be filled.
-        """
-        # _linewidth > 0: in pdf a line of width 0 is drawn at minimum
-        #   possible device width, but e.g., agg doesn't draw at all
         return (self._linewidth > 0 and self._alpha > 0 and
                 (len(self._rgb) <= 3 or self._rgb[3] != 0.0))
 
     def fill(self, *args):
-        """
-        Predicate: does the path need to be filled?
-
-        An optional argument can be used to specify an alternative
-        _fillcolor, as needed by RendererPdf.draw_markers.
-        """
         if len(args):
             _fillcolor = args[0]
         else:
@@ -2507,10 +2031,6 @@ class GraphicsContextPdf(GraphicsContextBase):
                  (len(_fillcolor) <= 3 or _fillcolor[3] != 0.0)))
 
     def paint(self):
-        """
-        Return the appropriate pdf operator to cause the path to be
-        stroked, filled, or both.
-        """
         return Op.paint_path(self.fill(), self.stroke())
 
     capstyles = {'butt': 0, 'round': 1, 'projecting': 2}
@@ -2578,13 +2098,10 @@ class GraphicsContextPdf(GraphicsContextBase):
         return [Op.grestore]
 
     def clip_cmd(self, cliprect, clippath):
-        """Set clip rectangle. Calls `.pop()` and `.push()`."""
         cmds = []
-        # Pop graphics state until we hit the right one or the stack is empty
         while ((self._cliprect, self._clippath) != (cliprect, clippath)
                 and self.parent is not None):
             cmds.extend(self.pop())
-        # Unless we hit the right one, set the clip polygon
         if ((self._cliprect, self._clippath) != (cliprect, clippath) or
                 self.parent is None):
             cmds.extend(self.push())
@@ -2598,7 +2115,6 @@ class GraphicsContextPdf(GraphicsContextBase):
         return cmds
 
     commands = (
-        # must come first since may pop
         (('_cliprect', '_clippath'), clip_cmd),
         (('_alpha', '_forced_alpha', '_effective_alphas'), alpha_cmd),
         (('_capstyle',), capstyle_cmd),
@@ -2607,15 +2123,10 @@ class GraphicsContextPdf(GraphicsContextBase):
         (('_linewidth',), linewidth_cmd),
         (('_dashes',), dash_cmd),
         (('_rgb',), rgb_cmd),
-        # must come after fillcolor and rgb
         (('_hatch', '_hatch_color'), hatch_cmd),
         )
 
     def delta(self, other):
-        """
-        Copy properties of other into self and return PDF commands
-        needed to transform *self* into *other*.
-        """
         cmds = []
         fill_performed = False
         for params, cmd in self.commands:
@@ -2636,7 +2147,6 @@ class GraphicsContextPdf(GraphicsContextBase):
                 if different:
                     break
 
-            # Need to update hatching if we also updated fillcolor
             if params == ('_hatch', '_hatch_color') and fill_performed:
                 different = True
 
@@ -2650,9 +2160,6 @@ class GraphicsContextPdf(GraphicsContextBase):
         return cmds
 
     def copy_properties(self, other):
-        """
-        Copy properties of other into self.
-        """
         super().copy_properties(other)
         fillcolor = getattr(other, '_fillcolor', self._fillcolor)
         effective_alphas = getattr(other, '_effective_alphas',
@@ -2661,9 +2168,6 @@ class GraphicsContextPdf(GraphicsContextBase):
         self._effective_alphas = effective_alphas
 
     def finalize(self):
-        """
-        Make sure every pushed graphics state is popped.
-        """
         cmds = []
         while self.parent is not None:
             cmds.extend(self.pop())
@@ -2693,30 +2197,6 @@ class PdfPages:
     __slots__ = ('_file', 'keep_empty')
 
     def __init__(self, filename, keep_empty=True, metadata=None):
-        """
-        Create a new PdfPages object.
-
-        Parameters
-        ----------
-        filename : str or path-like or file-like
-            Plots using `PdfPages.savefig` will be written to a file at this
-            location. The file is opened at once and any older file with the
-            same name is overwritten.
-
-        keep_empty : bool, optional
-            If set to False, then empty pdf files will be deleted automatically
-            when closed.
-
-        metadata : dict, optional
-            Information dictionary object (see PDF reference section 10.2.1
-            'Document Information Dictionary'), e.g.:
-            ``{'Creator': 'My software', 'Author': 'Me', 'Title': 'Awesome'}``.
-
-            The standard keys are 'Title', 'Author', 'Subject', 'Keywords',
-            'Creator', 'Producer', 'CreationDate', 'ModDate', and
-            'Trapped'. Values have been predefined for 'Creator', 'Producer'
-            and 'CreationDate'. They can be removed by setting them to `None`.
-        """
         self._file = PdfFile(filename, metadata=metadata)
         self.keep_empty = keep_empty
 
@@ -2727,10 +2207,6 @@ class PdfPages:
         self.close()
 
     def close(self):
-        """
-        Finalize this object, making the underlying file a complete
-        PDF file.
-        """
         self._file.finalize()
         self._file.close()
         if (self.get_pagecount() == 0 and not self.keep_empty and
@@ -2739,24 +2215,9 @@ class PdfPages:
         self._file = None
 
     def infodict(self):
-        """
-        Return a modifiable information dictionary object
-        (see PDF reference section 10.2.1 'Document Information
-        Dictionary').
-        """
         return self._file.infoDict
 
     def savefig(self, figure=None, **kwargs):
-        """
-        Save a `.Figure` to this file as a new page.
-
-        Any other keyword arguments are passed to `~.Figure.savefig`.
-
-        Parameters
-        ----------
-        figure : `.Figure` or int, default: the active figure
-            The figure, or index of the figure, that is saved to the file.
-        """
         if not isinstance(figure, Figure):
             if figure is None:
                 manager = Gcf.get_active()
@@ -2765,7 +2226,6 @@ class PdfPages:
             if manager is None:
                 raise ValueError("No figure {}".format(figure))
             figure = manager.canvas.figure
-        # Force use of pdf backend, as PdfPages is tightly coupled with it.
         try:
             orig_canvas = figure.canvas
             figure.canvas = FigureCanvasPdf(figure)
@@ -2774,21 +2234,13 @@ class PdfPages:
             figure.canvas = orig_canvas
 
     def get_pagecount(self):
-        """Return the current number of pages in the multipage pdf file."""
         return len(self._file.pageList)
 
     def attach_note(self, text, positionRect=[-100, -100, 0, 0]):
-        """
-        Add a new text note to the page to be saved next. The optional
-        positionRect specifies the position of the new note on the
-        page. It is outside the page per default to make sure it is
-        invisible on printouts.
-        """
         self._file.newTextnote(text, positionRect)
 
 
 class FigureCanvasPdf(FigureCanvasBase):
-    # docstring inherited
 
     fixed_dpi = 72
     filetypes = {'pdf': 'Portable Document Format'}
@@ -2800,7 +2252,7 @@ class FigureCanvasPdf(FigureCanvasBase):
                   bbox_inches_restore=None, metadata=None):
 
         dpi = self.figure.dpi
-        self.figure.dpi = 72  # there are 72 pdf points to an inch
+        self.figure.dpi = 72
         width, height = self.figure.get_size_inches()
         if isinstance(filename, PdfPages):
             file = filename._file
@@ -2817,9 +2269,9 @@ class FigureCanvasPdf(FigureCanvasBase):
             if not isinstance(filename, PdfPages):
                 file.finalize()
         finally:
-            if isinstance(filename, PdfPages):  # finish off this page
+            if isinstance(filename, PdfPages):
                 file.endStream()
-            else:            # we opened the file above; now finish it off
+            else:
                 file.close()
 
     def draw(self):

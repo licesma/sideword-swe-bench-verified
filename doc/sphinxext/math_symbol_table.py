@@ -148,7 +148,6 @@ def setup(app):
 
 
 if __name__ == "__main__":
-    # Do some verification of the tables
 
     print("SYMBOLS NOT IN STIX:")
     all_symbols = {}

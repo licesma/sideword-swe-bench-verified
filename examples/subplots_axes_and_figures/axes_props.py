@@ -1,10 +1,3 @@
-"""
-==========
-Axes Props
-==========
-
-You can control the axis tick and grid properties
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np

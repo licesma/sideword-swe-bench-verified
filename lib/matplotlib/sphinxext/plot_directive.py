@@ -156,7 +156,7 @@ import traceback
 
 from docutils.parsers.rst import directives, Directive
 from docutils.parsers.rst.directives.images import Image
-import jinja2  # Sphinx dependency.
+import jinja2
 
 import matplotlib
 from matplotlib.backend_bases import FigureManagerBase
@@ -168,14 +168,10 @@ matplotlib.use("agg")
 __version__ = 2
 
 
-# -----------------------------------------------------------------------------
-# Registration hook
-# -----------------------------------------------------------------------------
 
 
 def _option_boolean(arg):
     if not arg or not arg.strip():
-        # no argument given, assume used as a flag
         return True
     elif arg.strip().lower() in ('no', '0', 'false'):
         return False
@@ -196,10 +192,6 @@ def _option_format(arg):
 
 
 def mark_plot_labels(app, document):
-    """
-    To make plots referenceable, we need to move the reference from the
-    "htmlonly" (or "latexonly") node to the actual figure node itself.
-    """
     for name, explicit in document.nametypes.items():
         if not explicit:
             continue
@@ -226,7 +218,6 @@ def mark_plot_labels(app, document):
 
 
 class PlotDirective(Directive):
-    """The ``.. plot::`` directive, as documented in the module's docstring."""
 
     has_content = True
     required_arguments = 0
@@ -248,7 +239,6 @@ class PlotDirective(Directive):
         }
 
     def run(self):
-        """Run the plot directive."""
         try:
             return run(self.arguments, self.content, self.options,
                        self.state_machine, self.state, self.lineno)
@@ -261,7 +251,6 @@ def _copy_css_file(app, exc):
         src = cbook._get_data_path('plot_directive/plot_directive.css')
         dst = app.outdir / Path('_static')
         dst.mkdir(exist_ok=True)
-        # Use copyfile because we do not want to copy src's permissions.
         shutil.copyfile(src, dst / Path('plot_directive.css'))
 
 
@@ -288,14 +277,10 @@ def setup(app):
     return metadata
 
 
-# -----------------------------------------------------------------------------
-# Doctest handling
-# -----------------------------------------------------------------------------
 
 
 def contains_doctest(text):
     try:
-        # check if it's valid Python as-is
         compile(text, '<string>', 'exec')
         return False
     except SyntaxError:
@@ -306,7 +291,6 @@ def contains_doctest(text):
 
 
 def _split_code_at_show(text, function_name):
-    """Split code at plt.show()."""
 
     is_doctest = contains_doctest(text)
     if function_name is None:
@@ -327,9 +311,6 @@ def _split_code_at_show(text, function_name):
     return is_doctest, parts
 
 
-# -----------------------------------------------------------------------------
-# Template
-# -----------------------------------------------------------------------------
 
 TEMPLATE = """
 {{ source_code }}
@@ -392,8 +373,6 @@ Exception occurred rendering plot.
 
 """
 
-# the context of the plot for all directives specified with the
-# :context: option
 plot_context = dict()
 
 
@@ -411,12 +390,6 @@ class ImageFile:
 
 
 def out_of_date(original, derived, includes=None):
-    """
-    Return whether *derived* is out-of-date relative to *original* or any of
-    the RST files included in it using the RST include directive (*includes*).
-    *derived* and *original* are full paths, and *includes* is optionally a
-    list of full paths which may have been included in the *original*.
-    """
     if not os.path.exists(derived):
         return True
 
@@ -437,14 +410,7 @@ class PlotError(RuntimeError):
 
 
 def _run_code(code, code_path, ns=None, function_name=None):
-    """
-    Import a Python module from a path, and run the function given by
-    name, if function_name is not None.
-    """
 
-    # Change the working directory to the directory of the example, so
-    # it can get at its data files, if any.  Add its path to sys.path
-    # so it can import any helper modules sitting beside it.
     pwd = os.getcwd()
     if setup.config.plot_working_directory is not None:
         try:
@@ -476,7 +442,6 @@ def _run_code(code, code_path, ns=None, function_name=None):
             if "__main__" in code:
                 ns['__name__'] = '__main__'
 
-            # Patch out non-interactive show() to avoid triggering a warning.
             with cbook._setattr_cm(FigureManagerBase, show=lambda self: None):
                 exec(code, ns)
                 if function_name is not None:
@@ -518,21 +483,13 @@ def render_figures(code, code_path, output_dir, output_base, context,
                    function_name, config, context_reset=False,
                    close_figs=False,
                    code_includes=None):
-    """
-    Run a pyplot script and save the images in *output_dir*.
-
-    Save the images under *output_dir* with file names derived from
-    *output_base*
-    """
     if function_name is not None:
         output_base = f'{output_base}_{function_name}'
     formats = get_plot_formats(config)
 
-    # Try to determine if all images already exist
 
     is_doctest, code_pieces = _split_code_at_show(code, function_name)
 
-    # Look for single-figure output files first
     img = ImageFile(output_base, output_dir)
     for format, dpi in formats:
         if context or out_of_date(code_path, img.filename(format),
@@ -546,7 +503,6 @@ def render_figures(code, code_path, output_dir, output_base, context,
     if all_exists:
         return [(code, [img])]
 
-    # Then look for multi-figure output files
     results = []
     for i, code_piece in enumerate(code_pieces):
         images = []
@@ -563,7 +519,6 @@ def render_figures(code, code_path, output_dir, output_base, context,
                     break
                 img.formats.append(fmt)
 
-            # assume that if we have one, we have them all
             if not all_exists:
                 all_exists = (j > 0)
                 break
@@ -577,7 +532,6 @@ def render_figures(code, code_path, output_dir, output_base, context,
     if all_exists:
         return results
 
-    # We didn't find the files, so build them
 
     results = []
     ns = plot_context if context else {}
@@ -636,9 +590,6 @@ def run(arguments, content, options, state_machine, state, lineno):
     options.setdefault('include-source', config.plot_include_source)
     options.setdefault('show-source-link', config.plot_html_show_source_link)
     if 'class' in options:
-        # classes are parsed into a list of string, and output by simply
-        # printing the list, abusing the fact that RST guarantees to strip
-        # non-conforming characters
         options['class'] = ['plot-directive'] + options['class']
     else:
         options.setdefault('class', ['plot-directive'])
@@ -656,20 +607,16 @@ def run(arguments, content, options, state_machine, state, lineno):
             source_file_name = os.path.join(setup.confdir, config.plot_basedir,
                                             directives.uri(arguments[0]))
 
-        # If there is content, it will be passed as a caption.
         caption = '\n'.join(content)
 
-        # Enforce unambiguous use of captions.
         if "caption" in options:
             if caption:
                 raise ValueError(
                     'Caption specified in both content and options.'
                     ' Please remove ambiguity.'
                 )
-            # Use caption option
             caption = options["caption"]
 
-        # If the optional function name is provided, use it
         if len(arguments) == 2:
             function_name = arguments[1]
         else:
@@ -693,10 +640,8 @@ def run(arguments, content, options, state_machine, state, lineno):
     else:
         source_ext = ''
 
-    # ensure that LaTeX includegraphics doesn't choke in foo.bar.pdf filenames
     output_base = output_base.replace('.', '-')
 
-    # is it in doctest format?
     is_doctest = contains_doctest(code)
     if 'format' in options:
         if options['format'] == 'python':
@@ -704,48 +649,33 @@ def run(arguments, content, options, state_machine, state, lineno):
         else:
             is_doctest = True
 
-    # determine output directory name fragment
     source_rel_name = relpath(source_file_name, setup.confdir)
     source_rel_dir = os.path.dirname(source_rel_name).lstrip(os.path.sep)
 
-    # build_dir: where to place output files (temporarily)
     build_dir = os.path.join(os.path.dirname(setup.app.doctreedir),
                              'plot_directive',
                              source_rel_dir)
-    # get rid of .. in paths, also changes pathsep
-    # see note in Python docs for warning about symbolic links on Windows.
-    # need to compare source and dest paths at end
     build_dir = os.path.normpath(build_dir)
     os.makedirs(build_dir, exist_ok=True)
 
-    # how to link to files from the RST file
     try:
         build_dir_link = relpath(build_dir, rst_dir).replace(os.path.sep, '/')
     except ValueError:
-        # on Windows, relpath raises ValueError when path and start are on
-        # different mounts/drives
         build_dir_link = build_dir
 
-    # get list of included rst files so that the output is updated when any
-    # plots in the included files change. These attributes are modified by the
-    # include directive (see the docutils.parsers.rst.directives.misc module).
     try:
         source_file_includes = [os.path.join(os.getcwd(), t[0])
                                 for t in state.document.include_log]
     except AttributeError:
-        # the document.include_log attribute only exists in docutils >=0.17,
-        # before that we need to inspect the state machine
         possible_sources = {os.path.join(setup.confdir, t[0])
                             for t in state_machine.input_lines.items}
         source_file_includes = [f for f in possible_sources
                                 if os.path.isfile(f)]
-    # remove the source file itself from the includes
     try:
         source_file_includes.remove(source_file_name)
     except ValueError:
         pass
 
-    # save script (if necessary)
     if options['show-source-link']:
         Path(build_dir, output_base + source_ext).write_text(
             doctest.script_from_examples(code)
@@ -753,7 +683,6 @@ def run(arguments, content, options, state_machine, state, lineno):
             else code,
             encoding='utf-8')
 
-    # make figures
     try:
         results = render_figures(code=code,
                                  code_path=source_file_name,
@@ -775,11 +704,9 @@ def run(arguments, content, options, state_machine, state, lineno):
         results = [(code, [])]
         errors = [sm]
 
-    # Properly indent the caption
     caption = '\n' + '\n'.join('      ' + line.strip()
                                for line in caption.split('\n'))
 
-    # generate output restructuredtext
     total_lines = []
     for j, (code_piece, images) in enumerate(results):
         if options['include-source']:
@@ -799,8 +726,6 @@ def run(arguments, content, options, state_machine, state, lineno):
             ':%s: %s' % (key, val) for key, val in options.items()
             if key in ('alt', 'height', 'width', 'scale', 'align', 'class')]
 
-        # Not-None src_name signals the need for a source download in the
-        # generated html
         if j == 0 and options['show-source-link']:
             src_name = output_base + source_ext
         else:

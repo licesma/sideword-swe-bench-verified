@@ -1,15 +1,4 @@
-"""
-Displays Agg images in the browser, with interactivity
-"""
 
-# The WebAgg backend is divided into two modules:
-#
-# - `backend_webagg_core.py` contains code necessary to embed a WebAgg
-#   plot inside of a web application, and communicate in an abstract
-#   way over a web socket.
-#
-# - `backend_webagg.py` contains a concrete implementation of a basic
-#   application, implemented with tornado.
 
 from contextlib import contextmanager
 import errno
@@ -153,16 +142,10 @@ class WebAggApplication(tornado.web.Application):
 
         def on_message(self, message):
             message = json.loads(message)
-            # The 'supports_binary' message is on a client-by-client
-            # basis.  The others affect the (shared) canvas as a
-            # whole.
             if message['type'] == 'supports_binary':
                 self.supports_binary = message['value']
             else:
                 manager = Gcf.get_fig_manager(self.fignum)
-                # It is possible for a figure to be closed,
-                # but a stale figure UI is still sending messages
-                # from the browser.
                 if manager is not None:
                     manager.handle_json(message)
 
@@ -184,34 +167,26 @@ class WebAggApplication(tornado.web.Application):
 
         super().__init__(
             [
-                # Static files for the CSS and JS
                 (url_prefix + r'/_static/(.*)',
                  tornado.web.StaticFileHandler,
                  {'path': core.FigureManagerWebAgg.get_static_file_path()}),
 
-                # Static images for the toolbar
                 (url_prefix + r'/_images/(.*)',
                  tornado.web.StaticFileHandler,
                  {'path': Path(mpl.get_data_path(), 'images')}),
 
-                # A Matplotlib favicon
                 (url_prefix + r'/favicon.ico', self.FavIcon),
 
-                # The page that contains all of the pieces
                 (url_prefix + r'/([0-9]+)', self.SingleFigurePage,
                  {'url_prefix': url_prefix}),
 
-                # The page that contains all of the figures
                 (url_prefix + r'/?', self.AllFiguresPage,
                  {'url_prefix': url_prefix}),
 
                 (url_prefix + r'/js/mpl.js', self.MplJs),
 
-                # Sends images and events to the browser, and receives
-                # events from the browser
                 (url_prefix + r'/([0-9]+)/ws', self.WebSocket),
 
-                # Handles the downloading (i.e., saving) of static images
                 (url_prefix + r'/([0-9]+)/download.([a-z0-9.]+)',
                  self.Download),
             ],
@@ -222,20 +197,11 @@ class WebAggApplication(tornado.web.Application):
         if cls.initialized:
             return
 
-        # Create the class instance
         app = cls(url_prefix=url_prefix)
 
         cls.url_prefix = url_prefix
 
-        # This port selection algorithm is borrowed, more or less
-        # verbatim, from IPython.
         def random_ports(port, n):
-            """
-            Generate a list of n random ports near the given port.
-
-            The first 5 ports will be sequential, and the remaining n-5 will be
-            randomly selected in the range [port-2*n, port+2*n].
-            """
             for i in range(min(5, n)):
                 yield port + i
             for i in range(n - 5):
@@ -301,7 +267,6 @@ class WebAggApplication(tornado.web.Application):
             finally:
                 signal.signal(signal.SIGINT, old_handler)
 
-        # Set the flag to True *before* blocking on ioloop.start()
         cls.started = True
 
         print("Press Ctrl+C to stop WebAgg server")
