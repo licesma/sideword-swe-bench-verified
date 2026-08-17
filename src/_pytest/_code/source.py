@@ -15,10 +15,6 @@ from typing import Union
 
 
 class Source:
-    """An immutable object holding a source code fragment.
-
-    When using Source(...), the source lines are deindented.
-    """
 
     def __init__(self, obj: object = None) -> None:
         if not obj:
@@ -42,7 +38,6 @@ class Source:
             return NotImplemented
         return self.lines == other.lines
 
-    # Ignore type because of https://github.com/python/mypy/issues/4266.
     __hash__ = None  # type: ignore
 
     @overload
@@ -70,7 +65,6 @@ class Source:
         return len(self.lines)
 
     def strip(self) -> "Source":
-        """Return new Source object with trailing and leading blank lines removed."""
         start, end = 0, len(self)
         while start < end and not self.lines[start].strip():
             start += 1
@@ -81,28 +75,21 @@ class Source:
         return source
 
     def indent(self, indent: str = " " * 4) -> "Source":
-        """Return a copy of the source object with all lines indented by the
-        given indent-string."""
         newsource = Source()
         newsource.lines = [(indent + line) for line in self.lines]
         return newsource
 
     def getstatement(self, lineno: int) -> "Source":
-        """Return Source statement which contains the given linenumber
-        (counted from 0)."""
         start, end = self.getstatementrange(lineno)
         return self[start:end]
 
     def getstatementrange(self, lineno: int) -> Tuple[int, int]:
-        """Return (start, end) tuple which spans the minimal statement region
-        which containing the given lineno."""
         if not (0 <= lineno < len(self)):
             raise IndexError("lineno out of range")
         ast, start, end = getstatementrange_ast(lineno, self)
         return start, end
 
     def deindent(self) -> "Source":
-        """Return a new Source object deindented."""
         newsource = Source()
         newsource.lines[:] = deindent(self.lines)
         return newsource
@@ -111,9 +98,6 @@ class Source:
         return "\n".join(self.lines)
 
 
-#
-# helper functions
-#
 
 
 def findsource(obj) -> Tuple[Optional[Source], int]:
@@ -127,7 +111,6 @@ def findsource(obj) -> Tuple[Optional[Source], int]:
 
 
 def getrawcode(obj: object, trycall: bool = True) -> types.CodeType:
-    """Return code object for given function."""
     try:
         return obj.__code__  # type: ignore[attr-defined,no-any-return]
     except AttributeError:
@@ -144,13 +127,9 @@ def deindent(lines: Iterable[str]) -> List[str]:
 
 
 def get_statement_startend2(lineno: int, node: ast.AST) -> Tuple[int, Optional[int]]:
-    # Flatten all statements and except handlers into one lineno-list.
-    # AST's line numbers start indexing at 1.
     values: List[int] = []
     for x in ast.walk(node):
         if isinstance(x, (ast.stmt, ast.ExceptHandler)):
-            # Before Python 3.8, the lineno of a decorated class or function pointed at the decorator.
-            # Since Python 3.8, the lineno points to the class/def, so need to include the decorators.
             if isinstance(x, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
                 for d in x.decorator_list:
                     values.append(d.lineno - 1)
@@ -158,7 +137,6 @@ def get_statement_startend2(lineno: int, node: ast.AST) -> Tuple[int, Optional[i
             for name in ("finalbody", "orelse"):
                 val: Optional[List[ast.stmt]] = getattr(x, name, None)
                 if val:
-                    # Treat the finally/orelse part as its own statement.
                     values.append(val[0].lineno - 1 - 1)
     values.sort()
     insert_index = bisect_right(values, lineno)
@@ -178,25 +156,16 @@ def getstatementrange_ast(
 ) -> Tuple[ast.AST, int, int]:
     if astnode is None:
         content = str(source)
-        # See #4260:
-        # Don't produce duplicate warnings when compiling source to find AST.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             astnode = ast.parse(content, "source", "exec")
 
     start, end = get_statement_startend2(lineno, astnode)
-    # We need to correct the end:
-    # - ast-parsing strips comments
-    # - there might be empty lines
-    # - we might have lesser indented code blocks at the end
     if end is None:
         end = len(source.lines)
 
     if end > start + 1:
-        # Make sure we don't span differently indented code blocks
-        # by using the BlockFinder helper used which inspect.getsource() uses itself.
         block_finder = inspect.BlockFinder()
-        # If we start with an indented line, put blockfinder to "started" mode.
         block_finder.started = source.lines[start][0].isspace()
         it = ((x + "\n") for x in source.lines[start:end])
         try:
@@ -207,7 +176,6 @@ def getstatementrange_ast(
         except Exception:
             pass
 
-    # The end might still point to a comment or empty line, correct it.
     while end:
         line = source.lines[end - 1].lstrip()
         if line.startswith("#") or not line:

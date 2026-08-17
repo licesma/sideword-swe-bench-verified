@@ -1,4 +1,3 @@
-"""Record warnings during test function execution."""
 import re
 import warnings
 from pprint import pformat
@@ -28,11 +27,6 @@ T = TypeVar("T")
 
 @fixture
 def recwarn() -> Generator["WarningsRecorder", None, None]:
-    """Return a :class:`WarningsRecorder` instance that records all warnings emitted by test functions.
-
-    See https://docs.python.org/library/how-to/capture-warnings.html for information
-    on warning categories.
-    """
     wrec = WarningsRecorder(_ispytest=True)
     with wrec:
         warnings.simplefilter("default")
@@ -158,44 +152,27 @@ def warns(
 
 
 class WarningsRecorder(warnings.catch_warnings):
-    """A context manager to record raised warnings.
-
-    Each recorded warning is an instance of :class:`warnings.WarningMessage`.
-
-    Adapted from `warnings.catch_warnings`.
-
-    .. note::
-        ``DeprecationWarning`` and ``PendingDeprecationWarning`` are treated
-        differently; see :ref:`ensuring_function_triggers`.
-
-    """
 
     def __init__(self, *, _ispytest: bool = False) -> None:
         check_ispytest(_ispytest)
-        # Type ignored due to the way typeshed handles warnings.catch_warnings.
         super().__init__(record=True)  # type: ignore[call-arg]
         self._entered = False
         self._list: List[warnings.WarningMessage] = []
 
     @property
     def list(self) -> List["warnings.WarningMessage"]:
-        """The list of recorded warnings."""
         return self._list
 
     def __getitem__(self, i: int) -> "warnings.WarningMessage":
-        """Get a recorded warning by index."""
         return self._list[i]
 
     def __iter__(self) -> Iterator["warnings.WarningMessage"]:
-        """Iterate through the recorded warnings."""
         return iter(self._list)
 
     def __len__(self) -> int:
-        """The number of recorded warnings."""
         return len(self._list)
 
     def pop(self, cls: Type[Warning] = Warning) -> "warnings.WarningMessage":
-        """Pop the first recorded warning, raise exception if not exists."""
         for i, w in enumerate(self._list):
             if issubclass(w.category, cls):
                 return self._list.pop(i)
@@ -203,17 +180,13 @@ class WarningsRecorder(warnings.catch_warnings):
         raise AssertionError(f"{cls!r} not found in warning list")
 
     def clear(self) -> None:
-        """Clear the list of recorded warnings."""
         self._list[:] = []
 
-    # Type ignored because it doesn't exactly warnings.catch_warnings.__enter__
-    # -- it returns a List but we only emulate one.
     def __enter__(self) -> "WarningsRecorder":  # type: ignore
         if self._entered:
             __tracebackhide__ = True
             raise RuntimeError(f"Cannot enter {self!r} twice")
         _list = super().__enter__()
-        # record=True means it's None.
         assert _list is not None
         self._list = _list
         warnings.simplefilter("always")
@@ -231,8 +204,6 @@ class WarningsRecorder(warnings.catch_warnings):
 
         super().__exit__(exc_type, exc_val, exc_tb)
 
-        # Built-in catch_warnings does not reset entered state so we do it
-        # manually here for this context manager to become reusable.
         self._entered = False
 
 
@@ -280,7 +251,6 @@ class WarningsChecker(WarningsRecorder):
         def found_str():
             return pformat([record.message for record in self], indent=2)
 
-        # only check if we're not currently handling an exception
         if exc_type is None and exc_val is None and exc_tb is None:
             if self.expected_warning is not None:
                 if not any(issubclass(r.category, self.expected_warning) for r in self):

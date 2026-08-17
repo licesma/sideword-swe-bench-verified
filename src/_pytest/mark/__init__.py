@@ -1,4 +1,3 @@
-"""Generic mechanism for marking and selecting python functions."""
 from typing import AbstractSet
 from typing import Collection
 from typing import List
@@ -46,25 +45,6 @@ def param(
     marks: Union[MarkDecorator, Collection[Union[MarkDecorator, Mark]]] = (),
     id: Optional[str] = None,
 ) -> ParameterSet:
-    """Specify a parameter in `pytest.mark.parametrize`_ calls or
-    :ref:`parametrized fixtures <fixture-parametrize-marks>`.
-
-    .. code-block:: python
-
-        @pytest.mark.parametrize(
-            "test_input,expected",
-            [
-                ("3+5", 8),
-                pytest.param("6*9", 42, marks=pytest.mark.xfail),
-            ],
-        )
-        def test_eval(test_input, expected):
-            assert eval(test_input) == expected
-
-    :param values: Variable args of the values of the parameter set, in order.
-    :keyword marks: A single mark or a list of marks to be applied to this parameter set.
-    :keyword str id: The id to attribute to this parameter set.
-    """
     return ParameterSet.param(*values, marks=marks, id=id)
 
 
@@ -132,18 +112,6 @@ def pytest_cmdline_main(config: Config) -> Optional[Union[int, ExitCode]]:
 
 @attr.s(slots=True, auto_attribs=True)
 class KeywordMatcher:
-    """A matcher for keywords.
-
-    Given a list of names, matches any substring of one of these names. The
-    string inclusion check is case-insensitive.
-
-    Will match on the name of colitem, including the names of its parents.
-    Only matches names of items which are either a :class:`Class` or a
-    :class:`Function`.
-
-    Additionally, matches on names in the 'extra_keyword_matches' set of
-    any item, as well as names directly assigned to test functions.
-    """
 
     _names: AbstractSet[str]
 
@@ -151,22 +119,18 @@ class KeywordMatcher:
     def from_item(cls, item: "Item") -> "KeywordMatcher":
         mapped_names = set()
 
-        # Add the names of the current item and any parent items.
         import pytest
 
         for node in item.listchain():
             if not isinstance(node, pytest.Session):
                 mapped_names.add(node.name)
 
-        # Add the names added as extra keywords to current or parent items.
         mapped_names.update(item.listextrakeywords())
 
-        # Add the names attached to the current function through direct assignment.
         function_obj = getattr(item, "function", None)
         if function_obj:
             mapped_names.update(function_obj.__dict__)
 
-        # Add the markers to the keywords as we no longer handle them correctly.
         mapped_names.update(mark.name for mark in item.iter_markers())
 
         return cls(mapped_names)
@@ -203,10 +167,6 @@ def deselect_by_keyword(items: "List[Item]", config: Config) -> None:
 
 @attr.s(slots=True, auto_attribs=True)
 class MarkMatcher:
-    """A matcher for markers which are present.
-
-    Tries to match on any marker names, attached to the given colitem.
-    """
 
     own_mark_names: AbstractSet[str]
 

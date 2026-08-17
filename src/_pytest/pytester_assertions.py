@@ -1,8 +1,3 @@
-"""Helper plugin for pytester; should not be loaded on its own."""
-# This plugin contains assertions used by pytester. pytester cannot
-# contain them itself, since it is imported by the `pytest` module,
-# hence cannot be subject to assertion rewriting, which requires a
-# module to not be already imported.
 from typing import Dict
 from typing import Optional
 from typing import Sequence
@@ -46,8 +41,6 @@ def assert_outcomes(
     warnings: Optional[int] = None,
     deselected: Optional[int] = None,
 ) -> None:
-    """Assert that the specified outcomes appear with the respective
-    numbers (0 means it didn't occur) in the text output from a test run."""
     __tracebackhide__ = True
 
     obtained = {

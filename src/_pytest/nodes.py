@@ -38,7 +38,6 @@ from _pytest.stash import Stash
 from _pytest.warning_types import PytestWarning
 
 if TYPE_CHECKING:
-    # Imported here due to circular import.
     from _pytest.main import Session
     from _pytest._code.code import _TracebackStyle
 
@@ -49,30 +48,11 @@ tracebackcutdir = Path(_pytest.__file__).parent
 
 
 def iterparentnodeids(nodeid: str) -> Iterator[str]:
-    """Return the parent node IDs of a given node ID, inclusive.
-
-    For the node ID
-
-        "testing/code/test_excinfo.py::TestFormattedExcinfo::test_repr_source"
-
-    the result would be
-
-        ""
-        "testing"
-        "testing/code"
-        "testing/code/test_excinfo.py"
-        "testing/code/test_excinfo.py::TestFormattedExcinfo"
-        "testing/code/test_excinfo.py::TestFormattedExcinfo::test_repr_source"
-
-    Note that / components are only considered until the first ::.
-    """
     pos = 0
     first_colons: Optional[int] = nodeid.find("::")
     if first_colons == -1:
         first_colons = None
-    # The root Session node - always present.
     yield ""
-    # Eagerly consume SEP parts until first colons.
     while True:
         at = nodeid.find(SEP, pos, first_colons)
         if at == -1:
@@ -80,7 +60,6 @@ def iterparentnodeids(nodeid: str) -> Iterator[str]:
         if at > 0:
             yield nodeid[:at]
         pos = at + len(SEP)
-    # Eagerly consume :: parts.
     while True:
         at = nodeid.find("::", pos)
         if at == -1:
@@ -88,7 +67,6 @@ def iterparentnodeids(nodeid: str) -> Iterator[str]:
         if at > 0:
             yield nodeid[:at]
         pos = at + len("::")
-    # The node ID itself.
     if nodeid:
         yield nodeid
 
@@ -156,21 +134,9 @@ class NodeMeta(type):
 
 
 class Node(metaclass=NodeMeta):
-    """Base class for Collector and Item, the components of the test
-    collection tree.
 
-    Collector subclasses have children; Items are leaf nodes.
-    """
-
-    # Implemented in the legacypath plugin.
-    #: A ``LEGACY_PATH`` copy of the :attr:`path` attribute. Intended for usage
-    #: for methods not migrated to ``pathlib.Path`` yet, such as
-    #: :meth:`Item.reportinfo`. Will be deprecated in a future release, prefer
-    #: using :attr:`path` instead.
     fspath: LEGACY_PATH
 
-    # Use __slots__ to make attribute access faster.
-    # Note that __dict__ is still available.
     __slots__ = (
         "name",
         "parent",
@@ -192,14 +158,11 @@ class Node(metaclass=NodeMeta):
         path: Optional[Path] = None,
         nodeid: Optional[str] = None,
     ) -> None:
-        #: A unique name within the scope of the parent node.
         self.name = name
 
-        #: The parent collector node.
         self.parent = parent
 
         if config:
-            #: The pytest config object.
             self.config: Config = config
         else:
             if not parent:
@@ -207,7 +170,6 @@ class Node(metaclass=NodeMeta):
             self.config = parent.config
 
         if session:
-            #: The pytest session this node is part of.
             self.session = session
         else:
             if not parent:
@@ -216,17 +178,12 @@ class Node(metaclass=NodeMeta):
 
         if path is None and fspath is None:
             path = getattr(parent, "path", None)
-        #: Filesystem path where this node was collected from (can be None).
         self.path: Path = _imply_path(type(self), path, fspath=fspath)
 
-        # The explicit annotation is to avoid publicly exposing NodeKeywords.
-        #: Keywords/markers collected from all scopes.
         self.keywords: MutableMapping[str, Any] = NodeKeywords(self)
 
-        #: The marker objects belonging to this node.
         self.own_markers: List[Mark] = []
 
-        #: Allow adding of extra keywords to use for matching.
         self.extra_keyword_matches: Set[str] = set()
 
         if nodeid is not None:
@@ -237,26 +194,11 @@ class Node(metaclass=NodeMeta):
                 raise TypeError("nodeid or parent must be provided")
             self._nodeid = self.parent.nodeid + "::" + self.name
 
-        #: A place where plugins can store information on the node for their
-        #: own use.
-        #:
-        #: :type: Stash
         self.stash = Stash()
-        # Deprecated alias. Was never public. Can be removed in a few releases.
         self._store = self.stash
 
     @classmethod
     def from_parent(cls, parent: "Node", **kw):
-        """Public constructor for Nodes.
-
-        This indirection got introduced in order to enable removing
-        the fragile logic from the node constructors.
-
-        Subclasses can use ``super().from_parent(...)`` when overriding the
-        construction.
-
-        :param parent: The parent node of this Node.
-        """
         if "config" in kw:
             raise TypeError("config is not a valid argument for from_parent")
         if "session" in kw:
@@ -265,34 +207,12 @@ class Node(metaclass=NodeMeta):
 
     @property
     def ihook(self):
-        """fspath-sensitive hook proxy used to call pytest hooks."""
         return self.session.gethookproxy(self.path)
 
     def __repr__(self) -> str:
         return "<{} {}>".format(self.__class__.__name__, getattr(self, "name", None))
 
     def warn(self, warning: Warning) -> None:
-        """Issue a warning for this Node.
-
-        Warnings will be displayed after the test session, unless explicitly suppressed.
-
-        :param Warning warning:
-            The warning instance to issue.
-
-        :raises ValueError: If ``warning`` instance is not a subclass of Warning.
-
-        Example usage:
-
-        .. code-block:: python
-
-            node.warn(PytestWarning("some message"))
-            node.warn(UserWarning("some message"))
-
-        .. versionchanged:: 6.2
-            Any subclass of :class:`Warning` is now accepted, rather than only
-            :class:`PytestWarning <pytest.PytestWarning>` subclasses.
-        """
-        # enforce type checks here to avoid getting a generic type error later otherwise.
         if not isinstance(warning, Warning):
             raise ValueError(
                 "warning must be an instance of Warning or subclass, got {!r}".format(
@@ -308,11 +228,9 @@ class Node(metaclass=NodeMeta):
             lineno=lineno + 1,
         )
 
-    # Methods for ordering nodes.
 
     @property
     def nodeid(self) -> str:
-        """A ::-separated string denoting its collection tree address."""
         return self._nodeid
 
     def __hash__(self) -> int:
@@ -325,8 +243,6 @@ class Node(metaclass=NodeMeta):
         pass
 
     def listchain(self) -> List["Node"]:
-        """Return list of all parent collectors up to self, starting from
-        the root of collection tree."""
         chain = []
         item: Optional[Node] = self
         while item is not None:
@@ -338,11 +254,6 @@ class Node(metaclass=NodeMeta):
     def add_marker(
         self, marker: Union[str, MarkDecorator], append: bool = True
     ) -> None:
-        """Dynamically add a marker object to the node.
-
-        :param append:
-            Whether to append the marker, or prepend it.
-        """
         from _pytest.mark import MARK_GEN
 
         if isinstance(marker, MarkDecorator):
@@ -358,20 +269,11 @@ class Node(metaclass=NodeMeta):
             self.own_markers.insert(0, marker_.mark)
 
     def iter_markers(self, name: Optional[str] = None) -> Iterator[Mark]:
-        """Iterate over all markers of the node.
-
-        :param name: If given, filter the results by the name attribute.
-        """
         return (x[1] for x in self.iter_markers_with_node(name=name))
 
     def iter_markers_with_node(
         self, name: Optional[str] = None
     ) -> Iterator[Tuple["Node", Mark]]:
-        """Iterate over all markers of the node.
-
-        :param name: If given, filter the results by the name attribute.
-        :returns: An iterator of (node, mark) tuples.
-        """
         for node in reversed(self.listchain()):
             for mark in node.own_markers:
                 if name is None or getattr(mark, "name", None) == name:
@@ -388,16 +290,9 @@ class Node(metaclass=NodeMeta):
     def get_closest_marker(
         self, name: str, default: Optional[Mark] = None
     ) -> Optional[Mark]:
-        """Return the first marker matching the name, from closest (for
-        example function) to farther level (for example module level).
-
-        :param default: Fallback return value if no marker was found.
-        :param name: Name to filter by.
-        """
         return next(self.iter_markers(name=name), default)
 
     def listextrakeywords(self) -> Set[str]:
-        """Return a set of all extra keywords in self and any parents."""
         extra_keywords: Set[str] = set()
         for item in self.listchain():
             extra_keywords.update(item.extra_keyword_matches)
@@ -407,16 +302,9 @@ class Node(metaclass=NodeMeta):
         return [x.name for x in self.listchain()]
 
     def addfinalizer(self, fin: Callable[[], object]) -> None:
-        """Register a function to be called when this node is finalized.
-
-        This method can only be called when this node is active
-        in a setup chain, for example during self.setup().
-        """
         self.session._setupstate.addfinalizer(fin, self)
 
     def getparent(self, cls: Type[_NodeType]) -> Optional[_NodeType]:
-        """Get the next parent node (including self) which is an instance of
-        the given class."""
         current: Optional[Node] = self
         while current and not isinstance(current, cls):
             current = current.parent
@@ -449,7 +337,6 @@ class Node(metaclass=NodeMeta):
                 excinfo.traceback = tb
             if style == "auto":
                 style = "long"
-        # XXX should excinfo.getrepr record all data and toterminal() process it?
         if style is None:
             if self.config.getoption("tbstyle", "auto") == "short":
                 style = "short"
@@ -461,12 +348,6 @@ class Node(metaclass=NodeMeta):
         else:
             truncate_locals = True
 
-        # excinfo.getrepr() formats paths relative to the CWD if `abspath` is False.
-        # It is possible for a fixture/test to change the CWD while this code runs, which
-        # would then result in the user seeing confusing paths in the failure message.
-        # To fix this, if the CWD changed, always display the full absolute path.
-        # It will be better to just always display paths relative to invocation_dir, but
-        # this requires a lot of plumbing (#6428).
         try:
             abspath = Path(os.getcwd()) != self.config.invocation_params.dir
         except OSError:
@@ -477,7 +358,7 @@ class Node(metaclass=NodeMeta):
             abspath=abspath,
             showlocals=self.config.getoption("showlocals", False),
             style=style,
-            tbfilter=False,  # pruned already, or in --fulltrace mode.
+            tbfilter=False,
             truncate_locals=truncate_locals,
         )
 
@@ -486,25 +367,10 @@ class Node(metaclass=NodeMeta):
         excinfo: ExceptionInfo[BaseException],
         style: "Optional[_TracebackStyle]" = None,
     ) -> Union[str, TerminalRepr]:
-        """Return a representation of a collection or test failure.
-
-        .. seealso:: :ref:`non-python tests`
-
-        :param excinfo: Exception information for the failure.
-        """
         return self._repr_failure_py(excinfo, style)
 
 
 def get_fslocation_from_item(node: "Node") -> Tuple[Union[str, Path], Optional[int]]:
-    """Try to extract the actual location from a node, depending on available attributes:
-
-    * "location": a pair (path, lineno)
-    * "obj": a Python object that the node wraps.
-    * "fspath": just a path
-
-    :rtype: A tuple of (str|Path, int) with filename and line number.
-    """
-    # See Item.location.
     location: Optional[Tuple[str, Optional[int], str]] = getattr(node, "location", None)
     if location is not None:
         return location[:2]
@@ -515,33 +381,22 @@ def get_fslocation_from_item(node: "Node") -> Tuple[Union[str, Path], Optional[i
 
 
 class Collector(Node):
-    """Collector instances create children through collect() and thus
-    iteratively build a tree."""
 
     class CollectError(Exception):
-        """An error during collection, contains a custom message."""
+        pass
 
     def collect(self) -> Iterable[Union["Item", "Collector"]]:
-        """Return a list of children (items and collectors) for this
-        collection node."""
         raise NotImplementedError("abstract")
 
-    # TODO: This omits the style= parameter which breaks Liskov Substitution.
     def repr_failure(  # type: ignore[override]
         self, excinfo: ExceptionInfo[BaseException]
     ) -> Union[str, TerminalRepr]:
-        """Return a representation of a collection failure.
-
-        :param excinfo: Exception information for the failure.
-        """
         if isinstance(excinfo.value, self.CollectError) and not self.config.getoption(
             "fulltrace", False
         ):
             exc = excinfo.value
             return str(exc.args[0])
 
-        # Respect explicit tbstyle option, but default to "short"
-        # (_repr_failure_py uses "long" with "fulltrace" option always).
         tbstyle = self.config.getoption("tbstyle", "auto")
         if tbstyle == "auto":
             tbstyle = "short"
@@ -629,7 +484,6 @@ class FSCollector(Collector):
         path: Optional[Path] = None,
         **kw,
     ):
-        """The public constructor."""
         return super().from_parent(parent=parent, fspath=fspath, path=path, **kw)
 
     def gethookproxy(self, fspath: "os.PathLike[str]"):
@@ -642,17 +496,10 @@ class FSCollector(Collector):
 
 
 class File(FSCollector):
-    """Base class for collecting tests from a file.
-
-    :ref:`non-python tests`.
-    """
+    pass
 
 
 class Item(Node):
-    """A basic test invocation item.
-
-    Note that for a single function there might be multiple test invocation items.
-    """
 
     nextitem = None
 
@@ -665,10 +512,6 @@ class Item(Node):
         nodeid: Optional[str] = None,
         **kw,
     ) -> None:
-        # The first two arguments are intentionally passed positionally,
-        # to keep plugins who define a node type which inherits from
-        # (pytest.Item, pytest.File) working (see issue #8435).
-        # They can be made kwargs when the deprecation above is done.
         super().__init__(
             name,
             parent,
@@ -679,23 +522,13 @@ class Item(Node):
         )
         self._report_sections: List[Tuple[str, str, str]] = []
 
-        #: A list of tuples (name, value) that holds user defined properties
-        #: for this test.
         self.user_properties: List[Tuple[str, object]] = []
 
         self._check_item_and_collector_diamond_inheritance()
 
     def _check_item_and_collector_diamond_inheritance(self) -> None:
-        """
-        Check if the current type inherits from both File and Collector
-        at the same time, emitting a warning accordingly (#8447).
-        """
         cls = type(self)
 
-        # We inject an attribute in the type to avoid issuing this warning
-        # for the same class more than once, which is not helpful.
-        # It is a hack, but was deemed acceptable in order to avoid
-        # flooding the user in the common case.
         attr_name = "_pytest_diamond_inheritance_warning_shown"
         if getattr(cls, attr_name, False):
             return
@@ -715,42 +548,13 @@ class Item(Node):
             )
 
     def runtest(self) -> None:
-        """Run the test case for this item.
-
-        Must be implemented by subclasses.
-
-        .. seealso:: :ref:`non-python tests`
-        """
         raise NotImplementedError("runtest must be implemented by Item subclass")
 
     def add_report_section(self, when: str, key: str, content: str) -> None:
-        """Add a new report section, similar to what's done internally to add
-        stdout and stderr captured output::
-
-            item.add_report_section("call", "stdout", "report section contents")
-
-        :param str when:
-            One of the possible capture states, ``"setup"``, ``"call"``, ``"teardown"``.
-        :param str key:
-            Name of the section, can be customized at will. Pytest uses ``"stdout"`` and
-            ``"stderr"`` internally.
-        :param str content:
-            The full contents as a string.
-        """
         if content:
             self._report_sections.append((when, key, content))
 
     def reportinfo(self) -> Tuple[Union["os.PathLike[str]", str], Optional[int], str]:
-        """Get location information for this item for test reports.
-
-        Returns a tuple with three elements:
-
-        - The path of the test (default ``self.path``)
-        - The line number of the test (default ``None``)
-        - A name of the test to be shown (default ``""``)
-
-        .. seealso:: :ref:`non-python tests`
-        """
         return self.path, None, ""
 
     @cached_property

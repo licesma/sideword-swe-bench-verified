@@ -1,4 +1,3 @@
-"""Helper functions for writing to terminals and files."""
 import os
 import shutil
 import sys
@@ -10,13 +9,11 @@ from .wcwidth import wcswidth
 from _pytest.compat import final
 
 
-# This code was initially copied from py 1.8.1, file _io/terminalwriter.py.
 
 
 def get_terminal_width() -> int:
     width, _ = shutil.get_terminal_size(fallback=(80, 24))
 
-    # The Windows get_terminal_size may be bogus, let's sanify a bit.
     if width < 40:
         width = 80
 
@@ -91,7 +88,6 @@ class TerminalWriter:
 
     @property
     def width_of_current_line(self) -> int:
-        """Return an estimate of the width so far in the current line."""
         return wcswidth(self._current_line)
 
     def markup(self, text: str, **markup: bool) -> str:
@@ -113,29 +109,14 @@ class TerminalWriter:
     ) -> None:
         if fullwidth is None:
             fullwidth = self.fullwidth
-        # The goal is to have the line be as long as possible
-        # under the condition that len(line) <= fullwidth.
         if sys.platform == "win32":
-            # If we print in the last column on windows we are on a
-            # new line but there is no way to verify/neutralize this
-            # (we may not know the exact line width).
-            # So let's be defensive to avoid empty lines in the output.
             fullwidth -= 1
         if title is not None:
-            # we want 2 + 2*len(fill) + len(title) <= fullwidth
-            # i.e.    2 + 2*len(sepchar)*N + len(title) <= fullwidth
-            #         2*len(sepchar)*N <= fullwidth - len(title) - 2
-            #         N <= (fullwidth - len(title) - 2) // (2*len(sepchar))
             N = max((fullwidth - len(title) - 2) // (2 * len(sepchar)), 1)
             fill = sepchar * N
             line = f"{fill} {title} {fill}"
         else:
-            # we want len(sepchar)*N <= fullwidth
-            # i.e.    N <= fullwidth // len(sepchar)
             line = sepchar * (fullwidth // len(sepchar))
-        # In some situations there is room for an extra sepchar at the right,
-        # in particular if we consider that with a sepchar like "_ " the
-        # trailing space is not important at the end of the line.
         if len(line) + len(sepchar.rstrip()) <= fullwidth:
             line += sepchar.rstrip()
 
@@ -154,12 +135,6 @@ class TerminalWriter:
             try:
                 self._file.write(msg)
             except UnicodeEncodeError:
-                # Some environments don't support printing general Unicode
-                # strings, due to misconfiguration or otherwise; in that case,
-                # print the string escaped to ASCII.
-                # When the Unicode situation improves we should consider
-                # letting the error propagate instead of masking it (see #7475
-                # for one brief attempt).
                 msg = msg.encode("unicode-escape").decode("ascii")
                 self._file.write(msg)
 
@@ -174,12 +149,6 @@ class TerminalWriter:
         self._file.flush()
 
     def _write_source(self, lines: Sequence[str], indents: Sequence[str] = ()) -> None:
-        """Write lines of source code possibly highlighted.
-
-        Keeping this private for now because the API is clunky. We should discuss how
-        to evolve the terminal writer so we can have more precise color support, for example
-        being able to write part of a line in one color and the rest in another, and so on.
-        """
         if indents and len(indents) != len(lines):
             raise ValueError(
                 "indents size ({}) should have same size as lines ({})".format(
@@ -194,7 +163,6 @@ class TerminalWriter:
             self.line(indent + new_line)
 
     def _highlight(self, source: str) -> str:
-        """Highlight the given source code if we have markup support."""
         from _pytest.config.exceptions import UsageError
 
         if not self.hasmarkup or not self.code_highlight:

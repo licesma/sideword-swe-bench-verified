@@ -8,7 +8,6 @@ from ..compat import legacy_path
 from ..deprecated import HOOK_LEGACY_PATH_ARG
 from _pytest.nodes import _check_path
 
-# hookname: (Path, LEGACY_PATH)
 imply_paths_hooks = {
     "pytest_ignore_collect": ("collection_path", "path"),
     "pytest_collect_file": ("file_path", "path"),
@@ -19,13 +18,6 @@ imply_paths_hooks = {
 
 
 class PathAwareHookProxy:
-    """
-    this helper wraps around hook callers
-    until pluggy supports fixingcalls, this one will do
-
-    it currently doesn't return full hook caller proxies for fixed hooks,
-    this may have to be changed later depending on bugs
-    """
 
     def __init__(self, hook_caller):
         self.__hook_caller = hook_caller

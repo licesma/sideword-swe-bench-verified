@@ -1,4 +1,3 @@
-"""Monkeypatching and mocking functionality."""
 import os
 import re
 import sys
@@ -27,31 +26,12 @@ V = TypeVar("V")
 
 @fixture
 def monkeypatch() -> Generator["MonkeyPatch", None, None]:
-    """A convenient fixture for monkey-patching.
-
-    The fixture provides these methods to modify objects, dictionaries or
-    os.environ::
-
-        monkeypatch.setattr(obj, name, value, raising=True)
-        monkeypatch.delattr(obj, name, raising=True)
-        monkeypatch.setitem(mapping, name, value)
-        monkeypatch.delitem(obj, name, raising=True)
-        monkeypatch.setenv(name, value, prepend=None)
-        monkeypatch.delenv(name, raising=True)
-        monkeypatch.syspath_prepend(path)
-        monkeypatch.chdir(path)
-
-    All modifications will be undone after the requesting test function or
-    fixture has finished. The ``raising`` parameter determines if a KeyError
-    or AttributeError will be raised if the set/deletion operation has no target.
-    """
     mpatch = MonkeyPatch()
     yield mpatch
     mpatch.undo()
 
 
 def resolve(name: str) -> object:
-    # Simplified from zope.dottedname.
     parts = name.split(".")
 
     used = parts.pop(0)
@@ -64,8 +44,6 @@ def resolve(name: str) -> object:
             pass
         else:
             continue
-        # We use explicit un-nesting of the handling block in order
-        # to avoid nested exceptions.
         try:
             __import__(used)
         except ImportError as ex:
@@ -110,17 +88,6 @@ notset = Notset()
 
 @final
 class MonkeyPatch:
-    """Helper to conveniently monkeypatch attributes/items/environment
-    variables/syspath.
-
-    Returned by the :fixture:`monkeypatch` fixture.
-
-    :versionchanged:: 6.2
-        Can now also be used directly as `pytest.MonkeyPatch()`, for when
-        the fixture is not available. In this case, use
-        :meth:`with MonkeyPatch.context() as mp: <context>` or remember to call
-        :meth:`undo` explicitly.
-    """
 
     def __init__(self) -> None:
         self._setattr: List[Tuple[object, str, object]] = []
@@ -131,24 +98,6 @@ class MonkeyPatch:
     @classmethod
     @contextmanager
     def context(cls) -> Generator["MonkeyPatch", None, None]:
-        """Context manager that returns a new :class:`MonkeyPatch` object
-        which undoes any patching done inside the ``with`` block upon exit.
-
-        Example:
-
-        .. code-block:: python
-
-            import functools
-
-
-            def test_partial(monkeypatch):
-                with monkeypatch.context() as m:
-                    m.setattr(functools, "partial", 3)
-
-        Useful in situations where it is desired to undo some patches before the test ends,
-        such as mocking ``stdlib`` functions that might break pytest itself if mocked (for examples
-        of this see :issue:`3290`).
-        """
         m = cls()
         try:
             yield m
@@ -182,17 +131,6 @@ class MonkeyPatch:
         value: object = notset,
         raising: bool = True,
     ) -> None:
-        """Set attribute value on target, memorizing the old value.
-
-        For convenience you can specify a string as ``target`` which
-        will be interpreted as a dotted import path, with the last part
-        being the attribute name. For example,
-        ``monkeypatch.setattr("os.getcwd", lambda: "/")``
-        would set the ``getcwd`` function of the ``os`` module.
-
-        Raises AttributeError if the attribute does not exist, unless
-        ``raising`` is set to False.
-        """
         __tracebackhide__ = True
         import inspect
 
@@ -217,7 +155,6 @@ class MonkeyPatch:
         if raising and oldval is notset:
             raise AttributeError(f"{target!r} has no attribute {name!r}")
 
-        # avoid class descriptors like staticmethod/classmethod
         if inspect.isclass(target):
             oldval = target.__dict__.get(name, notset)
         self._setattr.append((target, name, oldval))
@@ -229,15 +166,6 @@ class MonkeyPatch:
         name: Union[str, Notset] = notset,
         raising: bool = True,
     ) -> None:
-        """Delete attribute ``name`` from ``target``.
-
-        If no ``name`` is specified and ``target`` is a string
-        it will be interpreted as a dotted import path with the
-        last part being the attribute name.
-
-        Raises AttributeError it the attribute does not exist, unless
-        ``raising`` is set to False.
-        """
         __tracebackhide__ = True
         import inspect
 
@@ -255,23 +183,16 @@ class MonkeyPatch:
                 raise AttributeError(name)
         else:
             oldval = getattr(target, name, notset)
-            # Avoid class descriptors like staticmethod/classmethod.
             if inspect.isclass(target):
                 oldval = target.__dict__.get(name, notset)
             self._setattr.append((target, name, oldval))
             delattr(target, name)
 
     def setitem(self, dic: MutableMapping[K, V], name: K, value: V) -> None:
-        """Set dictionary entry ``name`` to value."""
         self._setitem.append((dic, name, dic.get(name, notset)))
         dic[name] = value
 
     def delitem(self, dic: MutableMapping[K, V], name: K, raising: bool = True) -> None:
-        """Delete ``name`` from dict.
-
-        Raises ``KeyError`` if it doesn't exist, unless ``raising`` is set to
-        False.
-        """
         if name not in dic:
             if raising:
                 raise KeyError(name)
@@ -280,12 +201,6 @@ class MonkeyPatch:
             del dic[name]
 
     def setenv(self, name: str, value: str, prepend: Optional[str] = None) -> None:
-        """Set environment variable ``name`` to ``value``.
-
-        If ``prepend`` is a character, read the current environment variable
-        value and prepend the ``value`` adjoined with the ``prepend``
-        character.
-        """
         if not isinstance(value, str):
             warnings.warn(  # type: ignore[unreachable]
                 PytestWarning(
@@ -302,63 +217,30 @@ class MonkeyPatch:
         self.setitem(os.environ, name, value)
 
     def delenv(self, name: str, raising: bool = True) -> None:
-        """Delete ``name`` from the environment.
-
-        Raises ``KeyError`` if it does not exist, unless ``raising`` is set to
-        False.
-        """
         environ: MutableMapping[str, str] = os.environ
         self.delitem(environ, name, raising=raising)
 
     def syspath_prepend(self, path) -> None:
-        """Prepend ``path`` to ``sys.path`` list of import locations."""
 
         if self._savesyspath is None:
             self._savesyspath = sys.path[:]
         sys.path.insert(0, str(path))
 
-        # https://github.com/pypa/setuptools/blob/d8b901bc/docs/pkg_resources.txt#L162-L171
-        # this is only needed when pkg_resources was already loaded by the namespace package
         if "pkg_resources" in sys.modules:
             from pkg_resources import fixup_namespace_packages
 
             fixup_namespace_packages(str(path))
 
-        # A call to syspathinsert() usually means that the caller wants to
-        # import some dynamically created files, thus with python3 we
-        # invalidate its import caches.
-        # This is especially important when any namespace package is in use,
-        # since then the mtime based FileFinder cache (that gets created in
-        # this case already) gets not invalidated when writing the new files
-        # quickly afterwards.
         from importlib import invalidate_caches
 
         invalidate_caches()
 
     def chdir(self, path: Union[str, "os.PathLike[str]"]) -> None:
-        """Change the current working directory to the specified path.
-
-        Path can be a string or a path object.
-        """
         if self._cwd is None:
             self._cwd = os.getcwd()
         os.chdir(path)
 
     def undo(self) -> None:
-        """Undo previous changes.
-
-        This call consumes the undo stack. Calling it a second time has no
-        effect unless you do more monkeypatching after the undo call.
-
-        There is generally no need to call `undo()`, since it is
-        called automatically during tear-down.
-
-        Note that the same `monkeypatch` fixture is used across a
-        single test function invocation. If `monkeypatch` is used both by
-        the test function itself and one of the test fixtures,
-        calling `undo()` will undo all of the changes made in
-        both functions.
-        """
         for obj, name, value in reversed(self._setattr):
             if value is not notset:
                 setattr(obj, name, value)
@@ -370,7 +252,7 @@ class MonkeyPatch:
                 try:
                     del dictionary[key]
                 except KeyError:
-                    pass  # Was already deleted, so we have the desired state.
+                    pass
             else:
                 dictionary[key] = value
         self._setitem[:] = []

@@ -1,4 +1,3 @@
-"""Per-test stdout/stderr capturing mechanism."""
 import contextlib
 import functools
 import io
@@ -54,13 +53,6 @@ def pytest_addoption(parser: Parser) -> None:
 
 
 def _colorama_workaround() -> None:
-    """Ensure colorama is imported so that it attaches to the correct stdio
-    handles on Windows.
-
-    colorama uses the terminal on import time. So if something does the
-    first import of colorama while I/O capture is active, colorama will
-    fail in various ways.
-    """
     if sys.platform.startswith("win32"):
         try:
             import colorama  # noqa: F401
@@ -69,33 +61,9 @@ def _colorama_workaround() -> None:
 
 
 def _windowsconsoleio_workaround(stream: TextIO) -> None:
-    """Workaround for Windows Unicode console handling.
-
-    Python 3.6 implemented Unicode console handling for Windows. This works
-    by reading/writing to the raw console handle using
-    ``{Read,Write}ConsoleW``.
-
-    The problem is that we are going to ``dup2`` over the stdio file
-    descriptors when doing ``FDCapture`` and this will ``CloseHandle`` the
-    handles used by Python to write to the console. Though there is still some
-    weirdness and the console handle seems to only be closed randomly and not
-    on the first call to ``CloseHandle``, or maybe it gets reopened with the
-    same handle value when we suspend capturing.
-
-    The workaround in this case will reopen stdio with a different fd which
-    also means a different handle by replicating the logic in
-    "Py_lifecycle.c:initstdio/create_stdio".
-
-    :param stream:
-        In practice ``sys.stdout`` or ``sys.stderr``, but given
-        here as parameter for unittesting purposes.
-
-    See https://github.com/pytest-dev/py/issues/103.
-    """
     if not sys.platform.startswith("win32") or hasattr(sys, "pypy_version_info"):
         return
 
-    # Bail out if ``stream`` doesn't seem like a proper ``io`` stream (#2666).
     if not hasattr(stream, "buffer"):  # type: ignore[unreachable]
         return
 
@@ -134,10 +102,8 @@ def pytest_load_initial_conftests(early_config: Config):
     capman = CaptureManager(ns.capture)
     pluginmanager.register(capman, "capturemanager")
 
-    # Make sure that capturemanager is properly reset at final shutdown.
     early_config.add_cleanup(capman.stop_global_capturing)
 
-    # Finally trigger conftest loading but while capturing (issue #93).
     capman.start_global_capturing()
     outcome = yield
     capman.suspend_global_capture()
@@ -147,7 +113,6 @@ def pytest_load_initial_conftests(early_config: Config):
         sys.stderr.write(err)
 
 
-# IO Helpers.
 
 
 class EncodedFile(io.TextIOWrapper):
@@ -155,14 +120,10 @@ class EncodedFile(io.TextIOWrapper):
 
     @property
     def name(self) -> str:
-        # Ensure that file.name is a string. Workaround for a Python bug
-        # fixed in >=3.7.4: https://bugs.python.org/issue36015
         return repr(self.buffer)
 
     @property
     def mode(self) -> str:
-        # TextIOWrapper doesn't expose a mode, but at least some of our
-        # tests check it.
         return self.buffer.mode.replace("b", "")
 
 
@@ -214,7 +175,6 @@ class DontReadFromInput:
         return self
 
 
-# Capture classes.
 
 
 patchsysdict = {0: "stdin", 1: "stdout", 2: "stderr"}
@@ -323,10 +283,6 @@ class SysCapture(SysCaptureBinary):
 
 
 class FDCaptureBinary:
-    """Capture IO to/from a given OS-level file descriptor.
-
-    snap() produces `bytes`.
-    """
 
     EMPTY_BUFFER = b""
 
@@ -336,17 +292,6 @@ class FDCaptureBinary:
         try:
             os.fstat(targetfd)
         except OSError:
-            # FD capturing is conceptually simple -- create a temporary file,
-            # redirect the FD to it, redirect back when done. But when the
-            # target FD is invalid it throws a wrench into this lovely scheme.
-            #
-            # Tests themselves shouldn't care if the FD is valid, FD capturing
-            # should work regardless of external circumstances. So falling back
-            # to just sys capturing is not a good option.
-            #
-            # Further complications are the need to support suspend() and the
-            # possibility of FD reuse (e.g. the tmpfile getting the very same
-            # target FD). The following approach is robust, I believe.
             self.targetfd_invalid: Optional[int] = os.open(os.devnull, os.O_RDWR)
             os.dup2(self.targetfd_invalid, targetfd)
         else:
@@ -388,7 +333,6 @@ class FDCaptureBinary:
         )
 
     def start(self) -> None:
-        """Start capturing on targetfd using memorized tmpfile."""
         self._assert_state("start", ("initialized",))
         os.dup2(self.tmpfile.fileno(), self.targetfd)
         self.syscapture.start()
@@ -403,8 +347,6 @@ class FDCaptureBinary:
         return res
 
     def done(self) -> None:
-        """Stop capturing, restore streams, return original capture file,
-        seeked to position zero."""
         self._assert_state("done", ("initialized", "started", "suspended", "done"))
         if self._state == "done":
             return
@@ -435,18 +377,12 @@ class FDCaptureBinary:
         self._state = "started"
 
     def writeorg(self, data):
-        """Write to original file descriptor."""
         self._assert_state("writeorg", ("started", "suspended"))
         os.write(self.targetfd_save, data)
 
 
 class FDCapture(FDCaptureBinary):
-    """Capture IO to/from a given OS-level file descriptor.
 
-    snap() produces text.
-    """
-
-    # Ignore type because it doesn't match the type in the superclass (bytes).
     EMPTY_BUFFER = ""  # type: ignore
 
     def snap(self):
@@ -458,22 +394,14 @@ class FDCapture(FDCaptureBinary):
         return res
 
     def writeorg(self, data):
-        """Write to original file descriptor."""
-        super().writeorg(data.encode("utf-8"))  # XXX use encoding of original stream
+        super().writeorg(data.encode("utf-8"))
 
 
-# MultiCapture
 
 
-# This class was a namedtuple, but due to mypy limitation[0] it could not be
-# made generic, so was replaced by a regular class which tries to emulate the
-# pertinent parts of a namedtuple. If the mypy limitation is ever lifted, can
-# make it a namedtuple again.
-# [0]: https://github.com/python/mypy/issues/685
 @final
 @functools.total_ordering
 class CaptureResult(Generic[AnyStr]):
-    """The result of :method:`CaptureFixture.readouterr`."""
 
     __slots__ = ("out", "err")
 
@@ -548,7 +476,6 @@ class MultiCapture(Generic[AnyStr]):
             self.err.start()
 
     def pop_outerr_to_orig(self) -> Tuple[AnyStr, AnyStr]:
-        """Pop current snapshot out/err capture and flush to orig streams."""
         out, err = self.readouterr()
         if out:
             self.out.writeorg(out)
@@ -577,7 +504,6 @@ class MultiCapture(Generic[AnyStr]):
             self._in_suspended = False
 
     def stop_capturing(self) -> None:
-        """Stop capturing and reset capturing streams."""
         if self._state == "stopped":
             raise ValueError("was already stopped")
         self._state = "stopped"
@@ -589,7 +515,6 @@ class MultiCapture(Generic[AnyStr]):
             self.in_.done()
 
     def is_started(self) -> bool:
-        """Whether actively capturing -- not suspended or stopped."""
         return self._state == "started"
 
     def readouterr(self) -> CaptureResult[AnyStr]:
@@ -612,27 +537,9 @@ def _get_multicapture(method: "_CaptureMethod") -> MultiCapture[str]:
     raise ValueError(f"unknown capturing method: {method!r}")
 
 
-# CaptureManager and CaptureFixture
 
 
 class CaptureManager:
-    """The capture plugin.
-
-    Manages that the appropriate capture method is enabled/disabled during
-    collection and each test phase (setup, call, teardown). After each of
-    those points, the captured output is obtained and attached to the
-    collection/runtest report.
-
-    There are two levels of capture:
-
-    * global: enabled by default and can be suppressed by the ``-s``
-      option. This is always enabled/disabled during collection and each test
-      phase.
-
-    * fixture: when a test function or one of its fixture depend on the
-      ``capsys`` or ``capfd`` fixtures. In this case special handling is
-      needed to ensure the fixtures take precedence over the global capture.
-    """
 
     def __init__(self, method: "_CaptureMethod") -> None:
         self._method = method
@@ -651,7 +558,6 @@ class CaptureManager:
             return "fixture %s" % self._capture_fixture.request.fixturename
         return False
 
-    # Global capturing control
 
     def is_globally_capturing(self) -> bool:
         return self._method != "no"
@@ -668,8 +574,6 @@ class CaptureManager:
             self._global_capturing = None
 
     def resume_global_capture(self) -> None:
-        # During teardown of the python process, and on rare occasions, capture
-        # attributes can be `None` while trying to resume global capture.
         if self._global_capturing is not None:
             self._global_capturing.resume_capturing()
 
@@ -678,7 +582,6 @@ class CaptureManager:
             self._global_capturing.suspend_capturing(in_=in_)
 
     def suspend(self, in_: bool = False) -> None:
-        # Need to undo local capsys-et-al if it exists before disabling global capture.
         self.suspend_fixture()
         self.suspend_global_capture(in_)
 
@@ -690,7 +593,6 @@ class CaptureManager:
         assert self._global_capturing is not None
         return self._global_capturing.readouterr()
 
-    # Fixture Control
 
     def set_fixture(self, capture_fixture: "CaptureFixture[Any]") -> None:
         if self._capture_fixture:
@@ -707,13 +609,10 @@ class CaptureManager:
         self._capture_fixture = None
 
     def activate_fixture(self) -> None:
-        """If the current item is using ``capsys`` or ``capfd``, activate
-        them so they take precedence over the global capture."""
         if self._capture_fixture:
             self._capture_fixture._start()
 
     def deactivate_fixture(self) -> None:
-        """Deactivate the ``capsys`` or ``capfd`` fixture of this item, if any."""
         if self._capture_fixture:
             self._capture_fixture.close()
 
@@ -725,11 +624,9 @@ class CaptureManager:
         if self._capture_fixture:
             self._capture_fixture._resume()
 
-    # Helper context managers
 
     @contextlib.contextmanager
     def global_and_fixture_disabled(self) -> Generator[None, None, None]:
-        """Context manager to temporarily disable global and current fixture capturing."""
         do_fixture = self._capture_fixture and self._capture_fixture._is_started()
         if do_fixture:
             self.suspend_fixture()
@@ -758,7 +655,6 @@ class CaptureManager:
         item.add_report_section(when, "stdout", out)
         item.add_report_section(when, "stderr", err)
 
-    # Hooks
 
     @hookimpl(hookwrapper=True)
     def pytest_make_collect_report(self, collector: Collector):
@@ -800,8 +696,6 @@ class CaptureManager:
 
 
 class CaptureFixture(Generic[AnyStr]):
-    """Object returned by the :fixture:`capsys`, :fixture:`capsysbinary`,
-    :fixture:`capfd` and :fixture:`capfdbinary` fixtures."""
 
     def __init__(
         self, captureclass, request: SubRequest, *, _ispytest: bool = False
@@ -831,13 +725,6 @@ class CaptureFixture(Generic[AnyStr]):
             self._capture = None
 
     def readouterr(self) -> CaptureResult[AnyStr]:
-        """Read and return the captured output so far, resetting the internal
-        buffer.
-
-        :returns:
-            The captured content as a namedtuple with ``out`` and ``err``
-            string attributes.
-        """
         captured_out, captured_err = self._captured_out, self._captured_err
         if self._capture is not None:
             out, err = self._capture.readouterr()
@@ -848,51 +735,29 @@ class CaptureFixture(Generic[AnyStr]):
         return CaptureResult(captured_out, captured_err)
 
     def _suspend(self) -> None:
-        """Suspend this fixture's own capturing temporarily."""
         if self._capture is not None:
             self._capture.suspend_capturing()
 
     def _resume(self) -> None:
-        """Resume this fixture's own capturing temporarily."""
         if self._capture is not None:
             self._capture.resume_capturing()
 
     def _is_started(self) -> bool:
-        """Whether actively capturing -- not disabled or closed."""
         if self._capture is not None:
             return self._capture.is_started()
         return False
 
     @contextlib.contextmanager
     def disabled(self) -> Generator[None, None, None]:
-        """Temporarily disable capturing while inside the ``with`` block."""
         capmanager = self.request.config.pluginmanager.getplugin("capturemanager")
         with capmanager.global_and_fixture_disabled():
             yield
 
 
-# The fixtures.
 
 
 @fixture
 def capsys(request: SubRequest) -> Generator[CaptureFixture[str], None, None]:
-    r"""Enable text capturing of writes to ``sys.stdout`` and ``sys.stderr``.
-
-    The captured output is made available via ``capsys.readouterr()`` method
-    calls, which return a ``(out, err)`` namedtuple.
-    ``out`` and ``err`` will be ``text`` objects.
-
-    Returns an instance of :class:`CaptureFixture[str] <pytest.CaptureFixture>`.
-
-    Example:
-
-    .. code-block:: python
-
-        def test_output(capsys):
-            print("hello")
-            captured = capsys.readouterr()
-            assert captured.out == "hello\n"
-    """
     capman = request.config.pluginmanager.getplugin("capturemanager")
     capture_fixture = CaptureFixture[str](SysCapture, request, _ispytest=True)
     capman.set_fixture(capture_fixture)
@@ -904,23 +769,6 @@ def capsys(request: SubRequest) -> Generator[CaptureFixture[str], None, None]:
 
 @fixture
 def capsysbinary(request: SubRequest) -> Generator[CaptureFixture[bytes], None, None]:
-    r"""Enable bytes capturing of writes to ``sys.stdout`` and ``sys.stderr``.
-
-    The captured output is made available via ``capsysbinary.readouterr()``
-    method calls, which return a ``(out, err)`` namedtuple.
-    ``out`` and ``err`` will be ``bytes`` objects.
-
-    Returns an instance of :class:`CaptureFixture[bytes] <pytest.CaptureFixture>`.
-
-    Example:
-
-    .. code-block:: python
-
-        def test_output(capsysbinary):
-            print("hello")
-            captured = capsysbinary.readouterr()
-            assert captured.out == b"hello\n"
-    """
     capman = request.config.pluginmanager.getplugin("capturemanager")
     capture_fixture = CaptureFixture[bytes](SysCaptureBinary, request, _ispytest=True)
     capman.set_fixture(capture_fixture)
@@ -932,23 +780,6 @@ def capsysbinary(request: SubRequest) -> Generator[CaptureFixture[bytes], None, 
 
 @fixture
 def capfd(request: SubRequest) -> Generator[CaptureFixture[str], None, None]:
-    r"""Enable text capturing of writes to file descriptors ``1`` and ``2``.
-
-    The captured output is made available via ``capfd.readouterr()`` method
-    calls, which return a ``(out, err)`` namedtuple.
-    ``out`` and ``err`` will be ``text`` objects.
-
-    Returns an instance of :class:`CaptureFixture[str] <pytest.CaptureFixture>`.
-
-    Example:
-
-    .. code-block:: python
-
-        def test_system_echo(capfd):
-            os.system('echo "hello"')
-            captured = capfd.readouterr()
-            assert captured.out == "hello\n"
-    """
     capman = request.config.pluginmanager.getplugin("capturemanager")
     capture_fixture = CaptureFixture[str](FDCapture, request, _ispytest=True)
     capman.set_fixture(capture_fixture)
@@ -960,24 +791,6 @@ def capfd(request: SubRequest) -> Generator[CaptureFixture[str], None, None]:
 
 @fixture
 def capfdbinary(request: SubRequest) -> Generator[CaptureFixture[bytes], None, None]:
-    r"""Enable bytes capturing of writes to file descriptors ``1`` and ``2``.
-
-    The captured output is made available via ``capfd.readouterr()`` method
-    calls, which return a ``(out, err)`` namedtuple.
-    ``out`` and ``err`` will be ``byte`` objects.
-
-    Returns an instance of :class:`CaptureFixture[bytes] <pytest.CaptureFixture>`.
-
-    Example:
-
-    .. code-block:: python
-
-        def test_system_echo(capfdbinary):
-            os.system('echo "hello"')
-            captured = capfdbinary.readouterr()
-            assert captured.out == b"hello\n"
-
-    """
     capman = request.config.pluginmanager.getplugin("capturemanager")
     capture_fixture = CaptureFixture[bytes](FDCaptureBinary, request, _ispytest=True)
     capman.set_fixture(capture_fixture)
