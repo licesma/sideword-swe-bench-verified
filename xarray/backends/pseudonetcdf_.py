@@ -16,7 +16,6 @@ from .file_manager import CachingFileManager
 from .locks import HDF5_LOCK, NETCDFC_LOCK, combine_locks, ensure_lock
 from .store import StoreBackendEntrypoint
 
-# psuedonetcdf can invoke netCDF libraries internally
 PNETCDF_LOCK = combine_locks([HDF5_LOCK, NETCDFC_LOCK])
 
 
@@ -44,14 +43,12 @@ class PncArrayWrapper(BackendArray):
 
 
 class PseudoNetCDFDataStore(AbstractDataStore):
-    """Store for accessing datasets via PseudoNetCDF"""
 
     @classmethod
     def open(cls, filename, lock=None, mode=None, **format_kwargs):
         from PseudoNetCDF import pncopen
 
         keywords = {"kwargs": format_kwargs}
-        # only include mode if explicitly passed
         if mode is not None:
             keywords["mode"] = mode
 
@@ -97,29 +94,6 @@ class PseudoNetCDFDataStore(AbstractDataStore):
 
 
 class PseudoNetCDFBackendEntrypoint(BackendEntrypoint):
-    """
-    Backend for netCDF-like data formats in the air quality field
-    based on the PseudoNetCDF package.
-
-    It can open:
-    - CAMx
-    - RACM2 box-model outputs
-    - Kinetic Pre-Processor outputs
-    - ICARTT Data files (ffi1001)
-    - CMAQ Files
-    - GEOS-Chem Binary Punch/NetCDF files
-    - and many more
-
-    This backend is not selected by default for any files, so make
-    sure to specify ``engine="pseudonetcdf"`` in ``open_dataset``.
-
-    For more information about the underlying library, visit:
-    https://pseudonetcdf.readthedocs.io
-
-    See Also
-    --------
-    backends.PseudoNetCDFDataStore
-    """
 
     available = module_available("PseudoNetCDF")
     description = (
@@ -127,8 +101,6 @@ class PseudoNetCDFBackendEntrypoint(BackendEntrypoint):
     )
     url = "https://docs.xarray.dev/en/stable/generated/xarray.backends.PseudoNetCDFBackendEntrypoint.html"
 
-    # *args and **kwargs are not allowed in open_backend_dataset_ kwargs,
-    # unless the open_dataset_parameters are explicitly defined like this:
     open_dataset_parameters = (
         "filename_or_obj",
         "mask_and_scale",

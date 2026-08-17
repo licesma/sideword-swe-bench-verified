@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, Any, Hashable, Iterable, Literal, NoReturn, ov
 
 import numpy as np
 
-# Accessor methods have the same name as plotting methods, so we need a different namespace
 from . import dataarray_plot, dataset_plot
 
 if TYPE_CHECKING:
@@ -26,10 +25,6 @@ if TYPE_CHECKING:
 
 
 class DataArrayPlotAccessor:
-    """
-    Enables use of xarray.plot functions as attributes on a DataArray.
-    For example, DataArray.plot.imshow
-    """
 
     _da: DataArray
 
@@ -39,8 +34,6 @@ class DataArrayPlotAccessor:
     def __init__(self, darray: DataArray) -> None:
         self._da = darray
 
-    # Should return Any such that the user does not run into problems
-    # with the many possible return values
     @functools.wraps(dataarray_plot.plot, assigned=("__doc__", "__annotations__"))
     def __call__(self, **kwargs) -> Any:
         return dataarray_plot.plot(self._da, **kwargs)
@@ -53,8 +46,8 @@ class DataArrayPlotAccessor:
     def line(  # type: ignore[misc]  # None is hashable :(
         self,
         *args: Any,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         figsize: Iterable[float] | None = None,
         aspect: AspectOptions = None,
         size: float | None = None,
@@ -80,7 +73,7 @@ class DataArrayPlotAccessor:
     def line(
         self,
         *args: Any,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         figsize: Iterable[float] | None = None,
         aspect: AspectOptions = None,
@@ -108,7 +101,7 @@ class DataArrayPlotAccessor:
         self,
         *args: Any,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         figsize: Iterable[float] | None = None,
         aspect: AspectOptions = None,
         size: float | None = None,
@@ -141,8 +134,8 @@ class DataArrayPlotAccessor:
         where: Literal["pre", "post", "mid"] = "pre",
         drawstyle: str | None = None,
         ds: str | None = None,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         **kwargs: Any,
     ) -> list[Line3D]:
         ...
@@ -154,7 +147,7 @@ class DataArrayPlotAccessor:
         where: Literal["pre", "post", "mid"] = "pre",
         drawstyle: str | None = None,
         ds: str | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         **kwargs: Any,
     ) -> FacetGrid[DataArray]:
@@ -168,7 +161,7 @@ class DataArrayPlotAccessor:
         drawstyle: str | None = None,
         ds: str | None = None,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         **kwargs: Any,
     ) -> FacetGrid[DataArray]:
         ...
@@ -192,8 +185,8 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: float | None = None,
         ax: Axes | None = None,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -234,7 +227,7 @@ class DataArrayPlotAccessor:
         aspect: float | None = None,
         ax: Axes | None = None,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -274,7 +267,7 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: float | None = None,
         ax: Axes | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
@@ -314,8 +307,8 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -355,7 +348,7 @@ class DataArrayPlotAccessor:
         aspect: AspectOptions = None,
         ax: Axes | None = None,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -394,7 +387,7 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
@@ -438,8 +431,8 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -479,7 +472,7 @@ class DataArrayPlotAccessor:
         aspect: AspectOptions = None,
         ax: Axes | None = None,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -518,7 +511,7 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
@@ -562,8 +555,8 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -603,7 +596,7 @@ class DataArrayPlotAccessor:
         aspect: AspectOptions = None,
         ax: Axes | None = None,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -642,7 +635,7 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
@@ -686,8 +679,8 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -727,7 +720,7 @@ class DataArrayPlotAccessor:
         aspect: AspectOptions = None,
         ax: Axes | None = None,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -766,7 +759,7 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
@@ -810,8 +803,8 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -851,7 +844,7 @@ class DataArrayPlotAccessor:
         aspect: AspectOptions = None,
         ax: Axes | None = None,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -890,7 +883,7 @@ class DataArrayPlotAccessor:
         size: float | None = None,
         aspect: AspectOptions = None,
         ax: Axes | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
@@ -926,10 +919,6 @@ class DataArrayPlotAccessor:
 
 
 class DatasetPlotAccessor:
-    """
-    Enables use of xarray.plot functions as attributes on a Dataset.
-    For example, Dataset.plot.scatter
-    """
 
     _ds: Dataset
     __slots__ = ("_ds",)
@@ -958,8 +947,8 @@ class DatasetPlotAccessor:
         size: float | None = None,
         aspect: float | None = None,
         ax: Axes | None = None,
-        row: None = None,  # no wrap -> primitive
-        col: None = None,  # no wrap -> primitive
+        row: None = None,
+        col: None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -1000,7 +989,7 @@ class DatasetPlotAccessor:
         aspect: float | None = None,
         ax: Axes | None = None,
         row: Hashable | None = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
         yincrease: bool | None = True,
@@ -1040,7 +1029,7 @@ class DatasetPlotAccessor:
         size: float | None = None,
         aspect: float | None = None,
         ax: Axes | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         col: Hashable | None = None,
         col_wrap: int | None = None,
         xincrease: bool | None = True,
@@ -1080,8 +1069,8 @@ class DatasetPlotAccessor:
         v: Hashable | None = None,
         hue: Hashable | None = None,
         hue_style: HueStyleOptions = None,
-        col: None = None,  # no wrap -> primitive
-        row: None = None,  # no wrap -> primitive
+        col: None = None,
+        row: None = None,
         ax: Axes | None = None,
         figsize: Iterable[float] | None = None,
         size: float | None = None,
@@ -1117,7 +1106,7 @@ class DatasetPlotAccessor:
         v: Hashable | None = None,
         hue: Hashable | None = None,
         hue_style: HueStyleOptions = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         row: Hashable | None = None,
         ax: Axes | None = None,
         figsize: Iterable[float] | None = None,
@@ -1155,7 +1144,7 @@ class DatasetPlotAccessor:
         hue: Hashable | None = None,
         hue_style: HueStyleOptions = None,
         col: Hashable | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         ax: Axes | None = None,
         figsize: Iterable[float] | None = None,
         size: float | None = None,
@@ -1195,8 +1184,8 @@ class DatasetPlotAccessor:
         v: Hashable | None = None,
         hue: Hashable | None = None,
         hue_style: HueStyleOptions = None,
-        col: None = None,  # no wrap -> primitive
-        row: None = None,  # no wrap -> primitive
+        col: None = None,
+        row: None = None,
         ax: Axes | None = None,
         figsize: Iterable[float] | None = None,
         size: float | None = None,
@@ -1232,7 +1221,7 @@ class DatasetPlotAccessor:
         v: Hashable | None = None,
         hue: Hashable | None = None,
         hue_style: HueStyleOptions = None,
-        col: Hashable,  # wrap -> FacetGrid
+        col: Hashable,
         row: Hashable | None = None,
         ax: Axes | None = None,
         figsize: Iterable[float] | None = None,
@@ -1270,7 +1259,7 @@ class DatasetPlotAccessor:
         hue: Hashable | None = None,
         hue_style: HueStyleOptions = None,
         col: Hashable | None = None,
-        row: Hashable,  # wrap -> FacetGrid
+        row: Hashable,
         ax: Axes | None = None,
         figsize: Iterable[float] | None = None,
         size: float | None = None,

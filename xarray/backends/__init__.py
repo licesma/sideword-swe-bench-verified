@@ -1,8 +1,3 @@
-"""Backend objects for saving and loading data
-
-DataStores provide a uniform interface for saving and loading data in different
-formats. They should not be used directly, but rather through Dataset objects.
-"""
 from .cfgrib_ import CfGribDataStore
 from .common import AbstractDataStore, BackendArray, BackendEntrypoint
 from .file_manager import CachingFileManager, DummyFileManager, FileManager

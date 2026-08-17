@@ -20,13 +20,10 @@ STANDARD_BACKENDS_ORDER = ["netcdf4", "h5netcdf", "scipy"]
 
 
 def remove_duplicates(entrypoints):
-    # sort and group entrypoints by name
     entrypoints = sorted(entrypoints, key=lambda ep: ep.name)
     entrypoints_grouped = itertools.groupby(entrypoints, key=lambda ep: ep.name)
-    # check if there are multiple entrypoints for the same name
     unique_entrypoints = []
     for name, matches in entrypoints_grouped:
-        # remove equal entrypoints
         matches = list(set(matches))
         unique_entrypoints.append(matches[0])
         matches_len = len(matches)
@@ -105,20 +102,6 @@ def build_engines(entrypoints) -> dict[str, BackendEntrypoint]:
 
 @functools.lru_cache(maxsize=1)
 def list_engines() -> dict[str, BackendEntrypoint]:
-    """
-    Return a dictionary of available engines and their BackendEntrypoint objects.
-
-    Returns
-    -------
-    dictionary
-
-    Notes
-    -----
-    This function lives in the backends namespace (``engs=xr.backends.list_engines()``).
-    If available, more information is available about each backend via ``engs["eng_name"]``.
-
-    # New selection mechanism introduced with Python 3.10. See GH6514.
-    """
     if sys.version_info >= (3, 10):
         entrypoints = entry_points(group="xarray.backends")
     else:
@@ -178,7 +161,6 @@ def guess_engine(
 
 
 def get_backend(engine: str | type[BackendEntrypoint]) -> BackendEntrypoint:
-    """Select open_dataset method based on current engine."""
     if isinstance(engine, str):
         engines = list_engines()
         if engine not in engines:

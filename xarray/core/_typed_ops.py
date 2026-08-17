@@ -1,5 +1,3 @@
-"""Mixin classes with arithmetic operators."""
-# This file was generated using xarray.util.generate_ops. Do not edit manually.
 
 import operator
 

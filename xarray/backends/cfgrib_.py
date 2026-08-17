@@ -18,9 +18,6 @@ from .common import (
 from .locks import SerializableLock, ensure_lock
 from .store import StoreBackendEntrypoint
 
-# FIXME: Add a dedicated lock, even if ecCodes is supposed to be thread-safe
-#   in most circumstances. See:
-#       https://confluence.ecmwf.int/display/ECC/Frequently+Asked+Questions
 ECCODES_LOCK = SerializableLock()
 
 
@@ -42,14 +39,10 @@ class CfGribArrayWrapper(BackendArray):
 
 
 class CfGribDataStore(AbstractDataStore):
-    """
-    Implements the ``xr.AbstractDataStore`` read-only API for a GRIB file.
-    """
 
     def __init__(self, filename, lock=None, **backend_kwargs):
         try:
             import cfgrib
-        # cfgrib throws a RuntimeError if eccodes is not installed
         except (ImportError, RuntimeError) as err:
             warnings.warn(
                 "Failed to load cfgrib - most likely there is a problem accessing the ecCodes library. "

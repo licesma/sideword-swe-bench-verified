@@ -61,10 +61,8 @@ class GroupByDask(GroupBy):
 
 
 class GroupByPandasDataFrame(GroupBy):
-    """Run groupby tests using pandas DataFrame."""
 
     def setup(self, *args, **kwargs):
-        # Skip testing in CI as it won't ever change in a commit:
         _skip_slow()
 
         super().setup(**kwargs)
@@ -79,10 +77,8 @@ class GroupByPandasDataFrame(GroupBy):
 
 
 class GroupByDaskDataFrame(GroupBy):
-    """Run groupby tests using dask DataFrame."""
 
     def setup(self, *args, **kwargs):
-        # Skip testing in CI as it won't ever change in a commit:
         _skip_slow()
 
         requires_dask()

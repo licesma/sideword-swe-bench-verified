@@ -1,5 +1,4 @@
 class Import:
-    """Benchmark importing xarray"""
 
     def timeraw_import_xarray(self):
         return "import xarray"
@@ -14,5 +13,4 @@ class Import:
         """
 
     def timeraw_import_xarray_only(self):
-        # import numpy and pandas in the setup stage
         return "import xarray", "import numpy, pandas"

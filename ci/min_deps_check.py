@@ -1,7 +1,3 @@
-"""Fetch from conda database all available versions of the xarray dependencies and their
-publication date. Compare it against requirements/py37-min-all-deps.yml to verify the
-policy on obsolete dependencies is being followed. Print a pretty report :)
-"""
 import itertools
 import sys
 from datetime import datetime
@@ -44,10 +40,6 @@ def warning(msg: str) -> None:
 
 
 def parse_requirements(fname) -> Iterator[Tuple[str, int, int, Optional[int]]]:
-    """Load requirements/py37-min-all-deps.yml
-
-    Yield (package name, major version, minor version, [patch version])
-    """
     global errors
 
     with open(fname) as fh:
@@ -76,10 +68,6 @@ def parse_requirements(fname) -> Iterator[Tuple[str, int, int, Optional[int]]]:
 
 
 def query_conda(pkg: str) -> Dict[Tuple[int, int], datetime]:
-    """Query the conda repository for a specific package
-
-    Return map of {(major version, minor version): publication date}
-    """
 
     def metadata(entry):
         version = entry.version
@@ -98,7 +86,6 @@ def query_conda(pkg: str) -> Dict[Tuple[int, int], datetime]:
     }
     out = {version: min(dates) for version, dates in release_dates.items() if dates}
 
-    # Hardcoded fix to work around incorrect dates in conda
     if pkg == "python":
         out.update(
             {
@@ -116,16 +103,6 @@ def query_conda(pkg: str) -> Dict[Tuple[int, int], datetime]:
 def process_pkg(
     pkg: str, req_major: int, req_minor: int, req_patch: Optional[int]
 ) -> Tuple[str, str, str, str, str, str]:
-    """Compare package version from requirements file to available versions in conda.
-    Return row to build pandas dataframe:
-
-    - package name
-    - major.minor.[patch] version in requirements file
-    - publication date of version in requirements file (YYYY-MM-DD)
-    - major.minor version suggested by policy
-    - publication date of version suggested by policy (YYYY-MM-DD)
-    - status ("<", "=", "> (!)")
-    """
     print("Analyzing %s..." % pkg)
     versions = query_conda(pkg)
 

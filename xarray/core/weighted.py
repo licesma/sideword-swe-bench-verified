@@ -11,7 +11,6 @@ from .computation import apply_ufunc, dot
 from .pycompat import is_duck_dask_array
 from .types import Dims, T_Xarray
 
-# Weighted quantile methods are a subset of the numpy supported quantile methods.
 QUANTILE_METHODS = Literal[
     "linear",
     "interpolated_inverted_cdf",
@@ -130,37 +129,10 @@ if TYPE_CHECKING:
 
 
 class Weighted(Generic[T_Xarray]):
-    """An object that implements weighted operations.
-
-    You should create a Weighted object by using the ``DataArray.weighted`` or
-    ``Dataset.weighted`` methods.
-
-    See Also
-    --------
-    Dataset.weighted
-    DataArray.weighted
-    """
 
     __slots__ = ("obj", "weights")
 
     def __init__(self, obj: T_Xarray, weights: DataArray) -> None:
-        """
-        Create a Weighted object
-
-        Parameters
-        ----------
-        obj : DataArray or Dataset
-            Object over which the weighted reduction operation is applied.
-        weights : DataArray
-            An array of weights associated with the values in the obj.
-            Each value in the obj contributes to the reduction operation
-            according to its associated weight.
-
-        Notes
-        -----
-        ``weights`` must be a ``DataArray`` and cannot contain missing values.
-        Missing values can be replaced by ``weights.fillna(0)``.
-        """
 
         from .dataarray import DataArray
 
@@ -168,7 +140,6 @@ class Weighted(Generic[T_Xarray]):
             raise ValueError("`weights` must be a DataArray")
 
         def _weight_check(w):
-            # Ref https://github.com/pydata/xarray/pull/4559/files#r515968670
             if duck_array_ops.isnull(w).any():
                 raise ValueError(
                     "`weights` cannot contain missing values. "
@@ -177,7 +148,6 @@ class Weighted(Generic[T_Xarray]):
             return w
 
         if is_duck_dask_array(weights.data):
-            # assign to copy - else the check is not triggered
             weights = weights.copy(
                 data=weights.data.map_blocks(_weight_check, dtype=weights.dtype),
                 deep=False,
@@ -190,7 +160,6 @@ class Weighted(Generic[T_Xarray]):
         self.weights: DataArray = weights
 
     def _check_dim(self, dim: Dims):
-        """raise an error if any dimension is missing"""
 
         dims: list[Hashable]
         if isinstance(dim, str) or not isinstance(dim, Iterable):
@@ -210,31 +179,19 @@ class Weighted(Generic[T_Xarray]):
         dim: Dims | ellipsis = None,
         skipna: bool | None = None,
     ) -> DataArray:
-        """reduce using dot; equivalent to (da * weights).sum(dim, skipna)
 
-        for internal use only
-        """
-
-        # need to infer dims as we use `dot`
         if dim is None:
             dim = ...
 
-        # need to mask invalid values in da, as `dot` does not implement skipna
         if skipna or (skipna is None and da.dtype.kind in "cfO"):
             da = da.fillna(0.0)
 
-        # `dot` does not broadcast arrays, so this avoids creating a large
-        # DataArray (if `weights` has additional dimensions)
         return dot(da, weights, dims=dim)
 
     def _sum_of_weights(self, da: DataArray, dim: Dims = None) -> DataArray:
-        """Calculate the sum of weights, accounting for missing values"""
 
-        # we need to mask data values that are nan; else the weights are wrong
         mask = da.notnull()
 
-        # bool -> int, because ``xr.dot([True, True], [True, True])`` -> True
-        # (and not 2); GH4074
         if self.weights.dtype == bool:
             sum_of_weights = self._reduce(
                 mask, self.weights.astype(int), dim=dim, skipna=False
@@ -242,7 +199,6 @@ class Weighted(Generic[T_Xarray]):
         else:
             sum_of_weights = self._reduce(mask, self.weights, dim=dim, skipna=False)
 
-        # 0-weights are not valid
         valid_weights = sum_of_weights != 0.0
 
         return sum_of_weights.where(valid_weights)
@@ -253,7 +209,6 @@ class Weighted(Generic[T_Xarray]):
         dim: Dims = None,
         skipna: bool | None = None,
     ) -> DataArray:
-        """Reduce a DataArray by a weighted ``sum_of_squares`` along some dimension(s)."""
 
         demeaned = da - da.weighted(self.weights).mean(dim=dim)
 
@@ -265,7 +220,6 @@ class Weighted(Generic[T_Xarray]):
         dim: Dims = None,
         skipna: bool | None = None,
     ) -> DataArray:
-        """Reduce a DataArray by a weighted ``sum`` along some dimension(s)."""
 
         return self._reduce(da, self.weights, dim=dim, skipna=skipna)
 
@@ -275,7 +229,6 @@ class Weighted(Generic[T_Xarray]):
         dim: Dims = None,
         skipna: bool | None = None,
     ) -> DataArray:
-        """Reduce a DataArray by a weighted ``mean`` along some dimension(s)."""
 
         weighted_sum = self._weighted_sum(da, dim=dim, skipna=skipna)
 
@@ -289,7 +242,6 @@ class Weighted(Generic[T_Xarray]):
         dim: Dims = None,
         skipna: bool | None = None,
     ) -> DataArray:
-        """Reduce a DataArray by a weighted ``var`` along some dimension(s)."""
 
         sum_of_squares = self._sum_of_squares(da, dim=dim, skipna=skipna)
 
@@ -303,7 +255,6 @@ class Weighted(Generic[T_Xarray]):
         dim: Dims = None,
         skipna: bool | None = None,
     ) -> DataArray:
-        """Reduce a DataArray by a weighted ``std`` along some dimension(s)."""
 
         return cast("DataArray", np.sqrt(self._weighted_var(da, dim, skipna)))
 
@@ -314,11 +265,8 @@ class Weighted(Generic[T_Xarray]):
         dim: Dims = None,
         skipna: bool | None = None,
     ) -> DataArray:
-        """Apply a weighted ``quantile`` to a DataArray along some dimension(s)."""
 
         def _get_h(n: float, q: np.ndarray, method: QUANTILE_METHODS) -> np.ndarray:
-            """Return the interpolation parameter."""
-            # Note that options are not yet exposed in the public API.
             if method == "linear":
                 h = (n - 1) * q + 1
             elif method == "interpolated_inverted_cdf":
@@ -343,54 +291,40 @@ class Weighted(Generic[T_Xarray]):
             method: QUANTILE_METHODS = "linear",
         ) -> np.ndarray:
 
-            # This algorithm has been adapted from:
-            #   https://aakinshin.net/posts/weighted-quantiles/#reference-implementation
             is_nan = np.isnan(data)
             if skipna:
-                # Remove nans from data and weights
                 not_nan = ~is_nan
                 data = data[not_nan]
                 weights = weights[not_nan]
             elif is_nan.any():
-                # Return nan if data contains any nan
                 return np.full(q.size, np.nan)
 
-            # Filter out data (and weights) associated with zero weights, which also flattens them
             nonzero_weights = weights != 0
             data = data[nonzero_weights]
             weights = weights[nonzero_weights]
             n = data.size
 
             if n == 0:
-                # Possibly empty after nan or zero weight filtering above
                 return np.full(q.size, np.nan)
 
-            # Kish's effective sample size
             nw = weights.sum() ** 2 / (weights**2).sum()
 
-            # Sort data and weights
             sorter = np.argsort(data)
             data = data[sorter]
             weights = weights[sorter]
 
-            # Normalize and sum the weights
             weights = weights / weights.sum()
             weights_cum = np.append(0, weights.cumsum())
 
-            # Vectorize the computation by transposing q with respect to weights
             q = np.atleast_2d(q).T
 
-            # Get the interpolation parameter for each q
             h = _get_h(nw, q, method)
 
-            # Find the samples contributing to the quantile computation (at *positions* between (h-1)/nw and h/nw)
             u = np.maximum((h - 1) / nw, np.minimum(h / nw, weights_cum))
 
-            # Compute their relative weight
             v = u * nw - h + 1
             w = np.diff(v)
 
-            # Apply the weights
             return (data * w).sum(axis=1)
 
         if skipna is None and da.dtype.kind in "cfO":
@@ -410,16 +344,9 @@ class Weighted(Generic[T_Xarray]):
         if utils.is_scalar(dim):
             dim = [dim]
 
-        # To satisfy mypy
         dim = cast(Sequence, dim)
 
-        # need to align *and* broadcast
-        # - `_weighted_quantile_1d` requires arrays with the same shape
-        # - broadcast does an outer join, which can introduce NaN to weights
-        # - therefore we first need to do align(..., join="inner")
 
-        # TODO: use broadcast(..., join="inner") once available
-        # see https://github.com/pydata/xarray/issues/6304
 
         da, weights = align(da, self.weights, join="inner")
         da, weights = broadcast(da, weights)
@@ -525,7 +452,6 @@ class Weighted(Generic[T_Xarray]):
         )
 
     def __repr__(self) -> str:
-        """provide a nice str repr of our Weighted object"""
 
         klass = self.__class__.__name__
         weight_dims = ", ".join(map(str, self.weights.dims))

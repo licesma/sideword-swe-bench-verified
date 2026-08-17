@@ -39,23 +39,16 @@ from .util.print_versions import show_versions
 try:
     from importlib.metadata import version as _version
 except ImportError:
-    # if the fallback library is missing, we are doomed.
     from importlib_metadata import version as _version  # type: ignore[no-redef]
 
 try:
     __version__ = _version("xarray")
 except Exception:
-    # Local copy or not installed with setuptools.
-    # Disable minimum version checks on downstream libraries.
     __version__ = "999"
 
-# A hardcoded __all__ variable is necessary to appease
-# `mypy --strict` running in projects that import xarray.
 __all__ = (
-    # Sub-packages
     "testing",
     "tutorial",
-    # Top-level functions
     "align",
     "apply_ufunc",
     "as_variable",
@@ -93,7 +86,6 @@ __all__ = (
     "unify_chunks",
     "where",
     "zeros_like",
-    # Classes
     "CFTimeIndex",
     "Context",
     "Coordinate",
@@ -101,10 +93,8 @@ __all__ = (
     "Dataset",
     "IndexVariable",
     "Variable",
-    # Exceptions
     "MergeError",
     "SerializationWarning",
-    # Constants
     "__version__",
     "ALL_DIMS",
 )

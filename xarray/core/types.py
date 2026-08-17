@@ -37,51 +37,26 @@ if TYPE_CHECKING:
     except ImportError:
         DaskArray = np.ndarray  # type: ignore
 
-    # TODO: Turn on when https://github.com/python/mypy/issues/11871 is fixed.
-    # Can be uncommented if using pyright though.
-    # import sys
 
-    # try:
-    #     if sys.version_info >= (3, 11):
-    #         from typing import Self
-    #     else:
-    #         from typing_extensions import Self
-    # except ImportError:
-    #     Self: Any = None
     Self: Any = None
 
-    # Anything that can be coerced to a shape tuple
     _ShapeLike = Union[SupportsIndex, Sequence[SupportsIndex]]
-    _DTypeLikeNested = Any  # TODO: wait for support for recursive types
+    _DTypeLikeNested = Any
 
-    # once NumPy 1.21 is minimum version, use NumPys definition directly
-    # 1.20 uses a non-generic Protocol (like we define here for simplicity)
     class _SupportsDType(Protocol):
         @property
         def dtype(self) -> np.dtype:
             ...
 
-    # Xarray requires a Mapping[Hashable, dtype] in many places which
-    # conflics with numpys own DTypeLike (with dtypes for fields).
-    # https://numpy.org/devdocs/reference/typing.html#numpy.typing.DTypeLike
-    # This is a copy of this DTypeLike that allows only non-Mapping dtypes.
     DTypeLikeSave = Union[
         np.dtype,
-        # default data type (float64)
         None,
-        # array-scalar types and generic types
         type[Any],
-        # character codes, type strings or comma-separated fields, e.g., 'float64'
         str,
-        # (flexible_dtype, itemsize)
         Tuple[_DTypeLikeNested, int],
-        # (fixed_dtype, shape)
         Tuple[_DTypeLikeNested, _ShapeLike],
-        # (base_dtype, new_dtype)
         Tuple[_DTypeLikeNested, _DTypeLikeNested],
-        # because numpy does the same?
         List[Any],
-        # anything with a dtype attribute
         _SupportsDType,
     ]
     try:
@@ -103,7 +78,6 @@ T_Index = TypeVar("T_Index", bound="Index")
 
 T_DataArrayOrSet = TypeVar("T_DataArrayOrSet", bound=Union["Dataset", "DataArray"])
 
-# Maybe we rename this to T_Data or something less Fortran-y?
 T_Xarray = TypeVar("T_Xarray", "DataArray", "Dataset")
 T_DataWithCoords = TypeVar("T_DataWithCoords", bound="DataWithCoords")
 
@@ -177,7 +151,6 @@ HueStyleOptions = Literal["continuous", "discrete", None]
 AspectOptions = Union[Literal["auto", "equal"], float, None]
 ExtendOptions = Literal["neither", "both", "min", "max", None]
 
-# TODO: Wait until mypy supports recursive objects in combination with typevars
 _T = TypeVar("_T")
 NestedSequence = Union[
     _T,

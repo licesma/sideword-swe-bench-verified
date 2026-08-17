@@ -1,38 +1,11 @@
-"""Internal utilities; not for external use"""
-# Some functions in this module are derived from functions in pandas. For
-# reference, here is a copy of the pandas copyright notice:
 
-# BSD 3-Clause License
 
-# Copyright (c) 2008-2011, AQR Capital Management, LLC, Lambda Foundry, Inc. and PyData Development Team
-# All rights reserved.
 
-# Copyright (c) 2011-2022, Open source contributors.
 
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are met:
 
-# * Redistributions of source code must retain the above copyright notice, this
-#   list of conditions and the following disclaimer.
 
-# * Redistributions in binary form must reproduce the above copyright notice,
-#   this list of conditions and the following disclaimer in the documentation
-#   and/or other materials provided with the distribution.
 
-# * Neither the name of the copyright holder nor the names of its
-#   contributors may be used to endorse or promote products derived from
-#   this software without specific prior written permission.
 
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 from __future__ import annotations
 
 import contextlib
@@ -99,16 +72,9 @@ def alias(obj: Callable[..., T], old_name: str) -> Callable[..., T]:
 
 
 def get_valid_numpy_dtype(array: np.ndarray | pd.Index):
-    """Return a numpy compatible dtype from either
-    a numpy array or a pandas.Index.
-
-    Used for wrapping a pandas.Index as an xarray,Variable.
-
-    """
     if isinstance(array, pd.PeriodIndex):
         dtype = np.dtype("O")
     elif hasattr(array, "categories"):
-        # category isn't a real numpy dtype
         dtype = array.categories.dtype  # type: ignore[union-attr]
     elif not is_valid_numpy_dtype(array.dtype):
         dtype = np.dtype("O")
@@ -119,10 +85,6 @@ def get_valid_numpy_dtype(array: np.ndarray | pd.Index):
 
 
 def maybe_coerce_to_str(index, original_coords):
-    """maybe coerce a pandas Index back to a nunpy array of type str
-
-    pd.Index uses object-dtype to store str - try to avoid this for coords
-    """
     from . import dtypes
 
     try:
@@ -137,12 +99,6 @@ def maybe_coerce_to_str(index, original_coords):
 
 
 def maybe_wrap_array(original, new_array):
-    """Wrap a transformed array with __array_wrap__ if it can be done safely.
-
-    This lets us treat arbitrary functions that take and return ndarray objects
-    like ufuncs, as long as they return an array with the same shape.
-    """
-    # in case func lost array's metadata
     if isinstance(new_array, np.ndarray) and new_array.shape == original.shape:
         return original.__array_wrap__(new_array)
     else:
@@ -150,11 +106,6 @@ def maybe_wrap_array(original, new_array):
 
 
 def equivalent(first: T, second: T) -> bool:
-    """Compare two objects for equivalence (identity or equality), using
-    array_equiv if either object is an ndarray. If both objects are lists,
-    equivalent is sequentially called on all the elements.
-    """
-    # TODO: refactor to avoid circular import
     from . import duck_array_ops
 
     if first is second:
@@ -177,9 +128,6 @@ def list_equiv(first, second):
 
 
 def peek_at(iterable: Iterable[T]) -> tuple[T, Iterator[T]]:
-    """Returns the first value from iterable, as well as a new iterator with
-    the same content as the original iterable
-    """
     gen = iter(iterable)
     peek = next(gen)
     return peek, itertools.chain([peek], gen)
@@ -190,21 +138,6 @@ def update_safety_check(
     second_dict: Mapping[K, V],
     compat: Callable[[V, V], bool] = equivalent,
 ) -> None:
-    """Check the safety of updating one dictionary with another.
-
-    Raises ValueError if dictionaries have non-compatible values for any key,
-    where compatibility is determined by identity (they are the same item) or
-    the `compat` function.
-
-    Parameters
-    ----------
-    first_dict, second_dict : dict-like
-        All items in the second dictionary are checked against for conflicts
-        against items in the first dictionary.
-    compat : function, optional
-        Binary operator to determine if two values are compatible. By default,
-        checks for equivalence.
-    """
     for k, v in second_dict.items():
         if k in first_dict and not compat(v, first_dict[k]):
             raise ValueError(
@@ -218,25 +151,11 @@ def remove_incompatible_items(
     second_dict: Mapping[K, V],
     compat: Callable[[V, V], bool] = equivalent,
 ) -> None:
-    """Remove incompatible items from the first dictionary in-place.
-
-    Items are retained if their keys are found in both dictionaries and the
-    values are compatible.
-
-    Parameters
-    ----------
-    first_dict, second_dict : dict-like
-        Mappings to merge.
-    compat : function, optional
-        Binary operator to determine if two values are compatible. By default,
-        checks for equivalence.
-    """
     for k in list(first_dict):
         if k not in second_dict or not compat(first_dict[k], second_dict[k]):
             del first_dict[k]
 
 
-# It's probably OK to give this as a TypeGuard; though it's not perfectly robust.
 def is_dict_like(value: Any) -> TypeGuard[Mapping]:
     return hasattr(value, "keys") and hasattr(value, "__getitem__")
 
@@ -269,8 +188,6 @@ def either_dict_or_kwargs(
     func_name: str,
 ) -> Mapping[Hashable, T]:
     if pos_kwargs is None or pos_kwargs == {}:
-        # Need an explicit cast to appease mypy due to invariance; see
-        # https://github.com/python/mypy/issues/6228
         return cast(Mapping[Hashable, T], kw_kwargs)
 
     if not is_dict_like(pos_kwargs):
@@ -298,9 +215,6 @@ def _is_scalar(value, include_0d):
     )
 
 
-# See GH5624, this is a convoluted way to allow type-checking to use `TypeGuard` without
-# requiring typing_extensions as a required dependency to _run_ the code (it is required
-# to type-check).
 try:
     if sys.version_info >= (3, 10):
         from typing import TypeGuard
@@ -312,19 +226,11 @@ except ImportError:
     else:
 
         def is_scalar(value: Any, include_0d: bool = True) -> bool:
-            """Whether to treat a value as a scalar.
-
-            Any non-iterable, string, or 0-D array
-            """
             return _is_scalar(value, include_0d)
 
 else:
 
     def is_scalar(value: Any, include_0d: bool = True) -> TypeGuard[Hashable]:
-        """Whether to treat a value as a scalar.
-
-        Any non-iterable, string, or 0-D array
-        """
         return _is_scalar(value, include_0d)
 
 
@@ -338,14 +244,12 @@ def is_valid_numpy_dtype(dtype: Any) -> bool:
 
 
 def to_0d_object_array(value: Any) -> np.ndarray:
-    """Given a value, wrap it in a 0-D numpy.ndarray with dtype=object."""
     result = np.empty((), dtype=object)
     result[()] = value
     return result
 
 
 def to_0d_array(value: Any) -> np.ndarray:
-    """Given a value, wrap it in a 0-D numpy.ndarray."""
     if np.isscalar(value) or (isinstance(value, np.ndarray) and value.ndim == 0):
         return np.array(value)
     else:
@@ -357,22 +261,6 @@ def dict_equiv(
     second: Mapping[K, V],
     compat: Callable[[V, V], bool] = equivalent,
 ) -> bool:
-    """Test equivalence of two dict-like objects. If any of the values are
-    numpy arrays, compare them correctly.
-
-    Parameters
-    ----------
-    first, second : dict-like
-        Dictionaries to compare for equality
-    compat : function, optional
-        Binary operator to determine if two values are compatible. By default,
-        checks for equivalence.
-
-    Returns
-    -------
-    equals : bool
-        True if the dictionaries are equal
-    """
     for k in first:
         if k not in second or not compat(first[k], second[k]):
             return False
@@ -384,24 +272,6 @@ def compat_dict_intersection(
     second_dict: Mapping[K, V],
     compat: Callable[[V, V], bool] = equivalent,
 ) -> MutableMapping[K, V]:
-    """Return the intersection of two dictionaries as a new dictionary.
-
-    Items are retained if their keys are found in both dictionaries and the
-    values are compatible.
-
-    Parameters
-    ----------
-    first_dict, second_dict : dict-like
-        Mappings to merge.
-    compat : function, optional
-        Binary operator to determine if two values are compatible. By default,
-        checks for equivalence.
-
-    Returns
-    -------
-    intersection : dict
-        Intersection of the contents.
-    """
     new_dict = dict(first_dict)
     remove_incompatible_items(new_dict, second_dict, compat)
     return new_dict
@@ -412,24 +282,6 @@ def compat_dict_union(
     second_dict: Mapping[K, V],
     compat: Callable[[V, V], bool] = equivalent,
 ) -> MutableMapping[K, V]:
-    """Return the union of two dictionaries as a new dictionary.
-
-    An exception is raised if any keys are found in both dictionaries and the
-    values are not compatible.
-
-    Parameters
-    ----------
-    first_dict, second_dict : dict-like
-        Mappings to merge.
-    compat : function, optional
-        Binary operator to determine if two values are compatible. By default,
-        checks for equivalence.
-
-    Returns
-    -------
-    union : dict
-        union of the contents.
-    """
     new_dict = dict(first_dict)
     update_safety_check(first_dict, second_dict, compat)
     new_dict.update(second_dict)
@@ -437,10 +289,6 @@ def compat_dict_union(
 
 
 class Frozen(Mapping[K, V]):
-    """Wrapper around an object implementing the mapping interface to make it
-    immutable. If you really want to modify the mapping, the mutable version is
-    saved under the `mapping` attribute.
-    """
 
     __slots__ = ("mapping",)
 
@@ -468,17 +316,6 @@ def FrozenDict(*args, **kwargs) -> Frozen:
 
 
 class HybridMappingProxy(Mapping[K, V]):
-    """Implements the Mapping interface. Uses the wrapped mapping for item lookup
-    and a separate wrapped keys collection for iteration.
-
-    Can be used to construct a mapping object from another dict-like object without
-    eagerly accessing its items or when a mapping object is expected but only
-    iteration over keys is actually used.
-
-    Note: HybridMappingProxy does not validate consistency of the provided `keys`
-    and `mapping`. It is the caller's responsibility to ensure that they are
-    suitable for the task at hand.
-    """
 
     __slots__ = ("_keys", "mapping")
 
@@ -497,11 +334,6 @@ class HybridMappingProxy(Mapping[K, V]):
 
 
 class OrderedSet(MutableSet[T]):
-    """A simple ordered set.
-
-    The API matches the builtin set, but it preserves insertion order of elements, like
-    a dict. Note that, unlike in an OrderedDict, equality tests are not order-sensitive.
-    """
 
     _d: dict[T, None]
 
@@ -512,7 +344,6 @@ class OrderedSet(MutableSet[T]):
         if values is not None:
             self.update(values)
 
-    # Required methods for MutableSet
 
     def __contains__(self, value: Hashable) -> bool:
         return value in self._d
@@ -529,7 +360,6 @@ class OrderedSet(MutableSet[T]):
     def discard(self, value: T) -> None:
         del self._d[value]
 
-    # Additional methods
 
     def update(self, values: Iterable[T]) -> None:
         for v in values:
@@ -540,34 +370,15 @@ class OrderedSet(MutableSet[T]):
 
 
 class NdimSizeLenMixin:
-    """Mixin class that extends a class that defines a ``shape`` property to
-    one that also defines ``ndim``, ``size`` and ``__len__``.
-    """
 
     __slots__ = ()
 
     @property
     def ndim(self: Any) -> int:
-        """
-        Number of array dimensions.
-
-        See Also
-        --------
-        numpy.ndarray.ndim
-        """
         return len(self.shape)
 
     @property
     def size(self: Any) -> int:
-        """
-        Number of elements in the array.
-
-        Equal to ``np.prod(a.shape)``, i.e., the product of the array’s dimensions.
-
-        See Also
-        --------
-        numpy.ndarray.size
-        """
         return math.prod(self.shape)
 
     def __len__(self: Any) -> int:
@@ -578,12 +389,6 @@ class NdimSizeLenMixin:
 
 
 class NDArrayMixin(NdimSizeLenMixin):
-    """Mixin class for making wrappers of N-dimensional arrays that conform to
-    the ndarray interface required for the data argument to Variable objects.
-
-    A subclass should set the `array` property and override one or more of
-    `dtype`, `shape` and `__getitem__`.
-    """
 
     __slots__ = ()
 
@@ -603,7 +408,6 @@ class NDArrayMixin(NdimSizeLenMixin):
 
 
 class ReprObject:
-    """Object that prints as the given value, for use with sentinel values."""
 
     __slots__ = ("_value",)
 
@@ -629,9 +433,6 @@ class ReprObject:
 
 @contextlib.contextmanager
 def close_on_error(f):
-    """Context manager to ensure that a file opened by xarray is closed if an
-    exception is raised before the user sees the file object.
-    """
     try:
         yield
     except Exception:
@@ -640,16 +441,10 @@ def close_on_error(f):
 
 
 def is_remote_uri(path: str) -> bool:
-    """Finds URLs of the form protocol:// or protocol::
-
-    This also matches for http[s]://, which were the only remote URLs
-    supported in <=v0.16.2.
-    """
     return bool(re.search(r"^[a-z][a-z0-9]*(\://|\:\:)", path))
 
 
 def read_magic_number_from_file(filename_or_obj, count=8) -> bytes:
-    # check byte header to determine file type
     if isinstance(filename_or_obj, bytes):
         magic_number = filename_or_obj[:count]
     elif isinstance(filename_or_obj, io.IOBase):
@@ -703,7 +498,6 @@ def is_uniform_spaced(arr, **kwargs) -> bool:
 
 
 def hashable(v: Any) -> TypeGuard[Hashable]:
-    """Determine whether `v` can be hashed."""
     try:
         hash(v)
     except TypeError:
@@ -712,7 +506,6 @@ def hashable(v: Any) -> TypeGuard[Hashable]:
 
 
 def iterable(v: Any) -> TypeGuard[Iterable[Any]]:
-    """Determine whether `v` is iterable."""
     try:
         iter(v)
     except TypeError:
@@ -721,7 +514,6 @@ def iterable(v: Any) -> TypeGuard[Iterable[Any]]:
 
 
 def iterable_of_hashable(v: Any) -> TypeGuard[Iterable[Hashable]]:
-    """Determine whether `v` is an Iterable of Hashables."""
     try:
         it = iter(v)
     except TypeError:
@@ -730,9 +522,6 @@ def iterable_of_hashable(v: Any) -> TypeGuard[Iterable[Hashable]]:
 
 
 def decode_numpy_dict_values(attrs: Mapping[K, V]) -> dict[K, V]:
-    """Convert attribute values from numpy objects to native Python objects,
-    for use in to_dict
-    """
     attrs = dict(attrs)
     for k, v in attrs.items():
         if isinstance(v, np.ndarray):
@@ -743,8 +532,6 @@ def decode_numpy_dict_values(attrs: Mapping[K, V]) -> dict[K, V]:
 
 
 def ensure_us_time_resolution(val):
-    """Convert val out of numpy time, for use in to_dict.
-    Needed because of numpy bug GH#7619"""
     if np.issubdtype(val.dtype, np.datetime64):
         val = val.astype("datetime64[us]")
     elif np.issubdtype(val.dtype, np.timedelta64):
@@ -753,11 +540,9 @@ def ensure_us_time_resolution(val):
 
 
 class HiddenKeyDict(MutableMapping[K, V]):
-    """Acts like a normal dictionary, but hides certain keys."""
 
     __slots__ = ("_data", "_hidden_keys")
 
-    # ``__init__`` method required to create instance from class.
 
     def __init__(self, data: MutableMapping[K, V], hidden_keys: Iterable[K]):
         self._data = data
@@ -767,7 +552,6 @@ class HiddenKeyDict(MutableMapping[K, V]):
         if key in self._hidden_keys:
             raise KeyError(f"Key `{key!r}` is hidden.")
 
-    # The next five methods are requirements of the ABC.
     def __setitem__(self, key: K, value: V) -> None:
         self._raise_if_hidden(key)
         self._data[key] = value
@@ -795,10 +579,6 @@ def infix_dims(
     dims_all: Collection,
     missing_dims: ErrorOptionsWithWarn = "raise",
 ) -> Iterator:
-    """
-    Resolves a supplied list containing an ellipsis representing other items, to
-    a generator with the 'realized' list of all items
-    """
     if ... in dims_supplied:
         if len(set(dims_all)) != len(dims_all):
             raise ValueError("Cannot use ellipsis with repeated dims")
@@ -821,18 +601,6 @@ def infix_dims(
 
 
 def get_temp_dimname(dims: Container[Hashable], new_dim: Hashable) -> Hashable:
-    """Get an new dimension name based on new_dim, that is not used in dims.
-    If the same name exists, we add an underscore(s) in the head.
-
-    Example1:
-        dims: ['a', 'b', 'c']
-        new_dim: ['_rolling']
-        -> ['_rolling']
-    Example2:
-        dims: ['a', 'b', 'c', '_rolling']
-        new_dim: ['_rolling']
-        -> ['__rolling']
-    """
     while new_dim in dims:
         new_dim = "_" + str(new_dim)
     return new_dim
@@ -843,15 +611,6 @@ def drop_dims_from_indexers(
     dims: Iterable[Hashable] | Mapping[Any, int],
     missing_dims: ErrorOptionsWithWarn,
 ) -> Mapping[Hashable, Any]:
-    """Depending on the setting of missing_dims, drop any dimensions from indexers that
-    are not present in dims.
-
-    Parameters
-    ----------
-    indexers : dict
-    dims : sequence
-    missing_dims : {"raise", "warn", "ignore"}
-    """
 
     if missing_dims == "raise":
         invalid = indexers.keys() - set(dims)
@@ -864,7 +623,6 @@ def drop_dims_from_indexers(
 
     elif missing_dims == "warn":
 
-        # don't modify input
         indexers = dict(indexers)
 
         invalid = indexers.keys() - set(dims)
@@ -889,15 +647,6 @@ def drop_dims_from_indexers(
 def drop_missing_dims(
     supplied_dims: Collection, dims: Collection, missing_dims: ErrorOptionsWithWarn
 ) -> Collection:
-    """Depending on the setting of missing_dims, drop any dimensions from supplied_dims that
-    are not present in dims.
-
-    Parameters
-    ----------
-    supplied_dims : dict
-    dims : sequence
-    missing_dims : {"raise", "warn", "ignore"}
-    """
 
     if missing_dims == "raise":
         supplied_dims_set = {val for val in supplied_dims if val is not ...}
@@ -932,12 +681,6 @@ _Accessor = TypeVar("_Accessor")
 
 
 class UncachedAccessor(Generic[_Accessor]):
-    """Acts like a property, but on both classes and class instances
-
-    This class is necessary because some tools (e.g. pydoc and sphinx)
-    inspect classes for which property returns itself and not the
-    accessor.
-    """
 
     def __init__(self, accessor: type[_Accessor]) -> None:
         self._accessor = accessor
@@ -957,7 +700,6 @@ class UncachedAccessor(Generic[_Accessor]):
         return self._accessor(obj)  # type: ignore  # assume it is a valid accessor!
 
 
-# Singleton type, as per https://github.com/python/typing/pull/240
 class Default(Enum):
     token = 0
 
@@ -974,9 +716,6 @@ def iterate_nested(nested_list):
 
 
 def contains_only_dask_or_numpy(obj) -> bool:
-    """Returns True if xarray object contains only numpy or dask arrays.
-
-    Expects obj to be Dataset or DataArray"""
     from .dataarray import DataArray
     from .pycompat import is_duck_dask_array
 
@@ -992,48 +731,15 @@ def contains_only_dask_or_numpy(obj) -> bool:
 
 
 def module_available(module: str) -> bool:
-    """Checks whether a module is installed without importing it.
-
-    Use this for a lightweight check and lazy imports.
-
-    Parameters
-    ----------
-    module : str
-        Name of the module.
-
-    Returns
-    -------
-    available : bool
-        Whether the module is installed.
-    """
     return importlib.util.find_spec(module) is not None
 
 
 def find_stack_level(test_mode=False) -> int:
-    """Find the first place in the stack that is not inside xarray.
-
-    This is unless the code emanates from a test, in which case we would prefer
-    to see the xarray source.
-
-    This function is taken from pandas.
-
-    Parameters
-    ----------
-    test_mode : bool
-        Flag used for testing purposes to switch off the detection of test
-        directories in the stack trace.
-
-    Returns
-    -------
-    stacklevel : int
-        First level in the stack that is not part of xarray.
-    """
     import xarray as xr
 
     pkg_dir = os.path.dirname(xr.__file__)
     test_dir = os.path.join(pkg_dir, "tests")
 
-    # https://stackoverflow.com/questions/17407119/python-inspect-stack-is-slow
     frame = inspect.currentframe()
     n = 0
     while frame:
@@ -1047,6 +753,5 @@ def find_stack_level(test_mode=False) -> int:
 
 
 def emit_user_level_warning(message, category=None):
-    """Emit a warning at the user level by inspecting the stack trace."""
     stacklevel = find_stack_level()
     warnings.warn(message, category=category, stacklevel=stacklevel)

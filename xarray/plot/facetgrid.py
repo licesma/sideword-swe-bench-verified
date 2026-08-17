@@ -45,17 +45,11 @@ if TYPE_CHECKING:
     from ..core.dataarray import DataArray
 
 
-# Overrides axes.labelsize, xtick.major.size, ytick.major.size
-# from mpl.rcParams
 _FONTSIZE = "small"
-# For major ticks on x, y axes
 _NTICKS = 5
 
 
 def _nicetitle(coord, value, maxchar, template):
-    """
-    Put coord, value in template and truncate at maxchar
-    """
     prettyvalue = format_item(value, quote_strings=False)
     title = template.format(coord=coord, value=prettyvalue)
 
@@ -69,45 +63,6 @@ T_FacetGrid = TypeVar("T_FacetGrid", bound="FacetGrid")
 
 
 class FacetGrid(Generic[T_Xarray]):
-    """
-    Initialize the Matplotlib figure and FacetGrid object.
-
-    The :class:`FacetGrid` is an object that links a xarray DataArray to
-    a Matplotlib figure with a particular structure.
-
-    In particular, :class:`FacetGrid` is used to draw plots with multiple
-    axes, where each axes shows the same relationship conditioned on
-    different levels of some dimension. It's possible to condition on up to
-    two variables by assigning variables to the rows and columns of the
-    grid.
-
-    The general approach to plotting here is called "small multiples",
-    where the same kind of plot is repeated multiple times, and the
-    specific use of small multiples to display the same relationship
-    conditioned on one ore more other variables is often called a "trellis
-    plot".
-
-    The basic workflow is to initialize the :class:`FacetGrid` object with
-    the DataArray and the variable names that are used to structure the grid.
-    Then plotting functions can be applied to each subset by calling
-    :meth:`FacetGrid.map_dataarray` or :meth:`FacetGrid.map`.
-
-    Attributes
-    ----------
-    axs : ndarray of matplotlib.axes.Axes
-        Array containing axes in corresponding position, as returned from
-        :py:func:`matplotlib.pyplot.subplots`.
-    col_labels : list of matplotlib.text.Annotation
-        Column titles.
-    row_labels : list of matplotlib.text.Annotation
-        Row titles.
-    fig : matplotlib.figure.Figure
-        The figure containing all the axes.
-    name_dicts : ndarray of dict
-        Array containing dictionaries mapping coordinate names to values. ``None`` is
-        used as a sentinel value for axes that should remain empty, i.e.,
-        sometimes the rightmost grid positions in the bottom row.
-    """
 
     data: T_Xarray
     name_dicts: np.ndarray
@@ -145,38 +100,9 @@ class FacetGrid(Generic[T_Xarray]):
         size: float = 3,
         subplot_kws: dict[str, Any] | None = None,
     ) -> None:
-        """
-        Parameters
-        ----------
-        data : DataArray or Dataset
-            DataArray or Dataset to be plotted.
-        row, col : str
-            Dimension names that define subsets of the data, which will be drawn
-            on separate facets in the grid.
-        col_wrap : int, optional
-            "Wrap" the grid the for the column variable after this number of columns,
-            adding rows if ``col_wrap`` is less than the number of facets.
-        sharex : bool, optional
-            If true, the facets will share *x* axes.
-        sharey : bool, optional
-            If true, the facets will share *y* axes.
-        figsize : Iterable of float or None, optional
-            A tuple (width, height) of the figure in inches.
-            If set, overrides ``size`` and ``aspect``.
-        aspect : scalar, default: 1
-            Aspect ratio of each facet, so that ``aspect * size`` gives the
-            width of each facet in inches.
-        size : scalar, default: 3
-            Height (in inches) of each facet. See also: ``aspect``.
-        subplot_kws : dict, optional
-            Dictionary of keyword arguments for Matplotlib subplots
-            (:py:func:`matplotlib.pyplot.subplots`).
-
-        """
 
         plt = import_matplotlib_pyplot()
 
-        # Handle corner case of nonunique coordinates
         rep_col = col is not None and not data[col].to_index().is_unique
         rep_row = row is not None and not data[row].to_index().is_unique
         if rep_col or rep_row:
@@ -185,7 +111,6 @@ class FacetGrid(Generic[T_Xarray]):
                 "contain repeated (nonunique) values."
             )
 
-        # single_group is the grouping variable, if there is exactly one
         single_group: bool | Hashable
         if col and row:
             single_group = False
@@ -201,25 +126,19 @@ class FacetGrid(Generic[T_Xarray]):
         else:
             raise ValueError("Pass a coordinate name as an argument for row or col")
 
-        # Compute grid shape
         if single_group:
             nfacet = len(data[single_group])
             if col:
-                # idea - could add heuristic for nice shapes like 3x4
                 ncol = nfacet
             if row:
                 ncol = 1
             if col_wrap is not None:
-                # Overrides previous settings
                 ncol = col_wrap
             nrow = int(np.ceil(nfacet / ncol))
 
-        # Set the subplot kwargs
         subplot_kws = {} if subplot_kws is None else subplot_kws
 
         if figsize is None:
-            # Calculate the base figure size with extra horizontal space for a
-            # colorbar
             cbar_space = 1
             figsize = (ncol * size * aspect + cbar_space, nrow * size)
 
@@ -233,7 +152,6 @@ class FacetGrid(Generic[T_Xarray]):
             subplot_kw=subplot_kws,
         )
 
-        # Set up the lists of names for the row and column facet variables
         col_names = list(data[col].to_numpy()) if col else []
         row_names = list(data[row].to_numpy()) if row else []
 
@@ -251,10 +169,7 @@ class FacetGrid(Generic[T_Xarray]):
 
         name_dicts = np.array(name_dict_list).reshape(nrow, ncol)
 
-        # Set up the class attributes
-        # ---------------------------
 
-        # First the public API
         self.data = data
         self.name_dicts = name_dicts
         self.fig = fig
@@ -262,12 +177,10 @@ class FacetGrid(Generic[T_Xarray]):
         self.row_names = row_names
         self.col_names = col_names
 
-        # guides
         self.figlegend = None
         self.quiverkey = None
         self.cbar = None
 
-        # Next the private variables
         self._single_group = single_group
         self._nrow = nrow
         self._row_var = row
@@ -321,26 +234,6 @@ class FacetGrid(Generic[T_Xarray]):
         y: Hashable | None,
         **kwargs: Any,
     ) -> T_FacetGrid:
-        """
-        Apply a plotting function to a 2d facet's subset of the data.
-
-        This is more convenient and less general than ``FacetGrid.map``
-
-        Parameters
-        ----------
-        func : callable
-            A plotting function with the same signature as a 2d xarray
-            plotting method such as `xarray.plot.imshow`
-        x, y : string
-            Names of the coordinates to plot on x, y axes
-        **kwargs
-            additional keyword arguments to func
-
-        Returns
-        -------
-        self : FacetGrid object
-
-        """
 
         if kwargs.get("cbar_ax", None) is not None:
             raise ValueError("cbar_ax not supported by FacetGrid.")
@@ -351,7 +244,6 @@ class FacetGrid(Generic[T_Xarray]):
 
         self._cmap_extend = cmap_params.get("extend")
 
-        # Order is important
         func_kwargs = {
             k: v
             for k, v in kwargs.items()
@@ -362,7 +254,6 @@ class FacetGrid(Generic[T_Xarray]):
         if func.__name__ != "surface":
             func_kwargs["add_labels"] = False
 
-        # Get x, y labels for the first subplot
         x, y = _infer_xy_labels(
             darray=self.data.loc[self.name_dicts.flat[0]],
             x=x,
@@ -372,7 +263,6 @@ class FacetGrid(Generic[T_Xarray]):
         )
 
         for d, ax in zip(self.name_dicts.flat, self.axs.flat):
-            # None is the sentinel value
             if d is not None:
                 subset = self.data.loc[d]
                 mappable = func(
@@ -394,37 +284,11 @@ class FacetGrid(Generic[T_Xarray]):
         y: Hashable | None,
         **kwargs: Any,
     ) -> T_FacetGrid:
-        """
-        Apply a plotting function to a 1d facet's subset of the data.
-
-        This is more convenient and less general than ``FacetGrid.map``
-
-        Parameters
-        ----------
-        func :
-            A plotting function with the same signature as a 1d xarray
-            plotting method such as `xarray.plot.scatter`
-        x, y :
-            Names of the coordinates to plot on x, y axes
-        **kwargs
-            additional keyword arguments to func
-
-        Returns
-        -------
-        self : FacetGrid object
-
-        """
-        # Copy data to allow converting categoricals to integers and storing
-        # them in self.data. It is not possible to copy in the init
-        # unfortunately as there are tests that relies on self.data being
-        # mutable (test_names_appear_somewhere()). Maybe something to deprecate
-        # not sure how much that is used outside these tests.
         self.data = self.data.copy()
 
         if kwargs.get("cbar_ax", None) is not None:
             raise ValueError("cbar_ax not supported by FacetGrid.")
 
-        # Handle hues:
         hue = kwargs.get("hue", None)
         hueplt = self.data[hue] if hue else self.data
         hueplt_norm = _Normalize(hueplt)
@@ -433,9 +297,6 @@ class FacetGrid(Generic[T_Xarray]):
 
         if hueplt_norm.data is not None:
             if not hueplt_norm.data_is_numeric:
-                # TODO: Ticks seems a little too hardcoded, since it will always
-                # show all the values. But maybe it's ok, since plotting hundreds
-                # of categorical data isn't that meaningful anyway.
                 cbar_kwargs.update(format=hueplt_norm.format, ticks=hueplt_norm.ticks)
                 kwargs.update(levels=hueplt_norm.levels)
 
@@ -449,7 +310,6 @@ class FacetGrid(Generic[T_Xarray]):
         else:
             cmap_params = {}
 
-        # Handle sizes:
         _size_r = _MARKERSIZE_RANGE if func.__name__ == "scatter" else _LINEWIDTH_RANGE
         for _size in ("markersize", "linewidth"):
             size = kwargs.get(_size, None)
@@ -461,30 +321,23 @@ class FacetGrid(Generic[T_Xarray]):
                 kwargs.update(**{_size: size})
                 break
 
-        # Add kwargs that are sent to the plotting function, # order is important ???
         func_kwargs = {
             k: v
             for k, v in kwargs.items()
             if k not in {"cmap", "colors", "cbar_kwargs", "levels"}
         }
         func_kwargs.update(cmap_params)
-        # Annotations will be handled later, skip those parts in the plotfunc:
         func_kwargs["add_colorbar"] = False
         func_kwargs["add_legend"] = False
         func_kwargs["add_title"] = False
 
         add_labels_ = np.zeros(self.axs.shape + (3,), dtype=bool)
         if kwargs.get("z") is not None:
-            # 3d plots looks better with all labels. 3d plots can't sharex either so it
-            # is easy to get lost while rotating the plots:
             add_labels_[:] = True
         else:
-            # Subplots should have labels on the left and bottom edges only:
-            add_labels_[-1, :, 0] = True  # x
-            add_labels_[:, 0, 1] = True  # y
-            # add_labels_[:, :, 2] = True  # z
+            add_labels_[-1, :, 0] = True
+            add_labels_[:, 0, 1] = True
 
-        # Set up the lists of names for the row and column facet variables:
         if self._single_group:
             full = tuple(
                 {self._single_group: x}
@@ -500,12 +353,10 @@ class FacetGrid(Generic[T_Xarray]):
             name_d = tuple({self._row_var: r, self._col_var: c} for r, c in rowcols)
         name_dicts = np.array(name_d).reshape(self._nrow, self._ncol)
 
-        # Plot the data for each subplot:
         for add_lbls, d, ax in zip(
             add_labels_.reshape((self.axs.size, -1)), name_dicts.flat, self.axs.flat
         ):
             func_kwargs["add_labels"] = add_lbls
-            # None is the sentinel value
             if d is not None:
                 subset = self.data.isel(d)
                 mappable = func(
@@ -518,7 +369,6 @@ class FacetGrid(Generic[T_Xarray]):
                 )
                 self._mappables.append(mappable)
 
-        # Add titles and some touch ups:
         self._finalize_grid()
         self._set_lims()
 
@@ -527,8 +377,6 @@ class FacetGrid(Generic[T_Xarray]):
             sizeplt_norm,
             kwargs.get("add_colorbar", None),
             kwargs.get("add_legend", None),
-            # kwargs.get("add_guide", None),
-            # kwargs.get("hue_style", None),
         )
 
         if add_legend:
@@ -546,7 +394,6 @@ class FacetGrid(Generic[T_Xarray]):
                 self.add_legend(use_legend_elements=use_legend_elements)
 
         if add_colorbar:
-            # Colorbar is after legend so it correctly fits the plot:
             if "label" not in cbar_kwargs:
                 cbar_kwargs["label"] = label_from_attrs(hueplt_norm.data)
 
@@ -567,7 +414,6 @@ class FacetGrid(Generic[T_Xarray]):
         from .dataarray_plot import _infer_line_data
 
         for d, ax in zip(self.name_dicts.flat, self.axs.flat):
-            # None is the sentinel value
             if d is not None:
                 subset = self.data.loc[d]
                 mappable = func(
@@ -631,17 +477,13 @@ class FacetGrid(Generic[T_Xarray]):
 
         if func.__name__ == "quiver" and "scale" not in kwargs:
             raise ValueError("Please provide scale.")
-            # TODO: come up with an algorithm for reasonable scale choice
 
         for d, ax in zip(self.name_dicts.flat, self.axs.flat):
-            # None is the sentinel value
             if d is not None:
                 subset = self.data.loc[d]
                 maybe_mappable = func(
                     ds=subset, x=x, y=y, hue=hue, hue_style=hue_style, ax=ax, **kwargs
                 )
-                # TODO: this is needed to get legends to work.
-                # but maybe_mappable is a list in that case :/
                 self._mappables.append(maybe_mappable)
 
         self._finalize_grid(meta_data["xlabel"], meta_data["ylabel"])
@@ -661,7 +503,6 @@ class FacetGrid(Generic[T_Xarray]):
         return self
 
     def _finalize_grid(self, *axlabels: Hashable) -> None:
-        """Finalize the annotations and layout."""
         if not self._finalized:
             self.set_axis_labels(*axlabels)
             self.set_titles()
@@ -674,27 +515,20 @@ class FacetGrid(Generic[T_Xarray]):
             self._finalized = True
 
     def _adjust_fig_for_guide(self, guide) -> None:
-        # Draw the plot to set the bounding boxes correctly
         renderer = self.fig.canvas.get_renderer()
         self.fig.draw(renderer)
 
-        # Calculate and set the new width of the figure so the legend fits
         guide_width = guide.get_window_extent(renderer).width / self.fig.dpi
         figure_width = self.fig.get_figwidth()
         total_width = figure_width + guide_width
         self.fig.set_figwidth(total_width)
 
-        # Draw the plot again to get the new transformations
         self.fig.draw(renderer)
 
-        # Now calculate how much space we need on the right side
         guide_width = guide.get_window_extent(renderer).width / self.fig.dpi
         space_needed = guide_width / total_width + 0.02
-        # margin = .01
-        # _space_needed = margin + space_needed
         right = 1 - space_needed
 
-        # Place the subplot axes to give space for the legend
         self.fig.subplots_adjust(right=right)
 
     def add_legend(
@@ -717,11 +551,9 @@ class FacetGrid(Generic[T_Xarray]):
         self._adjust_fig_for_guide(self.figlegend)
 
     def add_colorbar(self, **kwargs: Any) -> None:
-        """Draw a colorbar."""
         kwargs = kwargs.copy()
         if self._cmap_extend is not None:
             kwargs.setdefault("extend", self._cmap_extend)
-        # dont pass extend as kwarg if it is in the mappable
         if hasattr(self._mappables[-1], "extend"):
             kwargs.pop("extend", None)
         if "label" not in kwargs:
@@ -745,9 +577,6 @@ class FacetGrid(Generic[T_Xarray]):
             coordinates="figure",
         )
 
-        # TODO: does not work because self.quiverkey.get_window_extent(renderer) = 0
-        # https://github.com/matplotlib/matplotlib/issues/18530
-        # self._adjust_fig_for_guide(self.quiverkey.text)
 
     def _get_largest_lims(self) -> dict[str, tuple[float, float]]:
         """
@@ -769,7 +598,6 @@ class FacetGrid(Generic[T_Xarray]):
             x=(np.inf, -np.inf), y=(np.inf, -np.inf), z=(np.inf, -np.inf)
         )
         for axis in ("x", "y", "z"):
-            # Find the plot with the largest xlim values:
             lower, upper = lims_largest[axis]
             for ax in self.axs.flat:
                 get_lim: None | Callable[[], tuple[float, float]] = getattr(
@@ -810,7 +638,6 @@ class FacetGrid(Generic[T_Xarray]):
         """
         lims_largest = self._get_largest_lims()
 
-        # Set limits:
         for ax in self.axs.flat:
             for (axis, data_limit), parameter_limit in zip(
                 lims_largest.items(), (x, y, z)
@@ -820,7 +647,6 @@ class FacetGrid(Generic[T_Xarray]):
                     set_lim(data_limit if parameter_limit is None else parameter_limit)
 
     def set_axis_labels(self, *axlabels: Hashable) -> None:
-        """Set axis labels on the left column and bottom row of the grid."""
         from ..core.dataarray import DataArray
 
         for var, axis in zip(axlabels, ["x", "y", "z"]):
@@ -839,15 +665,12 @@ class FacetGrid(Generic[T_Xarray]):
             getattr(ax, f"set_{axis}label")(label, **kwargs)
 
     def set_xlabels(self, label: None | str = None, **kwargs: Any) -> None:
-        """Label the x axis on the bottom row of the grid."""
         self._set_labels("x", self._bottom_axes, label, **kwargs)
 
     def set_ylabels(self, label: None | str = None, **kwargs: Any) -> None:
-        """Label the y axis on the left column of the grid."""
         self._set_labels("y", self._left_axes, label, **kwargs)
 
     def set_zlabels(self, label: None | str = None, **kwargs: Any) -> None:
-        """Label the z axis."""
         self._set_labels("z", self._left_axes, label, **kwargs)
 
     def set_titles(
@@ -857,23 +680,6 @@ class FacetGrid(Generic[T_Xarray]):
         size=None,
         **kwargs,
     ) -> None:
-        """
-        Draw titles either above each facet or on the grid margins.
-
-        Parameters
-        ----------
-        template : str, default: "{coord} = {value}"
-            Template for plot titles containing {coord} and {value}
-        maxchar : int, default: 30
-            Truncate titles at maxchar
-        **kwargs : keyword args
-            additional arguments to matplotlib.text
-
-        Returns
-        -------
-        self: FacetGrid object
-
-        """
         import matplotlib as mpl
 
         if size is None:
@@ -883,13 +689,11 @@ class FacetGrid(Generic[T_Xarray]):
 
         if self._single_group:
             for d, ax in zip(self.name_dicts.flat, self.axs.flat):
-                # Only label the ones with data
                 if d is not None:
                     coord, value = list(d.items()).pop()
                     title = nicetitle(coord, value, maxchar=maxchar)
                     ax.set_title(title, size=size, **kwargs)
         else:
-            # The row titles on the right edge of the grid
             for index, (ax, row_name, handle) in enumerate(
                 zip(self.axs[:, -1], self.row_names, self.row_labels)
             ):
@@ -908,7 +712,6 @@ class FacetGrid(Generic[T_Xarray]):
                     handle.set_text(title)
                     handle.update(kwargs)
 
-            # The column titles on the top row
             for index, (ax, col_name, handle) in enumerate(
                 zip(self.axs[0, :], self.col_names, self.col_labels)
             ):
@@ -925,24 +728,8 @@ class FacetGrid(Generic[T_Xarray]):
         max_yticks: int = _NTICKS,
         fontsize: str | int = _FONTSIZE,
     ) -> None:
-        """
-        Set and control tick behavior.
-
-        Parameters
-        ----------
-        max_xticks, max_yticks : int, optional
-            Maximum number of labeled ticks to plot on x, y axes
-        fontsize : string or int
-            Font size as used by matplotlib text
-
-        Returns
-        -------
-        self : FacetGrid object
-
-        """
         from matplotlib.ticker import MaxNLocator
 
-        # Both are necessary
         x_major_locator = MaxNLocator(nbins=max_xticks)
         y_major_locator = MaxNLocator(nbins=max_yticks)
 
@@ -957,28 +744,6 @@ class FacetGrid(Generic[T_Xarray]):
     def map(
         self: T_FacetGrid, func: Callable, *args: Hashable, **kwargs: Any
     ) -> T_FacetGrid:
-        """
-        Apply a plotting function to each facet's subset of the data.
-
-        Parameters
-        ----------
-        func : callable
-            A plotting function that takes data and keyword arguments. It
-            must plot to the currently active matplotlib Axes and take a
-            `color` keyword argument. If faceting on the `hue` dimension,
-            it must also take a `label` keyword argument.
-        *args : Hashable
-            Column names in self.data that identify variables with data to
-            plot. The data for each variable is passed to `func` in the
-            order the variables are specified in the call.
-        **kwargs : keyword arguments
-            All keyword arguments are passed to the plotting function.
-
-        Returns
-        -------
-        self : FacetGrid object
-
-        """
         plt = import_matplotlib_pyplot()
 
         for ax, namedict in zip(self.axs.flat, self.name_dicts.flat):
@@ -987,8 +752,6 @@ class FacetGrid(Generic[T_Xarray]):
                 plt.sca(ax)
                 innerargs = [data[a].to_numpy() for a in args]
                 maybe_mappable = func(*innerargs, **kwargs)
-                # TODO: better way to verify that an artist is mappable?
-                # https://stackoverflow.com/questions/33023036/is-it-possible-to-detect-if-a-matplotlib-artist-is-a-mappable-suitable-for-use-w#33023522
                 if maybe_mappable and hasattr(maybe_mappable, "autoscale_None"):
                     self._mappables.append(maybe_mappable)
 
@@ -1015,11 +778,6 @@ def _easy_facetgrid(
     figsize: Iterable[float] | None = None,
     **kwargs: Any,
 ) -> FacetGrid[T_Xarray]:
-    """
-    Convenience method to call xarray.plot.FacetGrid from 2d plotting methods
-
-    kwargs are the arguments to 2d plotting method
-    """
     if ax is not None:
         raise ValueError("Can't use axes when making faceted plots.")
     if aspect is None:
@@ -1029,7 +787,6 @@ def _easy_facetgrid(
     elif figsize is not None:
         raise ValueError("cannot provide both `figsize` and `size` arguments")
     if kwargs.get("z") is not None:
-        # 3d plots doesn't support sharex, sharey, reset to mpl defaults:
         sharex = False
         sharey = False
 

@@ -1,11 +1,9 @@
-"""Base classes implementing arithmetic for xarray objects."""
 from __future__ import annotations
 
 import numbers
 
 import numpy as np
 
-# _typed_ops.py is a generated file
 from ._typed_ops import (
     DataArrayGroupByOpsMixin,
     DataArrayOpsMixin,
@@ -20,18 +18,10 @@ from .pycompat import is_duck_array
 
 
 class SupportsArithmetic:
-    """Base class for xarray types that support arithmetic.
-
-    Used by Dataset, DataArray, Variable and GroupBy.
-    """
 
     __slots__ = ()
 
-    # TODO: implement special methods for arithmetic here rather than injecting
-    # them in xarray/core/ops.py. Ideally, do so by inheriting from
-    # numpy.lib.mixins.NDArrayOperatorsMixin.
 
-    # TODO: allow extending this with some sort of registration system
     _HANDLED_TYPES = (
         np.generic,
         numbers.Number,
@@ -42,7 +32,6 @@ class SupportsArithmetic:
     def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
         from .computation import apply_ufunc
 
-        # See the docstring example for numpy.lib.mixins.NDArrayOperatorsMixin.
         out = kwargs.get("out", ())
         for x in inputs + out:
             if not is_duck_array(x) and not isinstance(
@@ -59,7 +48,6 @@ class SupportsArithmetic:
             )
 
         if method != "__call__":
-            # TODO: support other methods, e.g., reduce and accumulate.
             raise NotImplementedError(
                 "{} method for ufunc {} is not implemented on xarray objects, "
                 "which currently only support the __call__ method. As an "
@@ -68,8 +56,6 @@ class SupportsArithmetic:
             )
 
         if any(isinstance(o, SupportsArithmetic) for o in out):
-            # TODO: implement this with logic like _inplace_binary_op. This
-            # will be necessary to use NDArrayOperatorsMixin.
             raise NotImplementedError(
                 "xarray objects are not yet supported in the `out` argument "
                 "for ufuncs. As an alternative, consider explicitly "
@@ -102,7 +88,6 @@ class VariableArithmetic(
     VariableOpsMixin,
 ):
     __slots__ = ()
-    # prioritize our operations over those of numpy.ndarray (priority=0)
     __array_priority__ = 50
 
 
@@ -122,7 +107,6 @@ class DataArrayArithmetic(
     DataArrayOpsMixin,
 ):
     __slots__ = ()
-    # priority must be higher than Variable to properly work with binary ufuncs
     __array_priority__ = 60
 
 

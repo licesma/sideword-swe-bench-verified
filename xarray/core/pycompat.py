@@ -13,16 +13,10 @@ integer_types = (int, np.integer)
 
 if TYPE_CHECKING:
     ModType = Literal["dask", "pint", "cupy", "sparse"]
-    DuckArrayTypes = Tuple[Type[Any], ...]  # TODO: improve this? maybe Generic
+    DuckArrayTypes = Tuple[Type[Any], ...]
 
 
 class DuckArrayModule:
-    """
-    Solely for internal isinstance and version checks.
-
-    Motivated by having to only import pint when required (as pint currently imports xarray)
-    https://github.com/pydata/xarray/pull/5561#discussion_r664815718
-    """
 
     module: ModuleType | None
     version: Version
@@ -60,12 +54,10 @@ class DuckArrayModule:
 
 
 def array_type(mod: ModType) -> DuckArrayTypes:
-    """Quick wrapper to get the array class of the module."""
     return DuckArrayModule(mod).type
 
 
 def mod_version(mod: ModType) -> Version:
-    """Quick wrapper to get the version of the module."""
     return DuckArrayModule(mod).version
 
 

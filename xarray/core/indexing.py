@@ -35,26 +35,6 @@ if TYPE_CHECKING:
 
 @dataclass
 class IndexSelResult:
-    """Index query results.
-
-    Attributes
-    ----------
-    dim_indexers: dict
-        A dictionary where keys are array dimensions and values are
-        location-based indexers.
-    indexes: dict, optional
-        New indexes to replace in the resulting DataArray or Dataset.
-    variables : dict, optional
-        New variables to replace in the resulting DataArray or Dataset.
-    drop_coords : list, optional
-        Coordinate(s) to drop in the resulting DataArray or Dataset.
-    drop_indexes : list, optional
-        Index(es) to drop in the resulting DataArray or Dataset.
-    rename_dims : dict, optional
-        A dictionary in the form ``{old_dim: new_dim}`` for dimension(s) to
-        rename in the resulting DataArray or Dataset.
-
-    """
 
     dim_indexers: dict[Any, Any]
     indexes: dict[Any, Index] = field(default_factory=dict)
@@ -64,11 +44,6 @@ class IndexSelResult:
     rename_dims: dict[Any, Hashable] = field(default_factory=dict)
 
     def as_tuple(self):
-        """Unlike ``dataclasses.astuple``, return a shallow copy.
-
-        See https://stackoverflow.com/a/51802661
-
-        """
         return (
             self.dim_indexers,
             self.indexes,
@@ -84,8 +59,6 @@ def merge_sel_results(results: list[IndexSelResult]) -> IndexSelResult:
     duplicate_dims = {k: v for k, v in all_dims_count.items() if v > 1}
 
     if duplicate_dims:
-        # TODO: this message is not right when combining indexe(s) queries with
-        # location-based indexing on a dimension with no dimension-coordinate (failback)
         fmt_dims = [
             f"{dim!r}: {count} indexes involved"
             for dim, count in duplicate_dims.items()
@@ -122,7 +95,6 @@ def group_indexers_by_index(
     indexers: Mapping[Any, Any],
     options: Mapping[str, Any],
 ) -> list[tuple[Index, dict[Any, Any]]]:
-    """Returns a list of unique indexes and their corresponding indexers."""
     unique_indexes = {}
     grouped_indexers: Mapping[int | None, dict] = defaultdict(dict)
 
@@ -143,9 +115,6 @@ def group_indexers_by_index(
                 "that has no associated coordinate or index"
             )
         else:
-            # key is a dimension without a "dimension-coordinate"
-            # failback to location-based selection
-            # TODO: depreciate this implicit behavior and suggest using isel instead?
             unique_indexes[None] = None
             grouped_indexers[None][key] = label
 
@@ -159,13 +128,8 @@ def map_index_queries(
     tolerance=None,
     **indexers_kwargs: Any,
 ) -> IndexSelResult:
-    """Execute index queries from a DataArray / Dataset and label-based indexers
-    and return the (merged) query results.
-
-    """
     from .dataarray import DataArray
 
-    # TODO benbovy - flexible indexes: remove when custom index options are available
     if method is None and tolerance is None:
         options = {}
     else:
@@ -177,16 +141,12 @@ def map_index_queries(
     results = []
     for index, labels in grouped_indexers:
         if index is None:
-            # forward dimension indexers with no index/coordinate
             results.append(IndexSelResult(labels))
         else:
             results.append(index.sel(labels, **options))  # type: ignore[call-arg]
 
     merged = merge_sel_results(results)
 
-    # drop dimension coordinates found in dimension indexers
-    # (also drop multi-index if any)
-    # (.sel() already ensures alignment)
     for k, v in merged.dim_indexers.items():
         if isinstance(v, DataArray):
             if k in v._indexes:
@@ -198,19 +158,9 @@ def map_index_queries(
 
 
 def expanded_indexer(key, ndim):
-    """Given a key for indexing an ndarray, return an equivalent key which is a
-    tuple with length equal to the number of dimensions.
-
-    The expansion is done by replacing all `Ellipsis` items with the right
-    number of full slices and then padding the key with full slices so that it
-    reaches the appropriate dimensionality.
-    """
     if not isinstance(key, tuple):
-        # numpy treats non-tuple keys equivalent to tuples of length 1
         key = (key,)
     new_key = []
-    # handling Ellipsis right is a little tricky, see:
-    # https://numpy.org/doc/stable/reference/arrays.indexing.html#advanced-indexing
     found_ellipsis = False
     for k in key:
         if k is Ellipsis:
@@ -232,29 +182,20 @@ def _expand_slice(slice_, size):
 
 
 def _normalize_slice(sl, size):
-    """Ensure that given slice only contains positive start and stop values
-    (stop can be -1 for full-size slices with negative steps, e.g. [-10::-1])"""
     return slice(*sl.indices(size))
 
 
 def slice_slice(old_slice, applied_slice, size):
-    """Given a slice and the size of the dimension to which it will be applied,
-    index it with another slice to return a new slice equivalent to applying
-    the slices sequentially
-    """
     old_slice = _normalize_slice(old_slice, size)
 
     size_after_old_slice = len(range(old_slice.start, old_slice.stop, old_slice.step))
     if size_after_old_slice == 0:
-        # nothing left after applying first slice
         return slice(0)
 
     applied_slice = _normalize_slice(applied_slice, size_after_old_slice)
 
     start = old_slice.start + applied_slice.start * old_slice.step
     if start < 0:
-        # nothing left after applying second slice
-        # (can only happen for old_slice.step < 0, e.g. [10::-1], [20:])
         return slice(0)
 
     stop = old_slice.start + applied_slice.stop * old_slice.step
@@ -269,7 +210,6 @@ def slice_slice(old_slice, applied_slice, size):
 def _index_indexer_1d(old_indexer, applied_indexer, size):
     assert isinstance(applied_indexer, integer_types + (slice, np.ndarray))
     if isinstance(applied_indexer, slice) and applied_indexer == slice(None):
-        # shortcut for the usual case
         return old_indexer
     if isinstance(old_indexer, slice):
         if isinstance(applied_indexer, slice):
@@ -282,15 +222,6 @@ def _index_indexer_1d(old_indexer, applied_indexer, size):
 
 
 class ExplicitIndexer:
-    """Base class for explicit indexer objects.
-
-    ExplicitIndexer objects wrap a tuple of values given by their ``tuple``
-    property. These tuples should always have length equal to the number of
-    dimensions on the indexed array.
-
-    Do not instantiate BaseIndexer objects directly: instead, use one of the
-    sub-classes BasicIndexer, OuterIndexer or VectorizedIndexer.
-    """
 
     __slots__ = ("_key",)
 
@@ -319,12 +250,6 @@ def as_integer_slice(value):
 
 
 class BasicIndexer(ExplicitIndexer):
-    """Tuple for basic indexing.
-
-    All elements should be int or slice objects. Indexing follows NumPy's
-    rules for basic indexing: each axis is independently sliced and axes
-    indexed with an integer are dropped from the result.
-    """
 
     __slots__ = ()
 
@@ -348,13 +273,6 @@ class BasicIndexer(ExplicitIndexer):
 
 
 class OuterIndexer(ExplicitIndexer):
-    """Tuple for outer/orthogonal indexing.
-
-    All elements should be int, slice or 1-dimensional np.ndarray objects with
-    an integer dtype. Indexing is applied independently along each axis, and
-    axes indexed with an integer are dropped from the result. This type of
-    indexing works like MATLAB/Fortran.
-    """
 
     __slots__ = ()
 
@@ -389,14 +307,6 @@ class OuterIndexer(ExplicitIndexer):
 
 
 class VectorizedIndexer(ExplicitIndexer):
-    """Tuple for vectorized indexing.
-
-    All elements should be slice or N-dimensional np.ndarray objects with an
-    integer dtype and the same number of dimensions. Indexing follows proposed
-    rules for np.ndarray.vindex, which matches NumPy's advanced indexing rules
-    (including broadcasting) except sliced axes are always moved to the end:
-    https://github.com/numpy/numpy/pull/6256
-    """
 
     __slots__ = ()
 
@@ -433,7 +343,6 @@ class VectorizedIndexer(ExplicitIndexer):
 
 
 class ExplicitlyIndexed:
-    """Mixin to mark support for Indexer subclasses in indexing."""
 
     __slots__ = ()
 
@@ -447,7 +356,6 @@ class ExplicitlyIndexedNDArrayMixin(NDArrayMixin, ExplicitlyIndexed):
 
 
 class ImplicitToExplicitIndexingAdapter(NDArrayMixin):
-    """Wrap an array, converting tuples into the indicated explicit indexer."""
 
     __slots__ = ("array", "indexer_cls")
 
@@ -464,28 +372,15 @@ class ImplicitToExplicitIndexingAdapter(NDArrayMixin):
         if isinstance(result, ExplicitlyIndexed):
             return type(self)(result, self.indexer_cls)
         else:
-            # Sometimes explicitly indexed arrays return NumPy arrays or
-            # scalars.
             return result
 
 
 class LazilyIndexedArray(ExplicitlyIndexedNDArrayMixin):
-    """Wrap an array to make basic and outer indexing lazy."""
 
     __slots__ = ("array", "key")
 
     def __init__(self, array, key=None):
-        """
-        Parameters
-        ----------
-        array : array_like
-            Array like object to index.
-        key : ExplicitIndexer, optional
-            Array indexer. If provided, it is assumed to already be in
-            canonical expanded form.
-        """
         if isinstance(array, type(self)) and key is None:
-            # unwrap
             key = array.key
             array = array.array
 
@@ -545,23 +440,14 @@ class LazilyIndexedArray(ExplicitlyIndexedNDArrayMixin):
         return f"{type(self).__name__}(array={self.array!r}, key={self.key!r})"
 
 
-# keep an alias to the old name for external backends pydata/xarray#5111
 LazilyOuterIndexedArray = LazilyIndexedArray
 
 
 class LazilyVectorizedIndexedArray(ExplicitlyIndexedNDArrayMixin):
-    """Wrap an array to make vectorized indexing lazy."""
 
     __slots__ = ("array", "key")
 
     def __init__(self, array, key):
-        """
-        Parameters
-        ----------
-        array : array_like
-            Array like object to index.
-        key : VectorizedIndexer
-        """
         if isinstance(key, (BasicIndexer, OuterIndexer)):
             self.key = _outer_to_vectorized_indexer(key, array.shape)
         else:
@@ -579,7 +465,6 @@ class LazilyVectorizedIndexedArray(ExplicitlyIndexedNDArrayMixin):
         return _combine_indexers(self.key, self.shape, new_key)
 
     def __getitem__(self, indexer):
-        # If the indexed array becomes a scalar, return LazilyIndexedArray
         if all(isinstance(ind, integer_types) for ind in indexer.tuple):
             key = BasicIndexer(tuple(k[indexer.tuple] for k in self.key.tuple))
             return LazilyIndexedArray(self.array, key)
@@ -600,7 +485,6 @@ class LazilyVectorizedIndexedArray(ExplicitlyIndexedNDArrayMixin):
 
 
 def _wrap_numpy_scalars(array):
-    """Wrap NumPy scalars in 0d arrays."""
     if np.isscalar(array):
         return np.array(array)
     else:
@@ -633,9 +517,6 @@ class CopyOnWriteArray(ExplicitlyIndexedNDArrayMixin):
         self.array[key] = value
 
     def __deepcopy__(self, memo):
-        # CopyOnWriteArray is used to wrap backend array objects, which might
-        # point to files on disk, so we can't rely on the default deepcopy
-        # implementation.
         return type(self)(self.array)
 
 
@@ -664,11 +545,6 @@ class MemoryCachedArray(ExplicitlyIndexedNDArrayMixin):
 
 
 def as_indexable(array):
-    """
-    This function always returns a ExplicitlyIndexed subclass,
-    so that the vectorized indexing is always possible with the returned
-    object.
-    """
     if isinstance(array, ExplicitlyIndexed):
         return array
     if isinstance(array, np.ndarray):
@@ -686,22 +562,6 @@ def as_indexable(array):
 
 
 def _outer_to_vectorized_indexer(key, shape):
-    """Convert an OuterIndexer into an vectorized indexer.
-
-    Parameters
-    ----------
-    key : Outer/Basic Indexer
-        An indexer to convert.
-    shape : tuple
-        Shape of the array subject to the indexing.
-
-    Returns
-    -------
-    VectorizedIndexer
-        Tuple suitable for use to index a NumPy array with vectorized indexing.
-        Each element is an array: broadcasting them together gives the shape
-        of the result.
-    """
     key = key.tuple
 
     n_dim = len([k for k in key if not isinstance(k, integer_types)])
@@ -710,7 +570,7 @@ def _outer_to_vectorized_indexer(key, shape):
     for k, size in zip(key, shape):
         if isinstance(k, integer_types):
             new_key.append(np.array(k).reshape((1,) * n_dim))
-        else:  # np.ndarray or slice
+        else:
             if isinstance(k, slice):
                 k = np.arange(*k.indices(size))
             assert k.dtype.kind in {"i", "u"}
@@ -721,41 +581,13 @@ def _outer_to_vectorized_indexer(key, shape):
 
 
 def _outer_to_numpy_indexer(key, shape):
-    """Convert an OuterIndexer into an indexer for NumPy.
-
-    Parameters
-    ----------
-    key : Basic/OuterIndexer
-        An indexer to convert.
-    shape : tuple
-        Shape of the array subject to the indexing.
-
-    Returns
-    -------
-    tuple
-        Tuple suitable for use to index a NumPy array.
-    """
     if len([k for k in key.tuple if not isinstance(k, slice)]) <= 1:
-        # If there is only one vector and all others are slice,
-        # it can be safely used in mixed basic/advanced indexing.
-        # Boolean index should already be converted to integer array.
         return key.tuple
     else:
         return _outer_to_vectorized_indexer(key, shape).tuple
 
 
 def _combine_indexers(old_key, shape, new_key):
-    """Combine two indexers.
-
-    Parameters
-    ----------
-    old_key : ExplicitIndexer
-        The first indexer for the original array
-    shape : tuple of ints
-        Shape of the original array to be indexed by old_key
-    new_key
-        The second indexer for indexing original[old_key]
-    """
     if not isinstance(old_key, VectorizedIndexer):
         old_key = _outer_to_vectorized_indexer(old_key, shape)
     if len(old_key.tuple) == 0:
@@ -774,13 +606,9 @@ def _combine_indexers(old_key, shape, new_key):
 
 @enum.unique
 class IndexingSupport(enum.Enum):
-    # for backends that support only basic indexer
     BASIC = 0
-    # for backends that support basic / outer indexer
     OUTER = 1
-    # for backends that support outer indexer including at most 1 vector.
     OUTER_1VECTOR = 2
-    # for backends that support full vectorized indexer.
     VECTORIZED = 3
 
 
@@ -790,31 +618,9 @@ def explicit_indexing_adapter(
     indexing_support: IndexingSupport,
     raw_indexing_method: Callable,
 ) -> Any:
-    """Support explicit indexing by delegating to a raw indexing method.
-
-    Outer and/or vectorized indexers are supported by indexing a second time
-    with a NumPy array.
-
-    Parameters
-    ----------
-    key : ExplicitIndexer
-        Explicit indexing object.
-    shape : Tuple[int, ...]
-        Shape of the indexed array.
-    indexing_support : IndexingSupport enum
-        Form of indexing supported by raw_indexing_method.
-    raw_indexing_method : callable
-        Function (like ndarray.__getitem__) that when called with indexing key
-        in the form of a tuple returns an indexed array.
-
-    Returns
-    -------
-    Indexing result, in the form of a duck numpy-array.
-    """
     raw_key, numpy_indices = decompose_indexer(key, shape, indexing_support)
     result = raw_indexing_method(raw_key.tuple)
     if numpy_indices.tuple:
-        # index the loaded np.ndarray
         result = NumpyIndexingAdapter(np.asarray(result))[numpy_indices]
     return result
 
@@ -830,16 +636,10 @@ def decompose_indexer(
 
 
 def _decompose_slice(key, size):
-    """convert a slice to successive two slices. The first slice always has
-    a positive step.
-    """
     start, stop, step = key.indices(size)
     if step > 0:
-        # If key already has a positive step, use it as is in the backend
         return key, slice(None)
     else:
-        # determine stop precisely for step > 1 case
-        # e.g. [98:2:-2] -> [98:3:-2]
         stop = start + int((stop - start - 1) / step) * step + 1
         start, stop = stop + 1, start + 1
         return slice(start, stop, -step), slice(None, None, -1)
@@ -891,7 +691,6 @@ def _decompose_vectorized_indexer(
 
     backend_indexer_elems = []
     np_indexer_elems = []
-    # convert negative indices
     indexer_elems = [
         np.where(k < 0, k + s, k) if isinstance(k, np.ndarray) else k
         for k, s in zip(indexer.tuple, shape)
@@ -899,15 +698,10 @@ def _decompose_vectorized_indexer(
 
     for k, s in zip(indexer_elems, shape):
         if isinstance(k, slice):
-            # If it is a slice, then we will slice it as-is
-            # (but make its step positive) in the backend,
-            # and then use all of it (slice(None)) for the in-memory portion.
             bk_slice, np_slice = _decompose_slice(k, s)
             backend_indexer_elems.append(bk_slice)
             np_indexer_elems.append(np_slice)
         else:
-            # If it is a (multidimensional) np.ndarray, just pickup the used
-            # keys without duplication and store them as a 1d-np.ndarray.
             oind, vind = np.unique(k, return_inverse=True)
             backend_indexer_elems.append(oind)
             np_indexer_elems.append(vind.reshape(*k.shape))
@@ -918,8 +712,6 @@ def _decompose_vectorized_indexer(
     if indexing_support is IndexingSupport.OUTER:
         return backend_indexer, np_indexer
 
-    # If the backend does not support outer indexing,
-    # backend_indexer (OuterIndexer) is also decomposed.
     backend_indexer1, np_indexer1 = _decompose_outer_indexer(
         backend_indexer, shape, indexing_support
     )
@@ -974,7 +766,6 @@ def _decompose_outer_indexer(
 
     backend_indexer: list[Any] = []
     np_indexer = []
-    # make indexer positive
     pos_indexer: list[np.ndarray | int | np.number] = []
     for k, s in zip(indexer.tuple, shape):
         if isinstance(k, np.ndarray):
@@ -986,8 +777,6 @@ def _decompose_outer_indexer(
     indexer_elems = pos_indexer
 
     if indexing_support is IndexingSupport.OUTER_1VECTOR:
-        # some backends such as h5py supports only 1 vector in indexers
-        # We choose the most efficient axis
         gains = [
             (np.max(k) - np.min(k) + 1.0) / len(np.unique(k))
             if isinstance(k, np.ndarray)
@@ -998,18 +787,15 @@ def _decompose_outer_indexer(
 
         for i, (k, s) in enumerate(zip(indexer_elems, shape)):
             if isinstance(k, np.ndarray) and i != array_index:
-                # np.ndarray key is converted to slice that covers the entire
-                # entries of this key.
                 backend_indexer.append(slice(np.min(k), np.max(k) + 1))
                 np_indexer.append(k - np.min(k))
             elif isinstance(k, np.ndarray):
-                # Remove duplicates and sort them in the increasing order
                 pkey, ekey = np.unique(k, return_inverse=True)
                 backend_indexer.append(pkey)
                 np_indexer.append(ekey)
             elif isinstance(k, integer_types):
                 backend_indexer.append(k)
-            else:  # slice:  convert positive step slice for backend
+            else:
                 bk_slice, np_slice = _decompose_slice(k, s)
                 backend_indexer.append(bk_slice)
                 np_indexer.append(np_slice)
@@ -1019,7 +805,6 @@ def _decompose_outer_indexer(
     if indexing_support == IndexingSupport.OUTER:
         for k, s in zip(indexer_elems, shape):
             if isinstance(k, slice):
-                # slice:  convert positive step slice for backend
                 bk_slice, np_slice = _decompose_slice(k, s)
                 backend_indexer.append(bk_slice)
                 np_indexer.append(np_slice)
@@ -1029,25 +814,21 @@ def _decompose_outer_indexer(
                 backend_indexer.append(k)
                 np_indexer.append(slice(None))
             else:
-                # Remove duplicates and sort them in the increasing order
                 oind, vind = np.unique(k, return_inverse=True)
                 backend_indexer.append(oind)
                 np_indexer.append(vind.reshape(*k.shape))
 
         return (OuterIndexer(tuple(backend_indexer)), OuterIndexer(tuple(np_indexer)))
 
-    # basic indexer
     assert indexing_support == IndexingSupport.BASIC
 
     for k, s in zip(indexer_elems, shape):
         if isinstance(k, np.ndarray):
-            # np.ndarray key is converted to slice that covers the entire
-            # entries of this key.
             backend_indexer.append(slice(np.min(k), np.max(k) + 1))
             np_indexer.append(k - np.min(k))
         elif isinstance(k, integer_types):
             backend_indexer.append(k)
-        else:  # slice:  convert positive step slice for backend
+        else:
             bk_slice, np_slice = _decompose_slice(k, s)
             backend_indexer.append(bk_slice)
             np_indexer.append(np_slice)
@@ -1056,7 +837,6 @@ def _decompose_outer_indexer(
 
 
 def _arrayize_vectorized_indexer(indexer, shape):
-    """Return an identical vindex but slices are replaced by arrays"""
     slices = [v for v in indexer.tuple if isinstance(v, slice)]
     if len(slices) == 0:
         return indexer
@@ -1068,7 +848,7 @@ def _arrayize_vectorized_indexer(indexer, shape):
     for v, size in zip(indexer.tuple, shape):
         if isinstance(v, np.ndarray):
             new_key.append(np.reshape(v, v.shape + (1,) * len(slices)))
-        else:  # slice
+        else:
             shape = (1,) * (n_dim + i_dim) + (-1,) + (1,) * (len(slices) - i_dim - 1)
             new_key.append(np.arange(*v.indices(size)).reshape(shape))
             i_dim += 1
@@ -1076,7 +856,6 @@ def _arrayize_vectorized_indexer(indexer, shape):
 
 
 def _dask_array_with_chunks_hint(array, chunks):
-    """Create a dask array using the chunks hint for dimensions of size > 1."""
     import dask.array as da
 
     if len(chunks) < array.ndim:
@@ -1115,25 +894,6 @@ def _masked_result_drop_slice(key, data=None):
 
 
 def create_mask(indexer, shape, data=None):
-    """Create a mask for indexing with a fill-value.
-
-    Parameters
-    ----------
-    indexer : ExplicitIndexer
-        Indexer with -1 in integer or ndarray value to indicate locations in
-        the result that should be masked.
-    shape : tuple
-        Shape of the array being indexed.
-    data : optional
-        Data for which mask is being created. If data is a dask arrays, its chunks
-        are used as a hint for chunks on the resulting mask. If data is a sparse
-        array, the returned mask is also a sparse array.
-
-    Returns
-    -------
-    mask : bool, np.ndarray, SparseArray or dask.array.Array with dtype=bool
-        Same type as data. Has the same shape as the indexing result.
-    """
     if isinstance(indexer, OuterIndexer):
         key = _outer_to_vectorized_indexer(indexer, shape).tuple
         assert not any(isinstance(k, slice) for k in key)
@@ -1160,23 +920,9 @@ def create_mask(indexer, shape, data=None):
 
 
 def _posify_mask_subindexer(index):
-    """Convert masked indices in a flat array to the nearest unmasked index.
-
-    Parameters
-    ----------
-    index : np.ndarray
-        One dimensional ndarray with dtype=int.
-
-    Returns
-    -------
-    np.ndarray
-        One dimensional ndarray with all values equal to -1 replaced by an
-        adjacent non-masked element.
-    """
     masked = index == -1
     unmasked_locs = np.flatnonzero(~masked)
     if not unmasked_locs.size:
-        # indexing unmasked_locs is invalid
         return np.zeros_like(index)
     masked_locs = np.flatnonzero(masked)
     prev_value = np.maximum(0, np.searchsorted(unmasked_locs, masked_locs) - 1)
@@ -1186,22 +932,6 @@ def _posify_mask_subindexer(index):
 
 
 def posify_mask_indexer(indexer):
-    """Convert masked values (-1) in an indexer to nearest unmasked values.
-
-    This routine is useful for dask, where it can be much faster to index
-    adjacent points than arbitrary points from the end of an array.
-
-    Parameters
-    ----------
-    indexer : ExplicitIndexer
-        Input indexer.
-
-    Returns
-    -------
-    ExplicitIndexer
-        Same type of input, with all values in ndarray keys equal to -1
-        replaced by an adjacent non-masked element.
-    """
     key = tuple(
         _posify_mask_subindexer(k.ravel()).reshape(k.shape)
         if isinstance(k, np.ndarray)
@@ -1212,9 +942,6 @@ def posify_mask_indexer(indexer):
 
 
 def is_fancy_indexer(indexer: Any) -> bool:
-    """Return False if indexer is a int, slice, a 1-dimensional list, or a 0 or
-    1-dimensional ndarray; in all other cases return True
-    """
     if isinstance(indexer, (int, slice)):
         return False
     if isinstance(indexer, np.ndarray):
@@ -1225,12 +952,10 @@ def is_fancy_indexer(indexer: Any) -> bool:
 
 
 class NumpyIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
-    """Wrap a NumPy array to use explicit indexing."""
 
     __slots__ = ("array",)
 
     def __init__(self, array):
-        # In NumpyIndexingAdapter we only allow to store bare np.ndarray
         if not isinstance(array, np.ndarray):
             raise TypeError(
                 "NumpyIndexingAdapter only wraps np.ndarray. "
@@ -1247,9 +972,6 @@ class NumpyIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
             key = key.tuple
         elif isinstance(key, BasicIndexer):
             array = self.array
-            # We want 0d slices rather than scalars. This is achieved by
-            # appending an ellipsis (see
-            # https://numpy.org/doc/stable/reference/arrays.indexing.html#detailed-notes).
             key = key.tuple + (Ellipsis,)
         else:
             raise TypeError(f"unexpected key type: {type(key)}")
@@ -1268,7 +990,6 @@ class NumpyIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
         try:
             array[key] = value
         except ValueError:
-            # More informative exception if read-only view
             if not array.flags.writeable and not array.flags.owndata:
                 raise ValueError(
                     "Assignment destination is a view.  "
@@ -1291,7 +1012,6 @@ class NdArrayLikeIndexingAdapter(NumpyIndexingAdapter):
 
 
 class ArrayApiIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
-    """Wrap an array API array to use explicit indexing."""
 
     __slots__ = ("array",)
 
@@ -1307,7 +1027,6 @@ class ArrayApiIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
         if isinstance(key, BasicIndexer):
             return self.array[key.tuple]
         elif isinstance(key, OuterIndexer):
-            # manual orthogonal indexing (implemented like DaskIndexingAdapter)
             key = key.tuple
             value = self.array
             for axis, subkey in reversed(list(enumerate(key))):
@@ -1334,22 +1053,15 @@ class ArrayApiIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
 
 
 class DaskIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
-    """Wrap a dask array to support explicit indexing."""
 
     __slots__ = ("array",)
 
     def __init__(self, array):
-        """This adapter is created in Variable.__getitem__ in
-        Variable._broadcast_indexes.
-        """
         self.array = array
 
     def __getitem__(self, key):
 
         if not isinstance(key, VectorizedIndexer):
-            # if possible, short-circuit when keys are effectively slice(None)
-            # This preserves dask name and passes lazy array equivalence checks
-            # (see duck_array_ops.lazy_array_equiv)
             rewritten_indexer = False
             new_indexer = []
             for idim, k in enumerate(key.tuple):
@@ -1373,8 +1085,6 @@ class DaskIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
             try:
                 return self.array[key]
             except NotImplementedError:
-                # manual orthogonal indexing.
-                # TODO: port this upstream into dask in a saner way.
                 value = self.array
                 for axis, subkey in reversed(list(enumerate(key))):
                     value = value[(slice(None),) * axis + (subkey,)]
@@ -1410,7 +1120,6 @@ class DaskIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
 
 
 class PandasIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
-    """Wrap a pandas.Index to preserve dtypes and handle explicit indexing."""
 
     __slots__ = ("array", "_dtype")
 
@@ -1434,7 +1143,6 @@ class PandasIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
         array = self.array
         if isinstance(array, pd.PeriodIndex):
             with suppress(AttributeError):
-                # this might not be public API
                 array = array.astype("object")
         return np.asarray(array.values, dtype=dtype)
 
@@ -1444,22 +1152,14 @@ class PandasIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
 
     def _convert_scalar(self, item):
         if item is pd.NaT:
-            # work around the impossibility of casting NaT with asarray
-            # note: it probably would be better in general to return
-            # pd.Timestamp rather np.than datetime64 but this is easier
-            # (for now)
             item = np.datetime64("NaT", "ns")
         elif isinstance(item, timedelta):
             item = np.timedelta64(getattr(item, "value", item), "ns")
         elif isinstance(item, pd.Timestamp):
-            # Work around for GH: pydata/xarray#1932 and numpy/numpy#10668
-            # numpy fails to convert pd.Timestamp to np.datetime64[ns]
             item = np.asarray(item.to_datetime64())
         elif self.dtype != object:
             item = np.asarray(item, dtype=self.dtype)
 
-        # as for numpy.ndarray indexing, we always want the result to be
-        # a NumPy array.
         return to_0d_array(item)
 
     def __getitem__(
@@ -1473,11 +1173,9 @@ class PandasIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
     ):
         key = indexer.tuple
         if isinstance(key, tuple) and len(key) == 1:
-            # unpack key so it can index a pandas.Index object (pandas.Index
-            # objects don't like tuples)
             (key,) = key
 
-        if getattr(key, "ndim", 0) > 1:  # Return np-array if multidimensional
+        if getattr(key, "ndim", 0) > 1:
             return NumpyIndexingAdapter(np.asarray(self))[indexer]
 
         result = self.array[key]
@@ -1488,31 +1186,17 @@ class PandasIndexingAdapter(ExplicitlyIndexedNDArrayMixin):
             return self._convert_scalar(result)
 
     def transpose(self, order) -> pd.Index:
-        return self.array  # self.array should be always one-dimensional
+        return self.array
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(array={self.array!r}, dtype={self.dtype!r})"
 
     def copy(self, deep: bool = True) -> PandasIndexingAdapter:
-        # Not the same as just writing `self.array.copy(deep=deep)`, as
-        # shallow copies of the underlying numpy.ndarrays become deep ones
-        # upon pickling
-        # >>> len(pickle.dumps((self.array, self.array)))
-        # 4000281
-        # >>> len(pickle.dumps((self.array, self.array.copy(deep=False))))
-        # 8000341
         array = self.array.copy(deep=True) if deep else self.array
         return type(self)(array, self._dtype)
 
 
 class PandasMultiIndexingAdapter(PandasIndexingAdapter):
-    """Handles explicit indexing for a pandas.MultiIndex.
-
-    This allows creating one instance for each multi-index level while
-    preserving indexing efficiency (memoized + might reuse another instance with
-    the same multi-index).
-
-    """
 
     __slots__ = ("array", "_dtype", "level", "adapter")
 
@@ -1554,7 +1238,6 @@ class PandasMultiIndexingAdapter(PandasIndexingAdapter):
             return f"{type(self).__name__}{props}"
 
     def _get_array_subset(self) -> np.ndarray:
-        # used to speed-up the repr for big multi-indexes
         threshold = max(100, OPTIONS["display_values_threshold"] + 2)
         if self.size > threshold:
             pos = threshold // 2
@@ -1580,6 +1263,5 @@ class PandasMultiIndexingAdapter(PandasIndexingAdapter):
         return f"<pre>{escape(array_repr)}</pre>"
 
     def copy(self, deep: bool = True) -> PandasMultiIndexingAdapter:
-        # see PandasIndexingAdapter.copy
         array = self.array.copy(deep=True) if deep else self.array
         return type(self)(array, self._dtype, self.level)

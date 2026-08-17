@@ -146,7 +146,6 @@ def _dsplot(plotfunc):
         Additional keyword arguments to wrapped Matplotlib function.
     """
 
-    # Build on the original docstring
     plotfunc.__doc__ = f"{plotfunc.__doc__}\n{commondoc}"
 
     @functools.wraps(
@@ -188,7 +187,6 @@ def _dsplot(plotfunc):
     ) -> Any:
 
         if args:
-            # TODO: Deprecated since 2022.10:
             msg = "Using positional arguments is deprecated for plot methods, use keyword arguments instead."
             assert x is None
             x = args[0]
@@ -211,7 +209,7 @@ def _dsplot(plotfunc):
         del args
 
         _is_facetgrid = kwargs.pop("_is_facetgrid", False)
-        if _is_facetgrid:  # facetgrid call
+        if _is_facetgrid:
             meta_data = kwargs.pop("meta_data")
         else:
             meta_data = _infer_meta_data(
@@ -220,12 +218,10 @@ def _dsplot(plotfunc):
 
         hue_style = meta_data["hue_style"]
 
-        # handle facetgrids first
         if col or row:
             allargs = locals().copy()
             allargs["plotfunc"] = globals()[plotfunc.__name__]
             allargs["data"] = ds
-            # remove kwargs to avoid passing the information twice
             for arg in ["meta_data", "kwargs", "ds"]:
                 del allargs[arg]
 
@@ -243,7 +239,6 @@ def _dsplot(plotfunc):
                     plotfunc, ds[hue].values, **locals()
                 )
 
-            # subset that can be passed to scatter, hist2d
             cmap_params_subset = {
                 vv: cmap_params[vv] for vv in ["vmin", "vmax", "norm", "cmap"]
             }
@@ -270,8 +265,8 @@ def _dsplot(plotfunc):
             **kwargs,
         )
 
-        if _is_facetgrid:  # if this was called from Facetgrid.map_dataset,
-            return primitive  # finish here. Else, make labels
+        if _is_facetgrid:
+            return primitive
 
         if meta_data.get("xlabel", None):
             ax.set_xlabel(meta_data.get("xlabel"))
@@ -307,9 +302,6 @@ def _dsplot(plotfunc):
 
         return primitive
 
-    # we want to actually expose the signature of newplotfunc
-    # and not the copied **kwargs from the plotfunc which
-    # functools.wraps adds, so delete the wrapped attr
     del newplotfunc.__wrapped__
 
     return newplotfunc
@@ -325,8 +317,8 @@ def quiver(
     v: Hashable | None = None,
     hue: Hashable | None = None,
     hue_style: HueStyleOptions = None,
-    col: None = None,  # no wrap -> primitive
-    row: None = None,  # no wrap -> primitive
+    col: None = None,
+    row: None = None,
     ax: Axes | None = None,
     figsize: Iterable[float] | None = None,
     size: float | None = None,
@@ -363,7 +355,7 @@ def quiver(
     v: Hashable | None = None,
     hue: Hashable | None = None,
     hue_style: HueStyleOptions = None,
-    col: Hashable,  # wrap -> FacetGrid
+    col: Hashable,
     row: Hashable | None = None,
     ax: Axes | None = None,
     figsize: Iterable[float] | None = None,
@@ -402,7 +394,7 @@ def quiver(
     hue: Hashable | None = None,
     hue_style: HueStyleOptions = None,
     col: Hashable | None = None,
-    row: Hashable,  # wrap -> FacetGrid
+    row: Hashable,
     ax: Axes | None = None,
     figsize: Iterable[float] | None = None,
     size: float | None = None,
@@ -439,10 +431,6 @@ def quiver(
     v: Hashable,
     **kwargs: Any,
 ) -> Quiver:
-    """Quiver plot of Dataset variables.
-
-    Wraps :py:func:`matplotlib:matplotlib.pyplot.quiver`.
-    """
     import matplotlib as mpl
 
     if x is None or y is None or u is None or v is None:
@@ -457,7 +445,6 @@ def quiver(
     if hue:
         args.append(ds[hue].values)
 
-        # TODO: Fix this by always returning a norm with vmin, vmax in cmap_params
         if not cmap_params["norm"]:
             cmap_params["norm"] = mpl.colors.Normalize(
                 cmap_params.pop("vmin"), cmap_params.pop("vmax")
@@ -479,8 +466,8 @@ def streamplot(
     v: Hashable | None = None,
     hue: Hashable | None = None,
     hue_style: HueStyleOptions = None,
-    col: None = None,  # no wrap -> primitive
-    row: None = None,  # no wrap -> primitive
+    col: None = None,
+    row: None = None,
     ax: Axes | None = None,
     figsize: Iterable[float] | None = None,
     size: float | None = None,
@@ -517,7 +504,7 @@ def streamplot(
     v: Hashable | None = None,
     hue: Hashable | None = None,
     hue_style: HueStyleOptions = None,
-    col: Hashable,  # wrap -> FacetGrid
+    col: Hashable,
     row: Hashable | None = None,
     ax: Axes | None = None,
     figsize: Iterable[float] | None = None,
@@ -556,7 +543,7 @@ def streamplot(
     hue: Hashable | None = None,
     hue_style: HueStyleOptions = None,
     col: Hashable | None = None,
-    row: Hashable,  # wrap -> FacetGrid
+    row: Hashable,
     ax: Axes | None = None,
     figsize: Iterable[float] | None = None,
     size: float | None = None,
@@ -593,20 +580,11 @@ def streamplot(
     v: Hashable,
     **kwargs: Any,
 ) -> LineCollection:
-    """Plot streamlines of Dataset variables.
-
-    Wraps :py:func:`matplotlib:matplotlib.pyplot.streamplot`.
-    """
     import matplotlib as mpl
 
     if x is None or y is None or u is None or v is None:
         raise ValueError("Must specify x, y, u, v for streamplot plots.")
 
-    # Matplotlib's streamplot has strong restrictions on what x and y can be, so need to
-    # get arrays transposed the 'right' way around. 'x' cannot vary within 'rows', so
-    # the dimension of x must be the second dimension. 'y' cannot vary with 'columns' so
-    # the dimension of y must be the first dimension. If x and y are both 2d, assume the
-    # user has got them right already.
     xdim = ds[x].dims[0] if len(ds[x].dims) == 1 else None
     ydim = ds[y].dims[0] if len(ds[y].dims) == 1 else None
     if xdim is not None and ydim is None:
@@ -621,7 +599,6 @@ def streamplot(
     dx, dy, du, dv = broadcast(ds[x], ds[y], ds[u], ds[v])
 
     if xdim is not None and ydim is not None:
-        # Need to ensure the arrays are transposed correctly
         dx = dx.transpose(ydim, xdim)
         dy = dy.transpose(ydim, xdim)
         du = du.transpose(ydim, xdim)
@@ -634,7 +611,6 @@ def streamplot(
     if hue:
         kwargs["color"] = ds[hue].values
 
-        # TODO: Fix this by always returning a norm with vmin, vmax in cmap_params
         if not cmap_params["norm"]:
             cmap_params["norm"] = mpl.colors.Normalize(
                 cmap_params.pop("vmin"), cmap_params.pop("vmax")
@@ -643,7 +619,6 @@ def streamplot(
     kwargs.pop("hue_style")
     hdl = ax.streamplot(*args, **kwargs, **cmap_params)
 
-    # Return .lines so colorbar creation works properly
     return hdl.lines
 
 
@@ -651,24 +626,7 @@ F = TypeVar("F", bound=Callable)
 
 
 def _update_doc_to_dataset(dataarray_plotfunc: Callable) -> Callable[[F], F]:
-    """
-    Add a common docstring by re-using the DataArray one.
 
-    TODO: Reduce code duplication.
-
-    * The goal is to reduce code duplication by moving all Dataset
-      specific plots to the DataArray side and use this thin wrapper to
-      handle the conversion between Dataset and DataArray.
-    * Improve docstring handling, maybe reword the DataArray versions to
-      explain Datasets better.
-
-    Parameters
-    ----------
-    dataarray_plotfunc : Callable
-        Function that returns a finished plot primitive.
-    """
-
-    # Build on the original docstring
     da_doc = dataarray_plotfunc.__doc__
     if da_doc is None:
         raise NotImplementedError("DataArray plot method requires a docstring")
@@ -686,7 +644,6 @@ def _update_doc_to_dataset(dataarray_plotfunc: Callable) -> Callable[[F], F]:
     ----------
     ds : Dataset
     """
-    # TODO: improve this?
     if da_str in da_doc:
         ds_doc = da_doc.replace(da_str, ds_str).replace("darray", "ds")
     else:
@@ -705,8 +662,6 @@ def _normalize_args(
 ) -> dict[str, Any]:
     from ..core.dataarray import DataArray
 
-    # Determine positional arguments keyword by inspecting the
-    # signature of the plotmethod:
     locals_ = dict(
         inspect.signature(getattr(DataArray().plot, plotmethod))
         .bind(*args, **kwargs)
@@ -718,16 +673,10 @@ def _normalize_args(
 
 
 def _temp_dataarray(ds: Dataset, y: Hashable, locals_: dict[str, Any]) -> DataArray:
-    """Create a temporary datarray with extra coords."""
     from ..core.dataarray import DataArray
 
-    # Base coords:
     coords = dict(ds.coords)
 
-    # Add extra coords to the DataArray from valid kwargs, if using all
-    # kwargs there is a risk that we add unneccessary dataarrays as
-    # coords straining RAM further for example:
-    # ds.both and extend="both" would add ds.both to the coords:
     valid_coord_kwargs = {"x", "z", "markersize", "hue", "row", "col", "u", "v"}
     coord_kwargs = locals_.keys() & valid_coord_kwargs
     for k in coord_kwargs:
@@ -735,8 +684,6 @@ def _temp_dataarray(ds: Dataset, y: Hashable, locals_: dict[str, Any]) -> DataAr
         if ds.data_vars.get(key) is not None:
             coords[key] = ds[key]
 
-    # The dataarray has to include all the dims. Broadcast to that shape
-    # and add the additional coords:
     _y = ds[y].broadcast_like(ds)
 
     return DataArray(_y, coords=coords)
@@ -757,8 +704,8 @@ def scatter(
     size: float | None = None,
     aspect: float | None = None,
     ax: Axes | None = None,
-    row: None = None,  # no wrap -> primitive
-    col: None = None,  # no wrap -> primitive
+    row: None = None,
+    col: None = None,
     col_wrap: int | None = None,
     xincrease: bool | None = True,
     yincrease: bool | None = True,
@@ -800,7 +747,7 @@ def scatter(
     aspect: float | None = None,
     ax: Axes | None = None,
     row: Hashable | None = None,
-    col: Hashable,  # wrap -> FacetGrid
+    col: Hashable,
     col_wrap: int | None = None,
     xincrease: bool | None = True,
     yincrease: bool | None = True,
@@ -841,7 +788,7 @@ def scatter(
     size: float | None = None,
     aspect: float | None = None,
     ax: Axes | None = None,
-    row: Hashable,  # wrap -> FacetGrid
+    row: Hashable,
     col: Hashable | None = None,
     col_wrap: int | None = None,
     xincrease: bool | None = True,
@@ -907,7 +854,6 @@ def scatter(
     levels: ArrayLike | None = None,
     **kwargs: Any,
 ) -> PathCollection | FacetGrid[DataArray]:
-    """Scatter plot Dataset data variables against each other."""
     locals_ = locals()
     del locals_["ds"]
     locals_.update(locals_.pop("kwargs", {}))
