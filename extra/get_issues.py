@@ -14,12 +14,10 @@ def get_issues():
         r = requests.get(url, params=get_data)
         data = r.json()
         if r.status_code == 403:
-            # API request limit exceeded
             print(data["message"])
             exit(1)
         issues.extend(data)
 
-        # Look for next page
         links = requests.utils.parse_header_links(r.headers["Link"])
         another_page = False
         for link in links:
@@ -55,7 +53,6 @@ def _get_kind(issue):
 def report(issues):
     for issue in issues:
         title = issue["title"]
-        # body = issue["body"]
         kind = _get_kind(issue)
         status = issue["state"]
         number = issue["number"]
@@ -63,11 +60,6 @@ def report(issues):
         print("----")
         print(status, kind, link)
         print(title)
-        # print()
-        # lines = body.split("\n")
-        # print("\n".join(lines[:3]))
-        # if len(lines) > 3 or len(body) > 240:
-        #    print("...")
     print("\n\nFound %s open issues" % len(issues))
 
 

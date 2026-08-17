@@ -1,0 +1,38 @@
+sideword/1  src/_pytest/main.py  37 records  ~1660 tok
+<module>                                                  doc    1L
+validate_basetemp#assign:msg                              lead   1L
+validate_basetemp#if:not path                             lead   1L
+validate_basetemp.is_ancestor                             doc    1L
+validate_basetemp#if:is_ancestor(Path.cwd(), Path(path).absolute()) lead   1L
+validate_basetemp#if:is_ancestor(Path.cwd().resolve(), Path(path).resolve()) lead   1L
+wrap_session                                              doc    1L
+wrap_session#try/finally/assign:excinfo                   lead   1L
+_main                                                     doc    2L
+_in_venv                                                  doc    2L
+Interrupted                                               doc    1L
+Interrupted.__module__                                    trail  1L
+Failed                                                    doc    1L
+Session._setupstate                                       lead   1L
+Session._fixturemanager                                   lead   1L
+Session.startpath                                         doc    4L
+Session._node_location_to_relpath#return                  lead   1L
+Session.isinitpath#assign:path_                           lead   1L
+Session.gethookproxy#assign:path                          lead   1L
+Session.gethookproxy#assign:my_conftestmodules            lead   2L
+Session.gethookproxy#if:remove_mods/import:.config.compat lead   1L
+Session.gethookproxy#if:remove_mods/else/assign:proxy     lead   1L
+Session.perform_collect~3                                 doc    13L
+Session.collect#assign:node_cache1                        lead   1L
+Session.collect#assign:matchnodes_cache                   lead   2L
+Session.collect#assign:pkg_roots                          lead   1L
+Session.collect#for:argpath, names in self._initial_parts/if:not self.config.getoption("doctestmodules", False) lead   3L
+Session.collect#for:argpath, names in self._initial_parts/if:argpath.is_dir() lead   2L
+Session.collect#for:argpath, names in self._initial_parts/if:argpath.is_dir()/for:direntry in visit(str(argpath), self._recurse)/if:dirpath not in seen_dirs/call:seen_dirs.add lead   1L
+Session.collect#for:argpath, names in self._initial_parts/if:argpath.is_dir()/for:direntry in visit(str(argpath), self._recurse)/if:str(dirpath) in pkg_roots/continue lead   1L
+Session.collect#for:argpath, names in self._initial_parts/if:argpath.is_dir()/else/while:work/for:node in matchnodes/if:rep.passed/for:r in rep.result/if:r.name == matchnames[0] or r.name.split("[")[0] == matchnames[0] lead   2L
+Session.collect#for:argpath, names in self._initial_parts/if:argpath.is_dir()/else/while:work/for:node in matchnodes/if:rep.passed/else/call:node.ihook.pytest_collectreport lead   3L
+Session.collect#for:argpath, names in self._initial_parts/if:argpath.is_dir()/else/if:argpath.name == "__init__.py" and isinstance(matching[0], Package) lead   5L
+Session.collect#for:argpath, names in self._initial_parts/if:argpath.is_dir()/else/if:argpath.name == "__init__.py" and isinstance(matching[0], Package)/try/except:StopIteration/pass lead   3L
+search_pypath                                             doc    1L
+search_pypath#try/except:(AttributeError, ImportError, ValueError) lead   3L
+resolve_collection_argument                               doc    22L

@@ -1,0 +1,2 @@
+sideword/1  src/_pytest/python_path.py  1 record  ~45 tok
+pytest_load_initial_conftests#for:path in reversed(early_config.getini("pythonpath")) lead  1L

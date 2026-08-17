@@ -1,5 +1,3 @@
-"""Provides a function to report all internal modules for using freezing
-tools."""
 import types
 from typing import Iterator
 from typing import List
@@ -7,8 +5,6 @@ from typing import Union
 
 
 def freeze_includes() -> List[str]:
-    """Return a list of module names used by pytest that should be
-    included by cx_freeze."""
     import _pytest
 
     result = list(_iter_all_modules(_pytest))
@@ -32,8 +28,6 @@ def _iter_all_modules(
     if isinstance(package, str):
         path = package
     else:
-        # Type ignored because typeshed doesn't define ModuleType.__path__
-        # (only defined on packages).
         package_path = package.__path__  # type: ignore[attr-defined]
         path, prefix = package_path[0], package.__name__ + "."
     for _, name, is_package in pkgutil.iter_modules([path]):

@@ -1,0 +1,9 @@
+sideword/1  scripts/release.py  8 records  ~150 tok
+<module>                    doc   1L
+announce                    doc   1L
+announce#assign:stdout~1    lead  1L
+announce#assign:index_path  lead  1L
+regen                       doc   1L
+fix_formatting              doc   1L
+check_links                 doc   1L
+pre_release                 doc   1L

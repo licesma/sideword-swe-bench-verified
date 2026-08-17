@@ -1,4 +1,3 @@
-"""Support for presenting detailed information in failing assertions."""
 import sys
 from typing import Any
 from typing import Generator
@@ -45,16 +44,6 @@ def pytest_addoption(parser: Parser) -> None:
 
 
 def register_assert_rewrite(*names: str) -> None:
-    """Register one or more module names to be rewritten on import.
-
-    This function will make sure that this module or all modules inside
-    the package will get their assert statements rewritten.
-    Thus you should make sure to call this before the module is
-    actually imported, usually in your __init__.py if you are a plugin
-    using a package.
-
-    :raises TypeError: If the given module names are not strings.
-    """
     for name in names:
         if not isinstance(name, str):
             msg = "expected module names as *args, got {0} instead"  # type: ignore[unreachable]
@@ -64,21 +53,17 @@ def register_assert_rewrite(*names: str) -> None:
             importhook = hook
             break
     else:
-        # TODO(typing): Add a protocol for mark_rewrite() and use it
-        # for importhook and for PytestPluginManager.rewrite_hook.
         importhook = DummyRewriteHook()  # type: ignore
     importhook.mark_rewrite(*names)
 
 
 class DummyRewriteHook:
-    """A no-op import hook for when rewriting is disabled."""
 
     def mark_rewrite(self, *names: str) -> None:
         pass
 
 
 class AssertionState:
-    """State for the assertion plugin."""
 
     def __init__(self, config: Config, mode) -> None:
         self.mode = mode
@@ -87,7 +72,6 @@ class AssertionState:
 
 
 def install_importhook(config: Config) -> rewrite.AssertionRewritingHook:
-    """Try to install the rewrite hook, raise SystemError if it fails."""
     config.stash[assertstate_key] = AssertionState(config, "rewrite")
     config.stash[assertstate_key].hook = hook = rewrite.AssertionRewritingHook(config)
     sys.meta_path.insert(0, hook)
@@ -103,9 +87,6 @@ def install_importhook(config: Config) -> rewrite.AssertionRewritingHook:
 
 
 def pytest_collection(session: "Session") -> None:
-    # This hook is only called when test modules are collected
-    # so for example not in the managing process of pytest-xdist
-    # (which does not collect test modules).
     assertstate = session.config.stash.get(assertstate_key, None)
     if assertstate:
         if assertstate.hook is not None:
@@ -114,30 +95,10 @@ def pytest_collection(session: "Session") -> None:
 
 @hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_protocol(item: Item) -> Generator[None, None, None]:
-    """Setup the pytest_assertrepr_compare and pytest_assertion_pass hooks.
-
-    The rewrite module will use util._reprcompare if it exists to use custom
-    reporting via the pytest_assertrepr_compare hook.  This sets up this custom
-    comparison for the test.
-    """
 
     ihook = item.ihook
 
     def callbinrepr(op, left: object, right: object) -> Optional[str]:
-        """Call the pytest_assertrepr_compare hook and prepare the result.
-
-        This uses the first result from the hook and then ensures the
-        following:
-        * Overly verbose explanations are truncated unless configured otherwise
-          (eg. if running in verbose mode).
-        * Embedded newlines are escaped to help util.format_explanation()
-          later.
-        * If the rewrite mode is used embedded %-characters are replaced
-          to protect later % formatting.
-
-        The result can be formatted by util.format_explanation() for
-        pretty printing.
-        """
         hook_result = ihook.pytest_assertrepr_compare(
             config=item.config, op=op, left=left, right=right
         )

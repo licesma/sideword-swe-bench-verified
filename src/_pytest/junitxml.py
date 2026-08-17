@@ -1,11 +1,3 @@
-"""Report test results in JUnit-XML format, for use with Jenkins and build
-integration servers.
-
-Based on initial code from Ross Lawley.
-
-Output conforms to
-https://github.com/jenkinsci/xunit-plugin/blob/master/src/main/resources/org/jenkinsci/plugins/xunit/types/model/xsd/junit-10.xsd
-"""
 import functools
 import os
 import platform
@@ -38,15 +30,6 @@ xml_key = StashKey["LogXML"]()
 
 
 def bin_xml_escape(arg: object) -> str:
-    r"""Visually escape invalid XML characters.
-
-    For example, transforms
-        'hello\aworld\b'
-    into
-        'hello#x07world#x08'
-    Note that the #xABs are *not* XML escapes - missing the ampersand &#xAB.
-    The idea is to escape visually for the user rather than for XML itself.
-    """
 
     def repl(matchobj: Match[str]) -> str:
         i = ord(matchobj.group())
@@ -55,9 +38,6 @@ def bin_xml_escape(arg: object) -> str:
         else:
             return "#x%04X" % i
 
-    # The spec range of valid chars is:
-    # Char ::= #x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF]
-    # For an unknown(?) reason, we disallow #x7F (DEL) as well.
     illegal_xml_re = (
         "[^\u0009\u000A\u000D\u0020-\u007E\u0080-\uD7FF\uE000-\uFFFD\u10000-\u10FFFF]"
     )
@@ -78,11 +58,9 @@ families = {}
 families["_base"] = {"testcase": ["classname", "name"]}
 families["_base_legacy"] = {"testcase": ["file", "line", "url"]}
 
-# xUnit 1.x inherits legacy attributes.
 families["xunit1"] = families["_base"].copy()
 merge_family(families["xunit1"], families["_base_legacy"])
 
-# xUnit 2.x uses strict base attributes.
 families["xunit2"] = families["_base"]
 
 
@@ -108,7 +86,6 @@ class _NodeReporter:
         self.attrs[str(name)] = bin_xml_escape(value)
 
     def make_properties_node(self) -> Optional[ET.Element]:
-        """Return a Junit node containing custom properties, if any."""
         if self.properties:
             properties = ET.Element("properties")
             for name, value in self.properties:
@@ -132,14 +109,11 @@ class _NodeReporter:
         if hasattr(testreport, "url"):
             attrs["url"] = testreport.url
         self.attrs = attrs
-        self.attrs.update(existing_attrs)  # Restore any user-defined attributes.
+        self.attrs.update(existing_attrs)
 
-        # Preserve legacy testcase behavior.
         if self.family == "xunit1":
             return
 
-        # Filter out attributes not permitted by this test family.
-        # Including custom attributes because they are not valid here.
         temp_attrs = {}
         for key in self.attrs.keys():
             if key in families[self.family]["testcase"]:
@@ -194,7 +168,6 @@ class _NodeReporter:
         self.add_stats("passed")
 
     def append_failure(self, report: TestReport) -> None:
-        # msg = str(report.longrepr.reprtraceback.extraline)
         if hasattr(report, "wasxfail"):
             self._add_simple("skipped", "xfail-marked test passes unexpectedly")
         else:
@@ -210,7 +183,6 @@ class _NodeReporter:
             self._add_simple("failure", message, str(report.longrepr))
 
     def append_collect_error(self, report: TestReport) -> None:
-        # msg = str(report.longrepr.reprtraceback.extraline)
         assert report.longrepr is not None
         self._add_simple("error", "collection failure", str(report.longrepr))
 
@@ -256,15 +228,12 @@ class _NodeReporter:
     def finalize(self) -> None:
         data = self.to_xml()
         self.__dict__.clear()
-        # Type ignored because mypy doesn't like overriding a method.
-        # Also the return value doesn't match...
         self.to_xml = lambda: data  # type: ignore[assignment]
 
 
 def _warn_incompatibility_with_xunit2(
     request: FixtureRequest, fixture_name: str
 ) -> None:
-    """Emit a PytestWarning about the given fixture being incompatible with newer xunit revisions."""
     from _pytest.warning_types import PytestWarning
 
     xml = request.config.stash.get(xml_key, None)
@@ -280,19 +249,6 @@ def _warn_incompatibility_with_xunit2(
 
 @pytest.fixture
 def record_property(request: FixtureRequest) -> Callable[[str, object], None]:
-    """Add extra properties to the calling test.
-
-    User properties become part of the test report and are available to the
-    configured reporters, like JUnit XML.
-
-    The fixture is callable with ``name, value``. The value is automatically
-    XML-encoded.
-
-    Example::
-
-        def test_function(record_property):
-            record_property("example_key", 1)
-    """
     _warn_incompatibility_with_xunit2(request, "record_property")
 
     def append_property(name: str, value: object) -> None:
@@ -303,11 +259,6 @@ def record_property(request: FixtureRequest) -> Callable[[str, object], None]:
 
 @pytest.fixture
 def record_xml_attribute(request: FixtureRequest) -> Callable[[str, object], None]:
-    """Add extra xml attributes to the tag for the calling test.
-
-    The fixture is callable with ``name, value``. The value is
-    automatically XML-encoded.
-    """
     from _pytest.warning_types import PytestExperimentalApiWarning
 
     request.node.warn(
@@ -316,7 +267,6 @@ def record_xml_attribute(request: FixtureRequest) -> Callable[[str, object], Non
 
     _warn_incompatibility_with_xunit2(request, "record_xml_attribute")
 
-    # Declare noop
     def add_attr_noop(name: str, value: object) -> None:
         pass
 
@@ -331,8 +281,6 @@ def record_xml_attribute(request: FixtureRequest) -> Callable[[str, object], Non
 
 
 def _check_record_param_type(param: str, v: str) -> None:
-    """Used by record_testsuite_property to check that the given parameter name is of the proper
-    type."""
     __tracebackhide__ = True
     if not isinstance(v, str):
         msg = "{param} parameter needs to be a string, but {g} given"  # type: ignore[unreachable]
@@ -341,32 +289,10 @@ def _check_record_param_type(param: str, v: str) -> None:
 
 @pytest.fixture(scope="session")
 def record_testsuite_property(request: FixtureRequest) -> Callable[[str, object], None]:
-    """Record a new ``<property>`` tag as child of the root ``<testsuite>``.
-
-    This is suitable to writing global information regarding the entire test
-    suite, and is compatible with ``xunit2`` JUnit family.
-
-    This is a ``session``-scoped fixture which is called with ``(name, value)``. Example:
-
-    .. code-block:: python
-
-        def test_foo(record_testsuite_property):
-            record_testsuite_property("ARCH", "PPC")
-            record_testsuite_property("STORAGE_TYPE", "CEPH")
-
-    ``name`` must be a string, ``value`` will be converted to a string and properly xml-escaped.
-
-    .. warning::
-
-        Currently this fixture **does not work** with the
-        `pytest-xdist <https://github.com/pytest-dev/pytest-xdist>`__ plugin. See
-        :issue:`7767` for details.
-    """
 
     __tracebackhide__ = True
 
     def record_func(name: str, value: object) -> None:
-        """No-op function in case --junitxml was not passed in the command-line."""
         __tracebackhide__ = True
         _check_record_param_type("name", name)
 
@@ -415,7 +341,7 @@ def pytest_addoption(parser: Parser) -> None:
         "junit_duration_report",
         "Duration time to report: one of total|call",
         default="total",
-    )  # choices=['total', 'call'])
+    )
     parser.addini(
         "junit_family",
         "Emit XML for schema: one of legacy|xunit1|xunit2",
@@ -425,7 +351,6 @@ def pytest_addoption(parser: Parser) -> None:
 
 def pytest_configure(config: Config) -> None:
     xmlpath = config.option.xmlpath
-    # Prevent opening xmllog on worker nodes (xdist).
     if xmlpath and not hasattr(config, "workerinput"):
         junit_family = config.getini("junit_family")
         config.stash[xml_key] = LogXML(
@@ -450,10 +375,8 @@ def pytest_unconfigure(config: Config) -> None:
 def mangle_test_address(address: str) -> List[str]:
     path, possible_open_bracket, params = address.partition("[")
     names = path.split("::")
-    # Convert file path to dotted path.
     names[0] = names[0].replace(nodes.SEP, ".")
     names[0] = re.sub(r"\.py$", "", names[0])
-    # Put any params back.
     names[-1] += possible_open_bracket + params
     return names
 
@@ -486,17 +409,14 @@ class LogXML:
         self.node_reporters_ordered: List[_NodeReporter] = []
         self.global_properties: List[Tuple[str, str]] = []
 
-        # List of reports that failed on call but teardown is pending.
         self.open_reports: List[TestReport] = []
         self.cnt_double_fail_tests = 0
 
-        # Replaces convenience family with real family.
         if self.family == "legacy":
             self.family = "xunit1"
 
     def finalize(self, report: TestReport) -> None:
         nodeid = getattr(report, "nodeid", report)
-        # Local hack to handle xdist report order.
         workernode = getattr(report, "node", None)
         reporter = self.node_reporters.pop((nodeid, workernode))
         if reporter is not None:
@@ -504,13 +424,11 @@ class LogXML:
 
     def node_reporter(self, report: Union[TestReport, str]) -> _NodeReporter:
         nodeid: Union[str, TestReport] = getattr(report, "nodeid", report)
-        # Local hack to handle xdist report order.
         workernode = getattr(report, "node", None)
 
         key = nodeid, workernode
 
         if key in self.node_reporters:
-            # TODO: breaks for --dist=each
             return self.node_reporters[key]
 
         reporter = _NodeReporter(nodeid, self)
@@ -530,36 +448,13 @@ class LogXML:
         return reporter
 
     def pytest_runtest_logreport(self, report: TestReport) -> None:
-        """Handle a setup/call/teardown report, generating the appropriate
-        XML tags as necessary.
-
-        Note: due to plugins like xdist, this hook may be called in interlaced
-        order with reports from other nodes. For example:
-
-        Usual call order:
-            -> setup node1
-            -> call node1
-            -> teardown node1
-            -> setup node2
-            -> call node2
-            -> teardown node2
-
-        Possible call order in xdist:
-            -> setup node1
-            -> call node1
-            -> setup node2
-            -> call node2
-            -> teardown node2
-            -> teardown node1
-        """
         close_report = None
         if report.passed:
-            if report.when == "call":  # ignore setup/teardown
+            if report.when == "call":
                 reporter = self._opentestcase(report)
                 reporter.append_pass(report)
         elif report.failed:
             if report.when == "teardown":
-                # The following vars are needed when xdist plugin is used.
                 report_wid = getattr(report, "worker_id", None)
                 report_ii = getattr(report, "item_index", None)
                 close_report = next(
@@ -575,9 +470,6 @@ class LogXML:
                     None,
                 )
                 if close_report:
-                    # We need to open new testcase in case we have failure in
-                    # call and error in teardown in order to follow junit
-                    # schema.
                     self.finalize(close_report)
                     self.cnt_double_fail_tests += 1
             reporter = self._opentestcase(report)
@@ -618,8 +510,6 @@ class LogXML:
                 self.open_reports.remove(close_report)
 
     def update_testcase_duration(self, report: TestReport) -> None:
-        """Accumulate total duration for nodeid from given report and update
-        the Junit.testcase with the new total if already created."""
         if self.report_duration == "total" or report.when == self.report_duration:
             reporter = self.node_reporter(report)
             reporter.duration += getattr(report, "duration", 0.0)
@@ -687,7 +577,6 @@ class LogXML:
         self.global_properties.append((name, bin_xml_escape(value)))
 
     def _get_global_properties_node(self) -> Optional[ET.Element]:
-        """Return a Junit node containing custom properties, if any."""
         if self.global_properties:
             properties = ET.Element("properties")
             for name, value in self.global_properties:

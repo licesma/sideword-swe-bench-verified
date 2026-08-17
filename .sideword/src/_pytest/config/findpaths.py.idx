@@ -1,0 +1,12 @@
+sideword/1  src/_pytest/config/findpaths.py  11 records  ~540 tok
+_parse_ini_config                                         doc   5L
+load_config_dict_from_file                                doc   4L
+load_config_dict_from_file#if:filepath.suffix == ".ini"   lead  1L
+load_config_dict_from_file#if:filepath.suffix == ".ini"/if:"pytest" in iniconfig/else/if:filepath.name == "pytest.ini" lead  1L
+load_config_dict_from_file#if:filepath.suffix == ".ini"/elif:filepath.suffix == ".cfg" lead  1L
+load_config_dict_from_file#if:filepath.suffix == ".ini"/elif:filepath.suffix == ".cfg"/if:"tool:pytest" in iniconfig.sections/elif:"pytest" in iniconfig.sections/call:fail lead  2L
+load_config_dict_from_file#if:filepath.suffix == ".ini"/elif:filepath.suffix == ".toml" lead  1L
+load_config_dict_from_file.make_scalar                    lead  3L
+locate_config                                             doc   2L
+get_dirs_from_args.safe_exists#try                        lead  2L
+get_dirs_from_args#assign:possible_paths                  lead  1L

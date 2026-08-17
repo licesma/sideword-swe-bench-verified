@@ -1,0 +1,18 @@
+sideword/1  src/_pytest/skipping.py  17 records  ~470 tok
+<module>                                                  doc    1L
+pytest_configure#if:config.option.runxfail/import:pytest  lead   1L
+evaluate_condition                                        doc    8L
+evaluate_condition#if:isinstance(condition, str)          lead   1L
+evaluate_condition#if:isinstance(condition, str)/else     lead   1L
+evaluate_condition#if:reason is None/if:isinstance(condition, str)/else/assign:msg lead   1L
+Skip                                                      doc    1L
+evaluate_skip_marks                                       doc    1L
+evaluate_skip_marks#for:mark in item.iter_markers(name="skipif")/if:not conditions lead   1L
+evaluate_skip_marks#for:mark in item.iter_markers(name="skipif")/for:condition in conditions lead   1L
+Xfail                                                     doc    1L
+evaluate_xfail_marks                                      doc    1L
+evaluate_xfail_marks#for:mark in item.iter_markers(name="xfail")/if:not conditions lead   1L
+evaluate_xfail_marks#for:mark in item.iter_markers(name="xfail")/for:condition in conditions lead   1L
+xfailed_key                                               lead   1L
+pytest_runtest_call#assign:xfailed~2                      lead   1L
+pytest_runtest_makereport#if:item.config.option.runxfail/pass trail  1L

@@ -1,0 +1,35 @@
+sideword/1  src/_pytest/junitxml.py  34 records  ~1530 tok
+<module>                                                  doc    8L
+bin_xml_escape                                            doc    9L
+bin_xml_escape#assign:illegal_xml_re                      lead   3L
+<module>#assign:families["xunit1"]                        lead   1L
+<module>#assign:families["xunit2"]                        lead   1L
+_NodeReporter.make_properties_node                        doc    1L
+_NodeReporter.record_testreport#call:self.attrs.update/arg:existing_attrs trail  1L
+_NodeReporter.record_testreport#if:self.family == "xunit1" lead   1L
+_NodeReporter.record_testreport#assign:temp_attrs         lead   2L
+_NodeReporter.append_failure#if:hasattr(report, "wasxfail") lead   1L
+_NodeReporter.append_collect_error#assert:report.longrepr is not None lead   1L
+_NodeReporter.finalize#assign:self.to_xml                 lead   2L
+_warn_incompatibility_with_xunit2                         doc    1L
+record_property                                           doc    13L
+record_xml_attribute                                      doc    5L
+record_xml_attribute.add_attr_noop                        lead   1L
+_check_record_param_type                                  doc    2L
+record_testsuite_property                                 doc    21L
+record_testsuite_property.record_func                     doc    1L
+pytest_addoption#call:parser.addini~4                     trail  1L
+pytest_configure#if:xmlpath and not hasattr(config, "workerinput") lead   1L
+mangle_test_address#assign:names[0]~1                     lead   1L
+mangle_test_address#assign:names[-1]                      lead   1L
+LogXML.open_reports                                       lead   1L
+LogXML.__init__#if:self.family == "legacy"                lead   1L
+LogXML.finalize#assign:workernode                         lead   1L
+LogXML.node_reporter#assign:workernode                    lead   1L
+LogXML.node_reporter#if:key in self.node_reporters/return lead   1L
+LogXML.pytest_runtest_logreport                           doc    22L
+LogXML.pytest_runtest_logreport#if:report.passed/if:report.when == "call" trail  1L
+LogXML.pytest_runtest_logreport#if:report.passed/elif:report.failed/if:report.when == "teardown"/assign:report_wid lead   1L
+LogXML.pytest_runtest_logreport#if:report.passed/elif:report.failed/if:report.when == "teardown"/if:close_report/call:self.finalize lead   3L
+LogXML.update_testcase_duration                           doc    2L
+LogXML._get_global_properties_node                        doc    1L

@@ -1,0 +1,24 @@
+sideword/1  src/_pytest/compat.py  23 records  ~1500 tok
+<module>                                                  doc     1L
+LEGACY_PATH                                               lead~1  2L
+LEGACY_PATH                                               lead~2  1L
+legacy_path                                               doc     1L
+NotSetType                                                lead    2L
+iscoroutinefunction                                       doc     8L
+is_async_function                                         doc     2L
+num_mock_patch_args                                       doc     1L
+getfuncargnames                                           doc     14L
+getfuncargnames#returns                                   post    4L
+getfuncargnames#try                                       lead    4L
+getfuncargnames#if:is_method or ( cls and not isinstance( inspect.getattr_static(cls, name, default=None), staticmethod ) ) lead    3L
+getfuncargnames#if:is_method or ( cls and not isinstance( inspect.getattr_static(cls, name, default=None), staticmethod ) )/assign:arg_names lead    2L
+getfuncargnames#if:hasattr(function, "__wrapped__")       lead    1L
+get_default_arg_names#return                              lead    3L
+ascii_escaped                                             doc     16L
+_PytestWrapper                                            doc     6L
+get_real_func                                             doc     2L
+get_real_func#for:i in range(100)/assign:new_obj~1        lead    3L
+get_real_method                                           doc     3L
+safe_getattr                                              doc     8L
+safe_isclass                                              doc     1L
+assert_never                                              lead    31L

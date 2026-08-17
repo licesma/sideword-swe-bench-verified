@@ -1,4 +1,3 @@
-"""Support for skip/xfail functions and markers."""
 import os
 import platform
 import sys
@@ -45,7 +44,6 @@ def pytest_addoption(parser: Parser) -> None:
 
 def pytest_configure(config: Config) -> None:
     if config.option.runxfail:
-        # yay a hack
         import pytest
 
         old = pytest.xfail
@@ -83,15 +81,6 @@ def pytest_configure(config: Config) -> None:
 
 
 def evaluate_condition(item: Item, mark: Mark, condition: object) -> Tuple[bool, str]:
-    """Evaluate a single skipif/xfail condition.
-
-    If an old-style string condition is given, it is eval()'d, otherwise the
-    condition is bool()'d. If this fails, an appropriately formatted pytest.fail
-    is raised.
-
-    Returns (result, reason). The reason is only relevant if the result is True.
-    """
-    # String condition.
     if isinstance(condition, str):
         globals_ = {
             "os": os,
@@ -131,7 +120,6 @@ def evaluate_condition(item: Item, mark: Mark, condition: object) -> Tuple[bool,
             ]
             fail("\n".join(msglines), pytrace=False)
 
-    # Boolean condition.
     else:
         try:
             result = bool(condition)
@@ -147,7 +135,6 @@ def evaluate_condition(item: Item, mark: Mark, condition: object) -> Tuple[bool,
         if isinstance(condition, str):
             reason = "condition: " + condition
         else:
-            # XXX better be checked at collection time
             msg = (
                 "Error evaluating %r: " % mark.name
                 + "you need to specify reason=STRING when using booleans as conditions."
@@ -159,25 +146,21 @@ def evaluate_condition(item: Item, mark: Mark, condition: object) -> Tuple[bool,
 
 @attr.s(slots=True, frozen=True, auto_attribs=True)
 class Skip:
-    """The result of evaluate_skip_marks()."""
 
     reason: str = "unconditional skip"
 
 
 def evaluate_skip_marks(item: Item) -> Optional[Skip]:
-    """Evaluate skip and skipif marks on item, returning Skip if triggered."""
     for mark in item.iter_markers(name="skipif"):
         if "condition" not in mark.kwargs:
             conditions = mark.args
         else:
             conditions = (mark.kwargs["condition"],)
 
-        # Unconditional.
         if not conditions:
             reason = mark.kwargs.get("reason", "")
             return Skip(reason)
 
-        # If any of the conditions are true.
         for condition in conditions:
             result, reason = evaluate_condition(item, mark, condition)
             if result:
@@ -194,7 +177,6 @@ def evaluate_skip_marks(item: Item) -> Optional[Skip]:
 
 @attr.s(slots=True, frozen=True, auto_attribs=True)
 class Xfail:
-    """The result of evaluate_xfail_marks()."""
 
     reason: str
     run: bool
@@ -203,7 +185,6 @@ class Xfail:
 
 
 def evaluate_xfail_marks(item: Item) -> Optional[Xfail]:
-    """Evaluate xfail marks on item, returning Xfail if triggered."""
     for mark in item.iter_markers(name="xfail"):
         run = mark.kwargs.get("run", True)
         strict = mark.kwargs.get("strict", item.config.getini("xfail_strict"))
@@ -213,12 +194,10 @@ def evaluate_xfail_marks(item: Item) -> Optional[Xfail]:
         else:
             conditions = (mark.kwargs["condition"],)
 
-        # Unconditional.
         if not conditions:
             reason = mark.kwargs.get("reason", "")
             return Xfail(reason, run, strict, raises)
 
-        # If any of the conditions are true.
         for condition in conditions:
             result, reason = evaluate_condition(item, mark, condition)
             if result:
@@ -227,7 +206,6 @@ def evaluate_xfail_marks(item: Item) -> Optional[Xfail]:
     return None
 
 
-# Saves the xfail mark evaluation. Can be refreshed during call if None.
 xfailed_key = StashKey[Optional[Xfail]]()
 
 
@@ -253,7 +231,6 @@ def pytest_runtest_call(item: Item) -> Generator[None, None, None]:
 
     yield
 
-    # The test run may have added an xfail mark dynamically.
     xfailed = item.stash.get(xfailed_key, None)
     if xfailed is None:
         item.stash[xfailed_key] = xfailed = evaluate_xfail_marks(item)
@@ -265,7 +242,7 @@ def pytest_runtest_makereport(item: Item, call: CallInfo[None]):
     rep = outcome.get_result()
     xfailed = item.stash.get(xfailed_key, None)
     if item.config.option.runxfail:
-        pass  # don't interfere
+        pass
     elif call.excinfo and isinstance(call.excinfo.value, xfail.Exception):
         assert call.excinfo.value.msg is not None
         rep.wasxfail = "reason: " + call.excinfo.value.msg

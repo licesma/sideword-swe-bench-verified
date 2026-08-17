@@ -1,0 +1,8 @@
+sideword/1  src/_pytest/warnings.py  7 records  ~320 tok
+catch_warnings_for_item                                   doc   6L
+catch_warnings_for_item#with:warnings.catch_warnings(record=True)/assert:log is not None lead  1L
+catch_warnings_for_item#with:warnings.catch_warnings(record=True)/if:not sys.warnoptions/call:warnings.filterwarnings~1 lead  1L
+catch_warnings_for_item#with:warnings.catch_warnings(record=True)/assign:nodeid lead  1L
+warning_record_to_str                                     doc   1L
+warning_record_to_str#if:warning_message.source is not None/try/else/if:tb is not None/assign:msg lead  2L
+warning_record_to_str#if:warning_message.source is not None/try/else/if:tb is not None/else/assign:url lead  1L

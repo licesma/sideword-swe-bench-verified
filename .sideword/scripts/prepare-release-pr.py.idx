@@ -1,0 +1,4 @@
+sideword/1  scripts/prepare-release-pr.py  3 records  ~210 tok
+<module>                                               doc    14L
+prepare_release_pr#assign:cmdline                      lead   2L
+prepare_release_pr#assign:cmdline/item:release_branch  trail  1L

@@ -1,0 +1,4 @@
+sideword/1  src/_pytest/unraisableexception.py  3 records  ~280 tok
+catch_unraisable_exception                               lead  1L
+catch_unraisable_exception                               doc   19L
+catch_unraisable_exception._hook#assign:self.unraisable  lead  2L

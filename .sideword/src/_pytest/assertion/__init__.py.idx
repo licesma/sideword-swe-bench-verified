@@ -1,0 +1,10 @@
+sideword/1  src/_pytest/assertion/__init__.py  9 records  ~530 tok
+<module>                                                  doc   1L
+register_assert_rewrite                                   doc   10L
+register_assert_rewrite#for:hook in sys.meta_path/else/assign:importhook lead  2L
+DummyRewriteHook                                          doc   1L
+AssertionState                                            doc   1L
+install_importhook                                        doc   1L
+pytest_collection#assign:assertstate                      lead  3L
+pytest_runtest_protocol                                   doc   6L
+pytest_runtest_protocol.callbinrepr                       doc   14L

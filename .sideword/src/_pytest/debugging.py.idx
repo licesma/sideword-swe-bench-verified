@@ -1,0 +1,21 @@
+sideword/1  src/_pytest/debugging.py  20 records  ~830 tok
+<module>                                                  doc   1L
+_validate_usepdb_cls                                      doc   1L
+pytest_configure.fin                                      lead  2L
+pytestPDB                                                 doc   1L
+pytestPDB._import_pdb_cls#if:not cls._config/return       lead  1L
+pytestPDB._import_pdb_cls#if:usepdb_cls/try/assign:parts  lead  1L
+pytestPDB._get_pdb_wrapper_class.PytestPdbWrapper         lead  2L
+pytestPDB._get_pdb_wrapper_class.PytestPdbWrapper.do_quit doc   6L
+pytestPDB._get_pdb_wrapper_class.PytestPdbWrapper.setup   doc   5L
+pytestPDB._get_pdb_wrapper_class.PytestPdbWrapper.setup#if:not ret and self._continued/if:self._pytest_capman lead  2L
+pytestPDB._get_pdb_wrapper_class.PytestPdbWrapper.get_stack#if:f is None/assign:i lead  1L
+pytestPDB._init_pdb                                       doc   1L
+pytestPDB._init_pdb#if:cls._config/if:cls._recursive_debug == 0/assign:header lead  1L
+pytestPDB.set_trace                                       doc   1L
+wrap_pytest_function_for_tracing                          doc   4L
+wrap_pytest_function_for_tracing.wrapper#decorator:functools.wraps lead  3L
+maybe_wrap_pytest_function_for_tracing                    doc   2L
+_enter_pdb#assign:tw                                      lead  3L
+_postmortem_traceback#if:isinstance(excinfo.value, UnexpectedException)/return lead  2L
+_postmortem_traceback#if:isinstance(excinfo.value, UnexpectedException)/elif:isinstance(excinfo.value, ConftestImportFailure)/return lead  2L

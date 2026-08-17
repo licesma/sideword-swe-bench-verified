@@ -1,0 +1,4 @@
+sideword/1  scripts/publish-gh-release-notes.py  3 records  ~260 tok
+<module>                                                  doc   21L
+parse_changelog#for:line in changelog_lines/if:m/if:m.group(1) == tag_name lead  1L
+parse_changelog#for:line in changelog_lines/if:m/if:m.group(1) == tag_name/elif:consuming_version lead  1L

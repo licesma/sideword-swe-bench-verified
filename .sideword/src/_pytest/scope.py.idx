@@ -1,0 +1,9 @@
+sideword/1  src/_pytest/scope.py  8 records  ~320 tok
+<module>                          doc   9L
+Scope                             doc   11L
+Scope.Function                    lead  1L
+Scope.next_lower                  doc   1L
+Scope.next_higher                 doc   1L
+Scope.from_user                   doc   6L
+Scope.from_user#try/assign:scope  lead  1L
+HIGH_SCOPES                       lead  1L

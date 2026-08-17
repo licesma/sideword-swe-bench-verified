@@ -1,0 +1,37 @@
+sideword/1  src/_pytest/runner.py  36 records  ~1490 tok
+<module>                                                  doc     1L
+pytest_addoption                                          lead    2L
+runtestprotocol#if:hasrequest and not item._request/call:item._initrequest lead    2L
+runtestprotocol#if:hasrequest                             lead    2L
+show_test_item                                            doc     1L
+pytest_runtest_call#try~2/except:Exception/assign:sys.last_type lead    1L
+pytest_runtest_call#try~2/except:Exception/assign:sys.last_traceback lead    1L
+_update_current_test_var                                  doc     4L
+_update_current_test_var#if:when/assign:value~2           lead    1L
+pytest_report_teststatus#if:report.when in ("setup", "teardown")/if:report.failed/return lead    1L
+call_and_report                                           lead    2L
+check_interactive_exception                               doc     2L
+check_interactive_exception#if:call.excinfo is None/return lead    1L
+check_interactive_exception#if:hasattr(report, "wasxfail")/return lead    1L
+check_interactive_exception#if:isinstance(call.excinfo.value, (Skipped, bdb.BdbQuit))/return lead    1L
+CallInfo                                                  doc     1L
+CallInfo.excinfo                                          lead    1L
+CallInfo.start                                            lead    1L
+CallInfo.stop                                             lead    1L
+CallInfo.duration                                         lead    1L
+CallInfo.when                                             lead    1L
+CallInfo.result                                           doc     4L
+CallInfo.result#return                                    lead    3L
+CallInfo.from_call                                        doc     10L
+CallInfo.from_call#assign:precise_stop                    lead    1L
+pytest_make_collect_report#if:not call.excinfo/else/if:unittest is not None/call:skip_exceptions.append lead    1L
+SetupState                                                doc     62L
+SetupState.stack                                          lead~1  1L
+SetupState.stack                                          lead~2  1L
+SetupState.stack                                          lead~3  1L
+SetupState.setup                                          doc     1L
+SetupState.setup#for:col, (finalizers, exc) in self.stack.items() lead    2L
+SetupState.setup#for:col in needed_collectors[len(self.stack) :]/assign:self.stack[col] lead    1L
+SetupState.addfinalizer                                   doc     4L
+SetupState.teardown_exact                                 doc     6L
+SetupState.teardown_exact#while:self.stack/while:finalizers/try/except:TEST_OUTCOME/if:exc is None lead    2L

@@ -1,0 +1,11 @@
+sideword/1  src/_pytest/_io/saferepr.py  10 records  ~510 tok
+SafeRepr                                                  doc   4L
+SafeRepr.__init__                                         doc   6L
+SafeRepr.maxstring                                        lead  3L
+safeformat                                                doc   5L
+DEFAULT_REPR_MAX_SIZE                                     lead  1L
+saferepr                                                  doc   9L
+saferepr_unlimited                                        doc   10L
+AlwaysDispatchingPrettyPrinter                            doc   1L
+AlwaysDispatchingPrettyPrinter._format#assign:p           lead  1L
+AlwaysDispatchingPrettyPrinter._format#if:objid in context or p is None/call:super()._format lead  1L

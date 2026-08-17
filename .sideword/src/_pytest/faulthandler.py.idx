@@ -1,0 +1,7 @@
+sideword/1  src/_pytest/faulthandler.py  6 records  ~260 tok
+pytest_unconfigure#if:fault_handler_stderr_key in config.stash lead  1L
+pytest_unconfigure#if:config.stash.get(fault_handler_originally_enabled_key, False)/call:faulthandler.enable lead  1L
+get_stderr_fileno#try/if:fileno == -1                     lead  2L
+get_stderr_fileno#try/except:(AttributeError, io.UnsupportedOperation)/return lead  3L
+pytest_enter_pdb                                          doc   1L
+pytest_exception_interact                                 doc   2L

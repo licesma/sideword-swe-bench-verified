@@ -1,0 +1,130 @@
+sideword/1  src/_pytest/python.py  129 records  ~6120 tok
+<module>                                                  doc    1L
+pytest_addoption#call:parser.addini~1/arg:default         lead   1L
+path_matches_patterns                                     doc    1L
+pytest_pycollect_makeitem#if:safe_isclass(obj)            lead   1L
+pytest_pycollect_makeitem#if:safe_isclass(obj)/elif:collector.istestfunction(obj, name)/assign:obj lead   1L
+pytest_pycollect_makeitem#if:safe_isclass(obj)/elif:collector.istestfunction(obj, name)/if:not (inspect.isfunction(obj) or inspect.isfunction(get_real_func(obj))) lead   3L
+PyobjMixin                                                doc    4L
+PyobjMixin.module                                         doc    1L
+PyobjMixin.cls                                            doc    1L
+PyobjMixin.instance                                       doc    5L
+PyobjMixin.obj~1                                          doc    1L
+PyobjMixin.obj~1#if:obj is None/if:self._ALLOW_MARKERS    lead   2L
+PyobjMixin.obj~1#if:obj is None/if:self._ALLOW_MARKERS/call:self.keywords.update lead   2L
+PyobjMixin._getobj                                        doc    1L
+PyobjMixin._getobj#assert:self.parent is not None         lead   1L
+PyobjMixin.getmodpath                                     doc    1L
+PyobjMixin.reportinfo#assign:obj                          lead   1L
+PyobjMixin.reportinfo#if:isinstance(compat_co_firstlineno, int)/assign:file_path lead   1L
+_EmptyClass                                               lead   3L
+IGNORED_ATTRIBUTES#arg:dir(types.ModuleType("empty_module")) lead   1L
+IGNORED_ATTRIBUTES#arg:{"__builtins__", "__file__", "__cached__"} lead   1L
+IGNORED_ATTRIBUTES#arg:dir(_EmptyClass)                   lead   1L
+IGNORED_ATTRIBUTES#arg:dir(_EmptyClass())                 lead   1L
+PyCollector.isnosetest                                    doc    3L
+PyCollector.isnosetest#return                             lead   3L
+PyCollector.istestfunction#if:self.funcnamefilter(name) or self.isnosetest(obj)/if:isinstance(obj, staticmethod)/assign:obj lead   1L
+PyCollector._matches_prefix_or_glob_option                doc    2L
+PyCollector._matches_prefix_or_glob_option#for:option in self.config.getini(option_name)/if:name.startswith(option)/elif:("*" in option or "?" in option or "[" in option) and fnmatch.fnmatch( name, option ) lead   3L
+PyCollector.collect#assign:dicts                          lead   1L
+PyCollector.collect#assign:seen                           lead   2L
+PyCollector.collect#for:dic in dicts/for:name, obj in list(dic.items()) lead   2L
+PyCollector.collect#assign:result                         lead   2L
+PyCollector._genfunctions#assign:metafunc                 lead   2L
+PyCollector._genfunctions#if:not metafunc._calls/else/assign:fm lead   1L
+PyCollector._genfunctions#if:not metafunc._calls/else/call:fixtureinfo.prune_dependency_tree lead   3L
+Module                                                    doc    1L
+Module._inject_setup_module_fixture                       doc    6L
+Module._inject_setup_module_fixture#if:setup_module is None and has_nose/assign:setup_module lead   1L
+Module._inject_setup_module_fixture#if:teardown_module is None and has_nose/if:not callable(teardown_module) lead   1L
+Module._inject_setup_module_fixture#if:setup_module is None and teardown_module is None/return post   1L
+Module._inject_setup_function_fixture                     doc    6L
+Module._inject_setup_function_fixture#if:setup_function is None and teardown_function is None/return post   1L
+Module._inject_setup_function_fixture.xunit_setup_function_fixture#if:request.instance is not None/yield lead   2L
+Module._importtestmodule#assign:importmode                lead   1L
+Package.__init__#param:config                             lead   1L
+Package.__init__#assign:session                           lead   2L
+Package.setup#assign:setup_module                         lead   2L
+Package.collect#for:direntry in visit(str(this_path), recurse=self._recurse)/if:direntry.is_file()~1 lead   1L
+Package.collect#for:direntry in visit(str(this_path), recurse=self._recurse)/if:direntry.is_file()~2/elif:not direntry.is_dir()/continue lead   1L
+_call_with_optional_argument                              doc    2L
+_get_first_non_fixture_func                               doc    2L
+Class                                                     doc    1L
+Class.from_parent                                         doc    1L
+Class._inject_setup_class_fixture                         doc    6L
+Class._inject_setup_class_fixture#if:setup_class is None and teardown_class is None/return post   1L
+Class._inject_setup_method_fixture                        doc    6L
+Class._inject_setup_method_fixture#if:setup_method is None and teardown_method is None/return post   1L
+InstanceDummy                                             doc    4L
+IdMaker                                                   doc    1L
+IdMaker.argnames                                          lead   1L
+IdMaker.parametersets                                     lead   1L
+IdMaker.idfn                                              lead   2L
+IdMaker.ids                                               lead   1L
+IdMaker.config                                            lead   3L
+IdMaker.nodeid                                            lead   2L
+IdMaker.func_name                                         lead   2L
+IdMaker.make_unique_parameterset_ids                      doc    10L
+IdMaker.make_unique_parameterset_ids#if:len(resolved_ids) != len(set(resolved_ids)) lead   1L
+IdMaker.make_unique_parameterset_ids#if:len(resolved_ids) != len(set(resolved_ids))/assign:id_counts lead   1L
+IdMaker.make_unique_parameterset_ids#if:len(resolved_ids) != len(set(resolved_ids))/assign:id_suffixes lead   1L
+IdMaker.make_unique_parameterset_ids#if:len(resolved_ids) != len(set(resolved_ids))/for:index, id in enumerate(resolved_ids) lead   1L
+IdMaker._resolve_ids                                      doc    1L
+IdMaker._resolve_ids#for:idx, parameterset in enumerate(self.parametersets)/if:parameterset.id is not None/yield lead   1L
+IdMaker._resolve_ids#for:idx, parameterset in enumerate(self.parametersets)/if:parameterset.id is not None/elif:self.ids and idx < len(self.ids) and self.ids[idx] is not None/yield lead   1L
+IdMaker._resolve_ids#for:idx, parameterset in enumerate(self.parametersets)/if:parameterset.id is not None/else/yield lead   1L
+IdMaker._idval                                            doc    1L
+IdMaker._idval_from_function                              doc    2L
+IdMaker._idval_from_hook                                  doc    2L
+IdMaker._idval_from_value                                 doc    2L
+IdMaker._idval_from_value#if:isinstance(val, STRING_TYPES)/elif:val is NOTSET/pass lead   1L
+IdMaker._idval_from_value#if:isinstance(val, STRING_TYPES)/elif:isinstance(getattr(val, "__name__", None), str)/assign:name lead   1L
+IdMaker._idval_from_value_required                        doc    1L
+IdMaker._idval_from_value_required#if:self.func_name is not None lead   1L
+IdMaker._idval_from_argname                               doc    2L
+CallSpec2                                                 doc    6L
+CallSpec2.funcargs                                        lead   2L
+CallSpec2.params                                          lead   2L
+CallSpec2.indices                                         lead   1L
+CallSpec2._arg2scope                                      lead   1L
+CallSpec2._idlist                                         lead   1L
+CallSpec2.marks                                           lead   1L
+Metafunc                                                  doc    6L
+Metafunc.definition                                       lead   1L
+Metafunc.config                                           lead   1L
+Metafunc.module                                           lead   1L
+Metafunc.function                                         lead   1L
+Metafunc.fixturenames                                     lead   1L
+Metafunc.cls                                              lead   1L
+Metafunc._calls                                           lead   1L
+Metafunc.parametrize                                      doc    61L
+Metafunc.parametrize#if:_param_mark and _param_mark._param_ids_from lead   1L
+Metafunc.parametrize#if:_param_mark and _param_mark._param_ids_from and generated_ids is None lead   1L
+Metafunc.parametrize#assign:newcalls                      lead   3L
+Metafunc._resolve_parameter_set_ids                       doc    15L
+Metafunc._validate_ids#if:num_ids != len(parametersets) and num_ids != 0 lead   1L
+Metafunc._resolve_arg_value_types                         doc    11L
+Metafunc._validate_if_using_arg_names                     doc    6L
+_find_parametrized_scope                                  doc    9L
+_find_parametrized_scope#if:all_arguments_are_fixtures/return lead   1L
+_ascii_escaped_by_config#return                           lead   3L
+_show_fixtures_per_test.write_item#assign:info            lead   1L
+_show_fixtures_per_test.write_item#if:info is None or not info.name2fixturedefs/return lead   1L
+_show_fixtures_per_test.write_item#call:tw.sep~2          lead   1L
+_show_fixtures_per_test.write_item#for:_, fixturedefs in sorted(info.name2fixturedefs.items()) lead   1L
+_show_fixtures_per_test.write_item#for:_, fixturedefs in sorted(info.name2fixturedefs.items())/call:write_fixture lead   1L
+Function                                                  doc    27L
+Function._ALLOW_MARKERS                                   lead   1L
+Function.originalname                                     lead   6L
+Function.__init__#call:self.own_markers.extend            lead   2L
+Function.__init__#call:self.keywords.update~1             lead   5L
+Function.from_parent                                      trail  1L
+Function.from_parent                                      doc    1L
+Function.function                                         doc    1L
+Function._getobj#if:isinstance(self.parent, Class)/assign:parent_obj lead   1L
+Function._pyfuncitem                                      doc    1L
+Function.runtest                                          doc    1L
+Function._prunetraceback#if:hasattr(self, "_obj") and not self.config.getoption("fulltrace", False)/if:self.config.getoption("tbstyle", "auto") == "auto" lead   2L
+Function.repr_failure                                     lead   1L
+FunctionDefinition                                        doc    4L

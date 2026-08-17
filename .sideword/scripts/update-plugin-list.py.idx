@@ -1,0 +1,5 @@
+sideword/1  scripts/update-plugin-list.py  4 records  ~140 tok
+escape_rst                                                doc    2L
+iter_plugins#for:match in tqdm(matches, smoothing=0)/if:response.status_code == 404/continue lead   2L
+plugin_definitions                                        doc    1L
+main#with:plugin_list.open("w")/expr:wcwidth              trail  1L

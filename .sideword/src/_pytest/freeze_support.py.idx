@@ -1,0 +1,4 @@
+sideword/1  src/_pytest/freeze_support.py  3 records  ~100 tok
+<module>                                                  doc   2L
+freeze_includes                                           doc   2L
+_iter_all_modules#if:isinstance(package, str)/else/assign:package_path lead  2L

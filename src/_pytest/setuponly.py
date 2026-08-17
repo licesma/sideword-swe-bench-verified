@@ -35,8 +35,6 @@ def pytest_fixture_setup(
     yield
     if request.config.option.setupshow:
         if hasattr(request, "param"):
-            # Save the fixture parameter so ._show_fixture_action() can
-            # display it now and during the teardown (in .finish()).
             if fixturedef.ids:
                 if callable(fixturedef.ids):
                     param = fixturedef.ids(request.param)
@@ -65,12 +63,11 @@ def _show_fixture_action(fixturedef: FixtureDef[object], msg: str) -> None:
 
     tw = config.get_terminal_writer()
     tw.line()
-    # Use smaller indentation the higher the scope: Session = 0, Package = 1, etc.
     scope_indent = list(reversed(Scope)).index(fixturedef._scope)
     tw.write(" " * 2 * scope_indent)
     tw.write(
         "{step} {scope} {fixture}".format(
-            step=msg.ljust(8),  # align the output to TEARDOWN
+            step=msg.ljust(8),
             scope=fixturedef.scope[0].upper(),
             fixture=fixturedef.argname,
         )

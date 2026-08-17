@@ -1,0 +1,6 @@
+sideword/1  src/_pytest/nose.py  5 records  ~200 tok
+<module>                                                  doc   1L
+pytest_runtest_setup#if:isinstance(item, TestCaseFunction) lead  1L
+pytest_runtest_setup#assign:func                          lead  2L
+pytest_runtest_setup#call:func.addfinalizer/arg:lambda: call_optional(func.obj, "teardown") post  4L
+call_optional#call:method                                 lead  2L

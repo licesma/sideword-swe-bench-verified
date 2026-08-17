@@ -1,0 +1,38 @@
+sideword/1  src/_pytest/reports.py  37 records  ~1370 tok
+BaseReport.__getattr__                                    lead   1L
+BaseReport.longreprtext                                   doc    5L
+BaseReport.caplog                                         doc    4L
+BaseReport.capstdout                                      doc    4L
+BaseReport.capstderr                                      doc    4L
+BaseReport.passed                                         doc    1L
+BaseReport.failed                                         doc    1L
+BaseReport.skipped                                        doc    1L
+BaseReport.fspath                                         doc    1L
+BaseReport.count_towards_summary                          doc    8L
+BaseReport.head_line                                      doc    14L
+BaseReport._to_json                                       doc    7L
+BaseReport._from_json                                     doc    8L
+TestReport                                                doc    5L
+TestReport.nodeid                                         lead   1L
+TestReport.location                                       lead   3L
+TestReport.keywords                                       lead   2L
+TestReport.outcome                                        lead   1L
+TestReport.longrepr                                       lead   1L
+TestReport.when                                           lead   1L
+TestReport.user_properties                                lead   2L
+TestReport.sections                                       lead   4L
+TestReport.duration                                       lead   1L
+TestReport.from_item_and_call                             doc    1L
+TestReport.from_item_and_call#assert:when != "collect"    lead   1L
+TestReport.from_item_and_call#if:not call.excinfo/else/if:not isinstance(excinfo, ExceptionInfo)/else/if:call.when == "call"/else trail  1L
+CollectReport                                             doc    4L
+CollectReport.nodeid                                      lead   1L
+CollectReport.outcome                                     lead   1L
+CollectReport.longrepr                                    lead   1L
+CollectReport.result                                      lead   1L
+CollectReport.sections                                    lead   4L
+pytest_report_to_serializable#return                      lead   1L
+_report_to_json                                           doc    5L
+_report_to_json.serialize_exception_longrepr#assign:longrepr lead   1L
+_report_to_json#for:name in d/if:isinstance(d[name], os.PathLike)/elif:name == "result"/assign:d[name] trail  1L
+_report_kwargs_from_json                                  doc    5L

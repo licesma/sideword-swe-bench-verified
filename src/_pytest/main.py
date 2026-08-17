@@ -1,4 +1,3 @@
-"""Core implementation of the testing process: init, session, runtest loop."""
 import argparse
 import fnmatch
 import functools
@@ -230,24 +229,19 @@ def pytest_addoption(parser: Parser) -> None:
 
 
 def validate_basetemp(path: str) -> str:
-    # GH 7119
     msg = "basetemp must not be empty, the current working directory or any parent directory of it"
 
-    # empty path
     if not path:
         raise argparse.ArgumentTypeError(msg)
 
     def is_ancestor(base: Path, query: Path) -> bool:
-        """Return whether query is an ancestor of base."""
         if base == query:
             return True
         return query in base.parents
 
-    # check if path is an ancestor of cwd
     if is_ancestor(Path.cwd(), Path(path).absolute()):
         raise argparse.ArgumentTypeError(msg)
 
-    # check symlinks for ancestors
     if is_ancestor(Path.cwd().resolve(), Path(path).resolve()):
         raise argparse.ArgumentTypeError(msg)
 
@@ -257,7 +251,6 @@ def validate_basetemp(path: str) -> str:
 def wrap_session(
     config: Config, doit: Callable[[Config, "Session"], Optional[Union[int, ExitCode]]]
 ) -> Union[int, ExitCode]:
-    """Skeleton command line program."""
     session = Session.from_config(config)
     session.exitstatus = ExitCode.OK
     initstate = 0
@@ -297,7 +290,6 @@ def wrap_session(
                     sys.stderr.write("mainloop: caught unexpected SystemExit!\n")
 
     finally:
-        # Explicitly break reference cycle.
         excinfo = None  # type: ignore
         os.chdir(session.startpath)
         if initstate >= 2:
@@ -318,8 +310,6 @@ def pytest_cmdline_main(config: Config) -> Union[int, ExitCode]:
 
 
 def _main(config: Config, session: "Session") -> Optional[Union[int, ExitCode]]:
-    """Default command line protocol for initialization, session,
-    running tests and reporting."""
     config.hook.pytest_collection(session=session)
     config.hook.pytest_runtestloop(session=session)
 
@@ -355,8 +345,6 @@ def pytest_runtestloop(session: "Session") -> bool:
 
 
 def _in_venv(path: Path) -> bool:
-    """Attempt to detect if ``path`` is the root of a Virtual Environment by
-    checking for the existence of the appropriate activate script."""
     bindir = path.joinpath("Scripts" if sys.platform.startswith("win") else "bin")
     try:
         if not bindir.is_dir():
@@ -433,13 +421,12 @@ class FSHookProxy:
 
 
 class Interrupted(KeyboardInterrupt):
-    """Signals that the test run was interrupted."""
 
-    __module__ = "builtins"  # For py3.
+    __module__ = "builtins"
 
 
 class Failed(Exception):
-    """Signals a stop as failed test run."""
+    pass
 
 
 @attr.s(slots=True, auto_attribs=True)
@@ -456,9 +443,7 @@ class _bestrelpath_cache(Dict[Path, str]):
 class Session(nodes.FSCollector):
     Interrupted = Interrupted
     Failed = Failed
-    # Set on the session by runner.pytest_sessionstart.
     _setupstate: SetupState
-    # Set on the session by fixtures.pytest_sessionstart.
     _fixturemanager: FixtureManager
     exitstatus: Union[int, ExitCode]
 
@@ -498,14 +483,9 @@ class Session(nodes.FSCollector):
 
     @property
     def startpath(self) -> Path:
-        """The path from which pytest was invoked.
-
-        .. versionadded:: 7.0.0
-        """
         return self.config.invocation_params.dir
 
     def _node_location_to_relpath(self, node_path: Path) -> str:
-        # bestrelpath is a quite slow function.
         return self._bestrelpathcache[node_path]
 
     @hookimpl(tryfirst=True)
@@ -528,16 +508,12 @@ class Session(nodes.FSCollector):
     pytest_collectreport = pytest_runtest_logreport
 
     def isinitpath(self, path: Union[str, "os.PathLike[str]"]) -> bool:
-        # Optimization: Path(Path(...)) is much slower than isinstance.
         path_ = path if isinstance(path, Path) else Path(path)
         return path_ in self._initialpaths
 
     def gethookproxy(self, fspath: "os.PathLike[str]"):
-        # Optimization: Path(Path(...)) is much slower than isinstance.
         path = fspath if isinstance(fspath, Path) else Path(fspath)
         pm = self.config.pluginmanager
-        # Check if we have the common case of running
-        # hooks with all conftest.py files.
         my_conftestmodules = pm._getconftestmodules(
             path,
             self.config.getoption("importmode"),
@@ -545,12 +521,10 @@ class Session(nodes.FSCollector):
         )
         remove_mods = pm._conftest_plugins.difference(my_conftestmodules)
         if remove_mods:
-            # One or more conftests are not in use at this fspath.
             from .config.compat import PathAwareHookProxy
 
             proxy = PathAwareHookProxy(FSHookProxy(pm, remove_mods))
         else:
-            # All plugins are active for this fspath.
             proxy = self.config.hook
         return proxy
 
@@ -605,19 +579,6 @@ class Session(nodes.FSCollector):
     def perform_collect(
         self, args: Optional[Sequence[str]] = None, genitems: bool = True
     ) -> Sequence[Union[nodes.Item, nodes.Collector]]:
-        """Perform the collection phase for this session.
-
-        This is called by the default :hook:`pytest_collection` hook
-        implementation; see the documentation of this hook for more details.
-        For testing purposes, it may also be called directly on a fresh
-        ``Session``.
-
-        This function normally recursively expands any collectors collected
-        from the session to their items, and only items are returned. For
-        testing purposes, this may be suppressed by passing ``genitems=False``,
-        in which case the return value contains these collectors unexpanded,
-        and ``session.items`` is empty.
-        """
         if args is None:
             args = self.config.args
 
@@ -676,24 +637,17 @@ class Session(nodes.FSCollector):
     def collect(self) -> Iterator[Union[nodes.Item, nodes.Collector]]:
         from _pytest.python import Package
 
-        # Keep track of any collected nodes in here, so we don't duplicate fixtures.
         node_cache1: Dict[Path, Sequence[nodes.Collector]] = {}
         node_cache2: Dict[Tuple[Type[nodes.Collector], Path], nodes.Collector] = {}
 
-        # Keep track of any collected collectors in matchnodes paths, so they
-        # are not collected more than once.
         matchnodes_cache: Dict[Tuple[Type[nodes.Collector], str], CollectReport] = {}
 
-        # Dirnames of pkgs with dunder-init files.
         pkg_roots: Dict[str, Package] = {}
 
         for argpath, names in self._initial_parts:
             self.trace("processing argument", (argpath, names))
             self.trace.root.indent += 1
 
-            # Start with a Session root, and delve to argpath item (dir or file)
-            # and stack all Packages found on the way.
-            # No point in finding packages when collecting doctests.
             if not self.config.getoption("doctestmodules", False):
                 pm = self.config.pluginmanager
                 for parent in (argpath, *argpath.parents):
@@ -709,8 +663,6 @@ class Session(nodes.FSCollector):
                                     pkg_roots[str(parent)] = col[0]
                                 node_cache1[col[0].path] = [col[0]]
 
-            # If it's a directory argument, recurse and look for any Subpackages.
-            # Let the Package collector deal with subnodes, don't collect here.
             if argpath.is_dir():
                 assert not names, f"invalid arg {(argpath, names)!r}"
 
@@ -723,7 +675,6 @@ class Session(nodes.FSCollector):
                     dirpath = path.parent
 
                     if dirpath not in seen_dirs:
-                        # Collect packages first.
                         seen_dirs.add(dirpath)
                         pkginit = dirpath / "__init__.py"
                         if pkginit.exists():
@@ -732,7 +683,6 @@ class Session(nodes.FSCollector):
                                 if isinstance(x, Package):
                                     pkg_roots[str(dirpath)] = x
                     if str(dirpath) in pkg_roots:
-                        # Do not collect packages here.
                         continue
 
                     for x in self._collectfile(path):
@@ -777,8 +727,6 @@ class Session(nodes.FSCollector):
                         if rep.passed:
                             submatchnodes = []
                             for r in rep.result:
-                                # TODO: Remove parametrized workaround once collection structure contains
-                                # parametrization.
                                 if (
                                     r.name == matchnames[0]
                                     or r.name.split("[")[0] == matchnames[0]
@@ -787,9 +735,6 @@ class Session(nodes.FSCollector):
                             if submatchnodes:
                                 work.append((submatchnodes, matchnames[1:]))
                         else:
-                            # Report collection failures here to avoid failing to run some test
-                            # specified in the command line because the module could not be
-                            # imported (#134).
                             node.ihook.pytest_collectreport(report=rep)
 
                     self.trace("matchnodes finished -> ", len(matching), "nodes")
@@ -800,18 +745,10 @@ class Session(nodes.FSCollector):
                     self._notfound.append((report_arg, col))
                     continue
 
-                # If __init__.py was the only file requested, then the matched
-                # node will be the corresponding Package (by default), and the
-                # first yielded item will be the __init__ Module itself, so
-                # just use that. If this special case isn't taken, then all the
-                # files in the package will be yielded.
                 if argpath.name == "__init__.py" and isinstance(matching[0], Package):
                     try:
                         yield next(iter(matching[0].collect()))
                     except StopIteration:
-                        # The package collects nothing with only an __init__.py
-                        # file in it, which gets ignored by the default
-                        # "python_files" option.
                         pass
                     continue
 
@@ -836,12 +773,8 @@ class Session(nodes.FSCollector):
 
 
 def search_pypath(module_name: str) -> str:
-    """Search sys.path for the given a dotted module name, and return its file system path."""
     try:
         spec = importlib.util.find_spec(module_name)
-    # AttributeError: looks like package module, but actually filename
-    # ImportError: module does not exist
-    # ValueError: not a module name
     except (AttributeError, ImportError, ValueError):
         return module_name
     if spec is None or spec.origin is None or spec.origin == "namespace":
@@ -855,28 +788,6 @@ def search_pypath(module_name: str) -> str:
 def resolve_collection_argument(
     invocation_path: Path, arg: str, *, as_pypath: bool = False
 ) -> Tuple[Path, List[str]]:
-    """Parse path arguments optionally containing selection parts and return (fspath, names).
-
-    Command-line arguments can point to files and/or directories, and optionally contain
-    parts for specific tests selection, for example:
-
-        "pkg/tests/test_foo.py::TestClass::test_foo"
-
-    This function ensures the path exists, and returns a tuple:
-
-        (Path("/full/path/to/pkg/tests/test_foo.py"), ["TestClass", "test_foo"])
-
-    When as_pypath is True, expects that the command-line argument actually contains
-    module paths instead of file-system paths:
-
-        "pkg.tests.test_foo::TestClass::test_foo"
-
-    In which case we search sys.path for a matching module, and then return the *path* to the
-    found module.
-
-    If the path doesn't exist, raise UsageError.
-    If the path is a directory and selection parts are present, raise UsageError.
-    """
     base, squacket, rest = str(arg).partition("[")
     strpath, *parts = base.split("::")
     if parts:

@@ -1,4 +1,3 @@
-"""Version info, help messages, tracing configuration."""
 import os
 import sys
 from argparse import Action
@@ -14,14 +13,6 @@ from _pytest.config.argparsing import Parser
 
 
 class HelpAction(Action):
-    """An argparse Action that will raise an exception in order to skip the
-    rest of the argument parsing when --help is passed.
-
-    This prevents argparse from quitting due to missing required arguments
-    when any are defined, for example by ``pytest_addoption``.
-    This is similar to the way that the builtin argparse --help option is
-    implemented by raising SystemExit.
-    """
 
     def __init__(self, option_strings, dest=None, default=False, help=None):
         super().__init__(
@@ -36,7 +27,6 @@ class HelpAction(Action):
     def __call__(self, parser, namespace, values, option_string=None):
         setattr(namespace, self.dest, self.const)
 
-        # We should only skip the rest of the parsing after preparse is done.
         if getattr(parser._parser, "after_preparse", False):
             raise PrintHelp
 
@@ -103,7 +93,6 @@ def pytest_cmdline_parse():
     config: Config = outcome.get_result()
 
     if config.option.debug:
-        # --debug | --debug <file.log> was provided.
         path = config.option.debug
         debugfile = open(path, "w")
         debugfile.write(
@@ -168,8 +157,8 @@ def showhelp(config: Config) -> None:
     )
     tw.line()
 
-    columns = tw.fullwidth  # costly call
-    indent_len = 24  # based on argparse's max_help_position=24
+    columns = tw.fullwidth
+    indent_len = 24
     indent = " " * indent_len
     for name in config._parser._ininames:
         help, type, default = config._parser._inidict[name]
@@ -181,7 +170,6 @@ def showhelp(config: Config) -> None:
         tw.write("  %s" % spec)
         spec_len = len(spec)
         if spec_len > (indent_len - 3):
-            # Display help starting at a new line.
             tw.line()
             helplines = textwrap.wrap(
                 help,
@@ -194,7 +182,6 @@ def showhelp(config: Config) -> None:
             for line in helplines:
                 tw.line(line)
         else:
-            # Display help starting after the spec, following lines indented.
             tw.write(" " * (indent_len - spec_len - 2))
             wrapped = textwrap.wrap(help, columns - indent_len, break_on_hyphens=False)
 

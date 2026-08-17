@@ -32,26 +32,17 @@ def catch_warnings_for_item(
     when: "Literal['config', 'collect', 'runtest']",
     item: Optional[Item],
 ) -> Generator[None, None, None]:
-    """Context manager that catches warnings generated in the contained execution block.
-
-    ``item`` can be None if we are not in the context of an item execution.
-
-    Each warning captured triggers the ``pytest_warning_recorded`` hook.
-    """
     config_filters = config.getini("filterwarnings")
     cmdline_filters = config.known_args_namespace.pythonwarnings or []
     with warnings.catch_warnings(record=True) as log:
-        # mypy can't infer that record=True means log is not None; help it.
         assert log is not None
 
         if not sys.warnoptions:
-            # If user is not explicitly configuring warning filters, show deprecation warnings by default (#2908).
             warnings.filterwarnings("always", category=DeprecationWarning)
             warnings.filterwarnings("always", category=PendingDeprecationWarning)
 
         apply_warning_filters(config_filters, cmdline_filters)
 
-        # apply filters from "filterwarnings" marks
         nodeid = "" if item is None else item.nodeid
         if item is not None:
             for mark in item.iter_markers(name="filterwarnings"):
@@ -72,7 +63,6 @@ def catch_warnings_for_item(
 
 
 def warning_record_to_str(warning_message: warnings.WarningMessage) -> str:
-    """Convert a warnings.WarningMessage to a string."""
     warn_msg = warning_message.message
     msg = warnings.formatwarning(
         str(warn_msg),
@@ -90,11 +80,8 @@ def warning_record_to_str(warning_message: warnings.WarningMessage) -> str:
             tb = tracemalloc.get_object_traceback(warning_message.source)
             if tb is not None:
                 formatted_tb = "\n".join(tb.format())
-                # Use a leading new line to better separate the (large) output
-                # from the traceback to the previous warning text.
                 msg += f"\nObject allocated at:\n{formatted_tb}"
             else:
-                # No need for a leading new line.
                 url = "https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings"
                 msg += "Enable tracemalloc to get traceback where the object was allocated.\n"
                 msg += f"See {url} for more info."

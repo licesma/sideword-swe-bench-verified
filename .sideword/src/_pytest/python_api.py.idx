@@ -1,0 +1,44 @@
+sideword/1  src/_pytest/python_api.py  43 records  ~1930 tok
+ApproxBase                                                lead  1L
+ApproxBase                                                doc   2L
+ApproxBase.__array_ufunc__                                lead  1L
+ApproxBase.__hash__                                       lead  1L
+ApproxBase._yield_comparisons                             doc   4L
+ApproxBase._check_type                                    doc   1L
+ApproxBase._check_type                                    post  5L
+_recursive_sequence_map                                   doc   1L
+ApproxNumpy                                               doc   1L
+ApproxNumpy._repr_compare.get_value_from_nested_list      doc   4L
+ApproxNumpy.__eq__#if:not np.isscalar(actual)             lead  1L
+ApproxNumpy._yield_comparisons#if:np.isscalar(actual)     lead  3L
+ApproxMapping                                             doc   2L
+ApproxSequenceLike                                        doc   1L
+ApproxScalar                                              doc   1L
+ApproxScalar.DEFAULT_ABSOLUTE_TOLERANCE                   lead  2L
+ApproxScalar.__repr__                                     doc   5L
+ApproxScalar.__repr__#if:(not isinstance(self.expected, (Complex, Decimal))) or math.isinf( abs(self.expected) ) lead  3L
+ApproxScalar.__repr__#try                                 lead  2L
+ApproxScalar.__eq__                                       doc   2L
+ApproxScalar.__eq__#if:asarray is not None/return         lead  2L
+ApproxScalar.__eq__#if:actual == self.expected            lead  1L
+ApproxScalar.__eq__#if:not ( isinstance(self.expected, (Complex, Decimal)) and isinstance(actual, (Complex, Decimal)) ) lead  3L
+ApproxScalar.__eq__#if:math.isnan(abs(self.expected))     lead  3L
+ApproxScalar.__eq__#if:math.isinf(abs(self.expected))     lead  6L
+ApproxScalar.__eq__#assign:result                         lead  1L
+ApproxScalar.__hash__                                     lead  1L
+ApproxScalar.tolerance                                    doc   5L
+ApproxScalar.tolerance#assign:absolute_tolerance          lead  2L
+ApproxScalar.tolerance#if:self.rel is None                lead  2L
+ApproxScalar.tolerance#assign:relative_tolerance          lead  5L
+ApproxScalar.tolerance#return                             lead  1L
+ApproxDecimal                                             doc   1L
+approx#assign:__tracebackhide__                           lead  14L
+approx#if:isinstance(expected, Decimal)/elif:hasattr(expected, "__getitem__") and isinstance(expected, Sized) and not isinstance(expected, STRING_TYPES)/assign:cls lead  1L
+approx#if:isinstance(expected, Decimal)/elif:isinstance(expected, Collection) and not isinstance(expected, STRING_TYPES)/assign:msg lead  1L
+_is_numpy_array                                           doc   4L
+_as_numpy_array                                           doc   4L
+_as_numpy_array#if:np is not None/if:np.isscalar(obj)     lead  1L
+E                                                         lead  1L
+raises~3#if:not args/else/try/except:expected_exception/assert:e.__traceback__ is not None lead  1L
+<module>#assign:raises.Exception                          lead  1L
+RaisesContext.__exit__#assign:exc_info                    lead  1L

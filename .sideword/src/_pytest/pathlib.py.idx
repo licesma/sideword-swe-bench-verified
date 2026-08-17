@@ -1,0 +1,60 @@
+sideword/1  src/_pytest/pathlib.py  59 records  ~2800 tok
+_IGNORED_ERRORS                                           lead~1  2L
+_IGNORED_ERRORS                                           lead~2  1L
+_IGNORED_WINERRORS#item:21                                trail   1L
+_IGNORED_WINERRORS#item:1921                              trail   1L
+on_rm_rf_error                                            doc     4L
+on_rm_rf_error#if:isinstance(excvalue, FileNotFoundError) lead    2L
+on_rm_rf_error#import:stat                                lead    1L
+on_rm_rf_error#assign:p                                   lead    2L
+on_rm_rf_error#if:p.is_file()/for:parent in p.parents/if:parent == start_path lead    1L
+ensure_extended_length_path                               doc     11L
+get_extended_length_path_str                              doc     1L
+get_extended_length_path_str#if:path.startswith("\\\\")   lead    1L
+rm_rf                                                     doc     2L
+find_prefixed                                             doc     1L
+extract_suffixes                                          doc     5L
+find_suffixes                                             doc     1L
+parse_num                                                 doc     1L
+_force_symlink                                            doc     8L
+make_numbered_dir                                         doc     1L
+make_numbered_dir#for:i in range(10)/assign:max_existing  lead    1L
+create_cleanup_lock                                       doc     1L
+register_cleanup_lock_removal                             doc     1L
+register_cleanup_lock_removal.cleanup_on_exit#if:current_pid != original_pid/return lead    1L
+maybe_delete_a_numbered_dir                               doc     2L
+maybe_delete_a_numbered_dir#try/except:OSError/return     lead    4L
+maybe_delete_a_numbered_dir#try/finally/if:lock_path is not None lead    2L
+ensure_deletable                                          doc     1L
+ensure_deletable#try~1/except:OSError/return              lead    2L
+ensure_deletable#try~2/else/if:lock_time < consider_lock_dead_if_created_before/with:contextlib.suppress(OSError) lead    4L
+try_cleanup                                               doc     1L
+cleanup_candidates                                        doc     1L
+cleanup_numbered_dir                                      doc     1L
+make_numbered_dir_with_cleanup                            doc     1L
+make_numbered_dir_with_cleanup#for:i in range(10)/try/else/call:atexit.register lead    1L
+fnmatch_ex                                                doc     17L
+fnmatch_ex#if:iswin32 and sep not in pattern and posix_sep in pattern/assign:pattern lead    3L
+symlink_or_skip                                           doc     1L
+ImportMode                                                doc     1L
+ImportPathMismatchError                                   doc     6L
+import_path                                               doc     25L
+import_path#if:mode is ImportMode.append                  lead    3L
+<module>#if:sys.platform.startswith("win")                lead    2L
+module_name_from_path                                     doc     6L
+module_name_from_path#try/except:ValueError/assign:path_parts lead    2L
+module_name_from_path#try/else/assign:path_parts          lead    1L
+insert_missing_modules                                    doc     7L
+insert_missing_modules#while:module_name/if:module_name not in modules/try/if:not sys.meta_path lead    4L
+resolve_package_path                                      doc     5L
+visit                                                     doc     4L
+visit#assign:entries                                      lead    2L
+absolutepath                                              doc     5L
+commonpath                                                doc     5L
+bestrelpath                                               doc     7L
+bestrelpath#assign:base                                   lead    1L
+bestrelpath#if:not base                                   lead    3L
+bestrelpath#return/arg:*([os.pardir] * len(reldirectory.parts)) lead    1L
+bestrelpath#return/arg:*reldest.parts                     lead    1L
+copytree                                                  lead    2L
+copytree                                                  doc     1L

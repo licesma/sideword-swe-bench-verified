@@ -1,0 +1,22 @@
+sideword/1  src/_pytest/unittest.py  21 records  ~860 tok
+<module>                                                  doc   1L
+pytest_pycollect_makeitem#try                             lead  1L
+pytest_pycollect_makeitem#try/if:not issubclass(obj, ut.TestCase) lead  1L
+pytest_pycollect_makeitem#assign:item                     lead  1L
+UnitTestCase.nofuncargs                                   lead  2L
+UnitTestCase.collect#if:not foundsomething/if:runtest is not None/if:ut is None or runtest != ut.TestCase.runTest lead  1L
+UnitTestCase._inject_setup_teardown_fixtures              doc   2L
+_make_xunit_fixture.cleanup                               post  1L
+_make_xunit_fixture.fixture#if:setup is not None/try/except:Exception lead  2L
+TestCaseFunction._getobj#return                           lead  5L
+TestCaseFunction._explicit_tearDown                       lead  1L
+TestCaseFunction._addexcinfo#assign:rawexcinfo            lead  1L
+TestCaseFunction._addexcinfo#try/expr:excinfo.value       lead  2L
+TestCaseFunction.addUnexpectedSuccess#try                 lead  1L
+TestCaseFunction.runtest#if:is_async_function(self.obj)   lead  1L
+TestCaseFunction.runtest#if:is_async_function(self.obj)/call:self._testcase lead  1L
+TestCaseFunction.runtest#if:is_async_function(self.obj)/else/if:self.config.getoption("usepdb") and not _is_skipped(self.obj) lead  6L
+TestCaseFunction.runtest#if:is_async_function(self.obj)/else/call:setattr lead  2L
+pytest_runtest_makereport#assign:unittest                 lead  4L
+pytest_runtest_protocol#decorator:hookimpl                lead  1L
+_is_skipped                                               doc   1L

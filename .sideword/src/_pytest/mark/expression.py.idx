@@ -1,0 +1,8 @@
+sideword/1  src/_pytest/mark/expression.py  7 records  ~390 tok
+<module>             doc   16L
+ParseError           doc   5L
+IDENT_PREFIX         lead  3L
+MatcherAdapter       doc   1L
+Expression           doc   4L
+Expression.compile   doc   4L
+Expression.evaluate  doc   8L

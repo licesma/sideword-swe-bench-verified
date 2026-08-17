@@ -1,0 +1,18 @@
+sideword/1  src/_pytest/_code/source.py  17 records  ~610 tok
+Source                                                    doc   4L
+Source.__hash__                                           lead  1L
+Source.strip                                              doc   1L
+Source.indent                                             doc   2L
+Source.getstatement                                       doc   2L
+Source.getstatementrange                                  doc   2L
+Source.deindent                                           doc   1L
+findsource                                                lead  3L
+getrawcode                                                doc   1L
+get_statement_startend2#assign:values                     lead  2L
+get_statement_startend2#for:x in ast.walk(node)/if:isinstance(x, (ast.stmt, ast.ExceptHandler))/if:isinstance(x, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) lead  2L
+get_statement_startend2#for:x in ast.walk(node)/if:isinstance(x, (ast.stmt, ast.ExceptHandler))/for:name in ("finalbody", "orelse")/if:val/call:values.append lead  1L
+getstatementrange_ast#if:astnode is None/with:warnings.catch_warnings() lead  2L
+getstatementrange_ast#if:end is None                      lead  4L
+getstatementrange_ast#if:end > start + 1/assign:block_finder lead  2L
+getstatementrange_ast#if:end > start + 1/assign:block_finder.started lead  1L
+getstatementrange_ast#while:end                           lead  1L

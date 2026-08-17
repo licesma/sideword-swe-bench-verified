@@ -36,8 +36,6 @@ DEVELOPMENT_STATUS_CLASSIFIERS = (
 
 
 def escape_rst(text: str) -> str:
-    """Rudimentary attempt to escape special RST characters to appear as
-    plain text."""
     text = (
         text.replace("*", "\\*")
         .replace("<", "\\<")
@@ -62,8 +60,6 @@ def iter_plugins():
         name = match.groups()[0]
         response = requests.get(f"https://pypi.org/pypi/{name}/json")
         if response.status_code == 404:
-            # Some packages, like pytest-azurepipelines42, are included in https://pypi.org/simple but
-            # return 404 on the JSON API. Skip.
             continue
         response.raise_for_status()
         info = response.json()["info"]
@@ -101,7 +97,6 @@ def iter_plugins():
 
 
 def plugin_definitions(plugins):
-    """Return RST for the plugin list that fits better on a vertical page."""
 
     for plugin in plugins:
         yield dedent(
@@ -127,7 +122,7 @@ def main():
         f.write(f"This list contains {len(plugins)} plugins.\n\n")
         f.write(".. only:: not latex\n\n")
 
-        wcwidth  # reference library that must exist for tabulate to work
+        wcwidth
         plugin_table = tabulate.tabulate(plugins, headers="keys", tablefmt="rst")
         f.write(indent(plugin_table, "   "))
         f.write("\n\n")

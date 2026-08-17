@@ -1,0 +1,4 @@
+sideword/1  src/pytest/__init__.py  3 records  ~65 tok
+<module>#import:_pytest~1                                lead  1L
+<module>                                                 doc   1L
+__getattr__#if:name == "Instance"/import:_pytest.python  lead  1L

@@ -1,0 +1,90 @@
+sideword/1  src/_pytest/assertion/rewrite.py  89 records  ~4400 tok
+<module>                                                  doc     1L
+PYTEST_TAG                                                lead    1L
+AssertionRewritingHook                                    doc     1L
+AssertionRewritingHook._writing_pyc                       lead    2L
+AssertionRewritingHook._find_spec                         lead    1L
+AssertionRewritingHook.find_spec#assign:spec              lead    1L
+AssertionRewritingHook.find_spec#if:spec is None or spec.origin is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader) or not os.path.exists(spec.origin)/return lead~1  1L
+AssertionRewritingHook.find_spec#if:spec is None or spec.origin is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader) or not os.path.exists(spec.origin)/return lead~2  2L
+AssertionRewritingHook.find_spec#if:spec is None or spec.origin is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader) or not os.path.exists(spec.origin)/return lead~3  1L
+AssertionRewritingHook.find_spec#if:spec is None or spec.origin is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader) or not os.path.exists(spec.origin)/return lead~4  1L
+AssertionRewritingHook.create_module#return               trail   1L
+AssertionRewritingHook.exec_module#assign:write           lead    8L
+AssertionRewritingHook.exec_module#assign:co              lead    2L
+AssertionRewritingHook._early_rewrite_bailout             doc     7L
+AssertionRewritingHook._early_rewrite_bailout#if:self.session is not None and not self._session_paths_checked/for:initial_path in self.session._initialpaths/assign:parts lead    2L
+AssertionRewritingHook._early_rewrite_bailout#if:self.session is not None and not self._session_paths_checked/for:initial_path in self.session._initialpaths/call:self._basenames_to_check_rewrite.add lead    1L
+AssertionRewritingHook._early_rewrite_bailout#assign:parts lead    1L
+AssertionRewritingHook._early_rewrite_bailout#assign:path lead    1L
+AssertionRewritingHook._early_rewrite_bailout#for:pat in self.fnpats/if:os.path.dirname(pat) lead    2L
+AssertionRewritingHook._should_rewrite#if:os.path.basename(fn) == "conftest.py" lead    1L
+AssertionRewritingHook._should_rewrite#assign:fn_path     lead    2L
+AssertionRewritingHook.mark_rewrite                       doc     5L
+AssertionRewritingHook.get_data                           doc     1L
+_write_pyc_fp#call:fp.write~1                             lead    3L
+_write_pyc_fp#assign:flags                                lead    1L
+_write_pyc_fp#assign:mtime                                lead    1L
+_write_pyc_fp#call:fp.write~3                             lead    1L
+_write_pyc~1#try/except:OSError/return                    lead    3L
+_write_pyc~2#try~2/except:OSError/return                  lead    3L
+_rewrite_test                                             doc     1L
+_read_pyc                                                 doc     4L
+_read_pyc#with:fp/if:len(data) != (16)                    lead    1L
+rewrite_asserts                                           doc     1L
+_saferepr                                                 doc     9L
+_get_maxsize_for_saferepr                                 doc     1L
+_format_assertmsg                                         doc     6L
+_format_assertmsg#assign:replaces                         lead    4L
+_check_if_assertion_pass_impl                             doc     2L
+BINOP_MAP#key:ast.Mod                                     trail   1L
+traverse_node                                             doc     1L
+_get_assertion_exprs                                      doc     1L
+_get_assertion_exprs#for:tp, source, (lineno, offset), _, line in tokens/if:tp == tokenize.NAME and source == "assert"/elif:assert_lineno is not None/if:tp == tokenize.OP and source in "([{" lead    1L
+_get_assertion_exprs#for:tp, source, (lineno, offset), _, line in tokens/if:tp == tokenize.NAME and source == "assert"/elif:assert_lineno is not None/if:not lines/elif:depth == 0 and tp == tokenize.OP and source == "," lead    1L
+_get_assertion_exprs#for:tp, source, (lineno, offset), _, line in tokens/if:tp == tokenize.NAME and source == "assert"/elif:assert_lineno is not None/if:not lines/elif:depth == 0 and tp == tokenize.OP and source == ","/if:lineno in seen_lines and len(lines) == 1 lead    1L
+_get_assertion_exprs#for:tp, source, (lineno, offset), _, line in tokens/if:tp == tokenize.NAME and source == "assert"/elif:assert_lineno is not None/if:not lines/elif:depth == 0 and tp == tokenize.OP and source == ","/if:lineno in seen_lines and len(lines) == 1/elif:lineno in seen_lines lead    1L
+_get_assertion_exprs#for:tp, source, (lineno, offset), _, line in tokens/if:tp == tokenize.NAME and source == "assert"/elif:assert_lineno is not None/if:not lines/elif:depth == 0 and tp == tokenize.OP and source == ","/if:lineno in seen_lines and len(lines) == 1/else lead    1L
+AssertionRewriter                                         doc     51L
+AssertionRewriter.run                                     doc     1L
+AssertionRewriter.run#if:not mod.body/return              lead    1L
+AssertionRewriter.run#assign:doc                          lead    2L
+AssertionRewriter.run#if:isinstance(item, ast.FunctionDef) and item.decorator_list lead    2L
+AssertionRewriter.run#if:sys.version_info >= (3, 10)      lead    1L
+AssertionRewriter.run#assign:nodes                        lead    1L
+AssertionRewriter.run#while:nodes/for:name, field in ast.iter_fields(node)/if:isinstance(field, list)/for:i, child in enumerate(field)/if:isinstance(child, ast.Assert)/call:new.extend lead    1L
+AssertionRewriter.run#while:nodes/for:name, field in ast.iter_fields(node)/if:isinstance(field, list)/elif:isinstance(field, ast.AST) and not isinstance(field, ast.expr)/call:nodes.append lead    2L
+AssertionRewriter.variable                                doc     1L
+AssertionRewriter.variable#assign:name                    lead    1L
+AssertionRewriter.assign                                  doc     1L
+AssertionRewriter.display                                 doc     1L
+AssertionRewriter.helper                                  doc     1L
+AssertionRewriter.builtin                                 doc     1L
+AssertionRewriter.explanation_param                       doc     7L
+AssertionRewriter.push_format_context                     doc     9L
+AssertionRewriter.pop_format_context                      doc     7L
+AssertionRewriter.generic_visit                           doc     1L
+AssertionRewriter.visit_Assert                            doc     7L
+AssertionRewriter.visit_Assert#if:isinstance(assert_.test, ast.Tuple) and len(assert_.test.elts) >= 1/assert:self.module_path is not None lead    1L
+AssertionRewriter.visit_Assert#assign:top_condition, explanation lead    1L
+AssertionRewriter.visit_Assert#if:self.enable_assertion_pass_hook~2 trail   1L
+AssertionRewriter.visit_Assert#if:self.enable_assertion_pass_hook~2/if:assert_.msg lead    1L
+AssertionRewriter.visit_Assert#if:self.enable_assertion_pass_hook~2/assign:fmt_pass lead    1L
+AssertionRewriter.visit_Assert#if:self.enable_assertion_pass_hook~2/assign:hook_impl_test lead    1L
+AssertionRewriter.visit_Assert#if:self.enable_assertion_pass_hook~2/assign:main_test lead    1L
+AssertionRewriter.visit_Assert#if:self.enable_assertion_pass_hook~2/else trail   1L
+AssertionRewriter.visit_Assert#if:self.enable_assertion_pass_hook~2/else/assign:body lead    1L
+AssertionRewriter.visit_Assert#if:self.variables          lead    1L
+AssertionRewriter.visit_Assert#for:stmt in self.statements lead    1L
+AssertionRewriter.visit_Name#assign:locs                  lead    2L
+AssertionRewriter.visit_BoolOp#for:i, v in enumerate(boolop.values) lead    1L
+AssertionRewriter.visit_BoolOp#for:i, v in enumerate(boolop.values)/if:i/call:self.expl_stmts.append lead    1L
+AssertionRewriter.visit_Call#for:keyword in call.keywords/if:keyword.arg/else trail   1L
+AssertionRewriter.visit_Starred#assign:res, expl          lead    1L
+AssertionRewriter.visit_Compare#assign:expl_call          lead    1L
+try_makedirs                                              doc     4L
+try_makedirs#try/except:(FileNotFoundError, NotADirectoryError, FileExistsError)/return lead    3L
+try_makedirs#try/except:OSError/if:e.errno == errno.EROFS lead    1L
+get_cache_dir                                             doc     1L
+get_cache_dir#if:sys.version_info >= (3, 8) and sys.pycache_prefix/return lead    5L
+get_cache_dir#if:sys.version_info >= (3, 8) and sys.pycache_prefix/else/return lead    1L

@@ -22,11 +22,6 @@ if TYPE_CHECKING:
 
 
 def _parse_ini_config(path: Path) -> iniconfig.IniConfig:
-    """Parse the given generic '.ini' file using legacy IniConfig parser, returning
-    the parsed object.
-
-    Raise UsageError if the file cannot be parsed.
-    """
     try:
         return iniconfig.IniConfig(str(path))
     except iniconfig.ParseError as exc:
@@ -36,34 +31,24 @@ def _parse_ini_config(path: Path) -> iniconfig.IniConfig:
 def load_config_dict_from_file(
     filepath: Path,
 ) -> Optional[Dict[str, Union[str, List[str]]]]:
-    """Load pytest configuration from the given file path, if supported.
 
-    Return None if the file does not contain valid pytest configuration.
-    """
-
-    # Configuration from ini files are obtained from the [pytest] section, if present.
     if filepath.suffix == ".ini":
         iniconfig = _parse_ini_config(filepath)
 
         if "pytest" in iniconfig:
             return dict(iniconfig["pytest"].items())
         else:
-            # "pytest.ini" files are always the source of configuration, even if empty.
             if filepath.name == "pytest.ini":
                 return {}
 
-    # '.cfg' files are considered if they contain a "[tool:pytest]" section.
     elif filepath.suffix == ".cfg":
         iniconfig = _parse_ini_config(filepath)
 
         if "tool:pytest" in iniconfig.sections:
             return dict(iniconfig["tool:pytest"].items())
         elif "pytest" in iniconfig.sections:
-            # If a setup.cfg contains a "[pytest]" section, we raise a failure to indicate users that
-            # plain "[pytest]" sections in setup.cfg files is no longer supported (#3086).
             fail(CFG_PYTEST_SECTION.format(filename="setup.cfg"), pytrace=False)
 
-    # '.toml' files are considered if they contain a [tool.pytest.ini_options] table.
     elif filepath.suffix == ".toml":
         if sys.version_info >= (3, 11):
             import tomllib
@@ -78,9 +63,6 @@ def load_config_dict_from_file(
 
         result = config.get("tool", {}).get("pytest", {}).get("ini_options", None)
         if result is not None:
-            # TOML supports richer data types than ini files (strings, arrays, floats, ints, etc),
-            # however we need to convert all scalar values to str for compatibility with the rest
-            # of the configuration system, which expects strings only.
             def make_scalar(v: object) -> Union[str, List[str]]:
                 return v if isinstance(v, list) else str(v)
 
@@ -92,8 +74,6 @@ def load_config_dict_from_file(
 def locate_config(
     args: Iterable[Path],
 ) -> Tuple[Optional[Path], Optional[Path], Dict[str, Union[str, List[str]]]]:
-    """Search in the list of arguments for a valid ini-file for pytest,
-    and return a tuple of (rootdir, inifile, cfg-dict)."""
     config_names = [
         "pytest.ini",
         ".pytest.ini",
@@ -152,14 +132,11 @@ def get_dirs_from_args(args: Iterable[str]) -> List[Path]:
         return path.parent
 
     def safe_exists(path: Path) -> bool:
-        # This can throw on paths that contain characters unrepresentable at the OS level,
-        # or with invalid syntax on Windows (https://bugs.python.org/issue35306)
         try:
             return path.exists()
         except OSError:
             return False
 
-    # These look like paths but may not exist
     possible_paths = (
         absolutepath(get_file_part_from_node_id(arg))
         for arg in args

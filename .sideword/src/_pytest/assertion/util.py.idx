@@ -1,0 +1,28 @@
+sideword/1  src/_pytest/assertion/util.py  27 records  ~1260 tok
+<module>                                                  doc    1L
+_reprcompare                                              lead   4L
+_assertion_pass                                           lead   2L
+_config                                                   lead   1L
+format_explanation                                        doc    9L
+_split_explanation                                        doc    6L
+_format_lines                                             doc    8L
+has_default_eq                                            doc    7L
+has_default_eq#if:hasattr(obj.__eq__, "__code__") and hasattr(obj.__eq__.__code__, "co_filename") lead   1L
+has_default_eq#if:hasattr(obj.__eq__, "__code__") and hasattr(obj.__eq__.__code__, "co_filename")/return trail  1L
+assertrepr_compare                                        doc    1L
+assertrepr_compare#if:verbose > 1/else/assign:maxsize     lead   2L
+assertrepr_compare#if:verbose > 1/else/assign:maxsize     trail  1L
+_compare_eq_any#if:istext(left) and istext(right)/else/if:isinstance(left, ApproxBase) or isinstance(right, ApproxBase)/assign:approx_side lead   1L
+_compare_eq_any#if:istext(left) and istext(right)/else/if:isinstance(left, ApproxBase) or isinstance(right, ApproxBase)/elif:type(left) == type(right) and ( isdatacls(left) or isattrs(left) or isnamedtuple(left) )/assign:explanation lead   4L
+_diff_text                                                doc    5L
+_diff_text#if:verbose < 1/assign:i                        trail  1L
+_diff_text#if:verbose < 1/if:i > 42/assign:i              trail  1L
+_diff_text#if:verbose < 1/if:len(left) == len(right)/if:i > 42/assign:i trail  1L
+_diff_text#assign:explanation~2                           lead   2L
+_surrounding_parens_on_own_lines                          doc    1L
+_compare_eq_iterable#import:difflib                       lead   1L
+_compare_eq_iterable#assign:lines_left                    lead   1L
+_compare_eq_iterable#call:explanation.extend              lead   2L
+_compare_eq_sequence#for:i in range(min(len_left, len_right))/if:left[i] != right[i]/if:comparing_bytes/assign:left_value lead   8L
+_compare_eq_sequence#if:comparing_bytes/return            lead   2L
+running_on_ci                                             doc    1L

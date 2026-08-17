@@ -1,4 +1,3 @@
-"""Invoke development tasks."""
 import argparse
 import os
 from pathlib import Path
@@ -11,8 +10,6 @@ from colorama import init
 
 
 def announce(version, template_name, doc_version):
-    """Generates a new release announcement entry in the docs."""
-    # Get our list of authors
     stdout = check_output(["git", "describe", "--abbrev=0", "--tags"])
     stdout = stdout.decode("utf-8")
     last_version = stdout.strip()
@@ -39,7 +36,6 @@ def announce(version, template_name, doc_version):
     target.write_text(text, encoding="UTF-8")
     print(f"{Fore.CYAN}[generate.announce] {Fore.RESET}Generated {target.name}")
 
-    # Update index with the new release entry
     index_path = Path(__file__).parent.joinpath("../doc/en/announce/index.rst")
     lines = index_path.read_text(encoding="UTF-8").splitlines()
     indent = "   "
@@ -62,7 +58,6 @@ def announce(version, template_name, doc_version):
 
 
 def regen(version):
-    """Call regendoc tool to update examples and pytest output in the docs."""
     print(f"{Fore.CYAN}[generate.regen] {Fore.RESET}Updating docs")
     check_call(
         ["tox", "-e", "regen"],
@@ -71,7 +66,6 @@ def regen(version):
 
 
 def fix_formatting():
-    """Runs pre-commit in all files to ensure they are formatted correctly"""
     print(
         f"{Fore.CYAN}[generate.fix linting] {Fore.RESET}Fixing formatting using pre-commit"
     )
@@ -79,13 +73,11 @@ def fix_formatting():
 
 
 def check_links():
-    """Runs sphinx-build to check links"""
     print(f"{Fore.CYAN}[generate.check_links] {Fore.RESET}Checking links")
     check_call(["tox", "-e", "docs-checklinks"])
 
 
 def pre_release(version, template_name, doc_version, *, skip_check_links):
-    """Generates new docs, release announcements and creates a local tag."""
     announce(version, template_name, doc_version)
     regen(version)
     changelog(version, write_out=True)

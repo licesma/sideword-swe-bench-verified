@@ -1,4 +1,3 @@
-"""Basic collect and runtest protocol implementations."""
 import bdb
 import os
 import sys
@@ -41,8 +40,6 @@ if TYPE_CHECKING:
     from _pytest.main import Session
     from _pytest.terminal import TerminalReporter
 
-#
-# pytest plugin hooks.
 
 
 def pytest_addoption(parser: Parser) -> None:
@@ -119,8 +116,6 @@ def runtestprotocol(
 ) -> List[TestReport]:
     hasrequest = hasattr(item, "_request")
     if hasrequest and not item._request:  # type: ignore[attr-defined]
-        # This only happens if the item is re-run, as is done by
-        # pytest-rerunfailures.
         item._initrequest()  # type: ignore[attr-defined]
     rep = call_and_report(item, "setup", log)
     reports = [rep]
@@ -130,8 +125,6 @@ def runtestprotocol(
         if not item.config.getoption("setuponly", False):
             reports.append(call_and_report(item, "call", log))
     reports.append(call_and_report(item, "teardown", log, nextitem=nextitem))
-    # After all teardown hooks have been called
-    # want funcargs and request info to go away.
     if hasrequest:
         item._request = False  # type: ignore[attr-defined]
         item.funcargs = None  # type: ignore[attr-defined]
@@ -139,7 +132,6 @@ def runtestprotocol(
 
 
 def show_test_item(item: Item) -> None:
-    """Show test function, parameters and the fixtures of the test item."""
     tw = item.config.get_terminal_writer()
     tw.line()
     tw.write(" " * 8)
@@ -166,11 +158,9 @@ def pytest_runtest_call(item: Item) -> None:
     try:
         item.runtest()
     except Exception as e:
-        # Store trace info to allow postmortem debugging
         sys.last_type = type(e)
         sys.last_value = e
         assert e.__traceback__ is not None
-        # Skip *this* frame
         sys.last_traceback = e.__traceback__.tb_next
         raise e
 
@@ -184,14 +174,9 @@ def pytest_runtest_teardown(item: Item, nextitem: Optional[Item]) -> None:
 def _update_current_test_var(
     item: Item, when: Optional["Literal['setup', 'call', 'teardown']"]
 ) -> None:
-    """Update :envvar:`PYTEST_CURRENT_TEST` to reflect the current item and stage.
-
-    If ``when`` is None, delete ``PYTEST_CURRENT_TEST`` from the environment.
-    """
     var_name = "PYTEST_CURRENT_TEST"
     if when:
         value = f"{item.nodeid} ({when})"
-        # don't allow null bytes on environment variables (see #2644, #2957)
         value = value.replace("\x00", "(null)")
         os.environ[var_name] = value
     else:
@@ -201,7 +186,6 @@ def _update_current_test_var(
 def pytest_report_teststatus(report: BaseReport) -> Optional[Tuple[str, str, str]]:
     if report.when in ("setup", "teardown"):
         if report.failed:
-            #      category, shortletter, verbose-word
             return "error", "E", "ERROR"
         elif report.skipped:
             return "skipped", "s", "SKIPPED"
@@ -210,8 +194,6 @@ def pytest_report_teststatus(report: BaseReport) -> Optional[Tuple[str, str, str
     return None
 
 
-#
-# Implementation
 
 
 def call_and_report(
@@ -228,16 +210,11 @@ def call_and_report(
 
 
 def check_interactive_exception(call: "CallInfo[object]", report: BaseReport) -> bool:
-    """Check whether the call raised an exception that should be reported as
-    interactive."""
     if call.excinfo is None:
-        # Didn't raise.
         return False
     if hasattr(report, "wasxfail"):
-        # Exception was expected.
         return False
     if isinstance(call.excinfo.value, (Skipped, bdb.BdbQuit)):
-        # Special control flow exception.
         return False
     return True
 
@@ -267,18 +244,12 @@ TResult = TypeVar("TResult", covariant=True)
 @final
 @attr.s(repr=False, init=False, auto_attribs=True)
 class CallInfo(Generic[TResult]):
-    """Result/Exception info of a function invocation."""
 
     _result: Optional[TResult]
-    #: The captured exception of the call, if it raised.
     excinfo: Optional[ExceptionInfo[BaseException]]
-    #: The system time when the call started, in seconds since the epoch.
     start: float
-    #: The system time when the call ended, in seconds since the epoch.
     stop: float
-    #: The call duration, in seconds.
     duration: float
-    #: The context of invocation: "collect", "setup", "call" or "teardown".
     when: "Literal['collect', 'setup', 'call', 'teardown']"
 
     def __init__(
@@ -302,15 +273,8 @@ class CallInfo(Generic[TResult]):
 
     @property
     def result(self) -> TResult:
-        """The return value of the call, if it didn't raise.
-
-        Can only be accessed if excinfo is None.
-        """
         if self.excinfo is not None:
             raise AttributeError(f"{self!r} has no valid result")
-        # The cast is safe because an exception wasn't raised, hence
-        # _result has the expected function return type (which may be
-        #  None, that's why a cast and not an assert).
         return cast(TResult, self._result)
 
     @classmethod
@@ -322,16 +286,6 @@ class CallInfo(Generic[TResult]):
             Union[Type[BaseException], Tuple[Type[BaseException], ...]]
         ] = None,
     ) -> "CallInfo[TResult]":
-        """Call func, wrapping the result in a CallInfo.
-
-        :param func:
-            The function to call. Called without arguments.
-        :param when:
-            The phase in which the function is called.
-        :param reraise:
-            Exception or exceptions that shall propagate if raised by the
-            function, instead of being wrapped in the CallInfo.
-        """
         excinfo = None
         start = timing.time()
         precise_start = timing.perf_counter()
@@ -342,7 +296,6 @@ class CallInfo(Generic[TResult]):
             if reraise is not None and isinstance(excinfo.value, reraise):
                 raise
             result = None
-        # use the perf counter
         precise_stop = timing.perf_counter()
         duration = precise_stop - precise_start
         stop = timing.time()
@@ -375,7 +328,6 @@ def pytest_make_collect_report(collector: Collector) -> CollectReport:
         skip_exceptions = [Skipped]
         unittest = sys.modules.get("unittest")
         if unittest is not None:
-            # Type ignored because unittest is loaded dynamically.
             skip_exceptions.append(unittest.SkipTest)  # type: ignore
         if isinstance(call.excinfo.value, tuple(skip_exceptions)):
             outcome = "skipped"
@@ -398,87 +350,19 @@ def pytest_make_collect_report(collector: Collector) -> CollectReport:
 
 
 class SetupState:
-    """Shared state for setting up/tearing down test items or collectors
-    in a session.
-
-    Suppose we have a collection tree as follows:
-
-    <Session session>
-        <Module mod1>
-            <Function item1>
-        <Module mod2>
-            <Function item2>
-
-    The SetupState maintains a stack. The stack starts out empty:
-
-        []
-
-    During the setup phase of item1, setup(item1) is called. What it does
-    is:
-
-        push session to stack, run session.setup()
-        push mod1 to stack, run mod1.setup()
-        push item1 to stack, run item1.setup()
-
-    The stack is:
-
-        [session, mod1, item1]
-
-    While the stack is in this shape, it is allowed to add finalizers to
-    each of session, mod1, item1 using addfinalizer().
-
-    During the teardown phase of item1, teardown_exact(item2) is called,
-    where item2 is the next item to item1. What it does is:
-
-        pop item1 from stack, run its teardowns
-        pop mod1 from stack, run its teardowns
-
-    mod1 was popped because it ended its purpose with item1. The stack is:
-
-        [session]
-
-    During the setup phase of item2, setup(item2) is called. What it does
-    is:
-
-        push mod2 to stack, run mod2.setup()
-        push item2 to stack, run item2.setup()
-
-    Stack:
-
-        [session, mod2, item2]
-
-    During the teardown phase of item2, teardown_exact(None) is called,
-    because item2 is the last item. What it does is:
-
-        pop item2 from stack, run its teardowns
-        pop mod2 from stack, run its teardowns
-        pop session from stack, run its teardowns
-
-    Stack:
-
-        []
-
-    The end!
-    """
 
     def __init__(self) -> None:
-        # The stack is in the dict insertion order.
         self.stack: Dict[
             Node,
             Tuple[
-                # Node's finalizers.
                 List[Callable[[], object]],
-                # Node's exception, if its setup raised.
                 Optional[Union[OutcomeException, Exception]],
             ],
         ] = {}
 
     def setup(self, item: Item) -> None:
-        """Setup objects along the collector chain to the item."""
         needed_collectors = item.listchain()
 
-        # If a collector fails its setup, fail its entire subtree of items.
-        # The setup is not retried for each item - the same exception is used.
         for col, (finalizers, exc) in self.stack.items():
             assert col in needed_collectors, "previous item was not torn down properly"
             if exc:
@@ -486,7 +370,6 @@ class SetupState:
 
         for col in needed_collectors[len(self.stack) :]:
             assert col not in self.stack
-            # Push onto the stack.
             self.stack[col] = ([col.teardown], None)
             try:
                 col.setup()
@@ -495,22 +378,12 @@ class SetupState:
                 raise exc
 
     def addfinalizer(self, finalizer: Callable[[], object], node: Node) -> None:
-        """Attach a finalizer to the given node.
-
-        The node must be currently active in the stack.
-        """
         assert node and not isinstance(node, tuple)
         assert callable(finalizer)
         assert node in self.stack, (node, self.stack)
         self.stack[node][0].append(finalizer)
 
     def teardown_exact(self, nextitem: Optional[Item]) -> None:
-        """Teardown the current stack up until reaching nodes that nextitem
-        also descends from.
-
-        When nextitem is None (meaning we're at the last item), the entire
-        stack is torn down.
-        """
         needed_collectors = nextitem and nextitem.listchain() or []
         exc = None
         while self.stack:
@@ -522,8 +395,6 @@ class SetupState:
                 try:
                     fin()
                 except TEST_OUTCOME as e:
-                    # XXX Only first exception will be seen by user,
-                    #     ideally all should be reported.
                     if exc is None:
                         exc = e
         if exc:

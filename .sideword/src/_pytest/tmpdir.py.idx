@@ -1,0 +1,17 @@
+sideword/1  src/_pytest/tmpdir.py  16 records  ~900 tok
+<module>                                                  doc   1L
+TempPathFactory                                           doc   4L
+TempPathFactory.__init__#if:given_basetemp is None/else/assign:self._given_basetemp lead  3L
+TempPathFactory.from_config                               doc   4L
+TempPathFactory.mktemp                                    doc   14L
+TempPathFactory.getbasetemp                               doc   1L
+TempPathFactory.getbasetemp#if:self._given_basetemp is not None/else/assign:rootdir lead  2L
+TempPathFactory.getbasetemp#if:self._given_basetemp is not None/else/try/except:OSError/assign:rootdir lead  1L
+TempPathFactory.getbasetemp#if:self._given_basetemp is not None/else/if:sys.platform != "win32" lead  6L
+TempPathFactory.getbasetemp#if:self._given_basetemp is not None/else/if:sys.platform != "win32"/if:uid != -1 lead  2L
+get_user                                                  doc   2L
+get_user#try/import:getpass                               lead  1L
+pytest_configure                                          doc   6L
+tmp_path_factory                                          doc   1L
+tmp_path_factory#return                                   lead  1L
+tmp_path                                                  doc   11L

@@ -1,0 +1,21 @@
+sideword/1  src/_pytest/outcomes.py  20 records  ~1330 tok
+<module>                                                  doc    2L
+TYPE_CHECKING                                             trail  1L
+<module>#if:TYPE_CHECKING/else/import:typing              lead   3L
+OutcomeException                                          doc    2L
+Skipped.__module__                                        lead   2L
+Skipped._use_item_location                                lead   2L
+Failed                                                    doc    1L
+Exit                                                      doc    1L
+_F                                                        lead   2L
+exit#decorator:_with_exception                            lead   1L
+exit                                                      doc    12L
+skip                                                      doc    23L
+fail                                                      doc    12L
+_resolve_msg_to_reason                                    doc    20L
+XFailed                                                   doc    1L
+xfail                                                     doc    9L
+importorskip                                              doc    19L
+importorskip#call:compile/arg:modname                     trail  1L
+importorskip#with:warnings.catch_warnings()/call:warnings.simplefilter lead   3L
+importorskip#if:minversion is not None/import:packaging.version lead   1L

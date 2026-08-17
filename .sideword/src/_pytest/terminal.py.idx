@@ -1,0 +1,39 @@
+sideword/1  src/_pytest/terminal.py  38 records  ~1550 tok
+<module>                                                  doc    4L
+MoreQuietAction                                           doc    5L
+MoreQuietAction.__call__#assign:namespace.quiet           lead   1L
+pytest_report_teststatus#decorator:hookimpl               trail  1L
+WarningReport                                             doc    9L
+WarningReport.get_location                                doc    1L
+TerminalReporter._determine_show_progress_info            doc    1L
+TerminalReporter._determine_show_progress_info#if:self.config.getoption("capture", "no") == "no" lead   1L
+TerminalReporter._determine_show_progress_info#if:self.config.getoption("setupshow", False) lead   1L
+TerminalReporter.rewrite                                  doc    8L
+TerminalReporter.pytest_plugin_registered#if:self.config.option.traceconfig/call:self.write_line lead   3L
+TerminalReporter.pytest_runtest_logstart#if:self.showlongtestinfo lead   2L
+TerminalReporter.pytest_runtest_logreport#if:not letter and not word/return lead   1L
+TerminalReporter._width_of_current_line                   doc    1L
+TerminalReporter.report_collect#if:not final/assign:t     lead   1L
+TerminalReporter._printcollecteditems#for:item in items/assign:needed_collectors trail  1L
+TerminalReporter.pytest_terminal_summary#call:self.summary_warnings~2 lead   1L
+TerminalReporter._locationline.mkrel#if:domain and line.endswith(domain)/assign:values[0]/arg:"." trail  1L
+TerminalReporter._locationline#if:fspath                  lead   1L
+TerminalReporter._getfailureheadline#return               trail  1L
+TerminalReporter.getreports                               lead   3L
+TerminalReporter.short_test_summary#for:char in self.reportchars/if:action trail  1L
+TerminalReporter._set_main_color#for:found_type in self.stats.keys()/if:found_type trail  1L
+TerminalReporter.build_summary_stats_line                 doc    19L
+TerminalReporter._get_reports_to_display                  doc    1L
+_format_trimmed                                           doc    4L
+_format_trimmed#assign:i                                  lead   1L
+_get_line_with_reprcrash_message                          doc    1L
+_get_line_with_reprcrash_message#try/assign:msg           lead   1L
+_folded_skips#for:event in skipped/assign:fspath          lead   1L
+_folded_skips#for:event in skipped/if:event.when == "setup" and "skip" in keywords and "pytestmark" not in keywords lead   3L
+pluralize#if:noun not in ["error", "warnings", "test"]    lead   1L
+pluralize#assign:noun                                     lead   3L
+_plugin_nameversions#for:plugin, dist in plugininfo/assign:name lead   1L
+_plugin_nameversions#for:plugin, dist in plugininfo/if:name.startswith("pytest-") lead   1L
+_plugin_nameversions#for:plugin, dist in plugininfo/if:name not in values lead   1L
+format_session_duration                                   doc    1L
+_get_raw_skip_reason                                      doc    4L

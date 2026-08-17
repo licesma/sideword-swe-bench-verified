@@ -1,0 +1,6 @@
+sideword/1  src/_pytest/deprecated.py  5 records  ~330 tok
+<module>                     doc   10L
+DEPRECATED_EXTERNAL_PLUGINS  lead  2L
+YIELD_FIXTURE                lead  2L
+PRIVATE                      lead  1L
+check_ispytest               lead  17L

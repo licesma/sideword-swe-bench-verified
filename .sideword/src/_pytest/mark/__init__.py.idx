@@ -1,0 +1,9 @@
+sideword/1  src/_pytest/mark/__init__.py  8 records  ~480 tok
+<module>                                             doc   1L
+param                                                doc   19L
+KeywordMatcher                                       doc   12L
+KeywordMatcher.from_item#import:pytest               lead  1L
+KeywordMatcher.from_item#call:mapped_names.update~1  lead  1L
+KeywordMatcher.from_item#assign:function_obj         lead  1L
+KeywordMatcher.from_item#call:mapped_names.update~2  lead  1L
+MarkMatcher                                          doc   4L

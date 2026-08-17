@@ -1,0 +1,110 @@
+sideword/1  src/_pytest/config/__init__.py  109 records  ~4630 tok
+<module>                                                  doc    1L
+ExitCode                                                  doc    6L
+ExitCode.OK                                               lead   1L
+ExitCode.TESTS_FAILED                                     lead   1L
+ExitCode.INTERRUPTED                                      lead   1L
+ExitCode.INTERNAL_ERROR                                   lead   1L
+ExitCode.USAGE_ERROR                                      lead   1L
+ExitCode.NO_TESTS_COLLECTED                               lead   1L
+filter_traceback_for_conftest_import_failure              doc    5L
+main                                                      doc    7L
+console_main                                              doc    4L
+console_main#try                                          lead   1L
+console_main#try/except:BrokenPipeError/assign:devnull    lead   2L
+console_main#try/except:BrokenPipeError/return            trail  1L
+cmdline                                                   trail  1L
+filename_arg                                              doc    5L
+directory_arg                                             doc    5L
+essential_plugins                                         lead   1L
+essential_plugins#item:"helpconfig"                       trail  1L
+get_config#assign:pluginmanager                           lead   1L
+get_config#if:args is not None/call:pluginmanager.consider_preparse lead   1L
+get_plugin_manager                                        doc    7L
+_get_directory                                            doc    1L
+PytestPluginManager                                       doc    7L
+PytestPluginManager._conftest_plugins                     lead   2L
+PytestPluginManager._dirpath2confmods                     lead   3L
+PytestPluginManager._confcutdir                           lead   1L
+PytestPluginManager._noconftest                           lead   1L
+PytestPluginManager._get_directory                        lead   3L
+PytestPluginManager.skipped_plugins                       lead   5L
+PytestPluginManager.rewrite_hook                          lead   1L
+PytestPluginManager._configured                           lead   1L
+PytestPluginManager.parse_hookimpl_opts#if:not name.startswith("pytest_") lead   3L
+PytestPluginManager.parse_hookimpl_opts#if:name == "pytest_plugins" lead   1L
+PytestPluginManager.parse_hookimpl_opts#if:not inspect.isroutine(method) lead   1L
+PytestPluginManager.parse_hookimpl_opts#if:opts is None and name.startswith("pytest_") lead   1L
+PytestPluginManager.parse_hookimpl_opts#if:opts is not None/assign:known_marks lead   2L
+PytestPluginManager.parse_hookspec_opts#if:opts is None/if:name.startswith("pytest_")/assign:known_marks lead   2L
+PytestPluginManager.getplugin#assign:plugin               lead   1L
+PytestPluginManager.hasplugin                             doc    1L
+PytestPluginManager.pytest_configure                      doc    1L
+PytestPluginManager.pytest_configure#call:config.addinivalue_line~1 lead   2L
+PytestPluginManager._set_initial_conftests                lead   3L
+PytestPluginManager._set_initial_conftests                doc    7L
+PytestPluginManager._set_initial_conftests#for:testpath in testpaths/assign:i lead   1L
+PytestPluginManager._set_initial_conftests#for:testpath in testpaths/if:anchor.exists() trail  1L
+PytestPluginManager._is_in_confcutdir                     doc    4L
+PytestPluginManager._try_load_conftest#if:anchor.is_dir() lead   1L
+PytestPluginManager._getconftestmodules#assign:existing_clist lead   2L
+PytestPluginManager._getconftestmodules#assign:clist      lead   3L
+PytestPluginManager.consider_preparse                     lead   4L
+PytestPluginManager.consider_preparse                     doc    1L
+PytestPluginManager.consider_pluginarg                    doc    1L
+PytestPluginManager.consider_pluginarg#if:arg.startswith("no:")/if:name == "cacheprovider" lead   1L
+PytestPluginManager.consider_pluginarg#if:arg.startswith("no:")/else/if:self._name2plugin.get(name, -1) is None lead   2L
+PytestPluginManager.consider_conftest                     doc    1L
+PytestPluginManager.consider_env                          doc    1L
+PytestPluginManager.consider_module                       doc    1L
+PytestPluginManager.import_plugin                         doc    5L
+PytestPluginManager.import_plugin#assert:isinstance(modname, str) lead   4L
+_get_plugin_specs_as_list                                 doc    1L
+_get_plugin_specs_as_list#if:specs is None                lead   1L
+_get_plugin_specs_as_list#if:isinstance(specs, types.ModuleType) lead   1L
+_get_plugin_specs_as_list#if:isinstance(specs, str)       lead   1L
+_get_plugin_specs_as_list#if:isinstance(specs, collections.abc.Sequence) lead   1L
+_iter_rewritable_modules                                  doc    31L
+_iter_rewritable_modules#for:fn in package_files/if:is_simple_module/if:module_name != "setup" lead   1L
+_iter_rewritable_modules#if:not seen_some/assign:new_package_files lead   5L
+Config                                                    doc    9L
+Config.InvocationParams                                   doc    13L
+Config.ArgsSource                                         doc    4L
+Config.ArgsSource.ARGS                                    lead   1L
+Config.ArgsSource.INCOVATION_DIR                          lead   1L
+Config.ArgsSource.TESTPATHS                               lead   1L
+Config._store                                             lead   1L
+Config.rootpath                                           doc    6L
+Config.inipath                                            doc    6L
+Config.add_cleanup                                        doc    2L
+Config.pytest_cmdline_parse#try/except:UsageError/if:getattr(self.option, "version", False) or "--version" in args lead   3L
+Config.cwd_relative_nodeid#if:self.invocation_params.dir != self.rootpath lead   1L
+Config.fromdictargs                                       doc    1L
+Config._consider_importhook                               doc    6L
+Config._mark_plugins_for_rewrite                          doc    3L
+Config._mark_plugins_for_rewrite#if:os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD")/return lead   1L
+Config._validate_args                                     doc    1L
+Config._preparse#if:not os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD")/call:self.pluginmanager.load_setuptools_entrypoints lead   2L
+Config._preparse#try/except:ConftestImportFailure/if:self.known_args_namespace.help or self.known_args_namespace.version/call:self.issue_config_time_warning lead   2L
+Config.pytest_collection#yield                            lead   2L
+Config._checkversion#if:minver/import:packaging.version   lead   1L
+Config._validate_plugins#import:packaging.version         lead   1L
+Config.parse#assert:not hasattr( self, "args" )           lead   1L
+Config.parse#call:self.hook.pytest_cmdline_preparse       lead   1L
+Config.issue_config_time_warning                          doc    11L
+Config.addinivalue_line                                   doc    3L
+Config.addinivalue_line#call:x.append/arg:line            trail  1L
+Config.getini                                             doc    6L
+Config._getini_unknown_type                               lead   2L
+Config._getini#if:type == "paths"                         lead   15L
+Config._getini#if:type == "paths"/assert:self.inipath is not None lead   1L
+Config._get_override_ini_value#for:ini_config in self._override_ini lead   3L
+Config.getoption                                          doc    8L
+Config.getvalue                                           doc    1L
+Config.getvalueorskip                                     doc    1L
+create_terminal_writer                                    doc    6L
+_strtobool                                                doc    8L
+parse_warning_filter                                      doc    8L
+_resolve_warning_category                                 doc    4L
+apply_warning_filters                                     doc    1L
+apply_warning_filters#for:arg in config_filters           lead   2L

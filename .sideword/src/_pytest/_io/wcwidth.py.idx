@@ -1,0 +1,8 @@
+sideword/1  src/_pytest/_io/wcwidth.py  7 records  ~210 tok
+wcwidth                                                   doc   5L
+wcwidth#if:0x20 <= o < 0x07F                              lead  1L
+wcwidth#if:o == 0x0000 or 0x200B <= o <= 0x200F or 0x2028 <= o <= 0x202E or 0x2060 <= o <= 0x2063 lead  1L
+wcwidth#if:category == "Cc"                               lead  1L
+wcwidth#if:category in ("Me", "Mn")                       lead  1L
+wcwidth#if:unicodedata.east_asian_width(c) in ("F", "W")  lead  1L
+wcswidth                                                  doc   4L

@@ -39,7 +39,6 @@ def pytest_addoption(parser: Parser) -> None:
 @pytest.hookimpl
 def pytest_configure(config: Config) -> None:
     if config.option.stepwise_skip:
-        # allow --stepwise-skip to work on it's own merits.
         config.option.stepwise = True
     if config.getoption("stepwise"):
         config.pluginmanager.register(StepwisePlugin(config), "stepwiseplugin")
@@ -48,7 +47,6 @@ def pytest_configure(config: Config) -> None:
 def pytest_sessionfinish(session: Session) -> None:
     if not session.config.getoption("stepwise"):
         assert session.config.cache is not None
-        # Clear the list of failing tests if the plugin is not active.
         session.config.cache.set(STEPWISE_CACHE_DIR, [])
 
 
@@ -72,15 +70,12 @@ class StepwisePlugin:
             self.report_status = "no previously failed tests, not skipping."
             return
 
-        # check all item nodes until we find a match on last failed
         failed_index = None
         for index, item in enumerate(items):
             if item.nodeid == self.lastfailed:
                 failed_index = index
                 break
 
-        # If the previously failed test was not found among the test items,
-        # do not skip any tests.
         if failed_index is None:
             self.report_status = "previously failed test not found, not skipping."
         else:
@@ -92,14 +87,11 @@ class StepwisePlugin:
     def pytest_runtest_logreport(self, report: TestReport) -> None:
         if report.failed:
             if self.skip:
-                # Remove test from the failed ones (if it exists) and unset the skip option
-                # to make sure the following tests will not be skipped.
                 if report.nodeid == self.lastfailed:
                     self.lastfailed = None
 
                 self.skip = False
             else:
-                # Mark test as the last failing and interrupt the test session.
                 self.lastfailed = report.nodeid
                 assert self.session is not None
                 self.session.shouldstop = (
@@ -107,9 +99,7 @@ class StepwisePlugin:
                 )
 
         else:
-            # If the test was actually run and did pass.
             if report.when == "call":
-                # Remove test from the failed ones, if exists.
                 if report.nodeid == self.lastfailed:
                     self.lastfailed = None
 

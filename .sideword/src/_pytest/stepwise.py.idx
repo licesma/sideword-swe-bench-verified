@@ -1,0 +1,9 @@
+sideword/1  src/_pytest/stepwise.py  8 records  ~340 tok
+pytest_configure#if:config.option.stepwise_skip/assign:config.option.stepwise lead  1L
+pytest_sessionfinish#if:not session.config.getoption("stepwise")/call:session.config.cache.set lead  1L
+StepwisePlugin.pytest_collection_modifyitems#assign:failed_index lead  1L
+StepwisePlugin.pytest_collection_modifyitems#if:failed_index is None lead  2L
+StepwisePlugin.pytest_runtest_logreport#if:report.failed/if:self.skip/if:report.nodeid == self.lastfailed lead  2L
+StepwisePlugin.pytest_runtest_logreport#if:report.failed/if:self.skip/else/assign:self.lastfailed lead  1L
+StepwisePlugin.pytest_runtest_logreport#if:report.failed/else/if:report.when == "call" lead  1L
+StepwisePlugin.pytest_runtest_logreport#if:report.failed/else/if:report.when == "call"/if:report.nodeid == self.lastfailed lead  1L

@@ -1,0 +1,13 @@
+sideword/1  src/_pytest/_io/terminalwriter.py  12 records  ~600 tok
+<module>                                                  doc   1L
+get_terminal_width                                        lead  1L
+get_terminal_width#if:width < 40                          lead  1L
+TerminalWriter.width_of_current_line                      doc   1L
+TerminalWriter.sep#if:sys.platform == "win32"             lead  2L
+TerminalWriter.sep#if:sys.platform == "win32"/assign:fullwidth lead  4L
+TerminalWriter.sep#if:title is not None/assign:N          lead  4L
+TerminalWriter.sep#if:title is not None/else/assign:line  lead  2L
+TerminalWriter.sep#if:len(line) + len(sepchar.rstrip()) <= fullwidth lead  3L
+TerminalWriter.write#if:msg/try/except:UnicodeEncodeError/assign:msg lead  6L
+TerminalWriter._write_source                              doc   6L
+TerminalWriter._highlight                                 doc   1L

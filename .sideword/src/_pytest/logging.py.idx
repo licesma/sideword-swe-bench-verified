@@ -1,0 +1,58 @@
+sideword/1  src/_pytest/logging.py  57 records  ~2560 tok
+<module>                                                  doc    1L
+ColoredLevelFormatter                                     doc    2L
+ColoredLevelFormatter.add_color_level                     doc    12L
+ColoredLevelFormatter.add_color_level#assign:color_kwargs lead   1L
+PercentStyleMultiline                                     doc    5L
+PercentStyleMultiline._get_auto_indent                    doc    30L
+PercentStyleMultiline.format#if:"\n" in record.message/if:hasattr(record, "auto_indent")/assign:auto_indent lead   1L
+PercentStyleMultiline.format#if:"\n" in record.message/if:auto_indent/if:auto_indent < 0/else/assign:indentation lead   1L
+get_option_ini#for:name in names/assign:ret/arg:name      trail  1L
+pytest_addoption                                          doc    1L
+catching_logs                                             lead   1L
+catching_logs                                             doc    1L
+LogCaptureHandler                                         doc    1L
+LogCaptureHandler.__init__                                doc    1L
+LogCaptureHandler.emit                                    doc    1L
+LogCaptureHandler.handleError#if:logging.raiseExceptions/raise lead   4L
+LogCaptureFixture                                         doc    1L
+LogCaptureFixture._initial_logger_levels                  lead   1L
+LogCaptureFixture._finalize                               doc    4L
+LogCaptureFixture._finalize#if:self._initial_handler_level is not None lead   1L
+LogCaptureFixture.handler                                 doc    4L
+LogCaptureFixture.get_records                             doc    10L
+LogCaptureFixture.text                                    doc    1L
+LogCaptureFixture.records                                 doc    1L
+LogCaptureFixture.record_tuples                           doc    7L
+LogCaptureFixture.messages                                doc    15L
+LogCaptureFixture.clear                                   doc    1L
+LogCaptureFixture.set_level                               doc    9L
+LogCaptureFixture.set_level#call:self._initial_logger_levels.setdefault lead   1L
+LogCaptureFixture.at_level                                doc    7L
+caplog                                                    doc    10L
+get_log_level_for_setting#try/except:ValueError/raise:UsageError lead   1L
+pytest_configure#decorator:hookimpl                       lead   1L
+LoggingPlugin                                             doc    1L
+LoggingPlugin.__init__                                    doc    5L
+LoggingPlugin.formatter                                   lead   1L
+LoggingPlugin.log_file_level                              lead   1L
+LoggingPlugin.log_cli_level                               lead   1L
+LoggingPlugin.log_cli_handler                             lead   1L
+LoggingPlugin._create_formatter#assign:color              lead   1L
+LoggingPlugin.set_log_path                                doc    7L
+LoggingPlugin.set_log_path#assign:stream                  lead   1L
+LoggingPlugin._log_cli_enabled                            doc    1L
+LoggingPlugin._log_cli_enabled#if:terminal_reporter is None/return lead   1L
+LoggingPlugin.pytest_runtestloop#if:self._log_cli_enabled() and self._config.getoption("verbose") < 1/assign:self._config.option.verbose lead   1L
+LoggingPlugin.pytest_runtestloop#with:catching_logs(self.log_cli_handler, level=self.log_cli_level)/with:catching_logs(self.log_file_handler, level=self.log_file_level)/yield trail  1L
+LoggingPlugin._runtest_for                                doc    1L
+LoggingPlugin.pytest_unconfigure#call:self.log_file_handler.close lead   2L
+_FileHandler                                              doc    1L
+_FileHandler.handleError#pass                             lead   1L
+_LiveLoggingStreamHandler                                 doc    7L
+_LiveLoggingStreamHandler.stream                          lead   2L
+_LiveLoggingStreamHandler.reset                           doc    1L
+_LiveLoggingStreamHandler.set_when                        doc    1L
+_LiveLoggingStreamHandler.handleError#pass                lead   1L
+_LiveLoggingNullHandler                                   doc    1L
+_LiveLoggingNullHandler.handleError#pass                  lead   1L

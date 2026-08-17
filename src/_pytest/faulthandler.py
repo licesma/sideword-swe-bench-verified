@@ -36,27 +36,20 @@ def pytest_unconfigure(config: Config) -> None:
     import faulthandler
 
     faulthandler.disable()
-    # Close the dup file installed during pytest_configure.
     if fault_handler_stderr_key in config.stash:
         config.stash[fault_handler_stderr_key].close()
         del config.stash[fault_handler_stderr_key]
     if config.stash.get(fault_handler_originally_enabled_key, False):
-        # Re-enable the faulthandler if it was originally enabled.
         faulthandler.enable(file=get_stderr_fileno())
 
 
 def get_stderr_fileno() -> int:
     try:
         fileno = sys.stderr.fileno()
-        # The Twisted Logger will return an invalid file descriptor since it is not backed
-        # by an FD. So, let's also forward this to the same code path as with pytest-xdist.
         if fileno == -1:
             raise AttributeError()
         return fileno
     except (AttributeError, io.UnsupportedOperation):
-        # pytest-xdist monkeypatches sys.stderr with an object that is not an actual file.
-        # https://docs.python.org/3/library/faulthandler.html#issue-with-file-descriptors
-        # This is potentially dangerous, but the best we can do.
         return sys.__stderr__.fileno()
 
 
@@ -82,7 +75,6 @@ def pytest_runtest_protocol(item: Item) -> Generator[None, None, None]:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_enter_pdb() -> None:
-    """Cancel any traceback dumping due to timeout before entering pdb."""
     import faulthandler
 
     faulthandler.cancel_dump_traceback_later()
@@ -90,8 +82,6 @@ def pytest_enter_pdb() -> None:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_exception_interact() -> None:
-    """Cancel any traceback dumping due to an interactive exception being
-    raised."""
     import faulthandler
 
     faulthandler.cancel_dump_traceback_later()

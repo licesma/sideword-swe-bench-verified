@@ -1,0 +1,29 @@
+sideword/1  src/_pytest/cacheprovider.py  28 records  ~1270 tok
+<module>                                                  doc     1L
+<module>#import:json                                      lead    2L
+Cache._CACHE_PREFIX_DIRS                                  lead    1L
+Cache._CACHE_PREFIX_VALUES                                lead    1L
+Cache.for_config                                          doc     4L
+Cache.clear_cache                                         doc     4L
+Cache.cache_dir_from_config                               doc     4L
+Cache.warn                                                doc     4L
+Cache.mkdir                                               doc     13L
+Cache.get                                                 doc     11L
+Cache.set                                                 doc     9L
+Cache._ensure_supporting_files                            doc     1L
+LFPluginCollWrapper.pytest_make_collect_report#if:isinstance(collector, Session)/assign:lf_paths lead    1L
+LFPluginCollWrapper.pytest_make_collect_report#if:isinstance(collector, Session)/assign:res.result/arg:key lead    1L
+LFPluginCollWrapper.pytest_make_collect_report#if:isinstance(collector, Session)/elif:isinstance(collector, Module)/if:collector.path in self.lfplugin._last_failed_paths/if:not self._collected_at_least_one_failure lead    1L
+LFPluginCollWrapper.pytest_make_collect_report#if:isinstance(collector, Session)/elif:isinstance(collector, Module)/if:collector.path in self.lfplugin._last_failed_paths/assign:result[:] lead~1  1L
+LFPluginCollWrapper.pytest_make_collect_report#if:isinstance(collector, Session)/elif:isinstance(collector, Module)/if:collector.path in self.lfplugin._last_failed_paths/assign:result[:] lead~2  1L
+LFPluginCollSkipfiles.pytest_make_collect_report#if:isinstance(collector, Module) and not isinstance(collector, Package) lead    3L
+LFPlugin                                                  doc     1L
+LFPlugin._skipped_files                                   trail   1L
+LFPlugin.get_last_failed_paths                            doc     1L
+LFPlugin.pytest_collection_modifyitems#if:self.lastfailed/if:not previously_failed/assign:self._report_status lead    2L
+LFPlugin.pytest_collection_modifyitems#if:self.lastfailed/if:not previously_failed/else/if:self.config.getoption("lf")/else trail   1L
+NFPlugin                                                  doc     1L
+cache                                                     doc     10L
+pytest_report_header                                      doc     1L
+pytest_report_header#if:config.option.verbose > 0 or config.getini("cache_dir") != ".pytest_cache"/assign:cachedir post    2L
+cacheshow#if:ddir.is_dir()/for:p in contents/if:p.is_file() lead    2L

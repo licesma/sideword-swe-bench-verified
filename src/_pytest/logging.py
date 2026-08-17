@@ -1,4 +1,3 @@
-"""Access and control log capturing."""
 import io
 import logging
 import os
@@ -53,8 +52,6 @@ def _remove_ansi_escape_sequences(text: str) -> str:
 
 
 class ColoredLevelFormatter(logging.Formatter):
-    """A logging formatter which colorizes the %(levelname)..s part of the
-    log format passed to __init__."""
 
     LOGLEVEL_COLOROPTS: Mapping[int, AbstractSet[str]] = {
         logging.CRITICAL: {"red"},
@@ -77,18 +74,6 @@ class ColoredLevelFormatter(logging.Formatter):
             self.add_color_level(level, *color_opts)
 
     def add_color_level(self, level: int, *color_opts: str) -> None:
-        """Add or update color opts for a log level.
-
-        :param level:
-            Log level to apply a style to, e.g. ``logging.INFO``.
-        :param color_opts:
-            ANSI escape sequence color options. Capitalized colors indicates
-            background color, i.e. ``'green', 'Yellow', 'bold'`` will give bold
-            green text on yellow background.
-
-        .. warning::
-            This is an experimental API.
-        """
 
         assert self._fmt is not None
         levelname_fmt_match = self.LEVELNAME_FMT_REGEX.search(self._fmt)
@@ -98,7 +83,6 @@ class ColoredLevelFormatter(logging.Formatter):
 
         formatted_levelname = levelname_fmt % {"levelname": logging.getLevelName(level)}
 
-        # add ANSI escape sequences around the formatted levelname
         color_kwargs = {name: True for name in color_opts}
         colorized_formatted_levelname = self._terminalwriter.markup(
             formatted_levelname, **color_kwargs
@@ -114,11 +98,6 @@ class ColoredLevelFormatter(logging.Formatter):
 
 
 class PercentStyleMultiline(logging.PercentStyle):
-    """A logging style with special support for multiline messages.
-
-    If the message of a record consists of multiple lines, this style
-    formats the message as if each line were logged separately.
-    """
 
     def __init__(self, fmt: str, auto_indent: Union[int, str, bool, None]) -> None:
         super().__init__(fmt)
@@ -126,36 +105,6 @@ class PercentStyleMultiline(logging.PercentStyle):
 
     @staticmethod
     def _get_auto_indent(auto_indent_option: Union[int, str, bool, None]) -> int:
-        """Determine the current auto indentation setting.
-
-        Specify auto indent behavior (on/off/fixed) by passing in
-        extra={"auto_indent": [value]} to the call to logging.log() or
-        using a --log-auto-indent [value] command line or the
-        log_auto_indent [value] config option.
-
-        Default behavior is auto-indent off.
-
-        Using the string "True" or "on" or the boolean True as the value
-        turns auto indent on, using the string "False" or "off" or the
-        boolean False or the int 0 turns it off, and specifying a
-        positive integer fixes the indentation position to the value
-        specified.
-
-        Any other values for the option are invalid, and will silently be
-        converted to the default.
-
-        :param None|bool|int|str auto_indent_option:
-            User specified option for indentation from command line, config
-            or extra kwarg. Accepts int, bool or str. str option accepts the
-            same range of values as boolean config options, as well as
-            positive integers represented in str form.
-
-        :returns:
-            Indentation value, which can be
-            -1 (automatically determine indentation) or
-            0 (auto-indent turned off) or
-            >0 (explicitly set indentation position).
-        """
 
         if auto_indent_option is None:
             return 0
@@ -182,7 +131,6 @@ class PercentStyleMultiline(logging.PercentStyle):
     def format(self, record: logging.LogRecord) -> str:
         if "\n" in record.message:
             if hasattr(record, "auto_indent"):
-                # Passed in from the "extra={}" kwarg on the call to logging.log().
                 auto_indent = self._get_auto_indent(record.auto_indent)  # type: ignore[attr-defined]
             else:
                 auto_indent = self._auto_indent
@@ -196,7 +144,6 @@ class PercentStyleMultiline(logging.PercentStyle):
                         lines[0]
                     )
                 else:
-                    # Optimizes logging by allowing a fixed indentation.
                     indentation = auto_indent
                 lines[0] = formatted
                 return ("\n" + " " * indentation).join(lines)
@@ -205,7 +152,7 @@ class PercentStyleMultiline(logging.PercentStyle):
 
 def get_option_ini(config: Config, *names: str):
     for name in names:
-        ret = config.getoption(name)  # 'default' arg won't work as expected
+        ret = config.getoption(name)
         if ret is None:
             ret = config.getini(name)
         if ret:
@@ -213,7 +160,6 @@ def get_option_ini(config: Config, *names: str):
 
 
 def pytest_addoption(parser: Parser) -> None:
-    """Add options to control log capturing."""
     group = parser.getgroup("logging")
 
     def add_option_ini(option, dest, default=None, type=None, **kwargs):
@@ -301,9 +247,7 @@ def pytest_addoption(parser: Parser) -> None:
 _HandlerType = TypeVar("_HandlerType", bound=logging.Handler)
 
 
-# Not using @contextmanager for performance reasons.
 class catching_logs:
-    """Context manager that prepares the whole logging machinery properly."""
 
     __slots__ = ("handler", "level", "orig_level")
 
@@ -329,15 +273,12 @@ class catching_logs:
 
 
 class LogCaptureHandler(logging_StreamHandler):
-    """A logging handler that stores log records and the log text."""
 
     def __init__(self) -> None:
-        """Create a new log handler."""
         super().__init__(StringIO())
         self.records: List[logging.LogRecord] = []
 
     def emit(self, record: logging.LogRecord) -> None:
-        """Keep the log records in a list in addition to the log text."""
         self.records.append(record)
         super().emit(record)
 
@@ -347,30 +288,19 @@ class LogCaptureHandler(logging_StreamHandler):
 
     def handleError(self, record: logging.LogRecord) -> None:
         if logging.raiseExceptions:
-            # Fail the test if the log message is bad (emit failed).
-            # The default behavior of logging is to print "Logging error"
-            # to stderr with the call stack and some extra details.
-            # pytest wants to make such mistakes visible during testing.
             raise
 
 
 @final
 class LogCaptureFixture:
-    """Provides access and control of log capturing."""
 
     def __init__(self, item: nodes.Node, *, _ispytest: bool = False) -> None:
         check_ispytest(_ispytest)
         self._item = item
         self._initial_handler_level: Optional[int] = None
-        # Dict of log name -> log level.
         self._initial_logger_levels: Dict[Optional[str], int] = {}
 
     def _finalize(self) -> None:
-        """Finalize the fixture.
-
-        This restores the log levels changed by :meth:`set_level`.
-        """
-        # Restore log levels.
         if self._initial_handler_level is not None:
             self.handler.setLevel(self._initial_handler_level)
         for logger_name, level in self._initial_logger_levels.items():
@@ -379,81 +309,32 @@ class LogCaptureFixture:
 
     @property
     def handler(self) -> LogCaptureHandler:
-        """Get the logging handler used by the fixture.
-
-        :rtype: LogCaptureHandler
-        """
         return self._item.stash[caplog_handler_key]
 
     def get_records(self, when: str) -> List[logging.LogRecord]:
-        """Get the logging records for one of the possible test phases.
-
-        :param str when:
-            Which test phase to obtain the records from. Valid values are: "setup", "call" and "teardown".
-
-        :returns: The list of captured records at the given stage.
-        :rtype: List[logging.LogRecord]
-
-        .. versionadded:: 3.4
-        """
         return self._item.stash[caplog_records_key].get(when, [])
 
     @property
     def text(self) -> str:
-        """The formatted log text."""
         return _remove_ansi_escape_sequences(self.handler.stream.getvalue())
 
     @property
     def records(self) -> List[logging.LogRecord]:
-        """The list of log records."""
         return self.handler.records
 
     @property
     def record_tuples(self) -> List[Tuple[str, int, str]]:
-        """A list of a stripped down version of log records intended
-        for use in assertion comparison.
-
-        The format of the tuple is:
-
-            (logger_name, log_level, message)
-        """
         return [(r.name, r.levelno, r.getMessage()) for r in self.records]
 
     @property
     def messages(self) -> List[str]:
-        """A list of format-interpolated log messages.
-
-        Unlike 'records', which contains the format string and parameters for
-        interpolation, log messages in this list are all interpolated.
-
-        Unlike 'text', which contains the output from the handler, log
-        messages in this list are unadorned with levels, timestamps, etc,
-        making exact comparisons more reliable.
-
-        Note that traceback or stack info (from :func:`logging.exception` or
-        the `exc_info` or `stack_info` arguments to the logging functions) is
-        not included, as this is added by the formatter in the handler.
-
-        .. versionadded:: 3.7
-        """
         return [r.getMessage() for r in self.records]
 
     def clear(self) -> None:
-        """Reset the list of log records and the captured log text."""
         self.handler.reset()
 
     def set_level(self, level: Union[int, str], logger: Optional[str] = None) -> None:
-        """Set the level of a logger for the duration of a test.
-
-        .. versionchanged:: 3.4
-            The levels of the loggers changed by this function will be
-            restored to their initial values at the end of the test.
-
-        :param int level: The level.
-        :param str logger: The logger to update. If not given, the root logger.
-        """
         logger_obj = logging.getLogger(logger)
-        # Save the original log-level to restore it during teardown.
         self._initial_logger_levels.setdefault(logger, logger_obj.level)
         logger_obj.setLevel(level)
         if self._initial_handler_level is None:
@@ -464,13 +345,6 @@ class LogCaptureFixture:
     def at_level(
         self, level: Union[int, str], logger: Optional[str] = None
     ) -> Generator[None, None, None]:
-        """Context manager that sets the level for capturing of logs. After
-        the end of the 'with' statement the level is restored to its original
-        value.
-
-        :param int level: The level.
-        :param str logger: The logger to update. If not given, the root logger.
-        """
         logger_obj = logging.getLogger(logger)
         orig_level = logger_obj.level
         logger_obj.setLevel(level)
@@ -485,16 +359,6 @@ class LogCaptureFixture:
 
 @fixture
 def caplog(request: FixtureRequest) -> Generator[LogCaptureFixture, None, None]:
-    """Access and control log capturing.
-
-    Captured logs are available through the following properties/methods::
-
-    * caplog.messages        -> list of format-interpolated log messages
-    * caplog.text            -> string containing formatted log output
-    * caplog.records         -> list of logging.LogRecord instances
-    * caplog.record_tuples   -> list of (logger_name, level, message) tuples
-    * caplog.clear()         -> clear captured records and formatted log output string
-    """
     result = LogCaptureFixture(request.node, _ispytest=True)
     yield result
     result._finalize()
@@ -515,7 +379,6 @@ def get_log_level_for_setting(config: Config, *setting_names: str) -> Optional[i
     try:
         return int(getattr(logging, log_level, log_level))
     except ValueError as e:
-        # Python logging does not recognise this as a logging level
         raise UsageError(
             "'{}' is not recognized as a logging level name for "
             "'{}'. Please consider passing the "
@@ -523,24 +386,16 @@ def get_log_level_for_setting(config: Config, *setting_names: str) -> Optional[i
         ) from e
 
 
-# run after terminalreporter/capturemanager are configured
 @hookimpl(trylast=True)
 def pytest_configure(config: Config) -> None:
     config.pluginmanager.register(LoggingPlugin(config), "logging-plugin")
 
 
 class LoggingPlugin:
-    """Attaches to the logging module and captures log messages for each test."""
 
     def __init__(self, config: Config) -> None:
-        """Create a new plugin to capture log messages.
-
-        The formatter can be safely shared across all handlers so
-        create a single one for the entire test session here.
-        """
         self._config = config
 
-        # Report logging.
         self.formatter = self._create_formatter(
             get_option_ini(config, "log_format"),
             get_option_ini(config, "log_date_format"),
@@ -552,7 +407,6 @@ class LoggingPlugin:
         self.report_handler = LogCaptureHandler()
         self.report_handler.setFormatter(self.formatter)
 
-        # File logging.
         self.log_file_level = get_log_level_for_setting(config, "log_file_level")
         log_file = get_option_ini(config, "log_file") or os.devnull
         if log_file != os.devnull:
@@ -571,14 +425,12 @@ class LoggingPlugin:
         )
         self.log_file_handler.setFormatter(log_file_formatter)
 
-        # CLI/live logging.
         self.log_cli_level = get_log_level_for_setting(
             config, "log_cli_level", "log_level"
         )
         if self._log_cli_enabled():
             terminal_reporter = config.pluginmanager.get_plugin("terminalreporter")
             capture_manager = config.pluginmanager.get_plugin("capturemanager")
-            # if capturemanager plugin is disabled, live logging still works.
             self.log_cli_handler: Union[
                 _LiveLoggingStreamHandler, _LiveLoggingNullHandler
             ] = _LiveLoggingStreamHandler(terminal_reporter, capture_manager)
@@ -592,7 +444,6 @@ class LoggingPlugin:
         self.log_cli_handler.setFormatter(log_cli_formatter)
 
     def _create_formatter(self, log_format, log_date_format, auto_indent):
-        # Color option doesn't exist if terminal plugin is disabled.
         color = getattr(self._config.option, "color", "no")
         if color != "no" and ColoredLevelFormatter.LEVELNAME_FMT_REGEX.search(
             log_format
@@ -610,13 +461,6 @@ class LoggingPlugin:
         return formatter
 
     def set_log_path(self, fname: str) -> None:
-        """Set the filename parameter for Logging.FileHandler().
-
-        Creates parent directory if it does not exist.
-
-        .. warning::
-            This is an experimental API.
-        """
         fpath = Path(fname)
 
         if not fpath.is_absolute():
@@ -625,14 +469,12 @@ class LoggingPlugin:
         if not fpath.parent.exists():
             fpath.parent.mkdir(exist_ok=True, parents=True)
 
-        # https://github.com/python/mypy/issues/11193
         stream: io.TextIOWrapper = fpath.open(mode="w", encoding="UTF-8")  # type: ignore[assignment]
         old_stream = self.log_file_handler.setStream(stream)
         if old_stream:
             old_stream.close()
 
     def _log_cli_enabled(self):
-        """Return whether live logging is enabled."""
         enabled = self._config.getoption(
             "--log-cli-level"
         ) is not None or self._config.getini("log_cli")
@@ -641,7 +483,6 @@ class LoggingPlugin:
 
         terminal_reporter = self._config.pluginmanager.get_plugin("terminalreporter")
         if terminal_reporter is None:
-            # terminal reporter is disabled e.g. by pytest-xdist.
             return False
 
         return True
@@ -669,12 +510,11 @@ class LoggingPlugin:
             return
 
         if self._log_cli_enabled() and self._config.getoption("verbose") < 1:
-            # The verbose flag is needed to avoid messy test progress output.
             self._config.option.verbose = 1
 
         with catching_logs(self.log_cli_handler, level=self.log_cli_level):
             with catching_logs(self.log_file_handler, level=self.log_file_level):
-                yield  # Run all the tests.
+                yield
 
     @hookimpl
     def pytest_runtest_logstart(self) -> None:
@@ -686,7 +526,6 @@ class LoggingPlugin:
         self.log_cli_handler.set_when("logreport")
 
     def _runtest_for(self, item: nodes.Item, when: str) -> Generator[None, None, None]:
-        """Implement the internals of the pytest_runtest_xxx() hooks."""
         with catching_logs(
             self.caplog_handler,
             level=self.log_level,
@@ -740,30 +579,17 @@ class LoggingPlugin:
 
     @hookimpl
     def pytest_unconfigure(self) -> None:
-        # Close the FileHandler explicitly.
-        # (logging.shutdown might have lost the weakref?!)
         self.log_file_handler.close()
 
 
 class _FileHandler(logging.FileHandler):
-    """A logging FileHandler with pytest tweaks."""
 
     def handleError(self, record: logging.LogRecord) -> None:
-        # Handled by LogCaptureHandler.
         pass
 
 
 class _LiveLoggingStreamHandler(logging_StreamHandler):
-    """A logging StreamHandler used by the live logging feature: it will
-    write a newline before the first log message in each test.
 
-    During live logging we must also explicitly disable stdout/stderr
-    capturing otherwise it will get captured and won't appear in the
-    terminal.
-    """
-
-    # Officially stream needs to be a IO[str], but TerminalReporter
-    # isn't. So force it.
     stream: TerminalReporter = None  # type: ignore
 
     def __init__(
@@ -778,11 +604,9 @@ class _LiveLoggingStreamHandler(logging_StreamHandler):
         self._test_outcome_written = False
 
     def reset(self) -> None:
-        """Reset the handler; should be called before the start of each test."""
         self._first_record_emitted = False
 
     def set_when(self, when: Optional[str]) -> None:
-        """Prepare for the given test phase (setup/call/teardown)."""
         self._when = when
         self._section_name_shown = False
         if when == "start":
@@ -808,12 +632,10 @@ class _LiveLoggingStreamHandler(logging_StreamHandler):
             super().emit(record)
 
     def handleError(self, record: logging.LogRecord) -> None:
-        # Handled by LogCaptureHandler.
         pass
 
 
 class _LiveLoggingNullHandler(logging.NullHandler):
-    """A logging handler used when live logging is disabled."""
 
     def reset(self) -> None:
         pass
@@ -822,5 +644,4 @@ class _LiveLoggingNullHandler(logging.NullHandler):
         pass
 
     def handleError(self, record: logging.LogRecord) -> None:
-        # Handled by LogCaptureHandler.
         pass

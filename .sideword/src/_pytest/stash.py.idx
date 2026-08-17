@@ -1,0 +1,10 @@
+sideword/1  src/_pytest/stash.py  9 records  ~500 tok
+StashKey            doc  6L
+Stash               doc  37L
+Stash.__setitem__   doc  1L
+Stash.__getitem__   doc  4L
+Stash.get           doc  2L
+Stash.setdefault    doc  2L
+Stash.__delitem__   doc  4L
+Stash.__contains__  doc  1L
+Stash.__len__       doc  1L

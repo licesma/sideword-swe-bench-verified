@@ -1,0 +1,9 @@
+sideword/1  src/_pytest/helpconfig.py  8 records  ~300 tok
+<module>                                                  doc    1L
+HelpAction                                                doc    8L
+HelpAction.__call__#if:getattr(parser._parser, "after_preparse", False) lead   1L
+pytest_cmdline_parse#if:config.option.debug/assign:path   lead   1L
+showhelp#assign:columns                                   trail  1L
+showhelp#assign:indent_len                                trail  1L
+showhelp#for:name in config._parser._ininames/if:spec_len > (indent_len - 3)/call:tw.line lead   1L
+showhelp#for:name in config._parser._ininames/if:spec_len > (indent_len - 3)/else/call:tw.write lead   1L

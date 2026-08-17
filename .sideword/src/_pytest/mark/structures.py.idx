@@ -1,0 +1,41 @@
+sideword/1  src/_pytest/mark/structures.py  40 records  ~1770 tok
+ParameterSet.extract_from                                 doc    10L
+ParameterSet.extract_from#if:force_tuple/else/return      lead   5L
+ParameterSet._for_parametrize#if:parameters/for:param in parameters lead   1L
+ParameterSet._for_parametrize#if:parameters/else/assign:mark lead   2L
+Mark.name                                                 lead   1L
+Mark.args                                                 lead   1L
+Mark.kwargs                                               lead   1L
+Mark._param_ids_from                                      lead   1L
+Mark._param_ids_generated                                 lead   1L
+Mark.__init__                                             doc    1L
+Mark.__init__#call:object.__setattr__~1                   lead   1L
+Mark.combined_with                                        doc    8L
+Mark.combined_with#assign:param_ids_from                  lead   1L
+Markable                                                  lead   3L
+MarkDecorator                                             doc    33L
+MarkDecorator.__init__                                    doc    1L
+MarkDecorator.name                                        doc    1L
+MarkDecorator.args                                        doc    1L
+MarkDecorator.kwargs                                      doc    1L
+MarkDecorator.markname                                    doc    1L
+MarkDecorator.markname#return                             trail  1L
+MarkDecorator.with_args                                   doc    5L
+MarkDecorator.__call__~1#decorator:overload               lead   3L
+MarkDecorator.__call__~3                                  doc    1L
+get_unpacked_marks                                        doc    1L
+normalize_mark_list                                       doc    7L
+store_mark                                                doc    4L
+store_mark#assign:obj.pytestmark                          lead   2L
+<module>#if:TYPE_CHECKING~2                               lead   2L
+MarkGenerator                                             doc    13L
+MarkGenerator#if:TYPE_CHECKING                            lead   1L
+MarkGenerator.__getattr__                                 doc    1L
+MarkGenerator.__getattr__#if:self._config is not None/if:name not in self._markers~1 lead   3L
+MarkGenerator.__getattr__#if:self._config is not None/if:name not in self._markers~1/for:line in self._config.getini("markers")/assign:marker lead   3L
+MarkGenerator.__getattr__#if:self._config is not None/if:name not in self._markers~2 lead   2L
+MarkGenerator.__getattr__#if:self._config is not None/if:name not in self._markers~2/if:name in ["parameterize", "parametrise", "parameterise"] lead   1L
+NodeKeywords.__contains__                                 lead   2L
+NodeKeywords.__iter__#yield                               lead   1L
+NodeKeywords.__iter__#if:self.parent is not None/for:keyword in self.parent.keywords/if:keyword not in self._markers lead   1L
+NodeKeywords.__len__#return                               lead   1L

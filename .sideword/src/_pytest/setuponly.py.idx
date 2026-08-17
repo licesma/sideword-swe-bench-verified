@@ -1,0 +1,4 @@
+sideword/1  src/_pytest/setuponly.py  3 records  ~150 tok
+pytest_fixture_setup#if:request.config.option.setupshow/if:hasattr(request, "param")/if:fixturedef.ids lead   2L
+_show_fixture_action#assign:scope_indent                  lead   1L
+_show_fixture_action#call:tw.write~2/arg:"{step} {scope} {fixture}".format( step=msg.ljust(8), scope=fixturedef.scope[0].upper(), fixture=fixturedef.argname, )/arg:step/arg:8 trail  1L

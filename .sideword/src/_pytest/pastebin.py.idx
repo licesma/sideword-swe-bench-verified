@@ -1,0 +1,9 @@
+sideword/1  src/_pytest/pastebin.py  8 records  ~280 tok
+<module>                                                  doc    1L
+pytest_configure#if:config.option.pastebin == "all"/if:tr is not None lead   3L
+pytest_configure#if:config.option.pastebin == "all"/if:tr is not None/assign:config.stash[pastebinfile_key] lead   1L
+pytest_unconfigure#if:pastebinfile_key in config.stash/call:pastebinfile.seek lead   1L
+pytest_unconfigure#if:pastebinfile_key in config.stash/assign:tr lead   1L
+pytest_unconfigure#if:pastebinfile_key in config.stash/call:tr.write_sep lead   1L
+create_new_paste                                          doc    5L
+create_new_paste#try/except:OSError                       trail  1L

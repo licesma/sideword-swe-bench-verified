@@ -1,0 +1,33 @@
+sideword/1  src/_pytest/config/argparsing.py  32 records  ~1600 tok
+Parser                                                    doc    5L
+Parser.getgroup                                           doc    11L
+Parser.addoption                                          doc    12L
+Parser._getparser#assign:file_or_dir_arg.completer        lead   2L
+Parser.parse_known_args                                   doc    1L
+Parser.parse_known_and_unknown_args                       doc    2L
+Parser.addini                                             doc    24L
+ArgumentError                                             doc    2L
+Argument                                                  doc    7L
+Argument.__init__                                         doc    1L
+Argument.__init__#try~1/else/if:isinstance(typ, str)      lead   1L
+Argument.__init__#try~1/else/if:isinstance(typ, str)/if:typ == "choice"/assign:attrs["type"] lead   2L
+Argument.type                                             lead   1L
+Argument.default                                          lead   1L
+Argument.__init__#if:dest/else/try/except:IndexError/assign:self.dest trail  1L
+Argument.attrs#assign:attrs                               lead   1L
+Argument.attrs#if:self._attrs.get("help")/assign:self._attrs["help"] lead   1L
+Argument._set_opt_strings                                 doc    4L
+OptionGroup                                               doc    1L
+OptionGroup.addoption                                     doc    7L
+MyOptionParser.extra_info                                 lead   2L
+MyOptionParser.error                                      doc    1L
+MyOptionParser.error#if:hasattr(self._parser, "_config_source_hint")/assign:msg lead   1L
+MyOptionParser.parse_args                                 lead   1L
+MyOptionParser.parse_args                                 doc    1L
+MyOptionParser._parse_optional                            lead   2L
+DropShorterLongHelpFormatter                              doc    6L
+DropShorterLongHelpFormatter.__init__#if:"width" not in kwargs lead   1L
+DropShorterLongHelpFormatter._format_action_invocation#if:orgstr and orgstr[0] != "-" trail  1L
+DropShorterLongHelpFormatter._format_action_invocation#if:len(options) == 2 and (len(options[0]) == 2 or len(options[1]) == 2)/assign:action._formatted_action_invocation lead   1L
+DropShorterLongHelpFormatter._format_action_invocation#for:option in options~2 lead   2L
+DropShorterLongHelpFormatter._split_lines                 doc    4L

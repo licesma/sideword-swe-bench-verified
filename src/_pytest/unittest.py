@@ -1,4 +1,3 @@
-"""Discover and run std-library "unittest" style tests."""
 import sys
 import traceback
 import types
@@ -44,22 +43,17 @@ if TYPE_CHECKING:
 def pytest_pycollect_makeitem(
     collector: Union[Module, Class], name: str, obj: object
 ) -> Optional["UnitTestCase"]:
-    # Has unittest been imported and is obj a subclass of its TestCase?
     try:
         ut = sys.modules["unittest"]
-        # Type ignored because `ut` is an opaque module.
         if not issubclass(obj, ut.TestCase):  # type: ignore
             return None
     except Exception:
         return None
-    # Yes, so let's collect it.
     item: UnitTestCase = UnitTestCase.from_parent(collector, name=name, obj=obj)
     return item
 
 
 class UnitTestCase(Class):
-    # Marker for fixturemanger.getfixtureinfo()
-    # to declare that our children do not support funcargs.
     nofuncargs = True
 
     def collect(self) -> Iterable[Union[Item, Collector]]:
@@ -89,13 +83,10 @@ class UnitTestCase(Class):
             runtest = getattr(self.obj, "runTest", None)
             if runtest is not None:
                 ut = sys.modules.get("twisted.trial.unittest", None)
-                # Type ignored because `ut` is an opaque module.
                 if ut is None or runtest != ut.TestCase.runTest:  # type: ignore
                     yield TestCaseFunction.from_parent(self, name="runTest")
 
     def _inject_setup_teardown_fixtures(self, cls: type) -> None:
-        """Injects a hidden auto-use fixture to invoke setUpClass/setup_method and corresponding
-        teardown functions (#517)."""
         class_fixture = _make_xunit_fixture(
             cls,
             "setUpClass",
@@ -142,7 +133,6 @@ def _make_xunit_fixture(
     @pytest.fixture(
         scope=scope.value,
         autouse=True,
-        # Use a unique name to speed up lookup.
         name=f"_unittest_{setup_name}_fixture_{obj.__qualname__}",
     )
     def fixture(self, request: FixtureRequest) -> Generator[None, None, None]:
@@ -155,8 +145,6 @@ def _make_xunit_fixture(
                     setup(self, request.function)
                 else:
                     setup()
-            # unittest does not call the cleanup function for every BaseException, so we
-            # follow this here.
             except Exception:
                 if pass_self:
                     cleanup(self)
@@ -187,15 +175,9 @@ class TestCaseFunction(Function):
 
     def _getobj(self):
         assert self.parent is not None
-        # Unlike a regular Function in a Class, where `item.obj` returns
-        # a *bound* method (attached to an instance), TestCaseFunction's
-        # `obj` returns an *unbound* method (not attached to an instance).
-        # This inconsistency is probably not desirable, but needs some
-        # consideration before changing.
         return getattr(self.parent.obj, self.originalname)  # type: ignore[attr-defined]
 
     def setup(self) -> None:
-        # A bound method to be called during teardown() if set (see 'runtest()').
         self._explicit_tearDown: Optional[Callable[[], None]] = None
         assert self.parent is not None
         self._testcase = self.parent.obj(self.name)  # type: ignore[attr-defined]
@@ -214,12 +196,9 @@ class TestCaseFunction(Function):
         pass
 
     def _addexcinfo(self, rawexcinfo: "_SysExcInfoType") -> None:
-        # Unwrap potential exception info (see twisted trial support below).
         rawexcinfo = getattr(rawexcinfo, "_rawexcinfo", rawexcinfo)
         try:
             excinfo = _pytest._code.ExceptionInfo[BaseException].from_exc_info(rawexcinfo)  # type: ignore[arg-type]
-            # Invoke the attributes to trigger storing the traceback
-            # trial causes some issue there.
             excinfo.value
             excinfo.traceback
         except TypeError:
@@ -286,7 +265,6 @@ class TestCaseFunction(Function):
         msg = "Unexpected success"
         if reason:
             msg += f": {reason.reason}"
-        # Preserve unittest behaviour - fail the test. Explicitly not an XPASS.
         try:
             fail(msg, pytrace=False)
         except fail.Exception:
@@ -305,23 +283,13 @@ class TestCaseFunction(Function):
 
         maybe_wrap_pytest_function_for_tracing(self)
 
-        # Let the unittest framework handle async functions.
         if is_async_function(self.obj):
-            # Type ignored because self acts as the TestResult, but is not actually one.
             self._testcase(result=self)  # type: ignore[arg-type]
         else:
-            # When --pdb is given, we want to postpone calling tearDown() otherwise
-            # when entering the pdb prompt, tearDown() would have probably cleaned up
-            # instance variables, which makes it difficult to debug.
-            # Arguably we could always postpone tearDown(), but this changes the moment where the
-            # TestCase instance interacts with the results object, so better to only do it
-            # when absolutely needed.
             if self.config.getoption("usepdb") and not _is_skipped(self.obj):
                 self._explicit_tearDown = self._testcase.tearDown
                 setattr(self._testcase, "tearDown", lambda *args: None)
 
-            # We need to update the actual bound method with self.obj, because
-            # wrap_pytest_function_for_tracing replaces self.obj by a wrapper.
             setattr(self._testcase, self.name, self.obj)
             try:
                 self._testcase(result=self)  # type: ignore[arg-type]
@@ -349,10 +317,6 @@ def pytest_runtest_makereport(item: Item, call: CallInfo[None]) -> None:
             except AttributeError:
                 pass
 
-    # Convert unittest.SkipTest to pytest.skip.
-    # This is actually only needed for nose, which reuses unittest.SkipTest for
-    # its own nose.SkipTest. For unittest TestCases, SkipTest is already
-    # handled internally, and doesn't reach here.
     unittest = sys.modules.get("unittest")
     if (
         unittest
@@ -366,7 +330,6 @@ def pytest_runtest_makereport(item: Item, call: CallInfo[None]) -> None:
         call.excinfo = call2.excinfo
 
 
-# Twisted trial support.
 
 
 @hookimpl(hookwrapper=True)
@@ -410,5 +373,4 @@ def check_testcase_implements_trial_reporter(done: List[int] = []) -> None:
 
 
 def _is_skipped(obj) -> bool:
-    """Return True if the given object has been marked with @unittest.skip."""
     return bool(getattr(obj, "__unittest_skip__", False))

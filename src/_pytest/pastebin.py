@@ -1,4 +1,3 @@
-"""Submit failure or test session information to a pastebin service."""
 import tempfile
 from io import StringIO
 from typing import IO
@@ -32,11 +31,7 @@ def pytest_addoption(parser: Parser) -> None:
 def pytest_configure(config: Config) -> None:
     if config.option.pastebin == "all":
         tr = config.pluginmanager.getplugin("terminalreporter")
-        # If no terminal reporter plugin is present, nothing we can do here;
-        # this can happen when this function executes in a worker node
-        # when using pytest-xdist, for example.
         if tr is not None:
-            # pastebin file will be UTF-8 encoded binary file.
             config.stash[pastebinfile_key] = tempfile.TemporaryFile("w+b")
             oldwrite = tr._tw.write
 
@@ -52,26 +47,18 @@ def pytest_configure(config: Config) -> None:
 def pytest_unconfigure(config: Config) -> None:
     if pastebinfile_key in config.stash:
         pastebinfile = config.stash[pastebinfile_key]
-        # Get terminal contents and delete file.
         pastebinfile.seek(0)
         sessionlog = pastebinfile.read()
         pastebinfile.close()
         del config.stash[pastebinfile_key]
-        # Undo our patching in the terminal reporter.
         tr = config.pluginmanager.getplugin("terminalreporter")
         del tr._tw.__dict__["write"]
-        # Write summary.
         tr.write_sep("=", "Sending information to Paste Service")
         pastebinurl = create_new_paste(sessionlog)
         tr.write_line("pastebin session-log: %s\n" % pastebinurl)
 
 
 def create_new_paste(contents: Union[str, bytes]) -> str:
-    """Create a new paste using the bpaste.net service.
-
-    :contents: Paste contents string.
-    :returns: URL to the pasted contents, or an error message.
-    """
     import re
     from urllib.request import urlopen
     from urllib.parse import urlencode
@@ -82,7 +69,7 @@ def create_new_paste(contents: Union[str, bytes]) -> str:
         response: str = (
             urlopen(url, data=urlencode(params).encode("ascii")).read().decode("utf-8")
         )
-    except OSError as exc_info:  # urllib errors
+    except OSError as exc_info:
         return "bad response: %s" % exc_info
     m = re.search(r'href="/raw/(\w+)"', response)
     if m:

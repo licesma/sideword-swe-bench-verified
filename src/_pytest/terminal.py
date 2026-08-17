@@ -1,7 +1,3 @@
-"""Terminal reporting of the full testing process.
-
-This is a good source for looking at the various reporting hooks.
-"""
 import argparse
 import datetime
 import inspect
@@ -75,11 +71,6 @@ _REPORTCHARS_DEFAULT = "fE"
 
 
 class MoreQuietAction(argparse.Action):
-    """A modified copy of the argparse count action which counts down and updates
-    the legacy quiet attribute at the same time.
-
-    Used to unify verbosity handling.
-    """
 
     def __init__(
         self,
@@ -107,7 +98,6 @@ class MoreQuietAction(argparse.Action):
     ) -> None:
         new_count = getattr(namespace, self.dest, 0) - 1
         setattr(namespace, self.dest, new_count)
-        # todo Deprecate config.quiet
         namespace.quiet = getattr(namespace, "quiet", 0) + 1
 
 
@@ -265,7 +255,7 @@ def getreportopt(config: Config) -> str:
     return reportopts
 
 
-@hookimpl(trylast=True)  # after _pytest.runner
+@hookimpl(trylast=True)
 def pytest_report_teststatus(report: BaseReport) -> Tuple[str, str, str]:
     letter = "F"
     if report.passed:
@@ -283,15 +273,6 @@ def pytest_report_teststatus(report: BaseReport) -> Tuple[str, str, str]:
 
 @attr.s(auto_attribs=True)
 class WarningReport:
-    """Simple structure to hold warnings information captured by ``pytest_warning_recorded``.
-
-    :ivar str message:
-        User friendly message about the warning.
-    :ivar str|None nodeid:
-        nodeid that generated the warning (see ``get_location``).
-    :ivar tuple fslocation:
-        File system location of the source of the warning (see ``get_location``).
-    """
 
     message: str
     nodeid: Optional[str] = None
@@ -300,7 +281,6 @@ class WarningReport:
     count_towards_summary: ClassVar = True
 
     def get_location(self, config: Config) -> Optional[str]:
-        """Return the more user-friendly information about the location of a warning, or None."""
         if self.nodeid:
             return self.nodeid
         if self.fslocation:
@@ -339,11 +319,8 @@ class TerminalReporter:
         self._keyboardinterrupt_memo: Optional[ExceptionRepr] = None
 
     def _determine_show_progress_info(self) -> "Literal['progress', 'count', False]":
-        """Return whether we should display progress information based on the current config."""
-        # do not show progress if we are not capturing output (#3038)
         if self.config.getoption("capture", "no") == "no":
             return False
-        # do not show progress if we are showing fixture setup/teardown
         if self.config.getoption("setupshow", False):
             return False
         cfg: str = self.config.getini("console_output_style")
@@ -427,14 +404,6 @@ class TerminalReporter:
         self._tw.line(line, **markup)
 
     def rewrite(self, line: str, **markup: bool) -> None:
-        """Rewinds the terminal cursor to the beginning and writes the given line.
-
-        :param erase:
-            If True, will also add spaces until the full terminal width to ensure
-            previous lines are properly erased.
-
-        The rest of the keyword arguments are markup instructions.
-        """
         erase = markup.pop("erase", False)
         if erase:
             fill_count = self._tw.fullwidth - len(line) - 1
@@ -489,9 +458,6 @@ class TerminalReporter:
     def pytest_plugin_registered(self, plugin: _PluggyPlugin) -> None:
         if self.config.option.traceconfig:
             msg = f"PLUGIN registered: {plugin}"
-            # XXX This event may happen during setup/teardown time
-            #     which unfortunately captures our output here
-            #     which garbles our output if we use self.write_line.
             self.write_line(msg)
 
     def pytest_deselected(self, items: Sequence[Item]) -> None:
@@ -500,8 +466,6 @@ class TerminalReporter:
     def pytest_runtest_logstart(
         self, nodeid: str, location: Tuple[str, Optional[int], str]
     ) -> None:
-        # Ensure that the path is printed before the
-        # 1st test of a module starts running.
         if self.showlongtestinfo:
             line = self._locationline(nodeid, *location)
             self.write_ensure_prefix(line, "")
@@ -523,7 +487,6 @@ class TerminalReporter:
             word, markup = word
         self._add_stats(category, [rep])
         if not letter and not word:
-            # Probably passed setup/teardown.
             return
         running_xdist = hasattr(rep, "node")
         if markup is None:
@@ -629,7 +592,6 @@ class TerminalReporter:
 
     @property
     def _width_of_current_line(self) -> int:
-        """Return the width of the current line."""
         return self._tw.width_of_current_line
 
     def pytest_collection(self) -> None:
@@ -655,7 +617,6 @@ class TerminalReporter:
             return
 
         if not final:
-            # Only write "collecting" report every 0.5s.
             t = timing.time()
             if (
                 self._collect_report_last_write is not None
@@ -778,7 +739,7 @@ class TerminalReporter:
         stack: List[Node] = []
         indent = ""
         for item in items:
-            needed_collectors = item.listchain()[1:]  # strip root node
+            needed_collectors = item.listchain()[1:]
             while stack:
                 if stack == needed_collectors[: len(stack)]:
                     break
@@ -829,7 +790,6 @@ class TerminalReporter:
         self.summary_passes()
         yield
         self.short_test_summary()
-        # Display any extra warnings from teardown here (if any).
         self.summary_warnings()
 
     def pytest_keyboard_interrupt(self, excinfo: ExceptionInfo[BaseException]) -> None:
@@ -863,11 +823,10 @@ class TerminalReporter:
             if domain and line.endswith(domain):
                 line = line[: -len(domain)]
                 values = domain.split("[")
-                values[0] = values[0].replace(".", "::")  # don't replace '.' in params
+                values[0] = values[0].replace(".", "::")
                 line += "[".join(values)
             return line
 
-        # collect_fspath comes from testid which has a "/"-normalized path.
         if fspath:
             res = mkrel(nodeid)
             if self.verbosity >= 2 and nodeid.split("::")[0] != fspath.replace(
@@ -882,7 +841,7 @@ class TerminalReporter:
         head_line = rep.head_line
         if head_line:
             return head_line
-        return "test session"  # XXX?
+        return "test session"
 
     def _getcrashline(self, rep):
         try:
@@ -893,9 +852,6 @@ class TerminalReporter:
             except AttributeError:
                 return ""
 
-    #
-    # Summaries for sessionfinish.
-    #
     def getreports(self, name: str):
         return [x for x in self.stats.get(name, ()) if not hasattr(x, "_pdbshown")]
 
@@ -1148,7 +1104,7 @@ class TerminalReporter:
         lines: List[str] = []
         for char in self.reportchars:
             action = REPORTCHAR_ACTIONS.get(char)
-            if action:  # skipping e.g. "P" (passed with output) here.
+            if action:
                 action(lines)
 
         if lines:
@@ -1178,39 +1134,19 @@ class TerminalReporter:
     def _set_main_color(self) -> None:
         unknown_types: List[str] = []
         for found_type in self.stats.keys():
-            if found_type:  # setup/teardown reports have an empty key, ignore them
+            if found_type:
                 if found_type not in KNOWN_TYPES and found_type not in unknown_types:
                     unknown_types.append(found_type)
         self._known_types = list(KNOWN_TYPES) + unknown_types
         self._main_color = self._determine_main_color(bool(unknown_types))
 
     def build_summary_stats_line(self) -> Tuple[List[Tuple[str, Dict[str, bool]]], str]:
-        """
-        Build the parts used in the last summary stats line.
-
-        The summary stats line is the line shown at the end, "=== 12 passed, 2 errors in Xs===".
-
-        This function builds a list of the "parts" that make up for the text in that line, in
-        the example above it would be:
-
-            [
-                ("12 passed", {"green": True}),
-                ("2 errors", {"red": True}
-            ]
-
-        That last dict for each line is a "markup dictionary", used by TerminalWriter to
-        color output.
-
-        The final color of the line is also determined by this function, and is the second
-        element of the returned tuple.
-        """
         if self.config.getoption("collectonly"):
             return self._build_collect_only_summary_stats_line()
         else:
             return self._build_normal_summary_stats_line()
 
     def _get_reports_to_display(self, key: str) -> List[Any]:
-        """Get test/collection reports for the given status key, such as `passed` or `error`."""
         reports = self.stats.get(key, [])
         return [x for x in reports if getattr(x, "count_towards_summary", True)]
 
@@ -1277,11 +1213,6 @@ def _get_node_id_with_markup(tw: TerminalWriter, config: Config, rep: BaseReport
 
 
 def _format_trimmed(format: str, msg: str, available_width: int) -> Optional[str]:
-    """Format msg into format, ellipsizing it if doesn't fit in available_width.
-
-    Returns None if even the ellipsis can't fit.
-    """
-    # Only use the first line.
     i = msg.find("\n")
     if i != -1:
         msg = msg[:i]
@@ -1304,7 +1235,6 @@ def _format_trimmed(format: str, msg: str, available_width: int) -> Optional[str
 def _get_line_with_reprcrash_message(
     config: Config, rep: BaseReport, tw: TerminalWriter, word_markup: Dict[str, bool]
 ) -> str:
-    """Get summary line for a report, trying to add reprcrash message."""
     verbose_word = rep._get_verbose_word(config)
     word = tw.markup(verbose_word, **word_markup)
     node = _get_node_id_with_markup(tw, config, rep)
@@ -1313,7 +1243,6 @@ def _get_line_with_reprcrash_message(
     line_width = wcswidth(line)
 
     try:
-        # Type ignored intentionally -- possible AttributeError expected.
         msg = rep.longrepr.reprcrash.message  # type: ignore[union-attr]
     except AttributeError:
         pass
@@ -1339,12 +1268,8 @@ def _folded_skips(
         assert isinstance(event.longrepr, tuple), (event, event.longrepr)
         assert len(event.longrepr) == 3, (event, event.longrepr)
         fspath, lineno, reason = event.longrepr
-        # For consistency, report all fspaths in relative form.
         fspath = bestrelpath(startpath, Path(fspath))
         keywords = getattr(event, "keywords", {})
-        # Folding reports with global pytestmark variable.
-        # This is a workaround, because for now we cannot identify the scope of a skip marker
-        # TODO: Revisit after marks scope would be fixed.
         if (
             event.when == "setup"
             and "skip" in keywords
@@ -1370,13 +1295,9 @@ _color_for_type_default = "yellow"
 
 
 def pluralize(count: int, noun: str) -> Tuple[int, str]:
-    # No need to pluralize words such as `failed` or `passed`.
     if noun not in ["error", "warnings", "test"]:
         return count, noun
 
-    # The `warnings` key is plural. To avoid API breakage, we keep it that way but
-    # set it to singular here so we can determine plurality in the same way as we do
-    # for `error`.
     noun = noun.replace("warnings", "warning")
 
     return count, noun + "s" if count != 1 else noun
@@ -1385,19 +1306,15 @@ def pluralize(count: int, noun: str) -> Tuple[int, str]:
 def _plugin_nameversions(plugininfo) -> List[str]:
     values: List[str] = []
     for plugin, dist in plugininfo:
-        # Gets us name and version!
         name = "{dist.project_name}-{dist.version}".format(dist=dist)
-        # Questionable convenience, but it keeps things short.
         if name.startswith("pytest-"):
             name = name[7:]
-        # We decided to print python package names they can have more than one plugin.
         if name not in values:
             values.append(name)
     return values
 
 
 def format_session_duration(seconds: float) -> str:
-    """Format the given seconds in a human readable manner to show in the final summary."""
     if seconds < 60:
         return f"{seconds:.2f}s"
     else:
@@ -1406,10 +1323,6 @@ def format_session_duration(seconds: float) -> str:
 
 
 def _get_raw_skip_reason(report: TestReport) -> str:
-    """Get the reason string of a skip/xfail/xpass test report.
-
-    The string is just the part given by the user.
-    """
     if hasattr(report, "wasxfail"):
         reason = cast(str, report.wasxfail)
         if reason.startswith("reason: "):

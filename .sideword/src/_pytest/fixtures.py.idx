@@ -1,0 +1,118 @@
+sideword/1  src/_pytest/fixtures.py  117 records  ~6100 tok
+FixtureValue                                              lead  1L
+FixtureFunction                                           lead  1L
+_FixtureFunc                                              lead  1L
+_FixtureCachedResult                                      lead  1L
+_FixtureCachedResult#item:Tuple[ FixtureValue, object, None, ]/item:FixtureValue lead  1L
+_FixtureCachedResult#item:Tuple[ FixtureValue, object, None, ]/item:object lead  1L
+_FixtureCachedResult#item:Tuple[ None, object, Tuple[Type[BaseException], BaseException, TracebackType], ]/item:object lead  1L
+_FixtureCachedResult#item:Tuple[ None, object, Tuple[Type[BaseException], BaseException, TracebackType], ]/item:Tuple[Type[BaseException], BaseException, TracebackType] lead  1L
+name2pseudofixturedef_key                                 lead  1L
+add_funcarg_pseudo_fixture_def#if:not metafunc._calls[0].funcargs lead  6L
+add_funcarg_pseudo_fixture_def#if:not metafunc._calls[0].funcargs/return lead  1L
+add_funcarg_pseudo_fixture_def#assign:arg2params          lead  1L
+add_funcarg_pseudo_fixture_def#assign:arg2fixturedefs     lead  2L
+add_funcarg_pseudo_fixture_def#for:argname, valuelist in arg2params.items()/assign:scope lead  4L
+add_funcarg_pseudo_fixture_def#for:argname, valuelist in arg2params.items()/if:scope is not Scope.Function/if:node is None/assign:node lead  1L
+getfixturemarker                                          doc   2L
+_Key                                                      lead  1L
+get_parametrized_fixture_keys                             doc   2L
+get_parametrized_fixture_keys#try/else/for:argname, param_index in sorted(cs.indices.items()) lead  3L
+reorder_items                                             lead  4L
+reorder_items_atscope#while:items_deque/while:items_deque/if:not argkeys/else/assign:matching_items lead  2L
+FuncFixtureInfo.argnames                                  lead  1L
+FuncFixtureInfo.initialnames                              lead  3L
+FuncFixtureInfo.prune_dependency_tree                     doc   10L
+FuncFixtureInfo.prune_dependency_tree#while:working_set/if:argname not in closure and argname in self.names_closure lead  5L
+FixtureRequest                                            doc   6L
+FixtureRequest.fixturename                                lead  1L
+FixtureRequest.scope                                      doc   1L
+FixtureRequest.fixturenames                               doc   1L
+FixtureRequest.node                                       doc   1L
+FixtureRequest._getnextfixturedef#if:fixturedefs is None/assert:self._pyfuncitem.parent is not None lead  3L
+FixtureRequest._getnextfixturedef#if:fixturedefs is None/assign:self._arg2fixturedefs[argname] lead  2L
+FixtureRequest._getnextfixturedef#assign:index            lead  1L
+FixtureRequest.config                                     doc   1L
+FixtureRequest.function                                   doc   1L
+FixtureRequest.cls                                        doc   1L
+FixtureRequest.instance                                   doc   1L
+FixtureRequest.instance#try                               lead  1L
+FixtureRequest.module                                     doc   1L
+FixtureRequest.path#return                                lead  1L
+FixtureRequest.keywords                                   doc   1L
+FixtureRequest.session                                    doc   1L
+FixtureRequest.addfinalizer                               doc   2L
+FixtureRequest.addfinalizer#call:self._addfinalizer       lead  1L
+FixtureRequest.applymarker                                doc   9L
+FixtureRequest.raiseerror                                 doc   1L
+FixtureRequest.getfixturevalue                            doc   14L
+FixtureRequest._get_active_fixturedef#call:self._compute_fixture_value lead  2L
+FixtureRequest._compute_fixture_value                     doc   7L
+FixtureRequest._compute_fixture_value#assign:argname      lead  2L
+FixtureRequest._compute_fixture_value#if:callspec is not None and argname in callspec.params/with:suppress(KeyError) lead  2L
+FixtureRequest._compute_fixture_value#call:subrequest._check_scope lead  1L
+FixtureRequest._compute_fixture_value#try~2/call:fixturedef.execute lead  1L
+FixtureRequest._schedule_finalizers#call:subrequest.node.addfinalizer lead  1L
+FixtureRequest._check_scope#if:invoking_scope > requested_scope/assign:text lead  1L
+FixtureRequest._getscopeitem#if:scope is Scope.Function/assign:node lead  1L
+FixtureRequest._getscopeitem#if:scope is Scope.Function/elif:scope is Scope.Package/assign:node lead  2L
+FixtureRequest._getscopeitem#if:node is None and scope is Scope.Class/assign:node lead  1L
+SubRequest                                                doc   1L
+SubRequest.addfinalizer                                   doc   2L
+SubRequest._schedule_finalizers#if:fixturedef.argname not in self.fixturenames lead  3L
+FixtureLookupError                                        doc   1L
+FixtureLookupError.formatrepr#if:msg is not None/assign:stack lead  2L
+FixtureLookupErrorRepr.toterminal#for:tbline in self.tblines lead  1L
+_teardown_yield_fixture                                   doc   3L
+_eval_scope_callable#try/assign:result                    lead  2L
+FixtureDef                                                doc   1L
+FixtureDef.baseid                                         lead  14L
+FixtureDef.has_location                                   lead  3L
+FixtureDef.func                                           lead  1L
+FixtureDef.argname                                        lead  1L
+FixtureDef.params                                         lead  1L
+FixtureDef.ids                                            lead  3L
+FixtureDef.argnames                                       lead  1L
+FixtureDef.unittest                                       lead  3L
+FixtureDef.cached_result                                  lead  2L
+FixtureDef.scope                                          doc   1L
+FixtureDef.finish#try/while:self._finalizers/try/except:BaseException/if:exc is None lead  2L
+FixtureDef.finish#try/finally/assign:self.cached_result   lead  3L
+FixtureDef.execute#for:argname in self.argnames           lead  2L
+FixtureDef.execute#for:argname in self.argnames/if:argname != "request"/assert:isinstance(fixturedef, FixtureDef) lead  1L
+FixtureDef.execute#if:self.cached_result is not None/assign:cache_key lead  2L
+FixtureDef.execute#if:self.cached_result is not None/call:self.finish lead  2L
+resolve_fixture_function                                  doc   2L
+resolve_fixture_function#if:fixturedef.unittest/if:request.instance is not None/assign:fixturefunc lead  1L
+resolve_fixture_function#if:fixturedef.unittest/else/if:request.instance is not None lead  3L
+resolve_fixture_function#if:fixturedef.unittest/else/if:request.instance is not None/if:hasattr(fixturefunc, "__self__") and not isinstance( request.instance, fixturefunc.__self__.__class__ ) lead  2L
+pytest_fixture_setup                                      doc   1L
+wrap_function_to_error_out_if_called_directly             doc   2L
+wrap_function_to_error_out_if_called_directly#assign:result.__pytest_wrapped__ lead  2L
+FixtureFunctionMarker.__call__#assign:function._pytestfixturefunction lead  1L
+fixture~3                                                 doc   50L
+fixture~3#if:fixture_function                             lead  1L
+yield_fixture                                             doc   5L
+pytestconfig                                              doc   10L
+FixtureManager                                            doc   29L
+FixtureManager._nodeid_autousenames                       lead  1L
+FixtureManager._get_direct_parametrize_args               doc   8L
+FixtureManager.pytest_plugin_registered#try/else/if:p.name.startswith("conftest.py") lead  3L
+FixtureManager._getautousenames                           doc   1L
+FixtureManager.getfixtureclosure#returns                  post  6L
+FixtureManager.getfixtureclosure#assign:initialnames      lead  3L
+FixtureManager.pytest_generate_tests                      doc   1L
+FixtureManager.pytest_generate_tests#for:argname in metafunc.fixturenames/assign:fixture_defs lead  1L
+FixtureManager.pytest_generate_tests#for:argname in metafunc.fixturenames/if:not fixture_defs/continue lead  2L
+FixtureManager.pytest_generate_tests#for:argname in metafunc.fixturenames/if:any( argname in get_parametrize_mark_argnames(mark) for mark in metafunc.definition.iter_markers("parametrize") ) lead  2L
+FixtureManager.pytest_generate_tests#for:argname in metafunc.fixturenames/for:fixturedef in reversed(fixture_defs) lead  4L
+FixtureManager.pytest_generate_tests#for:argname in metafunc.fixturenames/for:fixturedef in reversed(fixture_defs)/if:fixturedef.params is not None lead  1L
+FixtureManager.pytest_generate_tests#for:argname in metafunc.fixturenames/for:fixturedef in reversed(fixture_defs)/if:argname not in fixturedef.argnames lead  1L
+FixtureManager.pytest_generate_tests#for:argname in metafunc.fixturenames/for:fixturedef in reversed(fixture_defs)/if:argname not in fixturedef.argnames post  1L
+FixtureManager.pytest_collection_modifyitems#assign:items[:] lead  1L
+FixtureManager.parsefactories#for:name in dir(holderobj)/if:isinstance(holderobj, nodes.Node) and name == "fspath" lead  2L
+FixtureManager.parsefactories#for:name in dir(holderobj)/assign:obj~1 lead  2L
+FixtureManager.parsefactories#for:name in dir(holderobj)/if:not isinstance(marker, FixtureFunctionMarker)/continue lead  2L
+FixtureManager.parsefactories#for:name in dir(holderobj)/assign:obj~2 lead  4L
+FixtureManager.parsefactories#for:name in dir(holderobj)/if:fixture_def.has_location/else/assign:i lead  4L
+FixtureManager.getfixturedefs                             doc   6L

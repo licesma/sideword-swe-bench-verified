@@ -1,0 +1,21 @@
+sideword/1  src/_pytest/monkeypatch.py  20 records  ~1410 tok
+<module>                                                  doc    1L
+monkeypatch                                               doc    18L
+resolve#assign:parts                                      lead   1L
+resolve#for:part in parts/try~2                           lead   2L
+MonkeyPatch                                               doc    11L
+MonkeyPatch.context                                       doc    18L
+MonkeyPatch.setattr~3                                     doc    11L
+MonkeyPatch.setattr~3#if:inspect.isclass(target)          lead   1L
+MonkeyPatch.delattr                                       doc    9L
+MonkeyPatch.delattr#if:not hasattr(target, name)/else/if:inspect.isclass(target) lead   1L
+MonkeyPatch.setitem                                       doc    1L
+MonkeyPatch.delitem                                       doc    5L
+MonkeyPatch.setenv                                        doc    6L
+MonkeyPatch.delenv                                        doc    5L
+MonkeyPatch.syspath_prepend                               doc    1L
+MonkeyPatch.syspath_prepend#if:"pkg_resources" in sys.modules lead   2L
+MonkeyPatch.syspath_prepend#import:importlib              lead   7L
+MonkeyPatch.chdir                                         doc    4L
+MonkeyPatch.undo                                          doc    14L
+MonkeyPatch.undo#for:dictionary, key, value in reversed(self._setitem)/if:value is notset/try/except:KeyError/pass trail  1L
