@@ -1,0 +1,479 @@
+---
+style: sphinx
+---
+
+## add_funcarg_pseudo_fixture_def#if:not metafunc._calls[0].funcargs {lead}
+this function will transform all collected calls to a functions
+if they use direct funcargs (i.e. direct parametrization)
+because we want later test execution to be able to rely on
+an existing FixtureDef structure for all arguments.
+XXX we can probably avoid this algorithm  if we modify CallSpec2
+to directly care for creating the fixturedefs within its methods.
+
+## add_funcarg_pseudo_fixture_def#if:not metafunc._calls[0].funcargs/return {trail}
+this function call does not have direct parametrization
+
+## add_funcarg_pseudo_fixture_def#assign:arg2params {lead}
+collect funcargs of all callspecs into a list of values
+
+## add_funcarg_pseudo_fixture_def#assign:arg2fixturedefs {lead}
+register artificial FixtureDef's so that later at test execution
+time we can rely on a proper FixtureDef to exist for fixture setup.
+
+## add_funcarg_pseudo_fixture_def#for:argname, valuelist in arg2params.items()/assign:scope {lead}
+if we have a scope that is higher than function we need
+to make sure we only ever create an according fixturedef on
+a per-scope basis. We thus store and cache the fixturedef on the
+node related to the scope.
+
+## add_funcarg_pseudo_fixture_def#for:argname, valuelist in arg2params.items()/if:scope != "function"/if:node is None/assign:node {lead}
+use module-level collector for class-scope (for now)
+
+## getfixturemarker {doc}
+ return fixturemarker or None if it doesn't exist or raised
+    exceptions.
+
+## getfixturemarker#try/except:TEST_OUTCOME/return {lead}
+some objects raise errors like request (from flask import request)
+we don't expect them to be fixture functions
+
+## get_parametrized_fixture_keys {doc}
+ return list of keys for all parametrized arguments which match
+    the specified scope. 
+
+## get_parametrized_fixture_keys#assert:scopenum < scopenum_function {trail}
+function
+
+## get_parametrized_fixture_keys#try/else/for:argname, param_index in sorted(cs.indices.items()) {lead}
+cs.indices.items() is random order of argnames.  Need to
+sort this so that different calls to
+get_parametrized_fixture_keys will be deterministic.
+
+## get_parametrized_fixture_keys#try/else/for:argname, param_index in sorted(cs.indices.items())/if:scopenum == 0 {trail}
+session
+
+## get_parametrized_fixture_keys#try/else/for:argname, param_index in sorted(cs.indices.items())/if:scopenum == 0/elif:scopenum == 1 {trail}
+package
+
+## get_parametrized_fixture_keys#try/else/for:argname, param_index in sorted(cs.indices.items())/if:scopenum == 0/elif:scopenum == 2 {trail}
+module
+
+## get_parametrized_fixture_keys#try/else/for:argname, param_index in sorted(cs.indices.items())/if:scopenum == 0/elif:scopenum == 3 {trail}
+class
+
+## reorder_items {lead}
+algorithm for sorting on a per-parametrized resource setup basis
+it is called for scopenum==0 (session) first and performs sorting
+down to the lower scopes such as to minimize number of "high scope"
+setups and teardowns
+
+## reorder_items_atscope#while:items_deque/while:items_deque/if:not argkeys/else/assign:matching_items {lead}
+we don't have to remove relevant items from later in the deque because they'll just be ignored
+
+## fillfixtures {doc}
+ fill missing funcargs for a test function. 
+
+## fillfixtures#try/except:AttributeError/assign:fm {lead}
+XXX this special code path is only expected to execute
+with the oejskit plugin.  It uses classes with funcargs
+and we thus have to work a bit to allow this.
+
+## fillfixtures#try/except:AttributeError/assign:newfuncargs {lead}
+prune out funcargs for jstests
+
+## FuncFixtureInfo.argnames {lead}
+original function argument names
+
+## FuncFixtureInfo.initialnames {lead}
+argnames that function immediately requires. These include argnames +
+fixture names specified via usefixtures and via autouse=True in fixture
+definitions.
+
+## FuncFixtureInfo.names_closure {trail}
+List[str]
+
+## FuncFixtureInfo.name2fixturedefs {trail}
+List[str, List[FixtureDef]]
+
+## FuncFixtureInfo.prune_dependency_tree {doc}
+Recompute names_closure from initialnames and name2fixturedefs
+
+        Can only reduce names_closure, which means that the new closure will
+        always be a subset of the old one. The order is preserved.
+
+        This method is needed because direct parametrization may shadow some
+        of the fixtures that were included in the originally built dependency
+        tree. In this way the dependency tree can get pruned, and the closure
+        of argnames may get reduced.
+        
+
+## FuncFixtureInfo.prune_dependency_tree#while:working_set/if:argname not in closure and argname in self.names_closure {lead}
+argname may be smth not included in the original names_closure,
+in which case we ignore it. This currently happens with pseudo
+FixtureDefs which wrap 'get_direct_param_fixture_func(request)'.
+So they introduce the new dependency 'request' which might have
+been missing in the original tree (closure).
+
+## FixtureRequest {doc}
+ A request for a fixture from a test or fixture function.
+
+    A request object gives access to the requesting test context
+    and has an optional ``param`` attribute in case
+    the fixture is parametrized indirectly.
+    
+
+## FixtureRequest.fixturename {lead}
+: fixture for which this request is being performed
+
+## FixtureRequest.scope {lead}
+: Scope string, one of "function", "class", "module", "session"
+
+## FixtureRequest._fixture_defs {trail}
+argname -> FixtureDef
+
+## FixtureRequest.fixturenames {doc}
+names of all active fixtures in this request
+
+## FixtureRequest.node {doc}
+ underlying collection node (depends on current request scope)
+
+## FixtureRequest._getnextfixturedef#if:fixturedefs is None/assign:parentid {lead}
+we arrive here because of a dynamic call to
+getfixturevalue(argname) usage which was naturally
+not known at parsing/collection time
+
+## FixtureRequest._getnextfixturedef#assign:index {lead}
+fixturedefs list is immutable so we maintain a decreasing index
+
+## FixtureRequest.config {doc}
+ the pytest config object associated with this request. 
+
+## FixtureRequest.function {doc}
+ test function object if the request has a per-function scope. 
+
+## FixtureRequest.cls {doc}
+ class (can be None) where the test function was collected. 
+
+## FixtureRequest.instance {doc}
+ instance (can be None) on which test function was collected. 
+
+## FixtureRequest.instance#try {lead}
+unittest support hack, see _pytest.unittest.TestCaseFunction
+
+## FixtureRequest.module {doc}
+ python module object where the test function was collected. 
+
+## FixtureRequest.fspath {doc}
+ the file system path of the test module which collected this test. 
+
+## FixtureRequest.keywords {doc}
+ keywords/markers dictionary for the underlying node. 
+
+## FixtureRequest.session {doc}
+ pytest session object. 
+
+## FixtureRequest.addfinalizer {doc}
+ add finalizer/teardown function to be called after the
+        last test within the requesting test context finished
+        execution. 
+
+## FixtureRequest.addfinalizer#call:self._addfinalizer {lead}
+XXX usually this method is shadowed by fixturedef specific ones
+
+## FixtureRequest.applymarker {doc}
+ Apply a marker to a single test function invocation.
+        This method is useful if you don't want to have a keyword/marker
+        on all function invocations.
+
+        :arg marker: a :py:class:`_pytest.mark.MarkDecorator` object
+            created by a call to ``pytest.mark.NAME(...)``.
+        
+
+## FixtureRequest.raiseerror {doc}
+ raise a FixtureLookupError with the given message. 
+
+## FixtureRequest.getfixturevalue {doc}
+ Dynamically run a named fixture function.
+
+        Declaring fixtures via function argument is recommended where possible.
+        But if you can only decide whether to use another fixture at test
+        setup time, you may use this function to retrieve it inside a fixture
+        or test function body.
+        
+
+## FixtureRequest.getfuncargvalue {doc}
+ Deprecated, use getfixturevalue. 
+
+## FixtureRequest._get_active_fixturedef#call:self._compute_fixture_value {lead}
+remove indent to prevent the python3 exception
+from leaking into the call
+
+## FixtureRequest._compute_fixture_value {doc}
+
+        Creates a SubRequest based on "self" and calls the execute method of the given fixturedef object. This will
+        force the FixtureDef object to throw away any previous results and compute a new fixture value, which
+        will be stored into the FixtureDef object itself.
+
+        :param FixtureDef fixturedef:
+        
+
+## FixtureRequest._compute_fixture_value#assign:argname {lead}
+prepare a subrequest object before calling fixture function
+(latter managed by fixturedef)
+
+## FixtureRequest._compute_fixture_value#try~1/else/assign:paramscopenum {lead}
+if a parametrize invocation set a scope it will override
+the static scope defined with the fixture function
+
+## FixtureRequest._compute_fixture_value#call:subrequest._check_scope {lead}
+check if a higher-level scoped fixture accesses a lower level one
+
+## FixtureRequest._compute_fixture_value#call:exc_clear {lead}
+clear sys.exc_info before invoking the fixture (python bug?)
+if it's not explicitly cleared it will leak into the call
+
+## FixtureRequest._compute_fixture_value#try~2/call:fixturedef.execute {lead}
+call the fixture function
+
+## FixtureRequest._schedule_finalizers#call:self.session._setupstate.addfinalizer {lead}
+if fixture function failed it might have registered finalizers
+
+## FixtureRequest._check_scope#if:scopemismatch(invoking_scope, requested_scope)/assign:lines {lead}
+try to report something helpful
+
+## FixtureRequest._getscopeitem#if:scope == "function"/return {lead}
+this might also be a non-function Item despite its attribute name
+
+## FixtureRequest._getscopeitem#if:node is None and scope == "class"/assign:node {lead}
+fallback to function item itself
+
+## SubRequest {doc}
+ a sub request for handling getting a fixture from a
+    test function/fixture. 
+
+## SubRequest._schedule_finalizers#if:fixturedef.argname not in self.funcargnames {lead}
+if the executing fixturedef was not explicitly requested in the argument list (via
+getfixturevalue inside the fixture call) then ensure this fixture def will be finished
+first
+
+## scope2index {doc}
+Look up the index of ``scope`` and raise a descriptive value error
+    if not defined.
+    
+
+## FixtureLookupError {doc}
+ could not return a requested Fixture (missing or invalid). 
+
+## FixtureLookupError.formatrepr#if:msg is not None/assign:stack {lead}
+the last fixture raise an error, let's present
+it at the requesting side
+
+## FixtureLookupErrorRepr.toterminal#for:tbline in self.tblines {lead}
+tw.line("FixtureLookupError: %s" %(self.argname), red=True)
+
+## _teardown_yield_fixture {doc}
+Executes the teardown of a fixture function by advancing the iterator after the
+    yield and ensure the iteration ends (if not it means there is more than one yield in the function)
+
+## FixtureDef {doc}
+ A container for a factory definition. 
+
+## FixtureDef.finish#try/if:exceptions/del:exceptions {trail}
+ensure we don't keep all frames alive because of the traceback
+
+## FixtureDef.finish#try/finally/if:hasattr(self, "cached_result") {lead}
+even if finalization fails, we invalidate
+the cached fixture value and remove
+all finalizers because they may be bound methods which will
+keep instances alive
+
+## FixtureDef.execute#for:argname in self.argnames {lead}
+get required arguments and register our own finish()
+with their finalization
+
+## FixtureDef.execute#if:cached_result is not None/call:self.finish {lead}
+we have a previous but differently parametrized fixture instance
+so we need to tear it down before creating a new one
+
+## resolve_fixture_function {doc}
+Gets the actual callable that can be called to obtain the fixture value, dealing with unittest-specific
+    instances and bound methods.
+    
+
+## resolve_fixture_function#if:fixturedef.unittest/if:request.instance is not None/assign:fixturefunc {lead}
+bind the unbound method to the TestCase instance
+
+## resolve_fixture_function#if:fixturedef.unittest/else/if:request.instance is not None {lead}
+the fixture function needs to be bound to the actual
+request.instance so that code working with "fixturedef" behaves
+as expected.
+
+## pytest_fixture_setup {doc}
+ Execution of fixture setup. 
+
+## wrap_function_to_error_out_if_called_directly {doc}
+Wrap the given fixture function so we can raise an error about it being called directly,
+    instead of used as an argument in a test function.
+    
+
+## wrap_function_to_error_out_if_called_directly#assign:result.__pytest_wrapped__ {lead}
+keep reference to the original function in our own custom attribute so we don't unwrap
+further than this point and lose useful wrappings like @mock.patch (#3774)
+
+## fixture {doc}
+Decorator to mark a fixture factory function.
+
+    This decorator can be used, with or without parameters, to define a
+    fixture function.
+
+    The name of the fixture function can later be referenced to cause its
+    invocation ahead of running tests: test
+    modules or classes can use the ``pytest.mark.usefixtures(fixturename)``
+    marker.
+
+    Test functions can directly use fixture names as input
+    arguments in which case the fixture instance returned from the fixture
+    function will be injected.
+
+    Fixtures can provide their values to test functions using ``return`` or ``yield``
+    statements. When using ``yield`` the code block after the ``yield`` statement is executed
+    as teardown code regardless of the test outcome, and must yield exactly once.
+
+    :arg scope: the scope for which this fixture is shared, one of
+                ``"function"`` (default), ``"class"``, ``"module"``,
+                ``"package"`` or ``"session"``.
+
+                ``"package"`` is considered **experimental** at this time.
+
+    :arg params: an optional list of parameters which will cause multiple
+                invocations of the fixture function and all of the tests
+                using it.
+                The current parameter is available in ``request.param``.
+
+    :arg autouse: if True, the fixture func is activated for all tests that
+                can see it.  If False (the default) then an explicit
+                reference is needed to activate the fixture.
+
+    :arg ids: list of string ids each corresponding to the params
+                so that they are part of the test id. If no ids are provided
+                they will be generated automatically from the params.
+
+    :arg name: the name of the fixture. This defaults to the name of the
+                decorated function. If a fixture is used in the same module in
+                which it is defined, the function name of the fixture will be
+                shadowed by the function arg that requests the fixture; one way
+                to resolve this is to name the decorated function
+                ``fixture_<fixturename>`` and then use
+                ``@pytest.fixture(name='<fixturename>')``.
+    
+
+## fixture#if:callable(scope) and params is None and autouse is False/return {lead}
+direct decoration
+
+## yield_fixture {doc}
+ (return a) decorator to mark a yield-fixture factory function.
+
+    .. deprecated:: 3.0
+        Use :py:func:`pytest.fixture` directly instead.
+    
+
+## pytestconfig {doc}
+Session-scoped fixture that returns the :class:`_pytest.config.Config` object.
+
+    Example::
+
+        def test_foo(pytestconfig):
+            if pytestconfig.getoption("verbose") > 0:
+                ...
+
+    
+
+## FixtureManager {doc}
+
+    pytest fixtures definitions and information is stored and managed
+    from this class.
+
+    During collection fm.parsefactories() is called multiple times to parse
+    fixture function definitions into FixtureDef objects and internal
+    data structures.
+
+    During collection of test functions, metafunc-mechanics instantiate
+    a FuncFixtureInfo object which is cached per node/func-name.
+    This FuncFixtureInfo object is later retrieved by Function nodes
+    which themselves offer a fixturenames attribute.
+
+    The FuncFixtureInfo object holds information about fixtures and FixtureDefs
+    relevant for a particular function.  An initial list of fixtures is
+    assembled like this:
+
+    - ini-defined usefixtures
+    - autouse-marked fixtures along the collection chain up from the function
+    - usefixtures markers at module/class/function level
+    - test function funcargs
+
+    Subsequently the funcfixtureinfo.fixturenames attribute is computed
+    as the closure of the fixtures needed to setup the initial fixtures,
+    i. e. fixtures needed by fixture functions themselves are appended
+    to the fixturenames list.
+
+    Upon the test-setup phases all fixturenames are instantiated, retrieved
+    by a lookup of their FuncFixtureInfo.
+    
+
+## FixtureManager.pytest_plugin_registered#try/else/if:p.basename.startswith("conftest.py") {lead}
+construct the base nodeid which is later used to check
+what fixtures are visible for particular tests (as denoted
+by their test id)
+
+## FixtureManager._getautousenames {doc}
+ return a tuple of fixture names to be used. 
+
+## FixtureManager.getfixtureclosure#param:self {post}
+collect the closure of all fixtures , starting with the given
+fixturenames as the initial set.  As we have to visit all
+factory definitions anyway, we also return an arg2fixturedefs
+mapping so that the caller can reuse it and does not have
+to re-discover fixturedefs again for each fixturename
+(discovering matching fixtures for a given name/node is expensive)
+
+## FixtureManager.getfixtureclosure#assign:initialnames {lead}
+at this point, fixturenames_closure contains what we call "initialnames",
+which is a set of fixturenames the function immediately requests. We
+need to return it as well, so save this.
+
+## FixtureManager.pytest_generate_tests#for:argname in metafunc.fixturenames/if:faclist/else/continue {trail}
+will raise FixtureLookupError at setup time
+
+## FixtureManager.pytest_collection_modifyitems#assign:items[:] {lead}
+separate parametrized setups
+
+## FixtureManager.parsefactories#for:name in dir(holderobj)/assign:obj {lead}
+The attribute can be an arbitrary descriptor, so the attribute
+access below can raise. safe_getatt() ignores such exceptions.
+
+## FixtureManager.parsefactories#for:name in dir(holderobj)/if:not isinstance(marker, FixtureFunctionMarker)/continue {lead}
+magic globals  with __getattr__ might have got us a wrong
+fixture attribute
+
+## FixtureManager.parsefactories#for:name in dir(holderobj)/if:six.PY2 and unittest {lead}
+during fixture definition we wrap the original fixture function
+to issue a warning if called directly, so here we unwrap it in order to not emit the warning
+when pytest itself calls the fixture function
+
+## FixtureManager.parsefactories#for:name in dir(holderobj)/if:six.PY2 and unittest/assign:obj {lead}
+hack on Python 2 because of the unbound methods
+
+## FixtureManager.parsefactories#for:name in dir(holderobj)/if:fixture_def.has_location/else/assign:i {lead}
+fixturedefs with no location are at the front
+so this inserts the current fixturedef after the
+existing fixturedefs from external plugins but
+before the fixturedefs provided in conftests.
+
+## FixtureManager.getfixturedefs {doc}
+
+        Gets a list of fixtures which are applicable to the given node id.
+
+        :param str argname: name of the fixture to search for
+        :param str nodeid: full node id of the requesting test.
+        :return: list[FixtureDef]
+        

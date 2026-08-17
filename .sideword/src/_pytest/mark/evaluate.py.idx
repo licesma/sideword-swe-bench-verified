@@ -1,0 +1,3 @@
+sideword/1  src/_pytest/mark/evaluate.py  2 records  ~80 tok
+MarkEvaluator.__bool__#return                             lead  1L
+MarkEvaluator._istrue#if:self._marks/for:mark in self._marks/for:expr in args/if:isinstance(expr, six.string_types)/else/if:"reason" not in mark.kwargs/assign:msg lead  1L

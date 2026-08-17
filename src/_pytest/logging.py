@@ -1,4 +1,3 @@
-""" Access and control log capturing. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -20,9 +19,6 @@ DEFAULT_LOG_DATE_FORMAT = "%H:%M:%S"
 
 
 class ColoredLevelFormatter(logging.Formatter):
-    """
-    Colorize the %(levelname)..s part of the log format passed to __init__.
-    """
 
     LOGLEVEL_COLOROPTS = {
         logging.CRITICAL: {"red"},
@@ -53,7 +49,6 @@ class ColoredLevelFormatter(logging.Formatter):
                 "levelname": logging.getLevelName(level)
             }
 
-            # add ANSI escape sequences around the formatted levelname
             color_kwargs = {name: True for name in color_opts}
             colorized_formatted_levelname = terminalwriter.markup(
                 formatted_levelname, **color_kwargs
@@ -73,7 +68,7 @@ class ColoredLevelFormatter(logging.Formatter):
 
 def get_option_ini(config, *names):
     for name in names:
-        ret = config.getoption(name)  # 'default' arg won't work as expected
+        ret = config.getoption(name)
         if ret is None:
             ret = config.getini(name)
         if ret:
@@ -81,7 +76,6 @@ def get_option_ini(config, *names):
 
 
 def pytest_addoption(parser):
-    """Add options to control log capturing."""
     group = parser.getgroup("logging")
 
     def add_option_ini(option, dest, default=None, type=None, **kwargs):
@@ -166,7 +160,6 @@ def pytest_addoption(parser):
 
 @contextmanager
 def catching_logs(handler, formatter=None, level=None):
-    """Context manager that prepares the whole logging machinery properly."""
     root_logger = logging.getLogger()
 
     if formatter is not None:
@@ -174,8 +167,6 @@ def catching_logs(handler, formatter=None, level=None):
     if level is not None:
         handler.setLevel(level)
 
-    # Adding the same handler twice would confuse logging system.
-    # Just don't do that.
     add_new_handler = handler not in root_logger.handlers
 
     if add_new_handler:
@@ -193,15 +184,12 @@ def catching_logs(handler, formatter=None, level=None):
 
 
 class LogCaptureHandler(logging.StreamHandler):
-    """A logging handler that stores log records and the log text."""
 
     def __init__(self):
-        """Creates a new log handler."""
         logging.StreamHandler.__init__(self, py.io.TextIO())
         self.records = []
 
     def emit(self, record):
-        """Keep the log records in a list in addition to the log text."""
         self.records.append(record)
         logging.StreamHandler.emit(self, record)
 
@@ -211,43 +199,21 @@ class LogCaptureHandler(logging.StreamHandler):
 
 
 class LogCaptureFixture(object):
-    """Provides access and control of log capturing."""
 
     def __init__(self, item):
-        """Creates a new funcarg."""
         self._item = item
-        # dict of log name -> log level
-        self._initial_log_levels = {}  # Dict[str, int]
+        self._initial_log_levels = {}
 
     def _finalize(self):
-        """Finalizes the fixture.
-
-        This restores the log levels changed by :meth:`set_level`.
-        """
-        # restore log levels
         for logger_name, level in self._initial_log_levels.items():
             logger = logging.getLogger(logger_name)
             logger.setLevel(level)
 
     @property
     def handler(self):
-        """
-        :rtype: LogCaptureHandler
-        """
         return self._item.catch_log_handler
 
     def get_records(self, when):
-        """
-        Get the logging records for one of the possible test phases.
-
-        :param str when:
-            Which test phase to obtain the records from. Valid values are: "setup", "call" and "teardown".
-
-        :rtype: List[logging.LogRecord]
-        :return: the list of captured records at the given stage
-
-        .. versionadded:: 3.4
-        """
         handler = self._item.catch_log_handlers.get(when)
         if handler:
             return handler.records
@@ -256,70 +222,31 @@ class LogCaptureFixture(object):
 
     @property
     def text(self):
-        """Returns the log text."""
         return self.handler.stream.getvalue()
 
     @property
     def records(self):
-        """Returns the list of log records."""
         return self.handler.records
 
     @property
     def record_tuples(self):
-        """Returns a list of a stripped down version of log records intended
-        for use in assertion comparison.
-
-        The format of the tuple is:
-
-            (logger_name, log_level, message)
-        """
         return [(r.name, r.levelno, r.getMessage()) for r in self.records]
 
     @property
     def messages(self):
-        """Returns a list of format-interpolated log messages.
-
-        Unlike 'records', which contains the format string and parameters for interpolation, log messages in this list
-        are all interpolated.
-        Unlike 'text', which contains the output from the handler, log messages in this list are unadorned with
-        levels, timestamps, etc, making exact comparisons more reliable.
-
-        Note that traceback or stack info (from :func:`logging.exception` or the `exc_info` or `stack_info` arguments
-        to the logging functions) is not included, as this is added by the formatter in the handler.
-
-        .. versionadded:: 3.7
-        """
         return [r.getMessage() for r in self.records]
 
     def clear(self):
-        """Reset the list of log records and the captured log text."""
         self.handler.reset()
 
     def set_level(self, level, logger=None):
-        """Sets the level for capturing of logs. The level will be restored to its previous value at the end of
-        the test.
-
-        :param int level: the logger to level.
-        :param str logger: the logger to update the level. If not given, the root logger level is updated.
-
-        .. versionchanged:: 3.4
-            The levels of the loggers changed by this function will be restored to their initial values at the
-            end of the test.
-        """
         logger_name = logger
         logger = logging.getLogger(logger_name)
-        # save the original log-level to restore it during teardown
         self._initial_log_levels.setdefault(logger_name, logger.level)
         logger.setLevel(level)
 
     @contextmanager
     def at_level(self, level, logger=None):
-        """Context manager that sets the level for capturing of logs. After the end of the 'with' statement the
-        level is restored to its original value.
-
-        :param int level: the logger to level.
-        :param str logger: the logger to update the level. If not given, the root logger level is updated.
-        """
         logger = logging.getLogger(logger)
         orig_level = logger.level
         logger.setLevel(level)
@@ -331,22 +258,12 @@ class LogCaptureFixture(object):
 
 @pytest.fixture
 def caplog(request):
-    """Access and control log capturing.
-
-    Captured logs are available through the following properties/methods::
-
-    * caplog.text            -> string containing formatted log output
-    * caplog.records         -> list of logging.LogRecord instances
-    * caplog.record_tuples   -> list of (logger_name, level, message) tuples
-    * caplog.clear()         -> clear captured records and formatted log output string
-    """
     result = LogCaptureFixture(request.node)
     yield result
     result._finalize()
 
 
 def get_actual_log_level(config, *setting_names):
-    """Return the actual logging level."""
 
     for setting_name in setting_names:
         log_level = config.getoption(setting_name)
@@ -362,7 +279,6 @@ def get_actual_log_level(config, *setting_names):
     try:
         return int(getattr(logging, log_level, log_level))
     except ValueError:
-        # Python logging does not recognise this as a logging level
         raise pytest.UsageError(
             "'{}' is not recognized as a logging level name for "
             "'{}'. Please consider passing the "
@@ -370,25 +286,16 @@ def get_actual_log_level(config, *setting_names):
         )
 
 
-# run after terminalreporter/capturemanager are configured
 @pytest.hookimpl(trylast=True)
 def pytest_configure(config):
     config.pluginmanager.register(LoggingPlugin(config), "logging-plugin")
 
 
 class LoggingPlugin(object):
-    """Attaches to the logging module and captures log messages for each test.
-    """
 
     def __init__(self, config):
-        """Creates a new plugin to capture log messages.
-
-        The formatter can be safely shared across all handlers so
-        create a single one for the entire test session here.
-        """
         self._config = config
 
-        # enable verbose output automatically if live logging is enabled
         if self._log_cli_enabled() and config.getoption("verbose") < 1:
             config.option.verbose = 1
 
@@ -420,9 +327,6 @@ class LoggingPlugin(object):
         self.log_cli_handler = None
 
         self.live_logs_context = lambda: dummy_context_manager()
-        # Note that the lambda for the live_logs_context is needed because
-        # live_logs_context can otherwise not be entered multiple times due
-        # to limitations of contextlib.contextmanager.
 
         if self._log_cli_enabled():
             self._setup_cli_logging()
@@ -431,11 +335,9 @@ class LoggingPlugin(object):
         config = self._config
         terminal_reporter = config.pluginmanager.get_plugin("terminalreporter")
         if terminal_reporter is None:
-            # terminal reporter is disabled e.g. by pytest-xdist.
             return
 
         capture_manager = config.pluginmanager.get_plugin("capturemanager")
-        # if capturemanager plugin is disabled, live logging still works.
         log_cli_handler = _LiveLoggingStreamHandler(terminal_reporter, capture_manager)
         log_cli_format = get_option_ini(config, "log_cli_format", "log_format")
         log_cli_date_format = get_option_ini(
@@ -461,13 +363,6 @@ class LoggingPlugin(object):
         )
 
     def set_log_path(self, fname):
-        """Public method, which can set filename parameter for
-        Logging.FileHandler(). Also creates parent directory if
-        it does not exist.
-
-        .. warning::
-            Please considered as an experimental API.
-        """
         fname = Path(fname)
 
         if not fname.is_absolute():
@@ -482,9 +377,6 @@ class LoggingPlugin(object):
         self.log_file_handler.setFormatter(self.log_file_formatter)
 
     def _log_cli_enabled(self):
-        """Return True if log_cli should be considered enabled, either explicitly
-        or because --log-cli-level was given in the command-line.
-        """
         return self._config.getoption(
             "--log-cli-level"
         ) is not None or self._config.getini("log_cli")
@@ -512,7 +404,6 @@ class LoggingPlugin(object):
 
     @contextmanager
     def _runtest_for_main(self, item, when):
-        """Implements the internals of pytest_runtest_xxx() hook."""
         with catching_logs(
             LogCaptureHandler(), formatter=self.formatter, level=self.log_level
         ) as log_handler:
@@ -520,7 +411,7 @@ class LoggingPlugin(object):
                 self.log_cli_handler.set_when(when)
 
             if item is None:
-                yield  # run the test
+                yield
                 return
 
             if not hasattr(item, "catch_log_handlers"):
@@ -528,14 +419,13 @@ class LoggingPlugin(object):
             item.catch_log_handlers[when] = log_handler
             item.catch_log_handler = log_handler
             try:
-                yield  # run test
+                yield
             finally:
                 if when == "teardown":
                     del item.catch_log_handler
                     del item.catch_log_handlers
 
             if self.print_logs:
-                # Add a captured log section to the report.
                 log = log_handler.stream.getvalue().strip()
                 item.add_report_section(when, "log", log)
 
@@ -583,8 +473,6 @@ class LoggingPlugin(object):
                     ):
                         yield
                 finally:
-                    # Close the FileHandler explicitly.
-                    # (logging.shutdown might have lost the weakref?!)
                     self.log_file_handler.close()
             else:
                 yield
@@ -602,29 +490,17 @@ class LoggingPlugin(object):
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtestloop(self, session):
-        """Runs all collected test items."""
         with self.live_logs_context():
             if self.log_file_handler is not None:
                 with catching_logs(self.log_file_handler, level=self.log_file_level):
-                    yield  # run all the tests
+                    yield
             else:
-                yield  # run all the tests
+                yield
 
 
 class _LiveLoggingStreamHandler(logging.StreamHandler):
-    """
-    Custom StreamHandler used by the live logging feature: it will write a newline before the first log message
-    in each test.
-
-    During live logging we must also explicitly disable stdout/stderr capturing otherwise it will get captured
-    and won't appear in the terminal.
-    """
 
     def __init__(self, terminal_reporter, capture_manager):
-        """
-        :param _pytest.terminal.TerminalReporter terminal_reporter:
-        :param _pytest.capture.CaptureManager capture_manager:
-        """
         logging.StreamHandler.__init__(self, stream=terminal_reporter)
         self.capture_manager = capture_manager
         self.reset()
@@ -632,11 +508,9 @@ class _LiveLoggingStreamHandler(logging.StreamHandler):
         self._test_outcome_written = False
 
     def reset(self):
-        """Reset the handler; should be called before the start of each test"""
         self._first_record_emitted = False
 
     def set_when(self, when):
-        """Prepares for the given test phase (setup/call/teardown)"""
         self._when = when
         self._section_name_shown = False
         if when == "start":

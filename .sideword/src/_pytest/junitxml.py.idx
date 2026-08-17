@@ -1,0 +1,37 @@
+sideword/1  src/_pytest/junitxml.py  36 records  ~1540 tok
+<module>                                                  doc    10L
+<module>#if:sys.version_info[0] < 3                       lead   1L
+_legal_chars                                              lead   5L
+<module>#assign:families["xunit1"]                        lead   1L
+<module>#assign:families["xunit2"]                        lead   1L
+_NodeReporter.make_properties_node                        doc    2L
+_NodeReporter.record_testreport#call:self.attrs.update/arg:existing_attrs trail  1L
+_NodeReporter.record_testreport#if:self.family == "xunit1" lead   1L
+_NodeReporter.record_testreport#assign:temp_attrs         lead   2L
+_NodeReporter.write_captured_output#if:content_log or content_out/if:content_log and self.xml.logging == "system-out"/if:content_out/assign:content lead   3L
+_NodeReporter.append_failure#if:hasattr(report, "wasxfail") lead   1L
+_NodeReporter.append_collect_error#call:self.append       lead   1L
+_warn_incompatibility_with_xunit2                         doc    1L
+record_property                                           doc    11L
+record_xml_attribute                                      doc    4L
+record_xml_attribute.add_attr_noop                        lead   1L
+_check_record_param_type                                  doc    2L
+record_testsuite_property                                 doc    14L
+record_testsuite_property.record_func                     doc    1L
+pytest_addoption#call:parser.addini~2                     trail  1L
+pytest_addoption#call:parser.addini~3                     trail  1L
+pytest_configure#if:xmlpath and not hasattr(config, "slaveinput") lead   1L
+mangle_test_address#assign:names[0]~1                     lead   1L
+mangle_test_address#assign:names[-1]                      lead   1L
+LogXML.node_reporters                                     trail  1L
+LogXML.open_reports                                       lead   1L
+LogXML.__init__#if:self.family == "legacy"                lead   1L
+LogXML.finalize#assign:slavenode                          lead   1L
+LogXML.node_reporter#assign:slavenode                     lead   1L
+LogXML.node_reporter#if:key in self.node_reporters/return lead   1L
+LogXML.pytest_runtest_logreport                           doc    22L
+LogXML.pytest_runtest_logreport#if:report.passed/if:report.when == "call" trail  1L
+LogXML.pytest_runtest_logreport#if:report.passed/elif:report.failed/if:report.when == "teardown"/assign:report_wid lead   1L
+LogXML.pytest_runtest_logreport#if:report.passed/elif:report.failed/if:report.when == "teardown"/if:close_report/call:self.finalize lead   3L
+LogXML.update_testcase_duration                           doc    3L
+LogXML._get_global_properties_node                        doc    2L

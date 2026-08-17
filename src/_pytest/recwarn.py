@@ -1,4 +1,3 @@
-""" recording warnings during test function execution. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -19,11 +18,6 @@ from _pytest.outcomes import fail
 
 @yield_fixture
 def recwarn():
-    """Return a :class:`WarningsRecorder` instance that records all warnings emitted by test functions.
-
-    See http://docs.python.org/library/warnings.html for information
-    on warning categories.
-    """
     wrec = WarningsRecorder()
     with wrec:
         warnings.simplefilter("default")
@@ -110,10 +104,6 @@ def warns(expected_warning, *args, **kwargs):
 
 
 class WarningsRecorder(warnings.catch_warnings):
-    """A context manager to record raised warnings.
-
-    Adapted from `warnings.catch_warnings`.
-    """
 
     def __init__(self):
         super(WarningsRecorder, self).__init__(record=True)
@@ -122,23 +112,18 @@ class WarningsRecorder(warnings.catch_warnings):
 
     @property
     def list(self):
-        """The list of recorded warnings."""
         return self._list
 
     def __getitem__(self, i):
-        """Get a recorded warning by index."""
         return self._list[i]
 
     def __iter__(self):
-        """Iterate through the recorded warnings."""
         return iter(self._list)
 
     def __len__(self):
-        """The number of recorded warnings."""
         return len(self._list)
 
     def pop(self, cls=Warning):
-        """Pop the first recorded warning, raise exception if not exists."""
         for i, w in enumerate(self._list):
             if issubclass(w.category, cls):
                 return self._list.pop(i)
@@ -146,7 +131,6 @@ class WarningsRecorder(warnings.catch_warnings):
         raise AssertionError("%r not found in warning list" % cls)
 
     def clear(self):
-        """Clear the list of recorded warnings."""
         self._list[:] = []
 
     def __enter__(self):
@@ -155,23 +139,15 @@ class WarningsRecorder(warnings.catch_warnings):
             raise RuntimeError("Cannot enter %r twice" % self)
         self._list = super(WarningsRecorder, self).__enter__()
         warnings.simplefilter("always")
-        # python3 keeps track of a "filter version", when the filters are
-        # updated previously seen warnings can be re-warned.  python2 has no
-        # concept of this so we must reset the warnings registry manually.
-        # trivial patching of `warnings.warn` seems to be enough somehow?
         if six.PY2:
 
             def warn(message, category=None, stacklevel=1):
-                # duplicate the stdlib logic due to
-                # bad handing in the c version of warnings
                 if isinstance(message, Warning):
                     category = message.__class__
-                # Check category argument
                 if category is None:
                     category = UserWarning
                 assert issubclass(category, Warning)
 
-                # emulate resetting the warn registry
                 f_globals = sys._getframe(stacklevel).f_globals
                 if "__warningregistry__" in f_globals:
                     orig = f_globals["__warningregistry__"]
@@ -190,13 +166,10 @@ class WarningsRecorder(warnings.catch_warnings):
         if not self._entered:
             __tracebackhide__ = True
             raise RuntimeError("Cannot exit %r without entering first" % self)
-        # see above where `self._saved_warn` is assigned
         if six.PY2:
             warnings.warn = self._saved_warn
         super(WarningsRecorder, self).__exit__(*exc_info)
 
-        # Built-in catch_warnings does not reset entered state so we do it
-        # manually here for this context manager to become reusable.
         self._entered = False
 
 
@@ -222,7 +195,6 @@ class WarningsChecker(WarningsRecorder):
 
         __tracebackhide__ = True
 
-        # only check if we're not currently handling an exception
         if all(a is None for a in exc_info):
             if self.expected_warning is not None:
                 if not any(issubclass(r.category, self.expected_warning) for r in self):

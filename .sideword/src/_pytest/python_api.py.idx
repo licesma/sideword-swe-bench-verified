@@ -1,0 +1,34 @@
+sideword/1  src/_pytest/python_api.py  33 records  ~1560 tok
+_cmp_raises_type_error                                    doc   7L
+ApproxBase                                                lead  1L
+ApproxBase                                                doc   4L
+ApproxBase.__array_ufunc__                                lead  1L
+ApproxBase._yield_comparisons                             doc   4L
+ApproxBase._check_type                                    doc   3L
+ApproxBase._check_type#pass                               lead  5L
+ApproxNumpy                                               doc   3L
+ApproxNumpy.__eq__#if:not np.isscalar(actual)             lead  1L
+ApproxNumpy._yield_comparisons#if:np.isscalar(actual)     lead  3L
+ApproxMapping                                             doc   4L
+ApproxSequencelike                                        doc   4L
+ApproxScalar                                              doc   3L
+ApproxScalar.__repr__                                     doc   6L
+ApproxScalar.__repr__#if:math.isinf(self.expected)        lead  2L
+ApproxScalar.__repr__#try                                 lead  2L
+ApproxScalar.__eq__                                       doc   4L
+ApproxScalar.__eq__#if:_is_numpy_array(actual)/return     lead  2L
+ApproxScalar.__eq__#if:actual == self.expected            lead  1L
+ApproxScalar.__eq__#if:math.isnan(abs(self.expected))     lead  3L
+ApproxScalar.__eq__#if:math.isinf(abs(self.expected))     lead  6L
+ApproxScalar.__eq__#return                                lead  1L
+ApproxScalar.tolerance                                    doc   5L
+ApproxScalar.tolerance#assign:absolute_tolerance          lead  2L
+ApproxScalar.tolerance#if:self.rel is None                lead  2L
+ApproxScalar.tolerance#assign:relative_tolerance          lead  5L
+ApproxScalar.tolerance#return                             lead  1L
+ApproxDecimal                                             doc   3L
+approx#assign:__tracebackhide__                           lead  14L
+_is_numpy_array                                           doc   4L
+raises                                                    lead  1L
+raises#if:not args/elif:isinstance(args[0], str)/try      lead  1L
+raises#if:not args/elif:isinstance(args[0], str)/try/call:exec/arg:code post  2L

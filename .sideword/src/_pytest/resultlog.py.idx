@@ -1,0 +1,5 @@
+sideword/1  src/_pytest/resultlog.py  4 records  ~110 tok
+<module>                                                  doc    3L
+pytest_configure#if:resultlog and not hasattr(config, "slaveinput") lead   1L
+pytest_configure#if:resultlog and not hasattr(config, "slaveinput")/assign:logfile/arg:resultlog trail  1L
+ResultLog.logfile                                         trail  1L

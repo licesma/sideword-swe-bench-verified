@@ -1,0 +1,38 @@
+sideword/1  src/_pytest/main.py  37 records  ~1360 tok
+<module>                                                  doc    1L
+EXIT_OK                                                   lead   1L
+pytest_addoption#call:group.addoption~5                   lead   2L
+pytest_configure#assign:__import__("pytest").config/arg:config trail  1L
+wrap_session                                              doc    1L
+wrap_session#try/finally/assign:excinfo                   trail  1L
+_main                                                     doc    2L
+_in_venv                                                  doc    2L
+_patched_find_module                                      doc    10L
+_patched_find_module#if:six.PY2                           trail  1L
+_patched_find_module.find_module_patched#assign:subname   lead   1L
+_patched_find_module.find_module_patched#if:self.path is None/else/assign:path lead   1L
+NoMatch                                                   doc    1L
+Interrupted                                               doc    1L
+Interrupted.__module__                                    trail  1L
+Failed                                                    doc    1L
+Session._node_cache                                       lead   1L
+Session._pkg_roots                                        lead   1L
+Session._node_location_to_relpath#return                  lead   1L
+Session.gethookproxy#assign:pm                            lead   2L
+Session.gethookproxy#if:remove_mods/assign:proxy          lead   1L
+Session.gethookproxy#if:remove_mods/else/assign:proxy     lead   1L
+Session._perform_collect#if:self._notfound/for:arg, exc in self._notfound/call:errors.append/arg:"not found: %s\n%s" % (arg, line) post   1L
+Session.collect#for:initialpart in self._initialparts/try/except:NoMatch/call:self._notfound.append lead   2L
+Session._collect#if:not self.config.getoption("doctestmodules", False) lead   3L
+Session._collect#if:not self.config.getoption("doctestmodules", False)/for:parent in reversed(argpath.parts())/if:parent.isdir()/if:pkginit.isfile()/if:pkginit not in self._node_cache/if:col/assign:self._node_cache[col[0].fspath] lead   1L
+Session._collect#if:argpath.check(dir=1)                  lead   2L
+Session._collect#if:argpath.check(dir=1)/for:path in argpath.visit( fil=self._visit_filter, rec=self._recurse, bf=True, sort=True )/if:dirpath not in seen_dirs/call:seen_dirs.add lead   1L
+Session._collect#if:argpath.check(dir=1)/for:path in argpath.visit( fil=self._visit_filter, rec=self._recurse, bf=True, sort=True )/if:dirpath in self._pkg_roots/continue lead   1L
+Session._collect#if:argpath.check(dir=1)/else/if:argpath.basename == "__init__.py" lead   4L
+Session._tryconvertpyarg                                  doc    1L
+Session._tryconvertpyarg#try~2                            lead   2L
+Session._tryconvertpyarg#try~2/except:AttributeError/assign:path lead   1L
+Session._parsearg                                         doc    1L
+Session._matchnodes#for:node in matching/if:rep.passed/for:x in rep.result/if:x.name == name or x.name.split("[")[0] == name lead   1L
+Session._matchnodes#for:node in matching/if:rep.passed/if:not has_matched and len(rep.result) == 1 and x.name == "()" lead   1L
+Session._matchnodes#for:node in matching/if:rep.passed/else/call:node.ihook.pytest_collectreport lead   3L

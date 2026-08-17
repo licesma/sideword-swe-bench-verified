@@ -1,0 +1,14 @@
+sideword/1  src/_pytest/debugging.py  13 records  ~490 tok
+<module>                                                  doc   1L
+_validate_usepdb_cls                                      doc   1L
+_import_pdbcls#try/assign:parts                           lead  1L
+pytest_configure.fin                                      lead  2L
+pytestPDB                                                 doc   1L
+pytestPDB._init_pdb                                       doc   1L
+pytestPDB._init_pdb#if:cls._pluginmanager is not None/if:cls._recursive_debug == 0/assign:header lead  1L
+pytestPDB._init_pdb.PytestPdbWrapper.do_quit              doc   6L
+pytestPDB._init_pdb.PytestPdbWrapper.setup                doc   5L
+pytestPDB._init_pdb.PytestPdbWrapper.setup#if:not ret and self._continued/if:self._pytest_capman lead  2L
+pytestPDB.set_trace                                       doc   1L
+_enter_pdb#assign:tw                                      lead  3L
+_postmortem_traceback#if:isinstance(excinfo.value, UnexpectedException)/return lead  2L

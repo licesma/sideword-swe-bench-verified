@@ -1,0 +1,14 @@
+sideword/1  src/_pytest/assertion/truncate.py  13 records  ~410 tok
+<module>                                                  doc    6L
+truncate_if_required                                      doc    3L
+_should_truncate_item                                     doc    3L
+_running_on_ci                                            doc    1L
+_truncate_explanation                                     doc    6L
+_truncate_explanation#assign:input_char_count             lead   1L
+_truncate_explanation#assign:truncated_explanation~1      lead   2L
+_truncate_explanation#assign:truncated_explanation[-1]    lead   1L
+_truncate_explanation#assign:truncated_line_count~1       lead   1L
+_truncate_explanation#assign:truncated_line_count~2       trail  1L
+_truncate_by_char_count#if:len("".join(input_lines)) <= max_chars lead   1L
+_truncate_by_char_count#assign:iterated_char_count        lead   1L
+_truncate_by_char_count#assign:truncated_result           lead   1L

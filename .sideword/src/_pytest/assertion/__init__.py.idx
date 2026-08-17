@@ -1,0 +1,11 @@
+sideword/1  src/_pytest/assertion/__init__.py  10 records  ~540 tok
+<module>                                               doc   3L
+register_assert_rewrite                                doc   10L
+DummyRewriteHook                                       doc   1L
+AssertionState                                         doc   1L
+install_importhook                                     doc   1L
+install_importhook#if:sys.platform.startswith("java")  lead  1L
+pytest_collection#assign:assertstate                   lead  3L
+pytest_runtest_setup                                   doc   7L
+pytest_runtest_setup.callbinrepr                       doc   14L
+pytest_assertrepr_compare                              lead  1L

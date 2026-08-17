@@ -1,0 +1,15 @@
+sideword/1  src/_pytest/unittest.py  14 records  ~560 tok
+<module>                                                  doc    1L
+pytest_pycollect_makeitem#try                             lead   1L
+pytest_pycollect_makeitem#return                          lead   1L
+UnitTestCase.nofuncargs                                   lead   2L
+UnitTestCase._inject_setup_teardown_fixtures              doc    2L
+TestCaseFunction._fix_unittest_skip_decorator             doc    9L
+TestCaseFunction._addexcinfo#assign:rawexcinfo            lead   1L
+TestCaseFunction._addexcinfo#try/expr:excinfo.value       lead   2L
+TestCaseFunction._handle_skip#assign:testMethod           lead   2L
+TestCaseFunction._handle_skip#if:getattr(self._testcase.__class__, "__unittest_skip__", False) or getattr( testMethod, "__unittest_skip__", False )/assign:skip_why lead   1L
+TestCaseFunction._handle_skip#if:getattr(self._testcase.__class__, "__unittest_skip__", False) or getattr( testMethod, "__unittest_skip__", False )/try trail  1L
+TestCaseFunction._handle_skip#if:getattr(self._testcase.__class__, "__unittest_skip__", False) or getattr( testMethod, "__unittest_skip__", False )/try/except:TypeError trail  1L
+TestCaseFunction.runtest#if:self.config.pluginmanager.get_plugin("pdbinvoke") is None/else/if:self._handle_skip() lead   1L
+pytest_runtest_protocol#decorator:hookimpl                lead   1L

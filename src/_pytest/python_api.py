@@ -24,13 +24,6 @@ BASE_TYPE = (type, STRING_TYPES)
 
 
 def _cmp_raises_type_error(self, other):
-    """__cmp__ implementation which raises TypeError. Used
-    by Approx base classes to implement only == and != and raise a
-    TypeError for other comparisons.
-
-    Needed in Python 2 only, Python 3 all it takes is not implementing the
-    other operators at all.
-    """
     __tracebackhide__ = True
     raise TypeError(
         "Comparison operators other than == and != not supported by approx objects"
@@ -46,16 +39,10 @@ def _non_numeric_type_error(value, at):
     )
 
 
-# builtin pytest.approx helper
 
 
 class ApproxBase(object):
-    """
-    Provide shared utilities for making approximate comparisons between numbers
-    or sequences of numbers.
-    """
 
-    # Tell numpy to use our `__eq__` operator instead of its.
     __array_ufunc__ = None
     __array_priority__ = 100
 
@@ -87,21 +74,9 @@ class ApproxBase(object):
         return ApproxScalar(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)
 
     def _yield_comparisons(self, actual):
-        """
-        Yield all the pairs of numbers to be compared.  This is used to
-        implement the `__eq__` method.
-        """
         raise NotImplementedError
 
     def _check_type(self):
-        """
-        Raise a TypeError if the expected value is not a valid type.
-        """
-        # This is only a concern if the expected value is a sequence.  In every
-        # other case, the approx() function ensures that the expected value has
-        # a numeric type.  For this reason, the default is to do nothing.  The
-        # classes that deal with sequences should reimplement this method to
-        # raise if there are any non-numeric elements in the sequence.
         pass
 
 
@@ -113,9 +88,6 @@ def _recursive_list_map(f, x):
 
 
 class ApproxNumpy(ApproxBase):
-    """
-    Perform approximate comparisons where the expected value is numpy array.
-    """
 
     def __repr__(self):
         list_scalars = _recursive_list_map(self._approx_scalar, self.expected.tolist())
@@ -127,7 +99,6 @@ class ApproxNumpy(ApproxBase):
     def __eq__(self, actual):
         import numpy as np
 
-        # self.expected is supposed to always be an array here
 
         if not np.isscalar(actual):
             try:
@@ -143,9 +114,6 @@ class ApproxNumpy(ApproxBase):
     def _yield_comparisons(self, actual):
         import numpy as np
 
-        # `actual` can either be a numpy array or a scalar, it is treated in
-        # `__eq__` before being passed to `ApproxBase.__eq__`, which is the
-        # only method that calls this one.
 
         if np.isscalar(actual):
             for i in np.ndindex(self.expected.shape):
@@ -156,10 +124,6 @@ class ApproxNumpy(ApproxBase):
 
 
 class ApproxMapping(ApproxBase):
-    """
-    Perform approximate comparisons where the expected value is a mapping with
-    numeric values (the keys can be anything).
-    """
 
     def __repr__(self):
         return "approx({!r})".format(
@@ -187,10 +151,6 @@ class ApproxMapping(ApproxBase):
 
 
 class ApproxSequencelike(ApproxBase):
-    """
-    Perform approximate comparisons where the expected value is a sequence of
-    numbers.
-    """
 
     def __repr__(self):
         seq_type = type(self.expected)
@@ -221,30 +181,17 @@ class ApproxSequencelike(ApproxBase):
 
 
 class ApproxScalar(ApproxBase):
-    """
-    Perform approximate comparisons where the expected value is a single number.
-    """
 
     DEFAULT_ABSOLUTE_TOLERANCE = 1e-12
     DEFAULT_RELATIVE_TOLERANCE = 1e-6
 
     def __repr__(self):
-        """
-        Return a string communicating both the expected value and the tolerance
-        for the comparison being made, e.g. '1.0 +- 1e-6'.  Use the unicode
-        plus/minus symbol if this is python3 (it's too hard to get right for
-        python2).
-        """
         if isinstance(self.expected, complex):
             return str(self.expected)
 
-        # Infinities aren't compared using tolerances, so don't show a
-        # tolerance.
         if math.isinf(self.expected):
             return str(self.expected)
 
-        # If a sensible tolerance can't be calculated, self.tolerance will
-        # raise a ValueError.  In this case, display '???'.
         try:
             vetted_tolerance = "{:.1e}".format(self.tolerance)
         except ValueError:
@@ -256,52 +203,28 @@ class ApproxScalar(ApproxBase):
             return u"{} \u00b1 {}".format(self.expected, vetted_tolerance)
 
     def __eq__(self, actual):
-        """
-        Return true if the given value is equal to the expected value within
-        the pre-specified tolerance.
-        """
         if _is_numpy_array(actual):
-            # Call ``__eq__()`` manually to prevent infinite-recursion with
-            # numpy<1.13.  See #3748.
             return all(self.__eq__(a) for a in actual.flat)
 
-        # Short-circuit exact equality.
         if actual == self.expected:
             return True
 
-        # Allow the user to control whether NaNs are considered equal to each
-        # other or not.  The abs() calls are for compatibility with complex
-        # numbers.
         if math.isnan(abs(self.expected)):
             return self.nan_ok and math.isnan(abs(actual))
 
-        # Infinity shouldn't be approximately equal to anything but itself, but
-        # if there's a relative tolerance, it will be infinite and infinity
-        # will seem approximately equal to everything.  The equal-to-itself
-        # case would have been short circuited above, so here we can just
-        # return false if the expected value is infinite.  The abs() call is
-        # for compatibility with complex numbers.
         if math.isinf(abs(self.expected)):
             return False
 
-        # Return true if the two numbers are within the tolerance.
         return abs(self.expected - actual) <= self.tolerance
 
     __hash__ = None
 
     @property
     def tolerance(self):
-        """
-        Return the tolerance for the comparison.  This could be either an
-        absolute tolerance or a relative tolerance, depending on what the user
-        specified or which would be larger.
-        """
 
         def set_default(x, default):
             return x if x is not None else default
 
-        # Figure out what the absolute tolerance should be.  ``self.abs`` is
-        # either None or a value specified by the user.
         absolute_tolerance = set_default(self.abs, self.DEFAULT_ABSOLUTE_TOLERANCE)
 
         if absolute_tolerance < 0:
@@ -311,17 +234,10 @@ class ApproxScalar(ApproxBase):
         if math.isnan(absolute_tolerance):
             raise ValueError("absolute tolerance can't be NaN.")
 
-        # If the user specified an absolute tolerance but not a relative one,
-        # just return the absolute tolerance.
         if self.rel is None:
             if self.abs is not None:
                 return absolute_tolerance
 
-        # Figure out what the relative tolerance should be.  ``self.rel`` is
-        # either None or a value specified by the user.  This is done after
-        # we've made sure the user didn't ask for an absolute tolerance only,
-        # because we don't want to raise errors about the relative tolerance if
-        # we aren't even going to use it.
         relative_tolerance = set_default(
             self.rel, self.DEFAULT_RELATIVE_TOLERANCE
         ) * abs(self.expected)
@@ -333,14 +249,10 @@ class ApproxScalar(ApproxBase):
         if math.isnan(relative_tolerance):
             raise ValueError("relative tolerance can't be NaN.")
 
-        # Return the larger of the relative and absolute tolerances.
         return max(relative_tolerance, absolute_tolerance)
 
 
 class ApproxDecimal(ApproxScalar):
-    """
-    Perform approximate comparisons where the expected value is a decimal.
-    """
 
     DEFAULT_ABSOLUTE_TOLERANCE = Decimal("1e-12")
     DEFAULT_RELATIVE_TOLERANCE = Decimal("1e-6")
@@ -499,20 +411,6 @@ def approx(expected, rel=None, abs=None, nan_ok=False):
        __ https://docs.python.org/3/reference/datamodel.html#object.__ge__
     """
 
-    # Delegate the comparison to a class that knows how to deal with the type
-    # of the expected value (e.g. int, float, list, dict, numpy.array, etc).
-    #
-    # The primary responsibility of these classes is to implement ``__eq__()``
-    # and ``__repr__()``.  The former is used to actually check if some
-    # "actual" value is equivalent to the given expected value within the
-    # allowed tolerance.  The latter is used to show the user the expected
-    # value and tolerance, in the case that a test failed.
-    #
-    # The actual logic for making approximate comparisons can be found in
-    # ApproxScalar, which is used to compare individual numbers.  All of the
-    # other Approx classes eventually delegate to this class.  The ApproxBase
-    # class provides some convenient methods and overloads, but isn't really
-    # essential.
 
     __tracebackhide__ = True
 
@@ -537,10 +435,6 @@ def approx(expected, rel=None, abs=None, nan_ok=False):
 
 
 def _is_numpy_array(obj):
-    """
-    Return true if the given object is a numpy array.  Make a special effort to
-    avoid importing numpy unless it's really necessary.
-    """
     import sys
 
     np = sys.modules.get("numpy")
@@ -549,7 +443,6 @@ def _is_numpy_array(obj):
     return False
 
 
-# builtin pytest.raises helper
 
 
 def raises(expected_exception, *args, **kwargs):
@@ -698,12 +591,9 @@ def raises(expected_exception, *args, **kwargs):
         frame = sys._getframe(1)
         loc = frame.f_locals.copy()
         loc.update(kwargs)
-        # print "raises frame scope: %r" % frame.f_locals
         try:
             code = _pytest._code.Source(code).compile(_genframe=frame)
             exec(code, frame.f_globals, loc)
-            # XXX didn't mean f_globals == f_locals something special?
-            #     this is destroyed here ...
         except expected_exception:
             return _pytest._code.ExceptionInfo.from_current()
     else:

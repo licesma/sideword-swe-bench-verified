@@ -1,0 +1,6 @@
+sideword/1  src/_pytest/_argcomplete.py  5 records  ~680 tok
+<module>                                                  doc   55L
+FastFilesCompleter                                        doc   1L
+FastFilesCompleter.__call__                               doc   1L
+FastFilesCompleter.__call__#if:"*" not in prefix and "?" not in prefix/if:not prefix or prefix[-1] == os.path.sep lead  1L
+FastFilesCompleter.__call__#for:x in sorted(globbed)/call:completion.append lead  1L

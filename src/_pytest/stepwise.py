@@ -46,7 +46,6 @@ class StepwisePlugin:
         already_passed = []
         found = False
 
-        # Make a list of all tests that have been run before the last failing one.
         for item in items:
             if item.nodeid == self.lastfailed:
                 found = True
@@ -54,8 +53,6 @@ class StepwisePlugin:
             else:
                 already_passed.append(item)
 
-        # If the previously failed test was not found among the test items,
-        # do not skip any tests.
         if not found:
             self.report_status = "previously failed test not found, not skipping."
             already_passed = []
@@ -76,29 +73,23 @@ class StepwisePlugin:
             )
 
     def pytest_runtest_logreport(self, report):
-        # Skip this hook if plugin is not active or the test is xfailed.
         if not self.active or "xfail" in report.keywords:
             return
 
         if report.failed:
             if self.skip:
-                # Remove test from the failed ones (if it exists) and unset the skip option
-                # to make sure the following tests will not be skipped.
                 if report.nodeid == self.lastfailed:
                     self.lastfailed = None
 
                 self.skip = False
             else:
-                # Mark test as the last failing and interrupt the test session.
                 self.lastfailed = report.nodeid
                 self.session.shouldstop = (
                     "Test failed, continuing from this test next run."
                 )
 
         else:
-            # If the test was actually run and did pass.
             if report.when == "call":
-                # Remove test from the failed ones, if exists.
                 if report.nodeid == self.lastfailed:
                     self.lastfailed = None
 
@@ -110,5 +101,4 @@ class StepwisePlugin:
         if self.active:
             self.config.cache.set("cache/stepwise", self.lastfailed)
         else:
-            # Clear the list of failing tests if the plugin is not active.
             self.config.cache.set("cache/stepwise", [])

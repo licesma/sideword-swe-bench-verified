@@ -1,0 +1,5 @@
+sideword/1  extra/get_issues.py  4 records  ~110 tok
+get_issues#while:1/if:r.status_code == 403/call:print  lead  1L
+get_issues#while:1/assign:links                        lead  1L
+report#for:issue in issues/assign:kind                 lead  1L
+report#for:issue in issues/call:print~3/arg:title      post  5L

@@ -1,0 +1,66 @@
+sideword/1  src/_pytest/config/__init__.py  65 records  ~2760 tok
+<module>                                                  doc    1L
+<module>#import:_pytest.hookspec                          trail  1L
+main                                                      doc    7L
+cmdline                                                   trail  1L
+filename_arg                                              doc    5L
+directory_arg                                             doc    5L
+essential_plugins                                         lead   1L
+essential_plugins#item:"helpconfig"                       trail  1L
+get_config#assign:pluginmanager                           lead   1L
+get_config#if:args is not None/call:pluginmanager.consider_preparse lead   1L
+get_plugin_manager                                        doc    8L
+PytestPluginManager                                       doc    8L
+PytestPluginManager._dirpath2confmods                     lead   1L
+PytestPluginManager.rewrite_hook                          lead   1L
+PytestPluginManager._configured                           lead   1L
+PytestPluginManager.addhooks                              doc    6L
+PytestPluginManager.parse_hookimpl_opts#if:not name.startswith("pytest_") lead   3L
+PytestPluginManager.parse_hookimpl_opts#if:name == "pytest_plugins" lead   1L
+PytestPluginManager.parse_hookimpl_opts#if:not inspect.isroutine(method) lead   1L
+PytestPluginManager.parse_hookimpl_opts#if:opts is None and name.startswith("pytest_") lead   1L
+PytestPluginManager.parse_hookimpl_opts#if:opts is not None/assign:known_marks lead   2L
+PytestPluginManager.parse_hookspec_opts#if:opts is None/if:name.startswith("pytest_")/assign:known_marks lead   2L
+PytestPluginManager.getplugin#return                      lead   1L
+PytestPluginManager.hasplugin                             doc    1L
+PytestPluginManager.pytest_configure#call:config.addinivalue_line~1 lead   2L
+PytestPluginManager._set_initial_conftests                lead   3L
+PytestPluginManager._set_initial_conftests                doc    7L
+PytestPluginManager._set_initial_conftests#for:path in testpaths/assign:i lead   1L
+PytestPluginManager._set_initial_conftests#for:path in testpaths/if:exists(anchor) trail  1L
+PytestPluginManager._try_load_conftest#if:anchor.check(dir=1) lead   1L
+PytestPluginManager._getconftestmodules#if:six.PY2        trail  1L
+PytestPluginManager._getconftestmodules#assign:clist      lead   3L
+PytestPluginManager._getconftestmodules#for:parent in directory.realpath().parts()/if:conftestpath.isfile()/assign:mod lead   3L
+PytestPluginManager.consider_preparse                     lead   4L
+PytestPluginManager.consider_pluginarg#if:arg.startswith("no:")/if:name == "cacheprovider" lead   1L
+PytestPluginManager.consider_pluginarg#if:arg.startswith("no:")/else/if:self._name2plugin.get(name, -1) is None lead   2L
+PytestPluginManager.import_plugin                         doc    4L
+PytestPluginManager.import_plugin#assert:isinstance(modname, six.string_types) lead   4L
+_get_plugin_specs_as_list                                 doc    7L
+Config                                                    doc    1L
+Config.option                                             lead   2L
+Config.pluginmanager                                      lead   1L
+Config.add_cleanup                                        doc    2L
+Config.pytest_cmdline_parse#try/except:UsageError/if:getattr(self.option, "version", False) or "--version" in args lead   3L
+Config.cwd_relative_nodeid#if:self.invocation_dir != self.rootdir lead   1L
+Config.fromdictargs                                       doc    1L
+Config._consider_importhook                               doc    6L
+Config._mark_plugins_for_rewrite                          doc    5L
+Config._mark_plugins_for_rewrite#if:os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD")/return lead   1L
+Config._mark_plugins_for_rewrite#assign:metadata_files    lead   4L
+Config._validate_args                                     doc    1L
+Config._preparse#if:not os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD")/call:self.pluginmanager.load_setuptools_entrypoints lead   2L
+Config._preparse#try/except:ConftestImportFailure/if:ns.help or ns.version/import:_pytest.warnings lead   2L
+Config.parse#assert:not hasattr( self, "args" )           lead   1L
+Config.parse#call:self.hook.pytest_cmdline_preparse       lead   1L
+Config.addinivalue_line                                   doc    3L
+Config.addinivalue_line#call:x.append/arg:line            trail  1L
+Config.getini                                             doc    4L
+Config._get_override_ini_value#for:ini_config in self._override_ini lead   3L
+Config.getoption                                          doc    8L
+Config.getvalue                                           doc    1L
+Config.getvalueorskip                                     doc    1L
+setns#for:name, value in dic.items()/if:isinstance(value, dict)/else/call:setattr~2 lead   2L
+create_terminal_writer                                    doc    4L
+_strtobool                                                doc    8L

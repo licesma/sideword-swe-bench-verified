@@ -1,0 +1,9 @@
+sideword/1  src/_pytest/_code/_py2traceback.py  8 records  ~450 tok
+<module>#import:__future__~1                              lead   4L
+format_exception_only                                     doc    15L
+format_exception_only#if:isinstance(etype, BaseException) or isinstance(etype, types.InstanceType) or etype is None or type(etype) is str lead   6L
+format_exception_only#assign:lines                        lead   1L
+format_exception_only#try/else/if:badline is not None/if:isinstance(badline, bytes) trail  1L
+format_exception_only#try/else/if:badline is not None/if:offset is not None/assign:caretspace~2 lead   1L
+format_exception_only#try/else/if:badline is not None/if:offset is not None/call:lines.append lead   1L
+_format_final_exc_line                                    doc    1L

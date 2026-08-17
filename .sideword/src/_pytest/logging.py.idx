@@ -1,0 +1,51 @@
+sideword/1  src/_pytest/logging.py  50 records  ~2070 tok
+<module>                                                  doc    1L
+ColoredLevelFormatter                                     doc    3L
+ColoredLevelFormatter.__init__#for:level, color_opts in self.LOGLEVEL_COLOROPTS.items()/assign:color_kwargs lead   1L
+get_option_ini#for:name in names/assign:ret/arg:name      trail  1L
+pytest_addoption                                          doc    1L
+catching_logs                                             doc    1L
+catching_logs#assign:add_new_handler                      lead   2L
+LogCaptureHandler                                         doc    1L
+LogCaptureHandler.__init__                                doc    1L
+LogCaptureHandler.emit                                    doc    1L
+LogCaptureFixture                                         doc    1L
+LogCaptureFixture.__init__                                doc    1L
+LogCaptureFixture._initial_log_levels                     lead   1L
+LogCaptureFixture._initial_log_levels                     trail  1L
+LogCaptureFixture._finalize                               doc    4L
+LogCaptureFixture._finalize#for:logger_name, level in self._initial_log_levels.items() lead   1L
+LogCaptureFixture.handler                                 doc    3L
+LogCaptureFixture.get_records                             doc    11L
+LogCaptureFixture.text                                    doc    1L
+LogCaptureFixture.records                                 doc    1L
+LogCaptureFixture.record_tuples                           doc    7L
+LogCaptureFixture.messages                                doc    12L
+LogCaptureFixture.clear                                   doc    1L
+LogCaptureFixture.set_level                               doc    10L
+LogCaptureFixture.set_level#call:self._initial_log_levels.setdefault lead   1L
+LogCaptureFixture.at_level                                doc    6L
+caplog                                                    doc    9L
+get_actual_log_level                                      doc    1L
+get_actual_log_level#try/except:ValueError/raise:pytest.UsageError lead   1L
+pytest_configure#decorator:pytest.hookimpl                lead   1L
+LoggingPlugin                                             doc    2L
+LoggingPlugin.__init__                                    doc    5L
+LoggingPlugin.__init__#if:self._log_cli_enabled() and config.getoption("verbose") < 1 lead   1L
+LoggingPlugin.live_logs_context                           post   3L
+LoggingPlugin._setup_cli_logging#if:terminal_reporter is None/return lead   1L
+LoggingPlugin._setup_cli_logging#assign:log_cli_handler   lead   1L
+LoggingPlugin.set_log_path                                doc    7L
+LoggingPlugin._log_cli_enabled                            doc    3L
+LoggingPlugin._runtest_for_main                           doc    1L
+LoggingPlugin._runtest_for_main#with:catching_logs( LogCaptureHandler(), formatter=self.formatter, level=self.log_level )/if:item is None/yield trail  1L
+LoggingPlugin._runtest_for_main#with:catching_logs( LogCaptureHandler(), formatter=self.formatter, level=self.log_level )/try/yield trail  1L
+LoggingPlugin._runtest_for_main#with:catching_logs( LogCaptureHandler(), formatter=self.formatter, level=self.log_level )/if:self.print_logs/assign:log lead   1L
+LoggingPlugin.pytest_sessionfinish#with:self.live_logs_context()/if:self.log_file_handler is not None/try/finally/call:self.log_file_handler.close lead   2L
+LoggingPlugin.pytest_runtestloop                          doc    1L
+LoggingPlugin.pytest_runtestloop#with:self.live_logs_context()/if:self.log_file_handler is not None/with:catching_logs(self.log_file_handler, level=self.log_file_level)/yield trail  1L
+LoggingPlugin.pytest_runtestloop#with:self.live_logs_context()/if:self.log_file_handler is not None/else/yield trail  1L
+_LiveLoggingStreamHandler                                 doc    7L
+_LiveLoggingStreamHandler.__init__                        doc    4L
+_LiveLoggingStreamHandler.reset                           doc    1L
+_LiveLoggingStreamHandler.set_when                        doc    1L

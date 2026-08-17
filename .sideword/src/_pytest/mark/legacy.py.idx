@@ -1,0 +1,11 @@
+sideword/1  src/_pytest/mark/legacy.py  10 records  ~380 tok
+<module>                                               doc   4L
+MarkMapping                                            doc   2L
+KeywordMapping                                         doc   3L
+KeywordMapping.from_item#import:pytest                 lead  1L
+KeywordMapping.from_item#call:mapped_names.update~1    lead  1L
+KeywordMapping.from_item#if:hasattr(item, "function")  lead  1L
+KeywordMapping.from_item#call:mapped_names.update~2    lead  1L
+matchmark                                              doc   1L
+matchkeyword                                           doc   8L
+matchkeyword#if:" " not in keywordexpr/return          lead  1L

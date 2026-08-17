@@ -1,0 +1,10 @@
+sideword/1  src/_pytest/skipping.py  9 records  ~300 tok
+<module>                                                  doc    1L
+pytest_configure#if:config.option.runxfail/import:pytest  lead   1L
+pytest_runtest_setup#assign:item._skipped_by_mark         lead   1L
+check_xfail_no_run                                        doc    1L
+check_strict_xfail                                        doc    1L
+pytest_runtest_makereport#if:hasattr(item, "_unexpectedsuccess") and rep.when == "call" lead   1L
+pytest_runtest_makereport#if:hasattr(item, "_unexpectedsuccess") and rep.when == "call"/elif:item.config.option.runxfail/pass trail  1L
+pytest_runtest_makereport#if:hasattr(item, "_unexpectedsuccess") and rep.when == "call"/elif:getattr(item, "_skipped_by_mark", False) and rep.skipped and type(rep.longrepr) is tuple/assign:filename, line, reason lead   3L
+pytest_report_teststatus                                  lead   1L

@@ -1,0 +1,26 @@
+sideword/1  src/_pytest/_code/source.py  25 records  ~840 tok
+Source                                                    doc    3L
+Source.strip                                              doc    3L
+Source.putaround                                          doc    3L
+Source.indent                                             doc    3L
+Source.getstatement                                       doc    3L
+Source.getstatementrange                                  doc    3L
+Source.deindent                                           doc    1L
+Source.isparseable                                        doc    3L
+Source.isparseable#try/call:syntax_checker                lead   1L
+Source.compile                                            doc    4L
+Source.compile#if:not filename or py.path.local(filename).check(file=0)/if:_genframe is None/assign:_genframe/arg:1 trail  1L
+Source.compile#try/except:SyntaxError/assign:msglines     lead   1L
+compile_                                                  lead   3L
+compile_                                                  doc    5L
+compile_#if:isinstance(source, ast.AST)/return            lead   1L
+compile_#assign:_genframe/arg:1                           trail  1L
+getfslineno                                               doc    5L
+findsource                                                lead   3L
+get_statement_startend2#assign:values                     lead   2L
+get_statement_startend2#for:x in ast.walk(node)/if:isinstance(x, (ast.stmt, ast.ExceptHandler))/for:name in ("finalbody", "orelse")/if:val/call:values.append lead   1L
+getstatementrange_ast#if:astnode is None/with:warnings.catch_warnings() lead   2L
+getstatementrange_ast#if:end is None                      lead   4L
+getstatementrange_ast#if:end > start + 1/assign:block_finder lead   2L
+getstatementrange_ast#if:end > start + 1/assign:block_finder.started lead   1L
+getstatementrange_ast#while:end                           lead   1L

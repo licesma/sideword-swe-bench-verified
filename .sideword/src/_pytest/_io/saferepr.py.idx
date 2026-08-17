@@ -1,0 +1,7 @@
+sideword/1  src/_pytest/_io/saferepr.py  6 records  ~240 tok
+_call_and_format_exception#try/return  lead  1L
+SafeRepr                               doc   3L
+SafeRepr.repr_unicode.repr             lead  1L
+safeformat                             doc   4L
+saferepr                               doc   6L
+saferepr#assign:srepr                  lead  1L

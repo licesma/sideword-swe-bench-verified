@@ -1,0 +1,24 @@
+sideword/1  src/_pytest/runner.py  23 records  ~660 tok
+<module>                                                  doc    1L
+pytest_addoption                                          lead   2L
+runtestprotocol#if:hasrequest                             lead   2L
+show_test_item                                            doc    1L
+pytest_runtest_call#try/except:Exception/assign:type, value, tb lead   1L
+pytest_runtest_call#try/except:Exception/assign:tb        trail  1L
+pytest_runtest_call#try/except:Exception/del:type, value, tb trail  1L
+_update_current_test_var                                  doc    5L
+_update_current_test_var#if:when/assign:value~2           lead   1L
+pytest_report_teststatus#if:report.when in ("setup", "teardown")/if:report.failed/return lead   1L
+call_and_report                                           lead   2L
+CallInfo                                                  doc    1L
+CallInfo.excinfo                                          lead   1L
+CallInfo.from_call#assign:start                           lead   2L
+CallInfo.__repr__#if:self.excinfo is not None/else/assign:value lead   1L
+pytest_make_collect_report#assign:rep.call                trail  1L
+SetupState                                                doc    1L
+SetupState.addfinalizer                                   doc    4L
+SetupState.addfinalizer#call:self._finalizers.setdefault(colitem, []).append lead   1L
+SetupState._callfinalizers#while:finalizers/try/except:TEST_OUTCOME/if:exc is None lead   2L
+SetupState._teardown_towards#while:self.stack/try/except:TEST_OUTCOME/if:exc is None lead   2L
+SetupState.prepare                                        doc    2L
+SetupState.prepare#for:col in self.stack                  lead   1L

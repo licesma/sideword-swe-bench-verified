@@ -1,0 +1,4 @@
+sideword/1  src/_pytest/config/findpaths.py  3 records  ~150 tok
+getcfg                                                    doc   6L
+getcfg#for:arg in args/for:base in arg.parts(reverse=True)/for:inibasename in inibasenames/if:exists(p)/if:inibasename == "setup.cfg" and "tool:pytest" in iniconfig.sections/elif:inibasename == "pytest.ini"/return lead  1L
+get_dirs_from_args#assign:possible_paths                  lead  1L

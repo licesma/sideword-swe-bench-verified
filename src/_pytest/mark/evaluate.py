@@ -30,7 +30,6 @@ class MarkEvaluator(object):
         self._mark_name = name
 
     def __bool__(self):
-        # dont cache here to prevent staleness
         return bool(self._get_marks())
 
     __nonzero__ = __bool__
@@ -91,7 +90,6 @@ class MarkEvaluator(object):
                         result = cached_eval(self.item.config, expr, d)
                     else:
                         if "reason" not in mark.kwargs:
-                            # XXX better be checked at collection time
                             msg = (
                                 "you need to specify reason=STRING "
                                 "when using booleans as conditions."

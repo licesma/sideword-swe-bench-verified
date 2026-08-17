@@ -1,0 +1,5 @@
+sideword/1  src/pytest.py  4 records  ~95 tok
+<module>#import:_pytest                           lead~1  1L
+<module>                                          doc     3L
+<module>#import:_pytest                           lead~2  1L
+<module>#if:__name__ == "__main__"/import:pytest  lead    2L

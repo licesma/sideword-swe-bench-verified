@@ -1,0 +1,17 @@
+sideword/1  src/_pytest/recwarn.py  16 records  ~480 tok
+<module>                                                  doc   1L
+recwarn                                                   doc   5L
+WarningsRecorder                                          doc   4L
+WarningsRecorder.list                                     doc   1L
+WarningsRecorder.__getitem__                              doc   1L
+WarningsRecorder.__iter__                                 doc   1L
+WarningsRecorder.__len__                                  doc   1L
+WarningsRecorder.pop                                      doc   1L
+WarningsRecorder.clear                                    doc   1L
+WarningsRecorder.__enter__#if:six.PY2                     lead  4L
+WarningsRecorder.__enter__.warn#if:isinstance(message, Warning) lead  2L
+WarningsRecorder.__enter__.warn#if:category is None       lead  1L
+WarningsRecorder.__enter__.warn#assign:f_globals          lead  1L
+WarningsRecorder.__exit__#if:six.PY2                      lead  1L
+WarningsRecorder.__exit__#assign:self._entered            lead  2L
+WarningsChecker.__exit__#if:all(a is None for a in exc_info) lead  1L

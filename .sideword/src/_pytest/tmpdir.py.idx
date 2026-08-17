@@ -1,0 +1,19 @@
+sideword/1  src/_pytest/tmpdir.py  18 records  ~800 tok
+<module>                                                  doc   1L
+TempPathFactory                                           doc   3L
+TempPathFactory._given_basetemp#arg:converter             lead  3L
+TempPathFactory.from_config                               doc   3L
+TempPathFactory.mktemp                                    doc   1L
+TempPathFactory.getbasetemp                               doc   1L
+TempPathFactory.getbasetemp#if:self._basetemp is None/if:self._given_basetemp is not None/else/assign:rootdir lead  2L
+TempdirFactory                                            doc   4L
+TempdirFactory.ensuretemp                                 doc   6L
+TempdirFactory.ensuretemp#import:.deprecated              lead  1L
+TempdirFactory.mktemp                                     doc   4L
+TempdirFactory.getbasetemp                                doc   1L
+get_user                                                  doc   3L
+pytest_configure                                          doc   6L
+tmpdir_factory                                            doc   2L
+tmp_path_factory                                          doc   2L
+tmpdir                                                    doc   8L
+tmp_path                                                  doc   10L

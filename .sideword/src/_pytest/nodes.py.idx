@@ -1,0 +1,40 @@
+sideword/1  src/_pytest/nodes.py  39 records  ~1510 tok
+_splitnode                                                doc    14L
+_splitnode#if:nodeid == ""/return                         lead   1L
+_splitnode#assign:parts[-1:]                              lead   1L
+ischildnode                                               doc    4L
+Node                                                      doc    2L
+Node.name                                                 lead   1L
+Node.parent                                               lead   1L
+Node.config                                               lead   1L
+Node.session                                              lead   1L
+Node.fspath                                               lead   1L
+Node.keywords                                             lead   1L
+Node.own_markers                                          lead   1L
+Node.extra_keyword_matches                                lead   1L
+Node._name2pseudofixturedef                               lead   1L
+Node.ihook                                                doc    1L
+Node.warn                                                 doc    15L
+Node.nodeid#decorator:property                            lead   1L
+Node.nodeid                                               doc    1L
+Node.listchain                                            doc    2L
+Node.add_marker                                           doc    7L
+Node.iter_markers                                         doc    5L
+Node.iter_markers_with_node                               doc    6L
+Node.get_closest_marker                                   doc    6L
+Node.listextrakeywords                                    doc    1L
+Node.addfinalizer                                         doc    5L
+Node.getparent                                            doc    2L
+Node._repr_failure_py#if:self.config.getoption("fulltrace", False)/else/assign:tbfilter trail  1L
+Node._repr_failure_py#if:style is None                    lead   1L
+get_fslocation_from_item                                  doc    8L
+Collector                                                 doc    3L
+Collector.CollectError                                    doc    1L
+Collector.collect                                         doc    3L
+Collector.repr_failure                                    doc    1L
+Collector.repr_failure#assign:tbstyle                     lead   2L
+FSCollector.__init__#assign:fspath/arg:fspath             trail  1L
+File                                                      doc    1L
+Item                                                      doc    3L
+Item.user_properties                                      lead   2L
+Item.add_report_section                                   doc    15L

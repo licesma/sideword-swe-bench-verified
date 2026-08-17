@@ -1,4 +1,3 @@
-""" Python test discovery, setup and run of test functions. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -131,8 +130,6 @@ def pytest_cmdline_main(config):
 
 
 def pytest_generate_tests(metafunc):
-    # those alternative spellings are common - raise a specific error to alert
-    # the user
     alt_spellings = ["parameterize", "parametrise", "parameterise"]
     for mark_name in alt_spellings:
         if metafunc.definition.get_closest_marker(mark_name):
@@ -193,7 +190,6 @@ def pytest_collect_file(path, parent):
 
 
 def path_matches_patterns(path, patterns):
-    """Returns True if the given py.path.local matches one of the patterns in the list of globs given"""
     return any(path.fnmatch(pattern) for pattern in patterns)
 
 
@@ -209,16 +205,11 @@ def pytest_pycollect_makeitem(collector, name, obj):
     res = outcome.get_result()
     if res is not None:
         return
-    # nothing was collected elsewhere, let's do it here
     if safe_isclass(obj):
         if collector.istestclass(obj, name):
             outcome.force_result(Class(name, parent=collector))
     elif collector.istestfunction(obj, name):
-        # mock seems to store unbound methods (issue473), normalize it
         obj = getattr(obj, "__func__", obj)
-        # We need to try and unwrap the function if it's a functools.partial
-        # or a funtools.wrapped.
-        # We musn't if it's been wrapped with mock.patch (python 2 only)
         if not (isfunction(obj) or isfunction(get_real_func(obj))):
             filename, lineno = getfslineno(obj)
             warnings.warn_explicit(
@@ -258,12 +249,9 @@ class PyobjMixin(PyobjContext):
 
     @property
     def obj(self):
-        """Underlying Python object."""
         obj = getattr(self, "_obj", None)
         if obj is None:
             self._obj = obj = self._getobj()
-            # XXX evil hack
-            # used to avoid Instance collector marker duplication
             if self._ALLOW_MARKERS:
                 self.own_markers.extend(get_unpacked_marks(self.obj))
         return obj
@@ -273,11 +261,9 @@ class PyobjMixin(PyobjContext):
         self._obj = value
 
     def _getobj(self):
-        """Gets the underlying Python object. May be overwritten by subclasses."""
         return getattr(self.parent.obj, self.name)
 
     def getmodpath(self, stopatmodule=True, includemodule=False):
-        """ return python path relative to the containing module. """
         chain = self.listchain()
         chain.reverse()
         parts = []
@@ -297,11 +283,9 @@ class PyobjMixin(PyobjContext):
         return s.replace(".[", "[")
 
     def reportinfo(self):
-        # XXX caching?
         obj = self.obj
         compat_co_firstlineno = getattr(obj, "compat_co_firstlineno", None)
         if isinstance(compat_co_firstlineno, int):
-            # nose compatibility
             fspath = sys.modules[obj.__module__].__file__
             if fspath.endswith(".pyc"):
                 fspath = fspath[:-1]
@@ -318,12 +302,6 @@ class PyCollector(PyobjMixin, nodes.Collector):
         return self._matches_prefix_or_glob_option("python_functions", name)
 
     def isnosetest(self, obj):
-        """ Look for the __test__ attribute, which is applied by the
-        @nose.tools.istest decorator
-        """
-        # We explicitly check for "is True" here to not mistakenly treat
-        # classes with a custom __getattr__ returning something truthy (like a
-        # function) as test classes.
         return safe_getattr(obj, "__test__", False) is True
 
     def classnamefilter(self, name):
@@ -332,7 +310,6 @@ class PyCollector(PyobjMixin, nodes.Collector):
     def istestfunction(self, obj, name):
         if self.funcnamefilter(name) or self.isnosetest(obj):
             if isinstance(obj, staticmethod):
-                # static methods need to be unwrapped
                 obj = safe_getattr(obj, "__func__", False)
             return (
                 safe_getattr(obj, "__call__", False)
@@ -345,16 +322,9 @@ class PyCollector(PyobjMixin, nodes.Collector):
         return self.classnamefilter(name) or self.isnosetest(obj)
 
     def _matches_prefix_or_glob_option(self, option_name, name):
-        """
-        checks if the given name matches the prefix or glob-pattern defined
-        in ini configuration.
-        """
         for option in self.config.getini(option_name):
             if name.startswith(option):
                 return True
-            # check that name looks like a glob-string before calling fnmatch
-            # because this is called for every name in each collected module,
-            # and fnmatch is somewhat expensive to call
             elif ("*" in option or "?" in option or "[" in option) and fnmatch.fnmatch(
                 name, option
             ):
@@ -365,8 +335,6 @@ class PyCollector(PyobjMixin, nodes.Collector):
         if not getattr(self.obj, "__test__", True):
             return []
 
-        # NB. we avoid random getattrs and peek in the __dict__ instead
-        # (XXX originally introduced from a PyPy need, still true?)
         dicts = [getattr(self.obj, "__dict__", {})]
         for basecls in inspect.getmro(self.obj.__class__):
             dicts.append(basecls.__dict__)
@@ -387,7 +355,6 @@ class PyCollector(PyobjMixin, nodes.Collector):
         return values
 
     def _makeitem(self, name, obj):
-        # assert self.ihook.fspath == self.fspath, self
         return self.ihook.pytest_pycollect_makeitem(collector=self, name=name, obj=obj)
 
     def _genfunctions(self, name, funcobj):
@@ -417,12 +384,8 @@ class PyCollector(PyobjMixin, nodes.Collector):
         if not metafunc._calls:
             yield Function(name, parent=self, fixtureinfo=fixtureinfo)
         else:
-            # add funcargs() as fixturedefs to fixtureinfo.arg2fixturedefs
             fixtures.add_funcarg_pseudo_fixture_def(self, metafunc, fm)
 
-            # add_funcarg_pseudo_fixture_def may have shadowed some fixtures
-            # with direct parametrization, so make sure we update what the
-            # function really needs.
             fixtureinfo.prune_dependency_tree()
 
             for callspec in metafunc._calls:
@@ -439,7 +402,6 @@ class PyCollector(PyobjMixin, nodes.Collector):
 
 
 class Module(nodes.File, PyCollector):
-    """ Collector for test classes and functions. """
 
     def _getobj(self):
         return self._importtestmodule()
@@ -451,12 +413,6 @@ class Module(nodes.File, PyCollector):
         return super(Module, self).collect()
 
     def _inject_setup_module_fixture(self):
-        """Injects a hidden autouse, module scoped fixture into the collected module object
-        that invokes setUpModule/tearDownModule if either or both are available.
-
-        Using a fixture to invoke this methods ensures we play nicely and unsurprisingly with
-        other fixtures (#517).
-        """
         setup_module = _get_non_fixture_func(self.obj, "setUpModule")
         if setup_module is None:
             setup_module = _get_non_fixture_func(self.obj, "setup_module")
@@ -479,12 +435,6 @@ class Module(nodes.File, PyCollector):
         self.obj.__pytest_setup_module = xunit_setup_module_fixture
 
     def _inject_setup_function_fixture(self):
-        """Injects a hidden autouse, function scoped fixture into the collected module object
-        that invokes setup_function/teardown_function if either or both are available.
-
-        Using a fixture to invoke this methods ensures we play nicely and unsurprisingly with
-        other fixtures (#517).
-        """
         setup_function = _get_non_fixture_func(self.obj, "setup_function")
         teardown_function = _get_non_fixture_func(self.obj, "teardown_function")
         if setup_function is None and teardown_function is None:
@@ -493,8 +443,6 @@ class Module(nodes.File, PyCollector):
         @fixtures.fixture(autouse=True, scope="function")
         def xunit_setup_function_fixture(request):
             if request.instance is not None:
-                # in this case we are bound to an instance, so we need to let
-                # setup_method handle this
                 yield
                 return
             if setup_function is not None:
@@ -506,7 +454,6 @@ class Module(nodes.File, PyCollector):
         self.obj.__pytest_setup_function = xunit_setup_function_fixture
 
     def _importtestmodule(self):
-        # we assume we are only called once per module
         importmode = self.config.getoption("--import-mode")
         try:
             mod = self.fspath.pyimport(ensuresyspath=importmode)
@@ -568,8 +515,6 @@ class Package(Module):
         self.fspath = fspath
 
     def setup(self):
-        # not using fixtures to call setup_module here because autouse fixtures
-        # from packages are not called automatically (#4085)
         setup_module = _get_non_fixture_func(self.obj, "setUpModule")
         if setup_module is None:
             setup_module = _get_non_fixture_func(self.obj, "setup_module")
@@ -597,16 +542,12 @@ class Package(Module):
         return True
 
     def gethookproxy(self, fspath):
-        # check if we have the common case of running
-        # hooks with all conftest.py filesall conftest.py
         pm = self.config.pluginmanager
         my_conftestmodules = pm._getconftestmodules(fspath)
         remove_mods = pm._conftest_plugins.difference(my_conftestmodules)
         if remove_mods:
-            # one or more conftests are not in use at this fspath
             proxy = FSHookProxy(fspath, pm, remove_mods)
         else:
-            # all plugis are active for this fspath
             proxy = self.config.hook
         return proxy
 
@@ -631,7 +572,7 @@ class Package(Module):
                 else:
                     duplicate_paths.add(path)
 
-        if self.fspath == path:  # __init__.py
+        if self.fspath == path:
             return [self]
 
         return ihook.pytest_collect_file(path=path, parent=self)
@@ -648,7 +589,6 @@ class Package(Module):
             yield Module(init_module, self)
         pkg_prefixes = set()
         for path in this_path.visit(rec=self._recurse, bf=True, sort=True):
-            # We will visit our own __init__.py file, in which case we skip it.
             is_file = path.isfile()
             if is_file:
                 if path.basename == "__init__.py" and path.dirpath() == this_path:
@@ -665,21 +605,12 @@ class Package(Module):
                 for x in self._collectfile(path):
                     yield x
             elif not path.isdir():
-                # Broken symlink or invalid/missing file.
                 continue
             elif path.join("__init__.py").check(file=1):
                 pkg_prefixes.add(path)
 
 
 def _get_xunit_setup_teardown(holder, attr_name, param_obj=None):
-    """
-    Return a callable to perform xunit-style setup or teardown if
-    the function exists in the ``holder`` object.
-    The ``param_obj`` parameter is the parameter which will be passed to the function
-    when the callable is called without arguments, defaults to the ``holder`` object.
-    Return ``None`` if a suitable callable is not found.
-    """
-    # TODO: only needed because of Package!
     param_obj = param_obj if param_obj is not None else holder
     result = _get_non_fixture_func(holder, attr_name)
     if result is not None:
@@ -693,8 +624,6 @@ def _get_xunit_setup_teardown(holder, attr_name, param_obj=None):
 
 
 def _call_with_optional_argument(func, arg):
-    """Call the given function with the given argument if func accepts one argument, otherwise
-    calls func without arguments"""
     arg_count = func.__code__.co_argcount
     if inspect.ismethod(func):
         arg_count -= 1
@@ -705,17 +634,12 @@ def _call_with_optional_argument(func, arg):
 
 
 def _get_non_fixture_func(obj, name):
-    """Return the attribute from the given object to be used as a setup/teardown
-    xunit-style function, but only if not marked as a fixture to
-    avoid calling it twice.
-    """
     meth = getattr(obj, name, None)
     if fixtures.getfixturemarker(meth) is None:
         return meth
 
 
 class Class(PyCollector):
-    """ Collector for test methods. """
 
     def collect(self):
         if not safe_getattr(self.obj, "__test__", True):
@@ -743,12 +667,6 @@ class Class(PyCollector):
         return [Instance(name="()", parent=self)]
 
     def _inject_setup_class_fixture(self):
-        """Injects a hidden autouse, class scoped fixture into the collected class object
-        that invokes setup_class/teardown_class if either or both are available.
-
-        Using a fixture to invoke this methods ensures we play nicely and unsurprisingly with
-        other fixtures (#517).
-        """
         setup_class = _get_non_fixture_func(self.obj, "setup_class")
         teardown_class = getattr(self.obj, "teardown_class", None)
         if setup_class is None and teardown_class is None:
@@ -767,12 +685,6 @@ class Class(PyCollector):
         self.obj.__pytest_setup_class = xunit_setup_class_fixture
 
     def _inject_setup_method_fixture(self):
-        """Injects a hidden autouse, function scoped fixture into the collected class object
-        that invokes setup_method/teardown_method if either or both are available.
-
-        Using a fixture to invoke this methods ensures we play nicely and unsurprisingly with
-        other fixtures (#517).
-        """
         setup_method = _get_non_fixture_func(self.obj, "setup_method")
         teardown_method = getattr(self.obj, "teardown_method", None)
         if setup_method is None and teardown_method is None:
@@ -793,10 +705,7 @@ class Class(PyCollector):
 
 
 class Instance(PyCollector):
-    _ALLOW_MARKERS = False  # hack, destroy later
-    # instances share the object with their parents in a way
-    # that duplicates markers instances if not taken out
-    # can be removed at node structure reorganization time
+    _ALLOW_MARKERS = False
 
     def _getobj(self):
         return self.parent.obj()
@@ -811,11 +720,8 @@ class Instance(PyCollector):
 
 
 class FunctionMixin(PyobjMixin):
-    """ mixin for the code common to Function and Generator.
-    """
 
     def setup(self):
-        """ perform setup for this test function. """
         if isinstance(self.parent, Instance):
             self.parent.newinstance()
             self.obj = self._getobj()
@@ -834,8 +740,6 @@ class FunctionMixin(PyobjMixin):
                         ntraceback = traceback
 
             excinfo.traceback = ntraceback.filter()
-            # issue364: mark all but first and last frames to
-            # only show a single-line message for each frame
             if self.config.getoption("tbstyle", "auto") == "auto":
                 if len(excinfo.traceback) > 2:
                     for entry in excinfo.traceback[1:-1]:
@@ -869,7 +773,7 @@ class CallSpec2(object):
         self.params = {}
         self._globalid = NOTSET
         self._globalparam = NOTSET
-        self._arg2scopenum = {}  # used for sorting parametrized resources
+        self._arg2scopenum = {}
         self.marks = []
         self.indices = {}
 
@@ -925,12 +829,6 @@ class CallSpec2(object):
 
 
 class Metafunc(fixtures.FuncargnamesCompatAttr):
-    """
-    Metafunc objects are passed to the :func:`pytest_generate_tests <_pytest.hookspec.pytest_generate_tests>` hook.
-    They help to inspect a test function and to generate tests according to
-    test configuration or values specified in the class or module where a
-    test function is defined.
-    """
 
     def __init__(self, definition, fixtureinfo, config, cls=None, module=None):
         assert (
@@ -939,19 +837,14 @@ class Metafunc(fixtures.FuncargnamesCompatAttr):
         )
         self.definition = definition
 
-        #: access to the :class:`_pytest.config.Config` object for the test session
         self.config = config
 
-        #: the module object where the test function is defined in.
         self.module = module
 
-        #: underlying python test function
         self.function = definition.obj
 
-        #: set of fixture names required by the test function
         self.fixturenames = fixtureinfo.names_closure
 
-        #: class object where the test function is defined in or ``None``.
         self.cls = cls
 
         self._calls = []
@@ -959,43 +852,6 @@ class Metafunc(fixtures.FuncargnamesCompatAttr):
         self._arg2fixturedefs = fixtureinfo.name2fixturedefs
 
     def parametrize(self, argnames, argvalues, indirect=False, ids=None, scope=None):
-        """ Add new invocations to the underlying test function using the list
-        of argvalues for the given argnames.  Parametrization is performed
-        during the collection phase.  If you need to setup expensive resources
-        see about setting indirect to do it rather at test setup time.
-
-        :arg argnames: a comma-separated string denoting one or more argument
-                       names, or a list/tuple of argument strings.
-
-        :arg argvalues: The list of argvalues determines how often a
-            test is invoked with different argument values.  If only one
-            argname was specified argvalues is a list of values.  If N
-            argnames were specified, argvalues must be a list of N-tuples,
-            where each tuple-element specifies a value for its respective
-            argname.
-
-        :arg indirect: The list of argnames or boolean. A list of arguments'
-            names (subset of argnames). If True the list contains all names from
-            the argnames. Each argvalue corresponding to an argname in this list will
-            be passed as request.param to its respective argname fixture
-            function so that it can perform more expensive setups during the
-            setup phase of a test rather than at collection time.
-
-        :arg ids: list of string ids, or a callable.
-            If strings, each is corresponding to the argvalues so that they are
-            part of the test id. If None is given as id of specific test, the
-            automatically generated id for that argument will be used.
-            If callable, it should take one argument (a single argvalue) and return
-            a string or return None. If None, the automatically generated id for that
-            argument will be used.
-            If no ids are provided they will be generated automatically from
-            the argvalues.
-
-        :arg scope: if specified it denotes the scope of the parameters.
-            The scope is used for grouping tests by parameter instances.
-            It will also override any fixture-function defined scope, allowing
-            to set a dynamic scope using test context or configuration.
-        """
         from _pytest.fixtures import scope2index
         from _pytest.mark import ParameterSet
 
@@ -1021,9 +877,6 @@ class Metafunc(fixtures.FuncargnamesCompatAttr):
             scope, descr="parametrize() call in {}".format(self.function.__name__)
         )
 
-        # create the new calls: if we are parametrize() multiple times (by applying the decorator
-        # more than once) then we accumulate those calls generating the cartesian product
-        # of all calls
         newcalls = []
         for callspec in self._calls or [CallSpec2(self)]:
             for param_index, (param_id, param_set) in enumerate(zip(ids, parameters)):
@@ -1041,16 +894,6 @@ class Metafunc(fixtures.FuncargnamesCompatAttr):
         self._calls = newcalls
 
     def _resolve_arg_ids(self, argnames, ids, parameters, item):
-        """Resolves the actual ids for the given argnames, based on the ``ids`` parameter given
-        to ``parametrize``.
-
-        :param List[str] argnames: list of argument names passed to ``parametrize()``.
-        :param ids: the ids parameter of the parametrized call (see docs).
-        :param List[ParameterSet] parameters: the list of parameter values, same size as ``argnames``.
-        :param Item item: the item that generated this parametrized call.
-        :rtype: List[str]
-        :return: the list of ids for each argname given
-        """
         from _pytest._io.saferepr import saferepr
 
         idfn = None
@@ -1073,16 +916,6 @@ class Metafunc(fixtures.FuncargnamesCompatAttr):
         return ids
 
     def _resolve_arg_value_types(self, argnames, indirect):
-        """Resolves if each parametrized argument must be considered a parameter to a fixture or a "funcarg"
-        to the function, based on the ``indirect`` parameter of the parametrized() call.
-
-        :param List[str] argnames: list of argument names passed to ``parametrize()``.
-        :param indirect: same ``indirect`` parameter of ``parametrize()``.
-        :rtype: Dict[str, str]
-            A dict mapping each arg name to either:
-            * "params" if the argname should be the parameter of a fixture of the same name.
-            * "funcargs" if the argname should be a parameter to the parametrized test function.
-        """
         valtypes = {}
         if indirect is True:
             valtypes = dict.fromkeys(argnames, "params")
@@ -1102,13 +935,6 @@ class Metafunc(fixtures.FuncargnamesCompatAttr):
         return valtypes
 
     def _validate_if_using_arg_names(self, argnames, indirect):
-        """
-        Check if all argnames are being used, by default values, or directly/indirectly.
-
-        :param List[str] argnames: list of argument names passed to ``parametrize()``.
-        :param indirect: same ``indirect`` parameter of ``parametrize()``.
-        :raise ValueError: if validation fails.
-        """
         default_arg_names = set(get_default_arg_names(self.function))
         func_name = self.function.__name__
         for arg in argnames:
@@ -1132,15 +958,6 @@ class Metafunc(fixtures.FuncargnamesCompatAttr):
 
 
 def _find_parametrized_scope(argnames, arg2fixturedefs, indirect):
-    """Find the most appropriate scope for a parametrized call based on its arguments.
-
-    When there's at least one direct argument, always use "function" scope.
-
-    When a test function is parametrized and all its arguments are indirect
-    (e.g. fixtures), return the most narrow scope based on the fixtures used.
-
-    Related to issue #1832, based on code posted by @Kingdread.
-    """
     from _pytest.fixtures import scopes
 
     if isinstance(indirect, (list, tuple)):
@@ -1156,7 +973,6 @@ def _find_parametrized_scope(argnames, arg2fixturedefs, indirect):
             if name in argnames
         ]
         if used_scopes:
-            # Takes the most narrow scope from used fixtures
             for scope in reversed(scopes):
                 if scope in used_scopes:
                     return scope
@@ -1181,10 +997,8 @@ def _idval(val, argname, idx, idfn, item, config):
             if generated_id is not None:
                 val = generated_id
         except Exception as e:
-            # See issue https://github.com/pytest-dev/pytest/issues/2169
             msg = "{}: error raised while trying to determine id of parameter '{}' at position {}\n"
             msg = msg.format(item.nodeid, argname, idx)
-            # we only append the exception type and message because on Python 2 reraise does nothing
             msg += "  {}: {}\n".format(type(e).__name__, e)
             six.raise_from(ValueError(msg), e)
     elif config:
@@ -1226,7 +1040,6 @@ def idmaker(argnames, parametersets, idfn=None, ids=None, config=None, item=None
         for valindex, parameterset in enumerate(parametersets)
     ]
     if len(set(ids)) != len(ids):
-        # The ids are not unique
         duplicates = [testid for testid in ids if ids.count(testid) > 1]
         counters = collections.defaultdict(lambda: 0)
         for index, testid in enumerate(ids):
@@ -1274,20 +1087,16 @@ def _show_fixtures_per_test(config, session):
         try:
             info = item._fixtureinfo
         except AttributeError:
-            # doctests items have no _fixtureinfo attribute
             return
         if not info.name2fixturedefs:
-            # this test item does not use any fixtures
             return
         tw.line()
         tw.sep("-", "fixtures used by {}".format(item.name))
         tw.sep("-", "({})".format(get_best_relpath(item.function)))
-        # dict key not used in loop but needed for sorting
         for _, fixturedefs in sorted(info.name2fixturedefs.items()):
             assert fixturedefs is not None
             if not fixturedefs:
                 continue
-            # last item is expected to be the one used by the test item
             write_fixture(fixturedefs[-1])
 
     for session_item in session.items:
@@ -1373,11 +1182,7 @@ def write_docstring(tw, doc, indent="    "):
 
 
 class Function(FunctionMixin, nodes.Item, fixtures.FuncargnamesCompatAttr):
-    """ a Function Item is responsible for setting up and executing a
-    Python test function.
-    """
 
-    # disable since functions handle it themselves
     _ALLOW_MARKERS = False
 
     def __init__(
@@ -1402,19 +1207,12 @@ class Function(FunctionMixin, nodes.Item, fixtures.FuncargnamesCompatAttr):
         self.own_markers.extend(get_unpacked_marks(self.obj))
         if callspec:
             self.callspec = callspec
-            # this is total hostile and a mess
-            # keywords are broken by design by now
-            # this will be redeemed later
             for mark in callspec.marks:
-                # feel free to cry, this was broken for years before
-                # and keywords cant fix it per design
                 self.keywords[mark.name] = mark
             self.own_markers.extend(normalize_mark_list(callspec.marks))
         if keywords:
             self.keywords.update(keywords)
 
-        # todo: this is a hell of a hack
-        # https://github.com/pytest-dev/pytest/issues/4569
 
         self.keywords.update(
             dict.fromkeys(
@@ -1435,10 +1233,6 @@ class Function(FunctionMixin, nodes.Item, fixtures.FuncargnamesCompatAttr):
         self.fixturenames = fixtureinfo.names_closure
         self._initrequest()
 
-        #: original function name, without any decorations (for example
-        #: parametrization adds a ``"[...]"`` suffix to function names).
-        #:
-        #: .. versionadded:: 3.0
         self.originalname = originalname
 
     def _initrequest(self):
@@ -1447,23 +1241,20 @@ class Function(FunctionMixin, nodes.Item, fixtures.FuncargnamesCompatAttr):
 
     @property
     def function(self):
-        "underlying python 'function' object"
         return getimfunc(self.obj)
 
     def _getobj(self):
         name = self.name
-        i = name.find("[")  # parametrization
+        i = name.find("[")
         if i != -1:
             name = name[:i]
         return getattr(self.parent.obj, name)
 
     @property
     def _pyfuncitem(self):
-        "(compatonly) for code expecting pytest-2.2 style request objects"
         return self
 
     def runtest(self):
-        """ execute the underlying test function. """
         self.ihook.pytest_pyfunc_call(pyfuncitem=self)
 
     def setup(self):
@@ -1472,10 +1263,6 @@ class Function(FunctionMixin, nodes.Item, fixtures.FuncargnamesCompatAttr):
 
 
 class FunctionDefinition(Function):
-    """
-    internal hack until we get actual definition nodes instead of the
-    crappy metafunc hack
-    """
 
     def runtest(self):
         raise RuntimeError("function definitions are not supposed to be used")

@@ -1,0 +1,17 @@
+sideword/1  src/_pytest/assertion/util.py  16 records  ~730 tok
+<module>                                                  doc    1L
+_reprcompare                                              lead   4L
+ecu                                                       lead   2L
+format_explanation                                        doc    9L
+_split_explanation                                        doc    6L
+_format_lines                                             doc    8L
+<module>#try                                              lead   1L
+assertrepr_compare                                        doc    1L
+assertrepr_compare#assign:width                           trail  1L
+_diff_text                                                doc    7L
+_diff_text.escape_for_readable_diff                       doc    5L
+_diff_text#if:verbose < 1/assign:i                        trail  1L
+_diff_text#if:verbose < 1/if:i > 42/assign:i              trail  1L
+_diff_text#if:verbose < 1/if:len(left) == len(right)/if:i > 42/assign:i trail  1L
+_compare_eq_iterable#import:difflib                       lead   1L
+_compare_eq_iterable#try/except:Exception/assign:left_formatting lead   3L

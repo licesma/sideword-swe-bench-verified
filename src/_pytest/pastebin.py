@@ -1,4 +1,3 @@
-""" submit failure or test session information to a pastebin service. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -28,11 +27,7 @@ def pytest_addoption(parser):
 def pytest_configure(config):
     if config.option.pastebin == "all":
         tr = config.pluginmanager.getplugin("terminalreporter")
-        # if no terminal reporter plugin is present, nothing we can do here;
-        # this can happen when this function executes in a slave node
-        # when using pytest-xdist, for example
         if tr is not None:
-            # pastebin file will be utf-8 encoded binary file
             config._pastebinfile = tempfile.TemporaryFile("w+b")
             oldwrite = tr._tw.write
 
@@ -47,27 +42,18 @@ def pytest_configure(config):
 
 def pytest_unconfigure(config):
     if hasattr(config, "_pastebinfile"):
-        # get terminal contents and delete file
         config._pastebinfile.seek(0)
         sessionlog = config._pastebinfile.read()
         config._pastebinfile.close()
         del config._pastebinfile
-        # undo our patching in the terminal reporter
         tr = config.pluginmanager.getplugin("terminalreporter")
         del tr._tw.__dict__["write"]
-        # write summary
         tr.write_sep("=", "Sending information to Paste Service")
         pastebinurl = create_new_paste(sessionlog)
         tr.write_line("pastebin session-log: %s\n" % pastebinurl)
 
 
 def create_new_paste(contents):
-    """
-    Creates a new paste using bpaste.net service.
-
-    :contents: paste contents as utf-8 encoded bytes
-    :returns: url to the pasted contents
-    """
     import re
 
     if sys.version_info < (3, 0):

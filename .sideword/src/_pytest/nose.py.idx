@@ -1,0 +1,8 @@
+sideword/1  src/_pytest/nose.py  7 records  ~280 tok
+<module>                                                  doc   1L
+pytest_runtest_makereport#if:call.excinfo and call.excinfo.errisinstance(get_skip_exceptions())/assign:call2 lead  1L
+pytest_runtest_setup#if:is_potential_nosetest(item)/if:not call_optional(item.obj, "setup")/call:call_optional lead  1L
+pytest_runtest_setup#if:is_potential_nosetest(item)/call:item.session._setupstate.addfinalizer lead  1L
+teardown_nose#if:is_potential_nosetest(item)/if:not call_optional(item.obj, "teardown") post  3L
+is_potential_nosetest#return                              lead  2L
+call_optional#if:method is not None and not isfixture and callable(method)/call:method lead  2L

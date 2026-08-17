@@ -1,0 +1,7 @@
+sideword/1  src/_pytest/warnings.py  6 records  ~400 tok
+_setoption                                                doc   3L
+catch_warnings_for_item                                   doc   7L
+catch_warnings_for_item#with:warnings.catch_warnings(record=True)/if:not sys.warnoptions/call:warnings.filterwarnings~1 lead  1L
+catch_warnings_for_item#with:warnings.catch_warnings(record=True)/for:arg in inifilters lead  2L
+warning_record_to_str                                     doc   5L
+_issue_warning_captured                                   doc   9L

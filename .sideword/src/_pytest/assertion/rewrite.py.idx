@@ -1,0 +1,87 @@
+sideword/1  src/_pytest/assertion/rewrite.py  86 records  ~4370 tok
+<module>                                                  doc    1L
+<module>#if:hasattr(imp, "get_tag")                       lead   1L
+AssertionRewritingHook                                    doc    1L
+AssertionRewritingHook._writing_pyc                       lead   2L
+AssertionRewritingHook._imp_find_module                   doc    1L
+AssertionRewritingHook.find_module#if:path is not None/assign:path lead   2L
+AssertionRewritingHook.find_module#if:pth is None/if:tp == imp.PY_COMPILED/if:hasattr(imp, "source_from_cache")/try/except:ValueError/assign:fn lead   2L
+AssertionRewritingHook.find_module#if:pth is None/if:tp == imp.PY_COMPILED/elif:tp != imp.PY_SOURCE/return lead   1L
+AssertionRewritingHook.find_module#assign:write           lead   8L
+AssertionRewritingHook.find_module#if:write/try/except:OSError/if:e == errno.EEXIST/pass lead   3L
+AssertionRewritingHook.find_module#if:write/try/except:OSError/if:e == errno.EEXIST/elif:e in [errno.ENOENT, errno.ENOTDIR]/assign:write lead   2L
+AssertionRewritingHook.find_module#assign:co              lead   2L
+AssertionRewritingHook.find_module#if:co is None/if:co is None/return lead   1L
+AssertionRewritingHook._early_rewrite_bailout             doc    6L
+AssertionRewritingHook._early_rewrite_bailout#if:self.session is not None and not self._session_paths_checked/for:path in self.session._initialpaths/assign:parts lead   2L
+AssertionRewritingHook._early_rewrite_bailout#if:self.session is not None and not self._session_paths_checked/for:path in self.session._initialpaths/call:self._basenames_to_check_rewrite.add lead   1L
+AssertionRewritingHook._early_rewrite_bailout#assign:parts lead   1L
+AssertionRewritingHook._early_rewrite_bailout#assign:path lead   1L
+AssertionRewritingHook._early_rewrite_bailout#for:pat in self.fnpats/if:os.path.dirname(pat) lead   2L
+AssertionRewritingHook._should_rewrite#assign:fn          lead   1L
+AssertionRewritingHook._should_rewrite#for:pat in self.fnpats lead   2L
+AssertionRewritingHook.mark_rewrite                       doc    5L
+AssertionRewritingHook.load_module#if:name in sys.modules/assign:mod lead   3L
+AssertionRewritingHook.load_module#if:name in sys.modules/else/assign:mod lead   3L
+AssertionRewritingHook.load_module#try/assign:mod.__cached__ lead   1L
+AssertionRewritingHook.load_module#try/assign:mod.__spec__ lead   1L
+AssertionRewritingHook._register_with_pkg_resources       doc    4L
+AssertionRewritingHook._register_with_pkg_resources#try/expr:pkg_resources.__name__ lead   1L
+AssertionRewritingHook._register_with_pkg_resources#call:pkg_resources.register_loader_type lead   2L
+AssertionRewritingHook.get_data                           doc    2L
+_write_pyc#try                                            lead   5L
+_write_pyc#try/with:atomicwrites.atomic_write(pyc, mode="wb", overwrite=True)/assign:mtime lead   1L
+_write_pyc#try/with:atomicwrites.atomic_write(pyc, mode="wb", overwrite=True)/call:fp.write~2 lead   1L
+_write_pyc#try/except:EnvironmentError/return             lead   3L
+_rewrite_test                                             doc    1L
+_rewrite_test#if:ASCII_IS_DEFAULT_ENCODING/assign:end1    lead   11L
+_rewrite_test#if:ASCII_IS_DEFAULT_ENCODING/if:not source.startswith(BOM_UTF8) and cookie_re.match(source[0:end1]) is None and cookie_re.match(source[end1 + 1 : end2]) is None/if:hasattr(state, "_indecode")/return lead   1L
+_rewrite_test#if:ASCII_IS_DEFAULT_ENCODING/if:not source.startswith(BOM_UTF8) and cookie_re.match(source[0:end1]) is None and cookie_re.match(source[end1 + 1 : end2]) is None/try/try/except:UnicodeDecodeError/return lead   1L
+_rewrite_test#try~2/except:SyntaxError/call:state.trace   lead   1L
+_rewrite_test#try~3/except:SyntaxError/call:state.trace   lead   2L
+_read_pyc                                                 doc    4L
+_read_pyc#with:fp/if:len(data) != 12 or data[:4] != imp.get_magic() or struct.unpack("<LL", data[4:]) != (mtime & 0xFFFFFFFF, size & 0xFFFFFFFF) lead   1L
+rewrite_asserts                                           doc    1L
+_saferepr                                                 doc    10L
+_saferepr#if:isinstance(r, bytes)                         lead   1L
+_saferepr#if:isinstance(r, bytes)/assign:r                lead   1L
+_format_assertmsg                                         doc    7L
+_format_assertmsg#assign:replaces                         lead   4L
+binop_map#key:ast.Mod                                     trail  1L
+<module>#try                                              lead   1L
+<module>#if:hasattr(ast, "NameConstant")                  lead   1L
+set_location                                              doc    1L
+AssertionRewriter                                         doc    50L
+AssertionRewriter.run                                     doc    1L
+AssertionRewriter.run#if:not mod.body/return              lead   1L
+AssertionRewriter.run#assign:aliases                      lead   2L
+AssertionRewriter.run#assign:nodes                        lead   1L
+AssertionRewriter.run#while:nodes/for:name, field in ast.iter_fields(node)/if:isinstance(field, list)/for:i, child in enumerate(field)/if:isinstance(child, ast.Assert)/call:new.extend lead   1L
+AssertionRewriter.run#while:nodes/for:name, field in ast.iter_fields(node)/if:isinstance(field, list)/elif:isinstance(field, ast.AST) and not isinstance(field, ast.expr)/call:nodes.append lead   2L
+AssertionRewriter.variable                                doc    1L
+AssertionRewriter.variable#assign:name                    lead   1L
+AssertionRewriter.assign                                  doc    1L
+AssertionRewriter.display                                 doc    1L
+AssertionRewriter.helper                                  doc    1L
+AssertionRewriter.builtin                                 doc    1L
+AssertionRewriter.explanation_param                       doc    8L
+AssertionRewriter.push_format_context                     doc    10L
+AssertionRewriter.pop_format_context                      doc    8L
+AssertionRewriter.generic_visit                           doc    1L
+AssertionRewriter.visit_Assert                            doc    8L
+AssertionRewriter.visit_Assert#assign:top_condition, explanation lead   1L
+AssertionRewriter.visit_Assert#if:self.module_path is not None lead   1L
+AssertionRewriter.visit_Assert#assign:body                lead   1L
+AssertionRewriter.visit_Assert#if:self.variables          lead   1L
+AssertionRewriter.visit_Assert#for:stmt in self.statements lead   1L
+AssertionRewriter.warn_about_none_ast                     doc    6L
+AssertionRewriter.warn_about_none_ast#assign:AST_NONE     lead   1L
+AssertionRewriter.visit_Name#assign:locs                  lead   2L
+AssertionRewriter.visit_BoolOp#for:i, v in enumerate(boolop.values) lead   1L
+AssertionRewriter.visit_BoolOp#for:i, v in enumerate(boolop.values)/if:i/call:self.on_failure.append lead   1L
+AssertionRewriter.visit_Call_35                           doc    3L
+AssertionRewriter.visit_Call_35#for:keyword in call.keywords/if:keyword.arg/else trail  1L
+AssertionRewriter.visit_Starred#assign:res, expl          lead   1L
+AssertionRewriter.visit_Call_legacy                       doc    3L
+AssertionRewriter#if:sys.version_info >= (3, 5)           lead   3L
+AssertionRewriter.visit_Compare#assign:expl_call          lead   1L

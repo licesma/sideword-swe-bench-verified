@@ -1,8 +1,4 @@
 # encoding: utf-8
-""" terminal reporting of the full testing process.
-
-This is a good source for looking at the various reporting hooks.
-"""
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -32,12 +28,6 @@ REPORT_COLLECTING_RESOLUTION = 0.5
 
 
 class MoreQuietAction(argparse.Action):
-    """
-    a modified copy of the argparse count action which counts down and updates
-    the legacy quiet attribute at the same time
-
-    used to unify verbosity handling
-    """
 
     def __init__(self, option_strings, dest, default=None, required=False, help=None):
         super(MoreQuietAction, self).__init__(
@@ -52,7 +42,6 @@ class MoreQuietAction(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         new_count = getattr(namespace, self.dest, 0) - 1
         setattr(namespace, self.dest, new_count)
-        # todo Deprecate config.quiet
         namespace.quiet = getattr(namespace, "quiet", 0) + 1
 
 
@@ -177,7 +166,7 @@ def getreportopt(config):
     return reportopts
 
 
-@pytest.hookimpl(trylast=True)  # after _pytest.runner
+@pytest.hookimpl(trylast=True)
 def pytest_report_teststatus(report):
     if report.passed:
         letter = "."
@@ -192,14 +181,6 @@ def pytest_report_teststatus(report):
 
 @attr.s
 class WarningReport(object):
-    """
-    Simple structure to hold warnings information captured by ``pytest_warning_captured``.
-
-    :ivar str message: user friendly message about the warning
-    :ivar str|None nodeid: node id that generated the warning (see ``get_location``).
-    :ivar tuple|py.path.local fslocation:
-        file system location of the source of the warning (see ``get_location``).
-    """
 
     message = attr.ib()
     nodeid = attr.ib(default=None)
@@ -207,10 +188,6 @@ class WarningReport(object):
     count_towards_summary = True
 
     def get_location(self, config):
-        """
-        Returns the more user-friendly information about the location
-        of a warning, or None.
-        """
         if self.nodeid:
             return self.nodeid
         if self.fslocation:
@@ -239,7 +216,6 @@ class TerminalReporter(object):
         if file is None:
             file = sys.stdout
         self._tw = _pytest.config.create_terminal_writer(config, file)
-        # self.writer will be deprecated in pytest-3.4
         self.writer = self._tw
         self._screen_width = self._tw.fullwidth
         self.currentfspath = None
@@ -251,11 +227,8 @@ class TerminalReporter(object):
         self._collect_report_last_write = None
 
     def _determine_show_progress_info(self):
-        """Return True if we should display progress information based on the current config"""
-        # do not show progress if we are not capturing output (#3038)
         if self.config.getoption("capture", "no") == "no":
             return False
-        # do not show progress if we are showing fixture setup/teardown
         if self.config.getoption("setupshow", False):
             return False
         cfg = self.config.getini("console_output_style")
@@ -291,8 +264,6 @@ class TerminalReporter(object):
 
     def write_fspath_result(self, nodeid, res, **markup):
         fspath = self.config.rootdir.join(nodeid.split("::")[0])
-        # NOTE: explicitly check for None to work around py bug, and for less
-        # overhead in general (https://github.com/pytest-dev/py/pull/207).
         if self.currentfspath is None or fspath != self.currentfspath:
             if self.currentfspath is not None and self._show_progress_info:
                 self._write_progress_information_filling_space()
@@ -326,14 +297,6 @@ class TerminalReporter(object):
         self._tw.line(line, **markup)
 
     def rewrite(self, line, **markup):
-        """
-        Rewinds the terminal cursor to the beginning and writes the given line.
-
-        :kwarg erase: if True, will also add spaces until the full terminal width to ensure
-            previous lines are properly erased.
-
-        The rest of the keyword arguments are markup instructions.
-        """
         erase = markup.pop("erase", False)
         if erase:
             fill_count = self._tw.fullwidth - len(line) - 1
@@ -359,7 +322,6 @@ class TerminalReporter(object):
         return 1
 
     def pytest_warning_captured(self, warning_message, item):
-        # from _pytest.nodes import get_fslocation_from_item
         from _pytest.warnings import warning_record_to_str
 
         warnings = self.stats.setdefault("warnings", [])
@@ -375,17 +337,12 @@ class TerminalReporter(object):
     def pytest_plugin_registered(self, plugin):
         if self.config.option.traceconfig:
             msg = "PLUGIN registered: %s" % (plugin,)
-            # XXX this event may happen during setup/teardown time
-            #     which unfortunately captures our output here
-            #     which garbles our output if we use self.write_line
             self.write_line(msg)
 
     def pytest_deselected(self, items):
         self.stats.setdefault("deselected", []).extend(items)
 
     def pytest_runtest_logstart(self, nodeid, location):
-        # ensure that the path is printed before the
-        # 1st test of a module starts running
         if self.showlongtestinfo:
             line = self._locationline(nodeid, *location)
             self.write_ensure_prefix(line, "")
@@ -404,7 +361,6 @@ class TerminalReporter(object):
             markup = None
         self.stats.setdefault(category, []).append(rep)
         if not letter and not word:
-            # probably passed setup/teardown
             return
         running_xdist = hasattr(rep, "node")
         if markup is None:
@@ -488,11 +444,9 @@ class TerminalReporter(object):
 
     @property
     def _width_of_current_line(self):
-        """Return the width of current line, using the superior implementation of py-1.6 when available"""
         try:
             return self._tw.width_of_current_line
         except AttributeError:
-            # py < 1.6.0
             return self._tw.chars_on_current_line
 
     def pytest_collection(self):
@@ -518,7 +472,6 @@ class TerminalReporter(object):
             return
 
         if not final:
-            # Only write "collecting" report every 0.5s.
             t = time.time()
             if (
                 self._collect_report_last_write is not None
@@ -622,9 +575,6 @@ class TerminalReporter(object):
                     rep.toterminal(self._tw)
 
     def _printcollecteditems(self, items):
-        # to print out items and their parent collectors
-        # we take care to leave out Instances aka ()
-        # because later versions are going to get rid of them anyway
         if self.config.option.verbose < 0:
             if self.config.option.verbose < -1:
                 counts = {}
@@ -640,14 +590,14 @@ class TerminalReporter(object):
         stack = []
         indent = ""
         for item in items:
-            needed_collectors = item.listchain()[1:]  # strip root node
+            needed_collectors = item.listchain()[1:]
             while stack:
                 if stack == needed_collectors[: len(stack)]:
                     break
                 stack.pop()
             for col in needed_collectors[len(stack) :]:
                 stack.append(col)
-                if col.name == "()":  # Skip Instances.
+                if col.name == "()":
                     continue
                 indent = (len(stack) - 1) * "  "
                 self._tw.line("%s%s" % (indent, col))
@@ -685,7 +635,6 @@ class TerminalReporter(object):
         self.summary_passes()
         yield
         self.short_test_summary()
-        # Display any extra warnings from teardown here (if any).
         self.summary_warnings()
 
     def pytest_keyboard_interrupt(self, excinfo):
@@ -715,11 +664,10 @@ class TerminalReporter(object):
             if domain and line.endswith(domain):
                 line = line[: -len(domain)]
                 values = domain.split("[")
-                values[0] = values[0].replace(".", "::")  # don't replace '.' in params
+                values[0] = values[0].replace(".", "::")
                 line += "[".join(values)
             return line
 
-        # collect_fspath comes from testid which has a "/"-normalized path
 
         if fspath:
             res = mkrel(nodeid)
@@ -735,7 +683,7 @@ class TerminalReporter(object):
         head_line = rep.head_line
         if head_line:
             return head_line
-        return "test session"  # XXX?
+        return "test session"
 
     def _getcrashline(self, rep):
         try:
@@ -746,9 +694,6 @@ class TerminalReporter(object):
             except AttributeError:
                 return ""
 
-    #
-    # summaries for sessionfinish
-    #
     def getreports(self, name):
         values = []
         for x in self.stats.get(name, []):
@@ -945,7 +890,7 @@ class TerminalReporter(object):
         lines = []
         for char in self.reportchars:
             action = REPORTCHAR_ACTIONS.get(char)
-            if action:  # skipping e.g. "P" (passed with output) here.
+            if action:
                 action(lines)
 
         if lines:
@@ -960,7 +905,6 @@ def _get_pos(config, rep):
 
 
 def _get_line_with_reprcrash_message(config, rep, termwidth):
-    """Get summary line for a report, trying to add reprcrash message."""
     from wcwidth import wcswidth
 
     verbose_word = rep._get_verbose_word(config)
@@ -970,7 +914,6 @@ def _get_line_with_reprcrash_message(config, rep, termwidth):
     len_line = wcswidth(line)
     ellipsis, len_ellipsis = "...", 3
     if len_line > termwidth - len_ellipsis:
-        # No space for an additional message.
         return line
 
     try:
@@ -978,7 +921,6 @@ def _get_line_with_reprcrash_message(config, rep, termwidth):
     except AttributeError:
         pass
     else:
-        # Only use the first line.
         i = msg.find("\n")
         if i != -1:
             msg = msg[:i]
@@ -993,11 +935,6 @@ def _get_line_with_reprcrash_message(config, rep, termwidth):
                 while wcswidth(msg) > max_len_msg:
                     msg = msg[:-1]
                 if six.PY2:
-                    # on python 2 systems with narrow unicode compilation, trying to
-                    # get a single character out of a multi-byte unicode character such as
-                    # u'😄' will result in a High Surrogate (U+D83D) character, which is
-                    # rendered as u'�'; in this case we just strip that character out as it
-                    # serves no purpose being rendered
                     msg = msg.rstrip(u"\uD83D")
                 msg += ellipsis
             line += sep + msg
@@ -1010,9 +947,6 @@ def _folded_skips(skipped):
         key = event.longrepr
         assert len(key) == 3, (event, key)
         keywords = getattr(event, "keywords", {})
-        # folding reports with global pytestmark variable
-        # this is workaround, because for now we cannot identify the scope of a skip marker
-        # TODO: revisit after marks scope would be fixed
         if (
             event.when == "setup"
             and "skip" in keywords
@@ -1033,7 +967,7 @@ def build_summary_stats_line(stats):
     unknown_type_seen = False
     for found_type in stats:
         if found_type not in known_types:
-            if found_type:  # setup/teardown reports have an empty key, ignore them
+            if found_type:
                 known_types.append(found_type)
                 unknown_type_seen = True
     parts = []
@@ -1065,13 +999,9 @@ def build_summary_stats_line(stats):
 def _plugin_nameversions(plugininfo):
     values = []
     for plugin, dist in plugininfo:
-        # gets us name and version!
         name = "{dist.project_name}-{dist.version}".format(dist=dist)
-        # questionable convenience, but it keeps things short
         if name.startswith("pytest-"):
             name = name[7:]
-        # we decided to print python package names
-        # they can have more than one plugin
         if name not in values:
             values.append(name)
     return values

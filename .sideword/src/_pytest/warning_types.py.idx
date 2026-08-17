@@ -1,0 +1,13 @@
+sideword/1  src/_pytest/warning_types.py  12 records  ~530 tok
+PytestWarning                    doc  5L
+PytestAssertRewriteWarning       doc  5L
+PytestCacheWarning               doc  5L
+PytestConfigWarning              doc  5L
+PytestCollectionWarning          doc  5L
+PytestDeprecationWarning         doc  5L
+PytestExperimentalApiWarning     doc  6L
+PytestUnhandledCoroutineWarning  doc  7L
+PytestUnknownMarkWarning         doc  6L
+RemovedInPytest4Warning          doc  5L
+UnformattedWarning               doc  4L
+UnformattedWarning.format        doc  1L

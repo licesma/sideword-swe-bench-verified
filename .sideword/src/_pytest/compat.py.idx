@@ -1,0 +1,32 @@
+sideword/1  src/_pytest/compat.py  31 records  ~1570 tok
+<module>                                                  doc    3L
+enum                                                      lead   1L
+<module>#if:_PY3~2/else/import:collections~1              lead   1L
+exc_clear                                                 lead   1L
+REGEX_TYPE                                                lead   1L
+iscoroutinefunction                                       doc    5L
+num_mock_patch_args                                       doc    1L
+getfuncargnames                                           doc    18L
+getfuncargnames#try                                       lead   4L
+getfuncargnames#if:is_method or ( cls and not isinstance(cls.__dict__.get(function.__name__, None), staticmethod) ) lead   3L
+getfuncargnames#if:hasattr(function, "__wrapped__")       lead   1L
+dummy_context_manager                                     doc    2L
+get_default_arg_names#return                              lead   2L
+_bytes_to_ascii~2#if:val/assign:encoded_bytes, _          lead   1L
+_bytes_to_ascii~2#if:val/else/return                      lead   1L
+ascii_escaped~1                                           doc    17L
+ascii_escaped~2                                           doc    8L
+_PytestWrapper                                            doc    6L
+get_real_func                                             doc    3L
+get_real_func#for:i in range(100)/assign:new_obj~1        lead   3L
+get_real_method                                           doc    4L
+getfslineno#assign:obj                                    lead   1L
+safe_getattr                                              doc    7L
+safe_isclass                                              doc    1L
+_is_unittest_unexpected_success_a_failure                 doc    6L
+safe_str~1                                                doc    1L
+safe_str~2                                                doc    1L
+_setup_collect_fakemodule#assign:pytest.collect.__all__   trail  1L
+<module>#if:_PY2/import:py.io                             lead   1L
+FuncargnamesCompatAttr                                    doc    3L
+FuncargnamesCompatAttr.funcargnames                       doc    1L

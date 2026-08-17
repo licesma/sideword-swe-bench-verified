@@ -1,4 +1,3 @@
-""" core implementation of testing process: init, session, runtest loop. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -24,7 +23,6 @@ from _pytest.deprecated import PYTEST_CONFIG_GLOBAL
 from _pytest.outcomes import exit
 from _pytest.runner import collect_one_node
 
-# exitcodes for the command line
 EXIT_OK = 0
 EXIT_TESTSFAILED = 1
 EXIT_INTERRUPTED = 2
@@ -125,8 +123,6 @@ def pytest_addoption(parser):
         metavar="nodeid_prefix",
         help="deselect item during collection (multi-allowed).",
     )
-    # when changing this to --conf-cut-dir, config.py Conftest.setinitial
-    # needs upgrading as well
     group.addoption(
         "--confcutdir",
         dest="confcutdir",
@@ -188,11 +184,10 @@ class _ConfigDeprecated(object):
 
 
 def pytest_configure(config):
-    __import__("pytest").config = _ConfigDeprecated(config)  # compatibility
+    __import__("pytest").config = _ConfigDeprecated(config)
 
 
 def wrap_session(config, doit):
-    """Skeleton command line program"""
     session = Session(config)
     session.exitstatus = EXIT_OK
     initstate = 0
@@ -228,7 +223,7 @@ def wrap_session(config, doit):
                 sys.stderr.write("mainloop: caught unexpected SystemExit!\n")
 
     finally:
-        excinfo = None  # Explicitly break reference cycle.
+        excinfo = None
         session.startdir.chdir()
         if initstate >= 2:
             config.hook.pytest_sessionfinish(
@@ -243,8 +238,6 @@ def pytest_cmdline_main(config):
 
 
 def _main(config, session):
-    """ default command line protocol for initialization, session,
-    running tests and reporting. """
     config.hook.pytest_collection(session=session)
     config.hook.pytest_runtestloop(session=session)
 
@@ -276,8 +269,6 @@ def pytest_runtestloop(session):
 
 
 def _in_venv(path):
-    """Attempts to detect if ``path`` is the root of a Virtual Environment by
-    checking for the existence of the appropriate activate script"""
     bindir = path.join("Scripts" if sys.platform.startswith("win") else "bin")
     if not bindir.isdir():
         return False
@@ -343,27 +334,15 @@ def pytest_collection_modifyitems(items, config):
 
 @contextlib.contextmanager
 def _patched_find_module():
-    """Patch bug in pkgutil.ImpImporter.find_module
-
-    When using pkgutil.find_loader on python<3.4 it removes symlinks
-    from the path due to a call to os.path.realpath. This is not consistent
-    with actually doing the import (in these versions, pkgutil and __import__
-    did not share the same underlying code). This can break conftest
-    discovery for pytest where symlinks are involved.
-
-    The only supported python<3.4 by pytest is python 2.7.
-    """
-    if six.PY2:  # python 3.4+ uses importlib instead
+    if six.PY2:
 
         def find_module_patched(self, fullname, path=None):
-            # Note: we ignore 'path' argument since it is only used via meta_path
             subname = fullname.split(".")[-1]
             if subname != fullname and self.path is None:
                 return None
             if self.path is None:
                 path = None
             else:
-                # original: path = [os.path.realpath(self.path)]
                 path = [self.path]
             try:
                 file, filename, etc = pkgutil.imp.find_module(subname, path)
@@ -394,17 +373,16 @@ class FSHookProxy(object):
 
 
 class NoMatch(Exception):
-    """ raised if matching cannot locate a matching names. """
+    pass
 
 
 class Interrupted(KeyboardInterrupt):
-    """ signals an interrupted test run. """
 
-    __module__ = "builtins"  # for py3
+    __module__ = "builtins"
 
 
 class Failed(Exception):
-    """ signals a stop as failed test run. """
+    pass
 
 
 @attr.s
@@ -433,10 +411,8 @@ class Session(nodes.FSCollector):
         self._norecursepatterns = config.getini("norecursedirs")
         self.startdir = config.invocation_dir
         self._initialpaths = frozenset()
-        # Keep track of any collected nodes in here, so we don't duplicate fixtures
         self._node_cache = {}
         self._bestrelpathcache = _bestrelpath_cache(config.rootdir)
-        # Dirnames of pkgs with dunder-init files.
         self._pkg_roots = {}
 
         self.config.pluginmanager.register(self, name="session")
@@ -451,7 +427,6 @@ class Session(nodes.FSCollector):
         )
 
     def _node_location_to_relpath(self, node_path):
-        # bestrelpath is a quite slow function
         return self._bestrelpathcache[node_path]
 
     @hookimpl(tryfirst=True)
@@ -475,16 +450,12 @@ class Session(nodes.FSCollector):
         return path in self._initialpaths
 
     def gethookproxy(self, fspath):
-        # check if we have the common case of running
-        # hooks with all conftest.py files
         pm = self.config.pluginmanager
         my_conftestmodules = pm._getconftestmodules(fspath)
         remove_mods = pm._conftest_plugins.difference(my_conftestmodules)
         if remove_mods:
-            # one or more conftests are not in use at this fspath
             proxy = FSHookProxy(fspath, pm, remove_mods)
         else:
-            # all plugis are active for this fspath
             proxy = self.config.hook
         return proxy
 
@@ -523,7 +494,6 @@ class Session(nodes.FSCollector):
             for arg, exc in self._notfound:
                 line = "(no name %r in any of %r)" % (arg, exc.args[0])
                 errors.append("not found: %s\n%s" % (arg, line))
-                # XXX: test this
             raise UsageError(*errors)
         if not genitems:
             return rep.result
@@ -542,8 +512,6 @@ class Session(nodes.FSCollector):
                 for x in self._collect(arg):
                     yield x
             except NoMatch:
-                # we are inside a make_report hook so
-                # we cannot directly pass through the exception
                 self._notfound.append((arg, sys.exc_info()[1]))
 
             self.trace.root.indent -= 1
@@ -554,9 +522,6 @@ class Session(nodes.FSCollector):
         names = self._parsearg(arg)
         argpath = names.pop(0)
 
-        # Start with a Session root, and delve to argpath item (dir or file)
-        # and stack all Packages found on the way.
-        # No point in finding packages when collecting doctests
         if not self.config.getoption("doctestmodules", False):
             pm = self.config.pluginmanager
             for parent in reversed(argpath.parts()):
@@ -571,11 +536,8 @@ class Session(nodes.FSCollector):
                             if col:
                                 if isinstance(col[0], Package):
                                     self._pkg_roots[parent] = col[0]
-                                # always store a list in the cache, matchnodes expects it
                                 self._node_cache[col[0].fspath] = [col[0]]
 
-        # If it's a directory argument, recurse and look for any Subpackages.
-        # Let the Package collector deal with subnodes, don't collect here.
         if argpath.check(dir=1):
             assert not names, "invalid arg %r" % (arg,)
 
@@ -585,7 +547,6 @@ class Session(nodes.FSCollector):
             ):
                 dirpath = path.dirpath()
                 if dirpath not in seen_dirs:
-                    # Collect packages first.
                     seen_dirs.add(dirpath)
                     pkginit = dirpath.join("__init__.py")
                     if pkginit.exists():
@@ -594,7 +555,6 @@ class Session(nodes.FSCollector):
                             if isinstance(x, Package):
                                 self._pkg_roots[dirpath] = x
                 if dirpath in self._pkg_roots:
-                    # Do not collect packages here.
                     continue
 
                 for x in self._collectfile(path):
@@ -615,10 +575,6 @@ class Session(nodes.FSCollector):
                 if col:
                     self._node_cache[argpath] = col
             m = self.matchnodes(col, names)
-            # If __init__.py was the only file requested, then the matched node will be
-            # the corresponding Package, and the first yielded item will be the __init__
-            # Module itself, so just use that. If this special case isn't taken, then all
-            # the files in the package will be yielded.
             if argpath.basename == "__init__.py":
                 yield next(m[0].collect())
                 return
@@ -674,7 +630,6 @@ class Session(nodes.FSCollector):
             return f.check(file=1)
 
     def _tryconvertpyarg(self, x):
-        """Convert a dotted module name to path."""
         try:
             with _patched_find_module():
                 loader = pkgutil.find_loader(x)
@@ -682,20 +637,16 @@ class Session(nodes.FSCollector):
             return x
         if loader is None:
             return x
-        # This method is sometimes invoked when AssertionRewritingHook, which
-        # does not define a get_filename method, is already in place:
         try:
             with _patched_find_module():
                 path = loader.get_filename(x)
         except AttributeError:
-            # Retrieve path from AssertionRewritingHook:
             path = loader.modules[x][0].co_filename
         if loader.is_package(x):
             path = os.path.dirname(path)
         return path
 
     def _parsearg(self, arg):
-        """ return (fspath, names) tuple after checking the file exists. """
         parts = str(arg).split("::")
         if self.config.option.pyargs:
             parts[0] = self._tryconvertpyarg(parts[0])
@@ -743,18 +694,13 @@ class Session(nodes.FSCollector):
             if rep.passed:
                 has_matched = False
                 for x in rep.result:
-                    # TODO: remove parametrized workaround once collection structure contains parametrization
                     if x.name == name or x.name.split("[")[0] == name:
                         resultnodes.extend(self.matchnodes([x], nextnames))
                         has_matched = True
-                # XXX accept IDs that don't have "()" for class instances
                 if not has_matched and len(rep.result) == 1 and x.name == "()":
                     nextnames.insert(0, name)
                     resultnodes.extend(self.matchnodes([x], nextnames))
             else:
-                # report collection failures here to avoid failing to run some test
-                # specified in the command line because the module could not be
-                # imported (#134)
                 node.ihook.pytest_collectreport(report=rep)
         return resultnodes
 

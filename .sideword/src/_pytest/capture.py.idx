@@ -1,0 +1,47 @@
+sideword/1  src/_pytest/capture.py  46 records  ~2270 tok
+<module>                                                  doc    4L
+pytest_load_initial_conftests#call:early_config.add_cleanup lead   1L
+pytest_load_initial_conftests#call:capman.start_global_capturing lead   1L
+CaptureManager                                            doc    11L
+CaptureManager.is_globally_capturing                      lead   1L
+CaptureManager.resume_global_capture#if:self._global_capturing is not None lead   2L
+CaptureManager.suspend#call:self.suspend_fixture          lead   1L
+CaptureManager.activate_fixture                           lead   1L
+CaptureManager.activate_fixture                           doc    3L
+CaptureManager.deactivate_fixture                         doc    1L
+CaptureManager.global_and_fixture_disabled#decorator:contextlib.contextmanager lead   1L
+CaptureManager.global_and_fixture_disabled                doc    1L
+CaptureManager.pytest_make_collect_report#decorator:pytest.hookimpl lead   1L
+capsys                                                    doc    6L
+capsysbinary                                              doc    6L
+capsysbinary#if:sys.version_info < (3,)                   lead   2L
+capfd                                                     doc    6L
+capfdbinary                                               doc    6L
+_install_capture_fixture_on_item                          doc    7L
+_install_capture_fixture_on_item#call:capmanager.activate_fixture lead   3L
+CaptureFixture                                            doc    4L
+CaptureFixture._start#if:getattr(self, "_capture", None) is None lead   1L
+CaptureFixture.readouterr                                 doc    4L
+CaptureFixture._suspend                                   doc    1L
+CaptureFixture._resume                                    doc    1L
+CaptureFixture.disabled                                   doc    1L
+safe_text_dupfile                                         doc    3L
+safe_text_dupfile#try/except:Exception/if:"b" not in getattr(f, "mode", "") and hasattr(f, "encoding")/return lead   1L
+safe_text_dupfile#try/else/assign:f/arg:newfd             trail  1L
+EncodedFile.errors                                        trail  1L
+EncodedFile.name                                          doc    1L
+MultiCapture.pop_outerr_to_orig                           doc    1L
+MultiCapture.stop_capturing                               doc    1L
+MultiCapture.readouterr                                   doc    1L
+FDCaptureBinary                                           doc    4L
+FDCaptureBinary.start                                     doc    1L
+FDCaptureBinary.done                                      doc    2L
+FDCaptureBinary.writeorg                                  doc    1L
+FDCaptureBinary.writeorg#if:isinstance(data, six.text_type)/assign:data/arg:"utf8" trail  1L
+FDCapture                                                 doc    4L
+DontReadFromInput                                         doc    6L
+_colorama_workaround                                      doc    8L
+_readline_workaround                                      doc    17L
+_py36_windowsconsoleio_workaround                         doc    21L
+_py36_windowsconsoleio_workaround#if:not hasattr(stream, "buffer") lead   1L
+_attempt_to_close_capture_file                            doc    1L

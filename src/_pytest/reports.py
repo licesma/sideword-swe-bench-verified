@@ -61,12 +61,6 @@ class BaseReport(object):
 
     @property
     def longreprtext(self):
-        """
-        Read-only property that returns the full string representation
-        of ``longrepr``.
-
-        .. versionadded:: 3.0
-        """
         tw = py.io.TerminalWriter(stringio=True)
         tw.hasmarkup = False
         self.toterminal(tw)
@@ -75,30 +69,18 @@ class BaseReport(object):
 
     @property
     def caplog(self):
-        """Return captured log lines, if log capturing is enabled
-
-        .. versionadded:: 3.5
-        """
         return "\n".join(
             content for (prefix, content) in self.get_sections("Captured log")
         )
 
     @property
     def capstdout(self):
-        """Return captured text from stdout, if capturing is enabled
-
-        .. versionadded:: 3.0
-        """
         return "".join(
             content for (prefix, content) in self.get_sections("Captured stdout")
         )
 
     @property
     def capstderr(self):
-        """Return captured text from stderr, if capturing is enabled
-
-        .. versionadded:: 3.0
-        """
         return "".join(
             content for (prefix, content) in self.get_sections("Captured stderr")
         )
@@ -113,37 +95,10 @@ class BaseReport(object):
 
     @property
     def count_towards_summary(self):
-        """
-        **Experimental**
-
-        Returns True if this report should be counted towards the totals shown at the end of the
-        test session: "1 passed, 1 failure, etc".
-
-        .. note::
-
-            This function is considered **experimental**, so beware that it is subject to changes
-            even in patch releases.
-        """
         return True
 
     @property
     def head_line(self):
-        """
-        **Experimental**
-
-        Returns the head line shown with longrepr output for this report, more commonly during
-        traceback representation during failures::
-
-            ________ Test.foo ________
-
-
-        In the example above, the head_line is "Test.foo".
-
-        .. note::
-
-            This function is considered **experimental**, so beware that it is subject to changes
-            even in patch releases.
-        """
         if self.location is not None:
             fspath, lineno, domain = self.location
             return domain
@@ -155,14 +110,6 @@ class BaseReport(object):
         return verbose
 
     def _to_json(self):
-        """
-        This was originally the serialize_report() function from xdist (ca03269).
-
-        Returns the contents of this report as a dict of builtin entries, suitable for
-        serialization.
-
-        Experimental method.
-        """
 
         def disassembled_report(rep):
             reprtraceback = rep.longrepr.reprtraceback.__dict__.copy()
@@ -201,19 +148,11 @@ class BaseReport(object):
             if isinstance(d[name], (py.path.local, Path)):
                 d[name] = str(d[name])
             elif name == "result":
-                d[name] = None  # for now
+                d[name] = None
         return d
 
     @classmethod
     def _from_json(cls, reportdict):
-        """
-        This was originally the serialize_report() function from xdist (ca03269).
-
-        Factory method that returns either a TestReport or CollectReport, depending on the calling
-        class. It's the callers responsibility to know which class to pass here.
-
-        Experimental method.
-        """
         if reportdict["longrepr"]:
             if (
                 "reprcrash" in reportdict["longrepr"]
@@ -278,9 +217,6 @@ def _report_unserialization_failure(type_name, report_class, reportdict):
 
 
 class TestReport(BaseReport):
-    """ Basic test report object (also used for setup and teardown calls if
-    they fail).
-    """
 
     __test__ = False
 
@@ -297,38 +233,22 @@ class TestReport(BaseReport):
         user_properties=None,
         **extra
     ):
-        #: normalized collection node id
         self.nodeid = nodeid
 
-        #: a (filesystempath, lineno, domaininfo) tuple indicating the
-        #: actual location of a test item - it might be different from the
-        #: collected one e.g. if a method is inherited from a different module.
         self.location = location
 
-        #: a name -> value dictionary containing all keywords and
-        #: markers associated with a test invocation.
         self.keywords = keywords
 
-        #: test outcome, always one of "passed", "failed", "skipped".
         self.outcome = outcome
 
-        #: None or a failure representation.
         self.longrepr = longrepr
 
-        #: one of 'setup', 'call', 'teardown' to indicate runtest phase.
         self.when = when
 
-        #: user properties is a list of tuples (name, value) that holds user
-        #: defined properties of the test
         self.user_properties = list(user_properties or [])
 
-        #: list of pairs ``(str, str)`` of extra information which needs to
-        #: marshallable. Used by pytest to add captured text
-        #: from ``stdout`` and ``stderr``, but may be used by other plugins
-        #: to add arbitrary information to reports.
         self.sections = list(sections)
 
-        #: time it took to run just the test
         self.duration = duration
 
         self.__dict__.update(extra)
@@ -343,9 +263,6 @@ class TestReport(BaseReport):
 
     @classmethod
     def from_item_and_call(cls, item, call):
-        """
-        Factory method to create and fill a TestReport with standard item and call info.
-        """
         when = call.when
         duration = call.stop - call.start
         keywords = {x: 1 for x in item.keywords}
@@ -366,7 +283,7 @@ class TestReport(BaseReport):
                 outcome = "failed"
                 if call.when == "call":
                     longrepr = item.repr_failure(excinfo)
-                else:  # exception in setup or teardown
+                else:
                     longrepr = item._repr_failure_py(
                         excinfo, style=item.config.getoption("tbstyle", "auto")
                     )

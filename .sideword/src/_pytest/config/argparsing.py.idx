@@ -1,0 +1,26 @@
+sideword/1  src/_pytest/config/argparsing.py  25 records  ~1280 tok
+Parser                                                    doc    5L
+Parser.getgroup                                           doc    11L
+Parser.addoption                                          doc    13L
+Parser._getparser#assign:optparser.add_argument(FILE_OR_DIR, nargs="*").completer lead   1L
+Parser.parse_known_args                                   doc    3L
+Parser.parse_known_and_unknown_args                       doc    3L
+Parser.addini                                             doc    10L
+ArgumentError                                             doc    4L
+Argument                                                  doc    6L
+Argument.__init__                                         doc    1L
+Argument.__init__#try~1/else/if:isinstance(typ, six.string_types) lead   1L
+Argument.__init__#try~1/else/if:isinstance(typ, six.string_types)/if:typ == "choice"/assign:attrs["type"] lead   2L
+Argument.type                                             lead   1L
+Argument.default                                          lead   1L
+Argument.attrs#assign:attrs                               lead   1L
+Argument.attrs#if:self._attrs.get("help")/assign:self._attrs["help"] lead   1L
+Argument._set_opt_strings                                 doc    3L
+OptionGroup.addoption                                     doc    7L
+MyOptionParser.extra_info                                 lead   2L
+MyOptionParser.error                                      doc    1L
+MyOptionParser.parse_args                                 doc    1L
+DropShorterLongHelpFormatter                              doc    8L
+DropShorterLongHelpFormatter._format_action_invocation#if:orgstr and orgstr[0] != "-" trail  1L
+DropShorterLongHelpFormatter._format_action_invocation#if:len(options) == 2 and (len(options[0]) == 2 or len(options[1]) == 2)/assign:action._formatted_action_invocation lead   1L
+DropShorterLongHelpFormatter._format_action_invocation#for:option in options~2 lead   2L

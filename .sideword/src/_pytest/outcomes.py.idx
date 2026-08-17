@@ -1,0 +1,16 @@
+sideword/1  src/_pytest/outcomes.py  15 records  ~820 tok
+<module>                                                  doc    4L
+OutcomeException                                          doc    3L
+Skipped.__module__                                        lead   2L
+Failed                                                    doc    1L
+Exit                                                      doc    1L
+exit                                                      lead   1L
+exit                                                      doc    6L
+skip                                                      doc    18L
+fail                                                      doc    7L
+XFailed                                                   doc    1L
+xfail                                                     doc    9L
+importorskip                                              doc    9L
+importorskip#call:compile/arg:modname                     trail  1L
+importorskip#with:warnings.catch_warnings()/call:warnings.simplefilter lead   3L
+importorskip#with:warnings.catch_warnings()/try/except:ImportError/assign:should_skip lead   1L

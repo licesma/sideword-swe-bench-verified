@@ -14,12 +14,6 @@ def exists(path, ignore=EnvironmentError):
 
 
 def getcfg(args, config=None):
-    """
-    Search the list of arguments for a valid ini-file for pytest,
-    and return a tuple of (rootdir, inifile, cfg-dict).
-
-    note: config is optional and used only to issue warnings explicitly (#2891).
-    """
     from _pytest.deprecated import CFG_PYTEST_SECTION
 
     inibasenames = ["pytest.ini", "tox.ini", "setup.cfg"]
@@ -47,7 +41,6 @@ def getcfg(args, config=None):
                             )
                         return base, p, iniconfig["pytest"]
                     elif inibasename == "pytest.ini":
-                        # allowed to be empty
                         return base, p, {}
     return None, None, None
 
@@ -87,7 +80,6 @@ def get_dirs_from_args(args):
             return path
         return py.path.local(path.dirname)
 
-    # These look like paths but may not exist
     possible_paths = (
         py.path.local(get_file_part_from_node_id(arg))
         for arg in args

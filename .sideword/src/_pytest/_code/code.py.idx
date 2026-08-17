@@ -1,0 +1,67 @@
+sideword/1  src/_pytest/_code/code.py  66 records  ~2720 tok
+Code                                                      doc    1L
+Code.path                                                 doc    2L
+Code.path#try/if:not p.check()                            lead   1L
+Code.path#try/except:OSError/assign:p                     lead   2L
+Code.fullsource                                           doc    2L
+Code.source                                               doc    2L
+Code.source#import:_pytest._code                          lead   1L
+Code.getargs                                              doc    5L
+Code.getargs#assign:raw                                   lead   1L
+Frame                                                     doc    2L
+Frame.statement                                           doc    1L
+Frame.eval                                                doc    6L
+Frame.exec_                                               doc    4L
+Frame.repr                                                doc    2L
+Frame.getargs                                             doc    5L
+Frame.getargs#for:arg in self.code.getargs(var)/try/except:KeyError/pass trail  1L
+TracebackEntry                                            doc    1L
+TracebackEntry.statement                                  doc    1L
+TracebackEntry.path                                       doc    1L
+TracebackEntry.getfirstlinesource#return                  lead   1L
+TracebackEntry.getsource                                  doc    1L
+TracebackEntry.getsource#import:_pytest._code.source      lead   2L
+TracebackEntry.ishidden                                   doc    8L
+Traceback                                                 doc    3L
+Traceback.__init__                                        doc    1L
+Traceback.cut                                             doc    9L
+Traceback.filter                                          doc    9L
+Traceback.getcrashentry                                   doc    3L
+Traceback.recursionindex                                  doc    3L
+Traceback.recursionindex#for:i, entry in enumerate(self)/assign:key lead   4L
+Traceback.recursionindex#for:i, entry in enumerate(self)/assign:values lead   1L
+ExceptionInfo                                             doc    3L
+ExceptionInfo.from_current                                doc    11L
+ExceptionInfo.for_later                                   doc    2L
+ExceptionInfo.type                                        doc    1L
+ExceptionInfo.value                                       doc    1L
+ExceptionInfo.tb                                          doc    1L
+ExceptionInfo.typename                                    doc    1L
+ExceptionInfo.traceback~1                                 doc    1L
+ExceptionInfo.exconly                                     doc    7L
+ExceptionInfo.errisinstance                               doc    1L
+ExceptionInfo.getrepr                                     doc    28L
+ExceptionInfo.match                                       doc    6L
+FormattedExcinfo                                          doc    1L
+FormattedExcinfo.flow_marker                              lead   1L
+FormattedExcinfo._getindent#try                           lead   1L
+FormattedExcinfo.get_source                               doc    1L
+FormattedExcinfo.get_exconly#assign:exlines               lead   1L
+FormattedExcinfo.repr_locals#if:self.showlocals/for:name in keys/if:name == "__builtins__"/else/if:self.truncate_locals lead   3L
+FormattedExcinfo.repr_locals#if:self.showlocals/for:name in keys/if:name == "__builtins__"/else/call:lines.append lead   2L
+FormattedExcinfo.repr_locals#if:self.showlocals/for:name in keys/if:name == "__builtins__"/else/call:lines.append/arg:"%-10s = %s" % (name, str_repr) post   4L
+FormattedExcinfo.repr_traceback_entry#if:source is None/else/assign:line_index lead   1L
+FormattedExcinfo._truncate_recursive_traceback            doc    11L
+FormattedExcinfo.repr_excinfo#if:_PY2/else/while:e is not None and id(e) not in seen/if:excinfo/else/assign:reprtraceback lead   2L
+TerminalRepr.__unicode__#assign:io                        lead   2L
+ExceptionChainRepr.reprtraceback                          lead   2L
+ReprTraceback.toterminal#for:i, entry in enumerate(self.reprentries) lead   1L
+ReprEntry.toterminal#if:self.style == "short"/return      lead   1L
+ReprFileLocation.toterminal#assign:msg                    lead   2L
+getrawcode                                                doc    1L
+<module>#if:PY35                                          trail  1L
+_PLUGGY_DIR                                               lead   4L
+<module>#if:_PLUGGY_DIR.basename == "__init__.py"         lead   1L
+filter_traceback                                          doc    4L
+filter_traceback#assign:raw_filename                      lead   3L
+filter_traceback#assign:p                                 lead   2L

@@ -1,0 +1,24 @@
+sideword/1  src/_pytest/pathlib.py  23 records  ~870 tok
+ensure_reset_dir                                          doc   3L
+rmtree#if:force/call:shutil.rmtree                        lead  2L
+find_prefixed                                             doc   1L
+extract_suffixes                                          doc   5L
+find_suffixes                                             doc   2L
+parse_num                                                 doc   1L
+_max                                                      doc   1L
+_force_symlink                                            doc   8L
+make_numbered_dir                                         doc   1L
+make_numbered_dir#for:i in range(10)/assign:max_existing  lead  1L
+create_cleanup_lock                                       doc   1L
+register_cleanup_lock_removal                             doc   1L
+register_cleanup_lock_removal.cleanup_on_exit#if:current_pid != original_pid/return lead  1L
+maybe_delete_a_numbered_dir                               doc   1L
+maybe_delete_a_numbered_dir#try/except:(OSError, EnvironmentError)/return lead  4L
+maybe_delete_a_numbered_dir#try/finally/if:lock_path is not None lead  2L
+ensure_deletable                                          doc   1L
+try_cleanup                                               doc   1L
+cleanup_candidates                                        doc   1L
+cleanup_numbered_dir                                      doc   1L
+make_numbered_dir_with_cleanup                            doc   1L
+fnmatch_ex                                                doc   16L
+fnmatch_ex#if:iswin32 and sep not in pattern and posix_sep in pattern/assign:pattern lead  3L

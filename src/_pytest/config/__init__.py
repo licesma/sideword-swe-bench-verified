@@ -1,4 +1,3 @@
-""" command line options, ini-file and conftest.py processing. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -20,7 +19,7 @@ from pluggy import PluginManager
 
 import _pytest._code
 import _pytest.assertion
-import _pytest.hookspec  # the extension point definitions
+import _pytest.hookspec
 from .exceptions import PrintHelp
 from .exceptions import UsageError
 from .findpaths import determine_setup
@@ -46,13 +45,6 @@ class ConftestImportFailure(Exception):
 
 
 def main(args=None, plugins=None):
-    """ return exit code, after performing an in-process test run.
-
-    :arg args: list of command line arguments.
-
-    :arg plugins: list of plugin objects to be auto-registered during
-                  initialization.
-    """
     from _pytest.main import EXIT_USAGEERROR
 
     try:
@@ -86,40 +78,29 @@ def main(args=None, plugins=None):
         return EXIT_USAGEERROR
 
 
-class cmdline(object):  # compatibility namespace
+class cmdline(object):
     main = staticmethod(main)
 
 
 def filename_arg(path, optname):
-    """ Argparse type validator for filename arguments.
-
-    :path: path of filename
-    :optname: name of the option
-    """
     if os.path.isdir(path):
         raise UsageError("{} must be a filename, given: {}".format(optname, path))
     return path
 
 
 def directory_arg(path, optname):
-    """Argparse type validator for directory arguments.
-
-    :path: path of directory
-    :optname: name of the option
-    """
     if not os.path.isdir(path):
         raise UsageError("{} must be a directory, given: {}".format(optname, path))
     return path
 
 
-# Plugins that cannot be disabled via "-p no:X" currently.
 essential_plugins = (
     "mark",
     "main",
     "runner",
     "python",
     "fixtures",
-    "helpconfig",  # Provides -p.
+    "helpconfig",
 )
 
 default_plugins = essential_plugins + (
@@ -152,12 +133,10 @@ builtin_plugins.add("pytester")
 
 
 def get_config(args=None):
-    # subsequent calls to main will create a fresh instance
     pluginmanager = PytestPluginManager()
     config = Config(pluginmanager)
 
     if args is not None:
-        # Handle any "-p no:plugin" args.
         pluginmanager.consider_preparse(args)
 
     for spec in default_plugins:
@@ -166,14 +145,6 @@ def get_config(args=None):
 
 
 def get_plugin_manager():
-    """
-    Obtain a new instance of the
-    :py:class:`_pytest.config.PytestPluginManager`, with default plugins
-    already loaded.
-
-    This function can be used by integration with other tools, like hooking
-    into pytest to run tests into an IDE.
-    """
     return get_config().pluginmanager
 
 
@@ -209,20 +180,11 @@ def _prepareconfig(args=None, plugins=None):
 
 
 class PytestPluginManager(PluginManager):
-    """
-    Overwrites :py:class:`pluggy.PluginManager <pluggy.PluginManager>` to add pytest-specific
-    functionality:
-
-    * loading plugins from the command line, ``PYTEST_PLUGINS`` env variable and
-      ``pytest_plugins`` global variables found in plugins being loaded;
-    * ``conftest.py`` loading during start-up;
-    """
 
     def __init__(self):
         super(PytestPluginManager, self).__init__("pytest")
         self._conftest_plugins = set()
 
-        # state related to local conftest plugins
         self._dirpath2confmods = {}
         self._conftestpath2mod = {}
         self._confcutdir = None
@@ -241,44 +203,28 @@ class PytestPluginManager(PluginManager):
             self.trace.root.setwriter(err.write)
             self.enable_tracing()
 
-        # Config._consider_importhook will set a real object if required.
         self.rewrite_hook = _pytest.assertion.DummyRewriteHook()
-        # Used to know when we are importing conftests after the pytest_configure stage
         self._configured = False
 
     def addhooks(self, module_or_class):
-        """
-        .. deprecated:: 2.8
-
-        Use :py:meth:`pluggy.PluginManager.add_hookspecs <PluginManager.add_hookspecs>`
-        instead.
-        """
         warnings.warn(deprecated.PLUGIN_MANAGER_ADDHOOKS, stacklevel=2)
         return self.add_hookspecs(module_or_class)
 
     def parse_hookimpl_opts(self, plugin, name):
-        # pytest hooks are always prefixed with pytest_
-        # so we avoid accessing possibly non-readable attributes
-        # (see issue #1073)
         if not name.startswith("pytest_"):
             return
-        # ignore names which can not be hooks
         if name == "pytest_plugins":
             return
 
         method = getattr(plugin, name)
         opts = super(PytestPluginManager, self).parse_hookimpl_opts(plugin, name)
 
-        # consider only actual functions for hooks (#3775)
         if not inspect.isroutine(method):
             return
 
-        # collect unmarked hooks as long as they have the `pytest_' prefix
         if opts is None and name.startswith("pytest_"):
             opts = {}
         if opts is not None:
-            # TODO: DeprecationWarning, people should use hookimpl
-            # https://github.com/pytest-dev/pytest/issues/4562
             known_marks = {m.name for m in getattr(method, "pytestmark", [])}
 
             for name in ("tryfirst", "trylast", "optionalhook", "hookwrapper"):
@@ -293,8 +239,6 @@ class PytestPluginManager(PluginManager):
             method = getattr(module_or_class, name)
 
             if name.startswith("pytest_"):
-                # todo: deprecate hookspec hacks
-                # https://github.com/pytest-dev/pytest/issues/4562
                 known_marks = {m.name for m in getattr(method, "pytestmark", [])}
                 opts = {
                     "firstresult": hasattr(method, "firstresult")
@@ -326,16 +270,12 @@ class PytestPluginManager(PluginManager):
         return ret
 
     def getplugin(self, name):
-        # support deprecated naming because plugins (xdist e.g.) use it
         return self.get_plugin(name)
 
     def hasplugin(self, name):
-        """Return True if the plugin with the given name is registered."""
         return bool(self.get_plugin(name))
 
     def pytest_configure(self, config):
-        # XXX now that the pluginmanager exposes hookimpl(tryfirst...)
-        # we should remove tryfirst/trylast as markers
         config.addinivalue_line(
             "markers",
             "tryfirst: mark a hook implementation function such that the "
@@ -348,17 +288,7 @@ class PytestPluginManager(PluginManager):
         )
         self._configured = True
 
-    #
-    # internal API for local conftest plugin handling
-    #
     def _set_initial_conftests(self, namespace):
-        """ load initial conftest files given a preparsed "namespace".
-            As conftest files may add their own command line options
-            which have arguments ('--my-opt somepath') we might get some
-            false positives.  All builtin and 3rd party plugins will have
-            been loaded, however, so common options will not confuse our logic
-            here.
-        """
         current = py.path.local()
         self._confcutdir = (
             current.join(namespace.confcutdir, abs=True)
@@ -371,12 +301,11 @@ class PytestPluginManager(PluginManager):
         foundanchor = False
         for path in testpaths:
             path = str(path)
-            # remove node-id syntax
             i = path.find("::")
             if i != -1:
                 path = path[:i]
             anchor = current.join(path, abs=1)
-            if exists(anchor):  # we found some file object
+            if exists(anchor):
                 self._try_load_conftest(anchor)
                 foundanchor = True
         if not foundanchor:
@@ -384,7 +313,6 @@ class PytestPluginManager(PluginManager):
 
     def _try_load_conftest(self, anchor):
         self._getconftestmodules(anchor)
-        # let's also consider test* subdirs
         if anchor.check(dir=1):
             for x in anchor.listdir("test*"):
                 if x.check(dir=1):
@@ -400,24 +328,18 @@ class PytestPluginManager(PluginManager):
         else:
             directory = path
 
-        if six.PY2:  # py2 is not using lru_cache.
+        if six.PY2:
             try:
                 return self._dirpath2confmods[directory]
             except KeyError:
                 pass
 
-        # XXX these days we may rather want to use config.rootdir
-        # and allow users to opt into looking into the rootdir parent
-        # directories instead of requiring to specify confcutdir
         clist = []
         for parent in directory.realpath().parts():
             if self._confcutdir and self._confcutdir.relto(parent):
                 continue
             conftestpath = parent.join("conftest.py")
             if conftestpath.isfile():
-                # Use realpath to avoid loading the same conftest twice
-                # with build systems that create build directories containing
-                # symlinks to actual files.
                 mod = self._importconftest(conftestpath.realpath())
                 clist.append(mod)
         self._dirpath2confmods[directory] = clist
@@ -471,10 +393,6 @@ class PytestPluginManager(PluginManager):
             self.consider_conftest(mod)
             return mod
 
-    #
-    # API for bootstrapping plugin loading
-    #
-    #
 
     def consider_preparse(self, args):
         i = 0
@@ -501,7 +419,6 @@ class PytestPluginManager(PluginManager):
             if name in essential_plugins:
                 raise UsageError("plugin %s cannot be disabled" % name)
 
-            # PR #4304 : remove stepwise if cacheprovider is blocked
             if name == "cacheprovider":
                 self.set_blocked("stepwise")
                 self.set_blocked("pytest_stepwise")
@@ -511,8 +428,6 @@ class PytestPluginManager(PluginManager):
                 self.set_blocked("pytest_" + name)
         else:
             name = arg
-            # Unblock the plugin.  None indicates that it has been blocked.
-            # There is no interface with pluggy for this.
             if self._name2plugin.get(name, -1) is None:
                 del self._name2plugin[name]
             if not name.startswith("pytest_"):
@@ -535,14 +450,6 @@ class PytestPluginManager(PluginManager):
             self.import_plugin(import_spec)
 
     def import_plugin(self, modname, consider_entry_points=False):
-        """
-        Imports a plugin with ``modname``. If ``consider_entry_points`` is True, entry point
-        names are also considered to find a plugin.
-        """
-        # most often modname refers to builtin modules, e.g. "pytester",
-        # "terminal" or "capture".  Those plugins are registered under their
-        # basename for historic purposes but must be imported with the
-        # _pytest prefix.
         assert isinstance(modname, six.string_types), (
             "module name as text required, got %r" % modname
         )
@@ -584,13 +491,6 @@ class PytestPluginManager(PluginManager):
 
 
 def _get_plugin_specs_as_list(specs):
-    """
-    Parses a list of "plugin specs" and returns a list of plugin names.
-
-    Plugin specs can be given as a list of strings separated by "," or already as a list/tuple in
-    which case it is returned as a list. Specs can also be `None` in which case an
-    empty list is returned.
-    """
     if specs is not None and not isinstance(specs, types.ModuleType):
         if isinstance(specs, six.string_types):
             specs = specs.split(",") if specs else []
@@ -631,11 +531,8 @@ def _iter_rewritable_modules(package_files):
 
 
 class Config(object):
-    """ access to configuration values, pluginmanager and plugin hooks.  """
 
     def __init__(self, pluginmanager):
-        #: access to command line option as attributes.
-        #: (deprecated), use :py:func:`getoption() <_pytest.config.Config.getoption>` instead
         self.option = argparse.Namespace()
         from .argparsing import Parser, FILE_OR_DIR
 
@@ -644,7 +541,6 @@ class Config(object):
             usage="%%(prog)s [options] [%s] [%s] [...]" % (_a, _a),
             processopt=self._processopt,
         )
-        #: a pluginmanager instance
         self.pluginmanager = pluginmanager
         self.trace = self.pluginmanager.trace.root.get("config")
         self.hook = self.pluginmanager.hook
@@ -658,8 +554,6 @@ class Config(object):
         self.hook.pytest_addoption.call_historic(kwargs=dict(parser=self._parser))
 
     def add_cleanup(self, func):
-        """ Add a function to be called when the config object gets out of
-        use (usually coninciding with pytest_unconfigure)."""
         self._cleanup.append(func)
 
     def _do_configure(self):
@@ -684,9 +578,6 @@ class Config(object):
             self.parse(args)
         except UsageError:
 
-            # Handle --version and --help here in a minimal fashion.
-            # This gets done via helpconfig normally, but its
-            # pytest_cmdline_main is not called in case of errors.
             if getattr(self.option, "version", False) or "--version" in args:
                 from _pytest.helpconfig import showversion
 
@@ -718,7 +609,6 @@ class Config(object):
                 sys.stderr.flush()
 
     def cwd_relative_nodeid(self, nodeid):
-        # nodeid's are relative to the rootpath, compute relative to cwd
         if self.invocation_dir != self.rootdir:
             fullpath = self.rootdir.join(nodeid)
             nodeid = self.invocation_dir.bestrelpath(fullpath)
@@ -726,7 +616,6 @@ class Config(object):
 
     @classmethod
     def fromdictargs(cls, option_dict, args):
-        """ constructor useable for subprocesses. """
         config = get_config(args)
         config.option.__dict__.update(option_dict)
         config.parse(args, addopts=False)
@@ -764,12 +653,6 @@ class Config(object):
         self._override_ini = ns.override_ini or ()
 
     def _consider_importhook(self, args):
-        """Install the PEP 302 import hook if using assertion rewriting.
-
-        Needs to parse the --assert=<mode> option from the commandline
-        and find all the installed plugins to mark them for rewriting
-        by the importhook.
-        """
         ns, unknown_args = self._parser.parse_known_and_unknown_args(args)
         mode = getattr(ns, "assertmode", "plain")
         if mode == "rewrite":
@@ -782,23 +665,13 @@ class Config(object):
         _warn_about_missing_assertion(mode)
 
     def _mark_plugins_for_rewrite(self, hook):
-        """
-        Given an importhook, mark for rewrite any top-level
-        modules or packages in the distribution package for
-        all pytest plugins.
-        """
         import pkg_resources
 
         self.pluginmanager.rewrite_hook = hook
 
         if os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD"):
-            # We don't autoload from setuptools entry points, no need to continue.
             return
 
-        # 'RECORD' available for plugins installed normally (pip install)
-        # 'SOURCES.txt' available for plugins installed in dev mode (pip install -e)
-        # for installed plugins 'SOURCES.txt' returns an empty list, and vice-versa
-        # so it shouldn't be an issue
         metadata_files = "RECORD", "SOURCES.txt"
 
         package_files = (
@@ -812,7 +685,6 @@ class Config(object):
             hook.mark_rewrite(name)
 
     def _validate_args(self, args, via):
-        """Validate known args."""
         self._parser._config_source_hint = via
         try:
             self._parser.parse_known_and_unknown_args(
@@ -841,8 +713,6 @@ class Config(object):
         self._consider_importhook(args)
         self.pluginmanager.consider_preparse(args)
         if not os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD"):
-            # Don't autoload from setuptools entry point. Only explicitly specified
-            # plugins are going to be loaded.
             self.pluginmanager.load_setuptools_entrypoints("pytest11")
         self.pluginmanager.consider_env()
         self.known_args_namespace = ns = self._parser.parse_known_args(
@@ -858,8 +728,6 @@ class Config(object):
         except ConftestImportFailure:
             e = sys.exc_info()[1]
             if ns.help or ns.version:
-                # we don't want to prevent --help/--version to work
-                # so just let is pass and print a warning at the end
                 from _pytest.warnings import _issue_warning_captured
 
                 _issue_warning_captured(
@@ -890,7 +758,6 @@ class Config(object):
                 )
 
     def parse(self, args, addopts=True):
-        # parse given cmdline arguments into this config object.
         assert not hasattr(
             self, "args"
         ), "can only parse cmdline args at most once per Config object"
@@ -899,7 +766,6 @@ class Config(object):
             kwargs=dict(pluginmanager=self.pluginmanager)
         )
         self._preparse(args, addopts=addopts)
-        # XXX deprecated hook:
         self.hook.pytest_cmdline_preparse(config=self, args=args)
         self._parser.after_preparse = True
         try:
@@ -916,18 +782,11 @@ class Config(object):
             pass
 
     def addinivalue_line(self, name, line):
-        """ add a line to an ini-file option. The option must have been
-        declared but might not yet be set in which case the line becomes the
-        the first line in its value. """
         x = self.getini(name)
         assert isinstance(x, list)
-        x.append(line)  # modifies the cached list inline
+        x.append(line)
 
     def getini(self, name):
-        """ return configuration value from an :ref:`ini file <inifiles>`. If the
-        specified name hasn't been registered through a prior
-        :py:func:`parser.addini <_pytest.config.Parser.addini>`
-        call (usually from a plugin), a ValueError is raised. """
         try:
             return self._inicache[name]
         except KeyError:
@@ -981,9 +840,6 @@ class Config(object):
 
     def _get_override_ini_value(self, name):
         value = None
-        # override_ini is a list of "ini=value" options
-        # always use the last item if multiple values are set for same ini-name,
-        # e.g. -o foo=bar1 -o foo=bar2 will set foo to bar2
         for ini_config in self._override_ini:
             try:
                 key, user_ini_value = ini_config.split("=", 1)
@@ -995,14 +851,6 @@ class Config(object):
         return value
 
     def getoption(self, name, default=notset, skip=False):
-        """ return command line option value.
-
-        :arg name: name of the option.  You may also specify
-            the literal ``--OPT`` option instead of the "dest" option name.
-        :arg default: default value if no option of that name exists.
-        :arg skip: if True raise pytest.skip if option does not exists
-            or has a None value.
-        """
         name = self._opt2dest.get(name, name)
         try:
             val = getattr(self.option, name)
@@ -1019,11 +867,9 @@ class Config(object):
             raise ValueError("no option named %r" % (name,))
 
     def getvalue(self, name, path=None):
-        """ (deprecated, use getoption()) """
         return self.getoption(name)
 
     def getvalueorskip(self, name, path=None):
-        """ (deprecated, use getoption(skip=True)) """
         return self.getoption(name, skip=True)
 
 
@@ -1071,16 +917,10 @@ def setns(obj, dic):
         else:
             setattr(obj, name, value)
             obj.__all__.append(name)
-            # if obj != pytest:
-            #    pytest.__all__.append(name)
             setattr(pytest, name, value)
 
 
 def create_terminal_writer(config, *args, **kwargs):
-    """Create a TerminalWriter instance configured according to the options
-    in the config object. Every code which requires a TerminalWriter object
-    and has access to a config object should use this function.
-    """
     tw = py.io.TerminalWriter(*args, **kwargs)
     if config.option.color == "yes":
         tw.hasmarkup = True
@@ -1090,14 +930,6 @@ def create_terminal_writer(config, *args, **kwargs):
 
 
 def _strtobool(val):
-    """Convert a string representation of truth to true (1) or false (0).
-
-    True values are 'y', 'yes', 't', 'true', 'on', and '1'; false values
-    are 'n', 'no', 'f', 'false', 'off', and '0'.  Raises ValueError if
-    'val' is anything else.
-
-    .. note:: copied from distutils.util
-    """
     val = val.lower()
     if val in ("y", "yes", "t", "true", "on", "1"):
         return 1

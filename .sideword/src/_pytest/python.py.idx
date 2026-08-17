@@ -1,0 +1,78 @@
+sideword/1  src/_pytest/python.py  77 records  ~3790 tok
+<module>                                                  doc    1L
+pytest_generate_tests#assign:alt_spellings                lead   2L
+path_matches_patterns                                     doc    1L
+pytest_pycollect_makeitem#if:safe_isclass(obj)            lead   1L
+pytest_pycollect_makeitem#if:safe_isclass(obj)/elif:collector.istestfunction(obj, name)/assign:obj lead   1L
+pytest_pycollect_makeitem#if:safe_isclass(obj)/elif:collector.istestfunction(obj, name)/if:not (isfunction(obj) or isfunction(get_real_func(obj))) lead   3L
+PyobjMixin.obj~1                                          doc    1L
+PyobjMixin.obj~1#if:obj is None/if:self._ALLOW_MARKERS    lead   2L
+PyobjMixin._getobj                                        doc    1L
+PyobjMixin.getmodpath                                     doc    1L
+PyobjMixin.reportinfo#assign:obj                          lead   1L
+PyobjMixin.reportinfo#if:isinstance(compat_co_firstlineno, int)/assign:fspath lead   1L
+PyCollector.isnosetest                                    doc    3L
+PyCollector.isnosetest#return                             lead   3L
+PyCollector.istestfunction#if:self.funcnamefilter(name) or self.isnosetest(obj)/if:isinstance(obj, staticmethod)/assign:obj lead   1L
+PyCollector._matches_prefix_or_glob_option                doc    4L
+PyCollector._matches_prefix_or_glob_option#for:option in self.config.getini(option_name)/if:name.startswith(option)/elif:("*" in option or "?" in option or "[" in option) and fnmatch.fnmatch( name, option ) lead   3L
+PyCollector.collect#assign:dicts                          lead   2L
+PyCollector._makeitem#return                              lead   1L
+PyCollector._genfunctions#if:not metafunc._calls/else/call:fixtures.add_funcarg_pseudo_fixture_def lead   1L
+PyCollector._genfunctions#if:not metafunc._calls/else/call:fixtureinfo.prune_dependency_tree lead   3L
+Module                                                    doc    1L
+Module._inject_setup_module_fixture                       doc    6L
+Module._inject_setup_function_fixture                     doc    6L
+Module._inject_setup_function_fixture.xunit_setup_function_fixture#if:request.instance is not None/yield lead   2L
+Module._importtestmodule#assign:importmode                lead   1L
+Package.setup#assign:setup_module                         lead   2L
+Package.gethookproxy#assign:pm                            lead   2L
+Package.gethookproxy#if:remove_mods/assign:proxy          lead   1L
+Package.gethookproxy#if:remove_mods/else/assign:proxy     lead   1L
+Package._collectfile#if:self.fspath == path               trail  1L
+Package.collect#for:path in this_path.visit(rec=self._recurse, bf=True, sort=True)/assign:is_file lead   1L
+Package.collect#for:path in this_path.visit(rec=self._recurse, bf=True, sort=True)/if:is_file~2/elif:not path.isdir()/continue lead   1L
+_get_xunit_setup_teardown                                 doc    7L
+_get_xunit_setup_teardown#assign:param_obj                lead   1L
+_call_with_optional_argument                              doc    2L
+_get_non_fixture_func                                     doc    4L
+Class                                                     doc    1L
+Class._inject_setup_class_fixture                         doc    6L
+Class._inject_setup_method_fixture                        doc    6L
+Instance._ALLOW_MARKERS                                   trail  1L
+Instance._ALLOW_MARKERS                                   post   3L
+FunctionMixin                                             doc    2L
+FunctionMixin.setup                                       doc    1L
+FunctionMixin._prunetraceback#if:hasattr(self, "_obj") and not self.config.getoption("fulltrace", False)/if:self.config.getoption("tbstyle", "auto") == "auto" lead   2L
+CallSpec2._arg2scopenum                                   trail  1L
+Metafunc                                                  doc    6L
+Metafunc.config                                           lead   1L
+Metafunc.module                                           lead   1L
+Metafunc.function                                         lead   1L
+Metafunc.fixturenames                                     lead   1L
+Metafunc.cls                                              lead   1L
+Metafunc.parametrize                                      doc    37L
+Metafunc.parametrize#assign:newcalls                      lead   3L
+Metafunc._resolve_arg_ids                                 doc    10L
+Metafunc._resolve_arg_value_types                         doc    10L
+Metafunc._validate_if_using_arg_names                     doc    7L
+_find_parametrized_scope                                  doc    9L
+_find_parametrized_scope#if:all_arguments_are_fixtures/if:used_scopes/for:scope in reversed(scopes) lead   1L
+_idval#if:idfn/try/except:Exception/assign:msg~1          lead   1L
+_idval#if:idfn/try/except:Exception/assign:msg~3          lead   1L
+idmaker#if:len(set(ids)) != len(ids)/assign:duplicates    lead   1L
+_show_fixtures_per_test.write_item#try/except:AttributeError/return lead   1L
+_show_fixtures_per_test.write_item#if:not info.name2fixturedefs/return lead   1L
+_show_fixtures_per_test.write_item#for:_, fixturedefs in sorted(info.name2fixturedefs.items()) lead   1L
+_show_fixtures_per_test.write_item#for:_, fixturedefs in sorted(info.name2fixturedefs.items())/call:write_fixture lead   1L
+Function                                                  doc    3L
+Function._ALLOW_MARKERS                                   lead   1L
+Function.__init__#if:callspec/for:mark in callspec.marks  lead   3L
+Function.__init__#if:callspec/for:mark in callspec.marks/assign:self.keywords[mark.name] lead   2L
+Function.__init__#call:self.keywords.update~2             lead   2L
+Function.originalname                                     lead   4L
+Function.function                                         doc    1L
+Function._getobj#assign:i/arg:"["                         trail  1L
+Function._pyfuncitem                                      doc    1L
+Function.runtest                                          doc    1L
+FunctionDefinition                                        doc    4L

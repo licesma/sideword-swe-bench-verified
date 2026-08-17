@@ -1,0 +1,25 @@
+sideword/1  src/_pytest/doctest.py  24 records  ~970 tok
+<module>                                                  doc    1L
+RUNNER_CLASS                                              lead   1L
+ReprFailDoctest.reprlocation_lines                        lead   1L
+_init_runner_class.PytestDoctestRunner                    doc    4L
+_get_runner#global:RUNNER_CLASS                           lead   1L
+DoctestItem._disable_output_capturing_for_darwin          doc    3L
+DoctestItem.repr_failure#if:failures is not None/for:failure in failures/if:lineno is not None/assign:lines~2 lead   1L
+DoctestItem.repr_failure#if:failures is not None/for:failure in failures/if:lineno is not None/assign:lines~3 lead   1L
+_get_continue_on_failure#if:continue_on_failure/if:config.getvalue("usepdb") lead   2L
+DoctestTextfile.collect#assign:encoding                   lead   2L
+_check_all_skipped                                        doc    3L
+_is_mocked                                                doc    3L
+_patch_unwrap_mock_aware                                  doc    4L
+DoctestModule.collect.MockAwareDocTestFinder              doc    6L
+DoctestModule.collect#assign:finder                       lead   1L
+DoctestModule.collect#for:test in finder.find(module, module.__name__)/if:test.examples trail  1L
+_setup_fixtures                                           doc    3L
+_get_checker                                              doc    9L
+_get_checker.LiteralsOutputChecker                        doc    6L
+_get_allow_unicode_flag                                   doc    3L
+_get_allow_bytes_flag                                     doc    3L
+_get_report_choice                                        doc    4L
+_fix_spoof_python2                                        doc    8L
+doctest_namespace                                         doc    3L

@@ -1,0 +1,5 @@
+sideword/1  src/_pytest/helpconfig.py  4 records  ~180 tok
+<module>                                                  doc    1L
+HelpAction                                                doc    7L
+HelpAction.__call__#if:getattr(parser._parser, "after_preparse", False) lead   1L
+showhelp#assign:columns                                   trail  1L

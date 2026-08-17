@@ -1,0 +1,24 @@
+sideword/1  src/_pytest/monkeypatch.py  23 records  ~1500 tok
+<module>                                                  doc    1L
+monkeypatch                                               doc    17L
+resolve#assign:parts                                      lead   1L
+resolve#for:part in parts/try~2                           lead   2L
+resolve#for:part in parts/try~2/except:ImportError/assign:expected lead   1L
+MonkeyPatch                                               doc    2L
+MonkeyPatch.context                                       doc    15L
+MonkeyPatch.setattr                                       doc    13L
+MonkeyPatch.setattr#if:inspect.isclass(target)            lead   1L
+MonkeyPatch.delattr                                       doc    10L
+MonkeyPatch.delattr#if:not hasattr(target, name)/else/if:inspect.isclass(target) lead   1L
+MonkeyPatch.setitem                                       doc    1L
+MonkeyPatch.delitem                                       doc    5L
+MonkeyPatch._warn_if_env_name_is_not_str                  doc    1L
+MonkeyPatch.setenv                                        doc    3L
+MonkeyPatch.delenv                                        doc    6L
+MonkeyPatch.syspath_prepend                               doc    1L
+MonkeyPatch.syspath_prepend#call:fixup_namespace_packages lead   1L
+MonkeyPatch.syspath_prepend#if:sys.version_info >= (3, 3) lead   7L
+MonkeyPatch.chdir                                         doc    3L
+MonkeyPatch.chdir#if:hasattr(path, "chdir")/elif:isinstance(path, Path)/call:os.chdir lead   1L
+MonkeyPatch.undo                                          doc    13L
+MonkeyPatch.undo#for:dictionary, name, value in reversed(self._setitem)/if:value is notset/try/except:KeyError/pass trail  1L

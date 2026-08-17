@@ -17,9 +17,6 @@ import six
 
 
 class Source(object):
-    """ an immutable object holding a source code fragment,
-        possibly deindenting it.
-    """
 
     _compilecounter = 0
 
@@ -65,9 +62,6 @@ class Source(object):
         return len(self.lines)
 
     def strip(self):
-        """ return new source object with trailing
-            and leading blank lines removed.
-        """
         start, end = 0, len(self)
         while start < end and not self.lines[start].strip():
             start += 1
@@ -78,9 +72,6 @@ class Source(object):
         return source
 
     def putaround(self, before="", after="", indent=" " * 4):
-        """ return a copy of the source object with
-            'before' and 'after' wrapped around it.
-        """
         before = Source(before)
         after = Source(after)
         newsource = Source()
@@ -89,39 +80,26 @@ class Source(object):
         return newsource
 
     def indent(self, indent=" " * 4):
-        """ return a copy of the source object with
-            all lines indented by the given indent-string.
-        """
         newsource = Source()
         newsource.lines = [(indent + line) for line in self.lines]
         return newsource
 
     def getstatement(self, lineno):
-        """ return Source statement which contains the
-            given linenumber (counted from 0).
-        """
         start, end = self.getstatementrange(lineno)
         return self[start:end]
 
     def getstatementrange(self, lineno):
-        """ return (start, end) tuple which spans the minimal
-            statement region which containing the given lineno.
-        """
         if not (0 <= lineno < len(self)):
             raise IndexError("lineno out of range")
         ast, start, end = getstatementrange_ast(lineno, self)
         return start, end
 
     def deindent(self):
-        """return a new source object deindented."""
         newsource = Source()
         newsource.lines[:] = deindent(self.lines)
         return newsource
 
     def isparseable(self, deindent=True):
-        """ return True if source is parseable, heuristically
-            deindenting it by default.
-        """
         from parser import suite as syntax_checker
 
         if deindent:
@@ -129,7 +107,6 @@ class Source(object):
         else:
             source = str(self)
         try:
-            # compile(source+'\n', "x", "exec")
             syntax_checker(source + "\n")
         except KeyboardInterrupt:
             raise
@@ -144,13 +121,9 @@ class Source(object):
     def compile(
         self, filename=None, mode="exec", flag=0, dont_inherit=0, _genframe=None
     ):
-        """ return compiled code object. if filename is None
-            invent an artificial filename which displays
-            the source/line position of the caller frame.
-        """
         if not filename or py.path.local(filename).check(file=0):
             if _genframe is None:
-                _genframe = sys._getframe(1)  # the caller
+                _genframe = sys._getframe(1)
             fn, lineno = _genframe.f_code.co_filename, _genframe.f_lineno
             base = "<%d-codegen " % self._compilecounter
             self.__class__._compilecounter += 1
@@ -163,7 +136,6 @@ class Source(object):
             co = compile(source, filename, mode, flag)
         except SyntaxError:
             ex = sys.exc_info()[1]
-            # re-represent syntax errors from parsing python strings
             msglines = self.lines[: ex.lineno]
             if ex.offset:
                 msglines.append(" " * ex.offset + "^")
@@ -181,32 +153,18 @@ class Source(object):
             return co
 
 
-#
-# public API shortcut functions
-#
 
 
 def compile_(source, filename=None, mode="exec", flags=0, dont_inherit=0):
-    """ compile the given source to a raw code object,
-        and maintain an internal cache which allows later
-        retrieval of the source code for the code object
-        and any recursively created code objects.
-    """
     if isinstance(source, ast.AST):
-        # XXX should Source support having AST?
         return compile(source, filename, mode, flags, dont_inherit)
-    _genframe = sys._getframe(1)  # the caller
+    _genframe = sys._getframe(1)
     s = Source(source)
     co = s.compile(filename, mode, flags, _genframe=_genframe)
     return co
 
 
 def getfslineno(obj):
-    """ Return source location (path, lineno) for the given object.
-    If the source cannot be determined return ("", -1).
-
-    The line number is 0-based.
-    """
     from .code import Code
 
     try:
@@ -231,9 +189,6 @@ def getfslineno(obj):
     return fspath, lineno
 
 
-#
-# helper functions
-#
 
 
 def findsource(obj):
@@ -265,8 +220,6 @@ def deindent(lines):
 def get_statement_startend2(lineno, node):
     import ast
 
-    # flatten all statements and except handlers into one lineno-list
-    # AST's line numbers start indexing at 1
     values = []
     for x in ast.walk(node):
         if isinstance(x, (ast.stmt, ast.ExceptHandler)):
@@ -274,7 +227,6 @@ def get_statement_startend2(lineno, node):
             for name in ("finalbody", "orelse"):
                 val = getattr(x, name, None)
                 if val:
-                    # treat the finally/orelse part as its own statement
                     values.append(val[0].lineno - 1 - 1)
     values.sort()
     insert_index = bisect_right(values, lineno)
@@ -289,25 +241,16 @@ def get_statement_startend2(lineno, node):
 def getstatementrange_ast(lineno, source, assertion=False, astnode=None):
     if astnode is None:
         content = str(source)
-        # See #4260:
-        # don't produce duplicate warnings when compiling source to find ast
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             astnode = compile(content, "source", "exec", _AST_FLAG)
 
     start, end = get_statement_startend2(lineno, astnode)
-    # we need to correct the end:
-    # - ast-parsing strips comments
-    # - there might be empty lines
-    # - we might have lesser indented code blocks at the end
     if end is None:
         end = len(source.lines)
 
     if end > start + 1:
-        # make sure we don't span differently indented code blocks
-        # by using the BlockFinder helper used which inspect.getsource() uses itself
         block_finder = inspect.BlockFinder()
-        # if we start with an indented line, put blockfinder to "started" mode
         block_finder.started = source.lines[start][0].isspace()
         it = ((x + "\n") for x in source.lines[start:end])
         try:
@@ -318,7 +261,6 @@ def getstatementrange_ast(lineno, source, assertion=False, astnode=None):
         except Exception:
             pass
 
-    # the end might still point to a comment or empty line, correct it
     while end:
         line = source.lines[end - 1].lstrip()
         if line.startswith("#") or not line:

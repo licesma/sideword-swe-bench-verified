@@ -1,0 +1,8 @@
+sideword/1  src/_pytest/pastebin.py  7 records  ~260 tok
+<module>                                                  doc   1L
+pytest_configure#if:config.option.pastebin == "all"/if:tr is not None lead  3L
+pytest_configure#if:config.option.pastebin == "all"/if:tr is not None/assign:config._pastebinfile lead  1L
+pytest_unconfigure#if:hasattr(config, "_pastebinfile")/call:config._pastebinfile.seek lead  1L
+pytest_unconfigure#if:hasattr(config, "_pastebinfile")/assign:tr lead  1L
+pytest_unconfigure#if:hasattr(config, "_pastebinfile")/call:tr.write_sep lead  1L
+create_new_paste                                          doc   6L

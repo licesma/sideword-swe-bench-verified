@@ -1,0 +1,17 @@
+sideword/1  src/_pytest/cacheprovider.py  16 records  ~810 tok
+<module>                                                  doc    6L
+Cache.makedir                                             doc    9L
+Cache.get                                                 doc    10L
+Cache.set                                                 doc    8L
+Cache._ensure_supporting_files                            doc    1L
+LFPlugin                                                  doc    1L
+LFPlugin._skipped_files                                   trail  1L
+LFPlugin.last_failed_paths                                doc    2L
+LFPlugin.pytest_ignore_collect                            doc    4L
+LFPlugin.pytest_collection_modifyitems#if:self.lastfailed/if:not previously_failed/assign:self._report_status lead   2L
+LFPlugin.pytest_collection_modifyitems#if:self.lastfailed/if:not previously_failed/else/if:self.config.getoption("lf")/else trail  1L
+NFPlugin                                                  doc    1L
+cache                                                     doc    11L
+pytest_report_header                                      doc    1L
+pytest_report_header#if:config.option.verbose > 0 or config.getini("cache_dir") != ".pytest_cache"/assign:cachedir post   2L
+cacheshow#if:ddir.is_dir()/for:p in contents/if:p.is_file() lead   2L

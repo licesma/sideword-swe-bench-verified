@@ -1,4 +1,3 @@
-""" basic collect and runtest protocol implementations """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -19,8 +18,6 @@ from _pytest.outcomes import Exit
 from _pytest.outcomes import Skipped
 from _pytest.outcomes import TEST_OUTCOME
 
-#
-# pytest plugin hooks
 
 
 def pytest_addoption(parser):
@@ -91,8 +88,6 @@ def runtestprotocol(item, log=True, nextitem=None):
         if not item.config.getoption("setuponly", False):
             reports.append(call_and_report(item, "call", log))
     reports.append(call_and_report(item, "teardown", log, nextitem=nextitem))
-    # after all teardown hooks have been called
-    # want funcargs and request info to go away
     if hasrequest:
         item._request = False
         item.funcargs = None
@@ -100,7 +95,6 @@ def runtestprotocol(item, log=True, nextitem=None):
 
 
 def show_test_item(item):
-    """Show test function, parameters and the fixtures of the test item."""
     tw = item.config.get_terminal_writer()
     tw.line()
     tw.write(" " * 8)
@@ -121,13 +115,12 @@ def pytest_runtest_call(item):
     try:
         item.runtest()
     except Exception:
-        # Store trace info to allow postmortem debugging
         type, value, tb = sys.exc_info()
-        tb = tb.tb_next  # Skip *this* frame
+        tb = tb.tb_next
         sys.last_type = type
         sys.last_value = value
         sys.last_traceback = tb
-        del type, value, tb  # Get rid of these in this frame
+        del type, value, tb
         raise
 
 
@@ -138,15 +131,9 @@ def pytest_runtest_teardown(item, nextitem):
 
 
 def _update_current_test_var(item, when):
-    """
-    Update PYTEST_CURRENT_TEST to reflect the current item and stage.
-
-    If ``when`` is None, delete PYTEST_CURRENT_TEST from the environment.
-    """
     var_name = "PYTEST_CURRENT_TEST"
     if when:
         value = "{} ({})".format(item.nodeid, when)
-        # don't allow null bytes on environment variables (see #2644, #2957)
         value = value.replace("\x00", "(null)")
         os.environ[var_name] = value
     else:
@@ -156,7 +143,6 @@ def _update_current_test_var(item, when):
 def pytest_report_teststatus(report):
     if report.when in ("setup", "teardown"):
         if report.failed:
-            #      category, shortletter, verbose-word
             return "error", "E", "ERROR"
         elif report.skipped:
             return "skipped", "s", "SKIPPED"
@@ -164,8 +150,6 @@ def pytest_report_teststatus(report):
             return "", "", ""
 
 
-#
-# Implementation
 
 
 def call_and_report(item, when, log=True, **kwds):
@@ -200,10 +184,8 @@ def call_runtest_hook(item, when, **kwds):
 
 @attr.s(repr=False)
 class CallInfo(object):
-    """ Result/Exception info a function invocation. """
 
     _result = attr.ib()
-    # Optional[ExceptionInfo]
     excinfo = attr.ib()
     start = attr.ib()
     stop = attr.ib()
@@ -217,8 +199,6 @@ class CallInfo(object):
 
     @classmethod
     def from_call(cls, func, when, reraise=None):
-        #: context of invocation: one of "setup", "call",
-        #: "teardown", "memocollect"
         start = time()
         excinfo = None
         try:
@@ -236,7 +216,6 @@ class CallInfo(object):
             status = "exception"
             value = self.excinfo.value
         else:
-            # TODO: investigate unification
             value = repr(self._result)
             status = "result"
         return "<CallInfo when={when!r} {status}: {value}>".format(
@@ -270,25 +249,19 @@ def pytest_make_collect_report(collector):
     rep = CollectReport(
         collector.nodeid, outcome, longrepr, getattr(call, "result", None)
     )
-    rep.call = call  # see collect_one_node
+    rep.call = call
     return rep
 
 
 class SetupState(object):
-    """ shared state for setting up/tearing down test items or collectors. """
 
     def __init__(self):
         self.stack = []
         self._finalizers = {}
 
     def addfinalizer(self, finalizer, colitem):
-        """ attach a finalizer to the given colitem.
-        if colitem is None, this will add a finalizer that
-        is called at the end of teardown_all().
-        """
         assert colitem and not isinstance(colitem, tuple)
         assert callable(finalizer)
-        # assert colitem in self.stack  # some unit tests don't setup stack :/
         self._finalizers.setdefault(colitem, []).append(finalizer)
 
     def _pop_and_teardown(self):
@@ -303,8 +276,6 @@ class SetupState(object):
             try:
                 fin()
             except TEST_OUTCOME:
-                # XXX Only first exception will be seen by user,
-                #     ideally all should be reported.
                 if exc is None:
                     exc = sys.exc_info()
         if exc:
@@ -338,20 +309,15 @@ class SetupState(object):
             try:
                 self._pop_and_teardown()
             except TEST_OUTCOME:
-                # XXX Only first exception will be seen by user,
-                #     ideally all should be reported.
                 if exc is None:
                     exc = sys.exc_info()
         if exc:
             six.reraise(*exc)
 
     def prepare(self, colitem):
-        """ setup objects along the collector chain to the test-method
-            and teardown previously setup objects."""
         needed_collectors = colitem.listchain()
         self._teardown_towards(needed_collectors)
 
-        # check if the last collection node has raised an error
         for col in self.stack:
             if hasattr(col, "_prepare_exc"):
                 six.reraise(*col._prepare_exc)
