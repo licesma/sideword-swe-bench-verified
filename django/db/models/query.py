@@ -1,6 +1,3 @@
-"""
-The main QuerySet implementation. This provides the public API for the ORM.
-"""
 
 import copy
 import sys
@@ -26,10 +23,8 @@ from django.utils.deprecation import RemovedInDjango20Warning
 from django.utils.functional import cached_property, partition
 from django.utils.version import get_version
 
-# The maximum number of items to display in a QuerySet.__repr__
 REPR_OUTPUT_SIZE = 20
 
-# Pull into this namespace for backwards compatibility.
 EmptyResultSet = sql.EmptyResultSet
 
 
@@ -39,16 +34,11 @@ class BaseIterable(object):
 
 
 class ModelIterable(BaseIterable):
-    """
-    Iterable that yields a model instance for each row.
-    """
 
     def __iter__(self):
         queryset = self.queryset
         db = queryset.db
         compiler = queryset.query.get_compiler(using=db)
-        # Execute the query. This will also fill compiler.select, klass_info,
-        # and annotations.
         results = compiler.execute_sql()
         select, klass_info, annotation_col_map = (compiler.select, compiler.klass_info,
                                                   compiler.annotation_col_map)
@@ -67,17 +57,15 @@ class ModelIterable(BaseIterable):
                 for attr_name, col_pos in annotation_col_map.items():
                     setattr(obj, attr_name, row[col_pos])
 
-            # Add the known related objects to the model, if there are any
             if queryset._known_related_objects:
                 for field, rel_objs in queryset._known_related_objects.items():
-                    # Avoid overwriting objects loaded e.g. by select_related
                     if hasattr(obj, field.get_cache_name()):
                         continue
                     pk = getattr(obj, field.get_attname())
                     try:
                         rel_obj = rel_objs[pk]
                     except KeyError:
-                        pass  # may happen in qs1 | qs2 scenarios
+                        pass
                     else:
                         setattr(obj, field.name, rel_obj)
 
@@ -85,10 +73,6 @@ class ModelIterable(BaseIterable):
 
 
 class ValuesIterable(BaseIterable):
-    """
-    Iterable returned by QuerySet.values() that yields a dict
-    for each row.
-    """
 
     def __iter__(self):
         queryset = self.queryset
@@ -99,7 +83,6 @@ class ValuesIterable(BaseIterable):
         extra_names = list(query.extra_select)
         annotation_names = list(query.annotation_select)
 
-        # extra(select=...) cols are always at the start of the row.
         names = extra_names + field_names + annotation_names
 
         for row in compiler.results_iter():
@@ -107,10 +90,6 @@ class ValuesIterable(BaseIterable):
 
 
 class ValuesListIterable(BaseIterable):
-    """
-    Iterable returned by QuerySet.values_list(flat=False)
-    that yields a tuple for each row.
-    """
 
     def __iter__(self):
         queryset = self.queryset
@@ -125,11 +104,9 @@ class ValuesListIterable(BaseIterable):
             extra_names = list(query.extra_select)
             annotation_names = list(query.annotation_select)
 
-            # extra(select=...) cols are always at the start of the row.
             names = extra_names + field_names + annotation_names
 
             if queryset._fields:
-                # Reorder according to fields.
                 fields = list(queryset._fields) + [f for f in annotation_names if f not in queryset._fields]
             else:
                 fields = names
@@ -140,10 +117,6 @@ class ValuesListIterable(BaseIterable):
 
 
 class FlatValuesListIterable(BaseIterable):
-    """
-    Iterable returned by QuerySet.values_list(flat=True) that
-    yields single values.
-    """
 
     def __iter__(self):
         queryset = self.queryset
@@ -153,9 +126,6 @@ class FlatValuesListIterable(BaseIterable):
 
 
 class QuerySet(object):
-    """
-    Represents a lazy database lookup for a set of objects.
-    """
 
     def __init__(self, model=None, query=None, using=None, hints=None):
         self.model = model
@@ -167,12 +137,11 @@ class QuerySet(object):
         self._for_write = False
         self._prefetch_related_lookups = []
         self._prefetch_done = False
-        self._known_related_objects = {}  # {rel_field, {pk: rel_obj}}
+        self._known_related_objects = {}
         self._iterable_class = ModelIterable
         self._fields = None
 
     def as_manager(cls):
-        # Address the circular dependency between `Queryset` and `Manager`.
         from django.db.models.manager import Manager
         manager = Manager.from_queryset(cls)()
         manager._built_with_as_manager = True
@@ -180,14 +149,8 @@ class QuerySet(object):
     as_manager.queryset_only = True
     as_manager = classmethod(as_manager)
 
-    ########################
-    # PYTHON MAGIC METHODS #
-    ########################
 
     def __deepcopy__(self, memo):
-        """
-        Deep copy of a QuerySet doesn't populate the cache
-        """
         obj = self.__class__()
         for k, v in self.__dict__.items():
             if k == '_result_cache':
@@ -197,10 +160,6 @@ class QuerySet(object):
         return obj
 
     def __getstate__(self):
-        """
-        Allows the QuerySet to be pickled.
-        """
-        # Force the cache to be fully populated.
         self._fetch_all()
         obj_dict = self.__dict__.copy()
         obj_dict[DJANGO_VERSION_PICKLE_KEY] = get_version()
@@ -235,20 +194,6 @@ class QuerySet(object):
         return len(self._result_cache)
 
     def __iter__(self):
-        """
-        The queryset iterator protocol uses three nested iterators in the
-        default case:
-            1. sql.compiler:execute_sql()
-               - Returns 100 rows at time (constants.GET_ITERATOR_CHUNK_SIZE)
-                 using cursor.fetchmany(). This part is responsible for
-                 doing some column masking, and returning the rows in chunks.
-            2. sql/compiler.results_iter()
-               - Returns one row at time. At this point the rows are still just
-                 tuples. In some cases the return values are converted to
-                 Python values at this location.
-            3. self.iterator()
-               - Responsible for turning the rows into model objects.
-        """
         self._fetch_all()
         return iter(self._result_cache)
 
@@ -256,13 +201,10 @@ class QuerySet(object):
         self._fetch_all()
         return bool(self._result_cache)
 
-    def __nonzero__(self):      # Python 2 compatibility
+    def __nonzero__(self):
         return type(self).__bool__(self)
 
     def __getitem__(self, k):
-        """
-        Retrieves an item or slice from the set of results.
-        """
         if not isinstance(k, (slice,) + six.integer_types):
             raise TypeError
         assert ((not isinstance(k, slice) and (k >= 0)) or
@@ -312,32 +254,14 @@ class QuerySet(object):
         combined.query.combine(other.query, sql.OR)
         return combined
 
-    ####################################
-    # METHODS THAT DO DATABASE QUERIES #
-    ####################################
 
     def iterator(self):
-        """
-        An iterator over the results from applying this QuerySet to the
-        database.
-        """
         return iter(self._iterable_class(self))
 
     def aggregate(self, *args, **kwargs):
-        """
-        Returns a dictionary containing the calculations (aggregation)
-        over the current queryset
-
-        If args is present the expression is passed as a kwarg using
-        the Aggregate object's default alias.
-        """
         if self.query.distinct_fields:
             raise NotImplementedError("aggregate() + distinct(fields) not implemented.")
         for arg in args:
-            # The default_alias property may raise a TypeError, so we use
-            # a try/except construct rather than hasattr in order to remain
-            # consistent between PY2 and PY3 (hasattr would swallow
-            # the TypeError on PY2).
             try:
                 arg.default_alias
             except (AttributeError, TypeError):
@@ -352,23 +276,12 @@ class QuerySet(object):
         return query.get_aggregation(self.db, kwargs.keys())
 
     def count(self):
-        """
-        Performs a SELECT COUNT() and returns the number of records as an
-        integer.
-
-        If the QuerySet is already fully cached this simply returns the length
-        of the cached results set to avoid multiple SELECT COUNT(*) calls.
-        """
         if self._result_cache is not None:
             return len(self._result_cache)
 
         return self.query.get_count(using=self.db)
 
     def get(self, *args, **kwargs):
-        """
-        Performs the query and returns a single object matching the given
-        keyword arguments.
-        """
         clone = self.filter(*args, **kwargs)
         if self.query.can_filter() and not self.query.distinct_fields:
             clone = clone.order_by()
@@ -386,10 +299,6 @@ class QuerySet(object):
         )
 
     def create(self, **kwargs):
-        """
-        Creates a new object with the given kwargs, saving it to the database
-        and returning the created object.
-        """
         obj = self.model(**kwargs)
         self._for_write = True
         obj.save(force_insert=True, using=self.db)
@@ -401,30 +310,7 @@ class QuerySet(object):
                 obj.pk = obj._meta.pk.get_pk_value_on_save(obj)
 
     def bulk_create(self, objs, batch_size=None):
-        """
-        Inserts each of the instances into the database. This does *not* call
-        save() on each of the instances, does not send any pre/post save
-        signals, and does not set the primary key attribute if it is an
-        autoincrement field (except if features.can_return_ids_from_bulk_insert=True).
-        Multi-table models are not supported.
-        """
-        # When you bulk insert you don't get the primary keys back (if it's an
-        # autoincrement, except if can_return_ids_from_bulk_insert=True), so
-        # you can't insert into the child tables which references this. There
-        # are two workarounds:
-        # 1) This could be implemented if you didn't have an autoincrement pk
-        # 2) You could do it by doing O(n) normal inserts into the parent
-        #    tables to get the primary keys back and then doing a single bulk
-        #    insert into the childmost table.
-        # We currently set the primary keys on the objects when using
-        # PostgreSQL via the RETURNING ID clause. It should be possible for
-        # Oracle as well, but the semantics for  extracting the primary keys is
-        # trickier so it's not done yet.
         assert batch_size is None or batch_size > 0
-        # Check that the parents share the same concrete model with the our
-        # model to detect the inheritance pattern ConcreteGrandParent ->
-        # MultiTableParent -> ProxyChild. Simply checking self.model._meta.proxy
-        # would not identify that case as involving multiple tables.
         for parent in self.model._meta.get_parent_list():
             if parent._meta.concrete_model is not self.model._meta.concrete_model:
                 raise ValueError("Can't bulk create a multi-table inherited model")
@@ -452,14 +338,7 @@ class QuerySet(object):
         return objs
 
     def get_or_create(self, defaults=None, **kwargs):
-        """
-        Looks up an object with the given kwargs, creating one if necessary.
-        Returns a tuple of (object, created), where created is a boolean
-        specifying whether an object was created.
-        """
         lookup, params = self._extract_model_params(defaults, **kwargs)
-        # The get() needs to be targeted at the write database in order
-        # to avoid potential transaction consistency problems.
         self._for_write = True
         try:
             return self.get(**lookup), False
@@ -467,12 +346,6 @@ class QuerySet(object):
             return self._create_object_from_params(lookup, params)
 
     def update_or_create(self, defaults=None, **kwargs):
-        """
-        Looks up an object with the given kwargs, updating one with defaults
-        if it exists, otherwise creates a new one.
-        Returns a tuple (object, created), where created is a boolean
-        specifying whether an object was created.
-        """
         defaults = defaults or {}
         lookup, params = self._extract_model_params(defaults, **kwargs)
         self._for_write = True
@@ -489,10 +362,6 @@ class QuerySet(object):
         return obj, False
 
     def _create_object_from_params(self, lookup, params):
-        """
-        Tries to create an object using passed params.
-        Used by get_or_create and update_or_create
-        """
         try:
             with transaction.atomic(using=self.db):
                 params = {k: v() if callable(v) else v for k, v in params.items()}
@@ -507,11 +376,6 @@ class QuerySet(object):
             six.reraise(*exc_info)
 
     def _extract_model_params(self, defaults, **kwargs):
-        """
-        Prepares `lookup` (kwargs that are valid model attributes), `params`
-        (for creating a model instance) based on given kwargs; for use by
-        get_or_create and update_or_create.
-        """
         defaults = defaults or {}
         lookup = kwargs.copy()
         for f in self.model._meta.fields:
@@ -524,7 +388,7 @@ class QuerySet(object):
             try:
                 self.model._meta.get_field(param)
             except exceptions.FieldDoesNotExist:
-                if param != 'pk':  # It's okay to use a model's pk property.
+                if param != 'pk':
                     invalid_params.append(param)
         if invalid_params:
             raise exceptions.FieldError(
@@ -535,10 +399,6 @@ class QuerySet(object):
         return lookup, params
 
     def _earliest_or_latest(self, field_name=None, direction="-"):
-        """
-        Returns the latest object, according to the model's
-        'get_latest_by' option or optional given field_name.
-        """
         order_by = field_name or getattr(self.model._meta, 'get_latest_by')
         assert bool(order_by), "earliest() and latest() require either a "\
             "field_name parameter or 'get_latest_by' in the model"
@@ -557,28 +417,18 @@ class QuerySet(object):
         return self._earliest_or_latest(field_name=field_name, direction="-")
 
     def first(self):
-        """
-        Returns the first object of a query, returns None if no match is found.
-        """
         objects = list((self if self.ordered else self.order_by('pk'))[:1])
         if objects:
             return objects[0]
         return None
 
     def last(self):
-        """
-        Returns the last object of a query, returns None if no match is found.
-        """
         objects = list((self.reverse() if self.ordered else self.order_by('-pk'))[:1])
         if objects:
             return objects[0]
         return None
 
     def in_bulk(self, id_list=None):
-        """
-        Returns a dictionary mapping each of the given IDs to the object with
-        that ID. If `id_list` isn't provided, the entire QuerySet is evaluated.
-        """
         assert self.query.can_filter(), \
             "Cannot use 'limit' or 'offset' with in_bulk"
         if id_list is not None:
@@ -590,9 +440,6 @@ class QuerySet(object):
         return {obj._get_pk_val(): obj for obj in qs}
 
     def delete(self):
-        """
-        Deletes the records in the current QuerySet.
-        """
         assert self.query.can_filter(), \
             "Cannot use 'limit' or 'offset' with delete."
 
@@ -601,12 +448,8 @@ class QuerySet(object):
 
         del_query = self._clone()
 
-        # The delete is actually 2 queries - one to find related objects,
-        # and one to delete. Make sure that the discovery of related
-        # objects is performed on the same database as the deletion.
         del_query._for_write = True
 
-        # Disable non-supported fields.
         del_query.query.select_for_update = False
         del_query.query.select_related = False
         del_query.query.clear_ordering(force_empty=True)
@@ -615,7 +458,6 @@ class QuerySet(object):
         collector.collect(del_query)
         deleted, _rows_count = collector.delete()
 
-        # Clear the result cache, in case this QuerySet gets reused.
         self._result_cache = None
         return deleted, _rows_count
 
@@ -623,24 +465,15 @@ class QuerySet(object):
     delete.queryset_only = True
 
     def _raw_delete(self, using):
-        """
-        Deletes objects found from the given queryset in single direct SQL
-        query. No signals are sent, and there is no protection for cascades.
-        """
         return sql.DeleteQuery(self.model).delete_qs(self, using)
     _raw_delete.alters_data = True
 
     def update(self, **kwargs):
-        """
-        Updates all elements in the current QuerySet, setting all the given
-        fields to the appropriate values.
-        """
         assert self.query.can_filter(), \
             "Cannot update a query once a slice has been taken."
         self._for_write = True
         query = self.query.clone(sql.UpdateQuery)
         query.add_update_values(kwargs)
-        # Clear any annotations so that they won't be present in subqueries.
         query._annotations = None
         with transaction.atomic(using=self.db, savepoint=False):
             rows = query.get_compiler(self.db).execute_sql(CURSOR)
@@ -649,12 +482,6 @@ class QuerySet(object):
     update.alters_data = True
 
     def _update(self, values):
-        """
-        A version of update that accepts field objects instead of field names.
-        Used primarily for model saving and not intended for use by general
-        code (it requires too much poking around at model internals to be
-        useful at that level).
-        """
         assert self.query.can_filter(), \
             "Cannot update a query once a slice has been taken."
         query = self.query.clone(sql.UpdateQuery)
@@ -670,13 +497,9 @@ class QuerySet(object):
         return bool(self._result_cache)
 
     def _prefetch_related_objects(self):
-        # This method can only be called once the result cache has been filled.
         prefetch_related_objects(self._result_cache, *self._prefetch_related_lookups)
         self._prefetch_done = True
 
-    ##################################################
-    # PUBLIC METHODS THAT RETURN A QUERYSET SUBCLASS #
-    ##################################################
 
     def raw(self, raw_query, params=None, translations=None, using=None):
         if using is None:
@@ -720,10 +543,6 @@ class QuerySet(object):
         return clone
 
     def dates(self, field_name, kind, order='ASC'):
-        """
-        Returns a list of date objects representing all available dates for
-        the given field_name, scoped to 'kind'.
-        """
         assert kind in ("year", "month", "day"), \
             "'kind' must be one of 'year', 'month' or 'day'."
         assert order in ('ASC', 'DESC'), \
@@ -736,10 +555,6 @@ class QuerySet(object):
         ).distinct().filter(plain_field__isnull=False).order_by(('-' if order == 'DESC' else '') + 'datefield')
 
     def datetimes(self, field_name, kind, order='ASC', tzinfo=None):
-        """
-        Returns a list of datetime objects representing all available
-        datetimes for the given field_name, scoped to 'kind'.
-        """
         assert kind in ("year", "month", "day", "hour", "minute", "second"), \
             "'kind' must be one of 'year', 'month', 'day', 'hour', 'minute' or 'second'."
         assert order in ('ASC', 'DESC'), \
@@ -757,36 +572,18 @@ class QuerySet(object):
         ).distinct().filter(plain_field__isnull=False).order_by(('-' if order == 'DESC' else '') + 'datetimefield')
 
     def none(self):
-        """
-        Returns an empty QuerySet.
-        """
         clone = self._clone()
         clone.query.set_empty()
         return clone
 
-    ##################################################################
-    # PUBLIC METHODS THAT ALTER ATTRIBUTES AND RETURN A NEW QUERYSET #
-    ##################################################################
 
     def all(self):
-        """
-        Returns a new QuerySet that is a copy of the current one. This allows a
-        QuerySet to proxy for a model manager in some cases.
-        """
         return self._clone()
 
     def filter(self, *args, **kwargs):
-        """
-        Returns a new QuerySet instance with the args ANDed to the existing
-        set.
-        """
         return self._filter_or_exclude(False, *args, **kwargs)
 
     def exclude(self, *args, **kwargs):
-        """
-        Returns a new QuerySet instance with NOT (args) ANDed to the existing
-        set.
-        """
         return self._filter_or_exclude(True, *args, **kwargs)
 
     def _filter_or_exclude(self, negate, *args, **kwargs):
@@ -802,15 +599,6 @@ class QuerySet(object):
         return clone
 
     def complex_filter(self, filter_obj):
-        """
-        Returns a new QuerySet instance with filter_obj added to the filters.
-
-        filter_obj can be a Q object (or anything with an add_to_query()
-        method) or a dictionary of keyword lookup arguments.
-
-        This exists to support framework features such as 'limit_choices_to',
-        and usually it will be more natural to use other methods.
-        """
         if isinstance(filter_obj, Q) or hasattr(filter_obj, 'add_to_query'):
             clone = self._clone()
             clone.query.add_q(filter_obj)
@@ -819,10 +607,6 @@ class QuerySet(object):
             return self._filter_or_exclude(None, **filter_obj)
 
     def select_for_update(self, nowait=False, skip_locked=False):
-        """
-        Returns a new QuerySet instance that will select objects with a
-        FOR UPDATE lock.
-        """
         if nowait and skip_locked:
             raise ValueError('The nowait option cannot be used with skip_locked.')
         obj = self._clone()
@@ -833,14 +617,6 @@ class QuerySet(object):
         return obj
 
     def select_related(self, *fields):
-        """
-        Returns a new QuerySet instance that will select related objects.
-
-        If fields are specified, they must be ForeignKey fields and only those
-        related objects are included in the selection.
-
-        If select_related(None) is called, the list is cleared.
-        """
 
         if self._fields is not None:
             raise TypeError("Cannot call select_related() after .values() or .values_list()")
@@ -855,15 +631,6 @@ class QuerySet(object):
         return obj
 
     def prefetch_related(self, *lookups):
-        """
-        Returns a new QuerySet instance that will prefetch the specified
-        Many-To-One and Many-To-Many related objects when the QuerySet is
-        evaluated.
-
-        When prefetch_related() is called more than once, the list of lookups to
-        prefetch is appended to. If prefetch_related(None) is called, the list
-        is cleared.
-        """
         clone = self._clone()
         if lookups == (None,):
             clone._prefetch_related_lookups = []
@@ -872,16 +639,8 @@ class QuerySet(object):
         return clone
 
     def annotate(self, *args, **kwargs):
-        """
-        Return a query set in which the returned objects have been annotated
-        with extra data or aggregations.
-        """
-        annotations = OrderedDict()  # To preserve ordering of args
+        annotations = OrderedDict()
         for arg in args:
-            # The default_alias property may raise a TypeError, so we use
-            # a try/except construct rather than hasattr in order to remain
-            # consistent between PY2 and PY3 (hasattr would swallow
-            # the TypeError on PY2).
             try:
                 if arg.default_alias in kwargs:
                     raise ValueError("The named annotation '%s' conflicts with the "
@@ -914,9 +673,6 @@ class QuerySet(object):
         return clone
 
     def order_by(self, *field_names):
-        """
-        Returns a new QuerySet instance with the ordering changed.
-        """
         assert self.query.can_filter(), \
             "Cannot reorder a query once a slice has been taken."
         obj = self._clone()
@@ -925,9 +681,6 @@ class QuerySet(object):
         return obj
 
     def distinct(self, *field_names):
-        """
-        Returns a new QuerySet instance that will select only distinct results.
-        """
         assert self.query.can_filter(), \
             "Cannot create distinct fields once a slice has been taken."
         obj = self._clone()
@@ -936,9 +689,6 @@ class QuerySet(object):
 
     def extra(self, select=None, where=None, params=None, tables=None,
               order_by=None, select_params=None):
-        """
-        Adds extra SQL fragments to the query.
-        """
         assert self.query.can_filter(), \
             "Cannot change a query once a slice has been taken"
         clone = self._clone()
@@ -946,21 +696,11 @@ class QuerySet(object):
         return clone
 
     def reverse(self):
-        """
-        Reverses the ordering of the QuerySet.
-        """
         clone = self._clone()
         clone.query.standard_ordering = not clone.query.standard_ordering
         return clone
 
     def defer(self, *fields):
-        """
-        Defers the loading of data for certain fields until they are accessed.
-        The set of fields to defer is added to any existing set of deferred
-        fields. The only exception to this is if None is passed in as the only
-        parameter, in which case all deferrals are removed (None acts as a
-        reset option).
-        """
         if self._fields is not None:
             raise TypeError("Cannot call defer() after .values() or .values_list()")
         clone = self._clone()
@@ -971,39 +711,22 @@ class QuerySet(object):
         return clone
 
     def only(self, *fields):
-        """
-        Essentially, the opposite of defer. Only the fields passed into this
-        method and that are not already specified as deferred are loaded
-        immediately when the queryset is evaluated.
-        """
         if self._fields is not None:
             raise TypeError("Cannot call only() after .values() or .values_list()")
         if fields == (None,):
-            # Can only pass None to defer(), not only(), as the rest option.
-            # That won't stop people trying to do this, so let's be explicit.
             raise TypeError("Cannot pass None as an argument to only().")
         clone = self._clone()
         clone.query.add_immediate_loading(fields)
         return clone
 
     def using(self, alias):
-        """
-        Selects which database this QuerySet should execute its query against.
-        """
         clone = self._clone()
         clone._db = alias
         return clone
 
-    ###################################
-    # PUBLIC INTROSPECTION ATTRIBUTES #
-    ###################################
 
     @property
     def ordered(self):
-        """
-        Returns True if the QuerySet is ordered -- i.e. has an order_by()
-        clause or a default ordering on the model.
-        """
         if self.query.extra_order_by or self.query.order_by:
             return True
         elif self.query.default_ordering and self.query.get_meta().ordering:
@@ -1013,20 +736,12 @@ class QuerySet(object):
 
     @property
     def db(self):
-        "Return the database that will be used if this query is executed now"
         if self._for_write:
             return self._db or router.db_for_write(self.model, **self._hints)
         return self._db or router.db_for_read(self.model, **self._hints)
 
-    ###################
-    # PRIVATE METHODS #
-    ###################
 
     def _insert(self, objs, fields, return_id=False, raw=False, using=None):
-        """
-        Inserts a new record for the given model. This provides an interface to
-        the InsertQuery class and is how Model.save() is implemented.
-        """
         self._for_write = True
         if using is None:
             using = self.db
@@ -1037,11 +752,6 @@ class QuerySet(object):
     _insert.queryset_only = False
 
     def _batched_insert(self, objs, fields, batch_size):
-        """
-        A little helper method for bulk_insert to insert the bulk one batch
-        at a time. Inserts recursively a batch from the front of the bulk and
-        then _batched_insert() the remaining objects again.
-        """
         if not objs:
             return
         ops = connections[self.db].ops
@@ -1079,23 +789,10 @@ class QuerySet(object):
             self._prefetch_related_objects()
 
     def _next_is_sticky(self):
-        """
-        Indicates that the next filter call and the one following that should
-        be treated as a single filter. This is only important when it comes to
-        determining when to reuse tables for many-to-many filters. Required so
-        that we can filter naturally on the results of related managers.
-
-        This doesn't return a clone of the current QuerySet (it returns
-        "self"). The method is only used internally and should be immediately
-        followed by a filter() that does create a clone.
-        """
         self._sticky_filter = True
         return self
 
     def _merge_sanity_check(self, other):
-        """
-        Checks that we are merging two comparable QuerySet classes.
-        """
         if self._fields is not None and (
                 set(self.query.values_select) != set(other.query.values_select) or
                 set(self.query.extra_select) != set(other.query.extra_select) or
@@ -1106,9 +803,6 @@ class QuerySet(object):
             )
 
     def _merge_known_related_objects(self, other):
-        """
-        Keep track of all known related objects from either QuerySet instance.
-        """
         for field, objects in other._known_related_objects.items():
             self._known_related_objects.setdefault(field, {}).update(objects)
 
@@ -1117,27 +811,15 @@ class QuerySet(object):
             queryset = self.values('pk')
             queryset.query._forced_pk = True
         else:
-            # values() queryset can only be used as nested queries
-            # if they are set up to select only a single field.
             if len(self._fields) > 1:
                 raise TypeError('Cannot use multi-field values as a filter value.')
             queryset = self._clone()
         return queryset.query.as_subquery_filter(queryset._db)
 
     def _add_hints(self, **hints):
-        """
-        Update hinting information for later use by Routers
-        """
-        # If there is any hinting information, add it to what we already know.
-        # If we have a new hint for an existing key, overwrite with the new value.
         self._hints.update(hints)
 
     def _has_filters(self):
-        """
-        Checks if this QuerySet has any filtering going on. Note that this
-        isn't equivalent for checking if all objects are present in results,
-        for example qs[1:]._has_filters() -> False.
-        """
         return self.query.has_filters()
 
 
@@ -1147,20 +829,12 @@ class InstanceCheckMeta(type):
 
 
 class EmptyQuerySet(six.with_metaclass(InstanceCheckMeta)):
-    """
-    Marker class usable for checking if a queryset is empty by .none():
-        isinstance(qs.none(), EmptyQuerySet) -> True
-    """
 
     def __init__(self, *args, **kwargs):
         raise TypeError("EmptyQuerySet can't be instantiated")
 
 
 class RawQuerySet(object):
-    """
-    Provides an iterator which converts the results of raw SQL queries into
-    annotated model instances.
-    """
     def __init__(self, raw_query, model=None, query=None, params=None,
                  translations=None, using=None, hints=None):
         self.raw_query = raw_query
@@ -1172,9 +846,6 @@ class RawQuerySet(object):
         self.translations = translations or {}
 
     def resolve_model_init_order(self):
-        """
-        Resolve the init field names and value positions
-        """
         model_init_fields = [f for f in self.model._meta.fields if f.column in self.columns]
         annotation_fields = [(column, pos) for pos, column in enumerate(self.columns)
                              if column not in self.model_fields]
@@ -1183,7 +854,6 @@ class RawQuerySet(object):
         return model_init_names, model_init_order, annotation_fields
 
     def __iter__(self):
-        # Cache some things for performance reasons outside the loop.
         db = self.db
         compiler = connections[db].ops.compiler('SQLCompiler')(
             self.query, connections[db], db
@@ -1194,7 +864,6 @@ class RawQuerySet(object):
         try:
             model_init_names, model_init_pos, annotation_fields = self.resolve_model_init_order()
 
-            # Find out which model's fields are not present in the query.
             skip = set()
             for field in self.model._meta.fields:
                 if field.attname not in model_init_names:
@@ -1210,7 +879,6 @@ class RawQuerySet(object):
             for values in query:
                 if converters:
                     values = compiler.apply_converters(values, converters)
-                # Associate fields to values
                 model_init_values = [values[pos] for pos in model_init_pos]
                 instance = model_cls.from_db(db, model_init_names, model_init_values)
                 if annotation_fields:
@@ -1218,7 +886,6 @@ class RawQuerySet(object):
                         setattr(instance, column, values[pos])
                 yield instance
         finally:
-            # Done iterating the Query. If it has its own cursor, close it.
             if hasattr(self.query, 'cursor') and self.query.cursor:
                 self.query.cursor.close()
 
@@ -1230,13 +897,9 @@ class RawQuerySet(object):
 
     @property
     def db(self):
-        "Return the database that will be used if this query is executed now"
         return self._db or router.db_for_read(self.model, **self._hints)
 
     def using(self, alias):
-        """
-        Selects which database this Raw QuerySet should execute its query against.
-        """
         return RawQuerySet(
             self.raw_query, model=self.model,
             query=self.query.clone(using=alias),
@@ -1246,29 +909,20 @@ class RawQuerySet(object):
 
     @property
     def columns(self):
-        """
-        A list of model field names in the order they'll appear in the
-        query results.
-        """
         if not hasattr(self, '_columns'):
             self._columns = self.query.get_columns()
 
-            # Adjust any column names which don't match field names
             for (query_name, model_name) in self.translations.items():
                 try:
                     index = self._columns.index(query_name)
                     self._columns[index] = model_name
                 except ValueError:
-                    # Ignore translations for non-existent column names
                     pass
 
         return self._columns
 
     @property
     def model_fields(self):
-        """
-        A dict mapping column names to model field names.
-        """
         if not hasattr(self, '_model_fields'):
             converter = connections[self.db].introspection.table_name_converter
             self._model_fields = {}
@@ -1280,9 +934,7 @@ class RawQuerySet(object):
 
 class Prefetch(object):
     def __init__(self, lookup, queryset=None, to_attr=None):
-        # `prefetch_through` is the path we traverse to perform the prefetch.
         self.prefetch_through = lookup
-        # `prefetch_to` is the path to the attribute that stores the result.
         self.prefetch_to = lookup
         if queryset is not None and queryset._iterable_class is not ModelIterable:
             raise ValueError('Prefetch querysets cannot use values().')
@@ -1320,9 +972,6 @@ class Prefetch(object):
 
 
 def normalize_prefetch_lookups(lookups, prefix=None):
-    """
-    Helper function that normalize lookups into Prefetch objects.
-    """
     ret = []
     for lookup in lookups:
         if not isinstance(lookup, Prefetch):
@@ -1334,22 +983,15 @@ def normalize_prefetch_lookups(lookups, prefix=None):
 
 
 def prefetch_related_objects(model_instances, *related_lookups):
-    """
-    Populate prefetched object caches for a list of model instances based on
-    the lookups/Prefetch instances given.
-    """
     if len(model_instances) == 0:
-        return  # nothing to do
+        return
 
     related_lookups = normalize_prefetch_lookups(related_lookups)
 
-    # We need to be able to dynamically add to the list of prefetch_related
-    # lookups that we look up (see below).  So we need some book keeping to
-    # ensure we don't do duplicate work.
-    done_queries = {}    # dictionary of things like 'foo__bar': [results]
+    done_queries = {}
 
-    auto_lookups = set()  # we add to this as we go through.
-    followed_descriptors = set()  # recursion protection
+    auto_lookups = set()
+    followed_descriptors = set()
 
     all_lookups = deque(related_lookups)
     while all_lookups:
@@ -1361,46 +1003,30 @@ def prefetch_related_objects(model_instances, *related_lookups):
 
             continue
 
-        # Top level, the list of objects to decorate is the result cache
-        # from the primary QuerySet. It won't be for deeper levels.
         obj_list = model_instances
 
         through_attrs = lookup.prefetch_through.split(LOOKUP_SEP)
         for level, through_attr in enumerate(through_attrs):
-            # Prepare main instances
             if len(obj_list) == 0:
                 break
 
             prefetch_to = lookup.get_current_prefetch_to(level)
             if prefetch_to in done_queries:
-                # Skip any prefetching, and any object preparation
                 obj_list = done_queries[prefetch_to]
                 continue
 
-            # Prepare objects:
             good_objects = True
             for obj in obj_list:
-                # Since prefetching can re-use instances, it is possible to have
-                # the same instance multiple times in obj_list, so obj might
-                # already be prepared.
                 if not hasattr(obj, '_prefetched_objects_cache'):
                     try:
                         obj._prefetched_objects_cache = {}
                     except (AttributeError, TypeError):
-                        # Must be an immutable object from
-                        # values_list(flat=True), for example (TypeError) or
-                        # a QuerySet subclass that isn't returning Model
-                        # instances (AttributeError), either in Django or a 3rd
-                        # party. prefetch_related() doesn't make sense, so quit.
                         good_objects = False
                         break
             if not good_objects:
                 break
 
-            # Descend down tree
 
-            # We assume that objects retrieved are homogeneous (which is the premise
-            # of prefetch_related), so what applies to first object applies to all.
             first_obj = obj_list[0]
             to_attr = lookup.get_current_to_attr(level)[0]
             prefetcher, descriptor, attr_found, is_fetched = get_prefetcher(first_obj, through_attr, to_attr)
@@ -1411,19 +1037,12 @@ def prefetch_related_objects(model_instances, *related_lookups):
                                      (through_attr, first_obj.__class__.__name__, lookup.prefetch_through))
 
             if level == len(through_attrs) - 1 and prefetcher is None:
-                # Last one, this *must* resolve to something that supports
-                # prefetching, otherwise there is no point adding it and the
-                # developer asking for it has made a mistake.
                 raise ValueError("'%s' does not resolve to an item that supports "
                                  "prefetching - this is an invalid parameter to "
                                  "prefetch_related()." % lookup.prefetch_through)
 
             if prefetcher is not None and not is_fetched:
                 obj_list, additional_lookups = prefetch_one_level(obj_list, prefetcher, lookup, level)
-                # We need to ensure we don't keep adding lookups from the
-                # same relationships to stop infinite recursion. So, if we
-                # are already on an automatically added lookup, don't add
-                # the new lookups from relationships we've seen already.
                 if not (lookup in auto_lookups and descriptor in followed_descriptors):
                     done_queries[prefetch_to] = obj_list
                     new_lookups = normalize_prefetch_lookups(additional_lookups, prefetch_to)
@@ -1431,13 +1050,7 @@ def prefetch_related_objects(model_instances, *related_lookups):
                     all_lookups.extendleft(new_lookups)
                 followed_descriptors.add(descriptor)
             else:
-                # Either a singly related object that has already been fetched
-                # (e.g. via select_related), or hopefully some other property
-                # that doesn't support prefetching but needs to be traversed.
 
-                # We replace the current list of parent objects with the list
-                # of related objects, filtering out empty or missing values so
-                # that we can continue with nullable or reverse relations.
                 new_obj_list = []
                 for obj in obj_list:
                     try:
@@ -1446,9 +1059,6 @@ def prefetch_related_objects(model_instances, *related_lookups):
                         continue
                     if new_obj is None:
                         continue
-                    # We special-case `list` rather than something more generic
-                    # like `Iterable` because we don't want to accidentally match
-                    # user models that define __iter__.
                     if isinstance(new_obj, list):
                         new_obj_list.extend(new_obj)
                     else:
@@ -1457,43 +1067,24 @@ def prefetch_related_objects(model_instances, *related_lookups):
 
 
 def get_prefetcher(instance, through_attr, to_attr):
-    """
-    For the attribute 'through_attr' on the given instance, finds
-    an object that has a get_prefetch_queryset().
-    Returns a 4 tuple containing:
-    (the object with get_prefetch_queryset (or None),
-     the descriptor object representing this relationship (or None),
-     a boolean that is False if the attribute was not found at all,
-     a boolean that is True if the attribute has already been fetched)
-    """
     prefetcher = None
     is_fetched = False
 
-    # For singly related objects, we have to avoid getting the attribute
-    # from the object, as this will trigger the query. So we first try
-    # on the class, in order to get the descriptor object.
     rel_obj_descriptor = getattr(instance.__class__, through_attr, None)
     if rel_obj_descriptor is None:
         attr_found = hasattr(instance, through_attr)
     else:
         attr_found = True
         if rel_obj_descriptor:
-            # singly related object, descriptor object has the
-            # get_prefetch_queryset() method.
             if hasattr(rel_obj_descriptor, 'get_prefetch_queryset'):
                 prefetcher = rel_obj_descriptor
                 if rel_obj_descriptor.is_cached(instance):
                     is_fetched = True
             else:
-                # descriptor doesn't support prefetching, so we go ahead and get
-                # the attribute on the instance rather than the class to
-                # support many related managers
                 rel_obj = getattr(instance, through_attr)
                 if hasattr(rel_obj, 'get_prefetch_queryset'):
                     prefetcher = rel_obj
                 if through_attr != to_attr:
-                    # Special case cached_property instances because hasattr
-                    # triggers attribute computation and assignment.
                     if isinstance(getattr(instance.__class__, to_attr, None), cached_property):
                         is_fetched = to_attr in instance.__dict__
                     else:
@@ -1504,44 +1095,16 @@ def get_prefetcher(instance, through_attr, to_attr):
 
 
 def prefetch_one_level(instances, prefetcher, lookup, level):
-    """
-    Helper function for prefetch_related_objects
 
-    Runs prefetches on all instances using the prefetcher object,
-    assigning results to relevant caches in instance.
 
-    The prefetched objects are returned, along with any additional
-    prefetches that must be done due to prefetch_related lookups
-    found from default managers.
-    """
-    # prefetcher must have a method get_prefetch_queryset() which takes a list
-    # of instances, and returns a tuple:
-
-    # (queryset of instances of self.model that are related to passed in instances,
-    #  callable that gets value to be matched for returned instances,
-    #  callable that gets value to be matched for passed in instances,
-    #  boolean that is True for singly related objects,
-    #  cache name to assign to).
-
-    # The 'values to be matched' must be hashable as they will be used
-    # in a dictionary.
 
     rel_qs, rel_obj_attr, instance_attr, single, cache_name = (
         prefetcher.get_prefetch_queryset(instances, lookup.get_current_queryset(level)))
-    # We have to handle the possibility that the QuerySet we just got back
-    # contains some prefetch_related lookups. We don't want to trigger the
-    # prefetch_related functionality by evaluating the query. Rather, we need
-    # to merge in the prefetch_related lookups.
-    # Copy the lookups in case it is a Prefetch object which could be reused
-    # later (happens in nested prefetch_related).
     additional_lookups = [
         copy.copy(additional_lookup) for additional_lookup
         in getattr(rel_qs, '_prefetch_related_lookups', [])
     ]
     if additional_lookups:
-        # Don't need to clone because the manager should have given us a fresh
-        # instance, so we access an internal instead of using public interface
-        # for performance reasons.
         rel_qs._prefetch_related_lookups = []
 
     all_related_objects = list(rel_qs)
@@ -1552,10 +1115,7 @@ def prefetch_one_level(instances, prefetcher, lookup, level):
         rel_obj_cache.setdefault(rel_attr_val, []).append(rel_obj)
 
     to_attr, as_attr = lookup.get_current_to_attr(level)
-    # Make sure `to_attr` does not conflict with a field.
     if as_attr and instances:
-        # We assume that objects retrieved are homogeneous (which is the premise
-        # of prefetch_related), so what applies to first object applies to all.
         model = instances[0].__class__
         try:
             model._meta.get_field(to_attr)
@@ -1565,7 +1125,6 @@ def prefetch_one_level(instances, prefetcher, lookup, level):
             msg = 'to_attr={} conflicts with a field on the {} model.'
             raise ValueError(msg.format(to_attr, model.__name__))
 
-    # Whether or not we're prefetching the last part of the lookup.
     leaf = len(lookup.prefetch_through.split(LOOKUP_SEP)) - 1 == level
 
     for obj in instances:
@@ -1598,53 +1157,14 @@ def prefetch_one_level(instances, prefetcher, lookup, level):
                 else:
                     qs = manager.get_queryset()
                 qs._result_cache = vals
-                # We don't want the individual qs doing prefetch_related now,
-                # since we have merged this into the current work.
                 qs._prefetch_done = True
                 obj._prefetched_objects_cache[cache_name] = qs
     return all_related_objects, additional_lookups
 
 
 class RelatedPopulator(object):
-    """
-    RelatedPopulator is used for select_related() object instantiation.
-
-    The idea is that each select_related() model will be populated by a
-    different RelatedPopulator instance. The RelatedPopulator instances get
-    klass_info and select (computed in SQLCompiler) plus the used db as
-    input for initialization. That data is used to compute which columns
-    to use, how to instantiate the model, and how to populate the links
-    between the objects.
-
-    The actual creation of the objects is done in populate() method. This
-    method gets row and from_obj as input and populates the select_related()
-    model instance.
-    """
     def __init__(self, klass_info, select, db):
         self.db = db
-        # Pre-compute needed attributes. The attributes are:
-        #  - model_cls: the possibly deferred model class to instantiate
-        #  - either:
-        #    - cols_start, cols_end: usually the columns in the row are
-        #      in the same order model_cls.__init__ expects them, so we
-        #      can instantiate by model_cls(*row[cols_start:cols_end])
-        #    - reorder_for_init: When select_related descends to a child
-        #      class, then we want to reuse the already selected parent
-        #      data. However, in this case the parent data isn't necessarily
-        #      in the same order that Model.__init__ expects it to be, so
-        #      we have to reorder the parent data. The reorder_for_init
-        #      attribute contains a function used to reorder the field data
-        #      in the order __init__ expects it.
-        #  - pk_idx: the index of the primary key field in the reordered
-        #    model data. Used to check if a related object exists at all.
-        #  - init_list: the field attnames fetched from the database. For
-        #    deferred models this isn't the same as all attnames of the
-        #    model's fields.
-        #  - related_populators: a list of RelatedPopulator instances if
-        #    select_related() descends to related models from this model.
-        #  - cache_name, reverse_cache_name: the names to use for setattr
-        #    when assigning the fetched object to the from_obj. If the
-        #    reverse_cache_name is set, then we also set the reverse link.
         select_fields = klass_info['select_fields']
         from_parent = klass_info['from_parent']
         if not from_parent:

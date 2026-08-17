@@ -1,0 +1,117 @@
+sideword/1  django/contrib/gis/geos/geometry.py  116 records  ~3710 tok
+<module>                                                  doc    4L
+GEOSGeometry                                              doc    1L
+GEOSGeometry.has_cs                                       trail  1L
+GEOSGeometry.__init__                                     doc    14L
+GEOSGeometry.__init__#if:isinstance(geo_input, six.string_types)/if:wkt_m/if:wkt_m.group('srid') lead   1L
+GEOSGeometry.__init__#if:isinstance(geo_input, six.string_types)/if:wkt_m/elif:hex_regex.match(geo_input)/assign:g lead   1L
+GEOSGeometry.__init__#if:isinstance(geo_input, six.string_types)/if:wkt_m/elif:json_regex.match(geo_input)/assign:g lead   1L
+GEOSGeometry.__init__#if:isinstance(geo_input, six.string_types)/elif:isinstance(geo_input, GEOM_PTR)/assign:g lead   1L
+GEOSGeometry.__init__#if:isinstance(geo_input, six.string_types)/elif:isinstance(geo_input, six.memoryview)/assign:g lead   1L
+GEOSGeometry.__init__#if:isinstance(geo_input, six.string_types)/else/raise:TypeError lead   1L
+GEOSGeometry.ptr                                          lead   1L
+GEOSGeometry.__init__#call:self._post_init                lead   1L
+GEOSGeometry._post_init                                   doc    1L
+GEOSGeometry._post_init#if:srid and isinstance(srid, int) lead   1L
+GEOSGeometry._post_init#if:GEOSGeometry._GEOS_CLASSES is None lead   1L
+GEOSGeometry._post_init#if:GEOSGeometry._GEOS_CLASSES is None/import:.linestring lead   1L
+GEOSGeometry._post_init#call:self._set_cs                 lead   2L
+GEOSGeometry.__del__                                      doc    4L
+GEOSGeometry.__del__#try/except:(AttributeError, TypeError)/pass trail  1L
+GEOSGeometry.__copy__                                     doc    4L
+GEOSGeometry.__deepcopy__                                 doc    5L
+GEOSGeometry.__str__                                      doc    1L
+GEOSGeometry.__repr__                                     doc    1L
+GEOSGeometry.__getstate__                                 lead   1L
+GEOSGeometry.__getstate__#return                          lead   2L
+GEOSGeometry.__setstate__#assign:wkb, srid                lead   1L
+GEOSGeometry.__eq__                                       lead   1L
+GEOSGeometry.__eq__                                       doc    4L
+GEOSGeometry.__ne__                                       doc    1L
+GEOSGeometry.__or__                                       lead   4L
+GEOSGeometry.__or__                                       doc    1L
+GEOSGeometry.__and__                                      lead   1L
+GEOSGeometry.__and__                                      doc    1L
+GEOSGeometry.__sub__                                      lead   1L
+GEOSGeometry.__sub__                                      doc    1L
+GEOSGeometry.__xor__                                      lead   1L
+GEOSGeometry.__xor__                                      doc    1L
+GEOSGeometry._set_cs                                      lead   1L
+GEOSGeometry._set_cs                                      doc    1L
+GEOSGeometry.coord_seq                                    doc    1L
+GEOSGeometry.geom_type#decorator:property                 lead   1L
+GEOSGeometry.geom_type                                    doc    1L
+GEOSGeometry.geom_typeid                                  doc    1L
+GEOSGeometry.num_geom                                     doc    1L
+GEOSGeometry.num_coords                                   doc    1L
+GEOSGeometry.num_points                                   doc    1L
+GEOSGeometry.dims                                         doc    1L
+GEOSGeometry.normalize                                    doc    1L
+GEOSGeometry.empty#decorator:property                     lead   1L
+GEOSGeometry.empty                                        doc    4L
+GEOSGeometry.hasz                                         doc    1L
+GEOSGeometry.ring                                         doc    1L
+GEOSGeometry.simple                                       doc    1L
+GEOSGeometry.valid                                        doc    1L
+GEOSGeometry.valid_reason                                 doc    3L
+GEOSGeometry.contains                                     lead   1L
+GEOSGeometry.contains                                     doc    1L
+GEOSGeometry.covers                                       doc    5L
+GEOSGeometry.crosses                                      doc    5L
+GEOSGeometry.disjoint                                     doc    4L
+GEOSGeometry.equals                                       doc    4L
+GEOSGeometry.equals_exact                                 doc    4L
+GEOSGeometry.intersects                                   doc    1L
+GEOSGeometry.overlaps                                     doc    4L
+GEOSGeometry.relate_pattern                               doc    4L
+GEOSGeometry.touches                                      doc    4L
+GEOSGeometry.within                                       doc    4L
+GEOSGeometry.srid~1#decorator:property                    lead   1L
+GEOSGeometry.srid~1                                       doc    1L
+GEOSGeometry.srid~2                                       doc    1L
+GEOSGeometry.ewkt#decorator:property                      lead   1L
+GEOSGeometry.ewkt                                         doc    3L
+GEOSGeometry.wkt                                          doc    1L
+GEOSGeometry.hex                                          doc    5L
+GEOSGeometry.hex#return                                   lead   2L
+GEOSGeometry.hexewkb                                      doc    5L
+GEOSGeometry.json                                         doc    3L
+GEOSGeometry.wkb                                          doc    5L
+GEOSGeometry.ewkb                                         doc    5L
+GEOSGeometry.kml                                          doc    1L
+GEOSGeometry.prepared                                     doc    4L
+GEOSGeometry.ogr#decorator:property                       lead   1L
+GEOSGeometry.ogr                                          doc    1L
+GEOSGeometry.srs                                          doc    1L
+GEOSGeometry.crs                                          doc    1L
+GEOSGeometry.transform                                    doc    8L
+GEOSGeometry.transform#if:ct == srid/if:clone             lead   1L
+GEOSGeometry.transform#if:isinstance(ct, gdal.CoordTransform)/assign:srid lead   2L
+GEOSGeometry.transform#assign:g                           lead   1L
+GEOSGeometry.transform#assign:ptr                         lead   1L
+GEOSGeometry.transform#if:clone/return                    lead   1L
+GEOSGeometry.transform#if:ptr/call:capi.destroy_geom      lead   2L
+GEOSGeometry._topology                                    lead   1L
+GEOSGeometry._topology                                    doc    1L
+GEOSGeometry.boundary                                     doc    1L
+GEOSGeometry.buffer                                       doc    7L
+GEOSGeometry.centroid                                     doc    5L
+GEOSGeometry.convex_hull                                  doc    4L
+GEOSGeometry.difference                                   doc    4L
+GEOSGeometry.envelope                                     doc    1L
+GEOSGeometry.intersection                                 doc    1L
+GEOSGeometry.point_on_surface                             doc    1L
+GEOSGeometry.relate                                       doc    1L
+GEOSGeometry.simplify                                     doc    11L
+GEOSGeometry.sym_difference                               doc    4L
+GEOSGeometry.unary_union                                  doc    1L
+GEOSGeometry.union                                        doc    1L
+GEOSGeometry.area#decorator:property                      lead   1L
+GEOSGeometry.area                                         doc    1L
+GEOSGeometry.distance                                     doc    5L
+GEOSGeometry.extent                                       doc    4L
+GEOSGeometry.length                                       doc    4L
+GEOSGeometry.clone                                        doc    1L
+LinearGeometryMixin                                       doc    3L
+LinearGeometryMixin.merged                                doc    3L
+LinearGeometryMixin.closed                                doc    3L

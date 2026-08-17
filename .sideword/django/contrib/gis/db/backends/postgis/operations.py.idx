@@ -1,0 +1,42 @@
+sideword/1  django/contrib/gis/db/backends/postgis/operations.py  41 records  ~1680 tok
+BILATERAL                                                 lead   1L
+PostGISOperator.geography                                 lead   2L
+PostGISOperator.raster                                    lead   4L
+PostGISOperator.check_raster#if:isinstance(lookup.rhs, (tuple, list)) lead   1L
+PostGISOperator.check_raster#assign:lhs_is_raster         lead   1L
+PostGISOperator.check_raster#if:lookup.band_lhs is not None and lhs_is_raster lead   1L
+PostGISOperator.check_raster#if:not self.raster or spheroid lead   1L
+PostGISOperator.check_raster#if:not self.raster or spheroid/if:lhs_is_raster lead   1L
+PostGISOperator.check_raster#if:not self.raster or spheroid/elif:self.raster == BILATERAL/if:lhs_is_raster and not rhs_is_raster lead   2L
+PostGISDistanceOperator.as_sql#if:not lookup.lhs.output_field.geography and lookup.lhs.output_field.geodetic(connection)/if:len(lookup.rhs) == 3 and lookup.rhs[-1] == 'spheroid'/call:sql_params.insert lead   2L
+PostGISOperations.gis_operators#key:exact/arg:op          trail  1L
+PostGISOperations.spatial_version                         doc    1L
+PostGISOperations.spatial_version#if:hasattr(settings, 'POSTGIS_VERSION') lead   6L
+PostGISOperations.spatial_version#if:hasattr(settings, 'POSTGIS_VERSION')/else/call:self._get_postgis_func lead   3L
+PostGISOperations.convert_extent                          doc    5L
+PostGISOperations.convert_extent3d                        doc    5L
+PostGISOperations.convert_geom                            doc    3L
+PostGISOperations.geo_db_type                             doc    3L
+PostGISOperations.geo_db_type#if:f.dim == 3               lead   2L
+PostGISOperations.get_distance                            doc    9L
+PostGISOperations.get_distance#assign:value               lead   1L
+PostGISOperations.get_distance#assign:geodetic            lead   1L
+PostGISOperations.get_distance#if:isinstance(value, Distance)/else/assign:dist_param lead   1L
+PostGISOperations.get_distance#if:handle_spheroid and len(dist_val) > 1 lead   2L
+PostGISOperations.get_distance#if:handle_spheroid and len(dist_val) > 1/if:not geography and geodetic and lookup_type != 'dwithin' and option == 'spheroid'/call:params.insert lead   2L
+PostGISOperations.get_geom_placeholder                    doc    5L
+PostGISOperations.get_geom_placeholder#if:value is None   lead   1L
+PostGISOperations.get_geom_placeholder#if:value_srid is None or value_srid == f.srid lead   2L
+PostGISOperations.get_geom_placeholder#if:hasattr(value, 'as_sql')/assign:sql, _ lead   3L
+PostGISOperations._get_postgis_func                       doc    3L
+PostGISOperations._get_postgis_func#with:self.connection.temporary_connection() lead   1L
+PostGISOperations.postgis_geos_version                    doc    1L
+PostGISOperations.postgis_lib_version                     doc    1L
+PostGISOperations.postgis_proj_version                    doc    1L
+PostGISOperations.postgis_version                         doc    1L
+PostGISOperations.postgis_full_version                    doc    1L
+PostGISOperations.postgis_version_tuple                   doc    4L
+PostGISOperations.postgis_version_tuple#assign:version    lead   1L
+PostGISOperations.proj_version_tuple                      doc    4L
+PostGISOperations.geometry_columns                        lead   1L
+PostGISOperations.parse_raster                            lead   2L

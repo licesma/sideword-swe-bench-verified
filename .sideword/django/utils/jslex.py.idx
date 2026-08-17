@@ -1,0 +1,17 @@
+sideword/1  django/utils/jslex.py  16 records  ~560 tok
+<module>                                                  doc     1L
+<module>#import:__future__                                lead    1L
+Tok                                                       doc     3L
+literals                                                  doc     6L
+Lexer                                                     doc     3L
+Lexer.lex                                                 doc     5L
+JsLexer.both_before                                       lead~1  6L
+JsLexer.both_before                                       lead~2  2L
+JsLexer.both_before                                       lead~3  2L
+JsLexer.states#key:div                                    lead    1L
+JsLexer.states#key:reg                                    lead    1L
+prepare_js_for_gettext                                    doc     7L
+prepare_js_for_gettext.escape_quotes                      doc     1L
+prepare_js_for_gettext#for:name, tok in lexer.lex(js)/if:name == 'regex'/assign:tok lead    2L
+prepare_js_for_gettext#for:name, tok in lexer.lex(js)/if:name == 'regex'/elif:name == 'string'/if:tok.startswith("'") lead    2L
+prepare_js_for_gettext#for:name, tok in lexer.lex(js)/if:name == 'regex'/elif:name == 'id'/assign:tok lead    3L

@@ -1,0 +1,4 @@
+sideword/1  django/contrib/messages/middleware.py  3 records  ~140 tok
+MessageMiddleware                                         doc   3L
+MessageMiddleware.process_response                        doc   6L
+MessageMiddleware.process_response#if:hasattr(request, '_messages') lead  2L

@@ -2,7 +2,6 @@ import functools
 import warnings
 
 from django.conf import settings
-# Avoid shadowing the login() and logout() views below.
 from django.contrib.auth import (
     REDIRECT_FIELD_NAME, get_user_model, login as auth_login,
     logout as auth_logout, update_session_auth_hash,
@@ -33,9 +32,6 @@ from django.views.generic.edit import FormView
 
 
 def deprecate_current_app(func):
-    """
-    Handle deprecation of the current_app parameter of the views.
-    """
     @functools.wraps(func)
     def inner(*args, **kwargs):
         if 'current_app' in kwargs:
@@ -63,9 +59,6 @@ class SuccessURLAllowedHostsMixin(object):
 
 
 class LoginView(SuccessURLAllowedHostsMixin, FormView):
-    """
-    Displays the login form and handles the login action.
-    """
     form_class = AuthenticationForm
     authentication_form = None
     redirect_field_name = REDIRECT_FIELD_NAME
@@ -88,7 +81,6 @@ class LoginView(SuccessURLAllowedHostsMixin, FormView):
         return super(LoginView, self).dispatch(request, *args, **kwargs)
 
     def get_success_url(self):
-        """Ensure the user-originating redirection URL is safe."""
         redirect_to = self.request.POST.get(
             self.redirect_field_name,
             self.request.GET.get(self.redirect_field_name, '')
@@ -106,7 +98,6 @@ class LoginView(SuccessURLAllowedHostsMixin, FormView):
         return self.authentication_form or self.form_class
 
     def form_valid(self, form):
-        """Security check complete. Log the user in."""
         auth_login(self.request, form.get_user())
         return HttpResponseRedirect(self.get_success_url())
 
@@ -133,9 +124,6 @@ def login(request, *args, **kwargs):
 
 
 class LogoutView(SuccessURLAllowedHostsMixin, TemplateView):
-    """
-    Logs out the user and displays 'You are logged out' message.
-    """
     next_page = None
     redirect_field_name = REDIRECT_FIELD_NAME
     template_name = 'registration/logged_out.html'
@@ -146,7 +134,6 @@ class LogoutView(SuccessURLAllowedHostsMixin, TemplateView):
         auth_logout(request)
         next_page = self.get_next_page()
         if next_page:
-            # Redirect to this page until the session has been cleared.
             return HttpResponseRedirect(next_page)
         return super(LogoutView, self).dispatch(request, *args, **kwargs)
 
@@ -169,8 +156,6 @@ class LogoutView(SuccessURLAllowedHostsMixin, TemplateView):
                 allowed_hosts=self.get_success_url_allowed_hosts(),
                 require_https=self.request.is_secure(),
             )
-            # Security check -- Ensure the user-originating redirection URL is
-            # safe.
             if not url_is_safe:
                 next_page = self.request.path
         return next_page
@@ -202,9 +187,6 @@ _sentinel = object()
 
 @deprecate_current_app
 def logout_then_login(request, login_url=None, extra_context=_sentinel):
-    """
-    Logs out the user if they are logged in. Then redirects to the log-in page.
-    """
     if extra_context is not _sentinel:
         warnings.warn(
             "The unused `extra_context` parameter to `logout_then_login` "
@@ -219,9 +201,6 @@ def logout_then_login(request, login_url=None, extra_context=_sentinel):
 
 def redirect_to_login(next, login_url=None,
                       redirect_field_name=REDIRECT_FIELD_NAME):
-    """
-    Redirects the user to the login page, passing the given 'next' page
-    """
     resolved_url = resolve_url(login_url or settings.LOGIN_URL)
 
     login_url_parts = list(urlparse(resolved_url))
@@ -233,12 +212,6 @@ def redirect_to_login(next, login_url=None,
     return HttpResponseRedirect(urlunparse(login_url_parts))
 
 
-# 4 views for password reset:
-# - password_reset sends the mail
-# - password_reset_done shows a success message for the above
-# - password_reset_confirm checks the link the user clicked and
-#   prompts for a new password
-# - password_reset_complete shows a success message for the above
 
 @deprecate_current_app
 @csrf_protect
@@ -303,7 +276,6 @@ def password_reset_done(request,
     return TemplateResponse(request, template_name, context)
 
 
-# Doesn't need csrf_protect since no-one can guess the URL
 @sensitive_post_parameters()
 @never_cache
 @deprecate_current_app
@@ -313,21 +285,16 @@ def password_reset_confirm(request, uidb64=None, token=None,
                            set_password_form=SetPasswordForm,
                            post_reset_redirect=None,
                            extra_context=None):
-    """
-    View that checks the hash in a password reset link and presents a
-    form for entering a new password.
-    """
     warnings.warn("The password_reset_confirm() view is superseded by the "
                   "class-based PasswordResetConfirmView().",
                   RemovedInDjango21Warning, stacklevel=2)
     UserModel = get_user_model()
-    assert uidb64 is not None and token is not None  # checked by URLconf
+    assert uidb64 is not None and token is not None
     if post_reset_redirect is None:
         post_reset_redirect = reverse('password_reset_complete')
     else:
         post_reset_redirect = resolve_url(post_reset_redirect)
     try:
-        # urlsafe_base64_decode() decodes to bytestring on Python 3
         uid = force_text(urlsafe_base64_decode(uidb64))
         user = UserModel._default_manager.get(pk=uid)
     except (TypeError, ValueError, OverflowError, UserModel.DoesNotExist):
@@ -375,12 +342,6 @@ def password_reset_complete(request,
     return TemplateResponse(request, template_name, context)
 
 
-# Class-based password reset views
-# - PasswordResetView sends the mail
-# - PasswordResetDoneView shows a success message for the above
-# - PasswordResetConfirmView checks the link the user clicked and
-#   prompts for a new password
-# - PasswordResetCompleteView shows a success message for the above
 
 class PasswordContextMixin(object):
     extra_context = None
@@ -446,7 +407,6 @@ class PasswordResetConfirmView(PasswordContextMixin, FormView):
     def get_user(self, uidb64):
         UserModel = get_user_model()
         try:
-            # urlsafe_base64_decode() decodes to bytestring on Python 3
             uid = force_text(urlsafe_base64_decode(uidb64))
             user = UserModel._default_manager.get(pk=uid)
         except (TypeError, ValueError, OverflowError, UserModel.DoesNotExist):
@@ -508,8 +468,6 @@ def password_change(request,
         form = password_change_form(user=request.user, data=request.POST)
         if form.is_valid():
             form.save()
-            # Updating the password logs out all other sessions for the user
-            # except the current one.
             update_session_auth_hash(request, form.user)
             return HttpResponseRedirect(post_change_redirect)
     else:
@@ -560,8 +518,6 @@ class PasswordChangeView(PasswordContextMixin, FormView):
 
     def form_valid(self, form):
         form.save()
-        # Updating the password logs out all other sessions for the user
-        # except the current one.
         update_session_auth_hash(self.request, form.user)
         return super(PasswordChangeView, self).form_valid(form)
 

@@ -1,0 +1,2 @@
+sideword/1  django/db/backends/mysql/client.py  1 record  ~40 tok
+DatabaseClient.settings_to_cmd_args#assign:defaults_file/arg:'read_default_file' post  1L

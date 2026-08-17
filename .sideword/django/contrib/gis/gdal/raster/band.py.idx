@@ -1,0 +1,29 @@
+sideword/1  django/contrib/gis/gdal/raster/band.py  28 records  ~970 tok
+GDALBand                                                  doc   3L
+GDALBand._flush                                           doc   4L
+GDALBand.description                                      doc   3L
+GDALBand.width                                            doc   3L
+GDALBand.height                                           doc   3L
+GDALBand.pixel_count                                      doc   3L
+GDALBand.statistics                                       doc   18L
+GDALBand.statistics#assign:smin, smax, smean, sstd        lead  1L
+GDALBand.statistics#if:refresh or self._stats_refresh/else/assign:force lead  2L
+GDALBand.statistics#try                                   lead  1L
+GDALBand.min                                              doc   3L
+GDALBand.max                                              doc   3L
+GDALBand.mean                                             doc   3L
+GDALBand.std                                              doc   3L
+GDALBand.nodata_value~1                                   doc   3L
+GDALBand.nodata_value~1#assign:nodata_exists              lead  1L
+GDALBand.nodata_value~1#if:not nodata_exists/elif:self.datatype() in GDAL_INTEGER_TYPES lead  1L
+GDALBand.nodata_value~2                                   doc   3L
+GDALBand.datatype                                         doc   3L
+GDALBand.data                                             doc   8L
+GDALBand.data#assign:ctypes_array                         lead  1L
+GDALBand.data#if:data is None~1/assign:access_flag        lead  1L
+GDALBand.data#if:data is None~1/assign:data_array         lead  1L
+GDALBand.data#if:data is None~1/else/assign:access_flag   lead  1L
+GDALBand.data#if:data is None~1/else/if:isinstance(data, (bytes, six.memoryview)) or (numpy and isinstance(data, numpy.ndarray)) lead  1L
+GDALBand.data#call:capi.band_io                           lead  1L
+GDALBand.data#if:data is None~2                           lead  1L
+GDALBand.data#if:data is None~2/if:as_memoryview/elif:numpy/return lead  1L

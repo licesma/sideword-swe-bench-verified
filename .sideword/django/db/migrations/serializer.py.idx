@@ -1,0 +1,19 @@
+sideword/1  django/db/migrations/serializer.py  18 records  ~590 tok
+enum                                                      lead   1L
+ByteTypeSerializer.serialize#if:six.PY2/assign:value_repr lead   1L
+FunctionTypeSerializer.serialize#if:self.value.__name__ == '<lambda>' lead   1L
+FunctionTypeSerializer.serialize#if:getattr(self.value, "__qualname__", None) and getattr(self.value, "__module__", None) lead   1L
+FunctionTypeSerializer.serialize#if:getattr(self.value, "__qualname__", None) and getattr(self.value, "__module__", None)/if:"<" not in self.value.__qualname__ trail  1L
+FunctionTypeSerializer.serialize#assign:module_name       lead   1L
+FunctionTypeSerializer.serialize#assign:module            lead   1L
+FunctionTypeSerializer.serialize#if:module_name == '__builtin__' lead   1L
+FunctoolsPartialSerializer.serialize#assign:func_string, func_imports lead   1L
+FunctoolsPartialSerializer.serialize#call:imports.update~1 lead   1L
+IterableSerializer.serialize#assign:value                 lead   2L
+OperationSerializer.serialize#return                      lead   1L
+SetSerializer._format#return                              lead   1L
+TextTypeSerializer.serialize#if:six.PY2/assign:value_repr lead   1L
+TupleSerializer._format#return                            lead   2L
+serializer_factory#if:isinstance(value, Promise)/elif:isinstance(value, LazyObject)/assign:value lead   2L
+serializer_factory#if:hasattr(value, 'deconstruct')       lead   1L
+serializer_factory#if:isinstance(value, frozenset)        lead   1L

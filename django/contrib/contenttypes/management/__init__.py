@@ -27,13 +27,8 @@ class RenameContentType(migrations.RunPython):
                 with transaction.atomic(using=db):
                     content_type.save(update_fields={'model'})
             except IntegrityError:
-                # Gracefully fallback if a stale content type causes a
-                # conflict as remove_stale_contenttypes will take care of
-                # asking the user what should be done next.
                 content_type.model = old_model
             else:
-                # Clear the cache as the `get_by_natual_key()` call will cache
-                # the renamed ContentType instance by its old model name.
                 ContentType.objects.clear_cache()
 
     def rename_forward(self, apps, schema_editor):
@@ -44,14 +39,9 @@ class RenameContentType(migrations.RunPython):
 
 
 def inject_rename_contenttypes_operations(plan=None, apps=global_apps, using=DEFAULT_DB_ALIAS, **kwargs):
-    """
-    Insert a `RenameContentType` operation after every planned `RenameModel`
-    operation.
-    """
     if plan is None:
         return
 
-    # Determine whether or not the ContentType model is available.
     try:
         ContentType = apps.get_model('contenttypes', 'ContentType')
     except LookupError:
@@ -63,15 +53,11 @@ def inject_rename_contenttypes_operations(plan=None, apps=global_apps, using=DEF
 
     for migration, backward in plan:
         if ((migration.app_label, migration.name) == ('contenttypes', '0001_initial')):
-            # There's no point in going forward if the initial contenttypes
-            # migration is unapplied as the ContentType model will be
-            # unavailable from this point.
             if backward:
                 break
             else:
                 available = True
                 continue
-        # The ContentType model is not available yet.
         if not available:
             continue
         inserts = []
@@ -103,9 +89,6 @@ def get_contenttypes_and_models(app_config, using, ContentType):
 
 
 def create_contenttypes(app_config, verbosity=2, interactive=True, using=DEFAULT_DB_ALIAS, apps=global_apps, **kwargs):
-    """
-    Creates content types for models in the given app.
-    """
     if not app_config.models_module:
         return
 

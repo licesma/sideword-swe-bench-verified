@@ -1,0 +1,6 @@
+sideword/1  django/core/management/commands/dumpdata.py  5 records  ~250 tok
+Command.handle#if:len(app_labels) == 0/else/for:label in app_labels/try/if:app_list_value is not None lead  3L
+Command.handle#if:len(app_labels) == 0/else/for:label in app_labels/try/except:ValueError/assign:app_label lead  1L
+Command.handle#if:format not in serializers.get_public_serializer_formats() lead  2L
+Command.handle.get_objects                                doc   4L
+Command.handle#try/if:output and self.stdout.isatty() and options['verbosity'] > 0 lead  1L

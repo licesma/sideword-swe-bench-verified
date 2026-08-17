@@ -1,0 +1,4 @@
+sideword/1  django/db/backends/mysql/validation.py  3 records  ~130 tok
+DatabaseValidation.check_field                            doc   5L
+DatabaseValidation.check_field#if:getattr(field, 'remote_field', None) is None lead  1L
+DatabaseValidation.check_field#if:getattr(field, 'remote_field', None) is None/if:field_type is None lead  1L

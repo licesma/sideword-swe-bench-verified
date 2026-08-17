@@ -1,0 +1,8 @@
+sideword/1  django/contrib/gis/admin/options.py  7 records  ~280 tok
+GeoModelAdmin                                             doc    4L
+GeoModelAdmin.default_lon                                 lead   2L
+GeoModelAdmin.media                                       doc    1L
+GeoModelAdmin.formfield_for_dbfield                       doc    5L
+GeoModelAdmin.formfield_for_dbfield#if:isinstance(db_field, models.GeometryField) and db_field.dim < 3/assign:kwargs['widget'] lead   1L
+GeoModelAdmin.get_map_widget                              doc    5L
+GeoModelAdmin.get_map_widget.OLMap.params#key:units       trail  1L

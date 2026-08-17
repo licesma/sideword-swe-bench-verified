@@ -1,0 +1,2 @@
+sideword/1  django/db/backends/mysql/creation.py  1 record  ~40 tok
+DatabaseCreation._clone_test_db#call:dump_proc.stdout.close trail  1L

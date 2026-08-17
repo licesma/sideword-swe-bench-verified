@@ -1,0 +1,25 @@
+sideword/1  django/core/serializers/base.py  24 records  ~760 tok
+<module>                                                  doc   3L
+SerializerDoesNotExist                                    doc   1L
+SerializationError                                        doc   1L
+DeserializationError                                      doc   1L
+DeserializationError.WithData                             doc   4L
+Serializer                                                doc   3L
+Serializer.internal_use_only                              lead  2L
+Serializer.serialize                                      doc   3L
+Serializer.serialize#for:count, obj in enumerate(queryset, start=1)/assign:concrete_model lead  2L
+Serializer.start_serialization                            doc   3L
+Serializer.end_serialization                              doc   3L
+Serializer.start_object                                   doc   3L
+Serializer.end_object                                     doc   3L
+Serializer.handle_field                                   doc   3L
+Serializer.handle_fk_field                                doc   3L
+Serializer.handle_m2m_field                               doc   3L
+Serializer.getvalue                                       doc   4L
+Deserializer                                              doc   3L
+Deserializer.__init__                                     doc   3L
+Deserializer.__next__                                     doc   1L
+DeserializedObject                                        doc   10L
+DeserializedObject.save#call:models.Model.save_base       lead  3L
+DeserializedObject.save#assign:self.m2m_data              lead  2L
+build_instance                                            doc   6L

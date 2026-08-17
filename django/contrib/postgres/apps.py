@@ -13,7 +13,6 @@ class PostgresConfig(AppConfig):
     verbose_name = _('PostgreSQL extensions')
 
     def ready(self):
-        # Connections may already exist before we are called.
         for conn in connections.all():
             if conn.connection is not None:
                 register_hstore_handler(conn)

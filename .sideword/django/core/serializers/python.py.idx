@@ -1,0 +1,14 @@
+sideword/1  django/core/serializers/python.py  13 records  ~650 tok
+<module>                                                  doc    5L
+Serializer                                                doc    3L
+Serializer.handle_field#if:is_protected_type(value)       lead   3L
+Deserializer                                              doc    6L
+Deserializer#assign:field_names_cache                     trail  1L
+Deserializer#for:d in object_list/try                     lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in six.iteritems(d["fields"]) lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in six.iteritems(d["fields"])/if:ignore and field_name not in field_names/continue lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in six.iteritems(d["fields"])/if:field.remote_field and isinstance(field.remote_field, models.ManyToManyRel) lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in six.iteritems(d["fields"])/if:field.remote_field and isinstance(field.remote_field, models.ManyToManyRel)/elif:field.remote_field and isinstance(field.remote_field, models.ManyToOneRel) lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in six.iteritems(d["fields"])/if:field.remote_field and isinstance(field.remote_field, models.ManyToManyRel)/elif:field.remote_field and isinstance(field.remote_field, models.ManyToOneRel)/if:field_value is not None/try/if:hasattr(default_manager, 'get_by_natural_key')/if:hasattr(field_value, '__iter__') and not isinstance(field_value, six.text_type)/if:model._meta.pk.remote_field lead   2L
+Deserializer#for:d in object_list/for:(field_name, field_value) in six.iteritems(d["fields"])/if:field.remote_field and isinstance(field.remote_field, models.ManyToManyRel)/else lead   1L
+_get_model                                                doc    3L

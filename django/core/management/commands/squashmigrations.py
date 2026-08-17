@@ -45,7 +45,6 @@ class Command(BaseCommand):
         migration_name = options['migration_name']
         no_optimize = options['no_optimize']
 
-        # Load the current graph state, check the app and migration they asked for exists
         loader = MigrationLoader(connections[DEFAULT_DB_ALIAS])
         if app_label not in loader.migrated_apps:
             raise CommandError(
@@ -55,7 +54,6 @@ class Command(BaseCommand):
 
         migration = self.find_migration(loader, app_label, migration_name)
 
-        # Work out the list of predecessor migrations
         migrations_to_squash = [
             loader.get_migration(al, mn)
             for al, mn in loader.graph.forwards_plan((migration.app_label, migration.name))
@@ -77,7 +75,6 @@ class Command(BaseCommand):
                     "to debug this issue." % (start_migration, migration, app_label)
                 )
 
-        # Tell them what we're doing and optionally ask if we should proceed
         if self.verbosity > 0 or self.interactive:
             self.stdout.write(self.style.MIGRATE_HEADING("Will squash the following migrations:"))
             for migration in migrations_to_squash:
@@ -95,13 +92,8 @@ class Command(BaseCommand):
                 if answer != "y":
                     return
 
-        # Load the operations from all those migrations and concat together,
-        # along with collecting external dependencies and detecting
-        # double-squashing
         operations = []
         dependencies = set()
-        # We need to take all dependencies from the first migration in the list
-        # as it may be 0002 depending on 0001
         first_migration = True
         for smigration in migrations_to_squash:
             if smigration.replaces:
@@ -141,8 +133,6 @@ class Command(BaseCommand):
                         (len(operations), len(new_operations))
                     )
 
-        # Work out the value of replaces (any squashed ones we're re-squashing)
-        # need to feed their replaces into ours
         replaces = []
         for migration in migrations_to_squash:
             if migration.replaces:
@@ -150,7 +140,6 @@ class Command(BaseCommand):
             else:
                 replaces.append((migration.app_label, migration.name))
 
-        # Make a new migration with those operations
         subclass = type("Migration", (migrations.Migration, ), {
             "dependencies": dependencies,
             "operations": new_operations,
@@ -162,7 +151,6 @@ class Command(BaseCommand):
             new_migration = subclass("0001_squashed_%s" % migration.name, app_label)
             new_migration.initial = True
 
-        # Write out the new migration file
         writer = MigrationWriter(new_migration)
         with io.open(writer.path, "w", encoding='utf-8') as fh:
             fh.write(writer.as_string())

@@ -1,0 +1,8 @@
+sideword/1  django/utils/numberformat.py  7 records  ~260 tok
+format                                                    doc   12L
+format#if:isinstance(number, int) and not use_grouping and not decimal_pos lead  1L
+format#assign:sign                                        lead  1L
+format#if:'.' in str_number                               lead  1L
+format#if:use_grouping                                    lead  1L
+format#if:use_grouping/try/assign:intervals               lead  1L
+format#if:use_grouping/try/except:TypeError/assign:intervals lead  1L

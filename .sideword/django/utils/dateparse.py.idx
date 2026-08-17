@@ -1,0 +1,8 @@
+sideword/1  django/utils/dateparse.py  7 records  ~370 tok
+<module>                  doc   1L
+<module>#import:datetime  lead  4L
+iso8601_duration_re       lead  2L
+parse_date                doc   5L
+parse_time                doc   8L
+parse_datetime            doc   8L
+parse_duration            doc   6L

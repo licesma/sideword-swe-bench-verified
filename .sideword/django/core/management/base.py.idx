@@ -1,0 +1,31 @@
+sideword/1  django/core/management/base.py  30 records  ~2220 tok
+<module>                                                  doc    4L
+CommandError                                              doc    11L
+SystemCheckError                                          doc    3L
+CommandParser                                             doc    5L
+CommandParser.parse_args#if:hasattr(self.cmd, 'missing_args_message') and not (args or any(not arg.startswith('-') for arg in args)) lead   1L
+handle_default_options                                    doc    5L
+OutputWrapper                                             doc    3L
+BaseCommand                                               doc    76L
+BaseCommand.help                                          lead   1L
+BaseCommand._called_from_command_line                     lead   1L
+BaseCommand.output_transaction                            trail  1L
+BaseCommand.get_version                                   doc    5L
+BaseCommand.create_parser                                 doc    4L
+BaseCommand.add_arguments                                 doc    3L
+BaseCommand.print_help                                    doc    4L
+BaseCommand.run_from_argv                                 doc    7L
+BaseCommand.run_from_argv#assign:args                     lead   1L
+BaseCommand.run_from_argv#try/except:Exception/if:isinstance(e, SystemCheckError) lead   1L
+BaseCommand.run_from_argv#try/finally/try/except:ImproperlyConfigured/pass lead   2L
+BaseCommand.execute                                       doc    5L
+BaseCommand.execute#if:not self.leave_locale_alone/import:django.utils lead   3L
+BaseCommand.check                                         doc    6L
+BaseCommand.check#assign:visible_issue_count              trail  1L
+BaseCommand.check_migrations                              doc    4L
+BaseCommand.check_migrations#try/except:ImproperlyConfigured/return lead   1L
+BaseCommand.handle                                        doc    4L
+AppCommand                                                doc    7L
+AppCommand.handle_app_config                              doc    4L
+LabelCommand                                              doc    11L
+LabelCommand.handle_label                                 doc    4L

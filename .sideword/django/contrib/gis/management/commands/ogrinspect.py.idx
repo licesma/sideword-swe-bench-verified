@@ -1,0 +1,8 @@
+sideword/1  django/contrib/gis/management/commands/ogrinspect.py  7 records  ~260 tok
+LayerOptionAction                                         doc   4L
+ListOptionAction                                          doc   5L
+Command.handle#try                                        lead  1L
+Command.handle#import:django.contrib.gis.utils.ogrinspect lead  2L
+Command.handle#assign:ogr_options                         lead  1L
+Command.handle#if:options['mapping']/assign:kwargs        lead  2L
+Command.handle#if:options['mapping']/assign:rev_mapping   lead  2L

@@ -2,7 +2,6 @@ from django.core.management.base import BaseCommand
 
 
 def module_to_dict(module, omittable=lambda k: k.startswith('_')):
-    """Converts a module namespace to a Python dictionary."""
     return {k: repr(v) for k, v in module.__dict__.items() if not omittable(k)}
 
 
@@ -20,10 +19,8 @@ class Command(BaseCommand):
         )
 
     def handle(self, **options):
-        # Inspired by Postfix's "postconf -n".
         from django.conf import settings, global_settings
 
-        # Because settings are imported lazily, we need to explicitly load them.
         settings._setup()
 
         user_settings = module_to_dict(settings._wrapped)

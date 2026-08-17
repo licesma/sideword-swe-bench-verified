@@ -1,0 +1,6 @@
+sideword/1  django/contrib/sessions/backends/cached_db.py  5 records  ~160 tok
+<module>                                            doc   3L
+SessionStore                                        doc   3L
+SessionStore.load#try/except:Exception/assign:data  lead  2L
+SessionStore.load#if:data is None/try               lead  2L
+SessionStore.flush                                  doc   4L

@@ -1,0 +1,38 @@
+sideword/1  django/contrib/admin/views/main.py  37 records  ~1710 tok
+ALL_VAR                                                   lead   1L
+ChangeList.__init__#try                                   lead   1L
+ChangeList.get_filters_params                             doc    3L
+ChangeList.get_filters_params#assign:lookup_params        trail  1L
+ChangeList.get_filters_params#for:ignored in IGNORED_PARAMS lead   2L
+ChangeList.get_filters#if:self.list_filter/for:list_filter in self.list_filter/if:callable(list_filter)/assign:spec lead   1L
+ChangeList.get_filters#if:self.list_filter/for:list_filter in self.list_filter/if:callable(list_filter)/else/if:isinstance(list_filter, (tuple, list))/assign:field, field_list_filter_class lead   1L
+ChangeList.get_filters#if:self.list_filter/for:list_filter in self.list_filter/if:callable(list_filter)/else/if:isinstance(list_filter, (tuple, list))/else/assign:field, field_list_filter_class lead   3L
+ChangeList.get_filters#if:self.list_filter/for:list_filter in self.list_filter/if:callable(list_filter)/else/assign:use_distinct lead   1L
+ChangeList.get_filters#try                                lead   6L
+ChangeList.get_results#assign:result_count                lead   1L
+ChangeList.get_results#if:self.model_admin.show_full_result_count lead   1L
+ChangeList.get_results#if:(self.show_all and can_show_all) or not multi_page lead   1L
+ChangeList.show_admin_actions                             lead   2L
+ChangeList.get_ordering_field                             doc    7L
+ChangeList.get_ordering_field#try/except:FieldDoesNotExist/if:callable(field_name) lead   2L
+ChangeList.get_ordering                                   doc    8L
+ChangeList.get_ordering#if:ORDER_VAR in params/assign:ordering lead   1L
+ChangeList.get_ordering#if:ORDER_VAR in params/for:p in order_params/try/if:not order_field/continue trail  1L
+ChangeList.get_ordering#if:ORDER_VAR in params/for:p in order_params/try/if:order_field.startswith('-') and pfx == "-" lead   1L
+ChangeList.get_ordering#if:ORDER_VAR in params/for:p in order_params/try/except:(IndexError, ValueError)/continue trail  1L
+ChangeList.get_ordering#call:ordering.extend              lead   1L
+ChangeList.get_ordering#assign:pk_name                    lead   3L
+ChangeList.get_ordering#if:not (set(ordering) & {'pk', '-pk', pk_name, '-' + pk_name})/call:ordering.append lead   2L
+ChangeList.get_ordering_field_columns                     doc    3L
+ChangeList.get_ordering_field_columns#assign:ordering     lead   2L
+ChangeList.get_ordering_field_columns#if:ORDER_VAR not in self.params/for:field in ordering lead   3L
+ChangeList.get_ordering_field_columns#if:ORDER_VAR not in self.params/else/for:p in self.params[ORDER_VAR].split('.')/try/except:ValueError/continue trail  1L
+ChangeList.get_queryset#assign:(self.filter_specs, self.has_filters, remaining_lookup_params, filters_use_distinct) lead   1L
+ChangeList.get_queryset#assign:qs~1                       lead   1L
+ChangeList.get_queryset#try/assign:qs                     lead   3L
+ChangeList.get_queryset#try/except:(SuspiciousOperation, ImproperlyConfigured)/raise lead   2L
+ChangeList.get_queryset#try/except:Exception/raise:IncorrectLookupParameters lead   5L
+ChangeList.get_queryset#assign:ordering                   lead   1L
+ChangeList.get_queryset#assign:qs, search_use_distinct    lead   1L
+ChangeList.get_queryset#if:filters_use_distinct | search_use_distinct lead   1L
+ChangeList.has_related_field_in_list_display#for:field_name in self.list_display/try/else/if:isinstance(field.remote_field, models.ManyToOneRel)/if:field_name == field.get_attname() lead   1L

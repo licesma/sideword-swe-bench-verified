@@ -1,0 +1,28 @@
+sideword/1  django/core/management/commands/makemigrations.py  27 records  ~1140 tok
+Command.handle#assign:app_labels                          lead  1L
+Command.handle#assign:loader                              lead  2L
+Command.handle#assign:consistency_check_labels            lead  1L
+Command.handle#assign:aliases_to_check                    lead  1L
+Command.handle#for:alias in sorted(aliases_to_check)/assign:connection post  1L
+Command.handle#assign:conflicts                           lead  2L
+Command.handle#if:app_labels                              lead  1L
+Command.handle#if:self.merge and not conflicts            lead  1L
+Command.handle#if:self.merge and conflicts                lead  2L
+Command.handle#assign:autodetector                        lead  1L
+Command.handle#if:self.empty                              lead  1L
+Command.handle#if:self.empty/assign:changes~1             lead  1L
+Command.handle#assign:changes                             lead  1L
+Command.handle#if:not changes/if:self.verbosity >= 1      lead  1L
+Command.write_migration_files                             doc   3L
+Command.write_migration_files#for:app_label, app_migrations in changes.items()/for:migration in app_migrations/assign:writer lead  1L
+Command.write_migration_files#for:app_label, app_migrations in changes.items()/for:migration in app_migrations/if:self.verbosity >= 1/try lead  2L
+Command.write_migration_files#for:app_label, app_migrations in changes.items()/for:migration in app_migrations/if:not self.dry_run/assign:migrations_directory lead  1L
+Command.write_migration_files#for:app_label, app_migrations in changes.items()/for:migration in app_migrations/if:not self.dry_run/if:not directory_created.get(app_label)/assign:directory_created[app_label] lead  1L
+Command.write_migration_files#for:app_label, app_migrations in changes.items()/for:migration in app_migrations/if:not self.dry_run/elif:self.verbosity == 3/call:self.stdout.write~1 lead  3L
+Command.handle_merge                                      doc   4L
+Command.handle_merge#for:app_label, migration_names in conflicts.items()/assign:merge_migrations lead  2L
+Command.handle_merge#for:app_label, migration_names in conflicts.items()/for:migration in merge_migrations lead  1L
+Command.handle_merge#for:app_label, migration_names in conflicts.items()/if:self.verbosity > 0 lead  3L
+Command.handle_merge#for:app_label, migration_names in conflicts.items()/if:questioner.ask_merge(app_label)/assign:numbers lead  2L
+Command.handle_merge#for:app_label, migration_names in conflicts.items()/if:questioner.ask_merge(app_label)/if:not self.dry_run/with:io.open(writer.path, "w", encoding='utf-8') lead  1L
+Command.handle_merge#for:app_label, migration_names in conflicts.items()/if:questioner.ask_merge(app_label)/if:not self.dry_run/elif:self.verbosity == 3/call:self.stdout.write~1 lead  3L

@@ -1,0 +1,13 @@
+sideword/1  django/utils/termcolors.py  12 records  ~910 tok
+<module>                                                  doc   3L
+colorize                                                  doc   28L
+make_style                                                doc   9L
+parse_color_setting                                       doc   30L
+parse_color_setting#assign:parts                          lead  1L
+parse_color_setting#for:part in parts/if:part in PALETTES/call:palette.update lead  1L
+parse_color_setting#for:part in parts/if:part in PALETTES/elif:'=' in part/assign:definition lead  1L
+parse_color_setting#for:part in parts/if:part in PALETTES/elif:'=' in part/assign:role, instructions lead  3L
+parse_color_setting#for:part in parts/if:part in PALETTES/elif:'=' in part/assign:colors lead  2L
+parse_color_setting#for:part in parts/if:part in PALETTES/elif:'=' in part/assign:opts lead  1L
+parse_color_setting#for:part in parts/if:part in PALETTES/elif:'=' in part/if:role in PALETTES[NOCOLOR_PALETTE] and definition lead  3L
+parse_color_setting#if:palette == PALETTES[NOCOLOR_PALETTE] lead  1L

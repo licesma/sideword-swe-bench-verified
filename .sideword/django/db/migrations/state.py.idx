@@ -1,0 +1,64 @@
+sideword/1  django/db/migrations/state.py  63 records  ~2360 tok
+_get_related_models                                       doc    3L
+_get_related_models#assign:opts                           lead   2L
+get_related_models_recursive                              doc    10L
+ProjectState                                              doc    5L
+ProjectState.real_apps                                    lead   1L
+ProjectState.add_model#if:'apps' in self.__dict__         trail  1L
+ProjectState.remove_model#if:'apps' in self.__dict__      trail  1L
+ProjectState.remove_model#if:'apps' in self.__dict__/call:self.apps.clear_cache lead   2L
+ProjectState.reload_model#if:'apps' in self.__dict__      trail  1L
+ProjectState.reload_model#if:'apps' in self.__dict__/try/else/assign:related_models lead   2L
+ProjectState.reload_model#if:'apps' in self.__dict__/assign:model_state lead   1L
+ProjectState.reload_model#if:'apps' in self.__dict__/assign:direct_related_models lead   2L
+ProjectState.reload_model#if:'apps' in self.__dict__/call:related_models.update lead   1L
+ProjectState.reload_model#if:'apps' in self.__dict__/call:related_models.add lead   1L
+ProjectState.reload_model#if:'apps' in self.__dict__/with:self.apps.bulk_update() lead   1L
+ProjectState.reload_model#if:'apps' in self.__dict__/for:model_state in self.apps.real_models lead   3L
+ProjectState.reload_model#if:'apps' in self.__dict__/for:rel_app_label, rel_model_name in related_models lead   1L
+ProjectState.reload_model#if:'apps' in self.__dict__/call:self.apps.render_multiple lead   1L
+ProjectState.clone                                        doc    1L
+ProjectState.from_apps                                    doc    1L
+AppConfigStub                                             doc    3L
+AppConfigStub.path                                        lead   1L
+AppConfigStub.__init__#call:super(AppConfigStub, self).__init__ lead   3L
+StateApps                                                 doc    4L
+StateApps.real_models                                     lead   5L
+StateApps.__init__#assign:app_labels                      lead   1L
+StateApps._lock                                           lead   2L
+StateApps.__init__#import:django.core.checks.model_checks lead   1L
+StateApps.bulk_update#assign:ready                        lead   2L
+StateApps.render_multiple#if:not model_states             lead   4L
+StateApps.render_multiple#with:self.bulk_update()         lead   1L
+StateApps.clone                                           doc    3L
+StateApps.clone#for:app_config in clone.app_configs.values() lead   1L
+StateApps.clone#assign:clone.real_models                  lead   1L
+ModelState                                                doc    9L
+ModelState.__init__#if:isinstance(self.fields, dict)      lead   1L
+ModelState.__init__#for:name, field in fields/if:hasattr(field, 'model') lead   1L
+ModelState.__init__#for:name, field in fields/if:field.is_relation and hasattr(field.related_model, '_meta') lead   1L
+ModelState.__init__#for:index in self.options['indexes']  lead   1L
+ModelState.from_model                                     doc    3L
+ModelState.from_model#assign:fields                       lead   1L
+ModelState.from_model#assign:options~1                    lead   1L
+ModelState.from_model#for:name in DEFAULT_NAMES/if:name in ["apps", "app_label"] lead   1L
+ModelState.from_model#assign:options~2                    lead   1L
+ModelState.from_model#if:exclude_rels                     lead   2L
+ModelState.from_model#if:exclude_rels/elif:options.get('order_with_respect_to') in {field.name for field in model._meta.private_fields} lead   1L
+ModelState.from_model#assign:flattened_bases              lead   5L
+ModelState.from_model#assign:bases                        lead   1L
+ModelState.from_model#if:not any((isinstance(base, six.string_types) or issubclass(base, models.Model)) for base in bases) lead   1L
+ModelState.from_model#for:manager in model._meta.managers/if:manager_name in manager_names/continue lead   1L
+ModelState.from_model#for:manager in model._meta.managers/if:manager_name in manager_names/elif:manager.use_in_migrations/assign:new_manager lead   1L
+ModelState.from_model#for:manager in model._meta.managers/if:manager_name in manager_names/elif:manager is model._base_manager or manager is model._default_manager/assign:new_manager lead   1L
+ModelState.from_model#if:managers == [('objects', default_manager_shim)] lead   1L
+ModelState.from_model#return                              lead   1L
+ModelState.construct_managers                             doc    1L
+ModelState.construct_managers#assign:sorted_managers      lead   1L
+ModelState.clone                                          doc    1L
+ModelState.render                                         doc    1L
+ModelState.render#assign:meta_contents                    lead   1L
+ModelState.render#try                                     lead   1L
+ModelState.render#assign:body                             lead   1L
+ModelState.render#call:body.update                        lead   1L
+ModelState.render#with:warnings.catch_warnings()/return   lead   1L

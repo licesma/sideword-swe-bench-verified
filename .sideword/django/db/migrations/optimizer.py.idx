@@ -1,0 +1,8 @@
+sideword/1  django/db/migrations/optimizer.py  7 records  ~570 tok
+MigrationOptimizer                                        doc   9L
+MigrationOptimizer.optimize                               doc   19L
+MigrationOptimizer._iterations                            lead  1L
+MigrationOptimizer.optimize_inner                         doc   3L
+MigrationOptimizer.optimize_inner#for:i, operation in enumerate(operations)/for:j, other in enumerate(operations[i + 1:]) lead  1L
+MigrationOptimizer.optimize_inner#for:i, operation in enumerate(operations)/for:j, other in enumerate(operations[i + 1:])/if:isinstance(result, list)/call:new_operations.extend~1 lead  1L
+MigrationOptimizer.optimize_inner#for:i, operation in enumerate(operations)/for:j, other in enumerate(operations[i + 1:])/if:not result/call:new_operations.append lead  1L

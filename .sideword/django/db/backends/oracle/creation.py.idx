@@ -1,0 +1,19 @@
+sideword/1  django/db/backends/oracle/creation.py  18 records  ~960 tok
+DatabaseCreation._maindb_connection                       doc    7L
+DatabaseCreation._create_test_db#if:self._test_database_create()/try/except:Exception/if:keepdb lead   2L
+DatabaseCreation._create_test_db#if:self._test_database_create()/try/except:Exception/if:autoclobber or confirm == 'yes'/try~1/except:DatabaseError/if:'ORA-29857' in str(e)/else/call:sys.stderr.write lead   1L
+DatabaseCreation._create_test_db#call:self._maindb_connection.close trail  1L
+DatabaseCreation._switch_to_test_user                     doc    7L
+DatabaseCreation.set_as_test_mirror                       doc    4L
+DatabaseCreation._handle_objects_preventing_db_destruction#call:print~1 lead   2L
+DatabaseCreation._destroy_test_db                         doc    4L
+DatabaseCreation._destroy_test_db#call:time.sleep/arg:1   trail  1L
+DatabaseCreation._execute_test_db_creation#assign:acceptable_ora_err lead   1L
+DatabaseCreation._create_test_user#assign:acceptable_ora_err lead   1L
+DatabaseCreation._create_test_user#if:not success and self._test_settings_get('PASSWORD') is None lead   1L
+DatabaseCreation._create_test_user#assign:extra           lead   1L
+DatabaseCreation._execute_allow_fail_statements           doc    5L
+DatabaseCreation._execute_allow_fail_statements#try/assign:allow_quiet_fail lead   1L
+DatabaseCreation._test_settings_get                       doc    5L
+DatabaseCreation._test_database_passwd#if:password is None and self._test_user_create()/assign:password lead   1L
+DatabaseCreation._get_test_db_name                        doc    5L

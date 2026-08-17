@@ -1,0 +1,5 @@
+sideword/1  django/core/mail/backends/locmem.py  4 records  ~130 tok
+<module>                                            doc    3L
+EmailBackend                                        doc    7L
+EmailBackend.send_messages                          doc    1L
+EmailBackend.send_messages#for:message in messages  trail  1L

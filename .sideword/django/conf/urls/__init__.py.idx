@@ -1,0 +1,6 @@
+sideword/1  django/conf/urls/__init__.py  5 records  ~190 tok
+include#if:isinstance(arg, tuple)/try                     lead  1L
+include#if:isinstance(arg, tuple)/else/assign:urlconf_module lead  1L
+include#if:isinstance(patterns, (list, tuple))            lead  2L
+include#if:isinstance(patterns, (list, tuple))/for:url_pattern in patterns/if:isinstance(url_pattern, LocaleRegexURLResolver) lead  2L
+url#if:isinstance(view, (list, tuple))/assign:urlconf_module, app_name, namespace lead  1L

@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/db/backends/oracle/introspection.py  5 records  ~200 tok
+OracleIntrospection.data_types_reverse                    lead  3L
+OracleIntrospection.get_geometry_type#try/try             lead  1L
+OracleIntrospection.get_geometry_type#try/assign:field_type lead  2L
+OracleIntrospection.get_geometry_type#try/assign:field_params lead  1L
+OracleIntrospection.get_geometry_type#try/assign:dim      lead  1L

@@ -1,0 +1,54 @@
+sideword/1  django/contrib/gis/gdal/srs.py  53 records  ~1470 tok
+SpatialReference                                          doc    5L
+SpatialReference.__init__                                 doc    6L
+SpatialReference.__init__#if:srs_type == 'wkt'/elif:isinstance(srs_input, six.string_types)/try/assign:srid lead   2L
+SpatialReference.__init__#if:srs_type == 'wkt'/elif:isinstance(srs_input, six.integer_types)/assign:srs_type lead   1L
+SpatialReference.__init__#if:srs_type == 'ogr'/assign:srs lead   1L
+SpatialReference.__init__#if:srs_type == 'ogr'/else/assign:buf lead   1L
+SpatialReference.__init__#if:not srs                      lead   1L
+SpatialReference.__init__#if:srs_type == 'user'           lead   1L
+SpatialReference.__del__                                  doc    1L
+SpatialReference.__del__#try/except:(AttributeError, TypeError)/pass trail  1L
+SpatialReference.__str__                                  doc    1L
+SpatialReference.attr_value                               lead   1L
+SpatialReference.attr_value                               doc    4L
+SpatialReference.auth_name                                doc    1L
+SpatialReference.auth_code                                doc    1L
+SpatialReference.clone                                    doc    1L
+SpatialReference.from_esri                                doc    1L
+SpatialReference.identify_epsg                            doc    4L
+SpatialReference.to_esri                                  doc    1L
+SpatialReference.validate                                 doc    1L
+SpatialReference.name#decorator:property                  lead   1L
+SpatialReference.name                                     doc    1L
+SpatialReference.srid                                     doc    1L
+SpatialReference.linear_name#decorator:property           lead   1L
+SpatialReference.linear_name                              doc    1L
+SpatialReference.linear_units                             doc    1L
+SpatialReference.angular_name                             doc    1L
+SpatialReference.angular_units                            doc    1L
+SpatialReference.units                                    doc    5L
+SpatialReference.ellipsoid#decorator:property             lead   1L
+SpatialReference.ellipsoid                                doc    4L
+SpatialReference.semi_major                               doc    1L
+SpatialReference.semi_minor                               doc    1L
+SpatialReference.inverse_flattening                       doc    1L
+SpatialReference.geographic#decorator:property            lead   1L
+SpatialReference.geographic                               doc    4L
+SpatialReference.local                                    doc    1L
+SpatialReference.projected                                doc    4L
+SpatialReference.import_epsg                              lead   1L
+SpatialReference.import_epsg                              doc    1L
+SpatialReference.import_proj                              doc    1L
+SpatialReference.import_user_input                        doc    1L
+SpatialReference.import_wkt                               doc    1L
+SpatialReference.import_xml                               doc    1L
+SpatialReference.wkt#decorator:property                   lead   1L
+SpatialReference.wkt                                      doc    1L
+SpatialReference.pretty_wkt                               doc    1L
+SpatialReference.proj                                     doc    1L
+SpatialReference.proj4                                    doc    1L
+SpatialReference.xml                                      doc    1L
+CoordTransform                                            doc    1L
+CoordTransform.__init__                                   doc    1L
+CoordTransform.__del__                                    doc    1L

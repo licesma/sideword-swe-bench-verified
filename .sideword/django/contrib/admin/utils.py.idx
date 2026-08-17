@@ -1,0 +1,36 @@
+sideword/1  django/contrib/admin/utils.py  35 records  ~1530 tok
+FieldIsAForeignKeyColumnName                              doc    1L
+lookup_needs_distinct                                     doc    3L
+lookup_needs_distinct#if:lookup_fields[-1] in QUERY_TERMS lead   1L
+lookup_needs_distinct#for:field_name in lookup_fields     lead   1L
+lookup_needs_distinct#for:field_name in lookup_fields/if:hasattr(field, 'get_path_info')/assign:path_info lead   1L
+lookup_needs_distinct#for:field_name in lookup_fields/if:hasattr(field, 'get_path_info')/if:any(path.m2m for path in path_info)/return lead   1L
+prepare_lookup_value                                      doc    3L
+prepare_lookup_value#if:key.endswith('__in')              lead   1L
+prepare_lookup_value#if:key.endswith('__isnull')          lead   1L
+quote                                                     doc    6L
+unquote                                                   doc    3L
+flatten                                                   doc    2L
+flatten_fieldsets                                         doc    1L
+get_deleted_objects                                       doc    7L
+get_deleted_objects.format_callback#if:has_admin/try/except:NoReverseMatch/return lead   1L
+get_deleted_objects.format_callback#if:has_admin/return   lead   1L
+get_deleted_objects.format_callback#if:has_admin/else/return lead   2L
+NestedObjects.edges                                       trail  1L
+NestedObjects.nested                                      doc    3L
+NestedObjects.can_fast_delete                             doc    4L
+model_format_dict                                         doc    6L
+model_ngettext                                            doc    8L
+lookup_field#try/except:(FieldDoesNotExist, FieldIsAForeignKeyColumnName)/if:callable(name) lead   2L
+_get_non_gfk_field                                        doc    7L
+_get_non_gfk_field#assign:field/arg:name                  post   1L
+_get_non_gfk_field#if:field.is_relation and not field.many_to_many and hasattr(field, 'attname') and field.attname == name lead   1L
+label_for_field                                           doc    7L
+label_for_field#try/try/except:AttributeError/assign:label lead   1L
+display_for_field#if:getattr(field, 'flatchoices', None)/elif:isinstance(field, models.BooleanField) or isinstance(field, models.NullBooleanField) lead   2L
+reverse_field_path                                        doc    7L
+reverse_field_path#for:piece in pieces/if:len(reversed_path) == len(pieces) - 1 lead   1L
+reverse_field_path#for:piece in pieces/if:len(reversed_path) == len(pieces) - 1 trail  1L
+reverse_field_path#for:piece in pieces/if:field.is_relation and not (field.auto_created and not field.concrete) lead   1L
+get_fields_from_path                                      doc    8L
+construct_change_message                                  doc    5L

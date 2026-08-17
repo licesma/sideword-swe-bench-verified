@@ -1,0 +1,8 @@
+sideword/1  django/contrib/auth/admin.py  7 records  ~420 tok
+GroupAdmin.formfield_for_manytomany#if:db_field.name == 'permissions'/assign:kwargs['queryset'] lead  2L
+UserAdmin.get_form                                        doc   3L
+UserAdmin.lookup_allowed#if:lookup.startswith('password') lead  1L
+UserAdmin._add_view#if:not self.has_change_permission(request) lead  6L
+UserAdmin._add_view#if:not self.has_change_permission(request)/if:self.has_add_permission(request) and settings.DEBUG/raise:Http404 lead  2L
+UserAdmin.response_add                                    doc   5L
+UserAdmin.response_add#if:'_addanother' not in request.POST and IS_POPUP_VAR not in request.POST lead  5L

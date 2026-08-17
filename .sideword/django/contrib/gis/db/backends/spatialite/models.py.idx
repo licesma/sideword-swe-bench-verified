@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/db/backends/spatialite/models.py  5 records  ~150 tok
+<module>                                  doc  3L
+SpatialiteGeometryColumns                 doc  3L
+SpatialiteGeometryColumns.table_name_col  doc  4L
+SpatialiteGeometryColumns.geom_col_name   doc  4L
+SpatialiteSpatialRefSys                   doc  3L

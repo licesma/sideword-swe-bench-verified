@@ -1,0 +1,20 @@
+sideword/1  django/db/models/query_utils.py  19 records  ~1070 tok
+<module>                                                  doc   7L
+PathInfo                                                  lead  3L
+InvalidQuery                                              doc   3L
+subclasses#for:subclass in cls.__subclasses__()           lead  1L
+subclasses#for:subclass in cls.__subclasses__()/for:item in subclasses(subclass) lead  1L
+QueryWrapper                                              doc   4L
+Q                                                         doc   4L
+Q.AND                                                     lead  1L
+Q.resolve_expression#assign:clause, joins                 lead  2L
+DeferredAttribute                                         doc   4L
+DeferredAttribute.__get__                                 doc   4L
+DeferredAttribute.__get__#if:data.get(self.field_name, self) is self/assign:val lead  2L
+DeferredAttribute._check_parent_chain                     doc   5L
+RegisterLookupMixin.merge_dicts                           doc   4L
+RegisterLookupMixin._unregister_lookup                    doc   4L
+select_related_descend                                    doc   14L
+refs_expression                                           doc   6L
+check_rel_lookup_compatibility                            doc   6L
+check_rel_lookup_compatibility#return                     lead  9L

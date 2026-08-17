@@ -1,0 +1,4 @@
+sideword/1  django/urls/utils.py  3 records  ~140 tok
+get_callable                   doc    7L
+get_callable#if:not func_name  trail  1L
+get_mod_func#try               lead   2L

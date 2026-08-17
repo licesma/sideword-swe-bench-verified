@@ -1,0 +1,4 @@
+sideword/1  django/contrib/gis/geos/prepared.py  3 records  ~130 tok
+PreparedGeometry                                          doc    5L
+PreparedGeometry._base_geom                               lead   3L
+PreparedGeometry.__del__#try/except:(AttributeError, TypeError)/pass trail  1L

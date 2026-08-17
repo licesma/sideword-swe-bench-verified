@@ -10,7 +10,6 @@ from django.utils.deprecation import MiddlewareMixin
 
 
 class RedirectFallbackMiddleware(MiddlewareMixin):
-    # Defined as class-level attributes to be subclassing-friendly.
     response_gone_class = http.HttpResponseGone
     response_redirect_class = http.HttpResponsePermanentRedirect
 
@@ -23,7 +22,6 @@ class RedirectFallbackMiddleware(MiddlewareMixin):
         super(RedirectFallbackMiddleware, self).__init__(get_response)
 
     def process_response(self, request, response):
-        # No need to check for a redirect for non-404 responses.
         if response.status_code != 404:
             return response
 
@@ -48,5 +46,4 @@ class RedirectFallbackMiddleware(MiddlewareMixin):
                 return self.response_gone_class()
             return self.response_redirect_class(r.new_path)
 
-        # No redirect was found. Return the response.
         return response

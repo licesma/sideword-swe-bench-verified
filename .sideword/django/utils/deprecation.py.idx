@@ -1,0 +1,6 @@
+sideword/1  django/utils/deprecation.py  5 records  ~230 tok
+RenameMethodsBase                                         doc    10L
+RenameMethodsBase.__new__#for:base in inspect.getmro(new_class)/for:renamed_method in cls.renamed_methods/if:not new_method and old_method lead   1L
+RenameMethodsBase.__new__#for:base in inspect.getmro(new_class)/for:renamed_method in cls.renamed_methods/if:not old_method and new_method lead   1L
+CallableBool                                              doc    3L
+CallableBool.__nonzero__                                  trail  1L

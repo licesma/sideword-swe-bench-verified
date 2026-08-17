@@ -1,0 +1,37 @@
+sideword/1  django/http/request.py  36 records  ~1880 tok
+RawPostDataException                                      doc   5L
+HttpRequest                                               doc   1L
+HttpRequest._encoding                                     lead  1L
+HttpRequest.__init__#param:self                           post  3L
+HttpRequest._get_raw_host                                 doc   4L
+HttpRequest._get_raw_host#if:settings.USE_X_FORWARDED_HOST and ( 'HTTP_X_FORWARDED_HOST' in self.META) lead  1L
+HttpRequest._get_raw_host#if:settings.USE_X_FORWARDED_HOST and ( 'HTTP_X_FORWARDED_HOST' in self.META)/else/assign:host lead  1L
+HttpRequest.get_host                                      doc   1L
+HttpRequest.get_host#assign:allowed_hosts                 lead  1L
+HttpRequest.get_port                                      doc   1L
+HttpRequest.get_full_path#return                          lead  2L
+HttpRequest.get_signed_cookie                             doc   5L
+HttpRequest.get_raw_uri                                   doc   4L
+HttpRequest.build_absolute_uri                            doc   9L
+HttpRequest.build_absolute_uri#if:location is None/assign:location lead  2L
+HttpRequest.build_absolute_uri#if:not (bits.scheme and bits.netloc)/assign:location lead  3L
+HttpRequest._get_scheme                                   doc   4L
+HttpRequest.encoding~2                                    doc   5L
+HttpRequest.upload_handlers~1#if:not self._upload_handlers/call:self._initialize_handlers lead  1L
+HttpRequest.parse_file_upload                             doc   1L
+HttpRequest.body#if:not hasattr(self, '_body')/if:settings.DATA_UPLOAD_MAX_MEMORY_SIZE is not None and int(self.META.get('CONTENT_LENGTH') or 0) > settings.DATA_UPLOAD_MAX_MEMORY_SIZE lead  1L
+HttpRequest._load_post_and_files                          doc   1L
+HttpRequest._load_post_and_files#if:self.content_type == 'multipart/form-data'/if:hasattr(self, '_body')/assign:data lead  1L
+HttpRequest._load_post_and_files#if:self.content_type == 'multipart/form-data'/try/except:MultiPartParserError/call:self._mark_post_parse_error lead  7L
+HttpRequest.read                                          lead  7L
+QueryDict                                                 doc   13L
+QueryDict._mutable                                        lead  2L
+QueryDict.__init__#if:six.PY3/if:isinstance(query_string, bytes)/try lead  1L
+QueryDict.__init__#if:six.PY3/if:isinstance(query_string, bytes)/try/except:UnicodeDecodeError/assign:query_string lead  1L
+QueryDict.fromkeys                                        doc   4L
+QueryDict.copy                                            doc   1L
+bytes_to_text                                             lead  3L
+bytes_to_text                                             doc   7L
+split_domain_port                                         doc   6L
+split_domain_port#if:host[-1] == ']'/return               lead  1L
+validate_host                                             doc   14L

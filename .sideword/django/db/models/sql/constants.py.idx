@@ -1,0 +1,7 @@
+sideword/1  django/db/models/sql/constants.py  6 records  ~150 tok
+<module>                 doc     3L
+QUERY_TERMS              lead    3L
+GET_ITERATOR_CHUNK_SIZE  lead    2L
+MULTI                    lead~1  1L
+MULTI                    lead~2  1L
+INNER                    lead    1L

@@ -1,0 +1,8 @@
+sideword/1  django/contrib/gis/geos/base.py  7 records  ~220 tok
+GEOSBase                                                  doc   4L
+GEOSBase._ptr                                             lead  1L
+GEOSBase.ptr_type                                         lead  1L
+GEOSBase._get_ptr                                         lead  1L
+GEOSBase._get_ptr#if:self._ptr                            lead  3L
+GEOSBase._set_ptr#if:ptr is None or isinstance(ptr, self.ptr_type) lead  2L
+GEOSBase.ptr                                              lead  3L

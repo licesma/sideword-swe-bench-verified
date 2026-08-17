@@ -1,0 +1,8 @@
+sideword/1  django/core/checks/model_checks.py  7 records  ~520 tok
+_check_lazy_references                                    doc   10L
+_check_lazy_references#if:not pending_models              lead  1L
+_check_lazy_references.extract_operation                  doc   9L
+_check_lazy_references.extract_operation#while:hasattr(operation, 'func')/call:args.extend lead  2L
+_check_lazy_references.field_error                        lead  5L
+_check_lazy_references.signal_connect_error#if:isinstance(receiver, types.FunctionType) lead  2L
+_check_lazy_references#assign:known_lazy                  lead  3L

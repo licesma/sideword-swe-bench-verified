@@ -1,0 +1,14 @@
+sideword/1  django/db/backends/oracle/schema.py  13 records  ~560 tok
+DatabaseSchemaEditor.delete_model#call:super(DatabaseSchemaEditor, self).delete_model lead  1L
+DatabaseSchemaEditor.delete_model#call:self.execute       lead  1L
+DatabaseSchemaEditor.alter_field#try/except:DatabaseError/if:'ORA-22858' in description or 'ORA-22859' in description lead  2L
+DatabaseSchemaEditor._alter_field_type_workaround         doc   8L
+DatabaseSchemaEditor._alter_field_type_workaround#assign:new_temp_field lead  2L
+DatabaseSchemaEditor._alter_field_type_workaround#call:self.add_field lead  1L
+DatabaseSchemaEditor._alter_field_type_workaround#assign:new_value lead  2L
+DatabaseSchemaEditor._alter_field_type_workaround#if:re.match('^N?VARCHAR2', old_type)/if:new_internal_type == 'DateField'/elif:new_internal_type == 'TimeField'/assign:new_value lead  1L
+DatabaseSchemaEditor._alter_field_type_workaround#call:self.execute lead  1L
+DatabaseSchemaEditor._alter_field_type_workaround#call:self.remove_field lead  1L
+DatabaseSchemaEditor._alter_field_type_workaround#call:super(DatabaseSchemaEditor, self).alter_field lead  1L
+DatabaseSchemaEditor.normalize_name                       doc   4L
+DatabaseSchemaEditor._generate_temp_name                  doc   3L

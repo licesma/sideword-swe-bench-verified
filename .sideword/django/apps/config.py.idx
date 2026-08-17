@@ -1,0 +1,30 @@
+sideword/1  django/apps/config.py  29 records  ~1210 tok
+AppConfig                                                 doc     3L
+AppConfig.name                                            lead    1L
+AppConfig.module                                          lead    2L
+AppConfig.apps                                            lead    2L
+AppConfig.__init__#if:not hasattr(self, 'label')          lead~1  2L
+AppConfig.__init__#if:not hasattr(self, 'label')          lead~2  2L
+AppConfig.__init__#if:not hasattr(self, 'verbose_name')   lead    1L
+AppConfig.__init__#if:not hasattr(self, 'path')           lead    3L
+AppConfig.models_module                                   lead    3L
+AppConfig.models                                          lead    2L
+AppConfig._path_from_module                               doc     1L
+AppConfig._path_from_module#assign:paths                  lead    4L
+AppConfig._path_from_module#if:len(paths) != 1/if:filename is not None/else/assign:paths lead    2L
+AppConfig.create                                          doc     3L
+AppConfig.create#try~1/assign:module                      lead    3L
+AppConfig.create#try~1/except:ImportError/assign:module   lead    2L
+AppConfig.create#try~1/except:ImportError/if:not mod_path lead    2L
+AppConfig.create#try~1/else/try/assign:entry              lead    1L
+AppConfig.create#try~1/else/try/except:AttributeError/return lead    1L
+AppConfig.create#assign:mod                               lead    2L
+AppConfig.create#try~2/except:AttributeError/if:module is None/call:import_module lead    2L
+AppConfig.create#if:not issubclass(cls, AppConfig)        lead    2L
+AppConfig.create#try~3                                    lead    2L
+AppConfig.create#try~4                                    lead    1L
+AppConfig.create#return                                   lead    1L
+AppConfig.get_model                                       doc     5L
+AppConfig.get_models                                      doc     13L
+AppConfig.import_models#assign:self.models                lead    2L
+AppConfig.ready                                           doc     3L

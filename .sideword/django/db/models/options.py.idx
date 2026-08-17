@@ -1,0 +1,67 @@
+sideword/1  django/db/models/options.py  66 records  ~3760 tok
+normalize_together                                        doc   5L
+normalize_together#try/return                             lead  1L
+normalize_together#try/except:TypeError/return            lead  2L
+Options.proxy_for_model                                   lead  5L
+Options.concrete_model                                    lead  3L
+Options.related_fkey_lookups                              lead  2L
+Options.apps                                              lead  1L
+Options.app_config#return                                 lead  1L
+Options.contribute_to_class#assign:self.object_name       lead  1L
+Options.original_attrs                                    lead  2L
+Options.contribute_to_class#if:self.meta                  lead  1L
+Options.contribute_to_class#if:self.meta/for:name in self.meta.__dict__/if:name.startswith('_') lead  3L
+Options.contribute_to_class#if:self.meta/if:self.verbose_name_plural is None lead  2L
+Options.contribute_to_class#if:self.meta/assign:self._ordering_clash lead  1L
+Options.contribute_to_class#if:self.meta/if:meta_attrs != {} lead  1L
+Options.contribute_to_class#if:not self.db_table          lead  1L
+Options._prepare#if:self.order_with_respect_to/assign:query lead  2L
+Options._prepare#if:self.pk is None/if:self.parents/assign:field lead  2L
+Options._prepare#if:self.pk is None/if:self.parents/assign:already_created lead  3L
+Options.add_field#if:private                              lead  4L
+Options.add_field#if:field.is_relation and hasattr(field.remote_field, 'model') and field.remote_field.model lead  8L
+Options.setup_pk#if:not self.pk and field.primary_key/if:not isinstance(field, OneToOneField) lead  3L
+Options.setup_proxy                                       doc   4L
+Options.can_migrate                                       doc   4L
+Options.verbose_name_raw                                  doc   5L
+Options.swapped                                           doc   7L
+Options.swapped#if:self.swappable/if:swapped_for/try/except:ValueError/return lead  4L
+Options.managers#for:depth, base in enumerate(bases)/for:manager in base._meta.local_managers/assign:manager._originating_model lead  2L
+Options.base_manager#if:not base_manager_name/for:parent in self.model.mro()[1:] lead  1L
+Options.base_manager#for:i, base_manager_class in enumerate(self.default_manager.__class__.mro()) lead  1L
+Options.default_manager#if:not default_manager_name and not self.local_managers/for:parent in self.model.mro()[1:] lead  1L
+Options.fields                                            doc   8L
+Options.fields.is_not_an_m2m_field                        lead  7L
+Options.concrete_fields                                   doc   7L
+Options.local_concrete_fields                             doc   7L
+Options.many_to_many                                      doc   7L
+Options.related_objects                                   doc   9L
+Options._forward_fields_map#for:field in fields/try       lead  3L
+Options.fields_map#for:field in fields/try                lead  3L
+Options.get_field                                         doc   3L
+Options.get_field#try~1/return                            lead  2L
+Options.get_field#try~1/except:KeyError/if:not self.apps.models_ready lead  2L
+Options.get_field#try~2/return                            lead  2L
+Options.get_base_chain                                    doc   5L
+Options.get_parent_list                                   doc   4L
+Options.get_ancestor_link                                 doc   8L
+Options.get_ancestor_link#for:parent in self.parents/assign:parent_link lead  1L
+Options.get_ancestor_link#for:parent in self.parents/if:parent_link/return lead  3L
+Options._populate_directed_relation_graph                 doc   6L
+Options._populate_directed_relation_graph#for:model in all_models~1/if:opts.abstract lead  2L
+Options._populate_directed_relation_graph#for:model in all_models~2/assign:related_objects lead  5L
+Options._populate_directed_relation_graph#return          lead  2L
+Options._expire_cache#if:forward                          lead  2L
+Options.get_fields                                        doc   9L
+Options._get_fields                                       doc   11L
+Options._get_fields#if:include_parents not in (True, False, PROXY_PARENTS) post  3L
+Options._get_fields#assign:topmost_call                   lead  2L
+Options._get_fields#assign:cache_key                      lead  1L
+Options._get_fields#try/return                            lead  2L
+Options._get_fields#if:include_parents is not False       lead  2L
+Options._get_fields#if:include_parents is not False/for:parent in self.parents/if:parent in seen_models lead  3L
+Options._get_fields#if:reverse and not self.proxy/assign:all_fields lead  3L
+Options._get_fields#if:reverse and not self.proxy/for:field in all_fields/if:include_hidden or not field.remote_field.hidden lead  2L
+Options._get_fields#if:forward/if:topmost_call            lead  5L
+Options._get_fields#assign:fields~2                       lead  2L
+Options._get_fields#assign:self._get_fields_cache[cache_key] lead  1L

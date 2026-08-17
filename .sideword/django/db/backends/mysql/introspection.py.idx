@@ -1,0 +1,14 @@
+sideword/1  django/db/backends/mysql/introspection.py  13 records  ~550 tok
+DatabaseIntrospection.get_table_list                      doc   3L
+DatabaseIntrospection.get_table_description               doc   3L
+DatabaseIntrospection.get_table_description#call:cursor.execute~1 lead  5L
+DatabaseIntrospection.get_relations                       doc   4L
+DatabaseIntrospection.get_key_columns                     doc   4L
+DatabaseIntrospection.get_indexes#assign:rows             lead  3L
+DatabaseIntrospection.get_indexes#for:row in rows~2/if:row[2] == 'PRIMARY' lead  1L
+DatabaseIntrospection.get_storage_engine                  doc   4L
+DatabaseIntrospection.get_constraints                     doc   3L
+DatabaseIntrospection.get_constraints#assign:name_query   lead  1L
+DatabaseIntrospection.get_constraints#assign:type_query   lead  1L
+DatabaseIntrospection.get_constraints#call:cursor.execute~3 lead  1L
+DatabaseIntrospection.get_constraints#for:constraint in constraints.values() lead  1L

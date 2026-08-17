@@ -1,0 +1,4 @@
+sideword/1  django/template/exceptions.py  3 records  ~270 tok
+<module>              doc  6L
+TemplateDoesNotExist  doc  18L
+TemplateSyntaxError   doc  3L

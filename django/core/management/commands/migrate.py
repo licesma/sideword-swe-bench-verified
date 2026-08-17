@@ -67,26 +67,18 @@ class Command(BaseCommand):
         self.verbosity = options['verbosity']
         self.interactive = options['interactive']
 
-        # Import the 'management' module within each installed app, to register
-        # dispatcher events.
         for app_config in apps.get_app_configs():
             if module_has_submodule(app_config.module, "management"):
                 import_module('.management', app_config.name)
 
-        # Get the database we're operating from
         db = options['database']
         connection = connections[db]
 
-        # Hook for backends needing any database preparation
         connection.prepare_database()
-        # Work out which apps have migrations and which do not
         executor = MigrationExecutor(connection, self.migration_progress_callback)
 
-        # Raise an error if any migrations are applied before their dependencies.
         executor.loader.check_consistent_history(connection)
 
-        # Before anything else, see if there's conflicting apps and drop out
-        # hard if there are any
         conflicts = executor.loader.detect_conflicts()
         if conflicts:
             name_str = "; ".join(
@@ -99,7 +91,6 @@ class Command(BaseCommand):
                 "'python manage.py makemigrations --merge'" % name_str
             )
 
-        # If they supplied command line arguments, work out what they mean.
         target_app_labels_only = True
         if options['app_label'] and options['migration_name']:
             app_label, migration_name = options['app_label'], options['migration_name']
@@ -136,7 +127,6 @@ class Command(BaseCommand):
         plan = executor.migration_plan(targets)
         run_syncdb = options['run_syncdb'] and executor.loader.unmigrated_apps
 
-        # Print some useful info
         if self.verbosity >= 1:
             self.stdout.write(self.style.MIGRATE_HEADING("Operations to perform:"))
             if run_syncdb:
@@ -166,19 +156,16 @@ class Command(BaseCommand):
             self.verbosity, self.interactive, connection.alias, apps=pre_migrate_apps, plan=plan,
         )
 
-        # Run the syncdb phase.
         if run_syncdb:
             if self.verbosity >= 1:
                 self.stdout.write(self.style.MIGRATE_HEADING("Synchronizing apps without migrations:"))
             self.sync_apps(connection, executor.loader.unmigrated_apps)
 
-        # Migrate!
         if self.verbosity >= 1:
             self.stdout.write(self.style.MIGRATE_HEADING("Running migrations:"))
         if not plan:
             if self.verbosity >= 1:
                 self.stdout.write("  No migrations to apply.")
-                # If there's changes that aren't in migrations yet, tell them how to fix it.
                 autodetector = MigrationAutodetector(
                     executor.loader.project_state(),
                     ProjectState.from_apps(apps),
@@ -205,9 +192,6 @@ class Command(BaseCommand):
         )
         post_migrate_apps = post_migrate_state.apps
 
-        # Re-render models of real apps to include relationships now that
-        # we've got a final state. This wouldn't be necessary if real apps
-        # models were rendered with relationships in the first place.
         with post_migrate_apps.bulk_update():
             model_keys = []
             for model_state in post_migrate_apps.real_models:
@@ -218,8 +202,6 @@ class Command(BaseCommand):
             ModelState.from_model(apps.get_model(*model)) for model in model_keys
         ])
 
-        # Send the post_migrate signal, so individual apps can do whatever they need
-        # to do at this point.
         emit_post_migrate_signal(
             self.verbosity, self.interactive, connection.alias, apps=post_migrate_apps, plan=plan,
         )
@@ -259,15 +241,12 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS(" DONE" + elapsed))
 
     def sync_apps(self, connection, app_labels):
-        "Runs the old syncdb-style operation on a list of app_labels."
         cursor = connection.cursor()
 
         try:
-            # Get a list of already installed *models* so that references work right.
             tables = connection.introspection.table_names(cursor)
             created_models = set()
 
-            # Build the manifest of apps and models that are to be synchronized
             all_models = [
                 (app_config.label,
                     router.get_migratable_models(app_config, connection.alias, include_auto_created=False))
@@ -278,7 +257,6 @@ class Command(BaseCommand):
             def model_installed(model):
                 opts = model._meta
                 converter = connection.introspection.table_name_converter
-                # Note that if a model is unmanaged we short-circuit and never try to install it
                 return not (
                     (converter(opts.db_table) in tables) or
                     (opts.auto_created and converter(opts.auto_created._meta.db_table) in tables)
@@ -289,7 +267,6 @@ class Command(BaseCommand):
                 for app_name, model_list in all_models
             )
 
-            # Create the tables for each model
             if self.verbosity >= 1:
                 self.stdout.write("  Creating tables...\n")
             with transaction.atomic(using=connection.alias, savepoint=connection.features.can_rollback_ddl):

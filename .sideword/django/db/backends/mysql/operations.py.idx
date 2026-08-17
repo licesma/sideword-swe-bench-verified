@@ -1,0 +1,19 @@
+sideword/1  django/db/backends/mysql/operations.py  18 records  ~620 tok
+DatabaseOperations.integer_field_ranges                   lead   1L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day' lead   1L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day'/return lead   2L
+DatabaseOperations.date_trunc_sql#assign:fields           trail  1L
+DatabaseOperations.datetime_trunc_sql#assign:format/item:'%%Y-' trail  1L
+DatabaseOperations.time_trunc_sql#assign:fields           trail  1L
+DatabaseOperations.force_no_ordering                      doc    5L
+DatabaseOperations.fulltext_search_sql#return             lead   1L
+DatabaseOperations.last_executed_query#return             lead   3L
+DatabaseOperations.no_limit_value#return                  lead   1L
+DatabaseOperations.quote_name#if:name.startswith("`") and name.endswith("`")/return trail  1L
+DatabaseOperations.sql_flush#if:tables                    lead   3L
+DatabaseOperations.validate_autopk_value#if:value == 0    lead   1L
+DatabaseOperations.adapt_datetimefield_value#if:hasattr(value, 'resolve_expression') lead   1L
+DatabaseOperations.adapt_datetimefield_value#if:timezone.is_aware(value) lead   1L
+DatabaseOperations.adapt_timefield_value#if:hasattr(value, 'resolve_expression') lead   1L
+DatabaseOperations.adapt_timefield_value#if:timezone.is_aware(value) lead   1L
+DatabaseOperations.combine_expression                     doc    3L

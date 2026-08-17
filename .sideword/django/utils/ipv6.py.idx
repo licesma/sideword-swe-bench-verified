@@ -1,0 +1,32 @@
+sideword/1  django/utils/ipv6.py  31 records  ~1410 tok
+<module>#import:re                                        lead  3L
+clean_ipv6_address                                        doc   18L
+clean_ipv6_address#assign:ip_str~1                        lead  2L
+clean_ipv6_address#if:unpack_ipv4                         lead  2L
+clean_ipv6_address#for:index in range(len(hextets))/if:'.' not in hextets[index] lead  1L
+clean_ipv6_address#for:index in range(len(hextets))/if:hextets[index] == '0' lead  1L
+clean_ipv6_address#for:index in range(len(hextets))/if:hextets[index] == '0'/if:doublecolon_start == -1/assign:doublecolon_start lead  1L
+clean_ipv6_address#for:index in range(len(hextets))/if:hextets[index] == '0'/if:doublecolon_len > best_doublecolon_len/assign:best_doublecolon_len lead  1L
+clean_ipv6_address#if:best_doublecolon_len > 1            lead  1L
+clean_ipv6_address#if:best_doublecolon_len > 1/if:best_doublecolon_end == len(hextets) lead  1L
+clean_ipv6_address#if:best_doublecolon_len > 1/if:best_doublecolon_start == 0 lead  1L
+_sanitize_ipv4_mapping                                    doc   13L
+_sanitize_ipv4_mapping#if:not ip_str.lower().startswith('0000:0000:0000:0000:0000:ffff:')/return lead  1L
+_sanitize_ipv4_mapping#if:'.' in hextets[-1]/return       lead  1L
+_unpack_ipv4                                              doc   12L
+is_valid_ipv6_address                                     doc   9L
+is_valid_ipv6_address#if:':' not in ip_str                lead  1L
+is_valid_ipv6_address#if:ip_str.count('::') > 1           lead  1L
+is_valid_ipv6_address#if:':::' in ip_str                  lead  1L
+is_valid_ipv6_address#if:(ip_str.startswith(':') and not ip_str.startswith('::')) or (ip_str.endswith(':') and not ip_str.endswith('::')) lead  1L
+is_valid_ipv6_address#if:ip_str.count(':') > 7            lead  1L
+is_valid_ipv6_address#if:'::' not in ip_str and ip_str.count(':') != 7 lead  1L
+is_valid_ipv6_address#if:'::' not in ip_str and ip_str.count(':') != 7/if:ip_str.count('.') != 3 lead  1L
+is_valid_ipv6_address#for:hextet in ip_str.split(':')     lead  2L
+is_valid_ipv6_address#for:hextet in ip_str.split(':')/if:hextet.count('.') == 3/if:not ip_str.split(':')[-1] == hextet lead  2L
+is_valid_ipv6_address#for:hextet in ip_str.split(':')/if:hextet.count('.') == 3/else/try/if:int(hextet, 16) < 0x0 or int(hextet, 16) > 0xFFFF lead  2L
+_explode_shorthand_ip_string                              doc   9L
+_explode_shorthand_ip_string#if:not _is_shorthand_ip(ip_str)/return lead  1L
+_explode_shorthand_ip_string#if:'.' in ip_str.split(':')[-1] lead  3L
+_explode_shorthand_ip_string#assign:ret_ip                lead  2L
+_is_shorthand_ip                                          doc   8L

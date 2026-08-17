@@ -1,0 +1,16 @@
+sideword/1  django/db/backends/utils.py  15 records  ~440 tok
+CursorWrapper.__exit__#try                                lead   3L
+CursorWrapper.callproc                                    lead   2L
+CursorDebugWrapper.execute                                lead   1L
+CursorDebugWrapper.executemany#try/finally/try/except:TypeError trail  1L
+typecast_date                                             lead   3L
+typecast_date#return                                      trail  1L
+typecast_time                                             trail  1L
+typecast_time#if:'.' in seconds                           trail  1L
+typecast_timestamp                                        trail  1L
+typecast_timestamp#if:not s                               lead   2L
+typecast_timestamp#if:'-' in t                            lead   2L
+typecast_timestamp#if:'.' in seconds                      trail  1L
+rev_typecast_decimal                                      lead   3L
+truncate_name                                             doc    2L
+format_number                                             doc    4L

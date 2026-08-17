@@ -1,0 +1,12 @@
+sideword/1  django/template/loaders/cached.py  11 records  ~740 tok
+<module>                                                  doc    4L
+Loader.find_template_cache                                trail  1L
+Loader.get_template                                       doc    18L
+Loader.get_template_sources#for:loader in self.loaders/if:func_supports_parameter(loader.get_template_sources, 'template_dirs') lead   2L
+Loader.cache_key                                          doc    11L
+Loader.supports_recursion                                 doc    4L
+Loader.find_template                                      doc    4L
+Loader.load_template#if:template_tuple is TemplateDoesNotExist lead   1L
+Loader.load_template#if:template_tuple is TemplateDoesNotExist/elif:template_tuple is None/if:not hasattr(template, 'render')/try/except:TemplateDoesNotExist/assign:self.template_cache[key] lead   4L
+Loader.reset                                              doc    1L
+Loader.reset#call:self.find_template_cache.clear          trail  1L

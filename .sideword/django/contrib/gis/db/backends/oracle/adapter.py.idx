@@ -1,0 +1,5 @@
+sideword/1  django/contrib/gis/db/backends/oracle/adapter.py  4 records  ~200 tok
+OracleSpatialAdapter.__init__                             doc   7L
+OracleSpatialAdapter._fix_polygon#if:self._isClockwise(poly.exterior_ring) lead  1L
+OracleSpatialAdapter._fix_geometry_collection#for:i, geom in enumerate(coll) lead  2L
+OracleSpatialAdapter._isClockwise#assign:n                lead  2L

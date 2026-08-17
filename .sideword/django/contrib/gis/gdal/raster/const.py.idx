@@ -1,0 +1,18 @@
+sideword/1  django/contrib/gis/gdal/raster/const.py  17 records  ~340 tok
+<module>                  doc    3L
+GDAL_PIXEL_TYPES          lead   1L
+GDAL_PIXEL_TYPES#key:0    trail  1L
+GDAL_PIXEL_TYPES#key:1    trail  1L
+GDAL_PIXEL_TYPES#key:2    trail  1L
+GDAL_PIXEL_TYPES#key:3    trail  1L
+GDAL_PIXEL_TYPES#key:4    trail  1L
+GDAL_PIXEL_TYPES#key:5    trail  1L
+GDAL_PIXEL_TYPES#key:6    trail  1L
+GDAL_PIXEL_TYPES#key:7    trail  1L
+GDAL_PIXEL_TYPES#key:8    trail  1L
+GDAL_PIXEL_TYPES#key:9    trail  1L
+GDAL_PIXEL_TYPES#key:10   trail  1L
+GDAL_PIXEL_TYPES#key:11   trail  1L
+GDAL_INTEGER_TYPES        lead   1L
+GDAL_TO_CTYPES            lead   4L
+GDAL_RESAMPLE_ALGORITHMS  lead   1L

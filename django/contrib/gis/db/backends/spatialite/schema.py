@@ -39,7 +39,6 @@ class SpatialiteSchemaEditor(DatabaseSchemaEditor):
         if not isinstance(field, GeometryField):
             return super(SpatialiteSchemaEditor, self).column_sql(model, field, include_default)
 
-        # Geometry columns are created by the `AddGeometryColumn` function
         self.geometry_sql.append(
             self.sql_add_geometry_column % {
                 "table": self.geo_quote_name(model._meta.db_table),
@@ -76,18 +75,15 @@ class SpatialiteSchemaEditor(DatabaseSchemaEditor):
 
     def create_model(self, model):
         super(SpatialiteSchemaEditor, self).create_model(model)
-        # Create geometry columns
         for sql in self.geometry_sql:
             self.execute(sql)
         self.geometry_sql = []
 
     def delete_model(self, model, **kwargs):
         from django.contrib.gis.db.models.fields import GeometryField
-        # Drop spatial metadata (dropping the table does not automatically remove them)
         for field in model._meta.local_fields:
             if isinstance(field, GeometryField):
                 self.remove_geometry_metadata(model, field)
-        # Make sure all geom stuff is gone
         for geom_table in self.geometry_tables:
             try:
                 self.execute(
@@ -103,7 +99,6 @@ class SpatialiteSchemaEditor(DatabaseSchemaEditor):
     def add_field(self, model, field):
         from django.contrib.gis.db.models.fields import GeometryField
         if isinstance(field, GeometryField):
-            # Populate self.geometry_sql
             self.column_sql(model, field)
             for sql in self.geometry_sql:
                 self.execute(sql)
@@ -113,11 +108,6 @@ class SpatialiteSchemaEditor(DatabaseSchemaEditor):
 
     def remove_field(self, model, field):
         from django.contrib.gis.db.models.fields import GeometryField
-        # NOTE: If the field is a geometry field, the table is just recreated,
-        # the parent's remove_field can't be used cause it will skip the
-        # recreation if the field does not have a database type. Geometry fields
-        # do not have a db type cause they are added and removed via stored
-        # procedures.
         if isinstance(field, GeometryField):
             self._remake_table(model, delete_field=field)
         else:
@@ -125,7 +115,6 @@ class SpatialiteSchemaEditor(DatabaseSchemaEditor):
 
     def alter_db_table(self, model, old_db_table, new_db_table):
         from django.contrib.gis.db.models.fields import GeometryField
-        # Remove geometry-ness from temp table
         for field in model._meta.local_fields:
             if isinstance(field, GeometryField):
                 self.execute(
@@ -134,9 +123,7 @@ class SpatialiteSchemaEditor(DatabaseSchemaEditor):
                         "column": self.quote_name(field.column),
                     }
                 )
-        # Alter table
         super(SpatialiteSchemaEditor, self).alter_db_table(model, old_db_table, new_db_table)
-        # Repoint any straggler names
         for geom_table in self.geometry_tables:
             try:
                 self.execute(
@@ -148,7 +135,6 @@ class SpatialiteSchemaEditor(DatabaseSchemaEditor):
                 )
             except DatabaseError:
                 pass
-        # Re-add geometry-ness and rename spatial index tables
         for field in model._meta.local_fields:
             if isinstance(field, GeometryField):
                 self.execute(self.sql_recover_geometry_metadata % {

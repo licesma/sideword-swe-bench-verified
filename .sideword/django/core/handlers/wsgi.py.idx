@@ -1,0 +1,15 @@
+sideword/1  django/core/handlers/wsgi.py  14 records  ~710 tok
+<module>#assign:ISO_8859_1, UTF_8                         lead   1L
+LimitedStream                                             doc    4L
+LimitedStream.read#if:size is None/else                   trail  1L
+LimitedStream.readline#while:b'\n' not in self.buffer and (size is None or len(self.buffer) < size)/if:size/assign:chunk lead   1L
+WSGIRequest.__init__#if:not path_info/assign:path_info    lead   4L
+WSGIRequest.path                                          lead   3L
+WSGIRequest.GET#assign:raw_query_string                   lead   1L
+get_path_info                                             doc    3L
+get_script_name                                           doc    7L
+get_script_name#assign:script_url                         lead   5L
+get_script_name#if:script_url/if:b'//' in script_url/assign:script_url lead   2L
+get_bytes_from_wsgi                                       doc    6L
+get_bytes_from_wsgi#return                                lead   3L
+get_str_from_wsgi                                         doc    6L

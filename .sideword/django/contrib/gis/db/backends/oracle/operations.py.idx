@@ -1,0 +1,15 @@
+sideword/1  django/contrib/gis/db/backends/oracle/operations.py  14 records  ~700 tok
+<module>                                                  doc    9L
+OracleOperations.select                                   lead   5L
+OracleOperations.gis_operators#key:intersects/arg:func    trail  1L
+OracleOperations.gis_operators#key:relate                 trail  1L
+OracleOperations.convert_extent#if:clob/assign:ext_geom   lead   3L
+OracleOperations.convert_extent#if:clob/if:gtype == 'Polygon'/assign:shell lead   1L
+OracleOperations.geo_db_type                              doc    5L
+OracleOperations.get_distance                             doc    6L
+OracleOperations.get_distance#if:lookup_type == 'dwithin' lead   2L
+OracleOperations.get_geom_placeholder                     doc    5L
+OracleOperations.get_geom_placeholder#if:hasattr(value, 'as_sql')/assign:sql, _ lead   2L
+OracleOperations.spatial_aggregate_name                   doc    3L
+OracleOperations.geometry_columns                         lead   1L
+OracleOperations.modify_insert_params                     doc    3L

@@ -1,0 +1,23 @@
+sideword/1  django/contrib/gis/geos/linestring.py  22 records  ~660 tok
+LineString.__init__                                       doc    11L
+LineString.__init__#if:len(args) == 1                     lead   1L
+LineString.__init__#assign:srid                           lead   1L
+LineString.__init__#if:isinstance(coords, (tuple, list))/assign:ndim lead   2L
+LineString.__init__#if:isinstance(coords, (tuple, list))/for:coord in coords lead   1L
+LineString.__init__#if:isinstance(coords, (tuple, list))/else/assign:shape trail  1L
+LineString.__init__#assign:cs                             lead   2L
+LineString.__init__#call:super(LineString, self).__init__ lead   2L
+LineString.__iter__                                       doc    1L
+LineString.__len__                                        doc    1L
+LineString._set_list#assign:hasz                          trail  1L
+LineString._set_list#assign:cs                            lead   1L
+LineString._set_list#if:ptr/else/raise:GEOSException      lead   1L
+LineString.tuple#decorator:property                       lead   1L
+LineString.tuple                                          doc    1L
+LineString._listarr                                       doc    4L
+LineString._listarr#if:numpy/return/arg:lst               trail  1L
+LineString.array                                          doc    1L
+LineString.x                                              doc    1L
+LineString.y                                              doc    1L
+LineString.z                                              doc    1L
+LinearRing                                                lead   1L

@@ -1,0 +1,16 @@
+sideword/1  django/contrib/gis/geos/prototypes/coordseq.py  15 records  ~260 tok
+check_cs_op           lead    1L
+check_cs_op           doc     1L
+check_cs_get          doc     1L
+check_cs_get#return   lead    1L
+CsInt                 lead    1L
+CsInt                 doc     1L
+CsOperation           doc     1L
+CsOperation.errcheck  lead    1L
+CsOperation.argtypes  lead    1L
+cs_clone              lead~1  1L
+cs_clone              lead~2  1L
+cs_getordinate        lead    1L
+cs_getx               lead    1L
+cs_setx               lead    1L
+cs_getsize            lead    1L

@@ -1,7 +1,3 @@
-"""
- This module is for the miscellaneous GEOS routines, particularly the
- ones that return the area, distance, and length.
-"""
 from ctypes import POINTER, c_double, c_int
 
 from django.contrib.gis.geos.libgeos import GEOM_PTR, GEOSFuncFactory
@@ -13,11 +9,7 @@ __all__ = ['geos_area', 'geos_distance', 'geos_length', 'geos_isvalidreason']
 
 
 class DblFromGeom(GEOSFuncFactory):
-    """
-    Argument is a Geometry, return type is double that is passed
-    in by reference as the last argument.
-    """
-    restype = c_int  # Status code returned
+    restype = c_int
     errcheck = staticmethod(check_dbl)
 
     def get_func(self, num_geom=1):
@@ -27,9 +19,7 @@ class DblFromGeom(GEOSFuncFactory):
         return super(DblFromGeom, self).get_func()
 
 
-# ### ctypes prototypes ###
 
-# Area, distance, and length prototypes.
 geos_area = DblFromGeom('GEOSArea')
 geos_distance = DblFromGeom('GEOSDistance', num_geom=2)
 geos_length = DblFromGeom('GEOSLength')

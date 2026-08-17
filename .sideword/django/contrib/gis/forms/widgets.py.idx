@@ -1,0 +1,7 @@
+sideword/1  django/contrib/gis/forms/widgets.py  6 records  ~170 tok
+BaseGeometryWidget                                        doc    4L
+BaseGeometryWidget.template_name                          trail  1L
+BaseGeometryWidget.render#if:value and isinstance(value, six.string_types) lead   2L
+BaseGeometryWidget.render#if:value/if:value.srid != self.map_srid lead   1L
+BaseGeometryWidget.render#assign:context/arg:module       trail  1L
+OSMWidget                                                 doc    3L

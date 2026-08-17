@@ -1,0 +1,9 @@
+sideword/1  django/db/migrations/recorder.py  8 records  ~340 tok
+MigrationRecorder                                         doc   11L
+MigrationRecorder.ensure_schema                           doc   3L
+MigrationRecorder.ensure_schema#if:self.Migration._meta.db_table in self.connection.introspection.table_names(self.connection.cursor()) lead  2L
+MigrationRecorder.ensure_schema#try                       lead  1L
+MigrationRecorder.applied_migrations                      doc   3L
+MigrationRecorder.record_applied                          doc   3L
+MigrationRecorder.record_unapplied                        doc   3L
+MigrationRecorder.flush                                   doc   3L

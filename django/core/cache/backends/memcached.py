@@ -1,4 +1,3 @@
-"Memcached cache backend"
 
 import pickle
 import re
@@ -20,10 +19,6 @@ class BaseMemcachedCache(BaseCache):
         else:
             self._servers = server
 
-        # The exception type to catch from the underlying library for a key
-        # that was not found. This is a ValueError for python-memcache,
-        # pylibmc.NotFound for pylibmc, and cmemcache will return None without
-        # raising an exception.
         self.LibraryValueNotFoundException = value_not_found_exception
 
         self._lib = library
@@ -31,43 +26,25 @@ class BaseMemcachedCache(BaseCache):
 
     @property
     def _cache(self):
-        """
-        Implements transparent thread-safe access to a memcached client.
-        """
         if getattr(self, '_client', None) is None:
             self._client = self._lib.Client(self._servers, **self._options)
 
         return self._client
 
     def get_backend_timeout(self, timeout=DEFAULT_TIMEOUT):
-        """
-        Memcached deals with long (> 30 days) timeouts in a special
-        way. Call this function to obtain a safe value for your timeout.
-        """
         if timeout == DEFAULT_TIMEOUT:
             timeout = self.default_timeout
 
         if timeout is None:
-            # Using 0 in memcache sets a non-expiring timeout.
             return 0
         elif int(timeout) == 0:
-            # Other cache backends treat 0 as set-and-expire. To achieve this
-            # in memcache backends, a negative timeout must be passed.
             timeout = -1
 
-        if timeout > 2592000:  # 60*60*24*30, 30 days
-            # See https://github.com/memcached/memcached/wiki/Programming#expiration
-            # "Expiration times can be set from 0, meaning "never expire", to
-            # 30 days. Any time higher than 30 days is interpreted as a Unix
-            # timestamp date. If you want to expire an object on January 1st of
-            # next year, this is how you do that."
-            #
-            # This means that we have to switch to absolute timestamps.
+        if timeout > 2592000:
             timeout += int(time.time())
         return int(timeout)
 
     def make_key(self, key, version=None):
-        # Python 2 memcache requires the key to be a byte string.
         return force_str(super(BaseMemcachedCache, self).make_key(key, version))
 
     def add(self, key, value, timeout=DEFAULT_TIMEOUT, version=None):
@@ -84,7 +61,6 @@ class BaseMemcachedCache(BaseCache):
     def set(self, key, value, timeout=DEFAULT_TIMEOUT, version=None):
         key = self.make_key(key, version=version)
         if not self._cache.set(key, value, self.get_backend_timeout(timeout)):
-            # make sure the key doesn't keep its old value in case of failure to set (memcached's 1MB limit)
             self._cache.delete(key)
 
     def delete(self, key, version=None):
@@ -103,21 +79,15 @@ class BaseMemcachedCache(BaseCache):
         return ret
 
     def close(self, **kwargs):
-        # Many clients don't clean up connections properly.
         self._cache.disconnect_all()
 
     def incr(self, key, delta=1, version=None):
         key = self.make_key(key, version=version)
-        # memcached doesn't support a negative delta
         if delta < 0:
             return self._cache.decr(key, -delta)
         try:
             val = self._cache.incr(key, delta)
 
-        # python-memcache responds to incr on non-existent keys by
-        # raising a ValueError, pylibmc by raising a pylibmc.NotFound
-        # and Cmemcache returns None. In all cases,
-        # we should raise a ValueError though.
         except self.LibraryValueNotFoundException:
             val = None
         if val is None:
@@ -126,16 +96,11 @@ class BaseMemcachedCache(BaseCache):
 
     def decr(self, key, delta=1, version=None):
         key = self.make_key(key, version=version)
-        # memcached doesn't support a negative delta
         if delta < 0:
             return self._cache.incr(key, -delta)
         try:
             val = self._cache.decr(key, delta)
 
-        # python-memcache responds to incr on non-existent keys by
-        # raising a ValueError, pylibmc by raising a pylibmc.NotFound
-        # and Cmemcache returns None. In all cases,
-        # we should raise a ValueError though.
         except self.LibraryValueNotFoundException:
             val = None
         if val is None:
@@ -157,7 +122,6 @@ class BaseMemcachedCache(BaseCache):
 
 
 class MemcachedCache(BaseMemcachedCache):
-    "An implementation of a cache binding using python-memcached"
     def __init__(self, server, params):
         import memcache
         super(MemcachedCache, self).__init__(server, params,
@@ -174,17 +138,12 @@ class MemcachedCache(BaseMemcachedCache):
 
 
 class PyLibMCCache(BaseMemcachedCache):
-    "An implementation of a cache binding using pylibmc"
     def __init__(self, server, params):
         import pylibmc
         super(PyLibMCCache, self).__init__(server, params,
                                            library=pylibmc,
                                            value_not_found_exception=pylibmc.NotFound)
 
-        # The contents of `OPTIONS` was formerly only used to set the behaviors
-        # attribute, but is now passed directly to the Client constructor. As such,
-        # any options that don't match a valid keyword argument are removed and set
-        # under the `behaviors` key instead, to maintain backwards compatibility.
         legacy_behaviors = {}
         for option in list(self._options):
             if option not in ('behaviors', 'binary', 'username', 'password'):
@@ -205,6 +164,4 @@ class PyLibMCCache(BaseMemcachedCache):
         return self._lib.Client(self._servers, **self._options)
 
     def close(self, **kwargs):
-        # libmemcached manages its own connections. Don't call disconnect_all()
-        # as it resets the failover state and creates unnecessary reconnects.
         pass

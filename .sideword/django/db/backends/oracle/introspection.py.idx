@@ -1,0 +1,21 @@
+sideword/1  django/db/backends/oracle/introspection.py  20 records  ~780 tok
+DatabaseIntrospection.data_types_reverse                  lead   1L
+DatabaseIntrospection.get_field_type#if:data_type == cx_Oracle.NUMBER lead   1L
+DatabaseIntrospection.get_table_list                      doc    3L
+DatabaseIntrospection.get_table_description               doc    1L
+DatabaseIntrospection.get_table_description#for:desc in cursor.description/assign:name~1/arg:desc[0] trail  1L
+DatabaseIntrospection.get_table_description#for:desc in cursor.description/assign:name~2 trail  1L
+DatabaseIntrospection.table_name_converter                doc    1L
+DatabaseIntrospection._name_to_index                      doc    4L
+DatabaseIntrospection.get_relations                       doc    4L
+DatabaseIntrospection.get_constraints                     doc    3L
+DatabaseIntrospection.get_constraints#call:cursor.execute~1 lead   1L
+DatabaseIntrospection.get_constraints#for:constraint, column, pk, unique, check, index in cursor.fetchall()/if:constraint not in constraints lead   1L
+DatabaseIntrospection.get_constraints#for:constraint, column, pk, unique, check, index in cursor.fetchall()/if:constraint not in constraints/assign:constraints[constraint]/key:index trail  1L
+DatabaseIntrospection.get_constraints#for:constraint, column, pk, unique, check, index in cursor.fetchall()/call:constraints[constraint]['columns'].append lead   1L
+DatabaseIntrospection.get_constraints#call:cursor.execute~2 lead   1L
+DatabaseIntrospection.get_constraints#for:constraint, column, other_table, other_column in cursor.fetchall()/if:constraint not in constraints lead   1L
+DatabaseIntrospection.get_constraints#for:constraint, column, other_table, other_column in cursor.fetchall()/call:constraints[constraint]['columns'].append lead   1L
+DatabaseIntrospection.get_constraints#call:cursor.execute~3 lead   1L
+DatabaseIntrospection.get_constraints#for:constraint, column, order, type_ in cursor.fetchall()/if:constraint not in constraints lead   1L
+DatabaseIntrospection.get_constraints#for:constraint, column, order, type_ in cursor.fetchall()/call:constraints[constraint]['columns'].append lead   1L

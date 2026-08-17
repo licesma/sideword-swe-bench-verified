@@ -1,0 +1,4 @@
+sideword/1  django/contrib/staticfiles/utils.py  3 records  ~100 tok
+matches_patterns  doc  4L
+get_files         doc  4L
+check_settings    doc  3L

@@ -17,7 +17,6 @@ class Command(TemplateCommand):
         project_name, target = options.pop('name'), options.pop('directory')
         self.validate_name(project_name, "project")
 
-        # Check that the project_name cannot be imported.
         try:
             import_module(project_name)
         except ImportError:
@@ -28,7 +27,6 @@ class Command(TemplateCommand):
                 "cannot be used as a project name. Please try another name." % project_name
             )
 
-        # Create a random SECRET_KEY to put it in the main settings.
         options['secret_key'] = get_random_secret_key()
 
         super(Command, self).handle('project', project_name, target, **options)

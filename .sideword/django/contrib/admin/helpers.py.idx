@@ -1,0 +1,11 @@
+sideword/1  django/contrib/admin/helpers.py  10 records  ~340 tok
+Fieldline.form                                            trail  1L
+AdminField.field                                          trail  1L
+AdminField.is_first                                       trail  1L
+AdminField.label_tag#return                               lead   2L
+AdminReadonlyField.__init__#if:callable(field)            lead   3L
+InlineAdminFormSet                                        doc    3L
+InlineAdminForm                                           doc    3L
+InlineAdminForm.needs_explicit_pk_field#if:self.form._meta.model._meta.has_auto_field or not self.form._meta.model._meta.pk.editable lead   1L
+InlineAdminForm.needs_explicit_pk_field#for:parent in self.form._meta.model._meta.get_parent_list() lead   2L
+AdminErrorList                                            doc    3L

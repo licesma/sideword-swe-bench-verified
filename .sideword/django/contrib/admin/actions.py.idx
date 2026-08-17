@@ -1,0 +1,8 @@
+sideword/1  django/contrib/admin/actions.py  7 records  ~290 tok
+<module>                                                  doc   3L
+delete_selected                                           doc   9L
+delete_selected#if:not modeladmin.has_delete_permission(request) lead  1L
+delete_selected#assign:deletable_objects, model_count, perms_needed, protected lead  2L
+delete_selected#if:request.POST.get('post') and not protected lead  2L
+delete_selected#if:request.POST.get('post') and not protected/return lead  1L
+delete_selected#return                                    lead  1L

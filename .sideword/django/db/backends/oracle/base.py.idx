@@ -1,0 +1,49 @@
+sideword/1  django/db/backends/oracle/base.py  48 records  ~2590 tok
+<module>                                                  doc   5L
+_setup_environment#if:platform.system().upper().startswith('CYGWIN') lead  2L
+<module>#call:_setup_environment/arg:[ ('NLS_LANG', '.AL32UTF8'), ('ORA_NCHAR_LITERAL_REPLACE', 'TRUE'), ]/item:('NLS_LANG', '.AL32UTF8') lead  1L
+<module>#call:_setup_environment/arg:[ ('NLS_LANG', '.AL32UTF8'), ('ORA_NCHAR_LITERAL_REPLACE', 'TRUE'), ]/item:('ORA_NCHAR_LITERAL_REPLACE', 'TRUE') lead  2L
+<module>#import:.client                                   lead  1L
+_UninitializedOperatorsDescriptor.__get__#if:instance is None lead  3L
+_UninitializedOperatorsDescriptor.__get__#call:instance.cursor().close lead  1L
+DatabaseWrapper.data_types                                lead  7L
+DatabaseWrapper.pattern_esc                               lead  8L
+DatabaseWrapper.client_class                              lead  1L
+DatabaseWrapper.init_connection_state#call:cursor.execute~1 lead  4L
+DatabaseWrapper.init_connection_state#call:cursor.execute~2 lead  4L
+DatabaseWrapper.init_connection_state#if:'operators' not in self.__dict__/assign:cursor lead  5L
+DatabaseWrapper.init_connection_state#try/except:AttributeError/pass lead  2L
+DatabaseWrapper.init_connection_state#if:not self.get_autocommit() lead  1L
+DatabaseWrapper._commit#if:self.connection is not None/try/except:Database.DatabaseError/assign:x lead  7L
+DatabaseWrapper._savepoint_commit                         lead  2L
+DatabaseWrapper.check_constraints                         doc   4L
+OracleParam                                               doc   8L
+OracleParam.__init__#if:settings.USE_TZ and (isinstance(param, datetime.datetime) and not isinstance(param, Oracle_datetime)) lead  2L
+OracleParam.__init__#if:param is True                     lead  2L
+OracleParam.__init__#if:hasattr(param, 'bind_parameter')/else/assign:self.force_bytes lead  2L
+OracleParam.__init__#if:hasattr(param, 'bind_parameter')/else/if:isinstance(self.force_bytes, six.string_types)/assign:string_size lead  1L
+OracleParam.input_size                                    lead  1L
+OracleParam.__init__#if:hasattr(param, 'input_size')/elif:string_size > 4000/assign:self.input_size lead  1L
+VariableWrapper                                           doc   6L
+FormatStylePlaceholderCursor                              doc   8L
+FormatStylePlaceholderCursor.__init__#assign:self.cursor.numbersAsStrings lead  1L
+FormatStylePlaceholderCursor.__init__#assign:self.cursor.arraysize lead  1L
+FormatStylePlaceholderCursor._guess_input_sizes#if:hasattr(params_list[0], 'keys') lead  1L
+FormatStylePlaceholderCursor._guess_input_sizes#if:hasattr(params_list[0], 'keys')/else/assign:sizes lead  1L
+FormatStylePlaceholderCursor._param_generator#if:hasattr(params, 'items') lead  1L
+FormatStylePlaceholderCursor._fix_for_params#if:query.endswith(';') or query.endswith('/') lead  4L
+FormatStylePlaceholderCursor._fix_for_params#if:params is None/elif:hasattr(params, 'keys')/assign:args lead  1L
+FormatStylePlaceholderCursor._fix_for_params#if:params is None/else/assign:args lead  1L
+FormatStylePlaceholderCursor.execute#try/except:Database.DatabaseError/if:hasattr(e.args[0], 'code') and e.args[0].code == 1400 and not isinstance(e, Database.IntegrityError) lead  1L
+FormatStylePlaceholderCursor.executemany#if:not params/return lead  1L
+FormatStylePlaceholderCursor.executemany#assign:params_iter lead  1L
+FormatStylePlaceholderCursor.executemany#assign:formatted lead  2L
+FormatStylePlaceholderCursor.executemany#try/except:Database.DatabaseError/if:hasattr(e.args[0], 'code') and e.args[0].code == 1400 and not isinstance(e, Database.IntegrityError) lead  1L
+FormatStylePlaceholderCursor.close#try/except:Database.InterfaceError/pass lead  1L
+CursorIterator                                            doc   3L
+_rowfactory#assign:casted                                 lead  2L
+_rowfactory#for:value, desc in zip(row, cursor.description)/if:value is not None and desc[1] is Database.NUMBER/if:scale == -127/if:precision == 0/if:'.' in value lead  3L
+_rowfactory#for:value, desc in zip(row, cursor.description)/if:value is not None and desc[1] is Database.NUMBER/if:scale == -127/if:precision == 0/else/assign:value lead  2L
+_rowfactory#for:value, desc in zip(row, cursor.description)/if:value is not None and desc[1] is Database.NUMBER/if:scale == -127/elif:precision > 0/if:scale == 0 lead  2L
+_rowfactory#for:value, desc in zip(row, cursor.description)/if:value is not None and desc[1] is Database.NUMBER/if:scale == -127/elif:'.' in value/assign:value lead  3L
+to_unicode                                                doc   4L

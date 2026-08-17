@@ -1,0 +1,19 @@
+sideword/1  django/db/models/sql/subqueries.py  18 records  ~870 tok
+<module>                                                  doc   3L
+DeleteQuery                                               doc   4L
+DeleteQuery.delete_batch                                  doc   6L
+DeleteQuery.delete_batch#assign:num_deleted               lead  1L
+DeleteQuery.delete_qs                                     doc   5L
+DeleteQuery.delete_qs#call:innerq.get_initial_alias       lead  1L
+DeleteQuery.delete_qs#call:self.get_initial_alias         lead  1L
+DeleteQuery.delete_qs#if:not innerq_used_tables or innerq_used_tables == self.tables/assign:self.where lead  1L
+DeleteQuery.delete_qs#if:not innerq_used_tables or innerq_used_tables == self.tables/else/if:not connections[using].features.update_can_self_select/assign:values lead  1L
+UpdateQuery                                               doc   3L
+UpdateQuery._setup_query                                  doc   5L
+UpdateQuery.add_update_values                             doc   5L
+UpdateQuery.add_update_fields                             doc   5L
+UpdateQuery.add_update_fields#for:field, model, val in values_seq/if:hasattr(val, 'resolve_expression')/assign:val lead  1L
+UpdateQuery.add_related_update                            doc   5L
+UpdateQuery.get_related_updates                           doc   5L
+InsertQuery.insert_values                                 doc   9L
+AggregateQuery                                            doc   4L

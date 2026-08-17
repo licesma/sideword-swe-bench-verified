@@ -1,0 +1,45 @@
+sideword/1  django/core/serializers/xml_serializer.py  44 records  ~1480 tok
+<module>                                                  doc   3L
+Serializer                                                doc   3L
+Serializer.start_serialization                            doc   3L
+Serializer.end_serialization                              doc   3L
+Serializer.start_object                                   doc   3L
+Serializer.end_object                                     doc   3L
+Serializer.handle_field                                   doc   4L
+Serializer.handle_field#if:getattr(obj, field.name) is not None lead  1L
+Serializer.handle_fk_field                                doc   4L
+Serializer.handle_fk_field#if:related_att is not None/if:self.use_natural_foreign_keys and hasattr(field.remote_field.model, 'natural_key')/assign:related~2 lead  1L
+Serializer.handle_fk_field#if:related_att is not None/if:self.use_natural_foreign_keys and hasattr(field.remote_field.model, 'natural_key')/for:key_value in related lead  1L
+Serializer.handle_m2m_field                               doc   5L
+Serializer.handle_m2m_field.handle_m2m~1                  lead  1L
+Serializer.handle_m2m_field.handle_m2m~1#call:self.xml.startElement lead  1L
+Serializer._start_relational_field                        doc   3L
+Deserializer                                              doc   3L
+Deserializer._make_parser                                 doc   1L
+Deserializer._handle_object                               doc   3L
+Deserializer._handle_object#assign:Model                  lead  2L
+Deserializer._handle_object#assign:data                   lead  1L
+Deserializer._handle_object#assign:m2m_data               lead  2L
+Deserializer._handle_object#for:field_node in node.getElementsByTagName("field") lead  1L
+Deserializer._handle_object#for:field_node in node.getElementsByTagName("field")/assign:field_name lead  2L
+Deserializer._handle_object#for:field_node in node.getElementsByTagName("field")/if:self.ignore and field_name not in field_names lead  3L
+Deserializer._handle_object#for:field_node in node.getElementsByTagName("field")/if:field.remote_field and isinstance(field.remote_field, models.ManyToManyRel) lead  1L
+Deserializer._handle_object#return                        lead  1L
+Deserializer._handle_fk_field_node                        doc   3L
+Deserializer._handle_fk_field_node#if:node.getElementsByTagName('None') lead  1L
+Deserializer._handle_fk_field_node#if:node.getElementsByTagName('None')/else/if:hasattr(model._default_manager, 'get_by_natural_key')/if:keys/assign:field_value lead  1L
+Deserializer._handle_fk_field_node#if:node.getElementsByTagName('None')/else/if:hasattr(model._default_manager, 'get_by_natural_key')/if:keys/if:field.remote_field.model._meta.pk.remote_field lead  2L
+Deserializer._handle_fk_field_node#if:node.getElementsByTagName('None')/else/if:hasattr(model._default_manager, 'get_by_natural_key')/if:keys/else/assign:field_value lead  1L
+Deserializer._handle_m2m_field_node                       doc   3L
+Deserializer._handle_m2m_field_node.m2m_convert~1#if:keys/assign:field_value lead  1L
+Deserializer._handle_m2m_field_node.m2m_convert~1#if:keys/else/assign:obj_pk lead  1L
+Deserializer._get_model_from_node                         doc   4L
+getInnerText                                              doc   3L
+getInnerText#assign:inner_text                            lead  1L
+DefusedExpatParser                                        lead  1L
+DefusedExpatParser                                        doc   5L
+DefusedExpatParser.unparsed_entity_decl#raise:EntitiesForbidden lead  1L
+DefusedXmlException                                       doc   1L
+DTDForbidden                                              doc   1L
+EntitiesForbidden                                         doc   1L
+ExternalReferenceForbidden                                doc   1L

@@ -1,0 +1,17 @@
+sideword/1  django/db/utils.py  16 records  ~680 tok
+DatabaseErrorWrapper                                      doc   4L
+DatabaseErrorWrapper.__init__                             doc   5L
+DatabaseErrorWrapper.__exit__#for:dj_exc_type in ( DataError, OperationalError, IntegrityError, InternalError, ProgrammingError, NotSupportedError, DatabaseError, InterfaceError, Error, )/if:issubclass(exc_type, db_exc_type)/if:dj_exc_type not in (DataError, IntegrityError) lead  2L
+DatabaseErrorWrapper.__call__.inner                       lead  2L
+load_backend                                              doc   4L
+load_backend#if:backend_name == 'django.db.backends.postgresql_psycopg2' lead  1L
+load_backend#try/except:ImportError/assign:backend_dir    lead  2L
+load_backend#try/except:ImportError/if:backend_name not in ['django.db.backends.%s' % b for b in builtin_backends]/else/raise lead  1L
+ConnectionHandler.__init__                                doc   4L
+ConnectionHandler.ensure_defaults                         doc   4L
+ConnectionHandler.prepare_test_settings                   doc   3L
+ConnectionRouter.__init__                                 doc   3L
+ConnectionRouter._router_func._route_db#for:router in self.routers/try/except:AttributeError/pass lead  1L
+ConnectionRouter.allow_relation#for:router in self.routers/try/except:AttributeError/pass lead  1L
+ConnectionRouter.allow_migrate#for:router in self.routers/try/except:AttributeError/continue lead  1L
+ConnectionRouter.get_migratable_models                    doc   3L

@@ -1,0 +1,17 @@
+sideword/1  django/shortcuts.py  16 records  ~800 tok
+<module>                                                  doc   5L
+render_to_response                                        doc   4L
+render                                                    doc   4L
+redirect                                                  doc   16L
+_get_queryset                                             doc   6L
+_get_queryset#if:hasattr(klass, '_default_manager')       lead  1L
+get_object_or_404                                         doc   10L
+get_list_or_404                                           doc   7L
+resolve_url                                               doc   12L
+resolve_url#if:hasattr(to, 'get_absolute_url')            lead  1L
+resolve_url#if:isinstance(to, Promise)/assign:to          lead  2L
+resolve_url#if:isinstance(to, six.string_types)/if:to.startswith(('./', '../')) lead  1L
+resolve_url#try                                           lead  1L
+resolve_url#try/except:NoReverseMatch/if:callable(to)     lead  1L
+resolve_url#try/except:NoReverseMatch/if:'/' not in to and '.' not in to lead  1L
+resolve_url#return                                        lead  1L

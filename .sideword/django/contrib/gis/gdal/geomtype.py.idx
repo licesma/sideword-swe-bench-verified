@@ -1,0 +1,11 @@
+sideword/1  django/contrib/gis/gdal/geomtype.py  10 records  ~240 tok
+OGRGeomType             doc   1L
+OGRGeomType._types      lead  1L
+OGRGeomType._str_types  lead  1L
+OGRGeomType.__init__    doc   1L
+OGRGeomType.num         lead  1L
+OGRGeomType.__str__     doc   1L
+OGRGeomType.__eq__      doc   4L
+OGRGeomType.name        doc   1L
+OGRGeomType.django      doc   1L
+OGRGeomType.to_multi    doc   4L

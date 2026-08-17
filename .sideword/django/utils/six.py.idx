@@ -1,0 +1,48 @@
+sideword/1  django/utils/six.py  47 records  ~1560 tok
+<module>                                                  doc    1L
+<module>#import:__future__                                lead   19L
+PY2                                                       lead   1L
+<module>#if:PY3~1/else/if:sys.platform.startswith("java")/assign:MAXSIZE lead   1L
+X                                                         lead   1L
+<module>#if:PY3~1/else/if:sys.platform.startswith("java")/else/try/except:OverflowError/assign:MAXSIZE lead   1L
+<module>#if:PY3~1/else/if:sys.platform.startswith("java")/else/try/else/assign:MAXSIZE lead   1L
+_add_doc                                                  doc    1L
+_import_module                                            doc    1L
+_LazyDescr.__get__#call:setattr/arg:obj                   trail  1L
+_LazyDescr.__get__#try/call:delattr                       lead   2L
+_LazyModule._moved_attributes                             lead   1L
+_SixMetaPathImporter                                      doc    6L
+_SixMetaPathImporter.load_module#try/return               lead   1L
+_SixMetaPathImporter.is_package                           doc    6L
+_SixMetaPathImporter.get_code                             doc    3L
+_SixMetaPathImporter.get_code#call:self.__get_module/arg:fullname trail  1L
+_SixMetaPathImporter.get_source                           trail  1L
+_MovedItems                                               doc    1L
+_MovedItems.__path__                                      trail  1L
+<module>#if:sys.platform == "win32"                       lead   1L
+Module_six_moves_urllib_parse                             doc    1L
+Module_six_moves_urllib_error                             doc    1L
+Module_six_moves_urllib_request                           doc    1L
+Module_six_moves_urllib_response                          doc    1L
+Module_six_moves_urllib_robotparser                       doc    1L
+Module_six_moves_urllib                                   doc    1L
+Module_six_moves_urllib.__path__                          trail  1L
+add_move                                                  doc    1L
+remove_move                                               doc    1L
+b~2                                                       post   1L
+exec_                                                     doc    1L
+print_~1                                                  doc    1L
+print_.write#if:isinstance(fp, file) and isinstance(data, unicode) and fp.encoding is not None lead   1L
+with_metaclass                                            doc    1L
+with_metaclass.metaclass                                  lead   3L
+add_metaclass                                             doc    1L
+python_2_unicode_compatible                               doc    7L
+__path__                                                  lead   3L
+__path__                                                  trail  1L
+__package__                                               trail  1L
+<module>#if:globals().get("__spec__") is not None/assign:__spec__.submodule_search_locations trail  1L
+<module>#if:sys.meta_path                                 lead   3L
+<module>#if:sys.meta_path/for:i, importer in enumerate(sys.meta_path)/if:type(importer).__name__ == "_SixMetaPathImporter" and importer.name == __name__ lead   4L
+<module>#call:sys.meta_path.append                        lead   1L
+<module>#if:PY3~7                                         lead   1L
+<module>#if:PY3~7/else/if:sys.platform.startswith('java') lead   3L

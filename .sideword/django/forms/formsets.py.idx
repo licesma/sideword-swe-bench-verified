@@ -1,0 +1,60 @@
+sideword/1  django/forms/formsets.py  59 records  ~2170 tok
+TOTAL_FORM_COUNT                                          lead   1L
+DEFAULT_MIN_NUM                                           lead   1L
+DEFAULT_MAX_NUM                                           lead   1L
+ManagementForm                                            doc    5L
+ManagementForm.__init__#assign:self.base_fields[MIN_NUM_FORM_COUNT] lead   3L
+BaseFormSet                                               doc    3L
+BaseFormSet.__iter__                                      doc    1L
+BaseFormSet.__getitem__                                   doc    1L
+BaseFormSet.__bool__                                      doc    1L
+BaseFormSet.__nonzero__                                   trail  1L
+BaseFormSet.management_form                               doc    1L
+BaseFormSet.total_form_count                              doc    1L
+BaseFormSet.total_form_count#if:self.is_bound/return      lead   4L
+BaseFormSet.total_form_count#if:self.is_bound/else/if:initial_forms > self.max_num >= 0 lead   2L
+BaseFormSet.initial_form_count                            doc    1L
+BaseFormSet.initial_form_count#if:self.is_bound/else/assign:initial_forms lead   1L
+BaseFormSet.forms                                         doc    3L
+BaseFormSet.forms#assign:forms                            lead   1L
+BaseFormSet.get_form_kwargs                               doc    6L
+BaseFormSet._construct_form                               doc    3L
+BaseFormSet._construct_form#assign:defaults/key:use_required_attribute lead   3L
+BaseFormSet._construct_form#if:i >= self.initial_form_count() and i >= self.min_num lead   2L
+BaseFormSet.initial_forms                                 doc    1L
+BaseFormSet.extra_forms                                   doc    1L
+BaseFormSet.cleaned_data                                  doc    3L
+BaseFormSet.deleted_forms                                 doc    3L
+BaseFormSet.deleted_forms#if:not hasattr(self, '_deleted_form_indexes') lead   2L
+BaseFormSet.deleted_forms#if:not hasattr(self, '_deleted_form_indexes')/for:i in range(0, self.total_form_count())/if:i >= self.initial_form_count() and not form.has_changed() lead   1L
+BaseFormSet.ordered_forms                                 doc    4L
+BaseFormSet.ordered_forms#if:not hasattr(self, '_ordering') lead   4L
+BaseFormSet.ordered_forms#if:not hasattr(self, '_ordering')/for:i in range(0, self.total_form_count())/if:i >= self.initial_form_count() and not form.has_changed() lead   1L
+BaseFormSet.ordered_forms#if:not hasattr(self, '_ordering')/for:i in range(0, self.total_form_count())/if:self.can_delete and self._should_delete_form(form) lead   1L
+BaseFormSet.ordered_forms#if:not hasattr(self, '_ordering')/for:i in range(0, self.total_form_count()) post   5L
+BaseFormSet.ordered_forms.compare_ordering_key#if:k[1] is None/return/item:1 trail  1L
+BaseFormSet.ordered_forms#return                          lead   2L
+BaseFormSet.non_form_errors                               doc    5L
+BaseFormSet.errors                                        doc    3L
+BaseFormSet.total_error_count                             doc    3L
+BaseFormSet._should_delete_form                           doc    3L
+BaseFormSet.is_valid                                      doc    3L
+BaseFormSet.is_valid#assign:forms_valid                   lead   2L
+BaseFormSet.is_valid#expr:self.errors                     lead   1L
+BaseFormSet.is_valid#for:i in range(0, self.total_form_count())/if:self.can_delete/if:self._should_delete_form(form)/continue lead   2L
+BaseFormSet.full_clean                                    doc    4L
+BaseFormSet.full_clean#if:not self.is_bound               trail  1L
+BaseFormSet.full_clean#try/call:self.clean                lead   1L
+BaseFormSet.clean                                         doc    6L
+BaseFormSet.has_changed                                   doc    3L
+BaseFormSet.add_fields                                    doc    1L
+BaseFormSet.add_fields#if:self.can_order/if:index is not None and index < self.initial_form_count() lead   1L
+BaseFormSet.is_multipart                                  doc    4L
+BaseFormSet.media#if:self.forms                           lead   2L
+BaseFormSet.as_table                                      doc    1L
+BaseFormSet.as_table#assign:forms                         lead   3L
+BaseFormSet.as_p                                          doc    1L
+BaseFormSet.as_ul                                         doc    1L
+formset_factory                                           doc    1L
+formset_factory#assign:absolute_max                       lead   3L
+all_valid                                                 doc    1L

@@ -1,0 +1,18 @@
+sideword/1  django/views/generic/list.py  17 records  ~700 tok
+MultipleObjectMixin                                       doc   3L
+MultipleObjectMixin.get_queryset                          doc   6L
+MultipleObjectMixin.get_ordering                          doc   3L
+MultipleObjectMixin.paginate_queryset                     doc   3L
+MultipleObjectMixin.get_paginate_by                       doc   3L
+MultipleObjectMixin.get_paginator                         doc   3L
+MultipleObjectMixin.get_paginate_orphans                  doc   4L
+MultipleObjectMixin.get_allow_empty                       doc   4L
+MultipleObjectMixin.get_context_object_name               doc   3L
+MultipleObjectMixin.get_context_data                      doc   3L
+BaseListView                                              doc   3L
+BaseListView.get#if:not allow_empty/if:self.get_paginate_by(self.object_list) is not None and hasattr(self.object_list, 'exists') lead  3L
+MultipleObjectTemplateResponseMixin                       doc   3L
+MultipleObjectTemplateResponseMixin.get_template_names    doc   4L
+MultipleObjectTemplateResponseMixin.get_template_names#try/except:ImproperlyConfigured/assign:names lead  2L
+MultipleObjectTemplateResponseMixin.get_template_names#if:hasattr(self.object_list, 'model') lead  4L
+ListView                                                  doc   4L

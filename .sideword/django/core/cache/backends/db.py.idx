@@ -1,0 +1,7 @@
+sideword/1  django/core/cache/backends/db.py  6 records  ~300 tok
+<module>                                                  doc   1L
+Options                                                   doc   4L
+DatabaseCache.get                                         lead  5L
+DatabaseCache._base_set#with:connection.cursor()/if:six.PY3 lead  2L
+DatabaseCache._base_set#with:connection.cursor()/try/with:transaction.atomic(using=db) lead  4L
+DatabaseCache._base_set#with:connection.cursor()/try/except:DatabaseError/return lead  1L

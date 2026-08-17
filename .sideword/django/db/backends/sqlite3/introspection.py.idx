@@ -1,0 +1,36 @@
+sideword/1  django/db/backends/sqlite3/introspection.py  35 records  ~1500 tok
+get_field_size                                            doc     1L
+FlexibleFieldLookupDict                                   lead    3L
+FlexibleFieldLookupDict.base_data_types_reverse           lead    3L
+DatabaseIntrospection.get_table_list                      doc     3L
+DatabaseIntrospection.get_table_list#call:cursor.execute  lead    2L
+DatabaseIntrospection.get_table_description               doc     1L
+DatabaseIntrospection.column_name_converter               doc     7L
+DatabaseIntrospection.column_name_converter#if:self.connection.Database.sqlite_version_info < (3, 7, 15) lead    2L
+DatabaseIntrospection.get_relations                       doc     4L
+DatabaseIntrospection.get_relations#assign:relations      lead    1L
+DatabaseIntrospection.get_relations#call:cursor.execute   lead    1L
+DatabaseIntrospection.get_relations#try/except:TypeError/return lead    1L
+DatabaseIntrospection.get_relations#for:field_desc in results.split(',') lead    3L
+DatabaseIntrospection.get_relations#for:field_desc in results.split(',')/if:field_desc.startswith("FOREIGN KEY")/assign:m lead    1L
+DatabaseIntrospection.get_key_columns                     doc     4L
+DatabaseIntrospection.get_key_columns#call:cursor.execute lead    1L
+DatabaseIntrospection.get_key_columns#for:field_index, field_desc in enumerate(results.split(',')) lead    3L
+DatabaseIntrospection.get_key_columns#for:field_index, field_desc in enumerate(results.split(','))/call:key_columns.append lead    1L
+DatabaseIntrospection.get_indexes#for:index, unique in [(field[1], field[2]) for field in cursor.fetchall()] lead    1L
+DatabaseIntrospection.get_indexes#for:index, unique in [(field[1], field[2]) for field in cursor.fetchall()]/if:len(info) != 1 lead    1L
+DatabaseIntrospection.get_indexes#for:index, unique in [(field[1], field[2]) for field in cursor.fetchall()]/assign:name trail   1L
+DatabaseIntrospection.get_primary_key_column              doc     3L
+DatabaseIntrospection.get_primary_key_column#call:cursor.execute lead    1L
+DatabaseIntrospection._table_info#return                  lead~1  1L
+DatabaseIntrospection._table_info#return                  lead~2  1L
+DatabaseIntrospection.get_constraints                     doc     3L
+DatabaseIntrospection.get_constraints#call:cursor.execute lead    1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/assign:number, index, unique lead    2L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/call:cursor.execute lead    1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/if:constraints[index]['index'] and not constraints[index]['unique'] lead    1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/if:constraints[index]['index'] and not constraints[index]['unique']/assign:constraints[index]['type'] lead    1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/if:constraints[index]['index'] and not constraints[index]['unique']/for:sql, in cursor.fetchall() lead    1L
+DatabaseIntrospection.get_constraints#assign:pk_column    lead    1L
+DatabaseIntrospection.get_constraints#if:pk_column/assign:constraints["__primary__"] lead    4L
+DatabaseIntrospection.get_constraints#if:pk_column/assign:constraints["__primary__"]/key:unique trail   1L

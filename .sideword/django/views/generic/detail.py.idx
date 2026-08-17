@@ -1,0 +1,19 @@
+sideword/1  django/views/generic/detail.py  18 records  ~840 tok
+SingleObjectMixin                                         doc   3L
+SingleObjectMixin.get_object                              doc   6L
+SingleObjectMixin.get_object#if:queryset is None          lead  2L
+SingleObjectMixin.get_object#assign:pk                    lead  1L
+SingleObjectMixin.get_object#if:slug is not None and (pk is None or self.query_pk_and_slug) lead  1L
+SingleObjectMixin.get_object#if:pk is None and slug is None lead  1L
+SingleObjectMixin.get_object#try/assign:obj               lead  1L
+SingleObjectMixin.get_queryset                            doc   6L
+SingleObjectMixin.get_slug_field                          doc   3L
+SingleObjectMixin.get_context_object_name                 doc   3L
+SingleObjectMixin.get_context_data                        doc   3L
+BaseDetailView                                            doc   3L
+SingleObjectTemplateResponseMixin.get_template_names      doc   9L
+SingleObjectTemplateResponseMixin.get_template_names#try/except:ImproperlyConfigured/assign:names lead  2L
+SingleObjectTemplateResponseMixin.get_template_names#try/except:ImproperlyConfigured/if:self.object and self.template_name_field lead  3L
+SingleObjectTemplateResponseMixin.get_template_names#try/except:ImproperlyConfigured/if:isinstance(self.object, models.Model) lead  2L
+SingleObjectTemplateResponseMixin.get_template_names#try/except:ImproperlyConfigured/if:not names lead  2L
+DetailView                                                doc   6L

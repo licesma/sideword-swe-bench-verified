@@ -83,7 +83,5 @@ def sitemap(request, sitemaps, section=None,
     response = TemplateResponse(request, template_name, {'urlset': urls},
                                 content_type=content_type)
     if all_sites_lastmod and lastmod is not None:
-        # if lastmod is defined for all sites, set header so as
-        # ConditionalGetMiddleware is able to send 304 NOT MODIFIED
         response['Last-Modified'] = http_date(timegm(lastmod))
     return response

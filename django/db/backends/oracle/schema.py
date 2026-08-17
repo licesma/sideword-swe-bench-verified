@@ -33,9 +33,7 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
             return str(value)
 
     def delete_model(self, model):
-        # Run superclass action
         super(DatabaseSchemaEditor, self).delete_model(model)
-        # Clean up any autoincrement trigger
         self.execute("""
             DECLARE
                 i INTEGER;
@@ -53,31 +51,16 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
             super(DatabaseSchemaEditor, self).alter_field(model, old_field, new_field, strict)
         except DatabaseError as e:
             description = str(e)
-            # If we're changing type to an unsupported type we need a
-            # SQLite-ish workaround
             if 'ORA-22858' in description or 'ORA-22859' in description:
                 self._alter_field_type_workaround(model, old_field, new_field)
             else:
                 raise
 
     def _alter_field_type_workaround(self, model, old_field, new_field):
-        """
-        Oracle refuses to change from some type to other type.
-        What we need to do instead is:
-        - Add a nullable version of the desired field with a temporary name
-        - Update the table to transfer values from old to new
-        - Drop old column
-        - Rename the new column and possibly drop the nullable property
-        """
-        # Make a new field that's like the new one but with a temporary
-        # column name.
         new_temp_field = copy.deepcopy(new_field)
         new_temp_field.null = True
         new_temp_field.column = self._generate_temp_name(new_field.column)
-        # Add it
         self.add_field(model, new_temp_field)
-        # Explicit data type conversion
-        # https://docs.oracle.com/cd/B19306_01/server.102/b14200/sql_elements002.htm#sthref340
         new_value = self.quote_name(old_field.column)
         old_type = old_field.db_type(self.connection)
         if re.match('^N?CLOB', old_type):
@@ -90,33 +73,22 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
             elif new_internal_type == 'DateTimeField':
                 new_value = "TO_TIMESTAMP(%s, 'YYYY-MM-DD HH24:MI:SS.FF')" % new_value
             elif new_internal_type == 'TimeField':
-                # TimeField are stored as TIMESTAMP with a 1900-01-01 date part.
                 new_value = "TO_TIMESTAMP(CONCAT('1900-01-01 ', %s), 'YYYY-MM-DD HH24:MI:SS.FF')" % new_value
-        # Transfer values across
         self.execute("UPDATE %s set %s=%s" % (
             self.quote_name(model._meta.db_table),
             self.quote_name(new_temp_field.column),
             new_value,
         ))
-        # Drop the old field
         self.remove_field(model, old_field)
-        # Rename and possibly make the new field NOT NULL
         super(DatabaseSchemaEditor, self).alter_field(model, new_temp_field, new_field)
 
     def normalize_name(self, name):
-        """
-        Get the properly shortened and uppercased identifier as returned by
-        quote_name(), but without the actual quotes.
-        """
         nn = self.quote_name(name)
         if nn[0] == '"' and nn[-1] == '"':
             nn = nn[1:-1]
         return nn
 
     def _generate_temp_name(self, for_name):
-        """
-        Generates temporary names for workarounds that need temp columns
-        """
         suffix = hex(hash(for_name)).upper()[1:]
         return self.normalize_name(for_name + "_" + suffix)
 

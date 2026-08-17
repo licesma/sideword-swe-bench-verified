@@ -1,0 +1,20 @@
+sideword/1  django/contrib/admin/widgets.py  19 records  ~670 tok
+<module>                                                  doc    3L
+FilteredSelectMultiple                                    doc    6L
+AdminSplitDateTime                                        doc    3L
+AdminSplitDateTime.__init__#call:forms.MultiWidget.__init__ lead   2L
+AdminRadioFieldRenderer.render                            doc    1L
+url_params_from_lookup_dict                               doc    4L
+ForeignKeyRawIdWidget                                     doc    4L
+ForeignKeyRawIdWidget.render#if:rel_to in self.admin_site._registry/assign:related_url lead   1L
+ForeignKeyRawIdWidget.render#if:rel_to in self.admin_site._registry/if:"class" not in attrs/assign:attrs['class'] trail  1L
+ForeignKeyRawIdWidget.render#if:rel_to in self.admin_site._registry/call:extra.append lead   2L
+ForeignKeyRawIdWidget.label_for_value#try~2/except:NoReverseMatch/pass trail  1L
+ManyToManyRawIdWidget                                     doc    4L
+ManyToManyRawIdWidget.render#if:self.rel.model in self.admin_site._registry/assign:attrs['class'] lead   1L
+RelatedFieldWidgetWrapper                                 doc    4L
+RelatedFieldWidgetWrapper.__init__#if:can_add_related is None lead   2L
+RelatedFieldWidgetWrapper.__init__#assign:multiple        lead   1L
+RelatedFieldWidgetWrapper.__init__#assign:cascade         lead   1L
+RelatedFieldWidgetWrapper.admin_site                      lead   1L
+RelatedFieldWidgetWrapper.build_attrs                     doc    1L

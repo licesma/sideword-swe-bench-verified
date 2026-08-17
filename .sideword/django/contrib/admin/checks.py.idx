@@ -1,0 +1,59 @@
+sideword/1  django/contrib/admin/checks.py  58 records  ~2260 tok
+check_dependencies                                        doc    3L
+check_dependencies#if:not apps.is_installed('django.contrib.contenttypes') lead   1L
+check_dependencies#try                                    lead   2L
+check_dependencies#try/except:Exception/pass              lead   7L
+BaseModelAdminChecks._check_raw_id_fields                 doc    2L
+BaseModelAdminChecks._check_raw_id_fields_item            doc    3L
+BaseModelAdminChecks._check_fields                        doc    3L
+BaseModelAdminChecks._check_fieldsets                     doc    2L
+BaseModelAdminChecks._check_fieldsets_item                doc    2L
+BaseModelAdminChecks._check_field_spec                    doc    3L
+BaseModelAdminChecks._check_field_spec_item#if:field_name in obj.readonly_fields/return lead   3L
+BaseModelAdminChecks._check_field_spec_item#if:field_name in obj.readonly_fields/else/try/except:FieldDoesNotExist/return lead   2L
+BaseModelAdminChecks._check_exclude                       doc    1L
+BaseModelAdminChecks._check_exclude#if:obj.exclude is None trail  1L
+BaseModelAdminChecks._check_form                          doc    1L
+BaseModelAdminChecks._check_filter_vertical               doc    1L
+BaseModelAdminChecks._check_filter_horizontal             doc    1L
+BaseModelAdminChecks._check_filter_item                   doc    2L
+BaseModelAdminChecks._check_radio_fields                  doc    1L
+BaseModelAdminChecks._check_radio_fields_key              doc    2L
+BaseModelAdminChecks._check_radio_fields_value            doc    1L
+BaseModelAdminChecks._check_prepopulated_fields           doc    2L
+BaseModelAdminChecks._check_prepopulated_fields_key       doc    3L
+BaseModelAdminChecks._check_prepopulated_fields_value     doc    2L
+BaseModelAdminChecks._check_prepopulated_fields_value_item doc    2L
+BaseModelAdminChecks._check_ordering                      doc    1L
+BaseModelAdminChecks._check_ordering#if:obj.ordering is None lead   1L
+BaseModelAdminChecks._check_ordering#if:obj.ordering is None trail  1L
+BaseModelAdminChecks._check_ordering_item                 doc    1L
+BaseModelAdminChecks._check_ordering_item#if:field_name == '?' and len(obj.ordering) != 1/elif:LOOKUP_SEP in field_name/return lead   2L
+BaseModelAdminChecks._check_readonly_fields               doc    1L
+ModelAdminChecks._check_save_as                           doc    1L
+ModelAdminChecks._check_save_on_top                       doc    1L
+ModelAdminChecks._check_inlines                           doc    1L
+ModelAdminChecks._check_inlines_item                      doc    1L
+ModelAdminChecks._check_list_display                      doc    2L
+ModelAdminChecks._check_list_display_item#if:callable(item)/elif:hasattr(model, item)/try lead   1L
+ModelAdminChecks._check_list_display_item#if:callable(item)/else/try/except:FieldDoesNotExist/return/item:checks.Error( "The value of '%s' refers to '%s', which is not a callable, " "an attribute of '%s', or an attribute or method on '%s.%s'." % ( label, item, obj.__class__.__name__, model._meta.app_label, model._meta.object_name ), obj=obj.__class__, id='admin.E108', ) lead   2L
+ModelAdminChecks._check_list_display_links                doc    2L
+ModelAdminChecks._check_list_filter_item                  doc    7L
+ModelAdminChecks._check_list_filter_item#if:callable(item) and not isinstance(item, models.Field)/if:not issubclass(item, ListFilter) lead   1L
+ModelAdminChecks._check_list_filter_item#if:callable(item) and not isinstance(item, models.Field)/if:not issubclass(item, ListFilter)/elif:issubclass(item, FieldListFilter) lead   1L
+ModelAdminChecks._check_list_filter_item#if:callable(item) and not isinstance(item, models.Field)/elif:isinstance(item, (tuple, list))/assign:field, list_filter_class lead   1L
+ModelAdminChecks._check_list_filter_item#if:callable(item) and not isinstance(item, models.Field)/else/assign:field lead   1L
+ModelAdminChecks._check_list_filter_item#if:callable(item) and not isinstance(item, models.Field)/else/try lead   1L
+ModelAdminChecks._check_list_select_related               doc    1L
+ModelAdminChecks._check_list_per_page                     doc    1L
+ModelAdminChecks._check_list_max_show_all                 doc    1L
+ModelAdminChecks._check_list_editable                     doc    2L
+ModelAdminChecks._check_list_editable_item#try/else/if:field_name not in obj.list_display/elif:obj.list_display[0] == field_name and not obj.list_display_links and obj.list_display_links is not None lead   2L
+ModelAdminChecks._check_search_fields                     doc    1L
+ModelAdminChecks._check_date_hierarchy                    doc    1L
+InlineModelAdminChecks._check_exclude_of_parent_model#assign:errors lead   2L
+InlineModelAdminChecks._check_exclude_of_parent_model#if:self._check_relation(obj, parent_model) lead   1L
+InlineModelAdminChecks._check_extra                       doc    1L
+InlineModelAdminChecks._check_max_num                     doc    1L
+InlineModelAdminChecks._check_min_num                     doc    1L
+InlineModelAdminChecks._check_formset                     doc    1L

@@ -1,0 +1,9 @@
+sideword/1  django/contrib/gis/db/backends/postgis/adapter.py  8 records  ~260 tok
+<module>                                                  doc   3L
+PostGISAdapter.__init__                                   doc   3L
+PostGISAdapter.__init__#if:self.is_geometry               lead  2L
+PostGISAdapter.__conform__#if:proto == ISQLQuote          lead  1L
+PostGISAdapter.prepare                                    doc   4L
+PostGISAdapter.getquoted                                  doc   3L
+PostGISAdapter.getquoted#if:self.is_geometry/return       lead  1L
+PostGISAdapter.getquoted#if:self.is_geometry/else/return  lead  1L

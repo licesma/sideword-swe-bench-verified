@@ -1,0 +1,21 @@
+sideword/1  django/core/files/uploadhandler.py  20 records  ~800 tok
+<module>                                                  doc    3L
+UploadFileException                                       doc    3L
+StopUpload                                                doc    3L
+StopUpload.__init__                                       doc    5L
+SkipFile                                                  doc    3L
+StopFutureHandlers                                        doc    4L
+FileUploadHandler                                         doc    3L
+FileUploadHandler.chunk_size                              trail  1L
+FileUploadHandler.handle_raw_input                        doc    15L
+FileUploadHandler.new_file                                doc    6L
+FileUploadHandler.receive_data_chunk                      doc    4L
+FileUploadHandler.file_complete                           doc    6L
+FileUploadHandler.upload_complete                         doc    4L
+TemporaryFileUploadHandler                                doc    3L
+TemporaryFileUploadHandler.new_file                       doc    3L
+MemoryFileUploadHandler                                   doc    3L
+MemoryFileUploadHandler.handle_raw_input                  doc    3L
+MemoryFileUploadHandler.handle_raw_input#if:content_length > settings.FILE_UPLOAD_MAX_MEMORY_SIZE lead   2L
+MemoryFileUploadHandler.receive_data_chunk                doc    3L
+MemoryFileUploadHandler.file_complete                     doc    3L

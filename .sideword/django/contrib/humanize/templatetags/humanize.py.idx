@@ -1,0 +1,22 @@
+sideword/1  django/contrib/humanize/templatetags/humanize.py  21 records  ~700 tok
+ordinal                                                   doc    4L
+ordinal#if:value % 100 in (11, 12, 13)                    trail  1L
+ordinal#return                                            lead   1L
+intcomma                                                  doc    4L
+intword_converters                                        lead   1L
+intword                                                   doc    5L
+intword._check_for_i18n                                   doc    3L
+apnumber                                                  doc    4L
+naturalday#decorator:register.filter                      lead   2L
+naturalday                                                doc    5L
+naturalday#try/except:AttributeError/return               lead   1L
+naturalday#try/except:ValueError/return                   lead   1L
+naturaltime#decorator:register.filter                     lead   2L
+naturaltime                                               doc    4L
+naturaltime#if:not isinstance(value, date)                trail  1L
+naturaltime#if:value < now/if:delta.days != 0/elif:delta.seconds < 60/return lead   1L
+naturaltime#if:value < now/if:delta.days != 0/elif:delta.seconds // 60 < 60/return lead   1L
+naturaltime#if:value < now/if:delta.days != 0/else/return lead   1L
+naturaltime#if:value < now/else/if:delta.days != 0/elif:delta.seconds < 60/return lead   1L
+naturaltime#if:value < now/else/if:delta.days != 0/elif:delta.seconds // 60 < 60/return lead   1L
+naturaltime#if:value < now/else/if:delta.days != 0/else/return lead   1L

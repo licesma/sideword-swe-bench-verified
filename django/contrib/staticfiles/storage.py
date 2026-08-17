@@ -24,12 +24,6 @@ from django.utils.six.moves.urllib.parse import (
 
 
 class StaticFilesStorage(FileSystemStorage):
-    """
-    Standard file system storage for static files.
-
-    The defaults for ``location`` and ``base_url`` are
-    ``STATIC_ROOT`` and ``STATIC_URL``.
-    """
     def __init__(self, location=None, base_url=None, *args, **kwargs):
         if location is None:
             location = settings.STATIC_ROOT
@@ -38,8 +32,6 @@ class StaticFilesStorage(FileSystemStorage):
         check_settings(base_url)
         super(StaticFilesStorage, self).__init__(location, base_url,
                                                  *args, **kwargs)
-        # FileSystemStorage fallbacks to MEDIA_ROOT when location
-        # is empty, so we restore the empty value.
         if not location:
             self.base_location = None
             self.location = None
@@ -75,9 +67,6 @@ class HashedFilesMixin(object):
                 self._patterns.setdefault(extension, []).append((compiled, template))
 
     def file_hash(self, name, content=None):
-        """
-        Return a hash of the file with the given name and optional content.
-        """
         if content is None:
             return None
         md5 = hashlib.md5()
@@ -96,7 +85,6 @@ class HashedFilesMixin(object):
             try:
                 content = self.open(clean_name)
             except IOError:
-                # Handle directory paths and fragments
                 return name
             opened = True
         try:
@@ -112,30 +100,23 @@ class HashedFilesMixin(object):
                                    (root, file_hash, ext))
         unparsed_name = list(parsed_name)
         unparsed_name[2] = hashed_name
-        # Special casing for a @font-face hack, like url(myfont.eot?#iefix")
-        # http://www.fontspring.com/blog/the-new-bulletproof-font-face-syntax
         if '?#' in name and not unparsed_name[3]:
             unparsed_name[2] += '?'
         return urlunsplit(unparsed_name)
 
     def url(self, name, force=False):
-        """
-        Return the real URL in DEBUG mode.
-        """
         if settings.DEBUG and not force:
             hashed_name, fragment = name, ''
         else:
             clean_name, fragment = urldefrag(name)
-            if urlsplit(clean_name).path.endswith('/'):  # don't hash paths
+            if urlsplit(clean_name).path.endswith('/'):
                 hashed_name = name
             else:
                 hashed_name = self.stored_name(clean_name)
 
         final_url = super(HashedFilesMixin, self).url(hashed_name)
 
-        # Special casing for a @font-face hack, like url(myfont.eot?#iefix")
-        # http://www.fontspring.com/blog/the-new-bulletproof-font-face-syntax
-        query_fragment = '?#' in name  # [sic!]
+        query_fragment = '?#' in name
         if fragment or query_fragment:
             urlparts = list(urlsplit(final_url))
             if fragment and not urlparts[4]:
@@ -147,106 +128,65 @@ class HashedFilesMixin(object):
         return unquote(final_url)
 
     def url_converter(self, name, template=None):
-        """
-        Return the custom URL converter for the given file name.
-        """
         if template is None:
             template = self.default_template
 
         def converter(matchobj):
-            """
-            Convert the matched URL to a normalized and hashed URL.
-
-            This requires figuring out which files the matched URL resolves
-            to and calling the url() method of the storage.
-            """
             matched, url = matchobj.groups()
 
-            # Ignore absolute/protocol-relative and data-uri URLs.
             if re.match(r'^[a-z]+:', url):
                 return matched
 
-            # Ignore absolute URLs that don't point to a static file (dynamic
-            # CSS / JS?). Note that STATIC_URL cannot be empty.
             if url.startswith('/') and not url.startswith(settings.STATIC_URL):
                 return matched
 
-            # Strip off the fragment so a path-like fragment won't interfere.
             url_path, fragment = urldefrag(url)
 
             if url_path.startswith('/'):
-                # Otherwise the condition above would have returned prematurely.
                 assert url_path.startswith(settings.STATIC_URL)
                 target_name = url_path[len(settings.STATIC_URL):]
             else:
-                # We're using the posixpath module to mix paths and URLs conveniently.
                 source_name = name if os.sep == '/' else name.replace(os.sep, '/')
                 target_name = posixpath.join(posixpath.dirname(source_name), url_path)
 
-            # Determine the hashed name of the target file with the storage backend.
             hashed_url = self.url(unquote(target_name), force=True)
 
             transformed_url = '/'.join(url_path.split('/')[:-1] + hashed_url.split('/')[-1:])
 
-            # Restore the fragment that was stripped off earlier.
             if fragment:
                 transformed_url += ('?#' if '?#' in url else '#') + fragment
 
-            # Return the hashed version to the file
             return template % unquote(transformed_url)
 
         return converter
 
     def post_process(self, paths, dry_run=False, **options):
-        """
-        Post process the given OrderedDict of files (called from collectstatic).
-
-        Processing is actually two separate operations:
-
-        1. renaming files to include a hash of their content for cache-busting,
-           and copying those files to the target storage.
-        2. adjusting files which contain references to other files so they
-           refer to the cache-busting filenames.
-
-        If either of these are performed on a file, then that file is considered
-        post-processed.
-        """
-        # don't even dare to process the files if we're in dry run mode
         if dry_run:
             return
 
-        # where to store the new paths
         hashed_files = OrderedDict()
 
-        # build a list of adjustable files
         adjustable_paths = [
             path for path in paths
             if matches_patterns(path, self._patterns.keys())
         ]
 
-        # then sort the files by the directory level
         def path_level(name):
             return len(name.split(os.sep))
 
         for name in sorted(paths.keys(), key=path_level, reverse=True):
 
-            # use the original, local file, not the copied-but-unprocessed
-            # file, which might be somewhere far away, like S3
             storage, path = paths[name]
             with storage.open(path) as original_file:
 
-                # generate the hash with the original content, even for
-                # adjustable files.
                 hashed_name = self.hashed_name(name, original_file)
 
-                # then get the original's file content..
                 if hasattr(original_file, 'seek'):
                     original_file.seek(0)
 
                 hashed_file_exists = self.exists(hashed_name)
                 processed = False
 
-                # ..to apply each replacement pattern to the content
                 if name in adjustable_paths:
                     content = original_file.read().decode(settings.FILE_CHARSET)
                     for extension, patterns in iteritems(self._patterns):
@@ -259,24 +199,19 @@ class HashedFilesMixin(object):
                                     yield name, None, exc
                     if hashed_file_exists:
                         self.delete(hashed_name)
-                    # then save the processed result
                     content_file = ContentFile(force_bytes(content))
                     saved_name = self._save(hashed_name, content_file)
                     hashed_name = force_text(self.clean_name(saved_name))
                     processed = True
                 else:
-                    # or handle the case in which neither processing nor
-                    # a change to the original file happened
                     if not hashed_file_exists:
                         processed = True
                         saved_name = self._save(hashed_name, original_file)
                         hashed_name = force_text(self.clean_name(saved_name))
 
-                # and then set the cache accordingly
                 hashed_files[self.hash_key(name)] = hashed_name
                 yield name, hashed_name, processed
 
-        # Finally store the processed paths
         self.hashed_files.update(hashed_files)
 
     def clean_name(self, name):
@@ -290,14 +225,12 @@ class HashedFilesMixin(object):
         cache_name = self.hashed_files.get(hash_key)
         if cache_name is None:
             cache_name = self.clean_name(self.hashed_name(name))
-            # store the hashed name if there was a miss, e.g.
-            # when the files are still processed
             self.hashed_files[hash_key] = cache_name
         return cache_name
 
 
 class ManifestFilesMixin(HashedFilesMixin):
-    manifest_version = '1.0'  # the manifest format standard
+    manifest_version = '1.0'
     manifest_name = 'staticfiles.json'
 
     def __init__(self, *args, **kwargs):
@@ -343,9 +276,6 @@ class ManifestFilesMixin(HashedFilesMixin):
 
 
 class _MappingCache(object):
-    """
-    A small dict-like wrapper for a given cache backend instance.
-    """
     def __init__(self, cache):
         self.cache = cache
 
@@ -377,7 +307,6 @@ class CachedFilesMixin(HashedFilesMixin):
         try:
             self.hashed_files = _MappingCache(caches['staticfiles'])
         except InvalidCacheBackendError:
-            # Use the default backend
             self.hashed_files = _MappingCache(default_cache)
 
     def hash_key(self, name):
@@ -386,18 +315,10 @@ class CachedFilesMixin(HashedFilesMixin):
 
 
 class CachedStaticFilesStorage(CachedFilesMixin, StaticFilesStorage):
-    """
-    A static file system storage backend which also saves
-    hashed copies of the files it saves.
-    """
     pass
 
 
 class ManifestStaticFilesStorage(ManifestFilesMixin, StaticFilesStorage):
-    """
-    A static file system storage backend which also saves
-    hashed copies of the files it saves.
-    """
     pass
 
 

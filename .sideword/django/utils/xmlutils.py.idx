@@ -1,0 +1,4 @@
+sideword/1  django/utils/xmlutils.py  3 records  ~110 tok
+<module>                                                  doc   3L
+SimplerXMLGenerator.addQuickElement                       doc   1L
+SimplerXMLGenerator.characters#if:content and re.search(r'[\x00-\x08\x0B-\x0C\x0E-\x1F]', content)/raise:UnserializableContentError lead  2L

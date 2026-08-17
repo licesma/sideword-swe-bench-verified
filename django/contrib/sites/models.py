@@ -13,10 +13,6 @@ SITE_CACHE = {}
 
 
 def _simple_domain_name_validator(value):
-    """
-    Validates that the given value contains no whitespaces to prevent common
-    typos.
-    """
     if not value:
         return
     checks = ((s in value) for s in string.whitespace)
@@ -39,12 +35,10 @@ class SiteManager(models.Manager):
     def _get_site_by_request(self, request):
         host = request.get_host()
         try:
-            # First attempt to look up the site by host with or without port.
             if host not in SITE_CACHE:
                 SITE_CACHE[host] = self.get(domain__iexact=host)
             return SITE_CACHE[host]
         except Site.DoesNotExist:
-            # Fallback to looking up site after stripping port from the host.
             domain, port = split_domain_port(host)
             if not port:
                 raise
@@ -53,12 +47,6 @@ class SiteManager(models.Manager):
             return SITE_CACHE[domain]
 
     def get_current(self, request=None):
-        """
-        Returns the current Site based on the SITE_ID in the project's settings.
-        If SITE_ID isn't defined, it returns the site with domain matching
-        request.get_host(). The ``Site`` object is cached the first time it's
-        retrieved from the database.
-        """
         from django.conf import settings
         if getattr(settings, 'SITE_ID', ''):
             site_id = settings.SITE_ID
@@ -74,7 +62,6 @@ class SiteManager(models.Manager):
         )
 
     def clear_cache(self):
-        """Clears the ``Site`` object cache."""
         global SITE_CACHE
         SITE_CACHE = {}
 
@@ -108,9 +95,6 @@ class Site(models.Model):
 
 
 def clear_site_cache(sender, **kwargs):
-    """
-    Clears the cache (if primed) each time a site is saved or deleted
-    """
     instance = kwargs['instance']
     using = kwargs['using']
     try:

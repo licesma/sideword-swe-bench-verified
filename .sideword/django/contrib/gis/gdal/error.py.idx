@@ -1,0 +1,9 @@
+sideword/1  django/contrib/gis/gdal/error.py  8 records  ~220 tok
+<module>       doc     5L
+GDALException  lead    1L
+OGRException   lead    1L
+OGRIndexError  doc     6L
+OGRERR_DICT    lead~1  1L
+OGRERR_DICT    lead~2  1L
+CPLERR_DICT    lead    2L
+check_err      doc     3L

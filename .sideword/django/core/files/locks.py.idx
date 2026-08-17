@@ -1,0 +1,14 @@
+sideword/1  django/core/files/locks.py  13 records  ~240 tok
+_fd                                                       doc    1L
+LOCK_SH                                                   trail  1L
+LOCK_NB                                                   trail  1L
+LOCK_EX                                                   trail  1L
+<module>#if:os.name == 'nt'/if:sizeof(c_ulong) != sizeof(c_void_p) lead   2L
+_OFFSET                                                   lead   1L
+LockFileEx                                                lead   1L
+<module>#if:os.name == 'nt'/else/try/assign:LOCK_SH       trail  1L
+<module>#if:os.name == 'nt'/else/try/assign:LOCK_NB       trail  1L
+<module>#if:os.name == 'nt'/else/try/except:(ImportError, AttributeError)/assign:LOCK_EX lead   1L
+lock~2                                                    lead   1L
+lock~2#return                                             lead   1L
+unlock~2#return                                           lead   1L

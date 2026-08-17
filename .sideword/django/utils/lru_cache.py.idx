@@ -1,0 +1,26 @@
+sideword/1  django/utils/lru_cache.py  25 records  ~1020 tok
+<module>#try/except:ImportError/import:collections        lead   4L
+_make_key                                                 doc    1L
+lru_cache                                                 doc    17L
+lru_cache.decorating_function                             lead   4L
+lru_cache.decorating_function#assign:stats/item:0~1       trail  1L
+lru_cache.decorating_function#assign:HITS, MISSES/item:0  trail  1L
+lru_cache.decorating_function#assign:cache_get            trail  1L
+lru_cache.decorating_function#assign:_len                 trail  1L
+lru_cache.decorating_function#assign:lock                 trail  1L
+lru_cache.decorating_function#assign:root                 trail  1L
+lru_cache.decorating_function#assign:root[:]/item:root~1  trail  1L
+lru_cache.decorating_function#assign:nonlocal_root/item:root trail  1L
+lru_cache.decorating_function#assign:PREV, NEXT, KEY, RESULT/item:0 trail  1L
+lru_cache.decorating_function.wrapper~1#assign:result     lead   1L
+lru_cache.decorating_function.wrapper~2#assign:key        lead   1L
+lru_cache.decorating_function.wrapper~2#assign:result~1/arg:key trail  1L
+lru_cache.decorating_function.wrapper~3#assign:key        lead   1L
+lru_cache.decorating_function.wrapper~3#with:lock~1/if:link is not None/assign:root, lead   1L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/pass lead   4L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/elif:_len(cache) >= maxsize/assign:oldroot lead   1L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/elif:_len(cache) >= maxsize/assign:root lead   1L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/elif:_len(cache) >= maxsize/del:cache[oldkey] lead   1L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/else/assign:last lead   1L
+lru_cache.decorating_function.cache_info                  doc    1L
+lru_cache.decorating_function.cache_clear                 doc    1L

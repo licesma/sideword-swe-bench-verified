@@ -1,0 +1,5 @@
+sideword/1  django/db/backends/oracle/features.py  4 records  ~260 tok
+DatabaseFeatures.can_introspect_default                 trail  1L
+DatabaseFeatures.supports_select_for_update_with_limit  lead   1L
+DatabaseFeatures.ignores_quoted_identifier_case         lead   2L
+DatabaseFeatures.introspected_boolean_field_type        doc    10L

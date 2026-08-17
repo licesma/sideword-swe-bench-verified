@@ -26,19 +26,8 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
         return output
 
     def _create_like_index_sql(self, model, field):
-        """
-        Return the statement to create an index with varchar operator pattern
-        when the column type is 'varchar' or 'text', otherwise return None.
-        """
         db_type = field.db_type(connection=self.connection)
         if db_type is not None and (field.db_index or field.unique):
-            # Fields with database column types of `varchar` and `text` need
-            # a second index that specifies their operator class, which is
-            # needed when performing correct LIKE queries outside the
-            # C locale. See #12234.
-            #
-            # The same doesn't apply to array fields such as varchar[size]
-            # and text[size], so skip them.
             if '[' in db_type:
                 return None
             if db_type.startswith('varchar'):
@@ -48,9 +37,6 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
         return None
 
     def _alter_column_type_sql(self, table, old_field, new_field, new_type):
-        """
-        Makes ALTER TYPE with SERIAL make sense.
-        """
         if new_type.lower() in ("serial", "bigserial"):
             column = new_field.column
             sequence_name = "%s_%s_seq" % (table, column)
@@ -107,14 +93,12 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
             model, old_field, new_field, old_type, new_type, old_db_params,
             new_db_params, strict,
         )
-        # Added an index? Create any PostgreSQL-specific indexes.
         if ((not (old_field.db_index or old_field.unique) and new_field.db_index) or
                 (not old_field.unique and new_field.unique)):
             like_index_statement = self._create_like_index_sql(model, new_field)
             if like_index_statement is not None:
                 self.execute(like_index_statement)
 
-        # Removed an index? Drop any PostgreSQL-specific indexes.
         if old_field.unique and not (new_field.db_index or new_field.unique):
             index_to_remove = self._create_index_name(model, [old_field.column], suffix='_like')
             index_names = self._constraint_names(model, [old_field.column], index=True)

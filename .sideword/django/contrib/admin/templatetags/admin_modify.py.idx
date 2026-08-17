@@ -1,0 +1,7 @@
+sideword/1  django/contrib/admin/templatetags/admin_modify.py  6 records  ~160 tok
+prepopulated_fields_js                                    doc    4L
+submit_row                                                doc    3L
+cell_count                                                doc    1L
+cell_count#assign:count                                   trail  1L
+cell_count#for:fieldset in inline_admin_form/for:line in fieldset lead   1L
+cell_count#if:inline_admin_form.formset.can_delete/assign:count lead   1L

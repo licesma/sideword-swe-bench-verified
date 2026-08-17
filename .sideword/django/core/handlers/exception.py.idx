@@ -1,0 +1,8 @@
+sideword/1  django/core/handlers/exception.py  7 records  ~420 tok
+convert_exception_to_response                             doc   12L
+response_for_exception#if:isinstance(exc, Http404)/elif:isinstance(exc, SuspiciousOperation)/assign:security_logger lead  2L
+response_for_exception#if:isinstance(exc, Http404)/elif:isinstance(exc, SystemExit)/raise lead  1L
+response_for_exception#if:not getattr(response, 'is_rendered', True) and callable(getattr(response, 'render', None)) lead  1L
+get_exception_response#try/try                            lead  3L
+handle_uncaught_exception                                 doc   4L
+handle_uncaught_exception#assign:callback, param_dict     lead  1L

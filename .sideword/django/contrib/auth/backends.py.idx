@@ -1,0 +1,14 @@
+sideword/1  django/contrib/auth/backends.py  13 records  ~720 tok
+ModelBackend                                              doc   3L
+ModelBackend.authenticate#try/except:UserModel.DoesNotExist/call:UserModel().set_password lead  2L
+ModelBackend.user_can_authenticate                        doc   4L
+ModelBackend._get_permissions                             doc   5L
+ModelBackend.get_user_permissions                         doc   4L
+ModelBackend.get_group_permissions                        doc   4L
+ModelBackend.has_module_perms                             doc   3L
+RemoteUserBackend                                         doc   10L
+RemoteUserBackend.create_unknown_user                     lead  1L
+RemoteUserBackend.authenticate                            doc   8L
+RemoteUserBackend.authenticate#if:self.create_unknown_user lead  3L
+RemoteUserBackend.clean_username                          doc   6L
+RemoteUserBackend.configure_user                          doc   5L

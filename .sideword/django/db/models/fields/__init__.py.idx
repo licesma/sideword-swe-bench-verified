@@ -1,0 +1,98 @@
+sideword/1  django/db/models/fields/__init__.py  97 records  ~4590 tok
+<module>#import:django.core.exceptions                    lead   3L
+__all__                                                   lead   2L
+BLANK_CHOICE_DASH                                         lead   2L
+_empty                                                    lead   14L
+Field                                                     doc    1L
+Field.empty_strings_allowed                               lead   2L
+Field.creation_counter                                    lead   3L
+Field.default_validators                                  trail  1L
+Field.default_error_messages#key:unique_for_date          lead   1L
+Field.hidden                                              lead   1L
+Field._description                                        lead   1L
+Field.verbose_name                                        trail  1L
+Field._verbose_name                                       trail  1L
+Field.__init__#if:auto_created                            lead   1L
+Field._validators#arg:validators                          trail  1L
+Field._error_messages                                     trail  1L
+Field.__str__                                             doc    1L
+Field.__repr__                                            doc    3L
+Field._check_field_name                                   doc    2L
+Field._check_null_allowed_for_primary_keys#if:self.primary_key and self.null and not connection.features.interprets_empty_strings_as_nulls/return lead   3L
+Field.select_format                                       doc    5L
+Field.deconstruct                                         doc    26L
+Field.deconstruct#assign:keywords                         lead   1L
+Field.deconstruct#for:name, default in possibles.items()/if:name == "choices" and isinstance(value, collections.Iterable) lead   1L
+Field.deconstruct#for:name, default in possibles.items()/if:name in equals_comparison lead   1L
+Field.deconstruct#assign:path                             lead   1L
+Field.deconstruct#return                                  lead   1L
+Field.clone                                               doc    4L
+Field.__eq__#if:isinstance(other, Field)                  lead   1L
+Field.__lt__#if:isinstance(other, Field)                  lead   1L
+Field.__deepcopy__#assign:obj                             lead   2L
+Field.__copy__#assign:obj                                 lead   2L
+Field.__reduce__                                          doc    5L
+Field.__reduce__#if:not hasattr(self, 'model')/return     lead   5L
+Field.get_pk_value_on_save                                doc    6L
+Field.to_python                                           doc    5L
+Field.validators                                          doc    4L
+Field.validate                                            doc    4L
+Field.validate#if:not self.editable/return                lead   1L
+Field.validate#if:self.choices and value not in self.empty_values/for:option_key, option_value in self.choices/if:isinstance(option_value, (list, tuple))/for:optgroup_key, optgroup_value in option_value lead   2L
+Field.clean                                               doc    5L
+Field.db_check                                            doc    5L
+Field.db_type                                             doc    4L
+Field.db_type#assign:data                                 lead   15L
+Field.rel_db_type                                         doc    5L
+Field.db_parameters                                       doc    5L
+Field.contribute_to_class                                 doc    7L
+Field.contribute_to_class#if:self.column/if:not getattr(cls, self.attname, None) lead   3L
+Field.get_filter_kwargs_for_object                        doc    4L
+Field.pre_save                                            doc    3L
+Field.get_prep_value                                      doc    3L
+Field.get_db_prep_value                                   doc    5L
+Field.get_db_prep_save                                    doc    3L
+Field.has_default                                         doc    3L
+Field.get_default                                         doc    3L
+Field.get_choices                                         doc    2L
+Field.value_to_string                                     doc    4L
+Field._get_flatchoices                                    doc    1L
+Field.formfield                                           doc    3L
+Field.formfield#if:self.choices/assign:include_blank      lead   1L
+Field.formfield#if:self.choices/for:k in list(kwargs)     lead   3L
+Field.value_from_object                                   doc    3L
+BooleanField.to_python#if:value in (True, False)/return   lead   2L
+BooleanField.formfield#if:self.choices                    lead   2L
+CharField.formfield#assign:defaults                       lead   3L
+CharField.formfield#if:self.null and not connection.features.interprets_empty_strings_as_nulls lead   1L
+DateTimeCheckMixin._check_mutually_exclusive_options#assign:mutually_exclusive_options lead   3L
+DateField._check_fix_default_value                        doc    7L
+DateField._check_fix_default_value#if:isinstance(value, datetime.datetime)/elif:isinstance(value, datetime.date)/pass lead   1L
+DateField._check_fix_default_value#if:isinstance(value, datetime.datetime)/else/return lead   1L
+DateField.to_python#if:isinstance(value, datetime.datetime)/if:settings.USE_TZ and timezone.is_aware(value)/assign:default_timezone lead   2L
+DateField.get_db_prep_value#if:not prepared               lead   1L
+DateTimeField._check_fix_default_value                    lead   1L
+DateTimeField._check_fix_default_value                    doc    7L
+DateTimeField._check_fix_default_value#if:isinstance(value, datetime.datetime)/else/return lead   1L
+DateTimeField.to_python#if:isinstance(value, datetime.date)/if:settings.USE_TZ/call:warnings.warn lead   4L
+DateTimeField.get_prep_value                              lead   2L
+DateTimeField.get_prep_value#if:value is not None and settings.USE_TZ and timezone.is_naive(value)/try lead   3L
+DateTimeField.get_db_prep_value#if:not prepared           lead   1L
+DecimalField.format_number                                doc    4L
+DecimalField.format_number#import:django.db.backends      lead   6L
+DurationField                                             doc    5L
+DurationField.get_db_prep_value#return                    lead   1L
+EmailField.__init__#assign:kwargs['max_length']           lead   1L
+EmailField.deconstruct#return                             lead   2L
+EmailField.formfield#assign:defaults                      lead   2L
+IntegerField.validators#assign:validators_                lead   2L
+PositiveIntegerRelDbTypeMixin.rel_db_type                 doc    8L
+SlugField.__init__#if:'db_index' not in kwargs            lead   1L
+TextField.formfield#assign:defaults                       lead   3L
+TimeField._check_fix_default_value                        doc    7L
+TimeField._check_fix_default_value#if:isinstance(value, datetime.datetime)/else/return lead   1L
+TimeField.to_python#if:isinstance(value, datetime.datetime)/return lead   3L
+TimeField.get_db_prep_value#if:not prepared               lead   1L
+URLField.formfield#assign:defaults                        lead   2L
+BinaryField.value_to_string                               doc    1L
+BinaryField.to_python#if:isinstance(value, six.text_type) lead   1L

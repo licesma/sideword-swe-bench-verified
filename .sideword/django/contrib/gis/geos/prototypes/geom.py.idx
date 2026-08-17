@@ -1,0 +1,21 @@
+sideword/1  django/contrib/gis/geos/prototypes/geom.py  20 records  ~430 tok
+c_uchar_p       lead    1L
+geos_char_p     lead    7L
+BinConstructor  lead    1L
+BinConstructor  doc     1L
+BinOutput       lead    1L
+BinOutput       doc     1L
+GeomOutput      doc     1L
+IntFromGeom     doc     1L
+StringFromGeom  doc     1L
+from_hex        lead~1  1L
+from_hex        lead~2  1L
+to_hex          lead    1L
+geos_normalize  lead    1L
+create_point    lead    1L
+create_polygon  lead    2L
+get_extring     lead    1L
+get_geomn       lead    1L
+geom_clone      lead    1L
+destroy_geom    lead    1L
+geos_get_srid   lead    1L

@@ -1,0 +1,20 @@
+sideword/1  django/core/cache/backends/memcached.py  19 records  ~850 tok
+<module>                                                  doc    1L
+BaseMemcachedCache.LibraryValueNotFoundException          lead   4L
+BaseMemcachedCache._cache                                 doc    3L
+BaseMemcachedCache.get_backend_timeout                    doc    4L
+BaseMemcachedCache.get_backend_timeout#if:timeout is None/return lead   1L
+BaseMemcachedCache.get_backend_timeout#if:timeout is None/elif:int(timeout) == 0/assign:timeout lead   2L
+BaseMemcachedCache.get_backend_timeout#if:timeout > 2592000 trail  1L
+BaseMemcachedCache.get_backend_timeout#if:timeout > 2592000/assign:timeout lead   7L
+BaseMemcachedCache.make_key#return                        lead   1L
+BaseMemcachedCache.set#if:not self._cache.set(key, value, self.get_backend_timeout(timeout))/call:self._cache.delete lead   1L
+BaseMemcachedCache.close#call:self._cache.disconnect_all  lead   1L
+BaseMemcachedCache.incr#if:delta < 0                      lead   1L
+BaseMemcachedCache.incr#try/except:self.LibraryValueNotFoundException lead   4L
+BaseMemcachedCache.decr#if:delta < 0                      lead   1L
+BaseMemcachedCache.decr#try/except:self.LibraryValueNotFoundException lead   4L
+MemcachedCache                                            doc    1L
+PyLibMCCache                                              doc    1L
+PyLibMCCache.__init__#assign:legacy_behaviors             lead   4L
+PyLibMCCache.close#pass                                   lead   2L

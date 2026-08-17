@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/geoip/libgeoip.py  5 records  ~130 tok
+GEOIP_SETTINGS                             lead  1L
+<module>#if:lib_path                       lead  2L
+<module>#if:lib_path/else/assign:lib_name  lead  1L
+<module>#if:lib_name                       lead  1L
+<module>#if:os.name == 'nt'                lead  1L

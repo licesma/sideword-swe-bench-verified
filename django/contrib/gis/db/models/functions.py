@@ -53,7 +53,6 @@ class GeoFunc(Func):
 
         for pos, expr in enumerate(res.source_expressions[1:], start=1):
             if isinstance(expr, GeomValue) and expr.srid != base_srid:
-                # Automatic SRID conversion so objects are comparable
                 res.source_expressions[pos] = Transform(expr, base_srid).resolve_expression(*args, **kwargs)
         return res
 
@@ -98,10 +97,6 @@ class GeoFuncWithGeoParam(GeoFunc):
 
 
 class SQLiteDecimalToFloatMixin(object):
-    """
-    By default, Decimal values are converted to str by the SQLite backend, which
-    is not acceptable by the GIS functions expecting numeric values.
-    """
     def as_sqlite(self, compiler, connection):
         for expr in self.get_source_expressions():
             if hasattr(expr, 'value') and isinstance(expr.value, Decimal):
@@ -126,12 +121,10 @@ class Area(OracleToleranceMixin, GeoFunc):
         if connection.ops.geography:
             self.output_field.area_att = 'sq_m'
         else:
-            # Getting the area units of the geographic field.
             source_fields = self.get_source_fields()
             if len(source_fields):
                 source_field = source_fields[0]
                 if source_field.geodetic(connection):
-                    # TODO: Do we want to support raw number areas for geodetic fields?
                     raise NotImplementedError('Area on geodetic coordinate systems not supported.')
                 units_name = source_field.units_name(connection)
                 if units_name:
@@ -139,7 +132,7 @@ class Area(OracleToleranceMixin, GeoFunc):
         return super(Area, self).as_sql(compiler, connection)
 
     def as_oracle(self, compiler, connection):
-        self.output_field = AreaField('sq_m')  # Oracle returns area in units of meters.
+        self.output_field = AreaField('sq_m')
         return super(Area, self).as_oracle(compiler, connection)
 
 
@@ -175,7 +168,6 @@ class AsGML(GeoFunc):
 
 class AsKML(AsGML):
     def as_sqlite(self, compiler, connection):
-        # No version parameter
         self.source_expressions.pop(0)
         return super(AsKML, self).as_sql(compiler, connection)
 
@@ -213,7 +205,7 @@ class DistanceResultMixin(object):
     def convert_value(self, value, expression, connection, context):
         if value is None:
             return None
-        geo_field = GeometryField(srid=self.srid)  # Fake field to get SRID info
+        geo_field = GeometryField(srid=self.srid)
         if geo_field.geodetic(connection):
             dist_att = 'm'
         else:
@@ -239,18 +231,15 @@ class Distance(DistanceResultMixin, OracleToleranceMixin, GeoFuncWithGeoParam):
         super(Distance, self).__init__(*expressions, **extra)
 
     def as_postgresql(self, compiler, connection):
-        geo_field = GeometryField(srid=self.srid)  # Fake field to get SRID info
+        geo_field = GeometryField(srid=self.srid)
         if self.source_is_geography():
-            # Set parameters as geography if base field is geography
             for pos, expr in enumerate(
                     self.source_expressions[self.geom_param_pos + 1:], start=self.geom_param_pos + 1):
                 if isinstance(expr, GeomValue):
                     expr.geography = True
         elif geo_field.geodetic(connection):
-            # Geometry fields with geodetic (lon/lat) coordinates need special distance functions
             if self.spheroid:
-                self.function = 'ST_Distance_Spheroid'  # More accurate, resource intensive
-                # Replace boolean param by the real spheroid of the base field
+                self.function = 'ST_Distance_Spheroid'
                 self.source_expressions[2] = Value(geo_field._spheroid)
             else:
                 self.function = 'ST_Distance_Sphere'
@@ -296,17 +285,16 @@ class Length(DistanceResultMixin, OracleToleranceMixin, GeoFunc):
         super(Length, self).__init__(expr1, **extra)
 
     def as_sql(self, compiler, connection):
-        geo_field = GeometryField(srid=self.srid)  # Fake field to get SRID info
+        geo_field = GeometryField(srid=self.srid)
         if geo_field.geodetic(connection) and not connection.features.supports_length_geodetic:
             raise NotImplementedError("This backend doesn't support Length on geodetic fields")
         return super(Length, self).as_sql(compiler, connection)
 
     def as_postgresql(self, compiler, connection):
-        geo_field = GeometryField(srid=self.srid)  # Fake field to get SRID info
+        geo_field = GeometryField(srid=self.srid)
         if self.source_is_geography():
             self.source_expressions.append(Value(self.spheroid))
         elif geo_field.geodetic(connection):
-            # Geometry fields with geodetic (lon/lat) coordinates need length_spheroid
             self.function = 'ST_Length_Spheroid'
             self.source_expressions.append(Value(geo_field._spheroid))
         else:
@@ -354,7 +342,7 @@ class Perimeter(DistanceResultMixin, OracleToleranceMixin, GeoFunc):
     arity = 1
 
     def as_postgresql(self, compiler, connection):
-        geo_field = GeometryField(srid=self.srid)  # Fake field to get SRID info
+        geo_field = GeometryField(srid=self.srid)
         if geo_field.geodetic(connection) and not self.source_is_geography():
             raise NotImplementedError("ST_Perimeter cannot use a non-projected non-geography field.")
         dim = min(f.dim for f in self.get_source_fields())
@@ -363,7 +351,7 @@ class Perimeter(DistanceResultMixin, OracleToleranceMixin, GeoFunc):
         return super(Perimeter, self).as_sql(compiler, connection)
 
     def as_sqlite(self, compiler, connection):
-        geo_field = GeometryField(srid=self.srid)  # Fake field to get SRID info
+        geo_field = GeometryField(srid=self.srid)
         if geo_field.geodetic(connection):
             raise NotImplementedError("Perimeter cannot use a non-projected field.")
         return super(Perimeter, self).as_sql(compiler, connection)
@@ -398,7 +386,6 @@ class SnapToGrid(SQLiteDecimalToFloatMixin, GeoFunc):
                 [self._handle_param(arg, '', NUMERIC_TYPES) for arg in args]
             )
         elif nargs == 4:
-            # Reverse origin and size param ordering
             expressions.extend(
                 [self._handle_param(arg, '', NUMERIC_TYPES) for arg in args[2:]]
             )
@@ -424,13 +411,11 @@ class Transform(GeoFunc):
 
     @property
     def srid(self):
-        # Make srid the resulting srid of the transformation
         return self.source_expressions[self.geom_param_pos + 1].value
 
     def convert_value(self, value, expression, connection, context):
         value = super(Transform, self).convert_value(value, expression, connection, context)
         if not connection.ops.postgis and not value.srid:
-            # Some backends do not set the srid on the returning geometry
             value.srid = self.srid
         return value
 
@@ -438,7 +423,6 @@ class Transform(GeoFunc):
 class Translate(Scale):
     def as_sqlite(self, compiler, connection):
         if len(self.source_expressions) < 4:
-            # Always provide the z parameter for ST_Translate
             self.source_expressions.append(Value(0))
         return super(Translate, self).as_sqlite(compiler, connection)
 

@@ -1,0 +1,3 @@
+sideword/1  django/template/loaders/eggs.py  2 records  ~85 tok
+<module>#import:__future__   lead  1L
+Loader.load_template_source  doc   5L

@@ -1,6 +1,3 @@
-"""
-Built-in, globally-available admin actions.
-"""
 
 from django.contrib import messages
 from django.contrib.admin import helpers
@@ -13,31 +10,17 @@ from django.utils.translation import ugettext as _, ugettext_lazy
 
 
 def delete_selected(modeladmin, request, queryset):
-    """
-    Default action which deletes the selected objects.
-
-    This action first displays a confirmation page which shows all the
-    deleteable objects, or, if the user has no permission one of the related
-    childs (foreignkeys), a "permission denied" message.
-
-    Next, it deletes all selected objects and redirects back to the change list.
-    """
     opts = modeladmin.model._meta
     app_label = opts.app_label
 
-    # Check that the user has delete permission for the actual model
     if not modeladmin.has_delete_permission(request):
         raise PermissionDenied
 
     using = router.db_for_write(modeladmin.model)
 
-    # Populate deletable_objects, a data structure of all related objects that
-    # will also be deleted.
     deletable_objects, model_count, perms_needed, protected = get_deleted_objects(
         queryset, opts, request.user, modeladmin.admin_site, using)
 
-    # The user has already confirmed the deletion.
-    # Do the deletion and return a None to display the change list view again.
     if request.POST.get('post') and not protected:
         if perms_needed:
             raise PermissionDenied
@@ -50,7 +33,6 @@ def delete_selected(modeladmin, request, queryset):
             modeladmin.message_user(request, _("Successfully deleted %(count)d %(items)s.") % {
                 "count": n, "items": model_ngettext(modeladmin.opts, n)
             }, messages.SUCCESS)
-        # Return None to display the change list page again.
         return None
 
     if len(queryset) == 1:
@@ -79,7 +61,6 @@ def delete_selected(modeladmin, request, queryset):
 
     request.current_app = modeladmin.admin_site.name
 
-    # Display the confirmation page
     return TemplateResponse(request, modeladmin.delete_selected_confirmation_template or [
         "admin/%s/%s/delete_selected_confirmation.html" % (app_label, opts.model_name),
         "admin/%s/delete_selected_confirmation.html" % app_label,

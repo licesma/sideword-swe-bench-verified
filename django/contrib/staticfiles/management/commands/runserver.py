@@ -19,11 +19,6 @@ class Command(RunserverCommand):
         )
 
     def get_handler(self, *args, **options):
-        """
-        Returns the static files serving handler wrapping the default handler,
-        if static files should be served. Otherwise just returns the default
-        handler.
-        """
         handler = super(Command, self).get_handler(*args, **options)
         use_static_handler = options['use_static_handler']
         insecure_serving = options['insecure_serving']

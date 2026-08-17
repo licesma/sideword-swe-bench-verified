@@ -47,5 +47,5 @@ class DatabaseCreation(BaseDatabaseCreation):
 
         dump_proc = subprocess.Popen(dump_cmd, stdout=subprocess.PIPE)
         load_proc = subprocess.Popen(load_cmd, stdin=dump_proc.stdout, stdout=subprocess.PIPE)
-        dump_proc.stdout.close()    # allow dump_proc to receive a SIGPIPE if load_proc exits.
+        dump_proc.stdout.close()
         load_proc.communicate()

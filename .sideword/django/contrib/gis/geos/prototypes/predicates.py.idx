@@ -1,0 +1,7 @@
+sideword/1  django/contrib/gis/geos/prototypes/predicates.py  6 records  ~110 tok
+<module>         doc   4L
+UnaryPredicate   lead  1L
+UnaryPredicate   doc   1L
+BinaryPredicate  doc   1L
+geos_hasz        lead  1L
+geos_contains    lead  1L

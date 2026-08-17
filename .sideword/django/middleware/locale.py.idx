@@ -1,0 +1,4 @@
+sideword/1  django/middleware/locale.py  3 records  ~170 tok
+<module>                                                  doc   1L
+LocaleMiddleware                                          doc   7L
+LocaleMiddleware.process_response#if:response.status_code == 404 and not language_from_path and i18n_patterns_used/if:path_valid or path_needs_slash/assign:language_url lead  2L

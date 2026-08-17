@@ -1,0 +1,15 @@
+sideword/1  django/core/files/base.py  14 records  ~490 tok
+File.__nonzero__                                          trail  1L
+File.chunks                                               doc    4L
+File.multiple_chunks                                      doc    7L
+File.__iter__#assign:buffer_                              lead   1L
+File.__iter__#for:chunk in self.chunks()/for:line in chunk.splitlines(True)/if:buffer_/if:endswith_cr(buffer_) and not equals_lf(line)/yield lead   1L
+File.__iter__#for:chunk in self.chunks()/for:line in chunk.splitlines(True)/if:buffer_/if:endswith_cr(buffer_) and not equals_lf(line)/yield post   1L
+File.__iter__#for:chunk in self.chunks()/for:line in chunk.splitlines(True)/if:buffer_/if:endswith_cr(buffer_) and not equals_lf(line)/else/assign:line lead   3L
+File.__iter__#for:chunk in self.chunks()/for:line in chunk.splitlines(True)/if:buffer_/assign:buffer_ lead   1L
+File.__iter__#for:chunk in self.chunks()/for:line in chunk.splitlines(True)/if:endswith_lf(line) lead   1L
+ContentFile                                               doc    3L
+ContentFile.__nonzero__                                   trail  1L
+endswith_cr                                               doc    3L
+endswith_lf                                               doc    3L
+equals_lf                                                 doc    3L

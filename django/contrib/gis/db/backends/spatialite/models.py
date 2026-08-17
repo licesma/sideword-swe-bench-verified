@@ -1,6 +1,3 @@
-"""
- The GeometryColumns and SpatialRefSys models for the SpatiaLite backend.
-"""
 from django.contrib.gis.db.backends.base.models import SpatialRefSysMixin
 from django.db import models
 from django.utils.encoding import python_2_unicode_compatible
@@ -8,9 +5,6 @@ from django.utils.encoding import python_2_unicode_compatible
 
 @python_2_unicode_compatible
 class SpatialiteGeometryColumns(models.Model):
-    """
-    The 'geometry_columns' table from SpatiaLite.
-    """
     f_table_name = models.CharField(max_length=256)
     f_geometry_column = models.CharField(max_length=256)
     coord_dimension = models.IntegerField()
@@ -25,18 +19,10 @@ class SpatialiteGeometryColumns(models.Model):
 
     @classmethod
     def table_name_col(cls):
-        """
-        Returns the name of the metadata column used to store the feature table
-        name.
-        """
         return 'f_table_name'
 
     @classmethod
     def geom_col_name(cls):
-        """
-        Returns the name of the metadata column used to store the feature
-        geometry column.
-        """
         return 'f_geometry_column'
 
     def __str__(self):
@@ -46,9 +32,6 @@ class SpatialiteGeometryColumns(models.Model):
 
 
 class SpatialiteSpatialRefSys(models.Model, SpatialRefSysMixin):
-    """
-    The 'spatial_ref_sys' table from SpatiaLite.
-    """
     srid = models.IntegerField(primary_key=True)
     auth_name = models.CharField(max_length=256)
     auth_srid = models.IntegerField()

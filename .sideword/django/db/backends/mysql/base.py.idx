@@ -1,0 +1,23 @@
+sideword/1  django/db/backends/mysql/base.py  22 records  ~1410 tok
+<module>                                                  doc   6L
+<module>#import:.client                                   lead  1L
+version                                                   lead  3L
+adapt_datetime_warn_on_aware_datetime#if:settings.USE_TZ and timezone.is_aware(value) lead  1L
+adapt_datetime_warn_on_aware_datetime#if:settings.USE_TZ and timezone.is_aware(value)/assign:value lead  2L
+django_conversions                                        lead  5L
+server_version_re                                         lead  2L
+CursorWrapper                                             lead  6L
+CursorWrapper                                             doc   7L
+CursorWrapper.execute#try/return                          lead  1L
+CursorWrapper.execute#try/except:Database.OperationalError/if:e.args[0] in self.codes_for_integrityerror lead  2L
+CursorWrapper.executemany#try/except:Database.OperationalError/if:e.args[0] in self.codes_for_integrityerror lead  2L
+CursorWrapper.__exit__#call:self.close                    lead  2L
+DatabaseWrapper._data_types                               lead  4L
+DatabaseWrapper.pattern_esc                               lead  8L
+DatabaseWrapper.client_class                              lead  1L
+DatabaseWrapper.get_connection_params#assign:kwargs['client_flag'] lead  2L
+DatabaseWrapper.init_connection_state#if:self.features.is_sql_auto_is_null_enabled/with:self.cursor()/call:cursor.execute lead  4L
+DatabaseWrapper.disable_constraint_checking               doc   4L
+DatabaseWrapper.enable_constraint_checking                doc   3L
+DatabaseWrapper.enable_constraint_checking#assign:self.needs_rollback, needs_rollback lead  2L
+DatabaseWrapper.check_constraints                         doc   14L

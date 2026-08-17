@@ -1,0 +1,21 @@
+sideword/1  django/core/handlers/base.py  20 records  ~810 tok
+BaseHandler.load_middleware                               doc    6L
+BaseHandler.load_middleware#assign:self._middleware_chain lead   2L
+BaseHandler.get_response                                  doc    1L
+BaseHandler.get_response#call:set_urlconf                 lead   1L
+BaseHandler.get_response#try                              lead   2L
+BaseHandler.get_response#try/for:middleware_method in self._response_middleware lead   1L
+BaseHandler.get_response#try/for:middleware_method in self._response_middleware/if:response is None lead   1L
+BaseHandler.get_response#try/except:Exception             trail  1L
+BaseHandler.get_response#if:not getattr(response, 'is_rendered', True) and callable(getattr(response, 'render', None)) lead   2L
+BaseHandler._get_response                                 doc    5L
+BaseHandler._get_response#for:middleware_method in self._view_middleware lead   1L
+BaseHandler._get_response#if:response is None~2           lead   1L
+BaseHandler._get_response#if:response is None~2/if:isinstance(callback, types.FunctionType) trail  1L
+BaseHandler._get_response#if:response is None~2/if:isinstance(callback, types.FunctionType)/else trail  1L
+BaseHandler._get_response#if:response is None~2/elif:hasattr(response, 'render') and callable(response.render) lead   2L
+BaseHandler._get_response#if:response is None~2/elif:hasattr(response, 'render') and callable(response.render)/for:middleware_method in self._template_response_middleware/if:response is None lead   1L
+BaseHandler.process_exception_by_middleware               doc    4L
+BaseHandler.handle_uncaught_exception                     doc    1L
+BaseHandler._legacy_get_response                          doc    4L
+BaseHandler._legacy_get_response#for:middleware_method in self._request_middleware lead   1L

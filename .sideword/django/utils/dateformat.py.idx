@@ -1,0 +1,51 @@
+sideword/1  django/utils/dateformat.py  50 records  ~1340 tok
+TimeFormat.__init__#if:isinstance(obj, datetime.datetime) lead   3L
+TimeFormat.a                                              doc    1L
+TimeFormat.A                                              doc    1L
+TimeFormat.B                                              doc    1L
+TimeFormat.e                                              doc    6L
+TimeFormat.e#try/if:hasattr(self.data, 'tzinfo') and self.data.tzinfo/return lead   2L
+TimeFormat.f                                              doc    6L
+TimeFormat.g                                              doc    1L
+TimeFormat.G                                              doc    1L
+TimeFormat.h                                              doc    1L
+TimeFormat.H                                              doc    1L
+TimeFormat.i                                              doc    1L
+TimeFormat.O                                              doc    6L
+TimeFormat.P                                              doc    6L
+TimeFormat.s                                              doc    1L
+TimeFormat.T                                              doc    6L
+TimeFormat.T#try/except:Exception/pass                    lead   3L
+TimeFormat.u                                              doc    1L
+TimeFormat.Z                                              doc    8L
+TimeFormat.Z#try/except:Exception/return                  lead   3L
+TimeFormat.Z#return                                       lead   4L
+DateFormat.b                                              doc    1L
+DateFormat.c                                              doc    4L
+DateFormat.d                                              doc    1L
+DateFormat.D                                              doc    1L
+DateFormat.E                                              doc    1L
+DateFormat.F                                              doc    1L
+DateFormat.I                                              doc    1L
+DateFormat.I#try/except:Exception/return                  lead   3L
+DateFormat.j                                              doc    1L
+DateFormat.l                                              doc    1L
+DateFormat.L                                              doc    1L
+DateFormat.m                                              doc    1L
+DateFormat.M                                              doc    1L
+DateFormat.n                                              doc    1L
+DateFormat.N                                              doc    1L
+DateFormat.o                                              doc    1L
+DateFormat.r                                              doc    1L
+DateFormat.S                                              doc    1L
+DateFormat.S#if:self.data.day in (11, 12, 13)             trail  1L
+DateFormat.t                                              doc    1L
+DateFormat.U                                              doc    1L
+DateFormat.w                                              doc    1L
+DateFormat.W                                              doc    1L
+DateFormat.W#assign:week_number                           lead   1L
+DateFormat.y                                              doc    1L
+DateFormat.Y                                              doc    1L
+DateFormat.z                                              doc    1L
+format                                                    doc    1L
+time_format                                               doc    1L

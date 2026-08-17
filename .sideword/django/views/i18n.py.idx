@@ -1,0 +1,14 @@
+sideword/1  django/views/i18n.py  13 records  ~970 tok
+set_language                                              doc    10L
+set_language#if:(next or not request.is_ajax()) and not is_safe_url(url=next, allowed_hosts={request.get_host()}, require_https=request.is_secure())/if:next/assign:next/arg:next trail  1L
+get_formats                                               doc    3L
+get_javascript_catalog#for:package in packages            lead   1L
+get_javascript_catalog#if:plural is not None/assign:plural lead   3L
+null_javascript_catalog                                   doc    4L
+javascript_catalog                                        doc    12L
+json_catalog                                              doc    16L
+JavaScriptCatalog                                         doc    11L
+JavaScriptCatalog.get#assign:packages~1                   lead   2L
+JavaScriptCatalog.get_paths#return                        lead   1L
+JavaScriptCatalog.get_plural#if:plural is not None/assign:plural lead   3L
+JSONCatalog                                               doc    16L

@@ -1,0 +1,8 @@
+sideword/1  django/db/migrations/exceptions.py  7 records  ~190 tok
+AmbiguityError                doc  3L
+BadMigrationError             doc  3L
+CircularDependencyError       doc  3L
+InconsistentMigrationHistory  doc  3L
+InvalidBasesError             doc  3L
+IrreversibleError             doc  3L
+NodeNotFoundError             doc  3L

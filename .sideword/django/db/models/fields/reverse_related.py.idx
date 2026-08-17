@@ -1,0 +1,18 @@
+sideword/1  django/db/models/fields/reverse_related.py  17 records  ~1000 tok
+<module>                                                  doc   10L
+ForeignObjectRel                                          doc   6L
+ForeignObjectRel.auto_created                             lead  1L
+ForeignObjectRel.null                                     lead  2L
+ForeignObjectRel.to#decorator:property                    lead  4L
+ForeignObjectRel.target_field                             doc   4L
+ForeignObjectRel.get_choices                              doc   7L
+ForeignObjectRel.is_hidden                                doc   1L
+ForeignObjectRel.set_field_name                           doc   5L
+ForeignObjectRel.field_name                               lead  2L
+ForeignObjectRel.get_accessor_name#assign:opts            lead  6L
+ForeignObjectRel.get_accessor_name#if:self.multiple/if:self.symmetrical and model == self.model lead  1L
+ManyToOneRel                                              doc   13L
+ManyToOneRel.get_related_field                            doc   3L
+OneToOneRel                                               doc   6L
+ManyToManyRel                                             doc   6L
+ManyToManyRel.get_related_field                           doc   4L

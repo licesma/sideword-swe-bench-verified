@@ -22,7 +22,6 @@ from django.utils.encoding import force_text
 from django.utils.http import urlencode
 from django.utils.translation import ugettext
 
-# Changelist settings
 ALL_VAR = 'all'
 ORDER_VAR = 'o'
 ORDER_TYPE_VAR = 'ot'
@@ -53,7 +52,6 @@ class ChangeList(object):
         self.model_admin = model_admin
         self.preserved_filters = model_admin.get_preserved_filters(request)
 
-        # Get search parameters from the query string.
         try:
             self.page_num = int(request.GET.get(PAGE_VAR, 0))
         except ValueError:
@@ -85,14 +83,9 @@ class ChangeList(object):
         self.pk_attname = self.lookup_opts.pk.attname
 
     def get_filters_params(self, params=None):
-        """
-        Returns all params except IGNORED_PARAMS
-        """
         if not params:
             params = self.params
-        lookup_params = params.copy()  # a dictionary of the query string
-        # Remove all the parameters that are globally and systematically
-        # ignored.
+        lookup_params = params.copy()
         for ignored in IGNORED_PARAMS:
             if ignored in lookup_params:
                 del lookup_params[ignored]
@@ -110,17 +103,12 @@ class ChangeList(object):
         if self.list_filter:
             for list_filter in self.list_filter:
                 if callable(list_filter):
-                    # This is simply a custom list filter class.
                     spec = list_filter(request, lookup_params, self.model, self.model_admin)
                 else:
                     field_path = None
                     if isinstance(list_filter, (tuple, list)):
-                        # This is a custom FieldListFilter class for a given field.
                         field, field_list_filter_class = list_filter
                     else:
-                        # This is simply a field name, so use the default
-                        # FieldListFilter class that has been registered for
-                        # the type of the given field.
                         field, field_list_filter_class = list_filter, FieldListFilter.create
                     if not isinstance(field, models.Field):
                         field_path = field
@@ -129,17 +117,10 @@ class ChangeList(object):
                         field, request, lookup_params,
                         self.model, self.model_admin, field_path=field_path
                     )
-                    # Check if we need to use distinct()
                     use_distinct = use_distinct or lookup_needs_distinct(self.lookup_opts, field_path)
                 if spec and spec.has_output():
                     filter_specs.append(spec)
 
-        # At this point, all the parameters used by the various ListFilters
-        # have been removed from lookup_params, which now only contains other
-        # parameters passed via the query string. We now loop through the
-        # remaining parameters both to ensure that all the parameters are valid
-        # fields and to determine if at least one of them needs distinct(). If
-        # the lookup parameters aren't real fields, then bail out.
         try:
             for key, value in lookup_params.items():
                 lookup_params[key] = prepare_lookup_value(key, value)
@@ -168,10 +149,8 @@ class ChangeList(object):
 
     def get_results(self, request):
         paginator = self.model_admin.get_paginator(request, self.queryset, self.list_per_page)
-        # Get the number of objects, with admin filters applied.
         result_count = paginator.count
 
-        # Get the total number of objects, with no admin filters applied.
         if self.model_admin.show_full_result_count:
             full_result_count = self.root_queryset.count()
         else:
@@ -179,7 +158,6 @@ class ChangeList(object):
         can_show_all = result_count <= self.list_max_show_all
         multi_page = result_count > self.list_per_page
 
-        # Get the list of objects to display on this page.
         if (self.show_all and can_show_all) or not multi_page:
             result_list = self.queryset._clone()
         else:
@@ -190,8 +168,6 @@ class ChangeList(object):
 
         self.result_count = result_count
         self.show_full_result_count = self.model_admin.show_full_result_count
-        # Admin actions are shown if there is at least one entry
-        # or if entries are not counted because show_full_result_count is disabled
         self.show_admin_actions = not self.show_full_result_count or bool(full_result_count)
         self.full_result_count = full_result_count
         self.result_list = result_list
@@ -208,19 +184,10 @@ class ChangeList(object):
         return ordering
 
     def get_ordering_field(self, field_name):
-        """
-        Returns the proper model field name corresponding to the given
-        field_name to use for ordering. field_name may either be the name of a
-        proper model field or the name of a method (on the admin or model) or a
-        callable with the 'admin_order_field' attribute. Returns None if no
-        proper model field name can be matched.
-        """
         try:
             field = self.lookup_opts.get_field(field_name)
             return field.name
         except FieldDoesNotExist:
-            # See whether field_name is a name of a non-field
-            # that allows sorting.
             if callable(field_name):
                 attr = field_name
             elif hasattr(self.model_admin, field_name):
@@ -230,18 +197,9 @@ class ChangeList(object):
             return getattr(attr, 'admin_order_field', None)
 
     def get_ordering(self, request, queryset):
-        """
-        Returns the list of ordering fields for the change list.
-        First we check the get_ordering() method in model admin, then we check
-        the object's default ordering. Then, any manually-specified ordering
-        from the query string overrides anything. Finally, a deterministic
-        order is guaranteed by ensuring the primary key is used as the last
-        ordering field.
-        """
         params = self.params
         ordering = list(self.model_admin.get_ordering(request) or self._get_default_ordering())
         if ORDER_VAR in params:
-            # Clear ordering and used params
             ordering = []
             order_params = params[ORDER_VAR].split('.')
             for p in order_params:
@@ -250,42 +208,27 @@ class ChangeList(object):
                     field_name = self.list_display[int(idx)]
                     order_field = self.get_ordering_field(field_name)
                     if not order_field:
-                        continue  # No 'admin_order_field', skip it
-                    # reverse order if order_field has already "-" as prefix
+                        continue
                     if order_field.startswith('-') and pfx == "-":
                         ordering.append(order_field[1:])
                     else:
                         ordering.append(pfx + order_field)
                 except (IndexError, ValueError):
-                    continue  # Invalid ordering specified, skip it.
+                    continue
 
-        # Add the given query's ordering fields, if any.
         ordering.extend(queryset.query.order_by)
 
-        # Ensure that the primary key is systematically present in the list of
-        # ordering fields so we can guarantee a deterministic order across all
-        # database backends.
         pk_name = self.lookup_opts.pk.name
         if not (set(ordering) & {'pk', '-pk', pk_name, '-' + pk_name}):
-            # The two sets do not intersect, meaning the pk isn't present. So
-            # we add it.
             ordering.append('-pk')
 
         return ordering
 
     def get_ordering_field_columns(self):
-        """
-        Returns an OrderedDict of ordering field column numbers and asc/desc
-        """
 
-        # We must cope with more than one column having the same underlying sort
-        # field, so we base things on column numbers.
         ordering = self._get_default_ordering()
         ordering_fields = OrderedDict()
         if ORDER_VAR not in self.params:
-            # for ordering specified on ModelAdmin or model Meta, we don't know
-            # the right column numbers absolutely, because there might be more
-            # than one column associated with that ordering, so we guess.
             for field in ordering:
                 if field.startswith('-'):
                     field = field[1:]
@@ -302,16 +245,14 @@ class ChangeList(object):
                 try:
                     idx = int(idx)
                 except ValueError:
-                    continue  # skip it
+                    continue
                 ordering_fields[idx] = 'desc' if pfx == '-' else 'asc'
         return ordering_fields
 
     def get_queryset(self, request):
-        # First, we collect all the declared list filters.
         (self.filter_specs, self.has_filters, remaining_lookup_params,
          filters_use_distinct) = self.get_filters(request)
 
-        # Then, we let every list filter modify the queryset to its liking.
         qs = self.root_queryset
         for filter_spec in self.filter_specs:
             new_qs = filter_spec.queryset(request, qs)
@@ -319,33 +260,20 @@ class ChangeList(object):
                 qs = new_qs
 
         try:
-            # Finally, we apply the remaining lookup parameters from the query
-            # string (i.e. those that haven't already been processed by the
-            # filters).
             qs = qs.filter(**remaining_lookup_params)
         except (SuspiciousOperation, ImproperlyConfigured):
-            # Allow certain types of errors to be re-raised as-is so that the
-            # caller can treat them in a special way.
             raise
         except Exception as e:
-            # Every other error is caught with a naked except, because we don't
-            # have any other way of validating lookup parameters. They might be
-            # invalid if the keyword arguments are incorrect, or if the values
-            # are not in the correct type, so we might get FieldError,
-            # ValueError, ValidationError, or ?.
             raise IncorrectLookupParameters(e)
 
         if not qs.query.select_related:
             qs = self.apply_select_related(qs)
 
-        # Set ordering.
         ordering = self.get_ordering(request, qs)
         qs = qs.order_by(*ordering)
 
-        # Apply search results
         qs, search_use_distinct = self.model_admin.get_search_results(request, qs, self.query)
 
-        # Remove duplicates from results, if necessary
         if filters_use_distinct | search_use_distinct:
             return qs.distinct()
         else:
@@ -371,7 +299,6 @@ class ChangeList(object):
                 pass
             else:
                 if isinstance(field.remote_field, models.ManyToOneRel):
-                    # <FK>_id field names don't require a join.
                     if field_name == field.get_attname():
                         continue
                     return True

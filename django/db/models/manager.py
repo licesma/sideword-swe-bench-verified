@@ -10,18 +10,13 @@ from django.utils.encoding import python_2_unicode_compatible
 
 @python_2_unicode_compatible
 class BaseManager(object):
-    # Tracks each time a Manager instance is created. Used to retain order.
     creation_counter = 0
 
-    # Set to True for the 'objects' managers that are automatically created.
     auto_created = False
 
-    #: If set to True the manager will be serialized into migrations and will
-    #: thus be available in e.g. RunPython operations
     use_in_migrations = False
 
     def __new__(cls, *args, **kwargs):
-        # We capture the arguments to make returning them trivial
         obj = super(BaseManager, cls).__new__(cls)
         obj._constructor_args = (args, kwargs)
         return obj
@@ -35,30 +30,21 @@ class BaseManager(object):
         self._hints = {}
 
     def __str__(self):
-        """ Return "app_label.model_label.manager_name". """
         return '%s.%s' % (self.model._meta.label, self.name)
 
     def deconstruct(self):
-        """
-        Returns a 5-tuple of the form (as_manager (True), manager_class,
-        queryset_class, args, kwargs).
-
-        Raises a ValueError if the manager is dynamically generated.
-        """
         qs_class = self._queryset_class
         if getattr(self, '_built_with_as_manager', False):
-            # using MyQuerySet.as_manager()
             return (
-                True,  # as_manager
-                None,  # manager_class
-                '%s.%s' % (qs_class.__module__, qs_class.__name__),  # qs_class
-                None,  # args
-                None,  # kwargs
+                True,
+                None,
+                '%s.%s' % (qs_class.__module__, qs_class.__name__),
+                None,
+                None,
             )
         else:
             module_name = self.__module__
             name = self.__class__.__name__
-            # Make sure it's actually there and not an inner class
             module = import_module(module_name)
             if not hasattr(module, name):
                 raise ValueError(
@@ -68,11 +54,11 @@ class BaseManager(object):
                     % (name, module_name)
                 )
             return (
-                False,  # as_manager
-                '%s.%s' % (module_name, name),  # manager_class
-                None,  # qs_class
-                self._constructor_args[0],  # args
-                self._constructor_args[1],  # kwargs
+                False,
+                '%s.%s' % (module_name, name),
+                None,
+                self._constructor_args[0],
+                self._constructor_args[1],
             )
 
     def check(self, **kwargs):
@@ -88,17 +74,13 @@ class BaseManager(object):
             return manager_method
 
         new_methods = {}
-        # Refs http://bugs.python.org/issue1785.
         predicate = inspect.isfunction if six.PY3 else inspect.ismethod
         for name, method in inspect.getmembers(queryset_class, predicate=predicate):
-            # Only copy missing methods.
             if hasattr(cls, name):
                 continue
-            # Only copy public methods or methods with the attribute `queryset_only=False`.
             queryset_only = getattr(method, 'queryset_only', None)
             if queryset_only or (queryset_only is None and name.startswith('_')):
                 continue
-            # Copy the method onto the manager.
             new_methods[name] = create_method(name, method)
         return new_methods
 
@@ -122,10 +104,6 @@ class BaseManager(object):
         model._meta.add_manager(self)
 
     def _set_creation_counter(self):
-        """
-        Sets the creation counter value for this instance and increments the
-        class-level copy.
-        """
         self.creation_counter = BaseManager.creation_counter
         BaseManager.creation_counter += 1
 
@@ -139,24 +117,11 @@ class BaseManager(object):
     def db(self):
         return self._db or router.db_for_read(self.model, **self._hints)
 
-    #######################
-    # PROXIES TO QUERYSET #
-    #######################
 
     def get_queryset(self):
-        """
-        Returns a new QuerySet object.  Subclasses can override this method to
-        easily customize the behavior of the Manager.
-        """
         return self._queryset_class(model=self.model, using=self._db, hints=self._hints)
 
     def all(self):
-        # We can't proxy this method through the `QuerySet` like we do for the
-        # rest of the `QuerySet` methods. This is because `QuerySet.all()`
-        # works by creating a "copy" of the current queryset and in making said
-        # copy, all the cached `prefetch_related` lookups are lost. See the
-        # implementation of `RelatedManager.get_queryset()` for a better
-        # understanding of how this comes into play.
         return self.get_queryset()
 
     def __eq__(self, other):

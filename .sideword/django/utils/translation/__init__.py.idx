@@ -1,0 +1,8 @@
+sideword/1  django/utils/translation/__init__.py  7 records  ~380 tok
+<module>                                                  doc    3L
+Trans                                                     lead   7L
+Trans                                                     doc    11L
+<module>#del:Trans                                        lead   1L
+lazy_number.NumberAwareString.__nonzero__                 trail  1L
+lazy_number.NumberAwareString.__mod__#try/except:TypeError/pass lead   1L
+_string_concat                                            doc    4L

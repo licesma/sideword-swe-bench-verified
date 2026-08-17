@@ -1,0 +1,4 @@
+sideword/1  django/contrib/gis/db/models/manager.py  3 records  ~110 tok
+GeoManager                                             doc   1L
+GeoManager.use_for_related_fields                      lead  3L
+GeoManager.silence_use_for_related_fields_deprecation  lead  2L

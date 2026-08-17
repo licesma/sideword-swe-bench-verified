@@ -1,0 +1,18 @@
+sideword/1  django/middleware/cache.py  17 records  ~1190 tok
+<module>                                                  doc    44L
+UpdateCacheMiddleware                                     doc    8L
+UpdateCacheMiddleware.process_response                    doc    1L
+UpdateCacheMiddleware.process_response#if:not self._should_update_cache(request, response)/return lead   1L
+UpdateCacheMiddleware.process_response#if:not request.COOKIES and response.cookies and has_vary_header(response, 'Cookie') lead   2L
+UpdateCacheMiddleware.process_response#assign:timeout     lead   3L
+UpdateCacheMiddleware.process_response#if:timeout is None/elif:timeout == 0/return lead   1L
+FetchFromCacheMiddleware                                  doc    7L
+FetchFromCacheMiddleware.process_request                  doc    4L
+FetchFromCacheMiddleware.process_request#if:request.method not in ('GET', 'HEAD')/return trail  1L
+FetchFromCacheMiddleware.process_request#assign:cache_key lead   1L
+FetchFromCacheMiddleware.process_request#if:cache_key is None/return trail  1L
+FetchFromCacheMiddleware.process_request#if:response is None and request.method == 'HEAD' lead   1L
+FetchFromCacheMiddleware.process_request#if:response is None/return trail  1L
+FetchFromCacheMiddleware.process_request#assign:request._cache_update_cache lead   1L
+CacheMiddleware                                           doc    6L
+CacheMiddleware.get_response                              post   4L

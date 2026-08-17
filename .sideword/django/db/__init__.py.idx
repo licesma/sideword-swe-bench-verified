@@ -1,0 +1,5 @@
+sideword/1  django/db/__init__.py  4 records  ~200 tok
+DefaultConnectionProxy  lead  5L
+DefaultConnectionProxy  doc   5L
+reset_queries           lead  1L
+close_old_connections   lead  2L

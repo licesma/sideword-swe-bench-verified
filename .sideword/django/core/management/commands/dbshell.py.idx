@@ -1,0 +1,2 @@
+sideword/1  django/core/management/commands/dbshell.py  1 record  ~85 tok
+Command.handle#try/except:OSError/raise:CommandError  lead  4L

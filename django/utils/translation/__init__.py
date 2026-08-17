@@ -1,6 +1,3 @@
-"""
-Internationalization support.
-"""
 from __future__ import unicode_literals
 
 import re
@@ -33,26 +30,8 @@ class TranslatorCommentWarning(SyntaxWarning):
     pass
 
 
-# Here be dragons, so a short explanation of the logic won't hurt:
-# We are trying to solve two problems: (1) access settings, in particular
-# settings.USE_I18N, as late as possible, so that modules can be imported
-# without having to first configure Django, and (2) if some other code creates
-# a reference to one of these functions, don't break that reference when we
-# replace the functions with their real counterparts (once we do access the
-# settings).
 
 class Trans(object):
-    """
-    The purpose of this class is to store the actual translation function upon
-    receiving the first call to that function. After this is done, changes to
-    USE_I18N will have no effect to which function is served upon request. If
-    your tests rely on changing USE_I18N, you can delete all the functions
-    from _trans.__dict__.
-
-    Note that storing the function with setattr will have a noticeable
-    performance effect, as access to the function goes the normal path,
-    instead of using __getattr__.
-    """
 
     def __getattr__(self, real_name):
         from django.conf import settings
@@ -65,7 +44,6 @@ class Trans(object):
 
 _trans = Trans()
 
-# The Trans class is no more needed, so remove it from the namespace.
 del Trans
 
 
@@ -114,7 +92,7 @@ def lazy_number(func, resultclass, number=None, **kwargs):
             def __bool__(self):
                 return bool(kwargs['singular'])
 
-            def __nonzero__(self):  # Python 2 compatibility
+            def __nonzero__(self):
                 return type(self).__bool__(self)
 
             def __mod__(self, rhs):
@@ -134,7 +112,6 @@ def lazy_number(func, resultclass, number=None, **kwargs):
                 try:
                     translated = translated % rhs
                 except TypeError:
-                    # String doesn't contain a placeholder for the number
                     pass
                 return translated
 
@@ -222,10 +199,6 @@ def deactivate_all():
 
 
 def _string_concat(*strings):
-    """
-    Lazy variant of string concatenation, needed for translations that are
-    constructed from multiple parts.
-    """
     warnings.warn(
         'django.utils.translate.string_concat() is deprecated in '
         'favor of django.utils.text.format_lazy().',

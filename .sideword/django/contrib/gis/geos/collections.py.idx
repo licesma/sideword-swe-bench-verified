@@ -1,0 +1,20 @@
+sideword/1  django/contrib/gis/geos/collections.py  19 records  ~560 tok
+<module>                                                  doc   4L
+GeometryCollection.__init__                               doc   1L
+GeometryCollection.__init__#if:len(args) == 1             lead  1L
+GeometryCollection.__init__#if:len(args) == 1/if:isinstance(args[0], (tuple, list)) lead  2L
+GeometryCollection.__init__#call:self._check_allowed      lead  2L
+GeometryCollection.__init__#assign:collection             lead  1L
+GeometryCollection.__iter__                               doc   1L
+GeometryCollection.__len__                                doc   1L
+GeometryCollection._create_collection                     lead  1L
+GeometryCollection._create_collection#assign:geoms        lead  1L
+GeometryCollection._create_collection#for:i, g in enumerate(items)/assign:geoms[i] lead  2L
+GeometryCollection._get_single_external                   doc   1L
+GeometryCollection._get_single_external#return            lead  1L
+GeometryCollection._set_list                              doc   1L
+GeometryCollection.kml                                    doc   1L
+GeometryCollection.tuple                                  doc   1L
+MultiPoint                                                lead  1L
+MultiPolygon.cascaded_union                               doc   1L
+<module>#assign:GeometryCollection._allowed               lead  2L

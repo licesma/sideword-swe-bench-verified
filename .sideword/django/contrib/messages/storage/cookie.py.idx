@@ -1,0 +1,18 @@
+sideword/1  django/contrib/messages/storage/cookie.py  17 records  ~780 tok
+MessageEncoder                                            doc    3L
+MessageEncoder.default#if:isinstance(obj, Message)/assign:is_safedata lead   1L
+MessageDecoder                                            doc    3L
+MessageDecoder.process_messages#if:isinstance(obj, list) and obj/if:obj[0] == MessageEncoder.message_key/if:len(obj) == 3/return lead   1L
+CookieStorage                                             doc    3L
+CookieStorage.max_cookie_size                             lead   3L
+CookieStorage._get                                        doc    6L
+CookieStorage._get#if:messages and not all_retrieved/call:messages.pop lead   1L
+CookieStorage._update_cookie                              doc    4L
+CookieStorage._store                                      doc    8L
+CookieStorage._store#if:self.max_cookie_size/assign:cookie lead   2L
+CookieStorage._store#if:self.max_cookie_size/assign:cookie trail  1L
+CookieStorage._hash                                       doc    4L
+CookieStorage._encode                                     doc    7L
+CookieStorage._decode                                     doc    6L
+CookieStorage._decode#if:len(bits) == 2/if:constant_time_compare(hash, self._hash(value))/try/return lead   2L
+CookieStorage.used                                        lead   2L

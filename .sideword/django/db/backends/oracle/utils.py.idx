@@ -1,0 +1,4 @@
+sideword/1  django/db/backends/oracle/utils.py  3 records  ~170 tok
+<module>#if:int(Database.version.split('.', 1)[0]) >= 5 and (int(Database.version.split('.', 2)[1]) >= 1 or not hasattr(Database, 'UNICODE')) lead  2L
+InsertIdVar                                               doc   5L
+Oracle_datetime                                           doc   4L

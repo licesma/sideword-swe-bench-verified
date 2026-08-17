@@ -1,0 +1,7 @@
+sideword/1  django/db/models/indexes.py  6 records  ~230 tok
+MAX_NAME_LENGTH                                           lead  1L
+Index.fields_orders                                       lead  1L
+Index.check_name#if:self.name[0] == '_'                   lead  1L
+Index.check_name#if:self.name[0] == '_'/elif:self.name[0].isdigit() lead  1L
+Index._hash_generator                                     doc   4L
+Index.set_name_with_model                                 doc   7L

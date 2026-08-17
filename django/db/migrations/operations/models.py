@@ -41,9 +41,6 @@ class ModelOperation(Operation):
 
 
 class CreateModel(ModelOperation):
-    """
-    Create a model's table.
-    """
 
     serialization_expand_args = ['fields', 'options', 'managers']
 
@@ -53,8 +50,6 @@ class CreateModel(ModelOperation):
         self.bases = bases or (models.Model,)
         self.managers = managers or []
         super(CreateModel, self).__init__(name)
-        # Sanity-check that there are no duplicated field names, bases, or
-        # manager names
         _check_for_duplicates('fields', (name for name, _ in self.fields))
         _check_for_duplicates('bases', (
             base._meta.label_lower if hasattr(base, '_meta') else
@@ -108,16 +103,13 @@ class CreateModel(ModelOperation):
         if name_lower == self.name_lower:
             return True
 
-        # Check we didn't inherit from the model
         models_to_check = [
             base for base in self.bases
             if base is not models.Model and isinstance(base, (models.base.ModelBase, six.string_types))
         ]
-        # Check we have no FKs/M2Ms with it
         for fname, field in self.fields:
             if field.remote_field:
                 models_to_check.append(field.remote_field.model)
-        # Now go over all the models and check against them
         for model in models_to_check:
             model_app_label, model_name = self.model_to_key(model)
             if model_name.lower() == name_lower:
@@ -126,10 +118,6 @@ class CreateModel(ModelOperation):
         return False
 
     def model_to_key(self, model):
-        """
-        Take either a model class or an "app_label.ModelName" string
-        and return (app_label, object_name).
-        """
         if isinstance(model, six.string_types):
             return model.split(".", 1)
         else:
@@ -152,14 +140,11 @@ class CreateModel(ModelOperation):
             ]
         elif isinstance(operation, FieldOperation) and self.name_lower == operation.model_name_lower:
             if isinstance(operation, AddField):
-                # Don't allow optimizations of FKs through models they reference
                 if hasattr(operation.field, "remote_field") and operation.field.remote_field:
                     for between in in_between:
-                        # Check that it doesn't point to the model
                         app_label, object_name = self.model_to_key(operation.field.remote_field.model)
                         if between.references_model(object_name, app_label):
                             return False
-                        # Check that it's not through the model
                         if getattr(operation.field.remote_field, "through", None):
                             app_label, object_name = self.model_to_key(operation.field.remote_field.through)
                             if between.references_model(object_name, app_label):
@@ -217,9 +202,6 @@ class CreateModel(ModelOperation):
 
 
 class DeleteModel(ModelOperation):
-    """
-    Drops a model's table.
-    """
 
     def deconstruct(self):
         kwargs = {
@@ -249,9 +231,6 @@ class DeleteModel(ModelOperation):
 
 
 class RenameModel(ModelOperation):
-    """
-    Renames a model.
-    """
 
     def __init__(self, old_name, new_name):
         self.old_name = old_name
@@ -278,32 +257,22 @@ class RenameModel(ModelOperation):
         )
 
     def state_forwards(self, app_label, state):
-        # In cases where state doesn't have rendered apps, prevent subsequent
-        # reload_model() calls from rendering models for performance
-        # reasons. This method should be refactored to avoid relying on
-        # state.apps (#27310).
         reset_apps = 'apps' not in state.__dict__
         apps = state.apps
         model = apps.get_model(app_label, self.old_name)
         model._meta.apps = apps
-        # Get all of the related objects we need to repoint
         all_related_objects = (
             f for f in model._meta.get_fields(include_hidden=True)
             if f.auto_created and not f.concrete and (not f.hidden or f.many_to_many)
         )
         if reset_apps:
             del state.__dict__['apps']
-        # Rename the model
         state.models[app_label, self.new_name_lower] = state.models[app_label, self.old_name_lower]
         state.models[app_label, self.new_name_lower].name = self.new_name
         state.remove_model(app_label, self.old_name_lower)
-        # Repoint the FKs and M2Ms pointing to us
         for related_object in all_related_objects:
             if related_object.model is not model:
-                # The model being renamed does not participate in this relation
-                # directly. Rather, a superclass does.
                 continue
-            # Use the new related key for self referential related objects.
             if related_object.related_model == model:
                 related_key = (app_label, self.new_name_lower)
             else:
@@ -319,7 +288,6 @@ class RenameModel(ModelOperation):
                 new_fields.append((name, field))
             state.models[related_key].fields = new_fields
             state.reload_model(*related_key)
-        # Repoint M2Ms with through pointing to us
         related_models = {
             f.remote_field.model for f in model._meta.fields
             if getattr(f.remote_field, 'model', None)
@@ -347,13 +315,11 @@ class RenameModel(ModelOperation):
         new_model = to_state.apps.get_model(app_label, self.new_name)
         if self.allow_migrate_model(schema_editor.connection.alias, new_model):
             old_model = from_state.apps.get_model(app_label, self.old_name)
-            # Move the main table
             schema_editor.alter_db_table(
                 new_model,
                 old_model._meta.db_table,
                 new_model._meta.db_table,
             )
-            # Alter the fields pointing to us
             for related_object in old_model._meta.related_objects:
                 if related_object.related_model == old_model:
                     model = new_model
@@ -372,13 +338,10 @@ class RenameModel(ModelOperation):
                     related_object.field,
                     to_field,
                 )
-            # Rename M2M fields whose name is based on this model's name.
             fields = zip(old_model._meta.local_many_to_many, new_model._meta.local_many_to_many)
             for (old_field, new_field) in fields:
-                # Skip self-referential fields as these are renamed above.
                 if new_field.model == new_field.related_model or not new_field.remote_field.through._meta.auto_created:
                     continue
-                # Rename the M2M table that's based on this model's name.
                 old_m2m_model = old_field.remote_field.through
                 new_m2m_model = new_field.remote_field.through
                 schema_editor.alter_db_table(
@@ -386,8 +349,6 @@ class RenameModel(ModelOperation):
                     old_m2m_model._meta.db_table,
                     new_m2m_model._meta.db_table,
                 )
-                # Rename the column in the M2M table that's based on this
-                # model's name.
                 schema_editor.alter_field(
                     new_m2m_model,
                     old_m2m_model._meta.get_field(old_model._meta.model_name),
@@ -421,8 +382,6 @@ class RenameModel(ModelOperation):
                     operation.new_name,
                 ),
             ]
-        # Skip `ModelOperation.reduce` as we want to run `references_model`
-        # against self.new_name.
         return (
             super(ModelOperation, self).reduce(operation, in_between, app_label=app_label) or
             not operation.references_model(self.new_name, app_label)
@@ -430,9 +389,6 @@ class RenameModel(ModelOperation):
 
 
 class AlterModelTable(ModelOperation):
-    """
-    Renames a model's table
-    """
 
     def __init__(self, name, table):
         self.table = table
@@ -462,7 +418,6 @@ class AlterModelTable(ModelOperation):
                 old_model._meta.db_table,
                 new_model._meta.db_table,
             )
-            # Rename M2M fields whose name is based on this model's db_table
             for (old_field, new_field) in zip(old_model._meta.local_many_to_many, new_model._meta.local_many_to_many):
                 if new_field.remote_field.through._meta.auto_created:
                     schema_editor.alter_db_table(
@@ -503,10 +458,6 @@ class FieldRelatedOptionOperation(ModelOptionOperation):
 
 
 class AlterUniqueTogether(FieldRelatedOptionOperation):
-    """
-    Changes the value of unique_together to the target one.
-    Input value of unique_together must be a set of tuples.
-    """
     option_name = "unique_together"
 
     def __init__(self, name, unique_together):
@@ -557,10 +508,6 @@ class AlterUniqueTogether(FieldRelatedOptionOperation):
 
 
 class AlterIndexTogether(FieldRelatedOptionOperation):
-    """
-    Changes the value of index_together to the target one.
-    Input value of index_together must be a set of tuples.
-    """
     option_name = "index_together"
 
     def __init__(self, name, index_together):
@@ -611,9 +558,6 @@ class AlterIndexTogether(FieldRelatedOptionOperation):
 
 
 class AlterOrderWithRespectTo(FieldRelatedOptionOperation):
-    """
-    Represents a change with the order_with_respect_to option.
-    """
 
     def __init__(self, name, order_with_respect_to):
         self.order_with_respect_to = order_with_respect_to
@@ -639,11 +583,8 @@ class AlterOrderWithRespectTo(FieldRelatedOptionOperation):
         to_model = to_state.apps.get_model(app_label, self.name)
         if self.allow_migrate_model(schema_editor.connection.alias, to_model):
             from_model = from_state.apps.get_model(app_label, self.name)
-            # Remove a field if we need to
             if from_model._meta.order_with_respect_to and not to_model._meta.order_with_respect_to:
                 schema_editor.remove_field(from_model, from_model._meta.get_field("_order"))
-            # Add a field if we need to (altering the column is untouched as
-            # it's likely a rename)
             elif to_model._meta.order_with_respect_to and not from_model._meta.order_with_respect_to:
                 field = to_model._meta.get_field("_order")
                 if not field.has_default():
@@ -670,13 +611,7 @@ class AlterOrderWithRespectTo(FieldRelatedOptionOperation):
 
 
 class AlterModelOptions(ModelOptionOperation):
-    """
-    Sets new model options that don't directly affect the database schema
-    (like verbose_name, permissions, ordering). Python code in migrations
-    may still need them.
-    """
 
-    # Model options we want to compare and preserve in an AlterModelOptions op
     ALTER_OPTION_KEYS = [
         "base_manager_name",
         "default_manager_name",
@@ -725,9 +660,6 @@ class AlterModelOptions(ModelOptionOperation):
 
 
 class AlterModelManagers(ModelOptionOperation):
-    """
-    Alters the model's managers
-    """
 
     serialization_expand_args = ['managers']
 
@@ -766,9 +698,6 @@ class IndexOperation(Operation):
 
 
 class AddIndex(IndexOperation):
-    """
-    Add an index on a model.
-    """
 
     def __init__(self, model_name, index):
         self.model_name = model_name
@@ -813,9 +742,6 @@ class AddIndex(IndexOperation):
 
 
 class RemoveIndex(IndexOperation):
-    """
-    Remove an index from a model.
-    """
 
     def __init__(self, model_name, name):
         self.model_name = model_name

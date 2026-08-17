@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/db/backends/spatialite/introspection.py  5 records  ~240 tok
+GeoFlexibleFieldLookupDict                                doc   4L
+SpatiaLiteIntrospection.get_geometry_type#try/call:cursor.execute lead  1L
+SpatiaLiteIntrospection.get_geometry_type#try/assign:ogr_type lead  2L
+SpatiaLiteIntrospection.get_geometry_type#try/if:isinstance(ogr_type, six.integer_types) and ogr_type > 1000/assign:ogr_type lead  3L
+SpatiaLiteIntrospection.get_geometry_type#try/assign:dim  lead  1L

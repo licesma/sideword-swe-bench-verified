@@ -1,0 +1,4 @@
+sideword/1  django/contrib/sessions/backends/cache.py  3 records  ~150 tok
+SessionStore                                              doc   3L
+SessionStore.load#try/except:Exception/assign:session_data lead  2L
+SessionStore.create#for:i in range(10000)                 lead  5L

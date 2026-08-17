@@ -52,18 +52,9 @@ DEFERRED = Deferred()
 
 
 def subclass_exception(name, parents, module, attached_to=None):
-    """
-    Create exception subclass. Used by ModelBase below.
-
-    If 'attached_to' is supplied, the exception will be created in a way that
-    allows it to be pickled, assuming the returned exception class will be added
-    as an attribute to the 'attached_to' class.
-    """
     class_dict = {'__module__': module}
     if attached_to is not None:
         def __reduce__(self):
-            # Exceptions are special - they've got state that isn't
-            # in self.__dict__. We assume it is all in self.args.
             return (unpickle_inner_exception, (attached_to, name), self.args)
 
         def __setstate__(self, args):
@@ -76,19 +67,13 @@ def subclass_exception(name, parents, module, attached_to=None):
 
 
 class ModelBase(type):
-    """
-    Metaclass for all models.
-    """
     def __new__(cls, name, bases, attrs):
         super_new = super(ModelBase, cls).__new__
 
-        # Also ensure initialization is only performed for subclasses of Model
-        # (excluding Model class itself).
         parents = [b for b in bases if isinstance(b, ModelBase)]
         if not parents:
             return super_new(cls, name, bases, attrs)
 
-        # Create the class.
         module = attrs.pop('__module__')
         new_class = super_new(cls, name, bases, {'__module__': module})
         attr_meta = attrs.pop('Meta', None)
@@ -101,7 +86,6 @@ class ModelBase(type):
 
         app_label = None
 
-        # Look for an application configuration to attach the model to.
         app_config = apps.get_containing_app_config(module)
 
         if getattr(meta, 'app_label', None) is None:
@@ -137,9 +121,6 @@ class ModelBase(type):
                     module,
                     attached_to=new_class))
             if base_meta and not base_meta.abstract:
-                # Non-abstract child classes inherit some attributes from their
-                # non-abstract parent (unless an ABC comes before it in the
-                # method resolution order).
                 if not hasattr(meta, 'ordering'):
                     new_class._meta.ordering = base_meta.ordering
                 if not hasattr(meta, 'get_latest_by'):
@@ -147,16 +128,12 @@ class ModelBase(type):
 
         is_proxy = new_class._meta.proxy
 
-        # If the model is a proxy, ensure that the base class
-        # hasn't been swapped out.
         if is_proxy and base_meta and base_meta.swapped:
             raise TypeError("%s cannot proxy the swapped model '%s'." % (name, base_meta.swapped))
 
-        # Add all attributes to the class.
         for obj_name, obj in attrs.items():
             new_class.add_to_class(obj_name, obj)
 
-        # All the fields of any type declared on this model
         new_fields = chain(
             new_class._meta.local_fields,
             new_class._meta.local_many_to_many,
@@ -164,7 +141,6 @@ class ModelBase(type):
         )
         field_names = {f.name for f in new_fields}
 
-        # Basic setup for proxy models.
         if is_proxy:
             base = None
             for parent in [kls for kls in parents if hasattr(kls, '_meta')]:
@@ -187,35 +163,25 @@ class ModelBase(type):
         else:
             new_class._meta.concrete_model = new_class
 
-        # Collect the parent links for multi-table inheritance.
         parent_links = {}
         for base in reversed([new_class] + parents):
-            # Conceptually equivalent to `if base is Model`.
             if not hasattr(base, '_meta'):
                 continue
-            # Skip concrete parent classes.
             if base != new_class and not base._meta.abstract:
                 continue
-            # Locate OneToOneField instances.
             for field in base._meta.local_fields:
                 if isinstance(field, OneToOneField):
                     related = resolve_relation(new_class, field.remote_field.model)
                     parent_links[make_model_tuple(related)] = field
 
-        # Track fields inherited from base models.
         inherited_attributes = set()
-        # Do the appropriate setup for any model parents.
         for base in new_class.mro():
             if base not in parents or not hasattr(base, '_meta'):
-                # Things without _meta aren't functional models, so they're
-                # uninteresting parents.
                 inherited_attributes |= set(base.__dict__.keys())
                 continue
 
             parent_fields = base._meta.local_fields + base._meta.local_many_to_many
             if not base._meta.abstract:
-                # Check for clashes between locally declared fields and those
-                # on the base classes.
                 for field in parent_fields:
                     if field.name in field_names:
                         raise FieldError(
@@ -229,7 +195,6 @@ class ModelBase(type):
                     else:
                         inherited_attributes.add(field.name)
 
-                # Concrete classes...
                 base = base._meta.concrete_model
                 base_key = make_model_tuple(base)
                 if base_key in parent_links:
@@ -255,8 +220,6 @@ class ModelBase(type):
                             )
                         )
 
-                    # Only add the ptr field if it's not already present;
-                    # e.g. migrations will already have it specified
                     if not hasattr(new_class, attr_name):
                         new_class.add_to_class(attr_name, field)
                 else:
@@ -265,25 +228,19 @@ class ModelBase(type):
             else:
                 base_parents = base._meta.parents.copy()
 
-                # Add fields from abstract base class if it wasn't overridden.
                 for field in parent_fields:
                     if (field.name not in field_names and
                             field.name not in new_class.__dict__ and
                             field.name not in inherited_attributes):
                         new_field = copy.deepcopy(field)
                         new_class.add_to_class(field.name, new_field)
-                        # Replace parent links defined on this base by the new
-                        # field. It will be appropriately resolved if required.
                         if field.one_to_one:
                             for parent, parent_link in base_parents.items():
                                 if field == parent_link:
                                     base_parents[parent] = new_field
 
-                # Pass any non-abstract parent classes onto child.
                 new_class._meta.parents.update(base_parents)
 
-            # Inherit private fields (like GenericForeignKey) from the parent
-            # class
             for field in base._meta.private_fields:
                 if field.name in field_names:
                     if not base._meta.abstract:
@@ -298,17 +255,11 @@ class ModelBase(type):
                 else:
                     new_class.add_to_class(field.name, copy.deepcopy(field))
 
-        # Set the name of _meta.indexes. This can't be done in
-        # Options.contribute_to_class() because fields haven't been added to
-        # the model at that point.
         for index in new_class._meta.indexes:
             if not index.name:
                 index.set_name_with_model(new_class)
 
         if abstract:
-            # Abstract base models can't be instantiated and don't appear in
-            # the list of models for an app. We do the final setup for them a
-            # little differently from normal models.
             attr_meta.abstract = False
             new_class.Meta = attr_meta
             return new_class
@@ -318,16 +269,12 @@ class ModelBase(type):
         return new_class
 
     def add_to_class(cls, name, value):
-        # We should call the contribute_to_class method only if it's bound
         if not inspect.isclass(value) and hasattr(value, 'contribute_to_class'):
             value.contribute_to_class(cls, name)
         else:
             setattr(cls, name, value)
 
     def _prepare(cls):
-        """
-        Creates some methods once self._meta has been populated.
-        """
         opts = cls._meta
         opts._prepare(cls)
 
@@ -335,17 +282,11 @@ class ModelBase(type):
             cls.get_next_in_order = curry(cls._get_next_or_previous_in_order, is_next=True)
             cls.get_previous_in_order = curry(cls._get_next_or_previous_in_order, is_next=False)
 
-            # Defer creating accessors on the foreign class until it has been
-            # created and registered. If remote_field is None, we're ordering
-            # with respect to a GenericForeignKey and don't know what the
-            # foreign class is - we'll add those accessors later in
-            # contribute_to_class().
             if opts.order_with_respect_to.remote_field:
                 wrt = opts.order_with_respect_to
                 remote = wrt.remote_field.model
                 lazy_related_operation(make_foreign_order_accessors, cls, remote)
 
-        # Give the class a docstring -- its definition.
         if cls.__doc__ is None:
             cls.__doc__ = "%s(%s)" % (cls.__name__, ", ".join(f.name for f in opts.fields))
 
@@ -365,7 +306,7 @@ class ModelBase(type):
 
         signals.class_prepared.send(sender=cls)
 
-    def _requires_legacy_default_manager(cls):  # RemovedInDjango20Warning
+    def _requires_legacy_default_manager(cls):
         opts = cls._meta
 
         if opts.manager_inheritance_from_future:
@@ -373,8 +314,6 @@ class ModelBase(type):
 
         future_default_manager = opts.default_manager
 
-        # Step 1: Locate a manager that would have been promoted
-        # to default manager with the legacy system.
         for manager in opts.managers:
             originating_model = manager._originating_model
             if (cls is originating_model or cls._meta.proxy or
@@ -408,14 +347,7 @@ class ModelBase(type):
 
                 break
 
-        # Step 2: Since there are managers but none of them qualified as
-        # default managers under the legacy system (meaning that there are
-        # managers from concrete parents that would be promoted under the
-        # new system), we need to create a new Manager instance for the
-        # 'objects' attribute as a deprecation shim.
         else:
-            # If the "future" default manager was auto created there is no
-            # point warning the user since it's basically the same manager.
             if not future_default_manager.auto_created:
                 warnings.warn(
                     "Managers from concrete parents will soon qualify as "
@@ -448,14 +380,8 @@ class ModelBase(type):
 
 
 class ModelState(object):
-    """
-    A class for storing instance state
-    """
     def __init__(self, db=None):
         self.db = db
-        # If true, uniqueness validation checks will consider this a new, as-yet-unsaved object.
-        # Necessary for correct validation of new instances of objects with explicit (non-auto) PKs.
-        # This impacts validation only; it has no effect on the actual save.
         self.adding = True
 
 
@@ -464,82 +390,55 @@ class Model(six.with_metaclass(ModelBase)):
     def __init__(self, *args, **kwargs):
         signals.pre_init.send(sender=self.__class__, args=args, kwargs=kwargs)
 
-        # Set up the storage for instance state
         self._state = ModelState()
 
-        # There is a rather weird disparity here; if kwargs, it's set, then args
-        # overrides it. It should be one or the other; don't duplicate the work
-        # The reason for the kwargs check is that standard iterator passes in by
-        # args, and instantiation for iteration is 33% faster.
         args_len = len(args)
         if args_len > len(self._meta.concrete_fields):
-            # Daft, but matches old exception sans the err msg.
             raise IndexError("Number of args exceeds number of fields")
 
         if not kwargs:
             fields_iter = iter(self._meta.concrete_fields)
-            # The ordering of the zip calls matter - zip throws StopIteration
-            # when an iter throws it. So if the first iter throws it, the second
-            # is *not* consumed. We rely on this, so don't change the order
-            # without changing the logic.
             for val, field in zip(args, fields_iter):
                 if val is DEFERRED:
                     continue
                 setattr(self, field.attname, val)
         else:
-            # Slower, kwargs-ready version.
             fields_iter = iter(self._meta.fields)
             for val, field in zip(args, fields_iter):
                 if val is DEFERRED:
                     continue
                 setattr(self, field.attname, val)
                 kwargs.pop(field.name, None)
-                # Maintain compatibility with existing calls.
                 if isinstance(field.remote_field, ManyToOneRel):
                     kwargs.pop(field.attname, None)
 
-        # Now we're left with the unprocessed fields that *must* come from
-        # keywords, or default.
 
         for field in fields_iter:
             is_related_object = False
-            # Virtual field
             if field.attname not in kwargs and field.column is None:
                 continue
             if kwargs:
                 if isinstance(field.remote_field, ForeignObjectRel):
                     try:
-                        # Assume object instance was passed in.
                         rel_obj = kwargs.pop(field.name)
                         is_related_object = True
                     except KeyError:
                         try:
-                            # Object instance wasn't passed in -- must be an ID.
                             val = kwargs.pop(field.attname)
                         except KeyError:
                             val = field.get_default()
                     else:
-                        # Object instance was passed in. Special case: You can
-                        # pass in "None" for related objects if it's allowed.
                         if rel_obj is None and field.null:
                             val = None
                 else:
                     try:
                         val = kwargs.pop(field.attname)
                     except KeyError:
-                        # This is done with an exception rather than the
-                        # default argument on pop because we don't want
-                        # get_default() to be evaluated, and then not used.
-                        # Refs #12057.
                         val = field.get_default()
             else:
                 val = field.get_default()
 
             if is_related_object:
-                # If we are passed a related instance, set it using the
-                # field.name instead of field.attname (e.g. "user" instead of
-                # "user_id") so that the object gets properly cached (and type
-                # checked) by the RelatedObjectDescriptor.
                 if rel_obj is not DEFERRED:
                     setattr(self, field.name, rel_obj)
             else:
@@ -549,8 +448,6 @@ class Model(six.with_metaclass(ModelBase)):
         if kwargs:
             for prop in list(kwargs):
                 try:
-                    # Any remaining kwargs must correspond to properties or
-                    # virtual fields.
                     if (isinstance(getattr(self.__class__, prop), property) or
                             self._meta.get_field(prop)):
                         if kwargs[prop] is not DEFERRED:
@@ -605,12 +502,6 @@ class Model(six.with_metaclass(ModelBase)):
         return hash(self._get_pk_val())
 
     def __reduce__(self):
-        """
-        Provides pickling support. Normally, this just dispatches to Python's
-        standard handling. However, for models with deferred field loading, we
-        need to do things manually, as they're dynamically created classes and
-        only module-level classes can be pickled by the default path.
-        """
         data = self.__dict__
         data[DJANGO_VERSION_PICKLE_KEY] = get_version()
         class_id = self._meta.app_label, self._meta.object_name
@@ -645,29 +536,12 @@ class Model(six.with_metaclass(ModelBase)):
     pk = property(_get_pk_val, _set_pk_val)
 
     def get_deferred_fields(self):
-        """
-        Returns a set containing names of deferred fields for this instance.
-        """
         return {
             f.attname for f in self._meta.concrete_fields
             if f.attname not in self.__dict__
         }
 
     def refresh_from_db(self, using=None, fields=None):
-        """
-        Reloads field values from the database.
-
-        By default, the reloading happens from the database this instance was
-        loaded from, or by the read router if this instance wasn't loaded from
-        any database. The using parameter will override the default.
-
-        Fields can be used to specify which fields to reload. The fields
-        should be an iterable of field attnames. If fields is None, then
-        all non-deferred fields are reloaded.
-
-        When accessing deferred fields of an instance, the deferred loading
-        of the field will call this method.
-        """
         if fields is not None:
             if len(fields) == 0:
                 return
@@ -679,7 +553,6 @@ class Model(six.with_metaclass(ModelBase)):
         db = using if using is not None else self._state.db
         db_instance_qs = self.__class__._default_manager.using(db).filter(pk=self.pk)
 
-        # Use provided fields, if not set then reload all non-deferred fields.
         deferred_fields = self.get_deferred_fields()
         if fields is not None:
             fields = list(fields)
@@ -693,10 +566,8 @@ class Model(six.with_metaclass(ModelBase)):
         non_loaded_fields = db_instance.get_deferred_fields()
         for field in self._meta.concrete_fields:
             if field.attname in non_loaded_fields:
-                # This field wasn't refreshed - skip ahead.
                 continue
             setattr(self, field.attname, getattr(db_instance, field.attname))
-            # Throw away stale foreign key references.
             if field.is_relation and field.get_cache_name() in self.__dict__:
                 rel_instance = getattr(self, field.get_cache_name())
                 local_val = getattr(db_instance, field.attname)
@@ -706,16 +577,6 @@ class Model(six.with_metaclass(ModelBase)):
         self._state.db = db_instance._state.db
 
     def serializable_value(self, field_name):
-        """
-        Returns the value of the field name for this instance. If the field is
-        a foreign key, returns the id value, instead of the object. If there's
-        no Field object with this name on the model, the model attribute's
-        value is returned directly.
-
-        Used to serialize a field's value (in the serializer, or form output,
-        for example). Normally, you would just access the attribute directly
-        and not use this method.
-        """
         try:
             field = self._meta.get_field(field_name)
         except FieldDoesNotExist:
@@ -724,34 +585,14 @@ class Model(six.with_metaclass(ModelBase)):
 
     def save(self, force_insert=False, force_update=False, using=None,
              update_fields=None):
-        """
-        Saves the current instance. Override this in a subclass if you want to
-        control the saving process.
-
-        The 'force_insert' and 'force_update' parameters can be used to insist
-        that the "save" must be an SQL insert or update (or equivalent for
-        non-SQL backends), respectively. Normally, they should not be set.
-        """
-        # Ensure that a model instance without a PK hasn't been assigned to
-        # a ForeignKey or OneToOneField on this model. If the field is
-        # nullable, allowing the save() would result in silent data loss.
         for field in self._meta.concrete_fields:
             if field.is_relation:
-                # If the related field isn't cached, then an instance hasn't
-                # been assigned and there's no need to worry about this check.
                 try:
                     getattr(self, field.get_cache_name())
                 except AttributeError:
                     continue
                 obj = getattr(self, field.name, None)
-                # A pk may have been assigned manually to a model instance not
-                # saved to the database (or auto-generated in a case like
-                # UUIDField), but we allow the save to proceed and rely on the
-                # database to raise an IntegrityError if applicable. If
-                # constraints aren't supported by the database, there's the
-                # unavoidable risk of data corruption.
                 if obj and obj.pk is None:
-                    # Remove the object from a related instance cache.
                     if not field.remote_field.multiple:
                         delattr(obj, field.remote_field.get_cache_name())
                     raise ValueError(
@@ -765,9 +606,6 @@ class Model(six.with_metaclass(ModelBase)):
 
         deferred_fields = self.get_deferred_fields()
         if update_fields is not None:
-            # If update_fields is empty, skip the save. We do also check for
-            # no-op saves later on for inheritance cases. This bailout is
-            # still needed for skipping signal sending.
             if len(update_fields) == 0:
                 return
 
@@ -788,8 +626,6 @@ class Model(six.with_metaclass(ModelBase)):
                                  "model or are m2m fields: %s"
                                  % ', '.join(non_model_fields))
 
-        # If saving to the same database, and this model is deferred, then
-        # automatically do a "update_fields" save on the loaded fields.
         elif not force_insert and deferred_fields and using == self._state.db:
             field_names = set()
             for field in self._meta.concrete_fields:
@@ -805,20 +641,10 @@ class Model(six.with_metaclass(ModelBase)):
 
     def save_base(self, raw=False, force_insert=False,
                   force_update=False, using=None, update_fields=None):
-        """
-        Handles the parts of saving which should be done only once per save,
-        yet need to be done in raw saves, too. This includes some sanity
-        checks and signal sending.
-
-        The 'raw' argument is telling save_base not to save any parent
-        models and not to do any changes to the values before save. This
-        is used by fixture loading.
-        """
         using = using or router.db_for_write(self.__class__, instance=self)
         assert not (force_insert and (force_update or update_fields))
         assert update_fields is None or len(update_fields) > 0
         cls = origin = self.__class__
-        # Skip proxies, but keep the origin as the proxy model.
         if cls._meta.proxy:
             cls = cls._meta.concrete_model
         meta = cls._meta
@@ -829,12 +655,9 @@ class Model(six.with_metaclass(ModelBase)):
             if not raw:
                 self._save_parents(cls, using, update_fields)
             updated = self._save_table(raw, cls, force_insert, force_update, using, update_fields)
-        # Store the database on which the object was saved
         self._state.db = using
-        # Once saved, this is no longer a to-be-added instance.
         self._state.adding = False
 
-        # Signal that the save is complete
         if not meta.auto_created:
             signals.post_save.send(sender=origin, instance=self, created=(not updated),
                                    update_fields=update_fields, raw=raw, using=using)
@@ -842,35 +665,21 @@ class Model(six.with_metaclass(ModelBase)):
     save_base.alters_data = True
 
     def _save_parents(self, cls, using, update_fields):
-        """
-        Saves all the parents of cls using values from self.
-        """
         meta = cls._meta
         for parent, field in meta.parents.items():
-            # Make sure the link fields are synced between parent and self.
             if (field and getattr(self, parent._meta.pk.attname) is None and
                     getattr(self, field.attname) is not None):
                 setattr(self, parent._meta.pk.attname, getattr(self, field.attname))
             self._save_parents(cls=parent, using=using, update_fields=update_fields)
             self._save_table(cls=parent, using=using, update_fields=update_fields)
-            # Set the parent's PK value to self.
             if field:
                 setattr(self, field.attname, self._get_pk_val(parent._meta))
-                # Since we didn't have an instance of the parent handy set
-                # attname directly, bypassing the descriptor. Invalidate
-                # the related object cache, in case it's been accidentally
-                # populated. A fresh instance will be re-built from the
-                # database if necessary.
                 cache_name = field.get_cache_name()
                 if hasattr(self, cache_name):
                     delattr(self, cache_name)
 
     def _save_table(self, raw=False, cls=None, force_insert=False,
                     force_update=False, using=None, update_fields=None):
-        """
-        Does the heavy-lifting involved in saving. Updates or inserts the data
-        for a single table.
-        """
         meta = cls._meta
         non_pks = [f for f in meta.local_concrete_fields if not f.primary_key]
 
@@ -886,7 +695,6 @@ class Model(six.with_metaclass(ModelBase)):
         if not pk_set and (force_update or update_fields):
             raise ValueError("Cannot force an update in save() with no primary key.")
         updated = False
-        # If possible, try an UPDATE. If that doesn't update anything, do an INSERT.
         if pk_set and not force_insert:
             base_qs = cls._base_manager.using(using)
             values = [(f, None, (getattr(self, f.attname) if raw else f.pre_save(self, False)))
@@ -900,8 +708,6 @@ class Model(six.with_metaclass(ModelBase)):
                 raise DatabaseError("Save with update_fields did not affect any rows.")
         if not updated:
             if meta.order_with_respect_to:
-                # If this is a model with an order_with_respect_to
-                # autopopulate the _order field
                 field = meta.order_with_respect_to
                 filter_args = field.get_filter_kwargs_for_object(self)
                 order_value = cls._base_manager.using(using).filter(**filter_args).count()
@@ -918,38 +724,17 @@ class Model(six.with_metaclass(ModelBase)):
         return updated
 
     def _do_update(self, base_qs, using, pk_val, values, update_fields, forced_update):
-        """
-        This method will try to update the model. If the model was updated (in
-        the sense that an update query was done and a matching row was found
-        from the DB) the method will return True.
-        """
         filtered = base_qs.filter(pk=pk_val)
         if not values:
-            # We can end up here when saving a model in inheritance chain where
-            # update_fields doesn't target any field in current model. In that
-            # case we just say the update succeeded. Another case ending up here
-            # is a model with just PK - in that case check that the PK still
-            # exists.
             return update_fields is not None or filtered.exists()
         if self._meta.select_on_save and not forced_update:
             if filtered.exists():
-                # It may happen that the object is deleted from the DB right after
-                # this check, causing the subsequent UPDATE to return zero matching
-                # rows. The same result can occur in some rare cases when the
-                # database returns zero despite the UPDATE being executed
-                # successfully (a row is matched and updated). In order to
-                # distinguish these two cases, the object's existence in the
-                # database is again checked for if the UPDATE query returns 0.
                 return filtered._update(values) > 0 or filtered.exists()
             else:
                 return False
         return filtered._update(values) > 0
 
     def _do_insert(self, manager, using, fields, update_pk, raw):
-        """
-        Do an INSERT. If update_pk is defined then this method should return
-        the new pk for the model.
-        """
         return manager._insert([self], fields=fields, return_id=update_pk,
                                using=using, raw=raw)
 
@@ -1007,19 +792,9 @@ class Model(six.with_metaclass(ModelBase)):
         return getattr(self, field.remote_field.get_related_field().attname)
 
     def clean(self):
-        """
-        Hook for doing any extra model-wide validation after clean() has been
-        called on every field by self.clean_fields. Any ValidationError raised
-        by this method will not be associated with a particular field; it will
-        have a special-case association with the field defined by NON_FIELD_ERRORS.
-        """
         pass
 
     def validate_unique(self, exclude=None):
-        """
-        Checks unique constraints on the model and raises ``ValidationError``
-        if any failed.
-        """
         unique_checks, date_checks = self._get_unique_checks(exclude=exclude)
 
         errors = self._perform_unique_checks(unique_checks)
@@ -1032,14 +807,6 @@ class Model(six.with_metaclass(ModelBase)):
             raise ValidationError(errors)
 
     def _get_unique_checks(self, exclude=None):
-        """
-        Gather a list of checks to perform. Since validate_unique could be
-        called from a ModelForm, some fields may have been excluded; we can't
-        perform a unique check on a model that is missing fields involved
-        in that check.
-        Fields that did not validate should also be excluded, but they need
-        to be passed in via the exclude argument.
-        """
         if exclude is None:
             exclude = []
         unique_checks = []
@@ -1052,17 +819,13 @@ class Model(six.with_metaclass(ModelBase)):
         for model_class, unique_together in unique_togethers:
             for check in unique_together:
                 for name in check:
-                    # If this is an excluded field, don't add this check.
                     if name in exclude:
                         break
                 else:
                     unique_checks.append((model_class, tuple(check)))
 
-        # These are checks for the unique_for_<date/year/month>.
         date_checks = []
 
-        # Gather a list of checks for fields declared as unique and add them to
-        # the list of checks.
 
         fields_with_class = [(self.__class__, self._meta.local_fields)]
         for parent_class in self._meta.get_parent_list():
@@ -1087,35 +850,23 @@ class Model(six.with_metaclass(ModelBase)):
         errors = {}
 
         for model_class, unique_check in unique_checks:
-            # Try to look up an existing object with the same values as this
-            # object's values for all the unique field.
 
             lookup_kwargs = {}
             for field_name in unique_check:
                 f = self._meta.get_field(field_name)
                 lookup_value = getattr(self, f.attname)
-                # TODO: Handle multiple backends with different feature flags.
                 if (lookup_value is None or
                         (lookup_value == '' and connection.features.interprets_empty_strings_as_nulls)):
-                    # no value, skip the lookup
                     continue
                 if f.primary_key and not self._state.adding:
-                    # no need to check for unique primary key when editing
                     continue
                 lookup_kwargs[str(field_name)] = lookup_value
 
-            # some fields were skipped, no reason to do the check
             if len(unique_check) != len(lookup_kwargs):
                 continue
 
             qs = model_class._default_manager.filter(**lookup_kwargs)
 
-            # Exclude the current object from the query if we are editing an
-            # instance (as opposed to creating a new one)
-            # Note that we need to use the pk as defined by model_class, not
-            # self.pk. These can be different fields because model inheritance
-            # allows single model to have effectively multiple primary keys.
-            # Refs #17615.
             model_class_pk = self._get_pk_val(model_class._meta)
             if not self._state.adding and model_class_pk is not None:
                 qs = qs.exclude(pk=model_class_pk)
@@ -1132,8 +883,6 @@ class Model(six.with_metaclass(ModelBase)):
         errors = {}
         for model_class, lookup_type, field, unique_for in date_checks:
             lookup_kwargs = {}
-            # there's a ticket to add a date lookup, we can remove this special
-            # case if that makes it's way in
             date = getattr(self, unique_for)
             if date is None:
                 continue
@@ -1146,8 +895,6 @@ class Model(six.with_metaclass(ModelBase)):
             lookup_kwargs[field] = getattr(self, field)
 
             qs = model_class._default_manager.filter(**lookup_kwargs)
-            # Exclude the current object from the query if we are editing an
-            # instance (as opposed to creating a new one)
             if not self._state.adding and self.pk is not None:
                 qs = qs.exclude(pk=self.pk)
 
@@ -1184,7 +931,6 @@ class Model(six.with_metaclass(ModelBase)):
             'unique_check': unique_check,
         }
 
-        # A unique field
         if len(unique_check) == 1:
             field = opts.get_field(unique_check[0])
             params['field_label'] = six.text_type(capfirst(field.verbose_name))
@@ -1194,7 +940,6 @@ class Model(six.with_metaclass(ModelBase)):
                 params=params,
             )
 
-        # unique_together
         else:
             field_labels = [capfirst(opts.get_field(f).verbose_name) for f in unique_check]
             params['field_labels'] = six.text_type(get_text_list(field_labels, _('and')))
@@ -1205,10 +950,6 @@ class Model(six.with_metaclass(ModelBase)):
             )
 
     def full_clean(self, exclude=None, validate_unique=True):
-        """
-        Calls clean_fields, clean, and validate_unique, on the model,
-        and raises a ``ValidationError`` for any errors that occurred.
-        """
         errors = {}
         if exclude is None:
             exclude = []
@@ -1220,14 +961,11 @@ class Model(six.with_metaclass(ModelBase)):
         except ValidationError as e:
             errors = e.update_error_dict(errors)
 
-        # Form.clean() is run even if other validation fails, so do the
-        # same with Model.clean() for consistency.
         try:
             self.clean()
         except ValidationError as e:
             errors = e.update_error_dict(errors)
 
-        # Run unique checks, but only for fields that passed validation.
         if validate_unique:
             for name in errors.keys():
                 if name != NON_FIELD_ERRORS and name not in exclude:
@@ -1241,10 +979,6 @@ class Model(six.with_metaclass(ModelBase)):
             raise ValidationError(errors)
 
     def clean_fields(self, exclude=None):
-        """
-        Cleans all fields and raises a ValidationError containing a dict
-        of all validation errors if any occur.
-        """
         if exclude is None:
             exclude = []
 
@@ -1252,8 +986,6 @@ class Model(six.with_metaclass(ModelBase)):
         for f in self._meta.fields:
             if f.name in exclude:
                 continue
-            # Skip validation for empty fields with blank=True. The developer
-            # is responsible for making sure they have a valid value.
             raw_value = getattr(self, f.attname)
             if f.blank and raw_value in f.empty_values:
                 continue
@@ -1277,8 +1009,6 @@ class Model(six.with_metaclass(ModelBase)):
             errors.extend(cls._check_long_column_names())
             clash_errors = cls._check_id_field() + cls._check_field_name_clashes()
             errors.extend(clash_errors)
-            # If there are field name clashes, hide consequent column name
-            # clashes.
             if not clash_errors:
                 errors.extend(cls._check_column_name_clashes())
             errors.extend(cls._check_index_together())
@@ -1289,7 +1019,6 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_swappable(cls):
-        """ Check if the swapped model exists. """
 
         errors = []
         if cls._meta.swapped:
@@ -1330,7 +1059,6 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_managers(cls, **kwargs):
-        """ Perform all manager checks. """
 
         errors = []
         for manager in cls._meta.managers:
@@ -1339,7 +1067,6 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_fields(cls, **kwargs):
-        """ Perform all field checks. """
 
         errors = []
         for field in cls._meta.local_fields:
@@ -1350,18 +1077,14 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_m2m_through_same_relationship(cls):
-        """ Check if no relationship model is used by more than one m2m field.
-        """
 
         errors = []
         seen_intermediary_signatures = []
 
         fields = cls._meta.local_many_to_many
 
-        # Skip when the target model wasn't found.
         fields = (f for f in fields if isinstance(f.remote_field.model, ModelBase))
 
-        # Skip when the relationship model wasn't found.
         fields = (f for f in fields if isinstance(f.remote_field.through, ModelBase))
 
         for f in fields:
@@ -1381,9 +1104,7 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_id_field(cls):
-        """ Check if `id` field is a primary key. """
         fields = list(f for f in cls._meta.local_fields if f.name == 'id' and f != cls._meta.pk)
-        # fields is empty or consists of the invalid "id" field
         if fields and not fields[0].primary_key and cls._meta.pk.name == 'id':
             return [
                 checks.Error(
@@ -1398,12 +1119,10 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_field_name_clashes(cls):
-        """ Ref #17673. """
 
         errors = []
-        used_fields = {}  # name or attname -> field
+        used_fields = {}
 
-        # Check that multi-inheritance doesn't cause field name shadowing.
         for parent in cls._meta.get_parent_list():
             for f in parent._meta.local_fields:
                 clash = used_fields.get(f.name) or used_fields.get(f.attname) or None
@@ -1423,9 +1142,6 @@ class Model(six.with_metaclass(ModelBase)):
                 used_fields[f.name] = f
                 used_fields[f.attname] = f
 
-        # Check that fields defined in the model don't clash with fields from
-        # parents, including auto-generated fields like multi-table inheritance
-        # child accessors.
         for parent in cls._meta.get_parent_list():
             for f in parent._meta.get_fields():
                 if f not in used_fields:
@@ -1433,10 +1149,6 @@ class Model(six.with_metaclass(ModelBase)):
 
         for f in cls._meta.local_fields:
             clash = used_fields.get(f.name) or used_fields.get(f.attname) or None
-            # Note that we may detect clash between user-defined non-unique
-            # field "id" and automatically added unique field "id", both
-            # defined at the same model. This special case is considered in
-            # _check_id_field and here we ignore it.
             id_conflict = f.name == "id" and clash and clash.name == "id" and clash.model == cls
             if clash and not id_conflict:
                 errors.append(
@@ -1456,14 +1168,12 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_column_name_clashes(cls):
-        # Store a list of column names which have already been used by other fields.
         used_column_names = []
         errors = []
 
         for f in cls._meta.local_fields:
             _, column_name = f.get_attname_column()
 
-            # Ensure the column name is not already in use.
             if column_name and column_name in used_column_names:
                 errors.append(
                     checks.Error(
@@ -1481,7 +1191,6 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_index_together(cls):
-        """ Check the value of "index_together" option. """
         if not isinstance(cls._meta.index_together, (tuple, list)):
             return [
                 checks.Error(
@@ -1508,7 +1217,6 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_unique_together(cls):
-        """ Check the value of "unique_together" option. """
         if not isinstance(cls._meta.unique_together, (tuple, list)):
             return [
                 checks.Error(
@@ -1537,8 +1245,6 @@ class Model(six.with_metaclass(ModelBase)):
     def _check_local_fields(cls, fields, option):
         from django.db import models
 
-        # In order to avoid hitting the relation tree prematurely, we use our
-        # own fields_map instead of using get_field()
         forward_fields_map = {
             field.name: field for field in cls._meta._get_fields(reverse=False)
         }
@@ -1583,8 +1289,6 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_ordering(cls):
-        """ Check "ordering" option -- is it a list of strings and do all fields
-        exist? """
         if cls._meta._ordering_clash:
             return [
                 checks.Error(
@@ -1609,25 +1313,16 @@ class Model(six.with_metaclass(ModelBase)):
         errors = []
         fields = cls._meta.ordering
 
-        # Skip '?' fields.
         fields = (f for f in fields if f != '?')
 
-        # Convert "-field" to "field".
         fields = ((f[1:] if f.startswith('-') else f) for f in fields)
 
-        # Skip ordering in the format field1__field2 (FIXME: checking
-        # this format would be nice, but it's a little fiddly).
         fields = (f for f in fields if LOOKUP_SEP not in f)
 
-        # Skip ordering on pk. This is always a valid order_by field
-        # but is an alias and therefore won't be found by opts.get_field.
         fields = {f for f in fields if f != 'pk'}
 
-        # Check for invalid or non-existent fields in ordering.
         invalid_fields = []
 
-        # Any field name that is not present in field_names does not exist.
-        # Also, ordering by m2m fields is not allowed.
         opts = cls._meta
         valid_fields = set(chain.from_iterable(
             (f.name, f.attname) if not (f.auto_created and not f.concrete) else (f.field.related_query_name(),)
@@ -1648,17 +1343,11 @@ class Model(six.with_metaclass(ModelBase)):
 
     @classmethod
     def _check_long_column_names(cls):
-        """
-        Check that any auto-generated column names are shorter than the limits
-        for each database in which the model will be created.
-        """
         errors = []
         allowed_len = None
         db_alias = None
 
-        # Find the minimum max allowed length among all specified db_aliases.
         for db in settings.DATABASES.keys():
-            # skip databases where the model won't be created
             if not router.allow_migrate_model(db, cls):
                 continue
             connection = connections[db]
@@ -1679,8 +1368,6 @@ class Model(six.with_metaclass(ModelBase)):
         for f in cls._meta.local_fields:
             _, column_name = f.get_attname_column()
 
-            # Check if auto-generated name for the field is too long
-            # for the database.
             if f.db_column is None and column_name is not None and len(column_name) > allowed_len:
                 errors.append(
                     checks.Error(
@@ -1694,12 +1381,9 @@ class Model(six.with_metaclass(ModelBase)):
                 )
 
         for f in cls._meta.local_many_to_many:
-            # Skip nonexistent models.
             if isinstance(f.remote_field.through, six.string_types):
                 continue
 
-            # Check if auto-generated name for the M2M field is too long
-            # for the database.
             for m2m in f.remote_field.through._meta.local_fields:
                 _, rel_name = m2m.get_attname_column()
                 if m2m.db_column is None and rel_name is not None and len(rel_name) > allowed_len:
@@ -1720,19 +1404,13 @@ class Model(six.with_metaclass(ModelBase)):
         return errors
 
 
-############################################
-# HELPER FUNCTIONS (CURRIED MODEL METHODS) #
-############################################
 
-# ORDERING METHODS #########################
 
 def method_set_order(ordered_obj, self, id_list, using=None):
     if using is None:
         using = DEFAULT_DB_ALIAS
     order_wrt = ordered_obj._meta.order_with_respect_to
     filter_args = order_wrt.get_forward_related_filter(self)
-    # FIXME: It would be nice if there was an "update many" version of update
-    # for situations like this.
     with transaction.atomic(using=using, savepoint=False):
         for i, j in enumerate(id_list):
             ordered_obj.objects.filter(pk=j, **filter_args).update(_order=i)
@@ -1757,25 +1435,17 @@ def make_foreign_order_accessors(model, related_model):
         curry(method_set_order, model)
     )
 
-########
-# MISC #
-########
 
 
 def model_unpickle(model_id):
-    """
-    Used to unpickle Model subclasses with deferred fields.
-    """
     if isinstance(model_id, tuple):
         model = apps.get_model(*model_id)
     else:
-        # Backwards compat - the model was cached directly in earlier versions.
         model = model_id
     return model.__new__(model)
 model_unpickle.__safe_for_unpickle__ = True
 
 
 def unpickle_inner_exception(klass, exception_name):
-    # Get the exception class from the class it is attached to:
     exception = getattr(klass, exception_name)
     return exception.__new__(exception)

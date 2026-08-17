@@ -1,0 +1,6 @@
+sideword/1  django/contrib/staticfiles/handlers.py  5 records  ~200 tok
+StaticFilesHandler                 doc   4L
+StaticFilesHandler.handles_files   lead  2L
+StaticFilesHandler._should_handle  doc   6L
+StaticFilesHandler.file_path       doc   3L
+StaticFilesHandler.serve           doc   3L

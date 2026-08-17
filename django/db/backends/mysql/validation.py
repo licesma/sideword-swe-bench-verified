@@ -27,20 +27,13 @@ class DatabaseValidation(BaseDatabaseValidation):
         return []
 
     def check_field(self, field, **kwargs):
-        """
-        MySQL has the following field length restriction:
-        No character (varchar) fields can have a length exceeding 255
-        characters if they have a unique index on them.
-        """
         from django.db import connection
 
         errors = super(DatabaseValidation, self).check_field(field, **kwargs)
 
-        # Ignore any related fields.
         if getattr(field, 'remote_field', None) is None:
             field_type = field.db_type(connection)
 
-            # Ignore any non-concrete fields
             if field_type is None:
                 return errors
 

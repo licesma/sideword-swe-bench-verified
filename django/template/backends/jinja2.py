@@ -1,4 +1,3 @@
-# Since this package contains a "django" module, this is required on Python 2.
 from __future__ import absolute_import
 
 import sys
@@ -82,20 +81,12 @@ class Template(object):
 
 
 class Origin(object):
-    """
-    A container to hold debug information as described in the template API
-    documentation.
-    """
     def __init__(self, name, template_name):
         self.name = name
         self.template_name = template_name
 
 
 def get_exception_info(exception):
-    """
-    Formats exception information for display on the debug page using the
-    structure described in the template API documentation.
-    """
     context_lines = 10
     lineno = exception.lineno
     lines = list(enumerate(exception.source.strip().split("\n"), start=1))

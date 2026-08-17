@@ -1,0 +1,11 @@
+sideword/1  django/contrib/auth/mixins.py  10 records  ~340 tok
+AccessMixin                                      doc  4L
+AccessMixin.get_login_url                        doc  3L
+AccessMixin.get_permission_denied_message        doc  3L
+AccessMixin.get_redirect_field_name              doc  3L
+LoginRequiredMixin                               doc  3L
+PermissionRequiredMixin                          doc  4L
+PermissionRequiredMixin.get_permission_required  doc  4L
+PermissionRequiredMixin.has_permission           doc  3L
+UserPassesTestMixin                              doc  4L
+UserPassesTestMixin.get_test_func                doc  3L

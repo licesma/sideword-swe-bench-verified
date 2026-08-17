@@ -1,0 +1,17 @@
+sideword/1  django/contrib/auth/forms.py  16 records  ~650 tok
+ReadOnlyPasswordHashField.bound_data#return   lead  2L
+UserCreationForm                              doc   4L
+UserChangeForm.clean_password#return          lead  3L
+AuthenticationForm                            doc   4L
+AuthenticationForm.__init__                   doc   4L
+AuthenticationForm.__init__#assign:UserModel  lead  1L
+AuthenticationForm.confirm_login_allowed      doc   10L
+PasswordResetForm.send_mail                   doc   3L
+PasswordResetForm.send_mail#assign:subject~2  lead  1L
+PasswordResetForm.get_users                   doc   6L
+PasswordResetForm.save                        doc   4L
+SetPasswordForm                               doc   4L
+PasswordChangeForm                            doc   4L
+PasswordChangeForm.clean_old_password         doc   3L
+AdminPasswordChangeForm                       doc   3L
+AdminPasswordChangeForm.save                  doc   3L

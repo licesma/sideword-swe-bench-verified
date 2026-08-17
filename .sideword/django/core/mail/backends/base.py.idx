@@ -1,0 +1,6 @@
+sideword/1  django/core/mail/backends/base.py  5 records  ~300 tok
+<module>                        doc  1L
+BaseEmailBackend                doc  12L
+BaseEmailBackend.open           doc  15L
+BaseEmailBackend.close          doc  1L
+BaseEmailBackend.send_messages  doc  4L

@@ -15,13 +15,6 @@ class DatabaseCreation(BaseDatabaseCreation):
 
     @cached_property
     def _maindb_connection(self):
-        """
-        This is analogous to other backends' `_nodb_connection` property,
-        which allows access to an "administrative" connection which can
-        be used to manage the test databases.
-        For Oracle, the only connection that can be used for that purpose
-        is the main (non-test) connection.
-        """
         settings_dict = settings.DATABASES[self.connection.alias]
         user = settings_dict.get('SAVED_USER') or settings_dict['USER']
         password = settings_dict.get('SAVED_PASSWORD') or settings_dict['PASSWORD']
@@ -37,8 +30,6 @@ class DatabaseCreation(BaseDatabaseCreation):
             try:
                 self._execute_test_db_creation(cursor, parameters, verbosity, keepdb)
             except Exception as e:
-                # if we want to keep the db, then no need to do any of the below,
-                # just return and skip it all.
                 if keepdb:
                     return
                 sys.stderr.write("Got an error creating the test database: %s\n" % e)
@@ -56,7 +47,6 @@ class DatabaseCreation(BaseDatabaseCreation):
                             self._handle_objects_preventing_db_destruction(cursor, parameters,
                                                                            verbosity, autoclobber)
                         else:
-                            # Ran into a database error that isn't about leftover objects in the tablespace
                             sys.stderr.write("Got an error destroying the old test database: %s\n" % e)
                             sys.exit(2)
                     except Exception as e:
@@ -97,18 +87,11 @@ class DatabaseCreation(BaseDatabaseCreation):
                     print("Tests cancelled.")
                     sys.exit(1)
 
-        self._maindb_connection.close()  # done with main user -- test user and tablespaces created
+        self._maindb_connection.close()
         self._switch_to_test_user(parameters)
         return self.connection.settings_dict['NAME']
 
     def _switch_to_test_user(self, parameters):
-        """
-        Oracle doesn't have the concept of separate databases under the same user.
-        Thus, we use a separate user (see _create_test_db). This method is used
-        to switch to that user. We will need the main user again for clean-up when
-        we end testing, so we keep its credentials in SAVED_USER/SAVED_PASSWORD
-        entries in the settings dict.
-        """
         real_settings = settings.DATABASES[self.connection.alias]
         real_settings['SAVED_USER'] = self.connection.settings_dict['SAVED_USER'] = \
             self.connection.settings_dict['USER']
@@ -121,16 +104,10 @@ class DatabaseCreation(BaseDatabaseCreation):
         real_settings['PASSWORD'] = self.connection.settings_dict['PASSWORD'] = parameters['password']
 
     def set_as_test_mirror(self, primary_settings_dict):
-        """
-        Set this database up to be used in testing as a mirror of a primary database
-        whose settings are given
-        """
         self.connection.settings_dict['USER'] = primary_settings_dict['USER']
         self.connection.settings_dict['PASSWORD'] = primary_settings_dict['PASSWORD']
 
     def _handle_objects_preventing_db_destruction(self, cursor, parameters, verbosity, autoclobber):
-        # There are objects in the test tablespace which prevent dropping it
-        # The easy fix is to drop the test user -- but are we allowed to do so?
         print("There are objects in the old test database which prevent its destruction.")
         print("If they belong to the test user, deleting the user will allow the test "
               "database to be recreated.")
@@ -164,16 +141,12 @@ class DatabaseCreation(BaseDatabaseCreation):
             sys.exit(1)
 
     def _destroy_test_db(self, test_database_name, verbosity=1):
-        """
-        Destroy a test database, prompting the user for confirmation if the
-        database already exists. Returns the name of the test database created.
-        """
         self.connection.settings_dict['USER'] = self.connection.settings_dict['SAVED_USER']
         self.connection.settings_dict['PASSWORD'] = self.connection.settings_dict['SAVED_PASSWORD']
         self.connection.close()
         parameters = self._get_test_db_params()
         cursor = self._maindb_connection.cursor()
-        time.sleep(1)  # To avoid "database is being accessed by other users" errors.
+        time.sleep(1)
         if self._test_user_create():
             if verbosity >= 1:
                 print('Destroying test user...')
@@ -197,7 +170,6 @@ class DatabaseCreation(BaseDatabaseCreation):
                REUSE AUTOEXTEND ON NEXT 10M MAXSIZE %(maxsize_tmp)s
             """,
         ]
-        # Ignore "tablespace already exists" error when keepdb is on.
         acceptable_ora_err = 'ORA-01543' if keepdb else None
         self._execute_allow_fail_statements(cursor, statements, parameters, verbosity, acceptable_ora_err)
 
@@ -218,14 +190,11 @@ class DatabaseCreation(BaseDatabaseCreation):
                      CREATE TRIGGER
                TO %(user)s""",
         ]
-        # Ignore "user already exists" error when keepdb is on
         acceptable_ora_err = 'ORA-01920' if keepdb else None
         success = self._execute_allow_fail_statements(cursor, statements, parameters, verbosity, acceptable_ora_err)
-        # If the password was randomly generated, change the user accordingly.
         if not success and self._test_settings_get('PASSWORD') is None:
             set_password = 'ALTER USER %(user)s IDENTIFIED BY "%(password)s"'
             self._execute_statements(cursor, [set_password], parameters, verbosity)
-        # Most test-suites can be run without the create-view privilege. But some need it.
         extra = "GRANT CREATE VIEW TO %(user)s"
         success = self._execute_allow_fail_statements(cursor, [extra], parameters, verbosity, 'ORA-01031')
         if not success and verbosity >= 2:
@@ -262,13 +231,7 @@ class DatabaseCreation(BaseDatabaseCreation):
                 raise
 
     def _execute_allow_fail_statements(self, cursor, statements, parameters, verbosity, acceptable_ora_err):
-        """
-        Execute statements which are allowed to fail silently if the Oracle
-        error code given by `acceptable_ora_err` is raised. Return True if the
-        statements execute without an exception, or False otherwise.
-        """
         try:
-            # Statement can fail when acceptable_ora_err is not None
             allow_quiet_fail = acceptable_ora_err is not None and len(acceptable_ora_err) > 0
             self._execute_statements(cursor, statements, parameters, verbosity, allow_quiet_fail=allow_quiet_fail)
             return True
@@ -292,11 +255,6 @@ class DatabaseCreation(BaseDatabaseCreation):
         }
 
     def _test_settings_get(self, key, default=None, prefixed=None):
-        """
-        Return a value from the test settings dict,
-        or a given default,
-        or a prefixed entry from the main settings dict
-        """
         settings_dict = self.connection.settings_dict
         val = settings_dict['TEST'].get(key, default)
         if val is None and prefixed:
@@ -318,7 +276,6 @@ class DatabaseCreation(BaseDatabaseCreation):
     def _test_database_passwd(self):
         password = self._test_settings_get('PASSWORD')
         if password is None and self._test_user_create():
-            # Oracle passwords are limited to 30 chars and can't contain symbols.
             password = get_random_string(length=30)
         return password
 
@@ -345,11 +302,6 @@ class DatabaseCreation(BaseDatabaseCreation):
         return self._test_settings_get('DATAFILE_TMP_MAXSIZE', default='500M')
 
     def _get_test_db_name(self):
-        """
-        We need to return the 'production' DB name to get the test DB creation
-        machinery to work. This isn't a great deal in this case because DB
-        names as handled by Django haven't real counterparts in Oracle.
-        """
         return self.connection.settings_dict['NAME']
 
     def test_db_signature(self):

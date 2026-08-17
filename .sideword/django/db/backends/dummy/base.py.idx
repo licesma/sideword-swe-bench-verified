@@ -1,0 +1,4 @@
+sideword/1  django/db/backends/dummy/base.py  3 records  ~140 tok
+<module>                      doc   8L
+DatabaseWrapper._cursor       lead  4L
+DatabaseWrapper.client_class  lead  1L

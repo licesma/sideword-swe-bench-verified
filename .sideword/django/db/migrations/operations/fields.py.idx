@@ -1,0 +1,9 @@
+sideword/1  django/db/migrations/operations/fields.py  8 records  ~200 tok
+AddField                                                  doc   3L
+AddField.state_forwards#if:not self.preserve_default      lead  1L
+RemoveField                                               doc   3L
+AlterField                                                doc   3L
+RenameField                                               doc   3L
+RenameField.state_forwards#assign:state.models[app_label, self.model_name_lower].fields lead  1L
+RenameField.state_forwards#assign:options                 lead  1L
+RenameField.reduce#return                                 lead  2L

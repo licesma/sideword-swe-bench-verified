@@ -19,15 +19,7 @@ from django.utils.functional import cached_property
 
 @python_2_unicode_compatible
 class GenericForeignKey(object):
-    """
-    Provide a generic many-to-one relation through the ``content_type`` and
-    ``object_id`` fields.
 
-    This class also doubles as an accessor to the related object (similar to
-    ForwardManyToOneDescriptor) by adding itself as a model attribute.
-    """
-
-    # Field flags
     auto_created = False
     concrete = False
     editable = False
@@ -57,14 +49,12 @@ class GenericForeignKey(object):
         setattr(cls, name, self)
 
     def get_filter_kwargs_for_object(self, obj):
-        """See corresponding method on Field"""
         return {
             self.fk_field: getattr(obj, self.fk_field),
             self.ct_field: getattr(obj, self.ct_field),
         }
 
     def get_forward_related_filter(self, obj):
-        """See corresponding method on RelatedField"""
         return {
             self.fk_field: obj.pk,
             self.ct_field: ContentType.objects.get_for_model(obj).pk,
@@ -109,10 +99,6 @@ class GenericForeignKey(object):
             return []
 
     def _check_content_type_field(self):
-        """
-        Check if field named `field_name` in model `model` exists and is a
-        valid content_type field (is a ForeignKey to ContentType).
-        """
         try:
             field = self.model._meta.get_field(self.ct_field)
         except FieldDoesNotExist:
@@ -164,21 +150,16 @@ class GenericForeignKey(object):
         elif id is not None:
             return ContentType.objects.db_manager(using).get_for_id(id)
         else:
-            # This should never happen. I love comments like this, don't you?
             raise Exception("Impossible arguments to GFK.get_content_type!")
 
     def get_prefetch_queryset(self, instances, queryset=None):
         if queryset is not None:
             raise ValueError("Custom queryset can't be used for this lookup.")
 
-        # For efficiency, group the instances by content type and then do one
-        # query per model
         fk_dict = defaultdict(set)
-        # We need one instance for each group in order to get the right db:
         instance_dict = {}
         ct_attname = self.model._meta.get_field(self.ct_field).get_attname()
         for instance in instances:
-            # We avoid looking for values if either ct_id or fkey value is None
             ct_id = getattr(instance, ct_attname)
             if ct_id is not None:
                 fk_val = getattr(instance, self.fk_field)
@@ -192,8 +173,6 @@ class GenericForeignKey(object):
             ct = self.get_content_type(id=ct_id, using=instance._state.db)
             ret_val.extend(ct.get_all_objects_for_this_type(pk__in=fkeys))
 
-        # For doing the join in Python, we have to match both the FK val and the
-        # content type, so we use a callable that returns a (fk, class) pair.
         def gfk_key(obj):
             ct_id = getattr(obj, ct_attname)
             if ct_id is None:
@@ -217,10 +196,6 @@ class GenericForeignKey(object):
         if instance is None:
             return self
 
-        # Don't use getattr(instance, self.ct_field) here because that might
-        # reload the same ContentType over and over (#5570). Instead, get the
-        # content type ID here, and later when the actual instance is needed,
-        # use ContentType.objects.get_for_id(), which has a global cache.
         f = self.model._meta.get_field(self.ct_field)
         ct_id = getattr(instance, f.get_attname(), None)
         pk_val = getattr(instance, self.fk_field)
@@ -259,9 +234,6 @@ class GenericForeignKey(object):
 
 
 class GenericRel(ForeignObjectRel):
-    """
-    Used by GenericRelation to store information about the relation.
-    """
 
     def __init__(self, field, to, related_name=None, related_query_name=None, limit_choices_to=None):
         super(GenericRel, self).__init__(
@@ -274,11 +246,7 @@ class GenericRel(ForeignObjectRel):
 
 
 class GenericRelation(ForeignObject):
-    """
-    Provide a reverse to a relation created by a GenericForeignKey.
-    """
 
-    # Field flags
     auto_created = False
 
     many_to_many = False
@@ -301,11 +269,6 @@ class GenericRelation(ForeignObject):
         kwargs['editable'] = False
         kwargs['serialize'] = False
 
-        # This construct is somewhat of an abuse of ForeignObject. This field
-        # represents a relation from pk to object_id field. But, this relation
-        # isn't direct, the join is generated reverse along foreign key. So,
-        # the from_field is object_id field, to_field is pk because of the
-        # reverse join.
         super(GenericRelation, self).__init__(
             to, from_fields=[object_id_field], to_fields=[], **kwargs)
 
@@ -319,11 +282,6 @@ class GenericRelation(ForeignObject):
         return errors
 
     def _is_matching_generic_foreign_key(self, field):
-        """
-        Return True if field is a GenericForeignKey whose content type and
-        object id fields correspond to the equivalent attributes on this
-        GenericRelation.
-        """
         return (
             isinstance(field, GenericForeignKey) and
             field.ct_field == self.content_type_field_name and
@@ -355,27 +313,11 @@ class GenericRelation(ForeignObject):
         return [(self.remote_field.model._meta.get_field(self.object_id_field_name), self.model._meta.pk)]
 
     def _get_path_info_with_parent(self):
-        """
-        Return the path that joins the current model through any parent models.
-        The idea is that if you have a GFK defined on a parent model then we
-        need to join the parent model first, then the child model.
-        """
-        # With an inheritance chain ChildTag -> Tag and Tag defines the
-        # GenericForeignKey, and a TaggedItem model has a GenericRelation to
-        # ChildTag, then we need to generate a join from TaggedItem to Tag
-        # (as Tag.object_id == TaggedItem.pk), and another join from Tag to
-        # ChildTag (as that is where the relation is to). Do this by first
-        # generating a join to the parent model, then generating joins to the
-        # child models.
         path = []
         opts = self.remote_field.model._meta
         parent_opts = opts.get_field(self.object_id_field_name).model._meta
         target = parent_opts.pk
         path.append(PathInfo(self.model._meta, parent_opts, (target,), self.remote_field, True, False))
-        # Collect joins needed for the parent -> child chain. This is easiest
-        # to do if we collect joins for the child -> parent chain and then
-        # reverse the direction (call to reverse() and use of
-        # field.remote_field.get_path_info()).
         parent_field_chain = []
         while parent_opts != opts:
             field = opts.get_ancestor_link(parent_opts.model)
@@ -410,9 +352,6 @@ class GenericRelation(ForeignObject):
         self.model = cls
         setattr(cls, self.name, ReverseGenericManyToOneDescriptor(self.remote_field))
 
-        # Add get_RELATED_order() and set_RELATED_order() to the model this
-        # field belongs to, if the model on the other end of this relation
-        # is ordered with respect to its corresponding GenericForeignKey.
         if not cls._meta.abstract:
 
             def make_generic_foreign_order_accessors(related_model, model):
@@ -428,9 +367,6 @@ class GenericRelation(ForeignObject):
         return "ManyToManyField"
 
     def get_content_type(self):
-        """
-        Return the content type associated with this field's model.
-        """
         return ContentType.objects.get_for_model(self.model,
                                                  for_concrete_model=self.for_concrete_model)
 
@@ -443,9 +379,6 @@ class GenericRelation(ForeignObject):
         return cond
 
     def bulk_related_objects(self, objs, using=DEFAULT_DB_ALIAS):
-        """
-        Return all objects related to ``objs`` via this ``GenericRelation``.
-        """
         return self.remote_field.model._base_manager.db_manager(using).filter(**{
             "%s__pk" % self.content_type_field_name: ContentType.objects.db_manager(using).get_for_model(
                 self.model, for_concrete_model=self.for_concrete_model).pk,
@@ -454,17 +387,6 @@ class GenericRelation(ForeignObject):
 
 
 class ReverseGenericManyToOneDescriptor(ReverseManyToOneDescriptor):
-    """
-    Accessor to the related objects manager on the one-to-many relation created
-    by GenericRelation.
-
-    In the example::
-
-        class Post(Model):
-            comments = GenericRelation(Comment)
-
-    ``post.comments`` is a ReverseGenericManyToOneDescriptor instance.
-    """
 
     @cached_property
     def related_manager_cls(self):
@@ -475,11 +397,6 @@ class ReverseGenericManyToOneDescriptor(ReverseManyToOneDescriptor):
 
 
 def create_generic_related_manager(superclass, rel):
-    """
-    Factory function to create a manager that subclasses another manager
-    (generally the default manager of a given model) and adds behaviors
-    specific to generic relations.
-    """
 
     class GenericRelatedObjectManager(superclass):
         def __init__(self, instance=None):
@@ -503,8 +420,6 @@ def create_generic_related_manager(superclass, rel):
             }
 
         def __call__(self, **kwargs):
-            # We use **kwargs rather than a kwarg argument to enforce the
-            # `manager='manager_name'` syntax.
             manager = getattr(self.model, kwargs.pop('manager'))
             manager_class = create_generic_related_manager(manager.__class__, rel)
             return manager_class(instance=self.instance)
@@ -514,9 +429,6 @@ def create_generic_related_manager(superclass, rel):
             return repr(self)
 
         def _apply_rel_filters(self, queryset):
-            """
-            Filter the queryset for the instance this manager is bound to.
-            """
             db = self._db or router.db_for_read(self.model, instance=self.instance)
             return queryset.using(db).filter(**self.core_filters)
 
@@ -539,8 +451,6 @@ def create_generic_related_manager(superclass, rel):
                 '%s__in' % self.object_id_field_name: set(obj._get_pk_val() for obj in instances)
             }
 
-            # We (possibly) need to convert object IDs to the type of the
-            # instances' PK in order to match up instances:
             object_id_converter = instances[0]._meta.pk.to_python
             return (queryset.filter(**query),
                     lambda relobj: object_id_converter(getattr(relobj, self.object_id_field_name)),
@@ -598,8 +508,6 @@ def create_generic_related_manager(superclass, rel):
             db = router.db_for_write(self.model, instance=self.instance)
             queryset = queryset.using(db)
             if bulk:
-                # `QuerySet.delete()` creates its own atomic block which
-                # contains the `pre_delete` and `post_delete` signal handlers.
                 queryset.delete()
             else:
                 with transaction.atomic(using=db, savepoint=False):
@@ -608,8 +516,6 @@ def create_generic_related_manager(superclass, rel):
         _clear.alters_data = True
 
         def set(self, objs, **kwargs):
-            # Force evaluation of `objs` in case it's a queryset whose value
-            # could be affected by `manager.clear()`. Refs #19816.
             objs = tuple(objs)
 
             bulk = kwargs.pop('bulk', True)

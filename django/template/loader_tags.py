@@ -25,7 +25,6 @@ class ExtendsError(Exception):
 
 class BlockContext(object):
     def __init__(self):
-        # Dictionary of FIFO queues.
         self.blocks = defaultdict(list)
 
     def add_blocks(self, blocks):
@@ -65,7 +64,6 @@ class BlockNode(Node):
                 push = block = block_context.pop(self.name)
                 if block is None:
                     block = self
-                # Create new block so we can store context without thread-safety issues.
                 block = type(self)(block.name, block.nodelist)
                 block.context = context
                 context['block'] = block
@@ -101,15 +99,6 @@ class ExtendsNode(Node):
         return '<ExtendsNode: extends %s>' % self.parent_name.token
 
     def find_template(self, template_name, context):
-        """
-        This is a wrapper around engine.find_template(). A history is kept in
-        the render_context attribute between successive extends calls and
-        passed as the skip argument. This enables extends to work recursively
-        without extending the same template twice.
-        """
-        # RemovedInDjango20Warning: If any non-recursive loaders are installed
-        # do a direct template lookup. If the same template name appears twice,
-        # raise an exception to avoid system recursion.
         for loader in context.template.engine.template_loaders:
             if not loader.supports_recursion:
                 history = context.render_context.setdefault(
@@ -143,10 +132,8 @@ class ExtendsNode(Node):
                     self.parent_name.token
             raise TemplateSyntaxError(error_msg)
         if isinstance(parent, Template):
-            # parent is a django.template.Template
             return parent
         if isinstance(getattr(parent, 'template', None), Template):
-            # parent is a django.template.backends.django.Template
             return parent.template
         return self.find_template(parent, context)
 
@@ -157,13 +144,9 @@ class ExtendsNode(Node):
             context.render_context[BLOCK_CONTEXT_KEY] = BlockContext()
         block_context = context.render_context[BLOCK_CONTEXT_KEY]
 
-        # Add the block nodes from this node to the block context
         block_context.add_blocks(self.blocks)
 
-        # If this block's parent doesn't have an extends node it is the root,
-        # and its block nodes also need to be added to the block context.
         for node in compiled_parent.nodelist:
-            # The ExtendsNode has to be the first non-text node.
             if not isinstance(node, TextNode):
                 if not isinstance(node, ExtendsNode):
                     blocks = {n.name: n for n in
@@ -171,8 +154,6 @@ class ExtendsNode(Node):
                     block_context.add_blocks(blocks)
                 break
 
-        # Call Template._render explicitly so the parser context stays
-        # the same.
         return compiled_parent._render(context)
 
 
@@ -186,16 +167,9 @@ class IncludeNode(Node):
         super(IncludeNode, self).__init__(*args, **kwargs)
 
     def render(self, context):
-        """
-        Render the specified template and context. Cache the template object
-        in render_context to avoid reparsing and loading when used in a for
-        loop.
-        """
         try:
             template = self.template.resolve(context)
-            # Does this quack like a Template?
             if not callable(getattr(template, 'render', None)):
-                # If not, we'll try our cache, and get_template()
                 template_name = template
                 cache = context.render_context.setdefault(self.context_key, {})
                 template = cache.get(template_name)
@@ -232,25 +206,18 @@ class IncludeNode(Node):
 
 @register.tag('block')
 def do_block(parser, token):
-    """
-    Define a block that can be overridden by child templates.
-    """
-    # token.split_contents() isn't useful here because this tag doesn't accept variable as arguments
     bits = token.contents.split()
     if len(bits) != 2:
         raise TemplateSyntaxError("'%s' tag takes only one argument" % bits[0])
     block_name = bits[1]
-    # Keep track of the names of BlockNodes found in this template, so we can
-    # check for duplication.
     try:
         if block_name in parser.__loaded_blocks:
             raise TemplateSyntaxError("'%s' tag with name '%s' appears more than once" % (bits[0], block_name))
         parser.__loaded_blocks.append(block_name)
-    except AttributeError:  # parser.__loaded_blocks isn't a list yet
+    except AttributeError:
         parser.__loaded_blocks = [block_name]
     nodelist = parser.parse(('endblock',))
 
-    # This check is kept for backwards-compatibility. See #3100.
     endblock = parser.next_token()
     acceptable_endblocks = ('endblock', 'endblock %s' % block_name)
     if endblock.contents not in acceptable_endblocks:
@@ -260,13 +227,7 @@ def do_block(parser, token):
 
 
 def construct_relative_path(current_template_name, relative_name):
-    """
-    Convert a relative path (starting with './' or '../') to the full template
-    name based on the current_template_name.
-    """
     if not any(relative_name.startswith(x) for x in ["'./", "'../", '"./', '"../']):
-        # relative_name is a variable or a literal that doesn't contain a
-        # relative path.
         return relative_name
 
     new_name = posixpath.normpath(
@@ -291,15 +252,6 @@ def construct_relative_path(current_template_name, relative_name):
 
 @register.tag('extends')
 def do_extends(parser, token):
-    """
-    Signal that this template extends a parent template.
-
-    This tag may be used in two ways: ``{% extends "base" %}`` (with quotes)
-    uses the literal value "base" as the name of the parent template to extend,
-    or ``{% extends variable %}`` uses the value of ``variable`` as either the
-    name of the parent template to extend (if it evaluates to a string) or as
-    the parent template itself (if it evaluates to a Template object).
-    """
     bits = token.split_contents()
     if len(bits) != 2:
         raise TemplateSyntaxError("'%s' takes one argument" % bits[0])
@@ -313,21 +265,6 @@ def do_extends(parser, token):
 
 @register.tag('include')
 def do_include(parser, token):
-    """
-    Loads a template and renders it with the current context. You can pass
-    additional context using keyword arguments.
-
-    Example::
-
-        {% include "foo/some_include" %}
-        {% include "foo/some_include" with bar="BAZZ!" baz="BING!" %}
-
-    Use the ``only`` argument to exclude the current context when rendering
-    the included template::
-
-        {% include "foo/some_include" only %}
-        {% include "foo/some_include" with bar="1" only %}
-    """
     bits = token.split_contents()
     if len(bits) < 2:
         raise TemplateSyntaxError(

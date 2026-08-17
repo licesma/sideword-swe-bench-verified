@@ -1,0 +1,4 @@
+sideword/1  django/db/backends/base/client.py  3 records  ~100 tok
+BaseDatabaseClient                  doc   4L
+BaseDatabaseClient.executable_name  lead  2L
+BaseDatabaseClient.connection       lead  1L

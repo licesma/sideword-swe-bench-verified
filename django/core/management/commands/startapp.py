@@ -15,7 +15,6 @@ class Command(TemplateCommand):
         app_name, target = options.pop('name'), options.pop('directory')
         self.validate_name(app_name, "app")
 
-        # Check that the app_name cannot be imported.
         try:
             import_module(app_name)
         except ImportError:

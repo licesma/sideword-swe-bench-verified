@@ -1,0 +1,14 @@
+sideword/1  django/contrib/gis/db/models/proxy.py  13 records  ~710 tok
+<module>                                                  doc   7L
+SpatialProxy.__init__                                     doc   4L
+SpatialProxy.__get__                                      doc   6L
+SpatialProxy.__get__#if:instance is None/return           lead  1L
+SpatialProxy.__get__#try                                  lead  1L
+SpatialProxy.__get__#if:isinstance(geo_value, self._klass)/else/assign:geo_obj lead  2L
+SpatialProxy.__set__                                      doc   7L
+SpatialProxy.__set__#assign:gtype                         lead  1L
+SpatialProxy.__set__#if:gtype == 'RASTER' and (value is None or isinstance(value, six.string_types + (dict, self._klass)))/pass lead  2L
+SpatialProxy.__set__#if:gtype == 'RASTER' and (value is None or isinstance(value, six.string_types + (dict, self._klass)))/elif:isinstance(value, self._klass) and (str(value.geom_type).upper() == gtype or gtype == 'GEOMETRY')/if:value.srid is None lead  2L
+SpatialProxy.__set__#if:gtype == 'RASTER' and (value is None or isinstance(value, six.string_types + (dict, self._klass)))/elif:isinstance(value, self._klass) and (str(value.geom_type).upper() == gtype or gtype == 'GEOMETRY')/if:value.srid is None/assign:value.srid lead  1L
+SpatialProxy.__set__#if:gtype == 'RASTER' and (value is None or isinstance(value, six.string_types + (dict, self._klass)))/elif:value is None or isinstance(value, six.string_types + (six.memoryview,))/pass lead  1L
+SpatialProxy.__set__#assign:instance.__dict__[self._field.attname] lead  1L

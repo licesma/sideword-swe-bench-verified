@@ -1,0 +1,8 @@
+sideword/1  django/views/decorators/http.py  7 records  ~500 tok
+<module>                                                  doc   3L
+require_http_methods                                      doc   10L
+condition                                                 doc   21L
+condition.decorator.inner.get_last_modified               lead  1L
+condition.decorator.inner#assign:res_etag~1               lead  1L
+condition.decorator.inner#if:res_last_modified and not response.has_header('Last-Modified') lead  1L
+etag                                                      lead  1L

@@ -1,4 +1,3 @@
-"Database cache backend."
 import base64
 from datetime import datetime
 
@@ -15,10 +14,6 @@ except ImportError:
 
 
 class Options(object):
-    """A class that will quack like a Django model _meta class.
-
-    This allows cache operations to be controlled by the router
-    """
     def __init__(self, table):
         self.db_table = table
         self.app_label = 'django_cache'
@@ -44,11 +39,6 @@ class BaseDatabaseCache(BaseCache):
 
 class DatabaseCache(BaseDatabaseCache):
 
-    # This class uses cursors provided by the database connection. This means
-    # it reads expiration values as aware or naive datetimes, depending on the
-    # value of USE_TZ and whether the database supports time zones. The ORM's
-    # conversion and adaptation infrastructure is then used to avoid comparing
-    # aware and naive datetimes accidentally.
 
     def get(self, key, default=None, version=None):
         key = self.make_key(key, version=version)
@@ -113,15 +103,9 @@ class DatabaseCache(BaseDatabaseCache):
                 self._cull(db, cursor, now)
             pickled = pickle.dumps(value, pickle.HIGHEST_PROTOCOL)
             b64encoded = base64.b64encode(pickled)
-            # The DB column is expecting a string, so make sure the value is a
-            # string, not bytes. Refs #19274.
             if six.PY3:
                 b64encoded = b64encoded.decode('latin1')
             try:
-                # Note: typecasting for datetimes is needed by some 3rd party
-                # database backends. All core backends work without typecasting,
-                # so be careful about changes here - test suite will NOT pick
-                # regressions.
                 with transaction.atomic(using=db):
                     cursor.execute("SELECT cache_key, expires FROM %s "
                                    "WHERE cache_key = %%s" % table, [key])
@@ -144,7 +128,6 @@ class DatabaseCache(BaseDatabaseCache):
                                        "VALUES (%%s, %%s, %%s)" % table,
                                        [key, b64encoded, exp])
             except DatabaseError:
-                # To be threadsafe, updates/inserts are allowed to fail silently
                 return False
             else:
                 return True

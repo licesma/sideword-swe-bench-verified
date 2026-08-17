@@ -1,0 +1,6 @@
+sideword/1  django/utils/version.py  5 records  ~210 tok
+get_version              doc   1L
+get_version#assign:main  lead  4L
+get_main_version         doc   1L
+get_complete_version     doc   3L
+get_git_changeset        doc   6L

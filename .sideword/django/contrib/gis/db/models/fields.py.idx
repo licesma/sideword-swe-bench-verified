@@ -1,0 +1,51 @@
+sideword/1  django/contrib/gis/db/models/fields.py  50 records  ~2220 tok
+_srid_cache                                               lead   3L
+get_srid_info                                             doc    5L
+get_srid_info#try/assign:SpatialRefSys                    lead   1L
+get_srid_info#try/except:NotImplementedError/return       lead   1L
+get_srid_info#if:connection.alias not in _srid_cache/assign:_srid_cache[connection.alias] lead   1L
+get_srid_info#if:srid not in _srid_cache[connection.alias]/assign:sr lead   1L
+GeoSelectFormatMixin.select_format                        doc    6L
+GeoSelectFormatMixin.select_format#if:connection.ops.select/assign:sel_fmt lead   4L
+BaseSpatialField                                          doc    7L
+BaseSpatialField.geodetic_units                           lead   1L
+BaseSpatialField.__init__                                 doc    13L
+BaseSpatialField.spatial_index                            lead   1L
+BaseSpatialField.srid                                     lead   2L
+BaseSpatialField.__init__#assign:kwargs['verbose_name']   lead   2L
+BaseSpatialField.deconstruct#assign:kwargs['srid']        lead   2L
+BaseSpatialField._get_srid_info                           lead   2L
+BaseSpatialField._get_srid_info#assign:self._units, self._units_name, self._spheroid lead   1L
+BaseSpatialField.geodetic                                 doc    4L
+BaseSpatialField.geodetic#return                          lead   2L
+BaseSpatialField.get_placeholder                          doc    4L
+BaseSpatialField.get_srid                                 doc    6L
+BaseSpatialField.get_srid#assign:srid                     trail  1L
+BaseSpatialField.get_db_prep_save                         doc    3L
+BaseSpatialField.get_raster_prep_value                    doc    3L
+BaseSpatialField.get_prep_value                           doc    7L
+BaseSpatialField.get_prep_value#if:isinstance(value, (Expression, bool)) lead   1L
+BaseSpatialField.get_prep_value#if:isinstance(obj, Geometry) lead   2L
+BaseSpatialField.get_prep_value#if:isinstance(obj, Geometry)/else/assign:is_candidate lead   1L
+BaseSpatialField.get_prep_value#if:isinstance(obj, Geometry)/else/assign:raster lead   1L
+BaseSpatialField.get_prep_value#assign:obj.srid           lead   1L
+GeometryField                                             doc    3L
+GeometryField.geom_type                                   lead   1L
+GeometryField.__init__                                    doc    17L
+GeometryField.dim                                         lead   1L
+GeometryField.geography                                   lead   1L
+GeometryField._extent                                     lead   2L
+GeometryField.deconstruct#if:self.dim != 2                lead   1L
+GeometryField.get_distance                                lead   1L
+GeometryField.get_distance                                doc    5L
+GeometryField.contribute_to_class                         lead   1L
+GeometryField.contribute_to_class#call:setattr            lead   1L
+GeometryField._get_db_prep_lookup                         doc    10L
+GeometryField._get_db_prep_lookup#if:isinstance(value, (tuple, list)) lead   2L
+GeometryField._get_db_prep_lookup#if:isinstance(value, (tuple, list))/assign:params~2 lead   1L
+PointField                                                lead   1L
+ExtentField                                               doc    1L
+RasterField                                               doc    3L
+RasterField._check_connection#if:not connection.features.gis_enabled or not connection.features.supports_raster lead   1L
+RasterField.get_db_prep_value#if:not prepared             lead   1L
+RasterField.contribute_to_class#call:setattr              lead   4L

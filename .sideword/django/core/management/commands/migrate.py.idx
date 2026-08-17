@@ -1,0 +1,19 @@
+sideword/1  django/core/management/commands/migrate.py  18 records  ~540 tok
+Command.handle#for:app_config in apps.get_app_configs()   lead  2L
+Command.handle#assign:db                                  lead  1L
+Command.handle#call:connection.prepare_database           lead  1L
+Command.handle#assign:executor                            lead  1L
+Command.handle#call:executor.loader.check_consistent_history lead  1L
+Command.handle#assign:conflicts                           lead  2L
+Command.handle#assign:target_app_labels_only              lead  1L
+Command.handle#if:self.verbosity >= 1~1                   lead  1L
+Command.handle#if:run_syncdb                              lead  1L
+Command.handle#if:self.verbosity >= 1~2                   lead  1L
+Command.handle#if:not plan/if:self.verbosity >= 1/assign:autodetector lead  1L
+Command.handle#with:post_migrate_apps.bulk_update()       lead  3L
+Command.handle#call:emit_post_migrate_signal              lead  2L
+Command.sync_apps                                         doc   1L
+Command.sync_apps#try/assign:tables                       lead  1L
+Command.sync_apps#try/assign:all_models                   lead  1L
+Command.sync_apps.model_installed#return                  lead  1L
+Command.sync_apps#try/if:self.verbosity >= 1              lead  1L

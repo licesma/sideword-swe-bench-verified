@@ -1,0 +1,10 @@
+sideword/1  django/contrib/sitemaps/__init__.py  9 records  ~300 tok
+ping_google                                               doc    6L
+ping_google#if:sitemap_url is None~1/try/assign:sitemap_url lead   1L
+ping_google#if:sitemap_url is None~1/try/except:NoReverseMatch/try/assign:sitemap_url lead   1L
+Sitemap.limit                                             lead   2L
+Sitemap.protocol                                          lead   2L
+Sitemap.get_urls#if:self.protocol is not None             lead   1L
+Sitemap.get_urls#if:site is None                          lead   1L
+Sitemap._urls#assign:all_items_lastmod                    trail  1L
+GenericSitemap.items#return                               lead   1L

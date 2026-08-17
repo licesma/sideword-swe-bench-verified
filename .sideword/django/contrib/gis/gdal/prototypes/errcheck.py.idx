@@ -1,0 +1,25 @@
+sideword/1  django/contrib/gis/gdal/prototypes/errcheck.py  24 records  ~640 tok
+<module>                                             doc     4L
+arg_byref                                            lead    2L
+arg_byref                                            doc     1L
+ptr_byref                                            doc     1L
+check_const_string                                   lead    1L
+check_const_string                                   doc     3L
+check_string                                         doc     8L
+check_string#if:str_result/assign:ptr                lead    1L
+check_string#if:str_result/else/call:check_err       lead    1L
+check_string#if:str_result/else/assign:s             lead    1L
+check_string#if:ptr                                  lead    2L
+check_envelope                                       lead~1  1L
+check_envelope                                       lead~2  1L
+check_envelope                                       doc     1L
+check_geom                                           lead    1L
+check_geom                                           doc     1L
+check_geom#if:isinstance(result, six.integer_types)  lead    2L
+check_geom_offset                                    doc     1L
+check_srs                                            lead    1L
+check_arg_errcode                                    lead    1L
+check_arg_errcode                                    doc     4L
+check_errcode                                        doc     3L
+check_pointer                                        doc     1L
+check_str_arg                                        doc     5L

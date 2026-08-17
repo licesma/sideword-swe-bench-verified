@@ -1,0 +1,27 @@
+sideword/1  django/db/models/manager.py  26 records  ~970 tok
+BaseManager.creation_counter                              lead   1L
+BaseManager.auto_created                                  lead   1L
+BaseManager.use_in_migrations                             lead   2L
+BaseManager.__new__#assign:obj                            lead   1L
+BaseManager.__str__                                       doc    1L
+BaseManager.deconstruct                                   doc    6L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/return lead   1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/return/item:True trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/return/item:None~1 trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/return/item:'%s.%s' % (qs_class.__module__, qs_class.__name__) trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/return/item:None~2 trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/return/item:None~3 trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/else/assign:module lead   1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/else/return/item:False trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/else/return/item:'%s.%s' % (module_name, name) trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/else/return/item:None trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/else/return/item:self._constructor_args[0] trail  1L
+BaseManager.deconstruct#if:getattr(self, '_built_with_as_manager', False)/else/return/item:self._constructor_args[1] trail  1L
+BaseManager._get_queryset_methods#assign:predicate        lead   1L
+BaseManager._get_queryset_methods#for:name, method in inspect.getmembers(queryset_class, predicate=predicate)/if:hasattr(cls, name) lead   1L
+BaseManager._get_queryset_methods#for:name, method in inspect.getmembers(queryset_class, predicate=predicate)/assign:queryset_only lead   1L
+BaseManager._get_queryset_methods#for:name, method in inspect.getmembers(queryset_class, predicate=predicate)/assign:new_methods[name] lead   1L
+BaseManager._set_creation_counter                         doc    4L
+BaseManager.get_queryset                                  lead   3L
+BaseManager.get_queryset                                  doc    4L
+BaseManager.all#return                                    lead   6L

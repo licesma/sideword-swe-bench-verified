@@ -1,0 +1,37 @@
+sideword/1  django/http/response.py  36 records  ~1560 tok
+HttpResponseBase                                          doc     6L
+HttpResponseBase._headers                                 lead    3L
+HttpResponseBase._handler_class                           lead    2L
+HttpResponseBase.reason_phrase~1#return                   lead    2L
+HttpResponseBase.charset~1#if:matched/return              lead    1L
+HttpResponseBase.serialize_headers                        doc     1L
+HttpResponseBase._convert_to_charset                      doc     6L
+HttpResponseBase._convert_to_charset#try/if:six.PY3/if:isinstance(value, str)/call:value.encode lead    1L
+HttpResponseBase._convert_to_charset#try/if:six.PY3/if:isinstance(value, str)/else/assign:value lead    1L
+HttpResponseBase._convert_to_charset#try/if:six.PY3/else/if:isinstance(value, str)/call:value.decode lead    1L
+HttpResponseBase._convert_to_charset#try/if:six.PY3/else/if:isinstance(value, str)/else/assign:value lead    1L
+HttpResponseBase._convert_to_charset#try/except:UnicodeError/if:mime_encode/assign:value lead    1L
+HttpResponseBase.has_header                               doc     1L
+HttpResponseBase.set_cookie                               doc     9L
+HttpResponseBase.set_cookie#if:expires is not None/if:isinstance(expires, datetime.datetime)/assign:delta~2 lead    3L
+HttpResponseBase.set_cookie#if:expires is not None/if:isinstance(expires, datetime.datetime)/assign:expires lead    1L
+HttpResponseBase.set_cookie#if:max_age is not None/if:not expires lead    1L
+HttpResponseBase.setdefault                               doc     1L
+HttpResponseBase.make_bytes                               lead    1L
+HttpResponseBase.make_bytes                               doc     1L
+HttpResponseBase.make_bytes#param:self                    post    3L
+HttpResponseBase.make_bytes#if:isinstance(value, bytes)   lead    3L
+HttpResponseBase.make_bytes#return                        lead    1L
+HttpResponseBase.close                                    lead~1  2L
+HttpResponseBase.close                                    lead~2  2L
+HttpResponseBase.readable                                 lead    2L
+HttpResponse                                              doc     5L
+HttpResponse.__init__#assign:self.content                 lead    1L
+HttpResponse.serialize                                    doc     1L
+HttpResponse.content~2#if:hasattr(value, '__iter__') and not isinstance(value, (bytes, six.string_types)) lead    1L
+HttpResponse._container                                   lead    1L
+StreamingHttpResponse                                     doc     7L
+StreamingHttpResponse.__init__#assign:self.streaming_content lead    2L
+StreamingHttpResponse._iterator                           lead    1L
+FileResponse                                              doc     3L
+JsonResponse                                              doc     12L

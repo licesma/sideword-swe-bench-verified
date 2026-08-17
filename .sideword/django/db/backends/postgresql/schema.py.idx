@@ -1,0 +1,6 @@
+sideword/1  django/db/backends/postgresql/schema.py  5 records  ~290 tok
+DatabaseSchemaEditor._create_like_index_sql               doc   4L
+DatabaseSchemaEditor._create_like_index_sql#if:db_type is not None and (field.db_index or field.unique)/if:'[' in db_type lead  7L
+DatabaseSchemaEditor._alter_column_type_sql               doc   3L
+DatabaseSchemaEditor._alter_field#if:(not (old_field.db_index or old_field.unique) and new_field.db_index) or (not old_field.unique and new_field.unique) lead  1L
+DatabaseSchemaEditor._alter_field#if:old_field.unique and not (new_field.db_index or new_field.unique) lead  1L

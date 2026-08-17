@@ -1,0 +1,15 @@
+sideword/1  django/utils/safestring.py  14 records  ~630 tok
+<module>                 doc   6L
+EscapeBytes              doc   3L
+EscapeText               doc   3L
+EscapeUnicode            lead  1L
+SafeData.__html__        doc   5L
+SafeBytes                doc   4L
+SafeBytes.__add__        doc   4L
+SafeBytes._proxy_method  doc   5L
+SafeText                 doc   4L
+SafeText.__add__         doc   4L
+SafeText._proxy_method   doc   5L
+SafeUnicode              lead  1L
+mark_safe                doc   8L
+mark_for_escaping        doc   7L

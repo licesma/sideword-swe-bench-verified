@@ -1,0 +1,37 @@
+sideword/1  django/db/models/fields/files.py  36 records  ~2130 tok
+FieldFile.__eq__#if:hasattr(other, 'name')                lead    2L
+FieldFile._require_file                                   lead    3L
+FieldFile#assign:open.alters_data                         lead    1L
+FieldFile.save                                            lead    3L
+FieldFile.save#if:save                                    lead    1L
+FieldFile.delete#if:hasattr(self, '_file')                lead    2L
+FieldFile.__getstate__#return                             lead    4L
+FileDescriptor.__get__#if:self.field.name in instance.__dict__ lead~1  9L
+FileDescriptor.__get__#if:self.field.name in instance.__dict__ lead~2  2L
+FileDescriptor.__get__#if:isinstance(file, six.string_types) or file is None lead    7L
+FileDescriptor.__get__#if:isinstance(file, six.string_types) or file is None/elif:isinstance(file, File) and not isinstance(file, FieldFile) lead    4L
+FileDescriptor.__get__#if:isinstance(file, six.string_types) or file is None/elif:isinstance(file, FieldFile) and not hasattr(file, 'field') lead    3L
+FileDescriptor.__get__#if:isinstance(file, six.string_types) or file is None/elif:isinstance(file, FieldFile) and instance is not file.instance lead    1L
+FileDescriptor.__get__#return                             lead    1L
+FileField.attr_class                                      lead    2L
+FileField.descriptor_class                                lead    1L
+FileField.get_prep_value                                  doc     1L
+FileField.get_prep_value#if:value is None                 lead    1L
+FileField.pre_save                                        doc     1L
+FileField.pre_save#if:file and not file._committed/call:file.save lead    1L
+FileField.generate_filename                               doc     6L
+FileField.save_form_data#if:data is not None              lead    4L
+FileField.save_form_data#if:data is not None/if:not data  lead    2L
+FileField.formfield#if:'initial' in kwargs                lead    5L
+ImageFileDescriptor                                       doc     4L
+ImageFileDescriptor.__set__#if:previous_file is not None  lead    9L
+ImageFieldFile.delete#if:hasattr(self, '_dimensions_cache') lead    1L
+ImageField.contribute_to_class#if:not cls._meta.abstract  lead    4L
+ImageField.update_dimension_fields                        doc     12L
+ImageField.update_dimension_fields#assign:has_dimension_fields lead    2L
+ImageField.update_dimension_fields#assign:file            lead    3L
+ImageField.update_dimension_fields#if:not file and not force lead    1L
+ImageField.update_dimension_fields#if:dimension_fields_filled and not force lead    7L
+ImageField.update_dimension_fields#if:file                lead    1L
+ImageField.update_dimension_fields#if:file/else/assign:width lead    1L
+ImageField.update_dimension_fields#if:self.width_field    lead    1L

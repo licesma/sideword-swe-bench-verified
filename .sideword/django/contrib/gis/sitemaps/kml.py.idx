@@ -1,0 +1,5 @@
+sideword/1  django/contrib/gis/sitemaps/kml.py  4 records  ~160 tok
+KMLSitemap                     doc   3L
+KMLSitemap.locations           lead  2L
+KMLSitemap._build_kml_sources  doc   7L
+KMLSitemap.get_urls            doc   4L

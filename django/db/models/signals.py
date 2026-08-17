@@ -11,14 +11,9 @@ class_prepared = Signal(providing_args=["class"])
 
 
 class ModelSignal(Signal):
-    """
-    Signal subclass that allows the sender to be lazily specified as a string
-    of the `app_label.ModelName` form.
-    """
     def _lazy_method(self, method, apps, receiver, sender, **kwargs):
         from django.db.models.options import Options
 
-        # This partial takes a single optional argument named "sender".
         partial_method = partial(method, receiver, **kwargs)
         if isinstance(sender, six.string_types):
             apps = apps or Options.default_apps

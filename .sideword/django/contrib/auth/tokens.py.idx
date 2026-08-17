@@ -1,0 +1,11 @@
+sideword/1  django/contrib/auth/tokens.py  10 records  ~420 tok
+PasswordResetTokenGenerator                               doc   4L
+PasswordResetTokenGenerator.make_token                    doc   4L
+PasswordResetTokenGenerator.check_token                   doc   3L
+PasswordResetTokenGenerator.check_token#try~1             lead  1L
+PasswordResetTokenGenerator.check_token#if:not constant_time_compare(self._make_token_with_timestamp(user, ts), token) lead  1L
+PasswordResetTokenGenerator.check_token#if:(self._num_days(self._today()) - ts) > settings.PASSWORD_RESET_TIMEOUT_DAYS lead  1L
+PasswordResetTokenGenerator._make_token_with_timestamp#assign:ts_b36 lead  2L
+PasswordResetTokenGenerator._make_token_with_timestamp#assign:hash lead  6L
+PasswordResetTokenGenerator._make_hash_value#assign:login_timestamp lead  1L
+PasswordResetTokenGenerator._today#return                 lead  1L

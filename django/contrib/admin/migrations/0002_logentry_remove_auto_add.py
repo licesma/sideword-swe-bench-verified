@@ -11,7 +11,6 @@ class Migration(migrations.Migration):
         ('admin', '0001_initial'),
     ]
 
-    # No database changes; removes auto_add and adds default/editable.
     operations = [
         migrations.AlterField(
             model_name='logentry',

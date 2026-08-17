@@ -1,0 +1,15 @@
+sideword/1  django/db/models/sql/where.py  14 records  ~680 tok
+<module>                                                  doc   3L
+AND                                                       lead  1L
+WhereNode                                                 doc   13L
+WhereNode.split_having                                    doc   5L
+WhereNode.split_having#assign:may_need_split              lead  2L
+WhereNode.as_sql                                          doc   6L
+WhereNode.as_sql#for:child in self.children/if:empty_needed == 0 lead  5L
+WhereNode.as_sql#if:sql_string/if:self.negated/assign:sql_string lead  3L
+WhereNode.relabel_aliases                                 doc   4L
+WhereNode.relabel_aliases#for:pos, child in enumerate(self.children)/if:hasattr(child, 'relabel_aliases')/call:child.relabel_aliases lead  1L
+WhereNode.clone                                           doc   5L
+NothingNode                                               doc   3L
+ExtraWhere.contains_aggregate                             lead  1L
+SubqueryConstraint.contains_aggregate                     lead  2L

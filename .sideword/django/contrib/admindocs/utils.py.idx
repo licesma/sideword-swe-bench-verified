@@ -1,0 +1,8 @@
+sideword/1  django/contrib/admindocs/utils.py  7 records  ~180 tok
+<module>                     doc   1L
+trim_docstring               doc   5L
+trim_docstring#assign:lines  lead  1L
+parse_docstring              doc   3L
+parse_rst                    doc   3L
+parse_rst#assign:source      lead  2L
+ROLES                        lead  3L

@@ -1,0 +1,22 @@
+sideword/1  django/contrib/gis/db/models/functions.py  21 records  ~700 tok
+GeoFunc.resolve_expression#for:pos, expr in enumerate(res.source_expressions[1:], start=1)/if:isinstance(expr, GeomValue) and expr.srid != base_srid/assign:res.source_expressions[pos] lead   1L
+SQLiteDecimalToFloatMixin                                 doc    4L
+Area.as_sql#if:connection.ops.geography/else/assign:source_fields lead   1L
+Area.as_sql#if:connection.ops.geography/else/if:len(source_fields)/if:source_field.geodetic(connection)/raise:NotImplementedError lead   1L
+Area.output_field#arg:'sq_m'                              trail  1L
+AsKML.as_sqlite#call:self.source_expressions.pop          lead   1L
+DistanceResultMixin.convert_value#assign:geo_field/arg:srid trail  1L
+Distance.as_postgresql#assign:geo_field/arg:srid          trail  1L
+Distance.as_postgresql#if:self.source_is_geography()/for:pos, expr in enumerate( self.source_expressions[self.geom_param_pos + 1:], start=self.geom_param_pos + 1) lead   1L
+Distance.as_postgresql#if:self.source_is_geography()/elif:geo_field.geodetic(connection)/if:self.spheroid lead   1L
+Distance.function                                         trail  1L
+Distance.as_postgresql#if:self.source_is_geography()/elif:geo_field.geodetic(connection)/if:self.spheroid/assign:self.source_expressions[2] lead   1L
+Length.as_sql#assign:geo_field/arg:srid                   trail  1L
+Length.as_postgresql#assign:geo_field/arg:srid            trail  1L
+Length.function                                           lead   1L
+Perimeter.as_postgresql#assign:geo_field/arg:srid         trail  1L
+Perimeter.as_sqlite#assign:geo_field/arg:srid             trail  1L
+SnapToGrid.__init__#if:nargs in (1, 2)/elif:nargs == 4/call:expressions.extend~1 lead   1L
+Transform.srid#return                                     lead   1L
+Transform.convert_value#if:not connection.ops.postgis and not value.srid/assign:value.srid lead   1L
+Translate.as_sqlite#if:len(self.source_expressions) < 4/call:self.source_expressions.append lead   1L

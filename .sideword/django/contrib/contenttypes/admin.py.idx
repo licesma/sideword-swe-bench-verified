@@ -1,0 +1,6 @@
+sideword/1  django/contrib/contenttypes/admin.py  5 records  ~240 tok
+GenericInlineModelAdminChecks._check_exclude_of_parent_model#return lead  1L
+GenericInlineModelAdminChecks._check_relation#param:self  post  2L
+GenericInlineModelAdminChecks._check_relation#if:len(gfks) == 0/else/try~1 lead  1L
+GenericInlineModelAdminChecks._check_relation#if:len(gfks) == 0/else/for:gfk in gfks lead  2L
+GenericInlineModelAdmin.get_formset#if:self.exclude is None and hasattr(self.form, '_meta') and self.form._meta.exclude/call:exclude.extend lead  2L

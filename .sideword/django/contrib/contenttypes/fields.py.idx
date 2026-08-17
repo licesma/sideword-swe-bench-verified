@@ -1,0 +1,30 @@
+sideword/1  django/contrib/contenttypes/fields.py  29 records  ~1460 tok
+GenericForeignKey                                         doc   7L
+GenericForeignKey.auto_created                            lead  1L
+GenericForeignKey.get_filter_kwargs_for_object            doc   1L
+GenericForeignKey.get_forward_related_filter              doc   1L
+GenericForeignKey._check_content_type_field               doc   4L
+GenericForeignKey.get_content_type#if:obj is not None/else/raise:Exception lead  1L
+GenericForeignKey.get_prefetch_queryset#assign:fk_dict    lead  2L
+GenericForeignKey.get_prefetch_queryset#assign:instance_dict lead  1L
+GenericForeignKey.get_prefetch_queryset#for:instance in instances/assign:ct_id lead  1L
+GenericForeignKey.get_prefetch_queryset.gfk_key           lead  2L
+GenericForeignKey.__get__#assign:f                        lead  4L
+GenericRel                                                doc   3L
+GenericRelation                                           doc   3L
+GenericRelation.auto_created                              lead  1L
+GenericRelation.__init__#call:super(GenericRelation, self).__init__ lead  5L
+GenericRelation._is_matching_generic_foreign_key          doc   5L
+GenericRelation._get_path_info_with_parent                doc   5L
+GenericRelation._get_path_info_with_parent#assign:path    lead  7L
+GenericRelation._get_path_info_with_parent#assign:parent_field_chain lead  4L
+GenericRelation.contribute_to_class#if:not cls._meta.abstract lead  3L
+GenericRelation.get_content_type                          doc   3L
+GenericRelation.bulk_related_objects                      doc   3L
+ReverseGenericManyToOneDescriptor                         doc   11L
+create_generic_related_manager                            doc   5L
+create_generic_related_manager.GenericRelatedObjectManager.__call__#assign:manager lead  2L
+create_generic_related_manager.GenericRelatedObjectManager._apply_rel_filters doc   3L
+create_generic_related_manager.GenericRelatedObjectManager.get_prefetch_queryset#assign:object_id_converter lead  2L
+create_generic_related_manager.GenericRelatedObjectManager._clear#if:bulk/call:queryset.delete lead  2L
+create_generic_related_manager.GenericRelatedObjectManager.set#assign:objs lead  2L

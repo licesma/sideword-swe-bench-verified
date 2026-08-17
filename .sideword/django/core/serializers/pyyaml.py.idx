@@ -1,0 +1,8 @@
+sideword/1  django/core/serializers/pyyaml.py  7 records  ~250 tok
+<module>                                                  doc   5L
+<module>#try                                              lead  1L
+Serializer                                                doc   3L
+Serializer.handle_field#if:isinstance(field, models.TimeField) and getattr(obj, field.name) is not None lead  6L
+Serializer.getvalue#return                                lead  1L
+Deserializer                                              doc   3L
+Deserializer#try/except:Exception/call:six.reraise        lead  1L

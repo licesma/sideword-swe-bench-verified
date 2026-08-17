@@ -38,12 +38,6 @@ def get_password_validators(validator_config):
 
 
 def validate_password(password, user=None, password_validators=None):
-    """
-    Validate whether the password meets all validator requirements.
-
-    If the password is valid, return ``None``.
-    If the password is invalid, raise ValidationError with all error messages.
-    """
     errors = []
     if password_validators is None:
         password_validators = get_default_password_validators()
@@ -57,10 +51,6 @@ def validate_password(password, user=None, password_validators=None):
 
 
 def password_changed(password, user=None, password_validators=None):
-    """
-    Inform all validators that have implemented a password_changed() method
-    that the password has been changed.
-    """
     if password_validators is None:
         password_validators = get_default_password_validators()
     for validator in password_validators:
@@ -69,9 +59,6 @@ def password_changed(password, user=None, password_validators=None):
 
 
 def password_validators_help_texts(password_validators=None):
-    """
-    Return a list of all help texts of all configured validators.
-    """
     help_texts = []
     if password_validators is None:
         password_validators = get_default_password_validators()
@@ -81,10 +68,6 @@ def password_validators_help_texts(password_validators=None):
 
 
 def _password_validators_help_text_html(password_validators=None):
-    """
-    Return an HTML string with all help texts of all configured validators
-    in an <ul>.
-    """
     help_texts = password_validators_help_texts(password_validators)
     help_items = [format_html('<li>{}</li>', help_text) for help_text in help_texts]
     return '<ul>%s</ul>' % ''.join(help_items) if help_items else ''
@@ -92,9 +75,6 @@ password_validators_help_text_html = lazy(_password_validators_help_text_html, t
 
 
 class MinimumLengthValidator(object):
-    """
-    Validate whether the password is of a minimum length.
-    """
     def __init__(self, min_length=8):
         self.min_length = min_length
 
@@ -119,16 +99,6 @@ class MinimumLengthValidator(object):
 
 
 class UserAttributeSimilarityValidator(object):
-    """
-    Validate whether the password is sufficiently different from the user's
-    attributes.
-
-    If no specific attributes are provided, look at a sensible list of
-    defaults. Attributes that don't exist are ignored. Comparison is made to
-    not only the full attribute value, but also its components, so that, for
-    example, a password is validated against either part of an email address,
-    as well as the full address.
-    """
     DEFAULT_USER_ATTRIBUTES = ('username', 'first_name', 'last_name', 'email')
 
     def __init__(self, user_attributes=DEFAULT_USER_ATTRIBUTES, max_similarity=0.7):
@@ -161,13 +131,6 @@ class UserAttributeSimilarityValidator(object):
 
 
 class CommonPasswordValidator(object):
-    """
-    Validate whether the password is a common password.
-
-    The password is rejected if it occurs in a provided list, which may be gzipped.
-    The list Django ships with contains 1000 common passwords, created by Mark Burnett:
-    https://xato.net/passwords/more-top-worst-passwords/
-    """
     DEFAULT_PASSWORD_LIST_PATH = os.path.join(
         os.path.dirname(os.path.realpath(upath(__file__))), 'common-passwords.txt.gz'
     )
@@ -194,9 +157,6 @@ class CommonPasswordValidator(object):
 
 
 class NumericPasswordValidator(object):
-    """
-    Validate whether the password is alphanumeric.
-    """
     def validate(self, password, user=None):
         if password.isdigit():
             raise ValidationError(

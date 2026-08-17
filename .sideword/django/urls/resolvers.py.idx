@@ -1,0 +1,34 @@
+sideword/1  django/urls/resolvers.py  33 records  ~1450 tok
+<module>                                                  doc    7L
+ResolverMatch.app_names                                   lead   2L
+ResolverMatch._func_path                                  lead   1L
+ResolverMatch.__init__#if:not hasattr(func, '__name__')/else/assign:self._func_path lead   1L
+get_ns_resolver#assign:ns_resolver                        lead   3L
+LocaleRegexProvider                                       doc    4L
+LocaleRegexProvider._regex                                lead   3L
+LocaleRegexProvider.regex                                 doc    3L
+LocaleRegexProvider.describe                              doc    3L
+LocaleRegexProvider._check_pattern_startswith_slash       doc    3L
+LocaleRegexProvider._check_pattern_startswith_slash#if:not settings.APPEND_SLASH/return lead   2L
+RegexURLPattern.callback                                  trail  1L
+RegexURLPattern._check_pattern_name                       doc    3L
+RegexURLPattern.resolve#if:match/assign:kwargs            lead   3L
+RegexURLPattern.resolve#if:match/call:kwargs.update       lead   1L
+RegexURLPattern.lookup_str                                doc    4L
+RegexURLPattern.lookup_str#while:isinstance(callback, functools.partial) lead   2L
+RegexURLPattern.lookup_str#if:not hasattr(callback, '__name__')/else/return lead   1L
+RegexURLResolver.urlconf_name                             lead   3L
+RegexURLResolver._callback_strs                           lead   2L
+RegexURLResolver.__repr__#if:isinstance(self.urlconf_name, list) and len(self.urlconf_name)/assign:urlconf_repr lead   1L
+RegexURLResolver._check_include_trailing_dollar           doc    3L
+RegexURLResolver._populate#if:getattr(self._local, 'populating', False) lead   4L
+RegexURLResolver.resolve#assign:path/arg:path             trail  1L
+RegexURLResolver.resolve#if:match/for:pattern in self.url_patterns/try/else/if:sub_match/assign:sub_match_dict lead   1L
+RegexURLResolver.resolve#if:match/for:pattern in self.url_patterns/try/else/if:sub_match/assign:sub_match_args lead   2L
+RegexURLResolver.url_patterns#assign:patterns             lead   1L
+RegexURLResolver.resolve_error_handler#if:not callback/import:django.conf lead   2L
+RegexURLResolver._reverse_with_prefix#for:possibility, pattern, defaults in possibilities/for:result, params in possibility/assign:candidate_pat lead   5L
+RegexURLResolver._reverse_with_prefix#for:possibility, pattern, defaults in possibilities/for:result, params in possibility/if:re.search('^%s%s' % (re.escape(_prefix), pattern), candidate_pat % candidate_subs, re.UNICODE)/assign:url lead   1L
+RegexURLResolver._reverse_with_prefix#for:possibility, pattern, defaults in possibilities/for:result, params in possibility/if:re.search('^%s%s' % (re.escape(_prefix), pattern), candidate_pat % candidate_subs, re.UNICODE)/if:url.startswith('//') lead   1L
+RegexURLResolver._reverse_with_prefix#assign:m            lead   2L
+LocaleRegexURLResolver                                    doc    6L

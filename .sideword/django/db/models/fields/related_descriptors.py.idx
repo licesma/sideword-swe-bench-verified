@@ -1,0 +1,71 @@
+sideword/1  django/db/models/fields/related_descriptors.py  70 records  ~4990 tok
+<module>                                                  doc     64L
+ForwardManyToOneDescriptor                                doc     11L
+ForwardManyToOneDescriptor.RelatedObjectDoesNotExist#return lead    3L
+ForwardManyToOneDescriptor.get_prefetch_queryset#if:self.field.remote_field.is_hidden() or len(self.field.foreign_related_fields) == 1 lead    6L
+ForwardManyToOneDescriptor.get_prefetch_queryset#if:not self.field.remote_field.multiple lead    2L
+ForwardManyToOneDescriptor.get_object#return              lead    1L
+ForwardManyToOneDescriptor.__get__                        doc     9L
+ForwardManyToOneDescriptor.__get__#try                    lead    3L
+ForwardManyToOneDescriptor.__get__#try/except:AttributeError/if:None in val/else/if:not self.field.remote_field.multiple lead    3L
+ForwardManyToOneDescriptor.__set__                        doc     9L
+ForwardManyToOneDescriptor.__set__#if:value is not None and not isinstance(value, self.field.remote_field.model._meta.concrete_model) lead    1L
+ForwardManyToOneDescriptor.__set__#if:value is None       lead    4L
+ForwardManyToOneDescriptor.__set__#if:value is None/assign:related lead    6L
+ForwardManyToOneDescriptor.__set__#if:value is None/if:related is not None lead    3L
+ForwardManyToOneDescriptor.__set__#if:value is None/else  lead    1L
+ForwardManyToOneDescriptor.__set__#call:setattr           lead    2L
+ForwardManyToOneDescriptor.__set__#if:value is not None and not self.field.remote_field.multiple lead    3L
+ForwardOneToOneDescriptor                                 doc     10L
+ForwardOneToOneDescriptor.get_object#if:self.field.remote_field.parent_link/assign:rel_model lead    2L
+ForwardOneToOneDescriptor.get_object#if:self.field.remote_field.parent_link/if:not any(field in fields for field in deferred) lead    3L
+ReverseOneToOneDescriptor                                 doc     11L
+ReverseOneToOneDescriptor.RelatedObjectDoesNotExist#return lead    2L
+ReverseOneToOneDescriptor.get_prefetch_queryset#assign:rel_obj_cache_name lead    2L
+ReverseOneToOneDescriptor.__get__                         doc     11L
+ReverseOneToOneDescriptor.__get__#try                     lead    3L
+ReverseOneToOneDescriptor.__get__#try/except:AttributeError/if:related_pk is None/else/try/else/call:setattr lead    3L
+ReverseOneToOneDescriptor.__set__                         doc     11L
+ReverseOneToOneDescriptor.__set__#param:self              post    3L
+ReverseOneToOneDescriptor.__set__#if:value is None/try    lead    1L
+ReverseOneToOneDescriptor.__set__#if:value is None/elif:not isinstance(value, self.related.related_model)/raise:ValueError lead    1L
+ReverseOneToOneDescriptor.__set__#if:value is None/else/for:index, field in enumerate(self.related.field.local_related_fields) lead    1L
+ReverseOneToOneDescriptor.__set__#if:value is None/else/call:setattr~1 lead    2L
+ReverseOneToOneDescriptor.__set__#if:value is None/else/call:setattr~2 lead    2L
+ReverseManyToOneDescriptor                                doc     14L
+ReverseManyToOneDescriptor.__get__                        doc     9L
+ReverseManyToOneDescriptor._get_set_deprecation_msg_params#return lead    1L
+ReverseManyToOneDescriptor.__set__                        doc     9L
+create_reverse_many_to_one_manager                        doc     6L
+create_reverse_many_to_one_manager.RelatedManager.__call__#assign:manager lead    2L
+create_reverse_many_to_one_manager.RelatedManager._apply_rel_filters doc     3L
+create_reverse_many_to_one_manager.RelatedManager._remove_prefetched_objects#try/except:(AttributeError, KeyError)/pass trail   1L
+create_reverse_many_to_one_manager.RelatedManager.get_prefetch_queryset#for:rel_obj in queryset lead    2L
+create_reverse_many_to_one_manager.RelatedManager#if:rel.field.null lead    1L
+create_reverse_many_to_one_manager.RelatedManager.remove#for:obj in objs/if:self.field.get_local_related_value(obj) == val lead    1L
+create_reverse_many_to_one_manager.RelatedManager._clear#if:bulk/call:queryset.update lead    1L
+create_reverse_many_to_one_manager.RelatedManager.set#assign:objs lead    2L
+ManyToManyDescriptor                                      doc     15L
+ManyToManyDescriptor.through#return                       lead    3L
+ManyToManyDescriptor._get_set_deprecation_msg_params#return lead    1L
+create_forward_many_to_many_manager                       doc     6L
+create_forward_many_to_many_manager.ManyRelatedManager.__init__#if:instance.pk is None lead    3L
+create_forward_many_to_many_manager.ManyRelatedManager.__call__#assign:manager lead    2L
+create_forward_many_to_many_manager.ManyRelatedManager._build_remove_filters#assign:removed_vals_filters lead    2L
+create_forward_many_to_many_manager.ManyRelatedManager._apply_rel_filters doc     3L
+create_forward_many_to_many_manager.ManyRelatedManager._remove_prefetched_objects#try/except:(AttributeError, KeyError)/pass trail   1L
+create_forward_many_to_many_manager.ManyRelatedManager.get_prefetch_queryset#assign:fk lead~1  4L
+create_forward_many_to_many_manager.ManyRelatedManager.get_prefetch_queryset#assign:fk lead~2  2L
+create_forward_many_to_many_manager.ManyRelatedManager.add#with:transaction.atomic(using=db, savepoint=False)/if:self.symmetrical lead    1L
+create_forward_many_to_many_manager.ManyRelatedManager.set#assign:objs lead    2L
+create_forward_many_to_many_manager.ManyRelatedManager.create#if:not self.through._meta.auto_created lead    2L
+create_forward_many_to_many_manager.ManyRelatedManager.get_or_create#if:created lead    2L
+create_forward_many_to_many_manager.ManyRelatedManager.update_or_create#if:created lead    2L
+create_forward_many_to_many_manager.ManyRelatedManager._add_items#param:self post    3L
+create_forward_many_to_many_manager.ManyRelatedManager._add_items#import:django.db.models lead    1L
+create_forward_many_to_many_manager.ManyRelatedManager._add_items#if:objs/with:transaction.atomic(using=db, savepoint=False)/if:self.reverse or source_field_name == self.source_field_name~1/call:signals.m2m_changed.send lead    2L
+create_forward_many_to_many_manager.ManyRelatedManager._add_items#if:objs/with:transaction.atomic(using=db, savepoint=False)/call:self.through._default_manager.using(db).bulk_create lead    1L
+create_forward_many_to_many_manager.ManyRelatedManager._add_items#if:objs/with:transaction.atomic(using=db, savepoint=False)/if:self.reverse or source_field_name == self.source_field_name~2/call:signals.m2m_changed.send lead    2L
+create_forward_many_to_many_manager.ManyRelatedManager._remove_items#if:not objs lead    3L
+create_forward_many_to_many_manager.ManyRelatedManager._remove_items#assign:old_ids lead    1L
+create_forward_many_to_many_manager.ManyRelatedManager._remove_items#with:transaction.atomic(using=db, savepoint=False)/call:signals.m2m_changed.send~1 lead    1L

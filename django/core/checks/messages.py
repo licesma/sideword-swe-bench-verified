@@ -3,7 +3,6 @@ from __future__ import unicode_literals
 
 from django.utils.encoding import force_str, python_2_unicode_compatible
 
-# Levels
 DEBUG = 10
 INFO = 20
 WARNING = 30
@@ -38,8 +37,6 @@ class CheckMessage(object):
         if self.obj is None:
             obj = "?"
         elif isinstance(self.obj, models.base.ModelBase):
-            # We need to hardcode ModelBase and Field cases because its __str__
-            # method doesn't return "applabel.modellabel" and cannot be changed.
             obj = self.obj._meta.label
         else:
             obj = force_str(self.obj)

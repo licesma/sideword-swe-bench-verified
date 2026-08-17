@@ -1,0 +1,13 @@
+sideword/1  django/contrib/gis/geos/prototypes/threadsafe.py  12 records  ~330 tok
+GEOSContextHandle                                         doc   3L
+GEOSContextHandle.ptr                                     lead  2L
+GEOSContext                                               lead  2L
+GEOSFunc                                                  doc   4L
+GEOSFunc.cfunc                                            lead  2L
+GEOSFunc.thread_context                                   lead  2L
+GEOSFunc.__init__#try/except:AttributeError/assign:self.cfunc lead  1L
+GEOSFunc.__call__#if:self.threaded/if:not self.thread_context.handle lead  1L
+GEOSFunc.__call__#if:self.threaded/return                 lead  2L
+GEOSFunc._get_argtypes                                    lead  1L
+GEOSFunc._get_restype                                     lead  1L
+GEOSFunc._get_errcheck                                    lead  1L

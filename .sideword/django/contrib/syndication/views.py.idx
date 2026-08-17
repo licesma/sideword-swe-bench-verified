@@ -1,0 +1,10 @@
+sideword/1  django/contrib/syndication/views.py  9 records  ~410 tok
+add_domain#if:url.startswith('//')/assign:url             lead   1L
+Feed.__call__#if:hasattr(self, 'item_pubdate') or hasattr(self, 'item_updateddate')/assign:response['Last-Modified'] lead   2L
+Feed.item_title#return                                    lead   1L
+Feed._get_dynamic_attr#if:callable(attr)/try              lead   3L
+Feed._get_dynamic_attr#if:callable(attr)/if:code.co_argcount == 2 trail  1L
+Feed.feed_extra_kwargs                                    doc    4L
+Feed.item_extra_kwargs                                    doc    4L
+Feed.get_context_data                                     doc    7L
+Feed.get_feed                                             doc    4L

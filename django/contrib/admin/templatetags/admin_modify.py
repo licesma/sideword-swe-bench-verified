@@ -8,10 +8,6 @@ register = template.Library()
 
 @register.inclusion_tag('admin/prepopulated_fields_js.html', takes_context=True)
 def prepopulated_fields_js(context):
-    """
-    Creates a list of prepopulated_fields that should render Javascript for
-    the prepopulated fields for both the admin form and inlines.
-    """
     prepopulated_fields = []
     if 'adminform' in context:
         prepopulated_fields.extend(context['adminform'].prepopulated_fields)
@@ -41,9 +37,6 @@ def prepopulated_fields_js(context):
 
 @register.inclusion_tag('admin/submit_line.html', takes_context=True)
 def submit_row(context):
-    """
-    Displays the row of buttons for delete and save.
-    """
     change = context['change']
     is_popup = context['is_popup']
     save_as = context['save_as']
@@ -68,14 +61,11 @@ def submit_row(context):
 
 @register.filter
 def cell_count(inline_admin_form):
-    """Returns the number of cells used in a tabular inline"""
-    count = 1  # Hidden cell with hidden 'id' field
+    count = 1
     for fieldset in inline_admin_form:
-        # Loop through all the fields (one per cell)
         for line in fieldset:
             for field in line:
                 count += 1
     if inline_admin_form.formset.can_delete:
-        # Delete checkbox
         count += 1
     return count

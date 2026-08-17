@@ -29,8 +29,6 @@ class DatabaseCreation(BaseDatabaseCreation):
         )
 
     def _clone_test_db(self, number, verbosity, keepdb=False):
-        # CREATE DATABASE ... WITH TEMPLATE ... requires closing connections
-        # to the template database.
         self.connection.close()
 
         source_database_name = self.connection.settings_dict['NAME']

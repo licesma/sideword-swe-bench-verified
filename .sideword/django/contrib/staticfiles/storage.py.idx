@@ -1,0 +1,39 @@
+sideword/1  django/contrib/staticfiles/storage.py  38 records  ~1560 tok
+StaticFilesStorage                                        doc    6L
+StaticFilesStorage.__init__#if:not location               lead   2L
+HashedFilesMixin.file_hash                                doc    3L
+HashedFilesMixin.hashed_name#if:content is None/try/except:IOError/return lead   1L
+HashedFilesMixin.hashed_name#if:'?#' in name and not unparsed_name[3] lead   2L
+HashedFilesMixin.url                                      doc    3L
+HashedFilesMixin.url#if:settings.DEBUG and not force/else/if:urlsplit(clean_name).path.endswith('/') trail  1L
+HashedFilesMixin.url#assign:query_fragment                lead   2L
+HashedFilesMixin.url#assign:query_fragment                trail  1L
+HashedFilesMixin.url_converter                            doc    3L
+HashedFilesMixin.url_converter.converter                  doc    6L
+HashedFilesMixin.url_converter.converter#if:re.match(r'^[a-z]+:', url) lead   1L
+HashedFilesMixin.url_converter.converter#if:url.startswith('/') and not url.startswith(settings.STATIC_URL) lead   2L
+HashedFilesMixin.url_converter.converter#assign:url_path, fragment lead   1L
+HashedFilesMixin.url_converter.converter#if:url_path.startswith('/')/assert:url_path.startswith(settings.STATIC_URL) lead   1L
+HashedFilesMixin.url_converter.converter#if:url_path.startswith('/')/else/assign:source_name lead   1L
+HashedFilesMixin.url_converter.converter#assign:hashed_url lead   1L
+HashedFilesMixin.url_converter.converter#if:fragment      lead   1L
+HashedFilesMixin.url_converter.converter#return           lead   1L
+HashedFilesMixin.post_process                             doc    13L
+HashedFilesMixin.post_process#if:dry_run                  lead   1L
+HashedFilesMixin.post_process#assign:hashed_files         lead   1L
+HashedFilesMixin.post_process#assign:adjustable_paths     lead   1L
+HashedFilesMixin.post_process.path_level                  lead   1L
+HashedFilesMixin.post_process#for:name in sorted(paths.keys(), key=path_level, reverse=True)/assign:storage, path lead   2L
+HashedFilesMixin.post_process#for:name in sorted(paths.keys(), key=path_level, reverse=True)/with:storage.open(path)/assign:hashed_name lead   2L
+HashedFilesMixin.post_process#for:name in sorted(paths.keys(), key=path_level, reverse=True)/with:storage.open(path)/if:hasattr(original_file, 'seek') lead   1L
+HashedFilesMixin.post_process#for:name in sorted(paths.keys(), key=path_level, reverse=True)/with:storage.open(path)/if:name in adjustable_paths lead   1L
+HashedFilesMixin.post_process#for:name in sorted(paths.keys(), key=path_level, reverse=True)/with:storage.open(path)/if:name in adjustable_paths/assign:content_file lead   1L
+HashedFilesMixin.post_process#for:name in sorted(paths.keys(), key=path_level, reverse=True)/with:storage.open(path)/if:name in adjustable_paths/else/if:not hashed_file_exists lead   2L
+HashedFilesMixin.post_process#for:name in sorted(paths.keys(), key=path_level, reverse=True)/with:storage.open(path)/assign:hashed_files[self.hash_key(name)] lead   1L
+HashedFilesMixin.post_process#call:self.hashed_files.update lead   1L
+HashedFilesMixin.stored_name#if:cache_name is None/assign:self.hashed_files[hash_key] lead   2L
+ManifestFilesMixin.manifest_version                       trail  1L
+_MappingCache                                             doc    3L
+CachedFilesMixin.__init__#try/except:InvalidCacheBackendError/assign:self.hashed_files lead   1L
+CachedStaticFilesStorage                                  doc    4L
+ManifestStaticFilesStorage                                doc    4L

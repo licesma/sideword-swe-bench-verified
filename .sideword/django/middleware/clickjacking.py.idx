@@ -1,0 +1,6 @@
+sideword/1  django/middleware/clickjacking.py  5 records  ~420 tok
+<module>                                                  doc   6L
+XFrameOptionsMiddleware                                   doc   17L
+XFrameOptionsMiddleware.process_response#if:response.get('X-Frame-Options') is not None lead  1L
+XFrameOptionsMiddleware.process_response#if:getattr(response, 'xframe_options_exempt', False) lead  1L
+XFrameOptionsMiddleware.get_xframe_options_value          doc   9L

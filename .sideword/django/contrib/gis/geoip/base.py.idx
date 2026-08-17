@@ -1,0 +1,33 @@
+sideword/1  django/contrib/gis/geoip/base.py  32 records  ~1390 tok
+free_regex                                                lead  1L
+GeoIP.GEOIP_STANDARD                                      lead  19L
+GeoIP._city_file                                          lead  1L
+GeoIP._city                                               lead  1L
+GeoIP.__init__                                            doc   23L
+GeoIP.__init__#if:cache in self.cache_options             lead  1L
+GeoIP.__init__#if:not path                                lead  1L
+GeoIP.__init__#if:os.path.isdir(path)/assign:country_db   lead  3L
+GeoIP.__init__#if:os.path.isdir(path)/elif:os.path.isfile(path)/assign:ptr lead  3L
+GeoIP.__init__#if:os.path.isdir(path)/elif:os.path.isfile(path)/if:lite_regex.match(info)/assign:self._city lead  1L
+GeoIP.__init__#if:os.path.isdir(path)/elif:os.path.isfile(path)/if:lite_regex.match(info)/elif:free_regex.match(info)/assign:self._country lead  1L
+GeoIP.__del__#if:GeoIP_delete is None                     lead  1L
+GeoIP._check_query                                        doc   1L
+GeoIP._check_query#if:not isinstance(query, six.string_types) lead  1L
+GeoIP._check_query#if:city_or_country and not (self._country or self._city) lead  1L
+GeoIP._check_query#return                                 lead  1L
+GeoIP.city                                                doc   5L
+GeoIP.city#if:ipv4_re.match(query)/return                 lead  1L
+GeoIP.city#if:ipv4_re.match(query)/else/return            lead  1L
+GeoIP.country_code                                        doc   1L
+GeoIP.country_name                                        doc   1L
+GeoIP.country                                             doc   5L
+GeoIP.country#return                                      lead  1L
+GeoIP.coords                                              lead  1L
+GeoIP.lon_lat                                             doc   1L
+GeoIP.lat_lon                                             doc   1L
+GeoIP.geos                                                doc   1L
+GeoIP.country_info#decorator:property                     lead  1L
+GeoIP.country_info                                        doc   1L
+GeoIP.city_info                                           doc   1L
+GeoIP.info                                                doc   1L
+GeoIP.open#decorator:classmethod                          lead  1L

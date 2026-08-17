@@ -1,0 +1,7 @@
+sideword/1  django/core/files/images.py  6 records  ~270 tok
+<module>                                                  doc   5L
+ImageFile                                                 doc   4L
+get_image_dimensions                                      doc   5L
+get_image_dimensions#try/assign:chunk_size                lead  3L
+get_image_dimensions#try/while:1/try/except:zlib.error/if:e.args[0].startswith("Error -5") lead  2L
+get_image_dimensions#try/while:1/try/except:struct.error/pass lead  3L

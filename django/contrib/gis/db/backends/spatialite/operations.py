@@ -1,8 +1,3 @@
-"""
-SQL functions reference lists:
-https://web.archive.org/web/20130407175746/http://www.gaia-gis.it/gaia-sins/spatialite-sql-4.0.0.html
-http://www.gaia-gis.it/gaia-sins/spatialite-sql-4.2.1.html
-"""
 import re
 import sys
 
@@ -38,7 +33,7 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
     gml = 'AsGML'
     intersection = 'Intersection'
     kml = 'AsKML'
-    length = 'GLength'  # OpenGis defines Length, but this conflicts with an SQLite reserved keyword
+    length = 'GLength'
     makeline = 'MakeLine'
     num_geom = 'NumGeometries'
     num_points = 'NumPoints'
@@ -48,7 +43,7 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
     sym_difference = 'SymDifference'
     transform = 'Transform'
     translate = 'ShiftCoords'
-    union = 'GUnion'  # OpenGis defines Union, but this conflicts with an SQLite reserved keyword
+    union = 'GUnion'
     unionagg = 'GUnion'
 
     from_text = 'GeomFromText'
@@ -66,13 +61,9 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         'contains': SpatialOperator(func='Contains'),
         'intersects': SpatialOperator(func='Intersects'),
         'relate': SpatialOperator(func='Relate'),
-        # Returns true if B's bounding box completely contains A's bounding box.
         'contained': SpatialOperator(func='MbrWithin'),
-        # Returns true if A's bounding box completely contains B's bounding box.
         'bbcontains': SpatialOperator(func='MbrContains'),
-        # Returns true if A's bounding box overlaps B's bounding box.
         'bboverlaps': SpatialOperator(func='MbrOverlaps'),
-        # These are implemented here as synonyms for Equals
         'same_as': SpatialOperator(func='Equals'),
         'exact': SpatialOperator(func='Equals'),
 
@@ -103,7 +94,6 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
 
     @cached_property
     def spatial_version(self):
-        """Determine the version of the SpatiaLite library."""
         try:
             version = self.spatialite_version_tuple()[1:]
         except Exception as msg:
@@ -117,9 +107,6 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return version
 
     def convert_extent(self, box, srid):
-        """
-        Convert the polygon data received from SpatiaLite to min/max values.
-        """
         if box is None:
             return None
         shell = Geometry(box, srid).shell
@@ -128,28 +115,15 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return (xmin, ymin, xmax, ymax)
 
     def convert_geom(self, wkt, geo_field):
-        """
-        Converts geometry WKT returned from a SpatiaLite aggregate.
-        """
         if wkt:
             return Geometry(wkt, geo_field.srid)
         else:
             return None
 
     def geo_db_type(self, f):
-        """
-        Returns None because geometry columns are added via the
-        `AddGeometryColumn` stored procedure on SpatiaLite.
-        """
         return None
 
     def get_distance(self, f, value, lookup_type, **kwargs):
-        """
-        Returns the distance parameters for the given geometry field,
-        lookup value, and lookup type.  SpatiaLite only supports regular
-        cartesian-based queries (no spheroid/sphere calculations for point
-        geometries like PostGIS).
-        """
         if not value:
             return []
         value = value[0]
@@ -166,11 +140,6 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return [dist_param]
 
     def get_geom_placeholder(self, f, value, compiler):
-        """
-        Provides a proper substitution value for Geometries that are not in the
-        SRID of the field.  Specifically, this routine will substitute in the
-        Transform() and GeomFromText() function call(s).
-        """
         def transform_value(value, srid):
             return not (value is None or value.srid == srid)
         if hasattr(value, 'as_sql'):
@@ -178,23 +147,15 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
                 placeholder = '%s(%%s, %s)' % (self.transform, f.srid)
             else:
                 placeholder = '%s'
-            # No geometry value used for F expression, substitute in
-            # the column name instead.
             sql, _ = compiler.compile(value)
             return placeholder % sql
         else:
             if transform_value(value, f.srid):
-                # Adding Transform() to the SQL placeholder.
                 return '%s(%s(%%s,%s), %s)' % (self.transform, self.from_text, value.srid, f.srid)
             else:
                 return '%s(%%s,%s)' % (self.from_text, f.srid)
 
     def _get_spatialite_func(self, func):
-        """
-        Helper routine for calling SpatiaLite functions and returning
-        their result.
-        Any error occurring in this method should be handled by the caller.
-        """
         cursor = self.connection._cursor()
         try:
             cursor.execute('SELECT %s' % func)
@@ -204,26 +165,18 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return row[0]
 
     def geos_version(self):
-        "Returns the version of GEOS used by SpatiaLite as a string."
         return self._get_spatialite_func('geos_version()')
 
     def proj4_version(self):
-        "Returns the version of the PROJ.4 library used by SpatiaLite."
         return self._get_spatialite_func('proj4_version()')
 
     def lwgeom_version(self):
-        """Return the version of LWGEOM library used by SpatiaLite."""
         return self._get_spatialite_func('lwgeom_version()')
 
     def spatialite_version(self):
-        "Returns the SpatiaLite library version as a string."
         return self._get_spatialite_func('spatialite_version()')
 
     def spatialite_version_tuple(self):
-        """
-        Returns the SpatiaLite version as a tuple (version string, major,
-        minor, subminor).
-        """
         version = self.spatialite_version()
 
         m = self.version_regex.match(version)
@@ -237,14 +190,9 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return (version, major, minor1, minor2)
 
     def spatial_aggregate_name(self, agg_name):
-        """
-        Returns the spatial aggregate SQL template and function for the
-        given Aggregate instance.
-        """
         agg_name = 'unionagg' if agg_name.lower() == 'union' else agg_name.lower()
         return getattr(self, agg_name)
 
-    # Routines for getting the OGC-compliant models.
     def geometry_columns(self):
         from django.contrib.gis.db.backends.spatialite.models import SpatialiteGeometryColumns
         return SpatialiteGeometryColumns

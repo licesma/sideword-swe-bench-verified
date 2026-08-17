@@ -1,0 +1,4 @@
+sideword/1  django/core/files/temp.py  3 records  ~360 tok
+<module>              doc   17L
+TemporaryFile         doc   9L
+TemporaryFile.unlink  lead  3L

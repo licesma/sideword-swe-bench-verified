@@ -1,22 +1,4 @@
 #!/usr/bin/env python
-#
-# This python file contains utility scripts to manage Django translations.
-# It has to be run inside the django git root directory.
-#
-# The following commands are available:
-#
-# * update_catalogs: check for new strings in core and contrib catalogs, and
-#                    output how much strings are new/changed.
-#
-# * lang_stats: output statistics for each catalog/language combination
-#
-# * fetch: fetch translations from transifex.com
-#
-# Each command support the --languages and --resources options to limit their
-# operation to the specified language or resource. For example, to get stats
-# for Spanish in contrib.admin, run:
-#
-#  $ python scripts/manage_translations.py lang_stats --language=es --resources=admin
 
 import os
 from argparse import ArgumentParser
@@ -30,15 +12,9 @@ HAVE_JS = ['admin']
 
 
 def _get_locale_dirs(resources, include_core=True):
-    """
-    Return a tuple (contrib name, absolute path) for all locale directories,
-    optionally including the django core catalog.
-    If resources list is not None, filter directories matching resources content.
-    """
     contrib_dir = os.path.join(os.getcwd(), 'django', 'contrib')
     dirs = []
 
-    # Collect all locale directories
     for contrib_name in os.listdir(contrib_dir):
         path = os.path.join(contrib_dir, contrib_name, 'locale')
         if os.path.isdir(path):
@@ -48,7 +24,6 @@ def _get_locale_dirs(resources, include_core=True):
     if include_core:
         dirs.insert(0, ('core', os.path.join(os.getcwd(), 'django', 'conf', 'locale')))
 
-    # Filter by resources, if any
     if resources is not None:
         res_names = [d[0] for d in dirs]
         dirs = [ld for ld in dirs if ld[0] in resources]
@@ -60,7 +35,6 @@ def _get_locale_dirs(resources, include_core=True):
 
 
 def _tx_resource_for_name(name):
-    """ Return the Transifex resource name """
     if name == 'core':
         return "django.core"
     else:
@@ -68,9 +42,6 @@ def _tx_resource_for_name(name):
 
 
 def _check_diff(cat_name, base_path):
-    """
-    Output the approximate number of changed/added strings in the en catalog.
-    """
     po_path = '%(path)s/en/LC_MESSAGES/django%(ext)s.po' % {
         'path': base_path, 'ext': 'js' if cat_name.endswith('-js') else ''}
     p = Popen("git diff -U0 %s | egrep '^[-+]msgid' | wc -l" % po_path,
@@ -81,10 +52,6 @@ def _check_diff(cat_name, base_path):
 
 
 def update_catalogs(resources=None, languages=None):
-    """
-    Update the en/LC_MESSAGES/django.po (main and contrib) files with
-    new/updated translatable strings.
-    """
     settings.configure()
     django.setup()
     if resources is not None:
@@ -97,19 +64,12 @@ def update_catalogs(resources=None, languages=None):
     print("Updating en JS catalogs for Django and contrib apps...")
     call_command('makemessages', locale=['en'], domain='djangojs')
 
-    # Output changed stats
     _check_diff('core', os.path.join(os.getcwd(), 'conf', 'locale'))
     for name, dir_ in contrib_dirs:
         _check_diff(name, dir_)
 
 
 def lang_stats(resources=None, languages=None):
-    """
-    Output language statistics of committed translation files for each
-    Django catalog.
-    If resources is provided, it should be a list of translation resource to
-    limit the output (e.g. ['core', 'gis']).
-    """
     locale_dirs = _get_locale_dirs(resources)
 
     for name, dir_ in locale_dirs:
@@ -118,13 +78,11 @@ def lang_stats(resources=None, languages=None):
         for lang in langs:
             if languages and lang not in languages:
                 continue
-            # TODO: merge first with the latest en catalog
             p = Popen("msgfmt -vc -o /dev/null %(path)s/%(lang)s/LC_MESSAGES/django%(ext)s.po" % {
                 'path': dir_, 'lang': lang, 'ext': 'js' if name.endswith('-js') else ''},
                 stdout=PIPE, stderr=PIPE, shell=True)
             output, errors = p.communicate()
             if p.returncode == 0:
-                # msgfmt output stats on stderr
                 print("%s: %s" % (lang, errors.strip()))
             else:
                 print("Errors happened when checking %s translation for %s:\n%s" % (
@@ -132,14 +90,10 @@ def lang_stats(resources=None, languages=None):
 
 
 def fetch(resources=None, languages=None):
-    """
-    Fetch translations from Transifex, wrap long lines, generate mo files.
-    """
     locale_dirs = _get_locale_dirs(resources)
     errors = []
 
     for name, dir_ in locale_dirs:
-        # Transifex pull
         if languages is None:
             call('tx pull -r %(res)s -a -f  --minimum-perc=5' % {'res': _tx_resource_for_name(name)}, shell=True)
             target_langs = sorted([d for d in os.listdir(dir_) if not d.startswith('_') and d != 'en'])
@@ -149,7 +103,6 @@ def fetch(resources=None, languages=None):
                     'res': _tx_resource_for_name(name), 'lang': lang}, shell=True)
             target_langs = languages
 
-        # msgcat to wrap lines and msgfmt for compilation of .mo file
         for lang in target_langs:
             po_path = '%(path)s/%(lang)s/LC_MESSAGES/django%(ext)s.po' % {
                 'path': dir_, 'lang': lang, 'ext': 'js' if name.endswith('-js') else ''}

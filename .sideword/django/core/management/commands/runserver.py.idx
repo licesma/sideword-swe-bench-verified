@@ -1,0 +1,11 @@
+sideword/1  django/core/management/commands/runserver.py  10 records  ~330 tok
+Command.requires_system_checks                            lead  1L
+Command.execute#if:options['no_color']/assign:os.environ[str("DJANGO_COLORS")] lead  3L
+Command.get_handler                                       doc   3L
+Command.run                                               doc   3L
+Command.inner_run#call:autoreload.raise_last_exception    lead  2L
+Command.inner_run#assign:shutdown_message                 lead  1L
+Command.inner_run#call:self.check_migrations              lead  2L
+Command.inner_run#try/except:socket.error/assign:ERRORS   lead  1L
+Command.inner_run#try/except:socket.error/call:os._exit   lead  1L
+BaseRunserverCommand                                      lead  1L

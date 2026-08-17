@@ -1,0 +1,32 @@
+sideword/1  django/db/backends/oracle/operations.py  31 records  ~1480 tok
+DatabaseOperations.integer_field_ranges                   lead   1L
+DatabaseOperations._sequence_reset_sql                    lead   1L
+DatabaseOperations.autoinc_sql#assign:args                lead   2L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day'/return lead   1L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day'/else/return lead   1L
+DatabaseOperations.date_interval_sql                      doc    5L
+DatabaseOperations.date_trunc_sql#if:lookup_type in ('year', 'month') lead   1L
+DatabaseOperations._tzname_re                             lead   4L
+DatabaseOperations._convert_field_to_tz#return            lead   2L
+DatabaseOperations.datetime_cast_time_sql#assign:field_name lead   2L
+DatabaseOperations.datetime_trunc_sql#if:lookup_type in ('year', 'month') lead   1L
+DatabaseOperations.datetime_trunc_sql#if:lookup_type in ('year', 'month')/else/assign:sql trail  1L
+DatabaseOperations.time_trunc_sql#if:lookup_type == 'hour' lead   3L
+DatabaseOperations.time_trunc_sql#if:lookup_type == 'hour'/elif:lookup_type == 'second'/assign:sql trail  1L
+DatabaseOperations.convert_datetimefield_value            lead   3L
+DatabaseOperations.convert_empty_values#assign:field      lead   4L
+DatabaseOperations.last_executed_query#assign:statement   lead   2L
+DatabaseOperations.last_executed_query#return             lead   2L
+DatabaseOperations.quote_name#if:not name.startswith('"') and not name.endswith('"') lead   4L
+DatabaseOperations.quote_name#assign:name                 lead   3L
+DatabaseOperations.sql_flush#if:tables                    lead   2L
+DatabaseOperations.sql_flush#if:tables/assign:sql         lead   2L
+DatabaseOperations.sql_flush#if:tables/call:sql.extend    lead   2L
+DatabaseOperations.sequence_reset_sql#for:model in model_list/for:f in model._meta.local_fields/if:isinstance(f, models.AutoField)/break lead   2L
+DatabaseOperations.adapt_datefield_value                  doc    6L
+DatabaseOperations.adapt_datetimefield_value              doc    8L
+DatabaseOperations.adapt_datetimefield_value#if:hasattr(value, 'resolve_expression') lead   1L
+DatabaseOperations.adapt_datetimefield_value#if:timezone.is_aware(value) lead   1L
+DatabaseOperations.adapt_timefield_value#if:hasattr(value, 'resolve_expression') lead   1L
+DatabaseOperations.adapt_timefield_value#if:timezone.is_aware(value) lead   1L
+DatabaseOperations.combine_expression                     doc    1L

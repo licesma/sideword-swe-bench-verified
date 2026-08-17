@@ -1,38 +1,21 @@
-"""
-Parser and utilities for the smart 'if' tag
-"""
-# Using a simple top down parser, as described here:
-#    http://effbot.org/zone/simple-top-down-parsing.htm.
-# 'led' = left denotation
-# 'nud' = null denotation
-# 'bp' = binding power (left = lbp, right = rbp)
 
 
 class TokenBase(object):
-    """
-    Base class for operators and literals, mainly for debugging and for throwing
-    syntax errors.
-    """
-    id = None  # node/token type name
-    value = None  # used by literals
-    first = second = None  # used by tree nodes
+    id = None
+    value = None
+    first = second = None
 
     def nud(self, parser):
-        # Null denotation - called in prefix context
         raise parser.error_class(
             "Not expecting '%s' in this position in if tag." % self.id
         )
 
     def led(self, left, parser):
-        # Left denotation - called in infix context
         raise parser.error_class(
             "Not expecting '%s' as infix operator in if tag." % self.id
         )
 
     def display(self):
-        """
-        Returns what to display in error messages for this node
-        """
         return self.id
 
     def __repr__(self):
@@ -41,10 +24,6 @@ class TokenBase(object):
 
 
 def infix(bp, func):
-    """
-    Creates an infix operator, given a binding power and a function that
-    evaluates the node
-    """
     class Operator(TokenBase):
         lbp = bp
 
@@ -57,19 +36,12 @@ def infix(bp, func):
             try:
                 return func(context, self.first, self.second)
             except Exception:
-                # Templates shouldn't throw exceptions when rendering.  We are
-                # most likely to get exceptions for things like {% if foo in bar
-                # %} where 'bar' does not support 'in', so default to False
                 return False
 
     return Operator
 
 
 def prefix(bp, func):
-    """
-    Creates a prefix operator, given a binding power and a function that
-    evaluates the node.
-    """
     class Operator(TokenBase):
         lbp = bp
 
@@ -87,9 +59,6 @@ def prefix(bp, func):
     return Operator
 
 
-# Operator precedence follows Python.
-# We defer variable evaluation to the lambda to ensure that terms are
-# lazily evaluated using Python's boolean parsing logic.
 OPERATORS = {
     'or': infix(6, lambda context, x, y: x.eval(context) or y.eval(context)),
     'and': infix(7, lambda context, x, y: x.eval(context) and y.eval(context)),
@@ -106,18 +75,11 @@ OPERATORS = {
     '<=': infix(10, lambda context, x, y: x.eval(context) <= y.eval(context)),
 }
 
-# Assign 'id' to each:
 for key, op in OPERATORS.items():
     op.id = key
 
 
 class Literal(TokenBase):
-    """
-    A basic self-resolvable object similar to a Django template variable.
-    """
-    # IfParser uses Literal in create_var, but TemplateIfParser overrides
-    # create_var so that a proper implementation that actually resolves
-    # variables, filters etc. is used.
     id = "literal"
     lbp = 0
 
@@ -150,7 +112,6 @@ class IfParser(object):
     error_class = ValueError
 
     def __init__(self, tokens):
-        # Turn 'is','not' and 'not','in' into single tokens.
         l = len(tokens)
         mapped_tokens = []
         i = 0
@@ -158,10 +119,10 @@ class IfParser(object):
             token = tokens[i]
             if token == "is" and i + 1 < l and tokens[i + 1] == "not":
                 token = "is not"
-                i += 1  # skip 'not'
+                i += 1
             elif token == "not" and i + 1 < l and tokens[i + 1] == "in":
                 token = "not in"
-                i += 1  # skip 'in'
+                i += 1
             mapped_tokens.append(self.translate_token(token))
             i += 1
 
@@ -187,7 +148,6 @@ class IfParser(object):
 
     def parse(self):
         retval = self.expression()
-        # Check that we have exhausted all the tokens
         if self.current_token is not EndToken:
             raise self.error_class("Unused '%s' at end of if expression." %
                                    self.current_token.display())

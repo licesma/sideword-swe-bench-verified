@@ -1,6 +1,3 @@
-"""
-Sphinx plugins for Django documentation.
-"""
 import json
 import os
 import re
@@ -15,7 +12,6 @@ from sphinx.util.console import bold
 from sphinx.util.nodes import set_source_info
 from sphinx.writers.html import SmartyPantsHTMLTranslator
 
-# RE for option descriptions without a '--' prefix
 simple_option_desc_re = re.compile(
     r'([-_a-zA-Z0-9]+)(\s*.*?)(?=,\s+(?:/|-|--)|$)')
 
@@ -53,10 +49,7 @@ def setup(app):
     app.add_directive('versionchanged', VersionDirective)
     app.add_builder(DjangoStandaloneHTMLBuilder)
 
-    # register the snippet directive
     app.add_directive('snippet', SnippetWithFilename)
-    # register a node for snippet directive so that the xml parser
-    # knows how to handle the enter/exit parsing event
     app.add_node(snippet_with_filename,
                  html=(visit_snippet, depart_snippet_literal),
                  latex=(visit_snippet_latex, depart_snippet_latex),
@@ -67,36 +60,23 @@ def setup(app):
 
 
 class snippet_with_filename(nodes.literal_block):
-    """
-    Subclass the literal_block to override the visit/depart event handlers
-    """
     pass
 
 
 def visit_snippet_literal(self, node):
-    """
-    default literal block handler
-    """
     self.visit_literal_block(node)
 
 
 def depart_snippet_literal(self, node):
-    """
-    default literal block handler
-    """
     self.depart_literal_block(node)
 
 
 def visit_snippet(self, node):
-    """
-    HTML document generator visit handler
-    """
     lang = self.highlightlang
     linenos = node.rawsource.count('\n') >= self.highlightlinenothreshold - 1
     fname = node['filename']
     highlight_args = node.get('highlight_args', {})
     if 'language' in node:
-        # code-block directives
         lang = node['language']
         highlight_args['force'] = True
     if 'linenos' in node:
@@ -119,9 +99,6 @@ def visit_snippet(self, node):
 
 
 def visit_snippet_latex(self, node):
-    """
-    Latex document generator visit handler
-    """
     code = node.rawsource.rstrip('\n')
 
     lang = self.hlsettingstack[-1][0]
@@ -129,7 +106,6 @@ def visit_snippet_latex(self, node):
     fname = node['filename']
     highlight_args = node.get('highlight_args', {})
     if 'language' in node:
-        # code-block directives
         lang = node['language']
         highlight_args['force'] = True
     if 'linenos' in node:
@@ -146,7 +122,6 @@ def visit_snippet_latex(self, node):
         '\n{\\colorbox[rgb]{0.9,0.9,0.9}'
         '{\\makebox[\\textwidth][l]'
         '{\\small\\texttt{%s}}}}\n' % (
-            # Some filenames have '_', which is special in latex.
             fname.replace('_', r'\_'),
         )
     )
@@ -157,27 +132,19 @@ def visit_snippet_latex(self, node):
         self.table.has_problematic = True
         self.table.has_verbatim = True
 
-    hlcode = hlcode.rstrip()[:-14]  # strip \end{Verbatim}
+    hlcode = hlcode.rstrip()[:-14]
     hlcode = hlcode.rstrip() + '\n'
     self.body.append('\n' + hlcode + '\\end{%sVerbatim}\n' %
                      (self.table and 'Original' or ''))
 
-    # Prevent rawsource from appearing in output a second time.
     raise nodes.SkipNode
 
 
 def depart_snippet_latex(self, node):
-    """
-    Latex document generator depart handler.
-    """
     pass
 
 
 class SnippetWithFilename(Directive):
-    """
-    The 'snippet' directive that allows to add the filename (optional)
-    of a code snippet in the document. This is modeled after CodeBlock.
-    """
     has_content = True
     optional_arguments = 1
     option_spec = {'filename': directives.unchanged_required}
@@ -225,15 +192,11 @@ class VersionDirective(Directive):
 
 
 class DjangoHTMLTranslator(SmartyPantsHTMLTranslator):
-    """
-    Django-specific reST to HTML tweaks.
-    """
 
-    # Don't use border=1, which docutils does by default.
     def visit_table(self, node):
         self.context.append(self.compact_p)
         self.compact_p = True
-        self._table_row_index = 0  # Needed by Sphinx
+        self._table_row_index = 0
         self.body.append(self.starttag(node, 'table', CLASS='docutils'))
 
     def depart_table(self, node):
@@ -241,7 +204,7 @@ class DjangoHTMLTranslator(SmartyPantsHTMLTranslator):
         self.body.append('</table>\n')
 
     def visit_desc_parameterlist(self, node):
-        self.body.append('(')  # by default sphinx puts <big> around the "("
+        self.body.append('(')
         self.first_param = 1
         self.optional_param_level = 0
         self.param_separator = node.child_text_separator
@@ -251,15 +214,6 @@ class DjangoHTMLTranslator(SmartyPantsHTMLTranslator):
     def depart_desc_parameterlist(self, node):
         self.body.append(')')
 
-    #
-    # Turn the "new in version" stuff (versionadded/versionchanged) into a
-    # better callout -- the Sphinx default is just a little span,
-    # which is a bit less obvious that I'd like.
-    #
-    # FIXME: these messages are all hardcoded in English. We need to change
-    # that to accommodate other language docs, but I can't work out how to make
-    # that work.
-    #
     version_text = {
         'versionchanged': 'Changed in Django %s',
         'versionadded': 'New in Django %s',
@@ -280,7 +234,6 @@ class DjangoHTMLTranslator(SmartyPantsHTMLTranslator):
     def depart_versionmodified(self, node):
         self.body.append("</div>\n")
 
-    # Give each section a unique ID -- nice for custom CSS hooks
     def visit_section(self, node):
         old_ids = node.get('ids', [])
         node['ids'] = ['s-' + i for i in old_ids]
@@ -298,9 +251,6 @@ def parse_django_admin_node(env, sig, signode):
 
 
 class DjangoStandaloneHTMLBuilder(StandaloneHTMLBuilder):
-    """
-    Subclass to add some extra things we need.
-    """
 
     name = 'djangohtml'
 

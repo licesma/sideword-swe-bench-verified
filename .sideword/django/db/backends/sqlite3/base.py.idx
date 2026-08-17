@@ -1,0 +1,21 @@
+sideword/1  django/db/backends/sqlite3/base.py  20 records  ~1250 tok
+<module>                                                  doc   6L
+<module>#import:.client                                   lead  1L
+adapt_datetime_warn_on_aware_datetime#if:settings.USE_TZ and timezone.is_aware(value) lead  1L
+adapt_datetime_warn_on_aware_datetime#if:settings.USE_TZ and timezone.is_aware(value)/assign:value lead  2L
+decoder                                                   doc   4L
+DatabaseWrapper.data_types                                lead  3L
+DatabaseWrapper.operators                                 lead  3L
+DatabaseWrapper.pattern_esc                               lead  8L
+DatabaseWrapper.client_class                              lead  1L
+DatabaseWrapper.get_connection_params#if:'check_same_thread' in kwargs and kwargs['check_same_thread'] lead  6L
+DatabaseWrapper.close#if:not self.is_in_memory_db()       lead  3L
+DatabaseWrapper._savepoint_allowed#param:self             post  3L
+DatabaseWrapper._savepoint_allowed#return                 lead  5L
+DatabaseWrapper._set_autocommit#if:autocommit/else/assign:level lead  2L
+DatabaseWrapper._set_autocommit#with:self.wrap_database_errors lead  2L
+DatabaseWrapper.check_constraints                         doc   14L
+DatabaseWrapper._start_transaction_under_autocommit       doc   6L
+SQLiteCursorWrapper                                       doc   5L
+_sqlite_format_dtdelta                                    doc   6L
+_sqlite_format_dtdelta#return                             lead  2L

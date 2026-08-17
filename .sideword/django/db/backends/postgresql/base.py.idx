@@ -1,0 +1,13 @@
+sideword/1  django/db/backends/postgresql/base.py  12 records  ~590 tok
+<module>                                                  doc   5L
+<module>#import:.client                                   lead  1L
+INETARRAY_OID                                             lead  2L
+DatabaseWrapper.data_types                                lead  4L
+DatabaseWrapper.pattern_esc                               lead  8L
+DatabaseWrapper.client_class                              lead  1L
+DatabaseWrapper.get_connection_params#if:settings_dict['NAME'] == '' lead  1L
+DatabaseWrapper.get_new_connection#assign:options         lead  5L
+DatabaseWrapper.get_new_connection#try/else/if:self.isolation_level != connection.isolation_level lead  1L
+DatabaseWrapper.init_connection_state#if:timezone_changed/if:not self.get_autocommit() lead  1L
+DatabaseWrapper.check_constraints                         doc   4L
+DatabaseWrapper.is_usable#try/call:self.connection.cursor().execute lead  1L

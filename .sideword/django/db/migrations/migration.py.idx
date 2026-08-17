@@ -1,0 +1,26 @@
+sideword/1  django/db/migrations/migration.py  25 records  ~1290 tok
+Migration                                                 doc   15L
+Migration.operations                                      lead  1L
+Migration.dependencies                                    lead  2L
+Migration.run_before                                      lead  3L
+Migration.replaces                                        lead  3L
+Migration.initial                                         lead  5L
+Migration.atomic                                          lead  2L
+Migration.__init__#assign:self.operations                 lead  1L
+Migration.mutate_state                                    doc   5L
+Migration.apply                                           doc   8L
+Migration.apply#for:operation in self.operations/if:collect_sql lead  2L
+Migration.apply#for:operation in self.operations/assign:old_state lead  1L
+Migration.apply#for:operation in self.operations/assign:atomic_operation lead  1L
+Migration.apply#for:operation in self.operations/if:not schema_editor.atomic_migration and atomic_operation/with:atomic(schema_editor.connection.alias) lead  2L
+Migration.apply#for:operation in self.operations/if:not schema_editor.atomic_migration and atomic_operation/else/call:operation.database_forwards lead  1L
+Migration.unapply                                         doc   12L
+Migration.unapply#assign:to_run                           lead  1L
+Migration.unapply#for:operation in self.operations        lead  1L
+Migration.unapply#for:operation in self.operations/if:not operation.reversible lead  1L
+Migration.unapply#for:operation in self.operations/assign:new_state lead  2L
+Migration.unapply#for:operation, to_state, from_state in to_run lead  1L
+Migration.unapply#for:operation, to_state, from_state in to_run/if:not schema_editor.connection.features.can_rollback_ddl and operation.atomic/with:atomic(schema_editor.connection.alias) lead  1L
+Migration.unapply#for:operation, to_state, from_state in to_run/if:not schema_editor.connection.features.can_rollback_ddl and operation.atomic/else/call:operation.database_backwards lead  1L
+SwappableTuple                                            doc   4L
+swappable_dependency                                      doc   3L

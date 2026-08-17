@@ -1,0 +1,13 @@
+sideword/1  django/db/backends/postgresql/introspection.py  12 records  ~540 tok
+DatabaseIntrospection.data_types_reverse                  lead   1L
+DatabaseIntrospection.data_types_reverse#key:1042         trail  1L
+DatabaseIntrospection.get_table_list                      doc    3L
+DatabaseIntrospection.get_table_description               doc    1L
+DatabaseIntrospection.get_table_description#call:cursor.execute~1 lead   2L
+DatabaseIntrospection.get_relations                       doc    4L
+DatabaseIntrospection.get_indexes#call:cursor.execute     lead   2L
+DatabaseIntrospection.get_indexes#for:row in cursor.fetchall()/if:' ' in row[1] lead   4L
+DatabaseIntrospection.get_indexes#for:row in cursor.fetchall()/if:row[3] lead   1L
+DatabaseIntrospection.get_constraints                     doc    5L
+DatabaseIntrospection.get_constraints#call:cursor.execute~1 lead   5L
+DatabaseIntrospection.get_constraints#call:cursor.execute~2 lead   1L

@@ -1,0 +1,10 @@
+sideword/1  django/utils/inspect.py  9 records  ~300 tok
+get_func_args#if:six.PY2/return                           trail  1L
+get_func_full_args                                        doc    5L
+get_func_full_args#if:six.PY2/assign:args~1               trail  1L
+get_func_full_args#if:six.PY2/assign:no_default           lead   1L
+get_func_full_args#if:six.PY2/assign:args~2               lead   1L
+get_func_full_args#if:six.PY2/assign:varargs              lead   1L
+get_func_full_args#for:arg_name, param in sig.parameters.items()/if:name == 'self' lead   1L
+func_accepts_kwargs#if:six.PY2/try                        lead   4L
+func_accepts_var_args                                     doc    3L

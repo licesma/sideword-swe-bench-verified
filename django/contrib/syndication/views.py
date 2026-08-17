@@ -17,7 +17,6 @@ from django.utils.timezone import get_default_timezone, is_naive, make_aware
 def add_domain(domain, url, secure=False):
     protocol = 'https' if secure else 'http'
     if url.startswith('//'):
-        # Support network-path reference (see #16753) - RSS requires a protocol
         url = '%s:%s' % (protocol, url)
     elif not url.startswith(('http://', 'https://', 'mailto:')):
         url = iri_to_uri('%s://%s%s' % (protocol, domain, url))
@@ -41,15 +40,12 @@ class Feed(object):
         feedgen = self.get_feed(obj, request)
         response = HttpResponse(content_type=feedgen.content_type)
         if hasattr(self, 'item_pubdate') or hasattr(self, 'item_updateddate'):
-            # if item_pubdate or item_updateddate is defined for the feed, set
-            # header so as ConditionalGetMiddleware is able to send 304 NOT MODIFIED
             response['Last-Modified'] = http_date(
                 timegm(feedgen.latest_post_date().utctimetuple()))
         feedgen.write(response, 'utf-8')
         return response
 
     def item_title(self, item):
-        # Titles should be double escaped by default (see #6533)
         return escape(force_text(item))
 
     def item_description(self, item):
@@ -81,51 +77,29 @@ class Feed(object):
         except AttributeError:
             return default
         if callable(attr):
-            # Check co_argcount rather than try/excepting the function and
-            # catching the TypeError, because something inside the function
-            # may raise the TypeError. This technique is more accurate.
             try:
                 code = six.get_function_code(attr)
             except AttributeError:
                 code = six.get_function_code(attr.__call__)
-            if code.co_argcount == 2:       # one argument is 'self'
+            if code.co_argcount == 2:
                 return attr(obj)
             else:
                 return attr()
         return attr
 
     def feed_extra_kwargs(self, obj):
-        """
-        Returns an extra keyword arguments dictionary that is used when
-        initializing the feed generator.
-        """
         return {}
 
     def item_extra_kwargs(self, item):
-        """
-        Returns an extra keyword arguments dictionary that is used with
-        the `add_item` call of the feed generator.
-        """
         return {}
 
     def get_object(self, request, *args, **kwargs):
         return None
 
     def get_context_data(self, **kwargs):
-        """
-        Returns a dictionary to use as extra context if either
-        ``self.description_template`` or ``self.item_template`` are used.
-
-        Default implementation preserves the old behavior
-        of using {'obj': item, 'site': current_site} as the context.
-        """
         return {'obj': kwargs.get('item'), 'site': kwargs.get('site')}
 
     def get_feed(self, obj, request):
-        """
-        Returns a feedgenerator.DefaultFeed object, fully populated, for
-        this feed. Raises FeedDoesNotExist for invalid parameters.
-        """
         current_site = get_current_site(request)
 
         link = self._get_dynamic_attr('link', obj)

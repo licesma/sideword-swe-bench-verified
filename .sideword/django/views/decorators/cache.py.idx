@@ -1,0 +1,4 @@
+sideword/1  django/views/decorators/cache.py  3 records  ~230 tok
+cache_page                                         doc   13L
+cache_page#if:len(args) != 1 or callable(args[0])  lead  2L
+never_cache                                        doc   4L

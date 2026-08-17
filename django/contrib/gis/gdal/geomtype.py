@@ -3,11 +3,9 @@ from django.utils import six
 
 
 class OGRGeomType(object):
-    "Encapsulates OGR Geometry Types."
 
     wkb25bit = -2147483648
 
-    # Dictionary of acceptable OGRwkbGeometryType s and their string names.
     _types = {0: 'Unknown',
               1: 'Point',
               2: 'LineString',
@@ -27,11 +25,9 @@ class OGRGeomType(object):
               6 + wkb25bit: 'MultiPolygon25D',
               7 + wkb25bit: 'GeometryCollection25D',
               }
-    # Reverse type dictionary, keyed by lower-case of the name.
     _str_types = {v.lower(): k for k, v in _types.items()}
 
     def __init__(self, type_input):
-        "Figures out the correct OGR Type based upon the input."
         if isinstance(type_input, OGRGeomType):
             num = type_input.num
         elif isinstance(type_input, six.string_types):
@@ -48,18 +44,12 @@ class OGRGeomType(object):
         else:
             raise TypeError('Invalid OGR input type given.')
 
-        # Setting the OGR geometry type number.
         self.num = num
 
     def __str__(self):
-        "Returns the value of the name property."
         return self.name
 
     def __eq__(self, other):
-        """
-        Does an equivalence test on the OGR type with the given
-        other OGRGeomType, the short-hand string, or the integer.
-        """
         if isinstance(other, OGRGeomType):
             return self.num == other.num
         elif isinstance(other, six.string_types):
@@ -74,12 +64,10 @@ class OGRGeomType(object):
 
     @property
     def name(self):
-        "Returns a short-hand string form of the OGR Geometry type."
         return self._types[self.num]
 
     @property
     def django(self):
-        "Returns the Django GeometryField for this OGR Type."
         s = self.name.replace('25D', '')
         if s in ('LinearRing', 'None'):
             return None
@@ -90,9 +78,5 @@ class OGRGeomType(object):
         return s + 'Field'
 
     def to_multi(self):
-        """
-        Transform Point, LineString, Polygon, and their 25D equivalents
-        to their Multi... counterpart.
-        """
         if self.name.startswith(('Point', 'LineString', 'Polygon')):
             self.num += 3

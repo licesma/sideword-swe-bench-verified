@@ -1,0 +1,15 @@
+sideword/1  django/core/paginator.py  14 records  ~460 tok
+Paginator.validate_number                                 doc    3L
+Paginator.page                                            doc    3L
+Paginator._get_page                                       doc    6L
+Paginator.count                                           doc    3L
+Paginator.count#try/except:(AttributeError, TypeError)/return lead   3L
+Paginator.num_pages                                       doc    3L
+Paginator.page_range                                      doc    4L
+Paginator._check_object_list_is_ordered                   doc    3L
+QuerySetPaginator                                         trail  1L
+Page.__getitem__#if:not isinstance(self.object_list, list) lead   2L
+Page.start_index                                          doc    4L
+Page.start_index#if:self.paginator.count == 0             lead   1L
+Page.end_index                                            doc    4L
+Page.end_index#if:self.number == self.paginator.num_pages lead   1L

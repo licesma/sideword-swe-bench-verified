@@ -1,0 +1,13 @@
+sideword/1  django/contrib/gis/gdal/libgdal.py  12 records  ~300 tok
+<module>#try                                              lead    1L
+<module>#if:lib_path/elif:os.name == 'nt'/assign:lib_names lead    1L
+<module>#if:lib_path/elif:os.name == 'posix'/assign:lib_names lead    1L
+<module>#if:lib_names                                     lead    2L
+lgdal                                                     lead    1L
+<module>#if:os.name == 'nt'                               lead    4L
+std_call                                                  doc     4L
+_version_info                                             lead~1  1L
+_version_info                                             lead~2  1L
+gdal_version                                              doc     1L
+gdal_full_version                                         doc     1L
+CPLErrorHandler                                           lead    1L

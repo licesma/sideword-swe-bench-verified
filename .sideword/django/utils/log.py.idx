@@ -1,0 +1,11 @@
+sideword/1  django/utils/log.py  10 records  ~400 tok
+<module>#import:logging.config                            trail  1L
+DEFAULT_LOGGING                                           lead   4L
+configure_logging#if:logging_config/assign:logging_config_func lead   1L
+configure_logging#if:logging_config/if:logging_settings   lead   1L
+AdminEmailHandler                                         doc    5L
+AdminEmailHandler.emit#assign:no_exc_record               lead   2L
+AdminEmailHandler.format_subject                          doc    3L
+CallbackFilter                                            doc    5L
+ServerFormatter.format#if:status_code/if:200 <= status_code < 300/assign:msg lead   1L
+ServerFormatter.format#if:status_code/if:200 <= status_code < 300/else/assign:msg lead   1L

@@ -1,0 +1,10 @@
+sideword/1  django/core/files/move.py  9 records  ~380 tok
+_samefile#if:hasattr(os.path, 'samefile')                 lead  1L
+_samefile#return                                          lead  1L
+file_move_safe                                            doc   9L
+file_move_safe#if:_samefile(old_file_name, new_file_name) lead  1L
+file_move_safe#try~1/if:not allow_overwrite and os.access(new_file_name, os.F_OK) lead  1L
+file_move_safe#try~1/except:OSError/pass                  lead  2L
+file_move_safe#with:open(old_file_name, 'rb')             lead  1L
+file_move_safe#with:open(old_file_name, 'rb')/assign:fd   lead  1L
+file_move_safe#try~2/except:OSError/if:getattr(e, 'winerror', 0) != 32 and getattr(e, 'errno', 0) != 13 lead  4L

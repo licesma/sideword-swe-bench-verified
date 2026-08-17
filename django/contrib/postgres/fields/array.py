@@ -28,8 +28,6 @@ class ArrayField(Field):
         if self.size:
             self.default_validators = self.default_validators[:]
             self.default_validators.append(ArrayMaxLengthValidator(self.size))
-        # For performance, only add a from_db_value() method if the base field
-        # implements it.
         if hasattr(self.base_field, 'from_db_value'):
             self.from_db_value = self._from_db_value
         super(ArrayField, self).__init__(**kwargs)
@@ -57,7 +55,6 @@ class ArrayField(Field):
                 )
             )
         else:
-            # Remove the field name checks as they are not needed here.
             base_errors = self.base_field.check()
             if base_errors:
                 messages = '\n    '.join('%s (%s)' % (error.msg, error.id) for error in base_errors)
@@ -99,7 +96,6 @@ class ArrayField(Field):
 
     def to_python(self, value):
         if isinstance(value, six.string_types):
-            # Assume we're deserializing
             vals = json.loads(value)
             value = [self.base_field.to_python(val) for val in vals]
         return value
@@ -135,12 +131,12 @@ class ArrayField(Field):
             except ValueError:
                 pass
             else:
-                index += 1  # postgres uses 1-indexing
+                index += 1
                 return IndexTransformFactory(index, self.base_field)
         try:
             start, end = name.split('_')
             start = int(start) + 1
-            end = int(end)  # don't add one here because postgres slices are weird
+            end = int(end)
         except ValueError:
             pass
         else:
@@ -227,7 +223,6 @@ class ArrayLenTransform(Transform):
 
     def as_sql(self, compiler, connection):
         lhs, params = compiler.compile(self.lhs)
-        # Distinguish NULL and empty arrays
         return (
             'CASE WHEN %(lhs)s IS NULL THEN NULL ELSE '
             'coalesce(array_length(%(lhs)s, 1), 0) END'
@@ -238,8 +233,6 @@ class ArrayLenTransform(Transform):
 class ArrayInLookup(In):
     def get_prep_lookup(self):
         values = super(ArrayInLookup, self).get_prep_lookup()
-        # In.process_rhs() expects values to be hashable, so convert lists
-        # to tuples.
         prepared_values = []
         for value in values:
             if hasattr(value, 'resolve_expression'):

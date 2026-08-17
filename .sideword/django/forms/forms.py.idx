@@ -1,0 +1,50 @@
+sideword/1  django/forms/forms.py  49 records  ~2150 tok
+<module>                                                  doc    3L
+<module>#import:django.forms.boundfield                   lead   1L
+<module>#import:django.forms.utils                        lead   1L
+DeclarativeFieldsMetaclass                                doc    3L
+DeclarativeFieldsMetaclass.__new__#assign:current_fields  lead   1L
+DeclarativeFieldsMetaclass.__new__#assign:declared_fields lead   1L
+DeclarativeFieldsMetaclass.__new__#for:base in reversed(new_class.__mro__)/if:hasattr(base, 'declared_fields') lead   1L
+DeclarativeFieldsMetaclass.__new__#for:base in reversed(new_class.__mro__)/for:attr, value in base.__dict__.items() lead   1L
+BaseForm.field_order                                      lead   4L
+BaseForm._errors                                          trail  1L
+BaseForm.fields                                           lead   5L
+BaseForm.order_fields                                     doc    10L
+BaseForm.order_fields#for:key in field_order/try/except:KeyError trail  1L
+BaseForm.order_fields#call:fields.update/arg:self.fields  trail  1L
+BaseForm.__getitem__                                      doc    1L
+BaseForm.errors                                           doc    1L
+BaseForm.is_valid                                         doc    4L
+BaseForm.add_prefix                                       doc    6L
+BaseForm.add_initial_prefix                               doc    3L
+BaseForm._html_output                                     doc    1L
+BaseForm._html_output#assign:top_errors                   trail  1L
+BaseForm._html_output#for:name, field in self.fields.items()/assign:bf_errors lead   1L
+BaseForm._html_output#for:name, field in self.fields.items()/if:bf.is_hidden/else/assign:css_classes lead   2L
+BaseForm._html_output#if:hidden_fields                    trail  1L
+BaseForm._html_output#if:hidden_fields/if:output/if:not last_row.endswith(row_ender) lead   2L
+BaseForm._html_output#if:hidden_fields/if:output/if:not last_row.endswith(row_ender)/assign:last_row lead   4L
+BaseForm._html_output#if:hidden_fields/if:output/else/call:output.append lead   2L
+BaseForm.as_table                                         doc    1L
+BaseForm.as_ul                                            doc    1L
+BaseForm.as_p                                             doc    1L
+BaseForm.non_field_errors                                 doc    5L
+BaseForm.add_error                                        doc    18L
+BaseForm.add_error#if:not isinstance(error, ValidationError)/assign:error lead   2L
+BaseForm.full_clean                                       doc    4L
+BaseForm.full_clean#if:not self.is_bound                  trail  1L
+BaseForm.full_clean#if:self.empty_permitted and not self.has_changed() lead   2L
+BaseForm._clean_fields#for:name, field in self.fields.items()/if:field.disabled lead   3L
+BaseForm._post_clean                                      doc    4L
+BaseForm.clean                                            doc    6L
+BaseForm.has_changed                                      doc    3L
+BaseForm.changed_data#for:name, field in self.fields.items()/if:not field.show_hidden_initial/assign:initial_value lead   2L
+BaseForm.changed_data#for:name, field in self.fields.items()/if:not field.show_hidden_initial/else/try/except:ValidationError/call:data.append lead   1L
+BaseForm.media                                            doc    3L
+BaseForm.is_multipart                                     doc    4L
+BaseForm.hidden_fields                                    doc    4L
+BaseForm.visible_fields                                   doc    4L
+BaseForm.get_initial_for_field                            doc    4L
+Form                                                      doc    1L
+Form                                                      post   5L

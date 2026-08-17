@@ -1,0 +1,70 @@
+sideword/1  django/template/defaulttags.py  69 records  ~5880 tok
+<module>                                                  doc    1L
+AutoEscapeControlNode                                     doc    1L
+CsrfTokenNode.render#if:csrf_token/else/if:settings.DEBUG lead   2L
+CycleNode.render#if:self not in context.render_context/assign:context.render_context[self] lead   1L
+CycleNode.reset                                           doc    3L
+FilterNode.render#with:context.push(var=output)           lead   1L
+ForNode.render#with:context.push()/assign:loop_dict       lead   2L
+ForNode.render#with:context.push()/for:i, item in enumerate(values)/assign:loop_dict['counter0'] lead   1L
+ForNode.render#with:context.push()/for:i, item in enumerate(values)/assign:loop_dict['revcounter'] lead   1L
+ForNode.render#with:context.push()/for:i, item in enumerate(values)/assign:loop_dict['first'] lead   1L
+ForNode.render#with:context.push()/for:i, item in enumerate(values)/if:unpack/try lead   2L
+ForNode.render#with:context.push()/for:i, item in enumerate(values)/if:unpack/try/except:TypeError trail  1L
+ForNode.render#with:context.push()/for:i, item in enumerate(values)/if:unpack/if:num_loopvars != len_item lead   1L
+ForNode.render#with:context.push()/for:i, item in enumerate(values)/if:pop_context/call:context.pop lead   5L
+IfChangedNode.render#assign:state_frame                   lead   1L
+IfChangedNode.render#try/if:self._varlist/assign:compare_to lead   2L
+IfChangedNode.render#try/if:self._varlist/else/assign:compare_to lead   1L
+IfChangedNode.render#if:compare_to != state_frame[self]/return lead   1L
+IfChangedNode._get_context_stack_frame#if:'forloop' in context lead   2L
+IfChangedNode._get_context_stack_frame#if:'forloop' in context/return lead   3L
+IfChangedNode._get_context_stack_frame#if:'forloop' in context/else/return lead   1L
+IfNode.render#for:condition, nodelist in self.conditions_nodelists/if:condition is not None trail  1L
+IfNode.render#for:condition, nodelist in self.conditions_nodelists/if:condition is not None/else trail  1L
+RegroupNode.resolve_expression#assign:context[self.var_name] lead   2L
+RegroupNode.render#if:obj_list is None/assign:context[self.var_name] lead   1L
+RegroupNode.render#assign:context[self.var_name]          lead   2L
+URLNode.render#assign:url                                 lead   2L
+WithNode.extra_context                                    lead   2L
+autoescape                                                doc    3L
+autoescape#assign:args                                    lead   1L
+comment                                                   doc    3L
+cycle                                                     doc    31L
+cycle#param:parser                                        post   12L
+cycle#if:len(args) == 2/assign:name                       lead   1L
+cycle#if:len(args) > 4/if:args[-3] == "as"                lead   1L
+debug                                                     doc    10L
+do_filter                                                 doc    16L
+do_filter#assign:_, rest                                  lead   1L
+firstof                                                   doc    36L
+do_for                                                    doc    61L
+ifequal                                                   doc    15L
+ifnotequal                                                doc    4L
+TemplateLiteral.text                                      trail  1L
+do_if                                                     doc    58L
+do_if#assign:bits                                         lead   1L
+do_if#while:token.contents.startswith('elif')             lead   1L
+do_if#if:token.contents == 'else'                         lead   1L
+do_if#if:token.contents != 'endif'                        lead   1L
+ifchanged                                                 doc    28L
+load_from_library                                         doc    3L
+load                                                      doc    13L
+load#assign:bits                                          lead   1L
+load#if:len(bits) >= 4 and bits[-2] == "from"/assign:name lead   1L
+load#if:len(bits) >= 4 and bits[-2] == "from"/else/for:name in bits[1:] lead   1L
+lorem                                                     doc    23L
+lorem#assign:common                                       lead   1L
+lorem#if:bits[-1] in ('w', 'p', 'b')                      lead   1L
+lorem#if:len(bits) > 1                                    lead   1L
+now                                                       doc    10L
+regroup                                                   doc    45L
+regroup#assign:expression                                 lead   6L
+resetcycle                                                doc    7L
+spaceless                                                 doc    24L
+templatetag                                               doc    21L
+templatetag#assign:bits                                   lead   1L
+url                                                       doc    40L
+verbatim                                                  doc    16L
+widthratio                                                doc    19L
+do_with                                                   doc    19L

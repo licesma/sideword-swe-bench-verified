@@ -1,0 +1,13 @@
+sideword/1  django/contrib/gis/geoip/prototypes.py  12 records  ~310 tok
+GeoIPRecord                                       lead    1L
+GeoIPRecord._fields_#item:('dma_code', c_int)     lead    4L
+<module>#if:hasattr(lgeoip, 'GeoIP_lib_version')  lead~1  1L
+<module>#if:hasattr(lgeoip, 'GeoIP_lib_version')  lead~2  1L
+GeoIPRecord_delete                                lead    1L
+check_record                                      lead    1L
+check_record#if:result/assign:rec                 lead    2L
+check_record#if:result/assign:encoding            lead    1L
+check_record#if:result/call:GeoIPRecord_delete    lead    1L
+GeoIP_open                                        lead    1L
+geoip_char_p                                      lead    1L
+string_output                                     lead    1L

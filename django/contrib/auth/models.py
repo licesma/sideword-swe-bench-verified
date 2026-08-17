@@ -17,10 +17,6 @@ from .validators import ASCIIUsernameValidator, UnicodeUsernameValidator
 
 
 def update_last_login(sender, user, **kwargs):
-    """
-    A signal receiver which updates the last_login date for
-    the user logging in.
-    """
     user.last_login = timezone.now()
     user.save(update_fields=['last_login'])
 user_logged_in.connect(update_last_login)
@@ -38,28 +34,6 @@ class PermissionManager(models.Manager):
 
 @python_2_unicode_compatible
 class Permission(models.Model):
-    """
-    The permissions system provides a way to assign permissions to specific
-    users and groups of users.
-
-    The permission system is used by the Django admin site, but may also be
-    useful in your own code. The Django admin site uses permissions as follows:
-
-        - The "add" permission limits the user's ability to view the "add" form
-          and add an object.
-        - The "change" permission limits a user's ability to view the change
-          list, view the "change" form and change an object.
-        - The "delete" permission limits the ability to delete an object.
-
-    Permissions are set globally per type of object, not per specific object
-    instance. It is possible to say "Mary may change news stories," but it's
-    not currently possible to say "Mary may change news stories, but only the
-    ones she created herself" or "Mary may only change news stories that have a
-    certain status or publication date."
-
-    Three basic permissions -- add, change and delete -- are automatically
-    created for each Django model.
-    """
     name = models.CharField(_('name'), max_length=255)
     content_type = models.ForeignKey(
         ContentType,
@@ -88,9 +62,6 @@ class Permission(models.Model):
 
 
 class GroupManager(models.Manager):
-    """
-    The manager for the auth's Group model.
-    """
     use_in_migrations = True
 
     def get_by_natural_key(self, name):
@@ -99,22 +70,6 @@ class GroupManager(models.Manager):
 
 @python_2_unicode_compatible
 class Group(models.Model):
-    """
-    Groups are a generic way of categorizing users to apply permissions, or
-    some other label, to those users. A user can belong to any number of
-    groups.
-
-    A user in a group automatically has all the permissions granted to that
-    group. For example, if the group Site editors has the permission
-    can_edit_home_page, any user in that group will have that permission.
-
-    Beyond permissions, groups are a convenient way to categorize users to
-    apply some label, or extended functionality, to them. For example, you
-    could create a group 'Special users', and you could write code that would
-    do special things to those users -- such as giving them access to a
-    members-only portion of your site, or sending them members-only email
-    messages.
-    """
     name = models.CharField(_('name'), max_length=80, unique=True)
     permissions = models.ManyToManyField(
         Permission,
@@ -139,9 +94,6 @@ class UserManager(BaseUserManager):
     use_in_migrations = True
 
     def _create_user(self, username, email, password, **extra_fields):
-        """
-        Creates and saves a User with the given username, email and password.
-        """
         if not username:
             raise ValueError('The given username must be set')
         email = self.normalize_email(email)
@@ -168,7 +120,6 @@ class UserManager(BaseUserManager):
         return self._create_user(username, email, password, **extra_fields)
 
 
-# A few helper functions for common logic between User and AnonymousUser.
 def _user_get_all_permissions(user, obj):
     permissions = set()
     for backend in auth.get_backends():
@@ -178,9 +129,6 @@ def _user_get_all_permissions(user, obj):
 
 
 def _user_has_perm(user, perm, obj):
-    """
-    A backend can raise `PermissionDenied` to short-circuit permission checking.
-    """
     for backend in auth.get_backends():
         if not hasattr(backend, 'has_perm'):
             continue
@@ -193,9 +141,6 @@ def _user_has_perm(user, perm, obj):
 
 
 def _user_has_module_perms(user, app_label):
-    """
-    A backend can raise `PermissionDenied` to short-circuit permission checking.
-    """
     for backend in auth.get_backends():
         if not hasattr(backend, 'has_module_perms'):
             continue
@@ -208,10 +153,6 @@ def _user_has_module_perms(user, app_label):
 
 
 class PermissionsMixin(models.Model):
-    """
-    A mixin class that adds the fields and methods necessary to support
-    Django's Group and Permission model using the ModelBackend.
-    """
     is_superuser = models.BooleanField(
         _('superuser status'),
         default=False,
@@ -244,11 +185,6 @@ class PermissionsMixin(models.Model):
         abstract = True
 
     def get_group_permissions(self, obj=None):
-        """
-        Returns a list of permission strings that this user has through their
-        groups. This method queries all available auth backends. If an object
-        is passed in, only permissions matching this object are returned.
-        """
         permissions = set()
         for backend in auth.get_backends():
             if hasattr(backend, "get_group_permissions"):
@@ -259,35 +195,16 @@ class PermissionsMixin(models.Model):
         return _user_get_all_permissions(self, obj)
 
     def has_perm(self, perm, obj=None):
-        """
-        Returns True if the user has the specified permission. This method
-        queries all available auth backends, but returns immediately if any
-        backend returns True. Thus, a user who has permission from a single
-        auth backend is assumed to have permission in general. If an object is
-        provided, permissions for this specific object are checked.
-        """
 
-        # Active superusers have all permissions.
         if self.is_active and self.is_superuser:
             return True
 
-        # Otherwise we need to check the backends.
         return _user_has_perm(self, perm, obj)
 
     def has_perms(self, perm_list, obj=None):
-        """
-        Returns True if the user has each of the specified permissions. If
-        object is passed, it checks if the user has all required perms for this
-        object.
-        """
         return all(self.has_perm(perm, obj) for perm in perm_list)
 
     def has_module_perms(self, app_label):
-        """
-        Returns True if the user has any permissions in the given app label.
-        Uses pretty much the same logic as has_perm, above.
-        """
-        # Active superusers have all permissions.
         if self.is_active and self.is_superuser:
             return True
 
@@ -295,12 +212,6 @@ class PermissionsMixin(models.Model):
 
 
 class AbstractUser(AbstractBaseUser, PermissionsMixin):
-    """
-    An abstract base class implementing a fully featured User model with
-    admin-compliant permissions.
-
-    Username and password are required. Other fields are optional.
-    """
     username_validator = UnicodeUsernameValidator() if six.PY3 else ASCIIUsernameValidator()
 
     username = models.CharField(
@@ -347,30 +258,17 @@ class AbstractUser(AbstractBaseUser, PermissionsMixin):
         self.email = self.__class__.objects.normalize_email(self.email)
 
     def get_full_name(self):
-        """
-        Returns the first_name plus the last_name, with a space in between.
-        """
         full_name = '%s %s' % (self.first_name, self.last_name)
         return full_name.strip()
 
     def get_short_name(self):
-        "Returns the short name for the user."
         return self.first_name
 
     def email_user(self, subject, message, from_email=None, **kwargs):
-        """
-        Sends an email to this User.
-        """
         send_mail(subject, message, from_email, [self.email], **kwargs)
 
 
 class User(AbstractUser):
-    """
-    Users within the Django authentication system are represented by this
-    model.
-
-    Username, password and email are required. Other fields are optional.
-    """
     class Meta(AbstractUser.Meta):
         swappable = 'AUTH_USER_MODEL'
 
@@ -399,7 +297,7 @@ class AnonymousUser(object):
         return not self.__eq__(other)
 
     def __hash__(self):
-        return 1  # instances always return the same hash value
+        return 1
 
     def save(self):
         raise NotImplementedError("Django doesn't provide a DB representation for AnonymousUser.")

@@ -9,7 +9,6 @@ from .schema import MySQLGISSchemaEditor
 
 class DatabaseWrapper(MySQLDatabaseWrapper):
     SchemaEditorClass = MySQLGISSchemaEditor
-    # Classes instantiated in __init__().
     features_class = DatabaseFeatures
     introspection_class = MySQLIntrospection
     ops_class = MySQLOperations

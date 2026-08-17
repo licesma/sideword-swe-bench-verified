@@ -16,8 +16,6 @@ def has_bom(fn):
 
 
 def is_writable(path):
-    # Known side effect: updating file access/modified time to current time if
-    # it is writable.
     try:
         with open(path, 'a'):
             os.utime(path, None)
@@ -66,13 +64,11 @@ class Command(BaseCommand):
             from django.conf import settings
             basedirs.extend(upath(path) for path in settings.LOCALE_PATHS)
 
-        # Walk entire tree, looking for locale directories
         for dirpath, dirnames, filenames in os.walk('.', topdown=True):
             for dirname in dirnames:
                 if dirname == 'locale':
                     basedirs.append(os.path.join(dirpath, dirname))
 
-        # Gather existing directories.
         basedirs = set(map(os.path.abspath, filter(os.path.isdir, basedirs)))
 
         if not basedirs:
@@ -80,13 +76,11 @@ class Command(BaseCommand):
                                "checkout or your project or app tree, or with "
                                "the settings module specified.")
 
-        # Build locale list
         all_locales = []
         for basedir in basedirs:
             locale_dirs = filter(os.path.isdir, glob.glob('%s/*' % basedir))
             all_locales.extend(map(os.path.basename, locale_dirs))
 
-        # Account for excluded locales
         locales = locale or all_locales
         locales = set(locales) - set(exclude)
 
@@ -103,9 +97,6 @@ class Command(BaseCommand):
                 self.compile_messages(locations)
 
     def compile_messages(self, locations):
-        """
-        Locations is a list of tuples: [(directory, file), ...]
-        """
         for i, (dirpath, f) in enumerate(locations):
             if self.verbosity > 0:
                 self.stdout.write('processing file %s in %s\n' % (f, dirpath))
@@ -116,7 +107,6 @@ class Command(BaseCommand):
                                    "UTF-8 and without any BOM." % po_path)
             base_path = os.path.splitext(po_path)[0]
 
-            # Check writability on first location
             if i == 0 and not is_writable(npath(base_path + '.mo')):
                 self.stderr.write("The po files under %s are in a seemingly not writable location. "
                                   "mo files will not be updated/created." % dirpath)

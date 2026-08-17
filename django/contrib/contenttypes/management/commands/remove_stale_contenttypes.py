@@ -35,7 +35,6 @@ class Command(BaseCommand):
                 ct for (model_name, ct) in six.iteritems(content_types)
                 if model_name not in app_models
             ]
-            # Confirm that the content type is stale before deletion.
             using = router.db_for_write(ContentType)
             if to_remove:
                 if interactive:
@@ -80,7 +79,4 @@ If you're unsure, answer 'no'.\n""" % content_type_display)
 
 class NoFastDeleteCollector(Collector):
     def can_fast_delete(self, *args, **kwargs):
-        """
-        Always load related objects to display them when showing confirmation.
-        """
         return False

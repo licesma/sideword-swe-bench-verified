@@ -1,0 +1,8 @@
+sideword/1  django/utils/timesince.py  7 records  ~300 tok
+timesince                                                 doc   13L
+timesince#if:not isinstance(d, datetime.datetime)         lead  1L
+timesince#assign:delta~2                                  lead  1L
+timesince#assign:since                                    lead  1L
+timesince#if:since <= 0/return                            lead  1L
+timesince#if:i + 1 < len(TIMESINCE_CHUNKS)/assign:seconds2, name2 lead  1L
+timeuntil                                                 doc   4L

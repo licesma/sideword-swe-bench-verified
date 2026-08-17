@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/db/backends/mysql/introspection.py  5 records  ~230 tok
+MySQLIntrospection.data_types_reverse                     lead  2L
+MySQLIntrospection.get_geometry_type#try/call:cursor.execute lead  2L
+MySQLIntrospection.get_geometry_type#try/for:column, typ, null, key, default, extra in cursor.fetchall() lead  2L
+MySQLIntrospection.get_geometry_type#try/for:column, typ, null, key, default, extra in cursor.fetchall()/if:column == geo_col/assign:field_type lead  3L
+MySQLIntrospection.supports_spatial_index#assign:storage_engine lead  1L

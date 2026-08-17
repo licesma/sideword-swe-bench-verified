@@ -1,0 +1,81 @@
+sideword/1  django/contrib/gis/db/models/query.py  80 records  ~4280 tok
+GeoQuerySet                                               doc    1L
+GeoQuerySet.area                                          lead   1L
+GeoQuerySet.area                                          doc    4L
+GeoQuerySet.area#assign:procedure_args, geo_field         lead   2L
+GeoQuerySet.area#if:backend.oracle/assign:s['select_field']/arg:'sq_m' trail  1L
+GeoQuerySet.area#if:backend.oracle/elif:backend.postgis or backend.spatialite/if:backend.geography/assign:s['select_field'] lead   1L
+GeoQuerySet.area#if:backend.oracle/elif:backend.postgis or backend.spatialite/if:backend.geography/elif:not geo_field.geodetic(connection)/assign:s['select_field'] lead   1L
+GeoQuerySet.area#if:backend.oracle/elif:backend.postgis or backend.spatialite/if:backend.geography/else/raise:Exception lead   1L
+GeoQuerySet.centroid                                      doc    4L
+GeoQuerySet.difference                                    doc    4L
+GeoQuerySet.distance                                      doc    15L
+GeoQuerySet.envelope                                      doc    5L
+GeoQuerySet.force_rhr                                     doc    6L
+GeoQuerySet.geojson                                       doc    8L
+GeoQuerySet.geohash                                       doc    7L
+GeoQuerySet.gml                                           doc    4L
+GeoQuerySet.intersection                                  doc    5L
+GeoQuerySet.kml                                           doc    4L
+GeoQuerySet.length                                        doc    4L
+GeoQuerySet.mem_size                                      doc    4L
+GeoQuerySet.num_geom                                      doc    6L
+GeoQuerySet.num_points                                    doc    5L
+GeoQuerySet.perimeter                                     doc    4L
+GeoQuerySet.point_on_surface                              doc    5L
+GeoQuerySet.reverse_geom                                  doc    4L
+GeoQuerySet.scale                                         doc    4L
+GeoQuerySet.snap_to_grid                                  doc    8L
+GeoQuerySet.svg                                           doc    11L
+GeoQuerySet.sym_difference                                doc    4L
+GeoQuerySet.translate                                     doc    4L
+GeoQuerySet.transform                                     doc    4L
+GeoQuerySet.union                                         doc    4L
+GeoQuerySet._spatial_setup                                lead   1L
+GeoQuerySet._spatial_setup                                doc    3L
+GeoQuerySet._spatial_setup#assign:connection              lead   1L
+GeoQuerySet._spatial_setup#assign:procedure_args          lead   1L
+GeoQuerySet._spatial_setup#assign:geo_field               lead   2L
+GeoQuerySet._spatial_setup#if:geo_field_type is not None and not isinstance(geo_field, geo_field_type) lead   2L
+GeoQuerySet._spatial_setup#assign:procedure_args['geo_col'] lead   1L
+GeoQuerySet._spatial_attribute                            doc    23L
+GeoQuerySet._spatial_attribute#call:settings.setdefault~1 lead   1L
+GeoQuerySet._spatial_attribute#if:settings.get('setup', True) lead   1L
+GeoQuerySet._spatial_attribute#if:not isinstance(model_att, six.string_types) lead   1L
+GeoQuerySet._spatial_attribute#for:name in settings['geom_args'] lead   1L
+GeoQuerySet._spatial_attribute#for:name in settings['geom_args']/assign:geom lead   2L
+GeoQuerySet._spatial_attribute#for:name in settings['geom_args']/assign:old_fmt lead   2L
+GeoQuerySet._spatial_attribute#assign:fmt                 lead   1L
+GeoQuerySet._spatial_attribute#if:settings.get('select_field') lead   1L
+GeoQuerySet._spatial_attribute#call:self.query.add_annotation lead   3L
+GeoQuerySet._distance_attribute                           doc    3L
+GeoQuerySet._distance_attribute#assign:procedure_args, geo_field lead   1L
+GeoQuerySet._distance_attribute#assign:connection         lead   3L
+GeoQuerySet._distance_attribute#assign:distance           lead   2L
+GeoQuerySet._distance_attribute#assign:lookup_params~1    lead   3L
+GeoQuerySet._distance_attribute#assign:backend            lead   1L
+GeoQuerySet._distance_attribute#if:spheroid or (backend.postgis and geodetic and (not geography) and length) lead   4L
+GeoQuerySet._distance_attribute#assign:geom_args          lead   2L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/assign:srid lead   2L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/if:srid/assign:geom_args lead   4L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/if:srid/if:geom.srid is None or geom.srid == srid/if:backend.spatialite lead   4L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/if:srid/if:geom.srid is None or geom.srid == srid/else/if:backend.spatialite lead   4L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/if:srid/else/assign:procedure_fmt lead   1L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/if:not geography and geodetic/if:not backend.geography lead   4L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/if:not geography and geodetic/if:spheroid lead   2L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/if:not geography and geodetic/if:spheroid/assign:procedure_fmt lead   1L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/elif:length or perimeter/if:not geography and geodetic and length/assign:procedure_fmt lead   2L
+GeoQuerySet._distance_attribute#if:backend.oracle/else/if:distance/elif:length or perimeter/if:not geography and geodetic and length/elif:geom_3d and connection.features.supports_3d_functions/if:perimeter lead   1L
+GeoQuerySet._distance_attribute#assign:s                  lead   1L
+GeoQuerySet._distance_attribute#if:geom_args/elif:geom/assign:s['select_params'] lead   2L
+GeoQuerySet._geom_attribute                               doc    4L
+GeoQuerySet._geomset_attribute                            doc    6L
+GeoQuerySet._geocol_select                                doc    5L
+GeoQuerySet._geocol_select#if:geo_field not in opts.fields/call:self.query.add_select_related lead   5L
+GeoQuerySet._geocol_select#if:geo_field not in opts.fields/call:compiler.pre_sql_setup lead   1L
+GeoQuerySet._geocol_select#if:geo_field not in opts.fields/elif:geo_field not in opts.local_fields/assign:parent_model lead   2L
+GeoQuerySet._geo_field                                    lead   1L
+GeoQuerySet._geo_field                                    doc    6L
+GeoQuerySet._geo_field#if:field_name is None/for:field in self.model._meta.fields lead   1L
+GeoQuerySet._geo_field#if:field_name is None/else/return  lead   2L
+GeoQuerySet._field_column                                 doc    8L

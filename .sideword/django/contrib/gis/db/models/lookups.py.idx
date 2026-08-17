@@ -1,0 +1,32 @@
+sideword/1  django/contrib/gis/db/models/lookups.py  31 records  ~1260 tok
+GISLookup._check_geo_field                                doc   9L
+GISLookup._check_geo_field#assign:field_list              lead  2L
+GISLookup._check_geo_field#call:field_list.reverse        lead  2L
+GISLookup._check_geo_field#try/while:len(field_list)      lead  5L
+GISLookup._check_geo_field#if:isinstance(geo_fld, BaseSpatialField) lead  1L
+GISLookup.process_band_indices                            doc   4L
+GISLookup.process_band_indices#if:only_lhs                lead  2L
+GISLookup.get_db_prep_lookup#if:isinstance(value, (tuple, list)) lead  1L
+GISLookup.get_db_prep_lookup#if:isinstance(value, (tuple, list))/assign:params lead  1L
+GISLookup.process_rhs#if:isinstance(self.rhs, Query)/return lead  1L
+GISLookup.process_rhs#if:isinstance(self.rhs, Col)/assign:geo_fld lead  3L
+GISLookup.process_rhs#if:isinstance(self.rhs, Col)/elif:isinstance(self.rhs, (list, tuple))/if:(len(self.rhs) == 2 and not self.lookup_name == 'relate') or (len(self.rhs) == 3 and self.lookup_name == 'relate') lead  1L
+GISLookup.get_rhs_op#return                               lead  3L
+OverlapsLeftLookup                                        lead  3L
+OverlapsLeftLookup                                        doc   4L
+OverlapsRightLookup                                       doc   4L
+OverlapsBelowLookup                                       doc   4L
+OverlapsAboveLookup                                       doc   4L
+LeftLookup                                                doc   4L
+RightLookup                                               doc   4L
+StrictlyBelowLookup                                       doc   4L
+StrictlyAboveLookup                                       doc   4L
+SameAsLookup                                              doc   5L
+ExactLookup.lookup_name                                   lead  1L
+BBContainsLookup                                          doc   4L
+BBOverlapsLookup                                          doc   3L
+ContainedLookup                                           doc   4L
+ContainsLookup                                            lead  3L
+RelateLookup.get_db_prep_lookup#assign:backend_op         lead  1L
+DistanceLookupBase.process_rhs#if:len(self.rhs) > 2 and not self.rhs[2] == 'spheroid' lead  1L
+DistanceLookupBase.process_rhs#assign:dist_param          lead  1L

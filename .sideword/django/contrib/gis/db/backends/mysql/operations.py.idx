@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/db/backends/mysql/operations.py  5 records  ~200 tok
+MySQLOperations.gis_operators#return/key:bbcontains/arg:func trail  1L
+MySQLOperations.gis_operators#return/key:bboverlaps/arg:func trail  1L
+MySQLOperations.gis_operators#return/key:contained/arg:func trail  1L
+MySQLOperations.get_geom_placeholder                      doc    5L
+MySQLOperations.convert_invalid_empty_geometry_collection lead   2L

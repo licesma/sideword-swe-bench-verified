@@ -1,0 +1,32 @@
+sideword/1  django/utils/regex_helper.py  31 records  ~1760 tok
+<module>                                                  doc   7L
+ESCAPE_MAPPINGS                                           lead  3L
+Choice                                                    doc   5L
+Group                                                     doc   3L
+NonCapture                                                doc   3L
+normalize                                                 doc   21L
+normalize#assign:result                                   lead  3L
+normalize#try~1                                           lead  3L
+normalize#try~2/while:True/if:escaped/elif:ch == '.'/call:result.append lead  1L
+normalize#try~2/while:True/if:escaped/elif:ch == '|'/raise:NotImplementedError lead  1L
+normalize#try~2/while:True/if:escaped/elif:ch == ')'/assign:start lead  6L
+normalize#try~2/while:True/if:escaped/elif:ch == '['/assign:ch, escaped~1 lead  1L
+normalize#try~2/while:True/if:escaped/elif:ch == '('/assign:ch, escaped lead  1L
+normalize#try~2/while:True/if:escaped/elif:ch == '('/if:ch != '?' or escaped/assign:name lead  1L
+normalize#try~2/while:True/if:escaped/elif:ch == '('/if:ch != '?' or escaped/else/if:ch in "iLmsu#!=<"/call:walk_to_end lead  2L
+normalize#try~2/while:True/if:escaped/elif:ch == '('/if:ch != '?' or escaped/else/if:ch in "iLmsu#!=<"/elif:ch == ':'/call:non_capturing_groups.append lead  1L
+normalize#try~2/while:True/if:escaped/elif:ch == '('/if:ch != '?' or escaped/else/if:ch in "iLmsu#!=<"/elif:ch != 'P'/raise:ValueError lead  2L
+normalize#try~2/while:True/if:escaped/elif:ch == '('/if:ch != '?' or escaped/else/if:ch in "iLmsu#!=<"/else/if:ch == '<' lead  2L
+normalize#try~2/while:True/if:escaped/elif:ch == '('/if:ch != '?' or escaped/else/if:ch in "iLmsu#!=<"/else/if:ch == '<'/else lead  1L
+normalize#try~2/while:True/if:escaped/elif:ch == '('/if:ch != '?' or escaped/else/if:ch in "iLmsu#!=<"/else/if:terminal_char != ')' lead  2L
+normalize#try~2/while:True/if:escaped/elif:ch in "*?+{"/assign:count, ch lead  1L
+normalize#try~2/while:True/if:escaped/elif:ch in "*?+{"/if:ch/assign:consume_next lead  3L
+normalize#try~2/while:True/if:escaped/elif:ch in "*?+{"/if:count == 0/if:contains(result[-1], Group)/assign:result[-1] lead  6L
+normalize#try~2/while:True/if:escaped/else/call:result.append lead  1L
+normalize#try~2/except:NotImplementedError/return         lead  1L
+next_char                                                 doc   9L
+walk_to_end                                               doc   5L
+get_quantifier                                            doc   8L
+get_quantifier#try                                        lead  1L
+contains                                                  doc   4L
+flatten_result                                            doc   5L

@@ -1,0 +1,22 @@
+sideword/1  django/db/models/lookups.py  21 records  ~1050 tok
+Lookup.__init__#if:bilateral_transforms/import:django.db.models.sql.query lead   2L
+Lookup.__init__#if:bilateral_transforms/import:django.db.models.sql.query/item:Query trail  1L
+Lookup.process_rhs#if:self.bilateral_transforms/if:self.rhs_is_direct_value()/assign:value lead   2L
+Lookup.process_rhs#if:hasattr(value, 'get_compiler')      lead   4L
+Transform                                                 doc    4L
+FieldGetDbPrepValueMixin                                  doc    4L
+FieldGetDbPrepValueMixin.get_db_prep_lookup#assign:field  lead   1L
+FieldGetDbPrepValueIterableMixin                          doc    4L
+FieldGetDbPrepValueIterableMixin.get_prep_lookup#if:hasattr(self.rhs, '_prepare')/return lead   2L
+FieldGetDbPrepValueIterableMixin.get_prep_lookup#for:rhs_value in self.rhs/if:hasattr(rhs_value, 'resolve_expression')/pass lead   2L
+FieldGetDbPrepValueIterableMixin.process_rhs#if:self.rhs_is_direct_value()/return lead   2L
+FieldGetDbPrepValueIterableMixin.batch_process_rhs#assign:sql, params lead   4L
+IntegerFieldFloatRounding                                 doc    4L
+In.process_rhs#if:self.rhs_is_direct_value()/try/except:TypeError trail  1L
+In.process_rhs#if:self.rhs_is_direct_value()/assign:sqls, sqls_params lead   2L
+In.split_parameter_list_as_sql#assign:max_in_list_size    lead   2L
+PatternLookup.get_rhs_op#if:hasattr(self.rhs, 'get_compiler') or hasattr(self.rhs, 'as_sql') or self.bilateral_transforms lead   9L
+YearComparisonLookup.as_sql#assign:lhs_sql, params        lead   2L
+YearExact.as_sql#assign:lhs_sql, params                   lead   2L
+YearExact.as_sql#try/call:int                             lead   2L
+YearExact.as_sql#try/except:(IndexError, TypeError, ValueError)/return lead   2L

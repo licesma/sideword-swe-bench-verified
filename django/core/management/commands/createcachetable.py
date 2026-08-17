@@ -35,7 +35,6 @@ class Command(BaseCommand):
         self.verbosity = options['verbosity']
         dry_run = options['dry_run']
         if len(tablenames):
-            # Legacy behavior, tablename specified as argument
             for tablename in tablenames:
                 self.create_table(db, tablename, dry_run)
         else:
@@ -56,7 +55,6 @@ class Command(BaseCommand):
             return
 
         fields = (
-            # "key" is a reserved word in MySQL, so use "cache_key" instead.
             models.CharField(name='cache_key', max_length=255, unique=True, primary_key=True),
             models.TextField(name='value'),
             models.DateTimeField(name='expires', db_index=True),

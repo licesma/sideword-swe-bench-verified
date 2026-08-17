@@ -1,0 +1,11 @@
+sideword/1  django/db/migrations/operations/special.py  10 records  ~490 tok
+SeparateDatabaseAndState                                  doc   6L
+SeparateDatabaseAndState.database_forwards#for:database_operation in self.database_operations lead  1L
+SeparateDatabaseAndState.database_backwards#assign:to_states lead  1L
+SeparateDatabaseAndState.database_backwards#for:database_operation in reversed(self.database_operations) lead  3L
+RunSQL                                                    doc   6L
+RunPython                                                 doc   3L
+RunPython.__init__#if:not callable(code)                  lead  1L
+RunPython.__init__#if:reverse_code is None                lead  1L
+RunPython.state_forwards#pass                             lead  2L
+RunPython.database_forwards#if:router.allow_migrate(schema_editor.connection.alias, app_label, **self.hints)/call:self.code lead  4L

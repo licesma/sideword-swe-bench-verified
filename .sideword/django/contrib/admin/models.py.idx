@@ -1,0 +1,5 @@
+sideword/1  django/contrib/admin/models.py  4 records  ~120 tok
+LogEntry.change_message      lead  1L
+LogEntry.get_change_message  doc   4L
+LogEntry.get_edited_object   doc   1L
+LogEntry.get_admin_url       doc   3L

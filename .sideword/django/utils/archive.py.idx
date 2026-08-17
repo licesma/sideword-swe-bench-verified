@@ -1,0 +1,10 @@
+sideword/1  django/utils/archive.py  9 records  ~560 tok
+<module>                                                  doc   23L
+ArchiveException                                          doc   3L
+UnrecognizedArchiveFormat                                 doc   3L
+extract                                                   doc   4L
+Archive                                                   doc   3L
+BaseArchive                                               doc   3L
+BaseArchive.has_leading_dir                               doc   4L
+TarArchive.extract#for:member in members/if:member.isdir()/else/try/except:(KeyError, AttributeError)/call:print lead  2L
+ZipArchive.extract#for:name in namelist/if:filename.endswith(('/', '\\'))/if:not os.path.exists(filename) lead  1L

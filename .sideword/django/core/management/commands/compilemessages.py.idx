@@ -1,0 +1,8 @@
+sideword/1  django/core/management/commands/compilemessages.py  7 records  ~190 tok
+is_writable#try                                           lead  2L
+Command.handle#for:dirpath, dirnames, filenames in os.walk('.', topdown=True) lead  1L
+Command.handle#assign:basedirs~2                          lead  1L
+Command.handle#assign:all_locales                         lead  1L
+Command.handle#assign:locales~1                           lead  1L
+Command.compile_messages                                  doc   3L
+Command.compile_messages#for:i, (dirpath, f) in enumerate(locations)/if:i == 0 and not is_writable(npath(base_path + '.mo')) lead  1L

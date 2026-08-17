@@ -1,0 +1,121 @@
+sideword/1  django/db/backends/base/schema.py  120 records  ~5290 tok
+_related_non_m2m_objects#return                           lead  2L
+BaseDatabaseSchemaEditor                                  doc   13L
+BaseDatabaseSchemaEditor.sql_create_table                 lead  1L
+BaseDatabaseSchemaEditor.__enter__                        lead  1L
+BaseDatabaseSchemaEditor.execute                          lead  1L
+BaseDatabaseSchemaEditor.execute                          doc   3L
+BaseDatabaseSchemaEditor.execute#call:logger.debug        lead  1L
+BaseDatabaseSchemaEditor._digest                          doc   4L
+BaseDatabaseSchemaEditor.column_sql                       lead  1L
+BaseDatabaseSchemaEditor.column_sql                       doc   4L
+BaseDatabaseSchemaEditor.column_sql#assign:db_params      lead  1L
+BaseDatabaseSchemaEditor.column_sql#if:sql is None        lead  1L
+BaseDatabaseSchemaEditor.column_sql#assign:null           lead  1L
+BaseDatabaseSchemaEditor.column_sql#assign:include_default lead  1L
+BaseDatabaseSchemaEditor.column_sql#if:include_default/if:default_value is not None/if:self.connection.features.requires_literal_defaults/assign:sql lead  3L
+BaseDatabaseSchemaEditor.column_sql#if:field.empty_strings_allowed and not field.primary_key and self.connection.features.interprets_empty_strings_as_nulls lead  2L
+BaseDatabaseSchemaEditor.column_sql#if:field.primary_key  lead  1L
+BaseDatabaseSchemaEditor.column_sql#assign:tablespace     lead  1L
+BaseDatabaseSchemaEditor.column_sql#return                lead  1L
+BaseDatabaseSchemaEditor.skip_default                     doc   4L
+BaseDatabaseSchemaEditor.prepare_default                  doc   3L
+BaseDatabaseSchemaEditor.effective_default                doc   3L
+BaseDatabaseSchemaEditor.effective_default#if:callable(default) lead  1L
+BaseDatabaseSchemaEditor.effective_default#assign:default lead  2L
+BaseDatabaseSchemaEditor.quote_value                      doc   7L
+BaseDatabaseSchemaEditor.create_model                     lead  1L
+BaseDatabaseSchemaEditor.create_model                     doc   4L
+BaseDatabaseSchemaEditor.create_model#assign:column_sqls  lead  1L
+BaseDatabaseSchemaEditor.create_model#for:field in model._meta.local_fields/assign:definition, extra_params lead  1L
+BaseDatabaseSchemaEditor.create_model#for:field in model._meta.local_fields/assign:db_params lead  1L
+BaseDatabaseSchemaEditor.create_model#for:field in model._meta.local_fields/assign:col_type_suffix lead  1L
+BaseDatabaseSchemaEditor.create_model#for:field in model._meta.local_fields/if:field.remote_field and field.db_constraint lead  1L
+BaseDatabaseSchemaEditor.create_model#for:field in model._meta.local_fields/call:column_sqls.append lead  1L
+BaseDatabaseSchemaEditor.create_model#for:field in model._meta.local_fields/if:field.get_internal_type() in ("AutoField", "BigAutoField") lead  1L
+BaseDatabaseSchemaEditor.create_model#for:fields in model._meta.unique_together lead  2L
+BaseDatabaseSchemaEditor.create_model#assign:sql          lead  1L
+BaseDatabaseSchemaEditor.create_model#call:self.execute   lead  1L
+BaseDatabaseSchemaEditor.create_model#call:self.deferred_sql.extend lead  1L
+BaseDatabaseSchemaEditor.create_model#for:field in model._meta.local_many_to_many lead  1L
+BaseDatabaseSchemaEditor.delete_model                     doc   3L
+BaseDatabaseSchemaEditor.delete_model#for:field in model._meta.local_many_to_many lead  1L
+BaseDatabaseSchemaEditor.delete_model#call:self.execute   lead  1L
+BaseDatabaseSchemaEditor.add_index                        doc   3L
+BaseDatabaseSchemaEditor.remove_index                     doc   3L
+BaseDatabaseSchemaEditor.alter_unique_together            doc   5L
+BaseDatabaseSchemaEditor.alter_unique_together#for:fields in olds.difference(news) lead  1L
+BaseDatabaseSchemaEditor.alter_unique_together#for:fields in news.difference(olds) lead  1L
+BaseDatabaseSchemaEditor.alter_index_together             doc   5L
+BaseDatabaseSchemaEditor.alter_index_together#for:fields in olds.difference(news) lead  1L
+BaseDatabaseSchemaEditor.alter_index_together#for:field_names in news.difference(olds) lead  1L
+BaseDatabaseSchemaEditor.alter_db_table                   doc   3L
+BaseDatabaseSchemaEditor.alter_db_tablespace              doc   3L
+BaseDatabaseSchemaEditor.add_field                        doc   5L
+BaseDatabaseSchemaEditor.add_field#if:field.many_to_many and field.remote_field.through._meta.auto_created lead  1L
+BaseDatabaseSchemaEditor.add_field#assign:definition, params lead  1L
+BaseDatabaseSchemaEditor.add_field#if:definition is None  lead  1L
+BaseDatabaseSchemaEditor.add_field#assign:db_params       lead  1L
+BaseDatabaseSchemaEditor.add_field#assign:sql             lead  1L
+BaseDatabaseSchemaEditor.add_field#if:not self.skip_default(field) and self.effective_default(field) is not None lead  2L
+BaseDatabaseSchemaEditor.add_field#call:self.deferred_sql.extend lead  1L
+BaseDatabaseSchemaEditor.add_field#if:field.remote_field and self.connection.features.supports_foreign_keys and field.db_constraint lead  1L
+BaseDatabaseSchemaEditor.add_field#if:self.connection.features.connection_persists_old_columns lead  1L
+BaseDatabaseSchemaEditor.remove_field                     doc   4L
+BaseDatabaseSchemaEditor.remove_field#if:field.many_to_many and field.remote_field.through._meta.auto_created lead  1L
+BaseDatabaseSchemaEditor.remove_field#if:field.db_parameters(connection=self.connection)['type'] is None lead  1L
+BaseDatabaseSchemaEditor.remove_field#if:field.remote_field lead  1L
+BaseDatabaseSchemaEditor.remove_field#assign:sql          lead  1L
+BaseDatabaseSchemaEditor.remove_field#if:self.connection.features.connection_persists_old_columns lead  1L
+BaseDatabaseSchemaEditor.alter_field                      doc   7L
+BaseDatabaseSchemaEditor.alter_field#assign:old_db_params lead  1L
+BaseDatabaseSchemaEditor.alter_field#if:(old_type is None and old_field.remote_field is None) or (new_type is None and new_field.remote_field is None)/elif:old_type is None and new_type is None and ( old_field.remote_field.through and new_field.remote_field.through and not old_field.remote_field.through._meta.auto_created and not new_field.remote_field.through._meta.auto_created)~2/return lead  1L
+BaseDatabaseSchemaEditor._alter_field                     doc   1L
+BaseDatabaseSchemaEditor._alter_field#assign:fks_dropped  lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.unique and (not new_field.unique or (not old_field.primary_key and new_field.primary_key)) lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.unique and (not new_field.unique or (not old_field.primary_key and new_field.primary_key))/assign:constraint_names lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.primary_key and new_field.primary_key and old_type != new_type~1 lead  2L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.primary_key and new_field.primary_key and old_type != new_type~1/for:_old_rel, new_rel in _related_non_m2m_objects(old_field, new_field) lead  2L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.db_index and not old_field.unique and (not new_field.db_index or new_field.unique) lead  10L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.db_index and not old_field.unique and (not new_field.db_index or new_field.unique)/assign:index_names lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_db_params['check'] != new_db_params['check'] and old_db_params['check'] lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.column != new_field.column lead  1L
+BaseDatabaseSchemaEditor._alter_field#assign:actions      lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_type != new_type lead  1L
+BaseDatabaseSchemaEditor._alter_field#assign:old_default  lead  7L
+BaseDatabaseSchemaEditor._alter_field#if:needs_database_default~1/if:self.connection.features.requires_literal_defaults/call:actions.append lead  3L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.null != new_field.null lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.null != new_field.null/if:self.connection.features.interprets_empty_strings_as_nulls and new_field.get_internal_type() in ("CharField", "TextField")/pass lead  1L
+BaseDatabaseSchemaEditor._alter_field#assign:four_way_default_alteration lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:actions or null_actions/if:not four_way_default_alteration/assign:actions lead  2L
+BaseDatabaseSchemaEditor._alter_field#if:actions or null_actions/if:self.connection.features.supports_combined_alters and actions lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:actions or null_actions/for:sql, params in actions lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:actions or null_actions/if:four_way_default_alteration/call:self.execute lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:actions or null_actions/if:four_way_default_alteration/for:sql, params in null_actions lead  2L
+BaseDatabaseSchemaEditor._alter_field#if:(not old_field.unique and new_field.unique) or ( old_field.primary_key and not new_field.primary_key and new_field.unique ) lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:(not old_field.db_index or old_field.unique) and new_field.db_index and not new_field.unique lead  9L
+BaseDatabaseSchemaEditor._alter_field#assign:rels_to_update lead  2L
+BaseDatabaseSchemaEditor._alter_field#if:not old_field.primary_key and new_field.primary_key lead  3L
+BaseDatabaseSchemaEditor._alter_field#if:not old_field.primary_key and new_field.primary_key/assign:constraint_names lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:not old_field.primary_key and new_field.primary_key/call:self.execute lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:not old_field.primary_key and new_field.primary_key/call:rels_to_update.extend lead  1L
+BaseDatabaseSchemaEditor._alter_field#for:old_rel, new_rel in rels_to_update lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:new_field.remote_field and (fks_dropped or not old_field.remote_field or not old_field.db_constraint) and new_field.db_constraint lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_field.primary_key and new_field.primary_key and old_type != new_type~3 lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:old_db_params['check'] != new_db_params['check'] and new_db_params['check'] lead  1L
+BaseDatabaseSchemaEditor._alter_field#if:needs_database_default~2 lead  2L
+BaseDatabaseSchemaEditor._alter_field#if:self.connection.features.connection_persists_old_columns lead  1L
+BaseDatabaseSchemaEditor._alter_column_type_sql           doc   9L
+BaseDatabaseSchemaEditor._alter_many_to_many              doc   3L
+BaseDatabaseSchemaEditor._alter_many_to_many#if:old_field.remote_field.through._meta.db_table != new_field.remote_field.through._meta.db_table lead  1L
+BaseDatabaseSchemaEditor._alter_many_to_many#call:self.alter_field~1 lead  1L
+BaseDatabaseSchemaEditor._alter_many_to_many#call:self.alter_field~1/arg:old_field.remote_field.through._meta.get_field(old_field.m2m_reverse_field_name()) lead  2L
+BaseDatabaseSchemaEditor._alter_many_to_many#call:self.alter_field~2/arg:old_field.remote_field.through._meta.get_field(old_field.m2m_field_name()) lead  1L
+BaseDatabaseSchemaEditor._create_index_name               doc   6L
+BaseDatabaseSchemaEditor._create_index_name#assign:index_name~1 lead  1L
+BaseDatabaseSchemaEditor._create_index_name#if:len(hash_suffix_part) > max_length / 3 lead  1L
+BaseDatabaseSchemaEditor._create_index_name#if:index_name[0] == "_" or index_name[0].isdigit() lead  2L
+BaseDatabaseSchemaEditor._create_index_sql                doc   5L
+BaseDatabaseSchemaEditor._model_indexes_sql               doc   4L
+BaseDatabaseSchemaEditor._field_indexes_sql               doc   3L
+BaseDatabaseSchemaEditor._constraint_names                doc   3L

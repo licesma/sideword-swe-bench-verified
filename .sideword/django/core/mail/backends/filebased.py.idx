@@ -1,0 +1,8 @@
+sideword/1  django/core/mail/backends/filebased.py  7 records  ~230 tok
+<module>                                                  doc   1L
+EmailBackend.__init__#if:not isinstance(self.file_path, six.string_types) lead  1L
+EmailBackend.__init__#if:os.path.exists(self.file_path) and not os.path.isdir(self.file_path) lead  1L
+EmailBackend.__init__#if:os.path.exists(self.file_path) and not os.path.isdir(self.file_path)/elif:not os.path.exists(self.file_path) lead  1L
+EmailBackend.__init__#if:not os.access(self.file_path, os.W_OK) lead  1L
+EmailBackend.__init__#assign:kwargs['stream']             lead  3L
+EmailBackend._get_filename                                doc   1L

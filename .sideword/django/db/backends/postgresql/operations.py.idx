@@ -1,0 +1,18 @@
+sideword/1  django/db/backends/postgresql/operations.py  17 records  ~1030 tok
+DatabaseOperations.unification_cast_sql#if:internal_type in ("GenericIPAddressField", "IPAddressField", "TimeField", "UUIDField")/return lead   7L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day' lead   1L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day'/return lead   1L
+DatabaseOperations.date_trunc_sql#return                  lead   1L
+DatabaseOperations.datetime_trunc_sql#assign:sql          lead   1L
+DatabaseOperations.fetch_returned_insert_ids              doc    5L
+DatabaseOperations.lookup_cast#if:lookup_type in ('iexact', 'contains', 'icontains', 'startswith', 'istartswith', 'endswith', 'iendswith', 'regex', 'iregex') lead   1L
+DatabaseOperations.lookup_cast#if:lookup_type in ('iexact', 'icontains', 'istartswith', 'iendswith') lead   1L
+DatabaseOperations.last_insert_id#call:cursor.execute     lead   2L
+DatabaseOperations.quote_name#if:name.startswith('"') and name.endswith('"')/return trail  1L
+DatabaseOperations.sql_flush#if:tables/assign:tables_sql  lead   3L
+DatabaseOperations.sequence_reset_by_name_sql#assign:sql  lead   2L
+DatabaseOperations.sequence_reset_by_name_sql#for:sequence_info in sequences/if:not (column_name and len(column_name) > 0)/assign:column_name lead   2L
+DatabaseOperations.sequence_reset_sql#assign:qn           post   5L
+DatabaseOperations.sequence_reset_sql#for:model in model_list/for:f in model._meta.local_fields/if:isinstance(f, models.AutoField)/break trail  1L
+DatabaseOperations.max_name_length                        doc    10L
+DatabaseOperations.last_executed_query#if:cursor.query is not None lead   2L

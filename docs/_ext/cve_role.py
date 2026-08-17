@@ -1,6 +1,3 @@
-"""
-An interpreted text role to link docs to CVE issues. To use: :cve:`XXXXX`
-"""
 from docutils import nodes, utils
 from docutils.parsers.rst import roles
 

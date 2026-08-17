@@ -1,0 +1,12 @@
+sideword/1  django/core/management/commands/shell.py  11 records  ~300 tok
+Command._ipython_pre_011                     doc    1L
+Command._ipython_pre_100                     doc    1L
+Command._ipython                             doc    1L
+Command.ipython                              doc    1L
+Command.ipython#raise:ImportError            lead   1L
+Command.python#assign:imported_objects       lead   2L
+Command.python#try                           trail  1L
+Command.python#try/else/import:rlcompleter   lead   2L
+Command.python#try/else/assign:readline_doc  lead   2L
+Command.python#if:not options['no_startup']  lead   2L
+Command.handle#if:options['command']         lead   1L

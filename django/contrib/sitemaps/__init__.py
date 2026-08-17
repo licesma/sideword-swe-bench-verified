@@ -15,19 +15,11 @@ class SitemapNotFound(Exception):
 
 
 def ping_google(sitemap_url=None, ping_url=PING_URL):
-    """
-    Alerts Google that the sitemap for the current site has been updated.
-    If sitemap_url is provided, it should be an absolute path to the sitemap
-    for this site -- e.g., '/sitemap.xml'. If sitemap_url is not provided, this
-    function will attempt to deduce it by using urls.reverse().
-    """
     if sitemap_url is None:
         try:
-            # First, try to get the "index" sitemap URL.
             sitemap_url = reverse('django.contrib.sitemaps.views.index')
         except NoReverseMatch:
             try:
-                # Next, try for the "global" sitemap URL.
                 sitemap_url = reverse('django.contrib.sitemaps.views.sitemap')
             except NoReverseMatch:
                 pass
@@ -45,12 +37,8 @@ def ping_google(sitemap_url=None, ping_url=PING_URL):
 
 
 class Sitemap(object):
-    # This limit is defined by Google. See the index documentation at
-    # http://www.sitemaps.org/protocol.html#index.
     limit = 50000
 
-    # If protocol is None, the URLs in the sitemap will use the protocol
-    # with which the sitemap was requested.
     protocol = None
 
     def __get(self, name, obj, default=None):
@@ -73,13 +61,11 @@ class Sitemap(object):
         return paginator.Paginator(self.items(), self.limit)
 
     def get_urls(self, page=1, site=None, protocol=None):
-        # Determine protocol
         if self.protocol is not None:
             protocol = self.protocol
         if protocol is None:
             protocol = 'http'
 
-        # Determine domain
         if site is None:
             if django_apps.is_installed('django.contrib.sites'):
                 Site = django_apps.get_model('sites.Site')
@@ -109,7 +95,7 @@ class Sitemap(object):
     def _urls(self, page, protocol, domain):
         urls = []
         latest_lastmod = None
-        all_items_lastmod = True  # track if all items have a lastmod
+        all_items_lastmod = True
         for item in self.paginator.page(page).object_list:
             loc = "%s://%s%s" % (protocol, domain, self.__get('location', item))
             priority = self.__get('priority', item)
@@ -143,7 +129,6 @@ class GenericSitemap(Sitemap):
         self.changefreq = changefreq
 
     def items(self):
-        # Make sure to return a clone; we don't want premature evaluation.
         return self.queryset.filter()
 
     def lastmod(self, item):

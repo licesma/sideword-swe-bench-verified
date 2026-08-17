@@ -1,0 +1,8 @@
+sideword/1  django/templatetags/static.py  7 records  ~350 tok
+PrefixNode.handle_token                doc   3L
+PrefixNode.handle_token#assign:tokens  lead  1L
+get_static_prefix                      doc   13L
+get_media_prefix                       doc   13L
+StaticNode.handle_token                doc   3L
+do_static                              doc   14L
+static                                 doc   4L

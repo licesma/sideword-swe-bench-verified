@@ -20,10 +20,6 @@ class PrefixNode(template.Node):
 
     @classmethod
     def handle_token(cls, parser, token, name):
-        """
-        Class method to parse prefix node and return a Node.
-        """
-        # token.split_contents() isn't useful here because tags using this method don't accept variable as arguments
         tokens = token.contents.split()
         if len(tokens) > 1 and tokens[1] != 'as':
             raise template.TemplateSyntaxError(
@@ -54,37 +50,11 @@ class PrefixNode(template.Node):
 
 @register.tag
 def get_static_prefix(parser, token):
-    """
-    Populates a template variable with the static prefix,
-    ``settings.STATIC_URL``.
-
-    Usage::
-
-        {% get_static_prefix [as varname] %}
-
-    Examples::
-
-        {% get_static_prefix %}
-        {% get_static_prefix as static_prefix %}
-    """
     return PrefixNode.handle_token(parser, token, "STATIC_URL")
 
 
 @register.tag
 def get_media_prefix(parser, token):
-    """
-    Populates a template variable with the media prefix,
-    ``settings.MEDIA_URL``.
-
-    Usage::
-
-        {% get_media_prefix [as varname] %}
-
-    Examples::
-
-        {% get_media_prefix %}
-        {% get_media_prefix as media_prefix %}
-    """
     return PrefixNode.handle_token(parser, token, "MEDIA_URL")
 
 
@@ -117,9 +87,6 @@ class StaticNode(template.Node):
 
     @classmethod
     def handle_token(cls, parser, token):
-        """
-        Class method to parse prefix node and return a Node.
-        """
         bits = token.split_contents()
 
         if len(bits) < 2:
@@ -138,26 +105,8 @@ class StaticNode(template.Node):
 
 @register.tag('static')
 def do_static(parser, token):
-    """
-    Joins the given path with the STATIC_URL setting.
-
-    Usage::
-
-        {% static path [as varname] %}
-
-    Examples::
-
-        {% static "myapp/css/base.css" %}
-        {% static variable_with_path %}
-        {% static "myapp/css/base.css" as admin_base_css %}
-        {% static variable_with_path as varname %}
-    """
     return StaticNode.handle_token(parser, token)
 
 
 def static(path):
-    """
-    Given a relative path to a static asset, return the absolute path to the
-    asset.
-    """
     return StaticNode.handle_simple(path)

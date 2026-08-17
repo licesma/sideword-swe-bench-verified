@@ -1,0 +1,7 @@
+sideword/1  django/core/cache/__init__.py  6 records  ~340 tok
+<module>                                                  doc   14L
+_create_cache#try/try                                     lead  1L
+_create_cache#try/try/except:KeyError/try/call:import_string lead  1L
+CacheHandler                                              doc   5L
+DefaultCacheProxy                                         doc   6L
+close_caches#for:cache in caches.all()                    lead  3L

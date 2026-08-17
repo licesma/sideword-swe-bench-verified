@@ -20,7 +20,6 @@ from django.db.models.query import (
     Prefetch, Q, QuerySet, prefetch_related_objects,
 )
 
-# Imports that would create circular imports if sorted
 from django.db.models.base import DEFERRED, Model  # isort:skip
 from django.db.models.fields.related import (  # isort:skip
     ForeignKey, ForeignObject, OneToOneField, ManyToManyField,
@@ -29,15 +28,6 @@ from django.db.models.fields.related import (  # isort:skip
 
 
 def permalink(func):
-    """
-    Decorator that calls urls.reverse() to return a URL using parameters
-    returned by the decorated function "func".
-
-    "func" should be a function that returns a tuple in one of the
-    following formats:
-        (viewname, viewargs)
-        (viewname, viewargs, viewkwargs)
-    """
     import warnings
     from functools import wraps
 

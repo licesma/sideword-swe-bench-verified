@@ -1,0 +1,16 @@
+sideword/1  django/templatetags/i18n.py  15 records  ~1430 tok
+GetLanguageInfoListNode.get_language_info#if:len(language[0]) > 1 lead  2L
+TranslateNode.render#assign:is_safe                       lead  2L
+BlockTranslateNode.render#call:context.update             lead  2L
+BlockTranslateNode.render#try/except:(KeyError, ValueError)/if:nested/raise:TemplateSyntaxError lead  1L
+do_get_available_languages                                doc   15L
+do_get_available_languages#assign:args                    lead  1L
+do_get_language_info                                      doc   13L
+do_get_language_info_list                                 doc   17L
+do_get_current_language                                   doc   11L
+do_get_current_language#assign:args                       lead  1L
+do_get_current_language_bidi                              doc   11L
+do_get_current_language_bidi#assign:args                  lead  1L
+do_translate                                              doc   40L
+do_block_translate                                        doc   40L
+language                                                  doc   9L

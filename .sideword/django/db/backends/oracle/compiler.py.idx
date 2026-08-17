@@ -1,0 +1,4 @@
+sideword/1  django/db/backends/oracle/compiler.py  3 records  ~190 tok
+SQLCompiler.as_sql                                        doc   9L
+SQLCompiler.as_sql#assign:do_offset                       lead  2L
+SQLCompiler.as_sql#if:not do_offset/else/assign:high_where lead  3L

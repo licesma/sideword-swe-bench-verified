@@ -1,0 +1,24 @@
+sideword/1  docs/_ext/djangodocs.py  23 records  ~640 tok
+<module>                                                  doc    3L
+simple_option_desc_re                                     lead   1L
+setup#call:app.add_directive~4                            lead   1L
+setup#call:app.add_node                                   lead   2L
+snippet_with_filename                                     doc    3L
+visit_snippet_literal                                     doc    3L
+depart_snippet_literal                                    doc    3L
+visit_snippet                                             doc    3L
+visit_snippet#if:'language' in node/assign:lang           lead   1L
+visit_snippet_latex                                       doc    3L
+visit_snippet_latex#if:'language' in node/assign:lang     lead   1L
+visit_snippet_latex#call:self.body.append~1/arg:'\n{\\colorbox[rgb]{0.9,0.9,0.9}' '{\\makebox[\\textwidth][l]' '{\\small\\texttt{%s}}}}\n' % ( fname.replace('_', r'\_'), ) lead   1L
+visit_snippet_latex#assign:hlcode~2                       trail  1L
+visit_snippet_latex#raise:nodes.SkipNode                  lead   1L
+depart_snippet_latex                                      doc    3L
+SnippetWithFilename                                       doc    4L
+DjangoHTMLTranslator                                      doc    3L
+DjangoHTMLTranslator.visit_table                          lead   1L
+DjangoHTMLTranslator._table_row_index                     trail  1L
+DjangoHTMLTranslator.visit_desc_parameterlist#call:self.body.append/arg:'(' trail  1L
+DjangoHTMLTranslator.version_text                         lead   9L
+DjangoHTMLTranslator.visit_section                        lead   1L
+DjangoStandaloneHTMLBuilder                               doc    3L

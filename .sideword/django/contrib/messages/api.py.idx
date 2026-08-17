@@ -1,0 +1,10 @@
+sideword/1  django/contrib/messages/api.py  9 records  ~260 tok
+add_message   doc  3L
+get_messages  doc  4L
+get_level     doc  6L
+set_level     doc  7L
+debug         doc  3L
+info          doc  3L
+success       doc  3L
+warning       doc  3L
+error         doc  3L

@@ -1,0 +1,147 @@
+sideword/1  django/contrib/admin/options.py  146 records  ~6630 tok
+get_content_type_for_model#import:django.contrib.contenttypes.models lead   2L
+FORMFIELD_FOR_DBFIELD_DEFAULTS                            lead   2L
+BaseModelAdmin                                            doc    1L
+BaseModelAdmin.__init__#assign:overrides                  lead   2L
+BaseModelAdmin.formfield_for_dbfield                      doc    6L
+BaseModelAdmin.formfield_for_dbfield#if:db_field.choices  lead   2L
+BaseModelAdmin.formfield_for_dbfield#if:isinstance(db_field, models.ManyToManyField) or isinstance(db_field, models.ForeignKey) lead   1L
+BaseModelAdmin.formfield_for_dbfield#if:isinstance(db_field, models.ManyToManyField) or isinstance(db_field, models.ForeignKey)/if:db_field.__class__ in self.formfield_overrides lead   4L
+BaseModelAdmin.formfield_for_dbfield#if:isinstance(db_field, models.ManyToManyField) or isinstance(db_field, models.ForeignKey)/if:isinstance(db_field, models.ForeignKey) lead   1L
+BaseModelAdmin.formfield_for_dbfield#if:isinstance(db_field, models.ManyToManyField) or isinstance(db_field, models.ForeignKey)/if:formfield and db_field.name not in self.raw_id_fields lead   4L
+BaseModelAdmin.formfield_for_dbfield#for:klass in db_field.__class__.mro() lead   2L
+BaseModelAdmin.formfield_for_dbfield#return               lead   1L
+BaseModelAdmin.formfield_for_choice_field                 doc    3L
+BaseModelAdmin.formfield_for_choice_field#if:db_field.name in self.radio_fields lead   1L
+BaseModelAdmin.formfield_for_choice_field#if:db_field.name in self.radio_fields/if:'widget' not in kwargs lead   1L
+BaseModelAdmin.get_field_queryset                         doc    5L
+BaseModelAdmin.formfield_for_foreignkey                   doc    3L
+BaseModelAdmin.formfield_for_manytomany                   doc    3L
+BaseModelAdmin.formfield_for_manytomany#if:not db_field.remote_field.through._meta.auto_created lead   2L
+BaseModelAdmin.get_view_on_site_url#if:callable(self.view_on_site)/elif:self.view_on_site and hasattr(obj, 'get_absolute_url')/return lead   1L
+BaseModelAdmin.get_empty_value_display                    doc    3L
+BaseModelAdmin.get_exclude                                doc    3L
+BaseModelAdmin.get_fields                                 doc    3L
+BaseModelAdmin.get_fieldsets                              doc    3L
+BaseModelAdmin.get_ordering                               doc    3L
+BaseModelAdmin.get_ordering#return                        trail  1L
+BaseModelAdmin.get_readonly_fields                        doc    3L
+BaseModelAdmin.get_prepopulated_fields                    doc    3L
+BaseModelAdmin.get_queryset                               doc    4L
+BaseModelAdmin.get_queryset#assign:ordering               lead   1L
+BaseModelAdmin.lookup_allowed#for:l in model._meta.related_fkey_lookups lead   3L
+BaseModelAdmin.lookup_allowed#for:l in model._meta.related_fkey_lookups/if:callable(l) lead   1L
+BaseModelAdmin.lookup_allowed#for:part in lookup.split(LOOKUP_SEP)/try/except:FieldDoesNotExist/break lead   2L
+BaseModelAdmin.lookup_allowed#for:part in lookup.split(LOOKUP_SEP)/if:not prev_field or (prev_field.concrete and field not in prev_field.get_path_info()[-1].target_fields) lead   3L
+BaseModelAdmin.lookup_allowed#for:part in lookup.split(LOOKUP_SEP)/if:not getattr(field, 'get_path_info', None)/break lead   2L
+BaseModelAdmin.lookup_allowed#if:len(relation_parts) <= 1/return lead   1L
+BaseModelAdmin.to_field_allowed                           doc    4L
+BaseModelAdmin.to_field_allowed#if:field.primary_key      lead   2L
+BaseModelAdmin.to_field_allowed#for:many_to_many in opts.many_to_many lead   2L
+BaseModelAdmin.to_field_allowed#assign:registered_models  lead   2L
+BaseModelAdmin.has_add_permission                         doc    4L
+BaseModelAdmin.has_change_permission                      doc    10L
+BaseModelAdmin.has_delete_permission                      doc    10L
+BaseModelAdmin.has_module_permission                      doc    10L
+ModelAdmin                                                doc    1L
+ModelAdmin.add_form_template                              lead   1L
+ModelAdmin.actions                                        lead   1L
+ModelAdmin.get_urls#assign:urlpatterns/item:url(r'^(.+)/$', wrap(RedirectView.as_view( pattern_name='%s:%s_%s_change' % ((self.admin_site.name,) + info) ))) lead   1L
+ModelAdmin.get_model_perms                                doc    5L
+ModelAdmin.get_form                                       doc    4L
+ModelAdmin.get_form#if:excluded is None and hasattr(self.form, '_meta') and self.form._meta.exclude/call:exclude.extend lead   2L
+ModelAdmin.get_form#assign:exclude~2                      lead   2L
+ModelAdmin.get_form#assign:new_attrs                      lead   1L
+ModelAdmin.get_changelist                                 doc    3L
+ModelAdmin.get_object                                     doc    5L
+ModelAdmin.get_changelist_form                            doc    3L
+ModelAdmin.get_changelist_formset                         doc    4L
+ModelAdmin.get_formsets_with_inlines                      doc    3L
+ModelAdmin.log_addition                                   doc    5L
+ModelAdmin.log_change                                     doc    5L
+ModelAdmin.log_deletion                                   doc    6L
+ModelAdmin.action_checkbox                                doc    3L
+ModelAdmin.get_actions                                    doc    4L
+ModelAdmin.get_actions#if:self.actions is None or IS_POPUP_VAR in request.GET lead   2L
+ModelAdmin.get_actions#for:(name, func) in self.admin_site.actions lead   1L
+ModelAdmin.get_actions#for:klass in self.__class__.mro()[::-1] lead   2L
+ModelAdmin.get_actions#for:klass in self.__class__.mro()[::-1]/if:not class_actions lead   1L
+ModelAdmin.get_actions#assign:actions~2                   lead   1L
+ModelAdmin.get_actions#assign:actions~3                   lead   1L
+ModelAdmin.get_action_choices                             doc    4L
+ModelAdmin.get_action                                     doc    5L
+ModelAdmin.get_action#if:callable(action)                 lead   1L
+ModelAdmin.get_action#if:callable(action)/elif:hasattr(self.__class__, action) lead   3L
+ModelAdmin.get_action#if:callable(action)/else            lead   1L
+ModelAdmin.get_list_display                               doc    4L
+ModelAdmin.get_list_display_links                         doc    5L
+ModelAdmin.get_list_display_links#if:self.list_display_links or self.list_display_links is None or not list_display/else/return lead   1L
+ModelAdmin.get_list_filter                                doc    4L
+ModelAdmin.get_list_select_related                        doc    4L
+ModelAdmin.get_search_fields                              doc    4L
+ModelAdmin.get_search_results                             doc    4L
+ModelAdmin.get_search_results.construct_search            lead   1L
+ModelAdmin.get_preserved_filters                          doc    3L
+ModelAdmin.construct_change_message                       doc    3L
+ModelAdmin.message_user                                   doc    9L
+ModelAdmin.message_user#if:not isinstance(level, int)/try lead   1L
+ModelAdmin.save_form                                      doc    4L
+ModelAdmin.save_model                                     doc    3L
+ModelAdmin.delete_model                                   doc    3L
+ModelAdmin.save_formset                                   doc    3L
+ModelAdmin.save_related                                   doc    7L
+ModelAdmin.render_change_form#call:context.update/arg:{ 'add': add, 'change': change, 'has_add_permission': self.has_add_permission(request), 'has_change_permission': self.has_change_permission(request, obj), 'has_delete_permission': self.has_delete_permission(request, obj), 'has_file_field': True, 'has_absolute_url': view_on_site_url is not None, 'absolute_url': view_on_site_url, 'form_url': form_url, 'opts': opts, 'content_type_id': get_content_type_for_model(self.model).pk, 'save_as': self.save_as, 'save_on_top': self.save_on_top, 'to_field_var': TO_FIELD_VAR, 'is_popup_var': IS_POPUP_VAR, 'app_label': app_label, }/key:has_file_field trail  1L
+ModelAdmin.response_add                                   doc    3L
+ModelAdmin.response_add#if:self.has_change_permission(request, obj) lead   1L
+ModelAdmin.response_add#assign:msg_dict                   post   2L
+ModelAdmin.response_add#if:IS_POPUP_VAR in request.POST/return/arg:{ 'popup_response_data': popup_response_data, } post   1L
+ModelAdmin.response_change                                doc    3L
+ModelAdmin.response_change#if:IS_POPUP_VAR in request.POST/assign:value lead   1L
+ModelAdmin.response_post_save_add                         doc    4L
+ModelAdmin.response_post_save_change                      doc    4L
+ModelAdmin.response_action                                doc    5L
+ModelAdmin.response_action#try~1                          lead   3L
+ModelAdmin.response_action#assign:data                    lead   1L
+ModelAdmin.response_action#try~2                          lead   1L
+ModelAdmin.response_action#try~2/except:IndexError/pass   lead   3L
+ModelAdmin.response_action#if:action_form.is_valid()      lead   1L
+ModelAdmin.response_action#if:action_form.is_valid()/assign:selected lead   3L
+ModelAdmin.response_action#if:action_form.is_valid()/if:not selected and not select_across/assign:msg lead   1L
+ModelAdmin.response_action#if:action_form.is_valid()/if:not select_across/assign:queryset lead   1L
+ModelAdmin.response_action#if:action_form.is_valid()/if:isinstance(response, HttpResponseBase) lead   3L
+ModelAdmin.response_delete                                doc    3L
+ModelAdmin.get_changeform_initial_data                    doc    4L
+ModelAdmin.get_changeform_initial_data#for:k in initial/if:isinstance(f, models.ManyToManyField) lead   1L
+ModelAdmin._changeform_view#if:request.method == 'POST' and not form_validated and "_saveasnew" in request.POST lead   2L
+ModelAdmin._changeform_view#if:request.method == 'POST' and not form_validated and "_saveasnew" in request.POST/assign:add lead   1L
+ModelAdmin.changelist_view                                doc    3L
+ModelAdmin.changelist_view#assign:actions                 lead   1L
+ModelAdmin.changelist_view#if:actions~1/assign:list_display lead   1L
+ModelAdmin.changelist_view#try/except:IncorrectLookupParameters/if:ERROR_FLAG in request.GET.keys() lead   6L
+ModelAdmin.changelist_view#assign:action_failed           lead   4L
+ModelAdmin.changelist_view#if:actions and request.method == 'POST' and 'index' in request.POST and '_save' not in request.POST lead   1L
+ModelAdmin.changelist_view#if:actions and request.method == 'POST' and helpers.ACTION_CHECKBOX_NAME in request.POST and 'index' not in request.POST and '_save' not in request.POST lead   1L
+ModelAdmin.changelist_view#assign:formset                 lead   3L
+ModelAdmin.changelist_view#if:request.method == "POST" and cl.list_editable and '_save' in request.POST and not action_failed lead   1L
+ModelAdmin.changelist_view#if:request.method == "POST" and cl.list_editable and '_save' in request.POST and not action_failed/elif:cl.list_editable lead   1L
+ModelAdmin.changelist_view#if:formset                     lead   1L
+ModelAdmin.changelist_view#if:actions~2                   lead   1L
+ModelAdmin._delete_view                                   doc    1L
+ModelAdmin._delete_view#assign:(deleted_objects, model_count, perms_needed, protected) lead   2L
+ModelAdmin._delete_view#if:request.POST and not protected trail  1L
+ModelAdmin.history_view                                   doc    1L
+ModelAdmin.history_view#assign:model                      lead   1L
+ModelAdmin.history_view#assign:opts                       lead   1L
+ModelAdmin._create_formsets                               doc    1L
+InlineModelAdmin                                          doc    7L
+InlineModelAdmin.get_extra                                doc    1L
+InlineModelAdmin.get_min_num                              doc    1L
+InlineModelAdmin.get_max_num                              doc    1L
+InlineModelAdmin.get_formset                              doc    1L
+InlineModelAdmin.get_formset#if:excluded is None and hasattr(self.form, '_meta') and self.form._meta.exclude/call:exclude.extend lead   2L
+InlineModelAdmin.get_formset#assign:exclude~2             lead   2L
+InlineModelAdmin.get_formset.DeleteProtectedModelForm.hand_clean_DELETE doc    5L
+InlineModelAdmin.get_formset.DeleteProtectedModelForm.hand_clean_DELETE#if:self.cleaned_data.get(DELETION_FIELD_NAME, False)/if:collector.protected/for:p in collector.protected/call:objs.append/arg:_('%(class_name)s %(instance)s') % { 'class_name': p._meta.verbose_name, 'instance': p} lead   1L
+InlineModelAdmin.has_add_permission#if:self.opts.auto_created/return lead   4L
+InlineModelAdmin.has_change_permission#if:opts.auto_created/for:field in opts.fields lead   2L
+InlineModelAdmin.has_delete_permission#if:self.opts.auto_created/return lead   4L

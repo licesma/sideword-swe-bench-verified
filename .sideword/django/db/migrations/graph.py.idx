@@ -1,0 +1,31 @@
+sideword/1  django/db/migrations/graph.py  30 records  ~1670 tok
+Node                                                      doc   4L
+Node.ancestors                                            lead  2L
+Node.ancestors#if:'_ancestors' not in self.__dict__       lead  2L
+Node.descendants                                          lead  2L
+Node.descendants#if:'_descendants' not in self.__dict__   lead  2L
+DummyNode.promote                                         doc   5L
+MigrationGraph                                            doc   21L
+MigrationGraph.add_node#assign:dummy_node                 lead  1L
+MigrationGraph.add_node#if:dummy_node/call:dummy_node.promote lead  1L
+MigrationGraph.add_dependency                             doc   4L
+MigrationGraph.remove_replaced_nodes                      doc   5L
+MigrationGraph.remove_replaced_nodes#assign:replaced      lead  1L
+MigrationGraph.remove_replaced_nodes#for:replaced_key in replaced/if:replaced_node/for:child in replaced_node.children/if:child.key not in replaced lead  3L
+MigrationGraph.remove_replaced_nodes#for:replaced_key in replaced/if:replaced_node/for:parent in replaced_node.parents/if:parent.key not in replaced lead  1L
+MigrationGraph.remove_replacement_node                    doc   6L
+MigrationGraph.remove_replacement_node#assign:replaced_nodes~2 lead  2L
+MigrationGraph.remove_replacement_node#for:parent in replacement_node.parents/call:parent.children.remove/arg:replacement_node post  2L
+MigrationGraph.validate_consistency                       doc   3L
+MigrationGraph.forwards_plan                              doc   6L
+MigrationGraph.forwards_plan#call:self.ensure_not_cyclic  lead  1L
+MigrationGraph.forwards_plan#try/except:RuntimeError/call:warnings.warn lead  1L
+MigrationGraph.backwards_plan                             doc   6L
+MigrationGraph.backwards_plan#call:self.ensure_not_cyclic lead  1L
+MigrationGraph.backwards_plan#try/except:RuntimeError/call:warnings.warn lead  1L
+MigrationGraph.iterative_dfs                              doc   3L
+MigrationGraph.iterative_dfs#while:stack/call:stack.extendleft lead  2L
+MigrationGraph.root_nodes                                 doc   4L
+MigrationGraph.leaf_nodes                                 doc   7L
+MigrationGraph.ensure_not_cyclic#assign:todo              lead  2L
+MigrationGraph.make_state                                 doc   5L

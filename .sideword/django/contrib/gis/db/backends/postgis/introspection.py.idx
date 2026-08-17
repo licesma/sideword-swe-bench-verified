@@ -1,0 +1,11 @@
+sideword/1  django/contrib/gis/db/backends/postgis/introspection.py  10 records  ~620 tok
+PostGISIntrospection.postgis_types_reverse                lead  2L
+PostGISIntrospection._get_indexes_query                   lead  4L
+PostGISIntrospection.get_postgis_types                    doc   5L
+PostGISIntrospection.get_postgis_types#assign:field_types/item:('geography', ('GeometryField', {'geography': True})) lead  3L
+PostGISIntrospection.get_postgis_types#assign:oid_sql     lead  4L
+PostGISIntrospection.get_field_type#if:not self.postgis_types_reverse/assign:self.postgis_types_reverse lead  5L
+PostGISIntrospection.get_geometry_type                    doc   6L
+PostGISIntrospection.get_geometry_type#try/try/call:cursor.execute lead  1L
+PostGISIntrospection.get_geometry_type#try/assign:field_type lead  2L
+PostGISIntrospection.get_geometry_type#try/assign:dim     lead  1L

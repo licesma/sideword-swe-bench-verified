@@ -1,0 +1,4 @@
+sideword/1  django/core/management/sql.py  3 records  ~130 tok
+sql_flush                                                 doc   6L
+emit_pre_migrate_signal#for:app_config in apps.get_app_configs() lead  1L
+emit_post_migrate_signal#for:app_config in apps.get_app_configs() lead  1L

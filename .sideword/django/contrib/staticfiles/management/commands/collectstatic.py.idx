@@ -1,0 +1,28 @@
+sideword/1  django/contrib/staticfiles/management/commands/collectstatic.py  27 records  ~950 tok
+Command                                                   doc   4L
+Command.set_options                                       doc   3L
+Command.collect                                           doc   5L
+Command.collect#for:finder in get_finders()/for:path, storage in finder.list(self.ignore_patterns)/if:getattr(storage, 'prefix', None) lead  1L
+Command.collect#if:self.post_process and hasattr(self.storage, 'post_process') lead  2L
+Command.collect#if:self.post_process and hasattr(self.storage, 'post_process')/for:original_path, processed_path, processed in processor/if:isinstance(processed, Exception)/call:self.stderr.write~2 lead  2L
+Command.handle#if:self.is_local_storage() and self.storage.location/else/assign:should_warn_user lead  1L
+Command.log                                               doc   3L
+Command.clear_dir                                         doc   3L
+Command.clear_dir#for:f in files/if:self.dry_run/else/try/else/if:not os.path.exists(full_path) and os.path.lexists(full_path)/call:os.unlink lead  1L
+Command.delete_file                                       doc   3L
+Command.delete_file#if:self.storage.exists(prefixed_path)/try/assign:target_last_modified lead  1L
+Command.delete_file#if:self.storage.exists(prefixed_path)/try/except:(OSError, NotImplementedError, AttributeError)/pass lead  1L
+Command.delete_file#if:self.storage.exists(prefixed_path)/try/else/try/assign:source_last_modified lead  1L
+Command.delete_file#if:self.storage.exists(prefixed_path)/try/else/try/else/if:self.local lead  1L
+Command.delete_file#if:self.storage.exists(prefixed_path)/try/else/try/else/if:target_last_modified.replace(microsecond=0) >= source_last_modified.replace(microsecond=0) and full_path and not (self.symlink ^ os.path.islink(full_path)) lead  2L
+Command.delete_file#if:self.storage.exists(prefixed_path)/if:self.dry_run lead  1L
+Command.link_file                                         doc   3L
+Command.link_file#if:prefixed_path in self.symlinked_files lead  1L
+Command.link_file#if:not self.delete_file(path, prefixed_path, source_storage) lead  1L
+Command.link_file#assign:source_path                      lead  1L
+Command.link_file#if:self.dry_run                         lead  1L
+Command.copy_file                                         doc   3L
+Command.copy_file#if:prefixed_path in self.copied_files   lead  1L
+Command.copy_file#if:not self.delete_file(path, prefixed_path, source_storage) lead  1L
+Command.copy_file#assign:source_path                      lead  1L
+Command.copy_file#if:self.dry_run                         lead  1L

@@ -13,11 +13,6 @@ from .base import CommandError
 
 
 def popen_wrapper(args, os_err_exc_type=CommandError, stdout_encoding='utf-8'):
-    """
-    Friendly wrapper around Popen.
-
-    Returns stdout output, stderr output and OS status code.
-    """
     try:
         p = Popen(args, shell=False, stdout=PIPE, stderr=PIPE, close_fds=os.name != 'nt')
     except OSError as e:
@@ -59,15 +54,12 @@ def find_command(cmd, path=None, pathext=None):
         path = os.environ.get('PATH', '').split(os.pathsep)
     if isinstance(path, six.string_types):
         path = [path]
-    # check if there are funny path extensions for executables, e.g. Windows
     if pathext is None:
         pathext = os.environ.get('PATHEXT', '.COM;.EXE;.BAT;.CMD').split(os.pathsep)
-    # don't use extensions if the command ends with one of them
     for ext in pathext:
         if cmd.endswith(ext):
             pathext = ['']
             break
-    # check if we find the command on PATH
     for p in path:
         f = os.path.join(p, cmd)
         if os.path.isfile(f):
@@ -80,20 +72,11 @@ def find_command(cmd, path=None, pathext=None):
 
 
 def get_random_secret_key():
-    """
-    Return a 50 character random string usable as a SECRET_KEY setting value.
-    """
     chars = 'abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)'
     return get_random_string(50, chars)
 
 
 def parse_apps_and_model_labels(labels):
-    """
-    Parse a list of "app_label.ModelName" or "app_label" strings into actual
-    objects and return a two-element tuple:
-        (set of model classes, set of app_configs).
-    Raise a CommandError if some specified models or apps don't exist.
-    """
     apps = set()
     models = set()
 

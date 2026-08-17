@@ -14,10 +14,6 @@ logger = logging.getLogger('django.request')
 
 
 class ContextMixin(object):
-    """
-    A default context mixin that passes the keyword arguments received by
-    get_context_data as the template context.
-    """
 
     def get_context_data(self, **kwargs):
         if 'view' not in kwargs:
@@ -26,28 +22,15 @@ class ContextMixin(object):
 
 
 class View(object):
-    """
-    Intentionally simple parent class for all views. Only implements
-    dispatch-by-method and simple sanity checking.
-    """
 
     http_method_names = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']
 
     def __init__(self, **kwargs):
-        """
-        Constructor. Called in the URLconf; can contain helpful extra
-        keyword arguments, and other things.
-        """
-        # Go through keyword arguments, and either save their values to our
-        # instance, or raise an error.
         for key, value in six.iteritems(kwargs):
             setattr(self, key, value)
 
     @classonlymethod
     def as_view(cls, **initkwargs):
-        """
-        Main entry point for a request-response process.
-        """
         for key in initkwargs:
             if key in cls.http_method_names:
                 raise TypeError("You tried to pass in the %s method name as a "
@@ -69,18 +52,12 @@ class View(object):
         view.view_class = cls
         view.view_initkwargs = initkwargs
 
-        # take name and docstring from class
         update_wrapper(view, cls, updated=())
 
-        # and possible attributes set by decorators
-        # like csrf_exempt from dispatch
         update_wrapper(view, cls.dispatch, assigned=())
         return view
 
     def dispatch(self, request, *args, **kwargs):
-        # Try to dispatch to the right method; if a method doesn't exist,
-        # defer to the error handler. Also defer to the error handler if the
-        # request method isn't on the approved list.
         if request.method.lower() in self.http_method_names:
             handler = getattr(self, request.method.lower(), self.http_method_not_allowed)
         else:
@@ -95,9 +72,6 @@ class View(object):
         return http.HttpResponseNotAllowed(self._allowed_methods())
 
     def options(self, request, *args, **kwargs):
-        """
-        Handles responding to requests for the OPTIONS HTTP verb.
-        """
         response = http.HttpResponse()
         response['Allow'] = ', '.join(self._allowed_methods())
         response['Content-Length'] = '0'
@@ -108,22 +82,12 @@ class View(object):
 
 
 class TemplateResponseMixin(object):
-    """
-    A mixin that can be used to render a template.
-    """
     template_name = None
     template_engine = None
     response_class = TemplateResponse
     content_type = None
 
     def render_to_response(self, context, **response_kwargs):
-        """
-        Returns a response, using the `response_class` for this
-        view, with a template rendered with the given context.
-
-        If any keyword arguments are provided, they will be
-        passed to the constructor of the response class.
-        """
         response_kwargs.setdefault('content_type', self.content_type)
         return self.response_class(
             request=self.request,
@@ -134,10 +98,6 @@ class TemplateResponseMixin(object):
         )
 
     def get_template_names(self):
-        """
-        Returns a list of template names to be used for the request. Must return
-        a list. May not be called if render_to_response is overridden.
-        """
         if self.template_name is None:
             raise ImproperlyConfigured(
                 "TemplateResponseMixin requires either a definition of "
@@ -147,30 +107,18 @@ class TemplateResponseMixin(object):
 
 
 class TemplateView(TemplateResponseMixin, ContextMixin, View):
-    """
-    A view that renders a template.  This view will also pass into the context
-    any keyword arguments passed by the URLconf.
-    """
     def get(self, request, *args, **kwargs):
         context = self.get_context_data(**kwargs)
         return self.render_to_response(context)
 
 
 class RedirectView(View):
-    """
-    A view that provides a redirect on any GET request.
-    """
     permanent = False
     url = None
     pattern_name = None
     query_string = False
 
     def get_redirect_url(self, *args, **kwargs):
-        """
-        Return the URL redirect to. Keyword arguments from the
-        URL pattern match generating the redirect request
-        are provided as kwargs to this method.
-        """
         if self.url:
             url = self.url % kwargs
         elif self.pattern_name:

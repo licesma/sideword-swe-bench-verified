@@ -18,13 +18,11 @@ class MySQLGISSchemaEditor(DatabaseSchemaEditor):
     def skip_default(self, field):
         return (
             super(MySQLGISSchemaEditor, self).skip_default(field) or
-            # Geometry fields are stored as BLOB/TEXT and can't have defaults.
             isinstance(field, GeometryField)
         )
 
     def column_sql(self, model, field, include_default=False):
         column_sql = super(MySQLGISSchemaEditor, self).column_sql(model, field, include_default)
-        # MySQL doesn't support spatial indexes on NULL columns
         if isinstance(field, GeometryField) and field.spatial_index and not field.null:
             qn = self.connection.ops.quote_name
             db_table = model._meta.db_table

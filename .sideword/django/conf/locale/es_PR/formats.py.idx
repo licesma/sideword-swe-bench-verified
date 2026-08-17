@@ -1,0 +1,4 @@
+sideword/1  django/conf/locale/es_PR/formats.py  3 records  ~60 tok
+<module>#import:__future__          lead   2L
+FIRST_DAY_OF_WEEK                   trail  1L
+DATE_INPUT_FORMATS#item:'%d/%m/%Y'  lead   1L

@@ -1,0 +1,13 @@
+sideword/1  django/contrib/auth/management/commands/createsuperuser.py  12 records  ~400 tok
+<module>                                                  doc    3L
+Command.stdin#arg:'stdin'                                 trail  1L
+Command.handle#assign:password                            lead   1L
+Command.handle#assign:fake_user_data                      lead   2L
+Command.handle#if:not options['interactive']              lead   1L
+Command.handle#if:not options['interactive']/else/assign:default_username lead   3L
+Command.handle#if:not options['interactive']/else/try/assign:verbose_field_name lead   1L
+Command.handle#if:not options['interactive']/else/try/for:field_name in self.UserModel.REQUIRED_FIELDS/while:user_data[field_name] is None/if:field.remote_field lead   1L
+Command.handle#if:not options['interactive']/else/try/while:password is None lead   1L
+Command.handle#if:not options['interactive']/else/try/while:password is None/if:password != password2/continue lead   1L
+Command.handle#if:not options['interactive']/else/try/while:password is None/if:password.strip() == ''/continue lead   1L
+Command.get_input_data                                    doc    4L

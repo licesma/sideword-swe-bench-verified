@@ -1,0 +1,28 @@
+sideword/1  django/db/models/deletion.py  27 records  ~1350 tok
+get_candidate_relations_to_delete#return                  lead   2L
+Collector.data                                            lead   1L
+Collector.field_updates                                   trail  1L
+Collector.fast_deletes                                    lead   2L
+Collector.dependencies                                    lead   5L
+Collector.dependencies                                    trail  1L
+Collector.add                                             doc    7L
+Collector.add#if:source is not None and not nullable      lead   3L
+Collector.add_field_update                                doc    4L
+Collector.can_fast_delete                                 doc    10L
+Collector.can_fast_delete#assign:opts                     lead   2L
+Collector.can_fast_delete#for:related in get_candidate_relations_to_delete(opts) lead   2L
+Collector.can_fast_delete#for:field in model._meta.private_fields/if:hasattr(field, 'bulk_related_objects')/return lead   1L
+Collector.get_del_batches                                 doc    3L
+Collector.collect                                         doc    17L
+Collector.collect#if:not keep_parents/assign:concrete_model lead   2L
+Collector.collect#if:collect_related/for:field in model._meta.private_fields/if:hasattr(field, 'bulk_related_objects')/assign:sub_objs lead   1L
+Collector.related_objects                                 doc    3L
+Collector.delete#for:model, instances in self.data.items() lead   1L
+Collector.delete#call:self.sort                           lead   3L
+Collector.delete#assign:deleted_counter                   lead   1L
+Collector.delete#with:transaction.atomic(using=self.using, savepoint=False)/for:model, obj in self.instances_with_model() lead   1L
+Collector.delete#with:transaction.atomic(using=self.using, savepoint=False)/for:qs in self.fast_deletes lead   1L
+Collector.delete#with:transaction.atomic(using=self.using, savepoint=False)/for:model, instances_for_fieldvalues in six.iteritems(self.field_updates) lead   1L
+Collector.delete#with:transaction.atomic(using=self.using, savepoint=False)/for:instances in six.itervalues(self.data) lead   1L
+Collector.delete#with:transaction.atomic(using=self.using, savepoint=False)/for:model, instances in six.iteritems(self.data) lead   1L
+Collector.delete#for:model, instances_for_fieldvalues in six.iteritems(self.field_updates) lead   1L

@@ -16,9 +16,6 @@ def check_url_config(app_configs, **kwargs):
 
 
 def check_resolver(resolver):
-    """
-    Recursively check the resolver.
-    """
     check_method = getattr(resolver, 'check', None)
     if check_method is not None:
         return check_method()
@@ -29,12 +26,6 @@ def check_resolver(resolver):
 
 
 def get_warning_for_invalid_pattern(pattern):
-    """
-    Return a list containing a warning that the pattern is invalid.
-
-    describe_pattern() cannot be used here, because we cannot rely on the
-    urlpattern having regex or name attributes.
-    """
     if isinstance(pattern, six.string_types):
         hint = (
             "Try removing the string '{}'. The list of urlpatterns should not "

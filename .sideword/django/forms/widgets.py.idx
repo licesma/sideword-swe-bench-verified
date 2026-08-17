@@ -1,0 +1,60 @@
+sideword/1  django/forms/widgets.py  59 records  ~2480 tok
+<module>                                                  doc    3L
+Media.render_css#assign:media                             lead   2L
+Media.absolute_path                                       doc    5L
+Media.__getitem__                                         doc    1L
+media_property._media#assign:sup_cls                      lead   1L
+media_property._media#assign:definition                   lead   1L
+MediaDefiningClass                                        doc    3L
+SubWidget                                                 doc    4L
+Widget.needs_multipart_form                               trail  1L
+Widget.subwidgets                                         doc    6L
+Widget.render                                             doc    6L
+Widget.build_attrs                                        doc    1L
+Widget.value_from_datadict                                doc    4L
+Widget.id_for_label                                       doc    9L
+Input                                                     doc    4L
+Input.input_type                                          trail  1L
+Input.render#if:value != ''/assign:final_attrs['value']   lead   1L
+MultipleHiddenInput                                       doc    4L
+MultipleHiddenInput.render#for:i, v in enumerate(value)/if:id_/assign:input_attrs['id'] lead   2L
+FileInput.value_from_datadict                             doc    1L
+ClearableFileInput.clear_checkbox_name                    doc    4L
+ClearableFileInput.clear_checkbox_id                      doc    3L
+ClearableFileInput.is_initial                             doc    3L
+ClearableFileInput.get_template_substitution_values       doc    3L
+ClearableFileInput.value_from_datadict#if:not self.is_required and CheckboxInput().value_from_datadict( data, files, self.clear_checkbox_name(name))/if:upload/return lead   3L
+ClearableFileInput.value_from_datadict#if:not self.is_required and CheckboxInput().value_from_datadict( data, files, self.clear_checkbox_name(name))/return lead   1L
+Textarea.__init__#assign:default_attrs                    lead   1L
+boolean_check                                             lead   1L
+CheckboxInput.check_test                                  lead   2L
+CheckboxInput.render#if:not (value is True or value is False or value is None or value == '')/assign:final_attrs['value'] lead   1L
+CheckboxInput.value_from_datadict#if:name not in data/return lead   2L
+CheckboxInput.value_from_datadict#assign:values           lead   1L
+CheckboxInput.value_omitted_from_data#return              lead   2L
+Select.choices                                            lead   3L
+Select.render_option#if:option_value in selected_choices/if:not self.allow_multiple_selected/call:selected_choices.remove lead   1L
+Select.render_options#assign:selected_choices             lead   1L
+NullBooleanSelect                                         doc    3L
+ChoiceInput                                               doc    4L
+ChoiceInput.input_type                                    trail  1L
+ChoiceFieldRenderer                                       doc    3L
+ChoiceFieldRenderer.render                                doc    5L
+RendererMixin.renderer                                    trail  1L
+RendererMixin.__init__#assign:renderer                    lead   1L
+RendererMixin.get_renderer                                doc    1L
+RendererMixin.id_for_label#if:id_                         lead   5L
+CheckboxSelectMultiple.use_required_attribute#return      lead   2L
+CheckboxSelectMultiple.value_omitted_from_data#return     lead   2L
+MultiWidget                                               doc    26L
+MultiWidget.render#if:not isinstance(value, list)         lead   2L
+MultiWidget.id_for_label#if:id_                           lead   1L
+MultiWidget.format_output                                 doc    7L
+MultiWidget.decompress                                    doc    5L
+MultiWidget._get_media                                    doc    1L
+SplitDateTimeWidget                                       doc    3L
+SplitHiddenDateTimeWidget                                 doc    3L
+SelectDateWidget                                          doc    6L
+SelectDateWidget.__init__#if:years                        lead   1L
+SelectDateWidget.__init__#if:months                       lead   1L
+SelectDateWidget.__init__#if:isinstance(empty_label, (list, tuple)) lead   1L

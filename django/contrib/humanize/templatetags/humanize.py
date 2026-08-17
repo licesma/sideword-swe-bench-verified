@@ -19,27 +19,18 @@ register = template.Library()
 
 @register.filter(is_safe=True)
 def ordinal(value):
-    """
-    Converts an integer to its ordinal as a string. 1 is '1st', 2 is '2nd',
-    3 is '3rd', etc. Works for any integer.
-    """
     try:
         value = int(value)
     except (TypeError, ValueError):
         return value
     suffixes = (_('th'), _('st'), _('nd'), _('rd'), _('th'), _('th'), _('th'), _('th'), _('th'), _('th'))
-    if value % 100 in (11, 12, 13):  # special case
+    if value % 100 in (11, 12, 13):
         return mark_safe("%d%s" % (value, suffixes[0]))
-    # Mark value safe so i18n does not break with <sup> or <sub> see #19988
     return mark_safe("%d%s" % (value, suffixes[value % 10]))
 
 
 @register.filter(is_safe=True)
 def intcomma(value, use_l10n=True):
-    """
-    Converts an integer to a string containing commas every three digits.
-    For example, 3000 becomes '3,000' and 45000 becomes '45,000'.
-    """
     if settings.USE_L10N and use_l10n:
         try:
             if not isinstance(value, (float, Decimal)):
@@ -55,7 +46,6 @@ def intcomma(value, use_l10n=True):
     else:
         return intcomma(new, use_l10n)
 
-# A tuple of standard large number to their converters
 intword_converters = (
     (6, lambda number: (
         ungettext('%(value).1f million', '%(value).1f million', number),
@@ -106,11 +96,6 @@ intword_converters = (
 
 @register.filter(is_safe=False)
 def intword(value):
-    """
-    Converts a large integer to a friendly text representation. Works best
-    for numbers over 1 million. For example, 1000000 becomes '1.0 million',
-    1200000 becomes '1.2 million' and '1200000000' becomes '1.2 billion'.
-    """
     try:
         value = int(value)
     except (TypeError, ValueError):
@@ -120,9 +105,6 @@ def intword(value):
         return value
 
     def _check_for_i18n(value, float_formatted, string_formatted):
-        """
-        Use the i18n enabled defaultfilters.floatformat if possible
-        """
         if settings.USE_L10N:
             value = defaultfilters.floatformat(value, 1)
             template = string_formatted
@@ -140,10 +122,6 @@ def intword(value):
 
 @register.filter(is_safe=True)
 def apnumber(value):
-    """
-    For numbers 1-9, returns the number spelled out. Otherwise, returns the
-    number. This follows Associated Press style.
-    """
     try:
         value = int(value)
     except (TypeError, ValueError):
@@ -154,23 +132,14 @@ def apnumber(value):
             _('six'), _('seven'), _('eight'), _('nine'))[value - 1]
 
 
-# Perform the comparison in the default time zone when USE_TZ = True
-# (unless a specific time zone has been applied with the |timezone filter).
 @register.filter(expects_localtime=True)
 def naturalday(value, arg=None):
-    """
-    For date values that are tomorrow, today or yesterday compared to
-    present day returns representing string. Otherwise, returns a string
-    formatted according to settings.DATE_FORMAT.
-    """
     try:
         tzinfo = getattr(value, 'tzinfo', None)
         value = date(value.year, value.month, value.day)
     except AttributeError:
-        # Passed value wasn't a date object
         return value
     except ValueError:
-        # Date arguments out of range
         return value
     today = datetime.now(tzinfo).date()
     delta = value - today
@@ -183,15 +152,9 @@ def naturalday(value, arg=None):
     return defaultfilters.date(value, arg)
 
 
-# This filter doesn't require expects_localtime=True because it deals properly
-# with both naive and aware datetimes. Therefore avoid the cost of conversion.
 @register.filter
 def naturaltime(value):
-    """
-    For date and time values shows how many seconds, minutes or hours ago
-    compared to current timestamp returns representing string.
-    """
-    if not isinstance(value, date):  # datetime is a subclass of date
+    if not isinstance(value, date):
         return value
 
     now = datetime.now(utc if is_aware(value) else None)
@@ -206,21 +169,18 @@ def naturaltime(value):
         elif delta.seconds < 60:
             return ungettext(
                 # Translators: please keep a non-breaking space (U+00A0)
-                # between count and time unit.
                 'a second ago', '%(count)s seconds ago', delta.seconds
             ) % {'count': delta.seconds}
         elif delta.seconds // 60 < 60:
             count = delta.seconds // 60
             return ungettext(
                 # Translators: please keep a non-breaking space (U+00A0)
-                # between count and time unit.
                 'a minute ago', '%(count)s minutes ago', count
             ) % {'count': count}
         else:
             count = delta.seconds // 60 // 60
             return ungettext(
                 # Translators: please keep a non-breaking space (U+00A0)
-                # between count and time unit.
                 'an hour ago', '%(count)s hours ago', count
             ) % {'count': count}
     else:
@@ -234,20 +194,17 @@ def naturaltime(value):
         elif delta.seconds < 60:
             return ungettext(
                 # Translators: please keep a non-breaking space (U+00A0)
-                # between count and time unit.
                 'a second from now', '%(count)s seconds from now', delta.seconds
             ) % {'count': delta.seconds}
         elif delta.seconds // 60 < 60:
             count = delta.seconds // 60
             return ungettext(
                 # Translators: please keep a non-breaking space (U+00A0)
-                # between count and time unit.
                 'a minute from now', '%(count)s minutes from now', count
             ) % {'count': count}
         else:
             count = delta.seconds // 60 // 60
             return ungettext(
                 # Translators: please keep a non-breaking space (U+00A0)
-                # between count and time unit.
                 'an hour from now', '%(count)s hours from now', count
             ) % {'count': count}

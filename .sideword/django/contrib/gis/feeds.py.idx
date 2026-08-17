@@ -1,0 +1,17 @@
+sideword/1  django/contrib/gis/feeds.py  16 records  ~710 tok
+GeoFeedMixin                                              doc   4L
+GeoFeedMixin.georss_coords                                doc   5L
+GeoFeedMixin.add_georss_point                             doc   5L
+GeoFeedMixin.add_georss_element                           doc   3L
+GeoFeedMixin.add_georss_element#assign:geom               lead  1L
+GeoFeedMixin.add_georss_element#if:geom is not None/if:isinstance(geom, (list, tuple))/assign:box_coords lead  2L
+GeoFeedMixin.add_georss_element#if:geom is not None/if:isinstance(geom, (list, tuple))/if:isinstance(geom[0], (list, tuple))/if:len(geom) == 2 lead  1L
+GeoFeedMixin.add_georss_element#if:geom is not None/if:isinstance(geom, (list, tuple))/if:isinstance(geom[0], (list, tuple))/else/if:len(geom) == 2/call:self.add_georss_point lead  1L
+GeoFeedMixin.add_georss_element#if:geom is not None/if:isinstance(geom, (list, tuple))/if:isinstance(geom[0], (list, tuple))/else/if:len(geom) == 2/elif:len(geom) == 4/assign:box_coords lead  1L
+GeoFeedMixin.add_georss_element#if:geom is not None/if:isinstance(geom, (list, tuple))/if:box_coords is not None lead  1L
+GeoFeedMixin.add_georss_element#if:geom is not None/if:isinstance(geom, (list, tuple))/else/assign:gtype lead  1L
+GeoFeedMixin.add_georss_element#if:geom is not None/if:isinstance(geom, (list, tuple))/else/if:gtype == 'point'/else/if:gtype in ('linestring', 'linearring') lead  2L
+GeoFeedMixin.add_georss_element#if:geom is not None/if:isinstance(geom, (list, tuple))/else/if:gtype == 'point'/else/if:gtype in ('linestring', 'linearring')/elif:gtype in ('polygon',)/call:handler.addQuickElement lead  1L
+GeoRSSFeed                                                lead  1L
+Feed                                                      lead  1L
+Feed                                                      doc   6L

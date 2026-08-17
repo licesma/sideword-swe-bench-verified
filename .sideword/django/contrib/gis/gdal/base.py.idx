@@ -1,0 +1,7 @@
+sideword/1  django/contrib/gis/gdal/base.py  6 records  ~160 tok
+GDALBase                                                 doc   4L
+GDALBase._ptr                                            lead  1L
+GDALBase.ptr_type                                        lead  1L
+GDALBase._get_ptr                                        lead  1L
+GDALBase._get_ptr#if:self._ptr                           lead  3L
+GDALBase._set_ptr#if:isinstance(ptr, six.integer_types)  lead  2L

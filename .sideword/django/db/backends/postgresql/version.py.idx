@@ -1,0 +1,5 @@
+sideword/1  django/db/backends/postgresql/version.py  4 records  ~250 tok
+<module>        doc   3L
+VERSION_RE      lead  6L
+_parse_version  doc   1L
+get_version     doc   13L

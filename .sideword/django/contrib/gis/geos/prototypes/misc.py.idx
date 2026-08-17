@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/geos/prototypes/misc.py  5 records  ~120 tok
+<module>             doc     4L
+DblFromGeom          doc     4L
+DblFromGeom.restype  trail   1L
+geos_area            lead~1  1L
+geos_area            lead~2  1L

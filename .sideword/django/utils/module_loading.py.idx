@@ -1,0 +1,24 @@
+sideword/1  django/utils/module_loading.py  23 records  ~980 tok
+import_string                                             doc    4L
+autodiscover_modules                                      doc    9L
+autodiscover_modules#for:app_config in apps.get_app_configs()/for:module_to_search in args/try lead   1L
+autodiscover_modules#for:app_config in apps.get_app_configs()/for:module_to_search in args/try/except:Exception/if:register_to lead   4L
+autodiscover_modules#for:app_config in apps.get_app_configs()/for:module_to_search in args/try/except:Exception/if:module_has_submodule(app_config.module, module_to_search) lead   3L
+module_has_submodule~1                                    doc    1L
+module_has_submodule~1#try/except:AttributeError/return   lead   1L
+module_has_submodule~2                                    doc    1L
+module_has_submodule~2#try~1/return                       lead   1L
+module_has_submodule~2#try~2/assign:package_path          trail  1L
+module_has_submodule~2#try~2/except:AttributeError/return lead   2L
+module_has_submodule~2#for:entry in package_path/try/assign:finder lead   1L
+module_has_submodule~2#for:entry in package_path/try/if:finder is None/try lead   1L
+module_has_submodule~2#for:entry in package_path/try/if:finder is None/elif:finder.find_module(name) lead   1L
+module_has_submodule~2#for:entry in package_path/try/except:KeyError/for:hook in sys.path_hooks lead   1L
+module_has_submodule~2#for:entry in package_path/try/except:KeyError/for:hook in sys.path_hooks/try/if:finder.find_module(name) lead   1L
+module_has_submodule~2#for:entry in package_path/try/except:KeyError/for:hook in sys.path_hooks/try/if:finder.find_module(name)/else/break lead   1L
+module_has_submodule~2#for:entry in package_path/try/except:KeyError/for:hook in sys.path_hooks/try/except:ImportError/continue lead   1L
+module_has_submodule~2#for:entry in package_path/try/except:KeyError/for:hook in sys.path_hooks/else/if:os.path.isdir(entry) lead   2L
+module_has_submodule~2#for:entry in package_path/try/except:KeyError/for:hook in sys.path_hooks/else/if:os.path.isdir(entry) post   1L
+module_has_submodule~2#for:entry in package_path/else/return lead   1L
+module_dir                                                doc    6L
+module_dir#assign:paths                                   lead   1L

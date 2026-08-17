@@ -1,0 +1,8 @@
+sideword/1  django/utils/_os.py  7 records  ~490 tok
+<module>#if:six.PY3 or os.name == 'nt'                    lead  5L
+abspathu                                                  doc   5L
+upath                                                     doc   3L
+npath                                                     doc   4L
+safe_join                                                 doc   7L
+safe_join#if:not normcase(final_path).startswith(normcase(base_path + sep)) and normcase(final_path) != normcase(base_path) and dirname(normcase(base_path)) != normcase(base_path) lead  7L
+symlinks_supported                                        doc   5L

@@ -1,0 +1,38 @@
+sideword/1  django/db/models/expressions.py  37 records  ~1690 tok
+Combinable                                                doc    4L
+Combinable.ADD                                            lead   1L
+Combinable.MOD                                            lead   2L
+Combinable.BITAND                                         lead   3L
+Combinable._combine#if:not hasattr(other, 'resolve_expression')/if:isinstance(other, datetime.timedelta) lead   1L
+Combinable.__add__                                        lead   3L
+Combinable.__div__                                        trail  1L
+Combinable.__rdiv__                                       trail  1L
+BaseExpression                                            doc    3L
+BaseExpression.is_summary                                 lead   1L
+BaseExpression.as_sql                                     doc    25L
+BaseExpression.resolve_expression                         doc    14L
+BaseExpression._prepare                                   doc    3L
+BaseExpression.output_field                               doc    3L
+BaseExpression._output_field_or_none                      doc    6L
+BaseExpression._resolve_output_field                      doc    14L
+BaseExpression.convert_value                              doc    5L
+BaseExpression.get_source_fields                          doc    4L
+BaseExpression.flatten                                    doc    4L
+Expression                                                doc    3L
+CombinedExpression.as_sql#assign:expression_wrapper       lead   1L
+DurationExpression.as_sql#assign:expression_wrapper       lead   1L
+F                                                         doc    3L
+F.__init__                                                doc    4L
+Func                                                      doc    3L
+Func.arity                                                trail  1L
+Func.as_sql#if:function is not None                       lead   3L
+Value                                                     doc    3L
+Value.__init__                                            doc    8L
+Value.as_sql#if:self._output_field is not None            lead   1L
+Value.as_sql#if:val is None/return                        lead   3L
+Ref                                                       doc    4L
+Ref.resolve_expression#return                             lead   2L
+ExpressionWrapper                                         doc    4L
+When.get_source_fields#return                             lead   1L
+When.get_group_by_cols#assign:cols                        lead   1L
+Case                                                      doc    11L

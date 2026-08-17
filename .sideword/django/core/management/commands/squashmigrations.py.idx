@@ -1,0 +1,9 @@
+sideword/1  django/core/management/commands/squashmigrations.py  8 records  ~260 tok
+Command.handle#assign:loader                              lead  1L
+Command.handle#assign:migrations_to_squash                lead  1L
+Command.handle#if:self.verbosity > 0 or self.interactive  lead  1L
+Command.handle#assign:operations                          lead  3L
+Command.handle#assign:first_migration                     lead  2L
+Command.handle#assign:replaces                            lead  2L
+Command.handle#assign:subclass                            lead  1L
+Command.handle#assign:writer                              lead  1L

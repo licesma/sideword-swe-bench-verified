@@ -1,0 +1,27 @@
+sideword/1  django/contrib/staticfiles/finders.py  26 records  ~810 tok
+searched_locations                                        lead   1L
+BaseFinder                                                doc    3L
+BaseFinder.find                                           doc    8L
+BaseFinder.list                                           doc    5L
+FileSystemFinder                                          doc    4L
+FileSystemFinder.locations                                lead   1L
+FileSystemFinder.storages                                 lead   1L
+FileSystemFinder.find                                     doc    4L
+FileSystemFinder.find_location                            doc    4L
+FileSystemFinder.list                                     doc    3L
+AppDirectoriesFinder                                      doc    4L
+AppDirectoriesFinder.apps                                 lead   1L
+AppDirectoriesFinder.storages                             lead   1L
+AppDirectoriesFinder.list                                 doc    3L
+AppDirectoriesFinder.list#for:storage in six.itervalues(self.storages)/if:storage.exists('') trail  1L
+AppDirectoriesFinder.find                                 doc    3L
+AppDirectoriesFinder.find_in_app                          doc    3L
+AppDirectoriesFinder.find_in_app#if:storage/if:storage.exists(path) lead   1L
+BaseStorageFinder                                         doc    4L
+BaseStorageFinder.__init__#if:not isinstance(self.storage, (Storage, LazyObject)) lead   1L
+BaseStorageFinder.find                                    doc    3L
+BaseStorageFinder.list                                    doc    3L
+DefaultStorageFinder                                      doc    3L
+find                                                      doc    6L
+find#return                                               lead   1L
+get_finder                                                doc    4L

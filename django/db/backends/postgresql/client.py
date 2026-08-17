@@ -7,9 +7,6 @@ from django.utils.six import print_
 
 
 def _escape_pgpass(txt):
-    """
-    Escape a fragment of a PostgreSQL .pgpass file.
-    """
     return txt.replace('\\', '\\\\').replace(':', '\\:')
 
 
@@ -37,7 +34,6 @@ class DatabaseClient(BaseDatabaseClient):
         temp_pgpass = None
         try:
             if passwd:
-                # Create temporary .pgpass file.
                 temp_pgpass = NamedTemporaryFile(mode='w+')
                 try:
                     print_(
@@ -52,14 +48,12 @@ class DatabaseClient(BaseDatabaseClient):
                     )
                     os.environ['PGPASSFILE'] = temp_pgpass.name
                 except UnicodeEncodeError:
-                    # If the current locale can't encode the data, we let
-                    # the user input the password manually.
                     pass
             subprocess.check_call(args)
         finally:
             if temp_pgpass:
                 temp_pgpass.close()
-                if 'PGPASSFILE' in os.environ:  # unit tests need cleanup
+                if 'PGPASSFILE' in os.environ:
                     del os.environ['PGPASSFILE']
 
     def runshell(self):

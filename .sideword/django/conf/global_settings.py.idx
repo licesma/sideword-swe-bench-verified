@@ -1,0 +1,137 @@
+sideword/1  django/conf/global_settings.py  136 records  ~4220 tok
+<module>                                            doc     4L
+gettext_noop                                        lead    2L
+DEBUG                                               lead    3L
+DEBUG_PROPAGATE_EXCEPTIONS                          lead    3L
+USE_ETAGS                                           lead    3L
+ADMINS                                              lead    2L
+INTERNAL_IPS                                        lead    3L
+ALLOWED_HOSTS                                       lead    2L
+TIME_ZONE                                           lead    4L
+USE_TZ                                              lead    1L
+LANGUAGE_CODE                                       lead    2L
+LANGUAGES                                           lead    1L
+LANGUAGES_BIDI                                      lead    1L
+USE_I18N                                            lead    2L
+LANGUAGE_COOKIE_NAME                                lead    1L
+USE_L10N                                            lead    2L
+MANAGERS                                            lead    2L
+DEFAULT_CONTENT_TYPE                                lead    3L
+FILE_CHARSET                                        lead    1L
+SERVER_EMAIL                                        lead    1L
+DATABASES                                           lead    1L
+DATABASE_ROUTERS                                    lead    1L
+EMAIL_BACKEND                                       lead    4L
+EMAIL_HOST                                          lead    1L
+EMAIL_PORT                                          lead    1L
+EMAIL_USE_LOCALTIME                                 lead    1L
+EMAIL_HOST_USER                                     lead    1L
+INSTALLED_APPS                                      lead    1L
+DEFAULT_FROM_EMAIL                                  lead    2L
+EMAIL_SUBJECT_PREFIX                                lead    2L
+APPEND_SLASH                                        lead    1L
+PREPEND_WWW                                         lead    1L
+FORCE_SCRIPT_NAME                                   lead    1L
+DISALLOWED_USER_AGENTS                              lead    10L
+IGNORABLE_404_URLS                                  lead    10L
+SECRET_KEY                                          lead    3L
+DEFAULT_FILE_STORAGE                                lead    1L
+MEDIA_ROOT                                          lead    2L
+MEDIA_URL                                           lead    2L
+STATIC_ROOT                                         lead    2L
+STATIC_URL                                          lead    2L
+FILE_UPLOAD_HANDLERS                                lead    1L
+FILE_UPLOAD_MAX_MEMORY_SIZE                         lead    2L
+FILE_UPLOAD_MAX_MEMORY_SIZE                         trail   1L
+DATA_UPLOAD_MAX_MEMORY_SIZE                         lead    2L
+DATA_UPLOAD_MAX_MEMORY_SIZE                         trail   1L
+DATA_UPLOAD_MAX_NUMBER_FIELDS                       lead    2L
+FILE_UPLOAD_TEMP_DIR                                lead    3L
+FILE_UPLOAD_PERMISSIONS                             lead    2L
+FILE_UPLOAD_DIRECTORY_PERMISSIONS                   lead    3L
+FORMAT_MODULE_PATH                                  lead    4L
+DATE_FORMAT                                         lead    2L
+DATETIME_FORMAT                                     lead    2L
+TIME_FORMAT                                         lead    2L
+YEAR_MONTH_FORMAT                                   lead    3L
+MONTH_DAY_FORMAT                                    lead    3L
+SHORT_DATE_FORMAT                                   lead    2L
+SHORT_DATETIME_FORMAT                               lead    3L
+DATE_INPUT_FORMATS                                  lead    4L
+DATE_INPUT_FORMATS#item:'%Y-%m-%d'                  trail   1L
+DATE_INPUT_FORMATS#item:'%b %d %Y'                  trail   1L
+DATE_INPUT_FORMATS#item:'%d %b %Y'                  trail   1L
+DATE_INPUT_FORMATS#item:'%B %d %Y'                  trail   1L
+DATE_INPUT_FORMATS#item:'%d %B %Y'                  trail   1L
+TIME_INPUT_FORMATS                                  lead    4L
+TIME_INPUT_FORMATS#item:'%H:%M:%S'                  trail   1L
+TIME_INPUT_FORMATS#item:'%H:%M:%S.%f'               trail   1L
+TIME_INPUT_FORMATS#item:'%H:%M'                     trail   1L
+DATETIME_INPUT_FORMATS                              lead    5L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M'        trail   1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d'              trail   1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%Y %H:%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%Y %H:%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%Y %H:%M'        trail   1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%Y'              trail   1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%y %H:%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%y %H:%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%y %H:%M'        trail   1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%y'              trail   1L
+FIRST_DAY_OF_WEEK                                   lead    2L
+DECIMAL_SEPARATOR                                   lead    1L
+USE_THOUSAND_SEPARATOR                              lead    1L
+NUMBER_GROUPING                                     lead    2L
+THOUSAND_SEPARATOR                                  lead    1L
+DEFAULT_TABLESPACE                                  lead    1L
+X_FRAME_OPTIONS                                     lead    1L
+WSGI_APPLICATION                                    lead    5L
+SECURE_PROXY_SSL_HEADER                             lead    7L
+MIDDLEWARE_CLASSES                                  lead~1  3L
+MIDDLEWARE_CLASSES                                  lead~2  3L
+SESSION_CACHE_ALIAS                                 lead~1  3L
+SESSION_CACHE_ALIAS                                 lead~2  1L
+SESSION_COOKIE_NAME                                 lead    1L
+SESSION_COOKIE_AGE                                  lead    1L
+SESSION_COOKIE_DOMAIN                               lead    1L
+SESSION_COOKIE_SECURE                               lead    1L
+SESSION_COOKIE_PATH                                 lead    1L
+SESSION_COOKIE_HTTPONLY                             lead    1L
+SESSION_SAVE_EVERY_REQUEST                          lead    1L
+SESSION_EXPIRE_AT_BROWSER_CLOSE                     lead    1L
+SESSION_ENGINE                                      lead    1L
+SESSION_FILE_PATH                                   lead    2L
+SESSION_SERIALIZER                                  lead    1L
+CACHES                                              lead~1  3L
+CACHES                                              lead~2  1L
+AUTH_USER_MODEL                                     lead    3L
+PASSWORD_RESET_TIMEOUT_DAYS                         lead    1L
+PASSWORD_HASHERS                                    lead    3L
+SIGNING_BACKEND                                     lead    3L
+CSRF_FAILURE_VIEW                                   lead~1  3L
+CSRF_FAILURE_VIEW                                   lead~2  2L
+CSRF_COOKIE_NAME                                    lead    1L
+MESSAGE_STORAGE                                     lead~1  3L
+MESSAGE_STORAGE                                     lead~2  1L
+LOGGING_CONFIG                                      lead~1  2L
+LOGGING_CONFIG                                      lead~2  3L
+LOGGING_CONFIG                                      lead~3  1L
+LOGGING                                             lead    1L
+DEFAULT_EXCEPTION_REPORTER_FILTER                   lead    2L
+TEST_RUNNER                                         lead~1  3L
+TEST_RUNNER                                         lead~2  1L
+TEST_NON_SERIALIZED_APPS                            lead    2L
+FIXTURE_DIRS                                        lead~1  3L
+FIXTURE_DIRS                                        lead~2  1L
+STATICFILES_DIRS                                    lead~1  3L
+STATICFILES_DIRS                                    lead~2  1L
+STATICFILES_STORAGE                                 lead    1L
+STATICFILES_FINDERS                                 lead~1  2L
+STATICFILES_FINDERS                                 lead~2  1L
+MIGRATION_MODULES                                   lead~1  3L
+MIGRATION_MODULES                                   lead~2  1L
+SILENCED_SYSTEM_CHECKS                              lead~1  3L
+SILENCED_SYSTEM_CHECKS                              lead~2  4L
+SECURE_BROWSER_XSS_FILTER                           lead    3L

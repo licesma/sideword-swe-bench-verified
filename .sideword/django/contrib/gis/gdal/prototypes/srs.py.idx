@@ -1,0 +1,15 @@
+sideword/1  django/contrib/gis/gdal/prototypes/srs.py  14 records  ~260 tok
+srs_double      lead  1L
+srs_double      doc   4L
+units_func      doc   4L
+clone_srs       lead  1L
+semi_major      lead  1L
+from_wkt        lead  1L
+morph_to_esri   lead  1L
+identify_epsg   lead  1L
+linear_units    lead  1L
+to_wkt          lead  1L
+to_xml          lead  1L
+get_attr_value  lead  1L
+isgeographic    lead  1L
+new_ct          lead  1L

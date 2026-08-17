@@ -1,0 +1,4 @@
+sideword/1  django/contrib/sites/management.py  3 records  ~180 tok
+<module>                                                  doc   3L
+create_default_site#if:not Site.objects.using(using).exists()/if:verbosity >= 2 lead  5L
+create_default_site#if:not Site.objects.using(using).exists()/assign:sequence_sql lead  2L

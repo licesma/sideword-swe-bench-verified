@@ -1,0 +1,32 @@
+sideword/1  django/utils/http.py  31 records  ~1730 tok
+ETAG_MATCH                                                lead  1L
+urlquote                                                  doc   6L
+urlquote_plus                                             doc   6L
+urlunquote                                                doc   4L
+urlunquote_plus                                           doc   4L
+urlencode                                                 doc   5L
+cookie_date                                               doc   9L
+http_date                                                 doc   10L
+parse_http_date                                           doc   8L
+parse_http_date#for:regex in RFC1123_DATE, RFC850_DATE, ASCTIME_DATE lead  3L
+parse_http_date_safe                                      doc   3L
+base36_to_int                                             lead  1L
+base36_to_int                                             doc   4L
+base36_to_int#if:len(s) > 13                              lead  3L
+base36_to_int#if:six.PY2 and value > sys.maxint           lead  2L
+int_to_base36                                             doc   3L
+urlsafe_base64_encode                                     doc   4L
+urlsafe_base64_decode                                     doc   4L
+parse_etags                                               doc   5L
+parse_etags#if:etag_str.strip() == '*'/else/assign:etag_matches lead  1L
+quote_etag                                                doc   4L
+is_same_domain                                            doc   8L
+is_safe_url                                               doc   9L
+is_safe_url#if:host/assign:allowed_hosts                  lead  1L
+is_safe_url#return                                        lead  2L
+_is_safe_url#if:url.startswith('///')                     lead  2L
+_is_safe_url#if:not url_info.netloc and url_info.scheme   lead  4L
+_is_safe_url#if:unicodedata.category(url[0])[0] == 'C'    lead  3L
+_is_safe_url#if:not url_info.scheme and url_info.netloc   lead  1L
+limited_parse_qsl                                         doc   22L
+limited_parse_qsl#for:name_value in pairs/if:len(nv) != 2/if:keep_blank_values lead  1L

@@ -1,0 +1,4 @@
+sideword/1  django/template/loaders/filesystem.py  3 records  ~150 tok
+<module>                                                  doc   3L
+Loader.get_template_sources                               doc   5L
+Loader.get_template_sources#for:template_dir in template_dirs/try/except:SuspiciousFileOperation/continue lead  2L

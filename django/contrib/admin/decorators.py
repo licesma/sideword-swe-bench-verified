@@ -1,15 +1,4 @@
 def register(*models, **kwargs):
-    """
-    Registers the given model(s) classes and wrapped ModelAdmin class with
-    admin site:
-
-    @register(Author)
-    class AuthorAdmin(admin.ModelAdmin):
-        pass
-
-    A kwarg of `site` can be passed as the admin site, otherwise the default
-    admin site will be used.
-    """
     from django.contrib.admin import ModelAdmin
     from django.contrib.admin.sites import site, AdminSite
 

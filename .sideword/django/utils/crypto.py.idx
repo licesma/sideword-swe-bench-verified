@@ -1,0 +1,14 @@
+sideword/1  django/utils/crypto.py  13 records  ~820 tok
+<module>                                                  doc   3L
+<module>#try                                              lead  1L
+salted_hmac                                               doc   6L
+salted_hmac#assign:key                                    lead  3L
+salted_hmac#return                                        lead  4L
+get_random_string                                         doc   6L
+get_random_string#if:not using_sysrandom/call:random.seed lead  6L
+constant_time_compare~1                                   lead  1L
+constant_time_compare~2                                   doc   10L
+_bin_to_long                                              doc   5L
+_long_to_bin                                              doc   4L
+pbkdf2~1                                                  doc   6L
+pbkdf2~2                                                  doc   14L

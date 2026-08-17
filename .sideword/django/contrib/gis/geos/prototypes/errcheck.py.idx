@@ -1,0 +1,18 @@
+sideword/1  django/contrib/gis/geos/prototypes/errcheck.py  17 records  ~410 tok
+<module>                               doc    3L
+free                                   lead   2L
+last_arg_byref                         doc    1L
+check_dbl                              doc    1L
+check_dbl#if:result != 1               lead   1L
+check_dbl#return                       lead   1L
+check_geom                             doc    1L
+check_minus_one                        doc    1L
+check_predicate                        doc    1L
+check_predicate#assign:val/arg:result  trail  1L
+check_sized_string                     doc    5L
+check_sized_string#assign:s            lead   3L
+check_sized_string#call:free           lead   1L
+check_string                           doc    5L
+check_string#assign:s                  lead   1L
+check_string#call:free                 lead   1L
+check_zero                             doc    1L

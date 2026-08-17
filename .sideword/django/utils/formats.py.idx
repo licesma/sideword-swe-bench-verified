@@ -1,0 +1,18 @@
+sideword/1  django/utils/formats.py  17 records  ~780 tok
+_format_cache                                             lead   3L
+reset_format_cache                                        doc    5L
+iter_format_modules                                       doc    3L
+get_format_modules                                        doc    3L
+get_format                                                doc    8L
+get_format#return                                         lead   1L
+date_format                                               doc    7L
+time_format                                               doc    6L
+number_format                                             doc    6L
+localize                                                  doc    7L
+localize#if:isinstance(value, six.string_types)           trail  1L
+localize#if:isinstance(value, six.string_types)/elif:isinstance(value, bool) trail  1L
+localize_input                                            doc    4L
+localize_input#if:isinstance(value, six.string_types)     trail  1L
+localize_input#if:isinstance(value, six.string_types)/elif:isinstance(value, bool) trail  1L
+sanitize_separators                                       doc    4L
+sanitize_separators#if:settings.USE_L10N and isinstance(value, six.string_types)/if:settings.USE_THOUSAND_SEPARATOR/if:thousand_sep == '.' and value.count('.') == 1 and len(value.split('.')[-1]) != 3/pass lead   1L

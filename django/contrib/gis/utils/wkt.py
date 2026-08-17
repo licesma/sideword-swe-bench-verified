@@ -1,6 +1,3 @@
-"""
- Utilities for manipulating Geometry WKT.
-"""
 import warnings
 
 from django.utils import six
@@ -35,7 +32,6 @@ def precision_wkt(geom, prec):
     else:
         raise TypeError
 
-    # TODO: Support 3D geometries.
     coord_fmt = ' '.join([num_fmt, num_fmt])
 
     def formatted_coords(coords):

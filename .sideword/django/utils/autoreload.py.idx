@@ -1,0 +1,15 @@
+sideword/1  django/utils/autoreload.py  14 records  ~910 tok
+<module>                                                  lead   29L
+<module>#try~1                                            lead   2L
+<module>#try~3/import:pyinotify                           lead   1L
+gen_filenames                                             doc    4L
+gen_filenames#global:_cached_modules                      lead   3L
+gen_filenames#if:_cached_modules == module_values/if:only_new lead   1L
+gen_filenames#if:not _cached_filenames and settings.USE_I18N/assign:basedirs~1 lead   2L
+inotify_code_changed                                      doc    4L
+inotify_code_changed.update_watch#if:sender and getattr(sender, 'handles_files', False)/return lead   2L
+inotify_code_changed#call:request_finished.connect        lead   1L
+inotify_code_changed#call:update_watch                    lead   1L
+inotify_code_changed#return                               lead   1L
+check_errors.wrapper#try/except:Exception/if:getattr(ev, 'filename', None) is None/assign:filename lead   1L
+reloader_thread#while:RUN_RELOADER/if:change == FILE_MODIFIED/call:sys.exit/arg:3 trail  1L

@@ -1,0 +1,6 @@
+sideword/1  django/db/backends/mysql/features.py  5 records  ~160 tok
+DatabaseFeatures._mysql_storage_engine                    doc   1L
+DatabaseFeatures.can_introspect_foreign_keys              doc   1L
+DatabaseFeatures.supports_microsecond_precision#return    lead  2L
+DatabaseFeatures.has_zoneinfo_database#with:self.connection.cursor() lead  1L
+DatabaseFeatures.supports_transactions                    doc   3L

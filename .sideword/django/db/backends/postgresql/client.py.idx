@@ -1,0 +1,5 @@
+sideword/1  django/db/backends/postgresql/client.py  4 records  ~130 tok
+_escape_pgpass                                            doc    3L
+DatabaseClient.runshell_db#try/if:passwd/assign:temp_pgpass lead   1L
+DatabaseClient.runshell_db#try/if:passwd/try/except:UnicodeEncodeError/pass lead   2L
+DatabaseClient.runshell_db#try/finally/if:temp_pgpass/if:'PGPASSFILE' in os.environ trail  1L

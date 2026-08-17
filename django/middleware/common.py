@@ -15,65 +15,30 @@ from django.utils.six.moves.urllib.parse import urlparse
 
 
 class CommonMiddleware(MiddlewareMixin):
-    """
-    "Common" middleware for taking care of some basic operations:
-
-        - Forbids access to User-Agents in settings.DISALLOWED_USER_AGENTS
-
-        - URL rewriting: Based on the APPEND_SLASH and PREPEND_WWW settings,
-          this middleware appends missing slashes and/or prepends missing
-          "www."s.
-
-            - If APPEND_SLASH is set and the initial URL doesn't end with a
-              slash, and it is not found in urlpatterns, a new URL is formed by
-              appending a slash at the end. If this new URL is found in
-              urlpatterns, then an HTTP-redirect is returned to this new URL;
-              otherwise the initial URL is processed as usual.
-
-          This behavior can be customized by subclassing CommonMiddleware and
-          overriding the response_redirect_class attribute.
-
-        - ETags: If the USE_ETAGS setting is set, ETags will be calculated from
-          the entire page content and Not Modified responses will be returned
-          appropriately. USE_ETAGS is deprecated in favor of
-          ConditionalGetMiddleware.
-    """
 
     response_redirect_class = http.HttpResponsePermanentRedirect
 
     def process_request(self, request):
-        """
-        Check for denied User-Agents and rewrite the URL based on
-        settings.APPEND_SLASH and settings.PREPEND_WWW
-        """
 
-        # Check for denied User-Agents
         if 'HTTP_USER_AGENT' in request.META:
             for user_agent_regex in settings.DISALLOWED_USER_AGENTS:
                 if user_agent_regex.search(request.META['HTTP_USER_AGENT']):
                     raise PermissionDenied('Forbidden user agent')
 
-        # Check for a redirect based on settings.PREPEND_WWW
         host = request.get_host()
         must_prepend = settings.PREPEND_WWW and host and not host.startswith('www.')
         redirect_url = ('%s://www.%s' % (request.scheme, host)) if must_prepend else ''
 
-        # Check if a slash should be appended
         if self.should_redirect_with_slash(request):
             path = self.get_full_path_with_slash(request)
         else:
             path = request.get_full_path()
 
-        # Return a redirect if necessary
         if redirect_url or path != request.get_full_path():
             redirect_url += path
             return self.response_redirect_class(redirect_url)
 
     def should_redirect_with_slash(self, request):
-        """
-        Return True if settings.APPEND_SLASH is True and appending a slash to
-        the request path turns an invalid path into a valid one.
-        """
         if settings.APPEND_SLASH and not request.path_info.endswith('/'):
             urlconf = getattr(request, 'urlconf', None)
             return (
@@ -83,12 +48,6 @@ class CommonMiddleware(MiddlewareMixin):
         return False
 
     def get_full_path_with_slash(self, request):
-        """
-        Return the full path of the request with a trailing slash appended.
-
-        Raise a RuntimeError if settings.DEBUG is True and request.method is
-        POST, PUT, or PATCH.
-        """
         new_path = request.get_full_path(force_append_slash=True)
         if settings.DEBUG and request.method in ('POST', 'PUT', 'PATCH'):
             raise RuntimeError(
@@ -104,14 +63,6 @@ class CommonMiddleware(MiddlewareMixin):
         return new_path
 
     def process_response(self, request, response):
-        """
-        Calculate the ETag, if needed.
-
-        When the status code of the response is 404, it may redirect to a path
-        with an appended slash if should_redirect_with_slash() returns True.
-        """
-        # If the given URL is "Not Found", then check if we should redirect to
-        # a path with a slash appended.
         if response.status_code == 404:
             if self.should_redirect_with_slash(request):
                 return self.response_redirect_class(self.get_full_path_with_slash(request))
@@ -133,17 +84,12 @@ class CommonMiddleware(MiddlewareMixin):
                     etag=response['ETag'],
                     response=response,
                 )
-        # Add the Content-Length header to non-streaming responses if not
-        # already set.
         if not response.streaming and not response.has_header('Content-Length'):
             response['Content-Length'] = str(len(response.content))
 
         return response
 
     def needs_etag(self, response):
-        """
-        Return True if an ETag header should be added to response.
-        """
         cache_control_headers = cc_delim_re.split(response.get('Cache-Control', ''))
         return all(header.lower() != 'no-store' for header in cache_control_headers)
 
@@ -151,9 +97,6 @@ class CommonMiddleware(MiddlewareMixin):
 class BrokenLinkEmailsMiddleware(MiddlewareMixin):
 
     def process_response(self, request, response):
-        """
-        Send broken link emails for relevant 404 NOT FOUND responses.
-        """
         if response.status_code == 404 and not settings.DEBUG:
             domain = request.get_host()
             path = request.get_full_path()
@@ -173,33 +116,18 @@ class BrokenLinkEmailsMiddleware(MiddlewareMixin):
         return response
 
     def is_internal_request(self, domain, referer):
-        """
-        Returns True if the referring URL is the same domain as the current request.
-        """
-        # Different subdomains are treated as different domains.
         return bool(re.match("^https?://%s/" % re.escape(domain), referer))
 
     def is_ignorable_request(self, request, uri, domain, referer):
-        """
-        Return True if the given request *shouldn't* notify the site managers
-        according to project settings or in situations outlined by the inline
-        comments.
-        """
-        # The referer is empty.
         if not referer:
             return True
 
-        # APPEND_SLASH is enabled and the referer is equal to the current URL
-        # without a trailing slash indicating an internal redirect.
         if settings.APPEND_SLASH and uri.endswith('/') and referer == uri[:-1]:
             return True
 
-        # A '?' in referer is identified as a search engine source.
         if not self.is_internal_request(domain, referer) and '?' in referer:
             return True
 
-        # The referer is equal to the current URL, ignoring the scheme (assumed
-        # to be a poorly implemented bot).
         parsed_referer = urlparse(referer)
         if parsed_referer.netloc in ['', domain] and parsed_referer.path == uri:
             return True

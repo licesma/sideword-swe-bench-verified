@@ -1,0 +1,15 @@
+sideword/1  django/core/management/commands/loaddata.py  14 records  ~650 tok
+Command.handle#if:transaction.get_autocommit(self.using)  lead   4L
+Command.fixture_count                                     lead   1L
+Command.compression_formats                               lead   1L
+Command.loaddata#for:fixture_label in fixture_labels      lead   4L
+Command.loaddata#assign:table_names                       lead   2L
+Command.loaddata#if:self.loaded_object_count > 0          lead   2L
+Command.load_label                                        doc    3L
+Command.load_label#for:fixture_file, fixture_dir, fixture_name in self.find_fixtures(fixture_label)/try/if:objects and show_progress/call:self.stdout.write/arg:'' trail  1L
+Command.load_label#for:fixture_file, fixture_dir, fixture_name in self.find_fixtures(fixture_label)/if:objects_in_fixture == 0 lead   1L
+Command.find_fixtures                                     doc    3L
+Command.find_fixtures#for:fixture_dir in fixture_dirs/for:candidate in glob.iglob(glob_escape(path) + '*')/if:os.path.basename(candidate) in targets/call:fixture_files_in_dir.append lead   1L
+Command.find_fixtures#for:fixture_dir in fixture_dirs/if:len(fixture_files_in_dir) > 1 lead   2L
+Command.fixture_dirs                                      doc    7L
+Command.parse_name                                        doc    3L

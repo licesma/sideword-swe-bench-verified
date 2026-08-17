@@ -33,9 +33,6 @@ class Paginator(object):
         self.allow_empty_first_page = allow_empty_first_page
 
     def validate_number(self, number):
-        """
-        Validates the given 1-based page number.
-        """
         try:
             number = int(number)
         except (TypeError, ValueError):
@@ -50,9 +47,6 @@ class Paginator(object):
         return number
 
     def page(self, number):
-        """
-        Returns a Page object for the given 1-based page number.
-        """
         number = self.validate_number(number)
         bottom = (number - 1) * self.per_page
         top = bottom + self.per_page
@@ -61,32 +55,17 @@ class Paginator(object):
         return self._get_page(self.object_list[bottom:top], number, self)
 
     def _get_page(self, *args, **kwargs):
-        """
-        Returns an instance of a single page.
-
-        This hook can be used by subclasses to use an alternative to the
-        standard :cls:`Page` object.
-        """
         return Page(*args, **kwargs)
 
     @cached_property
     def count(self):
-        """
-        Returns the total number of objects, across all pages.
-        """
         try:
             return self.object_list.count()
         except (AttributeError, TypeError):
-            # AttributeError if object_list has no count() method.
-            # TypeError if object_list.count() requires arguments
-            # (i.e. is of type list).
             return len(self.object_list)
 
     @cached_property
     def num_pages(self):
-        """
-        Returns the total number of pages.
-        """
         if self.count == 0 and not self.allow_empty_first_page:
             return 0
         hits = max(1, self.count - self.orphans)
@@ -94,16 +73,9 @@ class Paginator(object):
 
     @property
     def page_range(self):
-        """
-        Returns a 1-based range of pages for iterating through within
-        a template for loop.
-        """
         return six.moves.range(1, self.num_pages + 1)
 
     def _check_object_list_is_ordered(self):
-        """
-        Warn if self.object_list is unordered (typically a QuerySet).
-        """
         if hasattr(self.object_list, 'ordered') and not self.object_list.ordered:
             warnings.warn(
                 'Pagination may yield inconsistent results with an unordered '
@@ -112,7 +84,7 @@ class Paginator(object):
             )
 
 
-QuerySetPaginator = Paginator   # For backwards-compatibility.
+QuerySetPaginator = Paginator
 
 
 class Page(collections.Sequence):
@@ -131,8 +103,6 @@ class Page(collections.Sequence):
     def __getitem__(self, index):
         if not isinstance(index, (slice,) + six.integer_types):
             raise TypeError
-        # The object_list is converted to a list so that if it was a QuerySet
-        # it won't be a database hit per __getitem__.
         if not isinstance(self.object_list, list):
             self.object_list = list(self.object_list)
         return self.object_list[index]
@@ -153,21 +123,11 @@ class Page(collections.Sequence):
         return self.paginator.validate_number(self.number - 1)
 
     def start_index(self):
-        """
-        Returns the 1-based index of the first object on this page,
-        relative to total objects in the paginator.
-        """
-        # Special case, return zero if no items.
         if self.paginator.count == 0:
             return 0
         return (self.paginator.per_page * (self.number - 1)) + 1
 
     def end_index(self):
-        """
-        Returns the 1-based index of the last object on this page,
-        relative to total objects found (hits).
-        """
-        # Special case for the last page because there can be orphans.
         if self.number == self.paginator.num_pages:
             return self.paginator.count
         return self.number * self.paginator.per_page

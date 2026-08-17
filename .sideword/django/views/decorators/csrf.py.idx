@@ -1,0 +1,5 @@
+sideword/1  django/views/decorators/csrf.py  4 records  ~130 tok
+_EnsureCsrfToken._reject                       lead  2L
+_EnsureCsrfCookie.process_view#call:get_token  lead  1L
+csrf_exempt                                    doc   3L
+csrf_exempt.wrapped_view                       lead  3L

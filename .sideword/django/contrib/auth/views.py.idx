@@ -1,0 +1,20 @@
+sideword/1  django/contrib/auth/views.py  19 records  ~680 tok
+<module>#import:django.contrib.auth                       lead   1L
+deprecate_current_app                                     doc    3L
+LoginView                                                 doc    3L
+LoginView.get_success_url                                 doc    1L
+LoginView.form_valid                                      doc    1L
+LogoutView                                                doc    3L
+LogoutView.dispatch#if:next_page/return                   lead   1L
+LogoutView.get_next_page#if:self.redirect_field_name in self.request.POST or self.redirect_field_name in self.request.GET/if:not url_is_safe lead   2L
+logout_then_login                                         doc    3L
+redirect_to_login                                         doc    3L
+password_reset#decorator:deprecate_current_app            lead   6L
+password_reset_confirm#decorator:sensitive_post_parameters lead   1L
+password_reset_confirm                                    doc    4L
+password_reset_confirm#assert:uidb64 is not None and token is not None trail  1L
+password_reset_confirm#try/assign:uid                     lead   1L
+PasswordContextMixin                                      lead   6L
+PasswordResetConfirmView.get_user#try/assign:uid          lead   1L
+password_change#if:request.method == "POST"/if:form.is_valid()/call:update_session_auth_hash lead   2L
+PasswordChangeView.form_valid#call:update_session_auth_hash lead   2L

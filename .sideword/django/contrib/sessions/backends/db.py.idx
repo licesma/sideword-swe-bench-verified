@@ -1,0 +1,7 @@
+sideword/1  django/contrib/sessions/backends/db.py  6 records  ~260 tok
+SessionStore                                              doc   3L
+SessionStore.get_model_class#import:django.contrib.sessions.models lead  2L
+SessionStore.create#while:True/try/call:self.save         lead  2L
+SessionStore.create#while:True/try/except:CreateError/continue lead  1L
+SessionStore.create_model_instance                        doc   5L
+SessionStore.save                                         doc   6L

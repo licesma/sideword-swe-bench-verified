@@ -1,0 +1,27 @@
+sideword/1  django/conf/locale/sl/formats.py  26 records  ~570 tok
+<module>#import:__future__                              lead   2L
+DATE_FORMAT                                             lead   2L
+DATE_INPUT_FORMATS                                      lead   2L
+DATE_INPUT_FORMATS#item:'%d.%m.%Y'~1                    trail  1L
+DATE_INPUT_FORMATS#item:'%d-%m-%Y'                      trail  1L
+DATE_INPUT_FORMATS#item:'%d. %m. %Y'~2                  trail  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%Y %H:%M:%S'~1       trail  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%Y %H:%M:%S.%f'~1    trail  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%Y %H:%M'~1          trail  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%Y'~1                trail  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%y %H:%M:%S'~1       trail  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%y %H:%M:%S.%f'~1    trail  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%y %H:%M'~1          trail  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%y'~1                trail  1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H:%M:%S'         trail  1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H:%M:%S.%f'      trail  1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H:%M'            trail  1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y'                  trail  1L
+DATETIME_INPUT_FORMATS#item:'%d. %m. %Y %H:%M:%S'~2     trail  1L
+DATETIME_INPUT_FORMATS#item:'%d. %m. %Y %H:%M:%S.%f'~2  trail  1L
+DATETIME_INPUT_FORMATS#item:'%d. %m. %Y %H:%M'~2        trail  1L
+DATETIME_INPUT_FORMATS#item:'%d. %m. %Y'~2              trail  1L
+DATETIME_INPUT_FORMATS#item:'%d. %m. %y %H:%M:%S'~2     trail  1L
+DATETIME_INPUT_FORMATS#item:'%d. %m. %y %H:%M:%S.%f'~2  trail  1L
+DATETIME_INPUT_FORMATS#item:'%d. %m. %y %H:%M'~2        trail  1L
+DATETIME_INPUT_FORMATS#item:'%d. %m. %y'~2              trail  1L

@@ -1,6 +1,4 @@
 # -*- encoding: utf-8 -*-
-# This file is distributed under the same license as the Django package.
-#
 from __future__ import unicode_literals
 
 DATE_FORMAT = r'j \d\e F \d\e Y'
@@ -12,8 +10,8 @@ SHORT_DATE_FORMAT = 'd/m/Y'
 SHORT_DATETIME_FORMAT = 'd/m/Y H:i'
 FIRST_DAY_OF_WEEK = 1
 DATE_INPUT_FORMATS = [
-    '%d/%m/%Y', '%d/%m/%y',  # '25/10/2006', '25/10/06'
-    '%Y%m%d',                # '20061025'
+    '%d/%m/%Y', '%d/%m/%y',
+    '%Y%m%d',
 
 ]
 DATETIME_INPUT_FORMATS = [

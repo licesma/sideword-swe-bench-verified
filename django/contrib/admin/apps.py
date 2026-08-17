@@ -5,7 +5,6 @@ from django.utils.translation import ugettext_lazy as _
 
 
 class SimpleAdminConfig(AppConfig):
-    """Simple AppConfig which does not do automatic discovery."""
 
     name = 'django.contrib.admin'
     verbose_name = _("Administration")
@@ -16,7 +15,6 @@ class SimpleAdminConfig(AppConfig):
 
 
 class AdminConfig(SimpleAdminConfig):
-    """The default AppConfig for admin which does autodiscovery."""
 
     def ready(self):
         super(AdminConfig, self).ready()

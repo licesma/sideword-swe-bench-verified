@@ -1,0 +1,35 @@
+sideword/1  django/views/generic/edit.py  34 records  ~1020 tok
+FormMixin                                                 doc   3L
+FormMixin.get_initial                                     doc   3L
+FormMixin.get_prefix                                      doc   3L
+FormMixin.get_form_class                                  doc   3L
+FormMixin.get_form                                        doc   3L
+FormMixin.get_form_kwargs                                 doc   3L
+FormMixin.get_success_url                                 doc   3L
+FormMixin.get_success_url#if:self.success_url/assign:url  lead  1L
+FormMixin.form_valid                                      doc   3L
+FormMixin.form_invalid                                    doc   4L
+FormMixin.get_context_data                                doc   3L
+ModelFormMixin                                            doc   3L
+ModelFormMixin.get_form_class                             doc   3L
+ModelFormMixin.get_form_class#if:self.form_class/else/if:self.model is not None/assign:model lead  1L
+ModelFormMixin.get_form_class#if:self.form_class/else/if:self.model is not None/elif:hasattr(self, 'object') and self.object is not None/assign:model lead  2L
+ModelFormMixin.get_form_class#if:self.form_class/else/if:self.model is not None/else/assign:model lead  2L
+ModelFormMixin.get_form_kwargs                            doc   3L
+ModelFormMixin.get_success_url                            doc   3L
+ModelFormMixin.form_valid                                 doc   3L
+ProcessFormView                                           doc   3L
+ProcessFormView.get                                       doc   3L
+ProcessFormView.post                                      doc   4L
+ProcessFormView.put                                       lead  2L
+BaseFormView                                              doc   3L
+FormView                                                  doc   3L
+BaseCreateView                                            doc   5L
+CreateView                                                doc   4L
+BaseUpdateView                                            doc   5L
+UpdateView                                                doc   4L
+DeletionMixin                                             doc   3L
+DeletionMixin.delete                                      doc   4L
+DeletionMixin.post                                        lead  1L
+BaseDeleteView                                            doc   5L
+DeleteView                                                doc   4L

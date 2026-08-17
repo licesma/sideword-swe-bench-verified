@@ -1,4 +1,3 @@
-"File-based cache backend"
 import errno
 import glob
 import hashlib
@@ -45,9 +44,9 @@ class FileBasedCache(BaseCache):
         return default
 
     def set(self, key, value, timeout=DEFAULT_TIMEOUT, version=None):
-        self._createdir()  # Cache dir can be deleted at any time.
+        self._createdir()
         fname = self._key_to_file(key, version)
-        self._cull()  # make some room if necessary
+        self._cull()
         fd, tmp_path = tempfile.mkstemp(dir=self._dir)
         renamed = False
         try:
@@ -70,8 +69,6 @@ class FileBasedCache(BaseCache):
         try:
             os.remove(fname)
         except OSError as e:
-            # ENOENT can happen if the cache file is removed (by another
-            # process) after the os.path.exists check.
             if e.errno != errno.ENOENT:
                 raise
 
@@ -83,18 +80,12 @@ class FileBasedCache(BaseCache):
         return False
 
     def _cull(self):
-        """
-        Removes random cache entries if max_entries is reached at a ratio
-        of num_entries / cull_frequency. A value of 0 for CULL_FREQUENCY means
-        that the entire cache will be purged.
-        """
         filelist = self._list_cache_files()
         num_entries = len(filelist)
         if num_entries < self._max_entries:
-            return  # return early if no culling is required
+            return
         if self._cull_frequency == 0:
-            return self.clear()  # Clear the cache when CULL_FREQUENCY = 0
-        # Delete a random selection of entries
+            return self.clear()
         filelist = random.sample(filelist,
                                  int(num_entries / self._cull_frequency))
         for fname in filelist:
@@ -111,41 +102,26 @@ class FileBasedCache(BaseCache):
                         "and could not be created'" % self._dir)
 
     def _key_to_file(self, key, version=None):
-        """
-        Convert a key into a cache file path. Basically this is the
-        root cache path joined with the md5sum of the key and a suffix.
-        """
         key = self.make_key(key, version=version)
         self.validate_key(key)
         return os.path.join(self._dir, ''.join(
             [hashlib.md5(force_bytes(key)).hexdigest(), self.cache_suffix]))
 
     def clear(self):
-        """
-        Remove all the cache files.
-        """
         if not os.path.exists(self._dir):
             return
         for fname in self._list_cache_files():
             self._delete(fname)
 
     def _is_expired(self, f):
-        """
-        Takes an open cache file and determines if it has expired,
-        deletes the file if it is has passed its expiry time.
-        """
         exp = pickle.load(f)
         if exp is not None and exp < time.time():
-            f.close()  # On Windows a file has to be closed before deleting
+            f.close()
             self._delete(f.name)
             return True
         return False
 
     def _list_cache_files(self):
-        """
-        Get a list of paths to all the cache files. These are all the files
-        in the root cache dir that end on the cache_suffix.
-        """
         if not os.path.exists(self._dir):
             return []
         filelist = [os.path.join(self._dir, fname) for fname

@@ -1,0 +1,8 @@
+sideword/1  django/conf/locale/et/formats.py  7 records  ~190 tok
+<module>#import:__future__  lead   2L
+DATE_FORMAT                 lead   2L
+MONTH_DAY_FORMAT            lead   2L
+SHORT_DATE_FORMAT           post   2L
+DECIMAL_SEPARATOR           lead   5L
+THOUSAND_SEPARATOR          trail  1L
+THOUSAND_SEPARATOR          post   1L

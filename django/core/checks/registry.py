@@ -7,9 +7,6 @@ from django.utils.itercompat import is_iterable
 
 
 class Tags(object):
-    """
-    Built-in tags for internal checks.
-    """
     admin = 'admin'
     caches = 'caches'
     compatibility = 'compatibility'
@@ -28,21 +25,6 @@ class CheckRegistry(object):
         self.deployment_checks = []
 
     def register(self, check=None, *tags, **kwargs):
-        """
-        Can be used as a function or a decorator. Register given function
-        `f` labeled with given `tags`. The function should receive **kwargs
-        and return list of Errors and Warnings.
-
-        Example::
-
-            registry = CheckRegistry()
-            @registry.register('mytag', 'anothertag')
-            def my_check(apps, **kwargs):
-                # ... perform checks and collect `errors` ...
-                return errors
-            # or
-            registry.register(my_check, 'mytag', 'anothertag')
-        """
         kwargs.setdefault('deploy', False)
 
         def inner(check):
@@ -62,9 +44,6 @@ class CheckRegistry(object):
             return inner
 
     def run_checks(self, app_configs=None, tags=None, include_deployment_checks=False):
-        """
-        Run all registered checks and return list of Errors and Warnings.
-        """
         errors = []
         checks = self.get_checks(include_deployment_checks)
 
@@ -72,8 +51,6 @@ class CheckRegistry(object):
             checks = [check for check in checks
                       if hasattr(check, 'tags') and set(check.tags) & set(tags)]
         else:
-            # By default, 'database'-tagged checks are not run as they do more
-            # than mere static code analysis.
             checks = [check for check in checks
                       if not hasattr(check, 'tags') or Tags.database not in check.tags]
 

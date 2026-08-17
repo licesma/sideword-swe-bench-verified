@@ -1,0 +1,27 @@
+sideword/1  django/conf/locale/ko/formats.py  26 records  ~620 tok
+<module>#import:__future__                             lead   2L
+DATE_FORMAT                                            lead   2L
+SHORT_DATETIME_FORMAT                                  post   1L
+DATE_INPUT_FORMATS                                     lead   3L
+DATE_INPUT_FORMATS#item:'%Y-%m-%d'                     trail  1L
+DATE_INPUT_FORMATS#item:'%Y년 %m월 %d일'                  lead   4L
+DATE_INPUT_FORMATS#item:'%Y년 %m월 %d일'                  trail  1L
+TIME_INPUT_FORMATS#item:'%H:%M:%S'                     trail  1L
+TIME_INPUT_FORMATS#item:'%H:%M:%S.%f'                  trail  1L
+TIME_INPUT_FORMATS#item:'%H:%M'                        trail  1L
+TIME_INPUT_FORMATS#item:'%H시 %M분 %S초'                  trail  1L
+TIME_INPUT_FORMATS#item:'%H시 %M분'                      trail  1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M:%S'        trail  1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M:%S.%f'     trail  1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M'           trail  1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d'                 trail  1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%Y %H:%M:%S'        trail  1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%Y %H:%M:%S.%f'     trail  1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%Y %H:%M'           trail  1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%Y'                 trail  1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%y %H:%M:%S'        trail  1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%y %H:%M:%S.%f'     trail  1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%y %H:%M'           trail  1L
+DATETIME_INPUT_FORMATS#item:'%m/%d/%y'                 trail  1L
+DATETIME_INPUT_FORMATS#item:'%Y년 %m월 %d일 %H시 %M분 %S초'  trail  1L
+DATETIME_INPUT_FORMATS#item:'%Y년 %m월 %d일 %H시 %M분'      trail  1L

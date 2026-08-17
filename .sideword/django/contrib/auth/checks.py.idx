@@ -1,0 +1,8 @@
+sideword/1  django/contrib/auth/checks.py  7 records  ~280 tok
+check_user_model#if:app_configs is None/else/for:app_config in app_configs/else/return lead  3L
+check_user_model#if:not isinstance(cls.REQUIRED_FIELDS, (list, tuple)) lead  1L
+check_user_model#if:cls.USERNAME_FIELD in cls.REQUIRED_FIELDS lead  1L
+check_user_model#if:not cls._meta.get_field(cls.USERNAME_FIELD).unique lead  1L
+check_models_permissions#for:model in models/assign:max_builtin_permission_name_length lead  1L
+check_models_permissions#for:model in models/for:codename, name in opts.permissions/if:len(name) > permission_name_max_length lead  1L
+check_models_permissions#for:model in models/for:codename, name in opts.permissions/if:codename in builtin_permissions lead  1L

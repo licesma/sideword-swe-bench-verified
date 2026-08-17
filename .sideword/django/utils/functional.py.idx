@@ -1,0 +1,37 @@
+sideword/1  django/utils/functional.py  36 records  ~1710 tok
+curry                                                     lead   3L
+cached_property                                           doc    7L
+Promise                                                   doc    5L
+lazy                                                      doc    6L
+lazy.__proxy__                                            doc    5L
+lazy.__proxy__.__prepare_class__#for:resultclass in resultclasses/for:type_ in resultclass.mro()/for:method_name in type_.__dict__.keys()/if:hasattr(cls, method_name) lead   2L
+lazy.__proxy__.__promise__.__wrapper__                    lead   1L
+lazy.__proxy__.__promise__.__wrapper__#assign:res         lead   2L
+lazy.__proxy__.__str__#return                             lead   2L
+lazy.__proxy__.__deepcopy__#assign:memo[id(self)]         lead   3L
+lazy.__wrapper__#return                                   lead   1L
+lazystr                                                   doc    3L
+lazystr#import:django.utils.encoding/item:force_text      trail  1L
+keep_lazy                                                 doc    6L
+keep_lazy_text                                            doc    3L
+LazyObject                                                doc    7L
+LazyObject._wrapped                                       lead   1L
+LazyObject.__init__#assign:self._wrapped                  lead   2L
+LazyObject.__setattr__#if:name == "_wrapped"/assign:self.__dict__["_wrapped"] lead   1L
+LazyObject._setup                                         doc    3L
+LazyObject.__reduce__                                     lead   14L
+LazyObject.__getstate__                                   lead   4L
+LazyObject.__copy__#if:self._wrapped is empty/return      lead   2L
+LazyObject.__copy__#if:self._wrapped is empty/else/return lead   1L
+LazyObject.__deepcopy__#if:self._wrapped is empty/assign:result lead   2L
+LazyObject.__dir__                                        lead   1L
+LazyObject.__class__                                      lead   2L
+LazyObject.__getitem__                                    lead   1L
+unpickle_lazyobject                                       doc    4L
+SimpleLazyObject                                          doc    6L
+SimpleLazyObject.__init__                                 doc    8L
+SimpleLazyObject.__repr__                                 lead   2L
+SimpleLazyObject.__copy__#if:self._wrapped is empty/return lead   2L
+SimpleLazyObject.__copy__#if:self._wrapped is empty/else/return lead   1L
+SimpleLazyObject.__deepcopy__#if:self._wrapped is empty/assign:result lead   2L
+lazy_property                                             doc    4L

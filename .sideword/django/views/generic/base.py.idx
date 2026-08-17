@@ -1,0 +1,16 @@
+sideword/1  django/views/generic/base.py  15 records  ~580 tok
+ContextMixin                                              doc   4L
+View                                                      doc   4L
+View.__init__                                             doc   4L
+View.__init__#for:key, value in six.iteritems(kwargs)     lead  2L
+View.as_view                                              doc   3L
+View.as_view#call:update_wrapper~1                        lead  1L
+View.as_view#call:update_wrapper~2                        lead  2L
+View.dispatch#if:request.method.lower() in self.http_method_names lead  3L
+View.options                                              doc   3L
+TemplateResponseMixin                                     doc   3L
+TemplateResponseMixin.render_to_response                  doc   7L
+TemplateResponseMixin.get_template_names                  doc   4L
+TemplateView                                              doc   4L
+RedirectView                                              doc   3L
+RedirectView.get_redirect_url                             doc   5L

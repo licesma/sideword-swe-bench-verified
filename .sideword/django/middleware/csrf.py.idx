@@ -1,0 +1,31 @@
+sideword/1  django/middleware/csrf.py  30 records  ~1800 tok
+<module>                                                  doc    6L
+_get_failure_view                                         doc    3L
+_salt_cipher_secret                                       doc    4L
+_unsalt_cipher_token                                      doc    5L
+_unsalt_cipher_token#assign:secret/arg:chars[x - y] for x, y in pairs trail  1L
+get_token                                                 doc    9L
+rotate_token                                              doc    4L
+_sanitize_token#if:re.search('[^a-zA-Z0-9]', force_text(token)) lead   1L
+_sanitize_token#if:re.search('[^a-zA-Z0-9]', force_text(token))/elif:len(token) == CSRF_SECRET_LENGTH/return lead   6L
+_compare_salted_tokens#return                             lead   2L
+CsrfViewMiddleware                                        doc    8L
+CsrfViewMiddleware._accept                                lead   2L
+CsrfViewMiddleware._accept#assign:request.csrf_processing_done lead   3L
+CsrfViewMiddleware.process_view#try/else/if:csrf_token != cookie_token/assign:request.csrf_cookie_needs_reset lead   2L
+CsrfViewMiddleware.process_view#try/else/assign:request.META['CSRF_COOKIE'] lead   1L
+CsrfViewMiddleware.process_view#if:getattr(callback, 'csrf_exempt', False) lead   2L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE') lead   1L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:getattr(request, '_dont_enforce_csrf_checks', False)/return lead   5L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:request.is_secure()/assign:referer~1 lead   15L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:request.is_secure()/if:'' in (referer.scheme, referer.netloc) lead   1L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:request.is_secure()/if:referer.scheme != 'https' lead   1L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:request.is_secure()/if:settings.CSRF_COOKIE_DOMAIN is None lead   2L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:request.is_secure()/if:settings.CSRF_COOKIE_DOMAIN is None/assign:good_referer lead   1L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:request.is_secure()/assign:good_hosts lead   3L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:csrf_token is None/return lead   3L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/assign:request_csrf_token~1 lead   1L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:request.method == "POST"/try/except:IOError/pass lead   5L
+CsrfViewMiddleware.process_view#if:request.method not in ('GET', 'HEAD', 'OPTIONS', 'TRACE')/if:request_csrf_token == ""/assign:request_csrf_token lead   2L
+CsrfViewMiddleware.process_response#call:response.set_cookie lead   2L
+CsrfViewMiddleware.process_response#call:patch_vary_headers lead   1L

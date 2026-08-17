@@ -1,0 +1,4 @@
+sideword/1  django/contrib/gis/db/backends/postgis/schema.py  3 records  ~140 tok
+PostGISSchemaEditor._create_index_sql#if:field.geom_type == 'RASTER'/assign:field_column lead  2L
+PostGISSchemaEditor._create_index_sql#if:field.geom_type == 'RASTER'/elif:field.dim > 2 and not field.geography/assign:field_column lead  1L
+PostGISSchemaEditor._alter_column_type_sql                doc   3L
