@@ -1,0 +1,7 @@
+sideword/1  sympy/core/singleton.py  6 records  ~310 tok
+<module>                                                  doc   1L
+SingletonRegistry.__call__                                lead  1L
+SingletonRegistry._classes_to_install                     post  8L
+SingletonRegistry.register#if:hasattr(self, cls.__name__) lead  1L
+SingletonRegistry.__getattr__                             doc   10L
+<module>#import:.basic                                    lead  1L

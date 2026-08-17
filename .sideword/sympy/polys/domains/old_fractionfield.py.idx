@@ -1,0 +1,23 @@
+sideword/1  sympy/polys/domains/old_fractionfield.py  22 records  ~420 tok
+<module>                                 doc  1L
+FractionField                            doc  1L
+FractionField.__eq__                     doc  1L
+FractionField.to_sympy                   doc  1L
+FractionField.from_sympy                 doc  1L
+FractionField.from_ZZ                    doc  1L
+FractionField.from_ZZ_python             doc  1L
+FractionField.from_QQ_python             doc  1L
+FractionField.from_ZZ_gmpy               doc  1L
+FractionField.from_QQ_gmpy               doc  1L
+FractionField.from_RealField             doc  1L
+FractionField.from_GlobalPolynomialRing  doc  1L
+FractionField.get_ring                   doc  1L
+FractionField.poly_ring                  doc  1L
+FractionField.frac_field                 doc  1L
+FractionField.is_positive                doc  1L
+FractionField.is_negative                doc  1L
+FractionField.is_nonpositive             doc  1L
+FractionField.is_nonnegative             doc  1L
+FractionField.numer                      doc  1L
+FractionField.denom                      doc  1L
+FractionField.factorial                  doc  1L

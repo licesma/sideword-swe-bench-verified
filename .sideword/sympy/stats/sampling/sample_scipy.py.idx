@@ -1,0 +1,13 @@
+sideword/1  sympy/stats/sampling/sample_scipy.py  12 records  ~250 tok
+_~1#decorator:do_sample_scipy.register   lead  1L
+_~1#import:scipy.stats                   lead  1L
+_~2#return                               lead  1L
+_~3#return                               lead  1L
+_~4#return                               lead  1L
+_~5#return                               lead  1L
+_~7#return                               lead  1L
+_~9#return                               lead  1L
+_~10#return                              lead  1L
+_~12#decorator:do_sample_scipy.register  lead  1L
+_~20#decorator:do_sample_scipy.register  lead  1L
+_~20#param:dist                          post  1L

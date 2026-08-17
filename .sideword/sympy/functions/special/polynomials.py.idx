@@ -1,0 +1,72 @@
+sideword/1  sympy/functions/special/polynomials.py  71 records  ~2040 tok
+<module>                                                  doc   7L
+OrthogonalPolynomial                                      doc   2L
+jacobi                                                    lead  3L
+jacobi.eval#if:a == b                                     lead  2L
+jacobi.eval#if:a == b/elif:b == -a/return                 lead  1L
+jacobi.eval#if:not n.is_Number/if:x.could_extract_minus_sign() lead  2L
+jacobi.eval#if:not n.is_Number/if:x.is_zero               lead  1L
+jacobi.eval#if:not n.is_Number/if:x == S.One/elif:x is S.Infinity/if:n.is_positive/if:(a + b + 2*n).is_integer lead  1L
+jacobi.eval#if:not n.is_Number/else/return                lead  1L
+jacobi.fdiff#if:argindex == 1/raise:ArgumentIndexError    lead  1L
+jacobi.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, a, b, x lead  1L
+jacobi.fdiff#if:argindex == 1/elif:argindex == 3/assign:n, a, b, x lead  1L
+jacobi.fdiff#if:argindex == 1/elif:argindex == 4/assign:n, a, b, x lead  1L
+jacobi._eval_rewrite_as_polynomial#if:n.is_negative or n.is_integer is False lead  1L
+gegenbauer                                                lead  3L
+gegenbauer.eval#if:n.is_negative                          lead  2L
+gegenbauer.eval#if:a == S.Half                            lead  1L
+gegenbauer.eval#if:not n.is_Number/if:x == S.NegativeOne  lead  1L
+gegenbauer.eval#if:not n.is_Number/if:x.could_extract_minus_sign() lead  2L
+gegenbauer.eval#if:not n.is_Number/if:x.is_zero           lead  1L
+gegenbauer.eval#if:not n.is_Number/else/return            lead  1L
+gegenbauer.fdiff#if:argindex == 1/raise:ArgumentIndexError lead  1L
+gegenbauer.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, a, x lead  1L
+gegenbauer.fdiff#if:argindex == 1/elif:argindex == 3/assign:n, a, x lead  1L
+chebyshevt                                                lead  3L
+chebyshevt.eval#if:not n.is_Number/if:x.could_extract_minus_sign() lead  2L
+chebyshevt.eval#if:not n.is_Number/if:n.could_extract_minus_sign() lead  1L
+chebyshevt.eval#if:not n.is_Number/if:x.is_zero           lead  1L
+chebyshevt.eval#if:not n.is_Number/else/if:n.is_negative  lead  1L
+chebyshevt.eval#if:not n.is_Number/else/if:n.is_negative/return lead  1L
+chebyshevt.fdiff#if:argindex == 1/raise:ArgumentIndexError lead  1L
+chebyshevt.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, x lead  1L
+chebyshevu.eval#if:not n.is_Number/if:x.could_extract_minus_sign() lead  2L
+chebyshevu.eval#if:not n.is_Number/if:n.could_extract_minus_sign() lead  1L
+chebyshevu.eval#if:not n.is_Number/if:n.could_extract_minus_sign()/if:n == S.NegativeOne/return lead  1L
+chebyshevu.eval#if:not n.is_Number/if:x.is_zero           lead  1L
+chebyshevu.eval#if:not n.is_Number/else/if:n.is_negative  lead  1L
+chebyshevu.eval#if:not n.is_Number/else/if:n.is_negative/if:n == S.NegativeOne lead  1L
+chebyshevu.fdiff#if:argindex == 1/raise:ArgumentIndexError lead  1L
+chebyshevu.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, x lead  1L
+legendre                                                  lead  3L
+legendre.eval#if:not n.is_Number/if:x.could_extract_minus_sign() lead  2L
+legendre.eval#if:not n.is_Number/if:n.could_extract_minus_sign() and not(-n - 1).could_extract_minus_sign() lead  1L
+legendre.eval#if:not n.is_Number/if:x.is_zero             lead  1L
+legendre.eval#if:not n.is_Number/else/if:n.is_negative    lead  2L
+legendre.fdiff#if:argindex == 1/raise:ArgumentIndexError  lead  1L
+legendre.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, x lead  14L
+assoc_legendre.eval#if:m.could_extract_minus_sign()/return lead  1L
+assoc_legendre.eval#if:m == 0/return                      lead  1L
+assoc_legendre.fdiff#if:argindex == 1/raise:ArgumentIndexError lead  1L
+assoc_legendre.fdiff#if:argindex == 1/elif:argindex == 2/raise:ArgumentIndexError lead  1L
+assoc_legendre.fdiff#if:argindex == 1/elif:argindex == 3/assign:n, m, x lead  2L
+hermite                                                   lead  3L
+hermite.eval#if:not n.is_Number/if:x.could_extract_minus_sign() lead  2L
+hermite.eval#if:not n.is_Number/if:x.is_zero              lead  1L
+hermite.eval#if:not n.is_Number/else/if:n.is_negative     lead  1L
+hermite.fdiff#if:argindex == 1/raise:ArgumentIndexError   lead  1L
+hermite.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, x lead  1L
+laguerre                                                  lead  3L
+laguerre.eval#if:not n.is_Number/if:n.could_extract_minus_sign() and not(-n - 1).could_extract_minus_sign() lead  3L
+laguerre.eval#if:not n.is_Number/if:x.is_zero             lead  1L
+laguerre.fdiff#if:argindex == 1/raise:ArgumentIndexError  lead  1L
+laguerre.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, x lead  1L
+laguerre._eval_rewrite_as_polynomial#if:n.is_negative     lead  1L
+assoc_laguerre.eval#if:alpha.is_zero                      lead  1L
+assoc_laguerre.eval#if:not n.is_Number/if:x.is_zero       lead  1L
+assoc_laguerre.eval#if:not n.is_Number/else/if:n.is_negative lead  1L
+assoc_laguerre.fdiff#if:argindex == 1/raise:ArgumentIndexError lead  1L
+assoc_laguerre.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, alpha, x lead  1L
+assoc_laguerre.fdiff#if:argindex == 1/elif:argindex == 3/assign:n, alpha, x lead  1L
+assoc_laguerre._eval_rewrite_as_polynomial#if:n.is_negative or n.is_integer is False lead  1L

@@ -1,0 +1,8 @@
+sideword/1  sympy/core/kind.py  7 records  ~770 tok
+<module>                                                  doc   26L
+KindMeta                                                  doc   6L
+Kind                                                      doc   26L
+KindDispatcher.register                                   doc   6L
+KindDispatcher.dispatch_kinds#if:len(kinds) == 1          lead  1L
+KindDispatcher.dispatch_kinds#for:i,kind in enumerate(kinds)/if:i == 0/else/if:func is None and self.commutative/assign:func lead  1L
+KindDispatcher.dispatch_kinds#for:i,kind in enumerate(kinds)/if:i == 0/else/if:func is None/assign:result lead  1L

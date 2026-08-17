@@ -1,0 +1,21 @@
+sideword/1  sympy/stats/frv.py  20 records  ~770 tok
+<module>                                                  doc    9L
+FiniteDensity                                             doc    3L
+FiniteDensity.__call__                                    doc    7L
+FiniteDensity.dict                                        doc    3L
+FiniteDomain                                              doc    5L
+SingleFiniteDomain                                        doc    5L
+ProductFiniteDomain                                       doc    5L
+ConditionalFiniteDomain                                   doc    6L
+ConditionalFiniteDomain.__new__                           doc    3L
+ConditionalFiniteDomain._test                             doc    5L
+SingleFiniteDistribution.pmf                              trail  1L
+SingleFiniteDistribution.set                              trail  1L
+FinitePSpace                                              lead   3L
+FinitePSpace                                              doc    5L
+FinitePSpace.sample                                       doc    5L
+SingleFinitePSpace                                        doc    9L
+SingleFinitePSpace._is_symbolic                           doc    5L
+SingleFinitePSpace.probability#if:self._is_symbolic/raise:NotImplementedError lead   1L
+SingleFinitePSpace.conditional_space                      doc    6L
+ProductFinitePSpace                                       doc    3L

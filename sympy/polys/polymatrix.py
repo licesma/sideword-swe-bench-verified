@@ -48,53 +48,42 @@ class MutablePolyDenseMatrix:
     def __new__(cls, *args, ring=None):
 
         if not args:
-            # PolyMatrix(ring=QQ[x])
             if ring is None:
                 raise TypeError("The ring needs to be specified for an empty PolyMatrix")
             rows, cols, items, gens = 0, 0, [], ()
         elif isinstance(args[0], list):
             elements, gens = args[0], args[1:]
             if not elements:
-                # PolyMatrix([])
                 rows, cols, items = 0, 0, []
             elif isinstance(elements[0], (list, tuple)):
-                # PolyMatrix([[1, 2]], x)
                 rows, cols = len(elements), len(elements[0])
                 items = [e for row in elements for e in row]
             else:
-                # PolyMatrix([1, 2], x)
                 rows, cols = len(elements), 1
                 items = elements
         elif [type(a) for a in args[:3]] == [int, int, list]:
-            # PolyMatrix(2, 2, [1, 2, 3, 4], x)
             rows, cols, items, gens = args[0], args[1], args[2], args[3:]
         elif [type(a) for a in args[:3]] == [int, int, type(lambda: 0)]:
-            # PolyMatrix(2, 2, lambda i, j: i+j, x)
             rows, cols, func, gens = args[0], args[1], args[2], args[3:]
             items = [func(i, j) for i in range(rows) for j in range(cols)]
         else:
             raise TypeError("Invalid arguments")
 
-        # PolyMatrix([[1]], x, y) vs PolyMatrix([[1]], (x, y))
         if len(gens) == 1 and isinstance(gens[0], tuple):
             gens = gens[0]
-            # gens is now a tuple (x, y)
 
         return cls.from_list(rows, cols, items, gens, ring)
 
     @classmethod
     def from_list(cls, rows, cols, items, gens, ring):
 
-        # items can be Expr, Poly, or a mix of Expr and Poly
         items = [_sympify(item) for item in items]
         if items and all(isinstance(item, Poly) for item in items):
             polys = True
         else:
             polys = False
 
-        # Identify the ring for the polys
         if ring is not None:
-            # Parse a domain string like 'QQ[x]'
             if isinstance(ring, str):
                 ring = Poly(0, Dummy(), domain=ring).domain
         elif polys:
@@ -107,7 +96,6 @@ class MutablePolyDenseMatrix:
             ring = info['domain'][info['gens']]
             polys = True
 
-        # Efficiently convert when all elements are Poly
         if polys:
             p_ring = Poly(0, ring.symbols, domain=ring.domain)
             to_ring = ring.ring.from_list
@@ -117,7 +105,6 @@ class MutablePolyDenseMatrix:
             convert_expr = ring.from_sympy
             elements = [convert_expr(e.as_expr()) for e in items]
 
-        # Convert to domain elements and construct DomainMatrix
         elements_lol = [[elements[i*cols + j] for j in range(cols)] for i in range(rows)]
         dm = DomainMatrix(elements_lol, (rows, cols), ring)
         return cls.from_dm(dm)
@@ -266,7 +253,6 @@ class MutablePolyDenseMatrix:
         return cls.from_dm(DomainMatrix.zeros((m, n), QQ[gens]))
 
     def rref(self, simplify='ignore', normalize_last='ignore'):
-        # If this is K[x] then computes RREF in ground field K.
         if not (self.domain.is_Field and all(p.is_ground for p in self)):
             raise ValueError("PolyMatrix rref is only for ground field elements")
         dm = self._dm
@@ -276,7 +262,6 @@ class MutablePolyDenseMatrix:
         return self.from_dm(dm_rref), pivots
 
     def nullspace(self):
-        # If this is K[x] then computes nullspace in ground field K.
         if not (self.domain.is_Field and all(p.is_ground for p in self)):
             raise ValueError("PolyMatrix nullspace is only for ground field elements")
         dm = self._dm

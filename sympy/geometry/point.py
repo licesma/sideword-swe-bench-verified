@@ -110,13 +110,9 @@ class Point(GeometryEntity):
         evaluate = kwargs.get('evaluate', global_parameters.evaluate)
         on_morph = kwargs.get('on_morph', 'ignore')
 
-        # unpack into coords
         coords = args[0] if len(args) == 1 else args
 
-        # check args and handle quickly handle Point instances
         if isinstance(coords, Point):
-            # even if we're mutating the dimension of a point, we
-            # don't reevaluate its coordinates
             evaluate = False
             if len(coords) == kwargs.get('dim', len(coords)):
                 return coords
@@ -125,8 +121,6 @@ class Point(GeometryEntity):
             raise TypeError(filldedent('''
                 Expecting sequence of coordinates, not `{}`'''
                                        .format(func_name(coords))))
-        # A point where only `dim` is specified is initialized
-        # to zeros.
         if len(coords) == 0 and kwargs.get('dim', None):
             coords = (S.Zero,)*kwargs.get('dim')
 
@@ -157,17 +151,13 @@ class Point(GeometryEntity):
         if not all(isinstance(a, Expr) for a in coords):
             raise TypeError('Coordinates must be valid SymPy expressions.')
 
-        # pad with zeros appropriately
         coords = coords[:dim] + (S.Zero,)*(dim - len(coords))
 
-        # Turn any Floats into rationals and simplify
-        # any expressions before we instantiate
         if evaluate:
             coords = coords.xreplace({
                 f: simplify(nsimplify(f, rational=True))
                  for f in coords.atoms(Float)})
 
-        # return 2D or 3D instances
         if len(coords) == 2:
             kwargs['_nocheck'] = True
             return Point2D(*coords, **kwargs)
@@ -175,11 +165,9 @@ class Point(GeometryEntity):
             kwargs['_nocheck'] = True
             return Point3D(*coords, **kwargs)
 
-        # the general Point
         return GeometryEntity.__new__(cls, *coords)
 
     def __abs__(self):
-        """Returns the distance between this point and the origin."""
         origin = Point([0]*len(self))
         return Point.distance(origin, self)
 
@@ -226,7 +214,6 @@ class Point(GeometryEntity):
         return item in self.args
 
     def __truediv__(self, divisor):
-        """Divide point's coordinates by a factor."""
         divisor = sympify(divisor)
         coords = [simplify(x/divisor) for x in self.args]
         return Point(coords, evaluate=False)
@@ -280,29 +267,19 @@ class Point(GeometryEntity):
         return Point(coords, evaluate=False)
 
     def __rmul__(self, factor):
-        """Multiply a factor by point's coordinates."""
         return self.__mul__(factor)
 
     def __neg__(self):
-        """Negate the point."""
         coords = [-x for x in self.args]
         return Point(coords, evaluate=False)
 
     def __sub__(self, other):
-        """Subtract two points, or subtract a factor from this point's
-        coordinates."""
         return self + [-x for x in other]
 
     @classmethod
     def _normalize_dimension(cls, *points, **kwargs):
-        """Ensure that points have the same dimension.
-        By default `on_morph='warn'` is passed to the
-        `Point` constructor."""
-        # if we have a built-in ambient dimension, use it
         dim = getattr(cls, '_ambient_dimension', None)
-        # override if we specified it
         dim = kwargs.get('dim', dim)
-        # if no dim was given, use the highest dimensional point
         if dim is None:
             dim = max(i.ambient_dimension for i in points)
         if all(i.ambient_dimension == dim for i in points):
@@ -313,29 +290,19 @@ class Point(GeometryEntity):
 
     @staticmethod
     def affine_rank(*args):
-        """The affine rank of a set of points is the dimension
-        of the smallest affine space containing all the points.
-        For example, if the points lie on a line (and are not all
-        the same) their affine rank is 1.  If the points lie on a plane
-        but not a line, their affine rank is 2.  By convention, the empty
-        set has affine rank -1."""
 
         if len(args) == 0:
             return -1
-        # make sure we're genuinely points
-        # and translate every point to the origin
         points = Point._normalize_dimension(*[Point(i) for i in args])
         origin = points[0]
         points = [i - origin for i in points[1:]]
 
         m = Matrix([i.args for i in points])
-        # XXX fragile -- what is a better way?
         return m.rank(iszerofunc = lambda x:
             abs(x.n(2)) < 1e-12 if x.is_number else x.is_zero)
 
     @property
     def ambient_dimension(self):
-        """Number of components this point has."""
         return getattr(self, '_ambient_dimension', len(self))
 
     @classmethod
@@ -378,7 +345,6 @@ class Point(GeometryEntity):
             return True
 
         points = cls._normalize_dimension(*[Point(i) for i in points])
-        # quick exit if we are in 2D
         if points[0].ambient_dimension == 2:
             return True
         points = list(uniq(points))
@@ -437,14 +403,11 @@ class Point(GeometryEntity):
         return distance(self)
 
     def dot(self, p):
-        """Return dot product of self with another Point."""
         if not is_sequence(p):
-            p = Point(p)  # raise the error via Point
+            p = Point(p)
         return Add(*(a*b for a, b in zip(self, p)))
 
     def equals(self, other):
-        """Returns whether the coordinates of self and other agree."""
-        # a point is equal to another point if all its components are equal
         if not isinstance(other, Point) or len(self) != len(other):
             return False
         return all(a.equals(b) for a, b in zip(self, other))
@@ -605,11 +568,6 @@ class Point(GeometryEntity):
             return False
         origin = points[0]
         points = [p - origin for p in points]
-        # points are concyclic if they are coplanar and
-        # there is a point c so that ||p_i-c|| == ||p_j-c|| for all
-        # i and j.  Rearranging this equation gives us the following
-        # condition: the matrix `mat` must not a pivot in the last
-        # column.
         mat = Matrix([list(i) + [i.dot(i)] for i in points])
         rref, pivots = mat.rref()
         if len(origin) not in pivots:
@@ -618,19 +576,13 @@ class Point(GeometryEntity):
 
     @property
     def is_nonzero(self):
-        """True if any coordinate is nonzero, False if every coordinate is zero,
-        and None if it cannot be determined."""
         is_zero = self.is_zero
         if is_zero is None:
             return None
         return not is_zero
 
     def is_scalar_multiple(self, p):
-        """Returns whether each coordinate of `self` is a scalar
-        multiple of the corresponding coordinate in point p.
-        """
         s, o = Point._normalize_dimension(self, Point(p))
-        # 2d points happen a lot, so optimize this function call
         if s.ambient_dimension == 2:
             (x1, y1), (x2, y2) = s.args, o.args
             rv = (x1*y2 - x2*y1).equals(0)
@@ -639,15 +591,11 @@ class Point(GeometryEntity):
                     '''Cannot determine if %s is a scalar multiple of
                     %s''' % (s, o)))
 
-        # if the vectors p1 and p2 are linearly dependent, then they must
-        # be scalar multiples of each other
         m = Matrix([s.args, o.args])
         return m.rank() < 2
 
     @property
     def is_zero(self):
-        """True if every coordinate is zero, False if any coordinate is not zero,
-        and None if it cannot be determined."""
         nonzero = [x.is_nonzero for x in self.args]
         if any(nonzero):
             return False
@@ -702,8 +650,6 @@ class Point(GeometryEntity):
 
     @property
     def origin(self):
-        """A point of all zeros of the same ambient dimension
-        as the current point"""
         return Point([0]*len(self), evaluate=False)
 
     @property
@@ -723,13 +669,10 @@ class Point(GeometryEntity):
         True
         """
         dim = self.ambient_dimension
-        # if a coordinate is zero, we can put a 1 there and zeros elsewhere
         if self[0].is_zero:
             return Point([1] + (dim - 1)*[0])
         if self[1].is_zero:
             return Point([0,1] + (dim - 2)*[0])
-        # if the first two coordinates aren't zero, we can create a non-zero
-        # orthogonal vector by swapping them, negating one, and padding with zeros
         return Point([-self[1], self[0]] + (dim - 2)*[0])
 
     @staticmethod
@@ -852,8 +795,6 @@ class Point(GeometryEntity):
 
     @property
     def unit(self):
-        """Return the Point that is in the same direction as `self`
-        and a distance of 1 from the origin"""
         return self / abs(self)
 
 
@@ -920,10 +861,6 @@ class Point2D(Point):
 
     @property
     def bounds(self):
-        """Return a tuple (xmin, ymin, xmax, ymax) representing the bounding
-        rectangle for the geometric figure.
-
-        """
 
         return (self.x, self.y, self.x, self.y)
 
@@ -987,15 +924,6 @@ class Point2D(Point):
         return Point(self.x*x, self.y*y)
 
     def transform(self, matrix):
-        """Return the point after applying the transformation described
-        by the 3x3 Matrix, ``matrix``.
-
-        See Also
-        ========
-        sympy.geometry.point.Point2D.rotate
-        sympy.geometry.point.Point2D.scale
-        sympy.geometry.point.Point2D.translate
-        """
         if not (matrix.is_Matrix and matrix.shape == (3, 3)):
             raise ValueError("matrix must be a 3x3 matrix")
         x, y = self.args
@@ -1278,14 +1206,6 @@ class Point3D(Point):
         return Point3D(self.x*x, self.y*y, self.z*z)
 
     def transform(self, matrix):
-        """Return the point after applying the transformation described
-        by the 4x4 Matrix, ``matrix``.
-
-        See Also
-        ========
-        sympy.geometry.point.Point3D.scale
-        sympy.geometry.point.Point3D.translate
-        """
         if not (matrix.is_Matrix and matrix.shape == (4, 4)):
             raise ValueError("matrix must be a 4x4 matrix")
         x, y, z = self.args

@@ -1,0 +1,9 @@
+sideword/1  sympy/ntheory/bbp_pi.py  8 records  ~950 tok
+<module>                     doc    72L
+_series#assign:s             lead   1L
+_series#assign:t             lead   3L
+_series#while:True/assign:e  lead   1L
+pi_hex_digits#assign:n       lead   1L
+pi_hex_digits#assign:D       lead   1L
+_dn#assign:n                 lead   3L
+_dn#assign:n                 trail  1L

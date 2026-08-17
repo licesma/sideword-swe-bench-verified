@@ -23,7 +23,6 @@ from sympy.logic.boolalg import And, Or
 
 
 def _minmax_as_Piecewise(op, *args):
-    # helper for Min/Max rewrite as Piecewise
     from sympy.functions.elementary.piecewise import Piecewise
     ec = []
     for i, a in enumerate(args):
@@ -61,9 +60,6 @@ class IdentityFunction(Lambda, metaclass=Singleton):
 
 Id = S.IdentityFunction
 
-###############################################################################
-############################# ROOT and SQUARE ROOT FUNCTION ###################
-###############################################################################
 
 
 def sqrt(arg, evaluate=None):
@@ -150,7 +146,6 @@ def sqrt(arg, evaluate=None):
     .. [1] https://en.wikipedia.org/wiki/Square_root
     .. [2] https://en.wikipedia.org/wiki/Principal_value
     """
-    # arg = sympify(arg) is handled by Pow
     return Pow(arg, S.Half, evaluate=evaluate)
 
 
@@ -373,9 +368,6 @@ def real_root(arg, n=None, evaluate=None):
                       x.exp.p == 1 and x.exp.q % 2)
     return rv.xreplace(n1pow)
 
-###############################################################################
-############################# MINIMUM and MAXIMUM #############################
-###############################################################################
 
 
 class MinMaxBase(Expr, LatticeOp):
@@ -383,8 +375,6 @@ class MinMaxBase(Expr, LatticeOp):
         evaluate = assumptions.pop('evaluate', True)
         args = (sympify(arg) for arg in args)
 
-        # first standard filter, for cls.zero and cls.identity
-        # also reshape Max(a, Max(b, c)) to Max(a, b, c)
 
         if evaluate:
             try:
@@ -395,9 +385,7 @@ class MinMaxBase(Expr, LatticeOp):
             args = frozenset(args)
 
         if evaluate:
-            # remove redundant args that are easily identified
             args = cls._collapse_arguments(args, **assumptions)
-            # find local zeros
             args = cls._find_localzeros(args, **assumptions)
 
         if not args:
@@ -406,7 +394,6 @@ class MinMaxBase(Expr, LatticeOp):
         if len(args) == 1:
             return list(args).pop()
 
-        # base creation
         _args = frozenset(args)
         obj = Expr.__new__(cls, *ordered(_args), **assumptions)
         obj._argset = _args
@@ -444,9 +431,6 @@ class MinMaxBase(Expr, LatticeOp):
         else:
             other = Min
 
-        # find global comparable max of Max and min of Min if a new
-        # value is being introduced in these args at position 0 of
-        # the ordered args
         if args[0].is_number:
             sifted = mins, maxs = [], []
             for i in args:
@@ -463,10 +447,6 @@ class MinMaxBase(Expr, LatticeOp):
                 v = i.args[0]
                 if v.is_number and (v > big) == True:
                     big = v
-            # at the point when this function is called from __new__,
-            # there may be more than one numeric arg present since
-            # local zeros have not been handled yet, so look through
-            # more than the first arg
             if cls == Min:
                 for i in range(len(args)):
                     if not args[i].is_number:
@@ -488,7 +468,6 @@ class MinMaxBase(Expr, LatticeOp):
                 other = Min
                 T = big
             if T is not None:
-                # remove numerical redundancy
                 for i in range(len(args)):
                     a = args[i]
                     if isinstance(a, other):
@@ -496,7 +475,6 @@ class MinMaxBase(Expr, LatticeOp):
                         if ((a0 > T) if other == Max else (a0 < T)) == True:
                             args[i] = cls.identity
 
-        # remove redundant symbolic args
         def do(ai, a):
             if not isinstance(ai, (Min, Max)):
                 return ai
@@ -511,12 +489,6 @@ class MinMaxBase(Expr, LatticeOp):
         for i, a in enumerate(args):
             args[i + 1:] = [do(ai, a) for ai in args[i + 1:]]
 
-        # factor out common elements as for
-        # Min(Max(x, y), Max(x, z)) -> Max(x, Min(y, z))
-        # and vice versa when swapping Min/Max -- do this only for the
-        # easy case where all functions contain something in common;
-        # trying to find some optimal subset of args to modify takes
-        # too long
 
         def factor_minmax(args):
             is_other = lambda arg: isinstance(arg, other)
@@ -524,7 +496,6 @@ class MinMaxBase(Expr, LatticeOp):
             if not other_args:
                 return args
 
-            # Min(Max(x, y, z), Max(x, y, u, v)) -> {x,y}, ({z}, {u,v})
             arg_sets = [set(arg.args) for arg in other_args]
             common = set.intersection(*arg_sets)
             if not common:
@@ -533,8 +504,6 @@ class MinMaxBase(Expr, LatticeOp):
             new_other_args = list(common)
             arg_sets_diff = [arg_set - common for arg_set in arg_sets]
 
-            # If any set is empty after removing common then all can be
-            # discarded e.g. Min(Max(a, b, c), Max(a, b)) -> Max(a, b)
             if all(arg_sets_diff):
                 other_args_diff = [other(*s, evaluate=False) for s in arg_sets_diff]
                 new_other_args.append(cls(*other_args_diff, evaluate=False))
@@ -549,15 +518,7 @@ class MinMaxBase(Expr, LatticeOp):
 
     @classmethod
     def _new_args_filter(cls, arg_sequence):
-        """
-        Generator filtering args.
-
-        first standard filter, for cls.zero and cls.identity.
-        Also reshape Max(a, Max(b, c)) to Max(a, b, c),
-        and check arguments for comparability
-        """
         for arg in arg_sequence:
-            # pre-filter, checking comparability of arguments
             if not isinstance(arg, Expr) or arg.is_extended_real is False or (
                     arg.is_number and
                     not arg.is_comparable):
@@ -574,13 +535,6 @@ class MinMaxBase(Expr, LatticeOp):
 
     @classmethod
     def _find_localzeros(cls, values, **options):
-        """
-        Sequentially allocate values to localzeros.
-
-        When a value is identified as being more extreme than another member it
-        replaces that member; if this is never true, then the value is simply
-        appended to the localzeros.
-        """
         localzeros = set()
         for v in values:
             is_newzero = True
@@ -601,9 +555,6 @@ class MinMaxBase(Expr, LatticeOp):
 
     @classmethod
     def _is_connected(cls, x, y):
-        """
-        Check if x and y are connected somehow.
-        """
         for i in range(2):
             if x == y:
                 return True
@@ -616,21 +567,18 @@ class MinMaxBase(Expr, LatticeOp):
                         else:
                             v = x <= y
                     except TypeError:
-                        return False  # non-real arg
+                        return False
                     if not v.is_Relational:
                         return t if v else f
                     t, f = f, t
                     x, y = y, x
-                x, y = y, x  # run next pass with reversed order relative to start
-            # simplification can be expensive, so be conservative
-            # in what is attempted
+                x, y = y, x
             x = factor_terms(x - y)
             y = S.Zero
 
         return False
 
     def _eval_derivative(self, s):
-        # f(x).diff(s) -> x.diff(s) * f.fdiff(1)(s)
         i = 0
         l = []
         for a in self.args:
@@ -904,9 +852,6 @@ class Rem(Function):
     @classmethod
     def eval(cls, p, q):
         def doit(p, q):
-            """ the function remainder if both p,q are numbers
-                and q is not zero
-            """
 
             if q.is_zero:
                 raise ZeroDivisionError("Division by zero")

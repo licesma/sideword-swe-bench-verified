@@ -1,4 +1,3 @@
-"""Arithmetics for dense recursive polynomials in ``K[x]`` or ``K[X]``. """
 
 
 from sympy.polys.densebasic import (
@@ -770,9 +769,6 @@ def dup_mul(f, g, K):
 
         return dup_strip(h)
     else:
-        # Use Karatsuba's algorithm (divide and conquer), see e.g.:
-        # Joris van der Hoeven, Relax But Don't Be Too Lazy,
-        # J. Symbolic Computation, 11 (2002), section 3.1.1.
         n2 = n//2
 
         fl, gl = dup_slice(f, 0, n2, K), dup_slice(g, 0, n2, K)
@@ -1448,7 +1444,6 @@ def dup_ff_div(f, g, K):
         if dr < dg:
             break
         elif dr == _dr and not K.is_Exact:
-            # remove leading term created by rounding error
             r = dup_strip(r[1:])
             dr = dup_degree(r)
             if dr < dg:

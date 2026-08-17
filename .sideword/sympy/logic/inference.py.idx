@@ -1,0 +1,5 @@
+sideword/1  sympy/logic/inference.py  4 records  ~95 tok
+<module>                                                  doc   1L
+satisfiable#if:algorithm is None or algorithm == "pycosat"/if:pycosat is not None/else/assign:algorithm lead  2L
+KB                                                        doc   1L
+PropKB                                                    doc   1L

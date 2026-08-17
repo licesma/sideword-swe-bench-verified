@@ -1,0 +1,7 @@
+sideword/1  sympy/matrices/normalforms.py  6 records  ~180 tok
+<module>                                                  doc   1L
+_to_domain                                                doc   1L
+_to_domain#assign:ring                                    lead  1L
+invariant_factors                                         doc   11L
+invariant_factors#if:hasattr(m, "ring")                   lead  1L
+hermite_normal_form#if:D is not None and not ZZ.of_type(D) lead  1L

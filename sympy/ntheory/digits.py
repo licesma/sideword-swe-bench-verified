@@ -105,7 +105,7 @@ def count_digits(n, b=10):
     [1, 3, 7, 9]
     """
     rv = defaultdict(int, multiset(digits(n, b)).items())
-    rv.pop(b) if b in rv else rv.pop(-b)  # b or -b is there
+    rv.pop(b) if b in rv else rv.pop(-b)
     return rv
 
 

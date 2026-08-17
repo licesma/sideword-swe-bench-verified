@@ -1,0 +1,43 @@
+sideword/1  sympy/external/pythonmpq.py  42 records  ~920 tok
+_PyHASH_MODULUS                                           lead  1L
+PythonMPQ                                                 doc   8L
+PythonMPQ.__new__                                         doc   1L
+PythonMPQ.__new__#if:denominator is not None/if:isinstance(numerator, int) and isinstance(denominator, int) lead  3L
+PythonMPQ.__new__#if:denominator is not None/if:isinstance(numerator, int) and isinstance(denominator, int)/assign:divisor lead  1L
+PythonMPQ.__new__#if:denominator is not None/else/if:isinstance(numerator, int) lead  5L
+PythonMPQ.__new__#if:denominator is not None/else/if:isinstance(numerator, (Decimal, float, str)) lead  1L
+PythonMPQ.__new__#raise:TypeError                         lead  6L
+PythonMPQ._new_check                                      doc   1L
+PythonMPQ._new                                            doc   1L
+PythonMPQ.__int__                                         doc   1L
+PythonMPQ.__float__                                       doc   1L
+PythonMPQ.__bool__                                        doc   1L
+PythonMPQ.__eq__                                          doc   1L
+PythonMPQ#if:sys.version_info >= (3, 8)                   lead  1L
+PythonMPQ.__hash__~1                                      lead  3L
+PythonMPQ.__hash__~1                                      doc   1L
+PythonMPQ.__hash__~2                                      lead  3L
+PythonMPQ.__hash__~2                                      doc   1L
+PythonMPQ.__hash__~2#assign:dinv                          lead  1L
+PythonMPQ.__reduce__                                      doc   1L
+PythonMPQ.__str__                                         doc   1L
+PythonMPQ.__repr__                                        doc   1L
+PythonMPQ._cmp                                            doc   1L
+PythonMPQ.__lt__                                          doc   1L
+PythonMPQ.__le__                                          doc   1L
+PythonMPQ.__gt__                                          doc   1L
+PythonMPQ.__ge__                                          doc   1L
+PythonMPQ.__abs__                                         doc   1L
+PythonMPQ.__pos__                                         doc   1L
+PythonMPQ.__neg__                                         doc   1L
+PythonMPQ.__add__                                         doc   1L
+PythonMPQ.__add__#if:isinstance(other, PythonMPQ)/assign:ap, aq lead  10L
+PythonMPQ.__radd__                                        doc   1L
+PythonMPQ.__sub__                                         doc   1L
+PythonMPQ.__rsub__                                        doc   1L
+PythonMPQ.__mul__                                         doc   1L
+PythonMPQ.__rmul__                                        doc   1L
+PythonMPQ.__pow__                                         doc   1L
+PythonMPQ.__truediv__                                     doc   1L
+PythonMPQ.__rtruediv__                                    doc   1L
+<module>#assign:PythonMPQ._compatible_types               lead  5L

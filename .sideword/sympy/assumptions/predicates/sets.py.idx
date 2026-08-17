@@ -1,0 +1,7 @@
+sideword/1  sympy/assumptions/predicates/sets.py  6 records  ~280 tok
+HermitianPredicate            doc   15L
+HermitianPredicate.name       lead  1L
+AntihermitianPredicate        doc   16L
+AntihermitianPredicate.name   lead  1L
+TranscendentalPredicate       doc   11L
+TranscendentalPredicate.name  lead  1L

@@ -1,37 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-Fab file for releasing
-
-Please read the README in this directory.
-
-Guide for this file
-===================
-
-Vagrant is a tool that gives us a reproducible VM, and fabric is a tool that
-we use to run commands on that VM.
-
-Each function in this file should be run as
-
-fab vagrant func
-
-Even those functions that do not use vagrant must be run this way, because of
-the vagrant configuration at the bottom of this file.
-
-Any function that should be made available from the command line needs to have
-the @task decorator.
-
-Save any files that should be reset between runs somewhere in the repos
-directory, so that the remove_userspace() function will clear it.  It's best
-to do a complete vagrant destroy before a full release, but that takes a
-while, so the remove_userspace() ensures that things are mostly reset for
-testing.
-
-Do not enforce any naming conventions on the release branch. By tradition, the
-name of the release branch is the same as the version being released (like
-0.7.3), but this is not required. Use get_sympy_version() and
-get_sympy_short_version() to get the SymPy version (the SymPy __version__
-*must* be changed in sympy/release.py for this to work).
-"""
 from __future__ import print_function
 
 from collections import defaultdict, OrderedDict
@@ -65,27 +32,14 @@ import time
 import ConfigParser
 
 try:
-    # https://pypi.python.org/pypi/fabric-virtualenv/
     from fabvenv import virtualenv, make_virtualenv
-    # Note, according to fabvenv docs, always use an absolute path with
-    # virtualenv().
 except ImportError:
     error("fabvenv is required. See https://pypi.python.org/pypi/fabric-virtualenv/")
 
-# Note, it's actually good practice to use absolute paths
-# everywhere. Otherwise, you will get surprising results if you call one
-# function from another, because your current working directory will be
-# whatever it was in the calling function, not ~.  Also, due to what should
-# probably be considered a bug, ~ is not treated as an absolute path. You have
-# to explicitly write out /home/vagrant/
 
 env.use_ssh_config = True
 
 def full_path_split(path):
-    """
-    Function to do a full split on a path.
-    """
-    # Based on https://stackoverflow.com/a/13505966/161801
     rest, tail = os.path.split(path)
     if not rest or rest == os.path.sep:
         return (tail,)
@@ -93,11 +47,6 @@ def full_path_split(path):
 
 @contextmanager
 def use_venv(pyversion):
-    """
-    Change make_virtualenv to use a given cmd
-
-    pyversion should be '2' or '3'
-    """
     pyversion = str(pyversion)
     if pyversion == '2':
         yield
@@ -111,36 +60,17 @@ def use_venv(pyversion):
 
 @task
 def prepare():
-    """
-    Setup the VM
-
-    This only needs to be run once.  It downloads all the necessary software,
-    and a git cache. To reset this, use vagrant destroy and vagrant up.  Note,
-    this may take a while to finish, depending on your internet connection
-    speed.
-    """
     prepare_apt()
     checkout_cache()
 
 @task
 def prepare_apt():
-    """
-    Download software from apt
-
-    Note, on a slower internet connection, this will take a while to finish,
-    because it has to download many packages, include latex and all its
-    dependencies.
-    """
     sudo("apt-get -qq update")
     sudo("apt-get -y install git python3 make python-virtualenv zip python-dev python-mpmath python3-setuptools")
-    # Need 7.1.2 for Python 3.2 support
     sudo("easy_install3 pip==7.1.2")
     sudo("pip3 install mpmath")
-    # Be sure to use the Python 2 pip
     sudo("/usr/bin/pip install twine")
-    # Needed to build the docs
     sudo("apt-get -y install graphviz inkscape texlive texlive-xetex texlive-fonts-recommended texlive-latex-extra librsvg2-bin docbook2x dbus")
-    # Our Ubuntu is too old to include Python 3.3
     sudo("apt-get -y install python-software-properties")
     sudo("add-apt-repository -y ppa:fkrull/deadsnakes")
     sudo("apt-get -y update")
@@ -148,45 +78,21 @@ def prepare_apt():
 
 @task
 def remove_userspace():
-    """
-    Deletes (!) the SymPy changes. Use with great care.
-
-    This should be run between runs to reset everything.
-    """
     run("rm -rf repos")
     if os.path.exists("release"):
         error("release directory already exists locally. Remove it to continue.")
 
 @task
 def checkout_cache():
-    """
-    Checkout a cache of SymPy
-
-    This should only be run once. The cache is use as a --reference for git
-    clone.  This makes deleting and recreating the SymPy a la
-    remove_userspace() and gitrepos() and clone very fast.
-    """
     run("rm -rf sympy-cache.git")
     run("git clone --bare https://github.com/sympy/sympy.git sympy-cache.git")
 
 @task
 def gitrepos(branch=None, fork='sympy'):
-    """
-    Clone the repo
-
-    fab vagrant prepare (namely, checkout_cache()) must be run first. By
-    default, the branch checked out is the same one as the one checked out
-    locally. The master branch is not allowed--use a release branch (see the
-    README). No naming convention is put on the release branch.
-
-    To test the release, create a branch in your fork, and set the fork
-    option.
-    """
     with cd("/home/vagrant"):
         if not exists("sympy-cache.git"):
             error("Run fab vagrant prepare first")
     if not branch:
-        # Use the current branch (of this git repo, not the one in Vagrant)
         branch = local("git rev-parse --abbrev-ref HEAD", capture=True)
     if branch == "master":
         raise Exception("Cannot release from master")
@@ -198,9 +104,6 @@ def gitrepos(branch=None, fork='sympy'):
 
 @task
 def get_sympy_version(version_cache=[]):
-    """
-    Get the full version of SymPy being released (like 0.7.3.rc1)
-    """
     if version_cache:
         return version_cache[0]
     if not exists("/home/vagrant/repos/sympy"):
@@ -215,30 +118,19 @@ def get_sympy_version(version_cache=[]):
 
 @task
 def get_sympy_short_version():
-    """
-    Get the short version of SymPy being released, not including any rc tags
-    (like 0.7.3)
-    """
     version = get_sympy_version()
     parts = version.split('.')
     non_rc_parts = [i for i in parts if i.isdigit()]
-    return '.'.join(non_rc_parts) # Remove any rc tags
+    return '.'.join(non_rc_parts)
 
 @task
 def test_sympy():
-    """
-    Run the SymPy test suite
-    """
     with cd("/home/vagrant/repos/sympy"):
         run("./setup.py test")
 
 @task
 def test_tarball(release='2'):
-    """
-    Test that the tarball can be unpacked and installed, and that sympy
-    imports in the install.
-    """
-    if release not in {'2', '3'}: # TODO: Add win32
+    if release not in {'2', '3'}:
         raise ValueError("release must be one of '2', '3', not %s" % release)
 
     venv = "/home/vagrant/repos/test-{release}-virtualenv".format(release=release)
@@ -255,21 +147,8 @@ def test_tarball(release='2'):
 
 @task
 def release(branch=None, fork='sympy'):
-    """
-    Perform all the steps required for the release, except uploading
-
-    In particular, it builds all the release files, and puts them in the
-    release/ directory in the same directory as this one.  At the end, it
-    prints some things that need to be pasted into various places as part of
-    the release.
-
-    To test the release, push a branch to your fork on GitHub and set the fork
-    option to your username.
-    """
     remove_userspace()
     gitrepos(branch, fork)
-    # This has to be run locally because it itself uses fabric. I split it out
-    # into a separate script so that it can be used without vagrant.
     local("../bin/mailmap_update.py")
     test_sympy()
     source_tarball()
@@ -282,9 +161,6 @@ def release(branch=None, fork='sympy'):
 
 @task
 def source_tarball():
-    """
-    Build the source tarball
-    """
     with cd("/home/vagrant/repos/sympy"):
         run("git clean -dfx")
         run("./setup.py clean")
@@ -294,9 +170,6 @@ def source_tarball():
 
 @task
 def build_docs():
-    """
-    Build the html and pdf docs
-    """
     with cd("/home/vagrant/repos/sympy"):
         run("mkdir -p dist")
         venv = "/home/vagrant/docs-virtualenv"
@@ -318,32 +191,15 @@ def build_docs():
 
 @task
 def copy_release_files():
-    """
-    Move the release files from the VM to release/ locally
-    """
     with cd("/home/vagrant/repos/sympy"):
         run("mkdir -p /vagrant/release")
         run("cp dist/* /vagrant/release/")
 
 @task
 def show_files(file, print_=True):
-    """
-    Show the contents of a tarball.
-
-    The current options for file are
-
-    source: The source tarball
-    win: The Python 2 Windows installer (Not yet implemented!)
-    html: The html docs zip
-
-    Note, this runs locally, not in vagrant.
-    """
-    # TODO: Test the unarchived name. See
-    # https://github.com/sympy/sympy/issues/7087.
     if file == 'source':
         ret = local("tar tf release/{source}".format(**tarball_formatter()), capture=True)
     elif file == 'win':
-        # TODO: Windows
         raise NotImplementedError("Windows installers")
     elif file == 'html':
         ret = local("unzip -l release/{html}".format(**tarball_formatter()), capture=True)
@@ -353,29 +209,15 @@ def show_files(file, print_=True):
         print(ret)
     return ret
 
-# If a file does not end up in the tarball that should, add it to setup.py if
-# it is Python, or MANIFEST.in if it is not.  (There is a command at the top
-# of setup.py to gather all the things that should be there).
 
-# TODO: Also check that this whitelist isn't growning out of date from files
-# removed from git.
 
-# TODO: Address the "why?" comments below.
 
-# Files that are in git that should not be in the tarball
 git_whitelist = {
-    # Git specific dotfiles
     '.gitattributes',
     '.gitignore',
     '.mailmap',
-    # Travis
     '.travis.yml',
-    # Code of conduct
     'CODE_OF_CONDUCT.md',
-    # Nothing from bin/ should be shipped unless we intend to install it. Most
-    # of this stuff is for development anyway. To run the tests from the
-    # tarball, use setup.py test, or import sympy and run sympy.test() or
-    # sympy.doctest().
     'bin/adapt_paths.py',
     'bin/ask_update.py',
     'bin/authors_update.py',
@@ -397,9 +239,6 @@ git_whitelist = {
     'bin/test_import.py',
     'bin/test_isolated',
     'bin/test_travis.sh',
-    # The notebooks are not ready for shipping yet. They need to be cleaned
-    # up, and preferably doctested.  See also
-    # https://github.com/sympy/sympy/issues/6039.
     'examples/advanced/identitysearch_example.ipynb',
     'examples/beginner/plot_advanced.ipynb',
     'examples/beginner/plot_colors.ipynb',
@@ -416,24 +255,17 @@ git_whitelist = {
     'examples/notebooks/spin.ipynb',
     'examples/notebooks/trace.ipynb',
     'examples/notebooks/README.txt',
-    # This stuff :)
     'release/.gitignore',
     'release/README.md',
     'release/Vagrantfile',
     'release/fabfile.py',
-    # This is just a distribute version of setup.py. Used mainly for setup.py
-    # develop, which we don't care about in the release tarball
     'setupegg.py',
-    # Example on how to use tox to test SymPy. For development.
     'tox.ini.sample',
     }
 
-# Files that should be in the tarball should not be in git
 
 tarball_whitelist = {
-    # Generated by setup.py. Contains metadata for PyPI.
     "PKG-INFO",
-    # Generated by setuptools. More metadata.
     'setup.cfg',
     'sympy.egg-info/PKG-INFO',
     'sympy.egg-info/SOURCES.txt',
@@ -444,23 +276,15 @@ tarball_whitelist = {
 
 @task
 def compare_tar_against_git():
-    """
-    Compare the contents of the tarball against git ls-files
-    """
     with hide("commands"):
         with cd("/home/vagrant/repos/sympy"):
             git_lsfiles = set([i.strip() for i in run("git ls-files").split("\n")])
         tar_output_orig = set(show_files('source', print_=False).split("\n"))
         tar_output = set()
     for file in tar_output_orig:
-        # The tar files are like sympy-0.7.3/sympy/__init__.py, and the git
-        # files are like sympy/__init__.py.
         split_path = full_path_split(file)
         if split_path[-1]:
-            # Exclude directories, as git ls-files does not include them
             tar_output.add(os.path.join(*split_path[1:]))
-    # print tar_output
-    # print git_lsfiles
     fail = False
     print()
     print(blue("Files in the tarball from git that should not be there:",
@@ -487,12 +311,7 @@ def compare_tar_against_git():
 
 @task
 def md5(file='*', print_=True):
-    """
-    Print the md5 sums of the release files
-    """
     out = local("md5sum release/" + file, capture=True)
-    # Remove the release/ part for printing. Useful for copy-pasting into the
-    # release notes.
     out = [i.split() for i in out.strip().split('\n')]
     out = '\n'.join(["%s\t%s" % (i, os.path.split(j)[1]) for i, j in out])
     if print_:
@@ -509,9 +328,6 @@ the <a href="https://docs.sympy.org/latest/index.html">online documentation</a>.
 
 @task
 def size(file='*', print_=True):
-    """
-    Print the sizes of the release files
-    """
     out = local("du -h release/" + file, capture=True)
     out = [i.split() for i in out.strip().split('\n')]
     out = '\n'.join(["%s\t%s" % (i, os.path.split(j)[1]) for i, j in out])
@@ -521,12 +337,6 @@ def size(file='*', print_=True):
 
 @task
 def table():
-    """
-    Make an html table of the downloads.
-
-    This is for pasting into the GitHub releases page. See GitHub_release().
-    """
-    # TODO: Add the file size
     tarball_formatter_dict = tarball_formatter()
     shortversion = get_sympy_short_version()
 
@@ -542,9 +352,6 @@ def table():
 
     version = get_sympy_version()
 
-    # https://docs.python.org/2/library/contextlib.html#contextlib.contextmanager. Not
-    # recommended as a real way to generate html, but it works better than
-    # anything else I've tried.
     @contextmanager
     def tag(name):
         table.append("<%s>" % name)
@@ -581,21 +388,6 @@ def table():
 
 @task
 def get_tarball_name(file):
-    """
-    Get the name of a tarball
-
-    file should be one of
-
-    source-orig:       The original name of the source tarball
-    source-orig-notar: The name of the untarred directory
-    source:            The source tarball (after renaming)
-    win32-orig:        The original name of the win32 installer
-    win32:             The name of the win32 installer (after renaming)
-    html:              The name of the html zip
-    html-nozip:        The name of the html, without ".zip"
-    pdf-orig:          The original name of the pdf file
-    pdf:               The name of the pdf file (after renaming)
-    """
     version = get_sympy_version()
     doctypename = defaultdict(str, {'html': 'zip', 'pdf': 'pdf'})
     winos = defaultdict(str, {'win32': 'win32', 'win32-orig': 'linux-i686'})
@@ -609,8 +401,6 @@ def get_tarball_name(file):
     elif file in {'html', 'pdf', 'html-nozip'}:
         name = "sympy-docs-{type}-{version}"
         if file == 'html-nozip':
-            # zip files keep the name of the original zipped directory. See
-            # https://github.com/sympy/sympy/issues/7087.
             file = 'html'
         else:
             name += ".{extension}"
@@ -635,26 +425,12 @@ tarball_name_types = {
     'pdf',
     }
 
-# This has to be a function, because you cannot call any function here at
-# import time (before the vagrant() function is run).
 def tarball_formatter():
     return {name: get_tarball_name(name) for name in tarball_name_types}
 
 @task
 def get_previous_version_tag():
-    """
-    Get the version of the previous release
-    """
-    # We try, probably too hard, to portably get the number of the previous
-    # release of SymPy. Our strategy is to look at the git tags.  The
-    # following assumptions are made about the git tags:
 
-    # - The only tags are for releases
-    # - The tags are given the consistent naming:
-    #    sympy-major.minor.micro[.rcnumber]
-    #    (e.g., sympy-0.7.2 or sympy-0.7.2.rc1)
-    # In particular, it goes back in the tag history and finds the most recent
-    # tag that doesn't contain the current short version number as a substring.
     shortversion = get_sympy_short_version()
     curcommit = "HEAD"
     with cd("/home/vagrant/repos/sympy"):
@@ -662,16 +438,10 @@ def get_previous_version_tag():
             curtag = run("git describe --abbrev=0 --tags " +
                 curcommit).strip()
             if shortversion in curtag:
-                # If the tagged commit is a merge commit, we cannot be sure
-                # that it will go back in the right direction. This almost
-                # never happens, so just error
                 parents = local("git rev-list --parents -n 1 " + curtag,
                     capture=True).strip().split()
-                # rev-list prints the current commit and then all its parents
-                # If the tagged commit *is* a merge commit, just comment this
-                # out, and make sure `fab vagrant get_previous_version_tag` is correct
                 assert len(parents) == 2, curtag
-                curcommit = curtag + "^" # The parent of the tagged commit
+                curcommit = curtag + "^"
             else:
                 print(blue("Using {tag} as the tag for the previous "
                     "release.".format(tag=curtag), bold=True))
@@ -680,35 +450,9 @@ def get_previous_version_tag():
 
 @task
 def get_authors():
-    """
-    Get the list of authors since the previous release
-
-    Returns the list in alphabetical order by last name.  Authors who
-    contributed for the first time for this release will have a star appended
-    to the end of their names.
-
-    Note: it's a good idea to use ./bin/mailmap_update.py (from the base sympy
-    directory) to make AUTHORS and .mailmap up-to-date first before using
-    this. fab vagrant release does this automatically.
-    """
     def lastnamekey(name):
-        """
-        Sort key to sort by last name
 
-        Note, we decided to sort based on the last name, because that way is
-        fair. We used to sort by commit count or line number count, but that
-        bumps up people who made lots of maintenance changes like updating
-        mpmath or moving some files around.
-        """
-        # Note, this will do the wrong thing for people who have multi-word
-        # last names, but there are also people with middle initials. I don't
-        # know of a perfect way to handle everyone. Feel free to fix up the
-        # list by hand.
-
-        # Note, you must call unicode() *before* lower, or else it won't
-        # lowercase non-ASCII characters like Č -> č
         text = unicode(name.strip().split()[-1], encoding='utf-8').lower()
-        # Convert things like Čertík to Certik
         return unicodedata.normalize('NFKD', text).encode('ascii', 'ignore')
 
     old_release_tag = get_previous_version_tag()
@@ -724,9 +468,6 @@ def get_authors():
 
 @task
 def print_authors():
-    """
-    Print authors text to put at the bottom of the release notes
-    """
     authors, authorcount, newauthorcount = get_authors()
 
     print(blue("Here are the authors to put at the bottom of the release "
@@ -749,32 +490,19 @@ Thanks to everyone who contributed to this release!
 
 @task
 def check_tag_exists():
-    """
-    Check if the tag for this release has been uploaded yet.
-    """
     version = get_sympy_version()
     tag = 'sympy-' + version
     with cd("/home/vagrant/repos/sympy"):
         all_tags = run("git ls-remote --tags origin")
     return tag in all_tags
 
-# ------------------------------------------------
-# Updating websites
 
 @task
 def update_websites():
-    """
-    Update various websites owned by SymPy.
-
-    So far, supports the docs and sympy.org
-    """
     update_docs()
     update_sympy_org()
 
 def get_location(location):
-    """
-    Read/save a location from the configuration file.
-    """
     locations_file = os.path.expanduser('~/.sympy/sympy-locations')
     config = ConfigParser.SafeConfigParser()
     config.read(locations_file)
@@ -796,19 +524,13 @@ def get_location(location):
 
 @task
 def update_docs(docs_location=None):
-    """
-    Update the docs hosted at docs.sympy.org
-    """
     docs_location = docs_location or get_location("docs")
 
     print("Docs location:", docs_location)
 
-    # Check that the docs directory is clean
     local("cd {docs_location} && git diff --exit-code > /dev/null".format(docs_location=docs_location))
     local("cd {docs_location} && git diff --cached --exit-code > /dev/null".format(docs_location=docs_location))
 
-    # See the README of the docs repo. We have to remove the old redirects,
-    # move in the new docs, and create redirects.
     current_version = get_sympy_version()
     previous_version = get_previous_version_tag().lstrip('sympy-')
     print("Removing redirects from previous version")
@@ -850,14 +572,8 @@ def update_docs(docs_location=None):
 
 @task
 def update_sympy_org(website_location=None):
-    """
-    Update sympy.org
-
-    This just means adding an entry to the news section.
-    """
     website_location = website_location or get_location("sympy.github.com")
 
-    # Check that the website directory is clean
     local("cd {website_location} && git diff --exit-code > /dev/null".format(website_location=website_location))
     local("cd {website_location} && git diff --cached --exit-code > /dev/null".format(website_location=website_location))
 
@@ -870,13 +586,11 @@ def update_sympy_org(website_location=None):
 
     with open(os.path.join(website_location, "templates", "index.html"), 'r') as f:
         lines = f.read().split('\n')
-        # We could try to use some html parser, but this way is easier
         try:
             news = lines.index(r"    <h3>{% trans %}News{% endtrans %}</h3>")
         except ValueError:
             error("index.html format not as expected")
-        lines.insert(news + 2,  # There is a <p> after the news line. Put it
-            # after that.
+        lines.insert(news + 2,
             r"""        <span class="date">{{ datetime(""" + release_year + """, """ + release_month + """, """ + release_day + """) }}</span> {% trans v='""" + version + """' %}Version {{ v }} released{% endtrans %} (<a href="https://github.com/sympy/sympy/wiki/Release-Notes-for-""" + version + """">{% trans %}changes{% endtrans %}</a>)<br/>
     </p><p>""")
 
@@ -894,15 +608,9 @@ def update_sympy_org(website_location=None):
     print("Pushing")
     local("cd {website_location} && git push origin".format(website_location=website_location))
 
-# ------------------------------------------------
-# Uploading
 
 @task
 def upload():
-    """
-    Upload the files everywhere (PyPI and GitHub)
-
-    """
     distutils_check()
     GitHub_release()
     pypi_register()
@@ -912,46 +620,29 @@ def upload():
 
 @task
 def distutils_check():
-    """
-    Runs setup.py check
-    """
     with cd("/home/vagrant/repos/sympy"):
         run("python setup.py check")
         run("python3 setup.py check")
 
 @task
 def pypi_register():
-    """
-    Register a release with PyPI
-
-    This should only be done for the final release. You need PyPI
-    authentication to do this.
-    """
     with cd("/home/vagrant/repos/sympy"):
         run("python setup.py register")
 
 @task
 def pypi_upload():
-    """
-    Upload files to PyPI. You will need to enter a password.
-    """
     with cd("/home/vagrant/repos/sympy"):
         run("twine upload dist/*.tar.gz")
         run("twine upload dist/*.exe")
 
 @task
 def test_pypi(release='2'):
-    """
-    Test that the sympy can be pip installed, and that sympy imports in the
-    install.
-    """
-    # This function is similar to test_tarball()
 
     version = get_sympy_version()
 
     release = str(release)
 
-    if release not in {'2', '3'}: # TODO: Add win32
+    if release not in {'2', '3'}:
         raise ValueError("release must be one of '2', '3', not %s" % release)
 
     venv = "/home/vagrant/repos/test-{release}-pip-virtualenv".format(release=release)
@@ -964,9 +655,6 @@ def test_pypi(release='2'):
 
 @task
 def GitHub_release_text():
-    """
-    Generate text to put in the GitHub release Markdown box
-    """
     shortversion = get_sympy_short_version()
     htmltable = table()
     out = """\
@@ -987,12 +675,6 @@ files below.
 @task
 def GitHub_release(username=None, user='sympy', token=None,
     token_file_path="~/.sympy/release-token", repo='sympy', draft=False):
-    """
-    Upload the release files to GitHub.
-
-    The tag must be pushed up first. You can test on another repo by changing
-    user and repo.
-    """
     if not requests:
         error("requests and requests-oauthlib must be installed to upload to GitHub")
 
@@ -1009,16 +691,9 @@ def GitHub_release(username=None, user='sympy', token=None,
     if not token:
         username, password, token = GitHub_authenticate(urls, username, token)
 
-    # If the tag in question is not pushed up yet, then GitHub will just
-    # create it off of master automatically, which is not what we want.  We
-    # could make it create it off the release branch, but even then, we would
-    # not be sure that the correct commit is tagged.  So we require that the
-    # tag exist first.
     if not check_tag_exists():
         error("The tag for this version has not been pushed yet. Cannot upload the release.")
 
-    # See https://developer.github.com/v3/repos/releases/#create-a-release
-    # First, create the release
     post = {}
     post['tag_name'] = tag
     post['name'] = "SymPy " + version
@@ -1034,7 +709,6 @@ def GitHub_release(username=None, user='sympy', token=None,
 
     print(green("Done"))
 
-    # Then, upload all the files to it.
     for key in descriptions:
         tarball = get_tarball_name(key)
 
@@ -1059,12 +733,8 @@ def GitHub_release(username=None, user='sympy', token=None,
 
         print(green("Done"))
 
-    # TODO: download the files and check that they have the right md5 sum
 
 def GitHub_check_authentication(urls, username, password, token):
-    """
-    Checks that username & password is valid.
-    """
     query_GitHub(urls.api_url, username, password, token)
 
 def GitHub_authenticate(urls, username, token=None):
@@ -1176,16 +846,12 @@ def load_token_file(path="~/.sympy/release-token"):
     return token.strip()
 
 class URLs(object):
-    """
-    This class contains URLs and templates which used in requests to GitHub API
-    """
 
     def __init__(self, user="sympy", repo="sympy",
         api_url="https://api.github.com",
         authorize_url="https://api.github.com/authorizations",
         uploads_url='https://uploads.github.com',
         main_url='https://github.com'):
-        """Generates all URLs and templates"""
 
         self.user = user
         self.repo = repo
@@ -1214,12 +880,6 @@ class AuthenticationFailed(Exception):
 
 def query_GitHub(url, username=None, password=None, token=None, data=None,
     OTP=None, headers=None, params=None, files=None):
-    """
-    Query GitHub API.
-
-    In case of a multipage result, DOES NOT query the next page.
-
-    """
     headers = headers or {}
 
     if OTP:
@@ -1249,29 +909,16 @@ def query_GitHub(url, username=None, password=None, token=None, data=None,
     r.raise_for_status()
     return r
 
-# ------------------------------------------------
-# Vagrant related configuration
 
 @task
 def vagrant():
-    """
-    Run commands using vagrant
-    """
     vc = get_vagrant_config()
-    # change from the default user to 'vagrant'
     env.user = vc['User']
-    # connect to the port-forwarded ssh
     env.hosts = ['%s:%s' % (vc['HostName'], vc['Port'])]
-    # use vagrant ssh key
     env.key_filename = vc['IdentityFile'].strip('"')
-    # Forward the agent if specified:
     env.forward_agent = vc.get('ForwardAgent', 'no') == 'yes'
 
 def get_vagrant_config():
-    """
-    Parses vagrant configuration and returns it as dict of ssh parameters
-    and their values
-    """
     result = local('vagrant ssh-config', capture=True)
     conf = {}
     for line in iter(result.splitlines()):
@@ -1281,17 +928,9 @@ def get_vagrant_config():
 
 @task
 def restart_network():
-    """
-    Do this if the VM won't connect to the internet.
-    """
     run("sudo /etc/init.d/networking restart")
 
-# ---------------------------------------
-# Just a simple testing command:
 
 @task
 def uname():
-    """
-    Get the uname in Vagrant. Useful for testing that Vagrant works.
-    """
     run('uname -a')

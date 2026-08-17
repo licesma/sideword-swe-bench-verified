@@ -1,0 +1,23 @@
+sideword/1  sympy/polys/matrices/normalforms.py  22 records  ~1400 tok
+<module>                                                  doc   1L
+smith_normal_form                                         lead  4L
+add_columns#for:k in range(len(m))                        lead  2L
+invariant_factors                                         doc   11L
+invariant_factors.add_rows#for:k in range(cols)           lead  2L
+invariant_factors.clear_column#if:m[0][0] == 0            lead  1L
+invariant_factors.clear_row#if:m[0][0] == 0               lead  1L
+invariant_factors#assign:ind                              lead  1L
+invariant_factors#while:any(m[0][i] != 0 for i in range(1,cols)) or any(m[i][0] != 0 for i in range(1,rows)) lead  1L
+invariant_factors#if:m[0][0]/for:i in range(len(result)-1) lead  1L
+_gcdex                                                    doc   13L
+_hermite_normal_form                                      doc   27L
+_hermite_normal_form#assign:m, n                          lead  3L
+_hermite_normal_form#assign:k                             lead  3L
+_hermite_normal_form#for:i in range(m - 1, m - 1 - rows, -1)/for:j in range(k - 1, -1, -1) lead  2L
+_hermite_normal_form#for:i in range(m - 1, m - 1 - rows, -1)/for:j in range(k - 1, -1, -1)/if:A[i][j] != 0/assign:u, v, d lead  3L
+_hermite_normal_form#for:i in range(m - 1, m - 1 - rows, -1)/if:b < 0 lead  1L
+_hermite_normal_form#for:i in range(m - 1, m - 1 - rows, -1)/if:b == 0 lead  3L
+_hermite_normal_form#for:i in range(m - 1, m - 1 - rows, -1)/if:b == 0/else lead  3L
+_hermite_normal_form#return                               lead  2L
+_hermite_normal_form_modulo_D                             doc   44L
+_hermite_normal_form_modulo_D.add_columns_mod_R#for:k in range(len(m)) lead  2L

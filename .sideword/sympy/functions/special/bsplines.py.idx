@@ -1,0 +1,19 @@
+sideword/1  sympy/functions/special/bsplines.py  18 records  ~580 tok
+_ivl                                                      doc   6L
+_add_splines                                              doc   1L
+_add_splines#if:S.Zero in (b1, c)/else/assign:p1          lead  1L
+_add_splines#if:S.Zero in (b1, c)/else/assign:p2args      lead  1L
+_add_splines#if:S.Zero in (b1, c)/else/for:arg in p1.args[:-1] lead  2L
+_add_splines#if:S.Zero in (b1, c)/else/for:arg in p1.args[:-1]/for:i, arg2 in enumerate(p2args) lead  1L
+_add_splines#if:S.Zero in (b1, c)/else/for:arg in p1.args[:-1]/for:i, arg2 in enumerate(p2args)/if:cond2 == cond/assign:expr lead  1L
+_add_splines#if:S.Zero in (b1, c)/else/for:arg in p1.args[:-1]/for:i, arg2 in enumerate(p2args)/if:cond2 == cond/del:p2args[i] lead  1L
+_add_splines#if:S.Zero in (b1, c)/else/for:arg in p1.args[:-1]/for:i, arg2 in enumerate(p2args)/if:cond2 == cond/break lead  1L
+_add_splines#if:S.Zero in (b1, c)/else/for:arg in p1.args[:-1]/for:i, arg2 in enumerate(p2args)/if:cond2 == cond/elif:lower_2 < lower and upper_2 <= lower/call:new_args.append lead  3L
+_add_splines#if:S.Zero in (b1, c)/else/for:arg in p1.args[:-1]/call:new_args.append lead  1L
+_add_splines#if:S.Zero in (b1, c)/else/call:new_args.extend lead  1L
+_add_splines#if:S.Zero in (b1, c)/else/call:new_args.append lead  1L
+bspline_basis#assign:xvar                                 lead  1L
+bspline_basis#return                                      lead  1L
+interpolating_spline#assign:d                             lead  1L
+interpolating_spline#if:d.is_odd                          lead  1L
+interpolating_spline#assign:ival                          lead  2L

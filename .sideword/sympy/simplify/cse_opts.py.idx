@@ -1,0 +1,7 @@
+sideword/1  sympy/simplify/cse_opts.py  6 records  ~140 tok
+<module>                            doc    3L
+sub_pre                             doc    2L
+sub_pre#assign:adds                 lead   1L
+sub_pre#for:a in adds/if:na.is_Mul  trail  1L
+sub_pre#if:isinstance(e, Basic)     lead   2L
+sub_post                            doc    2L

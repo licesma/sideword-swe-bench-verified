@@ -1,0 +1,33 @@
+sideword/1  sympy/integrals/heurisch.py  32 records  ~1360 tok
+_symbols_cache                                            lead    1L
+_symbols                                                  lead    1L
+_symbols                                                  doc     1L
+heurisch_wrapper#assign:slns~1                            lead    3L
+heurisch_wrapper#assign:slns0                             lead    1L
+heurisch_wrapper#assign:pairs                             lead    1L
+heurisch_wrapper#if:len(pairs) == 1                       lead    2L
+BesselTable                                               doc     6L
+DiffCache                                                 doc     21L
+heurisch#if:_try_heurisch is not True                     lead    3L
+heurisch#if:hints is not None/if:not hints/for:g in set(terms) trail   1L
+heurisch#if:hints is not None/if:not hints/for:g in set(terms)/if:g.is_Function/if:isinstance(g, li)/if:M is not None/call:terms.add/arg:x*(li(M[a]*x**M[b]) - (M[a]*x**M[b])**(-1/M[b])*Ei((M[b]+1)*log(M[a]*x**M[b])/M[b])) post    3L
+heurisch#if:hints is not None/if:not hints/for:g in set(terms)/if:g.is_Function/if:isinstance(g, li)/elif:isinstance(g, exp)/if:M is not None~1/if:M[a].is_positive/else trail   1L
+heurisch#for:g in set(terms)                              trail   1L
+heurisch#assign:V                                         lead    1L
+heurisch#assign:mapping                                   lead~1  1L
+heurisch#assign:mapping                                   lead~2  0L
+heurisch#assign:mapping/arg:reversed(list(zip(*ordered( [(a[0].as_independent(x)[1], a) for a in zip(terms, V)])))[1])/arg:list(zip(*ordered( [(a[0].as_independent(x)[1], a) for a in zip(terms, V)])))[1]/arg:zip(*ordered( [(a[0].as_independent(x)[1], a) for a in zip(terms, V)]))/arg:*ordered( [(a[0].as_independent(x)[1], a) for a in zip(terms, V)])/arg:[(a[0].as_independent(x)[1], a) for a in zip(terms, V)] trail   0L
+heurisch#assign:rev_mapping                               trail   0L
+heurisch#if:mappings is None                              trail   0L
+heurisch#if:mappings is None/assert:mapping[-1][0] == x   lead    1L
+heurisch#if:mappings is None/assert:mapping[-1][0] == x   trail   1L
+heurisch#assign:a, b, c                                   lead    1L
+heurisch._integrate#for:poly in ordered(irreducibles)/if:y/if:x.has(I) or y.has(I)/continue trail   1L
+heurisch._integrate#while:pairs/if:(x, -y) in pairs/if:y.could_extract_minus_sign() lead    1L
+heurisch._integrate#for:poly, b in reversed(list(zip(ordered(irreducibles), B))) lead    1L
+heurisch._integrate#assign:candidate                      lead    5L
+heurisch._integrate#assign:syms                           lead    4L
+heurisch._integrate.find_non_syms#if:expr.is_Integer or expr.is_Rational/pass trail   1L
+heurisch._integrate.find_non_syms#if:expr.is_Integer or expr.is_Rational/elif:expr in syms/pass trail   1L
+heurisch._integrate.find_non_syms#if:expr.is_Integer or expr.is_Rational/else/raise:PolynomialError lead    2L
+heurisch#if:not more_free/assign:solution                 lead    1L

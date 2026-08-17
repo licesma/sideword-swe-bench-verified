@@ -51,7 +51,6 @@ class SparseNDimArray(NDimArray):
 
         index = self._check_index_for_getitem(index)
 
-        # `index` is a tuple with one or more slices:
         if isinstance(index, tuple) and any(isinstance(i, slice) for i in index):
             sl_factors, eindices = self._get_slice_data_for_array_access(index)
             array = [self._sparse_array.get(self._parse_index(i), S.Zero) for i in eindices]
@@ -63,9 +62,6 @@ class SparseNDimArray(NDimArray):
 
     @classmethod
     def zeros(cls, *shape):
-        """
-        Return a sparse N-dim array of zeros.
-        """
         return cls({}, shape)
 
     def tomatrix(self):
@@ -109,7 +105,6 @@ class ImmutableSparseNDimArray(SparseNDimArray, ImmutableNDimArray): # type: ign
         cls._check_special_bounds(flat_list, shape)
         loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else len(flat_list)
 
-        # Sparse array:
         if isinstance(flat_list, (dict, Dict)):
             sparse_array = Dict(flat_list)
         else:
@@ -144,7 +139,6 @@ class MutableSparseNDimArray(MutableNDimArray, SparseNDimArray):
         self._rank = len(shape)
         self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else len(flat_list)
 
-        # Sparse array:
         if isinstance(flat_list, (dict, Dict)):
             self._sparse_array = dict(flat_list)
             return self

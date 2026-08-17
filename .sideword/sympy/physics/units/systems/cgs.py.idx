@@ -1,0 +1,4 @@
+sideword/1  sympy/physics/units/systems/cgs.py  3 records  ~75 tok
+dimsys_cgs#arg:new_dim_deps/arg:impedance            lead  1L
+<module>#call:cgs_gauss.set_quantity_scale_factor~7  lead  1L
+<module>#call:cgs_gauss.set_quantity_dimension~9     lead  1L

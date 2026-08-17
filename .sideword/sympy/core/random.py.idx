@@ -1,0 +1,4 @@
+sideword/1  sympy/core/random.py  3 records  ~130 tok
+random_complex_number                                     doc    9L
+_randrange#if:seed is None/elif:is_sequence(seed)/assign:seed/arg:seed trail  1L
+_randint#if:seed is None/elif:is_sequence(seed)/assign:seed/arg:seed trail  1L

@@ -1,27 +1,4 @@
 #!/usr/bin/env python
-"""
-Script to generate test coverage reports.
-
-Usage:
-
-$ bin/coverage_report.py
-
-This will create a directory covhtml with the coverage reports. To
-restrict the analysis to a directory, you just need to pass its name as
-argument. For example:
-
-
-$ bin/coverage_report.py sympy/logic
-
-runs only the tests in sympy/logic/ and reports only on the modules in
-sympy/logic/. To also run slow tests use --slow option. You can also get a
-report on the parts of the whole sympy code covered by the tests in
-sympy/logic/ by following up the previous command with
-
-
-$ bin/coverage_report.py -c
-
-"""
 from __future__ import print_function
 
 import os
@@ -62,14 +39,13 @@ def make_report(
     test_args, source_dir='sympy/', report_dir='covhtml', use_cache=False,
     slow=False
     ):
-    # code adapted from /bin/test
     from get_sympy import path_hack
     sympy_top = path_hack()
     os.chdir(sympy_top)
 
     cov = coverage.coverage()
     cov.exclude("raise NotImplementedError")
-    cov.exclude("def canonize")  # this should be "@decorated"
+    cov.exclude("def canonize")
     if use_cache:
         cov.load()
     else:
@@ -77,7 +53,6 @@ def make_report(
         cov.start()
         import sympy
         sympy.test(*test_args, subprocess=False, slow=slow)
-        #sympy.doctest()  # coverage doesn't play well with doctests
         cov.stop()
         try:
             cov.save()

@@ -1,0 +1,10 @@
+sideword/1  sympy/tensor/array/arrayop.py  9 records  ~420 tok
+tensorproduct#assign:a, b                            lead    1L
+_util_contraction_diagonal#assign:taken_dims         lead    1L
+_util_contraction_diagonal#assign:remaining_indices  lead~1  2L
+_util_contraction_diagonal#assign:remaining_indices  lead~2  2L
+_util_contraction_diagonal#assign:remaining_indices  lead~3  1L
+_util_contraction_diagonal#assign:summed_deltas      lead    1L
+tensorcontraction#assign:contracted_array            lead    8L
+tensordiagonal#assign:diagonalized_array             lead    8L
+permutedims#assign:iperm                             lead    1L

@@ -1,0 +1,34 @@
+sideword/1  sympy/polys/matrices/sdm.py  33 records  ~1510 tok
+<module>                                                  doc     5L
+SDM.extract#assign:rowmap                                 lead    2L
+SDM.extract#assign:rowset                                 lead    1L
+SDM.__mul__                                               doc     1L
+SDM.is_zero_matrix                                        doc     3L
+SDM.is_upper                                              doc     4L
+SDM.is_lower                                              doc     4L
+sdm_matmul#if:K.is_EXRAW                                  lead    16L
+sdm_matmul_exraw#assign:zero                              lead    6L
+sdm_matmul_exraw#for:i, Ai in A.items()/for:k in Ai_knz & B_knz lead    1L
+sdm_matmul_exraw#for:i, Ai in A.items()/for:k in Ai_knz & B_knz/if:zero * Aik == zero/for:j, Bkj in B[k].items() lead    1L
+sdm_matmul_exraw#for:i, Ai in A.items()/for:k in Ai_knz - B_knz lead    1L
+sdm_matmul_exraw#for:i, Ai in A.items()/assign:Ci         lead    1L
+sdm_matmul_exraw#for:k, Bk in B.items()                   lead    1L
+sdm_matmul_exraw#for:k, Bk in B.items()/for:j, Bkj in Bk.items()/if:zero * Bkj != zero/for:i in range(m)/if:Aik == zero lead    1L
+sdm_matmul_exraw#for:k, Bk in B.items()/for:j, Bkj in Bk.items()/if:zero * Bkj != zero/for:i in range(m)/if:Aik == zero/if:Cij != zero/else/raise:RuntimeError lead    2L
+sdm_irref#assign:Arows                                    lead~1  26L
+sdm_irref#assign:Arows                                    lead~2  2L
+sdm_irref#assign:pivot_row_map                            lead    4L
+sdm_irref#assign:reduced_pivots                           lead    1L
+sdm_irref#assign:nonreduced_pivots                        lead    1L
+sdm_irref#assign:nonzero_columns~1                        lead    2L
+sdm_irref#while:Arows/assign:Ai~1                         lead    1L
+sdm_irref#while:Arows/assign:Ai~2                         lead    1L
+sdm_irref#while:Arows/for:j in nonreduced_pivots & set(Ai) lead    1L
+sdm_irref#while:Arows/if:not Ai                           lead    2L
+sdm_irref#while:Arows/assign:j                            lead    1L
+sdm_irref#while:Arows/assign:Aijinv                       lead    4L
+sdm_irref#while:Arows/for:k in nonzero_columns.pop(j, ()) lead    1L
+sdm_irref#while:Arows/for:k in nonzero_columns.pop(j, ())/for:l in Ainz & Aknz/if:Akl/else/call:Ak.pop lead    1L
+sdm_irref#assign:pivots                                   lead    1L
+sdm_nullspace_from_rref                                   doc     1L
+sdm_particular_from_rref                                  doc     1L

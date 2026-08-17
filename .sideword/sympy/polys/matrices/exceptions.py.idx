@@ -1,0 +1,11 @@
+sideword/1  sympy/polys/matrices/exceptions.py  10 records  ~210 tok
+<module>                    doc  10L
+DMError                     doc  1L
+DMBadInputError             doc  1L
+DMDomainError               doc  1L
+DMNotAField                 doc  1L
+DMFormatError               doc  1L
+DMNonInvertibleMatrixError  doc  1L
+DMRankError                 doc  1L
+DMShapeError                doc  1L
+DMNonSquareMatrixError      doc  1L

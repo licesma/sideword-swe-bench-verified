@@ -1,0 +1,145 @@
+sideword/1  sympy/solvers/ode/ode.py  144 records  ~11210 tok
+<module>                                                  doc     229L
+allhints                                                  lead    14L
+get_numbered_constants                                    doc     4L
+iter_numbered_constants                                   doc     4L
+dsolve#if:iterable(eq)/try                                lead    5L
+dsolve#if:iterable(eq)/for:i in range(len(eq))            lead    1L
+dsolve#if:iterable(eq)/else/assign:given_hint             trail   1L
+dsolve#if:iterable(eq)/else/assign:hints                  lead    1L
+dsolve#if:iterable(eq)/else/if:all_/else/assign:hint      lead    1L
+_helper_simplify                                          doc     6L
+_helper_simplify#if:simplify/if:isinstance(solvefunc, SingleODESolver) lead    3L
+_helper_simplify#if:simplify/else/if:isinstance(solvefunc, SingleODESolver) lead    1L
+_helper_simplify#if:simplify/else/if:isinstance(solvefunc, SingleODESolver)/else/assign:match['simplify'] trail   1L
+solve_ics#assign:x                                        lead    4L
+solve_ics#for:funcarg, value in ics.items()/if:isinstance(funcarg, AppliedUndef)/elif:isinstance(funcarg, (Subs, Derivative))/if:isinstance(funcarg, Subs)~1/assign:funcarg lead    2L
+solve_ics#for:funcarg, value in ics.items()/for:sol in S/if:sol.has(matching_func)/if:not isinstance(sol2, BooleanAtom) or not subs_sols lead    1L
+solve_ics#try                                             lead    1L
+solve_ics#if:not solved_constants                         lead    4L
+classify_ode#assign:eq_orig                               lead    1L
+classify_ode#assign:matching_hints                        lead    2L
+classify_ode#assign:boundary                              trail   1L
+classify_ode#if:ics is not None                           lead    1L
+classify_ode#if:ics is not None/for:funcarg in ics/if:isinstance(funcarg, (Subs, Derivative)) lead    1L
+classify_ode#if:ics is not None/for:funcarg in ics/if:isinstance(funcarg, (Subs, Derivative))/if:isinstance(funcarg, Subs) lead    2L
+classify_ode#if:ics is not None/for:funcarg in ics/if:isinstance(funcarg, (Subs, Derivative))/if:isinstance(funcarg, Subs)/elif:isinstance(funcarg, Derivative)/assign:old lead    1L
+classify_ode#if:ics is not None/for:funcarg in ics/if:isinstance(funcarg, (Subs, Derivative))/elif:isinstance(funcarg, AppliedUndef) lead    1L
+classify_ode#assign:early_exit                            lead    2L
+classify_ode#if:user_hint not in ['default', 'all', 'all_Integral', 'best'] and user_hint in solver_map lead    2L
+classify_ode#assign:reduced_eq                            lead    1L
+classify_ode#if:order == 1/assign:r                       lead    1L
+classify_ode#if:order == 1/if:r/assign:point              lead    5L
+classify_ode#if:order == 1/elif:order == 2/assign:deq     lead    4L
+classify_ode#if:order == 1/elif:order == 2/if:r and r[a3] != 0/assign:p/arg:r[b3]/r[a3] trail   1L
+classify_ode#if:order == 1/elif:order == 2/if:r and r[a3] != 0/assign:q/arg:r[c3]/r[a3] trail   1L
+classify_ode#if:order == 1/elif:order == 2/if:r and r[a3] != 0/if:not ordinary lead    3L
+classify_ode#assign:retlist                               lead    1L
+classify_ode#if:dict/assign:matching_hints["default"]     lead    2L
+classify_sysode._sympify                                  lead    2L
+classify_sysode#assign:order                              lead    1L
+classify_sysode#assign:func_dict                          lead    2L
+classify_sysode#assign:matching_hints["order"]            lead    1L
+classify_sysode.linearity_check                           lead    5L
+classify_sysode#if:len(set(order.values())) == 1/if:matching_hints['is_linear'] == True/if:matching_hints['no_of_equation'] == 2/else lead    4L
+check_linear_2eq_order1#assign:r['a1']                    lead    2L
+check_linear_2eq_order1#if:not (forcing[0].has(t) or forcing[1].has(t))/assign:r['d1'] lead    1L
+check_linear_2eq_order1#if:not (forcing[0].has(t) or forcing[1].has(t))/else/return lead    1L
+check_linear_2eq_order1#assign:p                          lead    2L
+check_linear_2eq_order1#for:n, i in enumerate([p1, p2])   post    1L
+check_linear_2eq_order1#if:r['d1']!=0 or r['d2']!=0/else/if:not any(r[k].has(t) for k in 'a1 a2 b1 b2 c1 c2'.split())/else/if:p/else/return lead    1L
+check_nonlinear_2eq_order1#if:R1 and R2                   lead    1L
+odesimp#assign:eq~1                                       lead    1L
+odesimp#assign:eq~2                                       lead    5L
+odesimp#if:eq.rhs == func and not eq.lhs.has(func)        lead~1  3L
+odesimp#if:eq.rhs == func and not eq.lhs.has(func)        lead~2  1L
+odesimp#if:eq.lhs == func and not eq.rhs.has(func)        lead    1L
+odesimp#if:eq.lhs == func and not eq.rhs.has(func)/assign:eq lead    1L
+odesimp#if:eq.lhs == func and not eq.rhs.has(func)/else/try lead    1L
+odesimp#if:eq.lhs == func and not eq.rhs.has(func)/else/try/else/assign:eq lead    4L
+odesimp#if:eq.lhs == func and not eq.rhs.has(func)/else/if:hint.startswith("1st_homogeneous_coeff") lead    1L
+odesimp#for:i, eqi in enumerate(eq)                       lead    3L
+odesimp#if:len(eq) == 1                                   lead    2L
+ode_sol_simplicity#if:iterable(sol)                       lead~1  2L
+ode_sol_simplicity#if:iterable(sol)                       lead~2  2L
+ode_sol_simplicity#if:iterable(sol)/for:i in sol          lead    1L
+ode_sol_simplicity#if:sol.lhs == func and not sol.rhs.has(func) or sol.rhs == func and not sol.lhs.has(func) lead~1  3L
+ode_sol_simplicity#if:sol.lhs == func and not sol.rhs.has(func) or sol.rhs == func and not sol.lhs.has(func) lead~2  1L
+ode_sol_simplicity#if:trysolving                          lead    1L
+ode_sol_simplicity#return                                 lead~1  5L
+ode_sol_simplicity#return                                 lead~2  4L
+__remove_linear_redundancies#if:isinstance(expr, Equality)/if:lhs.func in (Add, Symbol) and rhs.func in (Add, Symbol)/assign:lhs lead    1L
+constantsimp#assign:Cs                                    lead    5L
+constantsimp#try                                          lead    1L
+constantsimp._conditional_term_factoring#if:new_expr.is_Mul lead    1L
+constantsimp#if:orig_expr != expr                         lead    1L
+constant_renumber#if:isinstance(expr, (set, list, tuple)) lead    1L
+constant_renumber#if:variables is not None                lead    1L
+constant_renumber#if:variables is not None/else           lead    1L
+constant_renumber#if:newconstants is None                 lead    1L
+constant_renumber#assign:C_1                              lead    3L
+constant_renumber._constant_renumber                      doc     3L
+constant_renumber._constant_renumber#if:isinstance(expr, Tuple) lead    1L
+constant_renumber._constant_renumber#if:type(expr) not in (Mul, Add, Pow) and not expr.is_Function and not expr.has(*constantsymbols)/return lead    2L
+constant_renumber#assign:constants_found~2                lead    1L
+constant_renumber#assign:subs_dict                        lead    1L
+_handle_Integral                                          doc     6L
+homogeneous_order                                         lead    1L
+homogeneous_order#if:eq.has(Order, Derivative)            lead    1L
+homogeneous_order#if:eq.is_Number or eq.is_NumberSymbol or eq.is_number lead    1L
+homogeneous_order#assign:dum                              lead    1L
+homogeneous_order#if:isinstance(eq, Function)             lead    1L
+homogeneous_order#assign:t                                lead    1L
+homogeneous_order#assign:t/arg:'t'                        trail   1L
+homogeneous_order#if:eqs is S.One/return                  trail   1L
+ode_2nd_power_series_ordinary#assign:coefflist            lead    8L
+ode_2nd_power_series_ordinary#for:index, coeff in enumerate(coefflist)/if:coeff[1]/for:arg in addargs/if:startind lead    3L
+ode_2nd_power_series_ordinary#assign:teq                  lead    1L
+ode_2nd_power_series_ordinary#assign:fargs                lead    1L
+ode_2nd_power_series_ordinary#assign:tcounter             lead    1L
+ode_2nd_power_series_ordinary#for:_ in range(tcounter, terms - 3) trail   1L
+ode_2nd_power_series_ordinary#assign:series~1             lead    1L
+ode_2nd_power_series_regular#assign:m/arg:"m"             trail   1L
+ode_2nd_power_series_regular#assign:indicial              lead    1L
+ode_2nd_power_series_regular#if:sollist and isinstance(sollist, list) and all( sol.is_real for sol in sollist)/if:len(sollist) == 1/assign:m1 lead    1L
+ode_2nd_power_series_regular#if:sollist and isinstance(sollist, list) and all( sol.is_real for sol in sollist)/if:len(sollist) == 1/else/assign:serdict1 lead    2L
+ode_2nd_power_series_regular#if:sollist and isinstance(sollist, list) and all( sol.is_real for sol in sollist)/if:len(sollist) == 1/else/if:not (m1 - m2).is_integer/assign:serdict2 lead    1L
+ode_2nd_power_series_regular#if:sollist and isinstance(sollist, list) and all( sol.is_real for sol in sollist)/if:len(sollist) == 1/else/if:not (m1 - m2).is_integer/else/assign:serdict2 lead    1L
+_frobenius                                                doc     3L
+_frobenius#assign:m2                                      lead    1L
+_frobenius#for:ser in [p, q]/if:ser.is_polynomial(x) and Poly(ser, x).degree() <= n lead    1L
+_frobenius#for:ser in [p, q]/if:ser.is_polynomial(x) and Poly(ser, x).degree() <= n/else lead    1L
+_frobenius#for:ser in [p, q]/if:ser.is_polynomial(x) and Poly(ser, x).degree() <= n/else/assign:dict_ lead    1L
+_frobenius#for:ser in [p, q]/for:i in range(n + 1)        lead    1L
+_frobenius#for:i in range(1, n + 1)/if:m2 is not None and i == m2 - m lead    3L
+_remove_redundant_solutions                               doc     22L
+_is_special_case_of                                       doc     4L
+_is_special_case_of#param:soln1                           post    12L
+_is_special_case_of#assign:soln1                          lead    1L
+_is_special_case_of#if:soln1.has(Order) and soln2.has(Order) lead    1L
+_is_special_case_of#assign:lhs                            lead    1L
+_is_special_case_of#if:any(isinstance(eq, BooleanFalse) for eq in eqns) lead    1L
+_is_special_case_of#if:isinstance(constant_solns, dict)   lead    1L
+_is_special_case_of#for:constant_soln in constant_solns~1 lead    1L
+_is_special_case_of#for:constant_soln in constant_solns~2 lead    2L
+ode_1st_power_series#assign:F                             lead    1L
+ode_1st_power_series#assign:series~1                      lead    1L
+ode_1st_power_series#if:terms > 1/if:hc.has(oo) or hc.has(nan) or hc.has(zoo)/return lead    1L
+ode_1st_power_series#for:factcount in range(2, terms)/if:Fnewc.has(oo) or Fnewc.has(nan) or Fnewc.has(-oo) or Fnewc.has(zoo) lead    1L
+checkinfsol                                               doc     25L
+checkinfsol#if:len(variables) != 1/else/if:order != 1/else/if:match/else/try/else/assign:h trail   1L
+sysode_linear_2eq_order1#assign:r['a']                    lead    2L
+_linear_2eq_order1_type6                                  doc     20L
+_linear_2eq_order1_type7                                  doc     34L
+_linear_2eq_order1_type7#if:e1 == 0/else/assign:x0/arg:'x0' trail   1L
+_nonlinear_2eq_order1_type1                               doc     24L
+_nonlinear_2eq_order1_type2                               doc     24L
+_nonlinear_2eq_order1_type3                               doc     17L
+_nonlinear_2eq_order1_type4                               doc     18L
+_nonlinear_2eq_order1_type5                               doc     21L
+_nonlinear_3eq_order1_type1                               doc     21L
+_nonlinear_3eq_order1_type2                               doc     25L
+_nonlinear_3eq_order1_type3                               doc     27L
+_nonlinear_3eq_order1_type4                               doc     27L
+_nonlinear_3eq_order1_type5                               doc     18L
+<module>#import:.single                                   lead    1L

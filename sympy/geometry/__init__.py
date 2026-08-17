@@ -1,15 +1,3 @@
-"""
-A geometry module for the SymPy library. This module contains all of the
-entities and functions needed to construct basic geometrical data and to
-perform simple informational queries.
-
-Usage:
-======
-
-Examples
-========
-
-"""
 from sympy.geometry.point import Point, Point2D, Point3D
 from sympy.geometry.line import Line, Ray, Segment, Line2D, Segment2D, Ray2D, \
     Line3D, Segment3D, Ray3D

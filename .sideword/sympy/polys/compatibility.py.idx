@@ -1,0 +1,12 @@
+sideword/1  sympy/polys/compatibility.py  11 records  ~270 tok
+<module>                                                  doc     1L
+IPolys.dup_resultant                                      trail   1L
+IPolys.dup_resultant#return/arg:self.to_dense(f)/arg:f    trail   1L
+IPolys.dmp_resultant                                      trail   1L
+IPolys.dmp_resultant#assign:res/arg:self.to_dense(f)/arg:f trail   1L
+IPolys.dmp_zz_wang_non_divisors                           lead    1L
+IPolys.dmp_zz_wang_lead_coeffs                            lead~1  3L
+IPolys.dmp_zz_wang_lead_coeffs                            lead~2  1L
+IPolys.dup_zz_diophantine                                 lead    1L
+IPolys.dmp_zz_diophantine                                 lead    1L
+IPolys.dmp_zz_wang_hensel_lifting                         lead    1L

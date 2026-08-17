@@ -1,0 +1,6 @@
+sideword/1  sympy/concrete/gosper.py  5 records  ~100 tok
+<module>                                doc    1L
+gosper_term#if:r is None/return         trail  1L
+gosper_term#if:not D/return             trail  1L
+gosper_term#if:solution is None/return  trail  1L
+gosper_term#if:x.is_zero/return         trail  1L

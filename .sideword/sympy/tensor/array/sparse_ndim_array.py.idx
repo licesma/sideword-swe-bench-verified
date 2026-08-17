@@ -1,0 +1,5 @@
+sideword/1  sympy/tensor/array/sparse_ndim_array.py  4 records  ~110 tok
+SparseNDimArray.__getitem__#if:isinstance(index, tuple) and any(isinstance(i, slice) for i in index) lead  1L
+SparseNDimArray.zeros                                     doc   3L
+ImmutableSparseNDimArray.__new__#if:isinstance(flat_list, (dict, Dict)) lead  1L
+MutableSparseNDimArray.__new__#if:isinstance(flat_list, (dict, Dict)) lead  1L

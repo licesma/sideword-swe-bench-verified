@@ -1,0 +1,23 @@
+sideword/1  sympy/printing/numpy.py  22 records  ~750 tok
+NumPyPrinter                                              doc   4L
+NumPyPrinter.__init__                                     doc   4L
+NumPyPrinter._print_seq                                   doc   1L
+NumPyPrinter._print_seq#assign:delimiter                  lead  2L
+NumPyPrinter._print_MatMul                                doc   1L
+NumPyPrinter._print_MatPow                                doc   1L
+NumPyPrinter._print_Inverse                               doc   1L
+NumPyPrinter._print_DotProduct#assign:arg1, arg2          lead  2L
+NumPyPrinter._print_Piecewise                             doc   1L
+NumPyPrinter._print_Piecewise#return                      lead  4L
+NumPyPrinter._print_Relational                            doc   1L
+NumPyPrinter._print_And                                   doc   1L
+NumPyPrinter._print_And#return                            lead  3L
+NumPyPrinter._print_Or                                    doc   1L
+NumPyPrinter._print_Or#return                             lead  3L
+NumPyPrinter._print_Not                                   doc   1L
+NumPyPrinter._print_Not#return                            lead  3L
+NumPyPrinter._print_Pow#import:sympy.core.power           lead  1L
+NumPyPrinter._print_ArrayDiagonal#if:len(diagonal_indices) > 1/raise:NotImplementedError lead  4L
+SciPyPrinter._print_assoc_legendre                        lead  1L
+SciPyPrinter._print_Integral#if:len(limits) == 1/assign:module_str lead  1L
+CuPyPrinter                                               doc   4L

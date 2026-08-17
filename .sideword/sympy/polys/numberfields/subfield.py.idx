@@ -1,0 +1,11 @@
+sideword/1  sympy/polys/numberfields/subfield.py  10 records  ~510 tok
+<module>                                                  doc    33L
+is_isomorphism_possible                                   doc    1L
+field_isomorphism_pslq                                    doc    1L
+field_isomorphism_factor                                  doc    1L
+_switch_domain#assign:frep                                lead   3L
+_linsolve#assign:c, d                                     lead   1L
+primitive_element#assign:K/arg:(f, gen)/item:f            trail  1L
+primitive_element#assign:reps/item:K.unit                 trail  1L
+primitive_element#for:ext in extension[1:]/assign:erep/arg:h.gcd(p)/arg:p trail  1L
+primitive_element#for:ext in extension[1:]/assign:ogen    trail  1L

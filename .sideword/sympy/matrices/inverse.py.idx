@@ -1,0 +1,14 @@
+sideword/1  sympy/matrices/inverse.py  13 records  ~560 tok
+_pinv_full_rank                     doc    8L
+_pinv_rank_decomposition            doc    6L
+_pinv_diagonalization               doc    5L
+_pinv#if:M.is_zero_matrix           lead   1L
+_verify_invertible                  doc    2L
+_verify_invertible#if:zero is None  trail  1L
+_inv_ADJ                            doc    11L
+_inv_GE                             doc    11L
+_inv_LU                             doc    11L
+_inv_CH                             doc    11L
+_inv_LDL                            doc    11L
+_inv_QR                             doc    11L
+_inv_block                          doc    11L

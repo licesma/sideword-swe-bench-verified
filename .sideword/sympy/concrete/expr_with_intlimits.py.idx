@@ -1,0 +1,4 @@
+sideword/1  sympy/concrete/expr_with_intlimits.py  3 records  ~130 tok
+ReorderError                                              doc   3L
+ExprWithIntLimits                                         doc   10L
+ExprWithIntLimits.change_index#for:limit in self.limits/if:limit[0] == var/if:alpha.is_number/else/call:limits.append lead  1L

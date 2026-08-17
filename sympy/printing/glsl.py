@@ -27,12 +27,6 @@ known_functions = {
 }
 
 class GLSLPrinter(CodePrinter):
-    """
-    Rudimentary, generic GLSL printing tools.
-
-    Additional settings:
-    'use_operators': Boolean (should the printer use operators for +,-,*, or functions?)
-    """
     _not_supported = set()  # type: tSet[Basic]
     printmethod = "_glsl"
     language = "GLSL"
@@ -79,7 +73,6 @@ class GLSLPrinter(CodePrinter):
         return self.indent_code(lines)
 
     def indent_code(self, code):
-        """Accepts a string of code or a list of code lines"""
 
         if isinstance(code, str):
             code_lines = self.indent_code(code.splitlines(True))
@@ -152,7 +145,6 @@ class GLSLPrinter(CodePrinter):
             )
 
     def _print_SparseRepMatrix(self, mat):
-        # do not allow sparse matrices to be made dense
         return self._print_not_supported(mat)
 
     def _traverse_matrix_indices(self, mat):
@@ -164,7 +156,6 @@ class GLSLPrinter(CodePrinter):
         return ((i, j) for i in range(cols) for j in range(rows))
 
     def _print_MatrixElement(self, expr):
-        # print('begin _print_MatrixElement')
         nest = self._settings['mat_nested'];
         glsl_types = self._settings['glsl_types'];
         mat_transpose = self._settings['mat_transpose'];
@@ -200,7 +191,6 @@ class GLSLPrinter(CodePrinter):
         close_lines = []
         loopstart = "for (int %(varble)s=%(start)s; %(varble)s<%(end)s; %(varble)s++){"
         for i in indices:
-            # GLSL arrays start at 0 and end at dimension-1
             open_lines.append(loopstart % {
                 'varble': self._print(i.label),
                 'start': self._print(i.lower),
@@ -224,7 +214,6 @@ class GLSLPrinter(CodePrinter):
                 except TypeError:
                     return '{}({})'.format(func, self.stringify(func_args, ", "))
         elif isinstance(func, Lambda):
-            # inlined function
             return self._print(func(*func_args))
         else:
             return self._print_not_supported(func)
@@ -232,8 +221,6 @@ class GLSLPrinter(CodePrinter):
     def _print_Piecewise(self, expr):
         from sympy.codegen.ast import Assignment
         if expr.args[-1].cond != True:
-            # We need the last conditional to be a True, otherwise the resulting
-            # function may not return a result.
             raise ValueError("All Piecewise expressions must contain an "
                              "(expr, True) statement to be used as a default "
                              "condition. Without one, the generated "
@@ -253,10 +240,6 @@ class GLSLPrinter(CodePrinter):
                 lines.append("}")
             return "\n".join(lines)
         else:
-            # The piecewise was used in an expression, need to do inline
-            # operators. This has the downside that inline operators will
-            # not work for statements that span multiple lines (Matrix or
-            # Indexed expressions).
             ecpairs = ["((%s) ? (\n%s\n)\n" % (self._print(c),
                                                self._print(e))
                     for e, c in expr.args[:-1]]
@@ -267,7 +250,6 @@ class GLSLPrinter(CodePrinter):
         return self._print(expr.label)
 
     def _print_Indexed(self, expr):
-        # calculate index for 1d array
         dims = expr.shape
         elem = S.Zero
         offset = S.One
@@ -317,7 +299,6 @@ class GLSLPrinter(CodePrinter):
             return reduce(lambda x, y: (x[0]+[y], x[1]) if p(y) else (x[0], x[1]+[y]), l,  ([], []))
         def add(a,b):
             return self._print_Function_with_args('add', (a, b))
-            # return self.known_functions['add']+'(%s, %s)' % (a,b)
         neg, pos = partition(lambda arg: arg.could_extract_minus_sign(), terms)
         if pos:
             s = pos = reduce(lambda a,b: add(a,b), map(lambda t: self._print(t),pos))
@@ -325,11 +306,8 @@ class GLSLPrinter(CodePrinter):
             s = pos = self._print(self._settings['zero'])
 
         if neg:
-            # sum the absolute values of the negative terms
             neg = reduce(lambda a,b: add(a,b), map(lambda n: self._print(-n),neg))
-            # then subtract them from the positive terms
             s = self._print_Function_with_args('sub', (pos,neg))
-            # s = self.known_functions['sub']+'(%s, %s)' % (pos,neg)
         return s
 
     def _print_Mul(self, expr, **kwargs):
@@ -337,7 +315,6 @@ class GLSLPrinter(CodePrinter):
             return CodePrinter._print_Mul(self, expr, **kwargs)
         terms = expr.as_ordered_factors()
         def mul(a,b):
-            # return self.known_functions['mul']+'(%s, %s)' % (a,b)
             return self._print_Function_with_args('mul', (a,b))
 
         s = reduce(lambda a,b: mul(a,b), map(lambda t: self._print(t), terms))
@@ -549,8 +526,4 @@ def glsl_code(expr,assign_to=None,**settings):
     return GLSLPrinter(settings).doprint(expr,assign_to)
 
 def print_glsl(expr, **settings):
-    """Prints the GLSL representation of the given expression.
-
-       See GLSLPrinter init function for settings.
-    """
     print(glsl_code(expr, **settings))

@@ -1,0 +1,16 @@
+sideword/1  sympy/assumptions/facts.py  15 records  ~530 tok
+<module>                                                  doc   7L
+get_composite_predicates#return                           lead  2L
+get_known_facts                                           doc   15L
+get_known_facts#assign:fact/arg:Exclusive(Q.negative_infinite(x), Q.negative(x), Q.zero(x), Q.positive(x), Q.positive_infinite(x)) lead  1L
+get_known_facts#assign:fact/arg:Exclusive(Q.real(x), Q.imaginary(x)) lead  1L
+get_known_facts#assign:fact/arg:Exclusive(Q.transcendental(x), Q.algebraic(x)) lead  1L
+get_known_facts#assign:fact/arg:Exclusive(Q.even(x), Q.odd(x)) lead  1L
+get_known_facts#assign:fact/arg:Implies(Q.real(x), Q.hermitian(x)) lead  1L
+get_known_facts#assign:fact/arg:Exclusive(Q.infinite(x), Q.finite(x)) lead  1L
+get_known_facts#assign:fact/arg:Implies(Q.finite(x) | Q.infinite(x), Q.commutative(x)) lead  1L
+get_known_facts#assign:fact/arg:Implies(Q.orthogonal(x), Q.positive_definite(x)) lead  1L
+get_known_facts_keys                                      doc   7L
+get_known_facts_keys#for:pred in [Q.eq, Q.ne, Q.gt, Q.lt, Q.ge, Q.le]/call:exclude.add lead  1L
+single_fact_lookup#assign:mapping                         lead  1L
+ask_full_inference                                        doc   4L

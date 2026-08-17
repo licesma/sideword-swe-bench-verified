@@ -1,0 +1,19 @@
+sideword/1  sympy/printing/pycode.py  18 records  ~640 tok
+<module>                                                  doc     5L
+_kw_py2and3#item:'with'                                   trail   1L
+_known_functions_math                                     trail   1L
+_known_constants_math                                     lead~1  1L
+_known_constants_math                                     lead~2  3L
+AbstractPythonCodePrinter.modules                         trail   1L
+AbstractPythonCodePrinter.__init__#assign:std             lead    1L
+AbstractPythonCodePrinter.known_functions                 lead    1L
+AbstractPythonCodePrinter._expand_fold_binary_op          doc     13L
+AbstractPythonCodePrinter._expand_reduce_binary_op        doc     13L
+AbstractPythonCodePrinter._print_Relational               doc     1L
+AbstractPythonCodePrinter._print_Print#if:prnt.format_string != None trail   1L
+AbstractPythonCodePrinter._print_Print#if:prnt.file != None trail   1L
+PythonCodePrinter._print_Symbol#if:name in self.reserved_words/elif:'{' in name trail   1L
+_unpack_integral_limits                                   doc     6L
+MpmathPrinter                                             doc     3L
+MpmathPrinter._print_Float#param:self                     post    3L
+MpmathPrinter._print_Float#assign:args                    lead    1L

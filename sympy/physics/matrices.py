@@ -1,4 +1,3 @@
-"""Known matrices related to physics"""
 
 from sympy.core.numbers import I
 from sympy.matrices.dense import MutableDenseMatrix as Matrix
@@ -146,8 +145,6 @@ def mgamma(mu, lower=False):
             m = -m
     return m
 
-#Minkowski tensor using the convention (+,-,-,-) used in the Quantum Field
-#Theory
 minkowski_tensor = Matrix( (
     (1, 0, 0, 0),
     (0, -1, 0, 0),
@@ -159,10 +156,5 @@ minkowski_tensor = Matrix( (
 @deprecated(issue=20246, useinstead="DFT(n).as_mutable(), DFT(n), DFT(n).as_explicit()",
             deprecated_since_version="1.9")
 def mdft(n):
-    r"""
-    Deprecated. Use DFT from sympy.matrices.expressions.fourier instead.
-
-    To get identical behavior to ``mdft(n)``, use ``DFT(n).as_mutable()``.
-    """
     from sympy.matrices.expressions.fourier import DFT
     return DFT(n).as_mutable()

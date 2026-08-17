@@ -17,8 +17,6 @@ from .traversal import bottom_up
 
 from sympy.utilities.iterables import sift
 
-# internal marker to indicate:
-#   "there are still non-commutative objects -- don't forget to process them"
 class NC_Marker:
     is_Order = False
     is_Mul = False
@@ -28,10 +26,8 @@ class NC_Marker:
     is_commutative = False
 
 
-# Key for sorting commutative args in canonical order
 _args_sortkey = cmp_to_key(Basic.compare)
 def _mulsort(args):
-    # in-place sorting of args
     args.sort(key=_args_sortkey)
 
 
@@ -169,7 +165,7 @@ class Mul(Expr, AssocOp):
 
     def could_extract_minus_sign(self):
         if self == (-self):
-            return False  # e.g. zoo*x == -zoo*x
+            return False
         c = self.args[0]
         return c.is_Number and c.is_extended_negative
 
@@ -279,8 +275,7 @@ class Mul(Expr, AssocOp):
             if not a.is_zero and a.is_Rational:
                 r, b = b.as_coeff_Mul()
                 if b.is_Add:
-                    if r is not S.One:  # 2-arg hack
-                        # leave the Mul as a Mul?
+                    if r is not S.One:
                         ar = a*r
                         if ar is S.One:
                             arb = b
@@ -293,72 +288,48 @@ class Mul(Expr, AssocOp):
             if rv:
                 return rv
 
-        # apply associativity, separate commutative part of seq
-        c_part = []         # out: commutative factors
-        nc_part = []        # out: non-commutative factors
+        c_part = []
+        nc_part = []
 
         nc_seq = []
 
-        coeff = S.One       # standalone term
-                            # e.g. 3 * ...
+        coeff = S.One
 
-        c_powers = []       # (base,exp)      n
-                            # e.g. (x,n) for x
+        c_powers = []
 
-        num_exp = []        # (num-base, exp)           y
-                            # e.g.  (3, y)  for  ... * 3  * ...
+        num_exp = []
 
-        neg1e = S.Zero      # exponent on -1 extracted from Number-based Pow and I
+        neg1e = S.Zero
 
-        pnum_rat = {}       # (num-base, Rat-exp)          1/2
-                            # e.g.  (3, 1/2)  for  ... * 3     * ...
+        pnum_rat = {}
 
         order_symbols = None
 
-        # --- PART 1 ---
-        #
-        # "collect powers and coeff":
-        #
-        # o coeff
-        # o c_powers
-        # o num_exp
-        # o neg1e
-        # o pnum_rat
-        #
-        # NOTE: this is optimized for all-objects-are-commutative case
         for o in seq:
-            # O(x)
             if o.is_Order:
                 o, order_symbols = o.as_expr_variables(order_symbols)
 
-            # Mul([...])
             if o.is_Mul:
                 if o.is_commutative:
-                    seq.extend(o.args)    # XXX zerocopy?
+                    seq.extend(o.args)
 
                 else:
-                    # NCMul can have commutative parts as well
                     for q in o.args:
                         if q.is_commutative:
                             seq.append(q)
                         else:
                             nc_seq.append(q)
 
-                    # append non-commutative marker, so we don't forget to
-                    # process scheduled non-commutative objects
                     seq.append(NC_Marker)
 
                 continue
 
-            # 3
             elif o.is_Number:
                 if o is S.NaN or coeff is S.ComplexInfinity and o.is_zero:
-                    # we know for sure the result will be nan
                     return [S.NaN], [], None
-                elif coeff.is_Number or isinstance(coeff, AccumBounds):  # it could be zoo
+                elif coeff.is_Number or isinstance(coeff, AccumBounds):
                     coeff *= o
                     if coeff is S.NaN:
-                        # we know for sure the result will be nan
                         return [S.NaN], [], None
                 continue
 
@@ -368,7 +339,6 @@ class Mul(Expr, AssocOp):
 
             elif o is S.ComplexInfinity:
                 if not coeff:
-                    # 0 * zoo = NaN
                     return [S.NaN], [], None
                 coeff = S.ComplexInfinity
                 continue
@@ -378,23 +348,16 @@ class Mul(Expr, AssocOp):
                 continue
 
             elif o.is_commutative:
-                #      e
-                # o = b
                 b, e = o.as_base_exp()
 
-                #  y
-                # 3
                 if o.is_Pow:
                     if b.is_Number:
 
-                        # get all the factors with numeric base so they can be
-                        # combined below, but don't combine negatives unless
-                        # the exponent is an integer
                         if e.is_Rational:
                             if e.is_Integer:
-                                coeff *= Pow(b, e)  # it is an unevaluated power
+                                coeff *= Pow(b, e)
                                 continue
-                            elif e.is_negative:    # also a sign of an unevaluated power
+                            elif e.is_negative:
                                 seq.append(Pow(b, e))
                                 continue
                             elif b.is_negative:
@@ -409,33 +372,23 @@ class Mul(Expr, AssocOp):
 
                 c_powers.append((b, e))
 
-            # NON-COMMUTATIVE
-            # TODO: Make non-commutative exponents not combine automatically
             else:
                 if o is not NC_Marker:
                     nc_seq.append(o)
 
-                # process nc_seq (if any)
                 while nc_seq:
                     o = nc_seq.pop(0)
                     if not nc_part:
                         nc_part.append(o)
                         continue
 
-                    #                             b    c       b+c
-                    # try to combine last terms: a  * a   ->  a
                     o1 = nc_part.pop()
                     b1, e1 = o1.as_base_exp()
                     b2, e2 = o.as_base_exp()
                     new_exp = e1 + e2
-                    # Only allow powers to combine if the new exponent is
-                    # not an Add. This allow things like a**2*b**3 == a**5
-                    # if a.is_commutative == False, but prohibits
-                    # a**x*a**y and x**a*x**b from combining (x,y commute).
                     if b1 == b2 and (not new_exp.is_Add):
                         o12 = b1 ** new_exp
 
-                        # now o12 could be a commutative object
                         if o12.is_commutative:
                             seq.append(o12)
                             continue
@@ -446,21 +399,9 @@ class Mul(Expr, AssocOp):
                         nc_part.append(o1)
                         nc_part.append(o)
 
-        # We do want a combined exponent if it would not be an Add, such as
-        #  y    2y     3y
-        # x  * x   -> x
-        # We determine if two exponents have the same term by using
-        # as_coeff_Mul.
-        #
-        # Unfortunately, this isn't smart enough to consider combining into
-        # exponents that might already be adds, so things like:
-        #  z - y    y
-        # x      * x  will be left alone.  This is because checking every possible
-        # combination can slow things down.
 
-        # gather exponents of common bases...
         def _gather(c_powers):
-            common_b = {}  # b:e
+            common_b = {}
             for b, e in c_powers:
                 co = e.as_coeff_Mul()
                 common_b.setdefault(b, {}).setdefault(
@@ -473,40 +414,18 @@ class Mul(Expr, AssocOp):
                 new_c_powers.extend([(b, c*t) for t, c in e.items()])
             return new_c_powers
 
-        # in c_powers
         c_powers = _gather(c_powers)
 
-        # and in num_exp
         num_exp = _gather(num_exp)
 
-        # --- PART 2 ---
-        #
-        # o process collected powers  (x**0 -> 1; x**1 -> x; otherwise Pow)
-        # o combine collected powers  (2**x * 3**x -> 6**x)
-        #   with numeric base
 
-        # ................................
-        # now we have:
-        # - coeff:
-        # - c_powers:    (b, e)
-        # - num_exp:     (2, e)
-        # - pnum_rat:    {(1/3, [1/3, 2/3, 1/4])}
 
-        #  0             1
-        # x  -> 1       x  -> x
 
-        # this should only need to run twice; if it fails because
-        # it needs to be run more times, perhaps this should be
-        # changed to a "while True" loop -- the only reason it
-        # isn't such now is to allow a less-than-perfect result to
-        # be obtained rather than raising an error or entering an
-        # infinite loop
         for i in range(2):
             new_c_powers = []
             changed = False
             for b, e in c_powers:
                 if e.is_zero:
-                    # canceling out infinities yields NaN
                     if (b.is_Add or b.is_Mul) and any(infty in b.args
                         for infty in (S.ComplexInfinity, S.Infinity,
                                       S.NegativeInfinity)):
@@ -519,9 +438,6 @@ class Mul(Expr, AssocOp):
                     p = b
                 if e is not S.One:
                     p = Pow(b, e)
-                    # check to make sure that the base doesn't change
-                    # after exponentiation; to allow for unevaluated
-                    # Pow, we only do so if b is not already a Pow
                     if p.is_Pow and not b.is_Pow:
                         bi = b
                         b, e = p.as_base_exp()
@@ -529,35 +445,24 @@ class Mul(Expr, AssocOp):
                             changed = True
                 c_part.append(p)
                 new_c_powers.append((b, e))
-            # there might have been a change, but unless the base
-            # matches some other base, there is nothing to do
             if changed and len({
                     b for b, e in new_c_powers}) != len(new_c_powers):
-                # start over again
                 c_part = []
                 c_powers = _gather(new_c_powers)
             else:
                 break
 
-        #  x    x     x
-        # 2  * 3  -> 6
-        inv_exp_dict = {}   # exp:Mul(num-bases)     x    x
-                            # e.g.  x:6  for  ... * 2  * 3  * ...
+        inv_exp_dict = {}
         for b, e in num_exp:
             inv_exp_dict.setdefault(e, []).append(b)
         for e, b in inv_exp_dict.items():
             inv_exp_dict[e] = cls(*b)
         c_part.extend([Pow(b, e) for e, b in inv_exp_dict.items() if e])
 
-        # b, e -> e' = sum(e), b
-        # {(1/5, [1/3]), (1/2, [1/12, 1/4]} -> {(1/3, [1/5, 1/2])}
         comb_e = {}
         for b, e in pnum_rat.items():
             comb_e.setdefault(Add(*e), []).append(b)
         del pnum_rat
-        # process them, reducing exponents to values less than 1
-        # and updating coeff if necessary else adding them to
-        # num_rat for further processing
         num_rat = []
         for e, b in comb_e.items():
             b = cls(*b)
@@ -571,10 +476,8 @@ class Mul(Expr, AssocOp):
             num_rat.append((b, e))
         del comb_e
 
-        # extract gcd of bases in num_rat
-        # 2**(1/3)*6**(1/4) -> 2**(1/3+1/4)*3**(1/4)
         pnew = defaultdict(list)
-        i = 0  # steps through num_rat which may grow
+        i = 0
         while i < len(num_rat):
             bi, ei = num_rat[i]
             grow = []
@@ -582,20 +485,16 @@ class Mul(Expr, AssocOp):
                 bj, ej = num_rat[j]
                 g = bi.gcd(bj)
                 if g is not S.One:
-                    # 4**r1*6**r2 -> 2**(r1+r2)  *  2**r1 *  3**r2
-                    # this might have a gcd with something else
                     e = ei + ej
                     if e.q == 1:
                         coeff *= Pow(g, e)
                     else:
                         if e.p > e.q:
-                            e_i, ep = divmod(e.p, e.q)  # change e in place
+                            e_i, ep = divmod(e.p, e.q)
                             coeff *= Pow(g, e_i)
                             e = Rational(ep, e.q)
                         grow.append((g, e))
-                    # update the jth item
                     num_rat[j] = (bj/g, ej)
-                    # update bi that we are checking with
                     bi = bi/g
                     if bi is S.One:
                         break
@@ -604,7 +503,6 @@ class Mul(Expr, AssocOp):
                 if obj.is_Number:
                     coeff *= obj
                 else:
-                    # changes like sqrt(12) -> 2*sqrt(3)
                     for obj in Mul.make_args(obj):
                         if obj.is_Number:
                             coeff *= obj
@@ -616,38 +514,27 @@ class Mul(Expr, AssocOp):
             num_rat.extend(grow)
             i += 1
 
-        # combine bases of the new powers
         for e, b in pnew.items():
             pnew[e] = cls(*b)
 
-        # handle -1 and I
         if neg1e:
-            # treat I as (-1)**(1/2) and compute -1's total exponent
             p, q =  neg1e.as_numer_denom()
-            # if the integer part is odd, extract -1
             n, p = divmod(p, q)
             if n % 2:
                 coeff = -coeff
-            # if it's a multiple of 1/2 extract I
             if q == 2:
                 c_part.append(S.ImaginaryUnit)
             elif p:
-                # see if there is any positive base this power of
-                # -1 can join
                 neg1e = Rational(p, q)
                 for e, b in pnew.items():
                     if e == neg1e and b.is_positive:
                         pnew[e] = -b
                         break
                 else:
-                    # keep it separate; we've already evaluated it as
-                    # much as possible so evaluate=False
                     c_part.append(Pow(S.NegativeOne, neg1e, evaluate=False))
 
-        # add all the pnew powers
         c_part.extend([Pow(b, e) for e, b in pnew.items()])
 
-        # oo, -oo
         if coeff in (S.Infinity, S.NegativeInfinity):
             def _handle_for_oo(c_part, coeff_sign):
                 new_c_part = []
@@ -663,29 +550,19 @@ class Mul(Expr, AssocOp):
             nc_part, coeff_sign = _handle_for_oo(nc_part, coeff_sign)
             coeff *= coeff_sign
 
-        # zoo
         if coeff is S.ComplexInfinity:
-            # zoo might be
-            #   infinite_real + bounded_im
-            #   bounded_real + infinite_im
-            #   infinite_real + infinite_im
-            # and non-zero real or imaginary will not change that status.
             c_part = [c for c in c_part if not (fuzzy_not(c.is_zero) and
                                                 c.is_extended_real is not None)]
             nc_part = [c for c in nc_part if not (fuzzy_not(c.is_zero) and
                                                   c.is_extended_real is not None)]
 
-        # 0
         elif coeff.is_zero:
-            # we know for sure the result will be 0 except the multiplicand
-            # is infinity or a matrix
             if any(isinstance(c, MatrixExpr) for c in nc_part):
                 return [coeff], nc_part, order_symbols
             if any(c.is_finite == False for c in c_part):
                 return [S.NaN], [], order_symbols
             return [coeff], [], order_symbols
 
-        # check for straggling Numbers that were produced
         _new = []
         for i in c_part:
             if i.is_Number:
@@ -694,17 +571,13 @@ class Mul(Expr, AssocOp):
                 _new.append(i)
         c_part = _new
 
-        # order commutative part canonically
         _mulsort(c_part)
 
-        # current code expects coeff to be always in slot-0
         if coeff is not S.One:
             c_part.insert(0, coeff)
 
-        # we are done
         if (global_parameters.distribute and not nc_part and len(c_part) == 2 and
                 c_part[0].is_Number and c_part[0].is_finite and c_part[1].is_Add):
-            # 2*(1+a) -> 2 + 2 * a
             coeff = c_part[0]
             c_part = [Add(*[coeff*f for f in c_part[1].args])]
 
@@ -712,7 +585,6 @@ class Mul(Expr, AssocOp):
 
     def _eval_power(self, e):
 
-        # don't break up NC terms: (A*B)**3 != A**3*B**3, it is A*B*A*B*A*B
         cargs, nc = self.args_cnc(split_1=False)
 
         if e.is_Integer:
@@ -761,15 +633,9 @@ class Mul(Expr, AssocOp):
 
     @property
     def _mpc_(self):
-        """
-        Convert self to an mpmath mpc if possible
-        """
         from .numbers import Float
         im_part, imag_unit = self.as_coeff_Mul()
         if imag_unit is not S.ImaginaryUnit:
-            # ValueError may seem more reasonable but since it's a @property,
-            # we need to use AttributeError to keep from confusing things like
-            # hasattr.
             raise AttributeError("Cannot convert Mul to mpc. Must be of the form Number*I")
 
         return (Float(0)._mpf_, Float(im_part)._mpf_)
@@ -846,9 +712,6 @@ class Mul(Expr, AssocOp):
         return S.One, args
 
     def as_coeff_Mul(self, rational=False):
-        """
-        Efficiently extract the coefficient of a product.
-        """
         coeff, args = self.args[0], self.args[1:]
 
         if coeff.is_Number:
@@ -874,7 +737,6 @@ class Mul(Expr, AssocOp):
             elif r.is_zero:
                 coeffi.append(i*S.ImaginaryUnit)
             elif a.is_commutative:
-                # search for complex conjugate pairs:
                 for i, x in enumerate(other):
                     if x == a.conjugate():
                         coeffr.append(Abs(x)**2)
@@ -892,8 +754,6 @@ class Mul(Expr, AssocOp):
             return
         if len(coeffi) % 2:
             imco = im(coeffi.pop(0))
-            # all other pairs make a real factor; they will be
-            # put into reco below
         else:
             imco = S.Zero
         reco = self.func(*(coeffr + coeffi))
@@ -917,11 +777,6 @@ class Mul(Expr, AssocOp):
 
     @staticmethod
     def _expandsums(sums):
-        """
-        Helper function for _eval_expand_mul.
-
-        sums must be a list of instances of Basic.
-        """
 
         L = len(sums)
         if L == 1:
@@ -932,13 +787,11 @@ class Mul(Expr, AssocOp):
 
         terms = [Mul(a, b) for a in left for b in right]
         added = Add(*terms)
-        return Add.make_args(added)  # it may have collapsed down to one term
+        return Add.make_args(added)
 
     def _eval_expand_mul(self, **hints):
         from sympy.simplify.radsimp import fraction
 
-        # Handle things like 1/(x*(x + 1)), which are automatically converted
-        # to 1/x*1/(x + 1)
         expr = self
         n, d = fraction(expr)
         if d.is_Mul:
@@ -957,7 +810,7 @@ class Mul(Expr, AssocOp):
                 if factor.is_commutative:
                     plain.append(factor)
                 else:
-                    sums.append(Basic(factor))  # Wrapper
+                    sums.append(Basic(factor))
 
         if not rewrite:
             return expr
@@ -983,8 +836,6 @@ class Mul(Expr, AssocOp):
         for i in range(len(args)):
             d = args[i].diff(s)
             if d:
-                # Note: reduce is used in step of Mul as Mul is unable to
-                # handle subtypes and operation priority:
                 terms.append(reduce(lambda x, y: x*y, (args[:i] + [d] + args[i + 1:]), S.One))
         return Add.fromiter(terms)
 
@@ -993,14 +844,11 @@ class Mul(Expr, AssocOp):
         from .function import AppliedUndef
         from .symbol import Symbol, symbols, Dummy
         if not isinstance(s, AppliedUndef) and not isinstance(s, Symbol):
-            # other types of s may not be well behaved, e.g.
-            # (cos(x)*sin(y)).diff([[x, y, z]])
             return super()._eval_derivative_n_times(s, n)
         from .numbers import Integer
         args = self.args
         m = len(args)
         if isinstance(n, (int, Integer)):
-            # https://en.wikipedia.org/wiki/General_Leibniz_rule#More_than_two_factors
             terms = []
             from sympy.ntheory.multinomial import multinomial_coefficients_iterator
             for kvals, c in multinomial_coefficients_iterator(m, n):
@@ -1013,7 +861,7 @@ class Mul(Expr, AssocOp):
         kvals = symbols("k1:%i" % m, cls=Dummy)
         klast = n - sum(kvals)
         nfact = factorial(n)
-        e, l = (# better to use the multinomial?
+        e, l = (
             nfact/prod(map(factorial, kvals))/factorial(klast)*\
             prod([args[t].diff((s, kvals[t])) for t in range(m-1)])*\
             args[-1].diff((s, Max(0, klast))),
@@ -1028,7 +876,6 @@ class Mul(Expr, AssocOp):
                 rest)
 
     def _matches_simple(self, expr, repl_dict):
-        # handle (w*3).matches('x*5') -> {w: x*5/3}
         coeff, terms = self.as_coeff_Mul()
         terms = Mul.make_args(terms)
         if len(terms) == 1:
@@ -1043,24 +890,18 @@ class Mul(Expr, AssocOp):
         elif self.is_commutative is not expr.is_commutative:
             return None
 
-        # Proceed only if both both expressions are non-commutative
         c1, nc1 = self.args_cnc()
         c2, nc2 = expr.args_cnc()
         c1, c2 = [c or [1] for c in [c1, c2]]
 
-        # TODO: Should these be self.func?
         comm_mul_self = Mul(*c1)
         comm_mul_expr = Mul(*c2)
 
         repl_dict = comm_mul_self.matches(comm_mul_expr, repl_dict, old)
 
-        # If the commutative arguments didn't match and aren't equal, then
-        # then the expression as a whole doesn't match
         if not repl_dict and c1 != c2:
             return None
 
-        # Now match the non-commutative arguments, expanding powers to
-        # multiplications
         nc1 = Mul._matches_expand_pows(nc1)
         nc2 = Mul._matches_expand_pows(nc2)
 
@@ -1080,23 +921,14 @@ class Mul(Expr, AssocOp):
 
     @staticmethod
     def _matches_noncomm(nodes, targets, repl_dict=None):
-        """Non-commutative multiplication matcher.
-
-        `nodes` is a list of symbols within the matcher multiplication
-        expression, while `targets` is a list of arguments in the
-        multiplication expression being matched against.
-        """
         if repl_dict is None:
             repl_dict = dict()
         else:
             repl_dict = repl_dict.copy()
 
-        # List of possible future states to be considered
         agenda = []
-        # The current matching state, storing index in nodes and targets
         state = (0, 0)
         node_ind, target_ind = state
-        # Mapping between wildcard indices and the index ranges they match
         wildcard_dict = {}
 
         while target_ind < len(targets) and node_ind < len(nodes):
@@ -1136,7 +968,6 @@ class Mul(Expr, AssocOp):
         node = nodes[node_ind]
         target = targets[target_ind]
 
-        # Don't advance at all if we've exhausted the targets but not the nodes
         if target_ind >= len(targets) - 1 and node_ind < len(nodes) - 1:
             return None
 
@@ -1144,9 +975,6 @@ class Mul(Expr, AssocOp):
             match_attempt = Mul._matches_match_wilds(dictionary, node_ind,
                                                      nodes, targets)
             if match_attempt:
-                # If the same node has been matched before, don't return
-                # anything if the current match is diverging from the previous
-                # match
                 other_node_inds = Mul._matches_get_other_nodes(dictionary,
                                                                nodes, node_ind)
                 for ind in other_node_inds:
@@ -1160,17 +988,11 @@ class Mul(Expr, AssocOp):
                         if curr != other:
                             return None
 
-                # A wildcard node can match more than one target, so only the
-                # target index is advanced
                 new_state = [(node_ind, target_ind + 1)]
-                # Only move on to the next node if there is one
                 if node_ind < len(nodes) - 1:
                     new_state.append((node_ind + 1, target_ind + 1))
                 return new_state, match_attempt
         else:
-            # If we're not at a wildcard, then make sure we haven't exhausted
-            # nodes but not targets, since in this case one node can only match
-            # one target
             if node_ind >= len(nodes) - 1 and target_ind < len(targets) - 1:
                 return None
 
@@ -1185,17 +1007,14 @@ class Mul(Expr, AssocOp):
 
     @staticmethod
     def _matches_match_wilds(dictionary, wildcard_ind, nodes, targets):
-        """Determine matches of a wildcard with sub-expression in `target`."""
         wildcard = nodes[wildcard_ind]
         begin, end = dictionary[wildcard_ind]
         terms = targets[begin:end + 1]
-        # TODO: Should this be self.func?
         mult = Mul(*terms) if len(terms) > 1 else terms[0]
         return wildcard.matches(mult)
 
     @staticmethod
     def _matches_get_other_nodes(dictionary, nodes, node_ind):
-        """Find other wildcards that may have already been matched."""
         other_node_inds = []
         for ind in dictionary:
             if nodes[ind] == nodes[node_ind]:
@@ -1204,11 +1023,6 @@ class Mul(Expr, AssocOp):
 
     @staticmethod
     def _combine_inverse(lhs, rhs):
-        """
-        Returns lhs/rhs, but treats arguments like symbols, so things
-        like oo/oo return 1 (instead of a nan) and ``I`` behaves like
-        a symbol instead of sqrt(-1).
-        """
         from sympy.simplify.simplify import signsimp
         from .symbol import Dummy
         if lhs == rhs:
@@ -1216,16 +1030,11 @@ class Mul(Expr, AssocOp):
 
         def check(l, r):
             if l.is_Float and r.is_comparable:
-                # if both objects are added to 0 they will share the same "normalization"
-                # and are more likely to compare the same. Since Add(foo, 0) will not allow
-                # the 0 to pass, we use __add__ directly.
                 return l.__add__(0) == r.evalf().__add__(0)
             return False
         if check(lhs, rhs) or check(rhs, lhs):
             return S.One
         if any(i.is_Pow or i.is_Mul for i in (lhs, rhs)):
-            # gruntz and limit wants a literal I to not combine
-            # with a power of -1
             d = Dummy('I')
             _i = {S.ImaginaryUnit: d}
             i_ = {d: S.ImaginaryUnit}
@@ -1252,9 +1061,6 @@ class Mul(Expr, AssocOp):
         return d
 
     def as_numer_denom(self):
-        # don't use _from_args to rebuild the numerators and denominators
-        # as the order is not guaranteed to be the same once they have
-        # been separated from each other
         numers, denoms = list(zip(*[f.as_numer_denom() for f in self.args]))
         return self.func(*numers), self.func(*denoms)
 
@@ -1333,20 +1139,17 @@ class Mul(Expr, AssocOp):
             z = a.is_zero
             if z:
                 if infinite:
-                    return  # 0*oo is nan and nan.is_zero is None
+                    return
                 zero = True
             else:
                 if not a.is_finite:
                     if zero:
-                        return  # 0*oo is nan and nan.is_zero is None
+                        return
                     infinite = True
-                if zero is False and z is None:  # trap None
+                if zero is False and z is None:
                     zero = None
         return zero
 
-    # without involving odd/even checks this code would suffice:
-    #_eval_is_integer = lambda self: _fuzzy_group(
-    #    (a.is_integer for a in self.args), quick_exit=True)
     def _eval_is_integer(self):
         from sympy.ntheory.factor_ import trailing
         is_rational = self._eval_is_rational()
@@ -1375,11 +1178,9 @@ class Mul(Expr, AssocOp):
                     denominators.append(2 if a is S.Half else
                         Pow(a, S.NegativeOne))
                 elif not hit:
-                    # int b and pos int e: a = b**e is integer
                     assert not e.is_positive
-                    # for rational self and e equal to zero: a = b**e is 1
                     assert not e.is_zero
-                    return # sign of e unknown -> self.is_integer unknown
+                    return
             else:
                 return
 
@@ -1407,8 +1208,6 @@ class Mul(Expr, AssocOp):
         if len(denominators) == 1:
             d = denominators[0]
             if d.is_Integer and d.is_even:
-                # if minimal power of 2 in num vs den is not
-                # negative then we have an integer
                 if (Add(*[i.as_base_exp()[1] for i in
                         numerators if i.is_even]) - trailing(d.p)
                         ).is_nonnegative:
@@ -1416,8 +1215,6 @@ class Mul(Expr, AssocOp):
         if len(numerators) == 1:
             n = numerators[0]
             if n.is_Integer and n.is_even:
-                # if minimal power of 2 in den vs num is positive
-                # then we have have a non-integer
                 if (Add(*[i.as_base_exp()[1] for i in
                         denominators if i.is_even]) - trailing(n.p)
                         ).is_positive:
@@ -1438,9 +1235,9 @@ class Mul(Expr, AssocOp):
         for t in self.args:
             if (t.is_complex or t.is_infinite) is False and t.is_extended_real is False:
                 return False
-            elif t.is_imaginary:  # I
+            elif t.is_imaginary:
                 real = not real
-            elif t.is_extended_real:  # 2
+            elif t.is_extended_real:
                 if not zero:
                     z = t.is_zero
                     if not z and zero is False:
@@ -1450,28 +1247,27 @@ class Mul(Expr, AssocOp):
                             return True
                         return
             elif t.is_extended_real is False:
-                # symbolic or literal like `2 + I` or symbolic imaginary
                 if t_not_re_im:
-                    return  # complex terms might cancel
+                    return
                 t_not_re_im = t
-            elif t.is_imaginary is False:  # symbolic like `2` or `2 + I`
+            elif t.is_imaginary is False:
                 if t_not_re_im:
-                    return  # complex terms might cancel
+                    return
                 t_not_re_im = t
             else:
                 return
 
         if t_not_re_im:
             if t_not_re_im.is_extended_real is False:
-                if real:  # like 3
-                    return zero  # 3*(smthng like 2 + I or i) is not real
-            if t_not_re_im.is_imaginary is False:  # symbolic 2 or 2 + I
-                if not real:  # like I
-                    return zero  # I*(smthng like 2 or 2 + I) is not real
+                if real:
+                    return zero
+            if t_not_re_im.is_imaginary is False:
+                if not real:
+                    return zero
         elif zero is False:
-            return real  # can't be trumped by 0
+            return real
         elif real:
-            return real  # doesn't matter what zero is
+            return real
 
     def _eval_is_imaginary(self):
         z = self.is_zero
@@ -1540,21 +1336,6 @@ class Mul(Expr, AssocOp):
             return False
 
     def _eval_is_extended_positive(self):
-        """Return True if self is positive, False if not, and None if it
-        cannot be determined.
-
-        Explanation
-        ===========
-
-        This algorithm is non-recursive and works by keeping track of the
-        sign which changes when a negative or nonpositive is encountered.
-        Whether a nonpositive or nonnegative is seen is also tracked since
-        the presence of these makes it impossible to return True, but
-        possible to return False if the end result is nonpositive. e.g.
-
-            pos * neg * nonpositive -> pos or zero -> None is returned
-            pos * neg * nonnegative -> neg or zero -> False is returned
-        """
         return self._eval_pos_neg(1)
 
     def _eval_pos_neg(self, sign):
@@ -1573,9 +1354,6 @@ class Mul(Expr, AssocOp):
                 saw_NON = True
             elif t.is_extended_nonnegative:
                 saw_NON = True
-            # FIXME: is_positive/is_negative is False doesn't take account of
-            # Symbol('x', infinite=True, extended_real=True) which has
-            # e.g. is_positive is False but has uncertain sign.
             elif t.is_positive is False:
                 sign = -sign
                 if saw_NOT:
@@ -1604,8 +1382,6 @@ class Mul(Expr, AssocOp):
             n, d = fraction(self)
             if d.is_Integer and d.is_even:
                 from sympy.ntheory.factor_ import trailing
-                # if minimal power of 2 in num vs den is
-                # positive then we have an even number
                 if (Add(*[i.as_base_exp()[1] for i in
                         Mul.make_args(n) if i.is_even]) - trailing(d.p)
                         ).is_positive:
@@ -1626,7 +1402,7 @@ class Mul(Expr, AssocOp):
                     r = None
                 acc = t
             return r
-        return is_integer # !integer -> !odd
+        return is_integer
 
     def _eval_is_even(self):
         is_integer = self.is_integer
@@ -1637,9 +1413,6 @@ class Mul(Expr, AssocOp):
         from sympy.simplify.radsimp import fraction
         n, d = fraction(self)
         if n.is_Integer and n.is_even:
-            # if minimal power of 2 in den vs num is not
-            # negative then this is not an integer and
-            # can't be even
             from sympy.ntheory.factor_ import trailing
             if (Add(*[i.as_base_exp()[1] for i in
                     Mul.make_args(d) if i.is_even]) - trailing(n.p)
@@ -1648,13 +1421,7 @@ class Mul(Expr, AssocOp):
         return is_integer
 
     def _eval_is_composite(self):
-        """
-        Here we count the number of arguments that have a minimum value
-        greater than two.
-        If there are more than one of such a symbol then the result is composite.
-        Else, the result cannot be determined.
-        """
-        number_of_args = 0 # count of symbols with minimum value greater than one
+        number_of_args = 0
         for arg in self.args:
             if not (arg.is_integer and arg.is_positive):
                 return None
@@ -1673,7 +1440,6 @@ class Mul(Expr, AssocOp):
         if not old.is_Mul:
             return None
 
-        # try keep replacement literal so -2*x doesn't replace 4*x
         if old.args[0].is_Number and old.args[0] < 0:
             if self.args[0].is_Number:
                 if self.args[0] < 0:
@@ -1681,20 +1447,12 @@ class Mul(Expr, AssocOp):
                 return None
 
         def base_exp(a):
-            # if I and -1 are in a Mul, they get both end up with
-            # a -1 base (see issue 6421); all we want here are the
-            # true Pow or exp separated into base and exponent
             from sympy.functions.elementary.exponential import exp
             if a.is_Pow or isinstance(a, exp):
                 return a.as_base_exp()
             return a, S.One
 
         def breakup(eq):
-            """break up powers of eq when treated as a Mul:
-                   b**(Rational*e) -> b**e, Rational
-                commutatives come back as a dictionary {b**e: Rational}
-                noncommutatives come back as a list [(b**e, Rational)]
-            """
 
             (c, nc) = (defaultdict(int), list())
             for a in Mul.make_args(eq):
@@ -1711,26 +1469,15 @@ class Mul(Expr, AssocOp):
             return (c, nc)
 
         def rejoin(b, co):
-            """
-            Put rational back with exponent; in general this is not ok, but
-            since we took it from the exponent for analysis, it's ok to put
-            it back.
-            """
 
             (b, e) = base_exp(b)
             return Pow(b, e*co)
 
         def ndiv(a, b):
-            """if b divides a in an extractive way (like 1/4 divides 1/2
-            but not vice versa, and 2/5 does not divide 1/3) then return
-            the integer number of times it divides, else return 0.
-            """
             if not b.q % a.q or not a.q % b.q:
                 return int(a/b)
             return 0
 
-        # give Muls in the denominator a chance to be changed (see issue 5651)
-        # rv will be the default return value
         rv = None
         n, d = fraction(self)
         self2 = self
@@ -1741,32 +1488,21 @@ class Mul(Expr, AssocOp):
             if self2 != self:
                 rv = self2
 
-        # Now continue with regular substitution.
 
-        # handle the leading coefficient and use it to decide if anything
-        # should even be started; we always know where to find the Rational
-        # so it's a quick test
 
         co_self = self2.args[0]
         co_old = old.args[0]
         co_xmul = None
         if co_old.is_Rational and co_self.is_Rational:
-            # if coeffs are the same there will be no updating to do
-            # below after breakup() step; so skip (and keep co_xmul=None)
             if co_old != co_self:
                 co_xmul = co_self.extract_multiplicatively(co_old)
         elif co_old.is_Rational:
             return rv
 
-        # break self and old into factors
 
         (c, nc) = breakup(self2)
         (old_c, old_nc) = breakup(old)
 
-        # update the coefficients if we had an extraction
-        # e.g. if co_self were 2*(3/35*x)**2 and co_old = 3/5
-        # then co_self in c is replaced by (3/5)**2 and co_residual
-        # is 2*(1/7)**2
 
         if co_xmul and co_xmul.is_Rational and abs(co_old) != 1:
             mult = S(multiplicity(abs(co_old), co_self))
@@ -1779,23 +1515,17 @@ class Mul(Expr, AssocOp):
         else:
             co_residual = 1
 
-        # do quick tests to see if we can't succeed
 
         ok = True
         if len(old_nc) > len(nc):
-            # more non-commutative terms
             ok = False
         elif len(old_c) > len(c):
-            # more commutative terms
             ok = False
         elif {i[0] for i in old_nc}.difference({i[0] for i in nc}):
-            # unmatched non-commutative bases
             ok = False
         elif set(old_c).difference(set(c)):
-            # unmatched commutative terms
             ok = False
         elif any(sign(c[b]) != sign(old_c[b]) for b in old_c):
-            # differences in sign
             ok = False
         if not ok:
             return rv
@@ -1816,17 +1546,14 @@ class Mul(Expr, AssocOp):
             for i in range(len(nc)):
                 nc[i] = rejoin(*nc[i])
         else:
-            ncdid = 0  # number of nc replacements we did
-            take = len(old_nc)  # how much to look at each time
-            limit = cdid or S.Infinity  # max number that we can take
-            failed = []  # failed terms will need subs if other terms pass
+            ncdid = 0
+            take = len(old_nc)
+            limit = cdid or S.Infinity
+            failed = []
             i = 0
             while limit and i + take <= len(nc):
                 hit = False
 
-                # the bases must be equivalent in succession, and
-                # the powers must be extractively compatible on the
-                # first and last factor but equal in between.
 
                 rat = []
                 for j in range(take):
@@ -1852,16 +1579,13 @@ class Mul(Expr, AssocOp):
                         else:
                             ndo = 1
 
-                            # the left residual
 
                             l = rejoin(nc[i][0], nc[i][1] - ndo*
                                     old_nc[0][1])
 
-                            # eliminate all middle terms
 
                             mid = new
 
-                            # the right residual (which may be the same as the middle if take == 2)
 
                             ir = i + take - 1
                             r = (nc[ir][0], nc[ir][1] - ndo*
@@ -1874,7 +1598,6 @@ class Mul(Expr, AssocOp):
                                     nc[i:i + take] = [l*mid*r]
                             else:
 
-                                # there was nothing left on the right
 
                                 nc[i:i + take] = [l*mid]
 
@@ -1883,7 +1606,6 @@ class Mul(Expr, AssocOp):
                         hit = True
                 if not hit:
 
-                    # do the subs on this failing factor
 
                     failed.append(i)
                 i += 1
@@ -1892,15 +1614,11 @@ class Mul(Expr, AssocOp):
                 if not ncdid:
                     return rv
 
-                # although we didn't fail, certain nc terms may have
-                # failed so we rebuild them after attempting a partial
-                # subs on them
 
                 failed.extend(range(i, len(nc)))
                 for i in failed:
                     nc[i] = rejoin(*nc[i]).subs(old, new)
 
-        # rebuild the expression
 
         if cdid is None:
             do = ncdid
@@ -1913,7 +1631,6 @@ class Mul(Expr, AssocOp):
         for b in c:
             if b in old_c:
 
-                # calculate the new exponent
 
                 e = c[b] - old_c[b]*do
                 margs.append(rejoin(b, e))
@@ -1921,9 +1638,6 @@ class Mul(Expr, AssocOp):
                 margs.append(rejoin(b.subs(old, new), c[b]))
         if cdid and not ncdid:
 
-            # in case we are replacing commutative with non-commutative,
-            # we want the new term to come at the front just like the
-            # rest of this routine
 
             margs = [Pow(new, cdid)] + margs
         return co_residual*self2.func(*margs)*self2.func(*nc)
@@ -1959,8 +1673,8 @@ class Mul(Expr, AssocOp):
                 s = t.nseries(x, n=n1, logx=logx, cdir=cdir)
                 ns = s.getn()
                 if ns is not None:
-                    if ns < n1:  # less than expected
-                        n -= n1 - ns    # reduce n
+                    if ns < n1:
+                        n -= n1 - ns
                 facs.append(s)
 
         except (ValueError, NotImplementedError, TypeError, AttributeError, PoleError):
@@ -2045,9 +1759,6 @@ class Mul(Expr, AssocOp):
             coef *= c
             if p is not S.One:
                 args.append(p)
-        # don't use self._from_args here to reconstruct args
-        # since there may be identical args now that should be combined
-        # e.g. (2+2*x)*(3+3*x) should be (6, (1 + x)**2) not (6, (1+x)*(1+x))
         return coef, self.func(*args)
 
     def as_ordered_factors(self, order=None):

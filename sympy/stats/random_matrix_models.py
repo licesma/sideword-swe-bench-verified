@@ -38,12 +38,6 @@ def _(x):
 
 
 class RandomMatrixEnsembleModel(Basic):
-    """
-    Base class for random matrix ensembles.
-    It acts as an umbrella and contains
-    the methods common to all the ensembles
-    defined in sympy.stats.random_matrix_models.
-    """
     def __new__(cls, sym, dim=None):
         sym, dim = _symbol_converter(sym), _sympify(dim)
         if dim.is_integer == False:
@@ -61,28 +55,7 @@ class RandomMatrixEnsembleModel(Basic):
         return self.density(expr)
 
 class GaussianEnsembleModel(RandomMatrixEnsembleModel):
-    """
-    Abstract class for Gaussian ensembles.
-    Contains the properties common to all the
-    gaussian ensembles.
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Random_matrix#Gaussian_ensembles
-    .. [2] https://arxiv.org/pdf/1712.07903.pdf
-    """
     def _compute_normalization_constant(self, beta, n):
-        """
-        Helper function for computing normalization
-        constant for joint probability density of eigen
-        values of Gaussian ensembles.
-
-        References
-        ==========
-
-        .. [1] https://en.wikipedia.org/wiki/Selberg_integral#Mehta's_integral
-        """
         n = S(n)
         prod_term = lambda j: gamma(1 + beta*S(j)/2)/gamma(S.One + beta/S(2))
         j = Dummy('j', integer=True, positive=True)
@@ -92,11 +65,6 @@ class GaussianEnsembleModel(RandomMatrixEnsembleModel):
         return term1 * term2 * term3
 
     def _compute_joint_eigen_distribution(self, beta):
-        """
-        Helper function for computing the joint
-        probability distribution of eigen values
-        of the random matrix.
-        """
         n = self.dimension
         Zbn = self._compute_normalization_constant(beta, n)
         l = IndexedBase('l')
@@ -235,29 +203,12 @@ def GaussianSymplecticEnsemble(sym, dim):
     return RandomMatrixSymbol(sym, dim, dim, pspace=rmp)
 
 class CircularEnsembleModel(RandomMatrixEnsembleModel):
-    """
-    Abstract class for Circular ensembles.
-    Contains the properties and methods
-    common to all the circular ensembles.
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Circular_ensemble
-    """
     def density(self, expr):
-        # TODO : Add support for Lie groups(as extensions of sympy.diffgeom)
-        #        and define measures on them
         raise NotImplementedError("Support for Haar measure hasn't been "
                                   "implemented yet, therefore the density of "
                                   "%s cannot be computed."%(self))
 
     def _compute_joint_eigen_distribution(self, beta):
-        """
-        Helper function to compute the joint distribution of phases
-        of the complex eigen values of matrices belonging to any
-        circular ensembles.
-        """
         n = self.dimension
         Zbn = ((2*pi)**n)*(gamma(beta*n/2 + 1)/S(gamma(beta/2 + 1))**n)
         t = IndexedBase('t')

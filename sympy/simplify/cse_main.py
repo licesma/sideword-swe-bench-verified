@@ -1,5 +1,3 @@
-""" Tools for doing common subexpression elimination.
-"""
 from sympy.core import Basic, Mul, Add, Pow, sympify
 from sympy.core.containers import Tuple, OrderedSet
 from sympy.core.exprtools import factor_terms
@@ -11,25 +9,11 @@ from sympy.utilities.iterables import numbered_symbols, sift, \
 
 from . import cse_opts
 
-# (preprocessor, postprocessor) pairs which are commonly useful. They should
-# each take a SymPy expression and return a possibly transformed expression.
-# When used in the function ``cse()``, the target expressions will be transformed
-# by each of the preprocessor functions in order. After the common
-# subexpressions are eliminated, each resulting expression will have the
-# postprocessor functions transform them in *reverse* order in order to undo the
-# transformation if necessary. This allows the algorithm to operate on
-# a representation of the expressions that allows for more optimization
-# opportunities.
-# ``None`` can be used to specify no transformation for either the preprocessor or
-# postprocessor.
 
 
 basic_optimizations = [(cse_opts.sub_pre, cse_opts.sub_post),
                        (factor_terms, None)]
 
-# sometimes we want the output in a different format; non-trivial
-# transformations can be put here for users
-# ===============================================================
 
 
 def reps_toposort(r):
@@ -130,7 +114,6 @@ def cse_release_variables(r, e):
     s = list(s)
     in_use = set(s)
     p = list(p)
-    # sort e so those with most sub-expressions appear first
     e = [(e[i], syms[i]) for i in range(len(e))]
     e, syms = zip(*sorted(e,
         key=lambda x: -sum([p[s.index(i)].count_ops()
@@ -142,7 +125,7 @@ def cse_release_variables(r, e):
     while i >= 0:
         _p = p.pop()
         c = in_use & _p.free_symbols
-        if c: # sorting for canonical results
+        if c:
             rv.extend([(s, None) for s in sorted(c, key=str)])
         if i >= len(r):
             rv.append((syms.pop(), _p))
@@ -154,27 +137,9 @@ def cse_release_variables(r, e):
     return rv, esyms
 
 
-# ====end of cse postprocess idioms===========================
 
 
 def preprocess_for_cse(expr, optimizations):
-    """ Preprocess an expression to optimize for common subexpression
-    elimination.
-
-    Parameters
-    ==========
-
-    expr : SymPy expression
-        The target expression to optimize.
-    optimizations : list of (callable, callable) pairs
-        The (preprocessor, postprocessor) pairs.
-
-    Returns
-    =======
-
-    expr : SymPy expression
-        The transformed expression.
-    """
     for pre, post in optimizations:
         if pre is not None:
             expr = pre(expr)
@@ -182,25 +147,6 @@ def preprocess_for_cse(expr, optimizations):
 
 
 def postprocess_for_cse(expr, optimizations):
-    """Postprocess an expression after common subexpression elimination to
-    return the expression to canonical SymPy form.
-
-    Parameters
-    ==========
-
-    expr : SymPy expression
-        The target expression to transform.
-    optimizations : list of (callable, callable) pairs, optional
-        The (preprocessor, postprocessor) pairs.  The postprocessors will be
-        applied in reversed order to undo the effects of the preprocessors
-        correctly.
-
-    Returns
-    =======
-
-    expr : SymPy expression
-        The transformed expression.
-    """
     for pre, post in reversed(optimizations):
         if post is not None:
             expr = post(expr)
@@ -208,18 +154,11 @@ def postprocess_for_cse(expr, optimizations):
 
 
 class FuncArgTracker:
-    """
-    A class which manages a mapping from functions to arguments and an inverse
-    mapping from arguments to functions.
-    """
 
     def __init__(self, funcs):
-        # To minimize the number of symbolic comparisons, all function arguments
-        # get assigned a value number.
         self.value_numbers = {}
         self.value_number_to_value = []
 
-        # Both of these maps use integer indices for arguments / functions.
         self.arg_to_funcset = []
         self.func_to_argset = []
 
@@ -234,16 +173,9 @@ class FuncArgTracker:
             self.func_to_argset.append(func_argset)
 
     def get_args_in_value_order(self, argset):
-        """
-        Return the list of arguments in sorted order according to their value
-        numbers.
-        """
         return [self.value_number_to_value[argn] for argn in sorted(argset)]
 
     def get_or_add_value_number(self, value):
-        """
-        Return the value number for the given argument.
-        """
         nvalues = len(self.value_numbers)
         value_number = self.value_numbers.setdefault(value, nvalues)
         if value_number == nvalues:
@@ -252,27 +184,17 @@ class FuncArgTracker:
         return value_number
 
     def stop_arg_tracking(self, func_i):
-        """
-        Remove the function func_i from the argument to function mapping.
-        """
         for arg in self.func_to_argset[func_i]:
             self.arg_to_funcset[arg].remove(func_i)
 
 
     def get_common_arg_candidates(self, argset, min_func_i=0):
-        """Return a dict whose keys are function numbers. The entries of the dict are
-        the number of arguments said function has in common with
-        ``argset``. Entries have at least 2 items in common.  All keys have
-        value at least ``min_func_i``.
-        """
         from collections import defaultdict
         count_map = defaultdict(lambda: 0)
         if not argset:
             return count_map
 
         funcsets = [self.arg_to_funcset[arg] for arg in argset]
-        # As an optimization below, we handle the largest funcset separately from
-        # the others.
         largest_funcset = max(funcsets, key=len)
 
         for funcset in funcsets:
@@ -282,16 +204,12 @@ class FuncArgTracker:
                 if func_i >= min_func_i:
                     count_map[func_i] += 1
 
-        # We pick the smaller of the two containers (count_map, largest_funcset)
-        # to iterate over to reduce the number of iterations needed.
         (smaller_funcs_container,
          larger_funcs_container) = sorted(
                  [largest_funcset, count_map],
                  key=len)
 
         for func_i in smaller_funcs_container:
-            # Not already in count_map? It can't possibly be in the output, so
-            # skip it.
             if count_map[func_i] < 1:
                 continue
 
@@ -301,11 +219,6 @@ class FuncArgTracker:
         return {k: v for k, v in count_map.items() if v >= 2}
 
     def get_subset_candidates(self, argset, restrict_to_funcset=None):
-        """
-        Return a set of functions each of which whose argument list contains
-        ``argset``, optionally filtered only to contain functions in
-        ``restrict_to_funcset``.
-        """
         iarg = iter(argset)
 
         indices = OrderedSet(
@@ -320,9 +233,6 @@ class FuncArgTracker:
         return indices
 
     def update_func_argset(self, func_i, new_argset):
-        """
-        Update a function with a new set of arguments.
-        """
         new_args = OrderedSet(new_argset)
         old_args = self.func_to_argset[func_i]
 
@@ -356,34 +266,7 @@ class Unevaluated:
 
 
 def match_common_args(func_class, funcs, opt_subs):
-    """
-    Recognize and extract common subexpressions of function arguments within a
-    set of function calls. For instance, for the following function calls::
 
-        x + z + y
-        sin(x + y)
-
-    this will extract a common subexpression of `x + y`::
-
-        w = x + y
-        w + z
-        sin(w)
-
-    The function we work with is assumed to be associative and commutative.
-
-    Parameters
-    ==========
-
-    func_class: class
-        The function class (e.g. Add, Mul)
-    funcs: list of functions
-        A list of function calls.
-    opt_subs: dict
-        A dictionary of substitutions which this function may update.
-    """
-
-    # Sort to ensure that whole-function subexpressions come before the items
-    # that use them.
     funcs = sorted(funcs, key=lambda f: len(f.args))
     arg_tracker = FuncArgTracker(funcs)
 
@@ -393,8 +276,6 @@ def match_common_args(func_class, funcs, opt_subs):
         common_arg_candidates_counts = arg_tracker.get_common_arg_candidates(
                 arg_tracker.func_to_argset[i], min_func_i=i + 1)
 
-        # Sort the candidates in order of match size.
-        # This makes us try combining smaller matches first.
         common_arg_candidates = OrderedSet(sorted(
                 common_arg_candidates_counts.keys(),
                 key=lambda k: (common_arg_candidates_counts[k], k)))
@@ -406,30 +287,17 @@ def match_common_args(func_class, funcs, opt_subs):
                     arg_tracker.func_to_argset[j])
 
             if len(com_args) <= 1:
-                # This may happen if a set of common arguments was already
-                # combined in a previous iteration.
                 continue
 
-            # For all sets, replace the common symbols by the function
-            # over them, to allow recursive matches.
 
             diff_i = arg_tracker.func_to_argset[i].difference(com_args)
             if diff_i:
-                # com_func needs to be unevaluated to allow for recursive matches.
                 com_func = Unevaluated(
                         func_class, arg_tracker.get_args_in_value_order(com_args))
                 com_func_number = arg_tracker.get_or_add_value_number(com_func)
                 arg_tracker.update_func_argset(i, diff_i | OrderedSet([com_func_number]))
                 changed.add(i)
             else:
-                # Treat the whole expression as a CSE.
-                #
-                # The reason this needs to be done is somewhat subtle. Within
-                # tree_cse(), to_eliminate only contains expressions that are
-                # seen more than once. The problem is unevaluated expressions
-                # do not compare equal to the evaluated equivalent. So
-                # tree_cse() won't mark funcs[i] as a CSE if we use an
-                # unevaluated version.
                 com_func_number = arg_tracker.get_or_add_value_number(funcs[i])
 
             diff_j = arg_tracker.func_to_argset[j].difference(com_args)
@@ -526,7 +394,6 @@ def opt_cse(exprs, order='canonical'):
         if isinstance(e, (Basic, Unevaluated)):
             _find_opts(e)
 
-    # split muls into commutative
     commutative_muls = OrderedSet()
     for m in muls:
         c, nc = m.args_cnc(cset=False)
@@ -548,31 +415,12 @@ def opt_cse(exprs, order='canonical'):
 
 
 def tree_cse(exprs, symbols, opt_subs=None, order='canonical', ignore=()):
-    """Perform raw CSE on expression tree, taking opt_subs into account.
-
-    Parameters
-    ==========
-
-    exprs : list of SymPy expressions
-        The expressions to reduce.
-    symbols : infinite iterator yielding unique Symbols
-        The symbols used to label the common subexpressions which are pulled
-        out.
-    opt_subs : dictionary of expression substitutions
-        The expressions to be substituted before any CSE action is performed.
-    order : string, 'none' or 'canonical'
-        The order by which Mul and Add arguments are processed. For large
-        expressions where speed is a concern, use the setting order='none'.
-    ignore : iterable of Symbols
-        Substitutions containing any Symbol from ``ignore`` will be ignored.
-    """
     from sympy.matrices.expressions import MatrixExpr, MatrixSymbol, MatMul, MatAdd
     from sympy.polys.rootoftools import RootOf
 
     if opt_subs is None:
         opt_subs = dict()
 
-    ## Find repeated sub-expressions
 
     to_eliminate = set()
 
@@ -616,9 +464,7 @@ def tree_cse(exprs, symbols, opt_subs=None, order='canonical', ignore=()):
         if isinstance(e, Basic):
             _find_repeated(e)
 
-    ## Rebuild tree
 
-    # Remove symbols from the generator that conflict with names in the expressions.
     symbols = (symbol for symbol in symbols if symbol not in excluded_symbols)
 
     replacements = []
@@ -643,8 +489,6 @@ def tree_cse(exprs, symbols, opt_subs=None, order='canonical', ignore=()):
         if expr in opt_subs:
             expr = opt_subs[expr]
 
-        # If enabled, parse Muls and Adds arguments by order to ensure
-        # replacement order independent from hashes
         if order != 'none':
             if isinstance(expr, (Mul, MatMul)):
                 c, nc = expr.args_cnc()
@@ -783,7 +627,6 @@ def cse(exprs, symbols=None, optimizations=None, postprocess=None,
     if isinstance(exprs, (int, float)):
         exprs = sympify(exprs)
 
-    # Handle the case if just one expression was passed.
     if isinstance(exprs, (Basic, MatrixBase)):
         exprs = [exprs]
 
@@ -804,24 +647,18 @@ def cse(exprs, symbols=None, optimizations=None, postprocess=None,
     elif optimizations == 'basic':
         optimizations = basic_optimizations
 
-    # Preprocess the expressions to give us better optimization opportunities.
     reduced_exprs = [preprocess_for_cse(e, optimizations) for e in exprs]
 
     if symbols is None:
         symbols = numbered_symbols(cls=Symbol)
     else:
-        # In case we get passed an iterable with an __iter__ method instead of
-        # an actual iterator.
         symbols = iter(symbols)
 
-    # Find other optimization opportunities.
     opt_subs = opt_cse(reduced_exprs, order)
 
-    # Main CSE algorithm.
     replacements, reduced_exprs = tree_cse(reduced_exprs, symbols, opt_subs,
                                            order, ignore)
 
-    # Postprocess the expressions to return the expressions to canonical form.
     exprs = copy
     for i, (sym, subtree) in enumerate(replacements):
         subtree = postprocess_for_cse(subtree, optimizations)
@@ -829,7 +666,6 @@ def cse(exprs, symbols=None, optimizations=None, postprocess=None,
     reduced_exprs = [postprocess_for_cse(e, optimizations)
                      for e in reduced_exprs]
 
-    # Get the matrices back
     for i, e in enumerate(exprs):
         if isinstance(e, (Matrix, ImmutableMatrix)):
             reduced_exprs[i] = Matrix(e.rows, e.cols, reduced_exprs[i])
@@ -903,14 +739,14 @@ def _cse_homogeneous(exprs, **kwargs):
         replacements, reduced_exprs = cse(exprs, **kwargs)
         return replacements, type(exprs)(reduced_exprs)
     if isinstance(exprs, dict):
-        keys = list(exprs.keys()) # In order to guarantee the order of the elements.
+        keys = list(exprs.keys())
         replacements, values = cse([exprs[k] for k in keys], **kwargs)
         reduced_exprs = dict(zip(keys, values))
         return replacements, reduced_exprs
 
     try:
         replacements, (reduced_exprs,) = cse(exprs, **kwargs)
-    except TypeError: # For example 'mpf' objects
+    except TypeError:
         return [], exprs
     else:
         return replacements, reduced_exprs

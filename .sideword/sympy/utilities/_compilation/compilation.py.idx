@@ -1,0 +1,20 @@
+sideword/1  sympy/utilities/_compilation/compilation.py  19 records  ~2020 tok
+compile_sources                                           doc    23L
+compile_sources#assign:destdir                            lead   1L
+compile_sources#assign:dstpaths                           lead   1L
+link                                                      doc    30L
+link_py_so                                                doc    27L
+link_py_so#if:sys.platform == "win32"                     lead   1L
+link_py_so#if:sys.platform == "win32"/elif:sys.platform == 'darwin'/pass lead   1L
+link_py_so#if:sys.platform == "win32"/elif:sys.platform[:3] == 'aix'/pass lead   1L
+link_py_so#if:sys.platform == "win32"/else/if:get_config_var('Py_ENABLE_SHARED')/assign:kwargs['linkline'] trail  1L
+simple_cythonize                                          doc    15L
+extension_mapping#key:.f90/item:FortranCompilerRunner     trail  1L
+src2obj                                                   doc    22L
+src2obj#if:objpath is None/if:os.path.isabs(srcpath)/else/assign:objpath~2 trail  1L
+src2obj#assign:run_linker                                 lead   1L
+pyx2obj                                                   doc    35L
+pyx2obj#if:cplus                                          lead   1L
+compile_link_import_py_ext                                doc    25L
+compile_link_import_strings                               doc    20L
+compile_run_strings                                       doc    26L

@@ -22,10 +22,10 @@ class PlotCurve(PlotModeBase):
         b = self.bounds
         for t in self.t_set:
             try:
-                _e = evaluate(t)    # calculate vertex
+                _e = evaluate(t)
             except (NameError, ZeroDivisionError):
                 _e = None
-            if _e is not None:      # update bounding box
+            if _e is not None:
                 for axis in range(3):
                     b[axis][0] = min([b[axis][0], _e[axis]])
                     b[axis][1] = max([b[axis][1], _e[axis]])

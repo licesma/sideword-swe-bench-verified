@@ -1,0 +1,55 @@
+sideword/1  sympy/plotting/experimental_lambdify.py  54 records  ~2700 tok
+<module>                                                  doc     11L
+<module>#import:sympy.external                            lead~1  16L
+<module>#import:sympy.external                            lead~2  5L
+<module>#import:sympy.external                            lead~3  2L
+<module>#import:sympy.external                            lead~4  10L
+<module>#import:sympy.external                            lead~5  4L
+<module>#import:sympy.external                            lead~6  3L
+<module>#import:sympy.external                            lead~7  4L
+<module>#import:sympy.external                            lead~8  4L
+vectorized_lambdify                                       lead    1L
+vectorized_lambdify                                       doc     27L
+lambdify                                                  doc     10L
+lambdify.__call__#try/assign:result                       lead    1L
+Lambdifier.__init__#if:not all(isinstance(a, Symbol) for a in args) lead    2L
+Lambdifier.__init__#assign:syms                           lead    1L
+Lambdifier.dict_str                                       lead    1L
+Lambdifier.__init__#assign:namespace                      lead    1L
+Lambdifier.__init__#import:sympy.functions.elementary.miscellaneous lead    3L
+Lambdifier.__init__#if:use_python_math                    lead    1L
+Lambdifier.__init__#if:self.print_lambda                  lead    1L
+Lambdifier.builtin_functions_different                    lead    7L
+Lambdifier.builtin_not_functions                          lead~1  1L
+Lambdifier.builtin_not_functions                          lead~2  1L
+Lambdifier.numpy_functions_same                           lead~1  3L
+Lambdifier.numpy_functions_same                           lead~2  1L
+Lambdifier.numpy_functions_different                      lead    1L
+Lambdifier.numpy_not_functions                            lead    1L
+Lambdifier.math_functions_same                            lead~1  3L
+Lambdifier.math_functions_same                            lead~2  1L
+Lambdifier.math_functions_different                       lead    1L
+Lambdifier.math_not_functions                             lead    1L
+Lambdifier.cmath_functions_same                           lead~1  3L
+Lambdifier.cmath_functions_same                           lead~2  1L
+Lambdifier.cmath_functions_different                      lead    1L
+Lambdifier.cmath_not_functions                            lead    1L
+Lambdifier.interval_not_functions                         lead    3L
+Lambdifier.get_dict_str                                   lead~1  4L
+Lambdifier.get_dict_str                                   lead~2  3L
+Lambdifier.get_dict_str                                   lead~3  1L
+Lambdifier.get_dict_fun                                   lead    1L
+Lambdifier.str2tree                                       lead    3L
+Lambdifier.str2tree#assign:first_par                      lead    1L
+Lambdifier.tree2str_translate                             doc     8L
+Lambdifier.translate_str                                  doc     2L
+Lambdifier.translate_func                                 doc     10L
+Lambdifier.translate_func#if:func_name in self.dict_fun/else/assign:float_wrap_evalf lead    2L
+Lambdifier.sympy_expression_namespace#decorator:classmethod lead    3L
+Lambdifier.sympy_expression_namespace                     doc     5L
+Lambdifier.sympy_expression_namespace#if:expr is None/else/assign:regexlist lead    17L
+Lambdifier.sympy_expression_namespace#if:expr is None/else/assign:regexlist/item:r'<function ([\w]*) at 0x[\w]*>$' lead    1L
+Lambdifier.sympy_expression_namespace#if:expr is None/else/assign:regexlist/item:r'<function ([\w]*) at 0x[\w]*>$' trail   1L
+Lambdifier.sympy_expression_namespace#if:expr is None/else/assign:args_dict lead    2L
+Lambdifier.sympy_atoms_namespace                          doc     2L
+Lambdifier.sympy_atoms_namespace#for:a in atoms/assign:d[str(a)] lead    1L

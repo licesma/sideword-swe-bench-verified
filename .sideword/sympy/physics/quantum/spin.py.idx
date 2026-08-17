@@ -1,0 +1,77 @@
+sideword/1  sympy/physics/quantum/spin.py  76 records  ~2580 tok
+<module>                                                  doc     1L
+SpinOpBase                                                lead    3L
+SpinOpBase                                                doc     1L
+SpinOpBase._eval_hilbert_space#return                     lead    1L
+SpinOpBase._apply_op#if:isinstance(state, State)          lead    1L
+SpinOpBase._apply_op#if:isinstance(state, State)/elif:isinstance(state, Sum) lead    1L
+SpinOpBase._apply_operator_TensorProduct#if:not isinstance(self, (JxOp, JyOp, JzOp)) lead    2L
+SpinOpBase._apply_operator_Sum                            lead    1L
+SpinOpBase._eval_trace#param:self                         post    2L
+SpinOpBase._eval_trace#return                             lead    2L
+JplusOp                                                   doc     1L
+JminusOp                                                  doc     1L
+JxOp                                                      doc     1L
+JyOp                                                      doc     1L
+JzOp                                                      doc     1L
+J2Op                                                      doc     1L
+Rotation._eval_hilbert_space#return                       lead    1L
+Rotation._represent_base#assign:evaluate                  lead    1L
+WignerD._eval_wignerd#if:beta == pi/2/for:k in range(2*j + 1) lead    2L
+WignerD._eval_wignerd#if:beta == pi/2/else/assign:size, mvals lead    6L
+WignerD._eval_wignerd#if:beta == pi/2/else/assign:r~1     lead    4L
+WignerD._eval_wignerd#if:beta == pi/2/else/assign:r~2     lead    1L
+SpinState                                                 lead    3L
+SpinState                                                 doc     1L
+SpinState._represent_base#for:p, mval in enumerate(mvals) lead    1L
+SpinState._rewrite_basis#if:j.is_number/else/while:self.subs(mi, 0) != self lead    1L
+SpinState._rewrite_basis#if:j.is_number/else/if:isinstance(self, CoupledSpinState) lead    1L
+SpinState._eval_trace#return                              lead~1  5L
+SpinState._eval_trace#return                              lead~2  1L
+SpinState._eval_trace#return                              lead~3  2L
+JxKet                                                     doc     10L
+JxBra                                                     doc     10L
+JyKet                                                     doc     10L
+JyBra                                                     doc     10L
+JzBra                                                     doc     10L
+_build_coupled                                            lead    4L
+CoupledSpinState                                          doc     1L
+CoupledSpinState.__new__#call:SpinState                   lead    1L
+CoupledSpinState.__new__#if:len(jcoupling) == 0           lead    1L
+CoupledSpinState.__new__#if:len(jcoupling) == 0/assign:jcoupling lead    1L
+CoupledSpinState.__new__#if:len(jcoupling) == 0/elif:len(jcoupling) == 1/assign:jcoupling lead    1L
+CoupledSpinState.__new__#if:not isinstance(jn, (list, tuple, Tuple)) lead    1L
+CoupledSpinState.__new__#assign:j                         lead    1L
+CoupledSpinState.__new__#if:any(2*ji != int(2*ji) for ji in jn if ji.is_number) lead    1L
+CoupledSpinState.__new__#return                           lead    1L
+CoupledSpinState._eval_hilbert_space#if:j.is_number/else/return lead    5L
+JxKetCoupled                                              doc     10L
+JxBraCoupled                                              doc     10L
+JyKetCoupled                                              doc     10L
+JyBraCoupled                                              doc     10L
+JzBraCoupled                                              doc     10L
+couple                                                    lead    3L
+couple#for:tp in a/if:not all(isinstance(state, SpinState) for state in tp.args) lead    1L
+couple#for:tp in a/if:not all(state.__class__ is tp.args[0].__class__ for state in tp.args) lead    1L
+_couple#if:jcoupling_list is None                         lead    1L
+_couple#if:not len(jcoupling_list) == len(states) - 1     lead    1L
+_couple#assign:jn                                         lead    1L
+_couple#assign:coupling_list                              lead    2L
+_couple#for:j_coupling in jcoupling_list/assign:n1, n2    lead    1L
+_couple#for:j_coupling in jcoupling_list/assign:j1_n      lead    1L
+_couple#for:j_coupling in jcoupling_list/assign:n_list[ min(n1, n2) - 1 ] lead    1L
+_couple#if:all(state.j.is_number and state.m.is_number for state in states)/assign:diff_max lead    2L
+_couple#if:all(state.j.is_number and state.m.is_number for state in states)/for:diff in range(diff_max[-1] + 1)/assign:n lead    1L
+_couple#if:all(state.j.is_number and state.m.is_number for state in states)/for:diff in range(diff_max[-1] + 1)/for:config_num in range(tot)/if:any(d > m for d, m in zip(diff_list, diff_max)) lead    2L
+_couple#if:all(state.j.is_number and state.m.is_number for state in states)/for:diff in range(diff_max[-1] + 1)/for:config_num in range(tot)/assign:cg_terms lead    1L
+_couple#if:all(state.j.is_number and state.m.is_number for state in states)/for:diff in range(diff_max[-1] + 1)/for:config_num in range(tot)/if:any(abs(term[5]) > term[4] for term in cg_terms) lead    1L
+_couple#if:all(state.j.is_number and state.m.is_number for state in states)/else/assign:cg_terms lead    1L
+_uncouple#if:isinstance(state, CoupledSpinState)/elif:isinstance(state, SpinState)/if:jcoupling_list is None/assign:jcoupling_list lead    1L
+_uncouple#for:j3, (n1, n2) in zip(coupled_jn, coupled_n)  lead    1L
+_uncouple#for:j3, (n1, n2) in zip(coupled_jn, coupled_n)/assign:j1 lead    1L
+_uncouple#for:j3, (n1, n2) in zip(coupled_jn, coupled_n)/call:coupling_list.append lead    1L
+_uncouple#for:j3, (n1, n2) in zip(coupled_jn, coupled_n)/assign:j_list[min(n1 + n2) - 1] lead    1L
+_uncouple#if:j.is_number and m.is_number/else/assign:m_str lead    1L
+_confignum_to_difflist#assign:diff_list                   lead    1L
+_confignum_to_difflist#for:n in range(list_len)/assign:rem_spots lead    1L
+_confignum_to_difflist#for:n in range(list_len)/assign:rem_configs lead    1L

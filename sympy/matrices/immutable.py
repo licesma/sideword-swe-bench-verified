@@ -28,16 +28,7 @@ sympify_converter[_matrix] = sympify_mpmath_matrix
 
 
 class ImmutableRepMatrix(RepMatrix, MatrixExpr): # type: ignore
-    """Immutable matrix based on RepMatrix
 
-    Uses DomainMAtrix as the internal representation.
-    """
-
-    #
-    # This is a subclass of RepMatrix that adds/overrides some methods to make
-    # the instances Basic and immutable. ImmutableRepMatrix is a superclass for
-    # both ImmutableDenseMatrix and ImmutableSparseMatrix.
-    #
 
     def __new__(cls, *args, **kwargs):
         return cls._new(*args, **kwargs)
@@ -96,8 +87,6 @@ class ImmutableDenseMatrix(DenseMatrix, ImmutableRepMatrix):  # type: ignore
     TypeError: Cannot set values of ImmutableDenseMatrix
     """
 
-    # MatrixExpr is set as NotIterable, but we want explicit matrices to be
-    # iterable
     _iterable = True
     _class_priority = 8
     _op_priority = 10.001
@@ -112,7 +101,7 @@ class ImmutableDenseMatrix(DenseMatrix, ImmutableRepMatrix):  # type: ignore
             rows, cols, flat_list = args
         else:
             rows, cols, flat_list = cls._handle_creation_inputs(*args, **kwargs)
-            flat_list = list(flat_list) # create a shallow copy
+            flat_list = list(flat_list)
 
         rep = cls._flat_list_to_DomainMatrix(rows, cols, flat_list)
 
@@ -132,7 +121,6 @@ class ImmutableDenseMatrix(DenseMatrix, ImmutableRepMatrix):  # type: ignore
         return obj
 
 
-# make sure ImmutableDenseMatrix is aliased as ImmutableMatrix
 ImmutableMatrix = ImmutableDenseMatrix
 
 
@@ -182,15 +170,6 @@ class ImmutableSparseMatrix(SparseRepMatrix, ImmutableRepMatrix):  # type:ignore
 
 @dispatch(ImmutableDenseMatrix, ImmutableDenseMatrix)
 def _eval_is_eq(lhs, rhs): # noqa:F811
-    """Helper method for Equality with matrices.sympy.
-
-    Relational automatically converts matrices to ImmutableDenseMatrix
-    instances, so this method only applies here.  Returns True if the
-    matrices are definitively the same, False if they are definitively
-    different, and None if undetermined (e.g. if they contain Symbols).
-    Returning None triggers default handling of Equalities.
-
-    """
     if lhs.shape != rhs.shape:
         return False
     return (lhs - rhs).is_zero_matrix

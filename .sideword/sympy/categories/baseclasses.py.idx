@@ -1,0 +1,29 @@
+sideword/1  sympy/categories/baseclasses.py  28 records  ~1790 tok
+Class                                                     doc   15L
+Object                                                    doc   10L
+Morphism                                                  doc   23L
+Morphism.__mul__                                          doc   12L
+CompositeMorphism._add_morphism                           doc   12L
+CompositeMorphism._add_morphism#if:isinstance(morphism, CompositeMorphism)/return lead  2L
+CompositeMorphism._add_morphism#if:isinstance(morphism, CompositeMorphism)/elif:isinstance(morphism, IdentityMorphism)/return lead  1L
+CompositeMorphism.__new__#if:components and not isinstance(components[0], Morphism)/return lead  2L
+CompositeMorphism.__new__#assign:normalised_components~2  lead  2L
+CompositeMorphism.__new__#if:not normalised_components/return lead  3L
+CompositeMorphism.__new__#if:not normalised_components/elif:len(normalised_components) == 1/return lead  1L
+Diagram._set_dict_union                                   doc   8L
+Diagram._add_morphism_closure                             doc   6L
+Diagram._add_morphism_closure#param:recurse_composites    post  1L
+Diagram._add_morphism_closure#if:not Diagram._set_dict_union(morphisms, morphism, props)/if:isinstance(morphism, IdentityMorphism)/if:props/raise:ValueError lead  5L
+Diagram._add_morphism_closure#if:not Diagram._set_dict_union(morphisms, morphism, props)/if:isinstance(morphism, CompositeMorphism) and recurse_composites/assign:empty lead  2L
+Diagram.__new__#assign:objects                            lead  2L
+Diagram.__new__#if:len(args) >= 1/assign:premises_arg     lead  1L
+Diagram.__new__#if:len(args) >= 1/if:isinstance(premises_arg, list)/assign:empty lead  2L
+Diagram.__new__#if:len(args) >= 1/if:isinstance(premises_arg, list)/elif:isinstance(premises_arg, (dict, Dict))/for:morphism, props in premises_arg.items() lead  2L
+Diagram.__new__#if:len(args) >= 2/assign:conclusions_arg  lead  1L
+Diagram.__new__#if:len(args) >= 2/if:isinstance(conclusions_arg, list)/assign:empty lead  2L
+Diagram.__new__#if:len(args) >= 2/if:isinstance(conclusions_arg, list)/for:morphism in conclusions_arg/if:(sympify(objects.contains(morphism.domain)) is S.true) and (sympify(objects.contains(morphism.codomain)) is S.true) lead  1L
+Diagram.__new__#if:len(args) >= 2/if:isinstance(conclusions_arg, list)/for:morphism in conclusions_arg/if:(sympify(objects.contains(morphism.domain)) is S.true) and (sympify(objects.contains(morphism.codomain)) is S.true)/call:Diagram._add_morphism_closure lead  2L
+Diagram.__new__#if:len(args) >= 2/if:isinstance(conclusions_arg, list)/elif:isinstance(conclusions_arg, dict) or isinstance(conclusions_arg, Dict)/for:morphism, props in conclusions_arg.items() lead  2L
+Diagram.__new__#if:len(args) >= 2/if:isinstance(conclusions_arg, list)/elif:isinstance(conclusions_arg, dict) or isinstance(conclusions_arg, Dict)/for:morphism, props in conclusions_arg.items()/if:(morphism.domain in objects) and (morphism.codomain in objects) lead  1L
+Diagram.__new__#if:len(args) >= 2/if:isinstance(conclusions_arg, list)/elif:isinstance(conclusions_arg, dict) or isinstance(conclusions_arg, Dict)/for:morphism, props in conclusions_arg.items()/if:(morphism.domain in objects) and (morphism.codomain in objects)/call:Diagram._add_morphism_closure lead  2L
+Diagram.is_subdiagram#return                              lead  1L

@@ -38,61 +38,34 @@ import sys
 from typing import Tuple as tTuple, Type
 
 
-# Used for __hash__
 _PyHASH_MODULUS = sys.hash_info.modulus
 _PyHASH_INF = sys.hash_info.inf
 
 
 class PythonMPQ:
-    """Rational number implementation that is intended to be compatible with
-    gmpy2's mpq.
-
-    Also slightly faster than fractions.Fraction.
-
-    PythonMPQ should be treated as immutable although no effort is made to
-    prevent mutation (since that might slow down calculations).
-    """
     __slots__ = ('numerator', 'denominator')
 
     def __new__(cls, numerator, denominator=None):
-        """Construct PythonMPQ with gcd computation and checks"""
         if denominator is not None:
-            #
-            # PythonMPQ(n, d): require n and d to be int and d != 0
-            #
             if isinstance(numerator, int) and isinstance(denominator, int):
-                # This is the slow part:
                 divisor = gcd(numerator, denominator)
                 numerator //= divisor
                 denominator //= divisor
                 return cls._new_check(numerator, denominator)
         else:
-            #
-            # PythonMPQ(q)
-            #
-            # Here q can be PythonMPQ, int, Decimal, float, Fraction or str
-            #
             if isinstance(numerator, int):
                 return cls._new(numerator, 1)
             elif isinstance(numerator, PythonMPQ):
                 return cls._new(numerator.numerator, numerator.denominator)
 
-            # Let Fraction handle Decimal/float conversion and str parsing
             if isinstance(numerator, (Decimal, float, str)):
                 numerator = Fraction(numerator)
             if isinstance(numerator, Fraction):
                 return cls._new(numerator.numerator, numerator.denominator)
-        #
-        # Reject everything else. This is more strict than mpq which allows
-        # things like mpq(Fraction, Fraction) or mpq(Decimal, any). The mpq
-        # behaviour is somewhat inconsistent so we choose to accept only a
-        # more strict subset of what mpq allows.
-        #
         raise TypeError("PythonMPQ() requires numeric or string argument")
 
     @classmethod
     def _new_check(cls, numerator, denominator):
-        """Construct PythonMPQ, check divide by zero and canonicalize signs"""
         if not denominator:
             raise ZeroDivisionError(f'Zero divisor {numerator}/{denominator}')
         elif denominator < 0:
@@ -102,29 +75,24 @@ class PythonMPQ:
 
     @classmethod
     def _new(cls, numerator, denominator):
-        """Construct PythonMPQ efficiently (no checks)"""
         obj = super().__new__(cls)
         obj.numerator = numerator
         obj.denominator = denominator
         return obj
 
     def __int__(self):
-        """Convert to int (truncates towards zero)"""
         p, q = self.numerator, self.denominator
         if p < 0:
             return -(-p//q)
         return p//q
 
     def __float__(self):
-        """Convert to float (approximately)"""
         return self.numerator / self.denominator
 
     def __bool__(self):
-        """True/False if nonzero/zero"""
         return bool(self.numerator)
 
     def __eq__(self, other):
-        """Compare equal with PythonMPQ, int, float, Decimal or Fraction"""
         if isinstance(other, PythonMPQ):
             return (self.numerator == other.numerator
                 and self.denominator == other.denominator)
@@ -133,14 +101,9 @@ class PythonMPQ:
         else:
             return NotImplemented
 
-    # The hashing algorithm for Fraction changed in Python 3.8
 
     if sys.version_info >= (3, 8):
-        #
-        # Hash for Python 3.8 onwards
-        #
         def __hash__(self):
-            """hash - same as mpq/Fraction"""
             try:
                 dinv = pow(self.denominator, -1, _PyHASH_MODULUS)
             except ValueError:
@@ -151,12 +114,7 @@ class PythonMPQ:
             return -2 if result == -1 else result
 
     else:
-        #
-        # Hash for Python < 3.7
-        #
         def __hash__(self):
-            """hash - same as mpq/Fraction"""
-            # This is from fractions.py in the stdlib.
             dinv = pow(self.denominator, _PyHASH_MODULUS - 2, _PyHASH_MODULUS)
             if not dinv:
                 hash_ = _PyHASH_INF
@@ -166,22 +124,18 @@ class PythonMPQ:
             return -2 if result == -1 else result
 
     def __reduce__(self):
-        """Deconstruct for pickling"""
         return type(self), (self.numerator, self.denominator)
 
     def __str__(self):
-        """Convert to string"""
         if self.denominator != 1:
             return f"{self.numerator}/{self.denominator}"
         else:
             return f"{self.numerator}"
 
     def __repr__(self):
-        """Convert to string"""
         return f"MPQ({self.numerator},{self.denominator})"
 
     def _cmp(self, other, op):
-        """Helper for lt/le/gt/ge"""
         if not isinstance(other, self._compatible_types):
             return NotImplemented
         lhs = self.numerator * other.denominator
@@ -189,46 +143,28 @@ class PythonMPQ:
         return op(lhs, rhs)
 
     def __lt__(self, other):
-        """self < other"""
         return self._cmp(other, operator.lt)
 
     def __le__(self, other):
-        """self <= other"""
         return self._cmp(other, operator.le)
 
     def __gt__(self, other):
-        """self > other"""
         return self._cmp(other, operator.gt)
 
     def __ge__(self, other):
-        """self >= other"""
         return self._cmp(other, operator.ge)
 
     def __abs__(self):
-        """abs(q)"""
         return self._new(abs(self.numerator), self.denominator)
 
     def __pos__(self):
-        """+q"""
         return self
 
     def __neg__(self):
-        """-q"""
         return self._new(-self.numerator, self.denominator)
 
     def __add__(self, other):
-        """q1 + q2"""
         if isinstance(other, PythonMPQ):
-            #
-            # This is much faster than the naive method used in the stdlib
-            # fractions module. Not sure where this method comes from
-            # though...
-            #
-            # Compare timings for something like:
-            #   nums = range(1000)
-            #   rats = [PythonMPQ(n, d) for n, d in zip(nums[:-5], nums[5:])]
-            #   sum(rats) # <-- time this
-            #
             ap, aq = self.numerator, self.denominator
             bp, bq = other.numerator, other.denominator
             g = gcd(aq, bq)
@@ -250,7 +186,6 @@ class PythonMPQ:
         return self._new(p, q)
 
     def __radd__(self, other):
-        """z1 + q2"""
         if isinstance(other, int):
             p = self.numerator + self.denominator * other
             q = self.denominator
@@ -259,7 +194,6 @@ class PythonMPQ:
             return NotImplemented
 
     def __sub__(self ,other):
-        """q1 - q2"""
         if isinstance(other, PythonMPQ):
             ap, aq = self.numerator, self.denominator
             bp, bq = other.numerator, other.denominator
@@ -281,7 +215,6 @@ class PythonMPQ:
         return self._new(p, q)
 
     def __rsub__(self, other):
-        """z1 - q2"""
         if isinstance(other, int):
             p = self.denominator * other - self.numerator
             q = self.denominator
@@ -290,7 +223,6 @@ class PythonMPQ:
             return NotImplemented
 
     def __mul__(self, other):
-        """q1 * q2"""
         if isinstance(other, PythonMPQ):
             ap, aq = self.numerator, self.denominator
             bp, bq = other.numerator, other.denominator
@@ -307,7 +239,6 @@ class PythonMPQ:
         return self._new(p, q)
 
     def __rmul__(self, other):
-        """z1 * q2"""
         if isinstance(other, int):
             x = gcd(self.denominator, other)
             p = self.numerator*(other//x)
@@ -317,7 +248,6 @@ class PythonMPQ:
             return NotImplemented
 
     def __pow__(self, exp):
-        """q ** z"""
         p, q = self.numerator, self.denominator
 
         if exp < 0:
@@ -326,7 +256,6 @@ class PythonMPQ:
         return self._new_check(p**exp, q**exp)
 
     def __truediv__(self, other):
-        """q1 / q2"""
         if isinstance(other, PythonMPQ):
             ap, aq = self.numerator, self.denominator
             bp, bq = other.numerator, other.denominator
@@ -343,7 +272,6 @@ class PythonMPQ:
         return self._new_check(p, q)
 
     def __rtruediv__(self, other):
-        """z / q"""
         if isinstance(other, int):
             x = gcd(self.numerator, other)
             p = self.denominator*(other//x)
@@ -354,9 +282,4 @@ class PythonMPQ:
 
     _compatible_types: tTuple[Type, ...] = ()
 
-#
-# These are the types that PythonMPQ will interoperate with for operations
-# and comparisons such as ==, + etc. We define this down here so that we can
-# include PythonMPQ in the list as well.
-#
 PythonMPQ._compatible_types = (PythonMPQ, int, Decimal, Fraction)

@@ -22,31 +22,10 @@ from collections import defaultdict
 
 @sympify_method_args
 class Expr(Basic, EvalfMixin):
-    """
-    Base class for algebraic expressions.
-
-    Explanation
-    ===========
-
-    Everything that requires arithmetic operations to be defined
-    should subclass this class, instead of Basic (which should be
-    used only for argument storage and expression manipulation, i.e.
-    pattern matching, substitutions, etc).
-
-    If you want to override the comparisons of expressions:
-    Should use _eval_is_ge for inequality, or _eval_is_eq, with multiple dispatch.
-    _eval_is_ge return true if x >= y, false if x < y, and None if the two types
-    are not comparable or the comparison is indeterminate
-
-    See Also
-    ========
-
-    sympy.core.basic.Basic
-    """
 
     __slots__ = ()  # type: tTuple[str, ...]
 
-    is_scalar = True  # self derivative is 1
+    is_scalar = True
 
     @property
     def _diff_wrt(self):
@@ -98,9 +77,6 @@ class Expr(Basic, EvalfMixin):
 
         if expr.is_Pow:
             if expr.base is S.Exp1:
-                # If we remove this, many doctests will go crazy:
-                # (keeps E**x sorted like the exp(x) function,
-                #  part of exp(x) to E**x transition)
                 expr, exp = Function("exp")(expr.exp), S.One
             else:
                 expr, exp = expr.args
@@ -128,8 +104,6 @@ class Expr(Basic, EvalfMixin):
         return expr.class_key(), args, exp, coeff
 
     def __hash__(self) -> int:
-        # hash cannot be cached using cache_it because infinite recurrence
-        # occurs as hash is needed for setting cache dictionary keys
         h = self._mhash
         if h is None:
             h = hash((type(self).__name__,) + self._hashable_content())
@@ -137,21 +111,12 @@ class Expr(Basic, EvalfMixin):
         return h
 
     def _hashable_content(self):
-        """Return a tuple of information about self that can be used to
-        compute the hash. If a class defines additional attributes,
-        like ``name`` in Symbol, then this method should be updated
-        accordingly to return such relevant attributes.
-        Defining more than _hashable_content is necessary if __eq__ has
-        been defined by a class. See note about this in Basic.__eq__."""
         return self._args
 
     def __eq__(self, other):
         if not isinstance(other, Basic):
             if iterable(other, exclude=(str, NotIterable)
                     ) and not hasattr(other, '_sympy_'):
-                # XXX iterable self should have it's own __eq__
-                # method if the path gives a false negative
-                # comparison
                 return False
             try:
                 other = _sympify(other)
@@ -159,14 +124,12 @@ class Expr(Basic, EvalfMixin):
                 return NotImplemented
         if not isinstance(other, Expr):
             return False
-        # check for pure number expr
         if  not (self.is_Number and other.is_Number) and (
                 type(self) != type(other)):
             return False
         a, b = self._hashable_content(), other._hashable_content()
         if a != b:
             return False
-        # check number *in* an expression
         for a, b in zip(a, b):
             if not isinstance(a, Expr):
                 continue
@@ -174,19 +137,6 @@ class Expr(Basic, EvalfMixin):
                 return False
         return True
 
-    # ***************
-    # * Arithmetics *
-    # ***************
-    # Expr and its sublcasses use _op_priority to determine which object
-    # passed to a binary special method (__mul__, etc.) will handle the
-    # operation. In general, the 'call_highest_priority' decorator will choose
-    # the object with the highest _op_priority to handle the call.
-    # Custom subclasses that want to define their own binary special methods
-    # should set an _op_priority value that is higher than the default.
-    #
-    # **NOTE**:
-    # This is a temporary fix, and will eventually be replaced with
-    # something better and more powerful.  See issue 5510.
     _op_priority = 10.0
 
     @property
@@ -201,9 +151,6 @@ class Expr(Basic, EvalfMixin):
         return self
 
     def __neg__(self):
-        # Mul has its own __neg__ routine, so we just
-        # create a 2-args Mul with the -1 in the canonical
-        # slot 0.
         c = self.is_commutative
         return Mul._from_args((S.NegativeOne, self), c)
 
@@ -322,18 +269,6 @@ class Expr(Basic, EvalfMixin):
         return floor(other / self), Mod(other, self)
 
     def __int__(self):
-        # Although we only need to round to the units position, we'll
-        # get one more digit so the extra testing below can be avoided
-        # unless the rounded value rounded to an integer, e.g. if an
-        # expression were equal to 1.9 and we rounded to the unit position
-        # we would get a 2 and would not know if this rounded up or not
-        # without doing a test (as done below). But if we keep an extra
-        # digit we know that 1.9 is not the same as 1 and there is no
-        # need for further testing: our int value is correct. If the value
-        # were 1.99, however, this would round to 2.0 and our int value is
-        # off by one. So...if our round value is the same as the int value
-        # (regardless of how much extra work we do to calculate extra decimal
-        # places) we need to test whether we are off by one.
         from .symbol import Dummy
         if not self.is_number:
             raise TypeError("Cannot convert symbols to int")
@@ -345,23 +280,15 @@ class Expr(Basic, EvalfMixin):
         i = int(r)
         if not i:
             return 0
-        # off-by-one check
         if i == r and not (self - i).equals(0):
             isign = 1 if i > 0 else -1
             x = Dummy()
-            # in the following (self - i).evalf(2) will not always work while
-            # (self - r).evalf(2) and the use of subs does; if the test that
-            # was added when this comment was added passes, it might be safe
-            # to simply use sign to compute this rather than doing this by hand:
             diff_sign = 1 if (self - x).evalf(2, subs={x: i}) > 0 else -1
             if diff_sign != isign:
                 i -= isign
         return i
 
     def __float__(self):
-        # Don't bother testing if it's a number; if it's not this is going
-        # to fail, and if it is we still need to check that it evalf'ed to
-        # a number.
         result = self.evalf()
         if result.is_Number:
             return float(result)
@@ -511,25 +438,16 @@ class Expr(Basic, EvalfMixin):
             try:
                 nmag = abs(self.evalf(2, subs=reps))
             except (ValueError, TypeError):
-                # if an out of range value resulted in evalf problems
-                # then return None -- XXX is there a way to know how to
-                # select a good random number for a given expression?
-                # e.g. when calculating n! negative values for n should not
-                # be used
                 return None
         else:
             reps = {}
             nmag = abs(self.evalf(2))
 
         if not hasattr(nmag, '_prec'):
-            # e.g. exp_polar(2*I*pi) doesn't evaluate but is_number is True
             return None
 
         if nmag._prec == 1:
-            # increase the precision up to the default maximum
-            # precision to see if we can get any significance
 
-            # evaluate
             for prec in giant_steps(2, DEFAULT_MAXPREC):
                 nmag = abs(self.evalf(prec, subs=reps))
                 if nmag._prec != 1:
@@ -540,7 +458,6 @@ class Expr(Basic, EvalfMixin):
                 n = max(prec, 15)
             return self.evalf(n, subs=reps)
 
-        # never got any significance
         return None
 
     def is_constant(self, *wrt, **flags):
@@ -638,38 +555,28 @@ class Expr(Basic, EvalfMixin):
             return True
         free = self.free_symbols
         if not free:
-            return True  # assume f(1) is some constant
+            return True
 
-        # if we are only interested in some symbols and they are not in the
-        # free symbols then this expression is constant wrt those symbols
         wrt = set(wrt)
         if wrt and not wrt & free:
             return True
         wrt = wrt or free
 
-        # simplify unless this has already been done
         expr = self
         if simplify:
             expr = expr.simplify()
 
-        # is_zero should be a quick assumptions check; it can be wrong for
-        # numbers (see test_is_not_constant test), giving False when it
-        # shouldn't, but hopefully it will never give True unless it is sure.
         if expr.is_zero:
             return True
 
-        # Don't attempt substitution or differentiation with non-number symbols
         wrt_number = {sym for sym in wrt if sym.kind is NumberKind}
 
-        # try numerical evaluation to see if we get two different values
         failing_number = None
         if wrt_number == free:
-            # try 0 (for a) and 1 (for b)
             try:
                 a = expr.subs(list(zip(free, [0]*len(free))),
                     simultaneous=True)
                 if a is S.NaN:
-                    # evaluation may succeed when substitution fails
                     a = expr._random(None, 0, 0, 0, 0)
             except ZeroDivisionError:
                 a = None
@@ -678,27 +585,20 @@ class Expr(Basic, EvalfMixin):
                     b = expr.subs(list(zip(free, [1]*len(free))),
                         simultaneous=True)
                     if b is S.NaN:
-                        # evaluation may succeed when substitution fails
                         b = expr._random(None, 1, 0, 1, 0)
                 except ZeroDivisionError:
                     b = None
                 if b is not None and b is not S.NaN and b.equals(a) is False:
                     return False
-                # try random real
                 b = expr._random(None, -1, 0, 1, 0)
                 if b is not None and b is not S.NaN and b.equals(a) is False:
                     return False
-                # try random complex
                 b = expr._random()
                 if b is not None and b is not S.NaN:
                     if b.equals(a) is False:
                         return False
                     failing_number = a if a.is_number else b
 
-        # now we will test each wrt symbol (or all free symbols) to see if the
-        # expression depends on them or not using differentiation. This is
-        # not sufficient for all expressions, however, so we don't return
-        # False if we get a derivative other than 0 with free symbols.
         for w in wrt_number:
             deriv = expr.diff(w)
             if simplify:
@@ -716,23 +616,6 @@ class Expr(Basic, EvalfMixin):
         return True
 
     def equals(self, other, failing_expression=False):
-        """Return True if self == other, False if it doesn't, or None. If
-        failing_expression is True then the expression which did not simplify
-        to a 0 will be returned instead of None.
-
-        Explanation
-        ===========
-
-        If ``self`` is a Number (or complex number) that is not zero, then
-        the result is False.
-
-        If ``self`` is a number and has not evaluated to zero, evalf will be
-        used to test whether the expression evaluates to zero. If it does so
-        and the result has significance (i.e. the precision is either -1, for
-        a Rational result, or is greater than 1) then the evalf value will be
-        used to return True or False.
-
-        """
         from sympy.simplify.simplify import nsimplify, simplify
         from sympy.solvers.solvers import solve
         from sympy.polys.polyerrors import NotAlgebraic
@@ -742,24 +625,18 @@ class Expr(Basic, EvalfMixin):
         if self == other:
             return True
 
-        # they aren't the same so see if we can make the difference 0;
-        # don't worry about doing simplification steps one at a time
-        # because if the expression ever goes to 0 then the subsequent
-        # simplification steps that are done will be very fast.
         diff = factor_terms(simplify(self - other), radical=True)
 
         if not diff:
             return True
 
         if not diff.has(Add, Mod):
-            # if there is no expanding to be done after simplifying
-            # then this can't be a zero
             return False
 
         factors = diff.as_coeff_mul()[1]
-        if len(factors) > 1:  # avoid infinity recursion
+        if len(factors) > 1:
             fac_zero = [fac.equals(0) for fac in factors]
-            if None not in fac_zero:  # every part can be decided
+            if None not in fac_zero:
                 return any(fac_zero)
 
         constant = diff.is_constant(simplify=False, failing_number=True)
@@ -769,61 +646,27 @@ class Expr(Basic, EvalfMixin):
 
         if not diff.is_number:
             if constant is None:
-                # e.g. unless the right simplification is done, a symbolic
-                # zero is possible (see expression of issue 6829: without
-                # simplification constant will be None).
                 return
 
         if constant is True:
-            # this gives a number whether there are free symbols or not
             ndiff = diff._random()
-            # is_comparable will work whether the result is real
-            # or complex; it could be None, however.
             if ndiff and ndiff.is_comparable:
                 return False
 
-        # sometimes we can use a simplified result to give a clue as to
-        # what the expression should be; if the expression is *not* zero
-        # then we should have been able to compute that and so now
-        # we can just consider the cases where the approximation appears
-        # to be zero -- we try to prove it via minimal_polynomial.
-        #
-        # removed
-        # ns = nsimplify(diff)
-        # if diff.is_number and (not ns or ns == diff):
-        #
-        # The thought was that if it nsimplifies to 0 that's a sure sign
-        # to try the following to prove it; or if it changed but wasn't
-        # zero that might be a sign that it's not going to be easy to
-        # prove. But tests seem to be working without that logic.
-        #
         if diff.is_number:
-            # try to prove via self-consistency
             surds = [s for s in diff.atoms(Pow) if s.args[0].is_Integer]
-            # it seems to work better to try big ones first
             surds.sort(key=lambda x: -x.args[0])
             for s in surds:
                 try:
-                    # simplify is False here -- this expression has already
-                    # been identified as being hard to identify as zero;
-                    # we will handle the checking ourselves using nsimplify
-                    # to see if we are in the right ballpark or not and if so
-                    # *then* the simplification will be attempted.
                     sol = solve(diff, s, simplify=False)
                     if sol:
                         if s in sol:
-                            # the self-consistent result is present
                             return True
                         if all(si.is_Integer for si in sol):
-                            # perfect powers are removed at instantiation
-                            # so surd s cannot be an integer
                             return False
                         if all(i.is_algebraic is False for i in sol):
-                            # a surd is algebraic
                             return False
                         if any(si in surds for si in sol):
-                            # it wasn't equal to s but it is in surds
-                            # and different surds are not equal
                             return False
                         if any(nsimplify(s - si) == 0 and
                                 simplify(s - si) == 0 for si in sol):
@@ -835,9 +678,7 @@ class Expr(Basic, EvalfMixin):
                 except NotImplementedError:
                     pass
 
-            # try to prove with minimal_polynomial but know when
-            # *not* to use this or else it can take a long time. e.g. issue 8354
-            if True:  # change True to condition that assures non-hang
+            if True:
                 try:
                     mp = minimal_polynomial(diff)
                     if mp.is_Symbol:
@@ -846,9 +687,6 @@ class Expr(Basic, EvalfMixin):
                 except (NotAlgebraic, NotImplementedError):
                     pass
 
-        # diff has not simplified to zero; constant is either None, True
-        # or the number with significance (is_comparable) that was randomly
-        # calculated twice as the same value.
         if constant not in (True, None) and constant != 0:
             return False
 
@@ -883,17 +721,13 @@ class Expr(Basic, EvalfMixin):
             if self.is_extended_real is False:
                 return False
 
-            # check to see that we can get a value
             try:
                 n2 = self._eval_evalf(2)
-            # XXX: This shouldn't be caught here
-            # Catches ValueError: hypsum() failed to converge to the requested
-            # 34 bits of accuracy
             except ValueError:
                 return None
             if n2 is None:
                 return None
-            if getattr(n2, '_prec', 1) == 1:  # no significance
+            if getattr(n2, '_prec', 1) == 1:
                 return None
             if n2 is S.NaN:
                 return None
@@ -925,18 +759,6 @@ class Expr(Basic, EvalfMixin):
         return self._eval_is_extended_positive_negative(positive=False)
 
     def _eval_interval(self, x, a, b):
-        """
-        Returns evaluation over an interval.  For most functions this is:
-
-        self.subs(x, b) - self.subs(x, a),
-
-        possibly using limit() if NaN is returned from subs, or if
-        singularities are found between a and b.
-
-        If b or a is None, it only evaluates -self.subs(x, a) or self.subs(b, x),
-        respectively.
-
-        """
         from sympy.calculus.accumulationbounds import AccumBounds
         from sympy.functions.elementary.exponential import log
         from sympy.series.limits import limit, Limit
@@ -982,8 +804,6 @@ class Expr(Basic, EvalfMixin):
                 domain = Interval(a, b)
             else:
                 domain = Interval(b, a)
-            # check the singularities of self within the interval
-            # if singularities is a ConditionSet (not iterable), catch the exception and pass
             singularities = solveset(self.cancel().as_numer_denom()[1], x,
                 domain=domain)
             for logterm in self.atoms(log):
@@ -992,7 +812,6 @@ class Expr(Basic, EvalfMixin):
             try:
                 for s in singularities:
                     if value is S.NaN:
-                        # no need to keep adding, it will stay NaN
                         break
                     if not s.is_comparable:
                         continue
@@ -1006,8 +825,6 @@ class Expr(Basic, EvalfMixin):
         return value
 
     def _eval_power(self, other):
-        # subclass to compute self**other for cases when
-        # other is not NaN, 0, or 1
         return None
 
     def _eval_conjugate(self):
@@ -1017,7 +834,6 @@ class Expr(Basic, EvalfMixin):
             return -self
 
     def conjugate(self):
-        """Returns the complex conjugate of 'self'."""
         from sympy.functions.elementary.complexes import conjugate as c
         return c(self)
 
@@ -1076,7 +892,6 @@ class Expr(Basic, EvalfMixin):
 
     @classmethod
     def _parse_order(cls, order):
-        """Parse and configure the ordering of terms. """
         from sympy.polys.orderings import monomial_key
 
         startswith = getattr(order, "startswith", None)
@@ -1112,7 +927,6 @@ class Expr(Basic, EvalfMixin):
         return key, reverse
 
     def as_ordered_factors(self, order=None):
-        """Return list of ordered factors (if Mul) else [self]."""
         return [self]
 
     def as_poly(self, *gens, **args):
@@ -1145,8 +959,6 @@ class Expr(Basic, EvalfMixin):
             else:
                 return poly
         except (PolynomialError, GeneratorsNeeded):
-            # PolynomialError is caught for e.g. exp(x).as_poly(x)
-            # GeneratorsNeeded is caught for e.g. S(2).as_poly()
             return None
 
     def as_ordered_terms(self, order=None, data=False):
@@ -1167,8 +979,6 @@ class Expr(Basic, EvalfMixin):
         from .numbers import Number, NumberSymbol
 
         if order is None and self.is_Add:
-            # Spot the special case of Add(Number, Mul(Number, expr)) with the
-            # first number positive and the second number negative
             key = lambda x:not isinstance(x, (Number, NumberSymbol))
             add_args = sorted(Add.make_args(self), key=key)
             if (len(add_args) == 2
@@ -1204,7 +1014,6 @@ class Expr(Basic, EvalfMixin):
             return [term for term, _ in ordered]
 
     def as_terms(self):
-        """Transform an expression to a list of terms. """
         from .exprtools import decompose_power
 
         gens, terms = set(), []
@@ -1258,11 +1067,9 @@ class Expr(Basic, EvalfMixin):
         return result, gens
 
     def removeO(self):
-        """Removes the additive O(..) symbol if there is one"""
         return self
 
     def getO(self):
-        """Returns the additive O(..) symbol if there is one, else None."""
         return None
 
     def getn(self):
@@ -1296,7 +1103,7 @@ class Expr(Basic, EvalfMixin):
                 return S.One
             if o.is_Pow:
                 return o.args[1]
-            if o.is_Mul:  # x**n*log(x)**n or x**n/log(x)**n
+            if o.is_Mul:
                 for oi in o.args:
                     if oi.is_Symbol:
                         return S.One
@@ -1312,7 +1119,6 @@ class Expr(Basic, EvalfMixin):
         raise NotImplementedError('not sure of order of %s' % o)
 
     def count_ops(self, visual=None):
-        """wrapper for count_ops that returns the operation count."""
         from .function import count_ops
         return count_ops(self, visual)
 
@@ -1525,7 +1331,6 @@ class Expr(Basic, EvalfMixin):
                 return self - Add(*[x*a for a in Add.make_args(c)])
             return self.as_independent(x, as_Add=True)[0]
 
-        # continue with the full method, looking for this power of x:
         x = x**n
 
         def incommon(l1, l2):
@@ -1538,22 +1343,6 @@ class Expr(Basic, EvalfMixin):
             return l1[:]
 
         def find(l, sub, first=True):
-            """ Find where list sub appears in list l. When ``first`` is True
-            the first occurrence from the left is returned, else the last
-            occurrence is returned. Return None if sub is not in l.
-
-            Examples
-            ========
-
-            >> l = range(5)*2
-            >> find(l, [2, 3])
-            2
-            >> find(l, [2, 3], first=0)
-            7
-            >> find(l, [2, 4])
-            None
-
-            """
             if not sub or not l or len(sub) > len(l):
                 return None
             n = len(sub)
@@ -1579,7 +1368,6 @@ class Expr(Basic, EvalfMixin):
         if self_c and not x_c:
             return S.Zero
         if _first and self.is_Add and not self_c and not x_c:
-            # get the part that depends on x exactly
             xargs = Mul.make_args(x)
             d = Add(*[i for i in Add.make_args(self.as_independent(x)[1])
                 if all(xi in Mul.make_args(i) for xi in xargs)])
@@ -1593,7 +1381,6 @@ class Expr(Basic, EvalfMixin):
 
         one_c = self_c or x_c
         xargs, nx = x.args_cnc(cset=True, warn=bool(not x_c))
-        # find the parts that pass the commutative terms
         for a in args:
             margs, nc = a.args_cnc(cset=True, warn=bool(not self_c))
             if nc is None:
@@ -1611,8 +1398,7 @@ class Expr(Basic, EvalfMixin):
                 return S.Zero
             elif co:
                 return Add(*co)
-        else:  # both nc
-            # now check the non-comm parts
+        else:
             if not co:
                 return S.Zero
             if all(n == co[0][1] for r, n in co):
@@ -1645,7 +1431,6 @@ class Expr(Basic, EvalfMixin):
                         return Add(*[Mul(*(list(r) + n[:-len(end) + ii])) for r, n in co])
                     else:
                         return Mul(*end[ii + len(nx):])
-            # look for single match
             hit = None
             for i, (r, n) in enumerate(co):
                 ii = find(n, nx, right)
@@ -1895,19 +1680,15 @@ class Expr(Basic, EvalfMixin):
         else:
             want = Mul
 
-        # sift out deps into symbolic and other and ignore
-        # all symbols but those that are in the free symbols
         sym = set()
         other = []
         for d in deps:
-            if isinstance(d, Symbol):  # Symbol.is_Symbol is True
+            if isinstance(d, Symbol):
                 sym.add(d)
             else:
                 other.append(d)
 
         def has(e):
-            """return the standard has() if there are no literal symbols, else
-            check to see that symbol-deps are in the free symbols."""
             has_other = e.has(*other)
             if not sym:
                 return has_other
@@ -1928,9 +1709,9 @@ class Expr(Basic, EvalfMixin):
         d = sift(args, has)
         depend = d[True]
         indep = d[False]
-        if func is Add:  # all terms were treated as commutative
+        if func is Add:
             return (Add(*indep), _unevaluated_Add(*depend))
-        else:  # handle noncommutative by stopping at first dependent term
+        else:
             for i, n in enumerate(nc):
                 if has(n):
                     depend.extend(nc[i:])
@@ -1970,20 +1751,6 @@ class Expr(Basic, EvalfMixin):
             return (re(self), im(self))
 
     def as_powers_dict(self):
-        """Return self as a dictionary of factors with each factor being
-        treated as a power. The keys are the bases of the factors and the
-        values, the corresponding exponents. The resulting dictionary should
-        be used with caution if the expression is a Mul and contains non-
-        commutative factors since the order that they appeared will be lost in
-        the dictionary.
-
-        See Also
-        ========
-        as_ordered_factors: An alternative for noncommutative applications,
-                            returning an ordered list of factors.
-        args_cnc: Similar to as_ordered_factors, but guarantees separation
-                  of commutative and noncommutative factors.
-        """
         d = defaultdict(int)
         d.update(dict([self.as_base_exp()]))
         return d
@@ -2015,7 +1782,6 @@ class Expr(Basic, EvalfMixin):
         return d
 
     def as_base_exp(self):
-        # a -> b ** e
         return self, S.One
 
     def as_coeff_mul(self, *deps, **kwargs):
@@ -2173,28 +1939,9 @@ class Expr(Basic, EvalfMixin):
         return S.One, self
 
     def as_numer_denom(self):
-        """ expression -> a/b -> a, b
-
-        This is just a stub that should be defined by
-        an object's class methods to get anything else.
-
-        See Also
-        ========
-
-        normal: return ``a/b`` instead of ``(a, b)``
-
-        """
         return self, S.One
 
     def normal(self):
-        """ expression -> a/b
-
-        See Also
-        ========
-
-        as_numer_denom: return ``(a, b)`` instead of ``a/b``
-
-        """
         from .mul import _unevaluated_Mul
         n, d = self.as_numer_denom()
         if d is S.One:
@@ -2295,29 +2042,25 @@ class Expr(Basic, EvalfMixin):
                 return quotient
         elif self.is_Add:
             cs, ps = self.primitive()
-            # assert cs >= 1
             if c.is_Number and c is not S.NegativeOne:
-                # assert c != 1 (handled at top)
                 if cs is not S.One:
                     if c.is_negative:
                         xc = -(cs.extract_multiplicatively(-c))
                     else:
                         xc = cs.extract_multiplicatively(c)
                     if xc is not None:
-                        return xc*ps  # rely on 2-arg Mul to restore Add
-                return  # |c| != 1 can only be extracted from cs
+                        return xc*ps
+                return
             if c == ps:
                 return cs
-            # check args of ps
             newargs = []
             for arg in ps.args:
                 newarg = arg.extract_multiplicatively(c)
                 if newarg is None:
-                    return  # all or nothing
+                    return
                 newargs.append(newarg)
             if cs is not S.One:
                 args = [cs*t for t in newargs]
-                # args may be in different order
                 return _unevaluated_Add(*args)
             else:
                 return Add._from_args(newargs)
@@ -2389,7 +2132,6 @@ class Expr(Basic, EvalfMixin):
                 return None
             co = self
             diff = co - c
-            # XXX should we match types? i.e should 3 - .1 succeed?
             if (co > 0 and diff > 0 and diff < co or
                     co < 0 and diff < 0 and diff > co):
                 return diff
@@ -2402,17 +2144,12 @@ class Expr(Basic, EvalfMixin):
                 return None
             return xa + t
 
-        # handle the args[0].is_Number case separately
-        # since we will have trouble looking for the coeff of
-        # a number.
         if c.is_Add and c.args[0].is_Number:
-            # whole term as a term factor
             co = self.coeff(c)
             xa0 = (co.extract_additively(1) or 0)*c
             if xa0:
                 diff = self - co*c
                 return (xa0 + (diff.extract_additively(c) or diff)) or None
-            # term-wise
             h, t = c.as_coeff_Add()
             sh, st = self.as_coeff_Add()
             xa = sh.extract_additively(h)
@@ -2423,13 +2160,11 @@ class Expr(Basic, EvalfMixin):
                 return None
             return xa + xa2
 
-        # whole term as a term factor
         co = self.coeff(c)
         xa0 = (co.extract_additively(1) or 0)*c
         if xa0:
             diff = self - co*c
             return (xa0 + (diff.extract_additively(c) or diff)) or None
-        # term-wise
         coeffs = []
         for a in Add.make_args(c):
             ac, at = a.as_coeff_Mul()
@@ -2569,7 +2304,6 @@ class Expr(Basic, EvalfMixin):
             tail = ()
         else:
             coeff, tail = piimult.as_coeff_add(*piimult.free_symbols)
-        # round down to nearest multiple of 2
         branchfact = ceiling(coeff/2 - S.Half)*2
         n += branchfact/2
         c = coeff - branchfact
@@ -2661,9 +2395,7 @@ class Expr(Basic, EvalfMixin):
         if self in syms:
             return True
         if not self.has_free(*syms):
-            # constant polynomial
             return True
-        # subclasses should return True or False
 
     def is_rational_function(self, *syms):
         """
@@ -2733,7 +2465,6 @@ class Expr(Basic, EvalfMixin):
             return True
         if not self.has_free(*syms):
             return True
-        # subclasses should return True or False
 
     def is_meromorphic(self, x, a):
         """
@@ -2801,7 +2532,6 @@ class Expr(Basic, EvalfMixin):
             return True
         if not self.has_free(x):
             return True
-        # subclasses should return True or False
 
     def is_algebraic_expr(self, *syms):
         """
@@ -2859,11 +2589,7 @@ class Expr(Basic, EvalfMixin):
             return True
         if not self.has_free(*syms):
             return True
-        # subclasses should return True or False
 
-    ###################################################################################
-    ##################### SERIES, LEADING TERM, LIMIT, ORDER METHODS ##################
-    ###################################################################################
 
     def series(self, x=None, x0=0, n=6, dir="+", logx=None, cdir=0):
         """
@@ -3001,8 +2727,6 @@ class Expr(Basic, EvalfMixin):
                 s = self.subs(x, sgn*x).aseries(x, n=n)
                 return s.subs(x, sgn*x)
 
-        # use rep to shift origin to x0 and change sign (if dir is negative)
-        # and undo the process with rep2
         if x0 or dir == '-':
             if dir == '-':
                 rep = -x + x0
@@ -3013,14 +2737,12 @@ class Expr(Basic, EvalfMixin):
                 rep2 = x
                 rep2b = -x0
             s = self.subs(x, rep).series(x, x0=0, n=n, dir='+', logx=logx, cdir=cdir)
-            if n is None:  # lseries...
+            if n is None:
                 return (si.subs(x, rep2 + rep2b) for si in s)
             return s.subs(x, rep2 + rep2b)
 
-        # from here on it's x0=0 and dir='+' handling
 
         if x.is_positive is x.is_negative is None or x.is_Symbol is not True:
-            # replace x with an x that has a positive assumption
             xpos = Dummy('x', positive=True)
             rv = self.subs(x, xpos).series(xpos, x0, n, dir, logx=logx, cdir=cdir)
             if n is None:
@@ -3029,24 +2751,17 @@ class Expr(Basic, EvalfMixin):
                 return rv.subs(xpos, x)
 
         from sympy.series.order import Order
-        if n is not None:  # nseries handling
+        if n is not None:
             s1 = self._eval_nseries(x, n=n, logx=logx, cdir=cdir)
             o = s1.getO() or S.Zero
             if o:
-                # make sure the requested order is returned
                 ngot = o.getn()
                 if ngot > n:
-                    # leave o in its current form (e.g. with x*log(x)) so
-                    # it eats terms properly, then replace it below
                     if n != 0:
                         s1 += o.subs(x, x**Rational(n, ngot))
                     else:
                         s1 += Order(1, x)
                 elif ngot < n:
-                    # increase the requested number of terms to get the desired
-                    # number keep increasing (up to 9) until the received order
-                    # is different than the original order and then predict how
-                    # many additional terms are needed
                     from sympy.functions.elementary.integers import ceiling
                     for more in range(1, 9):
                         s1 = self._eval_nseries(x, n=n + more, logx=logx, cdir=cdir)
@@ -3065,7 +2780,6 @@ class Expr(Basic, EvalfMixin):
                 o = s1.getO()
                 s1 = s1.removeO()
             elif s1.has(Order):
-                # asymptotic expansion
                 return s1
             else:
                 o = Order(x**n, x)
@@ -3079,16 +2793,12 @@ class Expr(Basic, EvalfMixin):
             except NotImplementedError:
                 return s1 + o
 
-        else:  # lseries handling
+        else:
             def yield_lseries(s):
-                """Return terms of lseries one at a time."""
                 for si in s:
                     if not si.is_Add:
                         yield si
                         continue
-                    # yield terms 1 at a time if possible
-                    # by increasing order until all the
-                    # terms have been returned
                     yielded = 0
                     o = Order(si, x)*x
                     ndid = 0
@@ -3207,9 +2917,6 @@ class Expr(Basic, EvalfMixin):
         except PoleError:
             return self
 
-        # We move one level up by replacing `x` by `exp(x)`, and then
-        # computing the asymptotic series for f(exp(x)). Then asymptotic series
-        # can be obtained by moving one-step back, by replacing x by ln(x).
 
         from sympy.functions.elementary.exponential import exp, log
         from sympy.series.order import Order
@@ -3221,7 +2928,6 @@ class Expr(Basic, EvalfMixin):
             return s
 
         k = Dummy('k', positive=True)
-        # f is rewritten in terms of omega
         func, logw = rewrite(exps, om, x, k)
 
         if self in om:
@@ -3239,7 +2945,6 @@ class Expr(Basic, EvalfMixin):
 
         s = func.series(k, 0, n)
 
-        # Hierarchical series
         if hir:
             return s.subs(k, exp(logw))
 
@@ -3248,12 +2953,9 @@ class Expr(Basic, EvalfMixin):
         s = S.Zero
         has_ord = False
 
-        # Then we recursively expand these coefficients one by one into
-        # their asymptotic series in terms of their most rapidly varying subexpressions.
         for t in terms:
             coeff, expo = t.as_coeff_exponent(k)
             if coeff.has(x):
-                # Recursive step
                 snew = coeff.aseries(x, n, bound=bound-1)
                 if has_ord and snew.getO():
                     break
@@ -3269,11 +2971,6 @@ class Expr(Basic, EvalfMixin):
 
 
     def taylor_term(self, n, x, *previous_terms):
-        """General method for the taylor term.
-
-        This method is slow, because it differentiates n-times. Subclasses can
-        redefine it to make it faster by using the "previous_terms".
-        """
         from .symbol import Dummy
         from sympy.functions.combinatorial.factorials import factorial
 
@@ -3282,31 +2979,9 @@ class Expr(Basic, EvalfMixin):
         return self.subs(x, _x).diff(_x, n).subs(_x, x).subs(x, 0) * x**n / factorial(n)
 
     def lseries(self, x=None, x0=0, dir='+', logx=None, cdir=0):
-        """
-        Wrapper for series yielding an iterator of the terms of the series.
-
-        Note: an infinite series will yield an infinite iterator. The following,
-        for exaxmple, will never terminate. It will just keep printing terms
-        of the sin(x) series::
-
-          for term in sin(x).lseries(x):
-              print term
-
-        The advantage of lseries() over nseries() is that many times you are
-        just interested in the next term in the series (i.e. the first term for
-        example), but you do not know how many you should ask for in nseries()
-        using the "n" parameter.
-
-        See also nseries().
-        """
         return self.series(x, x0, n=None, dir=dir, logx=logx, cdir=cdir)
 
     def _eval_lseries(self, x, logx=None, cdir=0):
-        # default implementation of lseries is using nseries(), and adaptively
-        # increasing the "n". As you can see, it is not very efficient, because
-        # we are calculating the series over and over again. Subclasses should
-        # override this method and implement much more efficient yielding of
-        # terms.
         n = 0
         series = self._eval_nseries(x, n=n, logx=logx, cdir=cdir)
 
@@ -3392,20 +3067,12 @@ class Expr(Basic, EvalfMixin):
         """
         if x and x not in self.free_symbols:
             return self
-        if x is None or x0 or dir != '+':  # {see XPOS above} or (x.is_positive == x.is_negative == None):
+        if x is None or x0 or dir != '+':
             return self.series(x, x0, n, dir, cdir=cdir)
         else:
             return self._eval_nseries(x, n=n, logx=logx, cdir=cdir)
 
     def _eval_nseries(self, x, n, logx, cdir):
-        """
-        Return terms of series for self up to O(x**n) at x=0
-        from the positive direction.
-
-        This is a method that should be overridden in subclasses. Users should
-        never call this method directly (use .nseries() instead), so you do not
-        have to write docstrings for _eval_nseries().
-        """
         raise NotImplementedError(filldedent("""
                      The _eval_nseries method should be added to
                      %s to give terms up to O(x**n) at x=0
@@ -3414,16 +3081,10 @@ class Expr(Basic, EvalfMixin):
                      )
 
     def limit(self, x, xlim, dir='+'):
-        """ Compute limit x->xlim.
-        """
         from sympy.series.limits import limit
         return limit(self, x, xlim, dir)
 
     def compute_leading_term(self, x, logx=None):
-        """
-        as_leading_term is only allowed for results of .series()
-        This is a wrapper to compute a series first.
-        """
 
         from sympy.functions.elementary.piecewise import Piecewise, piecewise_fold
         if self.has(Piecewise):
@@ -3485,8 +3146,6 @@ class Expr(Basic, EvalfMixin):
         return self
 
     def as_coeff_exponent(self, x):
-        """ ``c*x**e -> c,e`` where x can be any symbolic expression.
-        """
         from sympy.simplify.radsimp import collect
         s = collect(self, x)
         c, p = s.as_coeff_mul(x)
@@ -3525,49 +3184,28 @@ class Expr(Basic, EvalfMixin):
         return c, e
 
     def as_coeff_Mul(self, rational=False):
-        """Efficiently extract the coefficient of a product. """
         return S.One, self
 
     def as_coeff_Add(self, rational=False):
-        """Efficiently extract the coefficient of a summation. """
         return S.Zero, self
 
     def fps(self, x=None, x0=0, dir=1, hyper=True, order=4, rational=True,
             full=False):
-        """
-        Compute formal power power series of self.
-
-        See the docstring of the :func:`fps` function in sympy.series.formal for
-        more information.
-        """
         from sympy.series.formal import fps
 
         return fps(self, x, x0, dir, hyper, order, rational, full)
 
     def fourier_series(self, limits=None):
-        """Compute fourier sine/cosine series of self.
-
-        See the docstring of the :func:`fourier_series` in sympy.series.fourier
-        for more information.
-        """
         from sympy.series.fourier import fourier_series
 
         return fourier_series(self, limits)
 
-    ###################################################################################
-    ##################### DERIVATIVE, INTEGRAL, FUNCTIONAL METHODS ####################
-    ###################################################################################
 
     def diff(self, *symbols, **assumptions):
         assumptions.setdefault("evaluate", True)
         return _derivative_dispatch(self, *symbols, **assumptions)
 
-    ###########################################################################
-    ###################### EXPRESSION EXPANSION METHODS #######################
-    ###########################################################################
 
-    # Relevant subclasses should override _eval_expand_hint() methods.  See
-    # the docstring of expand() for more info.
 
     def _eval_expand_complex(self, **hints):
         real, imag = self.as_real_imag(**hints)
@@ -3575,17 +3213,7 @@ class Expr(Basic, EvalfMixin):
 
     @staticmethod
     def _expand_hint(expr, hint, deep=True, **hints):
-        """
-        Helper for ``expand()``.  Recursively calls ``expr._eval_expand_hint()``.
-
-        Returns ``(expr, hit)``, where expr is the (possibly) expanded
-        ``expr`` and ``hit`` is ``True`` if ``expr`` was truly expanded and
-        ``False`` otherwise.
-        """
         hit = False
-        # XXX: Hack to support non-Basic args
-        #              |
-        #              V
         if deep and getattr(expr, 'args', ()) and not expr.is_Atom:
             sargs = []
             for arg in expr.args:
@@ -3606,13 +3234,6 @@ class Expr(Basic, EvalfMixin):
     @cacheit
     def expand(self, deep=True, modulus=None, power_base=True, power_exp=True,
             mul=True, log=True, multinomial=True, basic=True, **hints):
-        """
-        Expand an expression using hints.
-
-        See the docstring of the expand() function in sympy.core.function for
-        more information.
-
-        """
         from sympy.simplify.radsimp import fraction
 
         hints.update(power_base=power_base, power_exp=power_exp, mul=mul,
@@ -3630,24 +3251,9 @@ class Expr(Basic, EvalfMixin):
             n, d = fraction(self)
             return n.expand(deep=deep, modulus=modulus, **hints)/d
 
-        # Although the hints are sorted here, an earlier hint may get applied
-        # at a given node in the expression tree before another because of how
-        # the hints are applied.  e.g. expand(log(x*(y + z))) -> log(x*y +
-        # x*z) because while applying log at the top level, log and mul are
-        # applied at the deeper level in the tree so that when the log at the
-        # upper level gets applied, the mul has already been applied at the
-        # lower level.
 
-        # Additionally, because hints are only applied once, the expression
-        # may not be expanded all the way.   For example, if mul is applied
-        # before multinomial, x*(x + 1)**2 won't be expanded all the way.  For
-        # now, we just use a special case to make multinomial run before mul,
-        # so that at least polynomials will be expanded all the way.  In the
-        # future, smarter heuristics should be applied.
-        # TODO: Smarter heuristics
 
         def _expand_hint_key(hint):
-            """Make multinomial come before mul"""
             if hint == 'mul':
                 return 'mulz'
             return hint
@@ -3693,88 +3299,64 @@ class Expr(Basic, EvalfMixin):
 
         return expr
 
-    ###########################################################################
-    ################### GLOBAL ACTION VERB WRAPPER METHODS ####################
-    ###########################################################################
 
     def integrate(self, *args, **kwargs):
-        """See the integrate function in sympy.integrals"""
         from sympy.integrals.integrals import integrate
         return integrate(self, *args, **kwargs)
 
     def nsimplify(self, constants=(), tolerance=None, full=False):
-        """See the nsimplify function in sympy.simplify"""
         from sympy.simplify.simplify import nsimplify
         return nsimplify(self, constants, tolerance, full)
 
     def separate(self, deep=False, force=False):
-        """See the separate function in sympy.simplify"""
         from .function import expand_power_base
         return expand_power_base(self, deep=deep, force=force)
 
     def collect(self, syms, func=None, evaluate=True, exact=False, distribute_order_term=True):
-        """See the collect function in sympy.simplify"""
         from sympy.simplify.radsimp import collect
         return collect(self, syms, func, evaluate, exact, distribute_order_term)
 
     def together(self, *args, **kwargs):
-        """See the together function in sympy.polys"""
         from sympy.polys.rationaltools import together
         return together(self, *args, **kwargs)
 
     def apart(self, x=None, **args):
-        """See the apart function in sympy.polys"""
         from sympy.polys.partfrac import apart
         return apart(self, x, **args)
 
     def ratsimp(self):
-        """See the ratsimp function in sympy.simplify"""
         from sympy.simplify.ratsimp import ratsimp
         return ratsimp(self)
 
     def trigsimp(self, **args):
-        """See the trigsimp function in sympy.simplify"""
         from sympy.simplify.trigsimp import trigsimp
         return trigsimp(self, **args)
 
     def radsimp(self, **kwargs):
-        """See the radsimp function in sympy.simplify"""
         from sympy.simplify.radsimp import radsimp
         return radsimp(self, **kwargs)
 
     def powsimp(self, *args, **kwargs):
-        """See the powsimp function in sympy.simplify"""
         from sympy.simplify.powsimp import powsimp
         return powsimp(self, *args, **kwargs)
 
     def combsimp(self):
-        """See the combsimp function in sympy.simplify"""
         from sympy.simplify.combsimp import combsimp
         return combsimp(self)
 
     def gammasimp(self):
-        """See the gammasimp function in sympy.simplify"""
         from sympy.simplify.gammasimp import gammasimp
         return gammasimp(self)
 
     def factor(self, *gens, **args):
-        """See the factor() function in sympy.polys.polytools"""
         from sympy.polys.polytools import factor
         return factor(self, *gens, **args)
 
     def cancel(self, *gens, **args):
-        """See the cancel function in sympy.polys"""
         from sympy.polys.polytools import cancel
         return cancel(self, *gens, **args)
 
     def invert(self, g, *gens, **args):
-        """Return the multiplicative inverse of ``self`` mod ``g``
-        where ``self`` (and ``g``) may be symbolic expressions).
-
-        See Also
-        ========
-        sympy.core.numbers.mod_inverse, sympy.polys.polytools.invert
-        """
         if self.is_number and getattr(g, 'is_number', True):
             from .numbers import mod_inverse
             return mod_inverse(self, g)
@@ -3839,91 +3421,34 @@ class Expr(Basic, EvalfMixin):
         if x.is_Integer:
             return Integer(round(int(x), p))
 
-        digits_to_decimal = _mag(x)  # _mag(12) = 2, _mag(.012) = -1
+        digits_to_decimal = _mag(x)
         allow = digits_to_decimal + p
         precs = [f._prec for f in x.atoms(Float)]
         dps = prec_to_dps(max(precs)) if precs else None
         if dps is None:
-            # assume everything is exact so use the Python
-            # float default or whatever was requested
             dps = max(15, allow)
         else:
             allow = min(allow, dps)
-        # this will shift all digits to right of decimal
-        # and give us dps to work with as an int
         shift = -digits_to_decimal + dps
-        extra = 1  # how far we look past known digits
-        # NOTE
-        # mpmath will calculate the binary representation to
-        # an arbitrary number of digits but we must base our
-        # answer on a finite number of those digits, e.g.
-        # .575 2589569785738035/2**52 in binary.
-        # mpmath shows us that the first 18 digits are
-        #     >>> Float(.575).n(18)
-        #     0.574999999999999956
-        # The default precision is 15 digits and if we ask
-        # for 15 we get
-        #     >>> Float(.575).n(15)
-        #     0.575000000000000
-        # mpmath handles rounding at the 15th digit. But we
-        # need to be careful since the user might be asking
-        # for rounding at the last digit and our semantics
-        # are to round toward the even final digit when there
-        # is a tie. So the extra digit will be used to make
-        # that decision. In this case, the value is the same
-        # to 15 digits:
-        #     >>> Float(.575).n(16)
-        #     0.5750000000000000
-        # Now converting this to the 15 known digits gives
-        #     575000000000000.0
-        # which rounds to integer
-        #    5750000000000000
-        # And now we can round to the desired digt, e.g. at
-        # the second from the left and we get
-        #    5800000000000000
-        # and rescaling that gives
-        #    0.58
-        # as the final result.
-        # If the value is made slightly less than 0.575 we might
-        # still obtain the same value:
-        #    >>> Float(.575-1e-16).n(16)*10**15
-        #    574999999999999.8
-        # What 15 digits best represents the known digits (which are
-        # to the left of the decimal? 5750000000000000, the same as
-        # before. The only way we will round down (in this case) is
-        # if we declared that we had more than 15 digits of precision.
-        # For example, if we use 16 digits of precision, the integer
-        # we deal with is
-        #    >>> Float(.575-1e-16).n(17)*10**16
-        #    5749999999999998.4
-        # and this now rounds to 5749999999999998 and (if we round to
-        # the 2nd digit from the left) we get 5700000000000000.
-        #
+        extra = 1
         xf = x.n(dps + extra)*Pow(10, shift)
         xi = Integer(xf)
-        # use the last digit to select the value of xi
-        # nearest to x before rounding at the desired digit
         sign = 1 if x > 0 else -1
         dif2 = sign*(xf - xi).n(extra)
         if dif2 < 0:
             raise NotImplementedError(
                 'not expecting int(x) to round away from 0')
         if dif2 > .5:
-            xi += sign  # round away from 0
+            xi += sign
         elif dif2 == .5:
-            xi += sign if xi%2 else -sign  # round toward even
-        # shift p to the new position
+            xi += sign if xi%2 else -sign
         ip = p - shift
-        # let Python handle the int rounding then rescale
         xr = round(xi.p, ip)
-        # restore scale
         rv = Rational(xr, Pow(10, shift))
-        # return Float or Integer
         if rv.is_Integer:
-            if n is None:  # the single-arg case
+            if n is None:
                 return rv
-            # use str or else it won't be a float
-            return Float(str(rv), dps)  # keep same precision
+            return Float(str(rv), dps)
         else:
             if not allow and rv > self:
                 allow += 1
@@ -3937,12 +3462,6 @@ class Expr(Basic, EvalfMixin):
 
 
 class AtomicExpr(Atom, Expr):
-    """
-    A parent class for object which are both atoms and Exprs.
-
-    For example: Symbol, Number, Rational, Integer, ...
-    But not: Add, Mul, Pow, ...
-    """
     is_number = False
     is_Atom = True
 
@@ -4014,7 +3533,6 @@ def _mag(x):
     except (ValueError, OverflowError):
         from .numbers import Float
         mag_first_dig = int(ceil(Float(mpf_log(xpos._mpf_, 53))/log(10)))
-    # check that we aren't off by 1
     if (xpos/10**mag_first_dig) >= 1:
         assert 1 <= (xpos/10**mag_first_dig) < 10
         mag_first_dig += 1

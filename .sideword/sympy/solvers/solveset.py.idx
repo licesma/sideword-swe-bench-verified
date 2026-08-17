@@ -1,0 +1,214 @@
+sideword/1  sympy/solvers/solveset.py  213 records  ~9100 tok
+<module>                                                  doc     12L
+NonlinearError                                            doc     1L
+_invert#if:domain is S.Complexes                          lead    2L
+invert_real                                               doc     4L
+_invert_real                                              doc     1L
+_invert_real#if:f.is_Add/assign:g, h                      lead    1L
+_invert_real#if:f.is_Mul/assign:g, h                      lead    1L
+_invert_real#if:f.is_Pow/if:not expo_has_sym/if:expo.is_rational/else/pass lead    2L
+_invert_real#if:f.is_Pow/if:not expo_has_sym/if:expo.is_rational/else/pass trail   1L
+_invert_real#if:f.is_Pow/if:not base_has_sym/if:base.is_positive/elif:base.is_zero/if:one == S.true/return lead    1L
+_invert_complex                                           doc     1L
+_invert_complex#if:f.is_Add/assign:g, h                   lead    1L
+_invert_complex#if:f.is_Mul/assign:g, h                   lead    1L
+_invert_complex#if:f.is_Pow/if:expo.is_Rational and g_ys == FiniteSet(0) lead    2L
+_invert_complex#if:isinstance(f, exp) or (f.is_Pow and f.base == S.Exp1)/if:isinstance(g_ys, ImageSet)/assign:g_ys_expr lead    2L
+_invert_abs                                               doc     12L
+_invert_abs#if:not g_ys.is_FiniteSet/assign:pos           lead    5L
+_invert_abs#assign:unknown                                lead    2L
+_invert_abs#assign:g_x, values                            lead    2L
+_domain_check#if:f.is_Atom and f.is_finite                lead    1L
+_domain_check#if:f.is_Atom and f.is_finite/elif:isinstance(f, Piecewise)/for:expr, cond in f.args lead    3L
+_domain_check#if:f.is_Atom and f.is_finite/elif:isinstance(f, Piecewise)/for:expr, cond in f.args/if:condsubs is S.false/else/return lead    7L
+_domain_check#if:f.is_Atom and f.is_finite/else/return    lead    1L
+_is_finite_with_finite_vars                               doc     7L
+_is_finite_with_finite_vars.assumptions#if:domain.is_subset(S.Reals)/call:A.setdefault lead    1L
+_is_finite_with_finite_vars.assumptions#if:domain.is_subset(S.Reals)/else/call:A.setdefault lead    2L
+_solve_as_rational                                        doc     1L
+_solve_as_rational#if:not h.has(symbol)/try/except:NotImplementedError/return lead    3L
+_solve_as_rational#if:not h.has(symbol)/try/except:CoercionFailed/return lead    1L
+_SolveTrig1Error                                          doc     1L
+_solve_trig                                               doc     1L
+_solve_trig1                                              doc     20L
+_solve_trig1#assign:x                                     lead    1L
+_solve_trig1#if:not any(a.has(symbol) for a in trig_arguments) lead    2L
+_solve_trig1#for:ar in trig_arguments/if:poly_ar.degree() > 1 trail   1L
+_solve_trig1#for:ar in trig_arguments/if:poly_ar.degree() == 0 trail   1L
+_solve_trig1#for:ar in trig_arguments/assign:c            trail   1L
+_solve_trig1#if:isinstance(solns, FiniteSet)/assign:cov   lead    1L
+_solve_trig1#if:isinstance(solns, FiniteSet)/if:mu.has(Symbol) lead    2L
+_solve_trig1#if:isinstance(solns, FiniteSet)/if:domain is S.Complexes lead    3L
+_solve_trig1#if:isinstance(solns, FiniteSet)/if:domain is S.Complexes/return lead    2L
+_solve_trig2                                              doc     2L
+_solve_trig2#if:not trig_functions                        lead    3L
+_solve_trig2#for:ar in trig_arguments                     lead    3L
+_solve_trig2#for:ar in trig_arguments/if:poly_ar.degree() > 1 trail   1L
+_solve_trig2#for:ar in trig_arguments/if:poly_ar.degree() == 0 trail   1L
+_solve_trig2#for:ar in trig_arguments/assign:c            trail   1L
+_solve_trig2#if:len(numerators) > 1                       lead    1L
+_solve_trig2#if:isinstance(solns, FiniteSet)/if:degree(h) > degree(g) trail   1L
+_solve_trig2#if:isinstance(solns, FiniteSet)/if:degree(h) > degree(g)/assign:result/arg:result trail   1L
+_solve_as_poly                                            doc     4L
+_solve_as_poly#if:result is not None/if:isinstance(result, FiniteSet)/if:all(s.atoms(Symbol, AppliedUndef) == set() and not isinstance(s, RootOf) for s in result) lead    4L
+_solve_as_poly#if:result is not None/if:isinstance(result, FiniteSet) and domain != S.Complexes/assign:result lead    2L
+_solve_radical                                            doc     1L
+_solve_radical#if:not isinstance(result, FiniteSet)/else/assign:f_set trail   1L
+_solve_radical#if:not isinstance(result, FiniteSet)/else/assign:c_set trail   1L
+_solve_abs                                                doc     1L
+solve_decomposition#assign:g_s                            lead    1L
+solve_decomposition#assign:y_s                            lead    5L
+solve_decomposition#for:g in g_s/if:isinstance(y_s, FiniteSet)/else/if:isinstance(y_s, ImageSet)/elif:y_s is S.EmptySet/return lead    2L
+_solveset                                                 doc     3L
+_solveset#import:sympy.simplify.simplify                  lead    1L
+_solveset#if:f.is_Mul/elif:f.is_Add/if:m not in {S.ComplexInfinity, S.Zero, S.Infinity, S.NegativeInfinity}/assign:f trail   1L
+_solveset#assign:solver                                   lead    1L
+_solveset#if:f.expand().is_zero/elif:f.is_Mul and all(_is_finite_with_finite_vars(m, domain) for m in f.args)/assign:result lead    6L
+_solveset#if:f.expand().is_zero/else/if:lhs == symbol/if:isinstance(rhs_s, FiniteSet) lead    7L
+_solveset#if:f.expand().is_zero/else/if:lhs == symbol/elif:isinstance(rhs_s, FiniteSet)/for:equation in [lhs - rhs for rhs in rhs_s]/if:equation == f/if:u/else/if:not isinstance(result_rational, ConditionSet)/else/assign:t_result lead    1L
+_solveset#if:f.expand().is_zero/else/if:lhs == symbol/elif:isinstance(rhs_s, FiniteSet)/for:equation in [lhs - rhs for rhs in rhs_s]/if:equation == f/if:u/else/if:not isinstance(result_rational, ConditionSet)/else/if:isinstance(t_result, ConditionSet)/assign:factored lead    6L
+_solveset#if:f.expand().is_zero/else/if:lhs == symbol/elif:isinstance(rhs_s, FiniteSet)/for:equation in [lhs - rhs for rhs in rhs_s]/if:equation == f/if:u/else/if:not isinstance(result_rational, ConditionSet)/else/if:isinstance(t_result, ConditionSet)/if:factored.is_Mul and equation != factored/if:not dep.is_Add/assign:t_result lead    3L
+_solveset#if:_check/if:isinstance(result, ConditionSet)/return lead    2L
+_solveset#if:_check/if:isinstance(orig_f, Expr)           lead    2L
+_solveset#if:_check/if:isinstance(result, FiniteSet)/assign:result lead    1L
+_is_modular#assign:modterms                               lead    1L
+_is_modular#return                                        lead~1  1L
+_is_modular#return                                        lead~2  1L
+_is_modular#return                                        lead~3  1L
+_is_modular#return                                        lead~4  1L
+_invert_modular#if:rhs.is_real is False or any(term.is_real is False for term in list(_term_factors(a)))/return lead    1L
+_invert_modular#if:abs(rhs) >= abs(m)/return              lead    1L
+_invert_modular#if:a.is_Add/assign:g, h                   lead    1L
+_invert_modular#if:a.is_Mul/assign:g, h                   lead    1L
+_invert_modular#if:a.is_Pow/assign:base, expo             lead    1L
+_invert_modular#if:a.is_Pow/if:expo.has(symbol) and not base.has(symbol)/try lead    2L
+_invert_modular#if:a.is_Pow/if:expo.has(symbol) and not base.has(symbol)/try/except:ValueError trail   1L
+_invert_modular#if:a.is_Pow/if:expo.has(symbol) and not base.has(symbol)/assign:period lead    4L
+_invert_modular#if:a.is_Pow/if:expo.has(symbol) and not base.has(symbol)/for:p in divisors(period)/if:pow(a.base, p, m / igcd(m, a.base)) == 1 lead    1L
+_invert_modular#if:a.is_Pow/if:expo.has(symbol) and not base.has(symbol)/return lead    3L
+_solve_modular#assign:unsolved_result                     lead    1L
+_solve_modular#if:f.as_coefficients_dict()[modterm].is_negative/assign:rhs lead    1L
+_solve_modular#if:rhs.has(symbol)/return                  lead    2L
+_solve_exponential#if:lhs != newlhs/assign:neweq          lead    1L
+_solve_exponential#if:lhs != newlhs/if:neweq != (lhs - rhs)/return/arg:neweq trail   1L
+_solve_exponential#if:not (isinstance(lhs, Add) and len(lhs.args) == 2)/return lead    2L
+_is_exponential#for:expr_arg in _term_factors(f)/if:isinstance(expr_arg, Pow) and symbol not in expr_arg.base.free_symbols or isinstance(expr_arg, exp)/assign:rv trail   1L
+_is_exponential#for:expr_arg in _term_factors(f)/if:isinstance(expr_arg, Pow) and symbol not in expr_arg.base.free_symbols or isinstance(expr_arg, exp)/else/return trail   1L
+_is_logarithmic#for:term in Add.make_args(f)/for:term_arg in Mul.make_args(term)/if:isinstance(term_arg, log)/if:saw_log/return trail   1L
+_is_logarithmic#for:term in Add.make_args(f)/for:term_arg in Mul.make_args(term)/if:isinstance(term_arg, log)/else/return trail   1L
+_is_lambert#assign:no_of_symbols                          lead    1L
+_is_lambert#assign:no_of_trig                             lead    1L
+_is_lambert#if:f.is_Add and no_of_symbols >= 2/assign:lambert_funcs lead    2L
+_is_lambert#if:f.is_Add and no_of_symbols >= 2/if:any(isinstance(arg, lambert_funcs) for arg in term_factors if arg.has(symbol))/elif:any(isinstance(arg, (Pow, exp)) for arg in term_factors if (arg.as_base_exp()[1]).has(symbol)) lead    1L
+_transolve.add_type                                       doc     6L
+_transolve.add_type#if:_is_exponential(lhs, symbol)       lead    1L
+_transolve.add_type#if:_is_exponential(lhs, symbol)/elif:_is_logarithmic(lhs, symbol) lead    1L
+_transolve#assign:lhs, rhs_s                              lead    2L
+solveset#if:symbol is None/elif:not isinstance(symbol, Symbol)/return lead    1L
+solveset#if:symbol not in _rc                             lead    1L
+solveset#if:symbol not in _rc/try                         lead    1L
+solveset#assign:f, mask                                   lead    6L
+solveset#assign:f~2/arg:Piecewise                         trail   1L
+solveset#for:d, e in mask/assign:e                        lead    1L
+_solveset_multi                                           doc     3L
+solvify#if:solution_set is S.EmptySet/else/if:period is not None/else/if:isinstance(solution, Union)/if:any(isinstance(i, FiniteSet) for i in solution.args) lead    2L
+linear_coeffs                                             lead    3L
+linear_coeffs#for:t in terms/else/return                  trail   1L
+linsolve#if:symbols and hasattr(symbols[0], '__iter__')   lead    1L
+linsolve#assign:b                                         trail   1L
+linsolve#assign:b                                         post    1L
+linsolve#if:hasattr(system, '__iter__')/if:len(system) == 2 and isinstance(system[0], MatrixBase) lead    1L
+linsolve#if:hasattr(system, '__iter__')/if:not isinstance(system[0], MatrixBase) lead    1L
+linsolve#if:hasattr(system, '__iter__')/if:not isinstance(system[0], MatrixBase)/assign:eqs~1 lead    6L
+linsolve#if:hasattr(system, '__iter__')/if:not isinstance(system[0], MatrixBase)/try/except:PolyNonlinearError/raise:NonlinearError lead    1L
+linsolve#if:hasattr(system, '__iter__')/elif:isinstance(system, MatrixBase) and not ( symbols and not isinstance(symbols, GeneratorType) and isinstance(symbols[0], MatrixBase))/assign:A, b lead    1L
+linsolve#assign:eqs                                       lead    1L
+linsolve#assign:sol~2                                     lead    1L
+_return_conditionset                                      lead    3L
+_return_conditionset#assign:eqs                           lead    1L
+substitution#if:all_symbols is None                       lead    1L
+substitution#assign:complements                           lead    1L
+substitution#assign:total_conditionset~1                  lead    2L
+substitution._unsolved_syms                               doc     3L
+substitution._unsolved_syms                               post    1L
+substitution#assign:eqs_in_better_order                   lead    2L
+substitution.add_intersection_complement#assign:final_result lead    2L
+substitution.add_intersection_complement                  post    1L
+substitution._extract_main_soln                           doc     5L
+substitution._extract_main_soln#if:isinstance(sol, ConditionSet) lead    3L
+substitution._extract_main_soln#if:isinstance(sol, ConditionSet)/assign:sol lead    1L
+substitution._extract_main_soln#if:isinstance(sol, Complement)/assign:complements[sym] lead    1L
+substitution._extract_main_soln#if:isinstance(sol, Complement)/assign:sol post    2L
+substitution._extract_main_soln#if:isinstance(sol, Union) lead    2L
+substitution._extract_main_soln#if:isinstance(sol, Union)/for:sol_arg2 in sol_args lead    2L
+substitution._extract_main_soln#if:isinstance(sol, Union)/for:sol_arg2 in sol_args/if:isinstance(sol_arg2, FiniteSet)/else/assign:sol lead    2L
+substitution._extract_main_soln#if:isinstance(sol, Intersection)/if:sol.args[0] not in (S.Reals, S.Complexes) lead    1L
+substitution._extract_main_soln#if:isinstance(sol, Intersection)/if:sol.args[0] not in (S.Reals, S.Complexes)/assign:intersections[sym] lead    3L
+substitution._extract_main_soln#if:isinstance(sol, ImageSet) lead    2L
+substitution._extract_main_soln                           post    1L
+substitution._check_exclude                               lead    1L
+substitution._check_exclude#if:imgset_yes/assign:rnew_copy lead    3L
+substitution._check_exclude#try                           lead    1L
+substitution._check_exclude#try/assign:satisfy_exclude    lead    4L
+substitution._check_exclude                               post    1L
+substitution._restore_imgset                              lead    1L
+substitution._restore_imgset                              post    1L
+substitution._append_new_soln                             doc     7L
+substitution._append_new_soln#if:not satisfy_exclude      lead    1L
+substitution._append_new_soln#if:not satisfy_exclude/if:imgset_yes lead    1L
+substitution._append_new_soln#if:not satisfy_exclude/if:imgset_yes/if:sym and sol/assign:dummy_list lead    4L
+substitution._append_new_soln#if:not satisfy_exclude/if:imgset_yes/if:sym and sol/assign:local_n_list lead    2L
+substitution._append_new_soln#if:not satisfy_exclude/if:imgset_yes/elif:sol in soln_imageset.keys()/call:_restore_imgset lead    1L
+substitution._append_new_soln                             post    1L
+substitution._new_order_result#assign:first_priority      lead    3L
+substitution._solve_using_known_values                    doc     4L
+substitution._solve_using_known_values#assign:soln_imageset lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order) lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/assign:imgset_yes lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/assign:got_symbol trail   1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:key_res, value_res in res.items() lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/assign:eq2 lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/if:not unsolved_syms/if:res/if:delete_res/call:result.remove lead    4L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/if:not unsolved_syms/continue trail   1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/if:(depen1.has(Abs) or depen2.has(Abs)) and solver == solveset_complex/continue lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/try/if:isinstance(soln, Complement)/assign:complements[sym] lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/try/if:isinstance(soln, Complement)/assign:soln post    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/try/if:isinstance(soln, Intersection)/if:soln.args[0] != Interval(-oo, oo) lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/try/if:isinstance(soln, Intersection)/if:soln.args[0] != Interval(-oo, oo)/assign:intersections[sym] lead    3L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/try/if:index > 0 and solver == solveset_real/if:not isinstance(soln, (ImageSet, ConditionSet)) lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/try/if:index > 0 and solver == solveset_real/if:not isinstance(soln, (ImageSet, ConditionSet))/assign:soln/arg:eq2 trail   1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/try/except:(NotImplementedError, ValueError)/continue lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/if:isinstance(soln, ConditionSet)/if:soln.base_set in (S.Reals, S.Complexes)/assign:not_solvable lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/for:sol in soln/assign:sol, soln_imageset lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/for:sol in soln/if:got_symbol and any( ss in free for ss in got_symbol )/continue lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/for:sol in soln/for:k, v in res.items() lead    3L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/for:sol in soln/for:k, v in res.items()/if:isinstance(v, Expr) and isinstance(sol, Expr)/assign:rnew[k] lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/for:sol in soln/if:sol in soln_imageset.keys() lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/for:sol in soln/if:sol in soln_imageset.keys()/assign:imgst lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/for:sol in soln/if:delete_res/call:result.remove lead    2L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/for:res in result/for:sym in unsolved_syms/if:not not_solvable lead    1L
+substitution._solve_using_known_values#for:index, eq in enumerate(eqs_in_better_order)/if:newresult lead    1L
+substitution._solve_using_known_values                    post    1L
+substitution#assign:total_conditionset~2                  lead    3L
+substitution#assign:filtered_complex                      lead    1L
+substitution#assign:result~1                              lead    1L
+substitution#for:res in result/if:not res/continue        lead    1L
+substitution#for:res in result/if:len(res) < len(all_symbols) lead    3L
+substitution#if:result_infinite/assign:result_all_variables lead    3L
+substitution#assign:result~2                              lead    1L
+substitution                                              post    1L
+_handle_positive_dimensional#assign:_symbols              lead    1L
+_handle_positive_dimensional                              post    1L
+_handle_zero_dimensional#assign:result                    lead    1L
+_handle_zero_dimensional#assign:result_update             lead    3L
+_handle_zero_dimensional                                  post    1L
+_separate_poly_nonpoly#for:eq in system/call:denominators.update lead    1L
+_separate_poly_nonpoly#for:eq in system/if:isinstance(eq, Equality) lead    1L
+_separate_poly_nonpoly#for:eq in system/assign:without_radicals lead    1L
+_separate_poly_nonpoly                                    post    1L
+nonlinsolve#assign:polys, polys_expr, nonpolys, denominators lead    1L
+nonlinsolve#if:len(symbols) == len(polys)/if:is_zero_dimensional(polys, symbols) lead    1L
+nonlinsolve#if:len(symbols) == len(polys)/if:is_zero_dimensional(polys, symbols)/try lead    1L
+nonlinsolve#if:len(symbols) == len(polys)/if:is_zero_dimensional(polys, symbols)/try/except:NotImplementedError/assign:result lead    3L
+nonlinsolve#if:len(symbols) == len(polys)/assign:res      lead    1L
+nonlinsolve#if:len(symbols) == len(polys)/else/assign:result lead    2L

@@ -1,36 +1,3 @@
-r"""
-Functions in ``polys.numberfields.subfield`` solve the "Subfield Problem" and
-allied problems, for algebraic number fields.
-
-Following Cohen (see [Cohen93]_ Section 4.5), we can define the main problem as
-follows:
-
-* **Subfield Problem:**
-
-  Given two number fields $\mathbb{Q}(\alpha)$, $\mathbb{Q}(\beta)$
-  via the minimal polynomials for their generators $\alpha$ and $\beta$, decide
-  whether one field is isomorphic to a subfield of the other.
-
-From a solution to this problem flow solutions to the following problems as
-well:
-
-* **Primitive Element Problem:**
-
-  Given several algebraic numbers
-  $\alpha_1, \ldots, \alpha_m$, compute a single algebraic number $\theta$
-  such that $\mathbb{Q}(\alpha_1, \ldots, \alpha_m) = \mathbb{Q}(\theta)$.
-
-* **Field Isomorphism Problem:**
-
-  Decide whether two number fields
-  $\mathbb{Q}(\alpha)$, $\mathbb{Q}(\beta)$ are isomorphic.
-
-* **Field Membership Problem:**
-
-  Given two algebraic numbers $\alpha$,
-  $\beta$, decide whether $\alpha \in \mathbb{Q}(\beta)$, and if so write
-  $\alpha = f(\beta)$ for some $f(x) \in \mathbb{Q}[x]$.
-"""
 
 from sympy.core.add import Add
 from sympy.core.numbers import AlgebraicNumber
@@ -49,7 +16,6 @@ from mpmath import pslq, mp
 
 
 def is_isomorphism_possible(a, b):
-    """Returns `True` if there is a chance for isomorphism. """
     n = a.minpoly.degree()
     m = b.minpoly.degree()
 
@@ -80,7 +46,6 @@ def is_isomorphism_possible(a, b):
 
 
 def field_isomorphism_pslq(a, b):
-    """Construct field isomorphism using PSLQ algorithm. """
     if not a.root.is_real or not b.root.is_real:
         raise NotImplementedError("PSLQ doesn't support complex coefficients")
 
@@ -134,7 +99,6 @@ def field_isomorphism_pslq(a, b):
 
 
 def field_isomorphism_factor(a, b):
-    """Construct field isomorphism via factorization. """
     _, factors = factor_list(a.minpoly, extension=b)
 
     for f, _ in factors:
@@ -237,9 +201,6 @@ def field_isomorphism(a, b, *, fast=True):
 
 
 def _switch_domain(g, K):
-    # An algebraic relation f(a, b) = 0 over Q can also be written
-    # g(b) = 0 where g is in Q(a)[x] and h(a) = 0 where h is in Q(b)[x].
-    # This function transforms g into h where Q(b) = K.
     frep = g.rep.inject()
     hrep = frep.eject(K, front=True)
 
@@ -247,7 +208,6 @@ def _switch_domain(g, K):
 
 
 def _linsolve(p):
-    # Compute root of linear polynomial.
     c, d = p.rep.rep
     return -d/c
 
@@ -360,8 +320,8 @@ def primitive_element(extension, x=None, *, ex=False, polys=False):
 
     gen, coeffs = extension[0], [1]
     f = minimal_polynomial(gen, x, polys=True)
-    K = QQ.algebraic_field((f, gen))  # incrementally constructed field
-    reps = [K.unit]  # representations of extension elements in K
+    K = QQ.algebraic_field((f, gen))
+    reps = [K.unit]
     for ext in extension[1:]:
         p = minimal_polynomial(ext, x, polys=True)
         L = QQ.algebraic_field((p, ext))
@@ -372,8 +332,8 @@ def primitive_element(extension, x=None, *, ex=False, polys=False):
         coeffs.append(s)
         K = QQ.algebraic_field((f, gen))
         h = _switch_domain(g, K)
-        erep = _linsolve(h.gcd(p))  # ext as element of K
-        ogen = K.unit - s*erep  # old gen as element of K
+        erep = _linsolve(h.gcd(p))
+        ogen = K.unit - s*erep
         reps = [dup_eval(_.rep, ogen, K) for _ in reps] + [erep]
 
     H = [_.rep for _ in reps]

@@ -1,0 +1,5 @@
+sideword/1  sympy/utilities/memoization.py  4 records  ~170 tok
+recurrence_memo                                           doc   5L
+assoc_recurrence_memo                                     doc   8L
+assoc_recurrence_memo.decorator.g#for:i in range(L, n + 1)/assign:F_i0 lead  1L
+assoc_recurrence_memo.decorator.g#for:i in range(L, n + 1)/for:j in range(1, i + 1) lead  2L

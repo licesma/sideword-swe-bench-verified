@@ -1,0 +1,13 @@
+sideword/1  sympy/polys/numberfields/utilities.py  12 records  ~650 tok
+<module>                                             doc   1L
+is_rat                                               doc   15L
+is_rat#return                                        lead  6L
+is_int                                               doc   14L
+is_int#return                                        lead  3L
+get_num_denom                                        doc   10L
+extract_fundamental_discriminant#assign:num_3_mod_4  lead  2L
+extract_fundamental_discriminant#assign:even         lead  2L
+AlgIntPowers.__init__                                doc   12L
+supplement_a_subspace#assign:Maug                    lead  2L
+supplement_a_subspace#assign:A                       lead  4L
+supplement_a_subspace#return                         lead  4L

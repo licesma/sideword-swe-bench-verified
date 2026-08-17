@@ -47,14 +47,6 @@ class FinitePredicate(Predicate):
 
 
 class InfinitePredicate(Predicate):
-    """
-    Infinite number predicate.
-
-    ``Q.infinite(x)`` is true iff the absolute value of ``x`` is
-    infinity.
-
-    """
-    # TODO: Add examples
     name = 'infinite'
     handler = Dispatcher(
         "InfiniteHandler",
@@ -63,20 +55,10 @@ class InfinitePredicate(Predicate):
 
 
 class PositiveInfinitePredicate(Predicate):
-    """
-    Positive infinity predicate.
-
-    ``Q.positive_infinite(x)`` is true iff ``x`` is positive infinity ``oo``.
-    """
     name = 'positive_infinite'
     handler = Dispatcher("PositiveInfiniteHandler")
 
 
 class NegativeInfinitePredicate(Predicate):
-    """
-    Negative infinity predicate.
-
-    ``Q.negative_infinite(x)`` is true iff ``x`` is negative infinity ``-oo``.
-    """
     name = 'negative_infinite'
     handler = Dispatcher("NegativeInfiniteHandler")

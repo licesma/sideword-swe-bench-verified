@@ -74,7 +74,6 @@ def dispersionset(p, q=None, *gens, **args):
     .. [3] [Abramov71]_
     .. [4] [Man93]_
     """
-    # Check for valid input
     same = False if q is not None else True
     if same:
         q = p
@@ -85,20 +84,16 @@ def dispersionset(p, q=None, *gens, **args):
     if not p.is_univariate or not q.is_univariate:
         raise ValueError("Polynomials need to be univariate")
 
-    # The generator
     if not p.gen == q.gen:
         raise ValueError("Polynomials must have the same generator")
     gen = p.gen
 
-    # We define the dispersion of constant polynomials to be zero
     if p.degree() < 1 or q.degree() < 1:
         return {0}
 
-    # Factor p and q over the rationals
     fp = p.factor_list()
     fq = q.factor_list() if not same else fp
 
-    # Iterate over all pairs of factors
     J = set()
     for s, unused in fp[1]:
         for t, unused in fq[1]:
@@ -110,9 +105,6 @@ def dispersionset(p, q=None, *gens, **args):
             bn = t.LC()
             if not (an - bn).is_zero:
                 continue
-            # Note that the roles of `s` and `t` below are switched
-            # w.r.t. the original paper. This is for consistency
-            # with the description in the book of W. Koepf.
             anm1 = s.coeff_monomial(gen**(m-1))
             bnm1 = t.coeff_monomial(gen**(n-1))
             alpha = (anm1 - bnm1) / S(n*bn)
@@ -205,7 +197,6 @@ def dispersion(p, q=None, *gens, **args):
     """
     J = dispersionset(p, q, *gens, **args)
     if not J:
-        # Definition for maximum of empty set
         j = S.NegativeInfinity
     else:
         j = max(J)

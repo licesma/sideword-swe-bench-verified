@@ -9,21 +9,6 @@ from collections import defaultdict
 
 
 class Prufer(Basic):
-    """
-    The Prufer correspondence is an algorithm that describes the
-    bijection between labeled trees and the Prufer code. A Prufer
-    code of a labeled tree is unique up to isomorphism and has
-    a length of n - 2.
-
-    Prufer sequences were first used by Heinz Prufer to give a
-    proof of Cayley's formula.
-
-    References
-    ==========
-
-    .. [1] http://mathworld.wolfram.com/LabeledTree.html
-
-    """
     _prufer_repr = None
     _tree_repr = None
     _nodes = None
@@ -163,17 +148,12 @@ class Prufer(Basic):
         d = defaultdict(int)
         L = []
         for edge in tree:
-            # Increment the value of the corresponding
-            # node in the degree list as we encounter an
-            # edge involving it.
             d[edge[0]] += 1
             d[edge[1]] += 1
         for i in range(n - 2):
-            # find the smallest leaf
             for x in range(n):
                 if d[x] == 1:
                     break
-            # find the node it was connected to
             y = None
             for edge in tree:
                 if x == edge[0]:
@@ -182,7 +162,6 @@ class Prufer(Basic):
                     y = edge[0]
                 if y is not None:
                     break
-            # record and update
             L.append(y)
             for j in (x, y):
                 d[j] -= 1
@@ -223,11 +202,8 @@ class Prufer(Basic):
             d[p] += 1
         for i in prufer:
             for j in range(n):
-            # find the smallest leaf (degree = 1)
                 if d[j] == 1:
                     break
-            # (i, j) is the new edge that we append to the tree
-            # and remove from the degree dictionary
             d[i] -= 1
             d[j] -= 1
             tree.append(sorted([i, j]))

@@ -9,17 +9,6 @@ import sympy.vector
 
 
 class Dyadic(BasisDependent):
-    """
-    Super class for all Dyadic-classes.
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Dyadic_tensor
-    .. [2] Kane, T., Levinson, D. Dynamics Theory and Applications. 1985
-           McGraw-Hill
-
-    """
 
     _op_priority = 13.0
 
@@ -32,14 +21,6 @@ class Dyadic(BasisDependent):
 
     @property
     def components(self):
-        """
-        Returns the components of this dyadic in the form of a
-        Python dictionary mapping BaseDyadic instances to the
-        corresponding measure numbers.
-
-        """
-        # The '_components' attribute is defined according to the
-        # subclass of Dyadic the instance belongs to.
         return self._components
 
     def dot(self, other):
@@ -182,7 +163,6 @@ class Dyadic(BasisDependent):
                        second_system]).reshape(3, 3)
 
     def _div_helper(one, other):
-        """ Helper for division involving dyadics """
         if isinstance(one, Dyadic) and isinstance(other, Dyadic):
             raise TypeError("Cannot divide two dyadics")
         elif isinstance(one, Dyadic):
@@ -192,23 +172,17 @@ class Dyadic(BasisDependent):
 
 
 class BaseDyadic(Dyadic, AtomicExpr):
-    """
-    Class to denote a base dyadic tensor component.
-    """
 
     def __new__(cls, vector1, vector2):
         Vector = sympy.vector.Vector
         BaseVector = sympy.vector.BaseVector
         VectorZero = sympy.vector.VectorZero
-        # Verify arguments
         if not isinstance(vector1, (BaseVector, VectorZero)) or \
                 not isinstance(vector2, (BaseVector, VectorZero)):
             raise TypeError("BaseDyadic cannot be composed of non-base " +
                             "vectors")
-        # Handle special case of zero vector
         elif vector1 == Vector.zero or vector2 == Vector.zero:
             return Dyadic.zero
-        # Initialize instance
         obj = super().__new__(cls, vector1, vector2)
         obj._base_instance = obj
         obj._measure_number = 1
@@ -231,7 +205,6 @@ class BaseDyadic(Dyadic, AtomicExpr):
 
 
 class DyadicMul(BasisDependentMul, Dyadic):
-    """ Products of scalars and BaseDyadics """
 
     def __new__(cls, *args, **options):
         obj = BasisDependentMul.__new__(cls, *args, **options)
@@ -239,19 +212,14 @@ class DyadicMul(BasisDependentMul, Dyadic):
 
     @property
     def base_dyadic(self):
-        """ The BaseDyadic involved in the product. """
         return self._base_instance
 
     @property
     def measure_number(self):
-        """ The scalar expression involved in the definition of
-        this DyadicMul.
-        """
         return self._measure_number
 
 
 class DyadicAdd(BasisDependentAdd, Dyadic):
-    """ Class to hold dyadic sums """
 
     def __new__(cls, *args, **options):
         obj = BasisDependentAdd.__new__(cls, *args, **options)
@@ -264,9 +232,6 @@ class DyadicAdd(BasisDependentAdd, Dyadic):
 
 
 class DyadicZero(BasisDependentZero, Dyadic):
-    """
-    Class to denote a zero dyadic
-    """
 
     _op_priority = 13.1
     _pretty_form = '(0|0)'

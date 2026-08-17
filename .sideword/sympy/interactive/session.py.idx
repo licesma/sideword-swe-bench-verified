@@ -1,0 +1,21 @@
+sideword/1  sympy/interactive/session.py  20 records  ~940 tok
+<module>                                                  doc    1L
+_make_message                                             doc    1L
+int_to_Integer._is_int                                    doc    3L
+int_to_Integer._is_int#if:'.' in num or 'j' in num.lower() or 'e' in num.lower() lead   1L
+int_to_Integer#assign:g/arg:StringIO(s).readline/arg:s    trail  1L
+int_to_Integer#for:toknum, tokval, _, _, _ in g/if:toknum == NUMBER and _is_int(tokval) trail  1L
+enable_automatic_int_sympification                        doc    3L
+enable_automatic_int_sympification.my_run_cell#try/call:ast.parse lead   5L
+enable_automatic_symbols                                  doc    1L
+enable_automatic_symbols#param:shell                      post   36L
+enable_automatic_symbols._handler                         doc    1L
+enable_automatic_symbols._handler#if:etype is NameError and tb.tb_next and not tb.tb_next.tb_next/if:match is not None/call:self.run_cell lead   1L
+init_ipython_session                                      doc    1L
+init_ipython_session#if:version_tuple(IPython.__version__) >= version_tuple('0.11')/if:not shell/if:version_tuple(IPython.__version__) >= version_tuple('1.0') lead   4L
+init_ipython_session#if:version_tuple(IPython.__version__) >= version_tuple('0.11')/if:not shell/assign:app.display_banner lead   1L
+init_python_session                                       doc    1L
+init_python_session.SymPyConsole                          doc    1L
+init_session#if:ipython is False/else/if:version_tuple(IPython.__version__) >= version_tuple('0.11')/assign:ip.runsource lead   3L
+init_session#if:ipython is False/else/if:version_tuple(IPython.__version__) >= version_tuple('0.11')/try lead   1L
+init_session#if:ipython is False/else/if:version_tuple(IPython.__version__) >= version_tuple('0.11')/try/except:Exception/pass lead   4L

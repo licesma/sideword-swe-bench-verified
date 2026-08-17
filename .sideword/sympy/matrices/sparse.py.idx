@@ -1,0 +1,12 @@
+sideword/1  sympy/matrices/sparse.py  11 records  ~370 tok
+SparseRepMatrix._handle_creation_inputs#if:len(args) == 2 and args[0] is None lead   1L
+SparseRepMatrix._handle_creation_inputs.update#if:v       lead   1L
+SparseRepMatrix._handle_creation_inputs#if:len(args) == 3/if:isinstance(args[2], Callable)/elif:isinstance(args[2], (dict, Dict))/for:(r, c), v in args[2].items() lead   1L
+SparseRepMatrix._handle_creation_inputs#if:len(args) == 3/if:rows is None trail  1L
+SparseRepMatrix._handle_creation_inputs#if:len(args) == 3/elif:len(args) == 1 and isinstance(args[0], (list, tuple))/assign:v lead   1L
+SparseRepMatrix._handle_creation_inputs#if:len(args) == 3/else/assign:rows, cols, mat lead   1L
+SparseRepMatrix.applyfunc#assign:dok                      lead   3L
+SparseRepMatrix.as_immutable                              doc    1L
+SparseRepMatrix.nnz                                       doc    1L
+SparseRepMatrix.scalar_multiply                           doc    1L
+SparseRepMatrix.solve                                     doc    4L

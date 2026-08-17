@@ -1,4 +1,3 @@
-"""Implementation of :class:`Domain` class. """
 
 
 from typing import Any, Optional, Type
@@ -383,18 +382,15 @@ class Domain:
 
     @property
     def tp(self):
-        """Alias for :py:attr:`~.Domain.dtype`"""
         return self.dtype
 
     def __call__(self, *args):
-        """Construct an element of ``self`` domain from ``args``. """
         return self.new(*args)
 
     def normal(self, *args):
         return self.dtype(*args)
 
     def convert_from(self, element, base):
-        """Convert ``element`` to ``self.dtype`` given the base domain. """
         if base.alias is not None:
             method = "from_" + base.alias
         else:
@@ -411,7 +407,6 @@ class Domain:
         raise CoercionFailed("Cannot convert %s of type %s from %s to %s" % (element, type(element), base, self))
 
     def convert(self, element, base=None):
-        """Convert ``element`` to ``self.dtype``. """
 
         if base is not None:
             if _not_a_coeff(element):
@@ -452,7 +447,6 @@ class Domain:
         if isinstance(element, DomainElement):
             return self.convert_from(element, element.parent())
 
-        # TODO: implement this in from_ methods
         if self.is_Numerical and getattr(element, 'is_ground', False):
             return self.convert(element.LC())
 
@@ -461,7 +455,7 @@ class Domain:
                 return self.from_sympy(element)
             except (TypeError, ValueError):
                 pass
-        else: # TODO: remove this branch
+        else:
             if not is_sequence(element):
                 try:
                     element = sympify(element, strict=True)
@@ -473,15 +467,13 @@ class Domain:
         raise CoercionFailed("Cannot convert %s of type %s to %s" % (element, type(element), self))
 
     def of_type(self, element):
-        """Check if ``a`` is of type ``dtype``. """
-        return isinstance(element, self.tp) # XXX: this isn't correct, e.g. PolyElement
+        return isinstance(element, self.tp)
 
     def __contains__(self, a):
-        """Check if ``a`` belongs to this domain. """
         try:
             if _not_a_coeff(a):
                 raise CoercionFailed
-            self.convert(a)  # this might raise, too
+            self.convert(a)
         except CoercionFailed:
             return False
 
@@ -581,99 +573,58 @@ class Domain:
         raise NotImplementedError
 
     def from_sympy(self, a):
-        """Convert a SymPy expression to an element of this domain.
-
-        Explanation
-        ===========
-
-        See :py:meth:`~.Domain.to_sympy` for explanation and examples.
-
-        Parameters
-        ==========
-
-        expr: Expr
-            A normal SymPy expression of type :py:class:`~.Expr`.
-
-        Returns
-        =======
-
-        a: domain element
-            An element of this :py:class:`~.Domain`.
-
-        See also
-        ========
-
-        to_sympy
-        convert_from
-        """
         raise NotImplementedError
 
     def sum(self, args):
         return sum(args)
 
     def from_FF(K1, a, K0):
-        """Convert ``ModularInteger(int)`` to ``dtype``. """
         return None
 
     def from_FF_python(K1, a, K0):
-        """Convert ``ModularInteger(int)`` to ``dtype``. """
         return None
 
     def from_ZZ_python(K1, a, K0):
-        """Convert a Python ``int`` object to ``dtype``. """
         return None
 
     def from_QQ_python(K1, a, K0):
-        """Convert a Python ``Fraction`` object to ``dtype``. """
         return None
 
     def from_FF_gmpy(K1, a, K0):
-        """Convert ``ModularInteger(mpz)`` to ``dtype``. """
         return None
 
     def from_ZZ_gmpy(K1, a, K0):
-        """Convert a GMPY ``mpz`` object to ``dtype``. """
         return None
 
     def from_QQ_gmpy(K1, a, K0):
-        """Convert a GMPY ``mpq`` object to ``dtype``. """
         return None
 
     def from_RealField(K1, a, K0):
-        """Convert a real element object to ``dtype``. """
         return None
 
     def from_ComplexField(K1, a, K0):
-        """Convert a complex element to ``dtype``. """
         return None
 
     def from_AlgebraicField(K1, a, K0):
-        """Convert an algebraic number to ``dtype``. """
         return None
 
     def from_PolynomialRing(K1, a, K0):
-        """Convert a polynomial to ``dtype``. """
         if a.is_ground:
             return K1.convert(a.LC, K0.dom)
 
     def from_FractionField(K1, a, K0):
-        """Convert a rational function to ``dtype``. """
         return None
 
     def from_MonogenicFiniteExtension(K1, a, K0):
-        """Convert an ``ExtensionElement`` to ``dtype``. """
         return K1.convert_from(a.rep, K0.ring)
 
     def from_ExpressionDomain(K1, a, K0):
-        """Convert a ``EX`` object to ``dtype``. """
         return K1.from_sympy(a.ex)
 
     def from_ExpressionRawDomain(K1, a, K0):
-        """Convert a ``EX`` object to ``dtype``. """
         return K1.from_sympy(a)
 
     def from_GlobalPolynomialRing(K1, a, K0):
-        """Convert a polynomial to ``dtype``. """
         if a.degree() <= 0:
             return K1.convert(a.LC(), K0.dom)
 
@@ -687,22 +638,6 @@ class Domain:
         return K0.unify(K1)
 
     def unify(K0, K1, symbols=None):
-        """
-        Construct a minimal domain that contains elements of ``K0`` and ``K1``.
-
-        Known domains (from smallest to largest):
-
-        - ``GF(p)``
-        - ``ZZ``
-        - ``QQ``
-        - ``RR(prec, tol)``
-        - ``CC(prec, tol)``
-        - ``ALG(a, b, c)``
-        - ``K[x, y, z]``
-        - ``K(x, y, z)``
-        - ``EX``
-
-        """
         if symbols is not None:
             return K0.unify_with_symbols(K1, symbols)
 
@@ -723,13 +658,10 @@ class Domain:
             if K1.is_FiniteExtension:
                 K0, K1 = K1, K0
             if K1.is_FiniteExtension:
-                # Unifying two extensions.
-                # Try to ensure that K0.unify(K1) == K1.unify(K0)
                 if list(ordered([K0.modulus, K1.modulus]))[1] == K0.modulus:
                     K0, K1 = K1, K0
                 return K1.set_domain(K0)
             else:
-                # Drop the generator from other and unify with the base domain
                 K1 = K1.drop(K0.symbol)
                 K1 = K0.domain.unify(K1)
                 return K0.set_domain(K1)
@@ -829,15 +761,12 @@ class Domain:
         return EX
 
     def __eq__(self, other):
-        """Returns ``True`` if two domains are equivalent. """
         return isinstance(other, Domain) and self.dtype == other.dtype
 
     def __ne__(self, other):
-        """Returns ``False`` if two domains are equivalent. """
         return not self == other
 
     def map(self, seq):
-        """Rersively apply ``self`` to all elements of ``seq``. """
         result = []
 
         for elt in seq:
@@ -849,80 +778,63 @@ class Domain:
         return result
 
     def get_ring(self):
-        """Returns a ring associated with ``self``. """
         raise DomainError('there is no ring associated with %s' % self)
 
     def get_field(self):
-        """Returns a field associated with ``self``. """
         raise DomainError('there is no field associated with %s' % self)
 
     def get_exact(self):
-        """Returns an exact domain associated with ``self``. """
         return self
 
     def __getitem__(self, symbols):
-        """The mathematical way to make a polynomial ring. """
         if hasattr(symbols, '__iter__'):
             return self.poly_ring(*symbols)
         else:
             return self.poly_ring(symbols)
 
     def poly_ring(self, *symbols, order=lex):
-        """Returns a polynomial ring, i.e. `K[X]`. """
         from sympy.polys.domains.polynomialring import PolynomialRing
         return PolynomialRing(self, symbols, order)
 
     def frac_field(self, *symbols, order=lex):
-        """Returns a fraction field, i.e. `K(X)`. """
         from sympy.polys.domains.fractionfield import FractionField
         return FractionField(self, symbols, order)
 
     def old_poly_ring(self, *symbols, **kwargs):
-        """Returns a polynomial ring, i.e. `K[X]`. """
         from sympy.polys.domains.old_polynomialring import PolynomialRing
         return PolynomialRing(self, *symbols, **kwargs)
 
     def old_frac_field(self, *symbols, **kwargs):
-        """Returns a fraction field, i.e. `K(X)`. """
         from sympy.polys.domains.old_fractionfield import FractionField
         return FractionField(self, *symbols, **kwargs)
 
     def algebraic_field(self, *extension):
-        r"""Returns an algebraic field, i.e. `K(\alpha, \ldots)`. """
         raise DomainError("Cannot create algebraic field over %s" % self)
 
     def inject(self, *symbols):
-        """Inject generators into this domain. """
         raise NotImplementedError
 
     def drop(self, *symbols):
-        """Drop generators from this domain. """
         if self.is_Simple:
             return self
         raise NotImplementedError  # pragma: no cover
 
     def is_zero(self, a):
-        """Returns True if ``a`` is zero. """
         return not a
 
     def is_one(self, a):
-        """Returns True if ``a`` is one. """
         return a == self.one
 
     def is_positive(self, a):
-        """Returns True if ``a`` is positive. """
         return a > 0
 
     def is_negative(self, a):
-        """Returns True if ``a`` is negative. """
         return a < 0
 
     def is_nonpositive(self, a):
-        """Returns True if ``a`` is non-positive. """
         return a <= 0
 
     def is_nonnegative(self, a):
-        """Returns True if ``a`` is non-negative. """
         return a >= 0
 
     def canonical_unit(self, a):
@@ -932,31 +844,24 @@ class Domain:
             return self.one
 
     def abs(self, a):
-        """Absolute value of ``a``, implies ``__abs__``. """
         return abs(a)
 
     def neg(self, a):
-        """Returns ``a`` negated, implies ``__neg__``. """
         return -a
 
     def pos(self, a):
-        """Returns ``a`` positive, implies ``__pos__``. """
         return +a
 
     def add(self, a, b):
-        """Sum of ``a`` and ``b``, implies ``__add__``.  """
         return a + b
 
     def sub(self, a, b):
-        """Difference of ``a`` and ``b``, implies ``__sub__``.  """
         return a - b
 
     def mul(self, a, b):
-        """Product of ``a`` and ``b``, implies ``__mul__``.  """
         return a * b
 
     def pow(self, a, b):
-        """Raise ``a`` to power ``b``, implies ``__pow__``.  """
         return a ** b
 
     def exquo(self, a, b):
@@ -1043,33 +948,9 @@ class Domain:
         raise NotImplementedError
 
     def quo(self, a, b):
-        """Quotient of *a* and *b*. Analogue of ``a // b``.
-
-        ``K.quo(a, b)`` is equivalent to ``K.div(a, b)[0]``. See
-        :py:meth:`~.Domain.div` for more explanation.
-
-        See also
-        ========
-
-        rem: Analogue of ``a % b``
-        div: Analogue of ``divmod(a, b)``
-        exquo: Analogue of ``a / b``
-        """
         raise NotImplementedError
 
     def rem(self, a, b):
-        """Modulo division of *a* and *b*. Analogue of ``a % b``.
-
-        ``K.rem(a, b)`` is equivalent to ``K.div(a, b)[1]``. See
-        :py:meth:`~.Domain.div` for more explanation.
-
-        See also
-        ========
-
-        quo: Analogue of ``a // b``
-        div: Analogue of ``divmod(a, b)``
-        exquo: Analogue of ``a / b``
-        """
         raise NotImplementedError
 
     def div(self, a, b):
@@ -1159,55 +1040,43 @@ class Domain:
         raise NotImplementedError
 
     def invert(self, a, b):
-        """Returns inversion of ``a mod b``, implies something. """
         raise NotImplementedError
 
     def revert(self, a):
-        """Returns ``a**(-1)`` if possible. """
         raise NotImplementedError
 
     def numer(self, a):
-        """Returns numerator of ``a``. """
         raise NotImplementedError
 
     def denom(self, a):
-        """Returns denominator of ``a``. """
         raise NotImplementedError
 
     def half_gcdex(self, a, b):
-        """Half extended GCD of ``a`` and ``b``. """
         s, t, h = self.gcdex(a, b)
         return s, h
 
     def gcdex(self, a, b):
-        """Extended GCD of ``a`` and ``b``. """
         raise NotImplementedError
 
     def cofactors(self, a, b):
-        """Returns GCD and cofactors of ``a`` and ``b``. """
         gcd = self.gcd(a, b)
         cfa = self.quo(a, gcd)
         cfb = self.quo(b, gcd)
         return gcd, cfa, cfb
 
     def gcd(self, a, b):
-        """Returns GCD of ``a`` and ``b``. """
         raise NotImplementedError
 
     def lcm(self, a, b):
-        """Returns LCM of ``a`` and ``b``. """
         raise NotImplementedError
 
     def log(self, a, b):
-        """Returns b-base logarithm of ``a``. """
         raise NotImplementedError
 
     def sqrt(self, a):
-        """Returns square root of ``a``. """
         raise NotImplementedError
 
     def evalf(self, a, prec=None, **options):
-        """Returns numerical approximation of ``a``. """
         return self.to_sympy(a).evalf(prec, **options)
 
     n = evalf
@@ -1219,11 +1088,9 @@ class Domain:
         return self.zero
 
     def almosteq(self, a, b, tolerance=None):
-        """Check if ``a`` and ``b`` are almost equal. """
         return a == b
 
     def characteristic(self):
-        """Return the characteristic of this domain. """
         raise NotImplementedError('characteristic()')
 
 

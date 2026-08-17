@@ -1,0 +1,5 @@
+sideword/1  sympy/holonomic/numerical.py  4 records  ~100 tok
+<module>  doc  1L
+_evalf    doc  4L
+_euler    doc  4L
+_rk4      doc  3L

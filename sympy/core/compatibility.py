@@ -1,8 +1,3 @@
-"""
-Reimplementations of constructs introduced in later versions of Python than
-we support. Also some functions that are needed SymPy-wide and are located
-here for easy import.
-"""
 
 
 from .sorting import ordered as _ordered, _nodes as __nodes, default_sort_key as _default_sort_key

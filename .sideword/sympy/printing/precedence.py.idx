@@ -1,0 +1,10 @@
+sideword/1  sympy/printing/precedence.py  9 records  ~320 tok
+<module>                                       doc     1L
+PRECEDENCE                                     lead    1L
+PRECEDENCE_VALUES                              lead    4L
+PRECEDENCE_VALUES#key:TensMul                  lead    1L
+precedence_Mul                                 lead~1  4L
+precedence_Mul                                 lead~2  1L
+precedence                                     doc     4L
+precedence_traditional                         doc     5L
+precedence_traditional#import:sympy.core.expr  lead    2L

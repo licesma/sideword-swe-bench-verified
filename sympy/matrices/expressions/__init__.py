@@ -1,4 +1,3 @@
-""" A module which handles Matrix Expressions """
 
 from .slice import MatrixSlice
 from .blockmatrix import BlockMatrix, BlockDiagMatrix, block_collapse, blockcut

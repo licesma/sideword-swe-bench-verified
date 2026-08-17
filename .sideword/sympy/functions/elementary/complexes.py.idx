@@ -1,0 +1,37 @@
+sideword/1  sympy/functions/elementary/complexes.py  36 records  ~1170 tok
+re                                                        lead   3L
+re.unbranched                                             trail  1L
+re._singularities                                         trail  1L
+re.eval#if:arg is S.NaN/else/for:term in args/if:coeff is not None/else/assign:real_imag lead   3L
+re.as_real_imag                                           doc    4L
+re._eval_is_zero#return                                   lead   1L
+im.unbranched                                             trail  1L
+im._singularities                                         trail  1L
+im.eval#if:arg is S.NaN/else/for:term in args/if:coeff is not None/elif:term.has(S.ImaginaryUnit) or not term.is_extended_real/assign:real_imag lead   3L
+im.as_real_imag                                           doc    4L
+sign                                                      lead   3L
+sign.eval#if:arg.is_Mul                                   lead   1L
+sign.eval#if:arg.is_Mul/for:a in args/if:a.is_extended_negative/else/if:a.is_imaginary/if:ai.is_comparable trail  1L
+sign.eval#if:arg.is_Mul/for:a in args/if:a.is_extended_negative/else/if:a.is_imaginary/if:ai.is_comparable/if:ai.is_extended_negative/assign:s lead   2L
+sign.eval#if:arg.is_zero                                  trail  1L
+sign.eval#if:arg.is_imaginary/if:arg.is_Pow and arg.exp is S.Half/return lead   2L
+sign._eval_simplify#return/arg:factor_terms(self.args[0])/arg:self.args[0] trail  1L
+Abs._singularities                                        trail  1L
+Abs.fdiff                                                 doc    4L
+Abs.eval#assign:arg                                       lead   1L
+Abs.eval#if:arg.is_Pow/if:base.is_extended_real/elif:not base.has(Symbol) trail  1L
+Abs.eval#if:arg.is_Pow/if:base.is_extended_real/elif:not base.has(Symbol)/assign:a, b lead   1L
+Abs.eval#assign:conj                                      lead   2L
+Abs._eval_rewrite_as_Heaviside#import:sympy.functions.special.delta_functions lead   2L
+arg._singularities                                        trail  1L
+conjugate._singularities                                  trail  1L
+polar_lift                                                lead   3L
+polar_lift.is_comparable                                  trail  1L
+polar_lift.eval#if:arg.is_number/if:ar in (0, pi/2, -pi/2, pi) lead   4L
+polar_lift._eval_evalf                                    doc    1L
+periodic_argument.eval#if:not period.is_extended_positive lead   4L
+principal_branch.is_comparable                            trail  1L
+principal_branch.eval#if:ub != barg and not ub.has(periodic_argument) and not barg.has(periodic_argument)/assign:ub lead   1L
+principal_branch._eval_evalf#if:abs(p) > pi or p == -pi/return trail  1L
+_polarify#if:isinstance(eq, Symbol) and not pause and lift/elif:isinstance(eq, Integral)/assign:func lead   1L
+unpolarify#return                                         lead   2L

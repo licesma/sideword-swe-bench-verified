@@ -1,0 +1,28 @@
+sideword/1  sympy/solvers/ode/lie_group.py  27 records  ~3190 tok
+<module>                                                  doc    19L
+_ode_lie_group_try_heuristic#for:infsim in inf/if:simplify(etainf/xiinf) == h lead   4L
+_ode_lie_group_try_heuristic#for:infsim in inf/try/else/if:num and denom/if:sep/assign:deq~1 lead   1L
+_ode_lie_group_try_heuristic#for:infsim in inf/try/else/if:num and denom/if:sep/assign:deq~2 lead   1L
+_ode_lie_group_try_heuristic#for:infsim in inf/try/else/if:num and denom/elif:denom trail  1L
+_ode_lie_group_try_heuristic#for:infsim in inf/try/else/if:num and denom/elif:num trail  1L
+_ode_lie_group_try_heuristic#if:tempsol                   lead   1L
+_ode_lie_group#assign:sol                                 lead   2L
+infinitesimals#if:len(variables) != 1/else/if:order != 1/else/assign:a lead   1L
+infinitesimals#if:len(variables) != 1/else/if:order != 1/else/if:match trail  1L
+infinitesimals#if:len(variables) != 1/else/if:order != 1/else/if:match/else/if:match/else/try/else/assign:h trail  1L
+infinitesimals#if:len(variables) != 1/else/if:order != 1/else/assign:hinv/arg:[(x, u), (y, x)]/item:(x, u)/item:x trail  1L
+lie_heuristic_abaco1_simple                               doc    33L
+lie_heuristic_abaco1_product                              doc    29L
+lie_heuristic_bivariate                                   doc    17L
+lie_heuristic_bivariate#if:h.is_rational_function()/assign:etax, etay, etad, xix, xiy, xid lead   2L
+lie_heuristic_bivariate#if:h.is_rational_function()/for:i in range(deg + 1)/if:pden.is_polynomial(x, y) and pden.is_Add lead   2L
+lie_heuristic_bivariate#if:h.is_rational_function()/for:i in range(deg + 1)/if:polyy/if:any(soldict.values())/assign:dict_ lead   2L
+lie_heuristic_chi                                         doc    22L
+lie_heuristic_chi#if:h.is_rational_function()/for:i in range(1, deg + 1)/if:cnum.is_polynomial(x, y) and cnum.is_Add/if:cpoly/if:any(soldict.values())/assign:xic, etac lead   7L
+lie_heuristic_function_sum                                doc    36L
+lie_heuristic_function_sum#for:odefac in [h, hinv]/if:sep and sep['coeff'] and sep[x].has(x) and sep[y].has(y)/try/else/if:fx/if:odefac == hinv~1 trail  1L
+lie_heuristic_function_sum#for:odefac in [h, hinv]/if:sep and sep['coeff'] and sep[x].has(x) and sep[y].has(y)/try/else/if:fx/if:odefac == hinv~2 trail  1L
+lie_heuristic_abaco2_similar                              doc    36L
+lie_heuristic_abaco2_unique_unknown                       doc    29L
+lie_heuristic_abaco2_unique_general                       doc    12L
+lie_heuristic_linear                                      doc    23L

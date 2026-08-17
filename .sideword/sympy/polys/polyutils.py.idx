@@ -1,0 +1,34 @@
+sideword/1  sympy/polys/polyutils.py  33 records  ~1030 tok
+<module>                                                  doc    1L
+_nsort                                                    doc    8L
+_nsort#assign:key~1                                       lead   2L
+_nsort#if:len(roots) > 1 and any(i._prec == 1 for k in key for i in k) lead   1L
+_nsort#assign:key~2                                       lead   1L
+_nsort#if:separated                                       lead   1L
+_sort_gens                                                doc    1L
+_unify_gens                                               doc    1L
+_analyze_gens                                             doc    1L
+_sort_factors                                             doc    1L
+_not_a_coeff                                              doc    1L
+_not_a_coeff#if:type(expr) is float and float(expr) != expr/return trail  1L
+_not_a_coeff#return                                       trail  1L
+_parallel_dict_from_expr_if_gens                          doc    1L
+_parallel_dict_from_expr_no_gens                          doc    1L
+_dict_from_expr_if_gens                                   doc    1L
+_dict_from_expr_no_gens                                   doc    1L
+parallel_dict_from_expr                                   doc    1L
+_parallel_dict_from_expr                                  doc    1L
+dict_from_expr                                            doc    1L
+_dict_from_expr                                           doc    1L
+_dict_from_expr#if:opt.expand is not False/while:any(_is_expandable_pow(i) or i.is_Mul and any(_is_expandable_pow(j) for j in i.args) for i in Add.make_args(expr)) lead   1L
+expr_from_dict                                            doc    1L
+_dict_reorder                                             doc    1L
+PicklableWithSlots.__getstate__#if:cls is None/assign:cls lead   1L
+PicklableWithSlots.__getstate__#for:c in cls.__bases__    lead   1L
+PicklableWithSlots.__getstate__#for:name in cls.__slots__ lead   1L
+PicklableWithSlots.__setstate__#for:name, value in d.items() lead   1L
+PicklableWithSlots.__setstate__#for:name, value in d.items()/try/except:AttributeError trail  1L
+IntegerPowerable                                          doc    9L
+IntegerPowerable._negative_power                          doc    5L
+IntegerPowerable._zeroth_power                            doc    1L
+IntegerPowerable._first_power                             doc    1L

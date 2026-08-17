@@ -1,0 +1,17 @@
+sideword/1  bin/mailmap_update.py  16 records  ~500 tok
+<module>                                                  doc     6L
+mailmap_update_path                                       lead    1L
+minimal                                                   lead    1L
+git_command                                               lead    1L
+dups                                                      lead    1L
+<module>#assign:dups~2                                    lead    1L
+<module>#assign:multi~2                                   lead    2L
+<module>#if:multi~2/call:print~1                          lead    1L
+<module>#assign:dups~3                                    lead    1L
+<module>#call:print~2                                     lead~1  3L
+<module>#call:print~2                                     lead~2  10L
+file                                                      lead    2L
+key#if:'#' in line                                        lead    2L
+short_entry                                               lead    4L
+<module>#for:k in who/if:len(who[k]) == 1/if:not line.strip()/continue trail   1L
+<module>#if:out != lines or not blankline/with:codecs.open(os.path.realpath(os.path.join( __file__, os.path.pardir, os.path.pardir, ".mailmap")), "w", "utf-8") lead    1L

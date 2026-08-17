@@ -1,0 +1,6 @@
+sideword/1  sympy/discrete/recurrences.py  5 records  ~280 tok
+<module>                                  doc    3L
+linrec#if:len(b) > k/else/assign:b        trail  1L
+linrec_coeffs                             doc    16L
+linrec_coeffs._square_and_reduce#param:u  post   4L
+linrec_coeffs._final_coeffs#param:n       post   3L

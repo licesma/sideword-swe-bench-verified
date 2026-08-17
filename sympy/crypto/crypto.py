@@ -1,16 +1,3 @@
-"""
-This file contains some classical ciphers and routines
-implementing a linear-feedback shift register (LFSR)
-and the Diffie-Hellman key exchange.
-
-.. warning::
-
-   This module is intended for educational purposes only. Do not use the
-   functions in this module for real cryptographic applications. If you wish
-   to encrypt real data, we recommend using something like the `cryptography
-   <https://cryptography.io/en/latest/>`_ module.
-
-"""
 
 from string import whitespace, ascii_uppercase as uppercase, printable
 from functools import reduce
@@ -31,7 +18,6 @@ from sympy.core.random import _randrange, _randint
 
 
 class NonInvertibleCipherWarning(RuntimeWarning):
-    """A warning raised if the cipher is not invertible."""
     def __init__(self, msg):
         self.fullMessage = msg
 
@@ -107,7 +93,6 @@ def padded_key(key, symbols):
             'characters in key but not symbols: %s' % ''.join(
             sorted(extra)))
     key0 = ''.join(list(uniq(key)))
-    # remove from syms characters in key0
     return key0 + translate(''.join(syms), None, key0)
 
 
@@ -187,7 +172,6 @@ def cycle_list(k, n):
     return list(range(k, n)) + list(range(k))
 
 
-######## shift cipher examples ############
 
 
 def encipher_shift(msg, key, symbols=None):
@@ -294,31 +278,6 @@ def decipher_shift(msg, key, symbols=None):
     return encipher_shift(msg, -key, symbols)
 
 def encipher_rot13(msg, symbols=None):
-    """
-    Performs the ROT13 encryption on a given plaintext ``msg``.
-
-    Explanation
-    ===========
-
-    ROT13 is a substitution cipher which substitutes each letter
-    in the plaintext message for the letter furthest away from it
-    in the English alphabet.
-
-    Equivalently, it is just a Caeser (shift) cipher with a shift
-    key of 13 (midway point of the alphabet).
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/ROT13
-
-    See Also
-    ========
-
-    decipher_rot13
-    encipher_shift
-
-    """
     return encipher_shift(msg, 13, symbols)
 
 def decipher_rot13(msg, symbols=None):
@@ -351,76 +310,9 @@ def decipher_rot13(msg, symbols=None):
     """
     return decipher_shift(msg, 13, symbols)
 
-######## affine cipher examples ############
 
 
 def encipher_affine(msg, key, symbols=None, _inverse=False):
-    r"""
-    Performs the affine cipher encryption on plaintext ``msg``, and
-    returns the ciphertext.
-
-    Explanation
-    ===========
-
-    Encryption is based on the map `x \rightarrow ax+b` (mod `N`)
-    where ``N`` is the number of characters in the alphabet.
-    Decryption is based on the map `x \rightarrow cx+d` (mod `N`),
-    where `c = a^{-1}` (mod `N`) and `d = -a^{-1}b` (mod `N`).
-    In particular, for the map to be invertible, we need
-    `\mathrm{gcd}(a, N) = 1` and an error will be raised if this is
-    not true.
-
-    Parameters
-    ==========
-
-    msg : str
-        Characters that appear in ``symbols``.
-
-    a, b : int, int
-        A pair integers, with ``gcd(a, N) = 1`` (the secret key).
-
-    symbols
-        String of characters (default = uppercase letters).
-
-        When no symbols are given, ``msg`` is converted to upper case
-        letters and all other characters are ignored.
-
-    Returns
-    =======
-
-    ct
-        String of characters (the ciphertext message)
-
-    Notes
-    =====
-
-    ALGORITHM:
-
-        STEPS:
-            0. Number the letters of the alphabet from 0, ..., N
-            1. Compute from the string ``msg`` a list ``L1`` of
-               corresponding integers.
-            2. Compute from the list ``L1`` a new list ``L2``, given by
-               replacing ``x`` by ``a*x + b (mod N)``, for each element
-               ``x`` in ``L1``.
-            3. Compute from the list ``L2`` a string ``ct`` of
-               corresponding letters.
-
-    This is a straightforward generalization of the shift cipher with
-    the added complexity of requiring 2 characters to be deciphered in
-    order to recover the key.
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Affine_cipher
-
-    See Also
-    ========
-
-    decipher_affine
-
-    """
     msg, _, A = _prep(msg, '', symbols)
     N = len(A)
     a, b = key
@@ -462,25 +354,6 @@ def decipher_affine(msg, key, symbols=None):
 
 
 def encipher_atbash(msg, symbols=None):
-    r"""
-    Enciphers a given ``msg`` into its Atbash ciphertext and returns it.
-
-    Explanation
-    ===========
-
-    Atbash is a substitution cipher originally used to encrypt the Hebrew
-    alphabet. Atbash works on the principle of mapping each alphabet to its
-    reverse / counterpart (i.e. a would map to z, b to y etc.)
-
-    Atbash is functionally equivalent to the affine cipher with ``a = 25``
-    and ``b = 25``
-
-    See Also
-    ========
-
-    decipher_atbash
-
-    """
     return encipher_affine(msg, (25, 25), symbols)
 
 
@@ -522,7 +395,6 @@ def decipher_atbash(msg, symbols=None):
     """
     return decipher_affine(msg, (25, 25), symbols)
 
-#################### substitution cipher ###########################
 
 
 def encipher_substitution(msg, old, new=None):
@@ -584,9 +456,6 @@ def encipher_substitution(msg, old, new=None):
     return translate(msg, old, new)
 
 
-######################################################################
-#################### Vigenere cipher examples ########################
-######################################################################
 
 def encipher_vigenere(msg, key, symbols=None):
     """
@@ -772,7 +641,7 @@ def decipher_vigenere(msg, key, symbols=None):
     """
     msg, key, A = _prep(msg, key, symbols)
     map = {c: i for i, c in enumerate(A)}
-    N = len(A)   # normally, 26
+    N = len(A)
     K = [map[c] for c in key]
     n = len(K)
     C = [map[c] for c in msg]
@@ -780,86 +649,9 @@ def decipher_vigenere(msg, key, symbols=None):
     return rv
 
 
-#################### Hill cipher  ########################
 
 
 def encipher_hill(msg, key, symbols=None, pad="Q"):
-    r"""
-    Return the Hill cipher encryption of ``msg``.
-
-    Explanation
-    ===========
-
-    The Hill cipher [1]_, invented by Lester S. Hill in the 1920's [2]_,
-    was the first polygraphic cipher in which it was practical
-    (though barely) to operate on more than three symbols at once.
-    The following discussion assumes an elementary knowledge of
-    matrices.
-
-    First, each letter is first encoded as a number starting with 0.
-    Suppose your message `msg` consists of `n` capital letters, with no
-    spaces. This may be regarded an `n`-tuple M of elements of
-    `Z_{26}` (if the letters are those of the English alphabet). A key
-    in the Hill cipher is a `k x k` matrix `K`, all of whose entries
-    are in `Z_{26}`, such that the matrix `K` is invertible (i.e., the
-    linear transformation `K: Z_{N}^k \rightarrow Z_{N}^k`
-    is one-to-one).
-
-
-    Parameters
-    ==========
-
-    msg
-        Plaintext message of `n` upper-case letters.
-
-    key
-        A `k \times k` invertible matrix `K`, all of whose entries are
-        in `Z_{26}` (or whatever number of symbols are being used).
-
-    pad
-        Character (default "Q") to use to make length of text be a
-        multiple of ``k``.
-
-    Returns
-    =======
-
-    ct
-        Ciphertext of upper-case letters.
-
-    Notes
-    =====
-
-    ALGORITHM:
-
-        STEPS:
-            0. Number the letters of the alphabet from 0, ..., N
-            1. Compute from the string ``msg`` a list ``L`` of
-               corresponding integers. Let ``n = len(L)``.
-            2. Break the list ``L`` up into ``t = ceiling(n/k)``
-               sublists ``L_1``, ..., ``L_t`` of size ``k`` (with
-               the last list "padded" to ensure its size is
-               ``k``).
-            3. Compute new list ``C_1``, ..., ``C_t`` given by
-               ``C[i] = K*L_i`` (arithmetic is done mod N), for each
-               ``i``.
-            4. Concatenate these into a list ``C = C_1 + ... + C_t``.
-            5. Compute from ``C`` a string ``ct`` of corresponding
-               letters. This has length ``k*t``.
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Hill_cipher
-    .. [2] Lester S. Hill, Cryptography in an Algebraic Alphabet,
-       The American Mathematical Monthly Vol.36, June-July 1929,
-       pp.306-312.
-
-    See Also
-    ========
-
-    decipher_hill
-
-    """
     assert key.is_square
     assert len(pad) == 1
     msg, pad, A = _prep(msg, pad, symbols)
@@ -947,51 +739,9 @@ def decipher_hill(msg, key, symbols=None):
     return rv
 
 
-#################### Bifid cipher  ########################
 
 
 def encipher_bifid(msg, key, symbols=None):
-    r"""
-    Performs the Bifid cipher encryption on plaintext ``msg``, and
-    returns the ciphertext.
-
-    This is the version of the Bifid cipher that uses an `n \times n`
-    Polybius square.
-
-    Parameters
-    ==========
-
-    msg
-        Plaintext string.
-
-    key
-        Short string for key.
-
-        Duplicate characters are ignored and then it is padded with the
-        characters in ``symbols`` that were not in the short key.
-
-    symbols
-        `n \times n` characters defining the alphabet.
-
-        (default is string.printable)
-
-    Returns
-    =======
-
-    ciphertext
-        Ciphertext using Bifid5 cipher without spaces.
-
-    See Also
-    ========
-
-    decipher_bifid, encipher_bifid5, encipher_bifid6
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Bifid_cipher
-
-    """
     msg, key, A = _prep(msg, key, symbols, bifid10)
     long_key = ''.join(uniq(key)) or A
 
@@ -1003,7 +753,6 @@ def encipher_bifid(msg, key, symbols=None):
     if len(long_key) < N**2:
       long_key = list(long_key) + [x for x in A if x not in long_key]
 
-    # the fractionalization
     row_col = {ch: divmod(i, N) for i, ch in enumerate(long_key)}
     r, c = zip(*[row_col[x] for x in msg])
     rc = r + c
@@ -1101,7 +850,6 @@ def decipher_bifid(msg, key, symbols=None):
     if len(long_key) < N**2:
         long_key = list(long_key) + [x for x in A if x not in long_key]
 
-    # the reverse fractionalization
     row_col = {
         ch: divmod(i, N) for i, ch in enumerate(long_key)}
     rc = [i for c in msg for i in row_col[c]]
@@ -1335,37 +1083,6 @@ def bifid5_square(key=None):
 
 
 def encipher_bifid6(msg, key):
-    r"""
-    Performs the Bifid cipher encryption on plaintext ``msg``, and
-    returns the ciphertext.
-
-    This is the version of the Bifid cipher that uses the `6 \times 6`
-    Polybius square.
-
-    Parameters
-    ==========
-
-    msg
-        Plaintext string (digits okay).
-
-    key
-        Short string for key (digits okay).
-
-        If ``key`` is less than 36 characters long, the square will be
-        filled with letters A through Z and digits 0 through 9.
-
-    Returns
-    =======
-
-    ciphertext
-        Ciphertext from Bifid cipher (all caps, no spaces).
-
-    See Also
-    ========
-
-    decipher_bifid6, encipher_bifid
-
-    """
     msg, key, _ = _prep(msg.upper(), key.upper(), None, bifid6)
     key = padded_key(key, bifid6)
     return encipher_bifid(msg, '', key)
@@ -1444,7 +1161,6 @@ def bifid6_square(key=None):
     return bifid_square(key)
 
 
-#################### RSA  #############################
 
 def _decipher_rsa_crt(i, d, factors):
     """Decipher RSA using chinese remainder theorem from the information
@@ -1493,20 +1209,6 @@ def _decipher_rsa_crt(i, d, factors):
 
 
 def _rsa_key(*args, public=True, private=True, totient='Euler', index=None, multipower=None):
-    r"""A private subroutine to generate RSA key
-
-    Parameters
-    ==========
-
-    public, private : bool, optional
-        Flag to generate either a public key, a private key.
-
-    totient : 'Euler' or 'Carmichael'
-        Different notation used for totient.
-
-    multipower : bool, optional
-        Flag to bypass warning for multipower RSA.
-    """
     from sympy.ntheory import totient as _euler
     from sympy.ntheory import reduced_totient as _carmichael
 
@@ -2058,7 +1760,6 @@ def decipher_rsa(i, key, factors=None):
     return _encipher_decipher_rsa(i, key, factors=factors)
 
 
-#################### kid krypto (kid RSA) #############################
 
 
 def kid_rsa_public_key(a, b, A, B):
@@ -2166,7 +1867,6 @@ def decipher_kid_rsa(msg, key):
     return (msg*d) % n
 
 
-#################### Morse Code ######################################
 
 morse_char = {
     ".-": "A", "-...": "B",
@@ -2224,9 +1924,7 @@ def encode_morse(msg, sep='|', mapping=None):
     mapping[" "] = word_sep
     suffix = msg and msg[-1] in whitespace
 
-    # normalize whitespace
     msg = (' ' if word_sep else '').join(msg.split())
-    # omit unmapped chars
     chars = set(''.join(msg.split()))
     ok = set(mapping.keys())
     msg = translate(msg, None, ''.join(chars - ok))
@@ -2279,7 +1977,6 @@ def decode_morse(msg, sep='|', mapping=None):
     return rv
 
 
-#################### LFSRs  ##########################################
 
 
 def lfsr_sequence(key, fill, n):
@@ -2382,7 +2079,7 @@ def lfsr_sequence(key, fill, n):
         s = s[1:k]
         x = sum([int(key[i]*s0[i]) for i in range(k)])
         s.append(F(x))
-    return L       # use [x.to_int() for x in L] for int version
+    return L
 
 
 def lfsr_autocorrelation(L, P, k):
@@ -2428,7 +2125,7 @@ def lfsr_autocorrelation(L, P, k):
         raise TypeError("L (=%s) must be a list" % L)
     P = int(P)
     k = int(k)
-    L0 = L[:P]     # slices makes a copy
+    L0 = L[:P]
     L1 = L0 + L0[:k]
     L2 = [(-1)**(L1[i].to_int() + L1[i + k].to_int()) for i in range(P)]
     tot = sum(L2)
@@ -2491,7 +2188,6 @@ def lfsr_connection_polynomial(s):
         Jan 1969.
 
     """
-    # Initialization:
     p = s[0].mod
     x = Symbol("x")
     C = 1*x**0
@@ -2532,7 +2228,6 @@ def lfsr_connection_polynomial(s):
         if coeffsC[i] is not None])
 
 
-#################### ElGamal  #############################
 
 
 def elgamal_private_key(digit=10, seed=None):
@@ -2719,7 +2414,6 @@ def decipher_elgamal(msg, key):
     return u * c2 % p
 
 
-################ Diffie-Hellman Key Exchange  #########################
 
 def dh_private_key(digit=10, seed=None):
     r"""
@@ -2869,34 +2563,9 @@ def dh_shared_key(key, b):
     return pow(x, b, p)
 
 
-################ Goldwasser-Micali Encryption  #########################
 
 
 def _legendre(a, p):
-    """
-    Returns the legendre symbol of a and p
-    assuming that p is a prime.
-
-    i.e. 1 if a is a quadratic residue mod p
-        -1 if a is not a quadratic residue mod p
-         0 if a is divisible by p
-
-    Parameters
-    ==========
-
-    a : int
-        The number to test.
-
-    p : prime
-        The prime to test ``a`` against.
-
-    Returns
-    =======
-
-    int
-        Legendre symbol (a / p).
-
-    """
     sig = pow(a, (p - 1)//2, p)
     if sig == 1:
         return 1
@@ -2915,64 +2584,6 @@ def _random_coprime_stream(n, seed=None):
 
 
 def gm_private_key(p, q, a=None):
-    r"""
-    Check if ``p`` and ``q`` can be used as private keys for
-    the Goldwasser-Micali encryption. The method works
-    roughly as follows.
-
-    Explanation
-    ===========
-
-    #. Pick two large primes $p$ and $q$.
-    #. Call their product $N$.
-    #. Given a message as an integer $i$, write $i$ in its bit representation $b_0, \dots, b_n$.
-    #. For each $k$,
-
-     if $b_k = 0$:
-        let $a_k$ be a random square
-        (quadratic residue) modulo $p q$
-        such that ``jacobi_symbol(a, p*q) = 1``
-     if $b_k = 1$:
-        let $a_k$ be a random non-square
-        (non-quadratic residue) modulo $p q$
-        such that ``jacobi_symbol(a, p*q) = 1``
-
-    returns $\left[a_1, a_2, \dots\right]$
-
-    $b_k$ can be recovered by checking whether or not
-    $a_k$ is a residue. And from the $b_k$'s, the message
-    can be reconstructed.
-
-    The idea is that, while ``jacobi_symbol(a, p*q)``
-    can be easily computed (and when it is equal to $-1$ will
-    tell you that $a$ is not a square mod $p q$), quadratic
-    residuosity modulo a composite number is hard to compute
-    without knowing its factorization.
-
-    Moreover, approximately half the numbers coprime to $p q$ have
-    :func:`~.jacobi_symbol` equal to $1$ . And among those, approximately half
-    are residues and approximately half are not. This maximizes the
-    entropy of the code.
-
-    Parameters
-    ==========
-
-    p, q, a
-        Initialization variables.
-
-    Returns
-    =======
-
-    tuple : (p, q)
-        The input value ``p`` and ``q``.
-
-    Raises
-    ======
-
-    ValueError
-        If ``p`` and ``q`` are not distinct odd primes.
-
-    """
     if p == q:
         raise ValueError("expected distinct primes, "
                          "got two copies of %i" % p)
@@ -2986,27 +2597,6 @@ def gm_private_key(p, q, a=None):
 
 
 def gm_public_key(p, q, a=None, seed=None):
-    """
-    Compute public keys for ``p`` and ``q``.
-    Note that in Goldwasser-Micali Encryption,
-    public keys are randomly selected.
-
-    Parameters
-    ==========
-
-    p, q, a : int, int, int
-        Initialization variables.
-
-    Returns
-    =======
-
-    tuple : (a, N)
-        ``a`` is the input ``a`` if it is not ``None`` otherwise
-        some random integer coprime to ``p`` and ``q``.
-
-        ``N`` is the product of ``p`` and ``q``.
-
-    """
 
     p, q = gm_private_key(p, q)
     N = p * q
@@ -3024,26 +2614,6 @@ def gm_public_key(p, q, a=None, seed=None):
 
 
 def encipher_gm(i, key, seed=None):
-    """
-    Encrypt integer 'i' using public_key 'key'
-    Note that gm uses random encryption.
-
-    Parameters
-    ==========
-
-    i : int
-        The message to encrypt.
-
-    key : (a, N)
-        The public key.
-
-    Returns
-    =======
-
-    list : list of int
-        The randomized encrypted message.
-
-    """
     if i < 0:
         raise ValueError(
             "message must be a non-negative "
@@ -3062,25 +2632,6 @@ def encipher_gm(i, key, seed=None):
 
 
 def decipher_gm(message, key):
-    """
-    Decrypt message 'message' using public_key 'key'.
-
-    Parameters
-    ==========
-
-    message : list of int
-        The randomized encrypted message.
-
-    key : (p, q)
-        The private key.
-
-    Returns
-    =======
-
-    int
-        The encrypted message.
-
-    """
     p, q = key
     res = lambda m, p: _legendre(m, p) > 0
     bits = [res(m, p) * res(m, q) for m in message]
@@ -3092,7 +2643,6 @@ def decipher_gm(message, key):
 
 
 
-########### RailFence Cipher #############
 
 def encipher_railfence(message,rails):
     """
@@ -3160,42 +2710,8 @@ def decipher_railfence(ciphertext,rails):
     return ''.join(res)
 
 
-################ Blum-Goldwasser cryptosystem  #########################
 
 def bg_private_key(p, q):
-    """
-    Check if p and q can be used as private keys for
-    the Blum-Goldwasser cryptosystem.
-
-    Explanation
-    ===========
-
-    The three necessary checks for p and q to pass
-    so that they can be used as private keys:
-
-        1. p and q must both be prime
-        2. p and q must be distinct
-        3. p and q must be congruent to 3 mod 4
-
-    Parameters
-    ==========
-
-    p, q
-        The keys to be checked.
-
-    Returns
-    =======
-
-    p, q
-        Input values.
-
-    Raises
-    ======
-
-    ValueError
-        If p and q do not pass the above conditions.
-
-    """
 
     if not isprime(p) or not isprime(q):
         raise ValueError("the two arguments must be prime, "
@@ -3209,72 +2725,11 @@ def bg_private_key(p, q):
     return p, q
 
 def bg_public_key(p, q):
-    """
-    Calculates public keys from private keys.
-
-    Explanation
-    ===========
-
-    The function first checks the validity of
-    private keys passed as arguments and
-    then returns their product.
-
-    Parameters
-    ==========
-
-    p, q
-        The private keys.
-
-    Returns
-    =======
-
-    N
-        The public key.
-
-    """
     p, q = bg_private_key(p, q)
     N = p * q
     return N
 
 def encipher_bg(i, key, seed=None):
-    """
-    Encrypts the message using public key and seed.
-
-    Explanation
-    ===========
-
-    ALGORITHM:
-        1. Encodes i as a string of L bits, m.
-        2. Select a random element r, where 1 < r < key, and computes
-           x = r^2 mod key.
-        3. Use BBS pseudo-random number generator to generate L random bits, b,
-        using the initial seed as x.
-        4. Encrypted message, c_i = m_i XOR b_i, 1 <= i <= L.
-        5. x_L = x^(2^L) mod key.
-        6. Return (c, x_L)
-
-    Parameters
-    ==========
-
-    i
-        Message, a non-negative integer
-
-    key
-        The public key
-
-    Returns
-    =======
-
-    Tuple
-        (encrypted_message, x_L)
-
-    Raises
-    ======
-
-    ValueError
-        If i is negative.
-
-    """
 
     if i < 0:
         raise ValueError(
@@ -3302,38 +2757,6 @@ def encipher_bg(i, key, seed=None):
     return (encrypt_msg, x_L)
 
 def decipher_bg(message, key):
-    """
-    Decrypts the message using private keys.
-
-    Explanation
-    ===========
-
-    ALGORITHM:
-        1. Let, c be the encrypted message, y the second number received,
-        and p and q be the private keys.
-        2. Compute, r_p = y^((p+1)/4 ^ L) mod p and
-        r_q = y^((q+1)/4 ^ L) mod q.
-        3. Compute x_0 = (q(q^-1 mod p)r_p + p(p^-1 mod q)r_q) mod N.
-        4. From, recompute the bits using the BBS generator, as in the
-        encryption algorithm.
-        5. Compute original message by XORing c and b.
-
-    Parameters
-    ==========
-
-    message
-        Tuple of encrypted message and a non-negative integer.
-
-    key
-        Tuple of private keys.
-
-    Returns
-    =======
-
-    orig_msg
-        The original message
-
-    """
 
     p, q = key
     encrypt_msg, y = message

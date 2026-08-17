@@ -1,0 +1,86 @@
+sideword/1  sympy/stats/stochastic_process_types.py  85 records  ~4480 tok
+_set_converter                                            doc    18L
+_state_converter                                          doc    4L
+_state_converter#if:isinstance(itr, (Tuple, set, FiniteSet))/elif:isinstance(itr, (list, tuple))/if:len(set(itr)) != len(itr) lead   1L
+_state_converter#if:isinstance(itr, (Tuple, set, FiniteSet))/elif:isinstance(itr, Range)/try lead   2L
+_sym_sympify                                              doc    16L
+StochasticProcess                                         doc    17L
+StochasticProcess.__call__                                doc    3L
+StochasticProcess.__getitem__                             doc    3L
+StochasticProcess.joint_distribution                      doc    24L
+DiscreteTimeStochasticProcess                             doc    3L
+DiscreteTimeStochasticProcess.__getitem__                 doc    8L
+ContinuousTimeStochasticProcess                           doc    3L
+ContinuousTimeStochasticProcess.__call__                  doc    8L
+TransitionMatrixOf                                        doc    4L
+GeneratorMatrixOf                                         doc    4L
+MarkovProcess                                             doc    4L
+MarkovProcess.number_of_states                            doc    3L
+MarkovProcess._state_index                                doc    3L
+MarkovProcess._sanity_checks#if:(state_space is None) and (trans_probs is None) lead   2L
+MarkovProcess._sanity_checks#if:(state_space is None) and (trans_probs is None)/else/if:isinstance(state_space, Range) lead   2L
+MarkovProcess._extract_information                        doc    4L
+MarkovProcess._check_trans_probs                          doc    4L
+MarkovProcess._work_out_state_index                       doc    4L
+MarkovProcess._work_out_state_index#if:given_condition != None lead   2L
+MarkovProcess._work_out_state_index#assign:sym_cond       lead   2L
+MarkovProcess._preprocess                                 doc    3L
+MarkovProcess._preprocess#if:not evaluate                 trail  1L
+MarkovProcess._preprocess#assign:trans_probs, state_index, given_condition lead   1L
+MarkovProcess._preprocess#if:trans_probs is None or given_condition is None lead   2L
+MarkovProcess._preprocess#if:trans_probs is None or given_condition is None/else/if:isinstance(self, DiscreteMarkovChain) lead   1L
+MarkovProcess._preprocess#if:trans_probs is None or given_condition is None/else/assign:state_index lead   1L
+MarkovProcess.probability                                 doc    25L
+MarkovProcess._symbolic_probability#if:isinstance(condition, Relational) lead   1L
+MarkovProcess.expectation                                 doc    32L
+MarkovProcess.expectation#if:isinstance(expr, Expr) and isinstance(condition, Eq) and len(rvs) == 1/assign:condition lead   1L
+DiscreteMarkovChain.transition_probabilities              doc    4L
+DiscreteMarkovChain.communication_classes#assign:V        lead   1L
+DiscreteMarkovChain.communication_classes#assign:E        lead   3L
+DiscreteMarkovChain.communication_classes#assign:classes~1/arg:(V, E)/item:V post   1L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/assign:submatrix lead   1L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/assign:submatrix/item:class_~1 trail  1L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/call:recurrence.append/arg:is_recurrent post   1L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/assign:non_tree_edge_values lead   1L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/assign:done trail  1L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/while:not done trail  1L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/while:not done/for:i in newly_visited lead   2L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/while:not done/for:i in newly_visited/assign:newly_visited lead   2L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/assign:positive_ntev lead   1L
+DiscreteMarkovChain.communication_classes#for:class_ in classes/if:len(positive_ntev) == 0/else post   1L
+DiscreteMarkovChain.communication_classes#assign:classes~2 lead   1L
+DiscreteMarkovChain.fundamental_matrix                    doc    11L
+DiscreteMarkovChain.fundamental_matrix#if:Q.shape[0] > 0  trail  1L
+DiscreteMarkovChain.fundamental_matrix#if:Q.shape[0] > 0/else trail  1L
+DiscreteMarkovChain.absorbing_probabilities               doc    6L
+DiscreteMarkovChain.is_regular#if:len(tuples) == 0/return trail  1L
+DiscreteMarkovChain.is_ergodic#if:len(tuples) == 0/return trail  1L
+DiscreteMarkovChain.stationary_distribution#if:isinstance(trans_probs, MatrixSymbol) lead   1L
+DiscreteMarkovChain.stationary_distribution#assign:a      lead   1L
+DiscreteMarkovChain.fixed_row_vector                      doc    3L
+DiscreteMarkovChain.limiting_distribution                 doc    4L
+DiscreteMarkovChain.sample                                doc    8L
+ContinuousMarkovChain.transition_probabilities#if:isinstance(gen_mat, (Matrix, ImmutableMatrix)) and gen_mat.is_diagonalizable()/assign:Q, D lead   1L
+BernoulliProcess.expectation                              doc    18L
+BernoulliProcess.probability                              doc    18L
+_SubstituteRV                                             doc    4L
+_SubstituteRV._rvindexed_subs                             doc    14L
+_SubstituteRV._rvindexed_subs#if:len(rvs_expr) != 0/for:rv in rvs_expr/if:isinstance(rv, RandomIndexedSymbol)/assign:newrv/arg:rv trail  1L
+_SubstituteRV._expectation                                doc    18L
+_SubstituteRV._expectation#if:new_expr.is_Add             trail  1L
+_SubstituteRV._probability                                doc    18L
+_SubstituteRV._probability#if:new_givencondition is not None trail  1L
+_SubstituteRV._probability#if:new_givencondition is not None/return lead   1L
+get_timerv_swaps#if:isinstance(condition, (And, Or))/else trail  1L
+get_timerv_swaps#for:expr_sym in expr_syms/for:arg in given_cond_args/if:arg.has(expr_sym.key) and isinstance(expr_sym.key, Symbol)/if:diff_key == oo/elif:diff_key == S.Zero trail  1L
+CountingProcess                                           doc    4L
+CountingProcess.expectation                               doc    19L
+CountingProcess.expectation#if:condition is not None/assign:intervals, rv_swap/arg:expr post   1L
+CountingProcess._solve_numerical#assign:args_list         lead   2L
+CountingProcess._solve_numerical#for:i in range(len(args_list) - 1)/if:curr.args[1] > nex.args[1] trail  1L
+CountingProcess.probability                               doc    19L
+CountingProcess.probability#if:not all(arg.args[0].key.is_number for arg in cond_args) lead   1L
+CountingProcess.probability#if:given_condition is not None/if:given_condition.has(Contains) lead   1L
+CountingProcess.probability#if:given_condition is not None/if:check_numeric and check_given_numeric lead   1L
+CountingProcess.probability#if:given_condition is not None/if:not all(arg.has(Contains) for arg in given_cond_args) lead   2L
+CountingProcess.probability#if:given_condition is not None/if:len(intervals) == 1 or all(Intersection(*intv_comb) == EmptySet for intv_comb in itertools.combinations(intervals, 2)) lead   1L

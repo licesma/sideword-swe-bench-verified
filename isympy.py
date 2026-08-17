@@ -170,18 +170,12 @@ See also isympy --help.
 import os
 import sys
 
-# DO NOT IMPORT SYMPY HERE! Or the setting of the sympy environment variables
-# by the command line will break.
 
 def main():
     from argparse import ArgumentParser, RawDescriptionHelpFormatter
 
     VERSION = None
     if '--version' in sys.argv:
-        # We cannot import sympy before this is run, because flags like -C and
-        # -t set environment variables that must be set before SymPy is
-        # imported. The only thing we need to import it for is to get the
-        # version, which only matters with the --version flag.
         import sympy
         VERSION = sympy.__version__
 

@@ -1,4 +1,3 @@
-"""Tools for manipulation of rational expressions. """
 
 
 from sympy.core import Basic, Add, sympify

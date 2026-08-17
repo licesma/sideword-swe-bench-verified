@@ -1,4 +1,3 @@
-"""Finite extensions of ring domains."""
 
 from sympy.polys.domains.domain import Domain
 from sympy.polys.domains.domainelement import DomainElement
@@ -9,16 +8,6 @@ from sympy.printing.defaults import DefaultPrinting
 
 
 class ExtensionElement(DomainElement, DefaultPrinting):
-    """
-    Element of a finite extension.
-
-    A class of univariate polynomials modulo the ``modulus``
-    of the extension ``ext``. It is represented by the
-    unique polynomial ``rep`` of lowest degree. Both
-    ``rep`` and the representation ``mod`` of ``modulus``
-    are of class DMP.
-
-    """
     __slots__ = ('rep', 'ext')
 
     def __init__(self, rep, ext):
@@ -83,7 +72,6 @@ class ExtensionElement(DomainElement, DefaultPrinting):
     __rmul__ = __mul__
 
     def _divcheck(f):
-        """Raise if division is not implemented for this divisor"""
         if not f:
             raise NotInvertible('Zero divisor')
         elif f.ext.is_Field:
@@ -91,24 +79,11 @@ class ExtensionElement(DomainElement, DefaultPrinting):
         elif f.rep.is_ground and f.ext.domain.is_unit(f.rep.rep[0]):
             return True
         else:
-            # Some cases like (2*x + 2)/2 over ZZ will fail here. It is
-            # unclear how to implement division in general if the ground
-            # domain is not a field so for now it was decided to restrict the
-            # implementation to division by invertible constants.
             msg = (f"Can not invert {f} in {f.ext}. "
                     "Only division by invertible constants is implemented.")
             raise NotImplementedError(msg)
 
     def inverse(f):
-        """Multiplicative inverse.
-
-        Raises
-        ======
-
-        NotInvertible
-            If the element is a zero divisor.
-
-        """
         f._divcheck()
 
         if f.ext.is_Field:
@@ -154,7 +129,6 @@ class ExtensionElement(DomainElement, DefaultPrinting):
         except NotInvertible:
             raise ZeroDivisionError(f"{f} % {g}")
 
-        # Division where defined is always exact so there is no remainder
         return f.ext.zero
 
     def __rmod__(f, g):
@@ -262,15 +236,11 @@ class MonogenicFiniteExtension(Domain):
         if not (isinstance(mod, Poly) and mod.is_univariate):
             raise TypeError("modulus must be a univariate Poly")
 
-        # Using auto=True (default) potentially changes the ground domain to a
-        # field whereas auto=False raises if division is not exact.  We'll let
-        # the caller decide whether or not they want to put the ground domain
-        # over a field. In most uses mod is already monic.
         mod = mod.monic(auto=False)
 
         self.rank = mod.degree()
         self.modulus = mod
-        self.mod = mod.rep  # DMP representation
+        self.mod = mod.rep
 
         self.domain = dom = mod.domain
         self.ring = mod.rep.ring or dom.old_poly_ring(*mod.gens)
@@ -283,7 +253,6 @@ class MonogenicFiniteExtension(Domain):
         self.generator = self.convert(gen)
         self.basis = tuple(self.convert(gen**i) for i in range(self.rank))
 
-        # XXX: It might be necessary to check mod.is_irreducible here
         self.is_Field = self.domain.is_Field
 
     def new(self, arg):

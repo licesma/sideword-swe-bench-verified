@@ -1,0 +1,55 @@
+sideword/1  sympy/geometry/line.py  54 records  ~2560 tok
+<module>                                                  doc    18L
+LinearEntity                                              doc    24L
+LinearEntity.__new__#if:p1 == p2/raise:ValueError         lead   2L
+LinearEntity.__contains__                                 doc    2L
+LinearEntity._span_test                                   doc    4L
+LinearEntity.arbitrary_point#return                       lead   2L
+LinearEntity.contains                                     doc    4L
+LinearEntity.intersection.intersect_parallel_rays#if:ray1.direction.dot(ray2.direction) > 0/return lead   2L
+LinearEntity.intersection.intersect_parallel_rays#if:ray1.direction.dot(ray2.direction) > 0/else/assign:st lead   1L
+LinearEntity.intersection.intersect_parallel_ray_and_segment#if:st1 < 0 and st2 < 0/elif:st1 >= 0 trail  1L
+LinearEntity.intersection.intersect_parallel_ray_and_segment#if:st1 < 0 and st2 < 0/else trail  1L
+LinearEntity.intersection.intersect_parallel_segments#if:seg1.direction.dot(seg2.direction) < 0 lead   1L
+LinearEntity.intersection.intersect_parallel_segments#if:seg1._span_test(seg2.p1) < 0 lead   1L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/assign:pts lead   2L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/if:rank == 1/if:isinstance(self, Line) lead   1L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/if:rank == 1/elif:rank == 2/assign:l1 lead   1L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/if:rank == 1/elif:rank == 2/if:l1.direction.is_scalar_multiple(l2.direction) lead   3L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/if:rank == 1/elif:rank == 2/assign:m lead   2L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/if:rank == 1/elif:rank == 2/assign:m_rref, pivots lead   1L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/if:rank == 1/elif:rank == 2/if:len(pivots) != 2 lead   1L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/if:rank == 1/elif:rank == 2/if:isinstance(self, Line) and isinstance(other, Line) lead   1L
+LinearEntity.intersection#if:other.is_Point/elif:isinstance(other, LinearEntity)/if:rank == 1/else/return lead   1L
+LinearEntity.perpendicular_segment#assign:p2,             lead   1L
+LinearEntity.projection#if:isinstance(other, Point)/elif:isinstance(other, LinearEntity)/if:p1 == p2 lead   1L
+LinearEntity.projection#if:isinstance(other, Point)/elif:isinstance(other, LinearEntity)/if:projected.is_FiniteSet and len(projected) == 1 lead   1L
+LinearEntity.projection#if:isinstance(other, Point)/elif:isinstance(other, LinearEntity)/if:projected.is_FiniteSet and len(projected) == 1/assign:a, lead   1L
+LinearEntity.projection#if:isinstance(other, Point)/elif:isinstance(other, LinearEntity)/if:self.direction.dot(projected.direction) < 0 lead   1L
+LinearEntity.bisectors#if:l1.p1.ambient_dimension != l2.p1.ambient_dimension lead   2L
+LinearEntity.bisectors#if:not point                       lead   1L
+LinearEntity.bisectors#if:not point/else/if:isinstance(pt, Line)/return lead   1L
+Line.equals                                               doc    1L
+Ray._svg                                                  doc    10L
+Ray.contains#if:isinstance(other, Point)/if:Point.is_collinear(self.p1, self.p2, other)/return lead   3L
+Ray.contains#return                                       lead   1L
+Ray.equals                                                doc    1L
+Segment.contains#if:isinstance(other, Point)/if:Point.is_collinear(other, self.p1, self.p2)/if:isinstance(self, Segment2D)/assign:vert lead   2L
+Segment.contains#if:isinstance(other, Point)/if:Point.is_collinear(other, self.p1, self.p2)/assign:d1, d2 lead   1L
+Segment.contains#if:isinstance(other, Point)/if:Point.is_collinear(other, self.p1, self.p2)/try lead   3L
+Segment.contains#if:isinstance(other, Point)/if:Point.is_collinear(other, self.p1, self.p2)/try/return lead   2L
+Segment.equals                                            doc    1L
+LinearEntity2D                                            doc    23L
+LinearEntity2D.bounds                                     doc    4L
+LinearEntity2D.perpendicular_line#return                  lead   2L
+Line2D.__new__#if:pt is not None and slope is None/elif:slope is not None and pt is None/if:slope.is_finite is False/assign:dx lead   1L
+Line2D.__new__#if:pt is not None and slope is None/elif:slope is not None and pt is None/if:slope.is_finite is False/else/assign:dx lead   1L
+Line2D.__new__#if:pt is not None and slope is None/elif:slope is not None and pt is None/assign:p2 lead   1L
+Line2D._svg                                               doc    10L
+Ray2D.__new__#if:pt is not None and angle is None/elif:angle is not None and pt is None/assign:c lead   1L
+Ray2D.__new__#if:pt is not None and angle is None/elif:angle is not None and pt is None/if:not p2/assign:left/arg:1 < m trail  1L
+Ray2D.closing_angle#if:not all(isinstance(r, Ray2D) for r in (r1, r2))/raise:TypeError lead   3L
+Segment2D._svg                                            doc    10L
+LinearEntity3D                                            doc    17L
+LinearEntity3D.__new__#if:p1 == p2/raise:ValueError       lead   1L
+Line3D.equation#for:i, e in enumerate(eqs)                lead   1L

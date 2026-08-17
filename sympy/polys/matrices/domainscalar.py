@@ -1,23 +1,9 @@
-"""
-
-Module for the DomainScalar class.
-
-A DomainScalar represents an element which is in a particular
-Domain. The idea is that the DomainScalar class provides the
-convenience routines for unifying elements with different domains.
-
-It assists in Scalar Multiplication and getitem for DomainMatrix.
-
-"""
 from ..constructor import construct_domain
 
 from sympy.polys.domains import Domain, ZZ
 
 
 class DomainScalar:
-    r"""
-    docstring
-    """
 
     def __new__(cls, element, domain):
         if not isinstance(domain, Domain):

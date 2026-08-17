@@ -1,0 +1,241 @@
+sideword/1  sympy/solvers/solvers.py  240 records  ~9900 tok
+<module>                                                  doc     13L
+_ispow                                                    doc     1L
+_simple_dens#assign:dens                                  lead    4L
+_simple_dens#for:d in denoms(f, symbols)/if:d.is_Pow and d.exp.is_Number/if:d.exp.is_zero/continue trail   1L
+denoms#for:p in pot/if:not isinstance(p, Expr)            lead    2L
+checksol#if:iterable(f)/for:fi in f/assign:rv             trail   1L
+checksol#if:sol and not f.free_symbols & set(sol.keys())/return lead    1L
+checksol#while:1/if:attempt == 0/elif:attempt == 1/if:not val.is_number/assign:_, val lead    1L
+checksol#while:1/if:attempt == 0/elif:attempt == 2/assign:val lead    2L
+checksol#while:1/if:attempt == 0/elif:attempt == 2/if:flags.get('force', True)/assign:exval lead    1L
+checksol#while:1/if:attempt == 0/elif:attempt == 2/if:flags.get('force', True)/if:exval.is_number/assign:val lead    1L
+checksol#while:1/if:attempt == 0/else/assign:pot          lead    2L
+checksol#while:1/if:attempt == 0/else/if:flags.get('force', True)/assign:val lead    1L
+checksol#while:1/if:attempt == 0/else/assign:nz/arg:val.is_zero post    3L
+checksol#while:1/if:attempt == 0/else/if:nz is not None/if:val.is_number and val.has(LambertW) lead    1L
+checksol#while:1/if:attempt == 0/else/if:nz is not None/if:val.is_number and val.has(LambertW)/return lead    2L
+checksol#while:1/if:attempt == 0/else/if:nz is not None/return lead    2L
+checksol#if:flags.get('warn', False)                      post    2L
+solve#assign:hints                                        lead    3L
+solve._sympified_list                                     lead    3L
+solve#if:not symbols                                      lead    2L
+solve#if:not symbols/assign:symbols~1                     lead    1L
+solve#if:not symbols/if:len(symbols) < len(f)/for:fi in f/for:p in pot/if:isinstance(p, AppliedUndef)/assign:flags['dict'] trail   1L
+solve#if:not symbols/if:len(symbols) < len(f)/for:fi in f/for:p in pot/if:isinstance(p, AppliedUndef)/call:pot.skip trail   1L
+solve#assign:exclude                                      lead    1L
+solve#for:i, fi in enumerate(f)~1                         lead    2L
+solve#for:i, fi in enumerate(f)~1/assign:f[i]             lead    1L
+solve#for:i, fi in enumerate(f)~1/if:f[i].is_Matrix       lead    1L
+solve#for:i, fi in enumerate(f)~1/assign:freei            lead    1L
+solve#for:i, fi in enumerate(f)~1/if:freei and all(s.is_extended_real or s.is_imaginary for s in freei)/assign:had lead    1L
+solve#if:any(isinstance(fi, (bool, BooleanAtom)) for fi in f) lead    1L
+solve#for:i, fi in enumerate(f)~2/while:True              lead    1L
+solve#for:i, fi in enumerate(f)~2/assign:fi               lead    1L
+solve#for:i, fi in enumerate(f)~2/assign:f[i]             lead    1L
+solve#assign:freim                                        lead    1L
+solve#if:freim/for:s in symbols/if:s.is_real or s.is_imaginary/continue trail   1L
+solve#if:freim/for:s in symbols/if:any(fi.has(re(s), im(s)) for fi in freim) lead    1L
+solve#if:freim                                            post    1L
+solve#if:not ordered_symbols/assign:symbols               lead    3L
+solve#assign:f, symbols, swap_sym                         lead    1L
+solve#assign:symset                                       lead    1L
+solve#assign:newf                                         lead    4L
+solve#for:fi in f~1/assign:ok                             lead    13L
+solve#assign:seen                                         lead    3L
+solve#assign:non_inverts~3                                lead    2L
+solve#assign:floats                                       lead    1L
+solve#assign:flags['_denominators']                       lead    2L
+solve._has_piecewise                                      lead    4L
+solve#if:bare_f                                           lead    3L
+solve#if:non_inverts                                      lead    4L
+solve#if:swap_sym                                         lead    9L
+solve#if:not flags.get('dict', False) and solution and ordered_symbols and not isinstance(solution, dict) and all(isinstance(sol, dict) for sol in solution) lead    2L
+solve#assign:check                                        lead    3L
+solve#if:floats and solution and flags.get('rational', None) is None lead    1L
+solve#if:check and solution                               trail   1L
+solve#if:check and solution/assign:got_None               trail   1L
+solve#if:check and solution/assign:no_False               trail   1L
+solve#if:check and solution/if:isinstance(solution, tuple)/return lead    1L
+solve#if:check and solution/if:isinstance(solution, tuple)/elif:isinstance(solution, list)/if:isinstance(solution[0], tuple)/else trail   1L
+solve#if:check and solution/if:isinstance(solution, tuple)/elif:isinstance(solution, (Relational, And, Or))/if:warn and symbols[0].assumptions0 post    1L
+solve#if:check and solution/if:isinstance(solution, tuple)/else/raise:TypeError trail   1L
+solve#assign:as_dict                                      lead    3L
+solve#if:not as_set and isinstance(solution, list)/call:solution.sort lead    1L
+solve#if:not solution~1                                   lead    1L
+_solve                                                    doc     11L
+_solve#if:len(symbols) != 1/if:len(ex) == 1/try/assign:soln lead    2L
+_solve#if:len(symbols) != 1/assign:failed                 lead    1L
+_solve#if:len(symbols) != 1/for:s in symbols/if:xi == s/if:flags.get('simplify', True) lead    1L
+_solve#if:len(symbols) != 1/for:s in symbols/if:xi == s/if:got_s and any(ss in vfree for ss in got_s)/continue lead    1L
+_solve#if:len(symbols) != 1/for:s in symbols/if:xi == s/elif:xi trail   1L
+_solve#if:len(symbols) != 1/for:s in failed/try/for:sol in soln/if:got_s and any(ss in sol.free_symbols for ss in got_s)/continue lead    1L
+_solve#assign:f                                           lead    1L
+_solve#assign:flags['check']                              lead    2L
+_solve#if:f.is_Mul                                        lead    1L
+_solve#if:f.is_Mul/if:check/assign:dens                   lead    3L
+_solve#if:f.is_Mul/assign:check                           lead    2L
+_solve#if:f.is_Mul/elif:f.is_Piecewise/for:i, (expr, cond) in enumerate(f.args)/assign:args lead    2L
+_solve#if:f.is_Mul/elif:f.is_Piecewise/for:i, (expr, cond) in enumerate(f.args)/for:candidate in candidates/if:candidate in result/continue lead    1L
+_solve#if:f.is_Mul/elif:f.is_Piecewise/for:i, (expr, cond) in enumerate(f.args)/for:candidate in candidates/try/if:_eval_simplify is not None/assign:v lead    1L
+_solve#if:f.is_Mul/elif:f.is_Piecewise/for:i, (expr, cond) in enumerate(f.args)/for:candidate in candidates/try/except:TypeError/continue lead    1L
+_solve#if:f.is_Mul/elif:f.is_Piecewise/assign:check       lead    2L
+_solve#if:f.is_Mul/else/assign:f_num, sol                 lead    2L
+_solve#if:f.is_Mul/else/if:f_num.is_zero or sol is S.NaN/elif:f_num.is_Symbol/if:flags.get('simplify', True) lead    1L
+_solve#if:f.is_Mul/else/if:not f_num.is_Add               lead    1L
+_solve#if:f.is_Mul/else/assign:result                     trail   1L
+_solve#if:f.is_Mul/else/assign:msg                        trail   1L
+_solve#if:f.is_Mul/else/try                               lead~1  4L
+_solve#if:f.is_Mul/else/try                               lead~2  3L
+_solve._as_base_q                                         doc     3L
+_solve._as_base_q#if:c.is_Rational and c is not S.One     trail   1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/assign:bases, qs lead    9L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/if:len(bases) > 1 or not all(q == 1 for q in qs)/if:not other and len(funcs.intersection(trig)) > 1/if:f_num.is_Add and len(f_num.args) == 2/assign:_args lead    1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/if:len(bases) > 1 or not all(q == 1 for q in qs)/if:not other and len(funcs.intersection(trig)) > 1/if:f_num.is_Add and len(f_num.args) == 2/if:all(len(i) == 1 for i in t)/if:isinstance(a, sin) and isinstance(b, cos ) and a.args[0] == b.args[0]/assign:newf, _d lead    1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/if:len(bases) > 1 or not all(q == 1 for q in qs)/if:not other and len(funcs.intersection(trig)) > 1/if:newf != f_num/assign:flags['check']~1 lead    2L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/if:len(bases) > 1 or not all(q == 1 for q in qs)/if:result is False and funcs lead    4L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/if:len(bases) > 1 or not all(q == 1 for q in qs)/if:result is False and funcs/assign:funcs/arg:ordered(funcs)/arg:funcs trail   1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/if:len(bases) > 1 or not all(q == 1 for q in qs)/if:result is False and funcs/assign:ftry lead    1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/if:len(bases) > 1 or not all(q == 1 for q in qs)/if:result is False and funcs/if:not ftry.has(symbol) lead    1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/if:len(bases) > 1 or not all(q == 1 for q in qs)/else/assign:u lead    1L
+_solve._expand                                            lead    10L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/elif:len(gens) == 1/assign:poly lead    6L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/elif:len(gens) == 1/if:not flags.pop('tsolve', False) lead    1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/elif:len(gens) == 1/if:not flags.pop('tsolve', False)/if:sum(soln.values()) < deg/try lead    5L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/elif:len(gens) == 1/if:not flags.pop('tsolve', False)/if:soln is not None/if:u != symbol/try/except:NotImplementedError/assign:soln lead    1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/elif:len(gens) == 1/if:not flags.pop('tsolve', False)/if:soln is not None/if:u != symbol/else/assign:check trail   1L
+_solve#if:f.is_Mul/else/if:len(gens) > 1/elif:len(gens) == 1/if:not flags.pop('tsolve', False)/if:soln is not None/if:soln is not None/if:len(soln) > 2/assign:flags['simplify'] lead    7L
+_solve#if:result is False~1                               lead    2L
+_solve#if:result is False~1/if:flags.pop('_unrad', True)  lead    1L
+_solve#if:result is False~1/if:flags.pop('_unrad', True)/if:u/if:rv is not None/assign:flags['simplify'] lead    2L
+_solve#if:result is False~1/if:flags.pop('_unrad', True)/if:u/else/pass trail   1L
+_solve#if:result is False~2                               lead    1L
+_solve#if:result is False~2/call:flags.pop/arg:'tsolve'   trail   1L
+_solve#if:result is False~2                               post    1L
+_solve#if:flags.get('simplify', True)/assign:flags['simplify'] lead    2L
+_solve#if:checkdens/assign:dens                           lead    2L
+_solve#if:check/assign:result                             lead    1L
+_solve_system#if:flags.pop('_split', True)/assign:V       lead    1L
+_solve_system#if:flags.pop('_split', True)/for:n, e1 in enumerate(exprs)/for:e2 in exprs[:n]/if:exprsyms[e1] & exprsyms[e2] lead    1L
+_solve_system#if:flags.pop('_split', True)/if:len(subexprs) > 1/for:subexpr in subexprs/assign:flags['_split'] trail   1L
+_solve_system#if:flags.pop('_split', True)/if:len(subexprs) > 1/assign:sols lead    1L
+_solve_system#if:flags.pop('_split', True)/if:len(subexprs) > 1/if:len(sols) == 1 lead    1L
+_solve_system#if:not polys/else/if:all(p.is_linear for p in polys)/if:flags.pop('particular', False) lead    1L
+_solve_system#if:not polys/else/if:all(p.is_linear for p in polys)/else/if:len(symbols) > len(polys)/for:syms in subsets(free, len(polys))/try/assign:res lead    1L
+_solve_system#if:not polys/else/if:all(p.is_linear for p in polys)/else/if:len(symbols) > len(polys)/for:syms in subsets(free, len(polys))/try/if:res/for:r in res/for:r1 in r/if:got_s and any(ss in r1.free_symbols for ss in got_s)/assign:skip lead    2L
+_solve_system#if:not polys/else/if:all(p.is_linear for p in polys)/else/if:len(symbols) > len(polys)/else/try/if:result/assign:result lead    4L
+_solve_system._ok_syms                                    lead    5L
+_solve_system._ok_syms.key                                lead    4L
+_solve_system#if:failed/assign:solved_syms/arg:solved_syms trail   1L
+_solve_system#if:failed/assign:legal/arg:symbols          trail   1L
+_solve_system#if:failed/assign:u                          lead    1L
+_solve_system#if:failed/assign:u                          trail   1L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/assign:eq2 lead    1L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/if:check and r lead    2L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/if:check and r/if:b is not None/if:b lead    3L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/assign:ok_syms lead    2L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/if:not ok_syms/break trail   1L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/for:s in ok_syms/for:sol in soln lead    3L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/for:s in ok_syms/for:sol in soln/if:got_s and any(ss in sol.free_symbols for ss in got_s)/continue lead    1L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/for:s in ok_syms/for:sol in soln/assign:rnew[s] lead    1L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/for:s in ok_syms/for:sol in soln/assign:iset lead    1L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/for:s in ok_syms/for:sol in soln/for:i in newresult/if:len(i) < len(iset) and not set(i.items()) - iset/break lead    2L
+_solve_system#if:failed/for:eq in ordered(failed, lambda _: len(_ok_syms(_)))/for:r in result/for:s in ok_syms/for:sol in soln/for:i in newresult/else/call:newresult.append lead    1L
+_solve_system#assign:default_simplify/arg:failed          trail   1L
+_solve_system#if:flags.get('simplify', default_simplify)/assign:flags['simplify'] trail   1L
+solve_linear#assign:derivs                                lead    3L
+solve_linear#for:xi in sorted(symbols, key=default_sort_key) trail   1L
+solve_linear#for:xi in sorted(symbols, key=default_sort_key)/if:isinstance(derivs[xi], list) lead    1L
+solve_linear#for:xi in sorted(symbols, key=default_sort_key)/assign:free lead    2L
+solve_linear#for:xi in sorted(symbols, key=default_sort_key)/if:dnewn_dxi and (not free or any(dnewn_dxi.diff(s) for s in free) or free == symbols)/if:xi not in dnewn_dxi.free_symbols/if:not any(checksol(di, {xi: vi}, minimal=True) is True for di in dens)/assign:irep lead    1L
+solve_linear#for:xi in sorted(symbols, key=default_sort_key)/if:dnewn_dxi and (not free or any(dnewn_dxi.diff(s) for s in free) or free == symbols)/if:xi not in dnewn_dxi.free_symbols/if:not any(checksol(di, {xi: vi}, minimal=True) is True for di in dens)/assign:vi lead    1L
+solve_linear#if:n.is_Symbol                               trail   1L
+minsolve_linear_system                                    doc     11L
+minsolve_linear_system#assign:s0                          lead    1L
+minsolve_linear_system#if:quick/assign:s                  lead    2L
+minsolve_linear_system#if:quick/while:s/assign:k          lead    1L
+minsolve_linear_system#if:quick/else/import:itertools     lead    7L
+solve_linear_system#assign:eqs                            lead    1L
+solve_undetermined_coeffs#if:isinstance(equ, Eq)/assign:equ lead    2L
+solve_undetermined_coeffs#if:not any(equ.has(sym) for equ in system)/return lead    3L
+solve_undetermined_coeffs#if:not any(equ.has(sym) for equ in system)/else/return trail   1L
+det_perm                                                  doc     17L
+det_perm#for:perm in generate_bell(n)/assign:term/arg:*fac trail   1L
+det_minor                                                 doc     11L
+det_quick                                                 doc     13L
+inv_quick                                                 doc     4L
+multi_inverses                                            lead    1L
+_tsolve#try/if:lhs.is_Add/assign:f                        lead    2L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:any(t.is_Dummy for t in rhs.free_symbols) lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:any(t.is_Dummy for t in rhs.free_symbols)/raise:NotImplementedError trail   1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not rhs      lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not rhs/assign:sol_base lead    2L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym) lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym)/if:lhs.base == rhs.as_base_exp()[0] lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym)/if:lhs.base == rhs.as_base_exp()[0]/assign:sol lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym)/if:lhs.base == rhs.as_base_exp()[0]/else/assign:sol lead    2L
+_tsolve.equal                                             lead    1L
+_tsolve.equal#if:eq is None/assign:eq                     lead    2L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym)/assign:e_rat~1 lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym)/else lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym)/else/assign:check lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym)/else/if:rhs == 1/call:check.extend~1 lead    1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Pow/if:not lhs.base.has(sym)/else/if:rhs == 1/elif:rhs.is_Rational/for:d in (i for i in divisors(abs(rhs.p)) if i != 1)/if:not t/continue trail   1L
+_tsolve#try/if:lhs.is_Add/elif:lhs.is_Function and len(lhs.args) == 1/if:lhs.func in multi_inverses/assign:soln lead    1L
+_tsolve#if:flags.pop('bivariate', True)                   lead    1L
+_tsolve#if:flags.pop('bivariate', True)/assign:g          lead    3L
+_tsolve#if:flags.pop('bivariate', True)/if:lhs.has(sym)/try/for:n, s in enumerate(sols) lead    2L
+_tsolve#if:flags.pop('bivariate', True)/if:lhs.has(sym)/try/except:NotImplementedError/if:len(g) == 2 lead    1L
+_tsolve#if:flags.pop('force', True)/if:pos.has(u)/else/pass trail   1L
+_tsolve#return                                            trail   1L
+nsolve#decorator:conserve_mpmath_dps                      lead    1L
+nsolve#if:'method' in kwargs                              lead    2L
+nsolve#assign:as_dict                                     lead    1L
+nsolve#import:builtins/item:dict                          trail   1L
+nsolve#if:len(args) == 3                                  lead    1L
+nsolve#if:not isinstance(f, Matrix)/if:isinstance(f, Eq)  lead    1L
+nsolve#if:not isinstance(f, Matrix)/assign:f              lead    4L
+nsolve#assign:J~1                                         lead    1L
+nsolve#assign:f                                           lead    1L
+nsolve#assign:x                                           lead    1L
+_invert#if:eq.args/assign:eq                              lead    1L
+_invert#while:True/while:True/if:lhs.is_Add               lead    1L
+_invert#while:True/while:True/if:lhs.is_Add/if:indep.is_zero lead    1L
+_invert#while:True/while:True/if:lhs.is_Add/else          lead    1L
+_invert#while:True/while:True/if:lhs.is_Add/else/if:indep is S.One lead    1L
+_invert#while:True/if:lhs.is_Add                          lead    1L
+_invert#while:True/if:lhs.is_Add and not rhs and len(lhs.args) == 2 and not lhs.is_polynomial(*symbols) lead    2L
+_invert#while:True/if:lhs.is_Add and not rhs and len(lhs.args) == 2 and not lhs.is_polynomial(*symbols)/if:any(_ispow(i) for i in (ad, bd))/if:a_base == b_base/assign:lhs lead    1L
+_invert#while:True/if:lhs.is_Add and not rhs and len(lhs.args) == 2 and not lhs.is_polynomial(*symbols)/if:any(_ispow(i) for i in (ad, bd))/elif:ai == -bi/if:isinstance(ad, Function) and ad.func == bd.func/if:len(ad.args) == len(bd.args) == 1/elif:len(ad.args) == len(bd.args)/raise:NotImplementedError lead    2L
+_invert#while:True/if:lhs.is_Function/if:hasattr(lhs, 'inverse') and lhs.inverse() is not None and len(lhs.args) == 1/assign:rhs lead    6L
+_invert#while:True/if:lhs.is_Function/if:hasattr(lhs, 'inverse') and lhs.inverse() is not None and len(lhs.args) == 1/elif:lhs.func == rhs.func/if:len(lhs.args) == len(rhs.args) == 1/elif:len(lhs.args) == len(rhs.args)/raise:NotImplementedError lead    3L
+_invert#while:True/if:lhs.is_Pow and ( lhs.exp.is_Integer and dointpow or not lhs.exp.is_Integer and len(symbols) > 1 and len(lhs.base.free_symbols & set(symbols)) > 1) lead    8L
+unrad._cov#if:cov/assign:oldp, olde                       lead    1L
+unrad._canonical#if:cov/assign:p, e                       lead    1L
+unrad._canonical#assign:eq                                lead    2L
+unrad._canonical#if:eq.is_Mul/assign:eq/arg:*args         trail   1L
+unrad._canonical#assign:margs                             lead    1L
+unrad._Q#assign:c                                         lead    1L
+unrad._take                                               lead    1L
+unrad._take#for:pow in Mul.make_args(d)                   lead    1L
+unrad#if:isinstance(eq, Eq)/assign:eq                     trail   1L
+unrad#assign:eq~1                                         lead    1L
+unrad#assign:syms                                         lead    1L
+unrad#assign:syms                                         trail   1L
+unrad#assign:poly~2                                       lead    1L
+unrad#if:any(g.exp.has(*syms) for g in gens)              lead    1L
+unrad._rads_bases_lcm#assign:lcm                          lead    3L
+unrad#assign:newsyms                                      lead    2L
+unrad#assign:drad                                         lead    1L
+unrad#assign:rterms~3                                     lead    2L
+unrad#assign:ok                                           trail   1L
+unrad#if:len(rterms) == 1 and not (rterms[0].is_Add and lcm > 2)/else/if:len(rterms) == 2/if:not others/elif:not log(lcm, 2).is_Integer/assign:r0, r1 lead    1L
+unrad#if:len(rterms) == 1 and not (rterms[0].is_Add and lcm > 2)/else/if:len(rterms) == 2/elif:len(rterms) == 3/assign:info lead    3L
+unrad#if:len(rterms) == 1 and not (rterms[0].is_Add and lcm > 2)/else/if:len(rterms) == 2/elif:len(rterms) == 3/if:info[0][LCM] == info[1][LCM] == 3/if:info[1][BASES] == info[2][BASES]/elif:info[2][LCM] < 5/assign:a, b, c, d, A, B lead    1L
+unrad#if:len(rterms) == 1 and not (rterms[0].is_Add and lcm > 2)/else/if:len(rterms) == 2/elif:len(rterms) == 3/if:info[0][LCM] == info[1][LCM] == 3/if:info[1][BASES] == info[2][BASES]/elif:info[2][LCM] < 5/assign:zz lead    2L
+unrad#if:len(rterms) == 1 and not (rterms[0].is_Add and lcm > 2)/else/if:not ok lead    1L
+unrad#if:len(rterms) == 1 and not (rterms[0].is_Add and lcm > 2)/else/if:not ok/if:log(lcm, 2).is_Integer and (not others and len(rterms) == 4 or len(rterms) < 4)/if:len(rterms) == 4/assign:r0, r1, r2, r3 lead    1L
+unrad#if:len(rterms) == 1 and not (rterms[0].is_Add and lcm > 2)/else/if:not ok/if:log(lcm, 2).is_Integer and (not others and len(rterms) == 4 or len(rterms) < 4)/if:len(rterms) == 4/elif:len(rterms) == 3/assign:r0, r1, r2 lead    1L
+unrad#if:len(rterms) == 1 and not (rterms[0].is_Add and lcm > 2)/else/if:not ok/if:log(lcm, 2).is_Integer and (not others and len(rterms) == 4 or len(rterms) < 4)/if:len(rterms) == 4/elif:len(rterms) == 2/assign:r0, r1 lead    1L
+unrad#assign:rpt                                          trail   1L
+<module>#import:sympy.solvers.bivariate                   lead    1L

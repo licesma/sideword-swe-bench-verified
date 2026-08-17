@@ -27,7 +27,6 @@ __all__ = ['TransferFunction', 'Series', 'MIMOSeries', 'Parallel', 'MIMOParallel
 
 
 def _roots(poly, var):
-    """ like roots, but works on higher-order polynomials. """
     r = roots(poly, var, multiple=True)
     n = degree(poly)
     if len(r) != n:
@@ -36,11 +35,9 @@ def _roots(poly, var):
 
 
 class LinearTimeInvariant(Basic, EvalfMixin):
-    """A common class for all the Linear Time-Invariant Dynamical Systems."""
 
     _clstype: Type
 
-    # Users should not directly interact with this class.
     def __new__(cls, *system, **kwargs):
         if cls is LinearTimeInvariant:
             raise NotImplementedError('The LTICommon class is not meant to be used directly.')
@@ -59,19 +56,14 @@ class LinearTimeInvariant(Basic, EvalfMixin):
 
     @property
     def is_SISO(self):
-        """Returns `True` if the passed LTI system is SISO else returns False."""
         return self._is_SISO
 
 
 class SISOLinearTimeInvariant(LinearTimeInvariant):
-    """A common class for all the SISO Linear Time-Invariant Dynamical Systems."""
-    # Users should not directly interact with this class.
     _is_SISO = True
 
 
 class MIMOLinearTimeInvariant(LinearTimeInvariant):
-    """A common class for all the MIMO Linear Time-Invariant Dynamical Systems."""
-    # Users should not directly interact with this class.
     _is_SISO = False
 
 
@@ -644,7 +636,6 @@ class TransferFunction(SISOLinearTimeInvariant):
                 raise ValueError("Both TransferFunction and Parallel should use the"
                     " same complex variable of the Laplace transform.")
             if other.args[1] == self:
-                # plant and controller with unit feedback.
                 return Feedback(self, other.args[0])
             other_arg_list = list(other.args[1].args) if isinstance(other.args[1], Series) else other.args[1]
             if other_arg_list == other.args[1]:
@@ -973,7 +964,6 @@ class Series(SISOLinearTimeInvariant):
         return Series(TransferFunction(-1, 1, self.var), self)
 
     def to_expr(self):
-        """Returns the equivalent ``Expr`` object."""
         return Mul(*(arg.to_expr() for arg in self.args), evaluate=False)
 
     @property
@@ -1053,7 +1043,6 @@ class Series(SISOLinearTimeInvariant):
 
 
 def _mat_mul_compatible(*args):
-    """To check whether shapes are compatible for matrix mul."""
     return all(args[i].num_outputs == args[i+1].num_inputs for i in range(len(args)-1))
 
 
@@ -1174,17 +1163,14 @@ class MIMOSeries(MIMOLinearTimeInvariant):
 
     @property
     def num_inputs(self):
-        """Returns the number of input signals of the series system."""
         return self.args[0].num_inputs
 
     @property
     def num_outputs(self):
-        """Returns the number of output signals of the series system."""
         return self.args[-1].num_outputs
 
     @property
     def shape(self):
-        """Returns the shape of the equivalent MIMO system."""
         return self.num_outputs, self.num_inputs
 
     def doit(self, cancel=False, **kwargs):
@@ -1243,7 +1229,7 @@ class MIMOSeries(MIMOLinearTimeInvariant):
         if isinstance(other, MIMOSeries):
             self_arg_list = list(self.args)
             other_arg_list = list(other.args)
-            return MIMOSeries(*other_arg_list, *self_arg_list)  # A*B = MIMOSeries(B, A)
+            return MIMOSeries(*other_arg_list, *self_arg_list)
 
         arg_list = list(self.args)
         return MIMOSeries(other, *arg_list)
@@ -1407,7 +1393,6 @@ class Parallel(SISOLinearTimeInvariant):
         return Series(TransferFunction(-1, 1, self.var), self)
 
     def to_expr(self):
-        """Returns the equivalent ``Expr`` object."""
         return Add(*(arg.to_expr() for arg in self.args), evaluate=False)
 
     @property
@@ -1604,17 +1589,14 @@ class MIMOParallel(MIMOLinearTimeInvariant):
 
     @property
     def num_inputs(self):
-        """Returns the number of input signals of the parallel system."""
         return self.args[0].num_inputs
 
     @property
     def num_outputs(self):
-        """Returns the number of output signals of the parallel system."""
         return self.args[0].num_outputs
 
     @property
     def shape(self):
-        """Returns the shape of the equivalent MIMO system."""
         return self.num_outputs, self.num_inputs
 
     def doit(self, **kwargs):
@@ -1857,10 +1839,6 @@ class Feedback(SISOLinearTimeInvariant):
 
     @property
     def sign(self):
-        """
-        Returns the type of MIMO Feedback model. ``1``
-        for Positive and ``-1`` for Negative.
-        """
         return self.args[2]
 
     @property
@@ -1922,7 +1900,6 @@ class Feedback(SISOLinearTimeInvariant):
 
         """
         arg_list = list(self.sys1.args) if isinstance(self.sys1, Series) else [self.sys1]
-        # F_n and F_d are resultant TFs of num and den of Feedback.
         F_n, unit = self.sys1.doit(), TransferFunction(1, 1, self.sys1.var)
         if self.sign == -1:
             F_d = Parallel(unit, Series(self.sys2, *arg_list)).doit()
@@ -1947,10 +1924,6 @@ class Feedback(SISOLinearTimeInvariant):
 
 
 def _is_invertible(a, b, sign):
-    """
-    Checks whether a given pair of MIMO
-    systems passed is invertible or not.
-    """
     _mat = eye(a.num_outputs) - sign*(a.doit()._expr_mat)*(b.doit()._expr_mat)
     _det = _mat.det()
 
@@ -2157,10 +2130,6 @@ class MIMOFeedback(MIMOLinearTimeInvariant):
 
     @property
     def sign(self):
-        r"""
-        Returns the type of feedback interconnection of two models. ``1``
-        for Positive and ``-1`` for Negative.
-        """
         return self.args[2]
 
     @property
@@ -2305,7 +2274,6 @@ class MIMOFeedback(MIMOLinearTimeInvariant):
 
 
 def _to_TFM(mat, var):
-    """Private method to convert ImmutableMatrix to TransferFunctionMatrix efficiently"""
     to_tf = lambda expr: TransferFunction.from_rational_expression(expr, var)
     arg = [[to_tf(expr) for expr in row] for row in mat.tolist()]
     return TransferFunctionMatrix(arg)
@@ -2688,7 +2656,6 @@ class TransferFunctionMatrix(MIMOLinearTimeInvariant):
             expr_mat_arg.append(temp)
 
         if isinstance(arg, (tuple, list, Tuple)):
-            # Making nested Tuple (sympy.core.containers.Tuple) from nested list or nested Python tuple
             arg = Tuple(*(Tuple(*r, sympify=False) for r in arg), sympify=False)
 
         obj = super(TransferFunctionMatrix, cls).__new__(cls, arg)
@@ -2867,7 +2834,6 @@ class TransferFunctionMatrix(MIMOLinearTimeInvariant):
         return TransferFunction.from_rational_expression(trunc, self.var)
 
     def transpose(self):
-        """Returns the transpose of the ``TransferFunctionMatrix`` (switched input and output layers)."""
         transposed_mat = self._expr_mat.transpose()
         return _to_TFM(transposed_mat, self.var)
 
@@ -2932,21 +2898,17 @@ class TransferFunctionMatrix(MIMOLinearTimeInvariant):
         return [[element.zeros() for element in row] for row in self.doit().args[0]]
 
     def _flat(self):
-        """Returns flattened list of args in TransferFunctionMatrix"""
         return [elem for tup in self.args[0] for elem in tup]
 
     def _eval_evalf(self, prec):
-        """Calls evalf() on each transfer function in the transfer function matrix"""
         dps = prec_to_dps(prec)
         mat = self._expr_mat.applyfunc(lambda a: a.evalf(n=dps))
         return _to_TFM(mat, self.var)
 
     def _eval_simplify(self, **kwargs):
-        """Simplifies the transfer function matrix"""
         simp_mat = self._expr_mat.applyfunc(lambda a: cancel(a, expand=False))
         return _to_TFM(simp_mat, self.var)
 
     def expand(self, **hints):
-        """Expands the transfer function matrix"""
         expand_mat = self._expr_mat.expand(**hints)
         return _to_TFM(expand_mat, self.var)

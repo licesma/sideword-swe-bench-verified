@@ -1,0 +1,8 @@
+sideword/1  sympy/physics/units/util.py  7 records  ~250 tok
+<module>                      doc   3L
+quantity_simplify#assign:p    lead  1L
+quantity_simplify#assign:d    lead  2L
+check_dimensions              doc   2L
+check_dimensions#param:expr   post  6L
+check_dimensions.addDict      doc   2L
+check_dimensions#assign:reps  lead  2L

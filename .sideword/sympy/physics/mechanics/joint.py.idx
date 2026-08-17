@@ -1,0 +1,16 @@
+sideword/1  sympy/physics/mechanics/joint.py  15 records  ~1150 tok
+Joint                                                     doc   108L
+Joint.parent                                              doc   1L
+Joint.child                                               doc   1L
+Joint.coordinates                                         doc   1L
+Joint.speeds                                              doc   1L
+Joint.kdes                                                doc   1L
+Joint.parent_axis                                         doc   1L
+Joint.child_axis                                          doc   1L
+Joint.parent_point                                        doc   1L
+Joint.child_point                                         doc   1L
+Joint._generate_coordinates                               doc   1L
+Joint._generate_speeds                                    doc   1L
+Joint._orient_frames                                      doc   1L
+Joint._alignment_rotation#assign:angle                    lead  1L
+Joint._set_orientation#call:self.child.frame.orient_axis  lead  1L

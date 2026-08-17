@@ -1,0 +1,3 @@
+sideword/1  sympy/matrices/expressions/diagonal.py  2 records  ~55 tok
+DiagMatrix                                  doc   3L
+DiagMatrix.doit#if:ask(Q.diagonal(vector))  lead  1L

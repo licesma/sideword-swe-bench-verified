@@ -1,0 +1,62 @@
+sideword/1  sympy/solvers/ode/systems.py  61 records  ~4010 tok
+ODEOrderError                                             doc     1L
+ODENonlinearError                                         doc     1L
+simpsol                                                   doc     1L
+simpsol.simprhs                                           lead    35L
+simpsol.simprhs                                           doc     1L
+simpsol.simp_coeff_dep                                    doc     1L
+simpsol.simp_coeff_dep#for:term in terms/assign:dep       lead    2L
+simpsol.simp_coeff_dep#for:term in terms/if:dep is not S.One lead    1L
+simpsol.simp_coeff_dep#assign:termpairs                   lead    2L
+simpsol.simpdep                                           doc     1L
+simpsol.simpdep.canonicalise#assign:a                     lead    5L
+simpsol.simpcoeff                                         doc     1L
+simpsol.simpcoeff#if:coeff.is_polynomial()/assign:coeff   lead    4L
+simpsol.simpcoeff#if:wrt2 is not None                     lead    1L
+simpsol#if:doit                                           lead    3L
+_first_order_type5_6_subs#if:factor_terms is not None/if:isinstance(inverse, FiniteSet) and not inverse.has(Piecewise) and len(inverse) == 1 lead    2L
+linear_ode_to_matrix#for:o in range(order, -1, -1)/assign:funcs_deriv lead    1L
+linear_ode_to_matrix#for:o in range(order, -1, -1)/assign:rep lead    2L
+linear_ode_to_matrix#for:o in range(order, -1, -1)/try    lead    2L
+matrix_exp_jordan_form.jordan_chains                      doc     5L
+matrix_exp_jordan_form#assign:eigenchains_iter            lead    1L
+linodesolve                                               lead    1L
+linodesolve#assign:Cvect                                  lead    1L
+_matrix_is_constant                                       doc     1L
+_match_second_order_type                                  doc     12L
+_second_order_subs_type1                                  doc     47L
+_second_order_subs_type2                                  doc     33L
+_classify_linear_system                                   doc     73L
+_classify_linear_system#if:len(funcs) != len(eqs)         lead~1  1L
+_classify_linear_system#if:len(funcs) != len(eqs)         lead~2  1L
+_classify_linear_system#for:func in funcs                 lead    1L
+_classify_linear_system#assign:order                      lead    2L
+_classify_linear_system#try                               lead~1  2L
+_classify_linear_system#try                               lead~2  1L
+_classify_linear_system#try/except:ODENonlinearError      lead    2L
+_classify_linear_system#assign:is_homogeneous             lead    1L
+_classify_linear_system#assign:match                      lead    2L
+_classify_linear_system#if:not is_higher_order            lead    2L
+_classify_linear_system#if:not is_higher_order/assign:is_constant lead    1L
+_classify_linear_system#if:not is_higher_order/else/if:match['type_of_equation'] == "type0" and not is_constant lead    3L
+_component_division#assign:eqsmap, eqsorig                lead    3L
+_linear_ode_solver                                        lead    1L
+_linear_ode_solver#assign:B                               lead    2L
+_higher_order_ode_solver#try                              lead    2L
+_higher_order_ode_solver#if:sol is None~1                 lead    1L
+_strong_component_solver                                  lead    3L
+_strong_component_solver#if:match                         lead    3L
+_strong_component_solver#if:match/if:sol is None and len(eqs) == 1 lead    2L
+_strong_component_solver#if:match/if:sol is None and len(eqs) == 1 post    1L
+_weak_component_solver                                    lead    1L
+_weak_component_solver#assign:eqs                         lead    3L
+_weak_component_solver#for:j, scc in enumerate(wcc)/assign:comp_eqs lead    2L
+_weak_component_solver#for:j, scc in enumerate(wcc)/assign:sol lead    2L
+_component_solver                                         lead    1L
+_component_solver#for:wcc in components/assign:sol        lead    1L
+_component_solver#return                                  lead    1L
+_second_order_to_first_order                              doc     29L
+_higher_order_type2_to_sub_systems#if:J is None or f_t is None or not _matrix_is_constant(J, t) lead    1L
+_higher_order_to_first_order#if:type == "type1"           lead    1L
+_higher_order_to_first_order#if:type == "type2"           lead    3L
+_higher_order_to_first_order#if:type == "type2"/return/arg:J post    4L

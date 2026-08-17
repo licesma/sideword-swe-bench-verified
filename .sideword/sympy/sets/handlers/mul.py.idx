@@ -1,0 +1,5 @@
+sideword/1  sympy/sets/handlers/mul.py  4 records  ~110 tok
+_set_mul~4                         doc   4L
+_set_mul~4#assign:comvals          lead  1L
+_set_mul~4#assign:minval, minopen  lead  1L
+_set_div~4                         doc   4L

@@ -1,0 +1,35 @@
+sideword/1  sympy/ntheory/generate.py  34 records  ~940 tok
+<module>                                                  doc    4L
+<module>#import:array                                     lead   2L
+Sieve.__init__                                            lead   1L
+Sieve._list#arg:2                                         trail  1L
+Sieve._tlist#arg:0                                        trail  1L
+Sieve._mlist#arg:0~1                                      trail  1L
+Sieve._reset                                              doc    2L
+Sieve.extend#assign:maxbase                               lead   3L
+Sieve.extend#assign:begin                                 lead   1L
+Sieve.extend#for:p in self.primerange(maxbase)            lead   1L
+Sieve.extend#for:p in self.primerange(maxbase)/assign:startindex lead   2L
+Sieve.extend#assign:self._list                            lead   1L
+Sieve.primerange#if:b is None                             lead   2L
+Sieve.totientrange#assign:a                               lead   2L
+Sieve.mobiusrange#assign:a                                lead   2L
+Sieve.search#assign:test                                  lead   2L
+Sieve.__getitem__                                         doc    1L
+Sieve.__getitem__#if:isinstance(n, slice)/assign:start    lead   2L
+Sieve.__getitem__#if:isinstance(n, slice)/if:start < 1/raise:IndexError lead   2L
+Sieve.__getitem__#if:isinstance(n, slice)/else/if:n < 1/raise:IndexError lead   2L
+sieve                                                     lead   1L
+prime#assign:a                                            trail  1L
+prime#assign:b/arg:n*(log(n) + log(log(n)))               trail  1L
+primepi.eval#for:i in range(2, lim + 1)/if:arr1[i] == arr1[i - 1] lead   2L
+prevprime#assign:n                                        lead   2L
+primerange#if:b <= sieve._list[-1]                        lead   1L
+primerange#if:b <= sieve._list[-1]                        post   1L
+primerange#assign:a                                       lead   2L
+cycle_length#assign:power                                 lead   1L
+cycle_length#assign:tortoise, hare/item:f(x0)/arg:x0      trail  1L
+cycle_length#while:tortoise != hare and (not nmax or i < nmax)/if:power == lam trail  1L
+cycle_length#if:not values/assign:mu                      lead   1L
+composite#assign:a                                        trail  1L
+composite#assign:b/arg:n*(log(n) + log(log(n)))           trail  1L

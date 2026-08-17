@@ -1,0 +1,28 @@
+sideword/1  sympy/polys/multivariate_resultants.py  27 records  ~1360 tok
+<module>                                                  doc   10L
+DixonResultant.__init__                                   doc   11L
+DixonResultant.dummy_variables                            lead  1L
+DixonResultant._max_degrees                               lead  1L
+DixonResultant.get_dixon_polynomial                       doc   14L
+DixonResultant.get_dixon_polynomial#assign:rows           lead  1L
+DixonResultant.get_max_degrees                            doc   5L
+DixonResultant.get_dixon_matrix                           doc   5L
+DixonResultant.get_dixon_matrix#assign:monomials~1        lead  1L
+DixonResultant.get_dixon_matrix#if:dixon_matrix.shape[0] != dixon_matrix.shape[1] lead  1L
+DixonResultant.KSY_precondition                           doc   9L
+DixonResultant.KSY_precondition#assign:matrix~1           lead  1L
+DixonResultant.delete_zero_rows_and_columns               doc   1L
+DixonResultant.product_leading_entries                    doc   1L
+DixonResultant.get_KSY_Dixon_resultant                    doc   1L
+MacaulayResultant.__init__                                doc   9L
+MacaulayResultant.degrees                                 lead  1L
+MacaulayResultant.monomial_set                            lead  1L
+MacaulayResultant._get_degree_m                           doc   8L
+MacaulayResultant.get_size                                doc   9L
+MacaulayResultant.get_monomials_of_certain_degree         doc   7L
+MacaulayResultant.get_row_coefficients                    doc   7L
+MacaulayResultant.get_matrix                              doc   7L
+MacaulayResultant.get_reduced_nonreduced                  doc   17L
+MacaulayResultant.get_submatrix                           doc   9L
+MacaulayResultant.get_submatrix#if:reduced == []          lead  1L
+MacaulayResultant.get_submatrix#assign:reduction_set      lead  1L

@@ -1,0 +1,21 @@
+sideword/1  sympy/matrices/solvers.py  20 records  ~1350 tok
+_lower_triangular_solve                                doc    14L
+_lower_triangular_solve_sparse                         doc    14L
+_upper_triangular_solve                                doc    14L
+_upper_triangular_solve_sparse                         doc    14L
+_cholesky_solve                                        doc    17L
+_LUsolve                                               doc    18L
+_LUsolve#for:i in range(m)                             lead   1L
+_LUsolve#if:m > n                                      lead   1L
+_LUsolve#if:m > n/assign:b/item:0:n                    trail  1L
+_LUsolve#for:i in range(n - 1, -1, -1)                 lead   1L
+_QRsolve                                               doc    28L
+_QRsolve#assign:x                                      lead   3L
+_gauss_jordan_solve#assign:A, pivots                   lead   1L
+_gauss_jordan_solve#assign:free_var_index              lead   2L
+_gauss_jordan_solve#assign:permutation                 lead   1L
+_gauss_jordan_solve#if:not v[rank:, :].is_zero_matrix  lead   2L
+_gauss_jordan_solve#assign:name                        lead   2L
+_gauss_jordan_solve#assign:V                           lead   1L
+_gauss_jordan_solve#assign:sol                         lead   1L
+_solve                                                 doc    45L

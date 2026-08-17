@@ -1,0 +1,8 @@
+sideword/1  sympy/series/order.py  7 records  ~420 tok
+Order.__new__#if:variables/if:len(variables) > 1/assign:expr lead  5L
+Order.__new__#if:variables/while:old_expr != expr/if:expr.is_Add/elif:expr/try/except:PoleError/if:isinstance(expr, Function) or all(isinstance(arg, Function) for arg in expr.args)/pass lead  3L
+Order.__new__#if:variables/while:old_expr != expr/if:expr.is_Add/elif:expr/if:len(args) == 1/assign:x lead  5L
+Order.__new__#assign:vp                                   lead  1L
+Order.contains                                            doc   6L
+Order.contains#if:expr.is_Order/if:expr.expr == self.expr/return lead  1L
+Order._eval_subs#if:old in self.variables/if:new.is_symbol/else/if:len(syms) == 1 or old in syms/assign:point lead  3L

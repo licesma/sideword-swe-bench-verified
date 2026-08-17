@@ -1,0 +1,39 @@
+sideword/1  sympy/simplify/gammasimp.py  38 records  ~1460 tok
+gammasimp#assign:f~1                                      lead   3L
+gammasimp#assign:gammas                                   lead   1L
+gammasimp#if:not gammas/return                            trail  1L
+gammasimp#assign:f~3                                      lead   1L
+_gammasimp                                                doc    11L
+_gammasimp.rule_gamma                                     doc    1L
+_gammasimp.rule_gamma.gamma_rat#assign:was                lead   1L
+_gammasimp.rule_gamma.gamma_factor#if:isinstance(x, gamma) lead   1L
+_gammasimp.rule_gamma#if:level == 0                       lead   1L
+_gammasimp.rule_gamma#if:level == 1                       lead   1L
+_gammasimp.rule_gamma#if:level == 2                       lead   1L
+_gammasimp.rule_gamma#if:level == 2/for:ipass in range(2)/assign:nd, dd/item:dd trail  1L
+_gammasimp.rule_gamma#if:level == 3                       lead   1L
+_gammasimp.rule_gamma#if:not as_comb                      lead   1L
+_gammasimp.rule_gamma#if:not as_comb/for:gammas, numer, denom in [( numer_gammas, numer_others, denom_others), (denom_gammas, denom_others, numer_others)] lead   2L
+_gammasimp.rule_gamma#if:not as_comb/for:gammas, numer, denom in [( numer_gammas, numer_others, denom_others), (denom_gammas, denom_others, numer_others)]/assign:gammas[:] lead   1L
+_gammasimp.rule_gamma#if:not as_comb/for:ng, dg, no, do in [(numer_gammas, denom_gammas, numer_others, denom_others), (denom_gammas, numer_gammas, denom_others, numer_others)] lead   5L
+_gammasimp.rule_gamma._run                                lead   16L
+_gammasimp.rule_gamma._run#assign:u                       lead   2L
+_gammasimp.rule_gamma._mult_thm#param:gammas              post   2L
+_gammasimp.rule_gamma._mult_thm#assign:rats               lead   1L
+_gammasimp.rule_gamma._mult_thm#assign:keys               lead   1L
+_gammasimp.rule_gamma._mult_thm#for:resid in keys~1/while:True/assign:n, ui, other lead   5L
+_gammasimp.rule_gamma._mult_thm#for:resid in keys~1/while:True/for:u in other lead   1L
+_gammasimp.rule_gamma._mult_thm#for:resid in keys~1/while:True/assign:con trail  1L
+_gammasimp.rule_gamma._mult_thm#for:resid in keys~1/while:True/call:numer.append lead   1L
+_gammasimp.rule_gamma._mult_thm#for:resid in keys~1/while:True/call:new.append lead   1L
+_gammasimp.rule_gamma._mult_thm#for:resid in keys~1/assign:rats[resid] lead   1L
+_gammasimp.rule_gamma._mult_thm#assign:g                  lead   1L
+_gammasimp.rule_gamma._mult_thm#assign:gammas[:]          lead   1L
+_gammasimp.rule_gamma#if:level >= 2                       lead   1L
+_gammasimp.rule_gamma.find_fuzzy                          lead   4L
+_gammasimp.rule_gamma.find_fuzzy#for:y in l/assign:a      lead   2L
+_gammasimp.rule_gamma.find_fuzzy#for:y in l/if:a == 0 and (b > 0 or c > 0) lead   1L
+_gammasimp.rule_gamma#if:level >= 2/assign:inv            lead   6L
+_gammasimp.rule_gamma#if:level >= 2/for:gammas, numer, denom in [( numer_gammas, numer_others, denom_others), (denom_gammas, denom_others, numer_others)]/assign:gammas[:] lead   1L
+_gammasimp.rule_gamma#return                              lead   1L
+_gammasimp#assign:expr~2                                  lead   1L

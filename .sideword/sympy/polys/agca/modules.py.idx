@@ -1,0 +1,56 @@
+sideword/1  sympy/polys/agca/modules.py  55 records  ~2250 tok
+<module>                                                  doc     18L
+Module                                                    lead~1  6L
+Module                                                    lead~2  3L
+Module.convert                                            doc     5L
+Module.submodule                                          doc     1L
+Module.quotient_module                                    doc     1L
+Module.contains                                           doc     1L
+Module.is_zero                                            doc     1L
+Module.is_submodule                                       doc     1L
+Module.multiply_ideal                                     doc     3L
+Module.identity_hom                                       doc     1L
+ModuleElement                                             doc     19L
+ModuleElement.add                                         doc     1L
+ModuleElement.mul                                         doc     1L
+ModuleElement.div                                         doc     1L
+ModuleElement.eq                                          doc     1L
+FreeModuleElement                                         lead    3L
+FreeModuleElement                                         doc     1L
+FreeModule                                                doc     11L
+SubModule                                                 lead    3L
+SubModule                                                 doc     21L
+SubModule._contains                                       doc     2L
+SubModule._syzygies                                       doc     1L
+SubModule._in_terms_of_generators                         doc     1L
+SubModule._intersect                                      doc     2L
+SubModule._module_quotient                                doc     2L
+SubModule.syzygy_module#return                            lead    3L
+SubModule.reduce_element                                  doc     6L
+SubQuotientModule.base                                    lead    2L
+SubQuotientModule._syzygies#return                        lead    11L
+ModuleOrder                                               doc     1L
+SubModulePolyRing.__init__                                lead    2L
+SubModulePolyRing._groebner                               doc     1L
+SubModulePolyRing._groebner_vec                           doc     1L
+SubModulePolyRing._syzygies                               doc     1L
+SubModulePolyRing._syzygies#param:self                    post    2L
+SubModulePolyRing._syzygies#assign:k                      lead    1L
+SubModulePolyRing._syzygies#assign:F                      lead    2L
+SubModulePolyRing._syzygies#assign:G                      lead    1L
+SubModulePolyRing._syzygies#assign:G0                     lead    1L
+SubModulePolyRing._syzygies#return                        lead    1L
+SubModulePolyRing._in_terms_of_generators                 doc     1L
+SubModulePolyRing._in_terms_of_generators#assign:M        lead    1L
+SubModulePolyRing._in_terms_of_generators#assign:S/arg:order trail   1L
+SubModulePolyRing._in_terms_of_generators#assign:e        lead    1L
+SubModulePolyRing.reduce_element                          doc     6L
+SubModulePolyRing._intersect#assign:fi                    lead    1L
+SubModulePolyRing._module_quotient#if:relations and len(other.gens) != 1 lead    1L
+SubModulePolyRing._module_quotient#if:len(other.gens) == 0/elif:len(other.gens) == 1/assign:g1 lead    5L
+SubModulePolyRing._module_quotient#if:len(other.gens) == 0/elif:len(other.gens) == 1/assign:M lead    1L
+SubModulePolyRing._module_quotient#return                 lead    3L
+QuotientModuleElement                                     lead    3L
+QuotientModuleElement                                     doc     1L
+QuotientModuleElement.eq                                  doc     1L
+QuotientModule                                            doc     12L

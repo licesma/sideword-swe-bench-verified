@@ -1,0 +1,6 @@
+sideword/1  sympy/physics/quantum/innerproduct.py  5 records  ~170 tok
+<module>                             doc   1L
+InnerProduct                         lead  6L
+InnerProduct._pretty#assign:bra      lead  1L
+InnerProduct._pretty#assign:height   lead  1L
+InnerProduct._pretty#assign:pform~1  lead  1L

@@ -1,0 +1,13 @@
+sideword/1  sympy/external/importtools.py  12 records  ~500 tok
+<module>                                                  doc    1L
+WARN_NOT_INSTALLED                                        lead   3L
+WARN_NOT_INSTALLED                                        trail  1L
+WARN_OLD_VERSION                                          trail  1L
+__sympy_debug#import:os                                   lead   3L
+version_tuple#assign:components                           lead   3L
+import_module#assign:warn_old_version                     lead   2L
+import_module#if:min_python_version                       lead   1L
+import_module#if:module == 'numpy' and '__pypy__' in sys.builtin_module_names lead   1L
+import_module#try/assign:from_list                        lead   4L
+import_module#if:min_module_version/if:version_tuple(modversion) < version_tuple(min_module_version)/if:warn_old_version/if:isinstance(min_module_version, str) lead   1L
+import_module#if:min_module_version/if:version_tuple(modversion) < version_tuple(min_module_version)/if:warn_old_version/if:isinstance(min_module_version, str)/else/assign:verstr lead   2L

@@ -1,0 +1,40 @@
+sideword/1  sympy/core/operations.py  39 records  ~1800 tok
+AssocOp                                                   doc    19L
+AssocOp.__slots__                                         lead   2L
+AssocOp.__new__#if:_sympify                               lead   2L
+AssocOp.__new__#assign:typ                                lead   1L
+AssocOp.__new__#if:typ is not None/if:not all(isinstance(arg, typ) for arg in args) lead   1L
+AssocOp._from_args                                        doc    4L
+AssocOp.flatten                                           doc    3L
+AssocOp.flatten#assign:new_seq                            lead   1L
+AssocOp.flatten#while:seq/if:o.__class__ is cls           trail  1L
+AssocOp.flatten#return                                    lead   1L
+AssocOp._matches_commutative#import:.expr                 lead   1L
+AssocOp._matches_commutative#if:self == expr              lead   1L
+AssocOp._matches_commutative#import:.function             lead   1L
+AssocOp._matches_commutative#if:not exact_part/if:self.is_Add/assign:wild_part lead   3L
+AssocOp._matches_commutative#if:not exact_part/else/if:free and (exact.free_symbols - free)/return lead   3L
+AssocOp._matches_commutative#assign:i                     lead   1L
+AssocOp._matches_commutative#while:expr not in saw/if:self.is_Add and expr.is_Add/assign:args lead   3L
+AssocOp._matches_commutative#while:expr not in saw/if:i == 0/if:self.is_Mul/if:expr.is_Pow and expr.exp.is_Integer lead   1L
+AssocOp._matches_commutative#while:expr not in saw/if:i == 0/if:self.is_Mul/elif:self.is_Add/assign:c, e lead   1L
+AssocOp._matches_commutative#while:expr not in saw/if:i == 0/if:self.is_Mul/elif:self.is_Add/import:sympy.simplify.radsimp lead   1L
+AssocOp._matches_commutative#while:expr not in saw/if:i == 0/break trail  1L
+AssocOp._has_matcher                                      doc    5L
+AssocOp._has_matcher._ncsplit#assign:cpart, ncpart        lead   3L
+AssocOp._eval_evalf                                       doc    11L
+AssocOp._eval_evalf#if:isinstance(self, (Mul, Add))/if:not (tail is self.identity or isinstance(x, AssocOp) and x.is_Function or x is self.identity and isinstance(tail, AssocOp)) lead   2L
+AssocOp._eval_evalf#if:isinstance(self, (Mul, Add))/if:not (tail is self.identity or isinstance(x, AssocOp) and x.is_Function or x is self.identity and isinstance(tail, AssocOp))/assign:x lead   3L
+AssocOp._eval_evalf#if:isinstance(self, (Mul, Add))/if:not (tail is self.identity or isinstance(x, AssocOp) and x.is_Function or x is self.identity and isinstance(tail, AssocOp))/for:a in tail_args/assign:newa lead   4L
+AssocOp._eval_evalf#assign:args                           lead   2L
+LatticeOp.__new__#try/assign:_args                        lead   4L
+LatticeOp.__new__#if:not _args/else/assign:obj            lead   2L
+LatticeOp._new_args_filter                                doc    1L
+LatticeOp.make_args                                       doc    3L
+AssocOpDispatcher.register_handlerclass                   doc    13L
+AssocOpDispatcher.__call__                                doc    7L
+AssocOpDispatcher.__call__#return                         lead   1L
+AssocOpDispatcher.dispatch                                doc    3L
+AssocOpDispatcher.dispatch#if:len(handlers) == 1          lead   1L
+AssocOpDispatcher.dispatch#for:i, typ in enumerate(handlers) lead   1L
+AssocOpDispatcher.dispatch#return                         lead   1L

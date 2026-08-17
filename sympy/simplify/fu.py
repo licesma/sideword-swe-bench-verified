@@ -25,15 +25,9 @@ from sympy.strategies.core import identity, debug
 from sympy import SYMPY_DEBUG
 
 
-# ================== Fu-like tools ===========================
 
 
 def TR0(rv):
-    """Simplification of rational polynomials, trying to simplify
-    the expression, e.g. combine things like 3*x + 2*x, etc....
-    """
-    # although it would be nice to use cancel, it doesn't work
-    # with noncommutatives
     return rv.normal().factor().expand()
 
 
@@ -128,7 +122,6 @@ def TR2i(rv, half=False):
             return rv
 
         def ok(k, e):
-            # initial filtering of factors
             return (
                 (e.is_integer or k.is_positive) and (
                 k.func in (sin, cos) or (half and
@@ -147,7 +140,6 @@ def TR2i(rv, half=False):
         if not d:
             return rv
 
-        # factoring if necessary
 
         def factorize(d, ddone):
             newk = []
@@ -171,7 +163,6 @@ def TR2i(rv, half=False):
         factorize(n, ndone)
         factorize(d, ddone)
 
-        # joining
         t = []
         for k in n:
             if isinstance(k, sin):
@@ -227,13 +218,6 @@ def TR3(rv):
     """
     from sympy.simplify.simplify import signsimp
 
-    # Negative argument (already automatic for funcs like sin(-x) -> -sin(x)
-    # but more complicated expressions can use it, too). Also, trig angles
-    # between pi/4 and pi/2 are not reduced to an angle between 0 and pi/4.
-    # The following are automatically handled:
-    #   Argument of type: pi/2 +/- angle
-    #   Argument of type: pi +/- angle
-    #   Argument of type : 2k*pi +/- angle
 
     def f(rv):
         if not isinstance(rv, TrigonometricFunction):
@@ -272,7 +256,6 @@ def TR4(rv):
     1/2 sqrt(3)/2 sqrt(3) sqrt(3)/3
     0 1 zoo 0
     """
-    # special values at 0, pi/6, pi/4, pi/3, pi/2 already handled
     return rv
 
 
@@ -303,10 +286,6 @@ def _TR56(rv, f, g, h, max, pow):
     """
 
     def _f(rv):
-        # I'm not sure if this transformation should target all even powers
-        # or only those expressible as powers of 2. Also, should it only
-        # make the changes in powers that appear in sums -- making an isolated
-        # change is not going to allow a simplification as far as I can tell.
         if not (rv.is_Pow and rv.base.func == f):
             return rv
         if not rv.exp.is_real:
@@ -448,8 +427,6 @@ def TR8(rv, first=True):
                 args[type(a)].append(a.args[0])
             elif (a.is_Pow and a.exp.is_Integer and a.exp > 0 and \
                     a.base.func in (cos, sin)):
-                # XXX this is ok but pathological expression could be handled
-                # more efficiently as in TRmorrie
                 args[type(a.base)].extend([a.base.args[0]]*a.exp)
             else:
                 args[None].append(a)
@@ -509,18 +486,6 @@ def TR9(rv):
             return rv
 
         def do(rv, first=True):
-            # cos(a)+/-cos(b) can be combined into a product of cosines and
-            # sin(a)+/-sin(b) can be combined into a product of cosine and
-            # sine.
-            #
-            # If there are more than two args, the pairs which "work" will
-            # have a gcd extractable and the remaining two terms will have
-            # the above structure -- all pairs must be checked to find the
-            # ones that work. args that don't have a common set of symbols
-            # are skipped since this doesn't lead to a simpler formula and
-            # also has the arbitrariness of combining, for example, the x
-            # and y term instead of the y and z term in something like
-            # cos(x) + cos(y) + cos(z).
 
             if not rv.is_Add:
                 return rv
@@ -539,10 +504,10 @@ def TR9(rv):
                         was = ai + aj
                         new = do(was)
                         if new != was:
-                            args[i] = new  # update in place
+                            args[i] = new
                             args[j] = None
                             hit = True
-                            break  # go to next i
+                            break
                 if hit:
                     rv = Add(*[_f for _f in args if _f])
                     if rv.is_Add:
@@ -550,13 +515,11 @@ def TR9(rv):
 
                 return rv
 
-            # two-arg Add
             split = trig_split(*args)
             if not split:
                 return rv
             gcd, n1, n2, a, b, iscos = split
 
-            # application of rule if possible
             if iscos:
                 if n1 == n2:
                     return gcd*n1*2*cos((a + b)/2)*cos((a - b)/2)
@@ -570,7 +533,7 @@ def TR9(rv):
                     a, b = b, a
                 return 2*gcd*cos((a + b)/2)*sin((a - b)/2)
 
-        return process_common_addends(rv, do)  # DON'T sift by free symbols
+        return process_common_addends(rv, do)
 
     return bottom_up(rv, f)
 
@@ -650,14 +613,6 @@ def TR10i(rv):
             return rv
 
         def do(rv, first=True):
-            # args which can be expressed as A*(cos(a)*cos(b)+/-sin(a)*sin(b))
-            # or B*(cos(a)*sin(b)+/-cos(b)*sin(a)) can be combined into
-            # A*f(a+/-b) where f is either sin or cos.
-            #
-            # If there are more than two args, the pairs which "work" will have
-            # a gcd extractable and the remaining two terms will have the above
-            # structure -- all pairs must be checked to find the ones that
-            # work.
 
             if not rv.is_Add:
                 return rv
@@ -676,10 +631,10 @@ def TR10i(rv):
                         was = ai + aj
                         new = do(was)
                         if new != was:
-                            args[i] = new  # update in place
+                            args[i] = new
                             args[j] = None
                             hit = True
-                            break  # go to next i
+                            break
                 if hit:
                     rv = Add(*[_f for _f in args if _f])
                     if rv.is_Add:
@@ -687,19 +642,17 @@ def TR10i(rv):
 
                 return rv
 
-            # two-arg Add
             split = trig_split(*args, two=True)
             if not split:
                 return rv
             gcd, n1, n2, a, b, same = split
 
-            # identify and get c1 to be cos then apply rule if possible
-            if same:  # coscos, sinsin
+            if same:
                 gcd = n1*gcd
                 if n1 == n2:
                     return gcd*cos(a - b)
                 return gcd*cos(a + b)
-            else:  #cossin, cossin
+            else:
                 gcd = n1*gcd
                 if n1 == n2:
                     return gcd*sin(a + b)
@@ -708,8 +661,6 @@ def TR10i(rv):
         rv = process_common_addends(
             rv, do, lambda x: tuple(ordered(x.free_symbols)))
 
-        # need to check for inducible pairs in ratio of sqrt(3):1 that
-        # appeared in different lists when sorting by coefficient
         while rv.is_Add:
             byrad = defaultdict(list)
             for a in rv.args:
@@ -724,8 +675,6 @@ def TR10i(rv):
                 if not hit:
                     byrad[S.One].append(a)
 
-            # no need to check all pairs -- just check for the onees
-            # that have the right ratio
             args = []
             for a in byrad:
                 for b in [_ROOT3*a, _invROOT3]:
@@ -747,7 +696,7 @@ def TR10i(rv):
                 rv = Add(*(args + [Add(*[_f for _f in v if _f])
                     for v in byrad.values()]))
             else:
-                rv = do(rv)  # final pass to resolve any new inducible pairs
+                rv = do(rv)
                 break
 
         return rv
@@ -819,8 +768,6 @@ def TR11(rv, base=None):
             return rv
 
         elif not rv.args[0].is_Number:
-            # make a change if the leading coefficient's numerator is
-            # divisible by 2
             c, m = rv.args[0].as_coeff_Mul(rational=True)
             if c.p % 2 == 0:
                 arg = c.p//2*m/c.q
@@ -861,9 +808,6 @@ def _TR11(rv):
             return rv
 
         def sincos_args(flat):
-            # find arguments of sin and cos that
-            # appears as bases in args of flat
-            # and have Integer exponents
             args = defaultdict(set)
             for fi in Mul.make_args(flat):
                 b, e = fi.as_base_exp()
@@ -873,9 +817,6 @@ def _TR11(rv):
             return args
         num_args, den_args = map(sincos_args, rv.as_numer_denom())
         def handle_match(rv, num_args, den_args):
-            # for arg in sin args of num_args, look for arg/2
-            # in den_args and pass this half-angle to TR11
-            # for handling in rv
             for narg in num_args[sin]:
                 half = narg/2
                 if half in den_args[cos]:
@@ -887,9 +828,7 @@ def _TR11(rv):
                 rv = TR11(rv, half)
                 den_args[func].remove(half)
             return rv
-        # sin in num, sin or cos in den
         rv = handle_match(rv, num_args, den_args)
-        # sin in den, sin or cos in num
         rv = handle_match(rv, den_args, num_args)
         return rv
 
@@ -1072,7 +1011,6 @@ def TR13(rv):
         if not rv.is_Mul:
             return rv
 
-        # XXX handle products of powers? or let power-reducing handle it?
         args = {tan: [], cot: [], None: []}
         for a in ordered(Mul.make_args(rv)):
             if a.func in (tan, cot):
@@ -1191,7 +1129,6 @@ def TRmorrie(rv):
                     cc *= 2
                 if k > 1:
                     newarg = sin(2**k*ci*a)/2**k/sin(ci*a)
-                    # see how many times this can be taken
                     take = None
                     ccs = []
                     for i in range(k):
@@ -1199,7 +1136,6 @@ def TRmorrie(rv):
                         key = cos(a*cc, evaluate=False)
                         ccs.append(cc)
                         take = min(coss[key], take or coss[key])
-                    # update exponent counts
                     for i in range(k):
                         cc = ccs.pop()
                         key = cos(a*cc, evaluate=False)
@@ -1247,8 +1183,6 @@ def TR14(rv, first=True):
             return rv
 
         if first:
-            # sort them by location in numerator and denominator
-            # so the code below can just deal with positive exponents
             n, d = rv.as_numer_denom()
             if d is not S.One:
                 newn = TR14(n, first=False)
@@ -1278,13 +1212,10 @@ def TR14(rv, first=True):
             g, f, si = m
             process.append((g, e.is_Number, e, f, si, a))
 
-        # sort them to get like terms next to each other
         process = list(ordered(process))
 
-        # keep track of whether there was any change
         nother = len(other)
 
-        # access keys
         keys = (g, t, e, f, si, a) = list(range(6))
 
         while process:
@@ -1293,14 +1224,11 @@ def TR14(rv, first=True):
                 B = process[0]
 
                 if A[e].is_Number and B[e].is_Number:
-                    # both exponents are numbers
                     if A[f] == B[f]:
                         if A[si] != B[si]:
                             B = process.pop(0)
                             take = min(A[e], B[e])
 
-                            # reinsert any remainder
-                            # the B will likely sort after A so check it first
                             if B[e] != take:
                                 rem = [B[i] for i in keys]
                                 rem[e] -= take
@@ -1318,7 +1246,6 @@ def TR14(rv, first=True):
                             continue
 
                 elif A[e] == B[e]:
-                    # both exponents are equal symbols
                     if A[f] == B[f]:
                         if A[si] != B[si]:
                             B = process.pop(0)
@@ -1330,7 +1257,6 @@ def TR14(rv, first=True):
                             other.append((-A[g]*B[g]*t(A[f].args[0])**2)**take)
                             continue
 
-            # either we are done or neither condition above applied
             other.append(A[a]**A[e])
 
         if len(other) != nother:
@@ -1529,7 +1455,6 @@ def L(rv):
     return S(rv.count(TrigonometricFunction))
 
 
-# ============== end of basic Fu-like tools =====================
 
 if SYMPY_DEBUG:
     (TR0, TR1, TR2, TR3, TR4, TR5, TR6, TR7, TR8, TR9, TR10, TR11, TR12, TR13,
@@ -1539,8 +1464,6 @@ if SYMPY_DEBUG:
     TR2i, TRmorrie, TR14, TR15, TR16, TR12i, TR111, TR22)))
 
 
-# tuples are chains  --  (f, g) -> lambda x: g(f(x))
-# lists are choices  --  [f, g] -> lambda x: min(f(x), g(x), key=objective)
 
 CTR1 = [(TR5, TR0), (TR6, TR0), identity]
 
@@ -1553,11 +1476,6 @@ CTR4 = [(TR4, TR10i), identity]
 RL1 = (TR4, TR3, TR4, TR12, TR4, TR13, TR4, TR0)
 
 
-# XXX it's a little unclear how this one is to be implemented
-# see Fu paper of reference, page 7. What is the Union symbol referring to?
-# The diagram shows all these as one chain of transformations, but the
-# text refers to them being applied independently. Also, a break
-# if L starts to increase has not been implemented.
 RL2 = [
     (TR4, TR3, TR10, TR4, TR3, TR11),
     (TR5, TR7, TR11, TR4),
@@ -1658,20 +1576,14 @@ def fu(rv, measure=lambda x: (L(x), x.count_ops())):
 
 
 def process_common_addends(rv, do, key2=None, key1=True):
-    """Apply ``do`` to addends of ``rv`` that (if ``key1=True``) share at least
-    a common absolute value of their coefficient and the value of ``key2`` when
-    applied to the argument. If ``key1`` is False ``key2`` must be supplied and
-    will be the only key applied.
-    """
 
-    # collect by absolute value of coefficient and key2
     absc = defaultdict(list)
     if key1:
         for a in rv.args:
             c, a = a.as_coeff_Mul()
             if c < 0:
                 c = -c
-                a = -a  # put the sign on `a`
+                a = -a
             absc[(c, key2(a) if key2 else 1)].append(a)
     elif key2:
         for a in rv.args:
@@ -1780,25 +1692,6 @@ def trig_split(a, b, two=False):
     a, b = [i.as_expr() for i in (ua, ub)]
 
     def pow_cos_sin(a, two):
-        """Return ``a`` as a tuple (r, c, s) such that
-        ``a = (r or 1)*(c or 1)*(s or 1)``.
-
-        Three arguments are returned (radical, c-factor, s-factor) as
-        long as the conditions set by ``two`` are met; otherwise None is
-        returned. If ``two`` is True there will be one or two non-None
-        values in the tuple: c and s or c and r or s and r or s or c with c
-        being a cosine function (if possible) else a sine, and s being a sine
-        function (if possible) else oosine. If ``two`` is False then there
-        will only be a c or s term in the tuple.
-
-        ``two`` also require that either two cos and/or sin be present (with
-        the condition that if the functions are the same the arguments are
-        different or vice versa) or that a single cosine or a single sine
-        be present with an optional radical.
-
-        If the above conditions dictated by ``two`` are not met then None
-        is returned.
-        """
         c = s = None
         co = S.One
         if a.is_Mul:
@@ -1814,7 +1707,7 @@ def trig_split(a, b, two=False):
                 c = a
             elif isinstance(a, sin):
                 s = a
-            elif a.is_Pow and a.exp is S.Half:  # autoeval doesn't allow -1/2
+            elif a.is_Pow and a.exp is S.Half:
                 co *= a
             else:
                 return None
@@ -1844,7 +1737,6 @@ def trig_split(a, b, two=False):
         co = co if co is not S.One else None
         return co, c, s
 
-    # get the parts
     m = pow_cos_sin(a, two)
     if m is None:
         return
@@ -1854,11 +1746,10 @@ def trig_split(a, b, two=False):
         return
     cob, cb, sb = m
 
-    # check them
     if (not ca) and cb or ca and isinstance(ca, sin):
         coa, ca, sa, cob, cb, sb = cob, cb, sb, coa, ca, sa
         n1, n2 = n2, n1
-    if not two:  # need cos(x) and cos(y) or sin(x) and sin(y)
+    if not two:
         c = ca or sa
         s = cb or sb
         if not isinstance(c, s.func):
@@ -1918,7 +1809,6 @@ def as_f_sign_1(e):
     """
     if not e.is_Add or len(e.args) != 2:
         return
-    # exact match
     a, b = e.args
     if a in (S.NegativeOne, S.One):
         g = S.One
@@ -1926,7 +1816,6 @@ def as_f_sign_1(e):
             a, b = -a, -b
             g = -g
         return g, b, a
-    # gcd match
     a, b = [Factors(i) for i in e.args]
     ua, ub = a.normal(b)
     gcd = a.gcd(b).as_expr()
@@ -1953,21 +1842,6 @@ def as_f_sign_1(e):
 
 
 def _osborne(e, d):
-    """Replace all hyperbolic functions with trig functions using
-    the Osborne rule.
-
-    Notes
-    =====
-
-    ``d`` is a dummy variable to prevent automatic evaluation
-    of trigonometric/hyperbolic functions.
-
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Hyperbolic_function
-    """
 
     def f(rv):
         if not isinstance(rv, HyperbolicFunction):
@@ -1993,20 +1867,6 @@ def _osborne(e, d):
 
 
 def _osbornei(e, d):
-    """Replace all trig functions with hyperbolic functions using
-    the Osborne rule.
-
-    Notes
-    =====
-
-    ``d`` is a dummy variable to prevent automatic evaluation
-    of trigonometric/hyperbolic functions.
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Hyperbolic_function
-    """
 
     def f(rv):
         if not isinstance(rv, TrigonometricFunction):
@@ -2060,12 +1920,10 @@ def hyper_as_trig(rv):
     from sympy.simplify.simplify import signsimp
     from sympy.simplify.radsimp import collect
 
-    # mask off trig functions
     trigs = rv.atoms(TrigonometricFunction)
     reps = [(t, Dummy()) for t in trigs]
     masked = rv.xreplace(dict(reps))
 
-    # get inversion substitutions in place
     reps = [(v, k) for k, v in reps]
 
     d = Dummy()

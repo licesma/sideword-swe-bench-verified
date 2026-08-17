@@ -1,33 +1,3 @@
-"""
-This module defines tensors with abstract index notation.
-
-The abstract index notation has been first formalized by Penrose.
-
-Tensor indices are formal objects, with a tensor type; there is no
-notion of index range, it is only possible to assign the dimension,
-used to trace the Kronecker delta; the dimension can be a Symbol.
-
-The Einstein summation convention is used.
-The covariant indices are indicated with a minus sign in front of the index.
-
-For instance the tensor ``t = p(a)*A(b,c)*q(-c)`` has the index ``c``
-contracted.
-
-A tensor expression ``t`` can be called; called with its
-indices in sorted order it is equal to itself:
-in the above example ``t(a, b) == t``;
-one can call ``t`` with different indices; ``t(c, d) == p(c)*A(d,a)*q(-a)``.
-
-The contracted indices are dummy indices, internally they have no name,
-the indices being represented by a graph-like structure.
-
-Tensors are put in canonical form using ``canon_bp``, which uses
-the Butler-Portugal algorithm for canonicalization using the monoterm
-symmetries of the tensors.
-
-If there is a (anti)symmetric metric, the indices can be raised and
-lowered when the tensor is put in canonical form.
-"""
 
 from typing import Any, Dict as tDict, List, Set as tSet, Tuple as tTuple
 from functools import reduce
@@ -71,14 +41,6 @@ def deprecate_TensorType():
 
 
 class _IndexStructure(CantSympify):
-    """
-    This class handles the indices (free and dummy ones). It contains the
-    algorithms to manage the dummy indices replacements and contractions of
-    free indices under multiplications of tensor expressions, as well as stuff
-    related to canonicalization sorting, getting the permutation of the
-    expression and so on. It also includes tools to get the ``TensorIndex``
-    objects corresponding to the given index structure.
-    """
 
     def __init__(self, free, dum, index_types, indices, canon_bp=False):
         self.free = free
@@ -150,7 +112,6 @@ class _IndexStructure(CantSympify):
         if n == 1:
             return [(indices[0], 0)], []
 
-        # find the positions of the free indices and of the dummy indices
         free = [True]*len(indices)
         index_dict = {}
         dum = []
@@ -159,9 +120,7 @@ class _IndexStructure(CantSympify):
             typ = index.tensor_index_type
             contr = index.is_up
             if (name, typ) in index_dict:
-                # found a pair of dummy indices
                 is_contr, pos = index_dict[(name, typ)]
-                # check consistency and update free
                 if is_contr:
                     if contr:
                         raise ValueError('two equal contravariant indices in slots %d and %d' %(pos, i))
@@ -186,9 +145,6 @@ class _IndexStructure(CantSympify):
         return free, dum
 
     def get_indices(self):
-        """
-        Get a list of indices, creating new tensor indices to complete dummy indices.
-        """
         return self.indices[:]
 
     @staticmethod
@@ -209,9 +165,6 @@ class _IndexStructure(CantSympify):
     @staticmethod
     def _get_generator_for_dummy_indices(free):
         cdt = defaultdict(int)
-        # if the free indices have names with dummy_name, start with an
-        # index higher than those for the dummy indices
-        # to avoid name collisions
         for indx, ipos in free:
             if indx.name.split('_')[0] == indx.tensor_index_type.dummy_name:
                 cdt[indx.tensor_index_type] = max(cdt[indx.tensor_index_type], int(indx.name.split('_')[1]) + 1)
@@ -237,10 +190,6 @@ class _IndexStructure(CantSympify):
         return new_indices
 
     def get_free_indices(self):  # type: () -> List[TensorIndex]
-        """
-        Get a list of free indices.
-        """
-        # get sorted indices according to their position:
         free = sorted(self.free, key=lambda x: x[1])
         return [i[0] for i in free]
 
@@ -273,18 +222,6 @@ class _IndexStructure(CantSympify):
         return indices
 
     def perm2tensor(self, g, is_canon_bp=False):
-        """
-        Returns a ``_IndexStructure`` instance corresponding to the permutation ``g``.
-
-        Explanation
-        ===========
-
-        ``g``  permutation corresponding to the tensor in the representation
-        used in canonicalization
-
-        ``is_canon_bp``   if True, then ``g`` is the permutation
-        corresponding to the canonical form of the tensor
-        """
         sorted_free = [i[0] for i in self._get_sorted_free_indices_for_canon()]
         lex_index_types = self._get_lexicographically_sorted_index_types()
         lex_indices = self._get_lexicographically_sorted_indices()
@@ -315,18 +252,10 @@ class _IndexStructure(CantSympify):
         return _IndexStructure(free, dum, index_types, indices)
 
     def indices_canon_args(self):
-        """
-        Returns ``(g, dummies, msym, v)``, the entries of ``canonicalize``
-
-        See ``canonicalize`` in ``tensor_can.py`` in combinatorics module.
-        """
-        # to be called after sorted_components
         from sympy.combinatorics.permutations import _af_new
         n = self._ext_rank
         g = [None]*n + [n, n+1]
 
-        # Converts the symmetry of the metric into msym from .canonicalize()
-        # method in the combinatorics module
         def metric_symmetry_to_msym(metric):
             if metric is None:
                 return None
@@ -337,10 +266,6 @@ class _IndexStructure(CantSympify):
                 return 1
             return None
 
-        # ordered indices: first the free indices, ordered by types
-        # then the dummy indices, ordered by types and contravariant before
-        # covariant
-        # g[position in tensor] = position in ordered indices
         for i, (indx, ipos) in enumerate(self._get_sorted_free_indices_for_canon()):
             g[ipos] = i
         pos = len(self.free)
@@ -389,23 +314,6 @@ def components_canon_args(components):
 
 
 class _TensorDataLazyEvaluator(CantSympify):
-    """
-    EXPERIMENTAL: do not rely on this class, it may change without deprecation
-    warnings in future versions of SymPy.
-
-    Explanation
-    ===========
-
-    This object contains the logic to associate components data to a tensor
-    expression. Components data are set via the ``.data`` property of tensor
-    expressions, is stored inside this class as a mapping between the tensor
-    expression and the ``ndarray``.
-
-    Computations are executed lazily: whereas the tensor expressions can have
-    contractions, tensor products, and additions, components data are not
-    computed until they are accessed by reading the ``.data`` property
-    associated to the tensor expression.
-    """
     _substitutions_dict = dict()  # type: tDict[Any, Any]
     _substitutions_dict_tensmul = dict()  # type: tDict[Any, Any]
 
@@ -425,21 +333,6 @@ class _TensorDataLazyEvaluator(CantSympify):
         return dat
 
     def _get(self, key):
-        """
-        Retrieve ``data`` associated with ``key``.
-
-        Explanation
-        ===========
-
-        This algorithm looks into ``self._substitutions_dict`` for all
-        ``TensorHead`` in the ``TensExpr`` (or just ``TensorHead`` if key is a
-        TensorHead instance). It reconstructs the components data that the
-        tensor expression should have by performing on components data the
-        operations that correspond to the abstract tensor operations applied.
-
-        Metric tensor is handled in a different manner: it is pre-computed in
-        ``self._substitutions_dict_tensmul``.
-        """
         if key in self._substitutions_dict:
             return self._substitutions_dict[key]
 
@@ -447,9 +340,6 @@ class _TensorDataLazyEvaluator(CantSympify):
             return None
 
         if isinstance(key, Tensor):
-            # special case to handle metrics. Metric tensors cannot be
-            # constructed through contraction by the metric, their
-            # components show if they are a matrix or its inverse.
             signature = tuple([i.is_up for i in key.get_indices()])
             srch = (key.component,) + signature
             if srch in self._substitutions_dict_tensmul:
@@ -460,14 +350,10 @@ class _TensorDataLazyEvaluator(CantSympify):
         if isinstance(key, TensMul):
             tensmul_args = key.args
             if len(tensmul_args) == 1 and len(tensmul_args[0].components) == 1:
-                # special case to handle metrics. Metric tensors cannot be
-                # constructed through contraction by the metric, their
-                # components show if they are a matrix or its inverse.
                 signature = tuple([i.is_up for i in tensmul_args[0].get_indices()])
                 srch = (tensmul_args[0].components[0],) + signature
                 if srch in self._substitutions_dict_tensmul:
                     return self._substitutions_dict_tensmul[srch]
-            #data_list = [self.data_from_tensor(i) for i in tensmul_args if isinstance(i, TensExpr)]
             data_list = [self.data_from_tensor(i) if isinstance(i, Tensor) else i.data for i in tensmul_args if isinstance(i, TensExpr)]
             coeff = prod([i for i in tensmul_args if not isinstance(i, TensExpr)])
             if all(i is None for i in data_list):
@@ -515,11 +401,6 @@ class _TensorDataLazyEvaluator(CantSympify):
         return tensorcontraction(prodarr, *dum)
 
     def data_tensorhead_from_tensmul(self, data, tensmul, tensorhead):
-        """
-        This method is used when assigning components data to a ``TensMul``
-        object, it converts components data to a fully contravariant ndarray,
-        which is then stored according to the ``TensorHead`` key.
-        """
         if data is None:
             return None
 
@@ -531,11 +412,6 @@ class _TensorDataLazyEvaluator(CantSympify):
             True)
 
     def data_from_tensor(self, tensor):
-        """
-        This method corrects the components data to the right signature
-        (covariant/contravariant) using the metric associated with each
-        ``TensorIndexType``.
-        """
         tensorhead = tensor.component
 
         if tensorhead.data is None:
@@ -550,7 +426,6 @@ class _TensorDataLazyEvaluator(CantSympify):
     def _assign_data_to_tensor_expr(self, key, data):
         if isinstance(key, TensAdd):
             raise ValueError('cannot assign data to TensAdd')
-        # here it is assumed that `key` is a `TensMul` instance.
         if len(key.components) != 1:
             raise ValueError('cannot assign data to TensMul with multiple components')
         tensorhead = key.components[0]
@@ -571,40 +446,21 @@ class _TensorDataLazyEvaluator(CantSympify):
             rank = tens.metric.rank
             generators = tens.metric.symmetry.generators
 
-        # Every generator is a permutation, check that by permuting the array
-        # by that permutation, the array will be the same, except for a
-        # possible sign change if the permutation admits it.
         for gener in generators:
             sign_change = +1 if (gener(rank) == rank) else -1
             data_swapped = data
             last_data = data
             permute_axes = list(map(gener, list(range(rank))))
-            # the order of a permutation is the number of times to get the
-            # identity by applying that permutation.
             for i in range(gener.order()-1):
                 data_swapped = permutedims(data_swapped, permute_axes)
-                # if any value in the difference array is non-zero, raise an error:
                 if any(Flatten(last_data - sign_change*data_swapped)):
                     raise ValueError("Component data symmetry structure error")
                 last_data = data_swapped
 
     def __setitem__(self, key, value):
-        """
-        Set the components data of a tensor object/expression.
-
-        Explanation
-        ===========
-
-        Components data are transformed to the all-contravariant form and stored
-        with the corresponding ``TensorHead`` object. If a ``TensorHead`` object
-        cannot be uniquely identified, it will raise an error.
-        """
         data = _TensorDataLazyEvaluator.parse_data(value)
         self._check_permutations_on_data(key, data)
 
-        # TensorHead and TensorIndexType can be assigned data directly, while
-        # TensMul must first convert data to a fully contravariant form, and
-        # assign it to its corresponding TensorHead single component.
         if not isinstance(key, (TensorHead, TensorIndexType)):
             key, data = self._assign_data_to_tensor_expr(key, data)
 
@@ -626,30 +482,9 @@ class _TensorDataLazyEvaluator(CantSympify):
         return key in self._substitutions_dict
 
     def add_metric_data(self, metric, data):
-        """
-        Assign data to the ``metric`` tensor. The metric tensor behaves in an
-        anomalous way when raising and lowering indices.
-
-        Explanation
-        ===========
-
-        A fully covariant metric is the inverse transpose of the fully
-        contravariant metric (it is meant matrix inverse). If the metric is
-        symmetric, the transpose is not necessary and mixed
-        covariant/contravariant metrics are Kronecker deltas.
-        """
-        # hard assignment, data should not be added to `TensorHead` for metric:
-        # the problem with `TensorHead` is that the metric is anomalous, i.e.
-        # raising and lowering the index means considering the metric or its
-        # inverse, this is not the case for other tensors.
         self._substitutions_dict_tensmul[metric, True, True] = data
         inverse_transpose = self.inverse_transpose_matrix(data)
-        # in symmetric spaces, the transpose is the same as the original matrix,
-        # the full covariant metric tensor is the inverse transpose, so this
-        # code will be able to handle non-symmetric metrics.
         self._substitutions_dict_tensmul[metric, False, False] = inverse_transpose
-        # now mixed cases, these are identical to the unit matrix if the metric
-        # is symmetric.
         m = data.tomatrix()
         invt = inverse_transpose.tomatrix()
         self._substitutions_dict_tensmul[metric, True, False] = m * invt
@@ -692,14 +527,6 @@ class _TensorDataLazyEvaluator(CantSympify):
 
     @staticmethod
     def _correct_signature_from_indices(data, indices, free, dum, inverse=False):
-        """
-        Utility function to correct the values inside the components data
-        ndarray according to whether indices are covariant or contravariant.
-
-        It uses the metric matrix to lower values of covariant indices.
-        """
-        # change the ndarray values according covariantness/contravariantness of the indices
-        # use the metric
         for i, indx in enumerate(indices):
             if not indx.is_up and not inverse:
                 data = _TensorDataLazyEvaluator._flip_index_by_metric(data, indx.tensor_index_type.data, i)
@@ -765,25 +592,6 @@ _tensor_data_substitution_dict = _TensorDataLazyEvaluator()
 
 
 class _TensorManager:
-    """
-    Class to manage tensor properties.
-
-    Notes
-    =====
-
-    Tensors belong to tensor commutation groups; each group has a label
-    ``comm``; there are predefined labels:
-
-    ``0``   tensors commuting with any other tensor
-
-    ``1``   tensors anticommuting among themselves
-
-    ``2``   tensors not commuting, apart with those with ``comm=0``
-
-    Other groups can be defined using ``set_comm``; tensors in those
-    groups commute with those with ``comm=0``; by default they
-    do not commute with any other group.
-    """
     def __init__(self):
         self._comm_init()
 
@@ -803,14 +611,6 @@ class _TensorManager:
         return self._comm
 
     def comm_symbols2i(self, i):
-        """
-        Get the commutation group number corresponding to ``i``.
-
-        ``i`` can be a symbol or a number or a string.
-
-        If ``i`` is not already defined its commutation group number
-        is set.
-        """
         if i not in self._comm_symbols2i:
             n = len(self._comm)
             self._comm.append({})
@@ -822,9 +622,6 @@ class _TensorManager:
         return self._comm_symbols2i[i]
 
     def comm_i2symbol(self, i):
-        """
-        Returns the symbol corresponding to the commutation group number.
-        """
         return self._comm_i2symbol[i]
 
     def set_comm(self, i, j, c):
@@ -900,29 +697,13 @@ class _TensorManager:
         self._comm[nj][ni] = c
 
     def set_comms(self, *args):
-        """
-        Set the commutation group numbers ``c`` for symbols ``i, j``.
-
-        Parameters
-        ==========
-
-        args : sequence of ``(i, j, c)``
-        """
         for i, j, c in args:
             self.set_comm(i, j, c)
 
     def get_comm(self, i, j):
-        """
-        Return the commutation parameter for commutation group numbers ``i, j``
-
-        see ``_TensorManager.set_comm``
-        """
         return self._comm[i].get(j, 0 if i == 0 or j == 0 else None)
 
     def clear(self):
-        """
-        Clear the TensorManager.
-        """
         self._comm_init()
 
 
@@ -1038,10 +819,8 @@ class TensorIndexType(Basic):
             if metric is not None:
                 if metric in (True, False, 0, 1):
                     metric_name = 'metric'
-                    #metric_antisym = metric
                 else:
                     metric_name = metric.name
-                    #metric_antisym = metric.antisym
 
                 if metric:
                     metric_symmetry = -1
@@ -1108,7 +887,6 @@ class TensorIndexType(Basic):
 
     __repr__ = __str__
 
-    # Everything below this line is deprecated
 
     @property
     def data(self):
@@ -1118,9 +896,6 @@ class TensorIndexType(Basic):
     @data.setter
     def data(self, data):
         deprecate_data()
-        # This assignment is a bit controversial, should metric components be assigned
-        # to the metric only or also to the TensorIndexType object? The advantage here
-        # is the ability to assign a 1D array and transform it to a 2D diagonal array.
         from .array import MutableDenseNDimArray
 
         data = _TensorDataLazyEvaluator.parse_data(data)
@@ -1175,15 +950,6 @@ class TensorIndexType(Basic):
         return epsilon
 
     def _components_data_full_destroy(self):
-        """
-        EXPERIMENTAL: do not rely on this API method.
-
-        This destroys components data associated to the ``TensorIndexType``, if
-        any, specifically:
-
-        * metric tensor data
-        * Kronecker tensor data
-        """
         if self in _tensor_data_substitution_dict:
             del _tensor_data_substitution_dict[self]
 
@@ -1191,13 +957,11 @@ class TensorIndexType(Basic):
             if key in _tensor_data_substitution_dict._substitutions_dict_tensmul:
                 del _tensor_data_substitution_dict._substitutions_dict_tensmul[key]
 
-        # delete metric data:
         delete_tensmul_data((self.metric, True, True))
         delete_tensmul_data((self.metric, True, False))
         delete_tensmul_data((self.metric, False, True))
         delete_tensmul_data((self.metric, False, False))
 
-        # delete delta tensor data:
         delta = self.get_kronecker_delta()
         if delta in _tensor_data_substitution_dict:
             del _tensor_data_substitution_dict[delta]
@@ -1402,10 +1166,6 @@ class TensorSymmetry(Basic):
 
     @classmethod
     def fully_symmetric(cls, rank):
-        """
-        Returns a fully symmetric (antisymmetric if ``rank``<0)
-        TensorSymmetry object for ``abs(rank)`` indices.
-        """
         if rank > 0:
             bsgs = get_symmetric_group_sgs(rank, False)
         elif rank < 0:
@@ -1416,20 +1176,6 @@ class TensorSymmetry(Basic):
 
     @classmethod
     def direct_product(cls, *args):
-        """
-        Returns a TensorSymmetry object that is being a direct product of
-        fully (anti-)symmetric index permutation groups.
-
-        Notes
-        =====
-
-        Some examples for different values of ``(*args)``:
-        ``(1)``         vector, equivalent to ``TensorSymmetry.fully_symmetric(1)``
-        ``(2)``         tensor with 2 symmetric indices, equivalent to ``.fully_symmetric(2)``
-        ``(-2)``        tensor with 2 antisymmetric indices, equivalent to ``.fully_symmetric(-2)``
-        ``(2, -2)``     tensor with the first 2 indices commuting and the last 2 anticommuting
-        ``(1, 1, 1)``   tensor with 3 indices without any symmetry
-        """
         base, sgs = [], [Permutation(1)]
         for arg in args:
             if arg > 0:
@@ -1444,67 +1190,24 @@ class TensorSymmetry(Basic):
 
     @classmethod
     def riemann(cls):
-        """
-        Returns a monotorem symmetry of the Riemann tensor
-        """
         return TensorSymmetry(riemann_bsgs)
 
     @classmethod
     def no_symmetry(cls, rank):
-        """
-        TensorSymmetry object for ``rank`` indices with no symmetry
-        """
         return TensorSymmetry([], [Permutation(rank+1)])
 
 
 @deprecated(useinstead="TensorSymmetry class constructor and methods", issue=17108,
             deprecated_since_version="1.5")
 def tensorsymmetry(*args):
-    """
-    Returns a ``TensorSymmetry`` object. This method is deprecated, use
-    ``TensorSymmetry.direct_product()`` or ``.riemann()`` instead.
-
-    Explanation
-    ===========
-
-    One can represent a tensor with any monoterm slot symmetry group
-    using a BSGS.
-
-    ``args`` can be a BSGS
-    ``args[0]``    base
-    ``args[1]``    sgs
-
-    Usually tensors are in (direct products of) representations
-    of the symmetric group;
-    ``args`` can be a list of lists representing the shapes of Young tableaux
-
-    Notes
-    =====
-
-    For instance:
-    ``[[1]]``       vector
-    ``[[1]*n]``     symmetric tensor of rank ``n``
-    ``[[n]]``       antisymmetric tensor of rank ``n``
-    ``[[2, 2]]``    monoterm slot symmetry of the Riemann tensor
-    ``[[1],[1]]``   vector*vector
-    ``[[2],[1],[1]`` (antisymmetric tensor)*vector*vector
-
-    Notice that with the shape ``[2, 2]`` we associate only the monoterm
-    symmetries of the Riemann tensor; this is an abuse of notation,
-    since the shape ``[2, 2]`` corresponds usually to the irreducible
-    representation characterized by the monoterm symmetries and by the
-    cyclic symmetry.
-    """
     from sympy.combinatorics import Permutation
 
     def tableau2bsgs(a):
         if len(a) == 1:
-            # antisymmetric vector
             n = a[0]
             bsgs = get_symmetric_group_sgs(n, 1)
         else:
             if all(x == 1 for x in a):
-                # symmetric vector
                 n = len(a)
                 bsgs = get_symmetric_group_sgs(n)
             elif a == [2, 2]:
@@ -1526,22 +1229,6 @@ def tensorsymmetry(*args):
 
 
 class TensorType(Basic):
-    """
-    Class of tensor types. Deprecated, use tensor_heads() instead.
-
-    Parameters
-    ==========
-
-    index_types : list of ``TensorIndexType`` of the tensor indices
-    symmetry : ``TensorSymmetry`` of the tensor
-
-    Attributes
-    ==========
-
-    ``index_types``
-    ``symmetry``
-    ``types`` : list of ``TensorIndexType`` without repetitions
-    """
     is_commutative = False
 
     def __new__(cls, index_types, symmetry, **kw_args):
@@ -1566,18 +1253,6 @@ class TensorType(Basic):
         return 'TensorType(%s)' % ([str(x) for x in self.index_types])
 
     def __call__(self, s, comm=0):
-        """
-        Return a TensorHead object or a list of TensorHead objects.
-
-        Parameters
-        ==========
-
-        s : name or string of names.
-
-        comm : Commutation group.
-
-        see ``_TensorManager.set_comm``
-        """
         if isinstance(s, str):
             names = [x.name for x in symbols(s, seq=True)]
         else:
@@ -1591,22 +1266,6 @@ class TensorType(Basic):
 @deprecated(useinstead="TensorHead class constructor or tensor_heads()",
             issue=17108, deprecated_since_version="1.5")
 def tensorhead(name, typ, sym=None, comm=0):
-    """
-    Function generating tensorhead(s). This method is deprecated,
-    use TensorHead constructor or tensor_heads() instead.
-
-    Parameters
-    ==========
-
-    name : name or sequence of names (as in ``symbols``)
-
-    typ :  index types
-
-    sym :  same as ``*args`` in ``tensorsymmetry``
-
-    comm : commutation group number
-    see ``_TensorManager.set_comm``
-    """
     if sym is None:
         sym = [[1] for i in range(len(typ))]
     sym = tensorsymmetry(*sym)
@@ -1764,11 +1423,6 @@ class TensorHead(Basic):
         return (self.name, self.index_types) < (other.name, other.index_types)
 
     def commutes_with(self, other):
-        """
-        Returns ``0`` if ``self`` and ``other`` commute, ``1`` if they anticommute.
-
-        Returns ``None`` if ``self`` and ``other`` neither commute nor anticommute.
-        """
         r = TensorManager.get_comm(self.comm, other.comm)
         return r
 
@@ -1823,7 +1477,6 @@ class TensorHead(Basic):
         tensor = Tensor(self, updated_indices, **kw_args)
         return tensor.doit()
 
-    # Everything below this line is deprecated
 
     def __pow__(self, other):
         with warnings.catch_warnings():
@@ -1863,29 +1516,15 @@ class TensorHead(Basic):
         return self.data.__iter__()
 
     def _components_data_full_destroy(self):
-        """
-        EXPERIMENTAL: do not rely on this API method.
-
-        Destroy components data associated to the ``TensorHead`` object, this
-        checks for attached components data, and destroys components data too.
-        """
-        # do not garbage collect Kronecker tensor (it should be done by
-        # ``TensorIndexType`` garbage collection)
         deprecate_data()
         if self.name == "KD":
             return
 
-        # the data attached to a tensor must be deleted only by the TensorHead
-        # destructor. If the TensorHead is deleted, it means that there are no
-        # more instances of that tensor anywhere.
         if self in _tensor_data_substitution_dict:
             del _tensor_data_substitution_dict[self]
 
 
 def tensor_heads(s, index_types, symmetry=None, comm=0):
-    """
-    Returns a sequence of TensorHeads from a string `s`
-    """
     if isinstance(s, str):
         names = [x.name for x in symbols(s, seq=True)]
     else:
@@ -1902,28 +1541,6 @@ class _TensorMetaclass(ManagedProperties, ABCMeta):
 
 
 class TensExpr(Expr, metaclass=_TensorMetaclass):
-    """
-    Abstract base class for tensor expressions
-
-    Notes
-    =====
-
-    A tensor expression is an expression formed by tensors;
-    currently the sums of tensors are distributed.
-
-    A ``TensExpr`` can be a ``TensAdd`` or a ``TensMul``.
-
-    ``TensMul`` objects are formed by products of component tensors,
-    and include a coefficient, which is a SymPy expression.
-
-
-    In the internal representation contracted indices are represented
-    by ``(ipos1, ipos2, icomp1, icomp2)``, where ``icomp1`` is the position
-    of the component tensor with contravariant index, ``ipos1`` is the
-    slot which the index occupies in that component tensor.
-
-    Contracted indices are therefore nameless in the internal representation.
-    """
 
     _op_priority = 12.0
     is_commutative = False
@@ -2033,12 +1650,6 @@ class TensExpr(Expr, metaclass=_TensorMetaclass):
         return self.substitute_indices(*index_tuples)
 
     def get_matrix(self):
-        """
-        DEPRECATED: do not use.
-
-        Returns ndarray components data as a matrix, if components data are
-        available and ndarray dimension does not exceed 2.
-        """
         from sympy.matrices.dense import Matrix
         deprecate_data()
         if 0 < self.rank <= 2:
@@ -2131,7 +1742,6 @@ class TensExpr(Expr, metaclass=_TensorMetaclass):
 
     @staticmethod
     def _contract_and_permute_with_metric(metric, array, pos, dim):
-        # TODO: add possibility of metric after (spinors)
         from .array import tensorcontraction, tensorproduct, permutedims
 
         array = tensorcontraction(tensorproduct(metric, array), (1, 2+pos))
@@ -2145,7 +1755,6 @@ class TensExpr(Expr, metaclass=_TensorMetaclass):
 
         index_types1 = [i.tensor_index_type for i in free_ind1]
 
-        # Check if variance of indices needs to be fixed:
         pos2up = []
         pos2down = []
         free2remaining = free_ind2[:]
@@ -2177,7 +1786,6 @@ class TensExpr(Expr, metaclass=_TensorMetaclass):
         if len(set(free_ind1) & set(free_ind2)) < len(free_ind1):
             raise ValueError("incompatible indices: %s and %s" % (free_ind1, free_ind2))
 
-        # Raise indices:
         for pos in pos2up:
             index_type_pos = index_types1[pos]  # type: TensorIndexType
             if index_type_pos not in replacement_dict:
@@ -2185,7 +1793,6 @@ class TensExpr(Expr, metaclass=_TensorMetaclass):
             metric = replacement_dict[index_type_pos]
             metric_inverse = _TensorDataLazyEvaluator.inverse_matrix(metric)
             array = TensExpr._contract_and_permute_with_metric(metric_inverse, array, pos, len(free_ind1))
-        # Lower indices:
         for pos in pos2down:
             index_type_pos = index_types1[pos]  # type: TensorIndexType
             if index_type_pos not in replacement_dict:
@@ -2273,7 +1880,6 @@ class TensExpr(Expr, metaclass=_TensorMetaclass):
         indices = indices or []
         replacement_dict = {tensor: Array(array) for tensor, array in replacement_dict.items()}
 
-        # Check dimensions of replaced arrays:
         for tensor, array in replacement_dict.items():
             if isinstance(tensor, TensorIndexType):
                 expected_shape = [tensor.dim for i in range(2)]
@@ -2302,8 +1908,6 @@ class TensExpr(Expr, metaclass=_TensorMetaclass):
         return expr
 
     def _expand_partial_derivative(self):
-        # simply delegate the _expand_partial_derivative() to
-        # its arguments to expand a possibly found PartialDerivative
         return self.func(*[
                     a._expand_partial_derivative()
                     if isinstance(a, TensExpr) else a
@@ -2412,28 +2016,21 @@ class TensAdd(TensExpr, AssocOp):
         if len(args) == 1 and not isinstance(args[0], TensExpr):
             return args[0]
 
-        # now check that all addends have the same indices:
         TensAdd._tensAdd_check(args)
 
-        # if TensAdd has only 1 element in its `args`:
-        if len(args) == 1:  # and isinstance(args[0], TensMul):
+        if len(args) == 1:
             return args[0]
 
-        # Remove zeros:
         args = [x for x in args if x]
 
-        # if there are no more args (i.e. have cancelled out),
-        # just return zero:
         if not args:
             return S.Zero
 
         if len(args) == 1:
             return args[0]
 
-        # Collect terms appearing more than once, differing by their coefficients:
         args = TensAdd._tensAdd_collect_terms(args)
 
-        # collect canonicalized terms
         def sort_key(t):
             if not isinstance(t, TensExpr):
                 return [], [], []
@@ -2445,7 +2042,6 @@ class TensAdd(TensExpr, AssocOp):
 
         if not args:
             return S.Zero
-        # it there is only a component tensor return it
         if len(args) == 1:
             return args[0]
 
@@ -2454,7 +2050,6 @@ class TensAdd(TensExpr, AssocOp):
 
     @staticmethod
     def _tensAdd_flatten(args):
-        # flatten TensAdd, coerce terms which are not tensors to tensors
         a = []
         for x in args:
             if isinstance(x, (Add, TensAdd)):
@@ -2466,7 +2061,6 @@ class TensAdd(TensExpr, AssocOp):
 
     @staticmethod
     def _tensAdd_check(args):
-        # check that all addends have the same free indices
 
         def get_indices_set(x):  # type: (Expr) -> tSet[TensorIndex]
             if isinstance(x, TensExpr):
@@ -2480,7 +2074,6 @@ class TensAdd(TensExpr, AssocOp):
 
     @staticmethod
     def _tensAdd_collect_terms(args):
-        # collect TensMul terms differing at most by their coefficient
         terms_dict = defaultdict(list)
         scalars = S.Zero
         if isinstance(args[0], TensExpr):
@@ -2496,8 +2089,6 @@ class TensAdd(TensExpr, AssocOp):
                 continue
             if free_indices != set(arg.get_free_indices()):
                 raise ValueError("wrong valence")
-            # TODO: what is the part which is not a coeff?
-            # needs an implementation similar to .as_coeff_Mul()
             terms_dict[arg.nocoeff].append(arg.coeff)
 
         new_args = [TensMul(Add(*coeff), t).doit() for t, coeff in terms_dict.items() if Add(*coeff) != 0]
@@ -2530,10 +2121,6 @@ class TensAdd(TensExpr, AssocOp):
         return res
 
     def canon_bp(self):
-        """
-        Canonicalize using the Butler-Portugal algorithm for canonicalization
-        under monoterm symmetries.
-        """
         expr = self.expand()
         args = [canon_bp(x) for x in expr.args]
         res = TensAdd(*args).doit()
@@ -2570,21 +2157,6 @@ class TensAdd(TensExpr, AssocOp):
         return canon_bp(t)
 
     def contract_metric(self, g):
-        """
-        Raise or lower indices with the metric ``g``.
-
-        Parameters
-        ==========
-
-        g :  metric
-
-        contract_all : if True, eliminate all ``g`` which are contracted
-
-        Notes
-        =====
-
-        see the ``TensorIndexType`` docstring for the contraction conventions
-        """
 
         args = [contract_metric(x, g) for x in self.args]
         t = TensAdd(*args).doit()
@@ -2648,12 +2220,10 @@ class TensAdd(TensExpr, AssocOp):
         return Add.fromiter(args)
 
     def _eval_partial_derivative(self, s):
-        # Evaluation like Add
         list_addends = []
         for a in self.args:
             if isinstance(a, TensExpr):
                 list_addends.append(a._eval_partial_derivative(s))
-            # do not call diff if s is no symbol
             elif s._diff_wrt:
                 list_addends.append(a._eval_derivative(s))
 
@@ -2827,13 +2397,6 @@ class Tensor(TensExpr):
         return sorted([x[0] for x in self.free])
 
     def commutes_with(self, other):
-        """
-        :param other:
-        :return:
-            0  commute
-            1  anticommute
-            None  neither commute nor anticommute
-        """
         if not isinstance(other, TensExpr):
             return 0
         elif isinstance(other, Tensor):
@@ -2841,11 +2404,6 @@ class Tensor(TensExpr):
         return NotImplementedError
 
     def perm2tensor(self, g, is_canon_bp=False):
-        """
-        Returns the tensor corresponding to the permutation ``g``.
-
-        For further details, see the method in ``TIDS`` with the same name.
-        """
         return perm2tensor(self, g, is_canon_bp)
 
     def canon_bp(self):
@@ -2870,20 +2428,12 @@ class Tensor(TensExpr):
         return self
 
     def get_indices(self):  # type: () -> List[TensorIndex]
-        """
-        Get a list of indices, corresponding to those of the tensor.
-        """
         return list(self.args[1])
 
     def get_free_indices(self):  # type: () -> List[TensorIndex]
-        """
-        Get a list of free indices, corresponding to those of the tensor.
-        """
         return self._index_structure.get_free_indices()
 
     def _replace_indices(self, repl):  # type: (tDict[TensorIndex, TensorIndex]) -> Tensor
-        # TODO: this could be optimized by only swapping the indices
-        # instead of visiting the whole expression tree:
         return self.xreplace(repl)
 
     def as_base_exp(self):
@@ -2931,18 +2481,14 @@ class Tensor(TensExpr):
             return self
         t = self.substitute_indices(*list(zip(free_args, indices)))
 
-        # object is rebuilt in order to make sure that all contracted indices
-        # get recognized as dummies, but only if there are contracted indices.
         if len({i if i.is_up else -i for i in indices}) != len(indices):
             return t.func(*t.args)
         return t
 
-    # TODO: put this into TensExpr?
     def __iter__(self):
         deprecate_data()
         return self.data.__iter__()
 
-    # TODO: put this into TensExpr?
     def __getitem__(self, item):
         deprecate_data()
         return self.data[item]
@@ -2957,7 +2503,6 @@ class Tensor(TensExpr):
         else:
             raise ValueError("%s not found in %s" % (self, replacement_dict))
 
-        # TODO: inefficient, this should be done at root level only:
         replacement_dict = {k: Array(v) for k, v in replacement_dict.items()}
         array = Array(array)
 
@@ -2966,10 +2511,8 @@ class Tensor(TensExpr):
 
         if len(dum2) > 0:
             for pair in dum2:
-                # allow `dum2` if the contained values are also in `dum1`.
                 if pair not in dum1:
                     raise NotImplementedError("%s with contractions is not implemented" % other)
-            # Remove elements in `dum2` from `dum1`:
             dum1 = [pair for pair in dum1 if pair not in dum2]
         if len(dum1) > 0:
             indices1 = self.get_indices()
@@ -2999,7 +2542,6 @@ class Tensor(TensExpr):
     @data.setter
     def data(self, data):
         deprecate_data()
-        # TODO: check data compatibility with properties of tensor.
         _tensor_data_substitution_dict[self] = data
 
     @data.deleter
@@ -3035,14 +2577,11 @@ class Tensor(TensExpr):
         return _get_compar_comp(self) == _get_compar_comp(other)
 
     def contract_metric(self, g):
-        # if metric is not the same, ignore this step:
         if self.component != g:
             return self
-        # in case there are free components, do not perform anything:
         if len(self.free) != 0:
             return self
 
-        #antisym = g.index_types[0].metric_antisym
         if g.symmetry == TensorSymmetry.fully_symmetric(-2):
             antisym = 1
         elif g.symmetry == TensorSymmetry.fully_symmetric(2):
@@ -3055,15 +2594,12 @@ class Tensor(TensExpr):
         typ = g.index_types[0]
 
         if not antisym:
-            # g(i, -i)
             sign = sign*typ.dim
         else:
-            # g(i, -i)
             sign = sign*typ.dim
 
             dp0, dp1 = self.dum[0]
             if dp0 < dp1:
-                # g(i, -i) = -D with antisymmetric metric
                 sign = -sign
 
         return sign
@@ -3073,7 +2609,6 @@ class Tensor(TensExpr):
 
     def _eval_rewrite_as_Indexed(self, tens, indices):
         from sympy.tensor.indexed import Indexed
-        # TODO: replace .args[0] with .name:
         index_symbols = [i.args[0] for i in self.get_indices()]
         expr = Indexed(tens.args[0], *index_symbols)
         return self._check_add_Sum(expr, index_symbols)
@@ -3084,24 +2619,13 @@ class Tensor(TensExpr):
             return S.Zero
         else:
 
-            # @a_i/@a_k = delta_i^k
-            # @a_i/@a^k = g_ij delta^j_k
-            # @a^i/@a^k = delta^i_k
-            # @a^i/@a_k = g^ij delta_j^k
-            # TODO: if there is no metric present, the derivative should be zero?
 
             if self.head != s.head:
                 return S.Zero
 
-            # if heads are the same, provide delta and/or metric products
-            # for every free index pair in the appropriate tensor
-            # assumed that the free indices are in proper order
-            # A contravariante index in the derivative becomes covariant
-            # after performing the derivative and vice versa
 
             kronecker_delta_list = [1]
 
-            # not guarantee a correct index order
 
             for (count, (iself, iother)) in enumerate(zip(self.get_free_indices(), s.get_free_indices())):
                 if iself.tensor_index_type != iother.tensor_index_type:
@@ -3120,48 +2644,9 @@ class Tensor(TensExpr):
                         )
                     kronecker_delta_list.append(kroneckerdelta)
             return TensMul.fromiter(kronecker_delta_list).doit()
-            # doit necessary to rename dummy indices accordingly
 
 
 class TensMul(TensExpr, AssocOp):
-    """
-    Product of tensors.
-
-    Parameters
-    ==========
-
-    coeff : SymPy coefficient of the tensor
-    args
-
-    Attributes
-    ==========
-
-    ``components`` : list of ``TensorHead`` of the component tensors
-    ``types`` : list of nonrepeated ``TensorIndexType``
-    ``free`` : list of ``(ind, ipos, icomp)``, see Notes
-    ``dum`` : list of ``(ipos1, ipos2, icomp1, icomp2)``, see Notes
-    ``ext_rank`` : rank of the tensor counting the dummy indices
-    ``rank`` : rank of the tensor
-    ``coeff`` : SymPy coefficient of the tensor
-    ``free_args`` : list of the free indices in sorted order
-    ``is_canon_bp`` : ``True`` if the tensor in in canonical form
-
-    Notes
-    =====
-
-    ``args[0]``   list of ``TensorHead`` of the component tensors.
-
-    ``args[1]``   list of ``(ind, ipos, icomp)``
-    where ``ind`` is a free index, ``ipos`` is the slot position
-    of ``ind`` in the ``icomp``-th component tensor.
-
-    ``args[2]`` list of tuples representing dummy indices.
-    ``(ipos1, ipos2, icomp1, icomp2)`` indicates that the contravariant
-    dummy index is the ``ipos1``-th slot position in the ``icomp1``-th
-    component tensor; the corresponding covariant index is
-    in the ``ipos2`` slot position in the ``icomp2``-th component tensor.
-
-    """
     identity = S.One
 
     _index_structure = None  # type: _IndexStructure
@@ -3170,12 +2655,10 @@ class TensMul(TensExpr, AssocOp):
         is_canon_bp = kw_args.get('is_canon_bp', False)
         args = list(map(_sympify, args))
 
-        # Flatten:
         args = [i for arg in args for i in (arg.args if isinstance(arg, (TensMul, Mul)) else [arg])]
 
         args, indices, free, dum = TensMul._tensMul_contract_indices(args, replace_indices=False)
 
-        # Data for indices:
         index_types = [i.tensor_index_type for i in indices]
         index_structure = _IndexStructure(free, dum, index_types, indices, canon_bp=is_canon_bp)
 
@@ -3206,16 +2689,8 @@ class TensMul(TensExpr, AssocOp):
         dummy_data = []
         indices = []
 
-        # Notation for positions (to better understand the code):
-        # `pos1`: position in the `args`.
-        # `pos2`: position in the indices.
 
-        # Example:
-        # A(i, j)*B(k, m, n)*C(p)
-        # `pos1` of `n` is 1 because it's in `B` (second `args` of TensMul).
-        # `pos2` of `n` is 4 because it's the fifth overall index.
 
-        # Counter for the index position wrt the whole expression:
         pos2 = 0
 
         for pos1, arg_indices in enumerate(args_indices):
@@ -3224,7 +2699,6 @@ class TensMul(TensExpr, AssocOp):
                 if not isinstance(index, TensorIndex):
                     raise TypeError("expected TensorIndex")
                 if -index in free2pos1:
-                    # Dummy index detected:
                     other_pos1 = free2pos1.pop(-index)
                     other_pos2 = free2pos2.pop(-index)
                     if index.is_up:
@@ -3254,7 +2728,6 @@ class TensMul(TensExpr, AssocOp):
     def _tensMul_contract_indices(args, replace_indices=True):
         replacements = [{} for _ in args]
 
-        #_index_order = all(_has_index_order(arg) for arg in args)
 
         args_indices = [get_indices(arg) for arg in args]
         indices, free, free_names, dummy_data = TensMul._indices_to_free_dum(args_indices)
@@ -3287,10 +2760,6 @@ class TensMul(TensExpr, AssocOp):
 
     @staticmethod
     def _get_components_from_args(args):
-        """
-        Get a list of ``Tensor`` objects having the same ``TIDS`` if multiplied
-        by one another.
-        """
         components = []
         for arg in args:
             if not isinstance(arg, TensExpr):
@@ -3303,7 +2772,6 @@ class TensMul(TensExpr, AssocOp):
     @staticmethod
     def _rebuild_tensors_list(args, index_structure):
         indices = index_structure.get_indices()
-        #tensors = [None for i in components]  # pre-allocate list
         ind_pos = 0
         for i, arg in enumerate(args):
             if not isinstance(arg, TensExpr):
@@ -3322,7 +2790,6 @@ class TensMul(TensExpr, AssocOp):
 
         args = [arg for arg in args if arg != self.identity]
 
-        # Extract non-tensor coefficients:
         coeff = reduce(lambda a, b: a*b, [arg for arg in args if not isinstance(arg, TensExpr)], S.One)
         args = [arg for arg in args if isinstance(arg, TensExpr)]
 
@@ -3339,7 +2806,6 @@ class TensMul(TensExpr, AssocOp):
 
         args, indices, free, dum = TensMul._tensMul_contract_indices(args)
 
-        # Data for indices:
         index_types = [i.tensor_index_type for i in indices]
         index_structure = _IndexStructure(free, dum, index_types, indices, canon_bp=is_canon_bp)
 
@@ -3351,22 +2817,16 @@ class TensMul(TensExpr, AssocOp):
         obj._is_canon_bp = is_canon_bp
         return obj
 
-    # TODO: this method should be private
-    # TODO: should this method be renamed _from_components_free_dum ?
     @staticmethod
     def from_data(coeff, components, free, dum, **kw_args):
         return TensMul(coeff, *TensMul._get_tensors_from_components_free_dum(components, free, dum), **kw_args).doit()
 
     @staticmethod
     def _get_tensors_from_components_free_dum(components, free, dum):
-        """
-        Get a list of ``Tensor`` objects by distributing ``free`` and ``dum`` indices on the ``components``.
-        """
         index_structure = _IndexStructure.from_components_free_dum(components, free, dum)
         indices = index_structure.get_indices()
-        tensors = [None for i in components]  # pre-allocate list
+        tensors = [None for i in components]
 
-        # distribute indices on components to build a list of tensors:
         ind_pos = 0
         for i, component in enumerate(components):
             prev_pos = ind_pos
@@ -3408,7 +2868,6 @@ class TensMul(TensExpr, AssocOp):
 
     @property
     def coeff(self):
-        # return Mul.fromiter([c for c in self.args if not isinstance(c, TensExpr)])
         return self._coeff
 
     @property
@@ -3527,8 +2986,6 @@ class TensMul(TensExpr, AssocOp):
         return splitp
 
     def _expand(self, **hints):
-        # TODO: temporary solution, in the future this should be linked to
-        # `Expr.expand`.
         args = [_expand(arg, **hints) for arg in self.args]
         args1 = [arg.args if isinstance(arg, (Add, TensAdd)) else (arg,) for arg in args]
         return TensAdd(*[
@@ -3545,7 +3002,6 @@ class TensMul(TensExpr, AssocOp):
     def _get_args_for_traditional_printer(self):
         args = list(self.args)
         if (self.coeff < 0) == True:
-            # expressions like "-A(a)"
             sign = "-"
             if self.coeff == S.NegativeOne:
                 args = args[1:]
@@ -3556,30 +3012,18 @@ class TensMul(TensExpr, AssocOp):
         return sign, args
 
     def _sort_args_for_sorted_components(self):
-        """
-        Returns the ``args`` sorted according to the components commutation
-        properties.
-
-        Explanation
-        ===========
-
-        The sorting is done taking into account the commutation group
-        of the component tensors.
-        """
         cv = [arg for arg in self.args if isinstance(arg, TensExpr)]
         sign = 1
         n = len(cv) - 1
         for i in range(n):
             for j in range(n, i, -1):
                 c = cv[j-1].commutes_with(cv[j])
-                # if `c` is `None`, it does neither commute nor anticommute, skip:
                 if c not in (0, 1):
                     continue
                 typ1 = sorted(set(cv[j-1].component.index_types), key=lambda x: x.name)
                 typ2 = sorted(set(cv[j].component.index_types), key=lambda x: x.name)
                 if (typ1, cv[j-1].component.name) > (typ2, cv[j].component.name):
                     cv[j-1], cv[j] = cv[j], cv[j-1]
-                    # if `c` is 1, the anticommute, so change sign:
                     if c:
                         sign = -sign
 
@@ -3589,17 +3033,9 @@ class TensMul(TensExpr, AssocOp):
         return cv
 
     def sorted_components(self):
-        """
-        Returns a tensor product with sorted components.
-        """
         return TensMul(*self._sort_args_for_sorted_components()).doit()
 
     def perm2tensor(self, g, is_canon_bp=False):
-        """
-        Returns the tensor corresponding to the permutation ``g``
-
-        For further details, see the method in ``TIDS`` with the same name.
-        """
         return perm2tensor(self, g, is_canon_bp=is_canon_bp)
 
     def canon_bp(self):
@@ -3642,9 +3078,6 @@ class TensMul(TensExpr, AssocOp):
         return t
 
     def _get_indices_to_args_pos(self):
-        """
-        Get a dict mapping the index position to TensMul's argument number.
-        """
         pos_map = dict()
         pos_counter = 0
         for arg_i, arg in enumerate(self.args):
@@ -3691,7 +3124,6 @@ class TensMul(TensExpr, AssocOp):
         pos_map = self._get_indices_to_args_pos()
         args = list(self.args)
 
-        #antisym = g.index_types[0].metric_antisym
         if g.symmetry == TensorSymmetry.fully_symmetric(-2):
             antisym = 1
         elif g.symmetry == TensorSymmetry.fully_symmetric(2):
@@ -3701,13 +3133,10 @@ class TensMul(TensExpr, AssocOp):
         else:
             raise NotImplementedError
 
-        # list of positions of the metric ``g`` inside ``args``
         gpos = [i for i, x in enumerate(self.args) if isinstance(x, Tensor) and x.component == g]
         if not gpos:
             return self
 
-        # Sign is either 1 or -1, to correct the sign after metric contraction
-        # (for spinor indices).
         sign = 1
         dum = self.dum[:]
         free = self.free[:]
@@ -3720,45 +3149,34 @@ class TensMul(TensExpr, AssocOp):
             if not dum1:
                 continue
             elim.add(gposx)
-            # subs with the multiplication neutral element, that is, remove it:
             args[gposx] = 1
             if len(dum1) == 2:
                 if not antisym:
                     dum10, dum11 = dum1
                     if pos_map[dum10[1]] == gposx:
-                        # the index with pos p0 contravariant
                         p0 = dum10[0]
                     else:
-                        # the index with pos p0 is covariant
                         p0 = dum10[1]
                     if pos_map[dum11[1]] == gposx:
-                        # the index with pos p1 is contravariant
                         p1 = dum11[0]
                     else:
-                        # the index with pos p1 is covariant
                         p1 = dum11[1]
 
                     dum.append((p0, p1))
                 else:
                     dum10, dum11 = dum1
-                    # change the sign to bring the indices of the metric to contravariant
-                    # form; change the sign if dum10 has the metric index in position 0
                     if pos_map[dum10[1]] == gposx:
-                        # the index with pos p0 is contravariant
                         p0 = dum10[0]
                         if dum10[1] == 1:
                             sign = -sign
                     else:
-                        # the index with pos p0 is covariant
                         p0 = dum10[1]
                         if dum10[0] == 0:
                             sign = -sign
                     if pos_map[dum11[1]] == gposx:
-                        # the index with pos p1 is contravariant
                         p1 = dum11[0]
                         sign = -sign
                     else:
-                        # the index with pos p1 is covariant
                         p1 = dum11[1]
 
                     dum.append((p0, p1))
@@ -3767,12 +3185,10 @@ class TensMul(TensExpr, AssocOp):
                 if not antisym:
                     dp0, dp1 = dum1[0]
                     if pos_map[dp0] == pos_map[dp1]:
-                        # g(i, -i)
                         typ = g.index_types[0]
                         sign = sign*typ.dim
 
                     else:
-                        # g(i0, i1)*p(-i1)
                         if pos_map[dp0] == gposx:
                             p1 = dp1
                         else:
@@ -3783,15 +3199,12 @@ class TensMul(TensExpr, AssocOp):
                 else:
                     dp0, dp1 = dum1[0]
                     if pos_map[dp0] == pos_map[dp1]:
-                        # g(i, -i)
                         typ = g.index_types[0]
                         sign = sign*typ.dim
 
                         if dp0 < dp1:
-                            # g(i, -i) = -D with antisymmetric metric
                             sign = -sign
                     else:
-                        # g(i0, i1)*p(-i1)
                         if pos_map[dp0] == gposx:
                             p1 = dp1
                             if dp0 == 0:
@@ -3803,7 +3216,6 @@ class TensMul(TensExpr, AssocOp):
             dum = [x for x in dum if x not in dum1]
             free = [x for x in free if x not in free1]
 
-        # shift positions:
         shift = 0
         shifts = [0]*len(args)
         for i in range(len(args)):
@@ -3863,8 +3275,6 @@ class TensMul(TensExpr, AssocOp):
             return self
         t = self.substitute_indices(*list(zip(free_args, indices)))
 
-        # object is rebuilt in order to make sure that all contracted indices
-        # get recognized as dummies, but only if there are contracted indices.
         if len({i if i.is_up else -i for i in indices}) != len(indices):
             return t.func(*t.args)
         return t
@@ -3909,15 +3319,11 @@ class TensMul(TensExpr, AssocOp):
         return self._check_add_Sum(expr, index_symbols)
 
     def _eval_partial_derivative(self, s):
-        # Evaluation like Mul
         terms = []
         for i, arg in enumerate(self.args):
-            # checking whether some tensor instance is differentiated
-            # or some other thing is necessary, but ugly
             if isinstance(arg, TensExpr):
                 d = arg._eval_partial_derivative(s)
             else:
-                # do not call diff is s is no symbol
                 if s._diff_wrt:
                     d = arg._eval_derivative(s)
                 else:
@@ -3957,7 +3363,6 @@ class TensorElement(TensExpr):
 
     def __new__(cls, expr, index_map):
         if not isinstance(expr, Tensor):
-            # remap
             if not isinstance(expr, TensExpr):
                 raise TypeError("%s is not a tensor expression" % expr)
             return expr.func(*[TensorElement(arg, index_map) for arg in expr.args])
@@ -3979,7 +3384,6 @@ class TensorElement(TensExpr):
 
     @property
     def dum(self):
-        # TODO: inherit dummies from expr
         return []
 
     @property
@@ -4002,7 +3406,6 @@ class TensorElement(TensExpr):
         return self._free_indices
 
     def _replace_indices(self, repl):  # type: (tDict[TensorIndex, TensorIndex]) -> TensExpr
-        # TODO: can be improved:
         return self.xreplace(repl)
 
     def get_indices(self):
@@ -4018,19 +3421,12 @@ class TensorElement(TensExpr):
 
 
 def canon_bp(p):
-    """
-    Butler-Portugal canonicalization. See ``tensor_can.py`` from the
-    combinatorics module for the details.
-    """
     if isinstance(p, TensExpr):
         return p.canon_bp()
     return p
 
 
 def tensor_mul(*a):
-    """
-    product of tensors
-    """
     if not a:
         return TensMul.from_data(S.One, [], [], [])
     t = a[0]
@@ -4040,12 +3436,6 @@ def tensor_mul(*a):
 
 
 def riemann_cyclic_replace(t_r):
-    """
-    replace Riemann tensor with an equivalent expression
-
-    ``R(m,n,p,q) -> 2/3*R(m,n,p,q) - 1/3*R(m,q,n,p) + 1/3*R(m,p,n,q)``
-
-    """
     free = sorted(t_r.free, key=lambda x: x[1])
     m, n, p, q = [x[0] for x in free]
     t0 = t_r*Rational(2, 3)
@@ -4088,12 +3478,6 @@ def riemann_cyclic(t2):
 
 
 def get_lines(ex, index_type):
-    """
-    Returns ``(lines, traces, rest)`` for an index type,
-    where ``lines`` is the list of list of positions of a matrix line,
-    ``traces`` is the list of list of traced matrix lines,
-    ``rest`` is the rest of the elements ot the tensor.
-    """
     def _join_lines(a):
         i = 0
         while i < len(a):
@@ -4151,12 +3535,9 @@ def get_lines(ex, index_type):
             raise ValueError('at most two indices of type %s allowed' % index_type)
         if len(a) == 2:
             dt[c] = a
-    #dum = ex.dum
     lines = []
     traces = []
     traces1 = []
-    #indices_to_args_pos = ex._get_indices_to_args_pos()
-    # TODO: add a dum_to_components_map ?
     for p0, p1, c0, c1 in ex.dum_in_args:
         if arguments[c0] not in dt:
             continue
@@ -4168,13 +3549,7 @@ def get_lines(ex, index_type):
         if p0 not in ta0:
             continue
         if ta0.index(p0) == ta1.index(p1):
-            # case gamma(i,s0,-s1) in c0, gamma(j,-s0,s2) in c1;
-            # to deal with this case one could add to the position
-            # a flag for transposition;
-            # one could write [(c0, False), (c1, True)]
             raise NotImplementedError
-        # if p0 == ta0[1] then G in pos c0 is mult on the right by G in c1
-        # if p0 == ta0[0] then G in pos c1 is mult on the right by G in c0
         ta0 = dt[arguments[c0]]
         b0, b1 = (c0, c1) if p0 == ta0[1]  else (c1, c0)
         lines1 = lines[:]
@@ -4241,11 +3616,6 @@ def contract_metric(t, g):
 
 
 def perm2tensor(t, g, is_canon_bp=False):
-    """
-    Returns the tensor corresponding to the permutation ``g``
-
-    For further details, see the method in ``TIDS`` with the same name.
-    """
     if not isinstance(t, TensExpr):
         return t
     elif isinstance(t, (Tensor, TensMul)):

@@ -1,0 +1,6 @@
+sideword/1  sympy/physics/mechanics/models.py  5 records  ~700 tok
+<module>                                                  doc    2L
+<module>#import:sympy.core                                lead   1L
+multi_mass_spring_damper                                  doc    43L
+multi_mass_spring_damper#for:i in range(n)/try/except:IndexError trail  1L
+n_link_pendulum_on_cart                                   doc    48L

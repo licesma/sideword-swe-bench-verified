@@ -1,0 +1,61 @@
+sideword/1  sympy/printing/pretty/stringpict.py  60 records  ~2180 tok
+<module>                                                  doc    13L
+stringPict                                                doc    3L
+stringPict.LINE                                           lead   1L
+stringPict.__init__                                       doc    3L
+stringPict.picture                                        lead   1L
+stringPict.baseline                                       lead   1L
+stringPict.equalLengths#if:not lines                      lead   1L
+stringPict.height                                         doc    1L
+stringPict.width                                          doc    1L
+stringPict.next                                           doc    3L
+stringPict.next#assign:objects                            lead   1L
+stringPict.next#assign:newBaseline                        lead   1L
+stringPict.left                                           doc    3L
+stringPict.stack                                          doc    9L
+stringPict.stack#assign:objects                           lead   1L
+stringPict.stack#assign:newWidth                          lead   1L
+stringPict.stack#for:i, obj in enumerate(objects)         lead   1L
+stringPict.stack#assign:newPicture~1                      lead   1L
+stringPict.above                                          doc    4L
+stringPict.parens                                         doc    6L
+stringPict.parens#if:ifascii_nougly and not pretty_use_unicode() lead   1L
+stringPict.leftslash                                      doc    2L
+stringPict.leftslash#assign:height                        lead   1L
+stringPict.root                                           doc    3L
+stringPict.root#assign:result                             lead   3L
+stringPict.root#assign:height                             lead   1L
+stringPict.root#if:height > 2                             lead   1L
+stringPict.root#if:n is not None and n.width() > downline.width() lead   1L
+stringPict.root#assign:root                               lead   1L
+stringPict.root#assign:root.baseline                      lead   5L
+stringPict.render                                         doc    6L
+stringPict.render#if:kwargs["num_columns"] is not None/assign:ncols lead   1L
+stringPict.render#if:kwargs["num_columns"] is not None/else/assign:ncols lead   1L
+stringPict.render#if:self.width() <= ncols                lead   1L
+stringPict.render#assign:i                                lead   10L
+stringPict.render#while:i < self.width()/if:do_vspacers/call:svals.append/arg:"" trail  1L
+stringPict.render#if:svals[-1] == ''/del:svals[-1]        trail  1L
+stringPict.terminal_width                                 doc    2L
+stringPict.terminal_width#try/try/except:AttributeError/import:ctypes lead   3L
+stringPict.terminal_width#try/try/except:AttributeError/assign:h lead   3L
+prettyForm                                                doc    17L
+prettyForm.__init__                                       doc    1L
+prettyForm.__add__                                        lead   1L
+prettyForm.__add__                                        doc    3L
+prettyForm.__add__#for:arg in others/if:arg.binding > prettyForm.NEG lead   1L
+prettyForm.__add__#for:arg in others/if:arg.binding != prettyForm.NEG lead   1L
+prettyForm.__truediv__                                    doc    2L
+prettyForm.__mul__                                        doc    3L
+prettyForm.__mul__#if:len(others) == 0/return             trail  1L
+prettyForm.__mul__#assign:arg                             lead   1L
+prettyForm.__mul__#for:arg in others/if:arg.binding > prettyForm.MUL and arg.binding != prettyForm.NEG lead   1L
+prettyForm.__mul__#for:i in range(len_res)/if:i < len_res - 1 and result[i] == '-1' and result[i + 1] == xsym('*')/call:result.pop~1 lead   1L
+prettyForm.__mul__#if:result[0][0] == '-'/assign:bin      lead   2L
+prettyForm.__pow__                                        doc    2L
+prettyForm.__pow__#if:a.binding > prettyForm.FUNC/elif:a.binding == prettyForm.FUNC/if:b.height() > 1 lead   1L
+prettyForm.__pow__#if:use_inline_func_form/assign:b.baseline lead   2L
+prettyForm.__pow__#if:use_inline_func_form/else/assign:top lead   2L
+prettyForm.apply                                          doc    2L
+prettyForm.apply#if:function in prettyForm.simpleFunctions/assert:len( args) == 1 lead   1L
+prettyForm.apply#if:function in prettyForm.simpleFunctions/if:arg.binding <= prettyForm.DIV/return lead   1L

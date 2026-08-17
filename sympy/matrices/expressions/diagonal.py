@@ -155,9 +155,6 @@ class DiagonalOf(MatrixExpr):
 
 
 class DiagMatrix(MatrixExpr):
-    """
-    Turn a vector into a diagonal matrix.
-    """
     def __new__(cls, vector):
         vector = _sympify(vector)
         obj = MatrixExpr.__new__(cls, vector)
@@ -198,7 +195,6 @@ class DiagMatrix(MatrixExpr):
         from sympy.matrices.dense import eye
         from sympy.matrices.matrices import MatrixBase
         vector = self._vector
-        # This accounts for shape (1, 1) and identity matrices, among others:
         if ask(Q.diagonal(vector)):
             return vector
         if isinstance(vector, MatrixBase):

@@ -1,0 +1,28 @@
+sideword/1  release/compare_tar_against_git.py  27 records  ~790 tok
+main                                                      doc     8L
+git_whitelist                                             lead~1  1L
+git_whitelist                                             lead~2  3L
+git_whitelist                                             lead~3  2L
+git_whitelist                                             lead~4  1L
+git_whitelist#item:'.gitattributes'                       lead    1L
+git_whitelist#item:'.travis.yml'                          lead    1L
+git_whitelist#item:'CODE_OF_CONDUCT.md'                   lead    1L
+git_whitelist#item:'PULL_REQUEST_TEMPLATE.md'             lead    1L
+git_whitelist#item:'CONTRIBUTING.md'                      lead    1L
+git_whitelist#item:'bin/adapt_paths.py'                   lead    4L
+git_whitelist#item:'examples/advanced/identitysearch_example.ipynb' lead    3L
+git_whitelist#item:'release/.gitignore'                   lead    1L
+git_whitelist#item:'setupegg.py'                          lead    2L
+git_whitelist#item:'conftest.py'                          lead    1L
+git_whitelist#item:'github_deploy_key.enc'                lead    1L
+tarball_whitelist                                         lead    1L
+tarball_whitelist#item:"PKG-INFO"                         lead    1L
+tarball_whitelist#item:'setup.cfg'                        lead    1L
+tarball_whitelist#item:'doc/commit_hash.txt'              lead    1L
+run                                                       doc     3L
+full_path_split                                           doc     3L
+full_path_split#assign:rest, tail                         lead    1L
+compare_tar_against_git                                   doc     5L
+compare_tar_against_git#for:file in tar_output_orig/assign:split_path lead    2L
+compare_tar_against_git#for:file in tar_output_orig/if:split_path[-1]/call:tar_output.add lead    1L
+compare_tar_against_git#assign:fail                       lead    2L

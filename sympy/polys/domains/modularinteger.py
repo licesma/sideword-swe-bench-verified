@@ -1,4 +1,3 @@
-"""Implementation of :class:`ModularInteger` class. """
 
 
 from typing import Any, Dict as tDict, Tuple as tTuple, Type
@@ -13,7 +12,6 @@ from sympy.utilities import public
 
 @public
 class ModularInteger(PicklableWithSlots, DomainElement):
-    """A class representing a modular integer. """
 
     mod, dom, sym, _parent = None, None, None, None
 
@@ -175,7 +173,6 @@ class ModularInteger(PicklableWithSlots, DomainElement):
 _modular_integer_cache = {}  # type: tDict[tTuple[Any, Any, Any], Type[ModularInteger]]
 
 def ModularIntegerFactory(_mod, _dom, _sym, parent):
-    """Create custom class for specific integer modulus."""
     try:
         _mod = _dom.convert(_mod)
     except CoercionFailed:

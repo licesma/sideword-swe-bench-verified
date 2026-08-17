@@ -1,0 +1,10 @@
+sideword/1  sympy/physics/quantum/operatorset.py  9 records  ~440 tok
+<module>                                                  doc     15L
+state_mapping                                             lead~1  4L
+state_mapping                                             lead~2  2L
+operators_to_state#if:isinstance(operators, set)/if:ops in op_mapping trail   1L
+operators_to_state#if:isinstance(operators, set)/if:ops in op_mapping/try lead    2L
+state_to_operators#if:state in state_mapping              trail   1L
+_make_default#try                                         lead    3L
+_get_state#try                                            lead    2L
+_get_ops#try                                              lead    2L

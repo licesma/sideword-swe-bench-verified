@@ -1,0 +1,6 @@
+sideword/1  sympy/physics/wigner.py  5 records  ~790 tok
+<module>                                                  doc   47L
+_Factlist                                                 lead  2L
+_calc_factlist                                            doc   26L
+_big_delta_coeff                                          doc   29L
+wigner_d_small#for:i, Mi in enumerate(M)/for:j, Mj in enumerate(M)/assign:sigmamax lead  1L

@@ -1,6 +1,3 @@
-"""
-General binary relations.
-"""
 from typing import Optional
 
 from sympy.core.singleton import S
@@ -93,11 +90,7 @@ class BinaryRelation(Predicate):
         return None
 
     def _compare_reflexive(self, lhs, rhs):
-        # quick exit for structurally same arguments
-        # do not check != here because it cannot catch the
-        # equivalent arguements with different structures.
 
-        # reflexivity does not hold to NaN
         if lhs is S.NaN or rhs is S.NaN:
             return None
 
@@ -111,19 +104,15 @@ class BinaryRelation(Predicate):
         return None
 
     def eval(self, args, assumptions=True):
-        # quick exit for structurally same arguments
         ret = self._compare_reflexive(*args)
         if ret is not None:
             return ret
 
-        # don't perform simplify on args here. (done by AppliedBinaryRelation._eval_ask)
-        # evaluate by multipledispatch
         lhs, rhs = args
         ret = self.handler(lhs, rhs, assumptions=assumptions)
         if ret is not None:
             return ret
 
-        # check reversed order if the relation is reflexive
         if self.is_reflexive:
             types = (type(lhs), type(rhs))
             if self.handler.dispatch(*types) is not self.handler.dispatch(*reversed(types)):
@@ -133,27 +122,17 @@ class BinaryRelation(Predicate):
 
 
 class AppliedBinaryRelation(AppliedPredicate):
-    """
-    The class of expressions resulting from applying ``BinaryRelation``
-    to the arguments.
-
-    """
 
     @property
     def lhs(self):
-        """The left-hand side of the relation."""
         return self.arguments[0]
 
     @property
     def rhs(self):
-        """The right-hand side of the relation."""
         return self.arguments[1]
 
     @property
     def reversed(self):
-        """
-        Try to return the relationship with sides reversed.
-        """
         revfunc = self.function.reversed
         if revfunc is None:
             return self
@@ -161,9 +140,6 @@ class AppliedBinaryRelation(AppliedPredicate):
 
     @property
     def reversedsign(self):
-        """
-        Try to return the relationship with signs reversed.
-        """
         revfunc = self.function.reversed
         if revfunc is None:
             return self
@@ -187,8 +163,6 @@ class AppliedBinaryRelation(AppliedPredicate):
             else:
                 conj_assumps.add(a)
 
-        # After CNF in assumptions module is modified to take polyadic
-        # predicate, this will be removed
         if any(rel in conj_assumps for rel in (self, self.reversed)):
             return True
         neg_rels = (self.negated, self.reversed.negated, Not(self, evaluate=False),
@@ -196,12 +170,10 @@ class AppliedBinaryRelation(AppliedPredicate):
         if any(rel in conj_assumps for rel in neg_rels):
             return False
 
-        # evaluation using multipledispatching
         ret = self.function.eval(self.arguments, assumptions)
         if ret is not None:
             return ret
 
-        # simplify the args and try again
         args = tuple(a.simplify() for a in self.arguments)
         return self.function.eval(args, assumptions)
 

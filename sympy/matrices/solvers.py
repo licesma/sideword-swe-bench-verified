@@ -43,20 +43,6 @@ def _diagonal_solve(M, rhs):
 
 
 def _lower_triangular_solve(M, rhs):
-    """Solves ``Ax = B``, where A is a lower triangular matrix.
-
-    See Also
-    ========
-
-    upper_triangular_solve
-    gauss_jordan_solve
-    cholesky_solve
-    diagonal_solve
-    LDLsolve
-    LUsolve
-    QRsolve
-    pinv_solve
-    """
 
     from .dense import MutableDenseMatrix
 
@@ -81,20 +67,6 @@ def _lower_triangular_solve(M, rhs):
     return M._new(X)
 
 def _lower_triangular_solve_sparse(M, rhs):
-    """Solves ``Ax = B``, where A is a lower triangular matrix.
-
-    See Also
-    ========
-
-    upper_triangular_solve
-    gauss_jordan_solve
-    cholesky_solve
-    diagonal_solve
-    LDLsolve
-    LUsolve
-    QRsolve
-    pinv_solve
-    """
 
     if not M.is_square:
         raise NonSquareMatrixError("Matrix must be square.")
@@ -123,20 +95,6 @@ def _lower_triangular_solve_sparse(M, rhs):
 
 
 def _upper_triangular_solve(M, rhs):
-    """Solves ``Ax = B``, where A is an upper triangular matrix.
-
-    See Also
-    ========
-
-    lower_triangular_solve
-    gauss_jordan_solve
-    cholesky_solve
-    diagonal_solve
-    LDLsolve
-    LUsolve
-    QRsolve
-    pinv_solve
-    """
 
     from .dense import MutableDenseMatrix
 
@@ -161,20 +119,6 @@ def _upper_triangular_solve(M, rhs):
     return M._new(X)
 
 def _upper_triangular_solve_sparse(M, rhs):
-    """Solves ``Ax = B``, where A is an upper triangular matrix.
-
-    See Also
-    ========
-
-    lower_triangular_solve
-    gauss_jordan_solve
-    cholesky_solve
-    diagonal_solve
-    LDLsolve
-    LUsolve
-    QRsolve
-    pinv_solve
-    """
 
     if not M.is_square:
         raise NonSquareMatrixError("Matrix must be square.")
@@ -203,23 +147,6 @@ def _upper_triangular_solve_sparse(M, rhs):
 
 
 def _cholesky_solve(M, rhs):
-    """Solves ``Ax = B`` using Cholesky decomposition,
-    for a general square non-singular matrix.
-    For a non-square matrix with rows > cols,
-    the least squares solution is returned.
-
-    See Also
-    ========
-
-    sympy.matrices.dense.DenseMatrix.lower_triangular_solve
-    sympy.matrices.dense.DenseMatrix.upper_triangular_solve
-    gauss_jordan_solve
-    diagonal_solve
-    LDLsolve
-    LUsolve
-    QRsolve
-    pinv_solve
-    """
 
     if M.rows < M.cols:
         raise NotImplementedError(
@@ -307,24 +234,6 @@ def _LDLsolve(M, rhs):
 
 
 def _LUsolve(M, rhs, iszerofunc=_iszero):
-    """Solve the linear system ``Ax = rhs`` for ``x`` where ``A = M``.
-
-    This is for symbolic matrices, for real or complex ones use
-    mpmath.lu_solve or mpmath.qr_solve.
-
-    See Also
-    ========
-
-    sympy.matrices.dense.DenseMatrix.lower_triangular_solve
-    sympy.matrices.dense.DenseMatrix.upper_triangular_solve
-    gauss_jordan_solve
-    cholesky_solve
-    diagonal_solve
-    LDLsolve
-    QRsolve
-    pinv_solve
-    LUdecomposition
-    """
 
     if rhs.rows != M.rows:
         raise ShapeError(
@@ -345,22 +254,19 @@ def _LUsolve(M, rhs, iszerofunc=_iszero):
     dps = _get_intermediate_simp()
     b   = rhs.permute_rows(perm).as_mutable()
 
-    # forward substitution, all diag entries are scaled to 1
     for i in range(m):
         for j in range(min(i, n)):
             scale = A[i, j]
             b.zip_row_op(i, j, lambda x, y: dps(x - y * scale))
 
-    # consistency check for overdetermined systems
     if m > n:
         for i in range(n, m):
             for j in range(b.cols):
                 if not iszerofunc(b[i, j]):
                     raise ValueError("The system is inconsistent.")
 
-        b = b[0:n, :]   # truncate zero rows if consistent
+        b = b[0:n, :]
 
-    # backward substitution
     for i in range(n - 1, -1, -1):
         for j in range(i + 1, n):
             scale = A[i, j]
@@ -373,42 +279,11 @@ def _LUsolve(M, rhs, iszerofunc=_iszero):
 
 
 def _QRsolve(M, b):
-    """Solve the linear system ``Ax = b``.
-
-    ``M`` is the matrix ``A``, the method argument is the vector
-    ``b``.  The method returns the solution vector ``x``.  If ``b`` is a
-    matrix, the system is solved for each column of ``b`` and the
-    return value is a matrix of the same shape as ``b``.
-
-    This method is slower (approximately by a factor of 2) but
-    more stable for floating-point arithmetic than the LUsolve method.
-    However, LUsolve usually uses an exact arithmetic, so you do not need
-    to use QRsolve.
-
-    This is mainly for educational purposes and symbolic matrices, for real
-    (or complex) matrices use mpmath.qr_solve.
-
-    See Also
-    ========
-
-    sympy.matrices.dense.DenseMatrix.lower_triangular_solve
-    sympy.matrices.dense.DenseMatrix.upper_triangular_solve
-    gauss_jordan_solve
-    cholesky_solve
-    diagonal_solve
-    LDLsolve
-    LUsolve
-    pinv_solve
-    QRdecomposition
-    """
 
     dps  = _get_intermediate_simp(expand_mul, expand_mul)
     Q, R = M.QRdecomposition()
     y    = Q.T * b
 
-    # back substitution to solve R*x = y:
-    # We build up the result "backwards" in the vector 'x' and reverse it
-    # only in the end.
     x = []
     n = R.rows
 
@@ -561,26 +436,18 @@ def _gauss_jordan_solve(M, B, freevar=False):
     B_cols   = B.cols
     row, col = aug[:, :-B_cols].shape
 
-    # solve by reduced row echelon form
     A, pivots = aug.rref(simplify=True)
     A, v      = A[:, :-B_cols], A[:, -B_cols:]
     pivots    = list(filter(lambda p: p < col, pivots))
     rank      = len(pivots)
 
-    # Get index of free symbols (free parameters)
-    # non-pivots columns are free variables
     free_var_index = [c for c in range(A.cols) if c not in pivots]
 
-    # Bring to block form
     permutation = Matrix(pivots + free_var_index).T
 
-    # check for existence of solutions
-    # rank of aug Matrix should be equal to rank of coefficient matrix
     if not v[rank:, :].is_zero_matrix:
         raise ValueError("Linear system has no solution")
 
-    # Free parameters
-    # what are current unnumbered free symbol names?
     name = uniquely_named_symbol('tau', aug,
             compare=lambda i: str(i).rstrip('1234567890'),
             modify=lambda s: '_' + s).name
@@ -588,12 +455,10 @@ def _gauss_jordan_solve(M, B, freevar=False):
     tau  = Matrix([next(gen) for k in range((col - rank)*B_cols)]).reshape(
             col - rank, B_cols)
 
-    # Full parametric solution
     V        = A[:rank, free_var_index]
     vt       = v[:rank, :]
     free_sol = tau.vstack(vt - V * tau, tau)
 
-    # Undo permutation
     sol = zeros(col, B_cols)
 
     for k in range(col):
@@ -700,51 +565,6 @@ def _pinv_solve(M, B, arbitrary_matrix=None):
 
 
 def _solve(M, rhs, method='GJ'):
-    """Solves linear equation where the unique solution exists.
-
-    Parameters
-    ==========
-
-    rhs : Matrix
-        Vector representing the right hand side of the linear equation.
-
-    method : string, optional
-        If set to ``'GJ'`` or ``'GE'``, the Gauss-Jordan elimination will be
-        used, which is implemented in the routine ``gauss_jordan_solve``.
-
-        If set to ``'LU'``, ``LUsolve`` routine will be used.
-
-        If set to ``'QR'``, ``QRsolve`` routine will be used.
-
-        If set to ``'PINV'``, ``pinv_solve`` routine will be used.
-
-        It also supports the methods available for special linear systems
-
-        For positive definite systems:
-
-        If set to ``'CH'``, ``cholesky_solve`` routine will be used.
-
-        If set to ``'LDL'``, ``LDLsolve`` routine will be used.
-
-        To use a different method and to compute the solution via the
-        inverse, use a method defined in the .inv() docstring.
-
-    Returns
-    =======
-
-    solutions : Matrix
-        Vector representing the solution.
-
-    Raises
-    ======
-
-    ValueError
-        If there is not a unique solution then a ``ValueError`` will be
-        raised.
-
-        If ``M`` is not square, a ``ValueError`` and a different routine
-        for solving the system will be suggested.
-    """
 
     if method in ('GJ', 'GE'):
         try:

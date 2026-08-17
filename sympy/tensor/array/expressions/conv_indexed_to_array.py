@@ -104,7 +104,6 @@ def _convert_indexed_to_array(expr):
         subexpr, subindices = _convert_indexed_to_array(function)
         subindicessets = {j: i for i in subindices if isinstance(i, frozenset) for j in i}
         summation_indices = sorted(set([subindicessets.get(i, i) for i in summation_indices]), key=default_sort_key)
-        # TODO: check that Kronecker delta is only contracted to one other element:
         kronecker_indices = set([])
         if isinstance(function, Mul):
             for arg in function.args:
@@ -114,7 +113,6 @@ def _convert_indexed_to_array(expr):
                 if len(arg_indices) == 2:
                     kronecker_indices.update(arg_indices)
         kronecker_indices = sorted(kronecker_indices, key=default_sort_key)
-        # Check dimensional consistency:
         shape = get_shape(subexpr)
         if shape:
             for ind, istart, iend in expr.limits:
@@ -161,12 +159,10 @@ def _convert_indexed_to_array(expr):
             ), tuple(indices_ret)
     if isinstance(expr, Mul):
         args, indices = zip(*[_convert_indexed_to_array(arg) for arg in expr.args])
-        # Check if there are KroneckerDelta objects:
         kronecker_delta_repl = {}
         for arg in args:
             if not isinstance(arg, KroneckerDelta):
                 continue
-            # Diagonalize two indices:
             i, j = arg.indices
             kindices = set(arg.indices)
             if i in kronecker_delta_repl:
@@ -176,8 +172,6 @@ def _convert_indexed_to_array(expr):
             kindices = frozenset(kindices)
             for index in kindices:
                 kronecker_delta_repl[index] = kindices
-        # Remove KroneckerDelta objects, their relations should be handled by
-        # ArrayDiagonal:
         newargs = []
         newindices = []
         for arg, loc_indices in zip(args, indices):
@@ -213,14 +207,12 @@ def _convert_indexed_to_array(expr):
     if isinstance(expr, Add):
         args, indices = zip(*[_convert_indexed_to_array(arg) for arg in expr.args])
         args = list(args)
-        # Check if all indices are compatible. Otherwise expand the dimensions:
         index0set = set(indices[0])
         index0 = indices[0]
         for i in range(1, len(args)):
             if set(indices[i]) != index0set:
                 raise NotImplementedError("indices must be the same")
             permutation = Permutation([index0.index(j) for j in indices[i]])
-            # Perform index permutations:
             args[i] = _permute_dims(args[i], permutation)
         return _array_add(*args), index0
     if isinstance(expr, Pow):

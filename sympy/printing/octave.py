@@ -1,14 +1,3 @@
-"""
-Octave (and Matlab) code printer
-
-The `OctaveCodePrinter` converts SymPy expressions into Octave expressions.
-It uses a subset of the Octave language for Matlab compatibility.
-
-A complete code generator, which uses `octave_code` extensively, can be found
-in `sympy.utilities.codegen`.  The `codegen` module can be used to generate
-complete source code files.
-
-"""
 
 from typing import Any, Dict as tDict
 
@@ -18,8 +7,6 @@ from sympy.printing.codeprinter import CodePrinter
 from sympy.printing.precedence import precedence, PRECEDENCE
 from re import search
 
-# List of known functions.  First, those that have the same name in
-# SymPy and Octave.   This is almost certainly incomplete!
 known_fcns_src1 = ["sin", "cos", "tan", "cot", "sec", "csc",
                    "asin", "acos", "acot", "atan", "atan2", "asec", "acsc",
                    "sinh", "cosh", "tanh", "coth", "csch", "sech",
@@ -30,11 +17,9 @@ known_fcns_src1 = ["sin", "cos", "tan", "cot", "sec", "csc",
                    "fresnelc", "fresnels", "gamma", "harmonic", "log",
                    "polylog", "sign", "zeta", "legendre"]
 
-# These functions have different names ("SymPy": "Octave"), more
-# generally a mapping to (argument_conditions, octave_function).
 known_fcns_src2 = {
     "Abs": "abs",
-    "arg": "angle",  # arg/angle ok in Octave but only angle in Matlab
+    "arg": "angle",
     "binomial": "bincoeff",
     "ceiling": "ceil",
     "chebyshevu": "chebyshevU",
@@ -61,9 +46,6 @@ known_fcns_src2 = {
 
 
 class OctaveCodePrinter(CodePrinter):
-    """
-    A printer to convert expressions to strings of Octave/Matlab code.
-    """
     printmethod = "_octave"
     language = "Octave"
 
@@ -83,9 +65,6 @@ class OctaveCodePrinter(CodePrinter):
         'contract': True,
         'inline': True,
     }  # type: tDict[str, Any]
-    # Note: contract is for expressing tensors as loops (if True), or just
-    # assignment (if False).  FIXME: this should be looked a more carefully
-    # for Octave.
 
 
     def __init__(self, settings={}):
@@ -117,7 +96,6 @@ class OctaveCodePrinter(CodePrinter):
 
 
     def _traverse_matrix_indices(self, mat):
-        # Octave uses Fortran order (column-major)
         rows, cols = mat.shape
         return ((i, j) for j in range(cols) for i in range(rows))
 
@@ -126,7 +104,6 @@ class OctaveCodePrinter(CodePrinter):
         open_lines = []
         close_lines = []
         for i in indices:
-            # Octave arrays start at 1 and end at dimension
             var, start, stop = map(self._print,
                     [i.label, i.lower + 1, i.upper + 1])
             open_lines.append("for %s = %s:%s" % (var, start, stop))
@@ -135,12 +112,10 @@ class OctaveCodePrinter(CodePrinter):
 
 
     def _print_Mul(self, expr):
-        # print complex numbers nicely in Octave
         if (expr.is_number and expr.is_imaginary and
                 (S.ImaginaryUnit*expr).is_Integer):
             return "%si" % self._print(-S.ImaginaryUnit*expr)
 
-        # cribbed from str.py
         prec = precedence(expr)
 
         c, e = expr.as_coeff_Mul()
@@ -150,25 +125,23 @@ class OctaveCodePrinter(CodePrinter):
         else:
             sign = ""
 
-        a = []  # items in the numerator
-        b = []  # items that are in the denominator (if any)
+        a = []
+        b = []
 
-        pow_paren = []  # Will collect all pow with more than one base element and exp = -1
+        pow_paren = []
 
         if self.order not in ('old', 'none'):
             args = expr.as_ordered_factors()
         else:
-            # use make_args in case expr was something like -x -> x
             args = Mul.make_args(expr)
 
-        # Gather args for numerator/denominator
         for item in args:
             if (item.is_commutative and item.is_Pow and item.exp.is_Rational
                     and item.exp.is_negative):
                 if item.exp != -1:
                     b.append(Pow(item.base, -item.exp, evaluate=False))
                 else:
-                    if len(item.args[0].args) != 1 and isinstance(item.base, Mul):   # To avoid situations like #14160
+                    if len(item.args[0].args) != 1 and isinstance(item.base, Mul):
                         pow_paren.append(item)
                     b.append(Pow(item.base, -item.exp))
             elif item.is_Rational and item is not S.Infinity:
@@ -184,14 +157,11 @@ class OctaveCodePrinter(CodePrinter):
         a_str = [self.parenthesize(x, prec) for x in a]
         b_str = [self.parenthesize(x, prec) for x in b]
 
-        # To parenthesize Pow with exp = -1 and having more than one Symbol
         for item in pow_paren:
             if item.base in b:
                 b_str[b.index(item.base)] = "(%s)" % b_str[b.index(item.base)]
 
-        # from here it differs from str.py to deal with "*" and ".*"
         def multjoin(a, a_str):
-            # here we probably are assuming the constants will come first
             r = a_str[0]
             for i in range(1, len(a)):
                 mulsym = '*' if a[i-1].is_number else '.*'
@@ -257,8 +227,6 @@ class OctaveCodePrinter(CodePrinter):
 
 
     def _print_GoldenRatio(self, expr):
-        # FIXME: how to do better, e.g., for octave_code(2*GoldenRatio)?
-        #return self._print((1+sqrt(S(5)))/2)
         return "(1+sqrt(5))/2"
 
 
@@ -266,13 +234,9 @@ class OctaveCodePrinter(CodePrinter):
         from sympy.codegen.ast import Assignment
         from sympy.functions.elementary.piecewise import Piecewise
         from sympy.tensor.indexed import IndexedBase
-        # Copied from codeprinter, but remove special MatrixSymbol treatment
         lhs = expr.lhs
         rhs = expr.rhs
-        # We special case assignments that take multiple lines
         if not self._settings["inline"] and isinstance(expr.rhs, Piecewise):
-            # Here we modify Piecewise so each expression is now
-            # an Assignment, and then continue on the print.
             expressions = []
             conditions = []
             for (e, c) in rhs.args:
@@ -282,8 +246,6 @@ class OctaveCodePrinter(CodePrinter):
             return self._print(temp)
         if self._settings["contract"] and (lhs.has(IndexedBase) or
                 rhs.has(IndexedBase)):
-            # Here we check if there is looping to be done, and if so
-            # print the required loops.
             return self._doprint_loops(rhs, lhs)
         else:
             lhs_code = self._print(lhs)
@@ -322,18 +284,14 @@ class OctaveCodePrinter(CodePrinter):
         return str(expr).lower()
 
 
-    # Could generate quadrature code for definite Integrals?
-    #_print_Integral = _print_not_supported
 
 
     def _print_MatrixBase(self, A):
-        # Handle zero dimensions:
         if (A.rows, A.cols) == (0, 0):
             return '[]'
         elif S.Zero in A.shape:
             return 'zeros(%s, %s)' % (A.rows, A.cols)
         elif (A.rows, A.cols) == (1, 1):
-            # Octave does not distinguish between scalars and 1x1 matrices
             return self._print(A[0, 0])
         return "[%s]" % "; ".join(" ".join([self._print(a) for a in A[r, :]])
                                   for r in range(A.rows))
@@ -342,7 +300,6 @@ class OctaveCodePrinter(CodePrinter):
     def _print_SparseRepMatrix(self, A):
         from sympy.matrices import Matrix
         L = A.col_list();
-        # make row vectors of the indices and entries
         I = Matrix([[k[0] + 1 for k in L]])
         J = Matrix([[k[1] + 1 for k in L]])
         AIJ = Matrix([[k[2] for k in L]])
@@ -409,7 +366,6 @@ class OctaveCodePrinter(CodePrinter):
         return "eye(" + s + ")"
 
     def _print_lowergamma(self, expr):
-        # Octave implements regularized incomplete gamma function
         return "(gammainc({1}, {0}).*gamma({0}))".format(
             self._print(expr.args[0]), self._print(expr.args[1]))
 
@@ -420,7 +376,6 @@ class OctaveCodePrinter(CodePrinter):
 
 
     def _print_sinc(self, expr):
-        #Note: Divide by pi because Octave implements normalized sinc function.
         return "sinc(%s)" % self._print(expr.args[0]/S.Pi)
 
 
@@ -434,7 +389,6 @@ class OctaveCodePrinter(CodePrinter):
                                        self._print(expr.argument))
 
 
-    # Note: as of 2015, Octave doesn't have spherical Bessel functions
     def _print_jn(self, expr):
         from sympy.functions import sqrt, besselj
         x = expr.argument
@@ -495,8 +449,6 @@ class OctaveCodePrinter(CodePrinter):
 
     def _print_Piecewise(self, expr):
         if expr.args[-1].cond != True:
-            # We need the last conditional to be a True, otherwise the resulting
-            # function may not return a result.
             raise ValueError("All Piecewise expressions must contain an "
                              "(expr, True) statement to be used as a default "
                              "condition. Without one, the generated "
@@ -504,16 +456,11 @@ class OctaveCodePrinter(CodePrinter):
                              "some condition.")
         lines = []
         if self._settings["inline"]:
-            # Express each (cond, expr) pair in a nested Horner form:
-            #   (condition) .* (expr) + (not cond) .* (<others>)
-            # Expressions that result in multiple statements won't work here.
             ecpairs = ["({0}).*({1}) + (~({0})).*(".format
                        (self._print(c), self._print(e))
                        for e, c in expr.args[:-1]]
             elast = "%s" % self._print(expr.args[-1].expr)
             pw = " ...\n".join(ecpairs) + elast + ")"*len(ecpairs)
-            # Note: current need these outer brackets for 2*pw.  Would be
-            # nicer to teach parenthesize() to do this for us when needed!
             return "(" + pw + ")"
         else:
             for i, (e, c) in enumerate(expr.args):
@@ -534,14 +481,11 @@ class OctaveCodePrinter(CodePrinter):
         if len(expr.args) == 1:
             return "zeta(%s)" % self._print(expr.args[0])
         else:
-            # Matlab two argument zeta is not equivalent to SymPy's
             return self._print_not_supported(expr)
 
 
     def indent_code(self, code):
-        """Accepts a string of code or a list of code lines"""
 
-        # code mostly copied from ccode
         if isinstance(code, str):
             code_lines = self.indent_code(code.splitlines(True))
             return ''.join(code_lines)
@@ -550,7 +494,6 @@ class OctaveCodePrinter(CodePrinter):
         inc_regex = ('^function ', '^if ', '^elseif ', '^else$', '^for ')
         dec_regex = ('^end$', '^elseif ', '^else$')
 
-        # pre-strip left-space from the code
         code = [ line.lstrip(' \t') for line in code ]
 
         increase = [ int(any(search(re, line) for re in inc_regex))
@@ -710,8 +653,4 @@ def octave_code(expr, assign_to=None, **settings):
 
 
 def print_octave_code(expr, **settings):
-    """Prints the Octave (or Matlab) representation of the given expression.
-
-    See `octave_code` for the meaning of the optional arguments.
-    """
     print(octave_code(expr, **settings))

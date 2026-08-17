@@ -1,0 +1,17 @@
+sideword/1  sympy/stats/drv.py  16 records  ~500 tok
+SingleDiscreteDistribution                                doc   9L
+SingleDiscreteDistribution.compute_cdf                    doc   4L
+SingleDiscreteDistribution.compute_cdf#assign:pdf         lead  1L
+SingleDiscreteDistribution.compute_cdf#assign:cdf~2       lead  1L
+SingleDiscreteDistribution.cdf                            doc   1L
+SingleDiscreteDistribution.compute_characteristic_function doc   4L
+SingleDiscreteDistribution.characteristic_function        doc   1L
+SingleDiscreteDistribution.compute_quantile               doc   4L
+SingleDiscreteDistribution.quantile                       doc   1L
+SingleDiscreteDistribution.expectation                    doc   1L
+SingleDiscreteDistribution.expectation#param:self         post  1L
+DiscreteDomain                                            doc   4L
+ConditionalDiscreteDomain                                 doc   4L
+DiscretePSpace.conditional_space#assign:density           lead  2L
+SingleDiscretePSpace                                      doc   1L
+SingleDiscretePSpace.sample                               doc   5L

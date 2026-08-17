@@ -1,0 +1,16 @@
+sideword/1  sympy/printing/lambdarepr.py  15 records  ~460 tok
+<module>#import:.numpy/item:NumPyPrinter                  trail  1L
+__all__#item:'MpmathPrinter'                              trail  1L
+LambdaPrinter                                             doc    4L
+LambdaPrinter._print_Pow#return                           lead   2L
+NumExprPrinter                                            lead   2L
+NumExprPrinter.printmethod                                lead   2L
+NumExprPrinter._print_seq#assign:s                        lead   1L
+NumExprPrinter._print_Function#if:nstr is None/if:hasattr(e, '_imp_') lead   1L
+NumExprPrinter._print_Piecewise                           doc    1L
+NumExprPrinter._print_Piecewise#assign:ans                lead   4L
+NumExprPrinter._print_Piecewise#if:not is_last_cond_True/call:ans.append lead   2L
+NumExprPrinter#assign:_print_SparseRepMatrix              lead   1L
+NumExprPrinter#assign:_print_list                         lead   1L
+IntervalPrinter                                           doc    1L
+lambdarepr                                                doc    3L

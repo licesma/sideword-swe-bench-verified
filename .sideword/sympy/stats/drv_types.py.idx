@@ -1,0 +1,12 @@
+sideword/1  sympy/stats/drv_types.py  11 records  ~510 tok
+<module>                           doc   14L
+DiscreteRV#assign:kwargs['check']  lead  1L
+FlorySchulzDistribution            lead  2L
+GeometricDistribution              lead  2L
+HermiteDistribution                lead  2L
+LogarithmicDistribution            lead  2L
+NegativeBinomialDistribution       lead  2L
+PoissonDistribution                lead  2L
+SkellamDistribution                lead  2L
+YuleSimonDistribution              lead  2L
+ZetaDistribution                   lead  2L

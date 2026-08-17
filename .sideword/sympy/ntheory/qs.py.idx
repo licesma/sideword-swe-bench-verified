@@ -1,0 +1,26 @@
+sideword/1  sympy/ntheory/qs.py  25 records  ~2110 tok
+SievePolynomial.__init__                                  doc    17L
+SievePolynomial.eval                                      doc    8L
+FactorBaseElem                                            doc    2L
+FactorBaseElem.__init__                                   doc    10L
+_generate_factor_base                                     doc    13L
+_initialize_first_polynomial                              doc    20L
+_initialize_first_polynomial#assign:best_a, best_q, best_ratio lead   4L
+_initialize_ith_poly                                      doc    17L
+_gen_sieve_array                                          doc    12L
+_gen_sieve_array#for:factor in factor_base/if:factor.soln1 is None trail  1L
+_gen_sieve_array#for:factor in factor_base/for:idx in range((M + factor.soln2) % factor.prime, 2*M, factor.prime) lead   1L
+_check_smoothness                                         doc    14L
+_check_smoothness#if:num < 0/else                         post   1L
+_trial_division_stage                                     doc    22L
+_trial_division_stage#for:idx, val in enumerate(sieve_array)/if:is_smooth is None trail  1L
+_trial_division_stage#for:idx, val in enumerate(sieve_array)/if:is_smooth is False lead   2L
+_trial_division_stage#for:idx, val in enumerate(sieve_array)/if:is_smooth is False trail  1L
+_trial_division_stage#for:idx, val in enumerate(sieve_array)/if:is_smooth is False/if:large_prime > partial_relation_upper_bound lead   1L
+_trial_division_stage#for:idx, val in enumerate(sieve_array)/if:is_smooth is False/if:large_prime not in partial_relations/else/try/except:ValueError trail  1L
+_trial_division_stage#for:idx, val in enumerate(sieve_array)/call:smooth_relations.append lead   1L
+_build_matrix                                             lead   1L
+_build_matrix                                             doc    7L
+_find_factor                                              doc    15L
+_find_factor#assign:v~2                                   lead   1L
+qs#while:True/if:ith_poly >= 2**(len(B_array) - 1)        trail  1L

@@ -1,0 +1,43 @@
+sideword/1  sympy/functions/elementary/hyperbolic.py  42 records  ~1260 tok
+HyperbolicFunction                                        lead   3L
+HyperbolicFunction                                        doc    8L
+sinh.fdiff                                                doc    3L
+sinh.inverse                                              doc    3L
+sinh.taylor_term                                          doc    3L
+sinh.as_real_imag                                         doc    3L
+sinh._eval_expand_trig#if:arg.is_Add                      trail  1L
+sinh._eval_is_real#assign:re, im                          lead   2L
+cosh._eval_expand_trig#if:arg.is_Add                      trail  1L
+cosh._eval_is_real#if:arg.is_real or arg.is_imaginary     lead   1L
+cosh._eval_is_real#assign:re, im                          lead   3L
+cosh._eval_is_positive#assign:z                           lead   5L
+cosh._eval_is_positive#if:yzero                           lead   1L
+cosh._eval_is_positive#if:xzero is False                  lead   1L
+cosh._eval_is_positive#return/arg:[ yzero, fuzzy_and([ xzero, fuzzy_or([ymod < pi/2, ymod > 3*pi/2]) ]) ]/item:yzero lead   1L
+cosh._eval_is_positive#return/arg:[ yzero, fuzzy_and([ xzero, fuzzy_or([ymod < pi/2, ymod > 3*pi/2]) ]) ]/item:fuzzy_and([ xzero, fuzzy_or([ymod < pi/2, ymod > 3*pi/2]) ]) lead   1L
+cosh._eval_is_nonnegative#if:yzero                        lead   1L
+cosh._eval_is_nonnegative#if:xzero is False               lead   1L
+cosh._eval_is_nonnegative#return/arg:[ yzero, fuzzy_and([ xzero, fuzzy_or([ymod <= pi/2, ymod >= 3*pi/2]) ]) ]/item:yzero lead   1L
+cosh._eval_is_nonnegative#return/arg:[ yzero, fuzzy_and([ xzero, fuzzy_or([ymod <= pi/2, ymod >= 3*pi/2]) ]) ]/item:fuzzy_and([ xzero, fuzzy_or([ymod <= pi/2, ymod >= 3*pi/2]) ]) lead   1L
+tanh.inverse                                              doc    3L
+tanh.eval#if:arg.is_Number/else/if:arg.is_Add/if:m/if:tanhm is S.ComplexInfinity/else trail  1L
+tanh._eval_expand_trig#if:arg.is_Add/assign:p/item:0~1    trail  1L
+tanh._eval_is_real#if:re == 0 and im % pi == pi/2         lead   1L
+tanh._eval_is_real#return                                 lead   2L
+coth.inverse                                              doc    3L
+coth.eval#if:arg.is_Number/else/if:arg.is_Add/if:m/if:cothm is S.ComplexInfinity/else trail  1L
+ReciprocalHyperbolicFunction                              doc    1L
+ReciprocalHyperbolicFunction._reciprocal_of               lead   1L
+ReciprocalHyperbolicFunction._call_reciprocal#assign:o    lead   1L
+ReciprocalHyperbolicFunction._calculate_reciprocal#assign:t lead   2L
+ReciprocalHyperbolicFunction._rewrite_reciprocal#assign:t lead   2L
+csch.fdiff                                                doc    3L
+csch.taylor_term                                          doc    3L
+InverseHyperbolicFunction                                 lead   3L
+InverseHyperbolicFunction                                 doc    1L
+asinh.inverse                                             doc    3L
+acosh.inverse                                             doc    3L
+atanh.inverse                                             doc    3L
+acoth.inverse                                             doc    3L
+asech.inverse                                             doc    3L
+acsch.inverse                                             doc    3L

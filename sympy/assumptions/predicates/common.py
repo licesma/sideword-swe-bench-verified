@@ -4,17 +4,6 @@ from sympy.multipledispatch import Dispatcher
 
 
 class CommutativePredicate(Predicate):
-    """
-    Commutative predicate.
-
-    Explanation
-    ===========
-
-    ``ask(Q.commutative(x))`` is true iff ``x`` commutes with any other
-    object with respect to multiplication operation.
-
-    """
-    # TODO: Add examples
     name = 'commutative'
     handler = Dispatcher("CommutativeHandler", doc="Handler for key 'commutative'.")
 
@@ -71,10 +60,8 @@ class IsTruePredicate(Predicate):
     )
 
     def __call__(self, arg):
-        # No need to wrap another predicate
         if isinstance(arg, AppliedPredicate):
             return arg
-        # Convert relational predicates instead of wrapping them
         if getattr(arg, "is_Relational", False):
             pred = binrelpreds[type(arg)]
             return pred(*arg.args)

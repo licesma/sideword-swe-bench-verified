@@ -1,0 +1,44 @@
+sideword/1  sympy/solvers/pde.py  43 records  ~1630 tok
+<module>                                                  doc   34L
+pdsolve#assign:hints                                      lead  1L
+pdsolve#if:all_/assign:pdedict                            lead  2L
+_helper_simplify                                          doc   5L
+_handle_Integral                                          doc   5L
+classify_pde#assign:order                                 lead  4L
+classify_pde#assign:matching_hints                        lead  2L
+classify_pde#assign:reduced_eq                            lead  2L
+classify_pde#if:order == 1/if:r/if:not r[e]/call:r.update lead  2L
+classify_pde#if:order == 1/if:r/if:not r[e]/else/if:r[b]**2 + r[c]**2 != 0/call:r.update lead  2L
+classify_pde#assign:retlist                               lead  1L
+classify_pde#if:dict/assign:matching_hints["default"]     lead  2L
+checkpdesol#if:not isinstance(pde, Equality)              lead  1L
+checkpdesol#if:func is None                               lead  1L
+checkpdesol#if:is_sequence(sol, set)                      lead  2L
+checkpdesol#if:not isinstance(sol, Equality)              lead  1L
+checkpdesol#assign:solved                                 lead  1L
+checkpdesol#if:sol.lhs == func                            lead  1L
+pde_1st_linear_constant_coeff_homogeneous#assign:f        lead  3L
+pde_1st_linear_constant_coeff#assign:xi, eta              lead  3L
+pde_1st_linear_constant_coeff#assign:genterm              lead  2L
+pde_1st_linear_variable_coeff#if:not d/if:not (b and c)   lead  1L
+pde_1st_linear_variable_coeff#if:not c/assign:plode       lead  2L
+pde_1st_linear_variable_coeff#if:not b/assign:plode       lead  2L
+_simplify_variable_coeff                                  doc   3L
+pde_separate#assign:orig_args                             lead  1L
+pde_separate#if:len(subs_args) != len(orig_args)          lead  1L
+pde_separate#if:has_dups(subs_args)                       lead  1L
+pde_separate#if:set(orig_args) != set(subs_args)          lead  1L
+pde_separate#assign:result                                lead  1L
+pde_separate#if:not do_add                                lead  1L
+_separate                                                 doc   1L
+_separate#assign:terms                                    lead  2L
+_separate#assign:div~1                                    lead  1L
+_separate#for:term in terms/if:sep.has(*others)           lead  1L
+_separate#if:len(div) > 0                                 lead  3L
+_separate#assign:div~2                                    lead  1L
+_separate#for:term in eq.args~2/if:not term.has(*others)  lead  1L
+_separate#for:term in eq.args~2/assign:temp, sep          lead  1L
+_separate#for:term in eq.args~2/if:sep.has(*others)       lead  1L
+_separate#for:term in eq.args~2/call:div.add              lead  1L
+_separate#assign:fulldiv                                  lead  1L
+_separate#if:lhs.has(*others) or rhs.has(dep)             lead  1L

@@ -1,0 +1,4 @@
+sideword/1  sympy/polys/densearith.py  3 records  ~110 tok
+<module>                                                  doc   1L
+dup_mul#if:n < 100/else/assign:n2                         lead  3L
+dup_ff_div#while:True/if:dr < dg/elif:dr == _dr and not K.is_Exact/assign:r lead  1L

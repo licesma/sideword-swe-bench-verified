@@ -1,0 +1,15 @@
+sideword/1  sympy/assumptions/relation/binrel.py  14 records  ~400 tok
+<module>                                                  doc   3L
+BinaryRelation._compare_reflexive#param:self              post  3L
+BinaryRelation._compare_reflexive#if:lhs is S.NaN or rhs is S.NaN lead  1L
+BinaryRelation.eval#assign:ret~1                          lead  1L
+BinaryRelation.eval#assign:lhs, rhs                       lead  2L
+BinaryRelation.eval#if:self.is_reflexive                  lead  1L
+AppliedBinaryRelation                                     doc   5L
+AppliedBinaryRelation.lhs                                 doc   1L
+AppliedBinaryRelation.rhs                                 doc   1L
+AppliedBinaryRelation.reversed                            doc   3L
+AppliedBinaryRelation.reversedsign                        doc   3L
+AppliedBinaryRelation._eval_ask#if:any(rel in conj_assumps for rel in (self, self.reversed)) lead  2L
+AppliedBinaryRelation._eval_ask#assign:ret                lead  1L
+AppliedBinaryRelation._eval_ask#assign:args               lead  1L

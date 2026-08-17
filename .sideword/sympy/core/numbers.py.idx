@@ -1,0 +1,153 @@
+sideword/1  sympy/core/numbers.py  152 records  ~6660 tok
+comp#if:not tol/if:tol is None/if:not fa and not fb/return lead    1L
+comp#if:not tol/if:tol is None/for:_ in range(2)          lead    1L
+mpf_norm                                                  doc     11L
+mpf_norm#if:not man/if:not bc                             lead    3L
+mpf_norm#if:not man/if:not bc/else/return                 lead    2L
+mpf_norm#import:mpmath.libmp.backend                      lead    1L
+_errdict                                                  lead    1L
+seterr                                                    doc     6L
+_decimal_to_Rational_prec                                 doc     1L
+_decimal_to_Rational_prec#if:e >= 0                       trail   1L
+_literal_float                                            doc     1L
+igcd#decorator:lru_cache                                  lead~1  1L
+igcd#decorator:lru_cache                                  lead~2  1L
+igcd#if:HAS_GMPY                                          trail   1L
+igcd_lehmer                                               doc     43L
+igcd_lehmer#assign:nbits                                  lead    5L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/assign:n lead    2L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/assign:x, y/item:int(a >> n)/arg:a >> n trail   1L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/assign:A, B, C, D lead    5L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/assign:A, B, C, D/item:1~1 trail   1L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/while:True/if:y + C <= 0 lead~1  3L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/while:True/if:y + C <= 0 lead~2  7L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/while:True/if:y + C <= 0 lead~3  6L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/while:True/if:y + C <= 0 lead~4  6L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/while:True/assign:x_qy, B_qD lead    3L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/while:True/assign:x, y~1 lead    1L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/while:True/if:y + D <= 0 lead    5L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/while:True/assign:A, B, C, D~2/item:C post    3L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/if:B == 0/assign:a, b lead    3L
+igcd_lehmer#while:a.bit_length() > nbits and b != 0/assign:a, b lead    1L
+igcd_lehmer#while:b                                       lead    1L
+ilcm#for:b in args[1:]/assign:a                           trail   1L
+Number                                                    doc     27L
+Number._prec                                              lead    1L
+Number.__new__#if:isinstance(obj, str)/assign:_obj        trail   1L
+Number._as_mpf_val                                        doc     1L
+Number._eval_order#return                                 lead    1L
+Number._eval_subs#return                                  trail   1L
+Number.as_coeff_mul#if:self.is_Rational or not rational   lead    1L
+Number.as_coeff_add#if:self.is_Rational                   lead    1L
+Number.as_coeff_Mul                                       doc     1L
+Number.as_coeff_Add                                       doc     1L
+Number.gcd                                                doc     1L
+Number.lcm                                                doc     1L
+Number.cofactors                                          doc     1L
+Float.is_rational                                         lead    2L
+Float.__new__#del:prec                                    trail   1L
+Float.__new__#if:isinstance(num, str)/assign:num          lead    1L
+Float.__new__#if:isinstance(num, str)/elif:_is_numpy_instance(num) trail   1L
+Float.__new__#if:precision is None or precision == ''     lead    4L
+Float.__new__#if:isinstance(num, float)/elif:isinstance(num, tuple) and len(num) in (3, 4)/if:isinstance(num[1], str)/assign:num lead    1L
+Float.__new__#if:isinstance(num, float)/elif:isinstance(num, tuple) and len(num) in (3, 4)/if:isinstance(num[1], str)/if:num[1].endswith('L') lead    3L
+Float.__new__#if:isinstance(num, float)/elif:isinstance(num, tuple) and len(num) in (3, 4)/if:isinstance(num[1], str)/if:num[1].startswith('0x') lead    5L
+Float.__new__#if:isinstance(num, float)/elif:isinstance(num, tuple) and len(num) in (3, 4)/if:isinstance(num[1], str)/assign:num[1] lead    1L
+Float.__new__#if:isinstance(num, float)/elif:isinstance(num, tuple) and len(num) in (3, 4)/if:isinstance(num[1], str)/else/if:len(num) == 4/return lead    1L
+Float.__new__#if:isinstance(num, float)/elif:isinstance(num, tuple) and len(num) in (3, 4)/if:isinstance(num[1], str)/else/if:len(num) == 4/else/return lead    2L
+Float._new#if:zero and _mpf_ == fzero                     lead    1L
+Float._new#if:zero and _mpf_ == fzero/return              trail   1L
+Float.__getnewargs_ex__                                   lead    1L
+Float.__mod__#if:isinstance(other, Rational) and other.q != 1 and global_parameters.evaluate/return lead    1L
+Float._eval_power                                         doc     6L
+Float.__int__#return/arg:mlib.to_int(self._mpf_)/arg:self._mpf_ trail   1L
+Float.__eq__#if:other.is_Float/return                     lead    2L
+Float.__eq__#if:other.is_Number/assign:ompf               lead    5L
+Float.__eq__#return                                       trail   1L
+Float._Frel#if:other.is_Rational/expr:''' >>> f = Float(.1,2) >>> i = 1234567890 >>> (f*i)._mpf_ (0, 471, 18, 9) >>> mlib.mpf_mul(f._mpf_, mlib.from_int(i)) (0, 505555550955, -12, 39) ''' lead    1L
+<module>#assign:converter[float]                          lead    1L
+RealNumber                                                lead    1L
+Rational.__new__#if:q is None/if:isinstance(p, SYMPY_INTS)/else/if:not isinstance(p, str)/try/except:(SympifyError, SyntaxError)/pass trail   1L
+Rational.__new__#if:q is None/if:isinstance(p, SYMPY_INTS)/else/if:not isinstance(p, str)/else/try/except:ValueError/pass trail   1L
+Rational.__new__#if:q == 0                                lead    1L
+Rational.__add__#if:global_parameters.evaluate/if:isinstance(other, Integer)/elif:isinstance(other, Rational)/return lead    1L
+Rational.__mod__#if:global_parameters.evaluate/if:isinstance(other, Float)/return lead    1L
+Rational._eval_power#if:isinstance(expt, Number)/if:expt.is_extended_negative/assign:ne lead    1L
+Rational._eval_power#if:isinstance(expt, Number)/if:expt is S.Infinity trail   1L
+Rational._eval_power#if:isinstance(expt, Number)/if:expt is S.Infinity/if:self.p > self.q/return lead    1L
+Rational._eval_power#if:isinstance(expt, Number)/if:expt is S.Infinity/if:self.p < -self.q/return lead    1L
+Rational._eval_power#if:isinstance(expt, Number)/if:isinstance(expt, Integer)/return lead    1L
+Rational.__eq__#if:not isinstance(other, Number)/return   lead    2L
+Rational.__eq__#if:other.is_Rational/return               lead    2L
+Rational.__eq__#if:other.is_Float/if:self.q & (self.q - 1) lead    2L
+Rational.__eq__#if:other.is_Float/if:not t/if:not self.is_Integer or self.is_even lead    1L
+Rational.__eq__#if:other.is_Float/if:t > 0/if:not self.is_Integer lead    1L
+Rational.__eq__#if:other.is_Float/if:t > 0/return         lead    1L
+Rational.__eq__#if:other.is_Float/if:self.is_Integer      lead    1L
+Rational._Rrel#try                                        lead    1L
+Rational.factors                                          doc     4L
+Rational.as_coeff_Mul                                     doc     1L
+Rational.as_coeff_Add                                     doc     1L
+Integer.__new__#try                                       lead    6L
+Integer.__new__#if:ival == 1                              lead    2L
+Integer.__int__                                           lead    1L
+Integer.__add__                                           lead    1L
+Integer._eval_is_odd                                      lead    1L
+Integer._eval_power                                       doc     20L
+Integer._eval_power#if:expt is S.Infinity/return          lead    1L
+Integer._eval_power#if:not isinstance(expt, Number)/if:self.is_negative and expt.is_even lead    2L
+Integer._eval_power#if:isinstance(expt, Float)/return     lead    1L
+Integer._eval_power#if:expt is S.Half and self.is_negative/return lead    1L
+Integer._eval_power#if:expt.is_negative/assign:ne         lead    1L
+Integer._eval_power#assign:x, xexact                      lead    1L
+Integer._eval_power#if:xexact/assign:result               lead    1L
+Integer._eval_power#assign:b_pos                          lead~1  2L
+Integer._eval_power#assign:b_pos                          lead~2  1L
+Integer._eval_power#assign:out_int                        lead    1L
+Integer._eval_power#assign:out_int                        trail   1L
+Integer._eval_power#assign:out_rad                        trail   1L
+Integer._eval_power#for:prime, exponent in dict.items()/assign:div_e, div_m lead    1L
+Integer._eval_power#for:prime, exponent in dict.items()/if:div_m > 0/assign:g lead    2L
+Integer._eval_power#for:p, ex in sqr_dict.items()         lead    1L
+Integer.__lshift__                                        lead    7L
+<module>#assign:converter[int]                            lead    1L
+AlgebraicNumber                                           doc     16L
+AlgebraicNumber.free_symbols                              lead    3L
+AlgebraicNumber.is_aliased                                doc     1L
+AlgebraicNumber.as_poly                                   doc     1L
+AlgebraicNumber.as_expr                                   doc     1L
+AlgebraicNumber.coeffs                                    doc     1L
+AlgebraicNumber.native_coeffs                             doc     1L
+AlgebraicNumber.to_algebraic_integer                      doc     1L
+AlgebraicNumber._eval_simplify#for:r in [r for r in self.minpoly.all_roots() if r.func != CRootOf]/if:minpoly(self.root - r).is_Symbol/if:measure(r) < ratio*measure(self.root) lead    1L
+AlgebraicNumber.is_primitive_element                      doc     4L
+AlgebraicNumber.is_primitive_element#return               lead    1L
+AlgebraicNumber.primitive_element                         doc     10L
+AlgebraicNumber.minpoly_of_element                        doc     12L
+AlgebraicNumber.to_root                                   doc     19L
+AlgebraicNumber._to_root_by_intervals#assign:n            lead    3L
+AlgebraicNumber._to_root_by_distance#assign:prec1         lead    1L
+RationalConstant                                          doc     6L
+Zero._eval_power#assign:coeff, terms                      lead    3L
+Zero._eval_power#if:coeff is not S.One                    trail   1L
+Zero._eval_order#return                                   lead    1L
+Infinity._eval_power                                      doc     17L
+NegativeInfinity                                          doc     10L
+NegativeInfinity._eval_power                              doc     21L
+NaN.__eq__#return                                         lead    1L
+NaN.__gt__                                                lead    1L
+NumberSymbol.approximation                                doc     4L
+NumberSymbol.__eq__#return                                trail   1L
+NumberSymbol.__int__#raise:NotImplementedError            lead    1L
+Exp1.is_negative                                          trail   1L
+Exp1._eval_power_exp_is_pow#if:isinstance(arg, log)/elif:not arg.is_Add lead    1L
+Exp1._eval_power_exp_is_pow#if:isinstance(arg, log)/elif:not arg.is_Add/if:coeff/if:(2*coeff).is_integer/elif:coeff.is_Rational/assign:ncoeff trail   1L
+Exp1._eval_power_exp_is_pow#if:isinstance(arg, log)/elif:not arg.is_Add/if:coeff/if:(2*coeff).is_integer/elif:coeff.is_Rational/if:ncoeff > 1 trail   1L
+Exp1._eval_power_exp_is_pow#if:isinstance(arg, log)/elif:not arg.is_Add/assign:coeff, terms lead~1  2L
+Exp1._eval_power_exp_is_pow#if:isinstance(arg, log)/elif:not arg.is_Add/assign:coeff, terms lead~2  1L
+Exp1._eval_power_exp_is_pow#if:isinstance(arg, log)/elif:not arg.is_Add/if:coeff in (oo, -oo) lead    1L
+GoldenRatio._as_mpf_val#param:self                        post    1L
+EulerGamma._as_mpf_val#param:self                         post    1L
+Catalan._as_mpf_val#assign:v                              lead    1L
+ImaginaryUnit._eval_power                                 doc     10L
+sympify_mpq                                               lead    3L

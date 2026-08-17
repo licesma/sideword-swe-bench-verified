@@ -1,0 +1,5 @@
+sideword/1  sympy/physics/mechanics/particle.py  4 records  ~200 tok
+Particle.mass~1                                        doc   1L
+Particle.point~1                                       doc   1L
+Particle.parallel_axis                                 doc   19L
+Particle.parallel_axis#import:sympy.physics.mechanics  lead  1L

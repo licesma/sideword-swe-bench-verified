@@ -1,0 +1,13 @@
+sideword/1  sympy/solvers/deutils.py  12 records  ~1010 tok
+<module>                                                  doc    10L
+_preprocess#if:isinstance(expr, Pow)/if:(expr.exp).is_positive lead   1L
+_desolve                                                  doc    40L
+_desolve#if:prep or func is None                          lead   1L
+_desolve#assign:type                                      lead   4L
+_desolve#if:kwargs.get('classify', True)                  lead   3L
+_desolve#if:kwargs.get('classify', True)/else/assign:hints lead   12L
+_desolve#if:not hints['default']/if:hint not in allhints and hint != 'default' lead   1L
+_desolve#if:not hints['default']/if:hint not in allhints and hint != 'default'/elif:hints['order'] == 0 lead   2L
+_desolve#if:hint == 'default'/elif:hint in ('all', 'all_Integral', 'best')/if:hint == 'all_Integral'/for:k in ["1st_homogeneous_coeff_best", "1st_power_series", "lie_group", "2nd_power_series_ordinary", "2nd_power_series_regular"] lead   1L
+_desolve#if:hint == 'default'/elif:hint not in allhints   trail  1L
+_desolve#if:hint == 'default'/else/assign:hints['hint']   lead   1L

@@ -1,0 +1,8 @@
+sideword/1  sympy/abc.py  7 records  ~200 tok
+<module>#assign:a, b, c, d, e, f, g, h, i, j  lead~1  1L
+<module>#assign:a, b, c, d, e, f, g, h, i, j  lead~2  2L
+_latin                                        lead~1  1L
+_latin                                        lead~2  2L
+_greek                                        lead    1L
+_greek#arg:greeks                             trail   1L
+<module>#call:_greek.remove                   lead    1L

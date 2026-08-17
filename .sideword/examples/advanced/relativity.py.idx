@@ -1,0 +1,5 @@
+sideword/1  examples/advanced/relativity.py  4 records  ~140 tok
+<module>                             doc    12L
+gdd                                  lead   1L
+eq1                                  lead   1L
+main#assign:metric/arg:lam(r)/arg:r  trail  1L

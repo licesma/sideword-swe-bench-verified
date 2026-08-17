@@ -1,13 +1,3 @@
-"""Quantum mechanical operators.
-
-TODO:
-
-* Fix early 0 in apply_operators.
-* Debug and test apply_operators.
-* Get cse working with classes in this file.
-* Doctests and documentation of special methods for InnerProduct, Commutator,
-  AntiCommutator, represent, apply_operators.
-"""
 
 from sympy.core.add import Add
 from sympy.core.expr import Expr
@@ -29,9 +19,6 @@ __all__ = [
     'DifferentialOperator'
 ]
 
-#-----------------------------------------------------------------------------
-# Operators and outer products
-#-----------------------------------------------------------------------------
 
 
 class Operator(QExpr):
@@ -105,9 +92,6 @@ class Operator(QExpr):
     def default_args(self):
         return ("O",)
 
-    #-------------------------------------------------------------------------
-    # Printing
-    #-------------------------------------------------------------------------
 
     _label_separator = ','
 
@@ -149,21 +133,13 @@ class Operator(QExpr):
                 self._print_label_latex(printer, *args)
             )
 
-    #-------------------------------------------------------------------------
-    # _eval_* methods
-    #-------------------------------------------------------------------------
 
     def _eval_commutator(self, other, **options):
-        """Evaluate [self, other] if known, return None if not known."""
         return dispatch_method(self, '_eval_commutator', other, **options)
 
     def _eval_anticommutator(self, other, **options):
-        """Evaluate [self, other] if known."""
         return dispatch_method(self, '_eval_anticommutator', other, **options)
 
-    #-------------------------------------------------------------------------
-    # Operator application
-    #-------------------------------------------------------------------------
 
     def _apply_operator(self, ket, **options):
         return dispatch_method(self, '_apply_operator', ket, **options)
@@ -419,8 +395,6 @@ class OuterProduct(Operator):
                     (kets[0].__class__, bras[0].__class__)
                     )
 
-            # TODO: make sure the hilbert spaces of the bra and ket are
-            # compatible
             obj = Expr.__new__(cls, *(kets[0], bras[0]), **old_assumptions)
             obj.hilbert_space = kets[0].hilbert_space
             return Mul(*(ket_c + bra_c)) * obj
@@ -449,12 +423,10 @@ class OuterProduct(Operator):
 
     @property
     def ket(self):
-        """Return the ket on the left side of the outer product."""
         return self.args[0]
 
     @property
     def bra(self):
-        """Return the bra on the right side of the outer product."""
         return self.args[1]
 
     def _eval_adjoint(self):
@@ -482,8 +454,6 @@ class OuterProduct(Operator):
         return k*b
 
     def _eval_trace(self, **kwargs):
-        # TODO if operands are tensorproducts this may be will be handled
-        # differently.
 
         return self.ket._eval_trace(self.bra, **kwargs)
 
@@ -606,9 +576,6 @@ class DifferentialOperator(Operator):
 
     @property
     def free_symbols(self):
-        """
-        Return the free symbols of the expression.
-        """
 
         return self.expr.free_symbols
 
@@ -627,9 +594,6 @@ class DifferentialOperator(Operator):
         new_expr = Derivative(self.expr, symbol)
         return DifferentialOperator(new_expr, self.args[-1])
 
-    #-------------------------------------------------------------------------
-    # Printing
-    #-------------------------------------------------------------------------
 
     def _print(self, printer, *args):
         return '%s(%s)' % (

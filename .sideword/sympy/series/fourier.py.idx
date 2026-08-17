@@ -1,0 +1,9 @@
+sideword/1  sympy/series/fourier.py  8 records  ~510 tok
+<module>                                                  doc    1L
+fourier_cos_seq                                           doc    1L
+fourier_sin_seq                                           doc    1L
+FourierSeries                                             doc    16L
+FiniteFourierSeries                                       doc    37L
+FiniteFourierSeries.__new__#if:not (type(exprs) == Tuple and len(exprs) == 3) trail  1L
+FiniteFourierSeries.__new__#if:not (type(exprs) == Tuple and len(exprs) == 3)/assign:c, e lead   1L
+FiniteFourierSeries.__new__#if:not (type(exprs) == Tuple and len(exprs) == 3)/for:p in exp_ls lead   1L

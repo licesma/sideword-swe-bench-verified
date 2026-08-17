@@ -1,0 +1,4 @@
+sideword/1  sympy/core/backend.py  3 records  ~340 tok
+_simplify_matrix              lead   26L
+_simplify_matrix              doc    1L
+_simplify_matrix#assign:Mnew  trail  1L

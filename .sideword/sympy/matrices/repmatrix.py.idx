@@ -1,0 +1,13 @@
+sideword/1  sympy/matrices/repmatrix.py  12 records  ~690 tok
+RepMatrix                                                 doc    7L
+RepMatrix._rep                                            lead   18L
+RepMatrix.__eq__#if:not isinstance(other, RepMatrix)      lead   1L
+RepMatrix._unify_element_sympy#if:domain != EXRAW/if:element.is_Integer lead   1L
+RepMatrix._unify_element_sympy#if:domain != EXRAW/if:new_domain != domain lead   3L
+RepMatrix._eval_has#assign:zhas                           lead   3L
+MutableRepMatrix                                          doc    1L
+MutableRepMatrix.is_zero                                  lead   5L
+MutableRepMatrix._new#if:copy is False/if:len(args) != 3  lead   2L
+MutableRepMatrix._new#if:copy is False/else/assign:flat_list/arg:flat_list trail  1L
+_getitem_RepMatrix#if:isinstance(key, tuple)/else/assign:rows, cols lead   1L
+_getitem_RepMatrix#if:isinstance(key, tuple)/else/if:not rows * cols lead   1L

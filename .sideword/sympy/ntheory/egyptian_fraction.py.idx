@@ -1,0 +1,13 @@
+sideword/1  sympy/ntheory/egyptian_fraction.py  12 records  ~320 tok
+egyptian_fraction#assign:x, y~1                           lead   1L
+egyptian_fraction#assign:x, y~2                           lead   1L
+egyptian_fraction#assign:x, y~2/item:rem.p                post   1L
+egypt_greedy#if:x == 1                                    lead   1L
+egypt_graham_jewett#assign:l                              lead   1L
+egypt_graham_jewett#while:len(l) != len(set(l))           lead   3L
+egypt_graham_jewett#while:len(l) != len(set(l))/call:l.sort trail  1L
+egypt_graham_jewett#while:len(l) != len(set(l))/assign:l[i + 1] lead   3L
+egypt_graham_jewett#while:len(l) != len(set(l))/call:l.append lead   1L
+egypt_takenouchi#if:x == 3                                lead   2L
+egypt_golomb#if:x == 1                                    lead   1L
+egypt_harmonic#assign:rv                                  lead   1L

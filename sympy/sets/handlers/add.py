@@ -7,8 +7,6 @@ from sympy.sets import Interval, FiniteSet
 
 
 
-# XXX: The functions in this module are clearly not tested and are broken in a
-# number of ways.
 
 _x, _y = symbols("x y")
 
@@ -25,10 +23,6 @@ def _set_add(x, y): # noqa:F811
 
 @dispatch(Interval, Interval)  # type: ignore # noqa:F811
 def _set_add(x, y): # noqa:F811
-    """
-    Additions in interval arithmetic
-    https://en.wikipedia.org/wiki/Interval_arithmetic
-    """
     return Interval(x.start + y.start, x.end + y.end,
                     x.left_open or y.left_open, x.right_open or y.right_open)
 
@@ -58,10 +52,6 @@ def _set_sub(x, y): # noqa:F811
 
 @dispatch(Interval, Interval)  # type: ignore # noqa:F811
 def _set_sub(x, y): # noqa:F811
-    """
-    Subtractions in interval arithmetic
-    https://en.wikipedia.org/wiki/Interval_arithmetic
-    """
     return Interval(x.start - y.end, x.end - y.start,
                     x.left_open or y.right_open, x.right_open or y.left_open)
 

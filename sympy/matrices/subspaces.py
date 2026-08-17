@@ -67,8 +67,6 @@ def _nullspace(M, simplify=False, iszerofunc=_iszero):
     basis     = []
 
     for free_var in free_vars:
-        # for each free variable, we will set it to 1 and all others
-        # to 0.  Then, we will use back substitution to solve the system
         vec           = [M.zero] * M.cols
         vec[free_var] = M.one
 

@@ -1,4 +1,3 @@
-"""Implementation of :class:`AlgebraicField` class. """
 
 
 from sympy.core.add import Add
@@ -307,33 +306,25 @@ class AlgebraicField(Field, CharacteristicZero, SimpleDomain):
         return hash((self.__class__.__name__, self.dtype, self.dom, self.ext))
 
     def __eq__(self, other):
-        """Returns ``True`` if two domains are equivalent. """
         return isinstance(other, AlgebraicField) and \
             self.dtype == other.dtype and self.ext == other.ext
 
     def algebraic_field(self, *extension):
-        r"""Returns an algebraic field, i.e. `\mathbb{Q}(\alpha, \ldots)`. """
         return AlgebraicField(self.dom, *((self.ext,) + extension))
 
     def to_alg_num(self, a):
-        """Convert ``a`` of ``dtype`` to an :py:class:`~.AlgebraicNumber`. """
         theta = self.ext
-        # `self.ext.root` may be an `AlgebraicNumber`, in which case we should
-        # use it instead of `self.ext`, in case it has an `alias`.
         if hasattr(theta.root, "field_element"):
             theta = theta.root
         return theta.field_element(a)
 
     def to_sympy(self, a):
-        """Convert ``a`` of ``dtype`` to a SymPy object. """
-        # Precompute a converter to be reused:
         if not hasattr(self, '_converter'):
             self._converter = _make_converter(self)
 
         return self._converter(a)
 
     def from_sympy(self, a):
-        """Convert SymPy's expression to ``dtype``. """
         try:
             return self([self.dom.from_sympy(a)])
         except CoercionFailed:
@@ -348,71 +339,54 @@ class AlgebraicField(Field, CharacteristicZero, SimpleDomain):
                 "%s is not a valid algebraic number in %s" % (a, self))
 
     def from_ZZ(K1, a, K0):
-        """Convert a Python ``int`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_ZZ_python(K1, a, K0):
-        """Convert a Python ``int`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_QQ(K1, a, K0):
-        """Convert a Python ``Fraction`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_QQ_python(K1, a, K0):
-        """Convert a Python ``Fraction`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_ZZ_gmpy(K1, a, K0):
-        """Convert a GMPY ``mpz`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_QQ_gmpy(K1, a, K0):
-        """Convert a GMPY ``mpq`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_RealField(K1, a, K0):
-        """Convert a mpmath ``mpf`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def get_ring(self):
-        """Returns a ring associated with ``self``. """
         raise DomainError('there is no ring associated with %s' % self)
 
     def is_positive(self, a):
-        """Returns True if ``a`` is positive. """
         return self.dom.is_positive(a.LC())
 
     def is_negative(self, a):
-        """Returns True if ``a`` is negative. """
         return self.dom.is_negative(a.LC())
 
     def is_nonpositive(self, a):
-        """Returns True if ``a`` is non-positive. """
         return self.dom.is_nonpositive(a.LC())
 
     def is_nonnegative(self, a):
-        """Returns True if ``a`` is non-negative. """
         return self.dom.is_nonnegative(a.LC())
 
     def numer(self, a):
-        """Returns numerator of ``a``. """
         return a
 
     def denom(self, a):
-        """Returns denominator of ``a``. """
         return self.one
 
     def from_AlgebraicField(K1, a, K0):
-        """Convert AlgebraicField element 'a' to another AlgebraicField """
         return K1.from_sympy(K0.to_sympy(a))
 
     def from_GaussianIntegerRing(K1, a, K0):
-        """Convert a GaussianInteger element 'a' to ``dtype``. """
         return K1.from_sympy(K0.to_sympy(a))
 
     def from_GaussianRationalField(K1, a, K0):
-        """Convert a GaussianRational element 'a' to ``dtype``. """
         return K1.from_sympy(K0.to_sympy(a))
 
     def _do_round_two(self):
@@ -422,20 +396,6 @@ class AlgebraicField(Field, CharacteristicZero, SimpleDomain):
         self._discriminant = dK
 
     def maximal_order(self):
-        """
-        Compute the maximal order, or ring of integers, of the field.
-
-        Returns
-        =======
-
-        :py:class:`~sympy.polys.numberfields.modules.Submodule`.
-
-        See Also
-        ========
-
-        integral_basis()
-
-        """
         if self._maximal_order is None:
             self._do_round_two()
         return self._maximal_order
@@ -498,13 +458,11 @@ class AlgebraicField(Field, CharacteristicZero, SimpleDomain):
 
 
     def discriminant(self):
-        """Get the discriminant of the field."""
         if self._discriminant is None:
             self._do_round_two()
         return self._discriminant
 
     def primes_above(self, p):
-        """Compute the prime ideals lying above a given rational prime *p*."""
         from sympy.polys.numberfields.primes import prime_decomp
         ZK = self.maximal_order()
         dK = self.discriminant()
@@ -513,34 +471,20 @@ class AlgebraicField(Field, CharacteristicZero, SimpleDomain):
 
 
 def _make_converter(K):
-    """Construct the converter to convert back to Expr"""
-    # Precompute the effect of converting to SymPy and expanding expressions
-    # like (sqrt(2) + sqrt(3))**2. Asking Expr to do the expansion on every
-    # conversion from K to Expr is slow. Here we compute the expansions for
-    # each power of the generator and collect together the resulting algebraic
-    # terms and the rational coefficients into a matrix.
 
     gen = K.ext.as_expr()
     todom = K.dom.from_sympy
 
-    # We'll let Expr compute the expansions. We won't make any presumptions
-    # about what this results in except that it is QQ-linear in some terms
-    # that we will call algebraics. The final result will be expressed in
-    # terms of those.
     powers = [S.One, gen]
     for n in range(2, K.mod.degree()):
         powers.append((gen * powers[-1]).expand())
 
-    # Collect the rational coefficients and algebraic Expr that can
-    # map the ANP coefficients into an expanded SymPy expression
     terms = [dict(t.as_coeff_Mul()[::-1] for t in Add.make_args(p)) for p in powers]
     algebraics = set().union(*terms)
     matrix = [[todom(t.get(a, S.Zero)) for t in terms] for a in algebraics]
 
-    # Create a function to do the conversion efficiently:
 
     def converter(a):
-        """Convert a to Expr using converter"""
         ai = a.rep[::-1]
         tosympy = K.dom.to_sympy
         coeffs_dom = [sum(mij*aj for mij, aj in zip(mi, ai)) for mi in matrix]

@@ -1,4 +1,3 @@
-"""Abstract tensor product."""
 
 from sympy.core.add import Add
 from sympy.core.expr import Expr
@@ -26,25 +25,11 @@ __all__ = [
     'tensor_product_simp'
 ]
 
-#-----------------------------------------------------------------------------
-# Tensor product
-#-----------------------------------------------------------------------------
 
 _combined_printing = False
 
 
 def combined_tensor_printing(combined):
-    """Set flag controlling whether tensor products of states should be
-    printed as a combined bra/ket or as an explicit tensor product of different
-    bra/kets. This is a global setting for all TensorProduct class instances.
-
-    Parameters
-    ----------
-    combine : bool
-        When true, tensor product states are combined into one ket/bra, and
-        when false explicit tensor product notation is used between each
-        ket/bra.
-    """
     global _combined_printing
     _combined_printing = combined
 
@@ -134,7 +119,6 @@ class TensorProduct(Expr):
 
     @classmethod
     def flatten(cls, args):
-        # TODO: disallow nested TensorProducts.
         c_part = []
         nc_parts = []
         for arg in args:
@@ -226,8 +210,6 @@ class TensorProduct(Expr):
         for i in range(length):
             if isinstance(self.args[i], (Add, Mul)):
                 s = s + '\\left('
-            # The extra {} brackets are needed to get matplotlib's latex
-            # rendered to render this properly.
             s = s + '{' + printer._print(self.args[i], *args) + '}'
             if isinstance(self.args[i], (Add, Mul)):
                 s = s + '\\right)'
@@ -239,7 +221,6 @@ class TensorProduct(Expr):
         return TensorProduct(*[item.doit(**hints) for item in self.args])
 
     def _eval_expand_tensorproduct(self, **hints):
-        """Distribute TensorProducts across addition."""
         args = self.args
         add_args = []
         for i in range(len(args)):
@@ -308,9 +289,6 @@ def tensor_product_simp_Mul(e):
         (A*C)x(B*D)
 
     """
-    # TODO: This won't work with Muls that have other composites of
-    # TensorProducts, like an Add, Commutator, etc.
-    # TODO: This only works for the equivalent of single Qbit gates.
     if not isinstance(e, Mul):
         return e
     c_part, nc_part = e.args_cnc()
@@ -332,7 +310,6 @@ def tensor_product_simp_Mul(e):
         n_terms = len(current.args)
         new_args = list(current.args)
         for next in nc_part[1:]:
-            # TODO: check the hilbert spaces of next and current here.
             if isinstance(next, TensorProduct):
                 if n_terms != len(next.args):
                     raise QuantumError(
@@ -360,7 +337,6 @@ def tensor_product_simp_Mul(e):
         return e
 
 def tensor_product_simp_Pow(e):
-    """Evaluates ``Pow`` expressions whose base is ``TensorProduct``"""
     if not isinstance(e, Pow):
         return e
 

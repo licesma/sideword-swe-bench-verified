@@ -1,18 +1,3 @@
-"""
-Module for mathematical equality [1] and inequalities [2].
-
-The purpose of this module is to provide the instances which represent the
-binary predicates in order to combine the relationals into logical inference
-system. Objects such as ``Q.eq``, ``Q.lt`` should remain internal to
-assumptions module, and user must use the classes such as :obj:`~.Eq()`,
-:obj:`~.Lt()` instead to construct the relational expressions.
-
-References
-==========
-
-.. [1] https://en.wikipedia.org/wiki/Equality_(mathematics)
-.. [2] https://en.wikipedia.org/wiki/Inequality_(mathematics)
-"""
 from sympy.assumptions import Q
 from sympy.core.relational import is_eq, is_neq, is_gt, is_ge, is_lt, is_le
 
@@ -53,7 +38,7 @@ class EqualityPredicate(BinaryRelation):
     is_symmetric = True
 
     name = 'eq'
-    handler = None  # Do not allow dispatching by this predicate
+    handler = None
 
     @property
     def negated(self):
@@ -61,7 +46,6 @@ class EqualityPredicate(BinaryRelation):
 
     def eval(self, args, assumptions=True):
         if assumptions == True:
-            # default assumptions for is_eq is None
             assumptions = None
         return is_eq(*args, assumptions)
 
@@ -105,7 +89,6 @@ class UnequalityPredicate(BinaryRelation):
 
     def eval(self, args, assumptions=True):
         if assumptions == True:
-            # default assumptions for is_neq is None
             assumptions = None
         return is_neq(*args, assumptions)
 
@@ -153,7 +136,6 @@ class StrictGreaterThanPredicate(BinaryRelation):
 
     def eval(self, args, assumptions=True):
         if assumptions == True:
-            # default assumptions for is_gt is None
             assumptions = None
         return is_gt(*args, assumptions)
 
@@ -201,7 +183,6 @@ class GreaterThanPredicate(BinaryRelation):
 
     def eval(self, args, assumptions=True):
         if assumptions == True:
-            # default assumptions for is_ge is None
             assumptions = None
         return is_ge(*args, assumptions)
 
@@ -249,7 +230,6 @@ class StrictLessThanPredicate(BinaryRelation):
 
     def eval(self, args, assumptions=True):
         if assumptions == True:
-            # default assumptions for is_lt is None
             assumptions = None
         return is_lt(*args, assumptions)
 
@@ -297,6 +277,5 @@ class LessThanPredicate(BinaryRelation):
 
     def eval(self, args, assumptions=True):
         if assumptions == True:
-            # default assumptions for is_le is None
             assumptions = None
         return is_le(*args, assumptions)

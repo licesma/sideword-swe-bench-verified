@@ -1,0 +1,32 @@
+sideword/1  sympy/solvers/bivariate.py  31 records  ~2000 tok
+_lambert                                                  doc     6L
+_lambert#if:not mainlog/return                            trail   1L
+_lambert#if:isinstance(-other, log)/if:not isinstance(mainlog, log)/return trail   1L
+_lambert#if:x not in other.free_symbols/return            trail   1L
+_lambert#if:a is None or x in a.free_symbols/return       trail   1L
+_lambert#if:X1 != X2/return                               trail   1L
+_lambert#assign:u                                         lead    1L
+_lambert#assign:lambert_real_branches                     lead    8L
+_lambert#assign:num, den                                  lead~1  6L
+_lambert#assign:num, den                                  lead~2  1L
+_lambert#for:arg in args                                  lead    1L
+_solve_lambert                                            doc     32L
+_solve_lambert._solve_even_degree_expr                    doc     41L
+_solve_lambert._solve_even_degree_expr#return             lead    5L
+_solve_lambert#if:lhs.is_Add or lhs.is_Mul/assign:t       lead    3L
+_solve_lambert#if:lhs.is_Add or lhs.is_Mul/assign:lhs~1/arg:lambda i: i.is_Pow and i.base == symbol and i.exp.is_even lead    1L
+_solve_lambert#if:lhs.is_Add or lhs.is_Mul/assign:lhs~1/arg:lambda i: t**i.exp lead    1L
+_solve_lambert#if:lhs.is_Add or lhs.is_Mul/if:lhs.is_Add and lhs.has(t)/elif:lhs.is_Mul and rhs/assign:lhs lead    1L
+_solve_lambert#if:lhs.is_Add or lhs.is_Mul/if:lhs.is_Add and lhs.has(t)/elif:lhs.is_Mul and rhs/if:lhs.has(t) and lhs.is_Add/assign:eq lead    1L
+_solve_lambert#if:lhs.is_Add or lhs.is_Mul/assign:lhs~2   lead    1L
+_solve_lambert#assign:r                                   lead    1L
+_solve_lambert#assign:soln                                lead    11L
+_solve_lambert#if:not soln~1/if:mainlog/if:lhs.is_Mul and rhs != 0/elif:lhs.is_Add/if:other and not other.is_Add and [ tmp for tmp in other.atoms(Pow) if symbol in tmp.free_symbols]/else/assign:soln lead    1L
+_solve_lambert#if:not soln~2                              lead    10L
+_solve_lambert#if:not soln~2/if:mainexp/if:lhs.is_Mul and rhs != 0/elif:lhs.is_Add/assign:other lead    1L
+_solve_lambert#if:not soln~3                              lead    6L
+_solve_lambert#if:not soln~3/if:mainpow and symbol in mainpow.exp.free_symbols/if:lhs.is_Mul and rhs != 0/assign:soln lead    1L
+_solve_lambert#if:not soln~3/if:mainpow and symbol in mainpow.exp.free_symbols/if:lhs.is_Mul and rhs != 0/elif:lhs.is_Add/assign:other lead    1L
+bivariate_type#assign:args                                lead    1L
+bivariate_type#assign:new~2                               lead    1L
+bivariate_type#assign:new~3                               lead    1L

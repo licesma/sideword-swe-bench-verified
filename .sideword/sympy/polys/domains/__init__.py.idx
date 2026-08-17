@@ -1,0 +1,4 @@
+sideword/1  sympy/polys/domains/__init__.py  3 records  ~100 tok
+<module>                             doc   1L
+<module>#import:sympy.external.gmpy  lead  3L
+<module>#import:.pythonfinitefield   lead  4L

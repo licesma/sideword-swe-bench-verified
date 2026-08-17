@@ -1,6 +1,3 @@
-"""
-Extract reference documentation from the NumPy source tree.
-"""
 
 import inspect
 import textwrap
@@ -11,21 +8,11 @@ import sys
 
 
 class Reader:
-    """
-    A line-based string reader.
-    """
     def __init__(self, data):
-        """
-        Parameters
-        ----------
-        data : str
-           String with lines separated by '\n'.
-
-        """
         if isinstance(data, list):
             self._str = data
         else:
-            self._str = data.split('\n')  # store string as list of lines
+            self._str = data.split('\n')
 
         self.reset()
 
@@ -33,7 +20,7 @@ class Reader:
         return self._str[n]
 
     def reset(self):
-        self._l = 0  # current line nr
+        self._l = 0
 
     def read(self):
         if not self.eof():
@@ -104,10 +91,8 @@ class NumpyDocString(Mapping):
             'Attributes': [],
             'Methods': [],
             'See Also': [],
-            # 'Notes': [],
             'Warnings': [],
             'References': '',
-            # 'Examples': '',
             'index': {}
         }
         self._other_keys = []
@@ -135,12 +120,12 @@ class NumpyDocString(Mapping):
         if self._doc.eof():
             return False
 
-        l1 = self._doc.peek().strip()  # e.g. Parameters
+        l1 = self._doc.peek().strip()
 
         if l1.startswith('.. index::'):
             return True
 
-        l2 = self._doc.peek(1).strip()  # ---------- or ==========
+        l2 = self._doc.peek(1).strip()
         return l2.startswith('-'*len(l1)) or l2.startswith('='*len(l1))
 
     def _strip(self, doc):
@@ -160,7 +145,7 @@ class NumpyDocString(Mapping):
         section = self._doc.read_to_next_empty_line()
 
         while not self._is_at_section() and not self._doc.eof():
-            if not self._doc.peek(-1).strip():  # previous line was empty
+            if not self._doc.peek(-1).strip():
                 section += ['']
 
             section += self._doc.read_to_next_empty_line()
@@ -172,7 +157,7 @@ class NumpyDocString(Mapping):
             data = self._read_to_next_section()
             name = data[0].strip()
 
-            if name.startswith('..'):  # index section
+            if name.startswith('..'):
                 yield name, data[1:]
             elif len(data) < 2:
                 yield StopIteration
@@ -200,17 +185,9 @@ class NumpyDocString(Mapping):
                            r" (?P<name2>[a-zA-Z0-9_.-]+))\s*", re.X)
 
     def _parse_see_also(self, content):
-        """
-        func_name : Descriptive text
-            continued text
-        another_func_name : Descriptive text
-        func_name1, func_name2, :meth:`func_name`, func_name3
-
-        """
         items = []
 
         def parse_item_name(text):
-            """Match ':role:`name`' or 'name'"""
             m = self._name_rgx.match(text)
             if m:
                 g = m.groups()
@@ -258,11 +235,6 @@ class NumpyDocString(Mapping):
         return items
 
     def _parse_index(self, section, content):
-        """
-        .. index: default
-           :refguide: something, else, and more
-
-        """
         def strip_each_in(lst):
             return [s.strip() for s in lst]
 
@@ -277,11 +249,9 @@ class NumpyDocString(Mapping):
         return out
 
     def _parse_summary(self):
-        """Grab signature (if given) and summary"""
         if self._is_at_section():
             return
 
-        # If several signatures present, take the last one
         while True:
             summary = self._doc.read_to_next_empty_line()
             summary_str = " ".join([s.strip() for s in summary]).strip()
@@ -306,7 +276,6 @@ class NumpyDocString(Mapping):
 
         has_returns = 'Returns' in section_names
         has_yields = 'Yields' in section_names
-        # We could do more tests, but we are not. Arbitrarily.
         if has_returns and has_yields:
             msg = 'Docstring contains both a Returns and Yields section.'
             raise ValueError(msg)
@@ -326,7 +295,6 @@ class NumpyDocString(Mapping):
             else:
                 self[section] = content
 
-    # string conversion routines
 
     def _str_header(self, name, symbol='-'):
         return [name, len(name)*symbol]
@@ -439,7 +407,6 @@ def indent(str, indent=4):
 
 
 def dedent_lines(lines):
-    """Deindent a list of lines maximally"""
     return textwrap.dedent("\n".join(lines)).split("\n")
 
 
@@ -450,7 +417,7 @@ def header(text, style='-'):
 class FunctionDoc(NumpyDocString):
     def __init__(self, func, role='func', doc=None, config={}):
         self._f = func
-        self._role = role  # e.g. "func" or "meth"
+        self._role = role
 
         if doc is None:
             if func is None:
@@ -461,7 +428,6 @@ class FunctionDoc(NumpyDocString):
         if not self['Signature'] and func is not None:
             func, func_name = self.get_func()
             try:
-                # try to read signature
                 argspec = inspect.getfullargspec(func)
                 argspec = inspect.formatargspec(*argspec)
                 argspec = argspec.replace('*', r'\*')

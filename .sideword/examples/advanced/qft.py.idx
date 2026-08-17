@@ -1,0 +1,7 @@
+sideword/1  examples/advanced/qft.py  6 records  ~160 tok
+<module>               doc    14L
+gamma0                 lead   1L
+sigma1                 lead   1L
+u                      doc    1L
+v                      doc    1L
+main#assign:d/arg:"d"  trail  1L

@@ -71,12 +71,10 @@ def _primitive_root_prime_iter(p):
     .. [1] W. Stein "Elementary Number Theory" (2011), page 44
 
     """
-    # it is assumed that p is an int
     v = [(p - 1) // i for i in factorint(p - 1).keys()]
     a = 2
     while a < p:
         for pw in v:
-            # a TypeError below may indicate that p was not an int
             if pow(a, pw, p) == 1:
                 break
         else:
@@ -119,7 +117,6 @@ def primitive_root(p):
         if 2 not in f or f[2] > 1:
             return None
 
-        # case p = 2*p1**k, p1 prime
         for p1, e1 in f.items():
             if p1 != 2:
                 break
@@ -138,7 +135,6 @@ def primitive_root(p):
             return None
         p1, n = list(f.items())[0]
         if n > 1:
-            # see Ref [2], page 81
             g = primitive_root(p1)
             if is_primitive_root(g, p1**2):
                 return g
@@ -182,24 +178,13 @@ def is_primitive_root(a, p):
 
 
 def _sqrt_mod_tonelli_shanks(a, p):
-    """
-    Returns the square root in the case of ``p`` prime with ``p == 1 (mod 8)``
-
-    References
-    ==========
-
-    .. [1] R. Crandall and C. Pomerance "Prime Numbers", 2nt Ed., page 101
-
-    """
     s = trailing(p - 1)
     t = p >> s
-    # find a non-quadratic residue
     while 1:
         d = randint(2, p - 1)
         r = legendre_symbol(d, p)
         if r == -1:
             break
-    #assert legendre_symbol(d, p) == -1
     A = pow(a, t, p)
     D = pow(d, t, p)
     m = 0
@@ -208,7 +193,6 @@ def _sqrt_mod_tonelli_shanks(a, p):
         adm = pow(adm, 2**(s - 1 - i), p)
         if adm % p == p - 1:
             m += 2**i
-    #assert A*pow(D, m, p) % p == 1
     x = pow(a, (t + 1)//2, p)*pow(D, m//2, p) % p
     return x
 
@@ -266,18 +250,6 @@ def sqrt_mod(a, p, all_roots=False):
 
 
 def _product(*iters):
-    """
-    Cartesian product generator
-
-    Notes
-    =====
-
-    Unlike itertools.product, it works also with iterables which do not fit
-    in memory. See http://bugs.python.org/issue10109
-
-    Author: Fernando Sumudu
-    with small changes
-    """
     inf_iters = tuple(cycle(enumerate(it)) for it in iters)
     num_iters = len(inf_iters)
     cur_val = [None]*num_iters
@@ -404,12 +376,9 @@ def _sqrt_mod_prime_power(a, p, k):
         else:
             res = _sqrt_mod_tonelli_shanks(a, p)
 
-        # ``_sqrt_mod_tonelli_shanks(a, p)`` is not deterministic;
-        # sort to get always the same result
         return sorted([ZZ(res), ZZ(p - res)])
 
     if k > 1:
-        # see Ref.[2]
         if p == 2:
             if a % 8 != 1:
                 return None
@@ -419,13 +388,7 @@ def _sqrt_mod_prime_power(a, p, k):
                     s.add(1 + i)
                     s.add(-1 + i)
                return list(s)
-            # according to Ref.[2] for k > 2 there are two solutions
-            # (mod 2**k-1), that is four solutions (mod 2**k), which can be
-            # obtained from the roots of x**2 = 0 (mod 8)
             rv = [ZZ(1), ZZ(3), ZZ(5), ZZ(7)]
-            # hensel lift them to solutions of x**2 = 0 (mod 2**k)
-            # if r**2 - a = 0 mod 2**nx but not mod 2**(nx+1)
-            # then r + 2**(nx - 1) is a root mod 2**(nx+1)
             n = 3
             res = []
             for r in rv:
@@ -434,12 +397,10 @@ def _sqrt_mod_prime_power(a, p, k):
                     r1 = (r**2 - a) >> nx
                     if r1 % 2:
                         r = r + (1 << (nx - 1))
-                    #assert (r**2 - a)% (1 << (nx + 1)) == 0
                     nx += 1
                 if r not in res:
                     res.append(r)
                 x = r + (1 << (k - 1))
-                #assert (x**2 - a) % pk == 0
                 if x < (1 << nx) and x not in res:
                     if (x**2 - a) % pk == 0:
                         res.append(x)
@@ -449,8 +410,6 @@ def _sqrt_mod_prime_power(a, p, k):
             return None
         r = rv[0]
         fr = r**2 - a
-        # hensel lifting with Newton iteration, see Ref.[3] chapter 9
-        # with f(x) = x**2 - a; one has f'(a) != 0 (mod p) for p != 2
         n = 1
         px = p
         while 1:
@@ -471,15 +430,9 @@ def _sqrt_mod_prime_power(a, p, k):
 
 
 def _sqrt_mod1(a, p, n):
-    """
-    Find solution to ``x**2 == a mod p**n`` when ``a % p == 0``
-
-    see http://www.numbertheory.org/php/squareroot.html
-    """
     pn = p**n
     a = a % pn
     if a == 0:
-        # case gcd(a, p**k) = p**n
         m = n // 2
         if n % 2 == 1:
             pm1 = p**(m + 1)
@@ -498,7 +451,6 @@ def _sqrt_mod1(a, p, n):
                     i += pm
             return _iter0b()
 
-    # case gcd(a, p**k) = p**r, r < n
     f = factorint(a)
     r = f[p]
     if r % 2 == 1:
@@ -612,15 +564,6 @@ def is_quad_residue(a, p):
 
 
 def is_nthpow_residue(a, n, m):
-    """
-    Returns True if ``x**n == a (mod m)`` has solutions.
-
-    References
-    ==========
-
-    .. [1] P. Hackman "Elementary Number Theory" (2009), page 76
-
-    """
     a = a % m
     a, n, m = as_int(a), as_int(n), as_int(m)
     if m <= 0:
@@ -641,11 +584,7 @@ def is_nthpow_residue(a, n, m):
 
 
 def _is_nthpow_residue_bign(a, n, m):
-    """Returns True if ``x**n == a (mod m)`` has solutions for n > 2."""
-    # assert n > 2
-    # assert a > 0 and m > 0
     if primitive_root(m) is None or igcd(a, m) != 1:
-        # assert m >= 8
         for prime, power in factorint(m).items():
             if not _is_nthpow_residue_bign_prime_power(a, n, prime, power):
                 return False
@@ -656,12 +595,6 @@ def _is_nthpow_residue_bign(a, n, m):
 
 
 def _is_nthpow_residue_bign_prime_power(a, n, p, k):
-    """Returns True/False if a solution for ``x**n == a (mod(p**k))``
-    does/doesn't exist."""
-    # assert a > 0
-    # assert n > 2
-    # assert p is prime
-    # assert k > 0
     if a % p:
         if p != 2:
             return _is_nthpow_residue_bign(a, n, pow(p, k))
@@ -691,27 +624,16 @@ def _nthroot_mod2(s, q, p):
 
 
 def _nthroot_mod1(s, q, p, all_roots):
-    """
-    Root of ``x**q = s mod p``, ``p`` prime and ``q`` divides ``p - 1``
-
-    References
-    ==========
-
-    .. [1] A. M. Johnston "A Generalized qth Root Algorithm"
-
-    """
     g = primitive_root(p)
     if not isprime(q):
         r = _nthroot_mod2(s, q, p)
     else:
         f = p - 1
         assert (p - 1) % q == 0
-        # determine k
         k = 0
         while f % q == 0:
             k += 1
             f = f // q
-        # find z, x, r1
         f1 = igcdex(-f, q)[0] % q
         z = f*f1
         x = (1 + z) // q
@@ -722,10 +644,8 @@ def _nthroot_mod1(s, q, p, all_roots):
         g2 = pow(g, z*t, p)
         g3 = igcdex(g2, p)[0]
         r = r1*g3 % p
-        #assert pow(r, q, p) == s
     res = [r]
     h = pow(g, (p - 1) // q, p)
-    #assert pow(h, q, p) == 1
     hx = r
     for i in range(q - 1):
         hx = (hx*h) % p
@@ -738,20 +658,6 @@ def _nthroot_mod1(s, q, p, all_roots):
 
 
 def _help(m, prime_modulo_method, diff_method, expr_val):
-    """
-    Helper function for _nthroot_mod_composite and polynomial_congruence.
-
-    Parameters
-    ==========
-
-    m : positive integer
-    prime_modulo_method : function to calculate the root of the congruence
-    equation for the prime divisors of m
-    diff_method : function to calculate derivative of expression at any
-    given point
-    expr_val : function to calculate value of the expression at any
-    given point
-    """
     from sympy.ntheory.modular import crt
     f = factorint(m)
     dd = {}
@@ -795,9 +701,6 @@ def _help(m, prime_modulo_method, diff_method, expr_val):
 
 
 def _nthroot_mod_composite(a, n, m):
-    """
-    Find the solutions to ``x**n = a mod m`` when m is not prime.
-    """
     return _help(m,
         lambda p: nthroot_mod(a, n, p, True),
         lambda root, p: (pow(root, n - 1, p) * (n % p)) % p,
@@ -832,7 +735,6 @@ def nthroot_mod(a, n, p, all_roots=False):
 
     if n == 2:
         return sqrt_mod(a, p, all_roots)
-    # see Hackman "Elementary Number Theory" (2009), page 76
     if not isprime(p):
         return _nthroot_mod_composite(a, n, p)
     if a % p == 0:
@@ -841,17 +743,12 @@ def nthroot_mod(a, n, p, all_roots=False):
         return [] if all_roots else None
     if (p - 1) % n == 0:
         return _nthroot_mod1(a, n, p, all_roots)
-    # The roots of ``x**n - a = 0 (mod p)`` are roots of
-    # ``gcd(x**n - a, x**(p - 1) - 1) = 0 (mod p)``
     pa = n
     pb = p - 1
     b = 1
     if pa < pb:
         a, pa, b, pb = b, pb, a, pa
     while pb:
-        # x**pa - a = 0; x**pb - b = 0
-        # x**pa - a = x**(q*pb + r) - a = (x**pb)**q * x**r - a =
-        #             b**q * x**r - a; x**r - c = 0; c = b**-q * a mod p
         q, r = divmod(pa, pb)
         c = pow(b, q, p)
         c = igcdex(c, p)[0]
@@ -1365,13 +1262,6 @@ def discrete_log(n, a, b, order=None, prime_order=None):
 
 
 def quadratic_congruence(a, b, c, p):
-    """
-    Find the solutions to ``a x**2 + b x + c = 0 mod p
-    a : integer
-    b : integer
-    c : integer
-    p : positive integer
-    """
     from sympy.polys.galoistools import linear_congruence
     a = as_int(a)
     b = as_int(b)
@@ -1412,16 +1302,6 @@ def quadratic_congruence(a, b, c, p):
 
 
 def _polynomial_congruence_prime(coefficients, p):
-    """A helper function used by polynomial_congruence.
-    It returns the root of a polynomial modulo prime number
-    by naive search from [0, p).
-
-    Parameters
-    ==========
-
-    coefficients : list of integers
-    p : prime number
-    """
 
     roots = []
     rank = len(coefficients)
@@ -1436,17 +1316,6 @@ def _polynomial_congruence_prime(coefficients, p):
 
 
 def _diff_poly(root, coefficients, p):
-    """A helper function used by polynomial_congruence.
-    It returns the derivative of the polynomial evaluated at the
-    root (mod p).
-
-    Parameters
-    ==========
-
-    coefficients : list of integers
-    p : prime number
-    root : integer
-    """
 
     diff = 0
     rank = len(coefficients)
@@ -1459,16 +1328,6 @@ def _diff_poly(root, coefficients, p):
 
 
 def _val_poly(root, coefficients, p):
-    """A helper function used by polynomial_congruence.
-    It returns value of the polynomial at root (mod p).
-
-    Parameters
-    ==========
-
-    coefficients : list of integers
-    p : prime number
-    root : integer
-    """
     rank = len(coefficients)
     f_val = 0
     for coeff in range(0, rank - 1):
@@ -1479,10 +1338,6 @@ def _val_poly(root, coefficients, p):
 
 
 def _valid_expr(expr):
-    """
-    return coefficients of expr if it is a univariate polynomial
-    with integer coefficients else raise a ValueError.
-    """
 
     if not expr.is_polynomial():
         raise ValueError("The expression should be a polynomial")

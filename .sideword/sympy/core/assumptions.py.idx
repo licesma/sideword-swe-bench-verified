@@ -1,0 +1,23 @@
+sideword/1  sympy/core/assumptions.py  22 records  ~880 tok
+assumptions                                               doc    1L
+assumptions#if:n.is_Symbol/assign:rv                      trail  1L
+common_assumptions#assign:assume                          lead   1L
+common_assumptions#for:i, e in enumerate(assume)          lead   1L
+common_assumptions#assign:common                          lead   1L
+common_assumptions#assign:a                               lead   1L
+failing_assumptions#return                                trail  1L
+StdFactKB                                                 doc    4L
+StdFactKB.__init__#if:not facts                           lead   1L
+as_property                                               doc    1L
+make_property                                             doc    1L
+_ask                                                      doc    23L
+_ask#try~1                                                lead   17L
+_ask#try~2                                                lead   1L
+_ask#assign:prereq                                        lead   1L
+_ask#for:pk in prereq/if:pk in handler_map/assign:ret_val lead   1L
+_ask#return                                               lead   1L
+ManagedProperties                                         doc    1L
+ManagedProperties.__init__#for:k, v in cls.default_assumptions.items() lead   1L
+ManagedProperties.__init__#assign:derived_from_bases      lead   1L
+ManagedProperties.__init__#for:base in cls.__bases__/if:default_assumptions is not None lead   1L
+ManagedProperties.__init__#for:fact in _assume_defined    lead   1L

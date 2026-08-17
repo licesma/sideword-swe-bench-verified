@@ -1,0 +1,4 @@
+sideword/1  sympy/physics/units/systems/mksa.py  3 records  ~80 tok
+<module>                                   doc   5L
+dimsys_MKSA#arg:[ current, ]/item:current  lead  1L
+dimsys_MKSA#arg:new_dim_deps/arg:voltage   lead  1L

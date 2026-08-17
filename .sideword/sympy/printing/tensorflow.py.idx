@@ -1,0 +1,12 @@
+sideword/1  sympy/printing/tensorflow.py  11 records  ~330 tok
+TensorflowPrinter                                         doc   4L
+TensorflowPrinter.mapping#key:sympy.ceiling               lead  1L
+TensorflowPrinter.mapping#key:sympy.cosh                  lead  1L
+TensorflowPrinter.mapping#key:sympy.erf                   lead  1L
+TensorflowPrinter.mapping#key:sympy.MatAdd                lead  1L
+TensorflowPrinter.mapping#key:sympy.Determinant           lead  1L
+TensorflowPrinter._print_Relational                       lead  1L
+TensorflowPrinter._print_Pow#assign:base, exp             lead  2L
+TensorflowPrinter._print_Assignment#return                lead  1L
+TensorflowPrinter._print_CodeBlock#assign:ret             lead  1L
+TensorflowPrinter._print_ArrayDiagonal#if:len(diagonal_indices) > 1/raise:NotImplementedError lead  4L

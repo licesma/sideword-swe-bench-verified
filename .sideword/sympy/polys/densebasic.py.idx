@@ -1,0 +1,11 @@
+sideword/1  sympy/polys/densebasic.py  10 records  ~200 tok
+<module>          doc  1L
+_rec_degree_in    doc  1L
+_rec_degree_list  doc  1L
+_rec_validate     doc  1L
+_rec_strip        doc  1L
+_rec_inflate      doc  1L
+_rec_list_terms   doc  1L
+dup_slice         doc  1L
+dmp_slice         doc  1L
+dmp_slice_in      doc  1L

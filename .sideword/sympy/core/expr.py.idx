@@ -1,0 +1,175 @@
+sideword/1  sympy/core/expr.py  174 records  ~7490 tok
+Expr                                                      doc     21L
+Expr.is_scalar                                            trail   1L
+Expr.sort_key#if:expr.is_Pow/if:expr.base is S.Exp1/assign:expr, exp lead    3L
+Expr.__hash__#assign:h                                    lead    2L
+Expr._hashable_content                                    doc     6L
+Expr.__eq__#if:not isinstance(other, Basic)/if:iterable(other, exclude=(str, NotIterable) ) and not hasattr(other, '_sympy_')/return lead    3L
+Expr.__eq__#if:not (self.is_Number and other.is_Number) and ( type(self) != type(other)) lead    1L
+Expr.__eq__#for:a, b in zip(a, b)                         lead    1L
+Expr._op_priority                                         lead    13L
+Expr.__neg__#assign:c                                     lead    3L
+Expr.__int__#import:.symbol                               lead    12L
+Expr.__int__#if:i == r and not (self - i).equals(0)       lead    1L
+Expr.__int__#if:i == r and not (self - i).equals(0)/assign:diff_sign lead    4L
+Expr.__float__#assign:result                              lead    3L
+Expr._random#if:free/try/except:(ValueError, TypeError)/return lead    5L
+Expr._random#if:not hasattr(nmag, '_prec')/return         lead    1L
+Expr._random#if:nmag._prec == 1/for:prec in giant_steps(2, DEFAULT_MAXPREC) lead~1  2L
+Expr._random#if:nmag._prec == 1/for:prec in giant_steps(2, DEFAULT_MAXPREC) lead~2  1L
+Expr._random#return                                       lead    1L
+Expr.is_constant#if:not free/return                       trail   1L
+Expr.is_constant#assign:wrt~1                             lead    2L
+Expr.is_constant#assign:expr                              lead    1L
+Expr.is_constant#if:expr.is_zero                          lead    3L
+Expr.is_constant#assign:wrt_number                        lead    1L
+Expr.is_constant#assign:failing_number                    lead    1L
+Expr.is_constant#if:wrt_number == free/try                lead    1L
+Expr.is_constant#if:wrt_number == free/try/if:a is S.NaN/assign:a lead    1L
+Expr.is_constant#if:wrt_number == free/if:a is not None and a is not S.NaN/try/if:b is S.NaN/assign:b lead    1L
+Expr.is_constant#if:wrt_number == free/if:a is not None and a is not S.NaN/assign:b~1 lead    1L
+Expr.is_constant#if:wrt_number == free/if:a is not None and a is not S.NaN/assign:b~2 lead    1L
+Expr.is_constant#for:w in wrt_number                      lead    4L
+Expr.equals                                               doc     17L
+Expr.equals#assign:diff                                   lead    4L
+Expr.equals#if:not diff.has(Add, Mod)/return              lead    2L
+Expr.equals#if:len(factors) > 1                           trail   1L
+Expr.equals#if:len(factors) > 1/if:None not in fac_zero   trail   1L
+Expr.equals#if:not diff.is_number/if:constant is None/return lead    3L
+Expr.equals#if:constant is True/assign:ndiff              lead    1L
+Expr.equals#if:constant is True/if:ndiff and ndiff.is_comparable lead    2L
+Expr.equals#if:diff.is_number                             lead    15L
+Expr.equals#if:diff.is_number/assign:surds                lead    1L
+Expr.equals#if:diff.is_number/call:surds.sort             lead    1L
+Expr.equals#if:diff.is_number/for:s in surds/try/assign:sol lead    5L
+Expr.equals#if:diff.is_number/for:s in surds/try/if:sol/if:s in sol/return lead    1L
+Expr.equals#if:diff.is_number/for:s in surds/try/if:sol/if:all(si.is_Integer for si in sol)/return lead    2L
+Expr.equals#if:diff.is_number/for:s in surds/try/if:sol/if:all(i.is_algebraic is False for i in sol)/return lead    1L
+Expr.equals#if:diff.is_number/for:s in surds/try/if:sol/if:any(si in surds for si in sol)/return lead    2L
+Expr.equals#if:diff.is_number/if:True                     lead    2L
+Expr.equals#if:diff.is_number/if:True                     trail   1L
+Expr.equals#if:constant not in (True, None) and constant != 0 lead    3L
+Expr._eval_is_extended_positive_negative#if:self.is_number/try lead    1L
+Expr._eval_is_extended_positive_negative#if:self.is_number/try/except:ValueError lead    3L
+Expr._eval_is_extended_positive_negative#if:self.is_number/if:getattr(n2, '_prec', 1) == 1 trail   1L
+Expr._eval_interval                                       doc     12L
+Expr._eval_interval#if:a.is_comparable and b.is_comparable/assign:singularities lead    2L
+Expr._eval_interval#if:a.is_comparable and b.is_comparable/try/for:s in singularities/if:value is S.NaN/break lead    1L
+Expr._eval_power#return                                   lead    2L
+Expr.conjugate                                            doc     1L
+Expr._parse_order                                         doc     1L
+Expr.as_ordered_factors                                   doc     1L
+Expr.as_poly#try/except:(PolynomialError, GeneratorsNeeded)/return lead    2L
+Expr.as_ordered_terms#if:order is None and self.is_Add/assign:key lead    2L
+Expr.as_terms                                             doc     1L
+Expr.removeO                                              doc     1L
+Expr.getO                                                 doc     1L
+Expr.getn#if:o is None/elif:o.is_Order/if:o.is_Mul        trail   1L
+Expr.count_ops                                            doc     1L
+Expr.coeff#assign:x~2                                     lead    1L
+Expr.coeff.find                                           doc     16L
+Expr.coeff#if:_first and self.is_Add and not self_c and not x_c/assign:xargs lead    1L
+Expr.coeff#for:a in args                                  lead    1L
+Expr.coeff#if:one_c/else                                  trail   1L
+Expr.coeff#if:one_c/else/if:not co                        lead    1L
+Expr.coeff#if:one_c/else/assign:hit                       lead    1L
+Expr.as_independent#assign:sym                            lead    2L
+Expr.as_independent#for:d in deps/if:isinstance(d, Symbol) trail   1L
+Expr.as_independent.has                                   doc     2L
+Expr.as_independent#if:func is Add                        trail   1L
+Expr.as_independent#if:func is Add/else                   trail   1L
+Expr.as_powers_dict                                       doc     14L
+Expr.as_base_exp#return                                   lead    1L
+Expr.as_numer_denom                                       doc     11L
+Expr.normal                                               doc     8L
+Expr.extract_multiplicatively#if:self.is_Number/elif:self.is_Add/if:c.is_Number and c is not S.NegativeOne lead    1L
+Expr.extract_multiplicatively#if:self.is_Number/elif:self.is_Add/if:c.is_Number and c is not S.NegativeOne/if:cs is not S.One lead    1L
+Expr.extract_multiplicatively#if:self.is_Number/elif:self.is_Add/if:c.is_Number and c is not S.NegativeOne/if:cs is not S.One/if:xc is not None/return trail   1L
+Expr.extract_multiplicatively#if:self.is_Number/elif:self.is_Add/if:c.is_Number and c is not S.NegativeOne/return trail   1L
+Expr.extract_multiplicatively#if:self.is_Number/elif:self.is_Add/assign:newargs lead    1L
+Expr.extract_multiplicatively#if:self.is_Number/elif:self.is_Add/for:arg in ps.args/if:newarg is None/return trail   1L
+Expr.extract_multiplicatively#if:self.is_Number/elif:self.is_Add/if:cs is not S.One/return lead    1L
+Expr.extract_additively#if:self.is_Number/if:co > 0 and diff > 0 and diff < co or co < 0 and diff < 0 and diff > co lead    1L
+Expr.extract_additively#if:c.is_Add and c.args[0].is_Number lead    3L
+Expr.extract_additively#if:c.is_Add and c.args[0].is_Number/assign:co lead    1L
+Expr.extract_additively#if:c.is_Add and c.args[0].is_Number/assign:h, t lead    1L
+Expr.extract_additively#assign:co                         lead    1L
+Expr.extract_additively#assign:coeffs                     lead    1L
+Expr.extract_branch_factor#assign:branchfact              lead    1L
+Expr._eval_is_polynomial#if:not self.has_free(*syms)/return lead    1L
+Expr._eval_is_polynomial#if:not self.has_free(*syms)      post    1L
+Expr._eval_is_rational_function#if:not self.has_free(*syms) post    1L
+Expr._eval_is_meromorphic#if:not self.has_free(x)         post    1L
+Expr._eval_is_algebraic_expr#if:not self.has_free(*syms)  post    1L
+Expr.series                                               lead    3L
+Expr.series#if:x0 or dir == '-'                           lead    2L
+Expr.series#if:x0 or dir == '-'/if:n is None              trail   1L
+Expr.series#if:x.is_positive is x.is_negative is None or x.is_Symbol is not True lead    1L
+Expr.series#if:x.is_positive is x.is_negative is None or x.is_Symbol is not True/assign:xpos lead    1L
+Expr.series#if:n is not None                              trail   1L
+Expr.series#if:n is not None/if:o/assign:ngot             lead    1L
+Expr.series#if:n is not None/if:o/if:ngot > n/if:n != 0   lead    2L
+Expr.series#if:n is not None/if:o/if:ngot > n/elif:ngot < n/import:sympy.functions.elementary.integers lead    4L
+Expr.series#if:n is not None/if:o/elif:s1.has(Order)/return lead    1L
+Expr.series#if:n is not None/else                         trail   1L
+Expr.series.yield_lseries                                 doc     1L
+Expr.series.yield_lseries#for:si in s/assign:yielded      lead    3L
+Expr.aseries#import:sympy.functions.elementary.exponential lead    3L
+Expr.aseries#assign:func, logw                            lead    1L
+Expr.aseries#if:hir                                       lead    1L
+Expr.aseries#for:t in terms                               lead    2L
+Expr.aseries#for:t in terms/if:coeff.has(x)/assign:snew   lead    1L
+Expr.taylor_term                                          doc     5L
+Expr.lseries                                              doc     17L
+Expr._eval_lseries#assign:n                               lead    5L
+Expr.nseries#if:x is None or x0 or dir != '+'             trail   1L
+Expr._eval_nseries                                        doc     8L
+Expr.limit                                                doc     2L
+Expr.compute_leading_term                                 doc     4L
+Expr.as_coeff_exponent                                    doc     2L
+Expr.as_coeff_Mul                                         doc     1L
+Expr.as_coeff_Add                                         doc     1L
+Expr.fps                                                  doc     6L
+Expr.fourier_series                                       doc     5L
+Expr.diff                                                 lead    3L
+Expr._eval_expand_complex                                 lead~1  3L
+Expr._eval_expand_complex                                 lead~2  2L
+Expr._expand_hint                                         doc     7L
+Expr._expand_hint#if:deep and getattr(expr, 'args', ()) and not expr.is_Atom lead    3L
+Expr.expand                                               doc     7L
+Expr.expand._expand_hint_key                              lead~1  7L
+Expr.expand._expand_hint_key                              lead~2  7L
+Expr.expand._expand_hint_key                              doc     1L
+Expr.integrate                                            lead    3L
+Expr.integrate                                            doc     1L
+Expr.nsimplify                                            doc     1L
+Expr.separate                                             doc     1L
+Expr.collect                                              doc     1L
+Expr.together                                             doc     1L
+Expr.apart                                                doc     1L
+Expr.ratsimp                                              doc     1L
+Expr.trigsimp                                             doc     1L
+Expr.radsimp                                              doc     1L
+Expr.powsimp                                              doc     1L
+Expr.combsimp                                             doc     1L
+Expr.gammasimp                                            doc     1L
+Expr.factor                                               doc     1L
+Expr.cancel                                               doc     1L
+Expr.invert                                               doc     7L
+Expr.round#assign:digits_to_decimal/arg:x                 trail   1L
+Expr.round#if:dps is None/assign:dps                      lead    2L
+Expr.round#assign:shift                                   lead    2L
+Expr.round#assign:extra                                   trail   1L
+Expr.round#assign:xf                                      lead    46L
+Expr.round#assign:sign                                    lead    2L
+Expr.round#if:dif2 > .5/assign:xi                         trail   1L
+Expr.round#if:dif2 > .5/elif:dif2 == .5/assign:xi         trail   1L
+Expr.round#assign:ip                                      lead    1L
+Expr.round#assign:xr                                      lead    1L
+Expr.round#assign:rv                                      lead    1L
+Expr.round#if:rv.is_Integer                               lead    1L
+Expr.round#if:rv.is_Integer/if:n is None                  trail   1L
+Expr.round#if:rv.is_Integer/return                        lead    1L
+Expr.round#if:rv.is_Integer/return/arg:str(rv)/arg:rv     trail   1L
+AtomicExpr                                                doc     6L
+_mag#if:(xpos/10**mag_first_dig) >= 1                     lead    1L

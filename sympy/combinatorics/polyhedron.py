@@ -9,26 +9,6 @@ rmul = Perm.rmul
 
 
 class Polyhedron(Basic):
-    """
-    Represents the polyhedral symmetry group (PSG).
-
-    Explanation
-    ===========
-
-    The PSG is one of the symmetry groups of the Platonic solids.
-    There are three polyhedral groups: the tetrahedral group
-    of order 12, the octahedral group of order 24, and the
-    icosahedral group of order 60.
-
-    All doctests have been given in the docstring of the
-    constructor of the object.
-
-    References
-    ==========
-
-    .. [1] http://mathworld.wolfram.com/PolyhedralGroup.html
-
-    """
     _edges = None
 
     def __new__(cls, corners, faces=(), pgroup=()):
@@ -389,11 +369,10 @@ class Polyhedron(Basic):
         corners, faces, pgroup = args = \
             [Tuple(*a) for a in (corners, faces, pgroup)]
         obj = Basic.__new__(cls, *args)
-        obj._corners = tuple(corners)  # in order given
+        obj._corners = tuple(corners)
         obj._faces = FiniteSet(*faces)
         if pgroup and pgroup[0].size != len(corners):
             raise ValueError("Permutation size unequal to number of corners.")
-        # use the identity permutation if none are given
         obj._pgroup = PermutationGroup(
             pgroup or [Perm(range(len(corners)))] )
         return obj
@@ -452,36 +431,18 @@ class Polyhedron(Basic):
 
     @property
     def cyclic_form(self):
-        """Return the indices of the corners in cyclic notation.
-
-        The indices are given relative to the original position of corners.
-
-        See Also
-        ========
-
-        corners, array_form
-        """
         return Perm._af_new(self.array_form).cyclic_form
 
     @property
     def size(self):
-        """
-        Get the number of corners of the Polyhedron.
-        """
         return len(self._corners)
 
     @property
     def faces(self):
-        """
-        Get the faces of the Polyhedron.
-        """
         return self._faces
 
     @property
     def pgroup(self):
-        """
-        Get the permutations of the Polyhedron.
-        """
         return self._pgroup
 
     @property
@@ -569,7 +530,6 @@ class Polyhedron(Basic):
         """
         if not isinstance(perm, Perm):
             perm = self.pgroup[perm]
-            # and we know it's valid
         else:
             if perm.size != self.size:
                 raise ValueError('Polyhedron and Permutation sizes differ.')
@@ -679,10 +639,6 @@ def _pgroup_calcs():
     """
     def _pgroup_of_double(polyh, ordered_faces, pgroup):
         n = len(ordered_faces[0])
-        # the vertices of the double which sits inside a give polyhedron
-        # can be found by tracking the faces of the outer polyhedron.
-        # A map between face and the vertex of the double is made so that
-        # after rotation the position of the vertices can be located
         fmap = dict(zip(ordered_faces,
                         range(len(ordered_faces))))
         flat_faces = flatten(ordered_faces)
@@ -691,33 +647,26 @@ def _pgroup_calcs():
             h = polyh.copy()
             h.rotate(p)
             c = h.corners
-            # reorder corners in the order they should appear when
-            # enumerating the faces
             reorder = unflatten([c[j] for j in flat_faces], n)
-            # make them canonical
             reorder = [tuple(map(as_int,
                        minlex(f, directed=False)))
                        for f in reorder]
-            # map face to vertex: the resulting list of vertices are the
-            # permutation that we seek for the double
             new_pgroup.append(Perm([fmap[f] for f in reorder]))
         return new_pgroup
 
     tetrahedron_faces = [
-        (0, 1, 2), (0, 2, 3), (0, 3, 1),  # upper 3
-        (1, 2, 3),  # bottom
+        (0, 1, 2), (0, 2, 3), (0, 3, 1),
+        (1, 2, 3),
     ]
 
-    # cw from top
-    #
     _t_pgroup = [
-        Perm([[1, 2, 3], [0]]),  # cw from top
-        Perm([[0, 1, 2], [3]]),  # cw from front face
-        Perm([[0, 3, 2], [1]]),  # cw from back right face
-        Perm([[0, 3, 1], [2]]),  # cw from back left face
-        Perm([[0, 1], [2, 3]]),  # through front left edge
-        Perm([[0, 2], [1, 3]]),  # through front right edge
-        Perm([[0, 3], [1, 2]]),  # through back edge
+        Perm([[1, 2, 3], [0]]),
+        Perm([[0, 1, 2], [3]]),
+        Perm([[0, 3, 2], [1]]),
+        Perm([[0, 3, 1], [2]]),
+        Perm([[0, 1], [2, 3]]),
+        Perm([[0, 2], [1, 3]]),
+        Perm([[0, 3], [1, 2]]),
     ]
 
     tetrahedron = Polyhedron(
@@ -726,29 +675,28 @@ def _pgroup_calcs():
         _t_pgroup)
 
     cube_faces = [
-        (0, 1, 2, 3),  # upper
-        (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (0, 3, 7, 4),  # middle 4
-        (4, 5, 6, 7),  # lower
+        (0, 1, 2, 3),
+        (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (0, 3, 7, 4),
+        (4, 5, 6, 7),
     ]
 
-    # U, D, F, B, L, R = up, down, front, back, left, right
     _c_pgroup = [Perm(p) for p in
         [
-        [1, 2, 3, 0, 5, 6, 7, 4],  # cw from top, U
-        [4, 0, 3, 7, 5, 1, 2, 6],  # cw from F face
-        [4, 5, 1, 0, 7, 6, 2, 3],  # cw from R face
+        [1, 2, 3, 0, 5, 6, 7, 4],
+        [4, 0, 3, 7, 5, 1, 2, 6],
+        [4, 5, 1, 0, 7, 6, 2, 3],
 
-        [1, 0, 4, 5, 2, 3, 7, 6],  # cw through UF edge
-        [6, 2, 1, 5, 7, 3, 0, 4],  # cw through UR edge
-        [6, 7, 3, 2, 5, 4, 0, 1],  # cw through UB edge
-        [3, 7, 4, 0, 2, 6, 5, 1],  # cw through UL edge
-        [4, 7, 6, 5, 0, 3, 2, 1],  # cw through FL edge
-        [6, 5, 4, 7, 2, 1, 0, 3],  # cw through FR edge
+        [1, 0, 4, 5, 2, 3, 7, 6],
+        [6, 2, 1, 5, 7, 3, 0, 4],
+        [6, 7, 3, 2, 5, 4, 0, 1],
+        [3, 7, 4, 0, 2, 6, 5, 1],
+        [4, 7, 6, 5, 0, 3, 2, 1],
+        [6, 5, 4, 7, 2, 1, 0, 3],
 
-        [0, 3, 7, 4, 1, 2, 6, 5],  # cw through UFL vertex
-        [5, 1, 0, 4, 6, 2, 3, 7],  # cw through UFR vertex
-        [5, 6, 2, 1, 4, 7, 3, 0],  # cw through UBR vertex
-        [7, 4, 0, 3, 6, 5, 1, 2],  # cw through UBL
+        [0, 3, 7, 4, 1, 2, 6, 5],
+        [5, 1, 0, 4, 6, 2, 3, 7],
+        [5, 6, 2, 1, 4, 7, 3, 0],
+        [7, 4, 0, 3, 6, 5, 1, 2],
         ]]
 
     cube = Polyhedron(
@@ -757,8 +705,8 @@ def _pgroup_calcs():
         _c_pgroup)
 
     octahedron_faces = [
-        (0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 1, 4),  # top 4
-        (1, 2, 5), (2, 3, 5), (3, 4, 5), (1, 4, 5),  # bottom 4
+        (0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 1, 4),
+        (1, 2, 5), (2, 3, 5), (3, 4, 5), (1, 4, 5),
     ]
 
     octahedron = Polyhedron(
@@ -767,13 +715,13 @@ def _pgroup_calcs():
         _pgroup_of_double(cube, cube_faces, _c_pgroup))
 
     dodecahedron_faces = [
-        (0, 1, 2, 3, 4),  # top
-        (0, 1, 6, 10, 5), (1, 2, 7, 11, 6), (2, 3, 8, 12, 7),  # upper 5
+        (0, 1, 2, 3, 4),
+        (0, 1, 6, 10, 5), (1, 2, 7, 11, 6), (2, 3, 8, 12, 7),
         (3, 4, 9, 13, 8), (0, 4, 9, 14, 5),
         (5, 10, 16, 15, 14), (6, 10, 16, 17, 11), (7, 11, 17, 18,
-          12),  # lower 5
+          12),
         (8, 12, 18, 19, 13), (9, 13, 19, 15, 14),
-        (15, 16, 17, 18, 19)  # bottom
+        (15, 16, 17, 18, 19)
     ]
 
     def _string_to_perm(s):
@@ -791,17 +739,12 @@ def _pgroup_calcs():
             rv.extend([p]*count)
         return Perm.rmul(*rv)
 
-    # top face cw
     _f0 = Perm([
         1, 2, 3, 4, 0, 6, 7, 8, 9, 5, 11,
         12, 13, 14, 10, 16, 17, 18, 19, 15])
-    # front face cw
     _f1 = Perm([
         5, 0, 4, 9, 14, 10, 1, 3, 13, 15,
         6, 2, 8, 19, 16, 17, 11, 7, 12, 18])
-    # the strings below, like 0104 are shorthand for F0*F1*F0**4 and are
-    # the remaining 4 face rotations, 15 edge permutations, and the
-    # 10 vertex rotations.
     _dodeca_pgroup = [_f0, _f1] + [_string_to_perm(s) for s in '''
     0104 140 014 0410
     010 1403 03104 04103 102
@@ -830,12 +773,6 @@ def _pgroup_calcs():
         tetrahedron_faces, cube_faces, octahedron_faces,
         dodecahedron_faces, icosahedron_faces)
 
-# -----------------------------------------------------------------------
-#   Standard Polyhedron groups
-#
-#   These are generated using _pgroup_calcs() above. However to save
-#   import time we encode them explicitly here.
-# -----------------------------------------------------------------------
 
 tetrahedron = Polyhedron(
     Tuple(0, 1, 2, 3),

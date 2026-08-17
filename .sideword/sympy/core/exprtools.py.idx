@@ -1,0 +1,75 @@
+sideword/1  sympy/core/exprtools.py  74 records  ~1670 tok
+<module>                                                  doc    1L
+_monotonic_sign#assign:free                               lead   1L
+_monotonic_sign#assign:c, a                               lead   1L
+_monotonic_sign#if:not a.is_polynomial()/assign:n, d      lead   1L
+_monotonic_sign#if:not a.is_polynomial()/elif:c/if:not any(p for p in a.atoms(Pow) if not p.is_number) and (a.is_nonpositive or a.is_nonnegative) lead   1L
+decompose_power_rat                                       doc    4L
+Factors                                                   doc    1L
+Factors.__init__                                          trail  1L
+Factors.__init__#if:isinstance(factors, Factors)/elif:isinstance(factors, Number)/if:n is not S.One/if:n.is_Float or n.is_Integer or n is S.Infinity/elif:n.is_Rational/if:n.p != 1 lead   3L
+Factors.__init__#if:isinstance(factors, Factors)/elif:isinstance(factors, Expr)/for:f in list(factors.keys()) lead   1L
+Factors.__init__#if:isinstance(factors, Factors)/else/assign:factors trail  1L
+Factors.__init__#if:isinstance(factors, Factors)/else/assign:handle lead   1L
+Factors.__init__#if:isinstance(factors, Factors)/else/if:handle/if:i1 is not S.One/for:a in i1.args if i1.is_Mul else [i1] trail  1L
+Factors.__hash__                                          trail  1L
+Factors.__repr__                                          trail  1L
+Factors.is_zero                                           trail  1L
+Factors.is_one                                            trail  1L
+Factors.as_expr                                           trail  1L
+Factors.mul                                               trail  1L
+Factors.normal                                            doc    10L
+Factors.normal#for:factor, self_exp in self.factors.items()/if:not exp/else/if:r is not None/if:r/else trail  1L
+Factors.div                                               trail  1L
+Factors.div#for:factor, exp in other.factors.items()/if:factor in quo/if:_isnumber(d)/else/if:r is not None/if:r/else trail  1L
+Factors.quo                                               trail  1L
+Factors.rem                                               trail  1L
+Factors.pow                                               trail  1L
+Factors.gcd                                               trail  1L
+Factors.lcm                                               trail  1L
+Factors.__mul__                                           trail  1L
+Factors.__divmod__                                        trail  1L
+Factors.__truediv__                                       trail  1L
+Factors.__mod__                                           trail  1L
+Factors.__pow__                                           trail  1L
+Factors.__eq__                                            trail  1L
+Factors.__ne__                                            trail  1L
+Term                                                      doc    1L
+Term.__init__                                             trail  1L
+Term.__hash__                                             trail  1L
+Term.__repr__                                             trail  1L
+Term.as_expr                                              trail  1L
+Term.mul                                                  trail  1L
+Term.inv                                                  trail  1L
+Term.quo                                                  trail  1L
+Term.pow                                                  trail  1L
+Term.gcd                                                  trail  1L
+Term.lcm                                                  trail  1L
+Term.__mul__                                              trail  1L
+Term.__truediv__                                          trail  1L
+Term.__pow__                                              trail  1L
+Term.__eq__                                               trail  1L
+Term.__ne__                                               trail  1L
+_gcd_terms                                                doc    14L
+_gcd_terms#if:len(terms) == 0                             lead   3L
+gcd_terms.mask                                            doc    2L
+gcd_terms#if:addlike/if:isadd                             trail  1L
+gcd_terms.handle#if:not isinstance(a, Expr)               lead   1L
+_factor_sum_int#assign:wrt                                lead   1L
+_factor_sum_int#assign:f                                  lead   1L
+factor_terms.do#if:p.is_Add/if:not any(a.as_coeff_Mul()[0].extract_multiplicatively(-1) is None for a in list_args) lead   1L
+factor_terms.do#if:p.is_Add/assign:special                lead   1L
+factor_terms.do#if:p.is_Add/assign:p~1                    lead   1L
+_mask_nc#assign:name                                      post   1L
+_mask_nc#assign:rep                                       lead   1L
+_mask_nc#if:len(nc_obj) == 1 and not nc_syms              lead   2L
+_mask_nc#assign:nc_obj~2                                  lead   2L
+factor_nc#if:rep/else/for:i, a in enumerate(args)~1       lead   1L
+factor_nc#if:rep/else/for:i, a in enumerate(args)~2       lead   1L
+factor_nc#if:rep/else/for:i, a in enumerate(args)~2/if:not n/if:not args[0][1] lead   1L
+factor_nc#if:rep/else/for:i, a in enumerate(args)~3       lead   1L
+factor_nc#if:rep/else/for:i, a in enumerate(args)~3/if:not n/if:not args[0][1] lead   1L
+factor_nc#if:rep/else/assign:rep1                         lead   5L
+factor_nc._pemexpand                                      doc    1L
+factor_nc#if:rep/else/if:new_mid.is_Mul/assign:cfac       lead   3L
+factor_nc#if:rep/else/return                              lead   1L

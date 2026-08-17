@@ -1,4 +1,3 @@
-""" Integral Transforms """
 from functools import reduce, wraps
 from itertools import repeat
 from sympy.core import S, pi, I
@@ -43,25 +42,9 @@ from sympy.utilities.iterables import iterable
 from sympy.utilities.misc import debug
 
 
-##########################################################################
-# Helpers / Utilities
-##########################################################################
 
 
 class IntegralTransformError(NotImplementedError):
-    """
-    Exception raised in relation to problems computing transforms.
-
-    Explanation
-    ===========
-
-    This class is mostly used internally; if integrals cannot be computed
-    objects representing unevaluated transforms are usually returned.
-
-    The hint ``needeval=True`` can be used to disable returning transform
-    objects, and instead raise this exception if an integral cannot be
-    computed.
-    """
     def __init__(self, transform, function, msg):
         super().__init__(
             "%s Transform could not be computed: %s." % (transform, msg))
@@ -93,25 +76,18 @@ class IntegralTransform(Function):
 
     @property
     def function(self):
-        """ The function to be transformed. """
         return self.args[0]
 
     @property
     def function_variable(self):
-        """ The dependent variable of the function to be transformed. """
         return self.args[1]
 
     @property
     def transform_variable(self):
-        """ The independent transform variable. """
         return self.args[2]
 
     @property
     def free_symbols(self):
-        """
-        This method returns the symbols that will exist when the transform
-        is evaluated.
-        """
         return self.function.free_symbols.union({self.transform_variable}) \
             - {self.function_variable}
 
@@ -145,26 +121,6 @@ class IntegralTransform(Function):
 
 
     def doit(self, **hints):
-        """
-        Try to evaluate the transform in closed form.
-
-        Explanation
-        ===========
-
-        This general function handles linearity, but apart from that leaves
-        pretty much everything to _compute_transform.
-
-        Standard hints are the following:
-
-        - ``simplify``: whether or not to simplify the result
-        - ``noconds``: if True, do not return convergence conditions
-        - ``needeval``: if True, raise IntegralTransformError instead of
-                        returning IntegralTransform objects
-
-        The default values of these hints depend on the concrete transform,
-        usually the default is
-        ``(simplify, noconds, needeval) = (True, False, False)``.
-        """
         needeval = hints.pop('needeval', False)
         simplify = hints.pop('simplify', True)
         hints['simplify'] = simplify
@@ -185,10 +141,8 @@ class IntegralTransform(Function):
                     x = [x]
                 ress.append(x[0])
                 if len(x) == 2:
-                    # only a condition
                     extra.append(x[1])
                 elif len(x) > 2:
-                    # some region parameters and a condition (Mellin, Laplace)
                     extra += [x[1:]]
             if simplify==True:
                 res = Add(*ress).simplify()
@@ -209,9 +163,7 @@ class IntegralTransform(Function):
             raise IntegralTransformError(
                 self.__class__._name, self.function, 'needeval')
 
-        # TODO handle derivatives etc
 
-        # pull out constant coefficients
         coeff, rest = fn.as_coeff_mul(self.function_variable)
         return coeff*self.__class__(*([Mul(*rest)] + list(self.args[1:])))
 
@@ -231,23 +183,6 @@ def _simplify(expr, doit):
 
 
 def _noconds_(default):
-    """
-    This is a decorator generator for dropping convergence conditions.
-
-    Explanation
-    ===========
-
-    Suppose you define a function ``transform(*args)`` which returns a tuple of
-    the form ``(result, cond1, cond2, ...)``.
-
-    Decorating it ``@_noconds_(default)`` will add a new keyword argument
-    ``noconds`` to it. If ``noconds=True``, the return value will be altered to
-    be only ``result``, whereas if ``noconds=False`` the return value will not
-    be altered.
-
-    The default value of the ``noconds`` keyword will be ``default`` (i.e. the
-    argument of this function).
-    """
     def make_wrapper(func):
         @wraps(func)
         def wrapper(*args, noconds=default, **kwargs):
@@ -260,9 +195,6 @@ def _noconds_(default):
 _noconds = _noconds_(False)
 
 
-##########################################################################
-# Mellin Transform
-##########################################################################
 
 def _default_integrator(f, x):
     return integrate(f, (x, S.Zero, S.Infinity))
@@ -270,16 +202,13 @@ def _default_integrator(f, x):
 
 @_noconds
 def _mellin_transform(f, x, s_, integrator=_default_integrator, simplify=True):
-    """ Backend function to compute Mellin transforms. """
-    # We use a fresh dummy, because assumptions on s might drop conditions on
-    # convergence of the integral.
     s = _dummy('s', 'mellin-transform', f)
     F = integrator(x**(s - 1) * f, x)
 
     if not F.has(Integral):
         return _simplify(F.subs(s, s_), simplify), (S.NegativeInfinity, S.Infinity), S.true
 
-    if not F.is_Piecewise:  # XXX can this work if integration gives continuous result now?
+    if not F.is_Piecewise:
         raise IntegralTransformError('Mellin', f, 'could not compute integral')
 
     F, cond = F.args[0]
@@ -288,9 +217,6 @@ def _mellin_transform(f, x, s_, integrator=_default_integrator, simplify=True):
             'Mellin', f, 'integral in unexpected form')
 
     def process_conds(cond):
-        """
-        Turn ``cond`` into a strip (a, b), and auxiliary conditions.
-        """
         a = S.NegativeInfinity
         b = S.Infinity
         aux = S.true
@@ -337,14 +263,6 @@ def _mellin_transform(f, x, s_, integrator=_default_integrator, simplify=True):
 
 
 class MellinTransform(IntegralTransform):
-    """
-    Class representing unevaluated Mellin transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute Mellin transforms, see the :func:`mellin_transform`
-    docstring.
-    """
 
     _name = 'Mellin'
 
@@ -442,27 +360,15 @@ def _rewrite_sin(m_n, s, a, b):
     >>> _rewrite_sin((2*pi, 0), s, S(1)/2, 1)
     (gamma(2*s - 1), gamma(2 - 2*s), -pi)
     """
-    # (This is a separate function because it is moderately complicated,
-    #  and I want to doctest it.)
-    # We want to use pi/sin(pi*x) = gamma(x)*gamma(1-x).
-    # But there is one comlication: the gamma functions determine the
-    # inegration contour in the definition of the G-function. Usually
-    # it would not matter if this is slightly shifted, unless this way
-    # we create an undefined function!
-    # So we try to write this in such a way that the gammas are
-    # eminently on the right side of the strip.
     m, n = m_n
 
     m = expand_mul(m/pi)
     n = expand_mul(n/pi)
-    r = ceiling(-m*a - n.as_real_imag()[0])  # Don't use re(n), does not expand
+    r = ceiling(-m*a - n.as_real_imag()[0])
     return gamma(m*s + n + r), gamma(1 - n - r - m*s), (-1)**r*pi
 
 
 class MellinTransformStripError(ValueError):
-    """
-    Exception raised by _rewrite_gamma. Mainly for internal use.
-    """
     pass
 
 
@@ -519,23 +425,10 @@ def _rewrite_gamma(f, s, a, b):
     >>> _rewrite_gamma(2**(-s+3), s, -oo, oo)
     (([], []), ([], []), 1/2, 1, 8)
     """
-    # Our strategy will be as follows:
-    # 1) Guess a constant c such that the inversion integral should be
-    #    performed wrt s'=c*s (instead of plain s). Write s for s'.
-    # 2) Process all factors, rewrite them independently as gamma functions in
-    #    argument s, or exponentials of s.
-    # 3) Try to transform all gamma functions s.t. they have argument
-    #    a+s or a-s.
-    # 4) Check that the resulting G function parameters are valid.
-    # 5) Combine all the exponentials.
 
     a_, b_ = S([a, b])
 
     def left(c, is_numer):
-        """
-        Decide whether pole at c lies to the left of the fundamental strip.
-        """
-        # heuristically, this is the best chance for us to solve the inequalities
         c = expand(re(c))
         if a_ is None and b_ is S.Infinity:
             return True
@@ -550,13 +443,9 @@ def _rewrite_gamma(f, s, a, b):
         if is_numer:
             return None
         if a_.free_symbols or b_.free_symbols or c.free_symbols:
-            return None  # XXX
-            #raise IntegralTransformError('Inverse Mellin', f,
-            #                     'Could not determine position of singularity %s'
-            #                     ' relative to fundamental strip' % c)
+            return None
         raise MellinTransformStripError('Pole inside critical strip?')
 
-    # 1)
     s_multipliers = []
     for g in f.atoms(gamma):
         if not g.has(s):
@@ -601,7 +490,6 @@ def _rewrite_gamma(f, s, a, b):
     if b_ is not None:
         b_ *= s_multiplier
 
-    # 2)
     numer, denom = f.as_numer_denom()
     numer = Mul.make_args(numer)
     denom = Mul.make_args(denom)
@@ -609,10 +497,8 @@ def _rewrite_gamma(f, s, a, b):
 
     facs = []
     dfacs = []
-    # *_gammas will contain pairs (a, c) representing Gamma(a*s + c)
     numer_gammas = []
     denom_gammas = []
-    # exponentials will contain bases for exponentials of s
     exponentials = []
 
     def exception(fact):
@@ -627,7 +513,6 @@ def _rewrite_gamma(f, s, a, b):
             ufacs = dfacs
 
         def linear_arg(arg):
-            """ Test if arg is of form a*s+b, raise exception if not. """
             if not arg.is_polynomial(s):
                 raise exception(fact)
             p = Poly(arg, s)
@@ -635,10 +520,8 @@ def _rewrite_gamma(f, s, a, b):
                 raise exception(fact)
             return p.all_coeffs()
 
-        # constants
         if not fact.has(s):
             ufacs += [fact]
-        # exponentials
         elif fact.is_Pow or isinstance(fact, exp):
             if fact.is_Pow:
                 base = fact.base
@@ -660,13 +543,9 @@ def _rewrite_gamma(f, s, a, b):
                 facs += [base**b]
             else:
                 raise exception(fact)
-        # linear factors
         elif fact.is_polynomial(s):
             p = Poly(fact, s)
             if p.degree() != 1:
-                # We completely factor the poly. For this we need the roots.
-                # Now roots() only works in some cases (low degree), and CRootOf
-                # only works without parameters. So try both...
                 coeff = p.LT()[1]
                 rs = roots(p, s)
                 if len(rs) != p.degree():
@@ -677,7 +556,6 @@ def _rewrite_gamma(f, s, a, b):
             a, c = p.all_coeffs()
             ufacs += [a]
             c /= -a
-            # Now need to convert s - c
             if left(c, is_numer):
                 ugammas += [(S.One, -c + 1)]
                 lgammas += [(S.One, -c)]
@@ -694,14 +572,8 @@ def _rewrite_gamma(f, s, a, b):
                         'Gammas partially over the strip.')
             ugammas += [(a, b)]
         elif isinstance(fact, sin):
-            # We try to re-write all trigs as gammas. This is not in
-            # general the best strategy, since sometimes this is impossible,
-            # but rewriting as exponentials would work. However trig functions
-            # in inverse mellin transforms usually all come from simplifying
-            # gamma terms, so this should work.
             a = fact.args[0]
             if is_numer:
-                # No problem with the poles.
                 gamma1, gamma2, fac_ = gamma(a/pi), gamma(1 - a/pi), pi
             else:
                 gamma1, gamma2, fac_ = _rewrite_sin(linear_arg(a), s, a_, b_)
@@ -723,14 +595,12 @@ def _rewrite_gamma(f, s, a, b):
 
     fac *= Mul(*facs)/Mul(*dfacs)
 
-    # 3)
     an, ap, bm, bq = [], [], [], []
     for gammas, plus, minus, is_numer in [(numer_gammas, an, bm, True),
                                           (denom_gammas, bq, ap, False)]:
         while gammas:
             a, c = gammas.pop()
             if a != -1 and a != +1:
-                # We use the gamma function multiplication theorem.
                 p = Abs(S(a))
                 newa = a/p
                 newc = c/p
@@ -750,13 +620,9 @@ def _rewrite_gamma(f, s, a, b):
             else:
                 minus.append(c)
 
-    # 4)
-    # TODO
 
-    # 5)
     arg = Mul(*exponentials)
 
-    # for testability, sort the arguments
     an.sort(key=default_sort_key)
     ap.sort(key=default_sort_key)
     bm.sort(key=default_sort_key)
@@ -767,15 +633,10 @@ def _rewrite_gamma(f, s, a, b):
 
 @_noconds_(True)
 def _inverse_mellin_transform(F, s, x_, strip, as_meijerg=False):
-    """ A helper for the real inverse_mellin_transform function, this one here
-        assumes x to be real and positive. """
     x = _dummy('t', 'inverse-mellin-transform', F, positive=True)
-    # Actually, we won't try integration at all. Instead we use the definition
-    # of the Meijer G function as a fairly general inverse mellin transform.
     F = F.rewrite(gamma)
     for g in [factor(F), expand_mul(F), expand(F)]:
         if g.is_Add:
-            # do all terms separately
             ress = [_inverse_mellin_transform(G, s, x, strip, as_meijerg,
                                               noconds=False)
                     for G in g.args]
@@ -804,15 +665,9 @@ def _inverse_mellin_transform(F, s, x_, strip, as_meijerg=False):
                     'Inverse Mellin', F, 'Could not calculate integral')
 
             if h.is_Piecewise and len(h.args) == 3:
-                # XXX we break modularity here!
                 h = Heaviside(x - Abs(C))*h.args[0].args[0] \
                     + Heaviside(Abs(C) - x)*h.args[1].args[0]
-        # We must ensure that the integral along the line we want converges,
-        # and return that value.
-        # See [L], 5.2
         cond = [Abs(arg(G.argument)) < G.delta*pi]
-        # Note: we allow ">=" here, this corresponds to convergence if we let
-        # limits go to oo symmetrically. ">" corresponds to absolute convergence.
         cond += [And(Or(len(G.ap) != len(G.bq), 0 >= re(G.nu) + 1),
                      Abs(arg(G.argument)) == G.delta*pi)]
         cond = Or(*cond)
@@ -827,14 +682,6 @@ _allowed = None
 
 
 class InverseMellinTransform(IntegralTransform):
-    """
-    Class representing unevaluated inverse Mellin transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute inverse Mellin transforms, see the
-    :func:`inverse_mellin_transform` docstring.
-    """
 
     _name = 'Inverse Mellin'
     _none_sentinel = Dummy('None')
@@ -857,8 +704,6 @@ class InverseMellinTransform(IntegralTransform):
         return a, b
 
     def _compute_transform(self, F, s, x, **hints):
-        # IntegralTransform's doit will cause this hint to exist, but
-        # InverseMellinTransform should ignore it
         hints.pop('simplify', True)
         global _allowed
         if _allowed is None:
@@ -935,9 +780,6 @@ def inverse_mellin_transform(F, s, x, strip, **hints):
     return InverseMellinTransform(F, s, x, strip[0], strip[1]).doit(**hints)
 
 
-##########################################################################
-# Laplace Transform
-##########################################################################
 
 def _simplifyconds(expr, s, a):
     r"""
@@ -979,8 +821,6 @@ def _simplifyconds(expr, s, a):
         return None
 
     def bigger(ex1, ex2):
-        """ Return True only if |ex1| > |ex2|, False only if |ex1| < |ex2|.
-            Else return None. """
         if ex1.has(s) and ex2.has(s):
             return None
         if isinstance(ex1, Abs):
@@ -1001,7 +841,6 @@ def _simplifyconds(expr, s, a):
             pass
 
     def replie(x, y):
-        """ simplify x < y """
         if not (x.is_positive or isinstance(x, Abs)) \
                 or not (y.is_positive or isinstance(y, Abs)):
             return (x < y)
@@ -1028,20 +867,11 @@ def _simplifyconds(expr, s, a):
     return S(expr)
 
 def expand_dirac_delta(expr):
-    """
-    Expand an expression involving DiractDelta to get it as a linear
-    combination of DiracDelta functions.
-    """
     return _lin_eq2dict(expr, expr.atoms(DiracDelta))
 
 
 @_noconds
 def _laplace_transform(f, t, s_, simplify=True):
-    """ The backend function for Laplace transforms.
-
-    This backend assumes that the frontend has already split sums
-    such that `f` is to an addition anymore.
-    """
     s = Dummy('s')
     a = Wild('a', exclude=[t])
     deltazero = []
@@ -1078,7 +908,6 @@ def _laplace_transform(f, t, s_, simplify=True):
             'Laplace', f, 'integral in unexpected form')
 
     def process_conds(conds):
-        """ Turn ``conds`` into a strip and auxiliary conditions. """
         a = S.NegativeInfinity
         aux = S.true
         conds = conjuncts(to_cnf(conds))
@@ -1153,7 +982,7 @@ def _laplace_transform(f, t, s_, simplify=True):
 
     if not conds:
         raise IntegralTransformError('Laplace', f, 'no convergence found')
-    a, aux = conds[0]  # XXX is [0] always the right one?
+    a, aux = conds[0]
 
     def sbs(expr):
         return expr.subs(s, s_)
@@ -1163,12 +992,6 @@ def _laplace_transform(f, t, s_, simplify=True):
     return _simplify(F.subs(s, s_), simplify), sbs(a), _canonical(sbs(aux))
 
 def _laplace_deep_collect(f, t):
-    """
-    This is an internal helper function that traverses through the epression
-    tree of `f(t)` and collects arguments. The purpose of it is that
-    anything like `f(w*t-1*t-c)` will be written as `f((w-1)*t-c)` such that
-    it can match `f(a*t+b)`.
-    """
     func = f.func
     args = list(f.args)
     if len(f.args) == 0:
@@ -1182,11 +1005,6 @@ def _laplace_deep_collect(f, t):
             return func(*args)
 
 def _laplace_build_rules(t, s):
-    """
-    This is an internal helper function that returns the table of Laplace
-    transfrom rules in terms of the time variable `t` and the frequency
-    variable `s`.  It is used by `_laplace_apply_rules`.
-    """
     a = Wild('a', exclude=[t])
     b = Wild('b', exclude=[t])
     n = Wild('n', exclude=[t])
@@ -1194,25 +1012,16 @@ def _laplace_build_rules(t, s):
     omega = Wild('omega', exclude=[t])
     dco = lambda f: _laplace_deep_collect(f,t)
     laplace_transform_rules = [
-    # ( time domain,
-    #   laplace domain,
-    #   condition, convergence plane, preparation function )
-    #
-    # Catch constant (would otherwise be treated by 2.12)
     (a, a/s, S.true, S.Zero, dco),
-    # DiracDelta rules
     (DiracDelta(a*t-b),
      exp(-s*b/a)/Abs(a),
      Or(And(a>0, b>=0), And(a<0, b<=0)), S.Zero, dco),
     (DiracDelta(a*t-b),
      S(0),
      Or(And(a<0, b>=0), And(a>0, b<=0)), S.Zero, dco),
-    # Rules from http://eqworld.ipmnet.ru/en/auxiliary/inttrans/
-    # 2.1
     (1,
      1/s,
      S.true, S.Zero, dco),
-    # 2.2 expressed in terms of Heaviside
     (Heaviside(a*t-b),
      exp(-s*b/a)/s,
      And(a>0, b>0), S.Zero, dco),
@@ -1225,329 +1034,240 @@ def _laplace_build_rules(t, s):
     (Heaviside(a*t-b),
      0,
      And(a<0, b>0), S.Zero, dco),
-    # 2.3
     (t,
      1/s**2,
      S.true, S.Zero, dco),
-    # 2.4
     (1/(a*t+b),
      -exp(-b/a*s)*Ei(-b/a*s)/a,
      a>0, S.Zero, dco),
-    # 2.5 and 2.6 are covered by 2.11
-    # 2.7
     (1/sqrt(a*t+b),
      sqrt(a*pi/s)*exp(b/a*s)*erfc(sqrt(b/a*s))/a,
      a>0, S.Zero, dco),
-    # 2.8
     (sqrt(t)/(t+b),
      sqrt(pi/s)-pi*sqrt(b)*exp(b*s)*erfc(sqrt(b*s)),
      S.true, S.Zero, dco),
-    # 2.9
     ((a*t+b)**(-S(3)/2),
      2*b**(-S(1)/2)-2*(pi*s/a)**(S(1)/2)*exp(b/a*s)*erfc(sqrt(b/a*s))/a,
      a>0, S.Zero, dco),
-    # 2.10
     (t**(S(1)/2)*(t+a)**(-1),
      (pi/s)**(S(1)/2)-pi*a**(S(1)/2)*exp(a*s)*erfc(sqrt(a*s)),
      S.true, S.Zero, dco),
-    # 2.11
     (1/(a*sqrt(t) + t**(3/2)),
      pi*a**(S(1)/2)*exp(a*s)*erfc(sqrt(a*s)),
      S.true, S.Zero, dco),
-    # 2.12
     (t**n,
      gamma(n+1)/s**(n+1),
      n>-1, S.Zero, dco),
-    # 2.13
     ((a*t+b)**n,
      lowergamma(n+1, b/a*s)*exp(-b/a*s)/s**(n+1)/a,
      And(n>-1, a>0), S.Zero, dco),
-    # 2.14
     (t**n/(t+a),
      a**n*gamma(n+1)*lowergamma(-n,a*s),
      n>-1, S.Zero, dco),
-    # 3.1
     (exp(a*t-tau),
      exp(-tau)/(s-a),
      S.true, a, dco),
-    # 3.2
     (t*exp(a*t-tau),
      exp(-tau)/(s-a)**2,
      S.true, a, dco),
-    # 3.3
     (t**n*exp(a*t),
      gamma(n+1)/(s-a)**(n+1),
      n>-1, a, dco),
-    # 3.4 and 3.5 cannot be covered here because they are
-    #     sums and only the individual sum terms will get here.
-    # 3.6
     (exp(-a*t**2),
      sqrt(pi/4/a)*exp(s**2/4/a)*erfc(s/sqrt(4*a)),
      a>0, S.Zero, dco),
-    # 3.7
     (t*exp(-a*t**2),
      1/(2*a)-2/sqrt(pi)/(4*a)**(S(3)/2)*s*erfc(s/sqrt(4*a)),
      S.true, S.Zero, dco),
-    # 3.8
     (exp(-a/t),
      2*sqrt(a/s)*besselk(1, 2*sqrt(a*s)),
      a>=0, S.Zero, dco),
-    # 3.9
     (sqrt(t)*exp(-a/t),
      S(1)/2*sqrt(pi/s**3)*(1+2*sqrt(a*s))*exp(-2*sqrt(a*s)),
      a>=0, S.Zero, dco),
-    # 3.10
     (exp(-a/t)/sqrt(t),
      sqrt(pi/s)*exp(-2*sqrt(a*s)),
      a>=0, S.Zero, dco),
-    # 3.11
     (exp(-a/t)/(t*sqrt(t)),
      sqrt(pi/a)*exp(-2*sqrt(a*s)),
      a>0, S.Zero, dco),
-    # 3.12
     (t**n*exp(-a/t),
      2*(a/s)**((n+1)/2)*besselk(n+1, 2*sqrt(a*s)),
      a>0, S.Zero, dco),
-    # 3.13
     (exp(-2*sqrt(a*t)),
      s**(-1)-sqrt(pi*a)*s**(-S(3)/2)*exp(a/s)*erfc(sqrt(a/s)),
      S.true, S.Zero, dco),
-    # 3.14
     (exp(-2*sqrt(a*t))/sqrt(t),
      (pi/s)**(S(1)/2)*exp(a/s)*erfc(sqrt(a/s)),
      S.true, S.Zero, dco),
-    # 4.1
     (sinh(a*t),
      a/(s**2-a**2),
      S.true, Abs(a), dco),
-    # 4.2
     (sinh(a*t)**2,
      2*a**2/(s**3-4*a**2*s**2),
      S.true, Abs(2*a), dco),
-    # 4.3
     (sinh(a*t)/t,
      log((s+a)/(s-a))/2,
      S.true, a, dco),
-    # 4.4
     (t**n*sinh(a*t),
      gamma(n+1)/2*((s-a)**(-n-1)-(s+a)**(-n-1)),
      n>-2, Abs(a), dco),
-    # 4.5
     (sinh(2*sqrt(a*t)),
      sqrt(pi*a)/s/sqrt(s)*exp(a/s),
      S.true, S.Zero, dco),
-    # 4.6
     (sqrt(t)*sinh(2*sqrt(a*t)),
      pi**(S(1)/2)*s**(-S(5)/2)*(s/2+a)*exp(a/s)*erf(sqrt(a/s))-a**(S(1)/2)*s**(-2),
      S.true, S.Zero, dco),
-    # 4.7
     (sinh(2*sqrt(a*t))/sqrt(t),
      pi**(S(1)/2)*s**(-S(1)/2)*exp(a/s)*erf(sqrt(a/s)),
      S.true, S.Zero, dco),
-    # 4.8
     (sinh(sqrt(a*t))**2/sqrt(t),
      pi**(S(1)/2)/2*s**(-S(1)/2)*(exp(a/s)-1),
      S.true, S.Zero, dco),
-    # 4.9
     (cosh(a*t),
      s/(s**2-a**2),
      S.true, Abs(a), dco),
-    # 4.10
     (cosh(a*t)**2,
      (s**2-2*a**2)/(s**3-4*a**2*s**2),
      S.true, Abs(2*a), dco),
-    # 4.11
     (t**n*cosh(a*t),
      gamma(n+1)/2*((s-a)**(-n-1)+(s+a)**(-n-1)),
      n>-1, Abs(a), dco),
-    # 4.12
     (cosh(2*sqrt(a*t)),
      1/s+sqrt(pi*a)/s/sqrt(s)*exp(a/s)*erf(sqrt(a/s)),
      S.true, S.Zero, dco),
-    # 4.13
     (sqrt(t)*cosh(2*sqrt(a*t)),
      pi**(S(1)/2)*s**(-S(5)/2)*(s/2+a)*exp(a/s),
      S.true, S.Zero, dco),
-    # 4.14
     (cosh(2*sqrt(a*t))/sqrt(t),
      pi**(S(1)/2)*s**(-S(1)/2)*exp(a/s),
      S.true, S.Zero, dco),
-    # 4.15
     (cosh(sqrt(a*t))**2/sqrt(t),
      pi**(S(1)/2)/2*s**(-S(1)/2)*(exp(a/s)+1),
      S.true, S.Zero, dco),
-    # 5.1
     (log(a*t),
      -log(s/a+S.EulerGamma)/s,
      a>0, S.Zero, dco),
-    # 5.2
     (log(1+a*t),
      -exp(s/a)/s*Ei(-s/a),
      S.true, S.Zero, dco),
-    # 5.3
     (log(a*t+b),
      (log(b)-exp(s/b/a)/s*a*Ei(-s/b))/s*a,
      a>0, S.Zero, dco),
-    # 5.4 is covered by 5.7
-    # 5.5
     (log(t)/sqrt(t),
      -sqrt(pi/s)*(log(4*s)+S.EulerGamma),
      S.true, S.Zero, dco),
-    # 5.6 is covered by 5.7
-    # 5.7
     (t**n*log(t),
      gamma(n+1)*s**(-n-1)*(digamma(n+1)-log(s)),
      n>-1, S.Zero, dco),
-    # 5.8
     (log(a*t)**2,
      ((log(s/a)+S.EulerGamma)**2+pi**2/6)/s,
      a>0, S.Zero, dco),
-    # 5.9
     (exp(-a*t)*log(t),
      -(log(s+a)+S.EulerGamma)/(s+a),
      S.true, -a, dco),
-    # 6.1
     (sin(omega*t),
      omega/(s**2+omega**2),
      S.true, S.Zero, dco),
-    # 6.2
     (Abs(sin(omega*t)),
      omega/(s**2+omega**2)*coth(pi*s/2/omega),
      omega>0, S.Zero, dco),
-    # 6.3 and 6.4 are covered by 1.8
-    # 6.5 is covered by 1.8 together with 2.5
-    # 6.6
     (sin(omega*t)/t,
      atan(omega/s),
      S.true, S.Zero, dco),
-    # 6.7
     (sin(omega*t)**2/t,
      log(1+4*omega**2/s**2)/4,
      S.true, S.Zero, dco),
-    # 6.8
     (sin(omega*t)**2/t**2,
      omega*atan(2*omega/s)-s*log(1+4*omega**2/s**2)/4,
      S.true, S.Zero, dco),
-    # 6.9
     (sin(2*sqrt(a*t)),
       sqrt(pi*a)/s/sqrt(s)*exp(-a/s),
       a>0, S.Zero, dco),
-    # 6.10
     (sin(2*sqrt(a*t))/t,
      pi*erf(sqrt(a/s)),
      a>0, S.Zero, dco),
-    # 6.11
     (cos(omega*t),
      s/(s**2+omega**2),
      S.true, S.Zero, dco),
-    # 6.12
     (cos(omega*t)**2,
      (s**2+2*omega**2)/(s**2+4*omega**2)/s,
      S.true, S.Zero, dco),
-    # 6.13 is covered by 1.9 together with 2.5
-    # 6.14 and 6.15 cannot be done with this method, the respective sum
-    #       parts do not converge. Solve elsewhere if really needed.
-    # 6.16
     (sqrt(t)*cos(2*sqrt(a*t)),
      sqrt(pi)/2*s**(-S(5)/2)*(s-2*a)*exp(-a/s),
      a>0, S.Zero, dco),
-    # 6.17
     (cos(2*sqrt(a*t))/sqrt(t),
      sqrt(pi/s)*exp(-a/s),
      a>0, S.Zero, dco),
-    # 6.18
     (sin(a*t)*sin(b*t),
      2*a*b*s/(s**2+(a+b)**2)/(s**2+(a-b)**2),
      S.true, S.Zero, dco),
-    # 6.19
     (cos(a*t)*sin(b*t),
      b*(s**2-a**2+b**2)/(s**2+(a+b)**2)/(s**2+(a-b)**2),
      S.true, S.Zero, dco),
-    # 6.20
     (cos(a*t)*cos(b*t),
      s*(s**2+a**2+b**2)/(s**2+(a+b)**2)/(s**2+(a-b)**2),
      S.true, S.Zero, dco),
-    # 6.21
     (exp(b*t)*sin(a*t),
      a/((s-b)**2+a**2),
      S.true, b, dco),
-    # 6.22
     (exp(b*t)*cos(a*t),
      (s-b)/((s-b)**2+a**2),
      S.true, b, dco),
-    # 7.1
     (erf(a*t),
      exp(s**2/(2*a)**2)*erfc(s/(2*a))/s,
      a>0, S.Zero, dco),
-    # 7.2
     (erf(sqrt(a*t)),
      sqrt(a)/sqrt(s+a)/s,
      a>0, S.Zero, dco),
-    # 7.3
     (exp(a*t)*erf(sqrt(a*t)),
      sqrt(a)/sqrt(s)/(s-a),
      a>0, a, dco),
-    # 7.4
     (erf(sqrt(a/t)/2),
      (1-exp(-sqrt(a*s)))/s,
      a>0, S.Zero, dco),
-    # 7.5
     (erfc(sqrt(a*t)),
      (sqrt(s+a)-sqrt(a))/sqrt(s+a)/s,
      a>0, S.Zero, dco),
-    # 7.6
     (exp(a*t)*erfc(sqrt(a*t)),
      1/(s+sqrt(a*s)),
      a>0, S.Zero, dco),
-    # 7.7
     (erfc(sqrt(a/t)/2),
      exp(-sqrt(a*s))/s,
      a>0, S.Zero, dco),
-    # 8.1, 8.2
     (besselj(n, a*t),
      a**n/(sqrt(s**2+a**2)*(s+sqrt(s**2+a**2))**n),
      And(a>0, n>-1), S.Zero, dco),
-    # 8.3, 8.4
     (t**b*besselj(n, a*t),
      2**n/sqrt(pi)*gamma(n+S.Half)*a**n*(s**2+a**2)**(-n-S.Half),
      And(And(a>0, n>-S.Half), Eq(b, n)), S.Zero, dco),
-    # 8.5
     (t**b*besselj(n, a*t),
      2**(n+1)/sqrt(pi)*gamma(n+S(3)/2)*a**n*s*(s**2+a**2)**(-n-S(3)/2),
      And(And(a>0, n>-1), Eq(b, n+1)), S.Zero, dco),
-    # 8.6
     (besselj(0, 2*sqrt(a*t)),
      exp(-a/s)/s,
      a>0, S.Zero, dco),
-    # 8.7, 8.8
     (t**(b)*besselj(n, 2*sqrt(a*t)),
      a**(n/2)*s**(-n-1)*exp(-a/s),
      And(And(a>0, n>-1), Eq(b, n*S.Half)), S.Zero, dco),
-    # 8.9
     (besselj(0, a*sqrt(t**2+b*t)),
      exp(b*s-b*sqrt(s**2+a**2))/sqrt(s**2+a**2),
      b>0, S.Zero, dco),
-    # 8.10, 8.11
     (besseli(n, a*t),
      a**n/(sqrt(s**2-a**2)*(s+sqrt(s**2-a**2))**n),
      And(a>0, n>-1), Abs(a), dco),
-    # 8.12
     (t**b*besseli(n, a*t),
      2**n/sqrt(pi)*gamma(n+S.Half)*a**n*(s**2-a**2)**(-n-S.Half),
      And(And(a>0, n>-S.Half), Eq(b, n)), Abs(a), dco),
-    # 8.13
     (t**b*besseli(n, a*t),
      2**(n+1)/sqrt(pi)*gamma(n+S(3)/2)*a**n*s*(s**2-a**2)**(-n-S(3)/2),
      And(And(a>0, n>-1), Eq(b, n+1)), Abs(a), dco),
-    # 8.15, 8.16
     (t**(b)*besseli(n, 2*sqrt(a*t)),
      a**(n/2)*s**(-n-1)*exp(a/s),
      And(And(a>0, n>-1), Eq(b, n*S.Half)), S.Zero, dco),
-    # 8.17
     (bessely(0, a*t),
      -2/pi*asinh(s/a)/sqrt(s**2+a**2),
      a>0, S.Zero, dco),
-    # 8.18
     (besselk(0, a*t),
      (log(s+sqrt(s**2-a**2)))/(sqrt(s**2-a**2)),
      a>0, Abs(a), dco)
@@ -1555,10 +1275,6 @@ def _laplace_build_rules(t, s):
     return laplace_transform_rules
 
 def _laplace_cr(f, a, c, **hints):
-    """
-    Internal helper function that will return `(f, a, c)` unless `**hints`
-    contains `noconds=True`, in which case it will only return `f`.
-    """
     conds = not hints.get('noconds', False)
     if conds:
         return f, a, c
@@ -1566,15 +1282,6 @@ def _laplace_cr(f, a, c, **hints):
         return f
 
 def _laplace_rule_timescale(f, t, s, doit=True, **hints):
-    r"""
-    This internal helper function tries to apply the time-scaling rule of the
-    Laplace transform and returns `None` if it cannot do it.
-
-    Time-scaling means the following: if $F(s)$ is the Laplace transform of,
-    $f(t)$, then, for any $a>0$, the Laplace transform of $f(at)$ will be
-    $\frac1a F(\frac{s}{a})$. This scaling will also affect the transform's
-    convergence plane.
-    """
     _simplify = hints.pop('simplify', True)
     b = Wild('b', exclude=[t])
     g = WildFunction('g', nargs=1)
@@ -1605,10 +1312,6 @@ def _laplace_rule_timescale(f, t, s, doit=True, **hints):
     return None
 
 def _laplace_rule_heaviside(f, t, s, doit=True, **hints):
-    """
-    This internal helper function tries to transform a product containing the
-    `Heaviside` function and returns `None` if it cannot do it.
-    """
     hints.pop('simplify', True)
     a = Wild('a', exclude=[t])
     b = Wild('b', exclude=[t])
@@ -1633,10 +1336,6 @@ def _laplace_rule_heaviside(f, t, s, doit=True, **hints):
 
 
 def _laplace_rule_exp(f, t, s, doit=True, **hints):
-    """
-    This internal helper function tries to transform a product containing the
-    `exp` function and returns `None` if it cannot do it.
-    """
     hints.pop('simplify', True)
     a = Wild('a', exclude=[t])
 
@@ -1659,26 +1358,11 @@ def _laplace_rule_exp(f, t, s, doit=True, **hints):
     return None
 
 def _laplace_rule_trig(f, t, s, doit=True, **hints):
-    """
-    This internal helper function tries to transform a product containing a
-    trigonometric function (`sin`, `cos`, `sinh`, `cosh`, ) and returns
-    `None` if it cannot do it.
-    """
     _simplify = hints.pop('simplify', True)
     a = Wild('a', exclude=[t])
     y = Wild('y')
     z = Wild('z')
     k, func = f.as_independent(t, as_Add=False)
-    # All of the rules have a very similar form: trig(y)*z is matched, and then
-    # two copies of the Laplace transform of z are shifted in the s Domain
-    # and added with a weight; see rules 1.6 to 1.9 in
-    # http://eqworld.ipmnet.ru/en/auxiliary/inttrans/laplace1.pdf
-    # The parameters in the tuples are (fm, nu, s1, s2, sd):
-    #   fm: Function to match
-    #   nu: Number of the rule, for debug purposes
-    #   s1: weight of the sum, 'I' for sin and '1' for all others
-    #   s2: sign of the second copy of the Laplace transform of z
-    #   sd: shift direction; shift along real or imaginary axis if `1` or `I`
     trigrules = [(sinh(y), '1.6',  1, -1, 1), (cosh(y), '1.7', 1, 1, 1),
                  (sin(y),  '1.8', -I, -1, I), (cos(y),  '1.9', 1, 1, I)]
     for trigrule in trigrules:
@@ -1693,8 +1377,6 @@ def _laplace_rule_trig(f, t, s, doit=True, **hints):
                 L = _laplace_apply_rules(ma1[z], t, s, doit=doit, **hints)
                 try:
                     r, p, c = L
-                    # The convergence plane changes only if the shift has been
-                    # done along the real axis:
                     if sd==1:
                         cp_shift = Abs(ma2[a])
                     else:
@@ -1712,11 +1394,6 @@ def _laplace_rule_trig(f, t, s, doit=True, **hints):
     return None
 
 def _laplace_rule_diff(f, t, s, doit=True, **hints):
-    """
-    This internal helper function tries to transform an expression containing
-    a derivative of an undefined function and returns `None` if it cannot
-    do it.
-    """
     hints.pop('simplify', True)
     a = Wild('a', exclude=[t])
     y = Wild('y')
@@ -1741,16 +1418,6 @@ def _laplace_rule_diff(f, t, s, doit=True, **hints):
 
 
 def _laplace_apply_rules(f, t, s, doit=True, **hints):
-    """
-    Helper function for the class LaplaceTransform.
-
-    This function does a Laplace transform based on rules and, after
-    applying the rules, hands the rest over to `_laplace_transform`, which
-    will attempt to integrate.
-
-    If it is called with `doit=False`, then it will instead return
-    `LaplaceTransform` objects.
-    """
 
     k, func = f.as_independent(t, as_Add=False)
 
@@ -1782,14 +1449,6 @@ def _laplace_apply_rules(f, t, s, doit=True, **hints):
     return None
 
 class LaplaceTransform(IntegralTransform):
-    """
-    Class representing unevaluated Laplace transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute Laplace transforms, see the :func:`laplace_transform`
-    docstring.
-    """
 
     _name = 'Laplace'
 
@@ -1927,17 +1586,11 @@ def laplace_transform(f, t, s, legacy_matrix=True, **hints):
 
 @_noconds_(True)
 def _inverse_laplace_transform(F, s, t_, plane, simplify=True):
-    """ The backend function for inverse Laplace transforms. """
     from sympy.integrals.meijerint import meijerint_inversion, _get_coeff_exp
-    # There are two strategies we can try:
-    # 1) Use inverse mellin transforms - related by a simple change of variables.
-    # 2) Use the inversion integral.
 
     t = Dummy('t', real=True)
 
     def pw_simp(*args):
-        """ Simplify a piecewise expression from hyperexpand. """
-        # XXX we break modularity here!
         if len(args) != 3:
             return Piecewise(*args)
         arg = args[2].args[0].argument
@@ -1974,8 +1627,6 @@ def _inverse_laplace_transform(F, s, t_, plane, simplify=True):
         f = f.replace(Piecewise, pw_simp)
 
     if f.is_Piecewise:
-        # many of the functions called below can't work with piecewise
-        # (b/c it has a bool in args)
         return f.subs(t, t_), cond
 
     u = Dummy('u')
@@ -1999,21 +1650,11 @@ def _inverse_laplace_transform(F, s, t_, plane, simplify=True):
 
     f = f.replace(exp, simp_exp)
 
-    # TODO it would be nice to fix cosh and sinh ... simplify messes these
-    #      exponentials up
 
     return _simplify(f.subs(t, t_), simplify), cond
 
 
 class InverseLaplaceTransform(IntegralTransform):
-    """
-    Class representing unevaluated inverse Laplace transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute inverse Laplace transforms, see the
-    :func:`inverse_laplace_transform` docstring.
-    """
 
     _name = 'Inverse Laplace'
     _none_sentinel = Dummy('None')
@@ -2090,7 +1731,6 @@ def inverse_laplace_transform(F, s, t, plane=None, **hints):
 
 
 def _fast_inverse_laplace(e, s, t):
-    """Fast inverse Laplace transform of rational function including RootSum"""
     a, b, n = symbols('a, b, n', cls=Wild, exclude=[s])
 
     def _ilt(e):
@@ -2134,22 +1774,9 @@ def _fast_inverse_laplace(e, s, t):
     return _ilt(e)
 
 
-##########################################################################
-# Fourier Transform
-##########################################################################
 
 @_noconds_(True)
 def _fourier_transform(f, x, k, a, b, name, simplify=True):
-    r"""
-    Compute a general Fourier-type transform
-
-    .. math::
-
-        F(k) = a \int_{-\infty}^{\infty} e^{bixk} f(x)\, dx.
-
-    For suitable choice of *a* and *b*, this reduces to the standard Fourier
-    and inverse Fourier transforms.
-    """
     F = integrate(a*f*exp(b*S.ImaginaryUnit*x*k), (x, S.NegativeInfinity, S.Infinity))
 
     if not F.has(Integral):
@@ -2170,7 +1797,6 @@ def _fourier_transform(f, x, k, a, b, name, simplify=True):
 
 
 class FourierTypeTransform(IntegralTransform):
-    """ Base class for Fourier transforms."""
 
     def a(self):
         raise NotImplementedError(
@@ -2192,14 +1818,6 @@ class FourierTypeTransform(IntegralTransform):
 
 
 class FourierTransform(FourierTypeTransform):
-    """
-    Class representing unevaluated Fourier transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute Fourier transforms, see the :func:`fourier_transform`
-    docstring.
-    """
 
     _name = 'Fourier'
 
@@ -2253,14 +1871,6 @@ def fourier_transform(f, x, k, **hints):
 
 
 class InverseFourierTransform(FourierTypeTransform):
-    """
-    Class representing unevaluated inverse Fourier transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute inverse Fourier transforms, see the
-    :func:`inverse_fourier_transform` docstring.
-    """
 
     _name = 'Inverse Fourier'
 
@@ -2313,20 +1923,9 @@ def inverse_fourier_transform(F, k, x, **hints):
     return InverseFourierTransform(F, k, x).doit(**hints)
 
 
-##########################################################################
-# Fourier Sine and Cosine Transform
-##########################################################################
 
 @_noconds_(True)
 def _sine_cosine_transform(f, x, k, a, b, K, name, simplify=True):
-    """
-    Compute a general sine or cosine-type transform
-        F(k) = a int_0^oo b*sin(x*k) f(x) dx.
-        F(k) = a int_0^oo b*cos(x*k) f(x) dx.
-
-    For suitable choice of a and b, this reduces to the standard sine/cosine
-    and inverse sine/cosine transforms.
-    """
     F = integrate(a*f*K(b*x*k), (x, S.Zero, S.Infinity))
 
     if not F.has(Integral):
@@ -2343,10 +1942,6 @@ def _sine_cosine_transform(f, x, k, a, b, K, name, simplify=True):
 
 
 class SineCosineTypeTransform(IntegralTransform):
-    """
-    Base class for sine and cosine transforms.
-    Specify cls._kern.
-    """
 
     def a(self):
         raise NotImplementedError(
@@ -2371,14 +1966,6 @@ class SineCosineTypeTransform(IntegralTransform):
 
 
 class SineTransform(SineCosineTypeTransform):
-    """
-    Class representing unevaluated sine transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute sine transforms, see the :func:`sine_transform`
-    docstring.
-    """
 
     _name = 'Sine'
     _kern = sin
@@ -2430,14 +2017,6 @@ def sine_transform(f, x, k, **hints):
 
 
 class InverseSineTransform(SineCosineTypeTransform):
-    """
-    Class representing unevaluated inverse sine transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute inverse sine transforms, see the
-    :func:`inverse_sine_transform` docstring.
-    """
 
     _name = 'Inverse Sine'
     _kern = sin
@@ -2490,14 +2069,6 @@ def inverse_sine_transform(F, k, x, **hints):
 
 
 class CosineTransform(SineCosineTypeTransform):
-    """
-    Class representing unevaluated cosine transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute cosine transforms, see the :func:`cosine_transform`
-    docstring.
-    """
 
     _name = 'Cosine'
     _kern = cos
@@ -2549,14 +2120,6 @@ def cosine_transform(f, x, k, **hints):
 
 
 class InverseCosineTransform(SineCosineTypeTransform):
-    """
-    Class representing unevaluated inverse cosine transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute inverse cosine transforms, see the
-    :func:`inverse_cosine_transform` docstring.
-    """
 
     _name = 'Inverse Cosine'
     _kern = cos
@@ -2607,17 +2170,9 @@ def inverse_cosine_transform(F, k, x, **hints):
     return InverseCosineTransform(F, k, x).doit(**hints)
 
 
-##########################################################################
-# Hankel Transform
-##########################################################################
 
 @_noconds_(True)
 def _hankel_transform(f, r, k, nu, name, simplify=True):
-    r"""
-    Compute a general Hankel transform
-
-    .. math:: F_\nu(k) = \int_{0}^\infty f(r) J_\nu(k r) r \mathrm{d} r.
-    """
     F = integrate(f*besselj(nu, k*r)*r, (r, S.Zero, S.Infinity))
 
     if not F.has(Integral):
@@ -2634,9 +2189,6 @@ def _hankel_transform(f, r, k, nu, name, simplify=True):
 
 
 class HankelTypeTransform(IntegralTransform):
-    """
-    Base class for Hankel transforms.
-    """
 
     def doit(self, **hints):
         return self._compute_transform(self.function,
@@ -2660,14 +2212,6 @@ class HankelTypeTransform(IntegralTransform):
 
 
 class HankelTransform(HankelTypeTransform):
-    """
-    Class representing unevaluated Hankel transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute Hankel transforms, see the :func:`hankel_transform`
-    docstring.
-    """
 
     _name = 'Hankel'
 
@@ -2722,14 +2266,6 @@ def hankel_transform(f, r, k, nu, **hints):
 
 
 class InverseHankelTransform(HankelTypeTransform):
-    """
-    Class representing unevaluated inverse Hankel transforms.
-
-    For usage of this class, see the :class:`IntegralTransform` docstring.
-
-    For how to compute inverse Hankel transforms, see the
-    :func:`inverse_hankel_transform` docstring.
-    """
 
     _name = 'Inverse Hankel'
 

@@ -1,0 +1,25 @@
+sideword/1  sympy/functions/elementary/miscellaneous.py  24 records  ~970 tok
+_minmax_as_Piecewise#import:sympy.functions.elementary.piecewise lead   1L
+sqrt                                                      lead   3L
+sqrt#return                                               lead   1L
+MinMaxBase                                                lead   3L
+MinMaxBase.__new__#if:evaluate~1                          lead   2L
+MinMaxBase.__new__#if:evaluate~2/assign:args~1            lead   1L
+MinMaxBase.__new__#if:evaluate~2/assign:args~2            lead   1L
+MinMaxBase.__new__#assign:_args                           lead   1L
+MinMaxBase._collapse_arguments#if:args[0].is_number       lead   3L
+MinMaxBase._collapse_arguments#if:args[0].is_number/if:cls == Min~1 lead   4L
+MinMaxBase._collapse_arguments#if:args[0].is_number/if:T is not None/for:i in range(len(args)) lead   1L
+MinMaxBase._collapse_arguments.do                         lead   1L
+MinMaxBase._collapse_arguments.factor_minmax              lead   6L
+MinMaxBase._collapse_arguments.factor_minmax#assign:arg_sets lead   1L
+MinMaxBase._collapse_arguments.factor_minmax#if:all(arg_sets_diff) lead   2L
+MinMaxBase._new_args_filter                               doc    7L
+MinMaxBase._new_args_filter#for:arg in arg_sequence/if:not isinstance(arg, Expr) or arg.is_extended_real is False or ( arg.is_number and not arg.is_comparable) lead   1L
+MinMaxBase._find_localzeros                               doc    7L
+MinMaxBase._is_connected                                  doc    3L
+MinMaxBase._is_connected#for:i in range(2)/for:op in "><"/for:j in range(2)/try/except:TypeError/return trail  1L
+MinMaxBase._is_connected#for:i in range(2)/for:op in "><"/assign:x, y/item:y trail  1L
+MinMaxBase._is_connected#for:i in range(2)/assign:x       lead   2L
+MinMaxBase._eval_derivative#assign:i                      lead   1L
+Rem.eval.doit                                             doc    3L

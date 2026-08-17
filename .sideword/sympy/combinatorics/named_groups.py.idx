@@ -1,0 +1,4 @@
+sideword/1  sympy/combinatorics/named_groups.py  3 records  ~60 tok
+AlternatingGroup#if:n in (1, 2)  lead  1L
+DihedralGroup#if:n == 1          lead  1L
+DihedralGroup#if:n & (n-1) == 0  lead  1L

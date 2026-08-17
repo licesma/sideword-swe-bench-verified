@@ -40,7 +40,6 @@ def decompogen(f, symbol):
 
     result = []
 
-    # ===== Simple Functions ===== #
     if isinstance(f, (Function, Pow)):
         if f.is_Pow and f.base == S.Exp1:
             arg = f.exp
@@ -51,7 +50,6 @@ def decompogen(f, symbol):
         result += [f.subs(arg, symbol)] + decompogen(arg, symbol)
         return result
 
-    # ===== Convert to Polynomial ===== #
     fp = Poly(f)
     gens = list(filter(lambda x: symbol in x.free_symbols, fp.gens))
 
@@ -61,7 +59,6 @@ def decompogen(f, symbol):
         result += [f1] + decompogen(f2, symbol)
         return result
 
-    # ===== Polynomial decompose() ====== #
     try:
         result += decompose(f)
         return result

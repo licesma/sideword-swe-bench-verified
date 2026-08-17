@@ -9,7 +9,6 @@ def minisat22_satisfiable(expr, all_models=False, minimal=False):
 
     from pysat.solvers import Minisat22
 
-    # Return UNSAT when False (encoded as 0) is present in the CNF
     if {0} in expr.data:
         if all_models:
             return (f for f in [False])
@@ -27,7 +26,6 @@ def minisat22_satisfiable(expr, all_models=False, minimal=False):
         return {expr.symbols[abs(lit) - 1]: lit > 0 for lit in r.get_model()}
 
     else:
-        # Make solutions SymPy compatible by creating a generator
         def _gen(results):
             satisfiable = False
             while results.solve():

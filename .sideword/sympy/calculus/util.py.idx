@@ -1,0 +1,13 @@
+sideword/1  sympy/calculus/util.py  12 records  ~580 tok
+function_range#if:period == S.Zero/return                 lead   1L
+not_empty_in#if:len(syms) == 0                            lead   3L
+not_empty_in.elm_domain                                   doc    1L
+not_empty_in.elm_domain#assign:expr_with_sing             lead   1L
+periodicity._check                                        doc    1L
+periodicity#if:isinstance(f, Abs)/if:isinstance(arg, (sec, csc, cos))/assign:arg lead   3L
+periodicity#if:isinstance(f, Abs)/if:period is not None and isinstance(arg, sin)/assign:orig_f lead   4L
+periodicity#if:isinstance(f, Abs)/if:period is not None and isinstance(arg, sin)/try/except:NotImplementedError post   2L
+periodicity#if:f.is_Pow and f.base != S.Exp1/elif:isinstance(f, Mod)/if:a == symbol/elif:a.is_polynomial(symbol) and degree(a, symbol) == 1 and symbol not in n.free_symbols lead   1L
+periodicity#if:f.is_Pow and f.base != S.Exp1/elif:isinstance(f, Piecewise)/pass trail  1L
+periodicity#if:f.is_Pow and f.base != S.Exp1/elif:period is None/if:num_of_gs > 1/for:index, g in enumerate(reversed(g_s))/if:g not in (orig_f, f) trail  1L
+_periodicity                                              doc    24L

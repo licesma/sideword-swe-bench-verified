@@ -1,0 +1,5 @@
+sideword/1  sympy/matrices/expressions/trace.py  4 records  ~160 tok
+Trace._eval_derivative#if:isinstance(expr, Trace)/raise:NotImplementedError lead  1L
+Trace._eval_derivative_matrix_lines#for:lr in r/if:lr.higher == 1/else/assign:lr.higher lead  1L
+Trace.doit#if:kwargs.get('deep', True)/else/if:isinstance(self.arg, MatrixBase) lead  1L
+Trace._normalize#import:sympy.matrices.expressions.matmul lead  3L

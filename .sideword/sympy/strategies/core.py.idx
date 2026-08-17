@@ -1,0 +1,11 @@
+sideword/1  sympy/strategies/core.py  10 records  ~180 tok
+<module>   doc  1L
+exhaust    doc  1L
+memoize    doc  1L
+condition  doc  1L
+chain      doc  3L
+debug      doc  1L
+null_safe  doc  1L
+tryit      doc  1L
+do_one     doc  1L
+switch     doc  1L

@@ -1,0 +1,20 @@
+sideword/1  sympy/matrices/dense.py  19 records  ~900 tok
+_iszero                                                   doc   1L
+DenseMatrix                                               doc   1L
+DenseMatrix.is_MatrixExpr                                 lead  5L
+DenseMatrix.as_immutable                                  doc   2L
+_force_mutable                                            doc   1L
+MutableDenseMatrix.simplify                               doc   9L
+list2numpy                                                lead  4L
+list2numpy                                                doc   7L
+matrix2numpy                                              doc   7L
+casoratian                                                lead  3L
+eye                                                       doc   9L
+GramSchmidt                                               doc   35L
+hessian#if:isinstance(varlist, MatrixBase)                lead  1L
+hessian#if:not getattr(f, 'diff')/raise:ValueError        lead  1L
+hessian#for:k, g in enumerate(constraints)/if:not getattr(g, 'diff')/raise:ValueError lead  1L
+ones                                                      doc   10L
+randMatrix#assign:prng                                    lead  1L
+wronskian                                                 doc   21L
+zeros                                                     doc   10L

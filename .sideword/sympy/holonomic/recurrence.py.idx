@@ -1,0 +1,13 @@
+sideword/1  sympy/holonomic/recurrence.py  12 records  ~400 tok
+<module>                                                  doc   1L
+RecurrenceOperatorAlgebra.base                            lead  1L
+RecurrenceOperatorAlgebra.shift_operator                  lead  1L
+RecurrenceOperator.parent                                 lead  2L
+RecurrenceOperator.__init__#if:isinstance(list_of_poly, list) lead  3L
+RecurrenceOperator.__mul__                                doc   5L
+RecurrenceOperator.__mul__#if:not isinstance(other, RecurrenceOperator)/else post  1L
+RecurrenceOperator.__mul__._mul_Sni_b                     lead  1L
+RecurrenceOperator.__mul__#for:i in range(1, len(listofself))/assign:listofother lead  1L
+RecurrenceOperator.__mul__#for:i in range(1, len(listofself))/assign:sol lead  1L
+RecurrenceOperator.__pow__#if:self.listofpoly == self.parent.shift_operator.listofpoly lead  1L
+HolonomicSequence                                         doc   5L

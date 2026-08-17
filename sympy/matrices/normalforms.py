@@ -1,4 +1,3 @@
-'''Functions returning normal forms of matrices'''
 
 from sympy.polys.domains.integerring import ZZ
 from sympy.polys.polytools import Poly
@@ -11,8 +10,6 @@ from sympy.polys.matrices.normalforms import (
 
 
 def _to_domain(m, domain=None):
-    """Convert Matrix to DomainMatrix"""
-    # XXX: deprecated support for RawMatrix:
     ring = getattr(m, "ring", None)
     m = m.applyfunc(lambda e: e.as_expr() if isinstance(e, Poly) else e)
 
@@ -44,21 +41,9 @@ def smith_normal_form(m, domain=None):
 
 
 def invariant_factors(m, domain=None):
-    '''
-    Return the tuple of abelian invariants for a matrix `m`
-    (as in the Smith-Normal form)
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Smith_normal_form#Algorithm
-    .. [2] http://sierra.nmsu.edu/morandi/notes/SmithNormalForm.pdf
-
-    '''
     dM = _to_domain(m, domain)
     factors = _invf(dM)
     factors = tuple(dM.domain.to_sympy(f) for f in factors)
-    # XXX: deprecated.
     if hasattr(m, "ring"):
         if m.ring.is_PolynomialRing:
             K = m.ring
@@ -121,7 +106,6 @@ def hermite_normal_form(A, *, D=None, check_rank=False):
        (See Algorithms 2.4.5 and 2.4.8.)
 
     """
-    # Accept any of Python int, SymPy Integer, and ZZ itself:
     if D is not None and not ZZ.of_type(D):
         D = ZZ(int(D))
     return _hnf(A._rep, D=D, check_rank=check_rank).to_Matrix()

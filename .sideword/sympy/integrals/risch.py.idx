@@ -1,0 +1,116 @@
+sideword/1  sympy/integrals/risch.py  115 records  ~7880 tok
+<module>                                                  doc     25L
+integer_powers#assign:terms                               lead~1  1L
+integer_powers#assign:terms                               lead~2  4L
+integer_powers#assign:newterms                            lead    4L
+DifferentialExtension                                     doc     41L
+DifferentialExtension.__slots__                           lead    4L
+DifferentialExtension.__init__                            doc     31L
+DifferentialExtension.__init__#param:self                 post    1L
+DifferentialExtension.f                                   lead    2L
+DifferentialExtension.dummy                               lead    1L
+DifferentialExtension.__init__#if:rewrite_complex is None lead    1L
+DifferentialExtension.__init__#if:rewrite_complex/for:candidates, rule in rewritables.items() lead    1L
+DifferentialExtension.__init__#while:True/if:not exp_new_extension and not log_new_extension/raise:NotImplementedError lead    2L
+DifferentialExtension.__init__#while:True/if:handle_first == 'exp' or not log_new_extension/if:exp_new_extension is None/assign:self.f lead    1L
+DifferentialExtension.__getattr__#if:attr not in self.__slots__ lead    1L
+DifferentialExtension._rewrite_exps_pows                  doc     3L
+DifferentialExtension._rewrite_exps_pows#assign:ratpows   lead~1  4L
+DifferentialExtension._rewrite_exps_pows#assign:ratpows   lead~2  6L
+DifferentialExtension._rewrite_exps_pows#assign:exps      lead~1  3L
+DifferentialExtension._rewrite_exps_pows#assign:exps      lead~2  6L
+DifferentialExtension._rewrite_exps_pows#assign:exps      lead~3  2L
+DifferentialExtension._rewrite_exps_pows#for:i in ordered(pows) lead    2L
+DifferentialExtension._rewrite_exps_pows#for:i in ordered(pows)/if:i in sympows lead    3L
+DifferentialExtension._rewrite_exps_pows#for:i in ordered(pows)/if:i in sympows/assign:basea, based lead    2L
+DifferentialExtension._rewrite_exps_pows#for:i in ordered(pows)/if:i in sympows/assign:A/arg:basea post    1L
+DifferentialExtension._rewrite_exps_pows#for:i in ordered(pows)/if:i in sympows/if:A is None/assign:self.newf lead    5L
+DifferentialExtension._rewrite_exps_pows#for:i in ordered(pows)/if:i in sympows/assign:newterm/arg:i.exp*(log(const) + u) post    8L
+DifferentialExtension._rewrite_exps_pows#for:i in ordered(pows)/if:i in sympows/else/assign:newterm lead    1L
+DifferentialExtension._rewrite_exps_pows#for:i in ordered(pows)/call:self.backsubs.append lead    1L
+DifferentialExtension._rewrite_logs                       doc     3L
+DifferentialExtension._rewrite_logs#for:i in ordered(symlogs) lead    4L
+DifferentialExtension._rewrite_logs#for:i in ordered(symlogs)/assign:lbase lead    5L
+DifferentialExtension._rewrite_logs#assign:logs~2         lead    1L
+DifferentialExtension._auto_attrs                         doc     3L
+DifferentialExtension.T                                   lead    1L
+DifferentialExtension._exp_part                           doc     13L
+DifferentialExtension._exp_part#for:arg, others in ip/call:others.sort lead    1L
+DifferentialExtension._exp_part#for:arg, others in ip/if:A is not None/if:n == -1 lead    1L
+DifferentialExtension._exp_part#for:arg, others in ip/if:A is not None/if:n == -1/assign:n lead    4L
+DifferentialExtension._exp_part#for:arg, others in ip/if:A is not None/if:n == 1/assign:self.newf~1 lead    1L
+DifferentialExtension._exp_part#for:arg, others in ip/if:A is not None/if:n == 1/assign:self.newf~2/arg:{exp(p*exparg): exp(const*p) * Mul(*[u**power for u, power in ans]) for exparg, p in others} post    2L
+DifferentialExtension._exp_part#for:arg, others in ip/if:A is not None/if:n == 1/else/if:const or len(ans) > 1 lead    17L
+DifferentialExtension._exp_part#for:arg, others in ip/if:A is not None/if:n == 1/else/if:const or len(ans) > 1/else/raise:NotImplementedError lead    1L
+DifferentialExtension._log_part                           doc     14L
+DifferentialExtension._log_part#for:arg in ordered(logargs)/assign:arga, argd lead    4L
+DifferentialExtension._important_attrs                    doc     11L
+DifferentialExtension.__repr__                            lead    4L
+DifferentialExtension.__repr__#assign:r                   lead    1L
+DifferentialExtension.__str__                             lead    1L
+DifferentialExtension.__eq__                              lead    4L
+DifferentialExtension.reset                               doc     3L
+DifferentialExtension.reset#if:self.dummy/else/assign:self.ts lead    1L
+DifferentialExtension.backsubs                            lead    2L
+DifferentialExtension.increment_level                     doc     10L
+DifferentialExtension.decrement_level                     doc     10L
+DecrementLevel                                            doc     3L
+NonElementaryIntegralException                            doc     5L
+NonElementaryIntegralException#pass                       lead~1  1L
+NonElementaryIntegralException#pass                       lead~2  2L
+gcdex_diophantine                                         doc     10L
+gcdex_diophantine#param:a                                 post    3L
+gcdex_diophantine#assign:s/arg:g                          trail   1L
+frac_in                                                   doc     11L
+as_poly_1t#assign:pa, pd                                  lead    2L
+as_poly_1t#if:not pd.is_monomial/raise:PolynomialError    lead    3L
+as_poly_1t#try/except:DomainError/raise:NotImplementedError lead    1L
+as_poly_1t#assign:one_t_part~2                            lead    1L
+as_poly_1t#assign:one_t_part~3/arg:t                      trail   1L
+derivation                                                doc     18L
+derivation#if:coefficientD~1/if:DE.level <= -len(DE.T)/return lead    1L
+get_case                                                  doc     6L
+splitfactor                                               doc     12L
+splitfactor#if:p.is_zero                                  lead    1L
+splitfactor_sqf                                           doc     11L
+splitfactor_sqf#assign:kkinv                              lead    2L
+canonical_representation                                  doc     12L
+canonical_representation#assign:l                         lead    1L
+hermite_reduce                                            doc     7L
+hermite_reduce#assign:l~1                                 lead    1L
+polynomial_reduce                                         doc     10L
+laurent_series                                            doc     11L
+laurent_series#assign:F_store                             lead    1L
+laurent_series#for:j in range(0, n)~1/assign:F_store      lead    1L
+laurent_series#assign:DE_new/arg:extension/key:D          trail   1L
+recognize_derivative                                      doc     9L
+recognize_log_derivative                                  doc     8L
+recognize_log_derivative#for:s, _ in Sp/assign:a          lead    2L
+residue_reduce                                            doc     21L
+residue_reduce#param:a                                    post    4L
+residue_reduce_to_basic                                   doc     3L
+residue_reduce_to_basic#assign:i                          lead    1L
+residue_reduce_derivation                                 doc     6L
+residue_reduce_derivation#assign:i                        lead    1L
+integrate_primitive_polynomial                            doc     11L
+integrate_primitive_polynomial#while:True/with:DecrementLevel(DE) trail   1L
+integrate_primitive_polynomial#while:True/assign:Dta, Dtb/arg:DE.d post    1L
+integrate_primitive                                       doc     16L
+integrate_primitive#assign:z                              lead    1L
+integrate_primitive#assign:p~1                            lead    1L
+integrate_primitive#if:not b~2/assign:i                   lead    1L
+integrate_hyperexponential_polynomial                     doc     10L
+integrate_hyperexponential_polynomial#with:DecrementLevel(DE)/for:i in range(-p.degree(z), p.degree(t1) + 1)/if:not i/elif:i < 0/assign:a lead    3L
+integrate_hyperexponential_polynomial#with:DecrementLevel(DE)/for:i in range(-p.degree(z), p.degree(t1) + 1)/if:not i/else/assign:a lead    2L
+integrate_hyperexponential                                doc     16L
+integrate_hyperexponential#assign:z                       lead    1L
+integrate_hyperexponential#assign:p                       lead    2L
+integrate_hyperexponential#assign:qds/arg:s               post    1L
+integrate_hyperexponential#if:conds == 'piecewise' and DE.x not in qds.free_symbols/assign:ret lead    2L
+integrate_hypertangent_polynomial                         doc     11L
+integrate_hypertangent_polynomial#assign:q, r             lead    1L
+integrate_nonlinear_no_specials                           doc     18L
+integrate_nonlinear_no_specials#assign:z                  lead    3L
+integrate_nonlinear_no_specials#assign:p                  lead    2L
+NonElementaryIntegral#pass                                lead    5L
+risch_integrate#for:case in reversed(DE.cases)/if:case == 'exp'/elif:case == 'base'/assign:ans lead    2L

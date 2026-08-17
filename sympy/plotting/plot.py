@@ -1,26 +1,3 @@
-"""Plotting module for SymPy.
-
-A plot is represented by the ``Plot`` class that contains a reference to the
-backend and a list of the data series to be plotted. The data series are
-instances of classes meant to simplify getting points and meshes from SymPy
-expressions. ``plot_backends`` is a dictionary with all the backends.
-
-This module gives only the essential. For all the fancy stuff use directly
-the backend. You can get the backend wrapper for every plot from the
-``_backend`` attribute. Moreover the data series classes have various useful
-methods like ``get_points``, ``get_meshes``, etc, that may
-be useful if you wish to use another plotting library.
-
-Especially if you need publication ready graphs and this module is not enough
-for you - just get the ``_backend`` attribute and add whatever you want
-directly to it. In the case of matplotlib (the common way to graph data in
-python) just copy ``_backend.fig`` which is the figure and ``_backend.ax``
-which is the axis and work on them as you would on any other matplotlib object.
-
-Simplicity of code takes much greater importance than performance. Don't use it
-if you care at all about performance. A new backend instance is initialized
-every time you call ``show()`` and the old one is left to the garbage collector.
-"""
 
 
 from collections.abc import Callable
@@ -35,134 +12,19 @@ from sympy.utilities.iterables import is_sequence
 from .experimental_lambdify import (vectorized_lambdify, lambdify)
 from sympy.utilities.exceptions import SymPyDeprecationWarning
 
-# N.B.
-# When changing the minimum module version for matplotlib, please change
-# the same in the `SymPyDocTestFinder`` in `sympy/testing/runtests.py`
 
-# Backend specific imports - textplot
 from sympy.plotting.textplot import textplot
 
-# Global variable
-# Set to False when running tests / doctests so that the plots don't show.
 _show = True
 
 
 def unset_show():
-    """
-    Disable show(). For use in the tests.
-    """
     global _show
     _show = False
 
-##############################################################################
-# The public interface
-##############################################################################
 
 
 class Plot:
-    """The central class of the plotting module.
-
-    Explanation
-    ===========
-
-    For interactive work the function ``plot`` is better suited.
-
-    This class permits the plotting of SymPy expressions using numerous
-    backends (matplotlib, textplot, the old pyglet module for sympy, Google
-    charts api, etc).
-
-    The figure can contain an arbitrary number of plots of SymPy expressions,
-    lists of coordinates of points, etc. Plot has a private attribute _series that
-    contains all data series to be plotted (expressions for lines or surfaces,
-    lists of points, etc (all subclasses of BaseSeries)). Those data series are
-    instances of classes not imported by ``from sympy import *``.
-
-    The customization of the figure is on two levels. Global options that
-    concern the figure as a whole (eg title, xlabel, scale, etc) and
-    per-data series options (eg name) and aesthetics (eg. color, point shape,
-    line type, etc.).
-
-    The difference between options and aesthetics is that an aesthetic can be
-    a function of the coordinates (or parameters in a parametric plot). The
-    supported values for an aesthetic are:
-    - None (the backend uses default values)
-    - a constant
-    - a function of one variable (the first coordinate or parameter)
-    - a function of two variables (the first and second coordinate or
-    parameters)
-    - a function of three variables (only in nonparametric 3D plots)
-    Their implementation depends on the backend so they may not work in some
-    backends.
-
-    If the plot is parametric and the arity of the aesthetic function permits
-    it the aesthetic is calculated over parameters and not over coordinates.
-    If the arity does not permit calculation over parameters the calculation is
-    done over coordinates.
-
-    Only cartesian coordinates are supported for the moment, but you can use
-    the parametric plots to plot in polar, spherical and cylindrical
-    coordinates.
-
-    The arguments for the constructor Plot must be subclasses of BaseSeries.
-
-    Any global option can be specified as a keyword argument.
-
-    The global options for a figure are:
-
-    - title : str
-    - xlabel : str
-    - ylabel : str
-    - zlabel : str
-    - legend : bool
-    - xscale : {'linear', 'log'}
-    - yscale : {'linear', 'log'}
-    - axis : bool
-    - axis_center : tuple of two floats or {'center', 'auto'}
-    - xlim : tuple of two floats
-    - ylim : tuple of two floats
-    - aspect_ratio : tuple of two floats or {'auto'}
-    - autoscale : bool
-    - margin : float in [0, 1]
-    - backend : {'default', 'matplotlib', 'text'} or a subclass of BaseBackend
-    - size : optional tuple of two floats, (width, height); default: None
-
-    The per data series options and aesthetics are:
-    There are none in the base series. See below for options for subclasses.
-
-    Some data series support additional aesthetics or options:
-
-    ListSeries, LineOver1DRangeSeries, Parametric2DLineSeries,
-    Parametric3DLineSeries support the following:
-
-    Aesthetics:
-
-    - line_color : string, or float, or function, optional
-        Specifies the color for the plot, which depends on the backend being
-        used.
-
-        For example, if ``MatplotlibBackend`` is being used, then
-        Matplotlib string colors are acceptable ("red", "r", "cyan", "c", ...).
-        Alternatively, we can use a float number `0 < color < 1` wrapped in a
-        string (for example, `line_color="0.5"`) to specify grayscale colors.
-        Alternatively, We can specify a function returning a single
-        float value: this will be used to apply a color-loop (for example,
-        `line_color=lambda x: math.cos(x)`).
-
-        Note that by setting line_color, it would be applied simultaneously
-        to all the series.
-
-    options:
-
-    - label : str
-    - steps : bool
-    - integers_only : bool
-
-    SurfaceOver2DRangeSeries, ParametricSurfaceSeries support the following:
-
-    aesthetics:
-
-    - surface_color : function which returns a float.
-    """
 
     def __init__(self, *args,
         title=None, xlabel=None, ylabel=None, zlabel=None, aspect_ratio='auto',
@@ -172,9 +34,6 @@ class Plot:
         fill=None, backend='default', size=None, **kwargs):
         super().__init__()
 
-        # Options for the graph as a whole.
-        # The possible values for each option are described in the docstring of
-        # Plot. They are based purely on convention, no checking is done.
         self.title = title
         self.xlabel = xlabel
         self.ylabel = ylabel
@@ -192,14 +51,9 @@ class Plot:
         self.rectangles = rectangles
         self.fill = fill
 
-        # Contains the data objects to be plotted. The backend should be smart
-        # enough to iterate over this list.
         self._series = []
         self._series.extend(args)
 
-        # The backend type. On every show() a new backend instance is created
-        # in self._backend which is tightly coupled to the Plot instance
-        # (thanks to the parent attribute of the backend).
         if isinstance(backend, str):
             self.backend = plot_backends[backend]
         elif (type(backend) == type) and issubclass(backend, BaseBackend):
@@ -213,7 +67,6 @@ class Plot:
         is_finite = \
             lambda lim: all(getattr(i, 'is_finite', True) for i in lim)
 
-        # reduce code repetition
         def check_and_set(t_name, t):
             if t:
                 if not is_real(t):
@@ -233,7 +86,6 @@ class Plot:
 
 
     def show(self):
-        # TODO move this to the backend (also for save)
         if hasattr(self, '_backend'):
             self._backend.close()
         self._backend = self.backend(self)
@@ -409,40 +261,6 @@ class PlotGrid:
 
     """
     def __init__(self, nrows, ncolumns, *args, show=True, size=None, **kwargs):
-        """
-        Parameters
-        ==========
-
-        nrows :
-            The number of rows that should be in the grid of the
-            required subplot.
-        ncolumns :
-            The number of columns that should be in the grid
-            of the required subplot.
-
-        nrows and ncolumns together define the required grid.
-
-        Arguments
-        =========
-
-        A list of predefined plot objects entered in a row-wise sequence
-        i.e. plot objects which are to be in the top row of the required
-        grid are written first, then the second row objects and so on
-
-        Keyword arguments
-        =================
-
-        show : Boolean
-            The default value is set to ``True``. Set show to ``False`` and
-            the function will not display the subplot. The returned instance
-            of the ``PlotGrid`` class can then be used to save or display the
-            plot by calling the ``save()`` and ``show()`` methods
-            respectively.
-        size : (float, float), optional
-            A tuple in the form (width, height) in inches to specify the size of
-            the overall figure. The default value is set to ``None``, meaning
-            the size will be set by the default backend.
-        """
         self.nrows = nrows
         self.ncolumns = ncolumns
         self._series = []
@@ -473,68 +291,21 @@ class PlotGrid:
         return 'PlotGrid object containing:\n' + '\n'.join(plot_strs)
 
 
-##############################################################################
-# Data Series
-##############################################################################
-#TODO more general way to calculate aesthetics (see get_color_array)
 
-### The base class for all series
 class BaseSeries:
-    """Base class for the data objects containing stuff to be plotted.
 
-    Explanation
-    ===========
-
-    The backend should check if it supports the data series that it's given.
-    (eg TextBackend supports only LineOver1DRange).
-    It's the backend responsibility to know how to use the class of
-    data series that it's given.
-
-    Some data series classes are grouped (using a class attribute like is_2Dline)
-    according to the api they present (based only on convention). The backend is
-    not obliged to use that api (eg. The LineOver1DRange belongs to the
-    is_2Dline group and presents the get_points method, but the
-    TextBackend does not use the get_points method).
-    """
-
-    # Some flags follow. The rationale for using flags instead of checking base
-    # classes is that setting multiple flags is simpler than multiple
-    # inheritance.
 
     is_2Dline = False
-    # Some of the backends expect:
-    #  - get_points returning 1D np.arrays list_x, list_y
-    #  - get_color_array returning 1D np.array (done in Line2DBaseSeries)
-    # with the colors calculated at the points from get_points
 
     is_3Dline = False
-    # Some of the backends expect:
-    #  - get_points returning 1D np.arrays list_x, list_y, list_y
-    #  - get_color_array returning 1D np.array (done in Line2DBaseSeries)
-    # with the colors calculated at the points from get_points
 
     is_3Dsurface = False
-    # Some of the backends expect:
-    #   - get_meshes returning mesh_x, mesh_y, mesh_z (2D np.arrays)
-    #   - get_points an alias for get_meshes
 
     is_contour = False
-    # Some of the backends expect:
-    #   - get_meshes returning mesh_x, mesh_y, mesh_z (2D np.arrays)
-    #   - get_points an alias for get_meshes
 
     is_implicit = False
-    # Some of the backends expect:
-    #   - get_meshes returning mesh_x (1D array), mesh_y(1D array,
-    #     mesh_z (2D np.arrays)
-    #   - get_points an alias for get_meshes
-    # Different from is_contour as the colormap in backend will be
-    # different
 
     is_parametric = False
-    # The calculation of aesthetics expects:
-    #   - get_parameter_points returning one or two np.arrays (1D or 2D)
-    # used for calculation aesthetics
 
     def __init__(self):
         super().__init__()
@@ -556,14 +327,7 @@ class BaseSeries:
         return any(flagslines)
 
 
-### 2D lines
 class Line2DBaseSeries(BaseSeries):
-    """A base class for 2D lines.
-
-    - adding the label, steps and only_integers options
-    - making is_2Dline true
-    - defining get_segments and get_color_array
-    """
 
     is_2Dline = True
 
@@ -577,19 +341,6 @@ class Line2DBaseSeries(BaseSeries):
         self.line_color = None
 
     def get_data(self):
-        """ Return lists of coordinates for plotting the line.
-
-        Returns
-        =======
-            x: list
-                List of x-coordinates
-
-            y: list
-                List of y-coordinates
-
-            y: list
-                List of z-coordinates in case of Parametric3DLineSeries
-        """
         np = import_module('numpy')
         points = self.get_points()
         if self.steps is True:
@@ -631,14 +382,13 @@ class Line2DBaseSeries(BaseSeries):
                     return f(variables[0])
                 elif nargs == 2:
                     return f(*variables[:2])
-                else:  # only if the line is 3D (otherwise raises an error)
+                else:
                     return f(*variables)
         else:
             return c*np.ones(self.nb_of_points)
 
 
 class List2DSeries(Line2DBaseSeries):
-    """Representation for a line consisting of list of points."""
 
     def __init__(self, list_x, list_y):
         np = import_module('numpy')
@@ -655,7 +405,6 @@ class List2DSeries(Line2DBaseSeries):
 
 
 class LineOver1DRangeSeries(Line2DBaseSeries):
-    """Representation for a line consisting of a SymPy expression over a range."""
 
     def __init__(self, expr, var_start_end, **kwargs):
         super().__init__()
@@ -675,33 +424,6 @@ class LineOver1DRangeSeries(Line2DBaseSeries):
             str(self.expr), str(self.var), str((self.start, self.end)))
 
     def get_points(self):
-        """ Return lists of coordinates for plotting. Depending on the
-        `adaptive` option, this function will either use an adaptive algorithm
-        or it will uniformly sample the expression over the provided range.
-
-        Returns
-        =======
-            x: list
-                List of x-coordinates
-
-            y: list
-                List of y-coordinates
-
-
-        Explanation
-        ===========
-
-        The adaptive sampling is done by recursively checking if three
-        points are almost collinear. If they are not collinear, then more
-        points are added between those points.
-
-        References
-        ==========
-
-        .. [1] Adaptive polygonal approximation of parametric curves,
-               Luiz Henrique de Figueiredo.
-
-        """
         if self.only_integers or not self.adaptive:
             return self._uniform_sampling()
         else:
@@ -710,12 +432,6 @@ class LineOver1DRangeSeries(Line2DBaseSeries):
             y_coords = []
             np = import_module('numpy')
             def sample(p, q, depth):
-                """ Samples recursively if three points are almost collinear.
-                For depth < 6, points are added irrespective of whether they
-                satisfy the collinearity condition or not. The maximum depth
-                allowed is 12.
-                """
-                # Randomly sample to avoid aliasing.
                 random = 0.45 + np.random.rand() * 0.1
                 if self.xscale == 'log':
                     xnew = 10**(np.log10(p[0]) + random * (np.log10(q[0]) -
@@ -725,20 +441,14 @@ class LineOver1DRangeSeries(Line2DBaseSeries):
                 ynew = f(xnew)
                 new_point = np.array([xnew, ynew])
 
-                # Maximum depth
                 if depth > self.depth:
                     x_coords.append(q[0])
                     y_coords.append(q[1])
 
-                # Sample irrespective of whether the line is flat till the
-                # depth of 6. We are not using linspace to avoid aliasing.
                 elif depth < 6:
                     sample(p, new_point, depth + 1)
                     sample(new_point, q, depth + 1)
 
-                # Sample ten points if complex values are encountered
-                # at both ends. If there is a real value in between, then
-                # sample those points further.
                 elif p[1] is None and q[1] is None:
                     if self.xscale == 'log':
                         xarray = np.logspace(p[0], q[0], 10)
@@ -751,8 +461,6 @@ class LineOver1DRangeSeries(Line2DBaseSeries):
                                 sample([xarray[i], yarray[i]],
                                     [xarray[i + 1], yarray[i + 1]], depth + 1)
 
-                # Sample further if one of the end points in None (i.e. a
-                # complex value) or the three points are not almost collinear.
                 elif (p[1] is None or q[1] is None or new_point[1] is None
                         or not flat(p, new_point, q)):
                     sample(p, new_point, depth + 1)
@@ -789,8 +497,6 @@ class LineOver1DRangeSeries(Line2DBaseSeries):
         return (list_x, list_y)
 
 class Parametric2DLineSeries(Line2DBaseSeries):
-    """Representation for a line consisting of two parametric SymPy expressions
-    over a range."""
 
     is_parametric = True
 
@@ -826,33 +532,6 @@ class Parametric2DLineSeries(Line2DBaseSeries):
         return (list_x, list_y)
 
     def get_points(self):
-        """ Return lists of coordinates for plotting. Depending on the
-        `adaptive` option, this function will either use an adaptive algorithm
-        or it will uniformly sample the expression over the provided range.
-
-        Returns
-        =======
-            x: list
-                List of x-coordinates
-
-            y: list
-                List of y-coordinates
-
-
-        Explanation
-        ===========
-
-        The adaptive sampling is done by recursively checking if three
-        points are almost collinear. If they are not collinear, then more
-        points are added between those points.
-
-        References
-        ==========
-
-        .. [1] Adaptive polygonal approximation of parametric curves,
-            Luiz Henrique de Figueiredo.
-
-        """
         if not self.adaptive:
             return self._uniform_sampling()
 
@@ -862,12 +541,6 @@ class Parametric2DLineSeries(Line2DBaseSeries):
         y_coords = []
 
         def sample(param_p, param_q, p, q, depth):
-            """ Samples recursively if three points are almost collinear.
-            For depth < 6, points are added irrespective of whether they
-            satisfy the collinearity condition or not. The maximum depth
-            allowed is 12.
-            """
-            # Randomly sample to avoid aliasing.
             np = import_module('numpy')
             random = 0.45 + np.random.rand() * 0.1
             param_new = param_p + random * (param_q - param_p)
@@ -875,20 +548,14 @@ class Parametric2DLineSeries(Line2DBaseSeries):
             ynew = f_y(param_new)
             new_point = np.array([xnew, ynew])
 
-            # Maximum depth
             if depth > self.depth:
                 x_coords.append(q[0])
                 y_coords.append(q[1])
 
-            # Sample irrespective of whether the line is flat till the
-            # depth of 6. We are not using linspace to avoid aliasing.
             elif depth < 6:
                 sample(param_p, param_new, p, new_point, depth + 1)
                 sample(param_new, param_q, new_point, q, depth + 1)
 
-            # Sample ten points if complex values are encountered
-            # at both ends. If there is a real value in between, then
-            # sample those points further.
             elif ((p[0] is None and q[1] is None) or
                     (p[1] is None and q[1] is None)):
                 param_array = np.linspace(param_p, param_q, 10)
@@ -904,8 +571,6 @@ class Parametric2DLineSeries(Line2DBaseSeries):
                             sample(param_array[i], param_array[i], point_a,
                                    point_b, depth + 1)
 
-            # Sample further if one of the end points in None (i.e. a complex
-            # value) or the three points are not almost collinear.
             elif (p[0] is None or p[1] is None
                     or q[1] is None or q[0] is None
                     or not flat(p, new_point, q)):
@@ -928,11 +593,7 @@ class Parametric2DLineSeries(Line2DBaseSeries):
         return x_coords, y_coords
 
 
-### 3D lines
 class Line3DBaseSeries(Line2DBaseSeries):
-    """A base class for 3D lines.
-
-    Most of the stuff is derived from Line2DBaseSeries."""
 
     is_2Dline = False
     is_3Dline = True
@@ -943,8 +604,6 @@ class Line3DBaseSeries(Line2DBaseSeries):
 
 
 class Parametric3DLineSeries(Line3DBaseSeries):
-    """Representation for a 3D line consisting of three parametric SymPy
-    expressions and a range."""
 
     is_parametric = True
 
@@ -998,9 +657,7 @@ class Parametric3DLineSeries(Line3DBaseSeries):
         return list_x, list_y, list_z
 
 
-### Surfaces
 class SurfaceBaseSeries(BaseSeries):
-    """A base class for 3D surfaces."""
 
     is_3Dsurface = True
 
@@ -1035,8 +692,6 @@ class SurfaceBaseSeries(BaseSeries):
 
 
 class SurfaceOver2DRangeSeries(SurfaceBaseSeries):
-    """Representation for a 3D surface consisting of a SymPy expression and 2D
-    range."""
     def __init__(self, expr, var_start_end_x, var_start_end_y, **kwargs):
         super().__init__()
         self.expr = sympify(expr)
@@ -1077,8 +732,6 @@ class SurfaceOver2DRangeSeries(SurfaceBaseSeries):
 
 
 class ParametricSurfaceSeries(SurfaceBaseSeries):
-    """Representation for a 3D surface consisting of three parametric SymPy
-    expressions and a range."""
 
     is_parametric = True
 
@@ -1144,11 +797,7 @@ class ParametricSurfaceSeries(SurfaceBaseSeries):
         return mesh_x, mesh_y, mesh_z
 
 
-### Contours
 class ContourSeries(BaseSeries):
-    """Representation for a contour plot."""
-    # The code is mostly repetition of SurfaceOver2DRange.
-    # Presently used in contour_plot function
 
     is_contour = True
 
@@ -1188,65 +837,8 @@ class ContourSeries(BaseSeries):
         return (mesh_x, mesh_y, f(mesh_x, mesh_y))
 
 
-##############################################################################
-# Backends
-##############################################################################
 
 class BaseBackend:
-    """Base class for all backends. A backend represents the plotting library,
-    which implements the necessary functionalities in order to use SymPy
-    plotting functions.
-
-    How the plotting module works:
-
-    1. Whenever a plotting function is called, the provided expressions are
-        processed and a list of instances of the `BaseSeries` class is created,
-        containing the necessary information to plot the expressions (eg the
-        expression, ranges, series name, ...). Eventually, these objects will
-        generate the numerical data to be plotted.
-    2. A Plot object is instantiated, which stores the list of series and the
-        main attributes of the plot (eg axis labels, title, ...).
-    3. When the "show" command is executed, a new backend is instantiated,
-        which loops through each series object to generate and plot the
-        numerical data. The backend is also going to set the axis labels, title,
-        ..., according to the values stored in the Plot instance.
-
-    The backend should check if it supports the data series that it's given
-    (eg TextBackend supports only LineOver1DRange).
-
-    It's the backend responsibility to know how to use the class of data series
-    that it's given. Note that the current implementation of the `*Series`
-    classes is "matplotlib-centric": the numerical data returned by the
-    `get_points` and `get_meshes` methods is meant to be used directly by
-    Matplotlib. Therefore, the new backend will have to pre-process the
-    numerical data to make it compatible with the chosen plotting library.
-    Keep in mind that future SymPy versions may improve the `*Series` classes in
-    order to return numerical data "non-matplotlib-centric", hence if you code
-    a new backend you have the responsibility to check if its working on each
-    SymPy release.
-
-    Please, explore the `MatplotlibBackend` source code to understand how a
-    backend should be coded.
-
-    Methods
-    =======
-
-    In order to be used by SymPy plotting functions, a backend must implement
-    the following methods:
-
-    * `show(self)`: used to loop over the data series, generate the numerical
-        data, plot it and set the axis labels, title, ...
-    * save(self, path): used to save the current plot to the specified file
-        path.
-    * close(self): used to close the current plot backend (note: some plotting
-        library doesn't support this functionality. In that case, just raise a
-        warning).
-
-    See also
-    ========
-
-    MatplotlibBackend
-    """
     def __init__(self, parent):
         super().__init__()
         self.parent = parent
@@ -1261,12 +853,7 @@ class BaseBackend:
         raise NotImplementedError
 
 
-# Don't have to check for the success of importing matplotlib in each case;
-# we will only be using this backend if we can successfully import matploblib
 class MatplotlibBackend(BaseBackend):
-    """ This class implements the functionalities to use Matplotlib with SymPy
-    plotting functions.
-    """
     def __init__(self, parent):
         super().__init__(parent)
         self.matplotlib = import_module('matplotlib',
@@ -1295,8 +882,6 @@ class MatplotlibBackend(BaseBackend):
             if any(are_3D) and not all(are_3D):
                 raise ValueError('The matplotlib backend cannot mix 2D and 3D.')
             elif all(are_3D):
-                # mpl_toolkits.mplot3d is necessary for
-                # projection='3d'
                 mpl_toolkits = import_module('mpl_toolkits', # noqa
                                      import_kwargs={'fromlist': ['mplot3d']})
                 self.ax.append(self.fig.add_subplot(nrows, ncolumns, i + 1, projection='3d', aspect=aspect))
@@ -1312,20 +897,6 @@ class MatplotlibBackend(BaseBackend):
 
     @staticmethod
     def get_segments(x, y, z=None):
-        """ Convert two list of coordinates to a list of segments to be used
-        with Matplotlib's LineCollection.
-
-        Parameters
-        ==========
-            x: list
-                List of x-coordinates
-
-            y: list
-                List of y-coordinates
-
-            z: list
-                List of z-coordinates for a 3D line.
-        """
         np = import_module('numpy')
         if z is not None:
             dim = 3
@@ -1341,12 +912,9 @@ class MatplotlibBackend(BaseBackend):
         mpl_toolkits = import_module(
             'mpl_toolkits', import_kwargs={'fromlist': ['mplot3d']})
 
-        # XXX Workaround for matplotlib issue
-        # https://github.com/matplotlib/matplotlib/issues/17130
         xlims, ylims, zlims = [], [], []
 
         for s in series:
-            # Create the collections
             if s.is_2Dline:
                 x, y = s.get_data()
                 if (isinstance(s.line_color, (int, float)) or
@@ -1393,13 +961,9 @@ class MatplotlibBackend(BaseBackend):
             elif s.is_implicit:
                 points = s.get_raster()
                 if len(points) == 2:
-                    # interval math plotting
                     x, y = _matplotlib_list(points[0])
                     ax.fill(x, y, facecolor=s.line_color, edgecolor='None')
                 else:
-                    # use contourf or contour depending on whether it is
-                    # an inequality or equality.
-                    # XXX: ``contour`` plots multiple lines. Should be fixed.
                     ListedColormap = self.matplotlib.colors.ListedColormap
                     colormap = ListedColormap(["white", s.line_color])
                     xarray, yarray, zarray, plot_type = points
@@ -1419,8 +983,6 @@ class MatplotlibBackend(BaseBackend):
                 scalex=ax.get_autoscalex_on(),
                 scaley=ax.get_autoscaley_on())
         else:
-            # XXX Workaround for matplotlib issue
-            # https://github.com/matplotlib/matplotlib/issues/17130
             if xlims:
                 xlims = np.array(xlims)
                 xlim = (np.amin(xlims[:, 0]), np.amax(xlims[:, 1]))
@@ -1442,14 +1004,11 @@ class MatplotlibBackend(BaseBackend):
             else:
                 ax.set_zlim([0, 1])
 
-        # Set global options.
-        # TODO The 3D stuff
-        # XXX The order of those is important.
         if parent.xscale and not isinstance(ax, Axes3D):
             ax.set_xscale(parent.xscale)
         if parent.yscale and not isinstance(ax, Axes3D):
             ax.set_yscale(parent.yscale)
-        if not isinstance(ax, Axes3D) or self.matplotlib.__version__ >= '1.2.0':  # XXX in the distant future remove this check
+        if not isinstance(ax, Axes3D) or self.matplotlib.__version__ >= '1.2.0':
             ax.set_autoscale_on(parent.autoscale)
         if parent.axis_center:
             val = parent.axis_center
@@ -1489,8 +1048,6 @@ class MatplotlibBackend(BaseBackend):
                 ax.annotate(**a)
         if parent.markers:
             for marker in parent.markers:
-                # make a copy of the marker dictionary
-                # so that it doesn't get altered
                 m = marker.copy()
                 args = m.pop('args')
                 ax.plot(*args, **m)
@@ -1501,8 +1058,6 @@ class MatplotlibBackend(BaseBackend):
         if parent.fill:
             ax.fill_between(**parent.fill)
 
-        # xlim and ylim shoulld always be set at last so that plot limits
-        # doesn't get altered during the process.
         if parent.xlim:
             ax.set_xlim(parent.xlim)
         if parent.ylim:
@@ -1510,10 +1065,6 @@ class MatplotlibBackend(BaseBackend):
 
 
     def process_series(self):
-        """
-        Iterates over every ``Plot`` object and further calls
-        _process_series()
-        """
         parent = self.parent
         if isinstance(parent, Plot):
             series_list = [parent._series]
@@ -1527,9 +1078,6 @@ class MatplotlibBackend(BaseBackend):
 
     def show(self):
         self.process_series()
-        #TODO after fixing https://github.com/ipython/ipython/issues/1255
-        # you can uncomment the next line and remove the pyplot.show() call
-        #self.fig.show()
         if _show:
             self.fig.tight_layout()
             self.plt.show()
@@ -1581,9 +1129,6 @@ plot_backends = {
 }
 
 
-##############################################################################
-# Finding the centers of line segments or mesh faces
-##############################################################################
 
 def centers_of_segments(array):
     np = import_module('numpy')
@@ -1600,12 +1145,7 @@ def centers_of_faces(array):
 
 
 def flat(x, y, z, eps=1e-3):
-    """Checks whether three points are almost collinear"""
     np = import_module('numpy')
-    # Workaround plotting piecewise (#8577):
-    #   workaround for `lambdify` in `.experimental_lambdify` fails
-    #   to return numerical values in some cases. Lower-level fix
-    #   in `lambdify` is possible.
     vector_a = (x - y).astype(np.float64)
     vector_b = (z - y).astype(np.float64)
     dot_product = np.dot(vector_a, vector_b)
@@ -1615,10 +1155,6 @@ def flat(x, y, z, eps=1e-3):
     return abs(cos_theta + 1) < eps
 
 def _matplotlib_list(interval_list):
-    """
-    Returns lists for matplotlib ``fill`` command from a list of bounding
-    rectangular intervals
-    """
     xlist = []
     ylist = []
     if len(interval_list):
@@ -1630,17 +1166,12 @@ def _matplotlib_list(interval_list):
             ylist.extend([intervaly.start, intervaly.end,
                           intervaly.end, intervaly.start, None])
     else:
-        #XXX Ugly hack. Matplotlib does not accept empty lists for ``fill``
         xlist.extend((None, None, None, None))
         ylist.extend((None, None, None, None))
     return xlist, ylist
 
 
-####New API for plotting module ####
 
-# TODO: Add color arrays for plots.
-# TODO: Add more plotting options for 3d plots.
-# TODO: Adaptive sampling for 3D plots.
 
 def plot(*args, show=True, **kwargs):
     """Plots a function of a single variable as a curve.
@@ -2418,78 +1949,6 @@ def plot3d_parametric_surface(*args, show=True, **kwargs):
     return plots
 
 def plot_contour(*args, show=True, **kwargs):
-    """
-    Draws contour plot of a function
-
-    Usage
-    =====
-
-    Single plot
-
-    ``plot_contour(expr, range_x, range_y, **kwargs)``
-
-    If the ranges are not specified, then a default range of (-10, 10) is used.
-
-    Multiple plot with the same range.
-
-    ``plot_contour(expr1, expr2, range_x, range_y, **kwargs)``
-
-    If the ranges are not specified, then a default range of (-10, 10) is used.
-
-    Multiple plots with different ranges.
-
-    ``plot_contour((expr1, range_x, range_y), (expr2, range_x, range_y), ..., **kwargs)``
-
-    Ranges have to be specified for every expression.
-
-    Default range may change in the future if a more advanced default range
-    detection algorithm is implemented.
-
-    Arguments
-    =========
-
-    ``expr`` : Expression representing the function along x.
-
-    ``range_x``: (x, 0, 5), A 3-tuple denoting the range of the x
-    variable.
-
-    ``range_y``: (y, 0, 5), A 3-tuple denoting the range of the y
-     variable.
-
-    Keyword Arguments
-    =================
-
-    Arguments for ``ContourSeries`` class:
-
-    ``nb_of_points_x``: int. The x range is sampled uniformly at
-    ``nb_of_points_x`` of points.
-
-    ``nb_of_points_y``: int. The y range is sampled uniformly at
-    ``nb_of_points_y`` of points.
-
-    Aesthetics:
-
-    ``surface_color``: Function which returns a float. Specifies the color for
-    the surface of the plot. See ``sympy.plotting.Plot`` for more details.
-
-    If there are multiple plots, then the same series arguments are applied to
-    all the plots. If you want to set these options separately, you can index
-    the returned ``Plot`` object and set it.
-
-    Arguments for ``Plot`` class:
-
-    ``title`` : str. Title of the plot.
-    ``size`` : (float, float), optional
-        A tuple in the form (width, height) in inches to specify the size of
-        the overall figure. The default value is set to ``None``, meaning
-        the size will be set by the default backend.
-
-    See Also
-    ========
-
-    Plot, ContourSeries
-
-    """
 
     args = list(map(sympify, args))
     plot_expr = check_arguments(args, 1, 2)
@@ -2526,9 +1985,6 @@ def check_arguments(args, expr_len, nb_of_free_symbols):
     if not args:
         return []
     if expr_len > 1 and isinstance(args[0], Expr):
-        # Multiple expressions same range.
-        # The arguments are tuples when the expression length is
-        # greater than 1.
         if len(args) < expr_len:
             raise ValueError("len(args) should not be less than expr_len")
         for i in range(len(args)):
@@ -2540,7 +1996,6 @@ def check_arguments(args, expr_len, nb_of_free_symbols):
         exprs = Tuple(*args[:i])
         free_symbols = list(set().union(*[e.free_symbols for e in exprs]))
         if len(args) == expr_len + nb_of_free_symbols:
-            #Ranges given
             plots = [exprs + Tuple(*args[expr_len:])]
         else:
             default_range = Tuple(-10, 10)
@@ -2556,9 +2011,6 @@ def check_arguments(args, expr_len, nb_of_free_symbols):
     if isinstance(args[0], Expr) or (isinstance(args[0], Tuple) and
                                      len(args[0]) == expr_len and
                                      expr_len != 3):
-        # Cannot handle expressions with number of expression = 3. It is
-        # not possible to differentiate between expressions and ranges.
-        #Series of plots with same range
         for i in range(len(args)):
             if isinstance(args[i], Tuple) and len(args[i]) != expr_len:
                 break
@@ -2581,7 +2033,6 @@ def check_arguments(args, expr_len, nb_of_free_symbols):
             plots = [expr + ranges for expr in exprs]
             return plots
         else:
-            # Use default ranges.
             default_range = Tuple(-10, 10)
             ranges = []
             for symbol in free_symbols:
@@ -2594,7 +2045,6 @@ def check_arguments(args, expr_len, nb_of_free_symbols):
             return plots
 
     elif isinstance(args[0], Tuple) and len(args[0]) == expr_len + nb_of_free_symbols:
-        # Multiple plots with different ranges.
         for arg in args:
             for i in range(expr_len):
                 if not isinstance(arg[i], Expr):

@@ -1,0 +1,22 @@
+sideword/1  sympy/physics/vector/printing.py  21 records  ~830 tok
+VectorStrPrinter                                          doc     1L
+VectorStrReprPrinter                                      doc     1L
+VectorLatexPrinter                                        doc     1L
+VectorLatexPrinter._print_Function#if:hasattr(self, '_print_' + func) and not isinstance(type(expr), UndefinedFunction)/elif:isinstance(type(expr), UndefinedFunction) and (expr.args == (t,))/assign:expr lead    1L
+VectorLatexPrinter._print_Function#if:hasattr(self, '_print_' + func) and not isinstance(type(expr), UndefinedFunction)/elif:isinstance(type(expr), UndefinedFunction) and (expr.args == (t,))/if:exp is not None/assign:base~1 lead    2L
+VectorLatexPrinter._print_Derivative#assign:der_expr      lead    1L
+VectorLatexPrinter._print_Derivative#assign:t             lead    1L
+VectorLatexPrinter._print_Derivative#assign:dots          lead    1L
+VectorLatexPrinter._print_Derivative#if:dots == 1/else    trail   1L
+VectorPrettyPrinter                                       doc     1L
+VectorPrettyPrinter._print_Derivative#assign:t            lead    1L
+VectorPrettyPrinter._print_Derivative#if:len(pform.picture) > 1 lead    2L
+VectorPrettyPrinter._print_Derivative#if:dot_i >= 5       lead    1L
+VectorPrettyPrinter._print_Derivative#assign:dots         lead    1L
+VectorPrettyPrinter._print_Derivative#if:not self._use_unicode lead    1L
+VectorPrettyPrinter._print_Function#assign:func           lead    1L
+VectorPrettyPrinter._print_Function#if:not (isinstance(func, UndefinedFunction) and (args == (t,))) lead    3L
+vsstrrepr                                                 doc     12L
+vpprint                                                   doc     17L
+vpprint#assign:use_unicode                                lead~1  1L
+vpprint#assign:use_unicode                                lead~2  1L

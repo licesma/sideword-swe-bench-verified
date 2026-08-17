@@ -1,6 +1,3 @@
-"""
-Handlers for keys related to number theory: prime, even, odd, etc.
-"""
 
 from sympy.assumptions import Q, ask
 from sympy.core import Add, Basic, Expr, Float, Mul, Pow, S
@@ -15,10 +12,8 @@ from ..predicates.ntheory import (PrimePredicate, CompositePredicate,
     EvenPredicate, OddPredicate)
 
 
-# PrimePredicate
 
 def _PrimePredicate_number(expr, assumptions):
-    # helper method
     exact = not expr.atoms(Float)
     try:
         i = int(expr.round())
@@ -28,8 +23,6 @@ def _PrimePredicate_number(expr, assumptions):
         return False
     if exact:
         return isprime(i)
-    # when not exact, we won't give a True or False
-    # since the number represents an approximate value
 
 @PrimePredicate.register(Expr) # type: ignore
 def _(expr, assumptions):
@@ -56,9 +49,6 @@ def _(expr, assumptions):
 
 @PrimePredicate.register(Pow) # type: ignore
 def _(expr, assumptions):
-    """
-    Integer**Integer     -> !Prime
-    """
     if expr.is_number:
         return _PrimePredicate_number(expr, assumptions)
     if ask(Q.integer(expr.exp), assumptions) and \
@@ -86,7 +76,6 @@ def _(expr, assumptions):
     return None
 
 
-# CompositePredicate
 
 @CompositePredicate.register(Expr) # type: ignore
 def _(expr, assumptions):
@@ -104,8 +93,6 @@ def _(expr, assumptions):
             _prime = ask(Q.prime(expr), assumptions)
             if _prime is None:
                 return
-            # Positive integer which is not prime is not
-            # necessarily composite
             if expr.equals(1):
                 return False
             return not _prime
@@ -115,10 +102,8 @@ def _(expr, assumptions):
         return _positive
 
 
-# EvenPredicate
 
 def _EvenPredicate_number(expr, assumptions):
-    # helper method
     try:
         i = int(expr.round())
         if not (expr - i).equals(0):
@@ -143,20 +128,10 @@ def _(expr, assumptions):
 
 @EvenPredicate.register(Mul) # type: ignore
 def _(expr, assumptions):
-    """
-    Even * Integer    -> Even
-    Even * Odd        -> Even
-    Integer * Odd     -> ?
-    Odd * Odd         -> Odd
-    Even * Even       -> Even
-    Integer * Integer -> Even if Integer + Integer = Odd
-    otherwise         -> ?
-    """
     if expr.is_number:
         return _EvenPredicate_number(expr, assumptions)
     even, odd, irrational, acc = False, 0, False, 1
     for arg in expr.args:
-        # check for all integers and at least one even
         if ask(Q.integer(arg), assumptions):
             if ask(Q.even(arg), assumptions):
                 even = True
@@ -166,8 +141,6 @@ def _(expr, assumptions):
                 if ask(Q.odd(acc + arg), assumptions):
                     even = True
         elif ask(Q.irrational(arg), assumptions):
-            # one irrational makes the result False
-            # two makes it undefined
             if irrational:
                 break
             irrational = True
@@ -184,12 +157,6 @@ def _(expr, assumptions):
 
 @EvenPredicate.register(Add) # type: ignore
 def _(expr, assumptions):
-    """
-    Even + Odd  -> Odd
-    Even + Even -> Even
-    Odd  + Odd  -> Even
-
-    """
     if expr.is_number:
         return _EvenPredicate_number(expr, assumptions)
     _result = True
@@ -247,7 +214,6 @@ def _(expr, assumptions):
     return None
 
 
-# OddPredicate
 
 @OddPredicate.register(Expr) # type: ignore
 def _(expr, assumptions):

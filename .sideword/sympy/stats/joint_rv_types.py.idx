@@ -1,0 +1,16 @@
+sideword/1  sympy/stats/joint_rv_types.py  15 records  ~660 tok
+JointRV#assign:symbol                                     lead  1L
+MultivariateNormalDistribution                            lead  2L
+MultivariateNormalDistribution.check#if:not isinstance(sigma, MatrixSymbol) lead  1L
+MultivariateLaplaceDistribution                           lead  2L
+MultivariateLaplaceDistribution.check#if:not isinstance(sigma, MatrixSymbol) lead  1L
+MultivariateTDistribution                                 lead  2L
+MultivariateTDistribution.check#if:not isinstance(sigma, MatrixSymbol) lead  1L
+NormalGammaDistribution                                   lead  2L
+NormalGammaDistribution._marginal_distribution#if:indices[0] == 0/assign:x lead  2L
+NormalGammaDistribution._marginal_distribution#import:sympy.stats.crv_types lead  1L
+MultivariateBetaDistribution                              lead  2L
+MultivariateEwensDistribution                             lead  2L
+GeneralizedMultivariateLogGammaDistribution               lead  2L
+MultinomialDistribution                                   lead  2L
+NegativeMultinomialDistribution                           lead  2L

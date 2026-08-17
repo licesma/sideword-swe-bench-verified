@@ -1,0 +1,11 @@
+sideword/1  sympy/discrete/transforms.py  10 records  ~570 tok
+<module>                         doc    4L
+_fourier_transform               lead   5L
+_fourier_transform               doc    1L
+_fourier_transform#if:n&(n - 1)  trail  1L
+_number_theoretic_transform      lead   5L
+_number_theoretic_transform      doc    1L
+_walsh_hadamard_transform        lead   5L
+_walsh_hadamard_transform        doc    1L
+_mobius_transform                lead   5L
+_mobius_transform                doc    2L

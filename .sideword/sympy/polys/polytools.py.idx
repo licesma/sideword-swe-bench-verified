@@ -1,0 +1,73 @@
+sideword/1  sympy/polys/polytools.py  72 records  ~2450 tok
+<module>                                                  doc    1L
+<module>#import:sympy.polys~2                             lead   1L
+Poly.__new__                                              doc    1L
+Poly.new#decorator:classmethod                            lead   8L
+Poly.new                                                  doc    1L
+Poly.from_dict                                            doc    1L
+Poly.from_list                                            doc    1L
+Poly.from_poly                                            doc    1L
+Poly.from_expr                                            doc    1L
+Poly._from_dict                                           doc    1L
+Poly._from_list                                           doc    1L
+Poly._from_poly                                           doc    1L
+Poly._from_expr                                           doc    1L
+Poly.zero                                                 doc    1L
+Poly.one                                                  doc    1L
+Poly.unit                                                 doc    1L
+Poly.set_domain                                           doc    1L
+Poly.get_domain                                           doc    1L
+Poly._eval_subs                                           doc    1L
+Poly.replace#param:f                                      post   1L
+Poly.match                                                doc    1L
+Poly.ltrim#for:monom, coeff in rep.items()/if:any(monom[:j])/raise:PolynomialError lead   1L
+Poly.slice                                                doc    1L
+Poly.as_list                                              doc    1L
+Poly._gen_to_level                                        doc    1L
+Poly.coeff#raise:NotImplementedError                      lead   6L
+Poly.nroots#if:f.rep.dom is ZZ                            lead   3L
+Poly.nroots#try/assign:roots~1                            lead   2L
+Poly.nroots#try/assign:roots~2                            lead   2L
+Poly.nroots#try/except:NoConvergence/try/assign:roots~1   lead   1L
+PurePoly                                                  doc    1L
+PurePoly._hashable_content                                doc    1L
+poly_from_expr                                            doc    1L
+_poly_from_expr                                           doc    1L
+parallel_poly_from_expr                                   doc    1L
+_parallel_poly_from_expr                                  doc    1L
+_parallel_poly_from_expr#if:_polys/for:i in _polys        lead   1L
+_update_args                                              doc    1L
+degree#if:not gen_is_Num/if:f.is_Poly and gen not in p.gens/assign:p, _ lead   1L
+gcd_list#try/if:len(seq) > 1 and all(elt.is_algebraic and elt.is_irrational for elt in seq) lead   1L
+gcd_list#try/if:len(seq) > 1 and all(elt.is_algebraic and elt.is_irrational for elt in seq)/if:all(frc.is_rational for frc in lst)/return lead   1L
+gcd#try/assign:a, b                                       lead   1L
+gcd#try/if:a.is_algebraic and a.is_irrational and b.is_algebraic and b.is_irrational/if:frc.is_rational/return lead   1L
+lcm_list#try/if:len(seq) > 1 and all(elt.is_algebraic and elt.is_irrational for elt in seq) lead   1L
+lcm#try/assign:a, b                                       lead   1L
+terms_gcd#assign:coeff, f                                 lead   2L
+gff                                                       doc    1L
+_sorted_factors                                           doc    1L
+_factors_product                                          doc    1L
+_symbolic_factor_list                                     doc    1L
+_symbolic_factor                                          doc    1L
+_generic_factor_list                                      doc    1L
+_generic_factor                                           doc    1L
+to_rational_coeffs._try_rescale                           doc    7L
+to_rational_coeffs._try_translate                         doc    7L
+to_rational_coeffs._has_square_roots                      doc    3L
+factor._try_factor                                        doc    3L
+factor#if:deep/assign:partials                            lead   2L
+refine_root#try/if:not isinstance(f, Poly) and not F.gen.is_Symbol/raise:PolynomialError lead   3L
+count_roots#try/if:not isinstance(f, Poly) and not F.gen.is_Symbol/raise:PolynomialError lead   3L
+real_roots#try/if:not isinstance(f, Poly) and not F.gen.is_Symbol/raise:PolynomialError lead   3L
+nroots#try/if:not isinstance(f, Poly) and not F.gen.is_Symbol/raise:PolynomialError lead   3L
+ground_roots#try/if:not isinstance(f, Poly) and not F.gen.is_Symbol/raise:PolynomialError lead   3L
+nth_power_roots_poly#try/if:not isinstance(f, Poly) and not F.gen.is_Symbol/raise:PolynomialError lead   3L
+cancel#try/except:PolynomialError/if:f.is_Add or f.is_Mul lead   1L
+cancel#try/except:PolynomialError/if:f.is_Add or f.is_Mul/else/for:e in pot/if:isinstance(e, (tuple, Tuple, BooleanAtom)) lead   1L
+cancel#try/except:PolynomialError/if:f.is_Add or f.is_Mul/else/for:e in pot/try/call:pot.skip trail  1L
+is_zero_dimensional                                       doc    13L
+GroebnerBasis                                             doc    1L
+GroebnerBasis.__new__                                     doc    1L
+GroebnerBasis.is_zero_dimensional                         doc    13L
+GroebnerBasis.is_zero_dimensional#return                  lead   3L

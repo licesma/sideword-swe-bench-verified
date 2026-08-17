@@ -1,0 +1,10 @@
+sideword/1  sympy/printing/maple.py  9 records  ~650 tok
+<module>                                                  doc    9L
+_known_func_same_name#item:'sqrt'                         trail  1L
+known_functions#key:Abs                                   lead   1L
+number_symbols#key:S.Pi                                   lead   1L
+spec_relational_ops#key:==                                lead   1L
+MapleCodePrinter                                          doc    3L
+MapleCodePrinter._print_Piecewise#if:(expr.args[-1].cond is not True) and (expr.args[-1].cond != S.BooleanTrue)/raise:ValueError lead   2L
+MapleCodePrinter._print_MatPow#return                     lead   1L
+maple_code                                                doc    35L

@@ -1,0 +1,53 @@
+sideword/1  sympy/polys/polyroots.py  52 records  ~1500 tok
+<module>                                                  doc    1L
+roots_linear                                              doc    1L
+roots_quadratic                                           doc    6L
+roots_quadratic._sqrt#assign:co                           lead   3L
+roots_cubic                                               doc    7L
+roots_cubic#assign:_, a, b, c                             lead   1L
+roots_cubic#assign:p                                      lead   1L
+roots_cubic#if:u1 is None/assign:b, c, d/item:a           trail  1L
+roots_cubic#if:u1 is None/assign:D0                       trail  1L
+roots_cubic#if:u1 is None/assign:D1                       trail  1L
+roots_cubic#if:u1 is None/return                          trail  1L
+_roots_quartic_euler#assign:x                             lead   1L
+roots_quartic#if:not d/else/if:g.is_zero/else/assign:sols lead   1L
+roots_quartic#if:not d/else/if:g.is_zero/else/assign:p~1  lead   1L
+roots_quartic#if:not d/else/if:g.is_zero/else/assign:p~2  lead   3L
+roots_quartic#if:not d/else/if:g.is_zero/else/assign:y1   lead   1L
+roots_quartic#if:not d/else/if:g.is_zero/else/assign:root lead   1L
+roots_quartic#if:not d/else/if:g.is_zero/else/assign:r    trail  1L
+roots_quartic#if:not d/else/if:g.is_zero/else/assign:u    trail  1L
+roots_quartic#if:not d/else/if:g.is_zero/else/return      lead   1L
+roots_binomial                                            doc    6L
+roots_binomial#assign:neg                                 lead   4L
+roots_binomial#assign:ks                                  lead   2L
+roots_binomial#assign:roots, d                            lead   1L
+roots_cyclotomic                                          doc    1L
+roots_cyclotomic#if:not factor/assign:h                   lead   2L
+roots_quintic                                             doc    3L
+roots_quintic#if:coeff_4                                  lead   1L
+roots_quintic#if:not f.is_irreducible                     lead   1L
+roots_quintic#if:f20.is_irreducible                       lead   1L
+roots_quintic#for:_factor in f20.factor_list()[1]         lead   1L
+roots_quintic#assign:zeta1, zeta2, zeta3, zeta4           lead   1L
+roots_quintic#if:not comp(test, 0, tol)                   lead   1L
+roots_quintic#assign:R1~1                                 lead   1L
+roots_quintic#assign:R1~2                                 lead   1L
+roots_quintic#import:sympy.solvers.solvers                lead   2L
+roots_quintic#assign:u, v                                 lead   2L
+roots_quintic#assign:r4_n                                 lead   2L
+roots_quintic#for:i in range(5)~3/for:j in range(5)/assign:r3temp_n lead   2L
+roots_quintic#for:i in range(5)~3/else/return             trail  1L
+roots_quintic#assign:x1                                   lead   1L
+roots_quintic#assign:saw                                  lead   1L
+roots_quintic#for:r in result/if:r in saw/return          lead   2L
+_integer_basis#if:len(monoms) == 1                        lead   1L
+preprocess_roots                                          doc    1L
+preprocess_roots#if:poly.get_domain().is_Poly and all(c.is_term for c in poly.rep.coeffs()) lead   1L
+roots#if:isinstance(f, list)/else/try/if:f.length == 2 and f.degree() != 1/assign:n lead   1L
+roots._try_decompose                                      doc    1L
+roots._try_heuristics                                     doc    1L
+roots#assign:dumgens                                      lead   1L
+roots#if:f.get_domain().is_QQ_I                           lead   1L
+roots#call:result.update                                  lead   1L

@@ -1,8 +1,3 @@
-"""
-Basic methods common to all matrices to be used
-when creating more advanced matrices (e.g., matrices over rings,
-etc.).
-"""
 
 from collections import defaultdict
 from collections.abc import Iterable
@@ -36,7 +31,6 @@ class MatrixError(Exception):
 
 
 class ShapeError(ValueError, MatrixError):
-    """Wrong matrix shape"""
     pass
 
 
@@ -45,41 +39,29 @@ class NonSquareMatrixError(ShapeError):
 
 
 class NonInvertibleMatrixError(ValueError, MatrixError):
-    """The matrix in not invertible (division by multidimensional zero error)."""
     pass
 
 
 class NonPositiveDefiniteMatrixError(ValueError, MatrixError):
-    """The matrix is not a positive-definite matrix."""
     pass
 
 
 class MatrixRequired:
-    """All subclasses of matrix objects must implement the
-    required matrix properties listed here."""
     rows = None  # type: int
     cols = None  # type: int
     _simplify = None
 
     @classmethod
     def _new(cls, *args, **kwargs):
-        """`_new` must, at minimum, be callable as
-        `_new(rows, cols, mat) where mat is a flat list of the
-        elements of the matrix."""
         raise NotImplementedError("Subclasses must implement this.")
 
     def __eq__(self, other):
         raise NotImplementedError("Subclasses must implement this.")
 
     def __getitem__(self, key):
-        """Implementations of __getitem__ should accept ints, in which
-        case the matrix is indexed as a flat list, tuples (i,j) in which
-        case the (i,j) entry is returned, slices, or mixed tuples (a,b)
-        where a and b are any combination of slices and integers."""
         raise NotImplementedError("Subclasses must implement this.")
 
     def __len__(self):
-        """The total number of entries in the matrix."""
         raise NotImplementedError("Subclasses must implement this.")
 
     @property
@@ -88,7 +70,6 @@ class MatrixRequired:
 
 
 class MatrixShaping(MatrixRequired):
-    """Provides basic matrix shaping and extracting of submatrices"""
 
     def _eval_col_del(self, col):
         def entry(i, j):
@@ -189,7 +170,6 @@ class MatrixShaping(MatrixRequired):
         rows = self.rows
 
         def entry(n, _):
-            # we want to read off the columns first
             j = n // rows
             i = n - j * rows
             return self[i, j]
@@ -210,7 +190,6 @@ class MatrixShaping(MatrixRequired):
         return self._new(len(v), 1, v)
 
     def col_del(self, col):
-        """Delete the specified column."""
         if col < 0:
             col += self.cols
         if not 0 <= col < self.cols:
@@ -238,7 +217,6 @@ class MatrixShaping(MatrixRequired):
         col
         row_insert
         """
-        # Allows you to build a matrix even if it is null matrix
         if not self:
             return type(self)(other)
 
@@ -279,7 +257,6 @@ class MatrixShaping(MatrixRequired):
         col
         row_join
         """
-        # A null matrix can always be stacked (see  #10770)
         if self.rows == 0 and self.cols != other.cols:
             return self._new(0, other.cols, []).col_join(other)
 
@@ -360,13 +337,11 @@ class MatrixShaping(MatrixRequired):
 
         if not is_sequence(rowsList) or not is_sequence(colsList):
             raise TypeError("rowsList and colsList must be iterable")
-        # ensure rowsList and colsList are lists of integers
         if rowsList and all(isinstance(i, bool) for i in rowsList):
             rowsList = [index for index, item in enumerate(rowsList) if item]
         if colsList and all(isinstance(i, bool) for i in colsList):
             colsList = [index for index, item in enumerate(colsList) if item]
 
-        # ensure everything is in range
         rowsList = [a2idx(k, self.rows) for k in rowsList]
         colsList = [a2idx(k, self.cols) for k in colsList]
 
@@ -444,7 +419,6 @@ class MatrixShaping(MatrixRequired):
         return self._new(rows, cols, lambda i, j: self[i * cols + j])
 
     def row_del(self, row):
-        """Delete the specified row."""
         if row < 0:
             row += self.rows
         if not 0 <= row < self.rows:
@@ -474,7 +448,6 @@ class MatrixShaping(MatrixRequired):
         row
         col_insert
         """
-        # Allows you to build a matrix even if it is null matrix
         if not self:
             return self._new(other)
 
@@ -514,7 +487,6 @@ class MatrixShaping(MatrixRequired):
         row
         col_join
         """
-        # A null matrix can always be stacked (see  #10770)
         if self.cols == 0 and self.rows != other.rows:
             return self._new(other.rows, 0, []).row_join(other)
 
@@ -779,12 +751,9 @@ class MatrixShaping(MatrixRequired):
 
 
 class MatrixSpecial(MatrixRequired):
-    """Construction of special matrices"""
 
     @classmethod
     def _eval_diag(cls, rows, cols, diag_dict):
-        """diag_dict is a defaultdict containing
-        all the entries of the diagonal matrix."""
         def entry(i, j):
             return diag_dict[(i, j)]
         return cls._new(rows, cols, entry)
@@ -935,13 +904,11 @@ class MatrixSpecial(MatrixRequired):
                 not isinstance(args[0], MatrixBase):
             args = args[0]
 
-        # fill a default dict with the diagonal entries
         diag_entries = defaultdict(int)
-        rmax = cmax = 0  # keep track of the biggest index seen
+        rmax = cmax = 0
         for m in args:
             if isinstance(m, list):
                 if strict:
-                    # if malformed, Matrix will raise an error
                     _ = Matrix(m)
                     r, c = _.shape
                     m = _.tolist()
@@ -949,17 +916,15 @@ class MatrixSpecial(MatrixRequired):
                     r, c, smat = SparseMatrix._handle_creation_inputs(m)
                     for (i, j), _ in smat.items():
                         diag_entries[(i + rmax, j + cmax)] = _
-                    m = []  # to skip process below
-            elif hasattr(m, 'shape'):  # a Matrix
-                # convert to list of lists
+                    m = []
+            elif hasattr(m, 'shape'):
                 r, c = m.shape
                 m = m.tolist()
-            else:  # in this case, we're a single value
+            else:
                 diag_entries[(rmax, cmax)] = m
                 rmax += 1
                 cmax += 1
                 continue
-            # process list of lists
             for i in range(len(m)):
                 for j, _ in enumerate(m[i]):
                     diag_entries[(i + rmax, j + cmax)] = _
@@ -979,18 +944,6 @@ class MatrixSpecial(MatrixRequired):
 
     @classmethod
     def eye(kls, rows, cols=None, **kwargs):
-        """Returns an identity matrix.
-
-        Args
-        ====
-
-        rows : rows of the matrix
-        cols : cols of the matrix (if None, cols=rows)
-
-        kwargs
-        ======
-        cls : class of the returned matrix
-        """
         if cols is None:
             cols = rows
         if rows < 0 or cols < 0:
@@ -1158,18 +1111,6 @@ class MatrixSpecial(MatrixRequired):
 
     @classmethod
     def ones(kls, rows, cols=None, **kwargs):
-        """Returns a matrix of ones.
-
-        Args
-        ====
-
-        rows : rows of the matrix
-        cols : cols of the matrix (if None, cols=rows)
-
-        kwargs
-        ======
-        cls : class of the returned matrix
-        """
         if cols is None:
             cols = rows
         klass = kwargs.get('cls', kls)
@@ -1179,18 +1120,6 @@ class MatrixSpecial(MatrixRequired):
 
     @classmethod
     def zeros(kls, rows, cols=None, **kwargs):
-        """Returns a matrix of zeros.
-
-        Args
-        ====
-
-        rows : rows of the matrix
-        cols : cols of the matrix (if None, cols=rows)
-
-        kwargs
-        ======
-        cls : class of the returned matrix
-        """
         if cols is None:
             cols = rows
         if rows < 0 or cols < 0:
@@ -1285,7 +1214,6 @@ class MatrixSpecial(MatrixRequired):
         return klass._eval_wilkinson(n)
 
 class MatrixProperties(MatrixRequired):
-    """Provides basic properties of a matrix."""
 
     def _eval_atoms(self, *types):
         result = set()
@@ -1311,9 +1239,6 @@ class MatrixProperties(MatrixRequired):
                     return False
         return True
 
-    # _eval_is_hermitian is called by some general SymPy
-    # routines and has a different *args signature.  Make
-    # sure the names don't clash by adding `_matrix_` in name.
     def _eval_is_matrix_hermitian(self, simpfunc):
         mat = self._new(self.rows, self.cols, lambda i, j: simpfunc(self[i, j] - self[j, i].conjugate()))
         return mat.is_zero_matrix
@@ -1494,7 +1419,6 @@ class MatrixProperties(MatrixRequired):
         >>> m.is_anti_symmetric(simplify=False)
         True
         """
-        # accept custom simplification
         simpfunc = simplify
         if not isfunction(simplify):
             simpfunc = _simplify if simplify else lambda x: x
@@ -1970,13 +1894,10 @@ class MatrixProperties(MatrixRequired):
         return self._eval_is_zero_matrix()
 
     def values(self):
-        """Return non-zero values of self."""
         return self._eval_values()
 
 
 class MatrixOperations(MatrixRequired):
-    """Provides basic matrix shape and elementwise
-    operations.  Should not be instantiated directly."""
 
     def _eval_adjoint(self):
         return self.transpose().conjugate()
@@ -1994,7 +1915,6 @@ class MatrixOperations(MatrixRequired):
         return self.applyfunc(lambda x: x.conjugate())
 
     def _eval_permute_cols(self, perm):
-        # apply the permutation to a list
         mapping = list(perm)
 
         def entry(i, j):
@@ -2003,7 +1923,6 @@ class MatrixOperations(MatrixRequired):
         return self._new(self.rows, self.cols, entry)
 
     def _eval_permute_rows(self, perm):
-        # apply the permutation to a list
         mapping = list(perm)
 
         def entry(i, j):
@@ -2018,7 +1937,6 @@ class MatrixOperations(MatrixRequired):
         return self._new(self.cols, self.rows, lambda i, j: self[j, i])
 
     def adjoint(self):
-        """Conjugate transpose or Hermitian conjugation."""
         return self._eval_adjoint()
 
     def applyfunc(self, f):
@@ -2045,8 +1963,6 @@ class MatrixOperations(MatrixRequired):
         return self._eval_applyfunc(f)
 
     def as_real_imag(self, deep=True, **hints):
-        """Returns a tuple containing the (real, imaginary) part of matrix."""
-        # XXX: Ignoring deep and hints...
         return self._eval_as_real_imag()
 
     def conjugate(self):
@@ -2082,7 +1998,6 @@ class MatrixOperations(MatrixRequired):
         return self.applyfunc(lambda x: x.doit())
 
     def evalf(self, n=15, subs=None, maxn=100, chop=False, strict=False, quad=None, verbose=False):
-        """Apply evalf() to each element of self."""
         options = {'subs':subs, 'maxn':maxn, 'chop':chop, 'strict':strict,
                 'quad':quad, 'verbose':verbose}
         return self.applyfunc(lambda i: i.evalf(n, **options))
@@ -2231,7 +2146,6 @@ class MatrixOperations(MatrixRequired):
         """
         from sympy.combinatorics import Permutation
 
-        # allow british variants and `columns`
         if direction == 'forwards':
             direction = 'forward'
         if direction == 'backwards':
@@ -2251,7 +2165,6 @@ class MatrixOperations(MatrixRequired):
                 "{} must be a list, a list of lists, "
                 "or a SymPy permutation object.".format(perm))
 
-        # ensure all swaps are in range
         max_index = self.rows if orientation == 'rows' else self.cols
         if not all(0 <= t <= max_index for t in flatten(list(perm))):
             raise IndexError("`swap` indices out of range.")
@@ -2270,25 +2183,9 @@ class MatrixOperations(MatrixRequired):
             return self._eval_permute_cols(perm)
 
     def permute_cols(self, swaps, direction='forward'):
-        """Alias for
-        ``self.permute(swaps, orientation='cols', direction=direction)``
-
-        See Also
-        ========
-
-        permute
-        """
         return self.permute(swaps, orientation='cols', direction=direction)
 
     def permute_rows(self, swaps, direction='forward'):
-        """Alias for
-        ``self.permute(swaps, orientation='rows', direction=direction)``
-
-        See Also
-        ========
-
-        permute
-        """
         return self.permute(swaps, orientation='rows', direction=direction)
 
     def refine(self, assumptions=True):
@@ -2393,7 +2290,7 @@ class MatrixOperations(MatrixRequired):
         """
         return self.applyfunc(lambda x: x.simplify(**kwargs))
 
-    def subs(self, *args, **kwargs):  # should mirror core.basic.subs
+    def subs(self, *args, **kwargs):
         """Return a new matrix with subs applied to each entry.
 
         Examples
@@ -2469,19 +2366,16 @@ class MatrixOperations(MatrixRequired):
 
     @property
     def T(self):
-        '''Matrix transposition'''
         return self.transpose()
 
     @property
     def C(self):
-        '''By-element conjugation'''
         return self.conjugate()
 
     def n(self, *args, **kwargs):
-        """Apply evalf() to each element of self."""
         return self.evalf(*args, **kwargs)
 
-    def xreplace(self, rule):  # should mirror core.basic.xreplace
+    def xreplace(self, rule):
         """Return a new matrix with xreplace applied to each entry.
 
         Examples
@@ -2499,8 +2393,6 @@ class MatrixOperations(MatrixRequired):
         return self.applyfunc(lambda x: x.xreplace(rule))
 
     def _eval_simplify(self, **kwargs):
-        # XXX: We can't use self.simplify here as mutable subclasses will
-        # override simplify and have it return None
         return MatrixOperations.simplify(self, **kwargs)
 
     def _eval_trigsimp(self, **opts):
@@ -2587,8 +2479,6 @@ class MatrixOperations(MatrixRequired):
 
 
 class MatrixArithmetic(MatrixRequired):
-    """Provides basic matrix arithmetic operations.
-    Should not be instantiated directly."""
 
     _op_priority = 10.01
 
@@ -2605,9 +2495,6 @@ class MatrixArithmetic(MatrixRequired):
             try:
                 return Add(*vec)
             except (TypeError, SympifyError):
-                # Some matrices don't work with `sum` or `Add`
-                # They don't work with `sum` because `sum` tries to add `0`
-                # Fall back to a safe way to multiply if the `Add` fails.
                 return reduce(lambda a, b: a + b, vec)
 
         return self._new(self.rows, other.cols, entry)
@@ -2682,32 +2569,24 @@ class MatrixArithmetic(MatrixRequired):
     def _eval_Mod(self, other):
         return self._new(self.rows, self.cols, lambda i, j: Mod(self[i, j], other))
 
-    # Python arithmetic functions
     def __abs__(self):
-        """Returns a new matrix with entry-wise absolute values."""
         return self._eval_Abs()
 
     @call_highest_priority('__radd__')
     def __add__(self, other):
-        """Return self + other, raising ShapeError if shapes do not match."""
-        if isinstance(other, NDimArray): # Matrix and array addition is currently not implemented
+        if isinstance(other, NDimArray):
             return NotImplemented
         other = _matrixify(other)
-        # matrix-like objects can have shapes.  This is
-        # our first sanity check.
         if hasattr(other, 'shape'):
             if self.shape != other.shape:
                 raise ShapeError("Matrix size mismatch: %s + %s" % (
                     self.shape, other.shape))
 
-        # honest SymPy matrices defer to their class's routine
         if getattr(other, 'is_Matrix', False):
-            # call the highest-priority class's _eval_add
             a, b = self, other
             if a.__class__ != classof(a, b):
                 b, a = a, b
             return a._eval_add(b)
-        # Matrix-like objects can be passed to CommonMatrix routines directly.
         if getattr(other, 'is_MatrixLike', False):
             return MatrixArithmetic._eval_add(self, other)
 
@@ -2760,21 +2639,9 @@ class MatrixArithmetic(MatrixRequired):
         return self.multiply(other)
 
     def multiply(self, other, dotprodsimp=None):
-        """Same as __mul__() but with optional simplification.
-
-        Parameters
-        ==========
-
-        dotprodsimp : bool, optional
-            Specifies whether intermediate term algebraic simplification is used
-            during matrix multiplications to control expression blowup and thus
-            speed up calculation. Default is off.
-        """
 
         isimpbool = _get_intermediate_simp_bool(False, dotprodsimp)
         other = _matrixify(other)
-        # matrix-like objects can have shapes.  This is
-        # our first sanity check. Double check other is not explicitly not a Matrix.
         if (hasattr(other, 'shape') and len(other.shape) == 2 and
             (getattr(other, 'is_Matrix', True) or
              getattr(other, 'is_MatrixLike', True))):
@@ -2782,18 +2649,15 @@ class MatrixArithmetic(MatrixRequired):
                 raise ShapeError("Matrix size mismatch: %s * %s." % (
                     self.shape, other.shape))
 
-        # honest SymPy matrices defer to their class's routine
         if getattr(other, 'is_Matrix', False):
             m = self._eval_matrix_mul(other)
             if isimpbool:
                 return m._new(m.rows, m.cols, [_dotprodsimp(e) for e in m])
             return m
 
-        # Matrix-like objects can be passed to CommonMatrix routines directly.
         if getattr(other, 'is_MatrixLike', False):
             return MatrixArithmetic._eval_matrix_mul(self, other)
 
-        # if 'other' is not iterable then scalar multiplication.
         if not isinstance(other, Iterable):
             try:
                 return self._eval_scalar_mul(other)
@@ -2833,29 +2697,11 @@ class MatrixArithmetic(MatrixRequired):
 
     @call_highest_priority('__rpow__')
     def __pow__(self, exp):
-        """Return self**exp a scalar or symbol."""
 
         return self.pow(exp)
 
 
     def pow(self, exp, method=None):
-        r"""Return self**exp a scalar or symbol.
-
-        Parameters
-        ==========
-
-        method : multiply, mulsimp, jordan, cayley
-            If multiply then it returns exponentiation using recursion.
-            If jordan then Jordan form exponentiation will be used.
-            If cayley then the exponentiation is done using Cayley-Hamilton
-            theorem.
-            If mulsimp then the exponentiation is done using recursion
-            with dotprodsimp. This specifies whether intermediate term
-            algebraic simplification is used during naive matrix power to
-            control expression blowup and thus speed up calculation.
-            If None, then it heuristically decides which method to use.
-
-        """
 
         if method is not None and method not in ['multiply', 'mulsimp', 'jordan', 'cayley']:
             raise TypeError('No such method')
@@ -2880,9 +2726,6 @@ class MatrixArithmetic(MatrixRequired):
             if exp < 0:
                 exp = -exp
                 a = a.inv()
-        # When certain conditions are met,
-        # Jordan block algorithm is faster than
-        # computation by recursion.
         if method == 'jordan':
             try:
                 return jordan_pow(exp)
@@ -2906,7 +2749,6 @@ class MatrixArithmetic(MatrixRequired):
             return a._eval_pow_by_recursion(exp)
 
         elif method is None and exp.is_Number and exp % 1 == 0:
-            # Decide heuristically which method to apply
             if a.rows == 2 and exp > 100000:
                 return jordan_pow(exp)
             elif _get_intermediate_simp_bool(True, None):
@@ -2920,10 +2762,6 @@ class MatrixArithmetic(MatrixRequired):
             try:
                 return jordan_pow(exp)
             except NonInvertibleMatrixError:
-                # Raised by jordan_pow on zero determinant matrix unless exp is
-                # definitely known to be a non-negative integer.
-                # Here we raise if n is definitely not a non-negative integer
-                # but otherwise we can leave this as an unevaluated MatPow.
                 if exp.is_integer is False or exp.is_nonnegative is False:
                     raise
 
@@ -2947,37 +2785,22 @@ class MatrixArithmetic(MatrixRequired):
         return self.rmultiply(other)
 
     def rmultiply(self, other, dotprodsimp=None):
-        """Same as __rmul__() but with optional simplification.
-
-        Parameters
-        ==========
-
-        dotprodsimp : bool, optional
-            Specifies whether intermediate term algebraic simplification is used
-            during matrix multiplications to control expression blowup and thus
-            speed up calculation. Default is off.
-        """
         isimpbool = _get_intermediate_simp_bool(False, dotprodsimp)
         other = _matrixify(other)
-        # matrix-like objects can have shapes.  This is
-        # our first sanity check. Double check other is not explicitly not a Matrix.
         if (hasattr(other, 'shape') and len(other.shape) == 2 and
             (getattr(other, 'is_Matrix', True) or
              getattr(other, 'is_MatrixLike', True))):
             if self.shape[0] != other.shape[1]:
                 raise ShapeError("Matrix size mismatch.")
 
-        # honest SymPy matrices defer to their class's routine
         if getattr(other, 'is_Matrix', False):
             m = self._eval_matrix_rmul(other)
             if isimpbool:
                 return m._new(m.rows, m.cols, [_dotprodsimp(e) for e in m])
             return m
-        # Matrix-like objects can be passed to CommonMatrix routines directly.
         if getattr(other, 'is_MatrixLike', False):
             return MatrixArithmetic._eval_matrix_rmul(self, other)
 
-        # if 'other' is not iterable then scalar multiplication.
         if not isinstance(other, Iterable):
             try:
                 return self._eval_scalar_rmul(other)
@@ -2996,20 +2819,10 @@ class MatrixArithmetic(MatrixRequired):
 
 class MatrixCommon(MatrixArithmetic, MatrixOperations, MatrixProperties,
                   MatrixSpecial, MatrixShaping):
-    """All common matrix operations including basic arithmetic, shaping,
-    and special matrices like `zeros`, and `eye`."""
     _diff_wrt = True  # type: bool
 
 
 class _MinimalMatrix:
-    """Class providing the minimum functionality
-    for a matrix-like object and implementing every method
-    required for a `MatrixRequired`.  This class does not have everything
-    needed to become a full-fledged SymPy object, but it will satisfy the
-    requirements of anything inheriting from `MatrixRequired`.  If you wish
-    to make a specialized matrix type, make sure to implement these
-    methods and properties with the exception of `__init__` and `__repr__`
-    which are included for convenience."""
 
     is_MatrixLike = True
     _sympify = staticmethod(sympify)
@@ -3026,13 +2839,11 @@ class _MinimalMatrix:
 
     def __init__(self, rows, cols=None, mat=None, copy=False):
         if isfunction(mat):
-            # if we passed in a function, use that to populate the indices
             mat = list(mat(i, j) for i in range(rows) for j in range(cols))
         if cols is None and mat is None:
             mat = rows
         rows, cols = getattr(mat, 'shape', (rows, cols))
         try:
-            # if we passed in a list of lists, flatten it and set the size
             if cols is None and mat is None:
                 mat = rows
             cols = len(mat[0])
@@ -3047,9 +2858,6 @@ class _MinimalMatrix:
 
     def __getitem__(self, key):
         def _normalize_slices(row_slice, col_slice):
-            """Ensure that row_slice and col_slice do not have
-            `None` in their arguments.  Any integers are converted
-            to slices of length 1"""
             if not isinstance(row_slice, slice):
                 row_slice = slice(row_slice, row_slice + 1, None)
             row_slice = slice(*row_slice.indices(self.rows))
@@ -3061,15 +2869,11 @@ class _MinimalMatrix:
             return (row_slice, col_slice)
 
         def _coord_to_index(i, j):
-            """Return the index in _mat corresponding
-            to the (i,j) position in the matrix. """
             return i * self.cols + j
 
         if isinstance(key, tuple):
             i, j = key
             if isinstance(i, slice) or isinstance(j, slice):
-                # if the coordinates are not slices, make them so
-                # and expand the slices so they don't contain `None`
                 i, j = _normalize_slices(i, j)
 
                 rowsList, colsList = list(range(self.rows))[i], \
@@ -3079,8 +2883,6 @@ class _MinimalMatrix:
                 return self._new(len(rowsList), len(colsList),
                                  list(self.mat[i] for i in indices))
 
-            # if the key is a tuple of ints, change
-            # it to an array index
             key = _coord_to_index(i, j)
         return self.mat[key]
 
@@ -3104,7 +2906,7 @@ class _MinimalMatrix:
         return (self.rows, self.cols)
 
 
-class _CastableMatrix: # this is needed here ONLY FOR TESTS.
+class _CastableMatrix:
     def as_mutable(self):
         return self
 
@@ -3113,14 +2915,8 @@ class _CastableMatrix: # this is needed here ONLY FOR TESTS.
 
 
 class _MatrixWrapper:
-    """Wrapper class providing the minimum functionality for a matrix-like
-    object: .rows, .cols, .shape, indexability, and iterability. CommonMatrix
-    math operations should work on matrix-like objects. This one is intended for
-    matrix-like objects which use the same indexing format as SymPy with respect
-    to returning matrix elements instead of rows for non-tuple indexes.
-    """
 
-    is_Matrix     = False # needs to be here because of __getattr__
+    is_Matrix     = False
     is_MatrixLike = True
 
     def __init__(self, mat, shape):
@@ -3134,7 +2930,7 @@ class _MatrixWrapper:
 
         return sympify(self.mat.__getitem__((key // self.rows, key % self.cols)))
 
-    def __iter__(self): # supports numpy.matrix and numpy.array
+    def __iter__(self):
         mat = self.mat
         cols = self.cols
 
@@ -3205,9 +3001,6 @@ class MatrixKind(Kind):
 
 
 def _matrixify(mat):
-    """If `mat` is a Matrix or is matrix-like,
-    return a Matrix or MatrixWrapper object.  Otherwise
-    `mat` is passed through without modification."""
 
     if getattr(mat, 'is_Matrix', False) or getattr(mat, 'is_MatrixLike', False):
         return mat
@@ -3217,10 +3010,10 @@ def _matrixify(mat):
 
     shape = None
 
-    if hasattr(mat, 'shape'): # numpy, scipy.sparse
+    if hasattr(mat, 'shape'):
         if len(mat.shape) == 2:
             shape = mat.shape
-    elif hasattr(mat, 'rows') and hasattr(mat, 'cols'): # mpmath
+    elif hasattr(mat, 'rows') and hasattr(mat, 'cols'):
         shape = (mat.rows, mat.cols)
 
     if shape:
@@ -3230,7 +3023,6 @@ def _matrixify(mat):
 
 
 def a2idx(j, n=None):
-    """Return integer after making positive and validating against n."""
     if not isinstance(j, int):
         jindex = getattr(j, '__index__', None)
         if jindex is not None:

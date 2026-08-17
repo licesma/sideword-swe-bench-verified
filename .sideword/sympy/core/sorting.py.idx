@@ -1,0 +1,9 @@
+sideword/1  sympy/core/sorting.py  8 records  ~340 tok
+default_sort_key#if:iterable(item, exclude=str)/if:isinstance(item, dict)/else/assign:args lead  1L
+default_sort_key#if:iterable(item, exclude=str)/if:unordered/assign:args lead  1L
+default_sort_key#if:iterable(item, exclude=str)/else/if:not isinstance(item, str)/try/except:SympifyError/pass lead  1L
+default_sort_key#if:iterable(item, exclude=str)/else/if:not isinstance(item, str)/try/else/if:isinstance(item, Basic)/return lead  1L
+default_sort_key#if:iterable(item, exclude=str)/else/if:not isinstance(item, str)/try/else/if:isinstance(item, Basic) post  1L
+default_sort_key#if:iterable(item, exclude=str)/else/assign:cls_index, args lead  1L
+_node_count#return                                        lead  5L
+_nodes                                                    doc   6L

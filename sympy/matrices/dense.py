@@ -18,18 +18,11 @@ from .solvers import _lower_triangular_solve, _upper_triangular_solve
 
 
 def _iszero(x):
-    """Returns True if x is zero."""
     return x.is_zero
 
 
 class DenseMatrix(RepMatrix):
-    """Matrix implementation based on DomainMatrix as the internal representation"""
 
-    #
-    # DenseMatrix is a superclass for both MutableDenseMatrix and
-    # ImmutableDenseMatrix. Methods shared by both classes but not for the
-    # Sparse classes should be implemented here.
-    #
 
     is_MatrixExpr = False  # type: bool
 
@@ -53,8 +46,6 @@ class DenseMatrix(RepMatrix):
                         try_block_diag=kwargs.get('try_block_diag', False))
 
     def as_immutable(self):
-        """Returns an Immutable version of this Matrix
-        """
         from .immutable import ImmutableDenseMatrix as cls
         return cls._fromrep(self._rep.copy())
 
@@ -94,7 +85,6 @@ class DenseMatrix(RepMatrix):
 
 
 def _force_mutable(x):
-    """Return a matrix as a Matrix, otherwise return x."""
     if getattr(x, 'is_Matrix', False):
         return x.as_mutable()
     elif isinstance(x, Basic):
@@ -110,35 +100,15 @@ def _force_mutable(x):
 class MutableDenseMatrix(DenseMatrix, MutableRepMatrix):
 
     def simplify(self, **kwargs):
-        """Applies simplify to the elements of a matrix in place.
-
-        This is a shortcut for M.applyfunc(lambda x: simplify(x, ratio, measure))
-
-        See Also
-        ========
-
-        sympy.simplify.simplify.simplify
-        """
         for (i, j), element in self.todok().items():
             self[i, j] = _simplify(element, **kwargs)
 
 
 MutableMatrix = Matrix = MutableDenseMatrix
 
-###########
-# Numpy Utility Functions:
-# list2numpy, matrix2numpy, symmarray, rot_axis[123]
-###########
 
 
 def list2numpy(l, dtype=object):  # pragma: no cover
-    """Converts Python list of SymPy expressions to a NumPy array.
-
-    See Also
-    ========
-
-    matrix2numpy
-    """
     from numpy import empty
     a = empty(len(l), dtype)
     for i, s in enumerate(l):
@@ -147,13 +117,6 @@ def list2numpy(l, dtype=object):  # pragma: no cover
 
 
 def matrix2numpy(m, dtype=object):  # pragma: no cover
-    """Converts SymPy's matrix to a NumPy array.
-
-    See Also
-    ========
-
-    list2numpy
-    """
     from numpy import empty
     a = empty(m.shape, dtype)
     for i in range(m.rows):
@@ -364,9 +327,6 @@ def symarray(prefix, shape, **kwargs):  # pragma: no cover
     return arr
 
 
-###############
-# Functions
-###############
 
 def casoratian(seqs, n, zero=True):
     """Given linear difference operator L of order 'k' and homogeneous
@@ -412,15 +372,6 @@ def casoratian(seqs, n, zero=True):
 
 
 def eye(*args, **kwargs):
-    """Create square identity matrix n x n
-
-    See Also
-    ========
-
-    diag
-    zeros
-    ones
-    """
 
     return Matrix.eye(*args, **kwargs)
 
@@ -463,41 +414,6 @@ def diag(*values, strict=True, unpack=False, **kwargs):
 
 
 def GramSchmidt(vlist, orthonormal=False):
-    """Apply the Gram-Schmidt process to a set of vectors.
-
-    Parameters
-    ==========
-
-    vlist : List of Matrix
-        Vectors to be orthogonalized for.
-
-    orthonormal : Bool, optional
-        If true, return an orthonormal basis.
-
-    Returns
-    =======
-
-    vlist : List of Matrix
-        Orthogonalized vectors
-
-    Notes
-    =====
-
-    This routine is mostly duplicate from ``Matrix.orthogonalize``,
-    except for some difference that this always raises error when
-    linearly dependent vectors are found, and the keyword ``normalize``
-    has been named as ``orthonormal`` in this function.
-
-    See Also
-    ========
-
-    .matrices.MatrixSubspaces.orthogonalize
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process
-    """
     return MutableDenseMatrix.orthogonalize(
         *vlist, normalize=orthonormal, rankcheck=True
     )
@@ -546,7 +462,6 @@ def hessian(f, varlist, constraints=()):
     sympy.matrices.matrices.MatrixCalculus.jacobian
     wronskian
     """
-    # f is the expression representing a function f, return regular matrix
     if isinstance(varlist, MatrixBase):
         if 1 not in varlist.shape:
             raise ShapeError("`varlist` must be a column or row vector.")
@@ -560,14 +475,12 @@ def hessian(f, varlist, constraints=()):
     else:
         raise ValueError("Improper variable list in hessian function")
     if not getattr(f, 'diff'):
-        # check differentiability
         raise ValueError("Function `f` (%s) is not differentiable" % f)
     m = len(constraints)
     N = m + n
     out = zeros(N)
     for k, g in enumerate(constraints):
         if not getattr(g, 'diff'):
-            # check differentiability
             raise ValueError("Function `f` (%s) is not differentiable" % f)
         for i in range(n):
             out[k, i + m] = g.diff(varlist[i])
@@ -621,16 +534,6 @@ def matrix_multiply_elementwise(A, B):
 
 
 def ones(*args, **kwargs):
-    """Returns a matrix of ones with ``rows`` rows and ``cols`` columns;
-    if ``cols`` is omitted a square matrix will be returned.
-
-    See Also
-    ========
-
-    zeros
-    eye
-    diag
-    """
 
     if 'c' in kwargs:
         kwargs['cols'] = kwargs.pop('c')
@@ -686,7 +589,6 @@ def randMatrix(r, c=None, min=0, max=99, seed=None, symmetric=False,
     [70,  0,  0],
     [ 0,  0, 88]
     """
-    # Note that ``Random()`` is equivalent to ``Random(None)``
     prng = prng or random.Random(seed)
 
     if c is None:
@@ -715,27 +617,6 @@ def randMatrix(r, c=None, min=0, max=99, seed=None, symmetric=False,
 
 
 def wronskian(functions, var, method='bareiss'):
-    """
-    Compute Wronskian for [] of functions
-
-    ::
-
-                         | f1       f2        ...   fn      |
-                         | f1'      f2'       ...   fn'     |
-                         |  .        .        .      .      |
-        W(f1, ..., fn) = |  .        .         .     .      |
-                         |  .        .          .    .      |
-                         |  (n)      (n)            (n)     |
-                         | D   (f1) D   (f2)  ...  D   (fn) |
-
-    see: https://en.wikipedia.org/wiki/Wronskian
-
-    See Also
-    ========
-
-    sympy.matrices.matrices.MatrixCalculus.jacobian
-    hessian
-    """
 
     for index in range(0, len(functions)):
         functions[index] = sympify(functions[index])
@@ -747,16 +628,6 @@ def wronskian(functions, var, method='bareiss'):
 
 
 def zeros(*args, **kwargs):
-    """Returns a matrix of zeros with ``rows`` rows and ``cols`` columns;
-    if ``cols`` is omitted a square matrix will be returned.
-
-    See Also
-    ========
-
-    ones
-    eye
-    diag
-    """
 
     if 'c' in kwargs:
         kwargs['cols'] = kwargs.pop('c')

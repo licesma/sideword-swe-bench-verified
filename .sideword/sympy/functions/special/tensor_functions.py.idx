@@ -1,0 +1,8 @@
+sideword/1  sympy/functions/special/tensor_functions.py  7 records  ~300 tok
+Eijk                                                      lead  3L
+Eijk                                                      doc   11L
+eval_levicivita                                           doc   1L
+eval_levicivita#return                                    post  1L
+KroneckerDelta.eval#if:i != min(i, j, key=default_sort_key) lead  3L
+KroneckerDelta.indices_contain_equal_information#return   lead  1L
+KroneckerDelta._get_preferred_index                       doc   7L

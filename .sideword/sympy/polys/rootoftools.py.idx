@@ -1,0 +1,74 @@
+sideword/1  sympy/polys/rootoftools.py  73 records  ~2540 tok
+<module>                                                  doc    1L
+_imag_count_of_factor                                     doc    3L
+_imag_count_of_factor#assign:even~1                       lead   1L
+rootof                                                    doc    18L
+RootOf                                                    doc    5L
+RootOf.__new__                                            doc    1L
+ComplexRootOf.__new__                                     doc    7L
+ComplexRootOf.__new__#if:not poly.gen.is_Symbol/raise:PolynomialError lead   2L
+ComplexRootOf._new                                        doc    1L
+ComplexRootOf.free_symbols#return                         lead   3L
+ComplexRootOf._eval_is_real                               doc    1L
+ComplexRootOf._eval_is_imaginary                          doc    1L
+ComplexRootOf._eval_is_imaginary#if:self.index >= len(_reals_cache[self.poly])/return trail  1L
+ComplexRootOf._eval_is_imaginary#return                   trail  1L
+ComplexRootOf.real_roots                                  doc    1L
+ComplexRootOf.all_roots                                   doc    1L
+ComplexRootOf._get_reals_sqf                              doc    1L
+ComplexRootOf._get_complexes_sqf                          doc    1L
+ComplexRootOf._get_reals                                  doc    1L
+ComplexRootOf._get_complexes                              doc    1L
+ComplexRootOf._reals_sorted                               doc    1L
+ComplexRootOf._refine_imaginary#for:f in ordered(sifted)/if:nimag == 0/for:u, f, k in sifted[f] lead   1L
+ComplexRootOf._refine_imaginary#for:f in ordered(sifted)/if:nimag == 0/else/assign:potential_imag lead   1L
+ComplexRootOf._refine_complexes                           doc    5L
+ComplexRootOf._refine_complexes#for:i, (u, f, k) in enumerate(complexes)~1 lead   3L
+ComplexRootOf._refine_complexes#assign:complexes          lead   2L
+ComplexRootOf._refine_complexes#for:i, (u, f, k) in enumerate(complexes)~2 lead   2L
+ComplexRootOf._complexes_sorted                           doc    1L
+ComplexRootOf._complexes_sorted#assign:C, F               lead   3L
+ComplexRootOf._complexes_sorted#assign:C, F/item:0        trail  1L
+ComplexRootOf._complexes_sorted#for:i in range(1, len(complexes))/if:complexes[i][F] != complexes[i - 1][F]/call:fs.remove lead   3L
+ComplexRootOf._complexes_sorted#for:i in range(len(complexes))/assert:complexes[i][C].conj is (i % 2 == 0) lead   2L
+ComplexRootOf._complexes_sorted#assign:cache              lead   1L
+ComplexRootOf._complexes_sorted#for:root, currentfactor, _ in complexes lead   1L
+ComplexRootOf._complexes_sorted#for:currentfactor, root in cache.items() lead   1L
+ComplexRootOf._reals_index                                doc    4L
+ComplexRootOf._complexes_index                            doc    4L
+ComplexRootOf._count_roots                                doc    1L
+ComplexRootOf._indexed_root                               doc    1L
+ComplexRootOf._real_roots                                 doc    1L
+ComplexRootOf._reset                                      doc    3L
+ComplexRootOf._all_roots                                  doc    1L
+ComplexRootOf._roots_trivial                              doc    1L
+ComplexRootOf._preprocess_roots                           doc    1L
+ComplexRootOf._postprocess_root                           doc    1L
+ComplexRootOf._get_roots                                  doc    1L
+ComplexRootOf._get_roots#assign:d                         lead   1L
+ComplexRootOf._get_roots#assign:free_names                lead   2L
+ComplexRootOf.clear_cache                                 doc    12L
+ComplexRootOf._get_interval                               doc    1L
+ComplexRootOf._set_interval                               doc    1L
+ComplexRootOf._eval_subs#return                           lead   1L
+ComplexRootOf.eval_approx                                 doc    7L
+ComplexRootOf.eval_approx#with:workprec(prec)/while:True/try/assign:root lead   2L
+ComplexRootOf.eval_approx#with:workprec(prec)/while:True/try/if:self.is_real or self.is_imaginary lead   14L
+ComplexRootOf.eval_approx#call:self._set_interval         lead   2L
+ComplexRootOf._eval_evalf                                 doc    1L
+ComplexRootOf._eval_evalf#return                          lead   1L
+ComplexRootOf.eval_rational#if:dx/else/assign:rtol        lead   4L
+ComplexRootOf.eval_rational#if:dx/else/assign:rtol        trail  1L
+ComplexRootOf.eval_rational#call:self._set_interval       lead   2L
+_eval_is_eq~1#return                                      lead   1L
+_eval_is_eq~2#if:not rhs.is_number                        lead   4L
+_eval_is_eq~2#if:z is False                               trail  1L
+_eval_is_eq~2#if:z is False/return                        lead   1L
+_eval_is_eq~2#assert:None not in s                        trail  1L
+RootSum                                                   doc    1L
+RootSum.__new__                                           doc    1L
+RootSum._new                                              doc    1L
+RootSum.new                                               doc    1L
+RootSum._transform                                        doc    1L
+RootSum._is_func_rational                                 doc    1L
+RootSum._rational_case                                    doc    1L

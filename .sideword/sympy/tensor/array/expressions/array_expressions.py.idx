@@ -1,0 +1,68 @@
+sideword/1  sympy/tensor/array/expressions/array_expressions.py  67 records  ~3080 tok
+ArraySymbol                                               doc     3L
+ArraySymbol.__new__#assign:shape                          lead    1L
+ArrayElement                                              doc     3L
+ZeroArray                                                 doc     3L
+OneArray                                                  doc     3L
+_CodegenArrayAbstract.subrank                             doc     3L
+ArrayTensorProduct                                        doc     3L
+ArrayTensorProduct._canonicalize#assign:permutation_cycles lead    1L
+ArrayTensorProduct._canonicalize#if:any(isinstance(arg, (ZeroArray, ZeroMatrix)) for arg in args) lead    1L
+ArrayTensorProduct._canonicalize#assign:contractions      lead    2L
+ArrayAdd                                                  doc     3L
+ArrayAdd._canonicalize#assign:args~2                      lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayTensorProduct#assign:perm_image_form lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayTensorProduct#assign:cumul lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayTensorProduct#assign:perm_image_form_in_components lead    2L
+PermuteDims._PermuteDims_denestarg_ArrayTensorProduct#assign:ps lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayTensorProduct#call:ps.sort lead    3L
+PermuteDims._PermuteDims_denestarg_ArrayTensorProduct#assign:perm_args_image_form lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayTensorProduct#assign:args_sorted lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayTensorProduct#assign:perm_image_form_sorted_args lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayContraction#assign:permutation_array_blocks_up lead    2L
+PermuteDims._PermuteDims_denestarg_ArrayContraction#assign:index_blocks lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayContraction#assign:sorting_keys lead    2L
+PermuteDims._PermuteDims_denestarg_ArrayContraction#assign:new_perm_image_form lead    1L
+PermuteDims._PermuteDims_denestarg_ArrayContraction#assign:new_index_blocks lead    1L
+PermuteDims._check_permutation_mapping#assign:args_positions lead    2L
+PermuteDims._check_permutation_mapping#assign:maps        lead    1L
+PermuteDims._check_permutation_mapping#assign:lines       lead    1L
+PermuteDims._check_permutation_mapping#assign:permutation_blocks lead    1L
+PermuteDims._check_permutation_mapping#return/item:_array_tensor_product(*new_args)/arg:*new_args trail   1L
+PermuteDims._check_if_there_are_closed_cycles#for:i, cycle in enumerate(cyclic_form)/for:j in range(0, len(cumulative_subranks) - 1)/if:cyclic_min[i] >= cumulative_subranks[j] and cyclic_max[i] < cumulative_subranks[j+1]/assign:args[j] lead    1L
+PermuteDims.nest_permutation                              doc     3L
+PermuteDims._nest_permutation#if:isinstance(expr, ArrayTensorProduct)/elif:isinstance(expr, ArrayContraction)/assign:cycles lead    1L
+ArrayDiagonal                                             doc     24L
+ArrayDiagonal.__new__#if:shape is not None/assign:positions, shape lead    1L
+ArrayDiagonal._validate#assign:shape                      lead    2L
+ArrayDiagonal._flatten#assign:total_rank                  lead    1L
+ArrayContraction                                          doc     4L
+ArrayContraction._canonicalize#assign:contraction_indices~2 lead    1L
+ArrayContraction._validate#for:i in contraction_indices   lead    1L
+ArrayContraction.split_multiple_contractions              doc     21L
+ArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/assign:positions lead~1  9L
+ArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/assign:positions lead~2  6L
+ArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/assign:current_dimension lead    1L
+ArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/if:len(not_vectors) > 2/continue lead    3L
+ArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/for:v, rel_ind in vectors lead    4L
+ArrayContraction._get_index_shifts#assign:total_rank      lead    1L
+ArrayContraction._ArrayContraction_denest_ArrayDiagonal#assign:down_contraction_indices~2 lead    1L
+ArrayContraction._contraction_tuples_to_contraction_indices#assign:ranks lead    1L
+_ArgE                                                     doc     15L
+_IndPos                                                   doc     6L
+_EditArrayContraction                                     doc     13L
+_EditArrayContraction.__init__#for:i, e in enumerate(diagonalized) lead    1L
+_EditArrayContraction.to_array_contraction#assign:counter lead    1L
+_EditArrayContraction.to_array_contraction#assign:diag_indices lead    1L
+_EditArrayContraction.to_array_contraction#assign:inv_perm1 lead    1L
+_EditArrayContraction.to_array_contraction#assign:done    lead    1L
+_EditArrayContraction.to_array_contraction#assign:counter4 lead    1L
+_EditArrayContraction.to_array_contraction#for:arg_with_ind in self.args_with_ind~2/assign:counter2 lead    3L
+_EditArrayContraction.to_array_contraction#for:arg_with_ind in self.args_with_ind~2/assign:counter2 trail   1L
+_EditArrayContraction.to_array_contraction#for:arg_with_ind in self.args_with_ind~2/for:i in arg_with_ind.indices/call:diag_indices[-1 - i].append lead    1L
+_EditArrayContraction.to_array_contraction#for:arg_with_ind in self.args_with_ind~2/assign:arg_with_ind.indices lead    1L
+_EditArrayContraction.to_array_contraction#assign:diag_indices_filtered lead    1L
+_EditArrayContraction.count_args_with_index               doc     3L
+_EditArrayContraction.get_args_with_index                 doc     3L
+_EditArrayContraction.get_absolute_free_range             doc     4L
+_EditArrayContraction.get_absolute_range                  doc     4L

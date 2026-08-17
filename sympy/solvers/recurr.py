@@ -199,7 +199,7 @@ def rsolve_poly(coeffs, f, n, shift=0, **hints):
             C = [c for c in C if (c not in solutions)]
             result = y.subs(solutions)
         else:
-            return None  # TBD
+            return None
     else:
         A = r
         U = N + A + b + 1
@@ -621,8 +621,6 @@ def rsolve_hyper(coeffs, f, n, **hints):
 
             recurr_coeffs = [polys[i].as_expr()*z**i for i in range(r + 1)]
             if d == 0 and 0 != Add(*[recurr_coeffs[j]*j for j in range(1, r + 1)]):
-                # faster inline check (than calling rsolve_poly) for a
-                # constant solution to a constant coefficient recurrence.
                 C = Symbol("C" + str(len(symbols)))
                 s = [C]
             else:
@@ -633,9 +631,6 @@ def rsolve_hyper(coeffs, f, n, **hints):
 
                 ratio = z * A * C.subs(n, n + 1) / B / C
                 ratio = simplify(ratio)
-                # If there is a nonnegative root in the denominator of the ratio,
-                # this indicates that the term y(n_root) is zero, and one should
-                # start the product with the term y(n_root + 1).
                 n0 = 0
                 for n_root in roots(ratio.as_numer_denom()[1], n).keys():
                     if n_root.has(I):
@@ -659,7 +654,6 @@ def rsolve_hyper(coeffs, f, n, **hints):
         return None
 
     if hints.get('symbols', False):
-        # XXX: This returns the symbols in a non-deterministic order
         symbols |= {s for s, k in sk}
         return (result, list(symbols))
     else:
@@ -724,8 +718,6 @@ def rsolve(f, y, init=None):
     n = y.args[0]
     k = Wild('k', exclude=(n,))
 
-    # Preprocess user input to allow things like
-    # y(n) + a*(y(n + 1) + y(n - 1))/2
     f = f.expand().collect(y.func(Wild('m', integer=True)))
 
     h_part = defaultdict(list)

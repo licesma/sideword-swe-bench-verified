@@ -1,0 +1,10 @@
+sideword/1  sympy/plotting/textplot.py  9 records  ~190 tok
+is_valid                                                  doc   1L
+rescale                                                   doc   3L
+textplot_str                                              doc   1L
+textplot_str#assign:x~2                                   lead  1L
+textplot_str#for:val in x/try/except:(ValueError, TypeError, ZeroDivisionError) lead  1L
+textplot_str#assign:y_valid                               lead  1L
+textplot_str#assign:margin                                lead  1L
+textplot_str#for:h in range(H - 1, -1, -1)/if:h in (0, H//2, H - 1) lead  1L
+textplot_str#assign:bottom~1                              lead  1L

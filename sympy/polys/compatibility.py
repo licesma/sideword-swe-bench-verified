@@ -1,4 +1,3 @@
-"""Compatibility interface between dense and sparse polys. """
 
 
 from sympy.polys.densearith import dup_add_term
@@ -607,10 +606,10 @@ class IPolys:
         res = dmp_qq_collins_resultant(self.to_dense(f), self.to_dense(g), self.ngens-1, self.domain)
         return self[1:].from_dense(res)
 
-    def dup_resultant(self, f, g): #, includePRS=False):
-        return dup_resultant(self.to_dense(f), self.to_dense(g), self.domain) #, includePRS=includePRS)
-    def dmp_resultant(self, f, g): #, includePRS=False):
-        res = dmp_resultant(self.to_dense(f), self.to_dense(g), self.ngens-1, self.domain) #, includePRS=includePRS)
+    def dup_resultant(self, f, g):
+        return dup_resultant(self.to_dense(f), self.to_dense(g), self.domain)
+    def dmp_resultant(self, f, g):
+        res = dmp_resultant(self.to_dense(f), self.to_dense(g), self.ngens-1, self.domain)
         if isinstance(res, list):
             return self[1:].from_dense(res)
         else:
@@ -763,15 +762,10 @@ class IPolys:
         else:
             return list(map(self.from_dense, result))
 
-    # E: List[ZZ], cs: ZZ, ct: ZZ
     def dmp_zz_wang_non_divisors(self, E, cs, ct):
         return dmp_zz_wang_non_divisors(E, cs, ct, self.domain)
 
-    # f: Poly, T: List[(Poly, int)], ct: ZZ, A: List[ZZ]
-    #def dmp_zz_wang_test_points(f, T, ct, A):
-    #   dmp_zz_wang_test_points(self.to_dense(f), T, ct, A, self.ngens-1, self.domain)
 
-    # f: Poly, T: List[(Poly, int)], cs: ZZ, E: List[ZZ], H: List[Poly], A: List[ZZ]
     def dmp_zz_wang_lead_coeffs(self, f, T, cs, E, H, A):
         mv = self[1:]
         T = [ (mv.to_dense(t), k) for t, k in T ]
@@ -780,17 +774,14 @@ class IPolys:
         f, HH, CC = dmp_zz_wang_lead_coeffs(self.to_dense(f), T, cs, E, H, A, self.ngens-1, self.domain)
         return self.from_dense(f), list(map(uv.from_dense, HH)), list(map(mv.from_dense, CC))
 
-    # f: List[Poly], m: int, p: ZZ
     def dup_zz_diophantine(self, F, m, p):
         result = dup_zz_diophantine(list(map(self.to_dense, F)), m, p, self.domain)
         return list(map(self.from_dense, result))
 
-    # f: List[Poly], c: List[Poly], A: List[ZZ], d: int, p: ZZ
     def dmp_zz_diophantine(self, F, c, A, d, p):
         result = dmp_zz_diophantine(list(map(self.to_dense, F)), self.to_dense(c), A, d, p, self.ngens-1, self.domain)
         return list(map(self.from_dense, result))
 
-    # f: Poly, H: List[Poly], LC: List[Poly], A: List[ZZ], p: ZZ
     def dmp_zz_wang_hensel_lifting(self, f, H, LC, A, p):
         uv = self[:1]
         mv = self[1:]

@@ -1,0 +1,7 @@
+sideword/1  sympy/matrices/immutable.py  6 records  ~290 tok
+ImmutableRepMatrix                                        doc    4L
+ImmutableRepMatrix.__new__                                lead   5L
+ImmutableDenseMatrix._iterable                            lead   2L
+ImmutableDenseMatrix._new#if:kwargs.get('copy', True) is False/else/assign:flat_list/arg:flat_list trail  1L
+ImmutableMatrix                                           lead   1L
+_eval_is_eq                                               doc    9L

@@ -27,12 +27,10 @@ if matplotlib:
     plt = matplotlib.pyplot
 
 if numpy:
-    np = numpy  # Matplotlib already has numpy as a compulsory dependency. No need to install it separately.
+    np = numpy
 
 
 def _check_system(system):
-    """Function to check whether the dynamical system passed for plots is
-    compatible or not."""
     if not isinstance(system, SISOLinearTimeInvariant):
         raise NotImplementedError("Only SISO LTI systems are currently supported.")
     sys = system.to_expr()
@@ -96,7 +94,7 @@ def pole_zero_numerical_data(system):
 
     """
     _check_system(system)
-    system = system.doit()  # Get the equivalent TransferFunction object.
+    system = system.doit()
 
     num_poly = Poly(system.num, system.var).all_coeffs()
     den_poly = Poly(system.den, system.var).all_coeffs()
@@ -735,11 +733,6 @@ def bode_magnitude_numerical_data(system, initial_exp=-5, final_exp=5, **kwargs)
 
 def bode_magnitude_plot(system, initial_exp=-5, final_exp=5,
     color='b', show_axes=False, grid=True, show=True, **kwargs):
-    r"""
-    Returns the Bode magnitude plot of a continuous-time system.
-
-    See ``bode_plot`` for all the parameters.
-    """
     x, y = bode_magnitude_numerical_data(system, initial_exp=initial_exp,
         final_exp=final_exp)
     plt.plot(x, y, color=color, **kwargs)
@@ -829,11 +822,6 @@ def bode_phase_numerical_data(system, initial_exp=-5, final_exp=5, **kwargs):
 
 def bode_phase_plot(system, initial_exp=-5, final_exp=5,
     color='b', show_axes=False, grid=True, show=True, **kwargs):
-    r"""
-    Returns the Bode phase plot of a continuous-time system.
-
-    See ``bode_plot`` for all the parameters.
-    """
     x, y = bode_phase_numerical_data(system, initial_exp=initial_exp,
         final_exp=final_exp)
     plt.plot(x, y, color=color, **kwargs)

@@ -1,0 +1,11 @@
+sideword/1  sympy/series/series_class.py  10 records  ~260 tok
+<module>                 doc  4L
+SeriesBase               doc  1L
+SeriesBase.interval      doc  1L
+SeriesBase.start         doc  1L
+SeriesBase.stop          doc  1L
+SeriesBase.length        doc  1L
+SeriesBase.variables     doc  1L
+SeriesBase.free_symbols  doc  4L
+SeriesBase.term          doc  1L
+SeriesBase._ith_point    doc  10L

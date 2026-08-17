@@ -1,0 +1,3 @@
+sideword/1  sympy/plotting/pygletplot/plot_surface.py  2 records  ~65 tok
+PlotSurface._on_calculate_verts#for:u in self.u_set/for:v in self.v_set/try/assign:_e/arg:u trail  1L
+PlotSurface._on_calculate_verts#for:u in self.u_set/for:v in self.v_set/if:_e is not None trail  1L

@@ -1,0 +1,5 @@
+sideword/1  sympy/functions/special/singularity_functions.py  4 records  ~300 tok
+SingularityFunction                             lead  3L
+SingularityFunction.fdiff                       doc   14L
+SingularityFunction._eval_rewrite_as_Piecewise  doc   4L
+SingularityFunction._eval_rewrite_as_Heaviside  doc   4L

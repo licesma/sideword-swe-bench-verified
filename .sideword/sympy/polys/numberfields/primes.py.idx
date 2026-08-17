@@ -1,0 +1,33 @@
+sideword/1  sympy/polys/numberfields/primes.py  32 records  ~2440 tok
+<module>                                                  doc    1L
+_check_formal_conditions_for_maximal_order                doc    11L
+PrimeIdeal                                                doc    3L
+PrimeIdeal.__init__                                       doc    17L
+PrimeIdeal.as_submodule#assign:M._starts_with_unity       lead   1L
+PrimeIdeal.__add__                                        doc    10L
+PrimeIdeal.__mul__                                        doc    10L
+PrimeIdeal.test_factor                                    doc    15L
+PrimeIdeal.valuation                                      doc    15L
+_compute_test_factor                                      doc    29L
+_compute_test_factor#assign:x                             lead   7L
+prime_valuation#assign:A~2                                lead   2L
+prime_valuation#while:True/assign:A~1                     lead   2L
+prime_valuation#while:True/for:j in range(n)              lead   1L
+prime_valuation#while:True/for:j in range(n)/assign:c~3   lead   1L
+prime_valuation#while:True/if:need_complete_test          lead   2L
+prime_valuation#while:True/if:need_complete_test/try      lead   2L
+prime_valuation#while:True/if:need_complete_test/else/assign:A lead   1L
+_two_elt_rep                                              doc    39L
+_two_elt_rep#if:all((g % p).equiv(0) for g in gens)       lead   2L
+_two_elt_rep#assign:beta~1                                trail  1L
+_two_elt_rep#for:c in search/assign:n                     lead   3L
+_two_elt_rep#for:c in search/if:n % p != 0/return         lead   1L
+_prime_decomp_easy_case                                   doc    7L
+_prime_decomp_compute_kernel                              doc    24L
+_prime_decomp_compute_kernel#if:r == 0                    lead   5L
+_prime_decomp_compute_kernel#call:G.compute_mult_tab      lead   4L
+_prime_decomp_maximal_ideal                               doc    20L
+_prime_decomp_split_ideal                                 doc    5L
+_prime_decomp_split_ideal#assign:alpha                    lead   4L
+_prime_decomp_split_ideal#assign:lc, fl                   lead   3L
+_prime_decomp_split_ideal#assert:g == 1                   lead   1L

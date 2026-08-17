@@ -1,0 +1,48 @@
+sideword/1  sympy/matrices/eigen.py  47 records  ~1960 tok
+_eigenvals_eigenvects_mpmath#raise:PrecisionExhausted     lead   6L
+_eigenvals_mpmath                                         doc    1L
+_eigenvals                                                lead   1L
+_eigenvals#if:M._rep.domain not in (ZZ, QQ)/if:all(x.is_number for x in M) and M.has(Float) lead   1L
+_eigenvals_list#for:b in iblocks/if:is_dom and len(b) == 1 lead   1L
+_eigenvals_dict#for:b in iblocks/if:is_dom and len(b) == 1 lead   1L
+_eigenspace                                               doc    1L
+_eigenspace#if:len(ret) == 0 and simplify                 lead   2L
+_eigenvects_sympy#for:x in eigenvals                      lead   1L
+_eigenvects                                               lead   1L
+_eigenvects#call:flags.pop~1/arg:'simplify'               trail  1L
+_eigenvects#call:flags.pop~2/arg:'multiple'               trail  1L
+_eigenvects.denom_clean                                   lead   2L
+_eigenvects#if:has_floats~2/assign:ret                    lead   1L
+_is_diagonalizable_with_eigen                             doc    3L
+_is_diagonalizable_with_eigen#for:val, mult, basis in eigenvecs/if:reals_only and not val.is_real trail  1L
+_is_diagonalizable_with_eigen#for:val, mult, basis in eigenvecs/if:mult != len(basis) trail  1L
+_householder_vector                                       lead   1L
+_bidiagonal_decomposition                                 doc    22L
+_bidiagonalize                                            doc    18L
+_is_positive_definite_GE                                  doc    2L
+_is_positive_semidefinite_cholesky                        doc    9L
+_jordan_form#if:has_floats~1/try/except:ValueError/assign:max_prec lead   2L
+_jordan_form#if:has_floats~1/assign:max_dps               lead   2L
+_jordan_form.restore_floats                               doc    2L
+_jordan_form#assign:mat_cache                             lead   1L
+_jordan_form.eig_mat                                      doc    2L
+_jordan_form.nullity_chain                                lead   1L
+_jordan_form.nullity_chain                                doc    2L
+_jordan_form.nullity_chain#assign:cols                    lead   2L
+_jordan_form.nullity_chain#while:nullity != ret[-1]/if:nullity < ret[-1] or nullity > algebraic_multiplicity lead   3L
+_jordan_form.blocks_from_nullity_chain                    doc    5L
+_jordan_form.blocks_from_nullity_chain#assign:mid         lead   1L
+_jordan_form.blocks_from_nullity_chain#assign:end         lead   2L
+_jordan_form.pick_vec                                     doc    2L
+_jordan_form#if:has_floats~2                              lead   1L
+_jordan_form#assign:eigs                                  lead   1L
+_jordan_form#for:x in eigs                                lead   1L
+_jordan_form#if:len(eigs.keys()) == mat.cols              lead   3L
+_jordan_form#for:eig in sorted(eigs.keys(), key=default_sort_key)~1/assign:size_nums lead   4L
+_jordan_form#for:eig in sorted(eigs.keys(), key=default_sort_key)~1/call:size_nums.reverse lead   1L
+_jordan_form#assign:jordan_basis                          lead   11L
+_jordan_form#for:eig in sorted(eigs.keys(), key=default_sort_key)~2/for:block_eig, size in block_structure/assign:vec lead   4L
+_singular_values#assign:vals                              lead   1L
+_singular_values#for:k, v in valmultpairs.items()/assign:vals trail  1L
+_singular_values#if:len(vals) < M.cols                    lead   2L
+_singular_values#call:vals.sort                           lead   1L

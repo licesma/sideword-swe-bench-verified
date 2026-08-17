@@ -1,0 +1,5 @@
+sideword/1  sympy/core/traversal.py  4 records  ~170 tok
+iterargs#for:i in args/try/except:TypeError/pass          trail  1L
+iterfreeargs#for:i in args/try/except:TypeError/pass      trail  1L
+preorder_traversal._preorder_traversal#if:isinstance(node, Basic)/if:not keys and hasattr(node, '_argset')/assign:args lead   2L
+bottom_up                                                 doc    4L

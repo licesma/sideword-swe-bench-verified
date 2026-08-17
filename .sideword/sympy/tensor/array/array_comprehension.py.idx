@@ -1,0 +1,4 @@
+sideword/1  sympy/tensor/array/array_comprehension.py  3 records  ~130 tok
+ArrayComprehension.bound_symbols                          doc   8L
+ArrayComprehension._check_limits_validity#assign:new_limits lead  1L
+ArrayComprehension._check_limits_validity#for:var, inf, sup in limits/if:isinstance(sup, list) lead  2L

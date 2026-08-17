@@ -1,0 +1,16 @@
+sideword/1  sympy/solvers/ode/subscheck.py  15 records  ~750 tok
+checkodesol#if:sol.has(Order)                             lead   1L
+checkodesol#while:s/if:testnum == 0/assign:ode_diff       lead   2L
+checkodesol#while:s/if:testnum == 0/if:ss/assign:s        lead   2L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 1/assign:s lead   3L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 1/assign:testnum lead   3L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/if:sol.lhs == func and not sol.rhs.has(func) lead   10L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/for:i in range(1, order + 1)/if:i == 1 lead   4L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/for:i in range(1, order + 1)/if:i == 1/else/assign:diffsols[i] lead   1L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/if:testnum > 2 lead   1L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/if:testnum > 2/else/assign:lhs, rhs lead   1L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/if:testnum > 2/else/for:i in range(order, -1, -1)/if:i == 0 and 0 not in diffsols/break lead   2L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/if:testnum > 2/else/assign:num~1 lead   2L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/if:testnum > 2/else/assign:_func lead   3L
+checkodesol#while:s/if:testnum == 0/elif:testnum == 2/if:testnum > 2/else/assign:num, reps lead   1L
+checkodesol#if:not s/elif:s is True                       trail  1L

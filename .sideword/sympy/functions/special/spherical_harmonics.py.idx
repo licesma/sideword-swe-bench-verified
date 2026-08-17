@@ -1,0 +1,15 @@
+sideword/1  sympy/functions/special/spherical_harmonics.py  14 records  ~370 tok
+Ynm.eval#if:m.could_extract_minus_sign()                  lead  1L
+Ynm.eval#if:phi.could_extract_minus_sign()                post  1L
+Ynm._eval_expand_func#return                              lead  1L
+Ynm.fdiff#if:argindex == 1/raise:ArgumentIndexError       lead  1L
+Ynm.fdiff#if:argindex == 1/elif:argindex == 2/raise:ArgumentIndexError lead  1L
+Ynm.fdiff#if:argindex == 1/elif:argindex == 3/assign:n, m, theta, phi lead  1L
+Ynm.fdiff#if:argindex == 1/elif:argindex == 4/assign:n, m, theta, phi lead  1L
+Ynm._eval_rewrite_as_polynomial#return                    lead  2L
+Ynm._eval_rewrite_as_cos#import:sympy.simplify            lead  1L
+Ynm._eval_rewrite_as_cos#assign:term~1                    lead  2L
+Ynm._eval_rewrite_as_cos#assign:term~2                    lead  1L
+Ynm._eval_conjugate#assign:n, m, theta, phi               lead  1L
+Ynm.as_real_imag#assign:n, m, theta, phi                  lead  1L
+Ynm._eval_evalf#import:mpmath                             lead  3L

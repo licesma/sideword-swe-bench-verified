@@ -1,0 +1,51 @@
+sideword/1  sympy/polys/modulargcd.py  50 records  ~4450 tok
+_trivial_gcd                                              doc    4L
+_gf_gcd                                                   doc    3L
+_degree_bound_univariate                                  doc    18L
+_swap                                                     doc    3L
+_degree_bound_bivariate                                   doc    41L
+_degree_bound_bivariate#assign:conthp/arg:contfp          trail  1L
+_degree_bound_bivariate#assign:delta                      lead   1L
+_interpolate_multivariate                                 doc    38L
+modgcd_bivariate#assign:gamma1                            lead   1L
+modgcd_bivariate#while:True/assign:conthp/arg:contfp      trail  1L
+modgcd_bivariate#while:True/assign:delta                  lead   1L
+modgcd_bivariate#while:True/for:a in range(p)/assign:hpa~1/arg:fpa trail  1L
+_modgcd_multivariate_p                                    doc    47L
+_modgcd_multivariate_p#assign:conth/arg:contf             trail  1L
+_modgcd_multivariate_p#assign:delta/arg:lcf               trail  1L
+_modgcd_multivariate_p#while:points/assign:ha~1           lead   1L
+modgcd_multivariate#assign:cf, f                          lead   1L
+modgcd_multivariate#while:True/try/assign:hp              lead   1L
+_gf_div                                                   doc    4L
+_rational_function_reconstruction                         doc    36L
+_rational_reconstruction_func_coeffs                      doc    45L
+_gf_gcdex                                                 doc    8L
+_trunc                                                    doc    23L
+_euclidean_algorithm                                      doc    27L
+_euclidean_algorithm#while:g/assign:deg/arg:0             trail  1L
+_euclidean_algorithm#while:g/while:True/assign:degrem/arg:0 trail  1L
+_trial_division                                           doc    32L
+_trial_division#while:rem and degrem >= degh/assign:lcrem lead   1L
+_trial_division#while:rem and degrem >= degh/while:rem and degrem >= degm/assign:lcrem lead   1L
+_evaluate_ground                                          doc    4L
+_func_field_modgcd_p                                      doc    41L
+_func_field_modgcd_p#assign:domain                        trail  1L
+_func_field_modgcd_p#assign:qring/arg:domain              trail  1L
+_func_field_modgcd_p#assign:gamma                         lead   1L
+_func_field_modgcd_p#assign:delta                         lead   1L
+_func_field_modgcd_p#while:points/assign:ha               lead   1L
+_func_field_modgcd_p#while:points/assign:h~1              lead   1L
+_func_field_modgcd_p#while:points/assign:h~2              lead   1L
+_integer_rational_reconstruction                          doc    35L
+_integer_rational_reconstruction#assign:bound/arg:m / 2   trail  1L
+_rational_reconstruction_int_coeffs                       doc    40L
+_func_field_modgcd_m#assign:gamma                         lead   1L
+_func_field_modgcd_m#assign:delta                         lead   1L
+_func_field_modgcd_m#while:True/assign:h~1                lead   1L
+_to_ZZ_poly                                               doc    24L
+_to_ANP_poly                                              doc    23L
+_minpoly_from_dense                                       doc    4L
+_primitive_in_x0                                          doc    5L
+func_field_modgcd                                         lead   1L
+func_field_modgcd#if:n == 1/else/assign:contx0f, f        lead   1L

@@ -1,0 +1,6 @@
+sideword/1  sympy/stats/symbolic_multivariate_probability.py  5 records  ~200 tok
+ExpectationMatrix.expand#if:isinstance(expand_expr, Add)/elif:isinstance(expr, (Mul, MatMul))/if:len(nonrv) == 0 lead  2L
+VarianceMatrix.expand#if:isinstance(arg, RandomSymbol)/elif:isinstance(arg, (Mul, MatMul))/if:len(nonrv) == 0 lead  1L
+VarianceMatrix.expand#if:isinstance(arg, RandomSymbol)/elif:isinstance(arg, (Mul, MatMul))/if:len(rv) > 1 lead  1L
+VarianceMatrix.expand#return                              lead  1L
+CrossCovarianceMatrix._expand_single_argument#if:isinstance(expr, RandomSymbol) lead  1L
