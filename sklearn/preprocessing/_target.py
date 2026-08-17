@@ -1,6 +1,3 @@
-# Authors: Andreas Mueller <andreas.mueller@columbia.edu>
-#          Guillaume Lemaitre <guillaume.lemaitre@inria.fr>
-# License: BSD 3 clause
 
 import warnings
 
@@ -120,10 +117,6 @@ class TransformedTargetRegressor(BaseEstimator, RegressorMixin):
             self.transformer_ = FunctionTransformer(
                 func=self.func, inverse_func=self.inverse_func, validate=True,
                 check_inverse=self.check_inverse)
-        # XXX: sample_weight is not currently passed to the
-        # transformer. However, if transformer starts using sample_weight, the
-        # code should be modified accordingly. At the time to consider the
-        # sample_prop feature, it is also a good use case to be considered.
         self.transformer_.fit(y)
         if self.check_inverse:
             idx_selected = slice(None, None, max(1, y.shape[0] // 10))
@@ -137,34 +130,11 @@ class TransformedTargetRegressor(BaseEstimator, RegressorMixin):
                               ", set 'check_inverse=False'", UserWarning)
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training vector, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            Target values.
-
-        sample_weight : array-like, shape (n_samples,) optional
-            Array of weights that are assigned to individual samples.
-            If not provided, then each sample is given unit weight.
-
-        Returns
-        -------
-        self : object
-        """
         y = check_array(y, accept_sparse=False, force_all_finite=True,
                         ensure_2d=False, dtype='numeric')
 
-        # store the number of dimension of the target to predict an array of
-        # similar shape at predict
         self._training_dim = y.ndim
 
-        # transformers are designed to modify X which is 2d dimensional, we
-        # need to modify y accordingly.
         if y.ndim == 1:
             y_2d = y.reshape(-1, 1)
         else:
@@ -177,11 +147,7 @@ class TransformedTargetRegressor(BaseEstimator, RegressorMixin):
         else:
             self.regressor_ = clone(self.regressor)
 
-        # transform y and convert back to 1d array if needed
         y_trans = self.transformer_.fit_transform(y_2d)
-        # FIXME: a FunctionTransformer can return a 1D array even when validate
-        # is set to True. Therefore, we need to check the number of dimension
-        # first.
         if y_trans.ndim == 2 and y_trans.shape[1] == 1:
             y_trans = y_trans.squeeze(axis=1)
         if sample_weight is None:
@@ -192,22 +158,6 @@ class TransformedTargetRegressor(BaseEstimator, RegressorMixin):
         return self
 
     def predict(self, X):
-        """Predict using the base regressor, applying inverse.
-
-        The regressor is used to predict and the ``inverse_func`` or
-        ``inverse_transform`` is applied before returning the prediction.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = (n_samples, n_features)
-            Samples.
-
-        Returns
-        -------
-        y_hat : array, shape = (n_samples,)
-            Predicted values.
-
-        """
         check_is_fitted(self, "regressor_")
         pred = self.regressor_.predict(X)
         if pred.ndim == 1:

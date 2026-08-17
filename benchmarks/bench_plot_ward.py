@@ -1,6 +1,3 @@
-"""
-Benchmark scikit-learn's Ward implement compared to SciPy's
-"""
 
 import time
 

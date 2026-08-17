@@ -1,23 +1,3 @@
-"""
-==================================================
-Plot the decision boundaries of a VotingClassifier
-==================================================
-
-Plot the decision boundaries of a `VotingClassifier` for
-two features of the Iris dataset.
-
-Plot the class probabilities of the first sample in a toy dataset
-predicted by three different classifiers and averaged by the
-`VotingClassifier`.
-
-First, three exemplary classifiers are initialized (`DecisionTreeClassifier`,
-`KNeighborsClassifier`, and `SVC`) and used to initialize a
-soft-voting `VotingClassifier` with weights `[2, 1, 2]`, which means that
-the predicted probabilities of the `DecisionTreeClassifier` and `SVC`
-count 5 times as much as the weights of the `KNeighborsClassifier` classifier
-when the averaged probability is calculated.
-
-"""
 print(__doc__)
 
 from itertools import product
@@ -31,12 +11,10 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 from sklearn.ensemble import VotingClassifier
 
-# Loading some example data
 iris = datasets.load_iris()
 X = iris.data[:, [0, 2]]
 y = iris.target
 
-# Training classifiers
 clf1 = DecisionTreeClassifier(max_depth=4)
 clf2 = KNeighborsClassifier(n_neighbors=7)
 clf3 = SVC(kernel='rbf', probability=True)
@@ -49,7 +27,6 @@ clf2.fit(X, y)
 clf3.fit(X, y)
 eclf.fit(X, y)
 
-# Plotting decision regions
 x_min, x_max = X[:, 0].min() - 1, X[:, 0].max() + 1
 y_min, y_max = X[:, 1].min() - 1, X[:, 1].max() + 1
 xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.1),

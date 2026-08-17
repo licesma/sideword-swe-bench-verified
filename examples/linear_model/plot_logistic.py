@@ -2,29 +2,15 @@
 # -*- coding: utf-8 -*-
 
 
-"""
-=========================================================
-Logistic function
-=========================================================
-
-Shown in the plot is how the logistic regression would, in this
-synthetic dataset, classify values as either 0 or 1,
-i.e. class one or two, using the logistic curve.
-
-"""
 print(__doc__)
 
 
-# Code source: Gael Varoquaux
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
 
 from sklearn import linear_model
 
-# this is our test set, it's just a straight line with some
-# Gaussian noise
 xmin, xmax = -5, 5
 n_samples = 100
 np.random.seed(0)
@@ -34,11 +20,9 @@ X[X > 0] *= 4
 X += .3 * np.random.normal(size=n_samples)
 
 X = X[:, np.newaxis]
-# run the classifier
 clf = linear_model.LogisticRegression(C=1e5)
 clf.fit(X, y)
 
-# and plot the result
 plt.figure(1, figsize=(4, 3))
 plt.clf()
 plt.scatter(X.ravel(), y, color='black', zorder=20)

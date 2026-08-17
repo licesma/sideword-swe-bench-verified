@@ -1,30 +1,5 @@
-"""
-============================================================
-Comparing random forests and the multi-output meta estimator
-============================================================
-
-An example to compare multi-output regression with random forest and
-the :ref:`multioutput.MultiOutputRegressor <multiclass>` meta-estimator.
-
-This example illustrates the use of the
-:ref:`multioutput.MultiOutputRegressor <multiclass>` meta-estimator
-to perform multi-output regression. A random forest regressor is used,
-which supports multi-output regression natively, so the results can be
-compared.
-
-The random forest regressor will only ever predict values within the
-range of observations or closer to zero for each of the targets. As a
-result the predictions are biased towards the centre of the circle.
-
-Using a single underlying feature the model learns both the
-x and y coordinate as output.
-
-"""
 print(__doc__)
 
-# Author: Tim Head <betatim@gmail.com>
-#
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -33,7 +8,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.multioutput import MultiOutputRegressor
 
 
-# Create a random dataset
 rng = np.random.RandomState(1)
 X = np.sort(200 * rng.rand(600, 1) - 100, axis=0)
 y = np.array([np.pi * np.sin(X).ravel(), np.pi * np.cos(X).ravel()]).T
@@ -51,11 +25,9 @@ regr_multirf.fit(X_train, y_train)
 regr_rf = RandomForestRegressor(max_depth=max_depth, random_state=2)
 regr_rf.fit(X_train, y_train)
 
-# Predict on new data
 y_multirf = regr_multirf.predict(X_test)
 y_rf = regr_rf.predict(X_test)
 
-# Plot the results
 plt.figure()
 s = 50
 a = 0.4

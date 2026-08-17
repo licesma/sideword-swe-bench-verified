@@ -1,20 +1,5 @@
-"""
-Gaussian Mixture Models.
 
-This implementation corresponds to frequentist (non-Bayesian) formulation
-of Gaussian Mixture Models.
-"""
 
-# Author: Ron Weiss <ronweiss@gmail.com>
-#         Fabian Pedregosa <fabian.pedregosa@inria.fr>
-#         Bertrand Thirion <bertrand.thirion@inria.fr>
-
-# Important note for the deprecation cleaning of 0.20 :
-# All the functions and classes of this file have been deprecated in 0.18.
-# When you remove this file please also remove the related files
-# - 'sklearn/mixture/dpgmm.py'
-# - 'sklearn/mixture/test_dpgmm.py'
-# - 'sklearn/mixture/test_gmm.py'
 from time import time
 
 import numpy as np
@@ -33,36 +18,6 @@ EPS = np.finfo(float).eps
 @deprecated("The function log_multivariate_normal_density is deprecated in 0.18"
             " and will be removed in 0.20.")
 def log_multivariate_normal_density(X, means, covars, covariance_type='diag'):
-    """Compute the log probability under a multivariate Gaussian distribution.
-
-    Parameters
-    ----------
-    X : array_like, shape (n_samples, n_features)
-        List of n_features-dimensional data points. Each row corresponds to a
-        single data point.
-
-    means : array_like, shape (n_components, n_features)
-        List of n_features-dimensional mean vectors for n_components Gaussians.
-        Each row corresponds to a single mean vector.
-
-    covars : array_like
-        List of n_components covariance parameters for each Gaussian. The shape
-        depends on `covariance_type`:
-            (n_components, n_features)      if 'spherical',
-            (n_features, n_features)    if 'tied',
-            (n_components, n_features)    if 'diag',
-            (n_components, n_features, n_features) if 'full'
-
-    covariance_type : string
-        Type of the covariance parameters.  Must be one of
-        'spherical', 'tied', 'diag', 'full'.  Defaults to 'diag'.
-
-    Returns
-    -------
-    lpr : array_like, shape (n_samples, n_components)
-        Array containing the log probabilities of each data point in
-        X under each of the n_components multivariate Gaussian distributions.
-    """
     log_multivariate_normal_density_dict = {
         'spherical': _log_multivariate_normal_density_spherical,
         'tied': _log_multivariate_normal_density_tied,
@@ -77,33 +32,6 @@ def log_multivariate_normal_density(X, means, covars, covariance_type='diag'):
             " Use numpy.random.multivariate_normal instead.")
 def sample_gaussian(mean, covar, covariance_type='diag', n_samples=1,
                     random_state=None):
-    """Generate random samples from a Gaussian distribution.
-
-    Parameters
-    ----------
-    mean : array_like, shape (n_features,)
-        Mean of the distribution.
-
-    covar : array_like
-        Covariance of the distribution. The shape depends on `covariance_type`:
-            scalar if 'spherical',
-            (n_features) if 'diag',
-            (n_features, n_features)  if 'tied', or 'full'
-
-    covariance_type : string, optional
-        Type of the covariance parameters. Must be one of
-        'spherical', 'tied', 'diag', 'full'. Defaults to 'diag'.
-
-    n_samples : int, optional
-        Number of samples to generate. Defaults to 1.
-
-    Returns
-    -------
-    X : array
-        Randomly generated sample. The shape depends on `n_samples`:
-        (n_features,) if `1`
-        (n_features, n_samples) otherwise
-    """
     return _sample_gaussian(mean, covar, covariance_type='diag', n_samples=1,
                             random_state=None)
 
@@ -122,7 +50,7 @@ def _sample_gaussian(mean, covar, covariance_type='diag', n_samples=1,
         rand = np.dot(np.diag(np.sqrt(covar)), rand)
     else:
         s, U = linalg.eigh(covar)
-        s.clip(0, out=s)  # get rid of tiny negatives
+        s.clip(0, out=s)
         np.sqrt(s, out=s)
         U *= s
         rand = np.dot(U, rand)
@@ -279,16 +207,6 @@ class _GMMBase(BaseEstimator):
             raise ValueError('GMM estimation requires at least one run')
 
     def _get_covars(self):
-        """Covariance parameters for each mixture component.
-
-        The shape depends on ``cvtype``::
-
-            (n_states, n_features)                if 'spherical',
-            (n_features, n_features)              if 'tied',
-            (n_states, n_features)                if 'diag',
-            (n_states, n_features, n_features)    if 'full'
-
-        """
         if self.covariance_type == 'full':
             return self.covars_
         elif self.covariance_type == 'diag':
@@ -299,33 +217,11 @@ class _GMMBase(BaseEstimator):
             return [np.diag(cov) for cov in self.covars_]
 
     def _set_covars(self, covars):
-        """Provide values for covariance."""
         covars = np.asarray(covars)
         _validate_covars(covars, self.covariance_type, self.n_components)
         self.covars_ = covars
 
     def score_samples(self, X):
-        """Return the per-sample likelihood of the data under the model.
-
-        Compute the log probability of X under the model and
-        return the posterior distribution (responsibilities) of each
-        mixture component for each element of X.
-
-        Parameters
-        ----------
-        X : array_like, shape (n_samples, n_features)
-            List of n_features-dimensional data points. Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        logprob : array_like, shape (n_samples,)
-            Log probabilities of each data point in X.
-
-        responsibilities : array_like, shape (n_samples, n_components)
-            Posterior probabilities of each mixture component for each
-            observation
-        """
         check_is_fitted(self, 'means_')
 
         X = check_array(X)
@@ -344,66 +240,18 @@ class _GMMBase(BaseEstimator):
         return logprob, responsibilities
 
     def score(self, X, y=None):
-        """Compute the log probability under the model.
-
-        Parameters
-        ----------
-        X : array_like, shape (n_samples, n_features)
-            List of n_features-dimensional data points. Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        logprob : array_like, shape (n_samples,)
-            Log probabilities of each data point in X
-        """
         logprob, _ = self.score_samples(X)
         return logprob
 
     def predict(self, X):
-        """Predict label for data.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-
-        Returns
-        -------
-        C : array, shape = (n_samples,) component memberships
-        """
         logprob, responsibilities = self.score_samples(X)
         return responsibilities.argmax(axis=1)
 
     def predict_proba(self, X):
-        """Predict posterior probability of data under each Gaussian
-        in the model.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-
-        Returns
-        -------
-        responsibilities : array-like, shape = (n_samples, n_components)
-            Returns the probability of the sample for each Gaussian
-            (state) in the model.
-        """
         logprob, responsibilities = self.score_samples(X)
         return responsibilities
 
     def sample(self, n_samples=1, random_state=None):
-        """Generate random samples from the model.
-
-        Parameters
-        ----------
-        n_samples : int, optional
-            Number of samples to generate. Defaults to 1.
-
-        Returns
-        -------
-        X : array_like, shape (n_samples, n_features)
-            List of samples
-        """
         check_is_fitted(self, 'means_')
 
         if random_state is None:
@@ -413,13 +261,9 @@ class _GMMBase(BaseEstimator):
 
         X = np.empty((n_samples, self.means_.shape[1]))
         rand = random_state.rand(n_samples)
-        # decide which component to use for each sample
         comps = weight_cdf.searchsorted(rand)
-        # for each component, generate all needed samples
         for comp in range(self.n_components):
-            # occurrences of current component in X
             comp_in_X = (comp == comps)
-            # number of those occurrences
             num_comp_in_X = comp_in_X.sum()
             if num_comp_in_X > 0:
                 if self.covariance_type == 'tied':
@@ -434,47 +278,10 @@ class _GMMBase(BaseEstimator):
         return X
 
     def fit_predict(self, X, y=None):
-        """Fit and then predict labels for data.
-
-        Warning: Due to the final maximization step in the EM algorithm,
-        with low iterations the prediction may not be 100%  accurate.
-
-        .. versionadded:: 0.17
-           *fit_predict* method in Gaussian Mixture Model.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-
-        Returns
-        -------
-        C : array, shape = (n_samples,) component memberships
-        """
         return self._fit(X, y).argmax(axis=1)
 
     def _fit(self, X, y=None, do_prediction=False):
-        """Estimate model parameters with the EM algorithm.
 
-        A initialization step is performed before entering the
-        expectation-maximization (EM) algorithm. If you want to avoid
-        this step, set the keyword argument init_params to the empty
-        string '' when creating the GMM object. Likewise, if you would
-        like just to do an initialization, set n_iter=0.
-
-        Parameters
-        ----------
-        X : array_like, shape (n, n_features)
-            List of n_features-dimensional data points. Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        responsibilities : array, shape (n_samples, n_components)
-            Posterior probabilities of each mixture component for each
-            observation.
-        """
-
-        # initialization step
         X = check_array(X, dtype=np.float64, ensure_min_samples=2,
                         estimator=self)
         if X.shape[0] < self.n_components:
@@ -515,9 +322,7 @@ class _GMMBase(BaseEstimator):
                 if self.verbose > 1:
                     print('\tCovariance matrices have been initialized.')
 
-            # EM algorithms
             current_log_likelihood = None
-            # reset self.converged_ to False
             self.converged_ = False
 
             for i in range(self.n_iter):
@@ -525,11 +330,9 @@ class _GMMBase(BaseEstimator):
                     print('\tEM iteration ' + str(i + 1))
                     start_iter_time = time()
                 prev_log_likelihood = current_log_likelihood
-                # Expectation step
                 log_likelihoods, responsibilities = self.score_samples(X)
                 current_log_likelihood = log_likelihoods.mean()
 
-                # Check for convergence.
                 if prev_log_likelihood is not None:
                     change = abs(current_log_likelihood - prev_log_likelihood)
                     if self.verbose > 1:
@@ -540,14 +343,12 @@ class _GMMBase(BaseEstimator):
                             print('\t\tEM algorithm converged.')
                         break
 
-                # Maximization step
                 self._do_mstep(X, responsibilities, self.params,
                                self.min_covar)
                 if self.verbose > 1:
                     print('\t\tEM iteration ' + str(i + 1) + ' took {0:.5f}s'.format(
                         time() - start_iter_time))
 
-            # if the results are better, keep it
             if self.n_iter:
                 if current_log_likelihood > max_log_prob:
                     max_log_prob = current_log_likelihood
@@ -561,8 +362,6 @@ class _GMMBase(BaseEstimator):
                 print('\tInitialization ' + str(init + 1) + ' took {0:.5f}s'.format(
                     time() - start_init_time))
 
-        # check the existence of an init param that was not subject to
-        # likelihood computation issue.
         if np.isneginf(max_log_prob) and self.n_iter:
             raise RuntimeError(
                 "EM algorithm was never able to compute a valid likelihood " +
@@ -573,38 +372,16 @@ class _GMMBase(BaseEstimator):
             self.covars_ = best_params['covars']
             self.means_ = best_params['means']
             self.weights_ = best_params['weights']
-        else:  # self.n_iter == 0 occurs when using GMM within HMM
-            # Need to make sure that there are responsibilities to output
-            # Output zeros because it was just a quick initialization
+        else:
             responsibilities = np.zeros((X.shape[0], self.n_components))
 
         return responsibilities
 
     def fit(self, X, y=None):
-        """Estimate model parameters with the EM algorithm.
-
-        A initialization step is performed before entering the
-        expectation-maximization (EM) algorithm. If you want to avoid
-        this step, set the keyword argument init_params to the empty
-        string '' when creating the GMM object. Likewise, if you would
-        like just to do an initialization, set n_iter=0.
-
-        Parameters
-        ----------
-        X : array_like, shape (n, n_features)
-            List of n_features-dimensional data points.  Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        self
-        """
         self._fit(X, y)
         return self
 
     def _do_mstep(self, X, responsibilities, params, min_covar=0):
-        """Perform the Mstep of the EM algorithm and return the cluster weights.
-        """
         weights = responsibilities.sum(axis=0)
         weighted_X_sum = np.dot(responsibilities.T, X)
         inverse_weights = 1.0 / (weights[:, np.newaxis] + 10 * EPS)
@@ -621,7 +398,6 @@ class _GMMBase(BaseEstimator):
         return weights
 
     def _n_parameters(self):
-        """Return the number of free parameters in the model."""
         ndim = self.means_.shape[1]
         if self.covariance_type == 'full':
             cov_params = self.n_components * ndim * (ndim + 1) / 2.
@@ -635,46 +411,16 @@ class _GMMBase(BaseEstimator):
         return int(cov_params + mean_params + self.n_components - 1)
 
     def bic(self, X):
-        """Bayesian information criterion for the current model fit
-        and the proposed data.
-
-        Parameters
-        ----------
-        X : array of shape(n_samples, n_dimensions)
-
-        Returns
-        -------
-        bic : float (the lower the better)
-        """
         return (-2 * self.score(X).sum() +
                 self._n_parameters() * np.log(X.shape[0]))
 
     def aic(self, X):
-        """Akaike information criterion for the current model fit
-        and the proposed data.
-
-        Parameters
-        ----------
-        X : array of shape(n_samples, n_dimensions)
-
-        Returns
-        -------
-        aic : float (the lower the better)
-        """
         return - 2 * self.score(X).sum() + 2 * self._n_parameters()
 
 
 @deprecated("The class GMM is deprecated in 0.18 and will be "
             " removed in 0.20. Use class GaussianMixture instead.")
 class GMM(_GMMBase):
-    """
-    Legacy Gaussian Mixture Model
-
-    .. deprecated:: 0.18
-        This class will be removed in 0.20.
-        Use :class:`sklearn.mixture.GaussianMixture` instead.
-
-    """
 
     def __init__(self, n_components=1, covariance_type='diag',
                  random_state=None, tol=1e-3, min_covar=1e-3,
@@ -686,13 +432,9 @@ class GMM(_GMMBase):
             n_iter=n_iter, n_init=n_init, params=params,
             init_params=init_params, verbose=verbose)
 
-#########################################################################
-# some helper routines
-#########################################################################
 
 
 def _log_multivariate_normal_density_diag(X, means, covars):
-    """Compute Gaussian log-density at X for a diagonal model."""
     n_samples, n_dim = X.shape
     lpr = -0.5 * (n_dim * np.log(2 * np.pi) + np.sum(np.log(covars), 1)
                   + np.sum((means ** 2) / covars, 1)
@@ -702,7 +444,6 @@ def _log_multivariate_normal_density_diag(X, means, covars):
 
 
 def _log_multivariate_normal_density_spherical(X, means, covars):
-    """Compute Gaussian log-density at X for a spherical model."""
     cv = covars.copy()
     if covars.ndim == 1:
         cv = cv[:, np.newaxis]
@@ -712,13 +453,11 @@ def _log_multivariate_normal_density_spherical(X, means, covars):
 
 
 def _log_multivariate_normal_density_tied(X, means, covars):
-    """Compute Gaussian log-density at X for a tied model."""
     cv = np.tile(covars, (means.shape[0], 1, 1))
     return _log_multivariate_normal_density_full(X, means, cv)
 
 
 def _log_multivariate_normal_density_full(X, means, covars, min_covar=1.e-7):
-    """Log probability for full covariance matrices."""
     n_samples, n_dim = X.shape
     nmix = len(means)
     log_prob = np.empty((n_samples, nmix))
@@ -726,8 +465,6 @@ def _log_multivariate_normal_density_full(X, means, covars, min_covar=1.e-7):
         try:
             cv_chol = linalg.cholesky(cv, lower=True)
         except linalg.LinAlgError:
-            # The model is most probably stuck in a component with too
-            # few observations, we need to reinitialize this components
             try:
                 cv_chol = linalg.cholesky(cv + min_covar * np.eye(n_dim),
                                           lower=True)
@@ -744,7 +481,6 @@ def _log_multivariate_normal_density_full(X, means, covars, min_covar=1.e-7):
 
 
 def _validate_covars(covars, covariance_type, n_components):
-    """Do basic checks on matrix covariance sizes and values."""
     from scipy import linalg
     if covariance_type == 'spherical':
         if len(covars) != n_components:
@@ -785,7 +521,6 @@ def _validate_covars(covars, covariance_type, n_components):
             "is deprecated in 0.18 and will be removed in 0.20.")
 def distribute_covar_matrix_to_match_covariance_type(
         tied_cv, covariance_type, n_components):
-    """Create all the covariance matrices from a given template."""
     if covariance_type == 'spherical':
         cv = np.tile(tied_cv.mean() * np.ones(tied_cv.shape[1]),
                      (n_components, 1))
@@ -803,7 +538,6 @@ def distribute_covar_matrix_to_match_covariance_type(
 
 def _covar_mstep_diag(gmm, X, responsibilities, weighted_X_sum, norm,
                       min_covar):
-    """Perform the covariance M step for diagonal cases."""
     avg_X2 = np.dot(responsibilities.T, X * X) * norm
     avg_means2 = gmm.means_ ** 2
     avg_X_means = gmm.means_ * weighted_X_sum * norm
@@ -811,16 +545,12 @@ def _covar_mstep_diag(gmm, X, responsibilities, weighted_X_sum, norm,
 
 
 def _covar_mstep_spherical(*args):
-    """Perform the covariance M step for spherical cases."""
     cv = _covar_mstep_diag(*args)
     return np.tile(cv.mean(axis=1)[:, np.newaxis], (1, cv.shape[1]))
 
 
 def _covar_mstep_full(gmm, X, responsibilities, weighted_X_sum, norm,
                       min_covar):
-    """Perform the covariance M step for full cases."""
-    # Eq. 12 from K. Murphy, "Fitting a Conditional Linear Gaussian
-    # Distribution"
     n_features = X.shape[1]
     cv = np.empty((gmm.n_components, n_features, n_features))
     for c in range(gmm.n_components):
@@ -828,7 +558,6 @@ def _covar_mstep_full(gmm, X, responsibilities, weighted_X_sum, norm,
         mu = gmm.means_[c]
         diff = X - mu
         with np.errstate(under='ignore'):
-            # Underflow Errors in doing post * X.T are  not important
             avg_cv = np.dot(post * diff.T, diff) / (post.sum() + 10 * EPS)
         cv[c] = avg_cv + min_covar * np.eye(n_features)
     return cv
@@ -836,9 +565,6 @@ def _covar_mstep_full(gmm, X, responsibilities, weighted_X_sum, norm,
 
 def _covar_mstep_tied(gmm, X, responsibilities, weighted_X_sum, norm,
                       min_covar):
-    """Perform the covariance M step for tied cases."""
-    # Eq. 15 from K. Murphy, "Fitting a Conditional Linear Gaussian
-    # Distribution"
     avg_X2 = np.dot(X.T, X)
     avg_means2 = np.dot(gmm.means_.T, weighted_X_sum)
     out = avg_X2 - avg_means2

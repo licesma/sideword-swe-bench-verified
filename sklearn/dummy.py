@@ -1,7 +1,3 @@
-# Author: Mathieu Blondel <mathieu@mblondel.org>
-#         Arnaud Joly <a.joly@ulg.ac.be>
-#         Maheshakya Wijewardena <maheshakya.10@cse.mrt.ac.lk>
-# License: BSD 3 clause
 from __future__ import division
 
 import warnings
@@ -20,66 +16,6 @@ from .utils.multiclass import class_distribution
 
 
 class DummyClassifier(BaseEstimator, ClassifierMixin):
-    """
-    DummyClassifier is a classifier that makes predictions using simple rules.
-
-    This classifier is useful as a simple baseline to compare with other
-    (real) classifiers. Do not use it for real problems.
-
-    Read more in the :ref:`User Guide <dummy_estimators>`.
-
-    Parameters
-    ----------
-    strategy : str, default="stratified"
-        Strategy to use to generate predictions.
-
-        * "stratified": generates predictions by respecting the training
-          set's class distribution.
-        * "most_frequent": always predicts the most frequent label in the
-          training set.
-        * "prior": always predicts the class that maximizes the class prior
-          (like "most_frequent") and ``predict_proba`` returns the class prior.
-        * "uniform": generates predictions uniformly at random.
-        * "constant": always predicts a constant label that is provided by
-          the user. This is useful for metrics that evaluate a non-majority
-          class
-
-          .. versionadded:: 0.17
-             Dummy Classifier now supports prior fitting strategy using
-             parameter *prior*.
-
-    random_state : int, RandomState instance or None, optional, default=None
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    constant : int or str or array of shape = [n_outputs]
-        The explicit constant as predicted by the "constant" strategy. This
-        parameter is useful only for the "constant" strategy.
-
-    Attributes
-    ----------
-    classes_ : array or list of array of shape = [n_classes]
-        Class labels for each output.
-
-    n_classes_ : array or list of array of shape = [n_classes]
-        Number of label for each output.
-
-    class_prior_ : array or list of array of shape = [n_classes]
-        Probability of each class for each output.
-
-    n_outputs_ : int,
-        Number of outputs.
-
-    outputs_2d_ : bool,
-        True if the output at fit is 2d, else false.
-
-    sparse_output_ : bool,
-        True if the array returned from predict is to be in sparse CSC format.
-        Is automatically set to True if the input y is passed in sparse format.
-
-    """
 
     def __init__(self, strategy="stratified", random_state=None,
                  constant=None):
@@ -88,23 +24,6 @@ class DummyClassifier(BaseEstimator, ClassifierMixin):
         self.constant = constant
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the random classifier.
-
-        Parameters
-        ----------
-        X : {array-like, object with finite length or shape}
-            Training data, requires length = n_samples
-
-        y : array-like, shape = [n_samples] or [n_samples, n_outputs]
-            Target values.
-
-        sample_weight : array-like of shape = [n_samples], optional
-            Sample weights.
-
-        Returns
-        -------
-        self : object
-        """
         if self.strategy not in ("most_frequent", "stratified", "uniform",
                                  "constant", "prior"):
             raise ValueError("Unknown strategy type.")
@@ -147,8 +66,6 @@ class DummyClassifier(BaseEstimator, ClassifierMixin):
         if (self.strategy == "constant" and
                 any(constant[k] not in self.classes_[k]
                     for k in range(self.n_outputs_))):
-            # Checking in case of constant strategy if the constant
-            # provided by the user is in y.
             raise ValueError("The constant target value must be "
                              "present in training data")
 
@@ -160,22 +77,8 @@ class DummyClassifier(BaseEstimator, ClassifierMixin):
         return self
 
     def predict(self, X):
-        """Perform classification on test vectors X.
-
-        Parameters
-        ----------
-        X : {array-like, object with finite length or shape}
-            Training data, requires length = n_samples
-
-        Returns
-        -------
-        y : array, shape = [n_samples] or [n_samples, n_outputs]
-            Predicted target values for X.
-        """
         check_is_fitted(self, 'classes_')
 
-        # numpy random_state expects Python int and not long as size argument
-        # under Windows
         n_samples = _num_samples(X)
         rs = check_random_state(self.random_state)
 
@@ -184,12 +87,10 @@ class DummyClassifier(BaseEstimator, ClassifierMixin):
         class_prior_ = self.class_prior_
         constant = self.constant
         if self.n_outputs_ == 1:
-            # Get same type even for self.n_outputs_ == 1
             n_classes_ = [n_classes_]
             classes_ = [classes_]
             class_prior_ = [class_prior_]
             constant = [constant]
-        # Compute probability only once
         if self.strategy == "stratified":
             proba = self.predict_proba(X)
             if self.n_outputs_ == 1:
@@ -235,25 +136,8 @@ class DummyClassifier(BaseEstimator, ClassifierMixin):
         return y
 
     def predict_proba(self, X):
-        """
-        Return probability estimates for the test vectors X.
-
-        Parameters
-        ----------
-        X : {array-like, object with finite length or shape}
-            Training data, requires length = n_samples
-
-        Returns
-        -------
-        P : array-like or list of array-lke of shape = [n_samples, n_classes]
-            Returns the probability of the sample for each class in
-            the model, where classes are ordered arithmetically, for each
-            output.
-        """
         check_is_fitted(self, 'classes_')
 
-        # numpy random_state expects Python int and not long as size argument
-        # under Windows
         n_samples = _num_samples(X)
         rs = check_random_state(self.random_state)
 
@@ -262,7 +146,6 @@ class DummyClassifier(BaseEstimator, ClassifierMixin):
         class_prior_ = self.class_prior_
         constant = self.constant
         if self.n_outputs_ == 1 and not self.output_2d_:
-            # Get same type even for self.n_outputs_ == 1
             n_classes_ = [n_classes_]
             classes_ = [classes_]
             class_prior_ = [class_prior_]
@@ -297,21 +180,6 @@ class DummyClassifier(BaseEstimator, ClassifierMixin):
         return P
 
     def predict_log_proba(self, X):
-        """
-        Return log probability estimates for the test vectors X.
-
-        Parameters
-        ----------
-        X : {array-like, object with finite length or shape}
-            Training data, requires length = n_samples
-
-        Returns
-        -------
-        P : array-like or list of array-like of shape = [n_samples, n_classes]
-            Returns the log probability of the sample for each class in
-            the model, where classes are ordered arithmetically for each
-            output.
-        """
         proba = self.predict_proba(X)
         if self.n_outputs_ == 1:
             return np.log(proba)
@@ -320,48 +188,6 @@ class DummyClassifier(BaseEstimator, ClassifierMixin):
 
 
 class DummyRegressor(BaseEstimator, RegressorMixin):
-    """
-    DummyRegressor is a regressor that makes predictions using
-    simple rules.
-
-    This regressor is useful as a simple baseline to compare with other
-    (real) regressors. Do not use it for real problems.
-
-    Read more in the :ref:`User Guide <dummy_estimators>`.
-
-    Parameters
-    ----------
-    strategy : str
-        Strategy to use to generate predictions.
-
-        * "mean": always predicts the mean of the training set
-        * "median": always predicts the median of the training set
-        * "quantile": always predicts a specified quantile of the training set,
-          provided with the quantile parameter.
-        * "constant": always predicts a constant value that is provided by
-          the user.
-
-    constant : int or float or array of shape = [n_outputs]
-        The explicit constant as predicted by the "constant" strategy. This
-        parameter is useful only for the "constant" strategy.
-
-    quantile : float in [0.0, 1.0]
-        The quantile to predict using the "quantile" strategy. A quantile of
-        0.5 corresponds to the median, while 0.0 to the minimum and 1.0 to the
-        maximum.
-
-    Attributes
-    ----------
-    constant_ : float or array of shape [n_outputs]
-        Mean or median or quantile of the training targets or constant value
-        given by the user.
-
-    n_outputs_ : int,
-        Number of outputs.
-
-    outputs_2d_ : bool,
-        True if the output at fit is 2d, else false.
-    """
 
     def __init__(self, strategy="mean", constant=None, quantile=None):
         self.strategy = strategy
@@ -369,23 +195,6 @@ class DummyRegressor(BaseEstimator, RegressorMixin):
         self.quantile = quantile
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the random regressor.
-
-        Parameters
-        ----------
-        X : {array-like, object with finite length or shape}
-            Training data, requires length = n_samples
-
-        y : array-like, shape = [n_samples] or [n_samples, n_outputs]
-            Target values.
-
-        sample_weight : array-like of shape = [n_samples], optional
-            Sample weights.
-
-        Returns
-        -------
-        self : object
-        """
         if self.strategy not in ("mean", "median", "quantile", "constant"):
             raise ValueError("Unknown strategy type: %s, expected "
                              "'mean', 'median', 'quantile' or 'constant'"
@@ -446,19 +255,6 @@ class DummyRegressor(BaseEstimator, RegressorMixin):
         return self
 
     def predict(self, X):
-        """
-        Perform classification on test vectors X.
-
-        Parameters
-        ----------
-        X : {array-like, object with finite length or shape}
-            Training data, requires length = n_samples
-
-        Returns
-        -------
-        y : array, shape = [n_samples]  or [n_samples, n_outputs]
-            Predicted target values for X.
-        """
         check_is_fitted(self, "constant_")
         n_samples = _num_samples(X)
 

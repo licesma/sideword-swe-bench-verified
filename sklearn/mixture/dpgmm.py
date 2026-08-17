@@ -1,21 +1,6 @@
-"""Bayesian Gaussian Mixture Models and
-Dirichlet Process Gaussian Mixture Models"""
 from __future__ import print_function
 
-# Author: Alexandre Passos (alexandre.tp@gmail.com)
-#         Bertrand Thirion <bertrand.thirion@inria.fr>
-#
-# Based on mixture.py by:
-#         Ron Weiss <ronweiss@gmail.com>
-#         Fabian Pedregosa <fabian.pedregosa@inria.fr>
-#
 
-# Important note for the deprecation cleaning of 0.20 :
-# All the function and classes of this file have been deprecated in 0.18.
-# When you remove this file please also remove the related files
-# - 'sklearn/mixture/gmm.py'
-# - 'sklearn/mixture/test_dpgmm.py'
-# - 'sklearn/mixture/test_gmm.py'
 
 import numpy as np
 from scipy.special import digamma as _digamma, gammaln as _gammaln
@@ -47,7 +32,6 @@ def gammaln(x):
 @deprecated("The function log_normalize is deprecated in 0.18 and "
             "will be removed in 0.20.")
 def log_normalize(v, axis=0):
-    """Normalized probabilities from unnormalized log-probabilities"""
     v = np.rollaxis(v, axis)
     v = v.copy()
     v -= v.max(axis=0)
@@ -61,10 +45,6 @@ def log_normalize(v, axis=0):
 @deprecated("The function wishart_log_det is deprecated in 0.18 and "
             "will be removed in 0.20.")
 def wishart_log_det(a, b, detB, n_features):
-    """Expected value of the log of the determinant of a Wishart
-
-    The expected value of the logarithm of the determinant of a
-    wishart-distributed random variable with the specified parameters."""
     l = np.sum(digamma(0.5 * (a - np.arange(-1, n_features - 1))))
     l += n_features * np.log(2)
     return l + detB
@@ -73,7 +53,6 @@ def wishart_log_det(a, b, detB, n_features):
 @deprecated("The function wishart_logz is deprecated in 0.18 and "
             "will be removed in 0.20.")
 def wishart_logz(v, s, dets, n_features):
-    "The logarithm of the normalization constant for the wishart distribution"
     z = 0.
     z += 0.5 * v * n_features * np.log(2)
     z += (0.25 * (n_features * (n_features - 1)) * np.log(np.pi))
@@ -83,8 +62,6 @@ def wishart_logz(v, s, dets, n_features):
 
 
 def _bound_wishart(a, B, detB):
-    """Returns a function of the dof, scale matrix and its determinant
-    used as an upper bound in variational approximation of the evidence"""
     n_features = B.shape[0]
     logprior = wishart_logz(a, B, detB, n_features)
     logprior -= wishart_logz(n_features,
@@ -95,19 +72,14 @@ def _bound_wishart(a, B, detB):
     return logprior
 
 
-##############################################################################
-# Variational bound on the log likelihood of each class
-##############################################################################
 
 
 def _sym_quad_form(x, mu, A):
-    """helper function to calculate symmetric quadratic form x.T * A * x"""
     q = (cdist(x, mu[np.newaxis], "mahalanobis", VI=A) ** 2).reshape(-1)
     return q
 
 
 def _bound_state_log_lik(X, initial_bound, precs, means, covariance_type):
-    """Update the bound with likelihood terms, for standard covariance types"""
     n_components, n_features = means.shape
     n_samples = X.shape[0]
     bound = np.empty((n_samples, n_components))
@@ -126,97 +98,6 @@ def _bound_state_log_lik(X, initial_bound, precs, means, covariance_type):
 
 
 class _DPGMMBase(_GMMBase):
-    """Variational Inference for the Infinite Gaussian Mixture Model.
-
-    DPGMM stands for Dirichlet Process Gaussian Mixture Model, and it
-    is an infinite mixture model with the Dirichlet Process as a prior
-    distribution on the number of clusters. In practice the
-    approximate inference algorithm uses a truncated distribution with
-    a fixed maximum number of components, but almost always the number
-    of components actually used depends on the data.
-
-    Stick-breaking Representation of a Gaussian mixture model
-    probability distribution. This class allows for easy and efficient
-    inference of an approximate posterior distribution over the
-    parameters of a Gaussian mixture model with a variable number of
-    components (smaller than the truncation parameter n_components).
-
-    Initialization is with normally-distributed means and identity
-    covariance, for proper convergence.
-
-    Read more in the :ref:`User Guide <dpgmm>`.
-
-    Parameters
-    ----------
-    n_components : int, default 1
-        Number of mixture components.
-
-    covariance_type : string, default 'diag'
-        String describing the type of covariance parameters to
-        use.  Must be one of 'spherical', 'tied', 'diag', 'full'.
-
-    alpha : float, default 1
-        Real number representing the concentration parameter of
-        the dirichlet process. Intuitively, the Dirichlet Process
-        is as likely to start a new cluster for a point as it is
-        to add that point to a cluster with alpha elements. A
-        higher alpha means more clusters, as the expected number
-        of clusters is ``alpha*log(N)``.
-
-    tol : float, default 1e-3
-        Convergence threshold.
-
-    n_iter : int, default 10
-        Maximum number of iterations to perform before convergence.
-
-    params : string, default 'wmc'
-        Controls which parameters are updated in the training
-        process.  Can contain any combination of 'w' for weights,
-        'm' for means, and 'c' for covars.
-
-    init_params : string, default 'wmc'
-        Controls which parameters are updated in the initialization
-        process.  Can contain any combination of 'w' for weights,
-        'm' for means, and 'c' for covars.  Defaults to 'wmc'.
-
-    verbose : int, default 0
-        Controls output verbosity.
-
-    Attributes
-    ----------
-    covariance_type : string
-        String describing the type of covariance parameters used by
-        the DP-GMM.  Must be one of 'spherical', 'tied', 'diag', 'full'.
-
-    n_components : int
-        Number of mixture components.
-
-    weights_ : array, shape (`n_components`,)
-        Mixing weights for each mixture component.
-
-    means_ : array, shape (`n_components`, `n_features`)
-        Mean parameters for each mixture component.
-
-    precs_ : array
-        Precision (inverse covariance) parameters for each mixture
-        component.  The shape depends on `covariance_type`::
-
-            (`n_components`, 'n_features')                if 'spherical',
-            (`n_features`, `n_features`)                  if 'tied',
-            (`n_components`, `n_features`)                if 'diag',
-            (`n_components`, `n_features`, `n_features`)  if 'full'
-
-    converged_ : bool
-        True when convergence was reached in fit(), False otherwise.
-
-    See Also
-    --------
-    GMM : Finite Gaussian mixture model fit with EM
-
-    VBGMM : Finite Gaussian mixture model fit with a variational
-        algorithm, better for situations where there might be too little
-        data to get a good estimate of the covariance matrix.
-    """
     def __init__(self, n_components=1, covariance_type='diag', alpha=1.0,
                  random_state=None, tol=1e-3, verbose=0, min_covar=None,
                  n_iter=10, params='wmc', init_params='wmc'):
@@ -229,7 +110,6 @@ class _DPGMMBase(_GMMBase):
                                          verbose=verbose)
 
     def _get_precisions(self):
-        """Return precisions as a full matrix."""
         if self.covariance_type == 'full':
             return self.precs_
         elif self.covariance_type in ['diag', 'spherical']:
@@ -245,29 +125,6 @@ class _DPGMMBase(_GMMBase):
         not support setting the covariance parameters.""")
 
     def score_samples(self, X):
-        """Return the likelihood of the data under the model.
-
-        Compute the bound on log probability of X under the model
-        and return the posterior distribution (responsibilities) of
-        each mixture component for each element of X.
-
-        This is done by computing the parameters for the mean-field of
-        z for each observation.
-
-        Parameters
-        ----------
-        X : array_like, shape (n_samples, n_features)
-            List of n_features-dimensional data points.  Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        logprob : array_like, shape (n_samples,)
-            Log probabilities of each data point in X
-        responsibilities : array_like, shape (n_samples, n_components)
-            Posterior probabilities of each mixture component for each
-            observation
-        """
         check_is_fitted(self, 'gamma_')
 
         X = check_array(X)
@@ -282,7 +139,6 @@ class _DPGMMBase(_GMMBase):
             dgamma2[j] = dgamma2[j - 1] + digamma(self.gamma_[j - 1, 2])
             dgamma2[j] -= sd[j - 1]
         dgamma = dgamma1 + dgamma2
-        # Free memory and developers cognitive load:
         del dgamma1, dgamma2, sd
 
         if self.covariance_type not in ['full', 'tied', 'diag', 'spherical']:
@@ -297,7 +153,6 @@ class _DPGMMBase(_GMMBase):
         return bound, z
 
     def _update_concentration(self, z):
-        """Update the concentration parameters for each cluster"""
         sz = np.sum(z, axis=0)
         self.gamma_.T[1] = 1. + sz
         self.gamma_.T[2].fill(0)
@@ -306,7 +161,6 @@ class _DPGMMBase(_GMMBase):
         self.gamma_.T[2] += self.alpha
 
     def _update_means(self, X, z):
-        """Update the variational distributions for the means"""
         n_features = X.shape[1]
         for k in range(self.n_components):
             if self.covariance_type in ['spherical', 'diag']:
@@ -325,12 +179,10 @@ class _DPGMMBase(_GMMBase):
                 self.means_[k] = linalg.lstsq(den, num)[0]
 
     def _update_precisions(self, X, z):
-        """Update the variational distributions for the precisions"""
         n_features = X.shape[1]
         if self.covariance_type == 'spherical':
             self.dof_ = 0.5 * n_features * np.sum(z, axis=0)
             for k in range(self.n_components):
-                # could be more memory efficient ?
                 sq_diff = np.sum((X - self.means_[k]) ** 2, axis=1)
                 self.scale_[k] = 1.
                 self.scale_[k] += 0.5 * np.sum(z.T[k] * (sq_diff + n_features))
@@ -342,7 +194,7 @@ class _DPGMMBase(_GMMBase):
         elif self.covariance_type == 'diag':
             for k in range(self.n_components):
                 self.dof_[k].fill(1. + 0.5 * np.sum(z.T[k], axis=0))
-                sq_diff = (X - self.means_[k]) ** 2  # see comment above
+                sq_diff = (X - self.means_[k]) ** 2
                 self.scale_[k] = np.ones(n_features) + 0.5 * np.dot(
                     z.T[k], (sq_diff + 1))
                 self.precs_[k] = self.dof_[k] / self.scale_[k]
@@ -380,12 +232,6 @@ class _DPGMMBase(_GMMBase):
                     self.scale_[k])
 
     def _monitor(self, X, z, n, end=False):
-        """Monitor the lower bound during iteration
-
-        Debug method to help see exactly when it is failing to converge as
-        expected.
-
-        Note: this is very expensive and should not be used by default."""
         if self.verbose > 0:
             print("Bound after updating %8s: %f" % (n, self.lower_bound(X, z)))
             if end:
@@ -393,9 +239,6 @@ class _DPGMMBase(_GMMBase):
                 print("covariance_type:", self.covariance_type)
 
     def _do_mstep(self, X, z, params):
-        """Maximize the variational lower bound
-
-        Update each of the parameters to maximize the lower bound."""
         self._monitor(X, z, "z")
         self._update_concentration(z)
         self._monitor(X, z, "gamma")
@@ -407,11 +250,9 @@ class _DPGMMBase(_GMMBase):
         self._monitor(X, z, "a and b", end=True)
 
     def _initialize_gamma(self):
-        "Initializes the concentration parameters"
         self.gamma_ = self.alpha * np.ones((self.n_components, 3))
 
     def _bound_concentration(self):
-        """The variational lower bound for the concentration parameter."""
         logprior = gammaln(self.alpha) * self.n_components
         logprior += np.sum((self.alpha - 1) * (
             digamma(self.gamma_.T[2]) - digamma(self.gamma_.T[1] +
@@ -428,14 +269,12 @@ class _DPGMMBase(_GMMBase):
         return logprior
 
     def _bound_means(self):
-        "The variational lower bound for the mean parameters"
         logprior = 0.
         logprior -= 0.5 * squared_norm(self.means_)
         logprior -= 0.5 * self.means_.shape[1] * self.n_components
         return logprior
 
     def _bound_precisions(self):
-        """Returns the bound term related to precisions"""
         logprior = 0.
         if self.covariance_type == 'spherical':
             logprior += np.sum(gammaln(self.dof_))
@@ -458,14 +297,13 @@ class _DPGMMBase(_GMMBase):
         return logprior
 
     def _bound_proportions(self, z):
-        """Returns the bound term related to proportions"""
         dg12 = digamma(self.gamma_.T[1] + self.gamma_.T[2])
         dg1 = digamma(self.gamma_.T[1]) - dg12
         dg2 = digamma(self.gamma_.T[2]) - dg12
 
         cz = stable_cumsum(z[:, ::-1], axis=-1)[:, -2::-1]
         logprior = np.sum(cz * dg2[:-1]) + np.sum(z * dg1)
-        del cz  # Save memory
+        del cz
         z_non_zeros = z[z > np.finfo(np.float32).eps]
         logprior -= np.sum(z_non_zeros * np.log(z_non_zeros))
         return logprior
@@ -478,7 +316,6 @@ class _DPGMMBase(_GMMBase):
         return logprior
 
     def lower_bound(self, X, z):
-        """returns a lower bound on model evidence based on X and membership"""
         check_is_fitted(self, 'means_')
 
         if self.covariance_type not in ['full', 'tied', 'diag', 'spherical']:
@@ -500,35 +337,8 @@ class _DPGMMBase(_GMMBase):
         self.weights_ /= np.sum(self.weights_)
 
     def _fit(self, X, y=None):
-        """Estimate model parameters with the variational
-        algorithm.
-
-        For a full derivation and description of the algorithm see
-        doc/modules/dp-derivation.rst
-        or
-        http://scikit-learn.org/stable/modules/dp-derivation.html
-
-        A initialization step is performed before entering the em
-        algorithm. If you want to avoid this step, set the keyword
-        argument init_params to the empty string '' when creating
-        the object. Likewise, if you would like just to do an
-        initialization, set n_iter=0.
-
-        Parameters
-        ----------
-        X : array_like, shape (n, n_features)
-            List of n_features-dimensional data points.  Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        responsibilities : array, shape (n_samples, n_components)
-            Posterior probabilities of each mixture component for each
-            observation.
-        """
         self.random_state_ = check_random_state(self.random_state)
 
-        # initialization step
         X = check_array(X)
         if X.ndim == 1:
             X = X[:, np.newaxis]
@@ -591,32 +401,25 @@ class _DPGMMBase(_GMMBase):
                                             np.trace(self.scale_[k]))
                 self.bound_prec_ *= 0.5
 
-        # EM algorithms
         current_log_likelihood = None
-        # reset self.converged_ to False
         self.converged_ = False
 
         for i in range(self.n_iter):
             prev_log_likelihood = current_log_likelihood
-            # Expectation step
             curr_logprob, z = self.score_samples(X)
 
             current_log_likelihood = (
                 curr_logprob.mean() + self._logprior(z) / n_samples)
 
-            # Check for convergence.
             if prev_log_likelihood is not None:
                 change = abs(current_log_likelihood - prev_log_likelihood)
                 if change < self.tol:
                     self.converged_ = True
                     break
 
-            # Maximization step
             self._do_mstep(X, z, self.params)
 
         if self.n_iter == 0:
-            # Need to make sure that there is a z value to output
-            # Output zeros because it was just a quick initialization
             z = np.zeros((X.shape[0], self.n_components))
 
         self._set_weights()
@@ -630,15 +433,6 @@ class _DPGMMBase(_GMMBase):
             "instead. DPGMM is deprecated in 0.18 and will be "
             "removed in 0.20.")
 class DPGMM(_DPGMMBase):
-    """Dirichlet Process Gaussian Mixture Models
-
-    .. deprecated:: 0.18
-        This class will be removed in 0.20.
-        Use :class:`sklearn.mixture.BayesianGaussianMixture` with
-        parameter ``weight_concentration_prior_type='dirichlet_process'``
-        instead.
-
-    """
 
     def __init__(self, n_components=1, covariance_type='diag', alpha=1.0,
                  random_state=None, tol=1e-3, verbose=0, min_covar=None,
@@ -656,94 +450,6 @@ class DPGMM(_DPGMMBase):
             "'dirichlet_distribution'` instead. "
             "VBGMM is deprecated in 0.18 and will be removed in 0.20.")
 class VBGMM(_DPGMMBase):
-    """Variational Inference for the Gaussian Mixture Model
-
-    .. deprecated:: 0.18
-        This class will be removed in 0.20.
-        Use :class:`sklearn.mixture.BayesianGaussianMixture` with parameter
-        ``weight_concentration_prior_type='dirichlet_distribution'`` instead.
-
-    Variational inference for a Gaussian mixture model probability
-    distribution. This class allows for easy and efficient inference
-    of an approximate posterior distribution over the parameters of a
-    Gaussian mixture model with a fixed number of components.
-
-    Initialization is with normally-distributed means and identity
-    covariance, for proper convergence.
-
-    Read more in the :ref:`User Guide <bgmm>`.
-
-    Parameters
-    ----------
-    n_components : int, default 1
-        Number of mixture components.
-
-    covariance_type : string, default 'diag'
-        String describing the type of covariance parameters to
-        use.  Must be one of 'spherical', 'tied', 'diag', 'full'.
-
-    alpha : float, default 1
-        Real number representing the concentration parameter of
-        the dirichlet distribution. Intuitively, the higher the
-        value of alpha the more likely the variational mixture of
-        Gaussians model will use all components it can.
-
-    tol : float, default 1e-3
-        Convergence threshold.
-
-    n_iter : int, default 10
-        Maximum number of iterations to perform before convergence.
-
-    params : string, default 'wmc'
-        Controls which parameters are updated in the training
-        process.  Can contain any combination of 'w' for weights,
-        'm' for means, and 'c' for covars.
-
-    init_params : string, default 'wmc'
-        Controls which parameters are updated in the initialization
-        process.  Can contain any combination of 'w' for weights,
-        'm' for means, and 'c' for covars.  Defaults to 'wmc'.
-
-    verbose : int, default 0
-        Controls output verbosity.
-
-    Attributes
-    ----------
-    covariance_type : string
-        String describing the type of covariance parameters used by
-        the DP-GMM.  Must be one of 'spherical', 'tied', 'diag', 'full'.
-
-    n_features : int
-        Dimensionality of the Gaussians.
-
-    n_components : int (read-only)
-        Number of mixture components.
-
-    weights_ : array, shape (`n_components`,)
-        Mixing weights for each mixture component.
-
-    means_ : array, shape (`n_components`, `n_features`)
-        Mean parameters for each mixture component.
-
-    precs_ : array
-        Precision (inverse covariance) parameters for each mixture
-        component.  The shape depends on `covariance_type`::
-
-            (`n_components`, 'n_features')                if 'spherical',
-            (`n_features`, `n_features`)                  if 'tied',
-            (`n_components`, `n_features`)                if 'diag',
-            (`n_components`, `n_features`, `n_features`)  if 'full'
-
-    converged_ : bool
-        True when convergence was reached in fit(), False
-        otherwise.
-
-    See Also
-    --------
-    GMM : Finite Gaussian mixture model fit with EM
-    DPGMM : Infinite Gaussian mixture model, using the dirichlet
-        process, fit with a variational algorithm
-    """
 
     def __init__(self, n_components=1, covariance_type='diag', alpha=1.0,
                  random_state=None, tol=1e-3, verbose=0,
@@ -755,58 +461,10 @@ class VBGMM(_DPGMMBase):
         self.alpha = alpha
 
     def _fit(self, X, y=None):
-        """Estimate model parameters with the variational algorithm.
-
-        For a full derivation and description of the algorithm see
-        doc/modules/dp-derivation.rst
-        or
-        http://scikit-learn.org/stable/modules/dp-derivation.html
-
-        A initialization step is performed before entering the EM
-        algorithm. If you want to avoid this step, set the keyword
-        argument init_params to the empty string '' when creating
-        the object. Likewise, if you just would like to do an
-        initialization, set n_iter=0.
-
-        Parameters
-        ----------
-        X : array_like, shape (n, n_features)
-            List of n_features-dimensional data points.  Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        responsibilities : array, shape (n_samples, n_components)
-            Posterior probabilities of each mixture component for each
-            observation.
-        """
         self.alpha_ = float(self.alpha) / self.n_components
         return super(VBGMM, self)._fit(X, y)
 
     def score_samples(self, X):
-        """Return the likelihood of the data under the model.
-
-        Compute the bound on log probability of X under the model
-        and return the posterior distribution (responsibilities) of
-        each mixture component for each element of X.
-
-        This is done by computing the parameters for the mean-field of
-        z for each observation.
-
-        Parameters
-        ----------
-        X : array_like, shape (n_samples, n_features)
-            List of n_features-dimensional data points.  Each row
-            corresponds to a single data point.
-
-        Returns
-        -------
-        logprob : array_like, shape (n_samples,)
-            Log probabilities of each data point in X
-        responsibilities : array_like, shape (n_samples, n_components)
-            Posterior probabilities of each mixture component for each
-            observation
-        """
         check_is_fitted(self, 'gamma_')
 
         X = check_array(X)
@@ -852,12 +510,6 @@ class VBGMM(_DPGMMBase):
         return logprior
 
     def _monitor(self, X, z, n, end=False):
-        """Monitor the lower bound during iteration
-
-        Debug method to help see exactly when it is failing to converge as
-        expected.
-
-        Note: this is very expensive and should not be used by default."""
         if self.verbose > 0:
             print("Bound after updating %8s: %f" % (n, self.lower_bound(X, z)))
             if end:

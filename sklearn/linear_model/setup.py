@@ -38,7 +38,6 @@ def configuration(parent_package='', top_path=None):
                          sources=['sag_fast.pyx'],
                          include_dirs=numpy.get_include())
 
-    # add other directories
     config.add_subpackage('tests')
 
     return config

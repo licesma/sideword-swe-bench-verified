@@ -1,7 +1,4 @@
-"""Bagging meta-estimator."""
 
-# Author: Gilles Louppe <g.louppe@gmail.com>
-# License: BSD 3 clause
 
 from __future__ import division
 
@@ -34,8 +31,6 @@ MAX_INT = np.iinfo(np.int32).max
 
 
 def _generate_indices(random_state, bootstrap, n_population, n_samples):
-    """Draw randomly sampled indices."""
-    # Draw sample indices
     if bootstrap:
         indices = random_state.randint(0, n_population, n_samples)
     else:
@@ -48,11 +43,8 @@ def _generate_indices(random_state, bootstrap, n_population, n_samples):
 def _generate_bagging_indices(random_state, bootstrap_features,
                               bootstrap_samples, n_features, n_samples,
                               max_features, max_samples):
-    """Randomly draw feature and sample indices."""
-    # Get valid random state
     random_state = check_random_state(random_state)
 
-    # Draw indices
     feature_indices = _generate_indices(random_state, bootstrap_features,
                                         n_features, max_features)
     sample_indices = _generate_indices(random_state, bootstrap_samples,
@@ -63,8 +55,6 @@ def _generate_bagging_indices(random_state, bootstrap_features,
 
 def _parallel_build_estimators(n_estimators, ensemble, X, y, sample_weight,
                                seeds, total_n_estimators, verbose):
-    """Private function used to build a batch of estimators within a job."""
-    # Retrieve settings
     n_samples, n_features = X.shape
     max_features = ensemble._max_features
     max_samples = ensemble._max_samples
@@ -75,7 +65,6 @@ def _parallel_build_estimators(n_estimators, ensemble, X, y, sample_weight,
     if not support_sample_weight and sample_weight is not None:
         raise ValueError("The base estimator doesn't support sample weight")
 
-    # Build estimators
     estimators = []
     estimators_features = []
 
@@ -88,14 +77,12 @@ def _parallel_build_estimators(n_estimators, ensemble, X, y, sample_weight,
         estimator = ensemble._make_estimator(append=False,
                                              random_state=random_state)
 
-        # Draw random feature, sample indices
         features, indices = _generate_bagging_indices(random_state,
                                                       bootstrap_features,
                                                       bootstrap, n_features,
                                                       n_samples, max_features,
                                                       max_samples)
 
-        # Draw samples, using sample weights, and then fit
         if support_sample_weight:
             if sample_weight is None:
                 curr_sample_weight = np.ones((n_samples,))
@@ -111,7 +98,6 @@ def _parallel_build_estimators(n_estimators, ensemble, X, y, sample_weight,
 
             estimator.fit(X[:, features], y, sample_weight=curr_sample_weight)
 
-        # Draw samples, using a mask, and then fit
         else:
             estimator.fit((X[indices])[:, features], y[indices])
 
@@ -122,7 +108,6 @@ def _parallel_build_estimators(n_estimators, ensemble, X, y, sample_weight,
 
 
 def _parallel_predict_proba(estimators, estimators_features, X, n_classes):
-    """Private function used to compute (proba-)predictions within a job."""
     n_samples = X.shape[0]
     proba = np.zeros((n_samples, n_classes))
 
@@ -138,7 +123,6 @@ def _parallel_predict_proba(estimators, estimators_features, X, n_classes):
                     proba_estimator[:, range(len(estimator.classes_))]
 
         else:
-            # Resort to voting
             predictions = estimator.predict(X[:, features])
 
             for i in range(n_samples):
@@ -148,7 +132,6 @@ def _parallel_predict_proba(estimators, estimators_features, X, n_classes):
 
 
 def _parallel_predict_log_proba(estimators, estimators_features, X, n_classes):
-    """Private function used to compute log probabilities within a job."""
     n_samples = X.shape[0]
     log_proba = np.empty((n_samples, n_classes))
     log_proba.fill(-np.inf)
@@ -173,25 +156,18 @@ def _parallel_predict_log_proba(estimators, estimators_features, X, n_classes):
 
 
 def _parallel_decision_function(estimators, estimators_features, X):
-    """Private function used to compute decisions within a job."""
     return sum(estimator.decision_function(X[:, features])
                for estimator, features in zip(estimators,
                                               estimators_features))
 
 
 def _parallel_predict_regression(estimators, estimators_features, X):
-    """Private function used to compute predictions within a job."""
     return sum(estimator.predict(X[:, features])
                for estimator, features in zip(estimators,
                                               estimators_features))
 
 
 class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
-    """Base class for Bagging meta-estimator.
-
-    Warning: This class should not be used directly. Use derived classes
-    instead.
-    """
 
     @abstractmethod
     def __init__(self,
@@ -221,80 +197,25 @@ class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
         self.verbose = verbose
 
     def fit(self, X, y, sample_weight=None):
-        """Build a Bagging ensemble of estimators from the training
-           set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        y : array-like, shape = [n_samples]
-            The target values (class labels in classification, real numbers in
-            regression).
-
-        sample_weight : array-like, shape = [n_samples] or None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if the base estimator supports
-            sample weighting.
-
-        Returns
-        -------
-        self : object
-        """
         return self._fit(X, y, self.max_samples, sample_weight=sample_weight)
 
     def _fit(self, X, y, max_samples=None, max_depth=None, sample_weight=None):
-        """Build a Bagging ensemble of estimators from the training
-           set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        y : array-like, shape = [n_samples]
-            The target values (class labels in classification, real numbers in
-            regression).
-
-        max_samples : int or float, optional (default=None)
-            Argument to use instead of self.max_samples.
-
-        max_depth : int, optional (default=None)
-            Override value used when constructing base estimator. Only
-            supported if the base estimator has a max_depth parameter.
-
-        sample_weight : array-like, shape = [n_samples] or None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if the base estimator supports
-            sample weighting.
-
-        Returns
-        -------
-        self : object
-        """
         random_state = check_random_state(self.random_state)
 
-        # Convert data
         X, y = check_X_y(X, y, ['csr', 'csc'])
         if sample_weight is not None:
             sample_weight = check_array(sample_weight, ensure_2d=False)
             check_consistent_length(y, sample_weight)
 
-        # Remap output
         n_samples, self.n_features_ = X.shape
         self._n_samples = n_samples
         y = self._validate_y(y)
 
-        # Check parameters
         self._validate_estimator()
 
         if max_depth is not None:
             self.base_estimator_.max_depth = max_depth
 
-        # Validate max_samples
         if max_samples is None:
             max_samples = self.max_samples
         elif not isinstance(max_samples, (numbers.Integral, np.integer)):
@@ -303,22 +224,18 @@ class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
         if not (0 < max_samples <= X.shape[0]):
             raise ValueError("max_samples must be in (0, n_samples]")
 
-        # Store validated integer row sampling value
         self._max_samples = max_samples
 
-        # Validate max_features
         if isinstance(self.max_features, (numbers.Integral, np.integer)):
             max_features = self.max_features
-        else:  # float
+        else:
             max_features = int(self.max_features * self.n_features_)
 
         if not (0 < max_features <= self.n_features_):
             raise ValueError("max_features must be in (0, n_features]")
 
-        # Store validated integer feature sampling value
         self._max_features = max_features
 
-        # Other checks
         if not self.bootstrap and self.oob_score:
             raise ValueError("Out of bag estimation only available"
                              " if bootstrap=True")
@@ -331,7 +248,6 @@ class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
             del self.oob_score_
 
         if not self.warm_start or not hasattr(self, 'estimators_'):
-            # Free allocated memory, if any
             self.estimators_ = []
             self.estimators_features_ = []
 
@@ -347,13 +263,10 @@ class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
                  "fit new trees.")
             return self
 
-        # Parallel loop
         n_jobs, n_estimators, starts = _partition_estimators(n_more_estimators,
                                                              self.n_jobs)
         total_n_estimators = sum(n_estimators)
 
-        # Advance random state to state after training
-        # the first n_estimators
         if self.warm_start and len(self.estimators_) > 0:
             random_state.randint(MAX_INT, size=len(self.estimators_))
 
@@ -372,7 +285,6 @@ class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
                 verbose=self.verbose)
             for i in range(n_jobs))
 
-        # Reduce
         self.estimators_ += list(itertools.chain.from_iterable(
             t[0] for t in all_results))
         self.estimators_features_ += list(itertools.chain.from_iterable(
@@ -385,17 +297,13 @@ class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
 
     @abstractmethod
     def _set_oob_score(self, X, y):
-        """Calculate out of bag predictions and score."""
+        pass
 
     def _validate_y(self, y):
-        # Default implementation
         return column_or_1d(y, warn=True)
 
     def _get_estimators_indices(self):
-        # Get drawn indices along both sample and feature axes
         for seed in self._seeds:
-            # Operations accessing random_state must be performed identically
-            # to those in `_parallel_build_estimators()`
             random_state = np.random.RandomState(seed)
             feature_indices, sample_indices = _generate_bagging_indices(
                 random_state, self.bootstrap_features, self.bootstrap,
@@ -406,16 +314,6 @@ class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
 
     @property
     def estimators_samples_(self):
-        """The subset of drawn samples for each base estimator.
-
-        Returns a dynamically generated list of boolean masks identifying
-        the samples used for fitting each member of the ensemble, i.e.,
-        the in-bag samples.
-
-        Note: the list is re-created at each call to the property in order
-        to reduce the object memory footprint by not storing the sampling
-        data. Thus fetching the property may be slower than expected.
-        """
         sample_masks = []
         for _, sample_indices in self._get_estimators_indices():
             mask = indices_to_mask(sample_indices, self._n_samples)
@@ -425,125 +323,6 @@ class BaseBagging(with_metaclass(ABCMeta, BaseEnsemble)):
 
 
 class BaggingClassifier(BaseBagging, ClassifierMixin):
-    """A Bagging classifier.
-
-    A Bagging classifier is an ensemble meta-estimator that fits base
-    classifiers each on random subsets of the original dataset and then
-    aggregate their individual predictions (either by voting or by averaging)
-    to form a final prediction. Such a meta-estimator can typically be used as
-    a way to reduce the variance of a black-box estimator (e.g., a decision
-    tree), by introducing randomization into its construction procedure and
-    then making an ensemble out of it.
-
-    This algorithm encompasses several works from the literature. When random
-    subsets of the dataset are drawn as random subsets of the samples, then
-    this algorithm is known as Pasting [1]_. If samples are drawn with
-    replacement, then the method is known as Bagging [2]_. When random subsets
-    of the dataset are drawn as random subsets of the features, then the method
-    is known as Random Subspaces [3]_. Finally, when base estimators are built
-    on subsets of both samples and features, then the method is known as
-    Random Patches [4]_.
-
-    Read more in the :ref:`User Guide <bagging>`.
-
-    Parameters
-    ----------
-    base_estimator : object or None, optional (default=None)
-        The base estimator to fit on random subsets of the dataset.
-        If None, then the base estimator is a decision tree.
-
-    n_estimators : int, optional (default=10)
-        The number of base estimators in the ensemble.
-
-    max_samples : int or float, optional (default=1.0)
-        The number of samples to draw from X to train each base estimator.
-
-        - If int, then draw `max_samples` samples.
-        - If float, then draw `max_samples * X.shape[0]` samples.
-
-    max_features : int or float, optional (default=1.0)
-        The number of features to draw from X to train each base estimator.
-
-        - If int, then draw `max_features` features.
-        - If float, then draw `max_features * X.shape[1]` features.
-
-    bootstrap : boolean, optional (default=True)
-        Whether samples are drawn with replacement.
-
-    bootstrap_features : boolean, optional (default=False)
-        Whether features are drawn with replacement.
-
-    oob_score : bool
-        Whether to use out-of-bag samples to estimate
-        the generalization error.
-
-    warm_start : bool, optional (default=False)
-        When set to True, reuse the solution of the previous call to fit
-        and add more estimators to the ensemble, otherwise, just fit
-        a whole new ensemble.
-
-        .. versionadded:: 0.17
-           *warm_start* constructor parameter.
-
-    n_jobs : int, optional (default=1)
-        The number of jobs to run in parallel for both `fit` and `predict`.
-        If -1, then the number of jobs is set to the number of cores.
-
-    random_state : int, RandomState instance or None, optional (default=None)
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    verbose : int, optional (default=0)
-        Controls the verbosity of the building process.
-
-    Attributes
-    ----------
-    base_estimator_ : estimator
-        The base estimator from which the ensemble is grown.
-
-    estimators_ : list of estimators
-        The collection of fitted base estimators.
-
-    estimators_samples_ : list of arrays
-        The subset of drawn samples (i.e., the in-bag samples) for each base
-        estimator. Each subset is defined by a boolean mask.
-
-    estimators_features_ : list of arrays
-        The subset of drawn features for each base estimator.
-
-    classes_ : array of shape = [n_classes]
-        The classes labels.
-
-    n_classes_ : int or list
-        The number of classes.
-
-    oob_score_ : float
-        Score of the training dataset obtained using an out-of-bag estimate.
-
-    oob_decision_function_ : array of shape = [n_samples, n_classes]
-        Decision function computed with out-of-bag estimate on the training
-        set. If n_estimators is small it might be possible that a data point
-        was never left out during the bootstrap. In this case,
-        `oob_decision_function_` might contain NaN.
-
-    References
-    ----------
-
-    .. [1] L. Breiman, "Pasting small votes for classification in large
-           databases and on-line", Machine Learning, 36(1), 85-103, 1999.
-
-    .. [2] L. Breiman, "Bagging predictors", Machine Learning, 24(2), 123-140,
-           1996.
-
-    .. [3] T. Ho, "The random subspace method for constructing decision
-           forests", Pattern Analysis and Machine Intelligence, 20(8), 832-844,
-           1998.
-
-    .. [4] G. Louppe and P. Geurts, "Ensembles on Random Patches", Machine
-           Learning and Knowledge Discovery in Databases, 346-361, 2012.
-    """
     def __init__(self,
                  base_estimator=None,
                  n_estimators=10,
@@ -571,7 +350,6 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
             verbose=verbose)
 
     def _validate_estimator(self):
-        """Check the estimator and set the base_estimator_ attribute."""
         super(BaggingClassifier, self)._validate_estimator(
             default=DecisionTreeClassifier())
 
@@ -585,7 +363,6 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
         for estimator, samples, features in zip(self.estimators_,
                                                 self.estimators_samples_,
                                                 self.estimators_features_):
-            # Create mask for OOB samples
             mask = ~samples
 
             if hasattr(estimator, "predict_proba"):
@@ -622,51 +399,12 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
         return y
 
     def predict(self, X):
-        """Predict class for X.
-
-        The predicted class of an input sample is computed as the class with
-        the highest mean predicted probability. If base estimators do not
-        implement a ``predict_proba`` method, then it resorts to voting.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        y : array of shape = [n_samples]
-            The predicted classes.
-        """
         predicted_probabilitiy = self.predict_proba(X)
         return self.classes_.take((np.argmax(predicted_probabilitiy, axis=1)),
                                   axis=0)
 
     def predict_proba(self, X):
-        """Predict class probabilities for X.
-
-        The predicted class probabilities of an input sample is computed as
-        the mean predicted class probabilities of the base estimators in the
-        ensemble. If base estimators do not implement a ``predict_proba``
-        method, then it resorts to voting and the predicted class probabilities
-        of an input sample represents the proportion of estimators predicting
-        each class.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        p : array of shape = [n_samples, n_classes]
-            The class probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute `classes_`.
-        """
         check_is_fitted(self, "classes_")
-        # Check data
         X = check_array(X, accept_sparse=['csr', 'csc'])
 
         if self.n_features_ != X.shape[1]:
@@ -675,7 +413,6 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
                              "input n_features is {1}."
                              "".format(self.n_features_, X.shape[1]))
 
-        # Parallel loop
         n_jobs, n_estimators, starts = _partition_estimators(self.n_estimators,
                                                              self.n_jobs)
 
@@ -687,33 +424,13 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
                 self.n_classes_)
             for i in range(n_jobs))
 
-        # Reduce
         proba = sum(all_proba) / self.n_estimators
 
         return proba
 
     def predict_log_proba(self, X):
-        """Predict class log-probabilities for X.
-
-        The predicted class log-probabilities of an input sample is computed as
-        the log of the mean predicted class probabilities of the base
-        estimators in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        p : array of shape = [n_samples, n_classes]
-            The class log-probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute `classes_`.
-        """
         check_is_fitted(self, "classes_")
         if hasattr(self.base_estimator_, "predict_log_proba"):
-            # Check data
             X = check_array(X, accept_sparse=['csr', 'csc'])
 
             if self.n_features_ != X.shape[1]:
@@ -722,7 +439,6 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
                                  "and input n_features is {1} "
                                  "".format(self.n_features_, X.shape[1]))
 
-            # Parallel loop
             n_jobs, n_estimators, starts = _partition_estimators(
                 self.n_estimators, self.n_jobs)
 
@@ -734,7 +450,6 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
                     self.n_classes_)
                 for i in range(n_jobs))
 
-            # Reduce
             log_proba = all_log_proba[0]
 
             for j in range(1, len(all_log_proba)):
@@ -749,26 +464,8 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
 
     @if_delegate_has_method(delegate='base_estimator')
     def decision_function(self, X):
-        """Average of the decision functions of the base classifiers.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        score : array, shape = [n_samples, k]
-            The decision function of the input samples. The columns correspond
-            to the classes in sorted order, as they appear in the attribute
-            ``classes_``. Regression and binary classification are special
-            cases with ``k == 1``, otherwise ``k==n_classes``.
-
-        """
         check_is_fitted(self, "classes_")
 
-        # Check data
         X = check_array(X, accept_sparse=['csr', 'csc'])
 
         if self.n_features_ != X.shape[1]:
@@ -777,7 +474,6 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
                              "input n_features is {1} "
                              "".format(self.n_features_, X.shape[1]))
 
-        # Parallel loop
         n_jobs, n_estimators, starts = _partition_estimators(self.n_estimators,
                                                              self.n_jobs)
 
@@ -788,120 +484,12 @@ class BaggingClassifier(BaseBagging, ClassifierMixin):
                 X)
             for i in range(n_jobs))
 
-        # Reduce
         decisions = sum(all_decisions) / self.n_estimators
 
         return decisions
 
 
 class BaggingRegressor(BaseBagging, RegressorMixin):
-    """A Bagging regressor.
-
-    A Bagging regressor is an ensemble meta-estimator that fits base
-    regressors each on random subsets of the original dataset and then
-    aggregate their individual predictions (either by voting or by averaging)
-    to form a final prediction. Such a meta-estimator can typically be used as
-    a way to reduce the variance of a black-box estimator (e.g., a decision
-    tree), by introducing randomization into its construction procedure and
-    then making an ensemble out of it.
-
-    This algorithm encompasses several works from the literature. When random
-    subsets of the dataset are drawn as random subsets of the samples, then
-    this algorithm is known as Pasting [1]_. If samples are drawn with
-    replacement, then the method is known as Bagging [2]_. When random subsets
-    of the dataset are drawn as random subsets of the features, then the method
-    is known as Random Subspaces [3]_. Finally, when base estimators are built
-    on subsets of both samples and features, then the method is known as
-    Random Patches [4]_.
-
-    Read more in the :ref:`User Guide <bagging>`.
-
-    Parameters
-    ----------
-    base_estimator : object or None, optional (default=None)
-        The base estimator to fit on random subsets of the dataset.
-        If None, then the base estimator is a decision tree.
-
-    n_estimators : int, optional (default=10)
-        The number of base estimators in the ensemble.
-
-    max_samples : int or float, optional (default=1.0)
-        The number of samples to draw from X to train each base estimator.
-
-        - If int, then draw `max_samples` samples.
-        - If float, then draw `max_samples * X.shape[0]` samples.
-
-    max_features : int or float, optional (default=1.0)
-        The number of features to draw from X to train each base estimator.
-
-        - If int, then draw `max_features` features.
-        - If float, then draw `max_features * X.shape[1]` features.
-
-    bootstrap : boolean, optional (default=True)
-        Whether samples are drawn with replacement.
-
-    bootstrap_features : boolean, optional (default=False)
-        Whether features are drawn with replacement.
-
-    oob_score : bool
-        Whether to use out-of-bag samples to estimate
-        the generalization error.
-
-    warm_start : bool, optional (default=False)
-        When set to True, reuse the solution of the previous call to fit
-        and add more estimators to the ensemble, otherwise, just fit
-        a whole new ensemble.
-
-    n_jobs : int, optional (default=1)
-        The number of jobs to run in parallel for both `fit` and `predict`.
-        If -1, then the number of jobs is set to the number of cores.
-
-    random_state : int, RandomState instance or None, optional (default=None)
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    verbose : int, optional (default=0)
-        Controls the verbosity of the building process.
-
-    Attributes
-    ----------
-    estimators_ : list of estimators
-        The collection of fitted sub-estimators.
-
-    estimators_samples_ : list of arrays
-        The subset of drawn samples (i.e., the in-bag samples) for each base
-        estimator. Each subset is defined by a boolean mask.
-
-    estimators_features_ : list of arrays
-        The subset of drawn features for each base estimator.
-
-    oob_score_ : float
-        Score of the training dataset obtained using an out-of-bag estimate.
-
-    oob_prediction_ : array of shape = [n_samples]
-        Prediction computed with out-of-bag estimate on the training
-        set. If n_estimators is small it might be possible that a data point
-        was never left out during the bootstrap. In this case,
-        `oob_prediction_` might contain NaN.
-
-    References
-    ----------
-
-    .. [1] L. Breiman, "Pasting small votes for classification in large
-           databases and on-line", Machine Learning, 36(1), 85-103, 1999.
-
-    .. [2] L. Breiman, "Bagging predictors", Machine Learning, 24(2), 123-140,
-           1996.
-
-    .. [3] T. Ho, "The random subspace method for constructing decision
-           forests", Pattern Analysis and Machine Intelligence, 20(8), 832-844,
-           1998.
-
-    .. [4] G. Louppe and P. Geurts, "Ensembles on Random Patches", Machine
-           Learning and Knowledge Discovery in Databases, 346-361, 2012.
-    """
 
     def __init__(self,
                  base_estimator=None,
@@ -929,27 +517,9 @@ class BaggingRegressor(BaseBagging, RegressorMixin):
             verbose=verbose)
 
     def predict(self, X):
-        """Predict regression target for X.
-
-        The predicted regression target of an input sample is computed as the
-        mean predicted regression targets of the estimators in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape = [n_samples, n_features]
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        y : array of shape = [n_samples]
-            The predicted values.
-        """
         check_is_fitted(self, "estimators_features_")
-        # Check data
         X = check_array(X, accept_sparse=['csr', 'csc'])
 
-        # Parallel loop
         n_jobs, n_estimators, starts = _partition_estimators(self.n_estimators,
                                                              self.n_jobs)
 
@@ -960,13 +530,11 @@ class BaggingRegressor(BaseBagging, RegressorMixin):
                 X)
             for i in range(n_jobs))
 
-        # Reduce
         y_hat = sum(all_y_hat) / self.n_estimators
 
         return y_hat
 
     def _validate_estimator(self):
-        """Check the estimator and set the base_estimator_ attribute."""
         super(BaggingRegressor, self)._validate_estimator(
             default=DecisionTreeRegressor())
 
@@ -979,7 +547,6 @@ class BaggingRegressor(BaseBagging, RegressorMixin):
         for estimator, samples, features in zip(self.estimators_,
                                                 self.estimators_samples_,
                                                 self.estimators_features_):
-            # Create mask for OOB samples
             mask = ~samples
 
             predictions[mask] += estimator.predict((X[mask, :])[:, features])

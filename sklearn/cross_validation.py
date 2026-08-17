@@ -1,12 +1,4 @@
-"""
-The :mod:`sklearn.cross_validation` module includes utilities for cross-
-validation and performance evaluation.
-"""
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>,
-#         Gael Varoquaux <gael.varoquaux@normalesup.org>,
-#         Olivier Grisel <olivier.grisel@ensta.org>
-# License: BSD 3 clause
 
 from __future__ import print_function
 from __future__ import division
@@ -60,15 +52,6 @@ __all__ = ['KFold',
 
 
 class _PartitionIterator(with_metaclass(ABCMeta)):
-    """Base class for CV iterators where train_mask = ~test_mask
-
-    Implementations must define `_iter_test_masks` or `_iter_test_indices`.
-
-    Parameters
-    ----------
-    n : int
-        Total number of elements in dataset.
-    """
 
     def __init__(self, n):
         if abs(n - int(n)) >= np.finfo('f').eps:
@@ -83,20 +66,13 @@ class _PartitionIterator(with_metaclass(ABCMeta)):
             test_index = ind[test_index]
             yield train_index, test_index
 
-    # Since subclasses must implement either _iter_test_masks or
-    # _iter_test_indices, neither can be abstract.
     def _iter_test_masks(self):
-        """Generates boolean masks corresponding to test sets.
-
-        By default, delegates to _iter_test_indices()
-        """
         for test_index in self._iter_test_indices():
             test_mask = self._empty_mask()
             test_mask[test_index] = True
             yield test_mask
 
     def _iter_test_indices(self):
-        """Generates integer indices corresponding to test sets."""
         raise NotImplementedError
 
     def _empty_mask(self):
@@ -241,7 +217,6 @@ class LeavePOut(_PartitionIterator):
 
 
 class _BaseKFold(with_metaclass(ABCMeta, _PartitionIterator)):
-    """Base class to validate KFold approaches"""
 
     @abstractmethod
     def __init__(self, n, n_folds, shuffle, random_state):
@@ -434,20 +409,15 @@ class LabelKFold(_BaseKFold):
                  " than the number of labels: {1}.").format(n_folds,
                                                             n_labels))
 
-        # Weight labels by their number of occurrences
         n_samples_per_label = np.bincount(labels)
 
-        # Distribute the most frequent labels first
         indices = np.argsort(n_samples_per_label)[::-1]
         n_samples_per_label = n_samples_per_label[indices]
 
-        # Total weight of each fold
         n_samples_per_fold = np.zeros(n_folds)
 
-        # Mapping from label index to fold index
         label_to_fold = np.zeros(len(unique_labels))
 
-        # Distribute samples by adding the largest weight to the lightest fold
         for label_index, weight in enumerate(n_samples_per_label):
             lightest_fold = np.argmin(n_samples_per_fold)
             n_samples_per_fold[lightest_fold] += weight
@@ -552,15 +522,11 @@ class StratifiedKFold(_BaseKFold):
                            " be less than n_folds=%d."
                            % (min_labels, self.n_folds)), Warning)
 
-        # don't want to use the same seed in each label's shuffle
         if self.shuffle:
             rng = check_random_state(self.random_state)
         else:
             rng = self.random_state
 
-        # pre-assign each sample to a test fold index using individual KFold
-        # splitting strategies for each label so as to respect the
-        # balance of labels
         per_label_cvs = [
             KFold(max(c, self.n_folds), self.n_folds, shuffle=self.shuffle,
                   random_state=rng) for c in label_counts]
@@ -568,12 +534,6 @@ class StratifiedKFold(_BaseKFold):
         for test_fold_idx, per_label_splits in enumerate(zip(*per_label_cvs)):
             for label, (_, test_split) in zip(unique_labels, per_label_splits):
                 label_test_folds = test_folds[y == label]
-                # the test split can be too big because we used
-                # KFold(max(c, self.n_folds), self.n_folds) instead of
-                # KFold(c, self.n_folds) to make it possible to not crash even
-                # if the data is not 100% stratifiable for all the labels
-                # (we use a warning instead of raising an exception)
-                # If this is the case, let's trim it:
                 test_split = test_split[test_split < len(label_test_folds)]
                 label_test_folds[test_split] = test_fold_idx
                 test_folds[y == label] = label_test_folds
@@ -653,7 +613,6 @@ class LeaveOneLabelOut(_PartitionIterator):
 
     def __init__(self, labels):
         super(LeaveOneLabelOut, self).__init__(len(labels))
-        # We make a copy of labels to avoid side-effects during iteration
         self.labels = np.array(labels, copy=True)
         self.unique_labels = np.unique(labels)
         self.n_unique_labels = len(self.unique_labels)
@@ -735,7 +694,6 @@ class LeavePLabelOut(_PartitionIterator):
     """
 
     def __init__(self, labels, p):
-        # We make a copy of labels to avoid side-effects during iteration
         super(LeavePLabelOut, self).__init__(len(labels))
         self.labels = np.array(labels, copy=True)
         self.unique_labels = np.unique(labels)
@@ -766,7 +724,6 @@ class LeavePLabelOut(_PartitionIterator):
 
 
 class BaseShuffleSplit(with_metaclass(ABCMeta)):
-    """Base class for ShuffleSplit and StratifiedShuffleSplit"""
 
     def __init__(self, n, n_iter=10, test_size=0.1, train_size=None,
                  random_state=None):
@@ -785,7 +742,7 @@ class BaseShuffleSplit(with_metaclass(ABCMeta)):
 
     @abstractmethod
     def _iter_indices(self):
-        """Generate (train, test) indices"""
+        pass
 
 
 class ShuffleSplit(BaseShuffleSplit):
@@ -860,7 +817,6 @@ class ShuffleSplit(BaseShuffleSplit):
     def _iter_indices(self):
         rng = check_random_state(self.random_state)
         for i in range(self.n_iter):
-            # random partition
             permutation = rng.permutation(self.n)
             ind_test = permutation[:self.n_test]
             ind_train = permutation[self.n_test:self.n_test + self.n_train]
@@ -944,49 +900,14 @@ def _validate_shuffle_split(n, test_size, train_size):
 
 
 def _approximate_mode(class_counts, n_draws, rng):
-    """Computes approximate mode of multivariate hypergeometric.
-
-    This is an approximation to the mode of the multivariate
-    hypergeometric given by class_counts and n_draws.
-    It shouldn't be off by more than one.
-
-    It is the mostly likely outcome of drawing n_draws many
-    samples from the population given by class_counts.
-
-    Parameters
-    ----------
-    class_counts : ndarray of int
-        Population per class.
-    n_draws : int
-        Number of draws (samples to draw) from the overall population.
-    rng : random state
-        Used to break ties.
-
-    Returns
-    -------
-    sampled_classes : ndarray of int
-        Number of samples drawn from each class.
-        np.sum(sampled_classes) == n_draws
-    """
-    # this computes a bad approximation to the mode of the
-    # multivariate hypergeometric given by class_counts and n_draws
     continuous = n_draws * class_counts / class_counts.sum()
-    # floored means we don't overshoot n_samples, but probably undershoot
     floored = np.floor(continuous)
-    # we add samples according to how much "left over" probability
-    # they had, until we arrive at n_samples
     need_to_add = int(n_draws - floored.sum())
     if need_to_add > 0:
         remainder = continuous - floored
         values = np.sort(np.unique(remainder))[::-1]
-        # add according to remainder, but break ties
-        # randomly to avoid biases
         for value in values:
             inds, = np.where(remainder == value)
-            # if we need_to_add less than what's in inds
-            # we draw randomly from them.
-            # if we need to add more, we add them all and
-            # go to the next value
             add_now = min(len(inds), need_to_add)
             inds = rng.choice(inds, size=add_now, replace=False)
             floored[inds] += 1
@@ -1090,8 +1011,6 @@ class StratifiedShuffleSplit(BaseShuffleSplit):
         cls_count = np.bincount(self.y_indices)
 
         for n in range(self.n_iter):
-            # if there are ties in the class-counts, we want
-            # to make sure to break them anew in each iteration
             n_i = _approximate_mode(cls_count, self.n_train, rng)
             class_counts_remaining = cls_count - n_i
             t_i = _approximate_mode(class_counts_remaining, self.n_test, rng)
@@ -1185,60 +1104,6 @@ class PredefinedSplit(_PartitionIterator):
 
 
 class LabelShuffleSplit(ShuffleSplit):
-    """Shuffle-Labels-Out cross-validation iterator
-
-    .. deprecated:: 0.18
-        This module will be removed in 0.20.
-        Use :class:`sklearn.model_selection.GroupShuffleSplit` instead.
-
-    Provides randomized train/test indices to split data according to a
-    third-party provided label. This label information can be used to encode
-    arbitrary domain specific stratifications of the samples as integers.
-
-    For instance the labels could be the year of collection of the samples
-    and thus allow for cross-validation against time-based splits.
-
-    The difference between LeavePLabelOut and LabelShuffleSplit is that
-    the former generates splits using all subsets of size ``p`` unique labels,
-    whereas LabelShuffleSplit generates a user-determined number of random
-    test splits, each with a user-determined fraction of unique labels.
-
-    For example, a less computationally intensive alternative to
-    ``LeavePLabelOut(labels, p=10)`` would be
-    ``LabelShuffleSplit(labels, test_size=10, n_iter=100)``.
-
-    Note: The parameters ``test_size`` and ``train_size`` refer to labels, and
-    not to samples, as in ShuffleSplit.
-
-    .. versionadded:: 0.17
-
-    Parameters
-    ----------
-    labels :  array, [n_samples]
-        Labels of samples
-
-    n_iter : int (default 5)
-        Number of re-shuffling and splitting iterations.
-
-    test_size : float (default 0.2), int, or None
-        If float, should be between 0.0 and 1.0 and represent the
-        proportion of the labels to include in the test split. If
-        int, represents the absolute number of test labels. If None,
-        the value is automatically set to the complement of the train size.
-
-    train_size : float, int, or None (default is None)
-        If float, should be between 0.0 and 1.0 and represent the
-        proportion of the labels to include in the train split. If
-        int, represents the absolute number of train labels. If None,
-        the value is automatically set to the complement of the test size.
-
-    random_state : int, RandomState instance or None, optional (default None)
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    """
     def __init__(self, labels, n_iter=5, test_size=0.2, train_size=None,
                  random_state=None):
 
@@ -1271,8 +1136,6 @@ class LabelShuffleSplit(ShuffleSplit):
     def _iter_indices(self):
         for label_train, label_test in super(LabelShuffleSplit,
                                              self)._iter_indices():
-            # these are the indices of classes in the partition
-            # invert them into data indices
 
             train = np.flatnonzero(np.in1d(self.label_indices, label_train))
             test = np.flatnonzero(np.in1d(self.label_indices, label_test))
@@ -1280,11 +1143,8 @@ class LabelShuffleSplit(ShuffleSplit):
             yield train, test
 
 
-##############################################################################
 def _index_param_value(X, v, indices):
-    """Private helper function for parameter value indexing."""
     if not _is_arraylike(v) or _num_samples(v) != _num_samples(X):
-        # pass through: skip indexing
         return v
     if sp.issparse(v):
         v = v.tocsr()
@@ -1374,8 +1234,6 @@ def cross_val_predict(estimator, X, y=None, cv=None, n_jobs=1,
     X, y = indexable(X, y)
 
     cv = check_cv(cv, X, y, classifier=is_classifier(estimator))
-    # We clone the estimator to make sure that all the folds are
-    # independent, and that it is pickle-able.
     parallel = Parallel(n_jobs=n_jobs, verbose=verbose,
                         pre_dispatch=pre_dispatch)
     preds_blocks = parallel(delayed(_fit_and_predict)(clone(estimator), X, y,
@@ -1390,7 +1248,6 @@ def cross_val_predict(estimator, X, y=None, cv=None, n_jobs=1,
     inv_locs = np.empty(len(locs), dtype=int)
     inv_locs[locs] = np.arange(len(locs))
 
-    # Check for sparse predictions
     if sp.issparse(preds[0]):
         preds = sp.vstack(preds, format=preds[0].format)
     else:
@@ -1399,43 +1256,6 @@ def cross_val_predict(estimator, X, y=None, cv=None, n_jobs=1,
 
 
 def _fit_and_predict(estimator, X, y, train, test, verbose, fit_params):
-    """Fit estimator and predict values for a given dataset split.
-
-    Read more in the :ref:`User Guide <cross_validation>`.
-
-    Parameters
-    ----------
-    estimator : estimator object implementing 'fit' and 'predict'
-        The object to use to fit the data.
-
-    X : array-like of shape at least 2D
-        The data to fit.
-
-    y : array-like, optional, default: None
-        The target variable to try to predict in the case of
-        supervised learning.
-
-    train : array-like, shape (n_train_samples,)
-        Indices of training samples.
-
-    test : array-like, shape (n_test_samples,)
-        Indices of test samples.
-
-    verbose : integer
-        The verbosity level.
-
-    fit_params : dict or None
-        Parameters that will be passed to ``estimator.fit``.
-
-    Returns
-    -------
-    preds : sequence
-        Result of calling 'estimator.predict'
-
-    test : array-like
-        This is the value of the test parameter
-    """
-    # Adjust length of sample weights
     fit_params = fit_params if fit_params is not None else {}
     fit_params = dict([(k, _index_param_value(X, v, train))
                       for k, v in fit_params.items()])
@@ -1452,20 +1272,6 @@ def _fit_and_predict(estimator, X, y, train, test, verbose, fit_params):
 
 
 def _check_is_partition(locs, n):
-    """Check whether locs is a reordering of the array np.arange(n)
-
-    Parameters
-    ----------
-    locs : ndarray
-        integer array to test
-    n : int
-        number of expected elements
-
-    Returns
-    -------
-    is_partition : bool
-        True iff sorted(locs) is range(n)
-    """
     if len(locs) != n:
         return False
     hit = np.zeros(n, bool)
@@ -1571,8 +1377,6 @@ def cross_val_score(estimator, X, y=None, scoring=None, cv=None, n_jobs=1,
 
     cv = check_cv(cv, X, y, classifier=is_classifier(estimator))
     scorer = check_scoring(estimator, scoring=scoring)
-    # We clone the estimator to make sure that all the folds are
-    # independent, and that it is pickle-able.
     parallel = Parallel(n_jobs=n_jobs, verbose=verbose,
                         pre_dispatch=pre_dispatch)
     scores = parallel(delayed(_fit_and_score)(clone(estimator), X, y, scorer,
@@ -1585,68 +1389,6 @@ def cross_val_score(estimator, X, y=None, scoring=None, cv=None, n_jobs=1,
 def _fit_and_score(estimator, X, y, scorer, train, test, verbose,
                    parameters, fit_params, return_train_score=False,
                    return_parameters=False, error_score='raise'):
-    """Fit estimator and compute scores for a given dataset split.
-
-    Parameters
-    ----------
-    estimator : estimator object implementing 'fit'
-        The object to use to fit the data.
-
-    X : array-like of shape at least 2D
-        The data to fit.
-
-    y : array-like, optional, default: None
-        The target variable to try to predict in the case of
-        supervised learning.
-
-    scorer : callable
-        A scorer callable object / function with signature
-        ``scorer(estimator, X, y)``.
-
-    train : array-like, shape (n_train_samples,)
-        Indices of training samples.
-
-    test : array-like, shape (n_test_samples,)
-        Indices of test samples.
-
-    verbose : integer
-        The verbosity level.
-
-    error_score : 'raise' (default) or numeric
-        Value to assign to the score if an error occurs in estimator fitting.
-        If set to 'raise', the error is raised. If a numeric value is given,
-        FitFailedWarning is raised. This parameter does not affect the refit
-        step, which will always raise the error.
-
-    parameters : dict or None
-        Parameters to be set on the estimator.
-
-    fit_params : dict or None
-        Parameters that will be passed to ``estimator.fit``.
-
-    return_train_score : boolean, optional, default: False
-        Compute and return score on training set.
-
-    return_parameters : boolean, optional, default: False
-        Return parameters that has been used for the estimator.
-
-    Returns
-    -------
-    train_score : float, optional
-        Score on training set, returned only if `return_train_score` is `True`.
-
-    test_score : float
-        Score on test set.
-
-    n_test_samples : int
-        Number of test samples.
-
-    scoring_time : float
-        Time spent for fitting and scoring in seconds.
-
-    parameters : dict or None, optional
-        The parameters that have been evaluated.
-    """
     if verbose > 1:
         if parameters is None:
             msg = ''
@@ -1655,7 +1397,6 @@ def _fit_and_score(estimator, X, y, scorer, train, test, verbose,
                           for k, v in parameters.items()))
         print("[CV] %s %s" % (msg, (64 - len(msg)) * '.'))
 
-    # Adjust length of sample weights
     fit_params = fit_params if fit_params is not None else {}
     fit_params = dict([(k, _index_param_value(X, v, train))
                       for k, v in fit_params.items()])
@@ -1711,10 +1452,8 @@ def _fit_and_score(estimator, X, y, scorer, train, test, verbose,
 
 
 def _safe_split(estimator, X, y, indices, train_indices=None):
-    """Create subset of dataset and properly handle kernels."""
     if hasattr(estimator, 'kernel') and callable(estimator.kernel) \
        and not isinstance(estimator.kernel, GPKernel):
-        # cannot compute the kernel values with custom function
         raise ValueError("Cannot use a custom kernel function. "
                          "Precompute the kernel matrix instead.")
 
@@ -1725,7 +1464,6 @@ def _safe_split(estimator, X, y, indices, train_indices=None):
         X_subset = [X[idx] for idx in indices]
     else:
         if getattr(estimator, "_pairwise", False):
-            # X is a precomputed square kernel matrix
             if X.shape[0] != X.shape[1]:
                 raise ValueError("X should be a square kernel matrix")
             if train_indices is None:
@@ -1744,17 +1482,14 @@ def _safe_split(estimator, X, y, indices, train_indices=None):
 
 
 def _score(estimator, X_test, y_test, scorer):
-    """Compute the score of an estimator on a given test set."""
     if y_test is None:
         score = scorer(estimator, X_test)
     else:
         score = scorer(estimator, X_test, y_test)
     if hasattr(score, 'item'):
         try:
-            # e.g. unwrap memmapped scalars
             score = score.item()
         except ValueError:
-            # non-scalar?
             pass
     if not isinstance(score, numbers.Number):
         raise ValueError("scoring must return a number, got %s (%s) instead."
@@ -1763,7 +1498,6 @@ def _score(estimator, X_test, y_test, scorer):
 
 
 def _permutation_test_score(estimator, X, y, cv, scorer):
-    """Auxiliary function for permutation_test_score"""
     avg_score = []
     for train, test in cv:
         X_train, y_train = _safe_split(estimator, X, y, train)
@@ -1774,7 +1508,6 @@ def _permutation_test_score(estimator, X, y, cv, scorer):
 
 
 def _shuffle(y, labels, random_state):
-    """Return a shuffled copy of y eventually shuffle among same labels."""
     if labels is None:
         ind = random_state.permutation(len(y))
     else:
@@ -1786,46 +1519,6 @@ def _shuffle(y, labels, random_state):
 
 
 def check_cv(cv, X=None, y=None, classifier=False):
-    """Input checker utility for building a CV in a user friendly way.
-
-    .. deprecated:: 0.18
-        This module will be removed in 0.20.
-        Use :func:`sklearn.model_selection.check_cv` instead.
-
-    Parameters
-    ----------
-    cv : int, cross-validation generator or an iterable, optional
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - None, to use the default 3-fold cross-validation,
-        - integer, to specify the number of folds.
-        - An object to be used as a cross-validation generator.
-        - An iterable yielding train/test splits.
-
-        For integer/None inputs, if classifier is True and ``y`` is binary or
-        multiclass, :class:`StratifiedKFold` is used. In all other cases,
-        :class:`KFold` is used.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-    X : array-like
-        The data the cross-val object will be applied on.
-
-    y : array-like
-        The target variable for a supervised learning problem.
-
-    classifier : boolean optional
-        Whether the task is a classification task, in which case
-        stratified KFold will be used.
-
-    Returns
-    -------
-    checked_cv : a cross-validation generator instance.
-        The return value is guaranteed to be a cv generator instance, whatever
-        the input type.
-    """
     is_sparse = sp.issparse(X)
     if cv is None:
         cv = 3
@@ -1847,101 +1540,11 @@ def check_cv(cv, X=None, y=None, classifier=False):
 def permutation_test_score(estimator, X, y, cv=None,
                            n_permutations=100, n_jobs=1, labels=None,
                            random_state=0, verbose=0, scoring=None):
-    """Evaluate the significance of a cross-validated score with permutations
-
-    .. deprecated:: 0.18
-        This module will be removed in 0.20.
-        Use :func:`sklearn.model_selection.permutation_test_score` instead.
-
-    Read more in the :ref:`User Guide <cross_validation>`.
-
-    Parameters
-    ----------
-    estimator : estimator object implementing 'fit'
-        The object to use to fit the data.
-
-    X : array-like of shape at least 2D
-        The data to fit.
-
-    y : array-like
-        The target variable to try to predict in the case of
-        supervised learning.
-
-    scoring : string, callable or None, optional, default: None
-        A string (see model evaluation documentation) or
-        a scorer callable object / function with signature
-        ``scorer(estimator, X, y)``.
-
-    cv : int, cross-validation generator or an iterable, optional
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - None, to use the default 3-fold cross-validation,
-        - integer, to specify the number of folds.
-        - An object to be used as a cross-validation generator.
-        - An iterable yielding train/test splits.
-
-        For integer/None inputs, if the estimator is a classifier and ``y`` is
-        either binary or multiclass, :class:`StratifiedKFold` is used. In all
-        other cases, :class:`KFold` is used.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-    n_permutations : integer, optional
-        Number of times to permute ``y``.
-
-    n_jobs : integer, optional
-        The number of CPUs to use to do the computation. -1 means
-        'all CPUs'.
-
-    labels : array-like of shape [n_samples] (optional)
-        Labels constrain the permutation among groups of samples with
-        a same label.
-
-    random_state : int, RandomState instance or None, optional (default=0)
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    verbose : integer, optional
-        The verbosity level.
-
-    Returns
-    -------
-    score : float
-        The true score without permuting targets.
-
-    permutation_scores : array, shape (n_permutations,)
-        The scores obtained for each permutations.
-
-    pvalue : float
-        The p-value, which approximates the probability that the score would
-        be obtained by chance. This is calculated as:
-
-        `(C + 1) / (n_permutations + 1)`
-
-        Where C is the number of permutations whose score >= the true score.
-
-        The best possible p-value is 1/(n_permutations + 1), the worst is 1.0.
-
-    Notes
-    -----
-    This function implements Test 1 in:
-
-        Ojala and Garriga. Permutation Tests for Studying Classifier
-        Performance.  The Journal of Machine Learning Research (2010)
-        vol. 11
-
-    """
     X, y = indexable(X, y)
     cv = check_cv(cv, X, y, classifier=is_classifier(estimator))
     scorer = check_scoring(estimator, scoring=scoring)
     random_state = check_random_state(random_state)
 
-    # We clone the estimator to make sure that all the folds are
-    # independent, and that it is pickle-able.
     score = _permutation_test_score(clone(estimator), X, y, cv, scorer)
     permutation_scores = Parallel(n_jobs=n_jobs, verbose=verbose)(
         delayed(_permutation_test_score)(

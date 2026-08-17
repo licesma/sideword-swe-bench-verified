@@ -1,14 +1,4 @@
-""" Principal Component Analysis
-"""
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Mathieu Blondel <mathieu@mblondel.org>
-#         Denis A. Engemann <denis-alexander.engemann@inria.fr>
-#         Michael Eickenberg <michael.eickenberg@inria.fr>
-#         Giorgio Patrini <giorgio.patrini@anu.edu.au>
-#
-# License: BSD 3 clause
 
 from math import log, sqrt
 import numbers
@@ -32,32 +22,6 @@ from ..utils.validation import check_is_fitted
 
 
 def _assess_dimension_(spectrum, rank, n_samples, n_features):
-    """Compute the likelihood of a rank ``rank`` dataset
-
-    The dataset is assumed to be embedded in gaussian noise of shape(n,
-    dimf) having spectrum ``spectrum``.
-
-    Parameters
-    ----------
-    spectrum : array of shape (n)
-        Data spectrum.
-    rank : int
-        Tested rank value.
-    n_samples : int
-        Number of samples.
-    n_features : int
-        Number of features.
-
-    Returns
-    -------
-    ll : float,
-        The log-likelihood
-
-    Notes
-    -----
-    This implements the method of `Thomas P. Minka:
-    Automatic Choice of Dimensionality for PCA. NIPS 2000: 598-604`
-    """
     if rank > len(spectrum):
         raise ValueError("The tested rank cannot exceed the rank of the"
                          " dataset")
@@ -94,10 +58,6 @@ def _assess_dimension_(spectrum, rank, n_samples, n_features):
 
 
 def _infer_dimension_(spectrum, n_samples, n_features):
-    """Infers the dimension of a dataset of shape (n_samples, n_features)
-
-    The dataset is described by its spectrum `spectrum`.
-    """
     n_spectrum = len(spectrum)
     ll = np.empty(n_spectrum)
     for rank in range(n_spectrum):
@@ -321,57 +281,22 @@ class PCA(_BasePCA):
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        """Fit the model with X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        y : Ignored
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._fit(X)
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit the model with X and apply the dimensionality reduction on X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : Ignored
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-
-        """
         U, S, V = self._fit(X)
         U = U[:, :self.n_components_]
 
         if self.whiten:
-            # X_new = X * V / S * sqrt(n_samples) = U * sqrt(n_samples)
             U *= sqrt(X.shape[0] - 1)
         else:
-            # X_new = X * V = U * S * V^T * V = U * S
             U *= S[:self.n_components_]
 
         return U
 
     def _fit(self, X):
-        """Dispatch to the right submethod depending on the chosen solver."""
 
-        # Raise an error for sparse input.
-        # This is more informative than the generic one raised by check_array.
         if issparse(X):
             raise TypeError('PCA does not support sparse input. See '
                             'TruncatedSVD for a possible alternative.')
@@ -379,7 +304,6 @@ class PCA(_BasePCA):
         X = check_array(X, dtype=[np.float64, np.float32], ensure_2d=True,
                         copy=self.copy)
 
-        # Handle n_components==None
         if self.n_components is None:
             if self.svd_solver != 'arpack':
                 n_components = min(X.shape)
@@ -388,19 +312,15 @@ class PCA(_BasePCA):
         else:
             n_components = self.n_components
 
-        # Handle svd_solver
         svd_solver = self.svd_solver
         if svd_solver == 'auto':
-            # Small problem or n_components == 'mle', just call full PCA
             if max(X.shape) <= 500 or n_components == 'mle':
                 svd_solver = 'full'
             elif n_components >= 1 and n_components < .8 * min(X.shape):
                 svd_solver = 'randomized'
-            # This is also the case of n_components in (0,1)
             else:
                 svd_solver = 'full'
 
-        # Call different fits for either full or truncated SVD
         if svd_solver == 'full':
             return self._fit_full(X, n_components)
         elif svd_solver in ['arpack', 'randomized']:
@@ -410,7 +330,6 @@ class PCA(_BasePCA):
                              "".format(svd_solver))
 
     def _fit_full(self, X, n_components):
-        """Fit the model by computing full SVD on X"""
         n_samples, n_features = X.shape
 
         if n_components == 'mle':
@@ -429,34 +348,26 @@ class PCA(_BasePCA):
                                  "was of type=%r"
                                  % (n_components, type(n_components)))
 
-        # Center data
         self.mean_ = np.mean(X, axis=0)
         X -= self.mean_
 
         U, S, V = linalg.svd(X, full_matrices=False)
-        # flip eigenvectors' sign to enforce deterministic output
         U, V = svd_flip(U, V)
 
         components_ = V
 
-        # Get variance explained by singular values
         explained_variance_ = (S ** 2) / (n_samples - 1)
         total_var = explained_variance_.sum()
         explained_variance_ratio_ = explained_variance_ / total_var
-        singular_values_ = S.copy()  # Store the singular values.
+        singular_values_ = S.copy()
 
-        # Postprocess the number of components required
         if n_components == 'mle':
             n_components = \
                 _infer_dimension_(explained_variance_, n_samples, n_features)
         elif 0 < n_components < 1.0:
-            # number of components for which the cumulated explained
-            # variance percentage is superior to the desired threshold
             ratio_cumsum = stable_cumsum(explained_variance_ratio_)
             n_components = np.searchsorted(ratio_cumsum, n_components) + 1
 
-        # Compute noise covariance using Probabilistic PCA model
-        # The sigma2 maximum likelihood (cf. eq. 12.46)
         if n_components < min(n_features, n_samples):
             self.noise_variance_ = explained_variance_[n_components:].mean()
         else:
@@ -473,9 +384,6 @@ class PCA(_BasePCA):
         return U, S, V
 
     def _fit_truncated(self, X, n_components, svd_solver):
-        """Fit the model by computing truncated SVD (by ARPACK or randomized)
-        on X
-        """
         n_samples, n_features = X.shape
 
         if isinstance(n_components, six.string_types):
@@ -502,22 +410,16 @@ class PCA(_BasePCA):
 
         random_state = check_random_state(self.random_state)
 
-        # Center data
         self.mean_ = np.mean(X, axis=0)
         X -= self.mean_
 
         if svd_solver == 'arpack':
-            # random init solution, as ARPACK does it internally
             v0 = random_state.uniform(-1, 1, size=min(X.shape))
             U, S, V = svds(X, k=n_components, tol=self.tol, v0=v0)
-            # svds doesn't abide by scipy.linalg.svd/randomized_svd
-            # conventions, so reverse its outputs.
             S = S[::-1]
-            # flip eigenvectors' sign to enforce deterministic output
             U, V = svd_flip(U[:, ::-1], V[::-1])
 
         elif svd_solver == 'randomized':
-            # sign flipping is done inside
             U, S, V = randomized_svd(X, n_components=n_components,
                                      n_iter=self.iterated_power,
                                      flip_sign=True,
@@ -527,12 +429,11 @@ class PCA(_BasePCA):
         self.components_ = V
         self.n_components_ = n_components
 
-        # Get variance explained by singular values
         self.explained_variance_ = (S ** 2) / (n_samples - 1)
         total_var = np.var(X, ddof=1, axis=0)
         self.explained_variance_ratio_ = \
             self.explained_variance_ / total_var.sum()
-        self.singular_values_ = S.copy()  # Store the singular values.
+        self.singular_values_ = S.copy()
 
         if self.n_components_ < min(n_features, n_samples):
             self.noise_variance_ = (total_var.sum() -
@@ -544,22 +445,6 @@ class PCA(_BasePCA):
         return U, S, V
 
     def score_samples(self, X):
-        """Return the log-likelihood of each sample.
-
-        See. "Pattern Recognition and Machine Learning"
-        by C. Bishop, 12.2.1 p. 574
-        or http://www.miketipping.com/papers/met-mppca.pdf
-
-        Parameters
-        ----------
-        X : array, shape(n_samples, n_features)
-            The data.
-
-        Returns
-        -------
-        ll : array, shape (n_samples,)
-            Log-likelihood of each sample under the current model
-        """
         check_is_fitted(self, 'mean_')
 
         X = check_array(X)
@@ -572,24 +457,6 @@ class PCA(_BasePCA):
         return log_like
 
     def score(self, X, y=None):
-        """Return the average log-likelihood of all samples.
-
-        See. "Pattern Recognition and Machine Learning"
-        by C. Bishop, 12.2.1 p. 574
-        or http://www.miketipping.com/papers/met-mppca.pdf
-
-        Parameters
-        ----------
-        X : array, shape(n_samples, n_features)
-            The data.
-
-        y : Ignored
-
-        Returns
-        -------
-        ll : float
-            Average log-likelihood of the samples under the current model
-        """
         return np.mean(self.score_samples(X))
 
 
@@ -703,44 +570,15 @@ class RandomizedPCA(BaseEstimator, TransformerMixin):
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        """Fit the model with X by extracting the first principal components.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        y : Ignored
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._fit(check_array(X))
         return self
 
     def _fit(self, X):
-        """Fit the model to the data X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vector, where n_samples in the number of samples and
-            n_features is the number of features.
-
-        Returns
-        -------
-        X : ndarray, shape (n_samples, n_features)
-            The input data, copied, centered and whitened when requested.
-        """
         random_state = check_random_state(self.random_state)
         X = np.atleast_2d(as_float_array(X, copy=self.copy))
 
         n_samples = X.shape[0]
 
-        # Center data
         self.mean_ = np.mean(X, axis=0)
         X -= self.mean_
         if self.n_components is None:
@@ -755,7 +593,7 @@ class RandomizedPCA(BaseEstimator, TransformerMixin):
         self.explained_variance_ = exp_var = (S ** 2) / (n_samples - 1)
         full_var = np.var(X, ddof=1, axis=0).sum()
         self.explained_variance_ratio_ = exp_var / full_var
-        self.singular_values_ = S  # Store the singular values.
+        self.singular_values_ = S
 
         if self.whiten:
             self.components_ = V / S[:, np.newaxis] * sqrt(n_samples)
@@ -765,22 +603,6 @@ class RandomizedPCA(BaseEstimator, TransformerMixin):
         return X
 
     def transform(self, X):
-        """Apply dimensionality reduction on X.
-
-        X is projected on the first principal components previous extracted
-        from a training set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            New data, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-
-        """
         check_is_fitted(self, 'mean_')
 
         X = check_array(X)
@@ -791,45 +613,11 @@ class RandomizedPCA(BaseEstimator, TransformerMixin):
         return X
 
     def fit_transform(self, X, y=None):
-        """Fit the model with X and apply the dimensionality reduction on X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            New data, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        y : Ignored
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-
-        """
         X = check_array(X)
         X = self._fit(X)
         return np.dot(X, self.components_.T)
 
     def inverse_transform(self, X):
-        """Transform data back to its original space.
-
-        Returns an array X_original whose transform would be X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_components)
-            New data, where n_samples in the number of samples
-            and n_components is the number of components.
-
-        Returns
-        -------
-        X_original array-like, shape (n_samples, n_features)
-
-        Notes
-        -----
-        If whitening is enabled, inverse_transform does not compute the
-        exact inverse operation of transform.
-        """
         check_is_fitted(self, 'mean_')
 
         X_original = np.dot(X, self.components_)

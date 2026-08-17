@@ -1,12 +1,3 @@
-"""
-==============================
-Lasso on dense and sparse data
-==============================
-
-We show that linear_model.Lasso provides the same results for dense and sparse
-data and that in the case of sparse data the speed is improved.
-
-"""
 print(__doc__)
 
 from time import time
@@ -17,8 +8,6 @@ from sklearn.datasets.samples_generator import make_regression
 from sklearn.linear_model import Lasso
 
 
-# #############################################################################
-# The two Lasso implementations on Dense data
 print("--- Dense matrices")
 
 X, y = make_regression(n_samples=200, n_features=5000, random_state=0)
@@ -39,8 +28,6 @@ print("Dense Lasso done in %fs" % (time() - t0))
 print("Distance between coefficients : %s"
       % linalg.norm(sparse_lasso.coef_ - dense_lasso.coef_))
 
-# #############################################################################
-# The two Lasso implementations on Sparse data
 print("--- Sparse matrices")
 
 Xs = X.copy()

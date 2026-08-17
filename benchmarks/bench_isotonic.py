@@ -1,15 +1,3 @@
-"""
-Benchmarks of isotonic regression performance.
-
-We generate a synthetic dataset of size 10^n, for n in [min, max], and
-examine the time taken to run isotonic regression over the dataset.
-
-The timings are then output to stdout, or visualized on a log-log scale
-with matplotlib.
-
-This allows the scaling of the algorithm with the problem size to be
-visualized and understood.
-"""
 from __future__ import print_function
 
 import numpy as np
@@ -32,7 +20,6 @@ def generate_logistic_dataset(size):
 
 
 def generate_pathological_dataset(size):
-    # Triggers O(n^2) complexity on the original implementation.
     return np.r_[np.arange(size),
                  np.arange(-(size - 1), size),
                  np.arange(-(size - 1), 1)]
@@ -46,10 +33,6 @@ DATASET_GENERATORS = {
 
 
 def bench_isotonic_regression(Y):
-    """
-    Runs a single iteration of isotonic regression on the input data,
-    and reports the total time taken (in seconds).
-    """
     gc.collect()
 
     tstart = datetime.now()
@@ -89,7 +72,6 @@ if __name__ == '__main__':
         timing = (n, np.mean(time_per_iteration))
         timings.append(timing)
 
-        # If we're not plotting, dump the timing to stdout
         if not args.show_plot:
             print(n, np.mean(time_per_iteration))
 

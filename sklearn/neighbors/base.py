@@ -1,11 +1,3 @@
-"""Base and mixin classes for nearest neighbors"""
-# Authors: Jake Vanderplas <vanderplas@astro.washington.edu>
-#          Fabian Pedregosa <fabian.pedregosa@inria.fr>
-#          Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Sparseness support by Lars Buitinck
-#          Multi-output support by Arnaud Joly <a.joly@ulg.ac.be>
-#
-# License: BSD 3 clause (C) INRIA, University of Amsterdam
 import warnings
 from abc import ABCMeta, abstractmethod
 
@@ -27,8 +19,6 @@ from ..exceptions import DataConversionWarning
 
 VALID_METRICS = dict(ball_tree=BallTree.valid_metrics,
                      kd_tree=KDTree.valid_metrics,
-                     # The following list comes from the
-                     # sklearn.metrics.pairwise doc string
                      brute=(list(PAIRWISE_DISTANCE_FUNCTIONS.keys()) +
                             ['braycurtis', 'canberra', 'chebyshev',
                              'correlation', 'cosine', 'dice', 'hamming',
@@ -45,7 +35,6 @@ VALID_METRICS_SPARSE = dict(ball_tree=[],
 
 
 def _check_weights(weights):
-    """Check to make sure weights are valid"""
     if weights in (None, 'uniform', 'distance'):
         return weights
     elif callable(weights):
@@ -56,31 +45,11 @@ def _check_weights(weights):
 
 
 def _get_weights(dist, weights):
-    """Get the weights from an array of distances and a parameter ``weights``
-
-    Parameters
-    ===========
-    dist : ndarray
-        The input distances
-    weights : {'uniform', 'distance' or a callable}
-        The kind of weighting used
-
-    Returns
-    ========
-    weights_arr : array of the same shape as ``dist``
-        if ``weights == 'uniform'``, then returns None
-    """
     if weights in (None, 'uniform'):
         return None
     elif weights == 'distance':
-        # if user attempts to classify a point that was zero distance from one
-        # or more training points, those training points are weighted as 1.0
-        # and the other points as 0.0
         if dist.dtype is np.dtype(object):
             for point_dist_i, point_dist in enumerate(dist):
-                # check if point_dist is iterable
-                # (ex: RadiusNeighborClassifier.predict may set an element of
-                # dist to 1e-6 to represent an 'outlier')
                 if hasattr(point_dist, '__contains__') and 0. in point_dist:
                     dist[point_dist_i] = point_dist == 0.
                 else:
@@ -100,7 +69,6 @@ def _get_weights(dist, weights):
 
 
 class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
-    """Base class for nearest neighbors estimators."""
 
     @abstractmethod
     def __init__(self, n_neighbors=None, radius=None,
@@ -135,7 +103,6 @@ class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
 
         if callable(self.metric):
             if self.algorithm == 'kd_tree':
-                # callable metric is only valid for brute force and ball_tree
                 raise ValueError(
                     "kd_tree algorithm does not support callable metric '%s'"
                     % self.metric)
@@ -166,7 +133,6 @@ class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
             self.effective_metric_params_['p'] = effective_p
 
         self.effective_metric_ = self.metric
-        # For minkowski distance, use more efficient methods where available
         if self.metric == 'minkowski':
             p = self.effective_metric_params_.pop('p', 2)
             if p < 1:
@@ -223,8 +189,6 @@ class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
         self._fit_X = X
 
         if self._fit_method == 'auto':
-            # A tree approach is better for small number of neighbors,
-            # and KDTree is generally faster when available
             if ((self.n_neighbors is None or
                  self.n_neighbors < self._fit_X.shape[0] // 2) and
                     self.metric != 'precomputed'):
@@ -263,12 +227,10 @@ class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
 
     @property
     def _pairwise(self):
-        # For cross-validation routines to split data correctly
         return self.metric == 'precomputed'
 
 
 class KNeighborsMixin(object):
-    """Mixin for k-neighbors searches"""
 
     def kneighbors(self, X=None, n_neighbors=None, return_distance=True):
         """Finds the K-neighbors of a point.
@@ -334,8 +296,6 @@ class KNeighborsMixin(object):
         else:
             query_is_train = True
             X = self._fit_X
-            # Include an extra neighbor to account for the sample itself being
-            # returned, which is removed later
             n_neighbors += 1
 
         train_size = self._fit_X.shape[0]
@@ -350,7 +310,6 @@ class KNeighborsMixin(object):
 
         n_jobs = _get_n_jobs(self.n_jobs)
         if self._fit_method == 'brute':
-            # for efficiency, use squared euclidean distances
             if self.effective_metric_ == 'euclidean':
                 dist = pairwise_distances(X, self._fit_X, 'euclidean',
                                           n_jobs=n_jobs, squared=True)
@@ -361,7 +320,6 @@ class KNeighborsMixin(object):
 
             neigh_ind = np.argpartition(dist, n_neighbors - 1, axis=1)
             neigh_ind = neigh_ind[:, :n_neighbors]
-            # argpartition doesn't guarantee sorted order, so we sort again
             neigh_ind = neigh_ind[
                 sample_range, np.argsort(dist[sample_range, neigh_ind])]
 
@@ -394,9 +352,6 @@ class KNeighborsMixin(object):
         if not query_is_train:
             return result
         else:
-            # If the query data is the same as the indexed data, we would like
-            # to ignore the first nearest neighbor of every sample, i.e
-            # the sample itself.
             if return_distance:
                 dist, neigh_ind = result
             else:
@@ -404,10 +359,6 @@ class KNeighborsMixin(object):
 
             sample_mask = neigh_ind != sample_range
 
-            # Corner case: When the number of duplicates are more
-            # than the number of neighbors, the first NN will not
-            # be the sample, but a duplicate.
-            # In that case mask the first duplicate.
             dup_gr_nbrs = np.all(sample_mask, axis=1)
             sample_mask[:, 0][dup_gr_nbrs] = False
 
@@ -467,7 +418,6 @@ class KNeighborsMixin(object):
         if n_neighbors is None:
             n_neighbors = self.n_neighbors
 
-        # kneighbors does the None handling.
         if X is not None:
             X = check_array(X, accept_sparse='csr')
             n_samples1 = X.shape[0]
@@ -478,7 +428,6 @@ class KNeighborsMixin(object):
         n_nonzero = n_samples1 * n_neighbors
         A_indptr = np.arange(0, n_nonzero + 1, n_neighbors)
 
-        # construct CSR matrix representation of the k-NN graph
         if mode == 'connectivity':
             A_data = np.ones(n_samples1 * n_neighbors)
             A_ind = self.kneighbors(X, n_neighbors, return_distance=False)
@@ -500,7 +449,6 @@ class KNeighborsMixin(object):
 
 
 class RadiusNeighborsMixin(object):
-    """Mixin for radius-based neighbors searches"""
 
     def radius_neighbors(self, X=None, radius=None, return_distance=True):
         """Finds the neighbors within a given radius of a point or points.
@@ -582,7 +530,6 @@ class RadiusNeighborsMixin(object):
 
         n_samples = X.shape[0]
         if self._fit_method == 'brute':
-            # for efficiency, use squared euclidean distances
             if self.effective_metric_ == 'euclidean':
                 dist = pairwise_distances(X, self._fit_X, 'euclidean',
                                           n_jobs=self.n_jobs, squared=True)
@@ -595,8 +542,6 @@ class RadiusNeighborsMixin(object):
 
             neigh_ind_list = [np.where(d <= radius)[0] for d in dist]
 
-            # See https://github.com/numpy/numpy/issues/5456
-            # if you want to understand why this is initialized this way.
             neigh_ind = np.empty(n_samples, dtype='object')
             neigh_ind[:] = neigh_ind_list
 
@@ -629,9 +574,6 @@ class RadiusNeighborsMixin(object):
         if not query_is_train:
             return results
         else:
-            # If the query data is the same as the indexed data, we would like
-            # to ignore the first nearest neighbor of every sample, i.e
-            # the sample itself.
             if return_distance:
                 dist, neigh_ind = results
             else:
@@ -699,7 +641,6 @@ class RadiusNeighborsMixin(object):
         if radius is None:
             radius = self.radius
 
-        # construct CSR matrix representation of the NN graph
         if mode == 'connectivity':
             A_ind = self.radius_neighbors(X, radius,
                                           return_distance=False)
@@ -727,18 +668,6 @@ class RadiusNeighborsMixin(object):
 
 class SupervisedFloatMixin(object):
     def fit(self, X, y):
-        """Fit the model using X as training data and y as target values
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix, BallTree, KDTree}
-            Training data. If array or matrix, shape [n_samples, n_features],
-            or [n_samples, n_samples] if metric='precomputed'.
-
-        y : {array-like, sparse matrix}
-            Target values, array of float values, shape = [n_samples]
-             or [n_samples, n_outputs]
-        """
         if not isinstance(X, (KDTree, BallTree)):
             X, y = check_X_y(X, y, "csr", multi_output=True)
         self._y = y
@@ -747,18 +676,6 @@ class SupervisedFloatMixin(object):
 
 class SupervisedIntegerMixin(object):
     def fit(self, X, y):
-        """Fit the model using X as training data and y as target values
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix, BallTree, KDTree}
-            Training data. If array or matrix, shape [n_samples, n_features],
-            or [n_samples, n_samples] if metric='precomputed'.
-
-        y : {array-like, sparse matrix}
-            Target values of shape = [n_samples] or [n_samples, n_outputs]
-
-        """
         if not isinstance(X, (KDTree, BallTree)):
             X, y = check_X_y(X, y, "csr", multi_output=True)
 
@@ -790,12 +707,4 @@ class SupervisedIntegerMixin(object):
 
 class UnsupervisedMixin(object):
     def fit(self, X, y=None):
-        """Fit the model using X as training data
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix, BallTree, KDTree}
-            Training data. If array or matrix, shape [n_samples, n_features],
-            or [n_samples, n_samples] if metric='precomputed'.
-        """
         return self._fit(X)

@@ -1,13 +1,4 @@
-"""
-The :mod:`sklearn.model_selection._split` module includes classes and
-functions to split the data based on a preset strategy.
-"""
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>,
-#         Gael Varoquaux <gael.varoquaux@normalesup.org>,
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Raghav RV <rvraghav93@gmail.com>
-# License: BSD 3 clause
 
 
 from __future__ import print_function
@@ -50,46 +41,11 @@ __all__ = ['BaseCrossValidator',
 
 
 class BaseCrossValidator(with_metaclass(ABCMeta)):
-    """Base class for all cross-validators
-
-    Implementations must define `_iter_test_masks` or `_iter_test_indices`.
-    """
 
     def __init__(self):
-        # We need this for the build_repr to work properly in py2.7
-        # see #6304
         pass
 
     def split(self, X, y=None, groups=None):
-        """Generate indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : array-like, of length n_samples
-            The target variable for supervised learning problems.
-
-        groups : array-like, with shape (n_samples,), optional
-            Group labels for the samples used while splitting the dataset into
-            train/test set.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-
-        Notes
-        -----
-        Randomized CV splitters may return different results for each call of
-        split. You can make the results identical by setting ``random_state``
-        to an integer.
-        """
         X, y, groups = indexable(X, y, groups)
         indices = np.arange(_num_samples(X))
         for test_index in self._iter_test_masks(X, y, groups):
@@ -97,25 +53,18 @@ class BaseCrossValidator(with_metaclass(ABCMeta)):
             test_index = indices[test_index]
             yield train_index, test_index
 
-    # Since subclasses must implement either _iter_test_masks or
-    # _iter_test_indices, neither can be abstract.
     def _iter_test_masks(self, X=None, y=None, groups=None):
-        """Generates boolean masks corresponding to test sets.
-
-        By default, delegates to _iter_test_indices(X, y, groups)
-        """
         for test_index in self._iter_test_indices(X, y, groups):
             test_mask = np.zeros(_num_samples(X), dtype=np.bool)
             test_mask[test_index] = True
             yield test_mask
 
     def _iter_test_indices(self, X=None, y=None, groups=None):
-        """Generates integer indices corresponding to test sets."""
         raise NotImplementedError
 
     @abstractmethod
     def get_n_splits(self, X=None, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator"""
+        pass
 
     def __repr__(self):
         return _build_repr(self)
@@ -171,25 +120,6 @@ class LeaveOneOut(BaseCrossValidator):
         return range(_num_samples(X))
 
     def get_n_splits(self, X, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : object
-            Always ignored, exists for compatibility.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        n_splits : int
-            Returns the number of splitting iterations in the cross-validator.
-        """
         if X is None:
             raise ValueError("The 'X' parameter should not be None.")
         return _num_samples(X)
@@ -247,27 +177,12 @@ class LeavePOut(BaseCrossValidator):
             yield np.array(combination)
 
     def get_n_splits(self, X, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : object
-            Always ignored, exists for compatibility.
-
-        groups : object
-            Always ignored, exists for compatibility.
-        """
         if X is None:
             raise ValueError("The 'X' parameter should not be None.")
         return int(comb(_num_samples(X), self.p, exact=True))
 
 
 class _BaseKFold(with_metaclass(ABCMeta, BaseCrossValidator)):
-    """Base class for KFold, GroupKFold, and StratifiedKFold"""
 
     @abstractmethod
     def __init__(self, n_splits, shuffle, random_state):
@@ -292,35 +207,6 @@ class _BaseKFold(with_metaclass(ABCMeta, BaseCrossValidator)):
         self.random_state = random_state
 
     def split(self, X, y=None, groups=None):
-        """Generate indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            The target variable for supervised learning problems.
-
-        groups : array-like, with shape (n_samples,), optional
-            Group labels for the samples used while splitting the dataset into
-            train/test set.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-
-        Notes
-        -----
-        Randomized CV splitters may return different results for each call of
-        split. You can make the results identical by setting ``random_state``
-        to an integer.
-        """
         X, y, groups = indexable(X, y, groups)
         n_samples = _num_samples(X)
         if self.n_splits > n_samples:
@@ -333,24 +219,6 @@ class _BaseKFold(with_metaclass(ABCMeta, BaseCrossValidator)):
             yield train, test
 
     def get_n_splits(self, X=None, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : object
-            Always ignored, exists for compatibility.
-
-        y : object
-            Always ignored, exists for compatibility.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        n_splits : int
-            Returns the number of splitting iterations in the cross-validator.
-        """
         return self.n_splits
 
 
@@ -497,20 +365,15 @@ class GroupKFold(_BaseKFold):
                              " than the number of groups: %d."
                              % (self.n_splits, n_groups))
 
-        # Weight groups by their number of occurrences
         n_samples_per_group = np.bincount(groups)
 
-        # Distribute the most frequent groups first
         indices = np.argsort(n_samples_per_group)[::-1]
         n_samples_per_group = n_samples_per_group[indices]
 
-        # Total weight of each fold
         n_samples_per_fold = np.zeros(self.n_splits)
 
-        # Mapping from group index to fold index
         group_to_fold = np.zeros(len(unique_groups))
 
-        # Distribute samples by adding the largest weight to the lightest fold
         for group_index, weight in enumerate(n_samples_per_group):
             lightest_fold = np.argmin(n_samples_per_fold)
             n_samples_per_fold[lightest_fold] += weight
@@ -604,12 +467,6 @@ class StratifiedKFold(_BaseKFold):
                            " be less than n_splits=%d."
                            % (min_groups, self.n_splits)), Warning)
 
-        # pre-assign each sample to a test fold index using individual KFold
-        # splitting strategies for each class so as to respect the balance of
-        # classes
-        # NOTE: Passing the data corresponding to ith class say X[y==class_i]
-        # will break when the data is not 100% stratifiable for all classes.
-        # So we pass np.zeroes(max(c, n_splits)) as data to the KFold
         per_cls_cvs = [
             KFold(self.n_splits, shuffle=self.shuffle,
                   random_state=rng).split(np.zeros(max(count, self.n_splits)))
@@ -619,11 +476,6 @@ class StratifiedKFold(_BaseKFold):
         for test_fold_indices, per_cls_splits in enumerate(zip(*per_cls_cvs)):
             for cls, (_, test_split) in zip(unique_y, per_cls_splits):
                 cls_test_folds = test_folds[y == cls]
-                # the test split can be too big because we used
-                # KFold(...).split(X[:max(c, n_splits)]) when data is not 100%
-                # stratifiable for all the classes
-                # (we use a warning instead of raising an exception)
-                # If this is the case, let's trim it:
                 test_split = test_split[test_split < len(cls_test_folds)]
                 cls_test_folds[test_split] = test_fold_indices
                 test_folds[y == cls] = cls_test_folds
@@ -636,39 +488,6 @@ class StratifiedKFold(_BaseKFold):
             yield test_folds == i
 
     def split(self, X, y, groups=None):
-        """Generate indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-            Note that providing ``y`` is sufficient to generate the splits and
-            hence ``np.zeros(n_samples)`` may be used as a placeholder for
-            ``X`` instead of actual training data.
-
-        y : array-like, shape (n_samples,)
-            The target variable for supervised learning problems.
-            Stratification is done based on the y labels.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-
-        Notes
-        -----
-        Randomized CV splitters may return different results for each call of
-        split. You can make the results identical by setting ``random_state``
-        to an integer.
-        """
         y = check_array(y, ensure_2d=False, dtype=None)
         return super(StratifiedKFold, self).split(X, y, groups)
 
@@ -728,34 +547,6 @@ class TimeSeriesSplit(_BaseKFold):
         self.max_train_size = max_train_size
 
     def split(self, X, y=None, groups=None):
-        """Generate indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            Always ignored, exists for compatibility.
-
-        groups : array-like, with shape (n_samples,), optional
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-
-        Notes
-        -----
-        Randomized CV splitters may return different results for each call of
-        split. You can make the results identical by setting ``random_state``
-        to an integer.
-        """
         X, y, groups = indexable(X, y, groups)
         n_samples = _num_samples(X)
         n_splits = self.n_splits
@@ -822,7 +613,6 @@ class LeaveOneGroupOut(BaseCrossValidator):
     def _iter_test_masks(self, X, y, groups):
         if groups is None:
             raise ValueError("The 'groups' parameter should not be None.")
-        # We make a copy of groups to avoid side-effects during iteration
         groups = check_array(groups, copy=True, ensure_2d=False, dtype=None)
         unique_groups = np.unique(groups)
         if len(unique_groups) <= 1:
@@ -833,27 +623,6 @@ class LeaveOneGroupOut(BaseCrossValidator):
             yield groups == i
 
     def get_n_splits(self, X=None, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : object, optional
-            Always ignored, exists for compatibility.
-
-        y : object, optional
-            Always ignored, exists for compatibility.
-
-        groups : array-like, with shape (n_samples,), optional
-            Group labels for the samples used while splitting the dataset into
-            train/test set. This 'groups' parameter must always be specified to
-            calculate the number of splits, though the other parameters can be
-            omitted.
-
-        Returns
-        -------
-        n_splits : int
-            Returns the number of splitting iterations in the cross-validator.
-        """
         if groups is None:
             raise ValueError("The 'groups' parameter should not be None.")
         groups = check_array(groups, ensure_2d=False, dtype=None)
@@ -937,27 +706,6 @@ class LeavePGroupsOut(BaseCrossValidator):
             yield test_index
 
     def get_n_splits(self, X=None, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : object, optional
-            Always ignored, exists for compatibility.
-
-        y : object, optional
-            Always ignored, exists for compatibility.
-
-        groups : array-like, with shape (n_samples,), optional
-            Group labels for the samples used while splitting the dataset into
-            train/test set. This 'groups' parameter must always be specified to
-            calculate the number of splits, though the other parameters can be
-            omitted.
-
-        Returns
-        -------
-        n_splits : int
-            Returns the number of splitting iterations in the cross-validator.
-        """
         if groups is None:
             raise ValueError("The 'groups' parameter should not be None.")
         groups = check_array(groups, ensure_2d=False, dtype=None)
@@ -965,29 +713,6 @@ class LeavePGroupsOut(BaseCrossValidator):
 
 
 class _RepeatedSplits(with_metaclass(ABCMeta)):
-    """Repeated splits for an arbitrary randomized CV splitter.
-
-    Repeats splits for cross-validators n times with different randomization
-    in each repetition.
-
-    Parameters
-    ----------
-    cv : callable
-        Cross-validator class.
-
-    n_repeats : int, default=10
-        Number of times cross-validator needs to be repeated.
-
-    random_state : int, RandomState instance or None, optional, default=None
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    **cvargs : additional params
-        Constructor parameters for cv. Must not contain random_state
-        and shuffle.
-    """
     def __init__(self, cv, n_repeats=10, random_state=None, **cvargs):
         if not isinstance(n_repeats, (np.integer, numbers.Integral)):
             raise ValueError("Number of repetitions must be of Integral type.")
@@ -1005,29 +730,6 @@ class _RepeatedSplits(with_metaclass(ABCMeta)):
         self.cvargs = cvargs
 
     def split(self, X, y=None, groups=None):
-        """Generates indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : array-like, of length n_samples
-            The target variable for supervised learning problems.
-
-        groups : array-like, with shape (n_samples,), optional
-            Group labels for the samples used while splitting the dataset into
-            train/test set.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-        """
         n_repeats = self.n_repeats
         rng = check_random_state(self.random_state)
 
@@ -1038,27 +740,6 @@ class _RepeatedSplits(with_metaclass(ABCMeta)):
                 yield train_index, test_index
 
     def get_n_splits(self, X=None, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : object
-            Always ignored, exists for compatibility.
-            ``np.zeros(n_samples)`` may be used as a placeholder.
-
-        y : object
-            Always ignored, exists for compatibility.
-            ``np.zeros(n_samples)`` may be used as a placeholder.
-
-        groups : array-like, with shape (n_samples,), optional
-            Group labels for the samples used while splitting the dataset into
-            train/test set.
-
-        Returns
-        -------
-        n_splits : int
-            Returns the number of splitting iterations in the cross-validator.
-        """
         rng = check_random_state(self.random_state)
         cv = self.cv(random_state=rng, shuffle=True,
                      **self.cvargs)
@@ -1160,7 +841,6 @@ class RepeatedStratifiedKFold(_RepeatedSplits):
 
 
 class BaseShuffleSplit(with_metaclass(ABCMeta)):
-    """Base class for ShuffleSplit and StratifiedShuffleSplit"""
 
     def __init__(self, n_splits=10, test_size="default", train_size=None,
                  random_state=None):
@@ -1171,62 +851,15 @@ class BaseShuffleSplit(with_metaclass(ABCMeta)):
         self.random_state = random_state
 
     def split(self, X, y=None, groups=None):
-        """Generate indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            The target variable for supervised learning problems.
-
-        groups : array-like, with shape (n_samples,), optional
-            Group labels for the samples used while splitting the dataset into
-            train/test set.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-
-        Notes
-        -----
-        Randomized CV splitters may return different results for each call of
-        split. You can make the results identical by setting ``random_state``
-        to an integer.
-        """
         X, y, groups = indexable(X, y, groups)
         for train, test in self._iter_indices(X, y, groups):
             yield train, test
 
     @abstractmethod
     def _iter_indices(self, X, y=None, groups=None):
-        """Generate (train, test) indices"""
+        pass
 
     def get_n_splits(self, X=None, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : object
-            Always ignored, exists for compatibility.
-
-        y : object
-            Always ignored, exists for compatibility.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        n_splits : int
-            Returns the number of splitting iterations in the cross-validator.
-        """
         return self.n_splits
 
     def __repr__(self):
@@ -1304,7 +937,6 @@ class ShuffleSplit(BaseShuffleSplit):
                                                   self.train_size)
         rng = check_random_state(self.random_state)
         for i in range(self.n_splits):
-            # random partition
             permutation = rng.permutation(n_samples)
             ind_test = permutation[:n_test]
             ind_train = permutation[n_test:(n_test + n_train)]
@@ -1312,55 +944,6 @@ class ShuffleSplit(BaseShuffleSplit):
 
 
 class GroupShuffleSplit(ShuffleSplit):
-    '''Shuffle-Group(s)-Out cross-validation iterator
-
-    Provides randomized train/test indices to split data according to a
-    third-party provided group. This group information can be used to encode
-    arbitrary domain specific stratifications of the samples as integers.
-
-    For instance the groups could be the year of collection of the samples
-    and thus allow for cross-validation against time-based splits.
-
-    The difference between LeavePGroupsOut and GroupShuffleSplit is that
-    the former generates splits using all subsets of size ``p`` unique groups,
-    whereas GroupShuffleSplit generates a user-determined number of random
-    test splits, each with a user-determined fraction of unique groups.
-
-    For example, a less computationally intensive alternative to
-    ``LeavePGroupsOut(p=10)`` would be
-    ``GroupShuffleSplit(test_size=10, n_splits=100)``.
-
-    Note: The parameters ``test_size`` and ``train_size`` refer to groups, and
-    not to samples, as in ShuffleSplit.
-
-
-    Parameters
-    ----------
-    n_splits : int (default 5)
-        Number of re-shuffling & splitting iterations.
-
-    test_size : float, int, None, optional
-        If float, should be between 0.0 and 1.0 and represent the proportion
-        of the dataset to include in the test split. If int, represents the
-        absolute number of test samples. If None, the value is set to the
-        complement of the train size. By default, the value is set to 0.2.
-        The default will change in version 0.21. It will remain 0.2 only
-        if ``train_size`` is unspecified, otherwise it will complement
-        the specified ``train_size``.
-
-    train_size : float, int, or None, default is None
-        If float, should be between 0.0 and 1.0 and represent the
-        proportion of the groups to include in the train split. If
-        int, represents the absolute number of train groups. If None,
-        the value is automatically set to the complement of the test size.
-
-    random_state : int, RandomState instance or None, optional (default=None)
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-
-    '''
 
     def __init__(self, n_splits=5, test_size="default", train_size=None,
                  random_state=None):
@@ -1385,8 +968,6 @@ class GroupShuffleSplit(ShuffleSplit):
         classes, group_indices = np.unique(groups, return_inverse=True)
         for group_train, group_test in super(
                 GroupShuffleSplit, self)._iter_indices(X=classes):
-            # these are the indices of classes in the partition
-            # invert them into data indices
 
             train = np.flatnonzero(np.in1d(group_indices, group_train))
             test = np.flatnonzero(np.in1d(group_indices, group_test))
@@ -1434,25 +1015,14 @@ def _approximate_mode(class_counts, n_draws, rng):
     array([1, 1, 0, 0])
     """
     rng = check_random_state(rng)
-    # this computes a bad approximation to the mode of the
-    # multivariate hypergeometric given by class_counts and n_draws
     continuous = n_draws * class_counts / class_counts.sum()
-    # floored means we don't overshoot n_samples, but probably undershoot
     floored = np.floor(continuous)
-    # we add samples according to how much "left over" probability
-    # they had, until we arrive at n_samples
     need_to_add = int(n_draws - floored.sum())
     if need_to_add > 0:
         remainder = continuous - floored
         values = np.sort(np.unique(remainder))[::-1]
-        # add according to remainder, but break ties
-        # randomly to avoid biases
         for value in values:
             inds, = np.where(remainder == value)
-            # if we need_to_add less than what's in inds
-            # we draw randomly from them.
-            # if we need to add more, we add them all and
-            # go to the next value
             add_now = min(len(inds), need_to_add)
             inds = rng.choice(inds, size=add_now, replace=False)
             floored[inds] += 1
@@ -1534,8 +1104,6 @@ class StratifiedShuffleSplit(BaseShuffleSplit):
                                                   self.train_size)
 
         if y.ndim == 2:
-            # for multi-label y, map each distinct row to a string repr
-            # using join because str(row) uses an ellipsis if len(row) > 1000
             y = np.array([' '.join(row.astype('str')) for row in y])
 
         classes, y_indices = np.unique(y, return_inverse=True)
@@ -1557,16 +1125,12 @@ class StratifiedShuffleSplit(BaseShuffleSplit):
                              'equal to the number of classes = %d' %
                              (n_test, n_classes))
 
-        # Find the sorted list of instances for each class:
-        # (np.unique above performs a sort, so code is O(n logn) already)
         class_indices = np.split(np.argsort(y_indices, kind='mergesort'),
                                  np.cumsum(class_counts)[:-1])
 
         rng = check_random_state(self.random_state)
 
         for _ in range(self.n_splits):
-            # if there are ties in the class-counts, we want
-            # to make sure to break them anew in each iteration
             n_i = _approximate_mode(class_counts, n_train, rng)
             class_counts_remaining = class_counts - n_i
             t_i = _approximate_mode(class_counts_remaining, n_test, rng)
@@ -1588,49 +1152,11 @@ class StratifiedShuffleSplit(BaseShuffleSplit):
             yield train, test
 
     def split(self, X, y, groups=None):
-        """Generate indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples is the number of samples
-            and n_features is the number of features.
-
-            Note that providing ``y`` is sufficient to generate the splits and
-            hence ``np.zeros(n_samples)`` may be used as a placeholder for
-            ``X`` instead of actual training data.
-
-        y : array-like, shape (n_samples,)
-            The target variable for supervised learning problems.
-            Stratification is done based on the y labels.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-
-        Notes
-        -----
-        Randomized CV splitters may return different results for each call of
-        split. You can make the results identical by setting ``random_state``
-        to an integer.
-        """
         y = check_array(y, ensure_2d=False, dtype=None)
         return super(StratifiedShuffleSplit, self).split(X, y, groups)
 
 
 def _validate_shuffle_split_init(test_size, train_size):
-    """Validation helper to check the test_size and train_size at init
-
-    NOTE This does not take into account the number of samples which is known
-    only at split
-    """
     if test_size == "default":
         if train_size is not None:
             warnings.warn("From version 0.21, test_size will always "
@@ -1649,7 +1175,6 @@ def _validate_shuffle_split_init(test_size, train_size):
                     'test_size=%f should be smaller '
                     'than 1.0 or be an integer' % test_size)
         elif np.asarray(test_size).dtype.kind != 'i':
-            # int values are checked during split based on the input
             raise ValueError("Invalid value for test_size: %r" % test_size)
 
     if train_size is not None:
@@ -1664,15 +1189,10 @@ def _validate_shuffle_split_init(test_size, train_size):
                                  'test_size and/or train_size.' %
                                  (train_size + test_size))
         elif np.asarray(train_size).dtype.kind != 'i':
-            # int values are checked during split based on the input
             raise ValueError("Invalid value for train_size: %r" % train_size)
 
 
 def _validate_shuffle_split(n_samples, test_size, train_size):
-    """
-    Validation helper to check if the test/test sizes are meaningful wrt to the
-    size of the data (n_samples)
-    """
     if (test_size is not None and
             np.asarray(test_size).dtype.kind == 'i' and
             test_size >= n_samples):
@@ -1754,27 +1274,6 @@ class PredefinedSplit(BaseCrossValidator):
         self.unique_folds = self.unique_folds[self.unique_folds != -1]
 
     def split(self, X=None, y=None, groups=None):
-        """Generate indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : object
-            Always ignored, exists for compatibility.
-
-        y : object
-            Always ignored, exists for compatibility.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-        """
         ind = np.arange(len(self.test_fold))
         for test_index in self._iter_test_masks():
             train_index = ind[np.logical_not(test_index)]
@@ -1782,7 +1281,6 @@ class PredefinedSplit(BaseCrossValidator):
             yield train_index, test_index
 
     def _iter_test_masks(self):
-        """Generates boolean masks corresponding to test sets."""
         for f in self.unique_folds:
             test_index = np.where(self.test_fold == f)[0]
             test_mask = np.zeros(len(self.test_fold), dtype=np.bool)
@@ -1790,113 +1288,22 @@ class PredefinedSplit(BaseCrossValidator):
             yield test_mask
 
     def get_n_splits(self, X=None, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : object
-            Always ignored, exists for compatibility.
-
-        y : object
-            Always ignored, exists for compatibility.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        n_splits : int
-            Returns the number of splitting iterations in the cross-validator.
-        """
         return len(self.unique_folds)
 
 
 class _CVIterableWrapper(BaseCrossValidator):
-    """Wrapper class for old style cv objects and iterables."""
     def __init__(self, cv):
         self.cv = list(cv)
 
     def get_n_splits(self, X=None, y=None, groups=None):
-        """Returns the number of splitting iterations in the cross-validator
-
-        Parameters
-        ----------
-        X : object
-            Always ignored, exists for compatibility.
-
-        y : object
-            Always ignored, exists for compatibility.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        n_splits : int
-            Returns the number of splitting iterations in the cross-validator.
-        """
         return len(self.cv)
 
     def split(self, X=None, y=None, groups=None):
-        """Generate indices to split data into training and test set.
-
-        Parameters
-        ----------
-        X : object
-            Always ignored, exists for compatibility.
-
-        y : object
-            Always ignored, exists for compatibility.
-
-        groups : object
-            Always ignored, exists for compatibility.
-
-        Returns
-        -------
-        train : ndarray
-            The training set indices for that split.
-
-        test : ndarray
-            The testing set indices for that split.
-        """
         for train, test in self.cv:
             yield train, test
 
 
 def check_cv(cv=3, y=None, classifier=False):
-    """Input checker utility for building a cross-validator
-
-    Parameters
-    ----------
-    cv : int, cross-validation generator or an iterable, optional
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - None, to use the default 3-fold cross-validation,
-        - integer, to specify the number of folds.
-        - An object to be used as a cross-validation generator.
-        - An iterable yielding train/test splits.
-
-        For integer/None inputs, if classifier is True and ``y`` is either
-        binary or multiclass, :class:`StratifiedKFold` is used. In all other
-        cases, :class:`KFold` is used.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-    y : array-like, optional
-        The target variable for supervised learning problems.
-
-    classifier : boolean, optional, default False
-        Whether the task is a classification task, in which case
-        stratified KFold will be used.
-
-    Returns
-    -------
-    checked_cv : a cross-validator instance.
-        The return value is a cross-validator which generates the train/test
-        splits via the ``split`` method.
-    """
     if cv is None:
         cv = 3
 
@@ -1914,7 +1321,7 @@ def check_cv(cv=3, y=None, classifier=False):
                              "or an iterable. Got %s." % cv)
         return _CVIterableWrapper(cv)
 
-    return cv  # New style cv objects are passed without any modification
+    return cv
 
 
 def train_test_split(*arrays, **options):
@@ -2059,16 +1466,12 @@ def train_test_split(*arrays, **options):
                                      safe_indexing(a, test)) for a in arrays))
 
 
-# Tell nose that train_test_split is not a test
 train_test_split.__test__ = False
 
 def _build_repr(self):
-    # XXX This is copied from BaseEstimator's get_params
     cls = self.__class__
     init = getattr(cls.__init__, 'deprecated_original', cls.__init__)
-    # Ignore varargs, kw and default values and pop self
     init_signature = signature(init)
-    # Consider the constructor parameters excluding 'self'
     if init is object.__init__:
         args = []
     else:
@@ -2077,16 +1480,11 @@ def _build_repr(self):
     class_name = self.__class__.__name__
     params = dict()
     for key in args:
-        # We need deprecation warnings to always be on in order to
-        # catch deprecated param values.
-        # This is set in utils/__init__.py but it gets overwritten
-        # when running under python3 somehow.
         warnings.simplefilter("always", DeprecationWarning)
         try:
             with warnings.catch_warnings(record=True) as w:
                 value = getattr(self, key, None)
             if len(w) and w[0].category == DeprecationWarning:
-                # if the parameter is deprecated, don't show it
                 continue
         finally:
             warnings.filters.pop(0)

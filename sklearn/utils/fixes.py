@@ -1,14 +1,3 @@
-"""Compatibility fixes for older version of python, numpy and scipy
-
-If you add content to this file, please give the version of the package
-at which the fixe is no longer needed.
-"""
-# Authors: Emmanuelle Gouillart <emmanuelle.gouillart@normalesup.org>
-#          Gael Varoquaux <gael.varoquaux@normalesup.org>
-#          Fabian Pedregosa <fpedregosa@acm.org>
-#          Lars Buitinck
-#
-# License: BSD 3 clause
 
 import warnings
 import os
@@ -30,7 +19,6 @@ def _parse_version(version_string):
         try:
             version.append(int(x))
         except ValueError:
-            # x may be of the form dev-1ea1592
             version.append(x)
     return tuple(version)
 
@@ -42,7 +30,6 @@ np_version = _parse_version(np.__version__)
 sp_version = _parse_version(scipy.__version__)
 
 
-# Remove when minimum required NumPy >= 1.10
 try:
     if (not np.allclose(np.divide(.4, 1, casting="unsafe"),
                         np.divide(.4, 1, casting="unsafe", dtype=np.float64))
@@ -52,8 +39,6 @@ try:
     divide = np.divide
 
 except TypeError:
-    # Compat for old versions of np.divide that do not provide support for
-    # the dtype args
     def divide(x1, x2, out=None, dtype=None):
         out_orig = out
         if out is None:
@@ -73,13 +58,9 @@ except TypeError:
 
 try:
     with warnings.catch_warnings(record=True):
-        # Don't raise the numpy deprecation warnings that appear in
-        # 1.9, but avoid Python bug due to simplefilter('ignore')
         warnings.simplefilter('always')
         sp.csr_matrix([1.0, 2.0, 3.0]).max(axis=0)
 except (TypeError, AttributeError):
-    # in scipy < 14.0, sparse matrix min/max doesn't accept an `axis` argument
-    # the following code is taken from the scipy 0.14 codebase
 
     def _minor_reduce(X, ufunc):
         major_index = np.flatnonzero(np.diff(X.indptr))
@@ -138,13 +119,12 @@ else:
 
 
 if sp_version < (0, 15):
-    # Backport fix for scikit-learn/scikit-learn#2986 / scipy/scipy#4142
     from ._scipy_sparse_lsqr_backport import lsqr as sparse_lsqr
 else:
     from scipy.sparse.linalg import lsqr as sparse_lsqr  # noqa
 
 
-try:  # SciPy >= 0.19
+try:
     from scipy.special import comb, logsumexp
 except ImportError:
     from scipy.misc import comb, logsumexp  # noqa
@@ -154,8 +134,6 @@ if sp_version >= (0, 19):
     def _argmax(arr_or_spmatrix, axis=None):
         return arr_or_spmatrix.argmax(axis=axis)
 else:
-    # Backport of argmax functionality from scipy 0.19.1, can be removed
-    # once support for scipy 0.18 and below is dropped
 
     def _find_missing_index(ind, n):
         for k, a in enumerate(ind):
@@ -210,7 +188,6 @@ else:
             raise ValueError("Sparse matrices do not support "
                              "an 'out' parameter.")
 
-        # validateaxis(axis)
 
         if axis is None:
             if 0 in self.shape:
@@ -253,7 +230,6 @@ else:
 
 
 def parallel_helper(obj, methodname, *args, **kwargs):
-    """Workaround for Python 2 limitations of pickling instance methods"""
     return getattr(obj, methodname)(*args, **kwargs)
 
 
@@ -261,15 +237,6 @@ if 'exist_ok' in signature(os.makedirs).parameters:
     makedirs = os.makedirs
 else:
     def makedirs(name, mode=0o777, exist_ok=False):
-        """makedirs(name [, mode=0o777][, exist_ok=False])
-
-        Super-mkdir; create a leaf directory and all intermediate ones.  Works
-        like mkdir, except that any intermediate path segment (not just the
-        rightmost) will be created if it does not exist. If the target
-        directory already exists, raise an OSError if exist_ok is False.
-        Otherwise no exception is raised.  This is recursive.
-
-        """
 
         try:
             os.makedirs(name, mode=mode)
@@ -281,14 +248,7 @@ else:
 
 if np_version < (1, 12):
     class MaskedArray(np.ma.MaskedArray):
-        # Before numpy 1.12, np.ma.MaskedArray object is not picklable
-        # This fix is needed to make our model_selection.GridSearchCV
-        # picklable as the ``cv_results_`` param uses MaskedArray
         def __getstate__(self):
-            """Return the internal state of the masked array, for pickling
-            purposes.
-
-            """
             cf = 'CF'[self.flags.fnc]
             data_state = super(np.ma.MaskedArray, self).__reduce__()[2]
             return data_state + (np.ma.getmaskarray(self).tostring(cf),

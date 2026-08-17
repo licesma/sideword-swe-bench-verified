@@ -1,11 +1,3 @@
-"""
-========================
-IncrementalPCA benchmark
-========================
-
-Benchmarks for IncrementalPCA
-
-"""
 
 import numpy as np
 import gc
@@ -87,7 +79,6 @@ def fixed_batch_size_comparison(data):
     all_features = [i.astype(int) for i in np.linspace(data.shape[1] // 10,
                                                        data.shape[1], num=5)]
     batch_size = 1000
-    # Compare runtimes and error for fixed batch size
     all_times = defaultdict(list)
     all_errors = defaultdict(list)
     for n_components in all_features:
@@ -120,7 +111,6 @@ def variable_batch_size_comparison(data):
         results_dict = {k: benchmark(est, data) for k, est in [('pca', pca),
                                                                ('rpca', rpca)]}
 
-        # Create flat baselines to compare the variation over batch size
         all_times['pca'].extend([results_dict['pca']['time']] *
                                 len(batch_sizes))
         all_errors['pca'].extend([results_dict['pca']['error']] *
@@ -138,12 +128,9 @@ def variable_batch_size_comparison(data):
             all_errors['ipca'].append(results_dict['ipca']['error'])
 
         plot_batch_times(all_times, n_components, batch_sizes, data)
-        # RandomizedPCA error is always worse (approx 100x) than other PCA
-        # tests
         plot_batch_errors(all_errors, n_components, batch_sizes, data)
 
 faces = fetch_lfw_people(resize=.2, min_faces_per_person=5)
-# limit dataset to 5000 people (don't care who they are!)
 X = faces.data[:5000]
 n_samples, h, w = faces.images.shape
 n_features = X.shape[1]

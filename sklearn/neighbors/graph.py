@@ -1,15 +1,10 @@
-"""Nearest Neighbors graph functions"""
 
-# Author: Jake Vanderplas <vanderplas@astro.washington.edu>
-#
-# License: BSD 3 clause (C) INRIA, University of Amsterdam
 
 from .base import KNeighborsMixin, RadiusNeighborsMixin
 from .unsupervised import NearestNeighbors
 
 
 def _check_params(X, metric, p, metric_params):
-    """Check the validity of the input parameters"""
     params = zip(['metric', 'p', 'metric_params'],
                  [metric, p, metric_params])
     est_params = X.get_params()
@@ -22,7 +17,6 @@ def _check_params(X, metric, p, metric_params):
 
 
 def _query_include_self(X, include_self):
-    """Return the query based on include_self param"""
     if include_self:
         query = X._fit_X
     else:

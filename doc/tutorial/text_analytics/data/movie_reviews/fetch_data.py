@@ -1,4 +1,3 @@
-"""Script to download the movie review dataset"""
 
 import os
 import tarfile

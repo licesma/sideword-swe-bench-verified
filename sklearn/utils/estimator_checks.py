@@ -81,66 +81,47 @@ def _yield_non_meta_checks(name, estimator):
     yield check_estimators_fit_returns_self
     yield check_complex_data
 
-    # Check that all estimator yield informative messages when
-    # trained on empty datasets
     yield check_estimators_empty_data_messages
 
     if name not in CROSS_DECOMPOSITION + ['SpectralEmbedding']:
-        # SpectralEmbedding is non-deterministic,
-        # see issue #4236
-        # cross-decomposition's "transform" returns X and Y
         yield check_pipeline_consistency
 
     if name not in ['Imputer']:
-        # Test that all estimators check their input for NaN's and infs
         yield check_estimators_nan_inf
 
     if name not in ['GaussianProcess']:
-        # FIXME!
-        # in particular GaussianProcess!
         yield check_estimators_overwrite_params
     if hasattr(estimator, 'sparsify'):
         yield check_sparsify_coefficients
 
     yield check_estimator_sparse_data
 
-    # Test that estimators can be pickled, and once pickled
-    # give the same answer as before.
     yield check_estimators_pickle
 
 
 def _yield_classifier_checks(name, classifier):
-    # test classifiers can handle non-array data
     yield check_classifier_data_not_an_array
-    # test classifiers trained on a single label always return this label
     yield check_classifiers_one_label
     yield check_classifiers_classes
     yield check_estimators_partial_fit_n_features
-    # basic consistency testing
     yield check_classifiers_train
     yield check_classifiers_regression_target
     if (name not in ["MultinomialNB", "ComplementNB", "LabelPropagation",
                      "LabelSpreading"] and
-        # TODO some complication with -1 label
             name not in ["DecisionTreeClassifier", "ExtraTreeClassifier"]):
-        # We don't raise a warning in these classifiers, as
-        # the column y interface is used by the forests.
 
         yield check_supervised_y_2d
     yield check_supervised_y_no_nan
-    # test if NotFittedError is raised
     yield check_estimators_unfitted
     if 'class_weight' in classifier.get_params().keys():
         yield check_class_weight_classifiers
 
     yield check_non_transformer_estimators_n_iter
-    # test if predict_proba is a monotonic transformation of decision_function
     yield check_decision_proba_consistency
 
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_supervised_y_no_nan(name, estimator_orig):
-    # Checks that the Estimator targets are not NaN.
     estimator = clone(estimator_orig)
     rng = np.random.RandomState(888)
     X = rng.randn(10, 5)
@@ -162,9 +143,6 @@ def check_supervised_y_no_nan(name, estimator_orig):
 
 
 def _yield_regressor_checks(name, regressor):
-    # TODO: test with intercept
-    # TODO: test with multiple responses
-    # basic testing
     yield check_regressors_train
     yield check_regressor_data_not_an_array
     yield check_estimators_partial_fit_n_features
@@ -172,28 +150,20 @@ def _yield_regressor_checks(name, regressor):
     yield check_supervised_y_2d
     yield check_supervised_y_no_nan
     if name != 'CCA':
-        # check that the regressor handles int input
         yield check_regressors_int
     if name != "GaussianProcessRegressor":
-        # Test if NotFittedError is raised
         yield check_estimators_unfitted
     yield check_non_transformer_estimators_n_iter
 
 
 def _yield_transformer_checks(name, transformer):
-    # All transformers should either deal with sparse data or raise an
-    # exception with type TypeError and an intelligible error message
     if name not in ['AdditiveChi2Sampler', 'Binarizer', 'Normalizer',
                     'PLSCanonical', 'PLSRegression', 'CCA', 'PLSSVD']:
         yield check_transformer_data_not_an_array
-    # these don't actually fit the data, so don't raise errors
     if name not in ['AdditiveChi2Sampler', 'Binarizer',
                     'FunctionTransformer', 'Normalizer']:
-        # basic tests
         yield check_transformer_general
         yield check_transformers_unfitted
-    # Dependent on external solvers and hence accessing the iter
-    # param is non-trivial.
     external_solver = ['Isomap', 'KernelPCA', 'LocallyLinearEmbedding',
                        'RandomizedLasso', 'LogisticRegressionCV']
     if name not in external_solver:
@@ -203,8 +173,6 @@ def _yield_transformer_checks(name, transformer):
 def _yield_clustering_checks(name, clusterer):
     yield check_clusterer_compute_labels_predict
     if name not in ('WardAgglomeration', "FeatureAgglomeration"):
-        # this is clustering on the features
-        # let's not test that here.
         yield check_clustering
         yield check_estimators_partial_fit_n_features
     yield check_non_transformer_estimators_n_iter
@@ -227,8 +195,7 @@ def _yield_all_checks(name, estimator):
             yield check
     yield check_fit2d_predict1d
     yield check_methods_subset_invariance
-    if name != 'GaussianProcess':  # FIXME
-        # XXX GaussianProcess deprecated in 0.20
+    if name != 'GaussianProcess':
         yield check_fit2d_1sample
     yield check_fit2d_1feature
     yield check_fit1d
@@ -238,32 +205,12 @@ def _yield_all_checks(name, estimator):
 
 
 def check_estimator(Estimator):
-    """Check if estimator adheres to scikit-learn conventions.
-
-    This estimator will run an extensive test-suite for input validation,
-    shapes, etc.
-    Additional tests for classifiers, regressors, clustering or transformers
-    will be run if the Estimator class inherits from the corresponding mixin
-    from sklearn.base.
-
-    This test can be applied to classes or instances.
-    Classes currently have some additional tests that related to construction,
-    while passing instances allows the testing of multiple options.
-
-    Parameters
-    ----------
-    estimator : estimator object or class
-        Estimator to check. Estimator is a class object or instance.
-
-    """
     if isinstance(Estimator, type):
-        # got a class
         name = Estimator.__name__
         estimator = Estimator()
         check_parameters_default_constructible(name, Estimator)
         check_no_attributes_set_in_init(name, estimator)
     else:
-        # got an instance
         estimator = Estimator
         name = type(estimator).__name__
 
@@ -271,8 +218,6 @@ def check_estimator(Estimator):
         try:
             check(name, estimator)
         except SkipTest as message:
-            # the only SkipTest thrown currently results from not
-            # being able to import pandas.
             warnings.warn(message, SkipTestWarning)
 
 
@@ -289,8 +234,6 @@ def _boston_subset(n_samples=200):
 
 
 def set_checking_parameters(estimator):
-    # set parameters to speed up some estimators and
-    # avoid deprecated behaviour
     params = estimator.get_params()
     if ("n_iter" in params and estimator.__class__.__name__ != "TSNE"
             and not isinstance(estimator, BaseSGD)):
@@ -299,53 +242,37 @@ def set_checking_parameters(estimator):
         warnings.simplefilter("ignore", ConvergenceWarning)
         if estimator.max_iter is not None:
             estimator.set_params(max_iter=min(5, estimator.max_iter))
-        # LinearSVR, LinearSVC
         if estimator.__class__.__name__ in ['LinearSVR', 'LinearSVC']:
             estimator.set_params(max_iter=20)
-        # NMF
         if estimator.__class__.__name__ == 'NMF':
             estimator.set_params(max_iter=100)
-        # MLP
         if estimator.__class__.__name__ in ['MLPClassifier', 'MLPRegressor']:
             estimator.set_params(max_iter=100)
     if "n_resampling" in params:
-        # randomized lasso
         estimator.set_params(n_resampling=5)
     if "n_estimators" in params:
-        # especially gradient boosting with default 100
         estimator.set_params(n_estimators=min(5, estimator.n_estimators))
     if "max_trials" in params:
-        # RANSAC
         estimator.set_params(max_trials=10)
     if "n_init" in params:
-        # K-Means
         estimator.set_params(n_init=2)
     if "decision_function_shape" in params:
-        # SVC
         estimator.set_params(decision_function_shape='ovo')
 
     if estimator.__class__.__name__ == "SelectFdr":
-        # be tolerant of noisy datasets (not actually speed)
         estimator.set_params(alpha=.5)
 
     if estimator.__class__.__name__ == "TheilSenRegressor":
         estimator.max_subpopulation = 100
 
     if isinstance(estimator, BaseRandomProjection):
-        # Due to the jl lemma and often very few samples, the number
-        # of components of the random matrix projection will be probably
-        # greater than the number of features.
-        # So we impose a smaller number (avoid "auto" mode)
         estimator.set_params(n_components=2)
 
     if isinstance(estimator, SelectKBest):
-        # SelectKBest has a default of k=10
-        # which is more feature than we have in most case.
         estimator.set_params(k=1)
 
 
 class NotAnArray(object):
-    " An object that is convertable to an array"
 
     def __init__(self, data):
         self.data = data
@@ -355,39 +282,14 @@ class NotAnArray(object):
 
 
 def _is_32bit():
-    """Detect if process is 32bit Python."""
     return struct.calcsize('P') * 8 == 32
 
 
 def _is_pairwise(estimator):
-    """Returns True if estimator has a _pairwise attribute set to True.
-
-    Parameters
-    ----------
-    estimator : object
-        Estimator object to test.
-
-    Returns
-    -------
-    out : bool
-        True if _pairwise is set to True and False otherwise.
-    """
     return bool(getattr(estimator, "_pairwise", False))
 
 
 def _is_pairwise_metric(estimator):
-    """Returns True if estimator accepts pairwise metric.
-
-    Parameters
-    ----------
-    estimator : object
-        Estimator object to test.
-
-    Returns
-    -------
-    out : bool
-        True if _pairwise is set to True and False otherwise.
-    """
     metric = getattr(estimator,  "metric", None)
 
     return bool(metric == 'precomputed')
@@ -411,19 +313,16 @@ def check_estimator_sparse_data(name, estimator_orig):
     X = pairwise_estimator_convert_X(X, estimator_orig)
     X_csr = sparse.csr_matrix(X)
     y = (4 * rng.rand(40)).astype(np.int)
-    # catch deprecation warnings
     with ignore_warnings(category=DeprecationWarning):
         estimator = clone(estimator_orig)
     y = multioutput_estimator_convert_y_2d(estimator, y)
     for sparse_format in ['csr', 'csc', 'dok', 'lil', 'coo', 'dia', 'bsr']:
         X = X_csr.asformat(sparse_format)
-        # catch deprecation warnings
         with ignore_warnings(category=(DeprecationWarning, FutureWarning)):
             if name in ['Scaler', 'StandardScaler']:
                 estimator = clone(estimator).set_params(with_mean=False)
             else:
                 estimator = clone(estimator)
-        # fit and predict
         try:
             with ignore_warnings(category=(DeprecationWarning, FutureWarning)):
                 estimator.fit(X, y)
@@ -449,8 +348,6 @@ def check_estimator_sparse_data(name, estimator_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_sample_weights_pandas_series(name, estimator_orig):
-    # check that estimators will accept a 'sample_weight' parameter of
-    # type pandas.Series in the 'fit' function.
     estimator = clone(estimator_orig)
     if has_fit_parameter(estimator, "sample_weight"):
         try:
@@ -472,8 +369,6 @@ def check_sample_weights_pandas_series(name, estimator_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_sample_weights_list(name, estimator_orig):
-    # check that estimators will accept a 'sample_weight' parameter of
-    # type list in the 'fit' function.
     if has_fit_parameter(estimator_orig, "sample_weight"):
         estimator = clone(estimator_orig)
         rnd = np.random.RandomState(0)
@@ -482,13 +377,11 @@ def check_sample_weights_list(name, estimator_orig):
         y = np.arange(10) % 3
         y = multioutput_estimator_convert_y_2d(estimator, y)
         sample_weight = [3] * 10
-        # Test that estimators don't raise any exception
         estimator.fit(X, y, sample_weight=sample_weight)
 
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning, UserWarning))
 def check_dtype_object(name, estimator_orig):
-    # check that estimators treat dtype object as numeric if possible
     rng = np.random.RandomState(0)
     X = pairwise_estimator_convert_X(rng.rand(40, 10), estimator_orig)
     X = X.astype(object)
@@ -515,7 +408,6 @@ def check_dtype_object(name, estimator_orig):
 
 
 def check_complex_data(name, estimator_orig):
-    # check that estimators raise an exception on providing complex data
     X = np.random.sample(10) + 1j * np.random.sample(10)
     X = X.reshape(-1, 1)
     y = np.random.sample(10) + 1j * np.random.sample(10)
@@ -526,10 +418,6 @@ def check_complex_data(name, estimator_orig):
 
 @ignore_warnings
 def check_dict_unchanged(name, estimator_orig):
-    # this estimator raises
-    # ValueError: Found array with 0 feature(s) (shape=(23, 0))
-    # while a minimum of 1 is required.
-    # error
     if name in ['SpectralCoclustering']:
         return
     rnd = np.random.RandomState(0)
@@ -570,9 +458,7 @@ def is_public_parameter(attr):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_dont_overwrite_parameters(name, estimator_orig):
-    # check that fit method only changes or sets private attributes
     if hasattr(estimator_orig.__init__, "deprecated_original"):
-        # to not check deprecated classes
         return
     estimator = clone(estimator_orig)
     rnd = np.random.RandomState(0)
@@ -598,7 +484,6 @@ def check_dont_overwrite_parameters(name, estimator_orig):
     attrs_added_by_fit = [key for key in public_keys_after_fit
                           if key not in dict_before_fit.keys()]
 
-    # check that fit doesn't add any public attribute
     assert_true(not attrs_added_by_fit,
                 ('Estimator adds public attribute(s) during'
                  ' the fit method.'
@@ -606,7 +491,6 @@ def check_dont_overwrite_parameters(name, estimator_orig):
                  ' either started with _ or ended'
                  ' with _ but %s added' % ', '.join(attrs_added_by_fit)))
 
-    # check that fit doesn't change any public attribute
     attrs_changed_by_fit = [key for key in public_keys_after_fit
                             if (dict_before_fit[key]
                                 is not dict_after_fit[key])]
@@ -621,7 +505,6 @@ def check_dont_overwrite_parameters(name, estimator_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_fit2d_predict1d(name, estimator_orig):
-    # check by fitting a 2d array and predicting with a 1d array
     rnd = np.random.RandomState(0)
     X = 3 * rnd.uniform(size=(20, 3))
     X = pairwise_estimator_convert_X(X, estimator_orig)
@@ -645,12 +528,10 @@ def check_fit2d_predict1d(name, estimator_orig):
 
 
 def _apply_func(func, X):
-    # apply function on the whole set and on mini batches
     result_full = func(X)
     n_features = X.shape[1]
     result_by_batch = [func(batch.reshape(1, n_features))
                        for batch in X]
-    # func can output tuple (e.g. score_samples)
     if type(result_full) == tuple:
         result_full = result_full[0]
         result_by_batch = list(map(lambda x: x[0], result_by_batch))
@@ -660,8 +541,6 @@ def _apply_func(func, X):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_methods_subset_invariance(name, estimator_orig):
-    # check that method gives invariant results if applied
-    # on mini bathes or the whole set
     rnd = np.random.RandomState(0)
     X = 3 * rnd.uniform(size=(20, 3))
     X = pairwise_estimator_convert_X(X, estimator_orig)
@@ -682,7 +561,6 @@ def check_methods_subset_invariance(name, estimator_orig):
 
         msg = ("{method} of {name} is not invariant when applied "
                "to a subset.").format(method=method, name=name)
-        # TODO remove cases when corrected
         if (name, method) in [('SVC', 'decision_function'),
                               ('SparsePCA', 'transform'),
                               ('MiniBatchSparsePCA', 'transform'),
@@ -698,9 +576,6 @@ def check_methods_subset_invariance(name, estimator_orig):
 
 @ignore_warnings
 def check_fit2d_1sample(name, estimator_orig):
-    # Check that fitting a 2d array with only one sample either works or
-    # returns an informative message. The error message should either mention
-    # the number of samples or the number of classes.
     rnd = np.random.RandomState(0)
     X = 3 * rnd.uniform(size=(1, 10))
     y = X[:, 0].astype(np.int)
@@ -726,8 +601,6 @@ def check_fit2d_1sample(name, estimator_orig):
 
 @ignore_warnings
 def check_fit2d_1feature(name, estimator_orig):
-    # check fitting a 2d array with only 1 feature either works or returns
-    # informative message
     rnd = np.random.RandomState(0)
     X = 3 * rnd.uniform(size=(10, 1))
     X = pairwise_estimator_convert_X(X, estimator_orig)
@@ -739,10 +612,8 @@ def check_fit2d_1feature(name, estimator_orig):
         estimator.n_components = 1
     if hasattr(estimator, "n_clusters"):
         estimator.n_clusters = 1
-    # ensure two labels in subsample for RandomizedLogisticRegression
     if name == 'RandomizedLogisticRegression':
         estimator.sample_fraction = 1
-    # ensure non skipped trials for RANSACRegressor
     if name == 'RANSACRegressor':
         estimator.residual_threshold = 0.5
 
@@ -760,7 +631,6 @@ def check_fit2d_1feature(name, estimator_orig):
 
 @ignore_warnings
 def check_fit1d(name, estimator_orig):
-    # check fitting 1d X array raises a ValueError
     rnd = np.random.RandomState(0)
     X = 3 * rnd.uniform(size=(20))
     y = X.astype(np.int)
@@ -783,7 +653,6 @@ def check_transformer_general(name, transformer):
     X = StandardScaler().fit_transform(X)
     X -= X.min()
     if name == 'PowerTransformer':
-        # Box-Cox requires positive, non-zero data
         X += 1
     _check_transformer(name, transformer, X, y)
     _check_transformer(name, transformer, X.tolist(), y.tolist())
@@ -794,8 +663,6 @@ def check_transformer_data_not_an_array(name, transformer):
     X, y = make_blobs(n_samples=30, centers=[[0, 0, 0], [1, 1, 1]],
                       random_state=0, n_features=2, cluster_std=0.1)
     X = StandardScaler().fit_transform(X)
-    # We need to make sure that we have non negative data, for things
-    # like NMF
     X -= X.min() - .1
     this_X = NotAnArray(X)
     this_y = NotAnArray(np.asarray(y))
@@ -816,18 +683,12 @@ def check_transformers_unfitted(name, transformer):
 
 def _check_transformer(name, transformer_orig, X, y):
     if name in ('CCA', 'LocallyLinearEmbedding', 'KernelPCA') and _is_32bit():
-        # Those transformers yield non-deterministic output when executed on
-        # a 32bit Python. The same transformers are stable on 64bit Python.
-        # FIXME: try to isolate a minimalistic reproduction case only depending
-        # on numpy & scipy and/or maybe generate a test dataset that does not
-        # cause such unstable behaviors.
         msg = name + ' is non deterministic on 32bit Python'
         raise SkipTest(msg)
     n_samples, n_features = np.asarray(X).shape
     transformer = clone(transformer_orig)
     set_random_state(transformer)
 
-    # fit
 
     if name in CROSS_DECOMPOSITION:
         y_ = np.c_[y, y]
@@ -836,7 +697,6 @@ def _check_transformer(name, transformer_orig, X, y):
         y_ = y
 
     transformer.fit(X, y_)
-    # fit_transform method should work on non fitted estimator
     transformer_clone = clone(transformer)
     X_pred = transformer_clone.fit_transform(X, y=y_)
 
@@ -844,7 +704,6 @@ def _check_transformer(name, transformer_orig, X, y):
         for x_pred in X_pred:
             assert_equal(x_pred.shape[0], n_samples)
     else:
-        # check for consistent n_samples
         assert_equal(X_pred.shape[0], n_samples)
 
     if hasattr(transformer, 'transform'):
@@ -880,9 +739,7 @@ def _check_transformer(name, transformer_orig, X, y):
             assert_equal(_num_samples(X_pred2), n_samples)
             assert_equal(_num_samples(X_pred3), n_samples)
 
-        # raises error on malformed input for transform
         if hasattr(X, 'T'):
-            # If it's not an array, it does not have a 'T' property
             with assert_raises(ValueError, msg="The transformer {} does "
                                "not raise an error when the number of "
                                "features in transform is different from"
@@ -894,20 +751,13 @@ def _check_transformer(name, transformer_orig, X, y):
 @ignore_warnings
 def check_pipeline_consistency(name, estimator_orig):
     if name in ('CCA', 'LocallyLinearEmbedding', 'KernelPCA') and _is_32bit():
-        # Those transformers yield non-deterministic output when executed on
-        # a 32bit Python. The same transformers are stable on 64bit Python.
-        # FIXME: try to isolate a minimalistic reproduction case only depending
-        # scipy and/or maybe generate a test dataset that does not
-        # cause such unstable behaviors.
         msg = name + ' is non deterministic on 32bit Python'
         raise SkipTest(msg)
 
-    # check that make_pipeline(est) gives same score as est
     X, y = make_blobs(n_samples=30, centers=[[0, 0, 0], [1, 1, 1]],
                       random_state=0, n_features=2, cluster_std=0.1)
     X -= X.min()
     if name == 'PowerTransformer':
-        # Box-Cox requires positive, non-zero data
         X += 1
     X = pairwise_estimator_convert_X(X, estimator_orig, kernel=rbf_kernel)
     estimator = clone(estimator_orig)
@@ -930,8 +780,6 @@ def check_pipeline_consistency(name, estimator_orig):
 
 @ignore_warnings
 def check_fit_score_takes_y(name, estimator_orig):
-    # check that all estimators accept an optional y
-    # in fit and score so they can be used in pipelines
     rnd = np.random.RandomState(0)
     X = rnd.uniform(size=(10, 3))
     X = pairwise_estimator_convert_X(X, estimator_orig)
@@ -947,8 +795,6 @@ def check_fit_score_takes_y(name, estimator_orig):
             func(X, y)
             args = [p.name for p in signature(func).parameters.values()]
             if args[0] == "self":
-                # if_delegate_has_method makes methods into functions
-                # with an explicit "self", so need to shift arguments
                 args = args[1:]
             assert_true(args[1] in ["y", "Y"],
                         "Expected y or Y as second argument for method "
@@ -971,7 +817,6 @@ def check_estimators_dtypes(name, estimator_orig):
 
     for X_train in [X_train_32, X_train_64, X_train_int_64, X_train_int_32]:
         if name == 'PowerTransformer':
-            # Box-Cox requires positive, non-zero data
             X_train = np.abs(X_train) + 1
         estimator = clone(estimator_orig)
         set_random_state(estimator, 1)
@@ -988,8 +833,6 @@ def check_estimators_empty_data_messages(name, estimator_orig):
     set_random_state(e, 1)
 
     X_zero_samples = np.empty(0).reshape(0, 3)
-    # The precise message can change depending on whether X or y is
-    # validated first. Let us test the type of exception only:
     with assert_raises(ValueError, msg="The estimator {} does not"
                        " raise an error when an empty data is used "
                        "to train. Perhaps use "
@@ -997,8 +840,6 @@ def check_estimators_empty_data_messages(name, estimator_orig):
         e.fit(X_zero_samples, [])
 
     X_zero_features = np.empty(0).reshape(3, 0)
-    # the following y should be accepted by both classifiers and regressors
-    # and ignored by unsupervised models
     y = multioutput_estimator_convert_y_2d(e, np.array([1, 0, 1]))
     msg = (r"0 feature\(s\) \(shape=\(3, 0\)\) while a minimum of \d* "
            "is required.")
@@ -1007,7 +848,6 @@ def check_estimators_empty_data_messages(name, estimator_orig):
 
 @ignore_warnings(category=DeprecationWarning)
 def check_estimators_nan_inf(name, estimator_orig):
-    # Checks that Estimator X's do not contain NaN or inf.
     rnd = np.random.RandomState(0)
     X_train_finite = pairwise_estimator_convert_X(rnd.uniform(size=(10, 3)),
                                                   estimator_orig)
@@ -1024,11 +864,9 @@ def check_estimators_nan_inf(name, estimator_orig):
     error_string_transform = ("Estimator doesn't check for NaN and inf in"
                               " transform.")
     for X_train in [X_train_nan, X_train_inf]:
-        # catch deprecation warnings
         with ignore_warnings(category=(DeprecationWarning, FutureWarning)):
             estimator = clone(estimator_orig)
             set_random_state(estimator, 1)
-            # try to fit
             try:
                 estimator.fit(X_train, y)
             except ValueError as e:
@@ -1042,10 +880,8 @@ def check_estimators_nan_inf(name, estimator_orig):
                 raise exc
             else:
                 raise AssertionError(error_string_fit, estimator)
-            # actually fit
             estimator.fit(X_train_finite, y)
 
-            # predict
             if hasattr(estimator, "predict"):
                 try:
                     estimator.predict(X_train)
@@ -1060,7 +896,6 @@ def check_estimators_nan_inf(name, estimator_orig):
                 else:
                     raise AssertionError(error_string_predict, estimator)
 
-            # transform
             if hasattr(estimator, "transform"):
                 try:
                     estimator.transform(X_train)
@@ -1078,23 +913,19 @@ def check_estimators_nan_inf(name, estimator_orig):
 
 @ignore_warnings
 def check_estimators_pickle(name, estimator_orig):
-    """Test that we can pickle all estimators"""
     check_methods = ["predict", "transform", "decision_function",
                      "predict_proba"]
 
     X, y = make_blobs(n_samples=30, centers=[[0, 0, 0], [1, 1, 1]],
                       random_state=0, n_features=2, cluster_std=0.1)
 
-    # some estimators can't do features less than 0
     X -= X.min()
     if name == 'PowerTransformer':
-        # Box-Cox requires positive, non-zero data
         X += 1
     X = pairwise_estimator_convert_X(X, estimator_orig, kernel=rbf_kernel)
 
     estimator = clone(estimator_orig)
 
-    # some estimators only take multioutputs
     y = multioutput_estimator_convert_y_2d(estimator, y)
 
     set_random_state(estimator)
@@ -1105,7 +936,6 @@ def check_estimators_pickle(name, estimator_orig):
         if hasattr(estimator, method):
             result[method] = getattr(estimator, method)(X)
 
-    # pickle and unpickle!
     pickled_estimator = pickle.dumps(estimator)
     if estimator.__module__.startswith('sklearn.'):
         assert_true(b"version" in pickled_estimator)
@@ -1118,7 +948,6 @@ def check_estimators_pickle(name, estimator_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_estimators_partial_fit_n_features(name, estimator_orig):
-    # check if number of features changes between calls to partial_fit.
     if not hasattr(estimator_orig, 'partial_fit'):
         return
     estimator = clone(estimator_orig)
@@ -1149,7 +978,6 @@ def check_clustering(name, clusterer_orig):
     X, y = shuffle(X, y, random_state=7)
     X = StandardScaler().fit_transform(X)
     n_samples, n_features = X.shape
-    # catch deprecation and neighbors warnings
     if hasattr(clusterer, "n_clusters"):
         clusterer.set_params(n_clusters=3)
     set_random_state(clusterer)
@@ -1157,56 +985,42 @@ def check_clustering(name, clusterer_orig):
         clusterer.set_params(preference=-100)
         clusterer.set_params(max_iter=100)
 
-    # fit
     clusterer.fit(X)
-    # with lists
     clusterer.fit(X.tolist())
 
     pred = clusterer.labels_
     assert_equal(pred.shape, (n_samples,))
     assert_greater(adjusted_rand_score(pred, y), 0.4)
-    # fit another time with ``fit_predict`` and compare results
     if name == 'SpectralClustering':
-        # there is no way to make Spectral clustering deterministic :(
         return
     set_random_state(clusterer)
     with warnings.catch_warnings(record=True):
         pred2 = clusterer.fit_predict(X)
     assert_array_equal(pred, pred2)
 
-    # fit_predict(X) and labels_ should be of type int
     assert_in(pred.dtype, [np.dtype('int32'), np.dtype('int64')])
     assert_in(pred2.dtype, [np.dtype('int32'), np.dtype('int64')])
 
-    # Add noise to X to test the possible values of the labels
     rng = np.random.RandomState(7)
     X_noise = np.concatenate([X, rng.uniform(low=-3, high=3, size=(5, 2))])
     labels = clusterer.fit_predict(X_noise)
 
-    # There should be at least one sample in every cluster. Equivalently
-    # labels_ should contain all the consecutive values between its
-    # min and its max.
     labels_sorted = np.unique(labels)
     assert_array_equal(labels_sorted, np.arange(labels_sorted[0],
                                                 labels_sorted[-1] + 1))
 
-    # Labels are expected to start at 0 (no noise) or -1 (if noise)
     assert_true(labels_sorted[0] in [0, -1])
-    # Labels should be less than n_clusters - 1
     if hasattr(clusterer, 'n_clusters'):
         n_clusters = getattr(clusterer, 'n_clusters')
         assert_greater_equal(n_clusters - 1, labels_sorted[-1])
-    # else labels should be less than max(labels_) which is necessarily true
 
 
 @ignore_warnings(category=DeprecationWarning)
 def check_clusterer_compute_labels_predict(name, clusterer_orig):
-    """Check that predict is invariant of compute_labels"""
     X, y = make_blobs(n_samples=20, random_state=0)
     clusterer = clone(clusterer_orig)
 
     if hasattr(clusterer, "compute_labels"):
-        # MiniBatchKMeans
         if hasattr(clusterer, "random_state"):
             clusterer.set_params(random_state=0)
 
@@ -1225,10 +1039,8 @@ def check_classifiers_one_label(name, classifier_orig):
     X_train = rnd.uniform(size=(10, 3))
     X_test = rnd.uniform(size=(10, 3))
     y = np.ones(10)
-    # catch deprecation warnings
     with ignore_warnings(category=(DeprecationWarning, FutureWarning)):
         classifier = clone(classifier_orig)
-        # try to fit
         try:
             classifier.fit(X_train, y)
         except ValueError as e:
@@ -1242,7 +1054,6 @@ def check_classifiers_one_label(name, classifier_orig):
             print(error_string_fit, classifier, exc)
             traceback.print_exc(file=sys.stdout)
             raise exc
-        # predict
         try:
             assert_array_equal(classifier.predict(X_test), y)
         except Exception as exc:
@@ -1250,12 +1061,11 @@ def check_classifiers_one_label(name, classifier_orig):
             raise exc
 
 
-@ignore_warnings  # Warnings are raised by decision function
+@ignore_warnings
 def check_classifiers_train(name, classifier_orig):
     X_m, y_m = make_blobs(n_samples=300, random_state=0)
     X_m, y_m = shuffle(X_m, y_m, random_state=7)
     X_m = StandardScaler().fit_transform(X_m)
-    # generate binary problem from multi-class one
     y_b = y_m[y_m != 2]
     X_b = X_m[y_m != 2]
     for (X, y) in [(X_m, y_m), (X_b, y_b)]:
@@ -1267,7 +1077,6 @@ def check_classifiers_train(name, classifier_orig):
             X -= X.min()
         X = pairwise_estimator_convert_X(X, classifier_orig)
         set_random_state(classifier)
-        # raises error on malformed input for fit
         with assert_raises(ValueError, msg="The classifer {} does not"
                            " raise an error when incorrect/malformed input "
                            "data for fit is passed. The number of training "
@@ -1275,18 +1084,14 @@ def check_classifiers_train(name, classifier_orig):
                            " Perhaps use check_X_y in fit.".format(name)):
             classifier.fit(X, y[:-1])
 
-        # fit
         classifier.fit(X, y)
-        # with lists
         classifier.fit(X.tolist(), y.tolist())
         assert_true(hasattr(classifier, "classes_"))
         y_pred = classifier.predict(X)
         assert_equal(y_pred.shape, (n_samples,))
-        # training set performance
         if name not in ['BernoulliNB', 'MultinomialNB', 'ComplementNB']:
             assert_greater(accuracy_score(y, y_pred), 0.83)
 
-        # raises error on malformed input for predict
         if _is_pairwise(classifier):
             with assert_raises(ValueError, msg="The classifier {} does not"
                                " raise an error when shape of X"
@@ -1301,19 +1106,16 @@ def check_classifiers_train(name, classifier_orig):
                 classifier.predict(X.T)
         if hasattr(classifier, "decision_function"):
             try:
-                # decision_function agrees with predict
                 decision = classifier.decision_function(X)
                 if n_classes == 2:
                     assert_equal(decision.shape, (n_samples,))
                     dec_pred = (decision.ravel() > 0).astype(np.int)
                     assert_array_equal(dec_pred, y_pred)
                 if (n_classes == 3 and
-                        # 1on1 of LibSVM works differently
                         not isinstance(classifier, BaseLibSVM)):
                     assert_equal(decision.shape, (n_samples, n_classes))
                     assert_array_equal(np.argmax(decision, axis=1), y_pred)
 
-                # raises error on malformed input for decision_function
                 if _is_pairwise(classifier):
                     with assert_raises(ValueError, msg="The classifier {} does"
                                        " not raise an error when the  "
@@ -1332,13 +1134,10 @@ def check_classifiers_train(name, classifier_orig):
             except NotImplementedError:
                 pass
         if hasattr(classifier, "predict_proba"):
-            # predict_proba agrees with predict
             y_prob = classifier.predict_proba(X)
             assert_equal(y_prob.shape, (n_samples, n_classes))
             assert_array_equal(np.argmax(y_prob, axis=1), y_pred)
-            # check that probas for all classes sum to one
             assert_allclose(np.sum(y_prob, axis=1), np.ones(n_samples))
-            # raises error on malformed input for predict_proba
             if _is_pairwise(classifier_orig):
                 with assert_raises(ValueError, msg="The classifier {} does not"
                                    " raise an error when the shape of X"
@@ -1354,7 +1153,6 @@ def check_classifiers_train(name, classifier_orig):
                                    .format(name)):
                     classifier.predict_proba(X.T)
             if hasattr(classifier, "predict_log_proba"):
-                # predict_log_proba is a transformation of predict_proba
                 y_log_prob = classifier.predict_log_proba(X)
                 assert_allclose(y_log_prob, np.log(y_prob), 8, atol=1e-9)
                 assert_array_equal(np.argsort(y_log_prob), np.argsort(y_prob))
@@ -1362,12 +1160,9 @@ def check_classifiers_train(name, classifier_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_estimators_fit_returns_self(name, estimator_orig):
-    """Check if self is returned when calling fit"""
     X, y = make_blobs(random_state=0, n_samples=9, n_features=4)
-    # some want non-negative input
     X -= X.min()
     if name == 'PowerTransformer':
-        # Box-Cox requires positive, non-zero data
         X += 1
     X = pairwise_estimator_convert_X(X, estimator_orig)
 
@@ -1381,14 +1176,7 @@ def check_estimators_fit_returns_self(name, estimator_orig):
 
 @ignore_warnings
 def check_estimators_unfitted(name, estimator_orig):
-    """Check that predict raises an exception in an unfitted estimator.
 
-    Unfitted estimators should raise either AttributeError or ValueError.
-    The specific exception type NotFittedError inherits from both and can
-    therefore be adequately raised for that purpose.
-    """
-
-    # Common test for Regressors as well as Classifiers
     X, y = _boston_subset()
 
     est = clone(estimator_orig)
@@ -1414,20 +1202,16 @@ def check_estimators_unfitted(name, estimator_orig):
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_supervised_y_2d(name, estimator_orig):
     if "MultiTask" in name:
-        # These only work on 2d, so this test makes no sense
         return
     rnd = np.random.RandomState(0)
     X = pairwise_estimator_convert_X(rnd.uniform(size=(10, 3)), estimator_orig)
     y = np.arange(10) % 3
     estimator = clone(estimator_orig)
     set_random_state(estimator)
-    # fit
     estimator.fit(X, y)
     y_pred = estimator.predict(X)
 
     set_random_state(estimator)
-    # Check that when a 2D y is given, a DataConversionWarning is
-    # raised
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always", DataConversionWarning)
         warnings.simplefilter("ignore", RuntimeWarning)
@@ -1436,7 +1220,6 @@ def check_supervised_y_2d(name, estimator_orig):
     msg = "expected 1 DataConversionWarning, got: %s" % (
         ", ".join([str(w_x) for w_x in w]))
     if name not in MULTI_OUTPUT:
-        # check that we warned if we don't support multi-output
         assert_greater(len(w), 0, msg)
         assert_true("DataConversionWarning('A column-vector y"
                     " was passed when a 1d array was expected" in msg)
@@ -1448,15 +1231,12 @@ def check_classifiers_classes(name, classifier_orig):
     X, y = make_blobs(n_samples=30, random_state=0, cluster_std=0.1)
     X, y = shuffle(X, y, random_state=7)
     X = StandardScaler().fit_transform(X)
-    # We need to make sure that we have non negative data, for things
-    # like NMF
     X -= X.min() - .1
     X = pairwise_estimator_convert_X(X, classifier_orig)
     y_names = np.array(["one", "two", "three"])[y]
 
     for y_names in [y_names, y_names.astype('O')]:
         if name in ["LabelPropagation", "LabelSpreading"]:
-            # TODO some complication with -1 label
             y_ = y
         else:
             y_ = y_names
@@ -1466,13 +1246,10 @@ def check_classifiers_classes(name, classifier_orig):
         if name == 'BernoulliNB':
             X = X > X.mean()
         set_random_state(classifier)
-        # fit
         classifier.fit(X, y_)
 
         y_pred = classifier.predict(X)
-        # training set performance
         if name != "ComplementNB":
-            # This is a pathological data set for ComplementNB.
             assert_array_equal(np.unique(y_), np.unique(y_pred))
         if np.any(classifier.classes_ != classes):
             print("Unexpected classes_ attribute for %r: "
@@ -1488,7 +1265,6 @@ def check_regressors_int(name, regressor_orig):
     y = rnd.randint(3, size=X.shape[0])
     y = multioutput_estimator_convert_y_2d(regressor_orig, y)
     rnd = np.random.RandomState(0)
-    # separate estimators to control random seeds
     regressor_1 = clone(regressor_orig)
     regressor_2 = clone(regressor_orig)
     set_random_state(regressor_1)
@@ -1500,7 +1276,6 @@ def check_regressors_int(name, regressor_orig):
     else:
         y_ = y
 
-    # fit
     regressor_1.fit(X, y_)
     pred1 = regressor_1.predict(X)
     regressor_2.fit(X, y_.astype(np.float))
@@ -1512,25 +1287,22 @@ def check_regressors_int(name, regressor_orig):
 def check_regressors_train(name, regressor_orig):
     X, y = _boston_subset()
     X = pairwise_estimator_convert_X(X, regressor_orig)
-    y = StandardScaler().fit_transform(y.reshape(-1, 1))  # X is already scaled
+    y = StandardScaler().fit_transform(y.reshape(-1, 1))
     y = y.ravel()
     regressor = clone(regressor_orig)
     y = multioutput_estimator_convert_y_2d(regressor, y)
     rnd = np.random.RandomState(0)
     if not hasattr(regressor, 'alphas') and hasattr(regressor, 'alpha'):
-        # linear regressors need to set alpha, but not generalized CV ones
         regressor.alpha = 0.01
     if name == 'PassiveAggressiveRegressor':
         regressor.C = 0.01
 
-    # raises error on malformed input for fit
     with assert_raises(ValueError, msg="The classifer {} does not"
                        " raise an error when incorrect/malformed input "
                        "data for fit is passed. The number of training "
                        "examples is not the same as the number of "
                        "labels. Perhaps use check_X_y in fit.".format(name)):
         regressor.fit(X, y[:-1])
-    # fit
     if name in CROSS_DECOMPOSITION:
         y_ = np.vstack([y, 2 * y + rnd.randint(2, size=len(y))])
         y_ = y_.T
@@ -1542,23 +1314,18 @@ def check_regressors_train(name, regressor_orig):
     y_pred = regressor.predict(X)
     assert_equal(y_pred.shape, y_.shape)
 
-    # TODO: find out why PLS and CCA fail. RANSAC is random
-    # and furthermore assumes the presence of outliers, hence
-    # skipped
     if name not in ('PLSCanonical', 'CCA', 'RANSACRegressor'):
         assert_greater(regressor.score(X, y_), 0.5)
 
 
 @ignore_warnings
 def check_regressors_no_decision_function(name, regressor_orig):
-    # checks whether regressors have decision_function or predict_proba
     rng = np.random.RandomState(0)
     X = rng.normal(size=(10, 4))
     regressor = clone(regressor_orig)
     y = multioutput_estimator_convert_y_2d(regressor, X[:, 0])
 
     if hasattr(regressor, "n_components"):
-        # FIXME CCA, PLS is not robust to rank 1 effects
         regressor.n_components = 1
 
     regressor.fit(X, y)
@@ -1566,9 +1333,7 @@ def check_regressors_no_decision_function(name, regressor_orig):
     for func_name in funcs:
         func = getattr(regressor, func_name, None)
         if func is None:
-            # doesn't have function
             continue
-        # has function. Should raise deprecation warning
         msg = func_name
         assert_warns_message(DeprecationWarning, msg, func, X)
 
@@ -1576,20 +1341,15 @@ def check_regressors_no_decision_function(name, regressor_orig):
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_class_weight_classifiers(name, classifier_orig):
     if name == "NuSVC":
-        # the sparse version has a parameter that doesn't do anything
         raise SkipTest("Not testing NuSVC class weight as it is ignored.")
     if name.endswith("NB"):
-        # NaiveBayes classifiers have a somewhat different interface.
-        # FIXME SOON!
         raise SkipTest
 
     for n_centers in [2, 3]:
-        # create a very noisy dataset
         X, y = make_blobs(centers=n_centers, random_state=0, cluster_std=20)
         X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=.5,
                                                             random_state=0)
 
-        # can't use gram_if_pairwise() here, setting up gram matrix manually
         if _is_pairwise(classifier_orig):
             X_test = rbf_kernel(X_test, X_train)
             X_train = rbf_kernel(X_train, X_train)
@@ -1613,8 +1373,6 @@ def check_class_weight_classifiers(name, classifier_orig):
         set_random_state(classifier)
         classifier.fit(X_train, y_train)
         y_pred = classifier.predict(X_test)
-        # XXX: Generally can use 0.89 here. On Windows, LinearSVC gets
-        #      0.88 (Issue #9111)
         assert_greater(np.mean(y_pred == 0), 0.87)
 
 
@@ -1640,8 +1398,6 @@ def check_class_weight_balanced_classifiers(name, classifier_orig, X_train,
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_class_weight_balanced_linear_classifier(name, Classifier):
-    """Test class weights with non-contiguous class labels."""
-    # this is run on classes, not instances, though this should be changed
     X = np.array([[-1.0, -1.0], [-1.0, 0], [-.8, -1.0],
                   [1.0, 1.0], [1.0, 0.0]])
     y = np.array([1, 1, 1, -1, -1])
@@ -1649,18 +1405,14 @@ def check_class_weight_balanced_linear_classifier(name, Classifier):
     classifier = Classifier()
 
     if hasattr(classifier, "n_iter"):
-        # This is a very small dataset, default n_iter are likely to prevent
-        # convergence
         classifier.set_params(n_iter=1000)
     if hasattr(classifier, "max_iter"):
         classifier.set_params(max_iter=1000)
     set_random_state(classifier)
 
-    # Let the model compute the class frequencies
     classifier.set_params(class_weight='balanced')
     coef_balanced = classifier.fit(X, y).coef_.copy()
 
-    # Count each label occurrence to reweight manually
     n_samples = len(y)
     n_classes = float(len(np.unique(y)))
 
@@ -1675,10 +1427,8 @@ def check_class_weight_balanced_linear_classifier(name, Classifier):
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_estimators_overwrite_params(name, estimator_orig):
     X, y = make_blobs(random_state=0, n_samples=9)
-    # some want non-negative input
     X -= X.min()
     if name == 'PowerTransformer':
-        # Box-Cox requires positive, non-zero data
         X += 1
     X = pairwise_estimator_convert_X(X, estimator_orig, kernel=rbf_kernel)
     estimator = clone(estimator_orig)
@@ -1686,24 +1436,15 @@ def check_estimators_overwrite_params(name, estimator_orig):
 
     set_random_state(estimator)
 
-    # Make a physical copy of the original estimator parameters before fitting.
     params = estimator.get_params()
     original_params = deepcopy(params)
 
-    # Fit the model
     estimator.fit(X, y)
 
-    # Compare the state of the model parameters with the original parameters
     new_params = estimator.get_params()
     for param_name, original_value in original_params.items():
         new_value = new_params[param_name]
 
-        # We should never change or mutate the internal state of input
-        # parameters by default. To check this we use the joblib.hash function
-        # that introspects recursively any subobjects to compute a checksum.
-        # The only exception to this rule of immutable constructor parameters
-        # is possible RandomState instance but in this check we explicitly
-        # fixed the random_state params recursively to be integer seeds.
         assert_equal(hash(new_value), hash(original_value),
                      "Estimator %s should not change or mutate "
                      " the parameter %s from %s to %s during fit."
@@ -1712,7 +1453,6 @@ def check_estimators_overwrite_params(name, estimator_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_no_attributes_set_in_init(name, estimator):
-    """Check setting during init. """
 
     if hasattr(type(estimator).__init__, "deprecated_original"):
         return
@@ -1723,14 +1463,12 @@ def check_no_attributes_set_in_init(name, estimator):
                             type(estimator).__mro__)
                            for param in params_parent]
 
-    # Test for no setting apart from parameters during init
     invalid_attr = (set(vars(estimator)) - set(init_params)
                     - set(parents_init_params))
     assert_false(invalid_attr,
                  "Estimator %s should not set any attribute apart"
                  " from parameters during init. Found attributes %s."
                  % (name, sorted(invalid_attr)))
-    # Ensure that each parameter is set in init
     invalid_attr = (set(init_params) - set(vars(estimator))
                     - set(["self"]))
     assert_false(invalid_attr,
@@ -1749,13 +1487,11 @@ def check_sparsify_coefficients(name, estimator_orig):
     est.fit(X, y)
     pred_orig = est.predict(X)
 
-    # test sparsify with dense inputs
     est.sparsify()
     assert_true(sparse.issparse(est.coef_))
     pred = est.predict(X)
     assert_array_equal(pred, pred_orig)
 
-    # pickle and unpickle with sparse coef_
     est = pickle.loads(pickle.dumps(est))
     assert_true(sparse.issparse(est.coef_))
     pred = est.predict(X)
@@ -1785,7 +1521,6 @@ def check_estimators_data_not_an_array(name, estimator_orig, X, y):
         raise SkipTest("Skipping check_estimators_data_not_an_array "
                        "for cross decomposition module as estimators "
                        "are not deterministic.")
-    # separate estimators to control random seeds
     estimator_1 = clone(estimator_orig)
     estimator_2 = clone(estimator_orig)
     set_random_state(estimator_1)
@@ -1794,7 +1529,6 @@ def check_estimators_data_not_an_array(name, estimator_orig, X, y):
     y_ = NotAnArray(np.asarray(y))
     X_ = NotAnArray(np.asarray(X))
 
-    # fit
     estimator_1.fit(X_, y_)
     pred1 = estimator_1.predict(X_)
     estimator_2.fit(X, y)
@@ -1803,34 +1537,22 @@ def check_estimators_data_not_an_array(name, estimator_orig, X, y):
 
 
 def check_parameters_default_constructible(name, Estimator):
-    # this check works on classes, not instances
     classifier = LinearDiscriminantAnalysis()
-    # test default-constructibility
-    # get rid of deprecation warnings
     with ignore_warnings(category=(DeprecationWarning, FutureWarning)):
         if name in META_ESTIMATORS:
             estimator = Estimator(classifier)
         else:
             estimator = Estimator()
-        # test cloning
         clone(estimator)
-        # test __repr__
         repr(estimator)
-        # test that set_params returns self
         assert_true(estimator.set_params() is estimator)
 
-        # test if init does nothing but set parameters
-        # this is important for grid_search etc.
-        # We get the default parameters from init and then
-        # compare these against the actual values of the attributes.
 
-        # this comes from getattr. Gets rid of deprecation decorator.
         init = getattr(estimator.__init__, 'deprecated_original',
                        estimator.__init__)
 
         try:
             def param_filter(p):
-                """Identify hyper parameters of an estimator"""
                 return (p.name != 'self' and
                         p.kind != p.VAR_KEYWORD and
                         p.kind != p.VAR_POSITIONAL)
@@ -1838,12 +1560,9 @@ def check_parameters_default_constructible(name, Estimator):
             init_params = [p for p in signature(init).parameters.values()
                            if param_filter(p)]
         except (TypeError, ValueError):
-            # init is not a python function.
-            # true for mixins
             return
         params = estimator.get_params()
         if name in META_ESTIMATORS:
-            # they can need a non-default argument
             init_params = init_params[1:]
 
         for init_param in init_params:
@@ -1854,13 +1573,11 @@ def check_parameters_default_constructible(name, Estimator):
                       [str, int, float, bool, tuple, type(None),
                        np.float64, types.FunctionType, Memory])
             if init_param.name not in params.keys():
-                # deprecated parameter, not in get_params
                 assert_true(init_param.default is None)
                 continue
 
             if (issubclass(Estimator, BaseSGD) and
                     init_param.name in ['tol', 'max_iter']):
-                # To remove in 0.21, when they get their future default values
                 continue
 
             param_value = params[init_param.name]
@@ -1871,8 +1588,6 @@ def check_parameters_default_constructible(name, Estimator):
 
 
 def multioutput_estimator_convert_y_2d(estimator, y):
-    # Estimators in mono_output_task_error raise ValueError if y is of 1-D
-    # Convert into a 2-D y for those estimators.
     if "MultiTask" in estimator.__class__.__name__:
         return np.reshape(y, (-1, 1))
     return y
@@ -1880,22 +1595,16 @@ def multioutput_estimator_convert_y_2d(estimator, y):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_non_transformer_estimators_n_iter(name, estimator_orig):
-    # Test that estimators that are not transformers with a parameter
-    # max_iter, return the attribute of n_iter_ at least 1.
 
-    # These models are dependent on external solvers like
-    # libsvm and accessing the iter parameter is non-trivial.
     not_run_check_n_iter = ['Ridge', 'SVR', 'NuSVR', 'NuSVC',
                             'RidgeClassifier', 'SVC', 'RandomizedLasso',
                             'LogisticRegressionCV', 'LinearSVC',
                             'LogisticRegression']
 
-    # Tested in test_transformer_n_iter
     not_run_check_n_iter += CROSS_DECOMPOSITION
     if name in not_run_check_n_iter:
         return
 
-    # LassoLars stops early for the default alpha=1.0 the iris dataset.
     if name == 'LassoLars':
         estimator = clone(estimator_orig).set_params(alpha=0.)
     else:
@@ -1911,20 +1620,15 @@ def check_non_transformer_estimators_n_iter(name, estimator_orig):
         else:
             estimator.fit(X, y_)
 
-        # HuberRegressor depends on scipy.optimize.fmin_l_bfgs_b
-        # which doesn't return a n_iter for old versions of SciPy.
         if not (name == 'HuberRegressor' and estimator.n_iter_ is None):
             assert_greater_equal(estimator.n_iter_, 1)
 
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_transformer_n_iter(name, estimator_orig):
-    # Test that transformers with a parameter max_iter, return the
-    # attribute of n_iter_ at least 1.
     estimator = clone(estimator_orig)
     if hasattr(estimator, "max_iter"):
         if name in CROSS_DECOMPOSITION:
-            # Check using default data
             X = [[0., 0., 1.], [1., 0., 0.], [2., 2., 2.], [2., 5., 4.]]
             y_ = [[0.1, -0.2], [0.9, 1.1], [0.1, -0.5], [0.3, -0.2]]
 
@@ -1935,7 +1639,6 @@ def check_transformer_n_iter(name, estimator_orig):
         set_random_state(estimator, 0)
         estimator.fit(X, y_)
 
-        # These return a n_iter per component.
         if name in CROSS_DECOMPOSITION:
             for iter_ in estimator.n_iter_:
                 assert_greater_equal(iter_, 1)
@@ -1945,10 +1648,7 @@ def check_transformer_n_iter(name, estimator_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_get_params_invariance(name, estimator_orig):
-    # Checks if get_params(deep=False) is a subset of get_params(deep=True)
     class T(BaseEstimator):
-        """Mock classifier
-        """
 
         def __init__(self):
             pass
@@ -1970,7 +1670,6 @@ def check_get_params_invariance(name, estimator_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_classifiers_regression_target(name, estimator_orig):
-    # Check if classifier throws an exception when fed regression targets
 
     boston = load_boston()
     X, y = boston.data, boston.target
@@ -1981,8 +1680,6 @@ def check_classifiers_regression_target(name, estimator_orig):
 
 @ignore_warnings(category=(DeprecationWarning, FutureWarning))
 def check_decision_proba_consistency(name, estimator_orig):
-    # Check whether an estimator having both decision_function and
-    # predict_proba methods has outputs with perfect rank correlation.
 
     centers = [(2, 2), (4, 4)]
     X, y = make_blobs(n_samples=100, random_state=0, n_features=4,

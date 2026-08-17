@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-# List all available versions of the documentation
 from __future__ import print_function
 
 import json
@@ -10,7 +9,6 @@ import sys
 try:
     from urllib.request import urlopen
 except ImportError:
-    # Python 2
     from urllib import urlopen
 
 from distutils.version import LooseVersion
@@ -25,7 +23,6 @@ def json_urlread(url):
 
 
 def human_readable_data_quantity(quantity, multiple=1024):
-    # https://stackoverflow.com/questions/1094841/reusable-library-to-get-human-readable-version-of-file-size
     if quantity == 0:
         quantity = +0
     SUFFIXES = ["B"] + [i + {1000: "B", 1024: "iB"}[multiple]
@@ -59,7 +56,6 @@ RAW_FMT = 'https://raw.githubusercontent.com/scikit-learn/scikit-learn.github.io
 VERSION_RE = re.compile(r"\bVERSION:\s*'([^']+)'")
 NAMED_DIRS = ['dev', 'stable']
 
-# Gather data for each version directory, including symlinks
 dirs = {}
 symlinks = {}
 root_listing = json_urlread(ROOT_URL)
@@ -77,19 +73,16 @@ for path_details in root_listing:
         symlinks[name] = json_urlread(path_details['_links']['self'])['target']
 
 
-# Symlinks should have same data as target
 for src, dst in symlinks.items():
     if dst in dirs:
         dirs[src] = dirs[dst]
 
-# Output in order: dev, stable, decreasing other version
 seen = set()
 for name in (NAMED_DIRS +
              sorted((k for k in dirs if k[:1].isdigit()),
                     key=LooseVersion, reverse=True)):
     version_num, pdf_size = dirs[name]
     if version_num in seen:
-        # symlink came first
         continue
     else:
         seen.add(version_num)

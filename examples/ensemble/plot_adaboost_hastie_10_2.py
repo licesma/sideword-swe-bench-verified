@@ -1,29 +1,5 @@
-"""
-=============================
-Discrete versus Real AdaBoost
-=============================
-
-This example is based on Figure 10.2 from Hastie et al 2009 [1]_ and
-illustrates the difference in performance between the discrete SAMME [2]_
-boosting algorithm and real SAMME.R boosting algorithm. Both algorithms are
-evaluated on a binary classification task where the target Y is a non-linear
-function of 10 input features.
-
-Discrete SAMME AdaBoost adapts based on errors in predicted class labels
-whereas real SAMME.R uses the predicted class probabilities.
-
-.. [1] T. Hastie, R. Tibshirani and J. Friedman, "Elements of Statistical
-    Learning Ed. 2", Springer, 2009.
-
-.. [2] J. Zhu, H. Zou, S. Rosset, T. Hastie, "Multi-class AdaBoost", 2009.
-
-"""
 print(__doc__)
 
-# Author: Peter Prettenhofer <peter.prettenhofer@gmail.com>,
-#         Noel Dawe <noel.dawe@gmail.com>
-#
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -35,7 +11,6 @@ from sklearn.ensemble import AdaBoostClassifier
 
 
 n_estimators = 400
-# A learning rate of 1. may not be optimal for both SAMME and SAMME.R
 learning_rate = 1.
 
 X, y = datasets.make_hastie_10_2(n_samples=12000, random_state=1)

@@ -1,11 +1,3 @@
-"""
-===========================
-Random projection benchmark
-===========================
-
-Benchmarks for random projections.
-
-"""
 from __future__ import division
 from __future__ import print_function
 
@@ -40,7 +32,7 @@ def type_auto_or_int(val):
 
 
 def compute_time(t_start, delta):
-    mu_second = 0.0 + 10 ** 6  # number of microseconds in a second
+    mu_second = 0.0 + 10 ** 6
 
     return delta.seconds + delta.microseconds / mu_second
 
@@ -50,25 +42,19 @@ def bench_scikit_transformer(X, transfomer):
 
     clf = clone(transfomer)
 
-    # start time
     t_start = datetime.now()
     clf.fit(X)
     delta = (datetime.now() - t_start)
-    # stop time
     time_to_fit = compute_time(t_start, delta)
 
-    # start time
     t_start = datetime.now()
     clf.transform(X)
     delta = (datetime.now() - t_start)
-    # stop time
     time_to_transform = compute_time(t_start, delta)
 
     return time_to_fit, time_to_transform
 
 
-# Make some random data with uniformly located non zero entries with
-# Gaussian distributed values
 def make_sparse_random_data(n_samples, n_features, n_nonzeros,
                             random_state=None):
     rng = np.random.RandomState(random_state)
@@ -87,9 +73,6 @@ def print_row(clf_type, time_fit, time_transform):
 
 
 if __name__ == "__main__":
-    ###########################################################################
-    # Option parser
-    ###########################################################################
     op = optparse.OptionParser()
     op.add_option("--n-times",
                   dest="n_times", default=5, type=int,
@@ -147,9 +130,6 @@ if __name__ == "__main__":
     opts.density = type_auto_or_float(opts.density)
     selected_transformers = opts.selected_transformers.split(',')
 
-    ###########################################################################
-    # Generate dataset
-    ###########################################################################
     n_nonzeros = int(opts.ratio_nonzeros * opts.n_features)
 
     print('Dataset statics')
@@ -167,13 +147,8 @@ if __name__ == "__main__":
     print('ratio_nonzeros \t= %s' % opts.ratio_nonzeros)
     print('')
 
-    ###########################################################################
-    # Set transformer input
-    ###########################################################################
     transformers = {}
 
-    ###########################################################################
-    # Set GaussianRandomProjection input
     gaussian_matrix_params = {
         "n_components": opts.n_components,
         "random_state": opts.random_seed
@@ -181,8 +156,6 @@ if __name__ == "__main__":
     transformers["GaussianRandomProjection"] = \
         GaussianRandomProjection(**gaussian_matrix_params)
 
-    ###########################################################################
-    # Set SparseRandomProjection input
     sparse_matrix_params = {
         "n_components": opts.n_components,
         "random_state": opts.random_seed,
@@ -193,9 +166,6 @@ if __name__ == "__main__":
     transformers["SparseRandomProjection"] = \
         SparseRandomProjection(**sparse_matrix_params)
 
-    ###########################################################################
-    # Perform benchmark
-    ###########################################################################
     time_fit = collections.defaultdict(list)
     time_transform = collections.defaultdict(list)
 
@@ -222,9 +192,6 @@ if __name__ == "__main__":
 
     print("")
 
-    ###########################################################################
-    # Print results
-    ###########################################################################
     print("Script arguments")
     print("===========================")
     arguments = vars(opts)

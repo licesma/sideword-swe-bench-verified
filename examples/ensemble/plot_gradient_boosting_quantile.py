@@ -1,11 +1,3 @@
-"""
-=====================================================
-Prediction Intervals for Gradient Boosting Regression
-=====================================================
-
-This example shows how quantile regression can be used
-to create prediction intervals.
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -16,15 +8,11 @@ np.random.seed(1)
 
 
 def f(x):
-    """The function to predict."""
     return x * np.sin(x)
 
-#----------------------------------------------------------------------
-#  First the noiseless case
 X = np.atleast_2d(np.random.uniform(0, 10.0, size=100)).T
 X = X.astype(np.float32)
 
-# Observations
 y = f(X).ravel()
 
 dy = 1.5 + 1.0 * np.random.random(y.shape)
@@ -32,8 +20,6 @@ noise = np.random.normal(0, dy)
 y += noise
 y = y.astype(np.float32)
 
-# Mesh the input space for evaluations of the real function, the prediction and
-# its MSE
 xx = np.atleast_2d(np.linspace(0, 10, 1000)).T
 xx = xx.astype(np.float32)
 
@@ -46,23 +32,18 @@ clf = GradientBoostingRegressor(loss='quantile', alpha=alpha,
 
 clf.fit(X, y)
 
-# Make the prediction on the meshed x-axis
 y_upper = clf.predict(xx)
 
 clf.set_params(alpha=1.0 - alpha)
 clf.fit(X, y)
 
-# Make the prediction on the meshed x-axis
 y_lower = clf.predict(xx)
 
 clf.set_params(loss='ls')
 clf.fit(X, y)
 
-# Make the prediction on the meshed x-axis
 y_pred = clf.predict(xx)
 
-# Plot the function, the prediction and the 90% confidence interval based on
-# the MSE
 fig = plt.figure()
 plt.plot(xx, f(xx), 'g:', label=u'$f(x) = x\,\sin(x)$')
 plt.plot(X, y, 'b.', markersize=10, label=u'Observations')

@@ -1,23 +1,4 @@
-"""
-=================================================
-Concatenating multiple feature extraction methods
-=================================================
 
-In many real-world examples, there are many ways to extract features from a
-dataset. Often it is beneficial to combine several methods to obtain good
-performance. This example shows how to use ``FeatureUnion`` to combine
-features obtained by PCA and univariate selection.
-
-Combining features using this transformer has the benefit that it allows
-cross validation and grid searches over the whole process.
-
-The combination used in this example is not particularly helpful on this
-dataset and is only used to illustrate the usage of FeatureUnion.
-"""
-
-# Author: Andreas Mueller <amueller@ais.uni-bonn.de>
-#
-# License: BSD 3 clause
 
 from sklearn.pipeline import Pipeline, FeatureUnion
 from sklearn.model_selection import GridSearchCV
@@ -30,22 +11,17 @@ iris = load_iris()
 
 X, y = iris.data, iris.target
 
-# This dataset is way too high-dimensional. Better do PCA:
 pca = PCA(n_components=2)
 
-# Maybe some original features where good, too?
 selection = SelectKBest(k=1)
 
-# Build estimator from PCA and Univariate selection:
 
 combined_features = FeatureUnion([("pca", pca), ("univ_select", selection)])
 
-# Use combined features to transform dataset:
 X_features = combined_features.fit(X, y).transform(X)
 
 svm = SVC(kernel="linear")
 
-# Do grid search over k, n_components and C:
 
 pipeline = Pipeline([("features", combined_features), ("svm", svm)])
 

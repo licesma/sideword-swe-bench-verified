@@ -1,25 +1,12 @@
-"""
-===================================
-Swiss Roll reduction with LLE
-===================================
 
-An illustration of Swiss Roll reduction
-with locally linear embedding
-"""
-
-# Author: Fabian Pedregosa -- <fabian.pedregosa@inria.fr>
-# License: BSD 3 clause (C) INRIA 2011
 
 print(__doc__)
 
 import matplotlib.pyplot as plt
 
-# This import is needed to modify the way figure behaves
 from mpl_toolkits.mplot3d import Axes3D
 Axes3D
 
-#----------------------------------------------------------------------
-# Locally linear embedding of the swiss roll
 
 from sklearn import manifold, datasets
 X, color = datasets.samples_generator.make_swiss_roll(n_samples=1500)
@@ -29,8 +16,6 @@ X_r, err = manifold.locally_linear_embedding(X, n_neighbors=12,
                                              n_components=2)
 print("Done. Reconstruction error: %g" % err)
 
-#----------------------------------------------------------------------
-# Plot result
 
 fig = plt.figure()
 

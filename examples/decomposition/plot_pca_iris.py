@@ -1,22 +1,9 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 
-"""
-=========================================================
-PCA example with Iris Data-set
-=========================================================
-
-Principal Component Analysis applied to the Iris dataset.
-
-See `here <https://en.wikipedia.org/wiki/Iris_flower_data_set>`_ for more
-information on this dataset.
-
-"""
 print(__doc__)
 
 
-# Code source: Gaël Varoquaux
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -48,7 +35,6 @@ for name, label in [('Setosa', 0), ('Versicolour', 1), ('Virginica', 2)]:
               X[y == label, 2].mean(), name,
               horizontalalignment='center',
               bbox=dict(alpha=.5, edgecolor='w', facecolor='w'))
-# Reorder the labels to have colors matching the cluster results
 y = np.choose(y, [1, 2, 0]).astype(np.float)
 ax.scatter(X[:, 0], X[:, 1], X[:, 2], c=y, cmap=plt.cm.spectral,
            edgecolor='k')

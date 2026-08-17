@@ -1,44 +1,6 @@
-"""
-======================================================================
-Compressive sensing: tomography reconstruction with L1 prior (Lasso)
-======================================================================
-
-This example shows the reconstruction of an image from a set of parallel
-projections, acquired along different angles. Such a dataset is acquired in
-**computed tomography** (CT).
-
-Without any prior information on the sample, the number of projections
-required to reconstruct the image is of the order of the linear size
-``l`` of the image (in pixels). For simplicity we consider here a sparse
-image, where only pixels on the boundary of objects have a non-zero
-value. Such data could correspond for example to a cellular material.
-Note however that most images are sparse in a different basis, such as
-the Haar wavelets. Only ``l/7`` projections are acquired, therefore it is
-necessary to use prior information available on the sample (its
-sparsity): this is an example of **compressive sensing**.
-
-The tomography projection operation is a linear transformation. In
-addition to the data-fidelity term corresponding to a linear regression,
-we penalize the L1 norm of the image to account for its sparsity. The
-resulting optimization problem is called the :ref:`lasso`. We use the
-class :class:`sklearn.linear_model.Lasso`, that uses the coordinate descent
-algorithm. Importantly, this implementation is more computationally efficient
-on a sparse matrix, than the projection operator used here.
-
-The reconstruction with L1 penalization gives a result with zero error
-(all pixels are successfully labeled with 0 or 1), even if noise was
-added to the projections. In comparison, an L2 penalization
-(:class:`sklearn.linear_model.Ridge`) produces a large number of labeling
-errors for the pixels. Important artifacts are observed on the
-reconstructed image, contrary to the L1 penalization. Note in particular
-the circular artifact separating the pixels in the corners, that have
-contributed to fewer projections than the central disk.
-"""
 
 print(__doc__)
 
-# Author: Emmanuelle Gouillart <emmanuelle.gouillart@nsup.org>
-# License: BSD 3 clause
 
 import numpy as np
 from scipy import sparse
@@ -64,21 +26,6 @@ def _generate_center_coordinates(l_x):
 
 
 def build_projection_operator(l_x, n_dir):
-    """ Compute the tomography design matrix.
-
-    Parameters
-    ----------
-
-    l_x : int
-        linear size of image array
-
-    n_dir : int
-        number of angles at which projections are acquired.
-
-    Returns
-    -------
-    p : sparse matrix of shape (n_dir l_x, l_x**2)
-    """
     X, Y = _generate_center_coordinates(l_x)
     angles = np.linspace(0, np.pi, n_dir, endpoint=False)
     data_inds, weights, camera_inds = [], [], []
@@ -97,7 +44,6 @@ def build_projection_operator(l_x, n_dir):
 
 
 def generate_synthetic_data():
-    """ Synthetic binary data """
     rs = np.random.RandomState(0)
     n_pts = 36
     x, y = np.ogrid[0:l, 0:l]
@@ -110,21 +56,16 @@ def generate_synthetic_data():
     return np.logical_xor(res, ndimage.binary_erosion(res))
 
 
-# Generate synthetic images, and projections
 l = 128
 proj_operator = build_projection_operator(l, l / 7.)
 data = generate_synthetic_data()
 proj = proj_operator * data.ravel()[:, np.newaxis]
 proj += 0.15 * np.random.randn(*proj.shape)
 
-# Reconstruction with L2 (Ridge) penalization
 rgr_ridge = Ridge(alpha=0.2)
 rgr_ridge.fit(proj_operator, proj.ravel())
 rec_l2 = rgr_ridge.coef_.reshape(l, l)
 
-# Reconstruction with L1 (Lasso) penalization
-# the best value of alpha was determined using cross validation
-# with LassoCV
 rgr_lasso = Lasso(alpha=0.001)
 rgr_lasso.fit(proj_operator, proj.ravel())
 rec_l1 = rgr_lasso.coef_.reshape(l, l)

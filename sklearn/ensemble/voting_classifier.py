@@ -1,15 +1,4 @@
-"""
-Soft Voting/Majority Rule classifier.
 
-This module contains a Soft Voting/Majority Rule classifier for
-classification estimators.
-
-"""
-
-# Authors: Sebastian Raschka <se.raschka@gmail.com>,
-#          Gilles Louppe <g.louppe@gmail.com>
-#
-# License: BSD 3 clause
 
 import numpy as np
 import warnings
@@ -25,7 +14,6 @@ from ..utils import Bunch
 
 
 def _parallel_fit_estimator(estimator, X, y, sample_weight=None):
-    """Private function used to fit an estimator within a job."""
     if sample_weight is not None:
         estimator.fit(X, y, sample_weight=sample_weight)
     else:
@@ -134,26 +122,6 @@ class VotingClassifier(_BaseComposition, ClassifierMixin, TransformerMixin):
         return Bunch(**dict(self.estimators))
 
     def fit(self, X, y, sample_weight=None):
-        """ Fit the estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape = [n_samples]
-            Target values.
-
-        sample_weight : array-like, shape = [n_samples] or None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if all underlying estimators
-            support sample weights.
-
-        Returns
-        -------
-        self : object
-        """
         if isinstance(y, np.ndarray) and len(y.shape) > 1 and y.shape[1] > 1:
             raise NotImplementedError('Multilabel and multi-output'
                                       ' classification is not supported.')
@@ -204,32 +172,18 @@ class VotingClassifier(_BaseComposition, ClassifierMixin, TransformerMixin):
 
     @property
     def _weights_not_none(self):
-        """Get the weights of not `None` estimators"""
         if self.weights is None:
             return None
         return [w for est, w in zip(self.estimators,
                                     self.weights) if est[1] is not None]
 
     def predict(self, X):
-        """ Predict class labels for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        Returns
-        ----------
-        maj : array-like, shape = [n_samples]
-            Predicted class labels.
-        """
 
         check_is_fitted(self, 'estimators_')
         if self.voting == 'soft':
             maj = np.argmax(self.predict_proba(X), axis=1)
 
-        else:  # 'hard' voting
+        else:
             predictions = self._predict(X)
             maj = np.apply_along_axis(
                 lambda x: np.argmax(
@@ -241,11 +195,9 @@ class VotingClassifier(_BaseComposition, ClassifierMixin, TransformerMixin):
         return maj
 
     def _collect_probas(self, X):
-        """Collect results from clf.predict calls. """
         return np.asarray([clf.predict_proba(X) for clf in self.estimators_])
 
     def _predict_proba(self, X):
-        """Predict class probabilities for X in 'soft' voting """
         if self.voting == 'hard':
             raise AttributeError("predict_proba is not available when"
                                  " voting=%r" % self.voting)
@@ -256,40 +208,9 @@ class VotingClassifier(_BaseComposition, ClassifierMixin, TransformerMixin):
 
     @property
     def predict_proba(self):
-        """Compute probabilities of possible outcomes for samples in X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        Returns
-        ----------
-        avg : array-like, shape = [n_samples, n_classes]
-            Weighted average probability for each class per sample.
-        """
         return self._predict_proba
 
     def transform(self, X):
-        """Return class labels or probabilities for X for each estimator.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        Returns
-        -------
-        If `voting='soft'` and `flatten_transform=True`:
-          array-like = (n_classifiers, n_samples * n_classes)
-          otherwise array-like = (n_classifiers, n_samples, n_classes)
-            Class probabilities calculated by each classifier.
-        If `voting='hard'`:
-          array-like = [n_samples, n_classifiers]
-            Class labels predicted by each classifier.
-        """
         check_is_fitted(self, 'estimators_')
 
         if self.voting == 'soft':
@@ -310,42 +231,12 @@ class VotingClassifier(_BaseComposition, ClassifierMixin, TransformerMixin):
             return self._predict(X)
 
     def set_params(self, **params):
-        """ Setting the parameters for the voting classifier
-
-        Valid parameter keys can be listed with get_params().
-
-        Parameters
-        ----------
-        params : keyword arguments
-            Specific parameters using e.g. set_params(parameter_name=new_value)
-            In addition, to setting the parameters of the ``VotingClassifier``,
-            the individual classifiers of the ``VotingClassifier`` can also be
-            set or replaced by setting them to None.
-
-        Examples
-        --------
-        # In this example, the RandomForestClassifier is removed
-        clf1 = LogisticRegression()
-        clf2 = RandomForestClassifier()
-        eclf = VotingClassifier(estimators=[('lr', clf1), ('rf', clf2)]
-        eclf.set_params(rf=None)
-
-        """
         super(VotingClassifier, self)._set_params('estimators', **params)
         return self
 
     def get_params(self, deep=True):
-        """ Get the parameters of the VotingClassifier
-
-        Parameters
-        ----------
-        deep: bool
-            Setting it to True gets the various classifiers and the parameters
-            of the classifiers as well
-        """
         return super(VotingClassifier,
                      self)._get_params('estimators', deep=deep)
 
     def _predict(self, X):
-        """Collect results from clf.predict calls. """
         return np.asarray([clf.predict(X) for clf in self.estimators_]).T

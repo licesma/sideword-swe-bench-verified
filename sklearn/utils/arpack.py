@@ -1,4 +1,3 @@
-# Remove this module in version 0.21
 
 from scipy.sparse.linalg import eigs as _eigs, eigsh as _eigsh, svds as _svds
 

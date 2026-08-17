@@ -1,7 +1,3 @@
-"""
-The :mod:`sklearn.neighbors` module implements the k-nearest neighbors
-algorithm.
-"""
 
 from .ball_tree import BallTree
 from .kd_tree import KDTree

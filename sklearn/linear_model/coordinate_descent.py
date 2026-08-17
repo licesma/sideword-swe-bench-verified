@@ -1,9 +1,3 @@
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#         Fabian Pedregosa <fabian.pedregosa@inria.fr>
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Gael Varoquaux <gael.varoquaux@inria.fr>
-#
-# License: BSD 3 clause
 
 import sys
 import warnings
@@ -29,52 +23,9 @@ from ..exceptions import ConvergenceWarning
 from . import cd_fast
 
 
-###############################################################################
-# Paths functions
 
 def _alpha_grid(X, y, Xy=None, l1_ratio=1.0, fit_intercept=True,
                 eps=1e-3, n_alphas=100, normalize=False, copy_X=True):
-    """ Compute the grid of alpha values for elastic net parameter search
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}, shape (n_samples, n_features)
-        Training data. Pass directly as Fortran-contiguous data to avoid
-        unnecessary memory duplication
-
-    y : ndarray, shape (n_samples,)
-        Target values
-
-    Xy : array-like, optional
-        Xy = np.dot(X.T, y) that can be precomputed.
-
-    l1_ratio : float
-        The elastic net mixing parameter, with ``0 < l1_ratio <= 1``.
-        For ``l1_ratio = 0`` the penalty is an L2 penalty. (currently not
-        supported) ``For l1_ratio = 1`` it is an L1 penalty. For
-        ``0 < l1_ratio <1``, the penalty is a combination of L1 and L2.
-
-    eps : float, optional
-        Length of the path. ``eps=1e-3`` means that
-        ``alpha_min / alpha_max = 1e-3``
-
-    n_alphas : int, optional
-        Number of alphas along the regularization path
-
-    fit_intercept : boolean, default True
-        Whether to fit an intercept or not
-
-    normalize : boolean, optional, default False
-        This parameter is ignored when ``fit_intercept`` is set to False.
-        If True, the regressors X will be normalized before regression by
-        subtracting the mean and dividing by the l2-norm.
-        If you wish to standardize, please use
-        :class:`sklearn.preprocessing.StandardScaler` before calling ``fit``
-        on an estimator with ``normalize=False``.
-
-    copy_X : boolean, optional, default True
-        If ``True``, X will be copied; else, it may be overwritten.
-    """
     if l1_ratio == 0:
         raise ValueError("Automatic alpha grid generation is not supported for"
                          " l1_ratio=0. Please supply a grid by providing "
@@ -89,14 +40,11 @@ def _alpha_grid(X, y, Xy=None, l1_ratio=1.0, fit_intercept=True,
         X = check_array(X, 'csc',
                         copy=(copy_X and fit_intercept and not X_sparse))
         if not X_sparse:
-            # X can be touched inplace thanks to the above line
             X, y, _, _, _ = _preprocess_data(X, y, fit_intercept,
                                              normalize, copy=False)
         Xy = safe_sparse_dot(X.T, y, dense_output=True)
 
         if sparse_center:
-            # Workaround to find alpha_max for sparse matrices.
-            # since we should not destroy the sparsity of such matrices.
             _, _, X_offset, _, X_scale = _preprocess_data(X, y, fit_intercept,
                                                       normalize,
                                                       return_mean=True)
@@ -269,126 +217,12 @@ def enet_path(X, y, l1_ratio=0.5, eps=1e-3, n_alphas=100, alphas=None,
               precompute='auto', Xy=None, copy_X=True, coef_init=None,
               verbose=False, return_n_iter=False, positive=False,
               check_input=True, **params):
-    r"""Compute elastic net path with coordinate descent
-
-    The elastic net optimization function varies for mono and multi-outputs.
-
-    For mono-output tasks it is::
-
-        1 / (2 * n_samples) * ||y - Xw||^2_2
-        + alpha * l1_ratio * ||w||_1
-        + 0.5 * alpha * (1 - l1_ratio) * ||w||^2_2
-
-    For multi-output tasks it is::
-
-        (1 / (2 * n_samples)) * ||Y - XW||^Fro_2
-        + alpha * l1_ratio * ||W||_21
-        + 0.5 * alpha * (1 - l1_ratio) * ||W||_Fro^2
-
-    Where::
-
-        ||W||_21 = \sum_i \sqrt{\sum_j w_{ij}^2}
-
-    i.e. the sum of norm of each row.
-
-    Read more in the :ref:`User Guide <elastic_net>`.
-
-    Parameters
-    ----------
-    X : {array-like}, shape (n_samples, n_features)
-        Training data. Pass directly as Fortran-contiguous data to avoid
-        unnecessary memory duplication. If ``y`` is mono-output then ``X``
-        can be sparse.
-
-    y : ndarray, shape (n_samples,) or (n_samples, n_outputs)
-        Target values
-
-    l1_ratio : float, optional
-        float between 0 and 1 passed to elastic net (scaling between
-        l1 and l2 penalties). ``l1_ratio=1`` corresponds to the Lasso
-
-    eps : float
-        Length of the path. ``eps=1e-3`` means that
-        ``alpha_min / alpha_max = 1e-3``
-
-    n_alphas : int, optional
-        Number of alphas along the regularization path
-
-    alphas : ndarray, optional
-        List of alphas where to compute the models.
-        If None alphas are set automatically
-
-    precompute : True | False | 'auto' | array-like
-        Whether to use a precomputed Gram matrix to speed up
-        calculations. If set to ``'auto'`` let us decide. The Gram
-        matrix can also be passed as argument.
-
-    Xy : array-like, optional
-        Xy = np.dot(X.T, y) that can be precomputed. It is useful
-        only when the Gram matrix is precomputed.
-
-    copy_X : boolean, optional, default True
-        If ``True``, X will be copied; else, it may be overwritten.
-
-    coef_init : array, shape (n_features, ) | None
-        The initial values of the coefficients.
-
-    verbose : bool or integer
-        Amount of verbosity.
-
-    return_n_iter : bool
-        whether to return the number of iterations or not.
-
-    positive : bool, default False
-        If set to True, forces coefficients to be positive.
-        (Only allowed when ``y.ndim == 1``).
-
-    check_input : bool, default True
-        Skip input validation checks, including the Gram matrix when provided
-        assuming there are handled by the caller when check_input=False.
-
-    **params : kwargs
-        keyword arguments passed to the coordinate descent solver.
-
-    Returns
-    -------
-    alphas : array, shape (n_alphas,)
-        The alphas along the path where models are computed.
-
-    coefs : array, shape (n_features, n_alphas) or \
-            (n_outputs, n_features, n_alphas)
-        Coefficients along the path.
-
-    dual_gaps : array, shape (n_alphas,)
-        The dual gaps at the end of the optimization for each alpha.
-
-    n_iters : array-like, shape (n_alphas,)
-        The number of iterations taken by the coordinate descent optimizer to
-        reach the specified tolerance for each alpha.
-        (Is returned when ``return_n_iter`` is set to True).
-
-    Notes
-    -----
-    For an example, see
-    :ref:`examples/linear_model/plot_lasso_coordinate_descent_path.py
-    <sphx_glr_auto_examples_linear_model_plot_lasso_coordinate_descent_path.py>`.
-
-    See also
-    --------
-    MultiTaskElasticNet
-    MultiTaskElasticNetCV
-    ElasticNet
-    ElasticNetCV
-    """
-    # We expect X and y to be already Fortran ordered when bypassing
-    # checks
     if check_input:
         X = check_array(X, 'csc', dtype=[np.float64, np.float32],
                         order='F', copy=copy_X)
         y = check_array(y, 'csc', dtype=X.dtype.type, order='F', copy=False,
                         ensure_2d=False)
         if Xy is not None:
-            # Xy should be a 1d contiguous array or a 2D C ordered array
             Xy = check_array(Xy, dtype=X.dtype.type, order='C', copy=False,
                              ensure_2d=False)
 
@@ -403,30 +237,23 @@ def enet_path(X, y, l1_ratio=0.5, eps=1e-3, n_alphas=100, alphas=None,
         raise ValueError('positive=True is not allowed for multi-output'
                          ' (y.ndim != 1)')
 
-    # MultiTaskElasticNet does not support sparse matrices
     if not multi_output and sparse.isspmatrix(X):
         if 'X_offset' in params:
-            # As sparse matrices are not actually centered we need this
-            # to be passed to the CD solver.
             X_sparse_scaling = params['X_offset'] / params['X_scale']
             X_sparse_scaling = np.asarray(X_sparse_scaling, dtype=X.dtype)
         else:
             X_sparse_scaling = np.zeros(n_features, dtype=X.dtype)
 
-    # X should be normalized and fit already if function is called
-    # from ElasticNet.fit
     if check_input:
         X, y, X_offset, y_offset, X_scale, precompute, Xy = \
             _pre_fit(X, y, Xy, precompute, normalize=False,
                      fit_intercept=False, copy=False)
     if alphas is None:
-        # No need to normalize of fit_intercept: it has been done
-        # above
         alphas = _alpha_grid(X, y, Xy=Xy, l1_ratio=l1_ratio,
                              fit_intercept=False, eps=eps, n_alphas=n_alphas,
                              normalize=False, copy_X=False)
     else:
-        alphas = np.sort(alphas)[::-1]  # make sure alphas are properly ordered
+        alphas = np.sort(alphas)[::-1]
 
     n_alphas = len(alphas)
     tol = params.get('tol', 1e-4)
@@ -463,8 +290,6 @@ def enet_path(X, y, l1_ratio=0.5, eps=1e-3, n_alphas=100, alphas=None,
             model = cd_fast.enet_coordinate_descent_multi_task(
                 coef_, l1_reg, l2_reg, X, y, max_iter, tol, rng, random)
         elif isinstance(precompute, np.ndarray):
-            # We expect precompute to be already Fortran ordered when bypassing
-            # checks
             if check_input:
                 precompute = check_array(precompute, dtype=X.dtype.type,
                                          order='C')
@@ -503,8 +328,6 @@ def enet_path(X, y, l1_ratio=0.5, eps=1e-3, n_alphas=100, alphas=None,
     return alphas, coefs, dual_gaps
 
 
-###############################################################################
-# ElasticNet model
 
 
 class ElasticNet(LinearModel, RegressorMixin):
@@ -666,30 +489,6 @@ class ElasticNet(LinearModel, RegressorMixin):
         self.selection = selection
 
     def fit(self, X, y, check_input=True):
-        """Fit model with coordinate descent.
-
-        Parameters
-        -----------
-        X : ndarray or scipy.sparse matrix, (n_samples, n_features)
-            Data
-
-        y : ndarray, shape (n_samples,) or (n_samples, n_targets)
-            Target. Will be cast to X's dtype if necessary
-
-        check_input : boolean, (default=True)
-            Allow to bypass several input checking.
-            Don't use this parameter unless you know what you do.
-
-        Notes
-        -----
-
-        Coordinate descent is an algorithm that considers each column of
-        data at a time hence it will automatically convert the X input
-        as a Fortran-contiguous numpy array if necessary.
-
-        To avoid memory re-allocation it is advised to allocate the
-        initial data in memory directly using that format.
-        """
 
         if self.alpha == 0:
             warnings.warn("With alpha=0, this algorithm does not converge "
@@ -700,8 +499,6 @@ class ElasticNet(LinearModel, RegressorMixin):
             raise ValueError('precompute should be one of True, False or'
                              ' array-like. Got %r' % self.precompute)
 
-        # We expect X and y to be float64 or float32 Fortran ordered arrays
-        # when bypassing checks
         if check_input:
             X, y = check_X_y(X, y, accept_sparse='csc',
                              order='F', dtype=[np.float64, np.float32],
@@ -762,29 +559,15 @@ class ElasticNet(LinearModel, RegressorMixin):
         self.coef_, self.dual_gap_ = map(np.squeeze, [coef_, dual_gaps_])
         self._set_intercept(X_offset, y_offset, X_scale)
 
-        # workaround since _set_intercept will cast self.coef_ into X.dtype
         self.coef_ = np.asarray(self.coef_, dtype=X.dtype)
 
-        # return self for chaining fit and predict calls
         return self
 
     @property
     def sparse_coef_(self):
-        """ sparse representation of the fitted ``coef_`` """
         return sparse.csr_matrix(self.coef_)
 
     def _decision_function(self, X):
-        """Decision function of the linear model
-
-        Parameters
-        ----------
-        X : numpy array or scipy.sparse matrix of shape (n_samples, n_features)
-
-        Returns
-        -------
-        T : array, shape (n_samples,)
-            The predicted decision function
-        """
         check_is_fitted(self, 'n_iter_')
         if sparse.isspmatrix(X):
             return safe_sparse_dot(X, self.coef_.T,
@@ -793,8 +576,6 @@ class ElasticNet(LinearModel, RegressorMixin):
             return super(ElasticNet, self)._decision_function(X)
 
 
-###############################################################################
-# Lasso model
 
 class Lasso(ElasticNet):
     """Linear Model trained with L1 prior as regularizer (aka the Lasso)
@@ -928,52 +709,9 @@ class Lasso(ElasticNet):
             selection=selection)
 
 
-###############################################################################
-# Functions for CV with paths functions
 
 def _path_residuals(X, y, train, test, path, path_params, alphas=None,
                     l1_ratio=1, X_order=None, dtype=None):
-    """Returns the MSE for the models computed by 'path'
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}, shape (n_samples, n_features)
-        Training data.
-
-    y : array-like, shape (n_samples,) or (n_samples, n_targets)
-        Target values
-
-    train : list of indices
-        The indices of the train set
-
-    test : list of indices
-        The indices of the test set
-
-    path : callable
-        function returning a list of models on the path. See
-        enet_path for an example of signature
-
-    path_params : dictionary
-        Parameters passed to the path function
-
-    alphas : array-like, optional
-        Array of float that is used for cross-validation. If not
-        provided, computed using 'path'
-
-    l1_ratio : float, optional
-        float between 0 and 1 passed to ElasticNet (scaling between
-        l1 and l2 penalties). For ``l1_ratio = 0`` the penalty is an
-        L2 penalty. For ``l1_ratio = 1`` it is an L1 penalty. For ``0
-        < l1_ratio < 1``, the penalty is a combination of L1 and L2
-
-    X_order : {'F', 'C', or None}, optional
-        The order of the arrays expected by the path function to
-        avoid memory copies
-
-    dtype : a numpy dtype or None
-        The dtype of the arrays expected by the path function to
-        avoid memory copies
-    """
     X_train = X[train]
     y_train = y[train]
     X_test = X[test]
@@ -984,8 +722,6 @@ def _path_residuals(X, y, train, test, path, path_params, alphas=None,
     if y.ndim == 1:
         precompute = path_params['precompute']
     else:
-        # No Gram variant of multi-task exists right now.
-        # Fall back to default enet_multitask
         precompute = False
 
     X_train, y_train, X_offset, y_offset, X_scale, precompute, Xy = \
@@ -1003,14 +739,11 @@ def _path_residuals(X, y, train, test, path, path_params, alphas=None,
     if 'l1_ratio' in path_params:
         path_params['l1_ratio'] = l1_ratio
 
-    # Do the ordering and type casting here, as if it is done in the path,
-    # X is copied and a reference is kept here
     X_train = check_array(X_train, 'csc', dtype=dtype, order=X_order)
     alphas, coefs, _ = path(X_train, y_train, **path_params)
     del X_train, y_train
 
     if y.ndim == 1:
-        # Doing this so that it becomes coherent with multioutput.
         coefs = coefs[np.newaxis, :, :]
         y_offset = np.atleast_1d(y_offset)
         y_test = y_test[:, np.newaxis]
@@ -1022,7 +755,6 @@ def _path_residuals(X, y, train, test, path, path_params, alphas=None,
     intercepts = y_offset[:, np.newaxis] - np.dot(X_offset, coefs)
     if sparse.issparse(X_test):
         n_order, n_features, n_alphas = coefs.shape
-        # Work around for sparse matrices since coefs is a 3-D numpy array.
         coefs_feature_major = np.rollaxis(coefs, 1)
         feature_2d = np.reshape(coefs_feature_major, (n_features, -1))
         X_test_coefs = safe_sparse_dot(X_test, feature_2d)
@@ -1037,7 +769,6 @@ def _path_residuals(X, y, train, test, path, path_params, alphas=None,
 
 
 class LinearModelCV(six.with_metaclass(ABCMeta, LinearModel)):
-    """Base class for iterative model fitting along a regularization path"""
 
     @abstractmethod
     def __init__(self, eps=1e-3, n_alphas=100, alphas=None, fit_intercept=True,
@@ -1061,20 +792,6 @@ class LinearModelCV(six.with_metaclass(ABCMeta, LinearModel)):
         self.selection = selection
 
     def fit(self, X, y):
-        """Fit linear model with coordinate descent
-
-        Fit is on grid of alphas and best alpha estimated by cross-validation.
-
-        Parameters
-        ----------
-        X : {array-like}, shape (n_samples, n_features)
-            Training data. Pass directly as Fortran-contiguous data
-            to avoid unnecessary memory duplication. If y is mono-output,
-            X can be sparse.
-
-        y : array-like, shape (n_samples,) or (n_samples, n_targets)
-            Target values
-        """
         y = check_array(y, copy=False, dtype=[np.float64, np.float32],
                         ensure_2d=False)
         if y.shape[0] == 0:
@@ -1109,26 +826,16 @@ class LinearModelCV(six.with_metaclass(ABCMeta, LinearModel)):
         if self.selection not in ["random", "cyclic"]:
             raise ValueError("selection should be either random or cyclic.")
 
-        # This makes sure that there is no duplication in memory.
-        # Dealing right with copy_X is important in the following:
-        # Multiple functions touch X and subsamples of X and can induce a
-        # lot of duplication of memory
         copy_X = self.copy_X and self.fit_intercept
 
         if isinstance(X, np.ndarray) or sparse.isspmatrix(X):
-            # Keep a reference to X
             reference_to_old_X = X
-            # Let us not impose fortran ordering so far: it is
-            # not useful for the cross-validation loop and will be done
-            # by the model fitting itself
             X = check_array(X, 'csc', copy=False)
             if sparse.isspmatrix(X):
                 if (hasattr(reference_to_old_X, "data") and
                    not np.may_share_memory(reference_to_old_X.data, X.data)):
-                    # X is a sparse matrix and has been copied
                     copy_X = False
             elif not np.may_share_memory(reference_to_old_X, X):
-                # X has been copied
                 copy_X = False
             del reference_to_old_X
         else:
@@ -1140,11 +847,9 @@ class LinearModelCV(six.with_metaclass(ABCMeta, LinearModel)):
             raise ValueError("X and y have inconsistent dimensions (%d != %d)"
                              % (X.shape[0], y.shape[0]))
 
-        # All LinearModelCV parameters except 'cv' are acceptable
         path_params = self.get_params()
         if 'l1_ratio' in path_params:
             l1_ratios = np.atleast_1d(path_params['l1_ratio'])
-            # For the first path, we need to set l1_ratio
             path_params['l1_ratio'] = l1_ratios[0]
         else:
             l1_ratios = [1, ]
@@ -1163,27 +868,19 @@ class LinearModelCV(six.with_metaclass(ABCMeta, LinearModel)):
                     normalize=self.normalize,
                     copy_X=self.copy_X))
         else:
-            # Making sure alphas is properly ordered.
             alphas = np.tile(np.sort(alphas)[::-1], (n_l1_ratio, 1))
-        # We want n_alphas to be the number of alphas used for each l1_ratio.
         n_alphas = len(alphas[0])
         path_params.update({'n_alphas': n_alphas})
 
         path_params['copy_X'] = copy_X
-        # We are not computing in parallel, we can modify X
-        # inplace in the folds
         if not (self.n_jobs == 1 or self.n_jobs is None):
             path_params['copy_X'] = False
 
-        # init cross-validation generator
         cv = check_cv(self.cv)
 
-        # Compute path for all folds and compute MSE to get the best alpha
         folds = list(cv.split(X, y))
         best_mse = np.inf
 
-        # We do a double for loop folded in one, in order to be able to
-        # iterate in parallel on l1_ratio and folds
         jobs = (delayed(_path_residuals)(X, y, train, test, self.path,
                                          path_params, alphas=this_alphas,
                                          l1_ratio=this_l1_ratio, X_order='F',
@@ -1210,11 +907,9 @@ class LinearModelCV(six.with_metaclass(ABCMeta, LinearModel)):
             self.alphas_ = np.asarray(alphas)
             if n_l1_ratio == 1:
                 self.alphas_ = self.alphas_[0]
-        # Remove duplicate alphas in case alphas is provided.
         else:
             self.alphas_ = np.asarray(alphas[0])
 
-        # Refit the model with the parameters selected
         common_params = dict((name, value)
                              for name, value in self.get_params().items()
                              if name in model.get_params())
@@ -1234,139 +929,6 @@ class LinearModelCV(six.with_metaclass(ABCMeta, LinearModel)):
 
 
 class LassoCV(LinearModelCV, RegressorMixin):
-    """Lasso linear model with iterative fitting along a regularization path
-
-    The best model is selected by cross-validation.
-
-    The optimization objective for Lasso is::
-
-        (1 / (2 * n_samples)) * ||y - Xw||^2_2 + alpha * ||w||_1
-
-    Read more in the :ref:`User Guide <lasso>`.
-
-    Parameters
-    ----------
-    eps : float, optional
-        Length of the path. ``eps=1e-3`` means that
-        ``alpha_min / alpha_max = 1e-3``.
-
-    n_alphas : int, optional
-        Number of alphas along the regularization path
-
-    alphas : numpy array, optional
-        List of alphas where to compute the models.
-        If ``None`` alphas are set automatically
-
-    fit_intercept : boolean, default True
-        whether to calculate the intercept for this model. If set
-        to false, no intercept will be used in calculations
-        (e.g. data is expected to be already centered).
-
-    normalize : boolean, optional, default False
-        This parameter is ignored when ``fit_intercept`` is set to False.
-        If True, the regressors X will be normalized before regression by
-        subtracting the mean and dividing by the l2-norm.
-        If you wish to standardize, please use
-        :class:`sklearn.preprocessing.StandardScaler` before calling ``fit``
-        on an estimator with ``normalize=False``.
-
-    precompute : True | False | 'auto' | array-like
-        Whether to use a precomputed Gram matrix to speed up
-        calculations. If set to ``'auto'`` let us decide. The Gram
-        matrix can also be passed as argument.
-
-    max_iter : int, optional
-        The maximum number of iterations
-
-    tol : float, optional
-        The tolerance for the optimization: if the updates are
-        smaller than ``tol``, the optimization code checks the
-        dual gap for optimality and continues until it is smaller
-        than ``tol``.
-
-    copy_X : boolean, optional, default True
-        If ``True``, X will be copied; else, it may be overwritten.
-
-    cv : int, cross-validation generator or an iterable, optional
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - None, to use the default 3-fold cross-validation,
-        - integer, to specify the number of folds.
-        - An object to be used as a cross-validation generator.
-        - An iterable yielding train/test splits.
-
-        For integer/None inputs, :class:`KFold` is used.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-    verbose : bool or integer
-        Amount of verbosity.
-
-    n_jobs : integer, optional
-        Number of CPUs to use during the cross validation. If ``-1``, use
-        all the CPUs.
-
-    positive : bool, optional
-        If positive, restrict regression coefficients to be positive
-
-    random_state : int, RandomState instance or None, optional, default None
-        The seed of the pseudo random number generator that selects a random
-        feature to update.  If int, random_state is the seed used by the random
-        number generator; If RandomState instance, random_state is the random
-        number generator; If None, the random number generator is the
-        RandomState instance used by `np.random`. Used when ``selection`` ==
-        'random'.
-
-    selection : str, default 'cyclic'
-        If set to 'random', a random coefficient is updated every iteration
-        rather than looping over features sequentially by default. This
-        (setting to 'random') often leads to significantly faster convergence
-        especially when tol is higher than 1e-4.
-
-    Attributes
-    ----------
-    alpha_ : float
-        The amount of penalization chosen by cross validation
-
-    coef_ : array, shape (n_features,) | (n_targets, n_features)
-        parameter vector (w in the cost function formula)
-
-    intercept_ : float | array, shape (n_targets,)
-        independent term in decision function.
-
-    mse_path_ : array, shape (n_alphas, n_folds)
-        mean square error for the test set on each fold, varying alpha
-
-    alphas_ : numpy array, shape (n_alphas,)
-        The grid of alphas used for fitting
-
-    dual_gap_ : ndarray, shape ()
-        The dual gap at the end of the optimization for the optimal alpha
-        (``alpha_``).
-
-    n_iter_ : int
-        number of iterations run by the coordinate descent solver to reach
-        the specified tolerance for the optimal alpha.
-
-    Notes
-    -----
-    For an example, see
-    :ref:`examples/linear_model/plot_lasso_model_selection.py
-    <sphx_glr_auto_examples_linear_model_plot_lasso_model_selection.py>`.
-
-    To avoid unnecessary memory duplication the X argument of the fit method
-    should be directly passed as a Fortran-contiguous numpy array.
-
-    See also
-    --------
-    lars_path
-    lasso_path
-    LassoLars
-    Lasso
-    LassoLarsCV
-    """
     path = staticmethod(lasso_path)
 
     def __init__(self, eps=1e-3, n_alphas=100, alphas=None, fit_intercept=True,
@@ -1584,8 +1146,6 @@ class ElasticNetCV(LinearModelCV, RegressorMixin):
         self.selection = selection
 
 
-###############################################################################
-# Multi Task ElasticNet and Lasso models (with joint feature selection)
 
 
 class MultiTaskElasticNet(Lasso):
@@ -1717,25 +1277,6 @@ class MultiTaskElasticNet(Lasso):
         self.selection = selection
 
     def fit(self, X, y):
-        """Fit MultiTaskElasticNet model with coordinate descent
-
-        Parameters
-        -----------
-        X : ndarray, shape (n_samples, n_features)
-            Data
-        y : ndarray, shape (n_samples, n_tasks)
-            Target. Will be cast to X's dtype if necessary
-
-        Notes
-        -----
-
-        Coordinate descent is an algorithm that considers each column of
-        data at a time hence it will automatically convert the X input
-        as a Fortran-contiguous numpy array if necessary.
-
-        To avoid memory re-allocation it is advised to allocate the
-        initial data in memory directly using that format.
-        """
         X = check_array(X, dtype=[np.float64, np.float32], order='F',
                         copy=self.copy_X and self.fit_intercept)
         y = check_array(y, dtype=X.dtype.type, ensure_2d=False)
@@ -1764,7 +1305,7 @@ class MultiTaskElasticNet(Lasso):
         l1_reg = self.alpha * self.l1_ratio * n_samples
         l2_reg = self.alpha * (1.0 - self.l1_ratio) * n_samples
 
-        self.coef_ = np.asfortranarray(self.coef_)  # coef contiguous in memory
+        self.coef_ = np.asfortranarray(self.coef_)
 
         if self.selection not in ['random', 'cyclic']:
             raise ValueError("selection should be either random or cyclic.")
@@ -1782,7 +1323,6 @@ class MultiTaskElasticNet(Lasso):
                           ' to increase the number of iterations',
                           ConvergenceWarning)
 
-        # return self for chaining fit and predict calls
         return self
 
 
@@ -2086,129 +1626,6 @@ class MultiTaskElasticNetCV(LinearModelCV, RegressorMixin):
 
 
 class MultiTaskLassoCV(LinearModelCV, RegressorMixin):
-    r"""Multi-task L1/L2 Lasso with built-in cross-validation.
-
-    The optimization objective for MultiTaskLasso is::
-
-        (1 / (2 * n_samples)) * ||Y - XW||^Fro_2 + alpha * ||W||_21
-
-    Where::
-
-        ||W||_21 = \sum_i \sqrt{\sum_j w_{ij}^2}
-
-    i.e. the sum of norm of each row.
-
-    Read more in the :ref:`User Guide <multi_task_lasso>`.
-
-    Parameters
-    ----------
-    eps : float, optional
-        Length of the path. ``eps=1e-3`` means that
-        ``alpha_min / alpha_max = 1e-3``.
-
-    n_alphas : int, optional
-        Number of alphas along the regularization path
-
-    alphas : array-like, optional
-        List of alphas where to compute the models.
-        If not provided, set automatically.
-
-    fit_intercept : boolean
-        whether to calculate the intercept for this model. If set
-        to false, no intercept will be used in calculations
-        (e.g. data is expected to be already centered).
-
-    normalize : boolean, optional, default False
-        This parameter is ignored when ``fit_intercept`` is set to False.
-        If True, the regressors X will be normalized before regression by
-        subtracting the mean and dividing by the l2-norm.
-        If you wish to standardize, please use
-        :class:`sklearn.preprocessing.StandardScaler` before calling ``fit``
-        on an estimator with ``normalize=False``.
-
-    max_iter : int, optional
-        The maximum number of iterations.
-
-    tol : float, optional
-        The tolerance for the optimization: if the updates are
-        smaller than ``tol``, the optimization code checks the
-        dual gap for optimality and continues until it is smaller
-        than ``tol``.
-
-    copy_X : boolean, optional, default True
-        If ``True``, X will be copied; else, it may be overwritten.
-
-    cv : int, cross-validation generator or an iterable, optional
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - None, to use the default 3-fold cross-validation,
-        - integer, to specify the number of folds.
-        - An object to be used as a cross-validation generator.
-        - An iterable yielding train/test splits.
-
-        For integer/None inputs, :class:`KFold` is used.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-    verbose : bool or integer
-        Amount of verbosity.
-
-    n_jobs : integer, optional
-        Number of CPUs to use during the cross validation. If ``-1``, use
-        all the CPUs. Note that this is used only if multiple values for
-        l1_ratio are given.
-
-    random_state : int, RandomState instance or None, optional, default None
-        The seed of the pseudo random number generator that selects a random
-        feature to update.  If int, random_state is the seed used by the random
-        number generator; If RandomState instance, random_state is the random
-        number generator; If None, the random number generator is the
-        RandomState instance used by `np.random`. Used when ``selection`` ==
-        'random'
-
-    selection : str, default 'cyclic'
-        If set to 'random', a random coefficient is updated every iteration
-        rather than looping over features sequentially by default. This
-        (setting to 'random') often leads to significantly faster convergence
-        especially when tol is higher than 1e-4.
-
-    Attributes
-    ----------
-    intercept_ : array, shape (n_tasks,)
-        Independent term in decision function.
-
-    coef_ : array, shape (n_tasks, n_features)
-        Parameter vector (W in the cost function formula).
-        Note that ``coef_`` stores the transpose of ``W``, ``W.T``.
-
-    alpha_ : float
-        The amount of penalization chosen by cross validation
-
-    mse_path_ : array, shape (n_alphas, n_folds)
-        mean square error for the test set on each fold, varying alpha
-
-    alphas_ : numpy array, shape (n_alphas,)
-        The grid of alphas used for fitting.
-
-    n_iter_ : int
-        number of iterations run by the coordinate descent solver to reach
-        the specified tolerance for the optimal alpha.
-
-    See also
-    --------
-    MultiTaskElasticNet
-    ElasticNetCV
-    MultiTaskElasticNetCV
-
-    Notes
-    -----
-    The algorithm used to fit the model is coordinate descent.
-
-    To avoid unnecessary memory duplication the X argument of the fit method
-    should be directly passed as a Fortran-contiguous numpy array.
-    """
     path = staticmethod(lasso_path)
 
     def __init__(self, eps=1e-3, n_alphas=100, alphas=None, fit_intercept=True,

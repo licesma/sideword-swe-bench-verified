@@ -1,15 +1,3 @@
-"""
-Extended math utilities.
-"""
-# Authors: Gael Varoquaux
-#          Alexandre Gramfort
-#          Alexandre T. Passos
-#          Olivier Grisel
-#          Lars Buitinck
-#          Stefan van der Walt
-#          Kyle Kastner
-#          Giorgio Patrini
-# License: BSD 3 clause
 
 from __future__ import division
 import warnings
@@ -30,20 +18,10 @@ from .validation import check_array
 @deprecated("sklearn.utils.extmath.norm was deprecated in version 0.19 "
             "and will be removed in 0.21. Use scipy.linalg.norm instead.")
 def norm(x):
-    """Compute the Euclidean or Frobenius norm of x.
-
-    Returns the Euclidean norm when x is a vector, the Frobenius norm when x
-    is a matrix (2-d array). More precise than sqrt(squared_norm(x)).
-    """
     return linalg.norm(x)
 
 
 def squared_norm(x):
-    """Squared Euclidean or Frobenius norm of x.
-
-    Returns the Euclidean norm when x is a vector, the Frobenius norm when x
-    is a matrix (2-d array). Faster than norm(x) ** 2.
-    """
     x = np.ravel(x, order='K')
     if np.issubdtype(x.dtype, np.integer):
         warnings.warn('Array type is integer, np.dot may overflow. '
@@ -53,13 +31,6 @@ def squared_norm(x):
 
 
 def row_norms(X, squared=False):
-    """Row-wise (squared) Euclidean norm of X.
-
-    Equivalent to np.sqrt((X * X).sum(axis=1)), but also supports sparse
-    matrices and does not create an X.shape-sized temporary.
-
-    Performs no input validation.
-    """
     if issparse(X):
         if not isinstance(X, csr_matrix):
             X = csr_matrix(X)
@@ -73,11 +44,6 @@ def row_norms(X, squared=False):
 
 
 def fast_logdet(A):
-    """Compute log(det(A)) for A symmetric
-
-    Equivalent to : np.log(nl.det(A)) but more robust.
-    It returns -Inf if det(A) is non positive or is not defined.
-    """
     sign, ld = np.linalg.slogdet(A)
     if not sign > 0:
         return -np.inf
@@ -85,9 +51,6 @@ def fast_logdet(A):
 
 
 def _impose_f_order(X):
-    """Helper Function"""
-    # important to access flags instead of calling np.isfortran,
-    # this catches corner cases.
     if X.flags.c_contiguous:
         return check_array(X.T, copy=False, order='F'), True
     else:
@@ -101,10 +64,6 @@ def fast_dot(a, b, out=None):
 
 
 def density(w, **kwargs):
-    """Compute density of a sparse vector
-
-    Return a value between 0 and 1
-    """
     if hasattr(w, "toarray"):
         d = float(w.nnz) / (w.shape[0] * w.shape[1])
     else:
@@ -113,24 +72,6 @@ def density(w, **kwargs):
 
 
 def safe_sparse_dot(a, b, dense_output=False):
-    """Dot product that handle the sparse matrix case correctly
-
-    Uses BLAS GEMM as replacement for numpy.dot where possible
-    to avoid unnecessary copies.
-
-    Parameters
-    ----------
-    a : array or sparse matrix
-    b : array or sparse matrix
-    dense_output : boolean, default False
-        When False, either ``a`` or ``b`` being sparse will yield sparse
-        output. When True, output will always be an array.
-
-    Returns
-    -------
-    dot_product : array or sparse matrix
-        sparse if ``a`` or ``b`` is sparse and ``dense_output=False``.
-    """
     if issparse(a) or issparse(b):
         ret = a * b
         if dense_output and hasattr(ret, "toarray"):
@@ -143,71 +84,18 @@ def safe_sparse_dot(a, b, dense_output=False):
 def randomized_range_finder(A, size, n_iter,
                             power_iteration_normalizer='auto',
                             random_state=None):
-    """Computes an orthonormal matrix whose range approximates the range of A.
-
-    Parameters
-    ----------
-    A : 2D array
-        The input data matrix
-
-    size : integer
-        Size of the return array
-
-    n_iter : integer
-        Number of power iterations used to stabilize the result
-
-    power_iteration_normalizer : 'auto' (default), 'QR', 'LU', 'none'
-        Whether the power iterations are normalized with step-by-step
-        QR factorization (the slowest but most accurate), 'none'
-        (the fastest but numerically unstable when `n_iter` is large, e.g.
-        typically 5 or larger), or 'LU' factorization (numerically stable
-        but can lose slightly in accuracy). The 'auto' mode applies no
-        normalization if `n_iter`<=2 and switches to LU otherwise.
-
-        .. versionadded:: 0.18
-
-    random_state : int, RandomState instance or None, optional (default=None)
-        The seed of the pseudo random number generator to use when shuffling
-        the data.  If int, random_state is the seed used by the random number
-        generator; If RandomState instance, random_state is the random number
-        generator; If None, the random number generator is the RandomState
-        instance used by `np.random`.
-
-    Returns
-    -------
-    Q : 2D array
-        A (size x size) projection matrix, the range of which
-        approximates well the range of the input matrix A.
-
-    Notes
-    -----
-
-    Follows Algorithm 4.3 of
-    Finding structure with randomness: Stochastic algorithms for constructing
-    approximate matrix decompositions
-    Halko, et al., 2009 (arXiv:909) http://arxiv.org/pdf/0909.4061
-
-    An implementation of a randomized algorithm for principal component
-    analysis
-    A. Szlam et al. 2014
-    """
     random_state = check_random_state(random_state)
 
-    # Generating normal random vectors with shape: (A.shape[1], size)
     Q = random_state.normal(size=(A.shape[1], size))
     if A.dtype.kind == 'f':
-        # Ensure f32 is preserved as f32
         Q = Q.astype(A.dtype, copy=False)
 
-    # Deal with "auto" mode
     if power_iteration_normalizer == 'auto':
         if n_iter <= 2:
             power_iteration_normalizer = 'none'
         else:
             power_iteration_normalizer = 'LU'
 
-    # Perform power iterations with Q to further 'imprint' the top
-    # singular vectors of A in Q
     for i in range(n_iter):
         if power_iteration_normalizer == 'none':
             Q = safe_sparse_dot(A, Q)
@@ -219,8 +107,6 @@ def randomized_range_finder(A, size, n_iter,
             Q, _ = linalg.qr(safe_sparse_dot(A, Q), mode='economic')
             Q, _ = linalg.qr(safe_sparse_dot(A.T, Q), mode='economic')
 
-    # Sample the range of A using by linear projection of Q
-    # Extract an orthonormal basis
     Q, _ = linalg.qr(safe_sparse_dot(A, Q), mode='economic')
     return Q
 
@@ -228,107 +114,23 @@ def randomized_range_finder(A, size, n_iter,
 def randomized_svd(M, n_components, n_oversamples=10, n_iter='auto',
                    power_iteration_normalizer='auto', transpose='auto',
                    flip_sign=True, random_state=0):
-    """Computes a truncated randomized SVD
-
-    Parameters
-    ----------
-    M : ndarray or sparse matrix
-        Matrix to decompose
-
-    n_components : int
-        Number of singular values and vectors to extract.
-
-    n_oversamples : int (default is 10)
-        Additional number of random vectors to sample the range of M so as
-        to ensure proper conditioning. The total number of random vectors
-        used to find the range of M is n_components + n_oversamples. Smaller
-        number can improve speed but can negatively impact the quality of
-        approximation of singular vectors and singular values.
-
-    n_iter : int or 'auto' (default is 'auto')
-        Number of power iterations. It can be used to deal with very noisy
-        problems. When 'auto', it is set to 4, unless `n_components` is small
-        (< .1 * min(X.shape)) `n_iter` in which case is set to 7.
-        This improves precision with few components.
-
-        .. versionchanged:: 0.18
-
-    power_iteration_normalizer : 'auto' (default), 'QR', 'LU', 'none'
-        Whether the power iterations are normalized with step-by-step
-        QR factorization (the slowest but most accurate), 'none'
-        (the fastest but numerically unstable when `n_iter` is large, e.g.
-        typically 5 or larger), or 'LU' factorization (numerically stable
-        but can lose slightly in accuracy). The 'auto' mode applies no
-        normalization if `n_iter`<=2 and switches to LU otherwise.
-
-        .. versionadded:: 0.18
-
-    transpose : True, False or 'auto' (default)
-        Whether the algorithm should be applied to M.T instead of M. The
-        result should approximately be the same. The 'auto' mode will
-        trigger the transposition if M.shape[1] > M.shape[0] since this
-        implementation of randomized SVD tend to be a little faster in that
-        case.
-
-        .. versionchanged:: 0.18
-
-    flip_sign : boolean, (True by default)
-        The output of a singular value decomposition is only unique up to a
-        permutation of the signs of the singular vectors. If `flip_sign` is
-        set to `True`, the sign ambiguity is resolved by making the largest
-        loadings for each component in the left singular vectors positive.
-
-    random_state : int, RandomState instance or None, optional (default=None)
-        The seed of the pseudo random number generator to use when shuffling
-        the data.  If int, random_state is the seed used by the random number
-        generator; If RandomState instance, random_state is the random number
-        generator; If None, the random number generator is the RandomState
-        instance used by `np.random`.
-
-    Notes
-    -----
-    This algorithm finds a (usually very good) approximate truncated
-    singular value decomposition using randomization to speed up the
-    computations. It is particularly fast on large matrices on which
-    you wish to extract only a small number of components. In order to
-    obtain further speed up, `n_iter` can be set <=2 (at the cost of
-    loss of precision).
-
-    References
-    ----------
-    * Finding structure with randomness: Stochastic algorithms for constructing
-      approximate matrix decompositions
-      Halko, et al., 2009 http://arxiv.org/abs/arXiv:0909.4061
-
-    * A randomized algorithm for the decomposition of matrices
-      Per-Gunnar Martinsson, Vladimir Rokhlin and Mark Tygert
-
-    * An implementation of a randomized algorithm for principal component
-      analysis
-      A. Szlam et al. 2014
-    """
     random_state = check_random_state(random_state)
     n_random = n_components + n_oversamples
     n_samples, n_features = M.shape
 
     if n_iter == 'auto':
-        # Checks if the number of iterations is explicitly specified
-        # Adjust n_iter. 7 was found a good compromise for PCA. See #5299
         n_iter = 7 if n_components < .1 * min(M.shape) else 4
 
     if transpose == 'auto':
         transpose = n_samples < n_features
     if transpose:
-        # this implementation is a bit faster with smaller shape[1]
         M = M.T
 
     Q = randomized_range_finder(M, n_random, n_iter,
                                 power_iteration_normalizer, random_state)
 
-    # project M to the (k + p) dimensional space using the basis vectors
     B = safe_sparse_dot(Q.T, M)
 
-    # compute the SVD on the thin matrix: (k + p) wide
     Uhat, s, V = linalg.svd(B, full_matrices=False)
 
     del B
@@ -338,12 +140,9 @@ def randomized_svd(M, n_components, n_oversamples=10, n_iter='auto',
         if not transpose:
             U, V = svd_flip(U, V)
         else:
-            # In case of transpose u_based_decision=false
-            # to actually flip based on u and not v.
             U, V = svd_flip(U, V, u_based_decision=False)
 
     if transpose:
-        # transpose back the results according to the input convention
         return V[:n_components, :].T, s[:n_components], U[:, :n_components].T
     else:
         return U[:, :n_components], s[:n_components], V[:n_components, :]
@@ -425,7 +224,7 @@ def weighted_mode(a, w, axis=0):
     if a.shape != w.shape:
         w = np.zeros(a.shape, dtype=w.dtype) + w
 
-    scores = np.unique(np.ravel(a))       # get ALL unique values
+    scores = np.unique(np.ravel(a))
     testshape = list(a.shape)
     testshape[axis] = 1
     oldmostfreq = np.zeros(testshape)
@@ -497,37 +296,12 @@ def cartesian(arrays, out=None):
 
 
 def svd_flip(u, v, u_based_decision=True):
-    """Sign correction to ensure deterministic output from SVD.
-
-    Adjusts the columns of u and the rows of v such that the loadings in the
-    columns in u that are largest in absolute value are always positive.
-
-    Parameters
-    ----------
-    u, v : ndarray
-        u and v are the output of `linalg.svd` or
-        `sklearn.utils.extmath.randomized_svd`, with matching inner dimensions
-        so one can compute `np.dot(u * s, v)`.
-
-    u_based_decision : boolean, (default=True)
-        If True, use the columns of u as the basis for sign flipping.
-        Otherwise, use the rows of v. The choice of which variable to base the
-        decision on is generally algorithm dependent.
-
-
-    Returns
-    -------
-    u_adjusted, v_adjusted : arrays with the same dimensions as the input.
-
-    """
     if u_based_decision:
-        # columns of u, rows of v
         max_abs_cols = np.argmax(np.abs(u), axis=0)
         signs = np.sign(u[max_abs_cols, xrange(u.shape[1])])
         u *= signs
         v *= signs[:, np.newaxis]
     else:
-        # rows of v, columns of u
         max_abs_rows = np.argmax(np.abs(v), axis=1)
         signs = np.sign(v[xrange(v.shape[0]), max_abs_rows])
         u *= signs
@@ -536,34 +310,6 @@ def svd_flip(u, v, u_based_decision=True):
 
 
 def log_logistic(X, out=None):
-    """Compute the log of the logistic function, ``log(1 / (1 + e ** -x))``.
-
-    This implementation is numerically stable because it splits positive and
-    negative values::
-
-        -log(1 + exp(-x_i))     if x_i > 0
-        x_i - log(1 + exp(x_i)) if x_i <= 0
-
-    For the ordinary logistic function, use ``scipy.special.expit``.
-
-    Parameters
-    ----------
-    X : array-like, shape (M, N) or (M, )
-        Argument to the logistic function
-
-    out : array-like, shape: (M, N) or (M, ), optional:
-        Preallocated output array.
-
-    Returns
-    -------
-    out : array, shape (M, N) or (M, )
-        Log of the logistic function evaluated at every point in x
-
-    Notes
-    -----
-    See the blog post describing this implementation:
-    http://fa.bianp.net/blog/2013/numerical-optimizers-for-logistic-regression/
-    """
     is_1d = X.ndim == 1
     X = np.atleast_2d(X)
     X = check_array(X, dtype=np.float64)
@@ -581,29 +327,6 @@ def log_logistic(X, out=None):
 
 
 def softmax(X, copy=True):
-    """
-    Calculate the softmax function.
-
-    The softmax function is calculated by
-    np.exp(X) / np.sum(np.exp(X), axis=1)
-
-    This will cause overflow when large values are exponentiated.
-    Hence the largest value in each row is subtracted from each data
-    point to prevent this.
-
-    Parameters
-    ----------
-    X : array-like, shape (M, N)
-        Argument to the logistic function
-
-    copy : bool, optional
-        Copy X or not.
-
-    Returns
-    -------
-    out : array, shape (M, N)
-        Softmax function evaluated at every point in x
-    """
     if copy:
         X = np.copy(X)
     max_prob = np.max(X, axis=1).reshape((-1, 1))
@@ -615,11 +338,6 @@ def softmax(X, copy=True):
 
 
 def safe_min(X):
-    """Returns the minimum value of a dense or a CSR/CSC matrix.
-
-    Adapated from http://stackoverflow.com/q/13426580
-
-    """
     if issparse(X):
         if len(X.data) == 0:
             return 0
@@ -630,7 +348,6 @@ def safe_min(X):
 
 
 def make_nonnegative(X, min_value=0):
-    """Ensure `X.min()` >= `min_value`."""
     min_ = safe_min(X)
     if min_ < min_value:
         if issparse(X):
@@ -644,50 +361,6 @@ def make_nonnegative(X, min_value=0):
 
 def _incremental_mean_and_var(X, last_mean=.0, last_variance=None,
                               last_sample_count=0):
-    """Calculate mean update and a Youngs and Cramer variance update.
-
-    last_mean and last_variance are statistics computed at the last step by the
-    function. Both must be initialized to 0.0. In case no scaling is required
-    last_variance can be None. The mean is always required and returned because
-    necessary for the calculation of the variance. last_n_samples_seen is the
-    number of samples encountered until now.
-
-    From the paper "Algorithms for computing the sample variance: analysis and
-    recommendations", by Chan, Golub, and LeVeque.
-
-    Parameters
-    ----------
-    X : array-like, shape (n_samples, n_features)
-        Data to use for variance update
-
-    last_mean : array-like, shape: (n_features,)
-
-    last_variance : array-like, shape: (n_features,)
-
-    last_sample_count : int
-
-    Returns
-    -------
-    updated_mean : array, shape (n_features,)
-
-    updated_variance : array, shape (n_features,)
-        If None, only mean is computed
-
-    updated_sample_count : int
-
-    References
-    ----------
-    T. Chan, G. Golub, R. LeVeque. Algorithms for computing the sample
-        variance: recommendations, The American Statistician, Vol. 37, No. 3,
-        pp. 242-247
-
-    Also, see the sparse implementation of this in
-    `utils.sparsefuncs.incr_mean_variance_axis` and
-    `utils.sparsefuncs_fast.incr_mean_variance_axis0`
-    """
-    # old = stats until now
-    # new = the current increment
-    # updated = the aggregated stats
     last_sum = last_mean * last_sample_count
     new_sum = X.sum(axis=0)
 
@@ -700,7 +373,7 @@ def _incremental_mean_and_var(X, last_mean=.0, last_variance=None,
         updated_variance = None
     else:
         new_unnormalized_variance = X.var(axis=0) * new_sample_count
-        if last_sample_count == 0:  # Avoid division by 0
+        if last_sample_count == 0:
             updated_unnormalized_variance = new_unnormalized_variance
         else:
             last_over_new_count = last_sample_count / new_sample_count
@@ -716,21 +389,6 @@ def _incremental_mean_and_var(X, last_mean=.0, last_variance=None,
 
 
 def _deterministic_vector_sign_flip(u):
-    """Modify the sign of vectors for reproducibility
-
-    Flips the sign of elements of all the vectors (rows of u) such that
-    the absolute maximum element of each vector is positive.
-
-    Parameters
-    ----------
-    u : ndarray
-        Array with vectors as its rows.
-
-    Returns
-    -------
-    u_flipped : ndarray with same shape as u
-        Array with the sign flipped vectors as its rows.
-    """
     max_abs_rows = np.argmax(np.abs(u), axis=1)
     signs = np.sign(u[range(u.shape[0]), max_abs_rows])
     u *= signs[:, np.newaxis]
@@ -738,21 +396,6 @@ def _deterministic_vector_sign_flip(u):
 
 
 def stable_cumsum(arr, axis=None, rtol=1e-05, atol=1e-08):
-    """Use high precision for cumsum and check that final value matches sum
-
-    Parameters
-    ----------
-    arr : array-like
-        To be cumulatively summed as flat
-    axis : int, optional
-        Axis along which the cumulative sum is computed.
-        The default (None) is to compute the cumsum over the flattened array.
-    rtol : float
-        Relative tolerance, see ``np.allclose``
-    atol : float
-        Absolute tolerance, see ``np.allclose``
-    """
-    # sum is as unstable as cumsum for numpy < 1.9
     if np_version < (1, 9):
         return np.cumsum(arr, axis=axis, dtype=np.float64)
 

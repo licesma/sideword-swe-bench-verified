@@ -1,19 +1,14 @@
-"""Automatically download MLdata datasets."""
 
-# Copyright (c) 2011 Pietro Berkes
-# License: BSD 3 clause
 
 import os
 from os.path import join, exists
 import re
 import numbers
 try:
-    # Python 2
     from urllib2 import HTTPError
     from urllib2 import quote
     from urllib2 import urlopen
 except ImportError:
-    # Python 3+
     from urllib.error import HTTPError
     from urllib.parse import quote
     from urllib.request import urlopen
@@ -30,18 +25,6 @@ MLDATA_BASE_URL = "http://mldata.org/repository/data/download/matlab/%s"
 
 
 def mldata_filename(dataname):
-    """Convert a raw name for a data set in a mldata.org filename.
-
-    Parameters
-    ----------
-    dataname : str
-        Name of dataset
-
-    Returns
-    -------
-    fname : str
-        The converted dataname.
-    """
     dataname = dataname.lower().replace(' ', '-')
     return re.sub(r'[().]', '', dataname)
 
@@ -135,10 +118,8 @@ def fetch_mldata(dataname, target_name='label', data_name='data',
     >>> shutil.rmtree(test_data_home)
     """
 
-    # normalize dataset name
     dataname = mldata_filename(dataname)
 
-    # check if this data set has been already downloaded
     data_home = get_data_home(data_home=data_home)
     data_home = join(data_home, 'mldata')
     if not exists(data_home):
@@ -147,7 +128,6 @@ def fetch_mldata(dataname, target_name='label', data_name='data',
     matlab_name = dataname + '.mat'
     filename = join(data_home, matlab_name)
 
-    # if the file does not exist, download it
     if not exists(filename):
         urlname = MLDATA_BASE_URL % quote(dataname)
         try:
@@ -156,7 +136,6 @@ def fetch_mldata(dataname, target_name='label', data_name='data',
             if e.code == 404:
                 e.msg = "Dataset '%s' not found on mldata.org." % dataname
             raise
-        # store Matlab file
         try:
             with open(filename, 'w+b') as matlab_file:
                 copyfileobj(mldata_url, matlab_file)
@@ -165,40 +144,25 @@ def fetch_mldata(dataname, target_name='label', data_name='data',
             raise
         mldata_url.close()
 
-    # load dataset matlab file
     with open(filename, 'rb') as matlab_file:
         matlab_dict = io.loadmat(matlab_file, struct_as_record=True)
 
-    # -- extract data from matlab_dict
 
-    # flatten column names
     col_names = [str(descr[0])
                  for descr in matlab_dict['mldata_descr_ordering'][0]]
 
-    # if target or data names are indices, transform then into names
     if isinstance(target_name, numbers.Integral):
         target_name = col_names[target_name]
     if isinstance(data_name, numbers.Integral):
         data_name = col_names[data_name]
 
-    # rules for making sense of the mldata.org data format
-    # (earlier ones have priority):
-    # 1) there is only one array => it is "data"
-    # 2) there are multiple arrays
-    #    a) copy all columns in the bunch, using their column name
-    #    b) if there is a column called `target_name`, set "target" to it,
-    #        otherwise set "target" to first column
-    #    c) if there is a column called `data_name`, set "data" to it,
-    #        otherwise set "data" to second column
 
     dataset = {'DESCR': 'mldata.org dataset: %s' % dataname,
                'COL_NAMES': col_names}
 
-    # 1) there is only one array => it is considered data
     if len(col_names) == 1:
         data_name = col_names[0]
         dataset['data'] = matlab_dict[data_name]
-    # 2) there are multiple arrays
     else:
         for name in col_names:
             dataset[name] = matlab_dict[name]
@@ -217,7 +181,6 @@ def fetch_mldata(dataname, target_name='label', data_name='data',
             del dataset[col_names[1]]
             dataset['data'] = matlab_dict[col_names[1]]
 
-    # set axes to scikit-learn conventions
     if transpose_data:
         dataset['data'] = dataset['data'].T
     if 'target' in dataset:
@@ -227,10 +190,8 @@ def fetch_mldata(dataname, target_name='label', data_name='data',
     return Bunch(**dataset)
 
 
-# The following is used by test runners to setup the docstring tests fixture
 
 def setup_module(module):
-    # setup mock urllib2 module to avoid downloading from mldata.org
     from sklearn.utils.testing import install_mldata_mock
     install_mldata_mock({
         'iris': {

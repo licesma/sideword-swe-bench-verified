@@ -1,5 +1,3 @@
-# Author: Lars Buitinck
-# License: BSD 3 clause
 
 import numbers
 import warnings
@@ -12,7 +10,6 @@ from ..base import BaseEstimator, TransformerMixin
 
 
 def _iteritems(d):
-    """Like d.iteritems, but accepts any collections.Mapping."""
     return d.iteritems() if hasattr(d, "iteritems") else d.items()
 
 
@@ -101,8 +98,6 @@ class FeatureHasher(BaseEstimator, TransformerMixin):
 
     @staticmethod
     def _validate_params(n_features, input_type):
-        # strangely, np.int16 instances are not instances of Integral,
-        # while np.int64 instances are...
         if not isinstance(n_features, (numbers.Integral, np.integer)):
             raise TypeError("n_features must be integral, got %r (%s)."
                             % (n_features, type(n_features)))
@@ -114,42 +109,10 @@ class FeatureHasher(BaseEstimator, TransformerMixin):
                              " got %r." % input_type)
 
     def fit(self, X=None, y=None):
-        """No-op.
-
-        This method doesn't do anything. It exists purely for compatibility
-        with the scikit-learn transformer API.
-
-        Parameters
-        ----------
-        X : array-like
-
-        Returns
-        -------
-        self : FeatureHasher
-
-        """
-        # repeat input validation for grid search (which calls set_params)
         self._validate_params(self.n_features, self.input_type)
         return self
 
     def transform(self, raw_X):
-        """Transform a sequence of instances to a scipy.sparse matrix.
-
-        Parameters
-        ----------
-        raw_X : iterable over iterable over raw features, length = n_samples
-            Samples. Each sample must be iterable an (e.g., a list or tuple)
-            containing/generating feature names (and optionally values, see
-            the input_type constructor argument) which will be hashed.
-            raw_X need not support the len function, so it can be the result
-            of a generator; n_samples is determined on the fly.
-
-        Returns
-        -------
-        X : scipy.sparse matrix, shape = (n_samples, self.n_features)
-            Feature matrix, for use with estimators or further transformers.
-
-        """
         raw_X = iter(raw_X)
         if self.input_type == "dict":
             raw_X = (_iteritems(d) for d in raw_X)
@@ -165,7 +128,7 @@ class FeatureHasher(BaseEstimator, TransformerMixin):
 
         X = sp.csr_matrix((values, indices, indptr), dtype=self.dtype,
                           shape=(n_samples, self.n_features))
-        X.sum_duplicates()  # also sorts the indices
+        X.sum_duplicates()
 
         if self.non_negative:
             np.abs(X.data, X.data)
