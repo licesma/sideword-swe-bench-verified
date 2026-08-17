@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 """
 Contains astronomical and physical constants for use in Astropy or other
 places.
@@ -17,7 +16,6 @@ import warnings
 
 from astropy.utils import find_current_module
 
-# Hack to make circular imports with units work
 # isort: split
 from astropy import units
 
@@ -28,7 +26,6 @@ from . import utils as _utils
 from .config import codata, iaudata
 from .constant import Constant, EMConstant
 
-# for updating the constants module docstring
 _lines = [
     "The following constants are available:\n",
     "========== ============== ================ =========================",
@@ -36,7 +33,6 @@ _lines = [
     "========== ============== ================ =========================",
 ]
 
-# Catch warnings about "already has a definition in the None system"
 with warnings.catch_warnings():
     warnings.filterwarnings("ignore", "Constant .*already has a definition")
     _utils._set_c(
@@ -54,7 +50,6 @@ if __doc__ is not None:
     __doc__ += "\n".join(_lines)
 
 
-# Clean up namespace
 del find_current_module
 del warnings
 del _utils

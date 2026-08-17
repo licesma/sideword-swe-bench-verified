@@ -1,6 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-# STDLIB
 import contextlib
 import os
 import re

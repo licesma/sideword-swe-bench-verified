@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from collections import defaultdict
 
@@ -23,11 +22,8 @@ class TickLabels(Text):
         self.set_pad(rcParams["xtick.major.pad"])
         self._exclude_overlapping = False
 
-        # Stale if either xy positions haven't been calculated, or if
-        # something changes that requires recomputing the positions
         self._stale = True
 
-        # Check rcParams
 
         if "color" not in kwargs:
             self.set_color(rcParams["xtick.color"])
@@ -52,26 +48,6 @@ class TickLabels(Text):
         axis_displacement=None,
         data=None,
     ):
-        """
-        Add a label.
-
-        Parameters
-        ----------
-        axis : str
-            Axis to add label to.
-        world : Quantity
-            Coordinate value along this axis.
-        pixel : [float, float]
-            Pixel coordinates of the label. Deprecated and no longer used.
-        angle : float
-            Angle of the label.
-        text : str
-            Label text.
-        axis_displacement : float
-            Displacement from axis.
-        data : [float, float]
-            Data coordinates of the label.
-        """
         required_args = ["axis", "world", "angle", "text", "axis_displacement", "data"]
         if pixel is not None:
             warnings.warn(
@@ -102,10 +78,6 @@ class TickLabels(Text):
         self._stale = True
 
     def sort(self):
-        """
-        Sort by axis displacement, which allows us to figure out which parts
-        of labels to not repeat.
-        """
         for axis in self.world:
             self.world[axis] = sort_using(self.world[axis], self.disp[axis])
             self.data[axis] = sort_using(self.data[axis], self.disp[axis])
@@ -115,9 +87,6 @@ class TickLabels(Text):
         self._stale = True
 
     def simplify_labels(self):
-        """
-        Figure out which parts of labels can be dropped to avoid repetition.
-        """
         self.sort()
         for axis in self.world:
             t1 = self.text[axis][0]
@@ -127,10 +96,6 @@ class TickLabels(Text):
                     t1 = self.text[axis][i]
                     continue
                 start = 0
-                # In the following loop, we need to ignore the last character,
-                # hence the len(t1) - 1. This is because if we have two strings
-                # like 13d14m15s we want to make sure that we keep the last
-                # part (15s) even if the two labels are identical.
                 for j in range(len(t1) - 1):
                     if t1[j] != t2[j]:
                         break
@@ -142,7 +107,6 @@ class TickLabels(Text):
                     self.text[axis][i] = self.text[axis][i][start:]
                     if starts_dollar:
                         self.text[axis][i] = "$" + self.text[axis][i]
-                # Remove any empty LaTeX inline math mode string
                 if self.text[axis][i] == "$$":
                     self.text[axis][i] = ""
 
@@ -169,10 +133,6 @@ class TickLabels(Text):
         self._exclude_overlapping = exclude_overlapping
 
     def _set_xy_alignments(self, renderer, tick_out_size):
-        """
-        Compute and set the x, y positions and the horizontal/vertical alignment of
-        each label.
-        """
         if not self._stale:
             return
 
@@ -186,9 +146,6 @@ class TickLabels(Text):
 
         for axis in visible_axes:
             for i in range(len(self.world[axis])):
-                # In the event that the label is empty (which is not expected
-                # but could happen in unforeseen corner cases), we should just
-                # skip to the next label.
                 if self.text[axis][i] == "":
                     continue
 
@@ -196,8 +153,6 @@ class TickLabels(Text):
                 pad = renderer.points_to_pixels(self.get_pad() + tick_out_size)
 
                 if isinstance(self._frame, RectangularFrame):
-                    # This is just to preserve the current results, but can be
-                    # removed next time the reference images are re-generated.
                     if np.abs(self.angle[axis][i]) < 45.0:
                         ha = "right"
                         va = "bottom"
@@ -223,25 +178,17 @@ class TickLabels(Text):
                     y = y + dy
 
                 else:
-                    # This is the more general code for arbitrarily oriented
-                    # axes
 
-                    # Set initial position and find bounding box
                     self.set_text(self.text[axis][i])
                     self.set_position((x, y))
                     bb = super().get_window_extent(renderer)
 
-                    # Find width and height, as well as angle at which we
-                    # transition which side of the label we use to anchor the
-                    # label.
                     width = bb.width
                     height = bb.height
 
-                    # Project axis angle onto bounding box
                     ax = np.cos(np.radians(self.angle[axis][i]))
                     ay = np.sin(np.radians(self.angle[axis][i]))
 
-                    # Set anchor point for label
                     if np.abs(self.angle[axis][i]) < 45.0:
                         dx = width
                         dy = ay * height
@@ -258,8 +205,6 @@ class TickLabels(Text):
                     dx *= 0.5
                     dy *= 0.5
 
-                    # Find normalized vector along axis normal, so as to be
-                    # able to nudge the label away by a constant padding factor
 
                     dist = np.hypot(dx, dy)
 
@@ -282,10 +227,6 @@ class TickLabels(Text):
         self._stale = False
 
     def _get_bb(self, axis, i, renderer):
-        """
-        Get the bounding box of an individual label. n.b. _set_xy_alignment()
-        must be called before this method.
-        """
         if self.text[axis][i] == "":
             return
 
@@ -303,14 +244,10 @@ class TickLabels(Text):
 
         for axis in self.get_visible_axes():
             for i in range(len(self.world[axis])):
-                # This implicitly sets the label text, position, alignment
                 bb = self._get_bb(axis, i, renderer)
                 if bb is None:
                     continue
 
-                # TODO: the problem here is that we might get rid of a label
-                # that has a key starting bit such as -0:30 where the -0
-                # might be dropped from all other labels.
 
                 if not self._exclude_overlapping or bb.count_overlaps(bboxes) == 0:
                     super().draw(renderer)

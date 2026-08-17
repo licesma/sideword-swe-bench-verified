@@ -1,9 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
-"""
-This module is to contain an improved bounding box.
-"""
 
 import abc
 import copy
@@ -23,28 +19,6 @@ _BaseInterval = namedtuple("_BaseInterval", "lower upper")
 
 
 class _Interval(_BaseInterval):
-    """
-    A single input's bounding box interval.
-
-    Parameters
-    ----------
-    lower : float
-        The lower bound of the interval
-
-    upper : float
-        The upper bound of the interval
-
-    Methods
-    -------
-    validate :
-        Constructs a valid interval
-
-    outside :
-        Determine which parts of an input array are outside the interval.
-
-    domain :
-        Constructs a discretization of the points inside the interval.
-    """
 
     def __repr__(self):
         return f"Interval(lower={self.lower}, upper={self.upper})"
@@ -54,14 +28,12 @@ class _Interval(_BaseInterval):
 
     @staticmethod
     def _validate_shape(interval):
-        """Validate the shape of an interval representation."""
         MESSAGE = """An interval must be some sort of sequence of length 2"""
 
         try:
             shape = np.shape(interval)
         except TypeError:
             try:
-                # np.shape does not work with lists of Quantities
                 if len(interval) == 1:
                     interval = interval[0]
                 shape = np.shape([b.to_value() for b in interval])
@@ -81,7 +53,6 @@ class _Interval(_BaseInterval):
 
     @classmethod
     def _validate_bounds(cls, lower, upper):
-        """Validate the bounds are reasonable and construct an interval from them."""
         if (np.asanyarray(lower) > np.asanyarray(upper)).all():
             warnings.warn(
                 f"Invalid interval: upper bound {upper} "
@@ -93,18 +64,6 @@ class _Interval(_BaseInterval):
 
     @classmethod
     def validate(cls, interval):
-        """
-        Construct and validate an interval.
-
-        Parameters
-        ----------
-        interval : iterable
-            A representation of the interval.
-
-        Returns
-        -------
-        A validated interval.
-        """
         cls._validate_shape(interval)
 
         if len(interval) == 1:
@@ -115,35 +74,16 @@ class _Interval(_BaseInterval):
         return cls._validate_bounds(interval[0], interval[1])
 
     def outside(self, _input: np.ndarray):
-        """
-        Parameters
-        ----------
-        _input : np.ndarray
-            The evaluation input in the form of an array.
-
-        Returns
-        -------
-        Boolean array indicating which parts of _input are outside the interval:
-            True  -> position outside interval
-            False -> position inside  interval
-        """
         return np.logical_or(_input < self.lower, _input > self.upper)
 
     def domain(self, resolution):
         return np.arange(self.lower, self.upper + resolution, resolution)
 
 
-# The interval where all ignored inputs can be found.
 _ignored_interval = _Interval.validate((-np.inf, np.inf))
 
 
 def get_index(model, key) -> int:
-    """
-    Get the input index corresponding to the given key.
-        Can pass in either:
-            the string name of the input or
-            the input index itself.
-    """
     if isinstance(key, str):
         if key in model.inputs:
             index = model.inputs.index(key)
@@ -163,36 +103,10 @@ def get_index(model, key) -> int:
 
 
 def get_name(model, index: int):
-    """Get the input name corresponding to the input index."""
     return model.inputs[index]
 
 
 class _BoundingDomain(abc.ABC):
-    """
-    Base class for ModelBoundingBox and CompoundBoundingBox.
-        This is where all the `~astropy.modeling.core.Model` evaluation
-        code for evaluating with a bounding box is because it is common
-        to both types of bounding box.
-
-    Parameters
-    ----------
-    model : `~astropy.modeling.Model`
-        The Model this bounding domain is for.
-
-    prepare_inputs :
-        Generates the necessary input information so that model can
-        be evaluated only for input points entirely inside bounding_box.
-        This needs to be implemented by a subclass. Note that most of
-        the implementation is in ModelBoundingBox.
-
-    prepare_outputs :
-        Fills the output values in for any input points outside the
-        bounding_box.
-
-    evaluate :
-        Performs a complete model evaluation while enforcing the bounds
-        on the inputs and returns a complete output.
-    """
 
     def __init__(self, model, ignored: List[int] = None, order: str = "C"):
         self._model = model
@@ -212,10 +126,6 @@ class _BoundingDomain(abc.ABC):
         return self._ignored
 
     def _get_order(self, order: str = None) -> str:
-        """
-        Get if bounding_box is C/python ordered or Fortran/mathematically
-        ordered.
-        """
         if order is None:
             order = self._order
 
@@ -228,16 +138,9 @@ class _BoundingDomain(abc.ABC):
         return order
 
     def _get_index(self, key) -> int:
-        """
-        Get the input index corresponding to the given key.
-            Can pass in either:
-                the string name of the input or
-                the input index itself.
-        """
         return get_index(self._model, key)
 
     def _get_name(self, index: int):
-        """Get the input name corresponding to the input index."""
         return get_name(self._model, index)
 
     @property
@@ -258,106 +161,23 @@ class _BoundingDomain(abc.ABC):
 
     @abc.abstractmethod
     def fix_inputs(self, model, fixed_inputs: dict):
-        """
-        Fix the bounding_box for a `fix_inputs` compound model.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The new model for which this will be a bounding_box
-        fixed_inputs : dict
-            Dictionary of inputs which have been fixed by this bounding box.
-        """
         raise NotImplementedError("This should be implemented by a child class.")
 
     @abc.abstractmethod
     def prepare_inputs(self, input_shape, inputs) -> Tuple[Any, Any, Any]:
-        """
-        Get prepare the inputs with respect to the bounding box.
-
-        Parameters
-        ----------
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        inputs : list
-            List of all the model inputs
-
-        Returns
-        -------
-        valid_inputs : list
-            The inputs reduced to just those inputs which are all inside
-            their respective bounding box intervals
-        valid_index : array_like
-            array of all indices inside the bounding box
-        all_out: bool
-            if all of the inputs are outside the bounding_box
-        """
         raise NotImplementedError("This has not been implemented for BoundingDomain.")
 
     @staticmethod
     def _base_output(input_shape, fill_value):
-        """
-        Create a baseline output, assuming that the entire input is outside
-        the bounding box.
-
-        Parameters
-        ----------
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        fill_value : float
-            The value which will be assigned to inputs which are outside
-            the bounding box
-
-        Returns
-        -------
-        An array of the correct shape containing all fill_value
-        """
         return np.zeros(input_shape) + fill_value
 
     def _all_out_output(self, input_shape, fill_value):
-        """
-        Create output if all inputs are outside the domain.
-
-        Parameters
-        ----------
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        fill_value : float
-            The value which will be assigned to inputs which are outside
-            the bounding box
-
-        Returns
-        -------
-        A full set of outputs for case that all inputs are outside domain.
-        """
         return [
             self._base_output(input_shape, fill_value)
             for _ in range(self._model.n_outputs)
         ], None
 
     def _modify_output(self, valid_output, valid_index, input_shape, fill_value):
-        """
-        For a single output fill in all the parts corresponding to inputs
-        outside the bounding box.
-
-        Parameters
-        ----------
-        valid_output : numpy array
-            The output from the model corresponding to inputs inside the
-            bounding box
-        valid_index : numpy array
-            array of all indices of inputs inside the bounding box
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        fill_value : float
-            The value which will be assigned to inputs which are outside
-            the bounding box
-
-        Returns
-        -------
-        An output array with all the indices corresponding to inputs
-        outside the bounding box filled in by fill_value
-        """
         output = self._base_output(input_shape, fill_value)
         if not output.shape:
             output = np.array(valid_output)
@@ -370,27 +190,6 @@ class _BoundingDomain(abc.ABC):
         return output
 
     def _prepare_outputs(self, valid_outputs, valid_index, input_shape, fill_value):
-        """
-        Fill in all the outputs of the model corresponding to inputs
-        outside the bounding_box.
-
-        Parameters
-        ----------
-        valid_outputs : list of numpy array
-            The list of outputs from the model corresponding to inputs
-            inside the bounding box
-        valid_index : numpy array
-            array of all indices of inputs inside the bounding box
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        fill_value : float
-            The value which will be assigned to inputs which are outside
-            the bounding box
-
-        Returns
-        -------
-        List of filled in output arrays.
-        """
         outputs = []
         for valid_output in valid_outputs:
             outputs.append(
@@ -400,24 +199,6 @@ class _BoundingDomain(abc.ABC):
         return outputs
 
     def prepare_outputs(self, valid_outputs, valid_index, input_shape, fill_value):
-        """
-        Fill in all the outputs of the model corresponding to inputs
-        outside the bounding_box, adjusting any single output model so that
-        its output becomes a list of containing that output.
-
-        Parameters
-        ----------
-        valid_outputs : list
-            The list of outputs from the model corresponding to inputs
-            inside the bounding box
-        valid_index : array_like
-            array of all indices of inputs inside the bounding box
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        fill_value : float
-            The value which will be assigned to inputs which are outside
-            the bounding box
-        """
         if self._model.n_outputs == 1:
             valid_outputs = [valid_outputs]
 
@@ -427,17 +208,6 @@ class _BoundingDomain(abc.ABC):
 
     @staticmethod
     def _get_valid_outputs_unit(valid_outputs, with_units: bool):
-        """
-        Get the unit for outputs if one is required.
-
-        Parameters
-        ----------
-        valid_outputs : list of numpy array
-            The list of outputs from the model corresponding to inputs
-            inside the bounding box
-        with_units : bool
-            whether or not a unit is required
-        """
         if with_units:
             return getattr(valid_outputs, "unit", None)
 
@@ -450,33 +220,6 @@ class _BoundingDomain(abc.ABC):
         fill_value,
         with_units: bool,
     ):
-        """
-        Evaluate the model using the given evaluate routine.
-
-        Parameters
-        ----------
-        evaluate : Callable
-            callable which takes in the valid inputs to evaluate model
-        valid_inputs : list of numpy arrays
-            The inputs reduced to just those inputs which are all inside
-            their respective bounding box intervals
-        valid_index : numpy array
-            array of all indices inside the bounding box
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        fill_value : float
-            The value which will be assigned to inputs which are outside
-            the bounding box
-        with_units : bool
-            whether or not a unit is required
-
-        Returns
-        -------
-        outputs :
-            list containing filled in output values
-        valid_outputs_unit :
-            the unit that will be attached to the outputs
-        """
         valid_outputs = evaluate(valid_inputs)
         valid_outputs_unit = self._get_valid_outputs_unit(valid_outputs, with_units)
 
@@ -488,32 +231,6 @@ class _BoundingDomain(abc.ABC):
     def _evaluate(
         self, evaluate: Callable, inputs, input_shape, fill_value, with_units: bool
     ):
-        """Evaluate model with steps: prepare_inputs -> evaluate -> prepare_outputs.
-
-        Parameters
-        ----------
-        evaluate : Callable
-            callable which takes in the valid inputs to evaluate model
-        valid_inputs : list of numpy arrays
-            The inputs reduced to just those inputs which are all inside
-            their respective bounding box intervals
-        valid_index : numpy array
-            array of all indices inside the bounding box
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        fill_value : float
-            The value which will be assigned to inputs which are outside
-            the bounding box
-        with_units : bool
-            whether or not a unit is required
-
-        Returns
-        -------
-        outputs :
-            list containing filled in output values
-        valid_outputs_unit :
-            the unit that will be attached to the outputs
-        """
         valid_inputs, valid_index, all_out = self.prepare_inputs(input_shape, inputs)
 
         if all_out:
@@ -525,49 +242,14 @@ class _BoundingDomain(abc.ABC):
 
     @staticmethod
     def _set_outputs_unit(outputs, valid_outputs_unit):
-        """
-        Set the units on the outputs
-            prepare_inputs -> evaluate -> prepare_outputs -> set output units.
-
-        Parameters
-        ----------
-        outputs :
-            list containing filled in output values
-        valid_outputs_unit :
-            the unit that will be attached to the outputs
-
-        Returns
-        -------
-        List containing filled in output values and units
-        """
         if valid_outputs_unit is not None:
             return Quantity(outputs, valid_outputs_unit, copy=False, subok=True)
 
         return outputs
 
     def evaluate(self, evaluate: Callable, inputs, fill_value):
-        """
-        Perform full model evaluation steps:
-            prepare_inputs -> evaluate -> prepare_outputs -> set output units.
-
-        Parameters
-        ----------
-        evaluate : callable
-            callable which takes in the valid inputs to evaluate model
-        valid_inputs : list
-            The inputs reduced to just those inputs which are all inside
-            their respective bounding box intervals
-        valid_index : array_like
-            array of all indices inside the bounding box
-        fill_value : float
-            The value which will be assigned to inputs which are outside
-            the bounding box
-        """
         input_shape = self._model.input_shape(inputs)
 
-        # NOTE: CompoundModel does not currently support units during
-        #   evaluation for bounding_box so this feature is turned off
-        #   for CompoundModel(s).
         outputs, valid_outputs_unit = self._evaluate(
             evaluate, inputs, input_shape, fill_value, self._model.bbox_with_units
         )
@@ -575,28 +257,6 @@ class _BoundingDomain(abc.ABC):
 
 
 class ModelBoundingBox(_BoundingDomain):
-    """
-    A model's bounding box.
-
-    Parameters
-    ----------
-    intervals : dict
-        A dictionary containing all the intervals for each model input
-            keys   -> input index
-            values -> interval for that index
-
-    model : `~astropy.modeling.Model`
-        The Model this bounding_box is for.
-
-    ignored : list
-        A list containing all the inputs (index) which will not be
-        checked for whether or not their elements are in/out of an interval.
-
-    order : optional, str
-        The ordering that is assumed for the tuple representation of this
-        bounding_box. Options: 'C': C/Python order, e.g. z, y, x.
-        (default), 'F': Fortran/mathematical notation order, e.g. x, y, z.
-    """
 
     def __init__(
         self,
@@ -625,12 +285,10 @@ class ModelBoundingBox(_BoundingDomain):
 
     @property
     def intervals(self) -> Dict[int, _Interval]:
-        """Return bounding_box labeled using input positions."""
         return self._intervals
 
     @property
     def named_intervals(self) -> Dict[str, _Interval]:
-        """Return bounding_box labeled using input names."""
         return {self._get_name(index): bbox for index, bbox in self._intervals.items()}
 
     def __repr__(self):
@@ -664,7 +322,6 @@ class ModelBoundingBox(_BoundingDomain):
         return self._get_index(key) in self._intervals
 
     def __getitem__(self, key):
-        """Get bounding_box entries by either input name or input index."""
         index = self._get_index(key)
         if index in self._ignored:
             return _ignored_interval
@@ -672,11 +329,6 @@ class ModelBoundingBox(_BoundingDomain):
             return self._intervals[self._get_index(key)]
 
     def bounding_box(self, order: str = None):
-        """
-        Return the old tuple of tuples representation of the bounding_box
-            order='C' corresponds to the old bounding_box ordering
-            order='F' corresponds to the gwcs bounding_box ordering.
-        """
         if len(self._intervals) == 1:
             return tuple(list(self._intervals.values())[0])
         else:
@@ -692,7 +344,6 @@ class ModelBoundingBox(_BoundingDomain):
             return bbox
 
     def __eq__(self, value):
-        """Note equality can be either with old representation or new one."""
         if isinstance(value, tuple):
             return self.bounding_box() == value
         elif isinstance(value, ModelBoundingBox):
@@ -703,7 +354,6 @@ class ModelBoundingBox(_BoundingDomain):
             return False
 
     def __setitem__(self, key, value):
-        """Validate and store interval under key (input index or input name)."""
         index = self._get_index(key)
         if index in self._ignored:
             self._ignored.remove(index)
@@ -711,7 +361,6 @@ class ModelBoundingBox(_BoundingDomain):
         self._intervals[index] = _Interval.validate(value)
 
     def __delitem__(self, key):
-        """Delete stored interval."""
         index = self._get_index(key)
         if index in self._ignored:
             raise RuntimeError(f"Cannot delete ignored input: {key}!")
@@ -719,7 +368,6 @@ class ModelBoundingBox(_BoundingDomain):
         self._ignored.append(index)
 
     def _validate_dict(self, bounding_box: dict):
-        """Validate passing dictionary of intervals and setting them."""
         for key, value in bounding_box.items():
             self[key] = value
 
@@ -730,13 +378,8 @@ class ModelBoundingBox(_BoundingDomain):
         return [_input for _input in model_input_index if _input not in self._ignored]
 
     def _validate_sequence(self, bounding_box, order: str = None):
-        """
-        Validate passing tuple of tuples representation (or related) and setting them.
-        """
         order = self._get_order(order)
         if order == "C":
-            # If bounding_box is C/python ordered, it needs to be reversed
-            # to be in Fortran/mathematical/input order.
             bounding_box = bounding_box[::-1]
 
         for index, value in enumerate(bounding_box):
@@ -751,7 +394,6 @@ class ModelBoundingBox(_BoundingDomain):
             return 0
 
     def _validate_iterable(self, bounding_box, order: str = None):
-        """Validate and set any iterable representation."""
         if len(bounding_box) != self._n_inputs:
             raise ValueError(
                 f"Found {len(bounding_box)} intervals, "
@@ -764,7 +406,6 @@ class ModelBoundingBox(_BoundingDomain):
             self._validate_sequence(bounding_box, order)
 
     def _validate(self, bounding_box, order: str = None):
-        """Validate and set any representation."""
         if self._n_inputs == 1 and not isinstance(bounding_box, dict):
             self[self._available_input_index[0]] = bounding_box
         else:
@@ -780,19 +421,6 @@ class ModelBoundingBox(_BoundingDomain):
         _preserve_ignore: bool = False,
         **kwargs,
     ):
-        """
-        Construct a valid bounding box for a model.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The model for which this will be a bounding_box
-        bounding_box : dict, tuple
-            A possible representation of the bounding box
-        order : optional, str
-            The order that a tuple representation will be assumed to be
-                Default: 'C'
-        """
         if isinstance(bounding_box, ModelBoundingBox):
             order = bounding_box.order
             if _preserve_ignore:
@@ -805,18 +433,6 @@ class ModelBoundingBox(_BoundingDomain):
         return new
 
     def fix_inputs(self, model, fixed_inputs: dict, _keep_ignored=False):
-        """
-        Fix the bounding_box for a `fix_inputs` compound model.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The new model for which this will be a bounding_box
-        fixed_inputs : dict
-            Dictionary of inputs which have been fixed by this bounding box.
-        keep_ignored : bool
-            Keep the ignored inputs of the bounding box (internal argument only)
-        """
         new = self.copy()
 
         for _input in fixed_inputs.keys():
@@ -844,26 +460,6 @@ class ModelBoundingBox(_BoundingDomain):
         return [self[input_name].domain(resolution) for input_name in inputs]
 
     def _outside(self, input_shape, inputs):
-        """
-        Get all the input positions which are outside the bounding_box,
-        so that the corresponding outputs can be filled with the fill
-        value (default NaN).
-
-        Parameters
-        ----------
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        inputs : list
-            List of all the model inputs
-
-        Returns
-        -------
-        outside_index : bool-numpy array
-            True  -> position outside bounding_box
-            False -> position inside  bounding_box
-        all_out : bool
-            if all of the inputs are outside the bounding_box
-        """
         all_out = False
 
         outside_index = np.zeros(input_shape, dtype=bool)
@@ -880,23 +476,6 @@ class ModelBoundingBox(_BoundingDomain):
         return outside_index, all_out
 
     def _valid_index(self, input_shape, inputs):
-        """
-        Get the indices of all the inputs inside the bounding_box.
-
-        Parameters
-        ----------
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        inputs : list
-            List of all the model inputs
-
-        Returns
-        -------
-        valid_index : numpy array
-            array of all indices inside the bounding box
-        all_out : bool
-            if all of the inputs are outside the bounding_box
-        """
         outside_index, all_out = self._outside(input_shape, inputs)
 
         valid_index = np.atleast_1d(np.logical_not(outside_index)).nonzero()
@@ -906,26 +485,6 @@ class ModelBoundingBox(_BoundingDomain):
         return valid_index, all_out
 
     def prepare_inputs(self, input_shape, inputs) -> Tuple[Any, Any, Any]:
-        """
-        Get prepare the inputs with respect to the bounding box.
-
-        Parameters
-        ----------
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        inputs : list
-            List of all the model inputs
-
-        Returns
-        -------
-        valid_inputs : list
-            The inputs reduced to just those inputs which are all inside
-            their respective bounding box intervals
-        valid_index : array_like
-            array of all indices inside the bounding box
-        all_out: bool
-            if all of the inputs are outside the bounding_box
-        """
         valid_index, all_out = self._valid_index(input_shape, inputs)
 
         valid_inputs = []
@@ -948,29 +507,6 @@ _BaseSelectorArgument = namedtuple("_BaseSelectorArgument", "index ignore")
 
 
 class _SelectorArgument(_BaseSelectorArgument):
-    """
-    Contains a single CompoundBoundingBox slicing input.
-
-    Parameters
-    ----------
-    index : int
-        The index of the input in the input list
-
-    ignore : bool
-        Whether or not this input will be ignored by the bounding box.
-
-    Methods
-    -------
-    validate :
-        Returns a valid SelectorArgument for a given model.
-
-    get_selector :
-        Returns the value of the input for use in finding the correct
-        bounding_box.
-
-    get_fixed_value :
-        Gets the slicing value from a fix_inputs set of values.
-    """
 
     def __new__(cls, index, ignore):
         self = super().__new__(cls, index, ignore)
@@ -979,33 +515,9 @@ class _SelectorArgument(_BaseSelectorArgument):
 
     @classmethod
     def validate(cls, model, argument, ignored: bool = True):
-        """
-        Construct a valid selector argument for a CompoundBoundingBox.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The model for which this will be an argument for.
-        argument : int or str
-            A representation of which evaluation input to use
-        ignored : optional, bool
-            Whether or not to ignore this argument in the ModelBoundingBox.
-
-        Returns
-        -------
-        Validated selector_argument
-        """
         return cls(get_index(model, argument), ignored)
 
     def get_selector(self, *inputs):
-        """
-        Get the selector value corresponding to this argument.
-
-        Parameters
-        ----------
-        *inputs :
-            All the processed model evaluation inputs.
-        """
         _selector = inputs[self.index]
         if isiterable(_selector):
             if len(_selector) == 1:
@@ -1015,39 +527,12 @@ class _SelectorArgument(_BaseSelectorArgument):
         return _selector
 
     def name(self, model) -> str:
-        """
-        Get the name of the input described by this selector argument.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model this selector argument is for.
-        """
         return get_name(model, self.index)
 
     def pretty_repr(self, model):
-        """
-        Get a pretty-print representation of this object.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model this selector argument is for.
-        """
         return f"Argument(name='{self.name(model)}', ignore={self.ignore})"
 
     def get_fixed_value(self, model, values: dict):
-        """
-        Gets the value fixed input corresponding to this argument.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model this selector argument is for.
-
-        values : dict
-            Dictionary of fixed inputs.
-        """
         if self.index in values:
             return values[self.index]
         else:
@@ -1059,55 +544,13 @@ class _SelectorArgument(_BaseSelectorArgument):
                 )
 
     def is_argument(self, model, argument) -> bool:
-        """
-        Determine if passed argument is described by this selector argument.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model this selector argument is for.
-
-        argument : int or str
-            A representation of which evaluation input is being used
-        """
         return self.index == get_index(model, argument)
 
     def named_tuple(self, model):
-        """
-        Get a tuple representation of this argument using the input
-        name from the model.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model this selector argument is for.
-        """
         return (self.name(model), self.ignore)
 
 
 class _SelectorArguments(tuple):
-    """
-    Contains the CompoundBoundingBox slicing description.
-
-    Parameters
-    ----------
-    input_ :
-        The SelectorArgument values
-
-    Methods
-    -------
-    validate :
-        Returns a valid SelectorArguments for its model.
-
-    get_selector :
-        Returns the selector a set of inputs corresponds to.
-
-    is_selector :
-        Determines if a selector is correctly formatted for this CompoundBoundingBox.
-
-    get_fixed_value :
-        Gets the selector from a fix_inputs set of values.
-    """
 
     _kept_ignore = None
 
@@ -1122,14 +565,6 @@ class _SelectorArguments(tuple):
         return self
 
     def pretty_repr(self, model):
-        """
-        Get a pretty-print representation of this object.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model these selector arguments are for.
-        """
         parts = ["SelectorArguments("]
         for argument in self:
             parts.append(f"    {argument.pretty_repr(model)}")
@@ -1139,7 +574,6 @@ class _SelectorArguments(tuple):
 
     @property
     def ignore(self):
-        """Get the list of ignored inputs."""
         ignore = [argument.index for argument in self if argument.ignore]
         ignore.extend(self._kept_ignore)
 
@@ -1147,25 +581,10 @@ class _SelectorArguments(tuple):
 
     @property
     def kept_ignore(self):
-        """The arguments to persist in ignoring."""
         return self._kept_ignore
 
     @classmethod
     def validate(cls, model, arguments, kept_ignore: List = None):
-        """
-        Construct a valid Selector description for a CompoundBoundingBox.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model these selector arguments are for.
-
-        arguments :
-            The individual argument information
-
-        kept_ignore :
-            Arguments to persist as ignored
-        """
         inputs = []
         for argument in arguments:
             _input = _SelectorArgument.validate(model, *argument)
@@ -1187,67 +606,18 @@ class _SelectorArguments(tuple):
         return cls(tuple(inputs), kept_ignore)
 
     def get_selector(self, *inputs):
-        """
-        Get the selector corresponding to these inputs.
-
-        Parameters
-        ----------
-        *inputs :
-            All the processed model evaluation inputs.
-        """
         return tuple(argument.get_selector(*inputs) for argument in self)
 
     def is_selector(self, _selector):
-        """
-        Determine if this is a reasonable selector.
-
-        Parameters
-        ----------
-        _selector : tuple
-            The selector to check
-        """
         return isinstance(_selector, tuple) and len(_selector) == len(self)
 
     def get_fixed_values(self, model, values: dict):
-        """
-        Gets the value fixed input corresponding to this argument.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model these selector arguments are for.
-
-        values : dict
-            Dictionary of fixed inputs.
-        """
         return tuple(argument.get_fixed_value(model, values) for argument in self)
 
     def is_argument(self, model, argument) -> bool:
-        """
-        Determine if passed argument is one of the selector arguments.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model these selector arguments are for.
-
-        argument : int or str
-            A representation of which evaluation input is being used
-        """
         return any(selector_arg.is_argument(model, argument) for selector_arg in self)
 
     def selector_index(self, model, argument):
-        """
-        Get the index of the argument passed in the selector tuples.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model these selector arguments are for.
-
-        argument : int or str
-            A representation of which argument is being used
-        """
         for index, selector_arg in enumerate(self):
             if selector_arg.is_argument(model, argument):
                 return index
@@ -1257,17 +627,6 @@ class _SelectorArguments(tuple):
             )
 
     def reduce(self, model, argument):
-        """
-        Reduce the selector arguments by the argument given.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model these selector arguments are for.
-
-        argument : int or str
-            A representation of which argument is being used
-        """
         arguments = list(self)
         kept_ignore = [arguments.pop(self.selector_index(model, argument)).index]
         kept_ignore.extend(self._kept_ignore)
@@ -1275,17 +634,6 @@ class _SelectorArguments(tuple):
         return _SelectorArguments.validate(model, tuple(arguments), kept_ignore)
 
     def add_ignore(self, model, argument):
-        """
-        Add argument to the kept_ignore list.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model these selector arguments are for.
-
-        argument : int or str
-            A representation of which argument is being used
-        """
         if self.is_argument(model, argument):
             raise ValueError(
                 f"{argument}: is a selector argument and cannot be ignored."
@@ -1296,44 +644,10 @@ class _SelectorArguments(tuple):
         return _SelectorArguments.validate(model, self, kept_ignore)
 
     def named_tuple(self, model):
-        """
-        Get a tuple of selector argument tuples using input names.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The Model these selector arguments are for.
-        """
         return tuple(selector_arg.named_tuple(model) for selector_arg in self)
 
 
 class CompoundBoundingBox(_BoundingDomain):
-    """
-    A model's compound bounding box.
-
-    Parameters
-    ----------
-    bounding_boxes : dict
-        A dictionary containing all the ModelBoundingBoxes that are possible
-            keys   -> _selector (extracted from model inputs)
-            values -> ModelBoundingBox
-
-    model : `~astropy.modeling.Model`
-        The Model this compound bounding_box is for.
-
-    selector_args : _SelectorArguments
-        A description of how to extract the selectors from model inputs.
-
-    create_selector : optional
-        A method which takes in the selector and the model to return a
-        valid bounding corresponding to that selector. This can be used
-        to construct new bounding_boxes for previously undefined selectors.
-        These new boxes are then stored for future lookups.
-
-    order : optional, str
-        The ordering that is assumed for the tuple representation of the
-        bounding_boxes.
-    """
 
     def __init__(
         self,
@@ -1368,7 +682,6 @@ class CompoundBoundingBox(_BoundingDomain):
 
     def __repr__(self):
         parts = ["CompoundBoundingBox(", "    bounding_boxes={"]
-        # bounding_boxes
         for _selector, bbox in self._bounding_boxes.items():
             bbox_repr = bbox.__repr__().split("\n")
             parts.append(f"        {_selector} = {bbox_repr.pop(0)}")
@@ -1376,7 +689,6 @@ class CompoundBoundingBox(_BoundingDomain):
                 parts.append(f"            {part}")
         parts.append("    }")
 
-        # selector_args
         selector_args_repr = self.selector_args.pretty_repr(self._model).split("\n")
         parts.append(f"    selector_args = {selector_args_repr.pop(0)}")
         for part in selector_args_repr:
@@ -1454,23 +766,6 @@ class CompoundBoundingBox(_BoundingDomain):
         _preserve_ignore: bool = False,
         **kwarg,
     ):
-        """
-        Construct a valid compound bounding box for a model.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The model for which this will be a bounding_box
-        bounding_box : dict
-            Dictionary of possible bounding_box representations
-        selector_args : optional
-            Description of the selector arguments
-        create_selector : optional, callable
-            Method for generating new selectors
-        order : optional, str
-            The order that a tuple representation will be assumed to be
-                Default: 'C'
-        """
         if isinstance(bounding_box, CompoundBoundingBox):
             if selector_args is None:
                 selector_args = bounding_box.selector_args
@@ -1519,26 +814,6 @@ class CompoundBoundingBox(_BoundingDomain):
         return self[_selector]
 
     def prepare_inputs(self, input_shape, inputs) -> Tuple[Any, Any, Any]:
-        """
-        Get prepare the inputs with respect to the bounding box.
-
-        Parameters
-        ----------
-        input_shape : tuple
-            The shape that all inputs have be reshaped/broadcasted into
-        inputs : list
-            List of all the model inputs
-
-        Returns
-        -------
-        valid_inputs : list
-            The inputs reduced to just those inputs which are all inside
-            their respective bounding box intervals
-        valid_index : array_like
-            array of all indices inside the bounding box
-        all_out: bool
-            if all of the inputs are outside the bounding_box
-        """
         bounding_box = self._select_bounding_box(inputs)
         return bounding_box.prepare_inputs(input_shape, inputs)
 
@@ -1593,16 +868,6 @@ class CompoundBoundingBox(_BoundingDomain):
         )
 
     def fix_inputs(self, model, fixed_inputs: dict):
-        """
-        Fix the bounding_box for a `fix_inputs` compound model.
-
-        Parameters
-        ----------
-        model : `~astropy.modeling.Model`
-            The new model for which this will be a bounding_box
-        fixed_inputs : dict
-            Dictionary of inputs which have been fixed by this bounding box.
-        """
         fixed_input_keys = list(fixed_inputs.keys())
         argument = fixed_input_keys.pop()
         value = fixed_inputs[argument]

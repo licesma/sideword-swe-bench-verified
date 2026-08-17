@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from astropy.coordinates.attributes import EarthLocationAttribute, TimeAttribute
 from astropy.coordinates.baseframe import base_doc
@@ -26,15 +25,8 @@ doc_footer = """
 
 @format_doc(base_doc, components=doc_components, footer=doc_footer)
 class CIRS(BaseRADecFrame):
-    """
-    A coordinate or frame in the Celestial Intermediate Reference System (CIRS).
-
-    The frame attributes are listed under **Other Parameters**.
-    """
 
     obstime = TimeAttribute(default=DEFAULT_OBSTIME)
     location = EarthLocationAttribute(default=EARTH_CENTER)
 
 
-# The "self-transform" is defined in icrs_cirs_transformations.py, because in
-# the current implementation it goes through ICRS (like GCRS)

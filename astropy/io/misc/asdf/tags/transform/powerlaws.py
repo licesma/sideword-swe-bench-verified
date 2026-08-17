@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 from numpy.testing import assert_array_equal
 
 from astropy.io.misc.asdf.tags.transform.basic import TransformType
@@ -37,7 +36,6 @@ class PowerLaw1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert isinstance(a, powerlaws.PowerLaw1D) and isinstance(
             b, powerlaws.PowerLaw1D
@@ -73,7 +71,6 @@ class BrokenPowerLaw1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert isinstance(a, powerlaws.BrokenPowerLaw1D) and isinstance(
             b, powerlaws.BrokenPowerLaw1D
@@ -112,7 +109,6 @@ class SmoothlyBrokenPowerLaw1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert isinstance(a, powerlaws.SmoothlyBrokenPowerLaw1D) and isinstance(
             b, powerlaws.SmoothlyBrokenPowerLaw1D
@@ -150,7 +146,6 @@ class ExponentialCutoffPowerLaw1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert isinstance(a, powerlaws.ExponentialCutoffPowerLaw1D) and isinstance(
             b, powerlaws.ExponentialCutoffPowerLaw1D
@@ -187,7 +182,6 @@ class LogParabola1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert isinstance(a, powerlaws.LogParabola1D) and isinstance(
             b, powerlaws.LogParabola1D

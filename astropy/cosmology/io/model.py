@@ -1,12 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-The following are private functions, included here **FOR REFERENCE ONLY** since
-the io registry cannot be displayed. These functions are registered into
-:meth:`~astropy.cosmology.Cosmology.to_format` and
-:meth:`~astropy.cosmology.Cosmology.from_format` and should only be accessed
-via these methods.
-"""  # this is shown in the docs.
 
 import abc
 import copy
@@ -21,45 +13,25 @@ from astropy.utils.decorators import classproperty
 
 from .utils import convert_parameter_to_model_parameter
 
-__all__ = []  # nothing is publicly scoped
+__all__ = []
 
 
 class _CosmologyModel(FittableModel):
-    """Base class for Cosmology redshift-method Models.
-
-    .. note::
-
-        This class is not publicly scoped so should not be used directly.
-        Instead, from a Cosmology instance use ``.to_format("astropy.model")``
-        to create an instance of a subclass of this class.
-
-    `_CosmologyModel` (subclasses) wrap a redshift-method of a
-    :class:`~astropy.cosmology.Cosmology` class, converting each non-`None`
-    |Cosmology| :class:`~astropy.cosmology.Parameter` to a
-    :class:`astropy.modeling.Model` :class:`~astropy.modeling.Parameter`
-    and the redshift-method to the model's ``__call__ / evaluate``.
-
-    See Also
-    --------
-    astropy.cosmology.Cosmology.to_format
-    """
 
     @abc.abstractmethod
     def _cosmology_class(self):
-        """Cosmology class as a private attribute. Set in subclasses."""
+        pass
 
     @abc.abstractmethod
     def _method_name(self):
-        """Cosmology method name as a private attribute. Set in subclasses."""
+        pass
 
     @classproperty
     def cosmology_class(cls):
-        """|Cosmology| class."""
         return cls._cosmology_class
 
     @property
     def cosmology(self):
-        """Return |Cosmology| using `~astropy.modeling.Parameter` values."""
         cosmo = self._cosmology_class(
             name=self.name,
             **{
@@ -71,64 +43,30 @@ class _CosmologyModel(FittableModel):
 
     @classproperty
     def method_name(self):
-        """Redshift-method name on |Cosmology| instance."""
         return self._method_name
 
-    # ---------------------------------------------------------------
 
     def evaluate(self, *args, **kwargs):
-        """Evaluate method {method!r} of {cosmo_cls!r} Cosmology.
-
-        The Model wraps the :class:`~astropy.cosmology.Cosmology` method,
-        converting each |Cosmology| :class:`~astropy.cosmology.Parameter` to a
-        :class:`astropy.modeling.Model` :class:`~astropy.modeling.Parameter`
-        (unless the Parameter is None, in which case it is skipped).
-        Here an instance of the cosmology is created using the current
-        Parameter values and the method is evaluated given the input.
-
-        Parameters
-        ----------
-        *args, **kwargs
-            The first ``n_inputs`` of ``*args`` are for evaluating the method
-            of the cosmology. The remaining args and kwargs are passed to the
-            cosmology class constructor.
-            Any unspecified Cosmology Parameter use the current value of the
-            corresponding Model Parameter.
-
-        Returns
-        -------
-        Any
-            Results of evaluating the Cosmology method.
-        """
-        # create BoundArgument with all available inputs beyond the Parameters,
-        # which will be filled in next
         ba = self.cosmology_class._init_signature.bind_partial(
             *args[self.n_inputs :], **kwargs
         )
 
-        # fill in missing Parameters
         for k in self.param_names:
             if k not in ba.arguments:
                 v = getattr(self, k)
                 ba.arguments[k] = v.value if not v.unit else v.quantity
 
-            # unvectorize, since Cosmology is not vectorized
-            # TODO! remove when vectorized
-            if np.shape(ba.arguments[k]):  # only in __call__
-                # m_nu is a special case  # TODO! fix by making it 'structured'
+            if np.shape(ba.arguments[k]):
                 if k == "m_nu" and len(ba.arguments[k].shape) == 1:
                     continue
                 ba.arguments[k] = ba.arguments[k][0]
 
-        # make instance of cosmology
         cosmo = self._cosmology_class(**ba.arguments)
-        # evaluate method
         result = getattr(cosmo, self._method_name)(*args[: self.n_inputs])
 
         return result
 
 
-##############################################################################
 
 
 def from_model(model):
@@ -154,12 +92,10 @@ def from_model(model):
     cosmology = model.cosmology_class
     meta = copy.deepcopy(model.meta)
 
-    # assemble the Parameters
     params = {}
     for n in model.param_names:
         p = getattr(model, n)
         params[p.name] = p.quantity if p.unit else p.value
-        # put all attributes in a dict
         meta[p.name] = {
             n: getattr(p, n)
             for n in dir(p)
@@ -198,7 +134,6 @@ def to_model(cosmology, *_, method):
     """
     cosmo_cls = cosmology.__class__
 
-    # get bound method & sig from cosmology (unbound if class).
     if not hasattr(cosmology, method):
         raise AttributeError(f"{method} is not a method on {cosmology.__class__}.")
     func = getattr(cosmology, method)
@@ -206,28 +141,25 @@ def to_model(cosmology, *_, method):
         raise ValueError(f"{cosmology.__class__}.{method} is not callable.")
     msig = inspect.signature(func)
 
-    # introspect for number of positional inputs, ignoring "self"
     n_inputs = len([p for p in tuple(msig.parameters.values()) if (p.kind in (0, 1))])
 
-    attrs = {}  # class attributes
+    attrs = {}
     attrs["_cosmology_class"] = cosmo_cls
     attrs["_method_name"] = method
     attrs["n_inputs"] = n_inputs
     attrs["n_outputs"] = 1
 
-    params = {}  # Parameters (also class attributes)
+    params = {}
     for n in cosmology.__parameters__:
-        v = getattr(cosmology, n)  # parameter value
+        v = getattr(cosmology, n)
 
-        if v is None:  # skip unspecified parameters
+        if v is None:
             continue
 
-        # add as Model Parameter
         params[n] = convert_parameter_to_model_parameter(
             getattr(cosmo_cls, n), v, cosmology.meta.get(n)
         )
 
-    # class name is cosmology name + Cosmology + method name + Model
     clsname = (
         cosmo_cls.__qualname__.replace(".", "_")
         + "Cosmology"
@@ -235,15 +167,12 @@ def to_model(cosmology, *_, method):
         + "Model"
     )
 
-    # make Model class
     CosmoModel = type(clsname, (_CosmologyModel,), {**attrs, **params})
-    # override __signature__ and format the doc.
     CosmoModel.evaluate.__signature__ = msig
     CosmoModel.evaluate.__doc__ = CosmoModel.evaluate.__doc__.format(
         cosmo_cls=cosmo_cls.__qualname__, method=method
     )
 
-    # instantiate class using default values
     ps = {n: getattr(cosmology, n) for n in params.keys()}
     model = CosmoModel(**ps, name=cosmology.name, meta=copy.deepcopy(cosmology.meta))
 
@@ -251,12 +180,6 @@ def to_model(cosmology, *_, method):
 
 
 def model_identify(origin, format, *args, **kwargs):
-    """Identify if object uses the :class:`~astropy.modeling.Model` format.
-
-    Returns
-    -------
-    bool
-    """
     itis = False
     if origin == "read":
         itis = isinstance(args[1], Model) and (format in (None, "astropy.model"))
@@ -264,8 +187,6 @@ def model_identify(origin, format, *args, **kwargs):
     return itis
 
 
-# ===================================================================
-# Register
 
 convert_registry.register_reader("astropy.model", Cosmology, from_model)
 convert_registry.register_writer("astropy.model", Cosmology, to_model)

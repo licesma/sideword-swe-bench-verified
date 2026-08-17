@@ -1,18 +1,9 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Astropy is a package intended to contain core functionality and some
-common tools needed for performing astronomy and astrophysics research with
-Python. It also provides an index for other astronomy packages and tools for
-managing them.
-"""
 
 import sys
 from pathlib import Path
 
 from .version import version as __version__
 
-# The location of the online documentation for astropy
-# This location will normally point to the current released version of astropy
 online_docs_root = "https://docs.astropy.org/en/{}/".format(
     "latest" if "dev" in __version__ else f"v{__version__}"
 )
@@ -22,9 +13,6 @@ from . import config as _config
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy`.
-    """
 
     unicode_output = _config.ConfigItem(
         False,
@@ -62,14 +50,10 @@ class Conf(_config.ConfigNamespace):
 conf = Conf()
 
 
-# Define a base ScienceState for configuring constants and units
 from .utils.state import ScienceState
 
 
 class base_constants_version(ScienceState):
-    """
-    Base class for the real version-setters below.
-    """
 
     _value = "test"
 
@@ -83,9 +67,6 @@ class base_constants_version(ScienceState):
 
     @classmethod
     def set(cls, value):
-        """
-        Set the current constants value.
-        """
         import sys
 
         if "astropy.units" in sys.modules:
@@ -97,11 +78,7 @@ class base_constants_version(ScienceState):
 
 
 class physical_constants(base_constants_version):
-    """
-    The version of physical constants to use.
-    """
 
-    # Maintainers: update when new constants are added
     _value = "codata2018"
 
     _versions = dict(
@@ -115,11 +92,7 @@ class physical_constants(base_constants_version):
 
 
 class astronomical_constants(base_constants_version):
-    """
-    The version of astronomical constants to use.
-    """
 
-    # Maintainers: update when new constants are added
     _value = "iau2015"
 
     _versions = dict(
@@ -131,21 +104,15 @@ class astronomical_constants(base_constants_version):
     )
 
 
-# Create the test() function
 from .tests.runner import TestRunner
 
 test = TestRunner.make_test_runner_in(__path__[0])
 
 
-# if we are *not* in setup mode, import the logger and possibly populate the
-# configuration file with the defaults
 def _initialize_astropy():
     try:
         from .utils import _compiler
     except ImportError:
-        # If this __init__.py file is in ./astropy/ then import is within a source
-        # dir .astropy-root is a file distributed with the source, but that should
-        # not installed
         if (Path(__file__).parent.parent / ".astropy-root").exists():
             raise ImportError(
                 "You appear to be trying to import astropy from "
@@ -157,11 +124,9 @@ def _initialize_astropy():
                 "to make sure the extension modules are built "
             ) from None
 
-        # Outright broken installation, just raise standard error
         raise
 
 
-# Set the bibtex entry to the article referenced in CITATION.
 def _get_bibtex():
     refs = (Path(__file__).parent / "CITATION").read_text().split("@ARTICLE")[1:]
     return f"@ARTICLE{refs[0]}" if refs else ""
@@ -179,16 +144,6 @@ from .utils.misc import find_api_page
 
 
 def online_help(query):
-    """
-    Search the online Astropy documentation for the given query.
-    Opens the results in the default web browser.  Requires an active
-    Internet connection.
-
-    Parameters
-    ----------
-    query : str
-        The search query.
-    """
     import webbrowser
     from urllib.parse import urlencode
 
@@ -213,8 +168,6 @@ __dir_inc__ = [
 
 from types import ModuleType as __module_type__
 
-# Clean up top-level namespace--delete everything that isn't in __dir_inc__
-# or is a magic attribute, and that isn't a submodule of this package
 for varname in dir():
     if not (
         (varname.startswith("__") and varname.endswith("__"))
@@ -225,12 +178,6 @@ for varname in dir():
             and locals()[varname].__name__.startswith(__name__ + ".")
         )
     ):
-        # The last clause in the the above disjunction deserves explanation:
-        # When using relative imports like ``from .. import config``, the
-        # ``config`` variable is automatically created in the namespace of
-        # whatever module ``..`` resolves to (in this case astropy).  This
-        # happens a few times just in the module setup above.  This allows
-        # the cleanup to keep any public submodules of the astropy package
         del locals()[varname]
 
 del varname, __module_type__

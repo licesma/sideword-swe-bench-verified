@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from astropy import units as u
 from astropy.coordinates import representation as r
@@ -37,11 +36,6 @@ doc_components = """
 
 @format_doc(base_doc, components=doc_components, footer="")
 class Supergalactic(BaseCoordinateFrame):
-    """
-    Supergalactic Coordinates
-    (see Lahav et al. 2000, <https://ui.adsabs.harvard.edu/abs/2000MNRAS.312..166L>,
-    and references therein).
-    """
 
     frame_specific_representation_info = {
         r.SphericalRepresentation: [
@@ -63,6 +57,4 @@ class Supergalactic(BaseCoordinateFrame):
     default_representation = r.SphericalRepresentation
     default_differential = r.SphericalCosLatDifferential
 
-    # North supergalactic pole in Galactic coordinates.
-    # Needed for transformations to/from Galactic coordinates.
     _nsgp_gal = Galactic(l=47.37 * u.degree, b=+6.32 * u.degree)

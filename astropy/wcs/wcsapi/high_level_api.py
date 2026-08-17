@@ -45,73 +45,24 @@ def _toindex(value):
 
 
 class BaseHighLevelWCS(metaclass=abc.ABCMeta):
-    """
-    Abstract base class for the high-level WCS interface.
-
-    This is described in `APE 14: A shared Python interface for World Coordinate
-    Systems <https://doi.org/10.5281/zenodo.1188875>`_.
-    """
 
     @property
     @abc.abstractmethod
     def low_level_wcs(self):
-        """
-        Returns a reference to the underlying low-level WCS object.
-        """
+        pass
 
     @abc.abstractmethod
     def pixel_to_world(self, *pixel_arrays):
-        """
-        Convert pixel coordinates to world coordinates (represented by
-        high-level objects).
-
-        If a single high-level object is used to represent the world coordinates
-        (i.e., if ``len(wcs.world_axis_object_classes) == 1``), it is returned
-        as-is (not in a tuple/list), otherwise a tuple of high-level objects is
-        returned. See
-        `~astropy.wcs.wcsapi.BaseLowLevelWCS.pixel_to_world_values` for pixel
-        indexing and ordering conventions.
-        """
+        pass
 
     def array_index_to_world(self, *index_arrays):
-        """
-        Convert array indices to world coordinates (represented by Astropy
-        objects).
-
-        If a single high-level object is used to represent the world coordinates
-        (i.e., if ``len(wcs.world_axis_object_classes) == 1``), it is returned
-        as-is (not in a tuple/list), otherwise a tuple of high-level objects is
-        returned. See
-        `~astropy.wcs.wcsapi.BaseLowLevelWCS.array_index_to_world_values` for
-        pixel indexing and ordering conventions.
-        """
         return self.pixel_to_world(*index_arrays[::-1])
 
     @abc.abstractmethod
     def world_to_pixel(self, *world_objects):
-        """
-        Convert world coordinates (represented by Astropy objects) to pixel
-        coordinates.
-
-        If `~astropy.wcs.wcsapi.BaseLowLevelWCS.pixel_n_dim` is ``1``, this
-        method returns a single scalar or array, otherwise a tuple of scalars or
-        arrays is returned. See
-        `~astropy.wcs.wcsapi.BaseLowLevelWCS.world_to_pixel_values` for pixel
-        indexing and ordering conventions.
-        """
+        pass
 
     def world_to_array_index(self, *world_objects):
-        """
-        Convert world coordinates (represented by Astropy objects) to array
-        indices.
-
-        If `~astropy.wcs.wcsapi.BaseLowLevelWCS.pixel_n_dim` is ``1``, this
-        method returns a single scalar or array, otherwise a tuple of scalars or
-        arrays is returned. See
-        `~astropy.wcs.wcsapi.BaseLowLevelWCS.world_to_array_index_values` for
-        pixel indexing and ordering conventions. The indices should be returned
-        as rounded integers.
-        """
         if self.low_level_wcs.pixel_n_dim == 1:
             return _toindex(self.world_to_pixel(*world_objects))
         else:
@@ -119,29 +70,9 @@ class BaseHighLevelWCS(metaclass=abc.ABCMeta):
 
 
 def high_level_objects_to_values(*world_objects, low_level_wcs):
-    """
-    Convert the input high level object to low level values.
-
-    This function uses the information in ``wcs.world_axis_object_classes`` and
-    ``wcs.world_axis_object_components`` to convert the high level objects
-    (such as `~.SkyCoord`) to low level "values" `~.Quantity` objects.
-
-    This is used in `.HighLevelWCSMixin.world_to_pixel`, but provided as a
-    separate function for use in other places where needed.
-
-    Parameters
-    ----------
-    *world_objects: object
-        High level coordinate objects.
-
-    low_level_wcs: `.BaseLowLevelWCS`
-        The WCS object to use to interpret the coordinates.
-    """
-    # Cache the classes and components since this may be expensive
     serialized_classes = low_level_wcs.world_axis_object_classes
     components = low_level_wcs.world_axis_object_components
 
-    # Deserialize world_axis_object_classes using the default order
     classes = OrderedDict()
     for key in default_order(components):
         if low_level_wcs.serialized_classes:
@@ -149,15 +80,12 @@ def high_level_objects_to_values(*world_objects, low_level_wcs):
         else:
             classes[key] = serialized_classes[key]
 
-    # Check that the number of classes matches the number of inputs
     if len(world_objects) != len(classes):
         raise ValueError(
             f"Number of world inputs ({len(world_objects)}) does not match expected"
             f" ({len(classes)})"
         )
 
-    # Determine whether the classes are uniquely matched, that is we check
-    # whether there is only one of each class.
     world_by_key = {}
     unique_match = True
     for w in world_objects:
@@ -171,9 +99,6 @@ def high_level_objects_to_values(*world_objects, low_level_wcs):
             unique_match = False
             break
 
-    # If the match is not unique, the order of the classes needs to match,
-    # whereas if all classes are unique, we can still intelligently match
-    # them even if the order is wrong.
 
     objects = {}
 
@@ -188,8 +113,6 @@ def high_level_objects_to_values(*world_objects, low_level_wcs):
                     "Tuples in world_axis_object_classes should have length 3 or 4"
                 )
 
-            # FIXME: For now SkyCoord won't auto-convert upon initialization
-            # https://github.com/astropy/astropy/issues/7689
             from astropy.coordinates import SkyCoord
 
             if isinstance(world_by_key[key], SkyCoord):
@@ -220,8 +143,6 @@ def high_level_objects_to_values(*world_objects, low_level_wcs):
                     f" {', '.join([k.__name__ for (k, _, _) in classes.values()])}"
                 )
 
-            # FIXME: For now SkyCoord won't auto-convert upon initialization
-            # https://github.com/astropy/astropy/issues/7689
             from astropy.coordinates import SkyCoord
 
             if isinstance(w, SkyCoord):
@@ -232,7 +153,6 @@ def high_level_objects_to_values(*world_objects, low_level_wcs):
             else:
                 objects[key] = klass_gen(w, *args, **kwargs)
 
-    # We now extract the attributes needed for the world values
     world = []
     for key, _, attr in components:
         if callable(attr):
@@ -244,29 +164,9 @@ def high_level_objects_to_values(*world_objects, low_level_wcs):
 
 
 def values_to_high_level_objects(*world_values, low_level_wcs):
-    """
-    Convert low level values into high level objects.
-
-    This function uses the information in ``wcs.world_axis_object_classes`` and
-    ``wcs.world_axis_object_components`` to convert low level "values"
-    `~.Quantity` objects, to high level objects (such as `~.SkyCoord).
-
-    This is used in `.HighLevelWCSMixin.pixel_to_world`, but provided as a
-    separate function for use in other places where needed.
-
-    Parameters
-    ----------
-    *world_values: object
-        Low level, "values" representations of the world coordinates.
-
-    low_level_wcs: `.BaseLowLevelWCS`
-        The WCS object to use to interpret the coordinates.
-    """
-    # Cache the classes and components since this may be expensive
     components = low_level_wcs.world_axis_object_components
     classes = low_level_wcs.world_axis_object_classes
 
-    # Deserialize classes
     if low_level_wcs.serialized_classes:
         classes_new = {}
         for key, value in classes.items():
@@ -302,11 +202,6 @@ def values_to_high_level_objects(*world_values, low_level_wcs):
 
 
 class HighLevelWCSMixin(BaseHighLevelWCS):
-    """
-    Mix-in class that automatically provides the high-level WCS API for the
-    low-level WCS object given by the `~HighLevelWCSMixin.low_level_wcs`
-    property.
-    """
 
     @property
     def low_level_wcs(self):
@@ -317,13 +212,11 @@ class HighLevelWCSMixin(BaseHighLevelWCS):
             *world_objects, low_level_wcs=self.low_level_wcs
         )
 
-        # Finally we convert to pixel coordinates
         pixel_values = self.low_level_wcs.world_to_pixel_values(*world_values)
 
         return pixel_values
 
     def pixel_to_world(self, *pixel_arrays):
-        # Compute the world coordinate values
         world_values = self.low_level_wcs.pixel_to_world_values(*pixel_arrays)
 
         if self.low_level_wcs.world_n_dim == 1:

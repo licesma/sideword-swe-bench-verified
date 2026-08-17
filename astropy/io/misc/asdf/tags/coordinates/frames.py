@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import glob
 import os
 import warnings
@@ -29,10 +28,6 @@ SCHEMA_PATH = os.path.abspath(
 
 
 def _get_frames():
-    """
-    By reading the schema files, get the list of all the frames we can
-    save/load.
-    """
     search = os.path.join(SCHEMA_PATH, "coordinates", "frames", "*.yaml")
     files = glob.glob(search)
 
@@ -40,9 +35,6 @@ def _get_frames():
     for fpath in files:
         path, fname = os.path.split(fpath)
         frame, _ = fname.split("-")
-        # Skip baseframe because we cannot directly save / load it.
-        # Skip icrs because we have an explicit tag for it because there are
-        # two versions.
         if frame not in ["baseframe", "icrs"]:
             names.append(frame)
 
@@ -50,17 +42,9 @@ def _get_frames():
 
 
 class BaseCoordType:
-    """
-    This defines the base methods for coordinates, without defining anything
-    related to asdf types. This allows subclasses with different types and
-    schemas to use this without confusing the metaclass machinery.
-    """
 
     @staticmethod
     def _tag_to_frame(tag):
-        """
-        Extract the frame name from the tag.
-        """
         tag = tag[tag.rfind("/") + 1 :]
         tag = tag[: tag.rfind("-")]
         return frame_transform_graph.lookup_name(tag)
@@ -121,9 +105,6 @@ class CoordType(BaseCoordType, AstropyType):
 
 
 class ICRSType(CoordType):
-    """
-    Define a special tag for ICRS so we can make it version 1.1.0.
-    """
 
     name = "coordinates/frames/icrs"
     types = ["astropy.coordinates.ICRS"]

@@ -1,8 +1,3 @@
-"""
-A module that provides functions for manipulating bit masks and data quality
-(DQ) arrays.
-
-"""
 import numbers
 import warnings
 from collections import OrderedDict
@@ -24,22 +19,6 @@ _SUPPORTED_FLAGS = int(np.bitwise_not(0, dtype=_MAX_UINT_TYPE, casting="unsafe")
 
 
 def _is_bit_flag(n):
-    """
-    Verifies if the input number is a bit flag (i.e., an integer number that is
-    an integer power of 2).
-
-    Parameters
-    ----------
-    n : int
-        A positive integer number. Non-positive integers are considered not to
-        be "flags".
-
-    Returns
-    -------
-    bool
-        ``True`` if input ``n`` is a bit flag and ``False`` if it is not.
-
-    """
     if n < 1:
         return False
 
@@ -53,13 +32,11 @@ def _is_int(n):
 
 
 class InvalidBitFlag(ValueError):
-    """Indicates that a value is not an integer that is a power of 2."""
 
     pass
 
 
 class BitFlag(int):
-    """Bit flags: integer values that are powers of 2."""
 
     def __new__(cls, val, doc=None):
         if isinstance(val, tuple):
@@ -377,8 +354,6 @@ def interpret_bit_flags(bit_flags, flip_bits=None, flag_name_map=None):
         if bit_flags.upper() in ["", "NONE", "INDEF"]:
             return None
 
-        # check whether bitwise-NOT is present and if it is, check that it is
-        # in the first position:
         bitflip_pos = bit_flags.find("~")
         if bitflip_pos == 0:
             flip_bits = True
@@ -388,7 +363,6 @@ def interpret_bit_flags(bit_flags, flip_bits=None, flag_name_map=None):
                 raise ValueError("Bitwise-NOT must precede bit flag list.")
             flip_bits = False
 
-        # basic check for correct use of parenthesis:
         while True:
             nlpar = bit_flags.count("(")
             nrpar = bit_flags.count(")")
@@ -697,10 +671,8 @@ good_mask_value=False, dtype=numpy.bool_)
             mask = np.zeros_like(bitfield, dtype=dtype)
         return mask
 
-    # filter out bits beyond the maximum supported by the data type:
     ignore_mask = ignore_mask & _SUPPORTED_FLAGS
 
-    # invert the "ignore" mask:
     ignore_mask = np.bitwise_not(
         ignore_mask, dtype=bitfield.dtype.type, casting="unsafe"
     )

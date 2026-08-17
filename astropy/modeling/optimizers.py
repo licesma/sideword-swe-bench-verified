@@ -1,9 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 # pylint: disable=invalid-name
 
-"""
-Optimization algorithms used in `~astropy.modeling.fitting`.
-"""
 
 import abc
 import warnings
@@ -14,34 +10,16 @@ from astropy.utils.exceptions import AstropyUserWarning
 
 __all__ = ["Optimization", "SLSQP", "Simplex"]
 
-# Maximum number of iterations
 DEFAULT_MAXITER = 100
 
-# Step for the forward difference approximation of the Jacobian
 DEFAULT_EPS = np.sqrt(np.finfo(float).eps)
 
-# Default requested accuracy
 DEFAULT_ACC = 1e-07
 
 DEFAULT_BOUNDS = (-(10**12), 10**12)
 
 
 class Optimization(metaclass=abc.ABCMeta):
-    """
-    Base class for optimizers.
-
-    Parameters
-    ----------
-    opt_method : callable
-        Implements optimization method
-
-    Notes
-    -----
-    The base Optimizer does not support any constraints by default; individual
-    optimizers should explicitly set this list to the specific constraints
-    it supports.
-
-    """
 
     supported_constraints = []
 
@@ -53,32 +31,26 @@ class Optimization(metaclass=abc.ABCMeta):
 
     @property
     def maxiter(self):
-        """Maximum number of iterations."""
         return self._maxiter
 
     @maxiter.setter
     def maxiter(self, val):
-        """Set maxiter."""
         self._maxiter = val
 
     @property
     def eps(self):
-        """Step for the forward difference approximation of the Jacobian."""
         return self._eps
 
     @eps.setter
     def eps(self, val):
-        """Set eps value."""
         self._eps = val
 
     @property
     def acc(self):
-        """Requested accuracy."""
         return self._acc
 
     @acc.setter
     def acc(self, val):
-        """Set accuracy."""
         self._acc = val
 
     def __repr__(self):
@@ -87,7 +59,6 @@ class Optimization(metaclass=abc.ABCMeta):
 
     @property
     def opt_method(self):
-        """Return the optimization method."""
         return self._opt_method
 
     @abc.abstractmethod
@@ -96,17 +67,6 @@ class Optimization(metaclass=abc.ABCMeta):
 
 
 class SLSQP(Optimization):
-    """
-    Sequential Least Squares Programming optimization algorithm.
-
-    The algorithm is described in [1]_. It supports tied and fixed
-    parameters, as well as bounded constraints. Uses
-    `scipy.optimize.fmin_slsqp`.
-
-    References
-    ----------
-    .. [1] http://www.netlib.org/toms/733
-    """
 
     supported_constraints = ["bounds", "eqcons", "ineqcons", "fixed", "tied"]
 
@@ -122,31 +82,14 @@ class SLSQP(Optimization):
         }
 
     def __call__(self, objfunc, initval, fargs, **kwargs):
-        """
-        Run the solver.
-
-        Parameters
-        ----------
-        objfunc : callable
-            objection function
-        initval : iterable
-            initial guess for the parameter values
-        fargs : tuple
-            other arguments to be passed to the statistic function
-        kwargs : dict
-            other keyword arguments to be passed to the solver
-
-        """
         kwargs["iter"] = kwargs.pop("maxiter", self._maxiter)
 
         if "epsilon" not in kwargs:
             kwargs["epsilon"] = self._eps
         if "acc" not in kwargs:
             kwargs["acc"] = self._acc
-        # Get the verbosity level
         disp = kwargs.pop("verblevel", None)
 
-        # set the values of constraints to match the requirements of fmin_slsqp
         model = fargs[0]
         pars = [getattr(model, name) for name in model.param_names]
         bounds = [par.bounds for par in pars if not (par.fixed or par.tied)]
@@ -156,7 +99,6 @@ class SLSQP(Optimization):
                 i[0] = DEFAULT_BOUNDS[0]
             if i[1] is None:
                 i[1] = DEFAULT_BOUNDS[1]
-        # older versions of scipy require this array to be float
         bounds = np.asarray(bounds, dtype=float)
         eqcons = np.array(model.eqcons)
         ineqcons = np.array(model.ineqcons)
@@ -188,17 +130,6 @@ class SLSQP(Optimization):
 
 
 class Simplex(Optimization):
-    """
-    Neald-Mead (downhill simplex) algorithm.
-
-    This algorithm [1]_ only uses function values, not derivatives.
-    Uses `scipy.optimize.fmin`.
-
-    References
-    ----------
-    .. [1] Nelder, J.A. and Mead, R. (1965), "A simplex method for function
-       minimization", The Computer Journal, 7, pp. 308-313
-    """
 
     supported_constraints = ["bounds", "fixed", "tied"]
 
@@ -214,21 +145,6 @@ class Simplex(Optimization):
         }
 
     def __call__(self, objfunc, initval, fargs, **kwargs):
-        """
-        Run the solver.
-
-        Parameters
-        ----------
-        objfunc : callable
-            objection function
-        initval : iterable
-            initial guess for the parameter values
-        fargs : tuple
-            other arguments to be passed to the statistic function
-        kwargs : dict
-            other keyword arguments to be passed to the solver
-
-        """
         if "maxiter" not in kwargs:
             kwargs["maxiter"] = self._maxiter
         if "acc" in kwargs:
@@ -237,7 +153,6 @@ class Simplex(Optimization):
         if "xtol" in kwargs:
             self._acc = kwargs["xtol"]
             kwargs.pop("xtol")
-        # Get the verbosity level
         disp = kwargs.pop("verblevel", None)
 
         fitparams, final_func_val, numiter, funcalls, exit_mode = self.opt_method(

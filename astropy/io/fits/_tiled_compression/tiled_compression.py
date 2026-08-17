@@ -1,8 +1,3 @@
-"""
-This module contains low level helper functions for compressing and
-decompressing buffer for the Tiled Table Compression algorithms as specified in
-the FITS 4 standard.
-"""
 import sys
 from math import prod
 
@@ -34,41 +29,14 @@ __all__ = [
 
 
 def _decompress_tile(buf, *, algorithm: str, **settings):
-    """
-    Decompress the buffer of a tile using the given compression algorithm.
-
-    Parameters
-    ----------
-    buf
-        The compressed buffer to be decompressed.
-    algorithm
-        A supported decompression algorithm.
-    settings
-        Any parameters for the given compression algorithm
-    """
     return ALGORITHMS[algorithm](**settings).decode(buf)
 
 
 def _compress_tile(buf, *, algorithm: str, **settings):
-    """
-    Compress the buffer of a tile using the given compression algorithm.
-
-    Parameters
-    ----------
-    buf
-        The decompressed buffer to be compressed.
-    algorithm
-        A supported compression algorithm.
-    settings
-        Any parameters for the given compression algorithm
-    """
     return ALGORITHMS[algorithm](**settings).encode(buf)
 
 
 def _header_to_settings(header):
-    """
-    Extract the settings which are constant given a header
-    """
     settings = {}
     compression_type = header["ZCMPTYPE"]
     if compression_type == "GZIP_2":
@@ -85,17 +53,9 @@ def _header_to_settings(header):
 
 
 def _update_tile_settings(settings, compression_type, actual_tile_shape):
-    """
-    Update the settings with tile-specific settings
-    """
     if compression_type in ("PLIO_1", "RICE_1", "RICE_ONE"):
-        # We have to calculate the tilesize from the shape of the tile not the
-        # header, so that it's correct for edge tiles etc.
         settings["tilesize"] = prod(actual_tile_shape)
     elif compression_type == "HCOMPRESS_1":
-        # HCOMPRESS requires 2D tiles, so to find the shape of the 2D tile we
-        # need to ignore all length 1 tile dimensions
-        # Also cfitsio expects the tile shape in C order
         shape_2d = tuple(nd for nd in actual_tile_shape if nd != 1)
         if len(shape_2d) != 2:
             raise ValueError(f"HCOMPRESS expects two dimensional tiles, got {shape_2d}")
@@ -106,18 +66,9 @@ def _update_tile_settings(settings, compression_type, actual_tile_shape):
 
 
 def _finalize_array(tile_buffer, *, bitpix, tile_shape, algorithm, lossless):
-    """
-    Convert a buffer to an array.
-
-    This is a helper function which takes a raw buffer (as output by .decode)
-    and translates it into a numpy array with the correct dtype, endianness and
-    shape.
-    """
     tile_size = prod(tile_shape)
 
     if algorithm.startswith("GZIP") or algorithm == "NOCOMPRESS":
-        # This algorithm is taken from fitsio
-        # https://github.com/astropy/astropy/blob/a8cb1668d4835562b89c0d0b3448ac72ca44db63/cextern/cfitsio/lib/imcompress.c#L6345-L6388
         tile_bytesize = len(tile_buffer)
         if tile_bytesize == tile_size * 2:
             dtype = ">i2"
@@ -132,19 +83,15 @@ def _finalize_array(tile_buffer, *, bitpix, tile_shape, algorithm, lossless):
             else:
                 dtype = ">i8"
         else:
-            # Just return the raw bytes
             dtype = ">u1"
         tile_data = np.asarray(tile_buffer).view(dtype).reshape(tile_shape)
     else:
-        # For RICE_1 compression the tiles that are on the edge can end up
-        # being padded, so we truncate excess values
         if algorithm in ("RICE_1", "RICE_ONE", "PLIO_1") and tile_size < len(
             tile_buffer
         ):
             tile_buffer = tile_buffer[:tile_size]
 
         if tile_buffer.data.format == "b":
-            # NOTE: this feels like a Numpy bug - need to investigate
             tile_data = np.asarray(tile_buffer, dtype=np.uint8).reshape(tile_shape)
         else:
             tile_data = np.asarray(tile_buffer).reshape(tile_shape)
@@ -153,10 +100,7 @@ def _finalize_array(tile_buffer, *, bitpix, tile_shape, algorithm, lossless):
 
 
 def _check_compressed_header(header):
-    # NOTE: this could potentially be moved up into CompImageHDU, e.g. in a
-    # _verify method.
 
-    # Check for overflows which might cause issues when calling C code
 
     for kw in ["ZNAXIS", "ZVAL1", "ZVAL2", "ZBLANK", "BLANK"]:
         if kw in header:
@@ -186,7 +130,6 @@ def _check_compressed_header(header):
             if header[kw] > np.finfo(np.float32).max:
                 raise OverflowError(f"{kw} value {header[kw]} is too large")
 
-    # Validate data types
 
     for kw in ["ZSCALE", "ZZERO", "TZERO1", "TSCAL1"]:
         if kw in header:
@@ -210,7 +153,6 @@ def _check_compressed_header(header):
         else:
             raise RuntimeError(f"Invalid TFORM1: {header['TFORM1']}")
 
-    # Check values
 
     for kw in ["TFIELDS", "PCOUNT"] + [
         f"NAXIS{idx + 1}" for idx in range(header["NAXIS"])
@@ -230,17 +172,12 @@ def _check_compressed_header(header):
     if header["ZCMPTYPE"] not in ALGORITHMS:
         raise ValueError(f"Unrecognized compression type: {header['ZCMPTYPE']}")
 
-    # Check that certain keys are present
 
     header["ZNAXIS"]
     header["ZBITPIX"]
 
 
 def _get_compression_setting(header, name, default):
-    # Settings for the various compression algorithms are stored in pairs of
-    # keywords called ZNAME? and ZVAL? - a given compression setting could be
-    # in any ZNAME? so we need to check through all the possible ZNAMEs which
-    # one matches the required setting.
 
     for i in range(1, 1000):
         if f"ZNAME{i}" not in header:
@@ -275,19 +212,6 @@ def _get_data_from_heap(hdu, size, offset, dtype, heap_cache=None):
 
 
 def decompress_hdu_section(hdu, first_tile_index, last_tile_index):
-    """
-    Decompress the data in a `~astropy.io.fits.CompImageHDU`.
-
-    Parameters
-    ----------
-    hdu : `astropy.io.fits.CompImageHDU`
-        Input HDU to decompress the data for.
-
-    Returns
-    -------
-    data : `numpy.ndarray`
-        The decompressed data array.
-    """
     _check_compressed_header(hdu._header)
 
     tile_shape = _tile_shape(hdu._header)
@@ -313,9 +237,6 @@ def decompress_hdu_section(hdu, first_tile_index, last_tile_index):
     dither_method = DITHER_METHODS[hdu._header.get("ZQUANTIZ", "NO_DITHER")]
     dither_seed = hdu._header.get("ZDITHER0", 0)
 
-    # NOTE: in the following and below we convert the column to a Numpy array
-    # for performance reasons, as accessing rows from a FITS_rec column is
-    # otherwise slow.
     compressed_data_column = np.array(hdu.compressed_data["COMPRESSED_DATA"])
     compressed_data_dtype = _column_dtype(hdu, "COMPRESSED_DATA")
 
@@ -339,7 +260,6 @@ def decompress_hdu_section(hdu, first_tile_index, last_tile_index):
     gzip_compressed_data_column = None
     gzip_compressed_data_dtype = None
 
-    # If all the data is requested, read in all the heap.
     if tuple(buffer_shape) == tuple(data_shape):
         heap_cache = hdu._get_raw_data(
             hdu._header["PCOUNT"], np.uint8, hdu._data_offset + hdu._theap
@@ -350,8 +270,6 @@ def decompress_hdu_section(hdu, first_tile_index, last_tile_index):
     for row_index, tile_slices in _iter_array_tiles(
         data_shape, tile_shape, first_tile_index, last_tile_index
     ):
-        # For tiles near the edge, the tile shape from the header might not be
-        # correct so we have to pass the shape manually.
         actual_tile_shape = data[tile_slices].shape
 
         settings = _update_tile_settings(settings, compression_type, actual_tile_shape)
@@ -363,10 +281,6 @@ def decompress_hdu_section(hdu, first_tile_index, last_tile_index):
                 )
                 gzip_compressed_data_dtype = _column_dtype(hdu, "GZIP_COMPRESSED_DATA")
 
-            # When quantizing floating point data, sometimes the data will not
-            # quantize efficiently. In these cases the raw floating point data can
-            # be losslessly GZIP compressed and stored in the `GZIP_COMPRESSED_DATA`
-            # column.
 
             cdata = _get_data_from_heap(
                 hdu,
@@ -394,9 +308,6 @@ def decompress_hdu_section(hdu, first_tile_index, last_tile_index):
             )
 
             if compression_type == "GZIP_2":
-                # Decompress with GZIP_1 just to find the total number of
-                # elements in the uncompressed data.
-                # TODO: find a way to avoid doing this for all tiles
                 tile_data = np.asarray(_decompress_tile(cdata, algorithm="GZIP_1"))
                 settings["itemsize"] = tile_data.size // int(prod(actual_tile_shape))
 
@@ -444,33 +355,11 @@ def decompress_hdu_section(hdu, first_tile_index, last_tile_index):
 
 
 def compress_hdu(hdu):
-    """
-    Compress the data in a `~astropy.io.fits.CompImageHDU`.
-
-    The input HDU is expected to have a uncompressed numpy array as it's
-    ``.data`` attribute.
-
-    Parameters
-    ----------
-    hdu : `astropy.io.fits.CompImageHDU`
-        Input HDU to compress the data for.
-
-    Returns
-    -------
-    nbytes : `int`
-        The number of bytes of the heap.
-    heap : `bytes`
-        The bytes of the FITS table heap.
-    """
     if not isinstance(hdu.data, np.ndarray):
         raise TypeError("CompImageHDU.data must be a numpy.ndarray")
 
     _check_compressed_header(hdu._header)
 
-    # TODO: This implementation is memory inefficient as it generates all the
-    # compressed bytes before forming them into the heap, leading to 2x the
-    # potential memory usage. Directly storing the compressed bytes into an
-    # expanding heap would fix this.
 
     tile_shape = _tile_shape(hdu._header)
     data_shape = _data_shape(hdu._header)
@@ -504,14 +393,9 @@ def compress_hdu(hdu):
             )
             original_shape = data.shape
 
-            # If there are any NaN values in the data, we should reset them to
-            # a value that will not affect the quantization (an already existing
-            # data value in the array) and we can then reset this after quantization
-            # to ZBLANK and set the appropriate header keyword
             nan_mask = np.isnan(data)
             any_nan = np.any(nan_mask)
             if any_nan:
-                # Note that we need to copy here to avoid modifying the input array.
                 data = data.copy()
                 if np.all(nan_mask):
                     data[nan_mask] = 0
@@ -522,7 +406,6 @@ def compress_hdu(hdu):
                 data, scale, zero = q.encode_quantized(data)
             except QuantizationFailedException:
                 if any_nan:
-                    # reset NaN values since we will losslessly compress.
                     data[nan_mask] = np.nan
 
                 scales.append(0)
@@ -535,11 +418,6 @@ def compress_hdu(hdu):
                 if any_nan:
                     if not data.flags.writeable:
                         data = data.copy()
-                    # For now, we just use the default ZBLANK value and assume
-                    # this is the same for all tiles. We could generalize this
-                    # to allow different ZBLANK values (for example if the data
-                    # includes this value by chance) and to allow different values
-                    # per tile, which is allowed by the FITS standard.
                     data[nan_mask] = DEFAULT_ZBLANK
                     zblank = DEFAULT_ZBLANK
 
@@ -578,12 +456,9 @@ def compress_hdu(hdu):
             table["GZIP_COMPRESSED_DATA"][irow] = table["COMPRESSED_DATA"][irow]
             table["COMPRESSED_DATA"][irow] = 0
 
-    # For PLIO_1, the size of each heap element is a factor of two lower than
-    # the real size - not clear if this is deliberate or bug somewhere.
     if compression_type == "PLIO_1":
         table["COMPRESSED_DATA"][:, 0] //= 2
 
-    # For PLIO_1, it looks like the compressed data is always stored big endian
     if compression_type == "PLIO_1":
         for irow in range(len(compressed_bytes)):
             if not gzip_fallback[irow]:

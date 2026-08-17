@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from os.path import abspath, dirname, join
 
@@ -10,9 +9,6 @@ from .table import Table
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy.table.jsviewer`.
-    """
 
     jquery_url = _config.ConfigItem(
         "https://code.jquery.com/jquery-3.6.0.min.js", "The URL to the jquery library."
@@ -96,7 +92,6 @@ $(document).ready(function() {{
 )
 
 
-# Default CSS for the JSViewer writer
 DEFAULT_CSS = """\
 body {font-family: sans-serif;}
 table.dataTable {width: auto !important; margin: 0 !important;}
@@ -104,7 +99,6 @@ table.dataTable {width: auto !important; margin: 0 !important;}
 """
 
 
-# Default CSS used when rendering a table in the IPython notebook
 DEFAULT_CSS_NB = """\
 table.dataTable {clear: both; width: auto !important; margin: 0 !important;}
 .dataTables_info, .dataTables_length, .dataTables_filter, .dataTables_paginate{
@@ -114,21 +108,6 @@ display: inline-block; margin-right: 1em; }
 
 
 class JSViewer:
-    """Provides an interactive HTML export of a Table.
-
-    This class provides an interface to the `DataTables
-    <https://datatables.net/>`_ library, which allow to visualize interactively
-    an HTML table. It is used by the `~astropy.table.Table.show_in_browser`
-    method.
-
-    Parameters
-    ----------
-    use_local_files : bool, optional
-        Use local files or a CDN for JavaScript libraries. Default False.
-    display_length : int, optional
-        Number or rows to show. Default to 50.
-
-    """
 
     def __init__(self, use_local_files=False, display_length=50):
         self._use_local_files = use_local_files

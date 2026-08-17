@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import importlib
 
@@ -8,9 +7,6 @@ __all__ = ["deserialize_class", "wcs_info_str"]
 
 
 def deserialize_class(tpl, construct=True):
-    """
-    Deserialize classes recursively.
-    """
     if not isinstance(tpl, tuple) or len(tpl) != 3:
         raise ValueError("Expected a tuple of three values")
 
@@ -34,7 +30,6 @@ def deserialize_class(tpl, construct=True):
 
 
 def wcs_info_str(wcs):
-    # Overall header
 
     s = f"{wcs.__class__.__name__} Transformation\n\n"
     s += "This transformation has {} pixel and {} world dimensions\n\n".format(
@@ -42,12 +37,10 @@ def wcs_info_str(wcs):
     )
     s += f"Array shape (Numpy order): {wcs.array_shape}\n\n"
 
-    # Pixel dimensions table
 
     array_shape = wcs.array_shape or (0,)
     pixel_shape = wcs.pixel_shape or (None,) * wcs.pixel_n_dim
 
-    # Find largest between header size and value length
     pixel_dim_width = max(9, len(str(wcs.pixel_n_dim)))
     pixel_nam_width = max(9, max(len(x) for x in wcs.pixel_axis_names))
     pixel_siz_width = max(9, len(str(max(array_shape))))
@@ -70,9 +63,7 @@ def wcs_info_str(wcs):
 
     s += "\n"
 
-    # World dimensions table
 
-    # Find largest between header size and value length
     world_dim_width = max(9, len(str(wcs.world_n_dim)))
     world_nam_width = max(
         9, max(len(x) if x is not None else 0 for x in wcs.world_axis_names)
@@ -102,7 +93,6 @@ def wcs_info_str(wcs):
 
     s += "\n"
 
-    # Axis correlation matrix
 
     pixel_dim_width = max(3, len(str(wcs.world_n_dim)))
 
@@ -132,5 +122,4 @@ def wcs_info_str(wcs):
                 '\n')
         # fmt: on
 
-    # Make sure we get rid of the extra whitespace at the end of some lines
     return "\n".join([l.rstrip() for l in s.splitlines()])

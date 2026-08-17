@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import abc
@@ -22,23 +21,6 @@ __all__ = [
 
 
 class Spine:
-    """
-    A single side of an axes.
-
-    This does not need to be a straight line, but represents a 'side' when
-    determining which part of the frame to put labels and ticks on.
-
-    Parameters
-    ----------
-    parent_axes : `~astropy.visualization.wcsaxes.WCSAxes`
-        The parent axes
-    transform : `~matplotlib.transforms.Transform`
-        The transform from data to world
-    data_func : callable
-        If not ``None``, it should be a function that returns the appropriate spine
-        data when called with this object as the sole argument.  If ``None``, the
-        spine data must be manually updated in ``update_spines()``.
-    """
 
     def __init__(self, parent_axes, transform, *, data_func=None):
         self.parent_axes = parent_axes
@@ -105,39 +87,26 @@ class Spine:
 
     def _update_normal(self):
         pixel = self._get_pixel()
-        # Find angle normal to border and inwards, in display coordinate
         dx = pixel[1:, 0] - pixel[:-1, 0]
         dy = pixel[1:, 1] - pixel[:-1, 1]
         self.normal_angle = np.degrees(np.arctan2(dx, -dy))
 
     def _halfway_x_y_angle(self):
-        """
-        Return the x, y, normal_angle values halfway along the spine.
-        """
         pixel = self._get_pixel()
         x_disp, y_disp = pixel[:, 0], pixel[:, 1]
-        # Get distance along the path
         d = np.hstack(
             [0.0, np.cumsum(np.sqrt(np.diff(x_disp) ** 2 + np.diff(y_disp) ** 2))]
         )
         xcen = np.interp(d[-1] / 2.0, d, x_disp)
         ycen = np.interp(d[-1] / 2.0, d, y_disp)
 
-        # Find segment along which the mid-point lies
         imin = np.searchsorted(d, d[-1] / 2.0) - 1
 
-        # Find normal of the axis label facing outwards on that segment
         normal_angle = self.normal_angle[imin] + 180.0
         return xcen, ycen, normal_angle
 
 
 class SpineXAligned(Spine):
-    """
-    A single side of an axes, aligned with the X data axis.
-
-    This does not need to be a straight line, but represents a 'side' when
-    determining which part of the frame to put labels and ticks on.
-    """
 
     @property
     def data(self):
@@ -155,10 +124,6 @@ class SpineXAligned(Spine):
 
 
 class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
-    """
-    Base class for frames, which are collections of
-    :class:`~astropy.visualization.wcsaxes.frame.Spine` instances.
-    """
 
     spine_class = Spine
 
@@ -241,28 +206,12 @@ class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
         return spines
 
     def set_color(self, color):
-        """
-        Sets the color of the frame.
-
-        Parameters
-        ----------
-        color : str
-            The color of the frame.
-        """
         self._color = color
 
     def get_color(self):
         return self._color
 
     def set_linewidth(self, linewidth):
-        """
-        Sets the linewidth of the frame.
-
-        Parameters
-        ----------
-        linewidth : float
-            The linewidth of the frame in points.
-        """
         self._linewidth = linewidth
 
     def get_linewidth(self):
@@ -275,9 +224,6 @@ class BaseFrame(OrderedDict, metaclass=abc.ABCMeta):
 
 
 class RectangularFrame1D(BaseFrame):
-    """
-    A classic rectangular frame.
-    """
 
     spine_names = "bt"
     spine_class = SpineXAligned
@@ -326,9 +272,6 @@ class RectangularFrame1D(BaseFrame):
 
 
 class RectangularFrame(BaseFrame):
-    """
-    A classic rectangular frame.
-    """
 
     spine_names = "brtl"
 
@@ -345,9 +288,6 @@ class RectangularFrame(BaseFrame):
 
 
 class EllipticalFrame(BaseFrame):
-    """
-    An elliptical frame.
-    """
 
     spine_names = "chv"
 
@@ -375,9 +315,6 @@ class EllipticalFrame(BaseFrame):
         super().update_spines()
 
     def _update_patch_path(self):
-        """Override path patch to include only the outer ellipse,
-        not the major and minor axes in the middle.
-        """
         self.update_spines()
         vertices = self["c"].data
 
@@ -387,12 +324,6 @@ class EllipticalFrame(BaseFrame):
             self._path.vertices = vertices
 
     def draw(self, renderer):
-        """Override to draw only the outer ellipse,
-        not the major and minor axes in the middle.
-
-        FIXME: we may want to add a general method to give the user control
-        over which spines are drawn.
-        """
         axis = "c"
         pixel = self[axis]._get_pixel()
         line = Line2D(

@@ -1,17 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module defines base classes for all models.  The base class of all
-models is `~astropy.modeling.Model`. `~astropy.modeling.FittableModel` is
-the base class for all fittable models. Fittable models can be linear or
-nonlinear in a regression analysis sense.
-
-All models provide a `__call__` method which performs the transformation in
-a purely mathematical way, i.e. the models are unitless.  Model instances can
-represent either a single model, or a "model set" representing multiple copies
-of the same type of model, but with potentially different values of the
-parameters in each model making up the set.
-"""
 # pylint: disable=invalid-name, protected-access, redefined-outer-name
 import abc
 import copy
@@ -67,25 +54,14 @@ __all__ = [
 
 
 def _model_oper(oper, **kwargs):
-    """
-    Returns a function that evaluates a given Python arithmetic operator
-    between two models.  The operator should be given as a string, like ``'+'``
-    or ``'**'``.
-    """
     return lambda left, right: CompoundModel(oper, left, right, **kwargs)
 
 
 class ModelDefinitionError(TypeError):
-    """Used for incorrect models definitions."""
+    pass
 
 
 class _ModelMeta(abc.ABCMeta):
-    """
-    Metaclass for Model.
-
-    Currently just handles auto-generating the param_names list based on
-    Parameter descriptors declared at the class-level of Model subclasses.
-    """
 
     _is_dynamic = False
     """
@@ -100,11 +76,8 @@ class _ModelMeta(abc.ABCMeta):
     creating them.
     """
 
-    # Default empty dict for _parameters_, which will be empty on model
-    # classes that don't have any Parameters
 
     def __new__(mcls, name, bases, members, **kwds):
-        # See the docstring for _is_dynamic above
         if "_is_dynamic" not in members:
             members["_is_dynamic"] = mcls._is_dynamic
         opermethods = [
@@ -128,19 +101,13 @@ class _ModelMeta(abc.ABCMeta):
 
         param_names = list(members["_parameters_"])
 
-        # Need to walk each base MRO to collect all parameter names
         for base in bases:
             for tbase in base.__mro__:
                 if issubclass(tbase, Model):
-                    # Preserve order of definitions
                     param_names = list(tbase._parameters_) + param_names
-        # Remove duplicates (arising from redefinition in subclass).
         param_names = list(dict.fromkeys(param_names))
         if cls._parameters_:
             if hasattr(cls, "_param_names"):
-                # Slight kludge to support compound models, where
-                # cls.param_names is a property; could be improved with a
-                # little refactoring but fine for now
                 cls._param_names = tuple(param_names)
             else:
                 cls.param_names = tuple(param_names)
@@ -160,33 +127,19 @@ class _ModelMeta(abc.ABCMeta):
         cls._handle_special_methods(members, pdict)
 
     def __repr__(cls):
-        """
-        Custom repr for Model subclasses.
-        """
         return cls._format_cls_repr()
 
     def _repr_pretty_(cls, p, cycle):
-        """
-        Repr for IPython's pretty printer.
-
-        By default IPython "pretty prints" classes, so we need to implement
-        this so that IPython displays the custom repr for Models.
-        """
         p.text(repr(cls))
 
     def __reduce__(cls):
         if not cls._is_dynamic:
-            # Just return a string specifying where the class can be imported
-            # from
             return cls.__name__
         members = dict(cls.__dict__)
-        # Delete any ABC-related attributes--these will be restored when
-        # the class is reconstructed:
         for key in list(members):
             if key.startswith("_abc_"):
                 del members[key]
 
-        # Delete custom __init__ and __call__ if they exist:
         for key in ("__init__", "__call__"):
             if key in members:
                 del members[key]
@@ -195,21 +148,10 @@ class _ModelMeta(abc.ABCMeta):
 
     @property
     def name(cls):
-        """
-        The name of this model class--equivalent to ``cls.__name__``.
-
-        This attribute is provided for symmetry with the `Model.name` attribute
-        of model instances.
-        """
         return cls.__name__
 
     @property
     def _is_concrete(cls):
-        """
-        A class-level property that determines whether the class is a concrete
-        implementation of a Model--i.e. it is not some abstract base class or
-        internal implementation detail (i.e. begins with '_').
-        """
         return not (cls.__name__.startswith("_") or inspect.isabstract(cls))
 
     def rename(cls, name=None, inputs=None, outputs=None):
@@ -264,31 +206,15 @@ class _ModelMeta(abc.ABCMeta):
     def _create_inverse_property(cls, members):
         inverse = members.get("inverse")
         if inverse is None or cls.__bases__[0] is object:
-            # The latter clause is the prevent the below code from running on
-            # the Model base class, which implements the default getter and
-            # setter for .inverse
             return
 
         if isinstance(inverse, property):
-            # We allow the @property decorator to be omitted entirely from
-            # the class definition, though its use should be encouraged for
-            # clarity
             inverse = inverse.fget
 
-        # Store the inverse getter internally, then delete the given .inverse
-        # attribute so that cls.inverse resolves to Model.inverse instead
         cls._inverse = inverse
         del cls.inverse
 
     def _create_bounding_box_property(cls, members):
-        """
-        Takes any bounding_box defined on a concrete Model subclass (either
-        as a fixed tuple or a property or method) and wraps it in the generic
-        getter/setter interface for the bounding_box attribute.
-        """
-        # TODO: Much of this is verbatim from _create_inverse_property--I feel
-        # like there could be a way to generify properties that work this way,
-        # but for the time being that would probably only confuse things more.
         bounding_box = members.get("bounding_box")
         if bounding_box is None or cls.__bases__[0] is object:
             return
@@ -297,8 +223,6 @@ class _ModelMeta(abc.ABCMeta):
             bounding_box = bounding_box.fget
 
         if not callable(bounding_box):
-            # See if it's a hard-coded bounding_box (as a sequence) and
-            # normalize it
             try:
                 bounding_box = ModelBoundingBox.validate(
                     cls, bounding_box, _preserve_ignore=True
@@ -307,40 +231,13 @@ class _ModelMeta(abc.ABCMeta):
                 raise ModelDefinitionError(exc.args[0])
         else:
             sig = signature(bounding_box)
-            # May be a method that only takes 'self' as an argument (like a
-            # property, but the @property decorator was forgotten)
-            #
-            # However, if the method takes additional arguments then this is a
-            # parameterized bounding box and should be callable
             if len(sig.parameters) > 1:
                 bounding_box = cls._create_bounding_box_subclass(bounding_box, sig)
 
-        # See the Model.bounding_box getter definition for how this attribute
-        # is used
         cls._bounding_box = bounding_box
         del cls.bounding_box
 
     def _create_bounding_box_subclass(cls, func, sig):
-        """
-        For Models that take optional arguments for defining their bounding
-        box, we create a subclass of ModelBoundingBox with a ``__call__`` method
-        that supports those additional arguments.
-
-        Takes the function's Signature as an argument since that is already
-        computed in _create_bounding_box_property, so no need to duplicate that
-        effort.
-        """
-        # TODO: Might be convenient if calling the bounding box also
-        # automatically sets the _user_bounding_box.  So that
-        #
-        #    >>> model.bounding_box(arg=1)
-        #
-        # in addition to returning the computed bbox, also sets it, so that
-        # it's a shortcut for
-        #
-        #    >>> model.bounding_box = model.bounding_box(arg=1)
-        #
-        # Not sure if that would be non-obvious / confusing though...
 
         def __call__(self, **kwargs):
             return func(self._model, **kwargs)
@@ -348,7 +245,6 @@ class _ModelMeta(abc.ABCMeta):
         kwargs = []
         for idx, param in enumerate(sig.parameters.values()):
             if idx == 0:
-                # Presumed to be a 'self' argument
                 continue
 
             if param.default is param.empty:
@@ -369,12 +265,7 @@ class _ModelMeta(abc.ABCMeta):
         )
 
     def _handle_special_methods(cls, members, pdict):
-        # Handle init creation from inputs
         def update_wrapper(wrapper, cls):
-            # Set up the new __call__'s metadata attributes as though it were
-            # manually defined in the class definition
-            # A bit like functools.update_wrapper but uses the class instead of
-            # the wrapped function
             wrapper.__module__ = cls.__module__
             wrapper.__doc__ = getattr(cls, wrapper.__name__).__doc__
             if hasattr(cls, "__qualname__"):
@@ -386,25 +277,10 @@ class _ModelMeta(abc.ABCMeta):
             and isinstance(members["n_inputs"], int)
             and members["n_inputs"] > 0
         ):
-            # Don't create a custom __call__ for classes that already have one
-            # explicitly defined (this includes the Model base class, and any
-            # other classes that manually override __call__
 
             def __call__(self, *inputs, **kwargs):
-                """Evaluate this model on the supplied inputs."""
                 return super(cls, self).__call__(*inputs, **kwargs)
 
-            # When called, models can take two optional keyword arguments:
-            #
-            # * model_set_axis, which indicates (for multi-dimensional input)
-            #   which axis is used to indicate different models
-            #
-            # * equivalencies, a dictionary of equivalencies to be applied to
-            #   the input values, where each key should correspond to one of
-            #   the inputs.
-            #
-            # The following code creates the __call__ function with these
-            # two keyword arguments.
 
             args = ("self",)
             kwargs = {
@@ -419,8 +295,6 @@ class _ModelMeta(abc.ABCMeta):
                 __call__, args, kwargs, varargs="inputs", varkwargs="new_inputs"
             )
 
-            # The following makes it look like __call__
-            # was defined in the class
             update_wrapper(new_call, cls)
 
             cls.__call__ = new_call
@@ -430,20 +304,13 @@ class _ModelMeta(abc.ABCMeta):
             and not inspect.isabstract(cls)
             and cls._parameters_
         ):
-            # Build list of all parameters including inherited ones
 
-            # If *all* the parameters have default values we can make them
-            # keyword arguments; otherwise they must all be positional
-            # arguments
             if all(p.default is not None for p in pdict.values()):
                 args = ("self",)
                 kwargs = []
                 for param_name, param_val in pdict.items():
                     default = param_val.default
                     unit = param_val.unit
-                    # If the unit was specified in the parameter but the
-                    # default is not a Quantity, attach the unit to the
-                    # default.
                     if unit is not None:
                         default = Quantity(default, unit, copy=False, subok=True)
                     kwargs.append((param_name, default))
@@ -460,7 +327,6 @@ class _ModelMeta(abc.ABCMeta):
             update_wrapper(new_init, cls)
             cls.__init__ = new_init
 
-    # *** Arithmetic operators for creating compound models ***
     __add__ = _model_oper("+")
     __sub__ = _model_oper("-")
     __mul__ = _model_oper("*")
@@ -470,18 +336,8 @@ class _ModelMeta(abc.ABCMeta):
     __and__ = _model_oper("&")
     _fix_inputs = _model_oper("fix_inputs")
 
-    # *** Other utilities ***
 
     def _format_cls_repr(cls, keywords=[]):
-        """
-        Internal implementation of ``__repr__``.
-
-        This is separated out for ease of use by subclasses that wish to
-        override the default ``__repr__`` while keeping the same basic
-        formatting.
-        """
-        # For the sake of familiarity start the output with the standard class
-        # __repr__
         parts = [super().__repr__()]
 
         if not cls._is_concrete:
@@ -515,8 +371,6 @@ class _ModelMeta(abc.ABCMeta):
 
             return "\n".join(parts)
         except Exception:
-            # If any of the above formatting fails fall back on the basic repr
-            # (this is particularly useful in debugging)
             return parts[0]
 
 
@@ -679,11 +533,6 @@ class Model(metaclass=_ModelMeta):
     meta = metadata.MetaData()
     """A dict-like object to store optional information."""
 
-    # By default models either use their own inverse property or have no
-    # inverse at all, but users may also assign a custom inverse to a model,
-    # optionally; in that case it is of course up to the user to determine
-    # whether their inverse is *actually* an inverse to the model they assign
-    # it to.
     _inverse = None
     _user_inverse = None
 
@@ -692,28 +541,14 @@ class Model(metaclass=_ModelMeta):
 
     _has_inverse_bounding_box = False
 
-    # Default n_models attribute, so that __len__ is still defined even when a
-    # model hasn't completed initialization yet
     _n_models = 1
 
-    # New classes can set this as a boolean value.
-    # It is converted to a dictionary mapping input name to a boolean value.
     _input_units_strict = False
 
-    # Allow dimensionless input (and corresponding output). If this is True,
-    # input values to evaluate will gain the units specified in input_units. If
-    # this is a dictionary then it should map input name to a bool to allow
-    # dimensionless numbers for that input.
-    # Only has an effect if input_units is defined.
     _input_units_allow_dimensionless = False
 
-    # Default equivalencies to apply to input values. If set, this should be a
-    # dictionary where each key is a string that corresponds to one of the
-    # model inputs. Only has an effect if input_units is defined.
     input_units_equivalencies = None
 
-    # Covariance matrix can be set by fitter if available.
-    # If cov_matrix is available, then std will set as well
     _cov_matrix = None
     _stds = None
 
@@ -726,7 +561,6 @@ class Model(metaclass=_ModelMeta):
         if meta is not None:
             self.meta = meta
         self._name = name
-        # add parameters to instance level by walking MRO list
         mro = self.__class__.__mro__
         for cls in mro:
             if issubclass(cls, Model):
@@ -738,9 +572,6 @@ class Model(metaclass=_ModelMeta):
 
         self._initialize_constraints(kwargs)
         kwargs = self._initialize_setters(kwargs)
-        # Remaining keyword args are either parameter values or invalid
-        # Parameter values must be passed in as keyword arguments in order to
-        # distinguish them
         self._initialize_parameters(args, kwargs)
         self._initialize_slices()
         self._initialize_unit_support()
@@ -757,17 +588,10 @@ class Model(metaclass=_ModelMeta):
                 self._inputs = tuple("x" + str(idx) for idx in range(self.n_inputs))
                 self._outputs = tuple("x" + str(idx) for idx in range(self.n_outputs))
             except TypeError:
-                # self.n_inputs and self.n_outputs are properties
-                # This is the case when subclasses of Model do not define
-                # ``n_inputs``, ``n_outputs``, ``inputs`` or ``outputs``.
                 self._inputs = ()
                 self._outputs = ()
 
     def _initialize_setters(self, kwargs):
-        """
-        This exists to inject defaults for settable properties for models
-        originating from `custom_model`.
-        """
         if hasattr(self, "_settable_properties"):
             setters = {
                 name: kwargs.pop(name, default)
@@ -805,8 +629,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def n_inputs(self):
-        # TODO: remove the code in the ``if`` block when support
-        # for models with ``inputs`` as class variables is removed.
         if hasattr(self.__class__, "n_inputs") and isinstance(
             self.__class__.n_inputs, property
         ):
@@ -822,8 +644,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def n_outputs(self):
-        # TODO: remove the code in the ``if`` block when support
-        # for models with ``outputs`` as class variables is removed.
         if hasattr(self.__class__, "n_outputs") and isinstance(
             self.__class__.n_outputs, property
         ):
@@ -838,20 +658,9 @@ class Model(metaclass=_ModelMeta):
         return self.__class__.n_outputs
 
     def _calculate_separability_matrix(self):
-        """
-        This is a hook which customises the behavior of modeling.separable.
-
-        This allows complex subclasses to customise the separability matrix.
-        If it returns `NotImplemented` the default behavior is used.
-        """
         return NotImplemented
 
     def _initialize_unit_support(self):
-        """
-        Convert self._input_units_strict and
-        self.input_units_allow_dimensionless to dictionaries
-        mapping input name to a boolean value.
-        """
         if isinstance(self._input_units_strict, bool):
             self._input_units_strict = {
                 key: self._input_units_strict for key in self.inputs
@@ -864,13 +673,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def input_units_strict(self):
-        """
-        Enforce strict units on inputs to evaluate. If this is set to True,
-        input values to evaluate will be in the exact units specified by
-        input_units. If the input quantities are convertible to input_units,
-        they are converted. If this is a dictionary then it should map input
-        name to a bool to set strict input units for that parameter.
-        """
         val = self._input_units_strict
         if isinstance(val, bool):
             return {key: val for key in self.inputs}
@@ -878,13 +680,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def input_units_allow_dimensionless(self):
-        """
-        Allow dimensionless input (and corresponding output). If this is True,
-        input values to evaluate will gain the units specified in input_units. If
-        this is a dictionary then it should map input name to a bool to allow
-        dimensionless numbers for that input.
-        Only has an effect if input_units is defined.
-        """
         val = self._input_units_allow_dimensionless
         if isinstance(val, bool):
             return {key: val for key in self.inputs}
@@ -892,13 +687,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def uses_quantity(self):
-        """
-        True if this model has been created with `~astropy.units.Quantity`
-        objects or if there are no parameters.
-
-        This can be used to determine if this model should be evaluated with
-        `~astropy.units.Quantity` or regular floats.
-        """
         pisq = [isinstance(p, Quantity) for p in self._param_sets(units=True)]
         return (len(pisq) == 0) or any(pisq)
 
@@ -925,7 +713,6 @@ class Model(metaclass=_ModelMeta):
             value = _tofloat(value)
             if param._validator is not None:
                 param._validator(self, value)
-            # check consistency with previous shape and size
             eshape = self._param_metrics[attr]["shape"]
             if eshape == ():
                 eshape = (1,)
@@ -962,13 +749,8 @@ class Model(metaclass=_ModelMeta):
                 super().__setattr__(attr, value)
 
     def _pre_evaluate(self, *args, **kwargs):
-        """
-        Model specific input setup that needs to occur prior to model evaluation.
-        """
-        # Broadcast inputs into common size
         inputs, broadcasted_shapes = self.prepare_inputs(*args, **kwargs)
 
-        # Setup actual model evaluation method
         parameters = self._param_sets(raw=True, units=True)
 
         def evaluate(_inputs):
@@ -977,17 +759,6 @@ class Model(metaclass=_ModelMeta):
         return evaluate, inputs, broadcasted_shapes, kwargs
 
     def get_bounding_box(self, with_bbox=True):
-        """
-        Return the ``bounding_box`` of a model if it exists or ``None``
-        otherwise.
-
-        Parameters
-        ----------
-        with_bbox :
-            The value of the ``with_bounding_box`` keyword argument
-            when calling the model. Default is `True` for usage when
-            looking up the model's ``bounding_box`` without risk of error.
-        """
         bbox = None
 
         if not isinstance(with_bbox, bool) or with_bbox:
@@ -1005,23 +776,13 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def _argnames(self):
-        """The inputs used to determine input_shape for bounding_box evaluation."""
         return self.inputs
 
     def _validate_input_shape(
         self, _input, idx, argnames, model_set_axis, check_model_set_axis
     ):
-        """Perform basic validation of a single model input's shape.
-
-        The shape has the minimum dimensions for the given model_set_axis.
-
-        Returns the shape of the input if validation succeeds.
-        """
         input_shape = np.shape(_input)
-        # Ensure that the input's model_set_axis matches the model's
-        # n_models
         if input_shape and check_model_set_axis:
-            # Note: Scalar inputs *only* get a pass on this
             if len(input_shape) < model_set_axis + 1:
                 raise ValueError(
                     f"For model_set_axis={model_set_axis}, all inputs must be at "
@@ -1031,7 +792,6 @@ class Model(metaclass=_ModelMeta):
                 try:
                     argname = argnames[idx]
                 except IndexError:
-                    # the case of model.inputs = ()
                     argname = str(idx)
 
                 raise ValueError(
@@ -1043,14 +803,6 @@ class Model(metaclass=_ModelMeta):
         return input_shape
 
     def _validate_input_shapes(self, inputs, argnames, model_set_axis):
-        """
-        Perform basic validation of model inputs
-            --that they are mutually broadcastable and that they have
-            the minimum dimensions for the given model_set_axis.
-
-        If validation succeeds, returns the total shape that will result from
-        broadcasting the input arrays with each other.
-        """
         check_model_set_axis = self._n_models > 1 and model_set_axis is not False
 
         all_shapes = []
@@ -1070,16 +822,9 @@ class Model(metaclass=_ModelMeta):
         return input_shape
 
     def input_shape(self, inputs):
-        """Get input shape for bounding_box evaluation."""
         return self._validate_input_shapes(inputs, self._argnames, self.model_set_axis)
 
     def _generic_evaluate(self, evaluate, _inputs, fill_value, with_bbox):
-        """Generic model evaluation routine.
-
-        Selects and evaluates model with or without bounding_box enforcement.
-        """
-        # Evaluate the model using the prepared evaluation method either
-        #   enforcing the bounding_box or not.
         bbox = self.get_bounding_box(with_bbox)
         if (not isinstance(with_bbox, bool) or with_bbox) and bbox is not None:
             outputs = bbox.evaluate(evaluate, _inputs, fill_value)
@@ -1088,9 +833,6 @@ class Model(metaclass=_ModelMeta):
         return outputs
 
     def _post_evaluate(self, inputs, outputs, broadcasted_shapes, with_bbox, **kwargs):
-        """
-        Model specific post evaluation processing of outputs.
-        """
         if self.get_bounding_box(with_bbox) is None and self.n_outputs == 1:
             outputs = (outputs,)
 
@@ -1106,41 +848,24 @@ class Model(metaclass=_ModelMeta):
         return not isinstance(self, CompoundModel)
 
     def __call__(self, *args, **kwargs):
-        """
-        Evaluate this model using the given input(s) and the parameter values
-        that were specified when the model was instantiated.
-        """
-        # Turn any keyword arguments into positional arguments.
         args, kwargs = self._get_renamed_inputs_as_positional(*args, **kwargs)
 
-        # Read model evaluation related parameters
         with_bbox = kwargs.pop("with_bounding_box", False)
         fill_value = kwargs.pop("fill_value", np.nan)
 
-        # prepare for model evaluation (overridden in CompoundModel)
         evaluate, inputs, broadcasted_shapes, kwargs = self._pre_evaluate(
             *args, **kwargs
         )
 
         outputs = self._generic_evaluate(evaluate, inputs, fill_value, with_bbox)
 
-        # post-process evaluation results (overridden in CompoundModel)
         return self._post_evaluate(
             inputs, outputs, broadcasted_shapes, with_bbox, **kwargs
         )
 
     def _get_renamed_inputs_as_positional(self, *args, **kwargs):
         def _keyword2positional(kwargs):
-            # Inputs were passed as keyword (not positional) arguments.
-            # Because the signature of the ``__call__`` is defined at
-            # the class level, the name of the inputs cannot be changed at
-            # the instance level and the old names are always present in the
-            # signature of the method. In order to use the new names of the
-            # inputs, the old names are taken out of ``kwargs``, the input
-            # values are sorted in the order of self.inputs and passed as
-            # positional arguments to ``__call__``.
 
-            # These are the keys that are always present as keyword arguments.
             keys = [
                 "model_set_axis",
                 "with_bounding_box",
@@ -1150,10 +875,7 @@ class Model(metaclass=_ModelMeta):
             ]
 
             new_inputs = {}
-            # kwargs contain the names of the new inputs + ``keys``
             allkeys = list(kwargs.keys())
-            # Remove the names of the new inputs from kwargs and save them
-            # to a dict ``new_inputs``.
             for key in allkeys:
                 if key not in keys:
                     new_inputs[key] = kwargs[key]
@@ -1174,15 +896,12 @@ class Model(metaclass=_ModelMeta):
                 f"Too many input arguments - expected {self.n_inputs}, got {n_all_args}"
             )
         if n_args == 0:
-            # Create positional arguments from the keyword arguments in ``new_inputs``.
             new_args = []
             for k in self.inputs:
                 new_args.append(new_inputs[k])
         elif n_args != self.n_inputs:
-            # Some inputs are passed as positional, others as keyword arguments.
             args = list(args)
 
-            # Create positional arguments from the keyword arguments in ``new_inputs``.
             new_args = []
             for k in self.inputs:
                 if k in new_inputs:
@@ -1194,53 +913,25 @@ class Model(metaclass=_ModelMeta):
             new_args = args
         return new_args, kwargs
 
-    # *** Properties ***
     @property
     def name(self):
-        """User-provided name for this model instance."""
         return self._name
 
     @name.setter
     def name(self, val):
-        """Assign a (new) name to this model."""
         self._name = val
 
     @property
     def model_set_axis(self):
-        """
-        The index of the model set axis--that is the axis of a parameter array
-        that pertains to which model a parameter value pertains to--as
-        specified when the model was initialized.
-
-        See the documentation on :ref:`astropy:modeling-model-sets`
-        for more details.
-        """
         return self._model_set_axis
 
     @property
     def param_sets(self):
-        """
-        Return parameters as a pset.
-
-        This is a list with one item per parameter set, which is an array of
-        that parameter's values across all parameter sets, with the last axis
-        associated with the parameter set.
-        """
         return self._param_sets()
 
     @property
     def parameters(self):
-        """
-        A flattened array of all parameter values in all parameter sets.
-
-        Fittable parameters maintain this list and fitters modify it.
-        """
-        # Currently the sequence of a model's parameters must be contiguous
-        # within the _parameters array (which may be a view of a larger array,
-        # for example when taking a sub-expression of a compound model), so
-        # the assumption here is reliable:
         if not self.param_names:
-            # Trivial, but not unheard of
             return self._parameters
 
         self._parameters_to_array()
@@ -1251,10 +942,6 @@ class Model(metaclass=_ModelMeta):
 
     @parameters.setter
     def parameters(self, value):
-        """
-        Assigning to this attribute updates the parameters array rather than
-        replacing it.
-        """
         if not self.param_names:
             return
 
@@ -1273,12 +960,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def sync_constraints(self):
-        """
-        This is a boolean property that indicates whether or not accessing constraints
-        automatically check the constituent models current values. It defaults to True
-        on creation of a model, but for fitting purposes it should be set to False
-        for performance reasons.
-        """
         if not hasattr(self, "_sync_constraints"):
             self._sync_constraints = True
         return self._sync_constraints
@@ -1291,47 +972,31 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def fixed(self):
-        """
-        A ``dict`` mapping parameter names to their fixed constraint.
-        """
         if not hasattr(self, "_fixed") or self.sync_constraints:
             self._fixed = _ConstraintsDict(self, "fixed")
         return self._fixed
 
     @property
     def bounds(self):
-        """
-        A ``dict`` mapping parameter names to their upper and lower bounds as
-        ``(min, max)`` tuples or ``[min, max]`` lists.
-        """
         if not hasattr(self, "_bounds") or self.sync_constraints:
             self._bounds = _ConstraintsDict(self, "bounds")
         return self._bounds
 
     @property
     def tied(self):
-        """
-        A ``dict`` mapping parameter names to their tied constraint.
-        """
         if not hasattr(self, "_tied") or self.sync_constraints:
             self._tied = _ConstraintsDict(self, "tied")
         return self._tied
 
     @property
     def eqcons(self):
-        """List of parameter equality constraints."""
         return self._mconstraints["eqcons"]
 
     @property
     def ineqcons(self):
-        """List of parameter inequality constraints."""
         return self._mconstraints["ineqcons"]
 
     def has_inverse(self):
-        """
-        Returns True if the model has an analytic or user
-        inverse defined.
-        """
         try:
             self.inverse
         except NotImplementedError:
@@ -1341,26 +1006,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def inverse(self):
-        """
-        Returns a new `~astropy.modeling.Model` instance which performs the
-        inverse transform, if an analytic inverse is defined for this model.
-
-        Even on models that don't have an inverse defined, this property can be
-        set with a manually-defined inverse, such a pre-computed or
-        experimentally determined inverse (often given as a
-        `~astropy.modeling.polynomial.PolynomialModel`, but not by
-        requirement).
-
-        A custom inverse can be deleted with ``del model.inverse``.  In this
-        case the model's inverse is reset to its default, if a default exists
-        (otherwise the default is to raise `NotImplementedError`).
-
-        Note to authors of `~astropy.modeling.Model` subclasses:  To define an
-        inverse for a model simply override this property to return the
-        appropriate model representing the inverse.  The machinery that will
-        make the inverse manually-overridable is added automatically by the
-        base class.
-        """
         if self._user_inverse is not None:
             return self._user_inverse
         elif self._inverse is not None:
@@ -1388,10 +1033,6 @@ class Model(metaclass=_ModelMeta):
 
     @inverse.deleter
     def inverse(self):
-        """
-        Resets the model's inverse to its default (if one exists, otherwise
-        the model will have no inverse).
-        """
         try:
             del self._user_inverse
         except AttributeError:
@@ -1399,10 +1040,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def has_user_inverse(self):
-        """
-        A flag indicating whether or not a custom inverse model has been
-        assigned to this model by a user, via assignment to ``model.inverse``.
-        """
         return self._user_inverse is not None
 
     @property
@@ -1475,29 +1112,17 @@ class Model(metaclass=_ModelMeta):
         elif self._bounding_box is None:
             raise NotImplementedError("No bounding box is defined for this model.")
         elif isinstance(self._bounding_box, ModelBoundingBox):
-            # This typically implies a hard-coded bounding box.  This will
-            # probably be rare, but it is an option
             return self._bounding_box
         elif isinstance(self._bounding_box, types.MethodType):
             return ModelBoundingBox.validate(self, self._bounding_box())
         else:
-            # The only other allowed possibility is that it's a ModelBoundingBox
-            # subclass, so we call it with its default arguments and return an
-            # instance of it (that can be called to recompute the bounding box
-            # with any optional parameters)
-            # (In other words, in this case self._bounding_box is a *class*)
             bounding_box = self._bounding_box((), model=self)()
             return self._bounding_box(bounding_box, model=self)
 
     @bounding_box.setter
     def bounding_box(self, bounding_box):
-        """
-        Assigns the bounding box limits.
-        """
         if bounding_box is None:
             cls = None
-            # We use this to explicitly set an unimplemented bounding box (as
-            # opposed to no user bounding box defined)
             bounding_box = NotImplemented
         elif isinstance(bounding_box, (CompoundBoundingBox, dict)):
             cls = CompoundBoundingBox
@@ -1528,18 +1153,10 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def has_user_bounding_box(self):
-        """
-        A flag indicating whether or not a custom bounding_box has been
-        assigned to this model by a user, via assignment to
-        ``model.bounding_box``.
-        """
         return self._user_bounding_box is not None
 
     @property
     def cov_matrix(self):
-        """
-        Fitter should set covariance matrix, if available.
-        """
         return self._cov_matrix
 
     @cov_matrix.setter
@@ -1551,7 +1168,7 @@ class Model(metaclass=_ModelMeta):
             for p in self.param_names
             if (self.fixed[p] is False) and (self.tied[p] is False)
         ]
-        if type(cov) == list:  # model set
+        if type(cov) == list:
             param_stds = []
             for c in cov:
                 param_stds.append(
@@ -1572,9 +1189,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def stds(self):
-        """
-        Standard deviation of parameters, if covariance matrix is available.
-        """
         return self._stds
 
     @stds.setter
@@ -1583,7 +1197,6 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def separable(self):
-        """A flag indicating whether a model is separable."""
         if self._separable is not None:
             return self._separable
         raise NotImplementedError(
@@ -1591,32 +1204,8 @@ class Model(metaclass=_ModelMeta):
             f"model {self.__class__.__name__}"
         )
 
-    # *** Public methods ***
 
     def without_units_for_data(self, **kwargs):
-        """
-        Return an instance of the model for which the parameter values have
-        been converted to the right units for the data, then the units have
-        been stripped away.
-
-        The input and output Quantity objects should be given as keyword
-        arguments.
-
-        Notes
-        -----
-        This method is needed in order to be able to fit models with units in
-        the parameters, since we need to temporarily strip away the units from
-        the model during the fitting (which might be done by e.g. scipy
-        functions).
-
-        The units that the parameters should be converted to are not
-        necessarily the units of the input data, but are derived from them.
-        Model subclasses that want fitting to work in the presence of
-        quantities need to define a ``_parameter_units_for_data_units`` method
-        that takes the input and output units (as two dictionaries) and
-        returns a dictionary giving the target units for each parameter.
-
-        """
         model = self.copy()
 
         inputs_unit = {
@@ -1645,24 +1234,6 @@ class Model(metaclass=_ModelMeta):
         return model
 
     def output_units(self, **kwargs):
-        """
-        Return a dictionary of output units for this model given a dictionary
-        of fitting inputs and outputs.
-
-        The input and output Quantity objects should be given as keyword
-        arguments.
-
-        Notes
-        -----
-        This method is needed in order to be able to fit models with units in
-        the parameters, since we need to temporarily strip away the units from
-        the model during the fitting (which might be done by e.g. scipy
-        functions).
-
-        This method will force extra model evaluations, which maybe computationally
-        expensive. To avoid this, one can add a return_units property to the model,
-        see :ref:`astropy:models_return_units`.
-        """
         units = self.return_units
 
         if units is None or units == {}:
@@ -1686,27 +1257,6 @@ class Model(metaclass=_ModelMeta):
                 par._set_unit(None, force=True)
 
     def with_units_from_data(self, **kwargs):
-        """
-        Return an instance of the model which has units for which the parameter
-        values are compatible with the data units specified.
-
-        The input and output Quantity objects should be given as keyword
-        arguments.
-
-        Notes
-        -----
-        This method is needed in order to be able to fit models with units in
-        the parameters, since we need to temporarily strip away the units from
-        the model during the fitting (which might be done by e.g. scipy
-        functions).
-
-        The units that the parameters will gain are not necessarily the units
-        of the input data, but are derived from them. Model subclasses that
-        want fitting to work in the presence of quantities need to define a
-        ``_parameter_units_for_data_units`` method that takes the input and output
-        units (as two dictionaries) and returns a dictionary giving the target
-        units for each parameter.
-        """
         model = self.copy()
         inputs_unit = {
             inp: getattr(kwargs[inp], "unit", dimensionless_unscaled)
@@ -1724,9 +1274,6 @@ class Model(metaclass=_ModelMeta):
             inputs_unit, outputs_unit
         )
 
-        # We are adding units to parameters that already have a value, but we
-        # don't want to convert the parameter, just add the unit directly,
-        # hence the call to ``_set_unit``.
         for name, unit in parameter_units.items():
             parameter = getattr(model, name)
             parameter._set_unit(unit, force=True)
@@ -1735,74 +1282,20 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def _has_units(self):
-        # Returns True if any of the parameters have units
         return any(getattr(self, param).unit is not None for param in self.param_names)
 
     @property
     def _supports_unit_fitting(self):
-        # If the model has a ``_parameter_units_for_data_units`` method, this
-        # indicates that we have enough information to strip the units away
-        # and add them back after fitting, when fitting quantities
         return hasattr(self, "_parameter_units_for_data_units")
 
     @abc.abstractmethod
     def evaluate(self, *args, **kwargs):
-        """Evaluate the model on some input variables."""
+        pass
 
     def sum_of_implicit_terms(self, *args, **kwargs):
-        """
-        Evaluate the sum of any implicit model terms on some input variables.
-        This includes any fixed terms used in evaluating a linear model that
-        do not have corresponding parameters exposed to the user. The
-        prototypical case is `astropy.modeling.functional_models.Shift`, which
-        corresponds to a function y = a + bx, where b=1 is intrinsically fixed
-        by the type of model, such that sum_of_implicit_terms(x) == x. This
-        method is needed by linear fitters to correct the dependent variable
-        for the implicit term(s) when solving for the remaining terms
-        (ie. a = y - bx).
-        """
+        pass
 
     def render(self, out=None, coords=None):
-        """
-        Evaluate a model at fixed positions, respecting the ``bounding_box``.
-
-        The key difference relative to evaluating the model directly is that
-        this method is limited to a bounding box if the `Model.bounding_box`
-        attribute is set.
-
-        Parameters
-        ----------
-        out : `numpy.ndarray`, optional
-            An array that the evaluated model will be added to.  If this is not
-            given (or given as ``None``), a new array will be created.
-        coords : array-like, optional
-            An array to be used to translate from the model's input coordinates
-            to the ``out`` array. It should have the property that
-            ``self(coords)`` yields the same shape as ``out``.  If ``out`` is
-            not specified, ``coords`` will be used to determine the shape of
-            the returned array. If this is not provided (or None), the model
-            will be evaluated on a grid determined by `Model.bounding_box`.
-
-        Returns
-        -------
-        out : `numpy.ndarray`
-            The model added to ``out`` if  ``out`` is not ``None``, or else a
-            new array from evaluating the model over ``coords``.
-            If ``out`` and ``coords`` are both `None`, the returned array is
-            limited to the `Model.bounding_box` limits. If
-            `Model.bounding_box` is `None`, ``arr`` or ``coords`` must be
-            passed.
-
-        Raises
-        ------
-        ValueError
-            If ``coords`` are not given and the the `Model.bounding_box` of
-            this model is not set.
-
-        Examples
-        --------
-        :ref:`astropy:bounding-boxes`
-        """
         try:
             bbox = self.bounding_box
         except NotImplementedError:
@@ -1816,7 +1309,6 @@ class Model(metaclass=_ModelMeta):
         if (coords is None) and (out is None) and (bbox is None):
             raise ValueError("If no bounding_box is set, coords or out must be input.")
 
-        # for consistent indexing
         if ndim == 1:
             if coords is not None:
                 coords = [coords]
@@ -1825,7 +1317,6 @@ class Model(metaclass=_ModelMeta):
 
         if coords is not None:
             coords = np.asanyarray(coords, dtype=float)
-            # Check dimensions match out and model
             assert len(coords) == ndim
             if out is not None:
                 if coords[0].shape != out.shape:
@@ -1841,8 +1332,6 @@ class Model(metaclass=_ModelMeta):
                 )
 
         if bbox is not None:
-            # Assures position is at center pixel,
-            # important when using add_array.
             pd = (
                 np.array([(np.mean(bb), np.ceil((bb[1] - bb[0]) / 2)) for bb in bbox])
                 .astype(int)
@@ -1886,46 +1375,23 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def input_units(self):
-        """
-        This property is used to indicate what units or sets of units the
-        evaluate method expects, and returns a dictionary mapping inputs to
-        units (or `None` if any units are accepted).
-
-        Model sub-classes can also use function annotations in evaluate to
-        indicate valid input units, in which case this property should
-        not be overridden since it will return the input units based on the
-        annotations.
-        """
         if hasattr(self, "_input_units"):
             return self._input_units
         elif hasattr(self.evaluate, "__annotations__"):
             annotations = self.evaluate.__annotations__.copy()
             annotations.pop("return", None)
             if annotations:
-                # If there are not annotations for all inputs this will error.
                 return {name: annotations[name] for name in self.inputs}
         else:
-            # None means any unit is accepted
             return None
 
     @property
     def return_units(self):
-        """
-        This property is used to indicate what units or sets of units the
-        output of evaluate should be in, and returns a dictionary mapping
-        outputs to units (or `None` if any units are accepted).
-
-        Model sub-classes can also use function annotations in evaluate to
-        indicate valid output units, in which case this property should not be
-        overridden since it will return the return units based on the
-        annotations.
-        """
         if hasattr(self, "_return_units"):
             return self._return_units
         elif hasattr(self.evaluate, "__annotations__"):
             return self.evaluate.__annotations__.get("return", None)
         else:
-            # None means any unit is accepted
             return None
 
     def _prepare_inputs_single_model(self, params, inputs, **kwargs):
@@ -1933,9 +1399,6 @@ class Model(metaclass=_ModelMeta):
         for idx, _input in enumerate(inputs):
             input_shape = _input.shape
 
-            # Ensure that array scalars are always upgrade to 1-D arrays for the
-            # sake of consistency with how parameters work.  They will be cast back
-            # to scalars at the end
             if not input_shape:
                 inputs[idx] = _input.reshape((1,))
 
@@ -1967,9 +1430,6 @@ class Model(metaclass=_ModelMeta):
         if self.n_outputs > self.n_inputs:
             extra_outputs = self.n_outputs - self.n_inputs
             if not broadcasts:
-                # If there were no inputs then the broadcasts list is empty
-                # just add a None since there is no broadcasting of outputs and
-                # inputs necessary (see _prepare_outputs_single_self)
                 broadcasts.append(None)
             broadcasts.extend([broadcasts[0]] * extra_outputs)
 
@@ -1977,11 +1437,6 @@ class Model(metaclass=_ModelMeta):
 
     @staticmethod
     def _remove_axes_from_shape(shape, axis):
-        """
-        Given a shape tuple as the first input, construct a new one by  removing
-        that particular axis from the shape and all preceding axes. Negative axis
-        numbers are permittted, where the axis is relative to the last axis.
-        """
         if len(shape) == 0:
             return shape
         if axis < 0:
@@ -1996,11 +1451,10 @@ class Model(metaclass=_ModelMeta):
         reshaped = []
         pivots = []
 
-        model_set_axis_param = self.model_set_axis  # needed to reshape param
+        model_set_axis_param = self.model_set_axis
         for idx, _input in enumerate(inputs):
             max_param_shape = ()
             if self._n_models > 1 and model_set_axis_input is not False:
-                # Use the shape of the input *excluding* the model axis
                 input_shape = (
                     _input.shape[:model_set_axis_input]
                     + _input.shape[model_set_axis_input + 1 :]
@@ -2027,12 +1481,9 @@ class Model(metaclass=_ModelMeta):
                         param.shape, model_set_axis_param
                     )
 
-            # We've now determined that, excluding the model_set_axis, the
-            # input can broadcast with all the parameters
             input_ndim = len(input_shape)
             if model_set_axis_input is False:
                 if len(max_param_shape) > input_ndim:
-                    # Just needs to prepend new axes to the input
                     n_new_axes = 1 + len(max_param_shape) - input_ndim
                     new_axes = (1,) * n_new_axes
                     new_shape = new_axes + _input.shape
@@ -2064,21 +1515,7 @@ class Model(metaclass=_ModelMeta):
     def prepare_inputs(
         self, *inputs, model_set_axis=None, equivalencies=None, **kwargs
     ):
-        """
-        This method is used in `~astropy.modeling.Model.__call__` to ensure
-        that all the inputs to the model can be broadcast into compatible
-        shapes (if one or both of them are input as arrays), particularly if
-        there are more than one parameter sets. This also makes sure that (if
-        applicable) the units of the input will be compatible with the evaluate
-        method.
-        """
-        # When we instantiate the model class, we make sure that __call__ can
-        # take the following two keyword arguments: model_set_axis and
-        # equivalencies.
         if model_set_axis is None:
-            # By default the model_set_axis for the input is assumed to be the
-            # same as that for the parameters the model was defined with
-            # TODO: Ensure that negative model_set_axis arguments are respected
             model_set_axis = self.model_set_axis
 
         params = [getattr(self, name) for name in self.param_names]
@@ -2090,9 +1527,6 @@ class Model(metaclass=_ModelMeta):
 
         inputs = self._validate_input_units(inputs, equivalencies, inputs_map)
 
-        # The input formatting required for single models versus a multiple
-        # model set are different enough that they've been split into separate
-        # subroutines
         if self._n_models == 1:
             return self._prepare_inputs_single_model(params, inputs, **kwargs)
         else:
@@ -2103,12 +1537,8 @@ class Model(metaclass=_ModelMeta):
     def _validate_input_units(self, inputs, equivalencies=None, inputs_map=None):
         inputs = list(inputs)
         name = self.name or self.__class__.__name__
-        # Check that the units are correct, if applicable
 
         if self.input_units is not None:
-            # If a leaflist is provided that means this is in the context of
-            # a compound model and it is necessary to create the appropriate
-            # alias for the input coordinate name for the equivalencies dict
             if inputs_map:
                 edict = {}
                 for mod, mapping in inputs_map:
@@ -2116,14 +1546,10 @@ class Model(metaclass=_ModelMeta):
                         edict[mapping[0]] = equivalencies[mapping[1]]
             else:
                 edict = equivalencies
-            # We combine any instance-level input equivalencies with user
-            # specified ones at call-time.
             input_units_equivalencies = _combine_equivalency_dict(
                 self.inputs, edict, self.input_units_equivalencies
             )
 
-            # We now iterate over the different inputs and make sure that their
-            # units are consistent with those specified in input_units.
             for i in range(len(inputs)):
                 input_name = self.inputs[i]
                 input_unit = self.input_units.get(input_name, None)
@@ -2132,18 +1558,10 @@ class Model(metaclass=_ModelMeta):
                     continue
 
                 if isinstance(inputs[i], Quantity):
-                    # We check for consistency of the units with input_units,
-                    # taking into account any equivalencies
 
                     if inputs[i].unit.is_equivalent(
                         input_unit, equivalencies=input_units_equivalencies[input_name]
                     ):
-                        # If equivalencies have been specified, we need to
-                        # convert the input to the input units - this is
-                        # because some equivalencies are non-linear, and
-                        # we need to be sure that we evaluate the model in
-                        # its own frame of reference. If input_units_strict
-                        # is set, we also need to convert to the input units.
                         if (
                             len(input_units_equivalencies) > 0
                             or self.input_units_strict[input_name]
@@ -2154,8 +1572,6 @@ class Model(metaclass=_ModelMeta):
                             )
 
                     else:
-                        # We consider the following two cases separately so as
-                        # to be able to raise more appropriate/nicer exceptions
 
                         if input_unit is dimensionless_unscaled:
                             raise UnitsError(
@@ -2174,9 +1590,6 @@ class Model(metaclass=_ModelMeta):
                                 f" units of {input_unit} ({input_unit.physical_type})"
                             )
                 else:
-                    # If we allow dimensionless input, we add the units to the
-                    # input values without conversion, otherwise we raise an
-                    # exception.
 
                     if (
                         not self.input_units_allow_dimensionless[input_name]
@@ -2195,7 +1608,6 @@ class Model(metaclass=_ModelMeta):
     def _process_output_units(self, inputs, outputs):
         inputs_are_quantity = any(isinstance(i, Quantity) for i in inputs)
         if self.return_units and inputs_are_quantity:
-            # We allow a non-iterable unit only if there is one output
             if self.n_outputs == 1 and not isiterable(self.return_units):
                 return_units = {self.outputs[0]: self.return_units}
             else:
@@ -2237,8 +1649,6 @@ class Model(metaclass=_ModelMeta):
 
     def _prepare_outputs_model_set(self, outputs, broadcasted_shapes, model_set_axis):
         pivots = broadcasted_shapes[0]
-        # If model_set_axis = False was passed then use
-        # self._model_set_axis to format the output.
         if model_set_axis is None or model_set_axis is False:
             model_set_axis = self.model_set_axis
         outputs = list(outputs)
@@ -2259,26 +1669,13 @@ class Model(metaclass=_ModelMeta):
             )
 
     def copy(self):
-        """
-        Return a copy of this model.
-
-        Uses a deep copy so that all model attributes, including parameter
-        values, are copied as well.
-        """
         return copy.deepcopy(self)
 
     def deepcopy(self):
-        """
-        Return a deep copy of this model.
-
-        """
         return self.copy()
 
     @sharedmethod
     def rename(self, name):
-        """
-        Return a copy of this model with a new name.
-        """
         new_model = self.copy()
         new_model._name = name
         return new_model
@@ -2436,18 +1833,9 @@ class Model(metaclass=_ModelMeta):
 
     @property
     def n_submodels(self):
-        """
-        Return the number of components in a single model, which is
-        obviously 1.
-        """
         return 1
 
     def _initialize_constraints(self, kwargs):
-        """
-        Pop parameter constraint values off the keyword arguments passed to
-        `Model.__init__` and store them in private instance attributes.
-        """
-        # Pop any constraints off the keyword arguments
         for constraint in self.parameter_constraints:
             values = kwargs.pop(constraint, {})
             for ckey, cvalue in values.items():
@@ -2459,12 +1847,6 @@ class Model(metaclass=_ModelMeta):
             self._mconstraints[constraint] = values
 
     def _initialize_parameters(self, args, kwargs):
-        """
-        Initialize the _parameters array that stores raw parameter values for
-        all parameter sets for use with vectorized fitting algorithms; on
-        FittableModels the _param_name attributes actually just reference
-        slices of this array.
-        """
         n_models = kwargs.pop("n_models", None)
 
         if not (
@@ -2481,10 +1863,8 @@ class Model(metaclass=_ModelMeta):
         model_set_axis = kwargs.pop("model_set_axis", None)
         if model_set_axis is None:
             if n_models is not None and n_models > 1:
-                # Default to zero
                 model_set_axis = 0
             else:
-                # Otherwise disable
                 model_set_axis = False
         else:
             if not (
@@ -2497,9 +1877,6 @@ class Model(metaclass=_ModelMeta):
                     f"model in a set of models (got {model_set_axis!r})."
                 )
 
-        # Process positional arguments by matching them up with the
-        # corresponding parameters in self.param_names--if any also appear as
-        # keyword arguments this presents a conflict
         params = set()
         if len(args) > len(self.param_names):
             raise TypeError(
@@ -2512,11 +1889,7 @@ class Model(metaclass=_ModelMeta):
 
         for idx, arg in enumerate(args):
             if arg is None:
-                # A value of None implies using the default value, if exists
                 continue
-            # We use quantity_asanyarray here instead of np.asanyarray because
-            # if any of the arguments are quantities, we need to return a
-            # Quantity object not a plain Numpy array.
             param_name = self.param_names[idx]
             params.add(param_name)
             if not isinstance(arg, Parameter):
@@ -2525,8 +1898,6 @@ class Model(metaclass=_ModelMeta):
                 value = arg
             self._initialize_parameter_value(param_name, value)
 
-        # At this point the only remaining keyword arguments should be
-        # parameter names; any others are in error.
         for param_name in self.param_names:
             if param_name in kwargs:
                 if param_name in params:
@@ -2537,33 +1908,20 @@ class Model(metaclass=_ModelMeta):
                 value = kwargs.pop(param_name)
                 if value is None:
                     continue
-                # We use quantity_asanyarray here instead of np.asanyarray
-                # because if any of the arguments are quantities, we need
-                # to return a Quantity object not a plain Numpy array.
                 value = quantity_asanyarray(value, dtype=float)
                 params.add(param_name)
                 self._initialize_parameter_value(param_name, value)
-        # Now deal with case where param_name is not supplied by args or kwargs
         for param_name in self.param_names:
             if param_name not in params:
                 self._initialize_parameter_value(param_name, None)
 
         if kwargs:
-            # If any keyword arguments were left over at this point they are
-            # invalid--the base class should only be passed the parameter
-            # values, constraints, and param_dim
             for kwarg in kwargs:
-                # Just raise an error on the first unrecognized argument
                 raise TypeError(
                     f"{self.__class__.__name__}.__init__() got an unrecognized"
                     f" parameter {kwarg!r}"
                 )
 
-        # Determine the number of model sets: If the model_set_axis is
-        # None then there is just one parameter set; otherwise it is determined
-        # by the size of that axis on the first parameter--if the other
-        # parameters don't have the right number of axes or the sizes of their
-        # model_set_axis don't match an error is raised
         if model_set_axis is not False and n_models != 1 and params:
             max_ndim = 0
             if model_set_axis < 0:
@@ -2584,8 +1942,6 @@ class Model(metaclass=_ModelMeta):
                 max_ndim = max(max_ndim, param_ndim)
 
                 if n_models is None:
-                    # Use the dimensions of the first parameter to determine
-                    # the number of model sets
                     n_models = value.shape[model_set_axis]
                 elif value.shape[model_set_axis] != n_models:
                     raise InputParameterError(
@@ -2603,25 +1959,19 @@ class Model(metaclass=_ModelMeta):
             self._check_param_broadcast(None)
 
         self._n_models = n_models
-        # now validate parameters
         for name in params:
             param = getattr(self, name)
             if param._validator is not None:
                 param._validator(self, param.value)
 
     def _initialize_parameter_value(self, param_name, value):
-        """Mostly deals with consistency checks and determining unit issues."""
         if isinstance(value, Parameter):
             self.__dict__[param_name] = value
             return
         param = getattr(self, param_name)
-        # Use default if value is not provided
         if value is None:
             default = param.default
             if default is None:
-                # No value was supplied for the parameter and the
-                # parameter does not have a default, therefore the model
-                # is underspecified
                 raise TypeError(
                     f"{self.__class__.__name__}.__init__() requires a value for "
                     f"parameter {param_name!r}"
@@ -2674,8 +2024,6 @@ class Model(metaclass=_ModelMeta):
         self._parameters = np.empty(total_size, dtype=np.float64)
 
     def _parameters_to_array(self):
-        # Now set the parameter values (this will also fill
-        # self._parameters)
         param_metrics = self._param_metrics
         for name in self.param_names:
             param = getattr(self, name)
@@ -2684,9 +2032,6 @@ class Model(metaclass=_ModelMeta):
                 value = np.array([value])
             self._parameters[param_metrics[name]["slice"]] = value.ravel()
 
-        # Finally validate all the parameters; we do this last so that
-        # validators that depend on one of the other parameters' values will
-        # work
 
     def _array_to_parameters(self):
         param_metrics = self._param_metrics
@@ -2697,15 +2042,6 @@ class Model(metaclass=_ModelMeta):
             param.value = value
 
     def _check_param_broadcast(self, max_ndim):
-        """
-        This subroutine checks that all parameter arrays can be broadcast
-        against each other, and determines the shapes parameters must have in
-        order to broadcast correctly.
-
-        If model_set_axis is None this merely checks that the parameters
-        broadcast and returns an empty dict if so.  This mode is only used for
-        single model sets.
-        """
         all_shapes = []
         model_set_axis = self._model_set_axis
 
@@ -2715,17 +2051,9 @@ class Model(metaclass=_ModelMeta):
             param_shape = np.shape(value)
             param_ndim = len(param_shape)
             if max_ndim is not None and param_ndim < max_ndim:
-                # All arrays have the same number of dimensions up to the
-                # model_set_axis dimension, but after that they may have a
-                # different number of trailing axes.  The number of trailing
-                # axes must be extended for mutual compatibility.  For example
-                # if max_ndim = 3 and model_set_axis = 0, an array with the
-                # shape (2, 2) must be extended to (2, 1, 2).  However, an
-                # array with shape (2,) is extended to (2, 1).
                 new_axes = (1,) * (max_ndim - param_ndim)
 
                 if model_set_axis < 0:
-                    # Just need to prepend axes to make up the difference
                     broadcast_shape = new_axes + param_shape
                 else:
                     broadcast_shape = (
@@ -2738,7 +2066,6 @@ class Model(metaclass=_ModelMeta):
             else:
                 all_shapes.append(param_shape)
 
-        # Now check mutual broadcastability of all shapes
         try:
             check_broadcast(*all_shapes)
         except IncompatibleShapeError as exc:
@@ -2754,18 +2081,6 @@ class Model(metaclass=_ModelMeta):
             )
 
     def _param_sets(self, raw=False, units=False):
-        """
-        Implementation of the Model.param_sets property.
-
-        This internal implementation has a ``raw`` argument which controls
-        whether or not to return the raw parameter values (i.e. the values that
-        are actually stored in the ._parameters array, as opposed to the values
-        displayed to users.  In most cases these are one in the same but there
-        are currently a few exceptions.
-
-        Note: This is notably an overcomplicated device and may be removed
-        entirely in the near future.
-        """
         values = []
         shapes = []
         for name in self.param_names:
@@ -2783,9 +2098,6 @@ class Model(metaclass=_ModelMeta):
             shapes.append(np.shape(value))
 
             if len(self) == 1:
-                # Add a single param set axis to the parameter's value (thus
-                # converting scalars to shape (1,) array values) for
-                # consistency
                 value = np.array([value])
 
             if units:
@@ -2799,14 +2111,6 @@ class Model(metaclass=_ModelMeta):
             values.append(value)
 
         if len(set(shapes)) != 1 or units:
-            # If the parameters are not all the same shape, converting to an
-            # array is going to produce an object array
-            # However the way Numpy creates object arrays is tricky in that it
-            # will recurse into array objects in the list and break them up
-            # into separate objects.  Doing things this way ensures a 1-D
-            # object array the elements of which are the individual parameter
-            # arrays.  There's not much reason to do this over returning a list
-            # except for consistency
             psets = np.empty(len(values), dtype=object)
             psets[:] = values
             return psets
@@ -2814,13 +2118,6 @@ class Model(metaclass=_ModelMeta):
         return np.array(values)
 
     def _format_repr(self, args=[], kwargs={}, defaults={}):
-        """
-        Internal implementation of ``__repr__``.
-
-        This is separated out for ease of use by subclasses that wish to
-        override the default ``__repr__`` while keeping the same basic
-        formatting.
-        """
         parts = [repr(a) for a in args]
 
         parts.extend(
@@ -2842,13 +2139,6 @@ class Model(metaclass=_ModelMeta):
         return f"<{self.__class__.__name__}({', '.join(parts)})>"
 
     def _format_str(self, keywords=[], defaults={}):
-        """
-        Internal implementation of ``__str__``.
-
-        This is separated out for ease of use by subclasses that wish to
-        override the default ``__str__`` while keeping the same basic
-        formatting.
-        """
         default_keywords = [
             ("Model", self.__class__.__name__),
             ("Name", self.name),
@@ -2876,7 +2166,6 @@ class Model(metaclass=_ModelMeta):
 
         if columns:
             param_table = Table(columns, names=self.param_names)
-            # Set units on the columns
             for name in self.param_names:
                 param_table[name].unit = getattr(self, name).unit
             parts.append(indent(str(param_table), width=4))
@@ -2885,13 +2174,8 @@ class Model(metaclass=_ModelMeta):
 
 
 class FittableModel(Model):
-    """
-    Base class for models that can be fitted using the built-in fitting
-    algorithms.
-    """
 
     linear = False
-    # derivative with respect to parameters
     fit_deriv = None
     """
     Function (similar to the model's `~Model.evaluate`) to compute the
@@ -2899,19 +2183,11 @@ class FittableModel(Model):
     algorithms.  In other words, this computes the Jacobian matrix with respect
     to the model's parameters.
     """
-    # Flag that indicates if the model derivatives with respect to parameters
-    # are given in columns or rows
     col_fit_deriv = True
     fittable = True
 
 
 class Fittable1DModel(FittableModel):
-    """
-    Base class for one-dimensional fittable models.
-
-    This class provides an easier interface to defining new models.
-    Examples can be found in `astropy.modeling.functional_models`.
-    """
 
     n_inputs = 1
     n_outputs = 1
@@ -2919,24 +2195,12 @@ class Fittable1DModel(FittableModel):
 
 
 class Fittable2DModel(FittableModel):
-    """
-    Base class for two-dimensional fittable models.
-
-    This class provides an easier interface to defining new models.
-    Examples can be found in `astropy.modeling.functional_models`.
-    """
 
     n_inputs = 2
     n_outputs = 1
 
 
 def _make_arithmetic_operator(oper):
-    # We don't bother with tuple unpacking here for efficiency's sake, but for
-    # documentation purposes:
-    #
-    #     f_eval, f_n_inputs, f_n_outputs = f
-    #
-    # and similarly for g
     def op(f, g):
         return (make_binary_operator_eval(oper, f[0], g[0]), f[1], f[2])
 
@@ -2944,22 +2208,10 @@ def _make_arithmetic_operator(oper):
 
 
 def _composition_operator(f, g):
-    # We don't bother with tuple unpacking here for efficiency's sake, but for
-    # documentation purposes:
-    #
-    #     f_eval, f_n_inputs, f_n_outputs = f
-    #
-    # and similarly for g
     return (lambda inputs, params: g[0](f[0](inputs, params), params), f[1], g[2])
 
 
 def _join_operator(f, g):
-    # We don't bother with tuple unpacking here for efficiency's sake, but for
-    # documentation purposes:
-    #
-    #     f_eval, f_n_inputs, f_n_outputs = f
-    #
-    # and similarly for g
     return (
         lambda inputs, params: (
             f[0](inputs[: f[1]], params) + g[0](inputs[f[1] :], params)
@@ -2987,12 +2239,6 @@ def _add_special_operator(sop_name, sop):
 
 
 class CompoundModel(Model):
-    """
-    Base class for compound models.
-
-    While it can be used directly, the recommended way
-    to combine models is through the model operators.
-    """
 
     def __init__(self, op, left, right, name=None):
         self.__dict__["_param_names"] = None
@@ -3014,7 +2260,7 @@ class CompoundModel(Model):
 
         if op != "fix_inputs" and (
             (left.model_set_axis != right.model_set_axis) or left.model_set_axis
-        ):  # not False and not 0
+        ):
             raise ValueError(
                 "model_set_axis must be False or 0 and consistent for operands"
             )
@@ -3060,11 +2306,7 @@ class CompoundModel(Model):
                     'Expected a dictionary for second argument of "fix_inputs".'
                 )
 
-            # Dict keys must match either possible indices
-            # for model on left side, or names for inputs.
             self.n_inputs = left.n_inputs - len(right)
-            # Assign directly to the private attribute (instead of using the setter)
-            # to avoid asserting the new number of outputs matches the old one.
             self._outputs = left.outputs
             self.n_outputs = left.n_outputs
             newinputs = list(left.inputs)
@@ -3087,23 +2329,17 @@ class CompoundModel(Model):
                         raise ValueError(
                             "Substitution key string not among possible input choices."
                         )
-                    # Check to see it doesn't match positional
-                    # specification.
                     ind = left.inputs.index(key)
                     if ind in input_ind:
                         raise ValueError(
                             "Duplicate specification of same input (index/name)."
                         )
                     input_ind.append(ind)
-            # Remove substituted inputs
             input_ind.sort()
             input_ind.reverse()
             for ind in input_ind:
                 del newinputs[ind]
             self.inputs = tuple(newinputs)
-            # Now check to see if the input model has bounding_box defined.
-            # If so, remove the appropriate dimensions and set it for this
-            # instance.
             try:
                 self.bounding_box = self.left.bounding_box.fix_inputs(self, right)
             except NotImplementedError:
@@ -3130,7 +2366,6 @@ class CompoundModel(Model):
     def _get_right_inputs_from_args(self, args):
         op = self.op
         if op == "&":
-            # Args expected to look like (*left inputs, *right inputs, *left params, *right params)
             return args[self.left.n_inputs : self.left.n_inputs + self.right.n_inputs]
         elif op == "|" or op == "fix_inputs":
             return None
@@ -3140,7 +2375,6 @@ class CompoundModel(Model):
     def _get_left_params_from_args(self, args):
         op = self.op
         if op == "&":
-            # Args expected to look like (*left inputs, *right inputs, *left params, *right params)
             n_inputs = self.left.n_inputs + self.right.n_inputs
             return args[n_inputs : n_inputs + self.n_left_params]
         else:
@@ -3151,15 +2385,12 @@ class CompoundModel(Model):
         if op == "fix_inputs":
             return None
         if op == "&":
-            # Args expected to look like (*left inputs, *right inputs, *left params, *right params)
             return args[self.left.n_inputs + self.right.n_inputs + self.n_left_params :]
         else:
             return args[self.left.n_inputs + self.n_left_params :]
 
     def _get_kwarg_model_parameters_as_positional(self, args, kwargs):
-        # could do it with inserts but rebuilding seems like simpilist way
 
-        # TODO: Check if any param names are in kwargs maybe as an intersection of sets?
         if self.op == "&":
             new_args = list(args[: self.left.n_inputs + self.right.n_inputs])
             args_pos = self.left.n_inputs + self.right.n_inputs
@@ -3248,7 +2479,6 @@ class CompoundModel(Model):
 
     @property
     def submodel_names(self):
-        """Return the names of submodels in a ``CompoundModel``."""
         if self._leaflist is None:
             self._make_leaflist()
         names = [item.name for item in self._leaflist]
@@ -3263,9 +2493,6 @@ class CompoundModel(Model):
         return tuple(newnames)
 
     def both_inverses_exist(self):
-        """
-        if both members of this compound model have inverses return True.
-        """
         import warnings
 
         from astropy.utils.exceptions import AstropyDeprecationWarning
@@ -3284,26 +2511,11 @@ class CompoundModel(Model):
         return True
 
     def _pre_evaluate(self, *args, **kwargs):
-        """
-        CompoundModel specific input setup that needs to occur prior to
-            model evaluation.
-
-        Note
-        ----
-            All of the _pre_evaluate for each component model will be
-            performed at the time that the individual model is evaluated.
-        """
-        # If equivalencies are provided, necessary to map parameters and pass
-        # the leaflist as a keyword input for use by model evaluation so that
-        # the compound model input names can be matched to the model input
-        # names.
         if "equivalencies" in kwargs:
-            # Restructure to be useful for the individual model lookup
             kwargs["inputs_map"] = [
                 (value[0], (value[1], key)) for key, value in self.inputs_map().items()
             ]
 
-        # Setup actual model evaluation method
         def evaluate(_inputs):
             return self._evaluate(*_inputs, **kwargs)
 
@@ -3311,20 +2523,9 @@ class CompoundModel(Model):
 
     @property
     def _argnames(self):
-        """
-        No inputs should be used to determine input_shape when handling compound models.
-        """
         return ()
 
     def _post_evaluate(self, inputs, outputs, broadcasted_shapes, with_bbox, **kwargs):
-        """
-        CompoundModel specific post evaluation processing of outputs.
-
-        Note
-        ----
-            All of the _post_evaluate for each component model will be
-            performed at the time that the individual model is evaluated.
-        """
         if self.get_bounding_box(with_bbox) is not None and self.n_outputs == 1:
             return outputs[0]
         return outputs
@@ -3364,8 +2565,6 @@ class CompoundModel(Model):
                     ind = self.left.inputs.index(key)
                     subinds.append(ind)
                 subvals.append(subs[key])
-            # Turn inputs specified in kw into positional indices.
-            # Names for compound inputs do not propagate to sub models.
             kwind = []
             kwval = []
             for kwkey in list(kw.keys()):
@@ -3378,8 +2577,6 @@ class CompoundModel(Model):
                     kwind.append(ind)
                     kwval.append(kw[kwkey])
                     del kw[kwkey]
-            # Build new argument list
-            # Append keyword specified args first
             if kwind:
                 kwargs = list(zip(kwind, kwval))
                 kwargs.sort()
@@ -3388,15 +2585,12 @@ class CompoundModel(Model):
             if subinds:
                 subargs = list(zip(subinds, subvals))
                 subargs.sort()
-                # subindsorted, subvalsorted = list(zip(*subargs))
-                # The substitutions must be inserted in order
                 for ind, val in subargs:
                     newargs.insert(ind, val)
             return self.left(*newargs, **kw)
 
     @property
     def param_names(self):
-        """An ordered list of parameter names."""
         return self._param_names
 
     def _make_leaflist(self):
@@ -3407,13 +2601,6 @@ class CompoundModel(Model):
         self._tdict = tdict
 
     def __getattr__(self, name):
-        """
-        If someone accesses an attribute not already defined, map the
-        parameters, and then see if the requested attribute is one of
-        the parameters.
-        """
-        # The following test is needed to avoid infinite recursion
-        # caused by deepcopy. There may be other such cases discovered.
         if name == "__setstate__":
             raise AttributeError
         if name in self._param_names:
@@ -3449,8 +2636,7 @@ class CompoundModel(Model):
                 start = len(leaflist) + start
             if stop < 0:
                 stop = len(leaflist) + stop
-            # now search for matching node:
-            if stop == start:  # only single value, get leaf instead in code below
+            if stop == start:
                 index = start
             else:
                 for key in tdict:
@@ -3466,7 +2652,6 @@ class CompoundModel(Model):
             raise TypeError("index must be integer, slice, or model name string")
 
     def _str_index_to_int(self, str_index):
-        # Search through leaflist for item with that name
         found = []
         for nleaf, leaf in enumerate(self._leaflist):
             if getattr(leaf, "name", None) == str_index:
@@ -3482,7 +2667,6 @@ class CompoundModel(Model):
 
     @property
     def n_inputs(self):
-        """The number of inputs of a model."""
         return self._n_inputs
 
     @n_inputs.setter
@@ -3491,7 +2675,6 @@ class CompoundModel(Model):
 
     @property
     def n_outputs(self):
-        """The number of outputs of a model."""
         return self._n_outputs
 
     @n_outputs.setter
@@ -3515,7 +2698,6 @@ class CompoundModel(Model):
         self._eqcons = value
 
     def traverse_postorder(self, include_operator=False):
-        """Postorder traversal of the CompoundModel tree."""
         res = []
         if isinstance(self.left, CompoundModel):
             res = res + self.left.traverse_postorder(include_operator)
@@ -3602,7 +2784,6 @@ class CompoundModel(Model):
 
     @property
     def fittable(self):
-        """Set the fittable attribute on a compound model."""
         if self._fittable is None:
             if self._leaflist is None:
                 self._map_parameters()
@@ -3618,29 +2799,7 @@ class CompoundModel(Model):
     __and__ = _model_oper("&")
 
     def _map_parameters(self):
-        """
-        Map all the constituent model parameters to the compound object,
-        renaming as necessary by appending a suffix number.
-
-        This can be an expensive operation, particularly for a complex
-        expression tree.
-
-        All the corresponding parameter attributes are created that one
-        expects for the Model class.
-
-        The parameter objects that the attributes point to are the same
-        objects as in the constiutent models. Changes made to parameter
-        values to either are seen by both.
-
-        Prior to calling this, none of the associated attributes will
-        exist. This method must be called to make the model usable by
-        fitting engines.
-
-        If oldnames=True, then parameters are named as in the original
-        implementation of compound models.
-        """
         if self._parameters is not None:
-            # do nothing
             return
         if self._leaflist is None:
             self._make_leaflist()
@@ -3686,13 +2845,10 @@ class CompoundModel(Model):
         return branch, key
 
     def inputs_map(self):
-        """
-        Map the names of the inputs to this ExpressionTree to the inputs to the leaf models.
-        """
         inputs_map = {}
         if not isinstance(
             self.op, str
-        ):  # If we don't have an operator the mapping is trivial
+        ):
             return {inp: (self, inp) for inp in self.inputs}
 
         elif self.op == "|":
@@ -3709,12 +2865,12 @@ class CompoundModel(Model):
             if isinstance(self.right, CompoundModel):
                 r_inputs_map = self.right.inputs_map()
             for i, inp in enumerate(self.inputs):
-                if i < len(self.left.inputs):  # Get from left
+                if i < len(self.left.inputs):
                     if isinstance(self.left, CompoundModel):
                         inputs_map[inp] = l_inputs_map[self.left.inputs[i]]
                     else:
                         inputs_map[inp] = self.left, self.left.inputs[i]
-                else:  # Get from right
+                else:
                     if isinstance(self.right, CompoundModel):
                         inputs_map[inp] = r_inputs_map[
                             self.right.inputs[i - len(self.left.inputs)]
@@ -3809,13 +2965,10 @@ class CompoundModel(Model):
         }
 
     def outputs_map(self):
-        """
-        Map the names of the outputs to this ExpressionTree to the outputs to the leaf models.
-        """
         outputs_map = {}
         if not isinstance(
             self.op, str
-        ):  # If we don't have an operator the mapping is trivial
+        ):
             return {out: (self, out) for out in self.outputs}
 
         elif self.op == "|":
@@ -3833,12 +2986,12 @@ class CompoundModel(Model):
             if isinstance(self.right, CompoundModel):
                 r_outputs_map = self.right.outputs_map()
             for i, out in enumerate(self.outputs):
-                if i < len(self.left.outputs):  # Get from left
+                if i < len(self.left.outputs):
                     if isinstance(self.left, CompoundModel):
                         outputs_map[out] = l_outputs_map[self.left.outputs[i]]
                     else:
                         outputs_map[out] = self.left, self.left.outputs[i]
-                else:  # Get from right
+                else:
                     if isinstance(self.right, CompoundModel):
                         outputs_map[out] = r_outputs_map[
                             self.right.outputs[i - len(self.left.outputs)]
@@ -3862,54 +3015,9 @@ class CompoundModel(Model):
 
     @property
     def has_user_bounding_box(self):
-        """
-        A flag indicating whether or not a custom bounding_box has been
-        assigned to this model by a user, via assignment to
-        ``model.bounding_box``.
-        """
         return self._user_bounding_box is not None
 
     def render(self, out=None, coords=None):
-        """
-        Evaluate a model at fixed positions, respecting the ``bounding_box``.
-
-        The key difference relative to evaluating the model directly is that
-        this method is limited to a bounding box if the `Model.bounding_box`
-        attribute is set.
-
-        Parameters
-        ----------
-        out : `numpy.ndarray`, optional
-            An array that the evaluated model will be added to.  If this is not
-            given (or given as ``None``), a new array will be created.
-        coords : array-like, optional
-            An array to be used to translate from the model's input coordinates
-            to the ``out`` array. It should have the property that
-            ``self(coords)`` yields the same shape as ``out``.  If ``out`` is
-            not specified, ``coords`` will be used to determine the shape of
-            the returned array. If this is not provided (or None), the model
-            will be evaluated on a grid determined by `Model.bounding_box`.
-
-        Returns
-        -------
-        out : `numpy.ndarray`
-            The model added to ``out`` if  ``out`` is not ``None``, or else a
-            new array from evaluating the model over ``coords``.
-            If ``out`` and ``coords`` are both `None`, the returned array is
-            limited to the `Model.bounding_box` limits. If
-            `Model.bounding_box` is `None`, ``arr`` or ``coords`` must be
-            passed.
-
-        Raises
-        ------
-        ValueError
-            If ``coords`` are not given and the the `Model.bounding_box` of
-            this model is not set.
-
-        Examples
-        --------
-        :ref:`astropy:bounding-boxes`
-        """
         bbox = self.get_bounding_box()
 
         ndim = self.n_inputs
@@ -3917,7 +3025,6 @@ class CompoundModel(Model):
         if (coords is None) and (out is None) and (bbox is None):
             raise ValueError("If no bounding_box is set, coords or out must be input.")
 
-        # for consistent indexing
         if ndim == 1:
             if coords is not None:
                 coords = [coords]
@@ -3926,7 +3033,6 @@ class CompoundModel(Model):
 
         if coords is not None:
             coords = np.asanyarray(coords, dtype=float)
-            # Check dimensions match out and model
             assert len(coords) == ndim
             if out is not None:
                 if coords[0].shape != out.shape:
@@ -3942,8 +3048,6 @@ class CompoundModel(Model):
                 )
 
         if bbox is not None:
-            # Assures position is at center pixel, important when using
-            # add_array.
             pd = (
                 np.array([(np.mean(bb), np.ceil((bb[1] - bb[0]) / 2)) for bb in bbox])
                 .astype(int)
@@ -3986,21 +3090,6 @@ class CompoundModel(Model):
         return out
 
     def replace_submodel(self, name, model):
-        """
-        Construct a new `~astropy.modeling.CompoundModel` instance from an
-        existing CompoundModel, replacing the named submodel with a new model.
-
-        In order to ensure that inverses and names are kept/reconstructed, it's
-        necessary to rebuild the CompoundModel from the replaced node all the
-        way back to the base. The original CompoundModel is left untouched.
-
-        Parameters
-        ----------
-        name : str
-            name of submodel to be replaced
-        model : `~astropy.modeling.Model`
-            replacement model
-        """
         submodels = [
             m for m in self.traverse_postorder() if getattr(m, "name", None) == name
         ]
@@ -4014,8 +3103,6 @@ class CompoundModel(Model):
                     "New and old models must have equal values for n_models"
                 )
 
-            # Do this check first in order to raise a more helpful Exception,
-            # although it would fail trying to construct the new CompoundModel
             if (
                 old_model.n_inputs != model.n_inputs
                 or old_model.n_outputs != model.n_outputs
@@ -4041,11 +3128,6 @@ class CompoundModel(Model):
             raise ValueError(f"No submodels found named {name}")
 
     def _set_sub_models_and_parameter_units(self, left, right):
-        """
-        Provides a work-around to properly set the sub models and respective
-        parameters's units/values when using ``without_units_for_data``
-        or ``without_units_for_data`` methods.
-        """
         model = CompoundModel(self.op, left, right)
 
         self.left = left
@@ -4059,27 +3141,6 @@ class CompoundModel(Model):
             parameter._set_unit(model_parameter.unit, force=True)
 
     def without_units_for_data(self, **kwargs):
-        """
-        See `~astropy.modeling.Model.without_units_for_data` for overview
-        of this method.
-
-        Notes
-        -----
-        This modifies the behavior of the base method to account for the
-        case where the sub-models of a compound model have different output
-        units. This is only valid for compound * and / compound models as
-        in that case it is reasonable to mix the output units. It does this
-        by modifying the output units of each sub model by using the output
-        units of the other sub model so that we can apply the original function
-        and get the desired result.
-
-        Additional data has to be output in the mixed output unit case
-        so that the units can be properly rebuilt by
-        `~astropy.modeling.CompoundModel.with_units_from_data`.
-
-        Outside the mixed output units, this method is identical to the
-        base method.
-        """
         if self.op in ["*", "/"]:
             model = self.copy()
             inputs = {inp: kwargs[inp] for inp in self.inputs}
@@ -4132,23 +3193,6 @@ class CompoundModel(Model):
             return super().without_units_for_data(**kwargs)
 
     def with_units_from_data(self, **kwargs):
-        """
-        See `~astropy.modeling.Model.with_units_from_data` for overview
-        of this method.
-
-        Notes
-        -----
-        This modifies the behavior of the base method to account for the
-        case where the sub-models of a compound model have different output
-        units. This is only valid for compound * and / compound models as
-        in that case it is reasonable to mix the output units. In order to
-        do this it requires some additional information output by
-        `~astropy.modeling.CompoundModel.without_units_for_data` passed as
-        keyword arguments under the keywords ``_left_kwargs`` and ``_right_kwargs``.
-
-        Outside the mixed output units, this method is identical to the
-        base method.
-        """
         if self.op in ["*", "/"]:
             left_kwargs = kwargs.pop("_left_kwargs")
             right_kwargs = kwargs.pop("_right_kwargs")
@@ -4165,9 +3209,6 @@ class CompoundModel(Model):
 
 
 def _get_submodel_path(model, name):
-    """Find the route down a CompoundModel's tree to the model with the
-    specified name (whether it's a leaf or not).
-    """
     if getattr(model, "name", None) == name:
         return []
     try:
@@ -4181,18 +3222,12 @@ def _get_submodel_path(model, name):
 
 
 def binary_operation(binoperator, left, right):
-    """
-    Perform binary operation. Operands may be matching tuples of operands.
-    """
     if isinstance(left, tuple) and isinstance(right, tuple):
         return tuple(binoperator(item[0], item[1]) for item in zip(left, right))
     return binoperator(left, right)
 
 
 def get_ops(tree, opset):
-    """
-    Recursive function to collect operators used.
-    """
     if isinstance(tree, CompoundModel):
         opset.add(tree.op)
         get_ops(tree.left, opset)
@@ -4202,17 +3237,6 @@ def get_ops(tree, opset):
 
 
 def make_subtree_dict(tree, nodepath, tdict, leaflist):
-    """Traverse a tree noting each node by a key.
-
-    The key indicates all the left/right choices necessary to reach that node.
-    Each key will reference a tuple that contains:
-
-    - reference to the compound model for that node.
-    - left most index contained within that subtree
-       (relative to all indices for the whole tree)
-    - right most index contained within that subtree
-    """
-    # if this is a leaf, just append it to the leaflist
     if not hasattr(tree, "isleaf"):
         leaflist.append(tree)
     else:
@@ -4271,21 +3295,6 @@ def fix_inputs(modelinstance, values, bounding_boxes=None, selector_args=None):
 
 
 def bind_bounding_box(modelinstance, bounding_box, ignored=None, order="C"):
-    """
-    Set a validated bounding box to a model instance.
-
-    Parameters
-    ----------
-    modelinstance : `~astropy.modeling.Model` instance
-        This is the model that the validated bounding box will be set on.
-    bounding_box : tuple
-        A bounding box tuple, see :ref:`astropy:bounding-boxes` for details
-    ignored : list
-        List of the inputs to be ignored by the bounding box.
-    order : str, optional
-        The ordering of the bounding box tuple, can be either ``'C'`` or
-        ``'F'``.
-    """
     modelinstance.bounding_box = ModelBoundingBox.validate(
         modelinstance, bounding_box, ignored=ignored, order=order
     )
@@ -4299,31 +3308,6 @@ def bind_compound_bounding_box(
     ignored=None,
     order="C",
 ):
-    """
-    Add a validated compound bounding box to a model instance.
-
-    Parameters
-    ----------
-    modelinstance : `~astropy.modeling.Model` instance
-        This is the model that the validated compound bounding box will be set on.
-    bounding_boxes : dict
-        A dictionary of bounding box tuples, see :ref:`astropy:bounding-boxes`
-        for details.
-    selector_args : list
-        List of selector argument tuples to define selection for compound
-        bounding box, see :ref:`astropy:bounding-boxes` for details.
-    create_selector : callable, optional
-        An optional callable with interface (selector_value, model) which
-        can generate a bounding box based on a selector value and model if
-        there is no bounding box in the compound bounding box listed under
-        that selector value. Default is ``None``, meaning new bounding
-        box entries will not be automatically generated.
-    ignored : list
-        List of the inputs to be ignored by the bounding box.
-    order : str, optional
-        The ordering of the bounding box tuple, can be either ``'C'`` or
-        ``'F'``.
-    """
     modelinstance.bounding_box = CompoundBoundingBox.validate(
         modelinstance,
         bounding_boxes,
@@ -4425,25 +3409,6 @@ def custom_model(*args, fit_deriv=None):
 
 
 def _custom_model_inputs(func):
-    """
-    Processes the inputs to the `custom_model`'s function into the appropriate
-    categories.
-
-    Parameters
-    ----------
-    func : callable
-
-    Returns
-    -------
-    inputs : list
-        list of evaluation inputs
-    special_params : dict
-        dictionary of model properties which require special treatment
-    settable_params : dict
-        dictionary of defaults for settable model properties
-    params : dict
-        dictionary of model parameters set by `custom_model`'s function
-    """
     inputs, parameters = get_inputs_and_params(func)
 
     special = ["n_outputs"]
@@ -4477,15 +3442,6 @@ def _custom_model_inputs(func):
 
 
 def _custom_model_wrapper(func, fit_deriv=None):
-    """
-    Internal implementation `custom_model`.
-
-    When `custom_model` is called as a function its arguments are passed to
-    this function, and the result of this function is returned.
-
-    When `custom_model` is used as a decorator a partial evaluation of this
-    function is returned by `custom_model`.
-    """
     if not callable(func):
         raise ModelDefinitionError(
             "func is not callable; it must be a function or other callable object"
@@ -4535,39 +3491,11 @@ def _custom_model_wrapper(func, fit_deriv=None):
 
 
 def render_model(model, arr=None, coords=None):
-    """
-    Evaluates a model on an input array. Evaluation is limited to
-    a bounding box if the `Model.bounding_box` attribute is set.
-
-    Parameters
-    ----------
-    model : `Model`
-        Model to be evaluated.
-    arr : `numpy.ndarray`, optional
-        Array on which the model is evaluated.
-    coords : array-like, optional
-        Coordinate arrays mapping to ``arr``, such that
-        ``arr[coords] == arr``.
-
-    Returns
-    -------
-    array : `numpy.ndarray`
-        The model evaluated on the input ``arr`` or a new array from
-        ``coords``.
-        If ``arr`` and ``coords`` are both `None`, the returned array is
-        limited to the `Model.bounding_box` limits. If
-        `Model.bounding_box` is `None`, ``arr`` or ``coords`` must be passed.
-
-    Examples
-    --------
-    :ref:`astropy:bounding-boxes`
-    """
     bbox = model.bounding_box
 
     if (coords is None) & (arr is None) & (bbox is None):
         raise ValueError("If no bounding_box is set, coords or arr must be input.")
 
-    # for consistent indexing
     if model.n_inputs == 1:
         if coords is not None:
             coords = [coords]
@@ -4576,13 +3504,11 @@ def render_model(model, arr=None, coords=None):
 
     if arr is not None:
         arr = arr.copy()
-        # Check dimensions match model
         if arr.ndim != model.n_inputs:
             raise ValueError(
                 "number of array dimensions inconsistent with number of model inputs."
             )
     if coords is not None:
-        # Check dimensions match arr and model
         coords = np.array(coords)
         if len(coords) != model.n_inputs:
             raise ValueError(
@@ -4595,7 +3521,6 @@ def render_model(model, arr=None, coords=None):
             arr = np.zeros(coords[0].shape)
 
     if bbox is not None:
-        # assures position is at center pixel, important when using add_array
         pd = pos, delta = (
             np.array([(np.mean(bb), np.ceil((bb[1] - bb[0]) / 2)) for bb in bbox])
             .astype(int)
@@ -4634,23 +3559,5 @@ def render_model(model, arr=None, coords=None):
 
 
 def hide_inverse(model):
-    """
-    This is a convenience function intended to disable automatic generation
-    of the inverse in compound models by disabling one of the constituent
-    model's inverse. This is to handle cases where user provided inverse
-    functions are not compatible within an expression.
-
-    For example::
-
-        compound_model.inverse = hide_inverse(m1) + m2 + m3
-
-    This will insure that the defined inverse itself won't attempt to
-    build its own inverse, which would otherwise fail in this example
-    (e.g., m = m1 + m2 + m3 happens to raises an exception for this
-    reason.)
-
-    Note that this permanently disables it. To prevent that either copy
-    the model or restore the inverse later.
-    """
     del model.inverse
     return model

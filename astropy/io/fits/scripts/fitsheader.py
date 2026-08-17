@@ -1,65 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-``fitsheader`` is a command line script based on astropy.io.fits for printing
-the header(s) of one or more FITS file(s) to the standard output in a human-
-readable format.
-
-Example uses of fitsheader:
-
-1. Print the header of all the HDUs of a .fits file::
-
-    $ fitsheader filename.fits
-
-2. Print the header of the third and fifth HDU extension::
-
-    $ fitsheader --extension 3 --extension 5 filename.fits
-
-3. Print the header of a named extension, e.g. select the HDU containing
-   keywords EXTNAME='SCI' and EXTVER='2'::
-
-    $ fitsheader --extension "SCI,2" filename.fits
-
-4. Print only specific keywords::
-
-    $ fitsheader --keyword BITPIX --keyword NAXIS filename.fits
-
-5. Print keywords NAXIS, NAXIS1, NAXIS2, etc using a wildcard::
-
-    $ fitsheader --keyword NAXIS* filename.fits
-
-6. Dump the header keywords of all the files in the current directory into a
-   machine-readable csv file::
-
-    $ fitsheader --table ascii.csv *.fits > keywords.csv
-
-7. Specify hierarchical keywords with the dotted or spaced notation::
-
-    $ fitsheader --keyword ESO.INS.ID filename.fits
-    $ fitsheader --keyword "ESO INS ID" filename.fits
-
-8. Compare the headers of different fits files, following ESO's ``fitsort``
-   format::
-
-    $ fitsheader --fitsort --extension 0 --keyword ESO.INS.ID *.fits
-
-9. Same as above, sorting the output along a specified keyword::
-
-    $ fitsheader -f -s DATE-OBS -e 0 -k DATE-OBS -k ESO.INS.ID *.fits
-
-10. Sort first by OBJECT, then DATE-OBS::
-
-    $ fitsheader -f -s OBJECT -s DATE-OBS *.fits
-
-Note that compressed images (HDUs of type
-:class:`~astropy.io.fits.CompImageHDU`) really have two headers: a real
-BINTABLE header to describe the compressed data, and a fake IMAGE header
-representing the image that was compressed. Astropy returns the latter by
-default. You must supply the ``--compressed`` option if you require the real
-header that describes the compression.
-
-With Astropy installed, please run ``fitsheader --help`` to see the full usage
-documentation.
-"""
 
 import argparse
 import sys
@@ -82,32 +20,11 @@ for further documentation.
 
 
 class ExtensionNotFoundException(Exception):
-    """Raised if an HDU extension requested by the user does not exist."""
 
     pass
 
 
 class HeaderFormatter:
-    """Class to format the header(s) of a FITS file for display by the
-    `fitsheader` tool; essentially a wrapper around a `HDUList` object.
-
-    Example usage:
-    fmt = HeaderFormatter('/path/to/file.fits')
-    print(fmt.parse(extensions=[0, 3], keywords=['NAXIS', 'BITPIX']))
-
-    Parameters
-    ----------
-    filename : str
-        Path to a single FITS file.
-    verbose : bool
-        Verbose flag, to show more information about missing extensions,
-        keywords, etc.
-
-    Raises
-    ------
-    OSError
-        If `filename` does not exist or cannot be read.
-    """
 
     def __init__(self, filename, verbose=True):
         self.filename = filename
@@ -115,41 +32,14 @@ class HeaderFormatter:
         self._hdulist = fits.open(filename)
 
     def parse(self, extensions=None, keywords=None, compressed=False):
-        """Returns the FITS file header(s) in a readable format.
-
-        Parameters
-        ----------
-        extensions : list of int or str, optional
-            Format only specific HDU(s), identified by number or name.
-            The name can be composed of the "EXTNAME" or "EXTNAME,EXTVER"
-            keywords.
-
-        keywords : list of str, optional
-            Keywords for which the value(s) should be returned.
-            If not specified, then the entire header is returned.
-
-        compressed : bool, optional
-            If True, shows the header describing the compression, rather than
-            the header obtained after decompression. (Affects FITS files
-            containing `CompImageHDU` extensions only.)
-
-        Returns
-        -------
-        formatted_header : str or astropy.table.Table
-            Traditional 80-char wide format in the case of `HeaderFormatter`;
-            an Astropy Table object in the case of `TableHeaderFormatter`.
-        """
-        # `hdukeys` will hold the keys of the HDUList items to display
         if extensions is None:
-            hdukeys = range(len(self._hdulist))  # Display all by default
+            hdukeys = range(len(self._hdulist))
         else:
             hdukeys = []
             for ext in extensions:
                 try:
-                    # HDU may be specified by number
                     hdukeys.append(int(ext))
                 except ValueError:
-                    # The user can specify "EXTNAME" or "EXTNAME,EXTVER"
                     parts = ext.split(",")
                     if len(parts) > 1:
                         extname = ",".join(parts[0:-1])
@@ -158,11 +48,9 @@ class HeaderFormatter:
                     else:
                         hdukeys.append(ext)
 
-        # Having established which HDUs the user wants, we now format these:
         return self._parse_internal(hdukeys, keywords, compressed)
 
     def _parse_internal(self, hdukeys, keywords, compressed):
-        """The meat of the formatting; in a separate method to allow overriding."""
         result = []
         for idx, hdu in enumerate(hdukeys):
             try:
@@ -170,7 +58,7 @@ class HeaderFormatter:
             except ExtensionNotFoundException:
                 continue
 
-            if idx > 0:  # Separate HDUs by a blank line
+            if idx > 0:
                 result.append("\n")
             result.append(f"# HDU {hdu} in {self.filename}:\n")
             for c in cards:
@@ -178,33 +66,8 @@ class HeaderFormatter:
         return "".join(result)
 
     def _get_cards(self, hdukey, keywords, compressed):
-        """Returns a list of `astropy.io.fits.card.Card` objects.
-
-        This function will return the desired header cards, taking into
-        account the user's preference to see the compressed or uncompressed
-        version.
-
-        Parameters
-        ----------
-        hdukey : int or str
-            Key of a single HDU in the HDUList.
-
-        keywords : list of str, optional
-            Keywords for which the cards should be returned.
-
-        compressed : bool, optional
-            If True, shows the header describing the compression.
-
-        Raises
-        ------
-        ExtensionNotFoundException
-            If the hdukey does not correspond to an extension.
-        """
-        # First we obtain the desired header
         try:
             if compressed:
-                # In the case of a compressed image, return the header before
-                # decompression (not the default behavior)
                 header = self._hdulist[hdukey]._header
             else:
                 header = self._hdulist[hdukey].header
@@ -214,18 +77,18 @@ class HeaderFormatter:
                 log.warning(message)
             raise ExtensionNotFoundException(message)
 
-        if not keywords:  # return all cards
+        if not keywords:
             cards = header.cards
-        else:  # specific keywords are requested
+        else:
             cards = []
             for kw in keywords:
                 try:
                     crd = header.cards[kw]
-                    if isinstance(crd, fits.card.Card):  # Single card
+                    if isinstance(crd, fits.card.Card):
                         cards.append(crd)
-                    else:  # Allow for wildcard access
+                    else:
                         cards.extend(crd)
-                except KeyError:  # Keyword does not exist
+                except KeyError:
                     if self.verbose:
                         log.warning(
                             f"{self.filename} (HDU {hdukey}): Keyword {kw} not found."
@@ -237,15 +100,8 @@ class HeaderFormatter:
 
 
 class TableHeaderFormatter(HeaderFormatter):
-    """Class to convert the header(s) of a FITS file into a Table object.
-    The table returned by the `parse` method will contain four columns:
-    filename, hdu, keyword, and value.
-
-    Subclassed from HeaderFormatter, which contains the meat of the formatting.
-    """
 
     def _parse_internal(self, hdukeys, keywords, compressed):
-        """Method called by the parse method in the parent class."""
         tablerows = []
         for hdu in hdukeys:
             try:
@@ -269,16 +125,9 @@ class TableHeaderFormatter(HeaderFormatter):
 
 
 def print_headers_traditional(args):
-    """Prints FITS header(s) using the traditional 80-char format.
-
-    Parameters
-    ----------
-    args : argparse.Namespace
-        Arguments passed from the command-line as defined below.
-    """
-    for idx, filename in enumerate(args.filename):  # support wildcards
+    for idx, filename in enumerate(args.filename):
         if idx > 0 and not args.keyword:
-            print()  # print a newline between different files
+            print()
 
         formatter = None
         try:
@@ -294,16 +143,8 @@ def print_headers_traditional(args):
 
 
 def print_headers_as_table(args):
-    """Prints FITS header(s) in a machine-readable table format.
-
-    Parameters
-    ----------
-    args : argparse.Namespace
-        Arguments passed from the command-line as defined below.
-    """
     tables = []
-    # Create a Table object for each file
-    for filename in args.filename:  # Support wildcards
+    for filename in args.filename:
         formatter = None
         try:
             formatter = TableHeaderFormatter(filename)
@@ -311,12 +152,11 @@ def print_headers_as_table(args):
             if tbl:
                 tables.append(tbl)
         except OSError as e:
-            log.error(str(e))  # file not found or unreadable
+            log.error(str(e))
         finally:
             if formatter:
                 formatter.close()
 
-    # Concatenate the tables
     if len(tables) == 0:
         return False
     elif len(tables) == 1:
@@ -325,42 +165,29 @@ def print_headers_as_table(args):
         from astropy import table
 
         resulting_table = table.vstack(tables)
-    # Print the string representation of the concatenated table
     resulting_table.write(sys.stdout, format=args.table)
 
 
 def print_headers_as_comparison(args):
-    """Prints FITS header(s) with keywords as columns.
-
-    This follows the dfits+fitsort format.
-
-    Parameters
-    ----------
-    args : argparse.Namespace
-        Arguments passed from the command-line as defined below.
-    """
     from astropy import table
 
     tables = []
-    # Create a Table object for each file
-    for filename in args.filename:  # Support wildcards
+    for filename in args.filename:
         formatter = None
         try:
             formatter = TableHeaderFormatter(filename, verbose=False)
             tbl = formatter.parse(args.extensions, args.keyword, args.compressed)
             if tbl:
-                # Remove empty keywords
                 tbl = tbl[np.where(tbl["keyword"] != "")]
             else:
                 tbl = table.Table([[filename]], names=("filename",))
             tables.append(tbl)
         except OSError as e:
-            log.error(str(e))  # file not found or unreadable
+            log.error(str(e))
         finally:
             if formatter:
                 formatter.close()
 
-    # Concatenate the tables
     if len(tables) == 0:
         return False
     elif len(tables) == 1:
@@ -368,7 +195,6 @@ def print_headers_as_comparison(args):
     else:
         resulting_table = table.vstack(tables)
 
-    # If we obtained more than one hdu, merge hdu and keywords columns
     hdus = resulting_table["hdu"]
     if np.ma.isMaskedArray(hdus):
         hdus = hdus.compressed()
@@ -380,7 +206,6 @@ def print_headers_as_comparison(args):
     else:
         keyword_column_name = "keyword"
 
-    # Check how many hdus we are processing
     final_tables = []
     for tab in tables:
         final_table = [table.Column([tab["filename"][0]], name="filename")]
@@ -393,15 +218,12 @@ def print_headers_as_comparison(args):
                 )
         final_tables.append(table.Table(final_table))
     final_table = table.vstack(final_tables)
-    # Sort if requested
     if args.sort:
         final_table.sort(args.sort)
-    # Reorganise to keyword by columns
     final_table.pprint(max_lines=-1, max_width=-1)
 
 
 def main(args=None):
-    """This is the main function called by the `fitsheader` script."""
     parser = argparse.ArgumentParser(
         description=DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -481,8 +303,6 @@ def main(args=None):
     )
     args = parser.parse_args(args)
 
-    # If `--table` was used but no format specified,
-    # then use ascii.fixed_width by default
     if args.table is None:
         args.table = "ascii.fixed_width"
 
@@ -493,13 +313,11 @@ def main(args=None):
                 "Sorting with -s/--sort is only supported in conjunction with"
                 " -f/--fitsort"
             )
-            # 2: Unix error convention for command line syntax
             sys.exit(2)
 
     if args.keyword:
         args.keyword = [key.replace(".", " ") for key in args.keyword]
 
-    # Now print the desired headers
     try:
         if args.table:
             print_headers_as_table(args)
@@ -508,6 +326,4 @@ def main(args=None):
         else:
             print_headers_traditional(args)
     except OSError:
-        # A 'Broken pipe' OSError may occur when stdout is closed prematurely,
-        # eg. when calling `fitsheader file.fits | head`. We let this pass.
         pass

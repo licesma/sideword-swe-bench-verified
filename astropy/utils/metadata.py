@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module contains helper functions and classes for handling metadata.
-"""
 
 import warnings
 from collections import OrderedDict
@@ -42,22 +38,6 @@ MERGE_STRATEGIES = []
 
 
 def common_dtype(arrs):
-    """
-    Use numpy to find the common dtype for a list of ndarrays.
-
-    Only allow arrays within the following fundamental numpy data types:
-    ``np.bool_``, ``np.object_``, ``np.number``, ``np.character``, ``np.void``
-
-    Parameters
-    ----------
-    arrs : list of ndarray
-        Arrays for which to find the common dtype
-
-    Returns
-    -------
-    dtype_str : str
-        String representation of dytpe (dtype ``str`` attribute)
-    """
 
     def dtype(arr):
         return getattr(arr, "dtype", np.dtype("O"))
@@ -68,7 +48,6 @@ def common_dtype(arrs):
         for arr in arrs
     }
     if len(uniq_types) > 1:
-        # Embed into the exception the actual list of incompatible types.
         incompat_types = [dtype(arr).name for arr in arrs]
         tme = MergeConflictError(f"Arrays have incompatible types {incompat_types}")
         tme._incompat_types = incompat_types
@@ -76,8 +55,6 @@ def common_dtype(arrs):
 
     arrs = [np.empty(1, dtype=dtype(arr)) for arr in arrs]
 
-    # For string-type arrays need to explicitly fill in non-zero
-    # values or the final arr_common = .. step is unpredictable.
     for i, arr in enumerate(arrs):
         if arr.dtype.kind in ("S", "U"):
             arrs[i] = [
@@ -94,16 +71,10 @@ def common_dtype(arrs):
 
 
 class MergeStrategyMeta(type):
-    """
-    Metaclass that registers MergeStrategy subclasses into the
-    MERGE_STRATEGIES registry.
-    """
 
     def __new__(mcls, name, bases, members):
         cls = super().__new__(mcls, name, bases, members)
 
-        # Wrap ``merge`` classmethod to catch any exception and re-raise as
-        # MergeConflictError.
         if "merge" in members and isinstance(members["merge"], classmethod):
             orig_merge = members["merge"].__func__
 
@@ -116,7 +87,6 @@ class MergeStrategyMeta(type):
 
             cls.merge = classmethod(merge)
 
-        # Register merging class (except for base MergeStrategy class)
         if "types" in members:
             types = members["types"]
             if isinstance(types, tuple):
@@ -179,18 +149,11 @@ class MergeStrategy(metaclass=MergeStrategyMeta):
 
     """
 
-    # Set ``enabled = True`` to globally enable applying this merge strategy.
-    # This is not generally recommended.
     enabled = False
 
-    # types = [(left_types, right_types), ...]
 
 
 class MergePlus(MergeStrategy):
-    """
-    Merge ``left`` and ``right`` objects using the plus operator.  This
-    merge strategy is globally enabled by default.
-    """
 
     types = [(list, list), (tuple, tuple)]
     enabled = True
@@ -201,13 +164,6 @@ class MergePlus(MergeStrategy):
 
 
 class MergeNpConcatenate(MergeStrategy):
-    """
-    Merge ``left`` and ``right`` objects using np.concatenate.  This
-    merge strategy is globally enabled by default.
-
-    This will upcast a list or tuple to np.ndarray and the output is
-    always ndarray.
-    """
 
     types = [
         (np.ndarray, np.ndarray),
@@ -219,7 +175,7 @@ class MergeNpConcatenate(MergeStrategy):
     @classmethod
     def merge(cls, left, right):
         left, right = np.asanyarray(left), np.asanyarray(right)
-        common_dtype([left, right])  # Ensure left and right have compatible dtype
+        common_dtype([left, right])
         return np.concatenate([left, right])
 
 
@@ -330,23 +286,16 @@ def merge(
     warn_str_func=_warn_str_func,
     error_str_func=_error_str_func,
 ):
-    """
-    Merge the ``left`` and ``right`` metadata objects.
-
-    This is a simplistic and limited implementation at this point.
-    """
     if not _both_isinstance(left, right, dict):
         raise MergeConflictError("Can only merge two dict-based objects")
 
     out = deepcopy(left)
 
     for key, val in right.items():
-        # If no conflict then insert val into out dict and continue
         if key not in out:
             out[key] = deepcopy(val)
             continue
 
-        # There is a conflict that must be resolved
         if _both_isinstance(left[key], right[key], dict):
             out[key] = merge(
                 left[key], right[key], merge_func, metadata_conflicts=metadata_conflicts
@@ -368,15 +317,8 @@ def merge(
                 else:
                     out[key] = merge_func(left[key], right[key])
             except MergeConflictError:
-                # Pick the metadata item that is not None, or they are both not
-                # None, then if they are equal, there is no conflict, and if
-                # they are different, there is a conflict and we pick the one
-                # on the right (or raise an error).
 
                 if left[key] is None:
-                    # This may not seem necessary since out[key] gets set to
-                    # right[key], but not all objects support != which is
-                    # needed for one of the if clauses.
                     out[key] = right[key]
                 elif right[key] is None:
                     out[key] = left[key]
@@ -403,26 +345,6 @@ def merge(
 
 
 class MetaData:
-    """
-    A descriptor for classes that have a ``meta`` property.
-
-    This can be set to any valid `~collections.abc.Mapping`.
-
-    Parameters
-    ----------
-    doc : `str`, optional
-        Documentation for the attribute of the class.
-        Default is ``""``.
-
-        .. versionadded:: 1.2
-
-    copy : `bool`, optional
-        If ``True`` the the value is deepcopied before setting, otherwise it
-        is saved as reference.
-        Default is ``True``.
-
-        .. versionadded:: 1.2
-    """
 
     def __init__(self, doc="", copy=True):
         self.__doc__ = doc
@@ -449,76 +371,37 @@ class MetaData:
 
 
 class MetaAttribute:
-    """
-    Descriptor to define custom attribute which gets stored in the object
-    ``meta`` dict and can have a defined default.
-
-    This descriptor is intended to provide a convenient way to add attributes
-    to a subclass of a complex class such as ``Table`` or ``NDData``.
-
-    This requires that the object has an attribute ``meta`` which is a
-    dict-like object.  The value of the MetaAttribute will be stored in a
-    new dict meta['__attributes__'] that is created when required.
-
-    Classes that define MetaAttributes are encouraged to support initializing
-    the attributes via the class ``__init__``.  For example::
-
-        for attr in list(kwargs):
-            descr = getattr(self.__class__, attr, None)
-            if isinstance(descr, MetaAttribute):
-                setattr(self, attr, kwargs.pop(attr))
-
-    The name of a ``MetaAttribute`` cannot be the same as any of the following:
-
-    - Keyword argument in the owner class ``__init__``
-    - Method or attribute of the "parent class", where the parent class is
-      taken to be ``owner.__mro__[1]``.
-
-    :param default: default value
-
-    """
 
     def __init__(self, default=None):
         self.default = default
 
     def __get__(self, instance, owner):
-        # When called without an instance, return self to allow access
-        # to descriptor attributes.
         if instance is None:
             return self
 
-        # If default is None and value has not been set already then return None
-        # without doing touching meta['__attributes__'] at all. This helps e.g.
-        # with the Table._hidden_columns attribute so it doesn't auto-create
-        # meta['__attributes__'] always.
         if self.default is None and self.name not in instance.meta.get(
             "__attributes__", {}
         ):
             return None
 
-        # Get the __attributes__ dict and create if not there already.
         attributes = instance.meta.setdefault("__attributes__", {})
         try:
             value = attributes[self.name]
         except KeyError:
             if self.default is not None:
                 attributes[self.name] = deepcopy(self.default)
-            # Return either specified default or None
             value = attributes.get(self.name)
         return value
 
     def __set__(self, instance, value):
-        # Get the __attributes__ dict and create if not there already.
         attributes = instance.meta.setdefault("__attributes__", {})
         attributes[self.name] = value
 
     def __delete__(self, instance):
-        # Remove this attribute from meta['__attributes__'] if it exists.
         if "__attributes__" in instance.meta:
             attrs = instance.meta["__attributes__"]
             if self.name in attrs:
                 del attrs[self.name]
-            # If this was the last attribute then remove the meta key as well
             if not attrs:
                 del instance.meta["__attributes__"]
 
@@ -532,7 +415,6 @@ class MetaAttribute:
             not in (inspect.Parameter.VAR_KEYWORD, inspect.Parameter.VAR_POSITIONAL)
         ]
 
-        # Reject names from existing params or best guess at parent class
         if name in params or hasattr(owner.__mro__[1], name):
             raise ValueError(f"{name} not allowed as {self.__class__.__name__}")
 

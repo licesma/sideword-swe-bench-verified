@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module includes helper functions for array operations.
-"""
 
 import numpy as np
 
@@ -27,7 +23,7 @@ def _process_block_inputs(data, block_size):
         )
 
     block_size_int = block_size.astype(int)
-    if np.any(block_size_int != block_size):  # e.g., 2.0 is OK, 2.1 is not
+    if np.any(block_size_int != block_size):
         raise ValueError("block_size elements must be integers")
 
     return data, block_size_int
@@ -90,8 +86,8 @@ def reshape_as_blocks(data, block_size):
 
     nblocks = np.array(data.shape) // block_size
     new_shape = tuple(k for ij in zip(nblocks, block_size) for k in ij)
-    nblocks_idx = tuple(range(0, len(new_shape), 2))  # even indices
-    block_idx = tuple(range(1, len(new_shape), 2))  # odd indices
+    nblocks_idx = tuple(range(0, len(new_shape), 2))
+    block_idx = tuple(range(1, len(new_shape), 2))
 
     return data.reshape(new_shape).transpose(nblocks_idx + block_idx)
 
@@ -145,9 +141,8 @@ def block_reduce(data, block_size, func=np.sum):
     """
     data, block_size = _process_block_inputs(data, block_size)
     nblocks = np.array(data.shape) // block_size
-    size_init = nblocks * block_size  # evenly-divisible size
+    size_init = nblocks * block_size
 
-    # trim data if necessary
     for axis in range(data.ndim):
         if data.shape[axis] != size_init[axis]:
             data = data.swapaxes(0, axis)
@@ -207,7 +202,6 @@ def block_replicate(data, block_size, conserve_sum=True):
         data = np.repeat(data, block_size[i], axis=i)
 
     if conserve_sum:
-        # in-place division can fail due to dtype casting rule
         data = data / np.prod(block_size)
 
     return data

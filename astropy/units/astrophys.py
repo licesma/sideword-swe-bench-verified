@@ -1,9 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This package defines the astrophysics-specific units.  They are also
-available in the `astropy.units` namespace.
-"""
 
 
 from astropy.constants import si as _si
@@ -11,15 +6,12 @@ from astropy.constants import si as _si
 from . import si
 from .core import UnitBase, def_unit, set_enabled_units
 
-# To ensure si units of the constants can be interpreted.
 set_enabled_units([si])
 
 import numpy as _np  # noqa: E402
 
 _ns = globals()
 
-###########################################################################
-# LENGTH
 
 def_unit(
     (["AU", "au"], ["astronomical_unit"]),
@@ -49,7 +41,6 @@ def_unit(
     namespace=_ns,
     prefixes=False,
     doc="Jupiter radius",
-    # LaTeX jupiter symbol requires wasysym
     format={"latex": r"R_{\rm J}", "unicode": "R\N{JUPITER}"},
 )
 def_unit(
@@ -58,7 +49,6 @@ def_unit(
     namespace=_ns,
     prefixes=False,
     doc="Earth radius",
-    # LaTeX earth symbol requires wasysym
     format={"latex": r"R_{\oplus}", "unicode": "R⊕"},
 )
 def_unit(
@@ -77,8 +67,6 @@ def_unit(
 )
 
 
-###########################################################################
-# MASS
 
 def_unit(
     ["solMass", "M_sun", "Msun"],
@@ -94,7 +82,6 @@ def_unit(
     namespace=_ns,
     prefixes=False,
     doc="Jupiter mass",
-    # LaTeX jupiter symbol requires wasysym
     format={"latex": r"M_{\rm J}", "unicode": "M\N{JUPITER}"},
 )
 def_unit(
@@ -103,17 +90,10 @@ def_unit(
     namespace=_ns,
     prefixes=False,
     doc="Earth mass",
-    # LaTeX earth symbol requires wasysym
     format={"latex": r"M_{\oplus}", "unicode": "M⊕"},
 )
 
-##########################################################################
-# ENERGY
 
-# Here, explicitly convert the planck constant to 'eV s' since the constant
-# can override that to give a more precise value that takes into account
-# covariances between e and h.  Eventually, this may also be replaced with
-# just `_si.Ryd.to(eV)`.
 def_unit(
     ["Ry", "rydberg"],
     (_si.Ryd * _si.c * _si.h.to(si.eV * si.s)).to(si.eV),
@@ -123,8 +103,6 @@ def_unit(
     format={"latex": r"R_{\infty}", "unicode": "R∞"},
 )
 
-###########################################################################
-# ILLUMINATION
 
 def_unit(
     ["solLum", "L_sun", "Lsun"],
@@ -136,8 +114,6 @@ def_unit(
 )
 
 
-###########################################################################
-# SPECTRAL DENSITY
 
 def_unit(
     (["ph", "photon"], ["photon"]),
@@ -161,8 +137,6 @@ def_unit(
 )
 
 
-###########################################################################
-# EVENTS
 
 def_unit(
     (["ct", "count"], ["count"]),
@@ -182,13 +156,7 @@ def_unit(
     prefixes=False,
 )
 
-###########################################################################
-# MISCELLANEOUS
 
-# Some of these are very FITS-specific and perhaps considered a mistake.
-# Maybe they should be moved into the FITS format class?
-# TODO: This is defined by the FITS standard as "relative to the sun".
-# Is that mass, volume, what?
 def_unit(
     ["Sun"],
     namespace=_ns,
@@ -215,26 +183,19 @@ def_unit(
     format={"latex": r"e^{-}", "unicode": "e⁻"},
 )
 
-###########################################################################
-# CLEANUP
 
 del UnitBase
 del def_unit
 del si
 
 
-###########################################################################
-# DOCSTRING
 
 if __doc__ is not None:
-    # This generates a docstring for this module that describes all of the
-    # standard units defined here.
     from .utils import generate_unit_summary as _generate_unit_summary
 
     __doc__ += _generate_unit_summary(globals())
 
 
-# -------------------------------------------------------------------------
 
 
 def __getattr__(attr):

@@ -1,5 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""Utilities for generating new Python code at runtime."""
 
 
 import inspect
@@ -25,28 +23,6 @@ the ASCII range and not beginning with '_' are allowed, currently.
 def make_function_with_signature(
     func, args=(), kwargs={}, varargs=None, varkwargs=None, name=None
 ):
-    """
-    Make a new function from an existing function but with the desired
-    signature.
-
-    The desired signature must of course be compatible with the arguments
-    actually accepted by the input function.
-
-    The ``args`` are strings that should be the names of the positional
-    arguments.  ``kwargs`` can map names of keyword arguments to their
-    default values.  It may be either a ``dict`` or a list of ``(keyword,
-    default)`` tuples.
-
-    If ``varargs`` is a string it is added to the positional arguments as
-    ``*<varargs>``.  Likewise ``varkwargs`` can be the name for a variable
-    keyword argument placeholder like ``**<varkwargs>``.
-
-    If not specified the name of the new function is taken from the original
-    function.  Otherwise, the ``name`` argument can be used to specify a new
-    name.
-
-    Note, the names may only be valid Python variable names.
-    """
     pos_args = []
     key_args = []
 
@@ -55,7 +31,6 @@ def make_function_with_signature(
     else:
         iter_kwargs = iter(kwargs)
 
-    # Check that all the argument names are valid
     for item in itertools.chain(args, iter_kwargs):
         if isinstance(item, tuple):
             argname = item[0]
@@ -84,7 +59,6 @@ def make_function_with_signature(
 
     global_vars = {f"__{name}__func": func}
     local_vars = {}
-    # Make local variables to handle setting the default args
     for idx, item in enumerate(key_args):
         key, value = item
         default_var = f"_kwargs{idx}"
@@ -111,13 +85,8 @@ def make_function_with_signature(
         filename = "<string>"
         modname = "__main__"
 
-    # Subtract 2 from the line number since the length of the template itself
-    # is two lines.  Therefore we have to subtract those off in order for the
-    # pointer in tracebacks from __{name}__func to point to the right spot.
     lineno = frm.f_lineno - 2
 
-    # The lstrip is in case there were *no* positional arguments (a rare case)
-    # in any context this will actually be used...
     template = textwrap.dedent(
         """{0}\
     def {name}({sig1}):

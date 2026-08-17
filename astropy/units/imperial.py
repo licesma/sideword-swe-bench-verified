@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 """Colloquially used Imperial units.
 
@@ -23,8 +22,6 @@ from .core import UnitBase, def_unit
 
 _ns = globals()
 
-###########################################################################
-# LENGTH
 
 def_unit(["inch"], 2.54 * si.cm, namespace=_ns, doc="International inch")
 def_unit(["ft", "foot"], 12 * inch, namespace=_ns, doc="International foot")
@@ -35,14 +32,10 @@ def_unit(["nmi", "nauticalmile", "NM"], 1852 * si.m, namespace=_ns, doc="Nautica
 def_unit(["fur", "furlong"], 660 * ft, namespace=_ns, doc="Furlong")
 
 
-###########################################################################
-# AREAS
 
 def_unit(["ac", "acre"], 43560 * ft**2, namespace=_ns, doc="International acre")
 
 
-###########################################################################
-# VOLUMES
 
 def_unit(["gallon"], si.liter / 0.264172052, namespace=_ns, doc="U.S. liquid gallon")
 def_unit(["quart"], gallon / 4, namespace=_ns, doc="U.S. liquid quart")
@@ -57,8 +50,6 @@ def_unit(
 def_unit(["tsp", "teaspoon"], tbsp / 3, namespace=_ns, doc="U.S. customary teaspoon")
 
 
-###########################################################################
-# MASS
 
 def_unit(
     ["oz", "ounce"],
@@ -79,8 +70,6 @@ def_unit(["ton"], 2000 * lb, namespace=_ns, doc="International avoirdupois ton: 
 def_unit(["slug"], 32.174049 * lb, namespace=_ns, doc="slug: mass")
 
 
-###########################################################################
-# SPEED
 
 def_unit(
     ["kn", "kt", "knot", "NMPH"],
@@ -90,15 +79,11 @@ def_unit(
 )
 
 
-###########################################################################
-# FORCE
 
 def_unit("lbf", slug * ft * si.s**-2, namespace=_ns, doc="Pound: force")
 def_unit(["kip", "kilopound"], 1000 * lbf, namespace=_ns, doc="Kilopound: force")
 
 
-##########################################################################
-# ENERGY
 
 def_unit(["BTU", "btu"], 1.05505585 * si.kJ, namespace=_ns, doc="British thermal unit")
 def_unit(
@@ -115,16 +100,11 @@ def_unit(
 )
 
 
-##########################################################################
-# PRESSURE
 
 def_unit("psi", lbf * inch**-2, namespace=_ns, doc="Pound per square inch: pressure")
 
 
-###########################################################################
-# POWER
 
-# Imperial units
 def_unit(
     ["hp", "horsepower"],
     si.W / 0.00134102209,
@@ -133,8 +113,6 @@ def_unit(
 )
 
 
-###########################################################################
-# TEMPERATURE
 
 def_unit(
     ["deg_F", "Fahrenheit"],
@@ -149,35 +127,19 @@ def_unit(
 )
 
 
-###########################################################################
-# CLEANUP
 
 del UnitBase
 del def_unit
 
 
-###########################################################################
-# DOCSTRING
 
 if __doc__ is not None:
-    # This generates a docstring for this module that describes all of the
-    # standard units defined here.
     from .utils import generate_unit_summary as _generate_unit_summary
 
     __doc__ += _generate_unit_summary(globals())
 
 
 def enable():
-    """
-    Enable Imperial units so they appear in results of
-    `~astropy.units.UnitBase.find_equivalent_units` and
-    `~astropy.units.UnitBase.compose`.
-
-    This may be used with the ``with`` statement to enable Imperial
-    units only temporarily.
-    """
-    # Local import to avoid cyclical import
-    # Local import to avoid polluting namespace
     import inspect
 
     from .core import add_enabled_units

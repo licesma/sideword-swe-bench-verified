@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import os
 import warnings
@@ -20,10 +19,6 @@ with warnings.catch_warnings():
 
 from asdf.util import filepath_to_url
 
-# Make sure that all tag implementations are imported by the time we create
-# the extension class so that _astropy_asdf_types is populated correctly. We
-# could do this using __init__ files, except it causes pytest import errors in
-# the case that asdf is not installed.
 from .tags.coordinates.angle import *
 from .tags.coordinates.earthlocation import *
 from .tags.coordinates.frames import *
@@ -65,8 +60,6 @@ ASTROPY_URL_MAPPING = [
 ]
 
 
-# This extension is used to register custom types that have both tags and
-# schemas defined by Astropy.
 class AstropyExtension(AsdfExtension):
     @property
     def types(self):
@@ -83,8 +76,6 @@ class AstropyExtension(AsdfExtension):
         return ASTROPY_URL_MAPPING
 
 
-# This extension is used to register custom tag types that have schemas defined
-# by ASDF, but have tag implementations defined in astropy.
 class AstropyAsdfExtension(BuiltinExtension):
     @property
     def types(self):

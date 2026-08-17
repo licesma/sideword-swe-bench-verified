@@ -1,12 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-The following are private functions, included here **FOR REFERENCE ONLY** since
-the io registry cannot be displayed. These functions are registered into
-:meth:`~astropy.cosmology.Cosmology.to_format` and
-:meth:`~astropy.cosmology.Cosmology.from_format` and should only be accessed
-via these methods.
-"""  # this is shown in the docs.
 
 import copy
 from collections.abc import Mapping
@@ -14,7 +6,7 @@ from collections.abc import Mapping
 from astropy.cosmology.connect import convert_registry
 from astropy.cosmology.core import _COSMOLOGY_CLASSES, Cosmology
 
-__all__ = []  # nothing is publicly scoped
+__all__ = []
 
 
 def from_mapping(map, *, move_to_meta=False, cosmology=None):
@@ -79,37 +71,29 @@ def from_mapping(map, *, move_to_meta=False, cosmology=None):
         FlatLambdaCDM(name="Planck18", H0=67.66 km / (Mpc s), Om0=0.30966,
                       Tcmb0=0.0 K, Neff=3.046, m_nu=None, Ob0=0.04897)
     """
-    params = dict(map)  # so we are guaranteed to have a poppable map
+    params = dict(map)
 
-    # get cosmology
-    # 1st from argument. Allows for override of the cosmology, if on file.
-    # 2nd from params. This MUST have the cosmology if 'kwargs' did not.
     if cosmology is None:
         cosmology = params.pop("cosmology")
     else:
-        params.pop("cosmology", None)  # pop, but don't use
-    # if string, parse to class
+        params.pop("cosmology", None)
     if isinstance(cosmology, str):
         cosmology = _COSMOLOGY_CLASSES[cosmology]
 
-    # select arguments from mapping that are in the cosmo's signature.
-    ba = cosmology._init_signature.bind_partial()  # blank set of args
-    ba.apply_defaults()  # fill in the defaults
+    ba = cosmology._init_signature.bind_partial()
+    ba.apply_defaults()
     for k in cosmology._init_signature.parameters.keys():
-        if k in params:  # transfer argument, if in params
+        if k in params:
             ba.arguments[k] = params.pop(k)
 
-    # deal with remaining params. If there is a **kwargs use that, else
-    # allow to transfer to metadata. Raise TypeError if can't.
     lastp = tuple(cosmology._init_signature.parameters.values())[-1]
-    if lastp.kind == 4:  # variable keyword-only
+    if lastp.kind == 4:
         ba.arguments[lastp.name] = params
-    elif move_to_meta:  # prefers current meta, which was explicitly set
-        meta = ba.arguments["meta"] or {}  # (None -> dict)
+    elif move_to_meta:
+        meta = ba.arguments["meta"] or {}
         ba.arguments["meta"] = {**params, **meta}
     elif params:
         raise TypeError(f"there are unused parameters {params}.")
-    # else: pass  # no kwargs, no move-to-meta, and all the params are used
 
     return cosmology(*ba.args, **ba.kwargs)
 
@@ -190,22 +174,17 @@ def to_mapping(
         raise TypeError(f"'cls' must be a (sub)class of dict or Mapping, not {cls}")
 
     m = cls()
-    # start with the cosmology class & name
     m["cosmology"] = (
         cosmology.__class__.__qualname__ if cosmology_as_str else cosmology.__class__
     )
-    m["name"] = cosmology.name  # here only for dict ordering
+    m["name"] = cosmology.name
 
-    meta = copy.deepcopy(cosmology.meta)  # metadata (mutable)
+    meta = copy.deepcopy(cosmology.meta)
     if move_from_meta:
-        # Merge the mutable metadata. Since params are added later they will
-        # be preferred in cases of overlapping keys. Likewise, need to pop
-        # cosmology and name from meta.
         meta.pop("cosmology", None)
         meta.pop("name", None)
         m.update(meta)
 
-    # Add all the immutable inputs
     m.update(
         {
             k: v
@@ -213,28 +192,19 @@ def to_mapping(
             if k not in ("meta", "name")
         }
     )
-    # Lastly, add the metadata, if haven't already (above)
     if not move_from_meta:
-        m["meta"] = meta  # TODO? should meta be type(cls)
+        m["meta"] = meta
 
     return m
 
 
 def mapping_identify(origin, format, *args, **kwargs):
-    """Identify if object uses the mapping format.
-
-    Returns
-    -------
-    bool
-    """
     itis = False
     if origin == "read":
         itis = isinstance(args[1], Mapping) and (format in (None, "mapping"))
     return itis
 
 
-# ===================================================================
-# Register
 
 convert_registry.register_reader("mapping", Cosmology, from_mapping)
 convert_registry.register_writer("mapping", Cosmology, to_mapping)

@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from datetime import datetime
 
@@ -49,8 +48,6 @@ def time_support(*, scale=None, format=None, simplify=True):
     from astropy.visualization.wcsaxes.utils import select_step_hour, select_step_scalar
 
     class AstropyTimeLocator(MaxNLocator):
-        # Note: we default to AutoLocator since many time formats
-        # can just use this.
 
         def __init__(self, converter, *args, **kwargs):
             kwargs["nbins"] = 4
@@ -58,22 +55,14 @@ def time_support(*, scale=None, format=None, simplify=True):
             self._converter = converter
 
         def tick_values(self, vmin, vmax):
-            # Where we put the ticks depends on the format we are using
             if self._converter.format in YMDHMS_FORMATS:
-                # If we are here, we need to check what the range of values
-                # is and decide how to find tick locations accordingly
 
                 vrange = vmax - vmin
 
                 if (
                     self._converter.format != "yday" and vrange > 31
-                ) or vrange > 366:  # greater than a month
-                    # We need to be careful here since not all years and months have
-                    # the same length
+                ) or vrange > 366:
 
-                    # Start off by converting the values from the range to
-                    # datetime objects, so that we can easily extract the year and
-                    # month.
 
                     tmin = Time(
                         vmin, scale=self._converter.scale, format="mjd"
@@ -82,22 +71,19 @@ def time_support(*, scale=None, format=None, simplify=True):
                         vmax, scale=self._converter.scale, format="mjd"
                     ).datetime
 
-                    # Find the range of years
                     ymin = tmin.year
                     ymax = tmax.year
 
-                    if ymax > ymin + 1:  # greater than a year
-                        # Find the step we want to use
+                    if ymax > ymin + 1:
                         ystep = int(select_step_scalar(max(1, (ymax - ymin) / 3)))
 
                         ymin = ystep * (ymin // ystep)
 
-                        # Generate the years for these steps
                         times = []
                         for year in range(ymin, ymax + 1, ystep):
                             times.append(datetime(year=year, month=1, day=1))
 
-                    else:  # greater than a month but less than a year
+                    else:
                         mmin = tmin.month
                         mmax = tmax.month + 12 * (ymax - ymin)
 
@@ -105,7 +91,6 @@ def time_support(*, scale=None, format=None, simplify=True):
 
                         mmin = mstep * max(1, mmin // mstep)
 
-                        # Generate the months for these steps
                         times = []
                         for month in range(mmin, mmax + 1, mstep):
                             times.append(
@@ -116,21 +101,17 @@ def time_support(*, scale=None, format=None, simplify=True):
                                 )
                             )
 
-                    # Convert back to MJD
                     values = Time(times, scale=self._converter.scale).mjd
 
-                elif vrange > 1:  # greater than a day
+                elif vrange > 1:
                     self.set_params(steps=[1, 2, 5, 10])
                     values = super().tick_values(vmin, vmax)
 
                 else:
-                    # Determine ideal step
                     dv = (vmax - vmin) / 3 * 24 << u.hourangle
 
-                    # And round to nearest sensible value
                     dv = select_step_hour(dv).to_value(u.hourangle) / 24
 
-                    # Determine tick locations
                     imin = np.ceil(vmin / dv)
                     imax = np.floor(vmax / dv)
                     values = np.arange(imin, imax + 1, dtype=np.int64) * dv
@@ -138,7 +119,6 @@ def time_support(*, scale=None, format=None, simplify=True):
             else:
                 values = super().tick_values(vmin, vmax)
 
-            # Get rid of values outside of the input interval
             values = values[(values >= vmin) & (values <= vmax)]
 
             return values
@@ -188,8 +168,6 @@ def time_support(*, scale=None, format=None, simplify=True):
             self.scale = scale
             self.simplify = simplify
 
-            # Keep track of original converter in case the context manager is
-            # used in a nested way.
             self._original_converter = units.registry.get(Time)
 
             units.registry[Time] = self
@@ -223,9 +201,6 @@ def time_support(*, scale=None, format=None, simplify=True):
             return "astropy_time"
 
         def convert(self, value, unit, axis):
-            """
-            Convert a Time value to a scalar or array.
-            """
             scaled = getattr(value, self.scale)
             if self.format in YMDHMS_FORMATS:
                 return scaled.mjd
@@ -237,9 +212,6 @@ def time_support(*, scale=None, format=None, simplify=True):
                 return getattr(scaled, self.format)
 
         def axisinfo(self, unit, axis):
-            """
-            Return major and minor tick locators and formatters.
-            """
             majloc = AstropyTimeLocator(self)
             majfmt = AstropyTimeFormatter(self)
             return units.AxisInfo(

@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Handles the "Console" unit format.
-"""
 
 
 from . import base, utils
@@ -71,6 +67,4 @@ class Console(base.Base):
 
     @classmethod
     def to_string(cls, unit, fraction=False):
-        # Change default of fraction to False, i.e., we typeset
-        # without a fraction by default.
         return super().to_string(unit, fraction=fraction)

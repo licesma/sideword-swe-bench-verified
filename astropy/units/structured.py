@@ -1,11 +1,6 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module defines structured units and quantities.
-"""
 
-from __future__ import annotations  # For python < 3.10
+from __future__ import annotations
 
-# Standard library
 import operator
 
 import numpy as np
@@ -19,7 +14,6 @@ DTYPE_OBJECT = np.dtype("O")
 
 
 def _names_from_dtype(dtype):
-    """Recursively extract field names from a dtype."""
     names = []
     for name in dtype.names:
         subdtype = dtype.fields[name][0]
@@ -31,13 +25,6 @@ def _names_from_dtype(dtype):
 
 
 def _normalize_names(names):
-    """Recursively normalize, inferring upper level names for unadorned tuples.
-
-    Generally, we want the field names to be organized like dtypes, as in
-    ``(['pv', ('p', 'v')], 't')``.  But we automatically infer upper
-    field names if the list is absent from items like ``(('p', 'v'), 't')``,
-    by concatenating the names inside the tuple.
-    """
     result = []
     for name in names:
         if isinstance(name, str) and len(name) > 0:
@@ -146,15 +133,11 @@ class StructuredUnit:
         if not isinstance(units, tuple):
             units = Unit(units)
             if isinstance(units, StructuredUnit):
-                # Avoid constructing a new StructuredUnit if no field names
-                # are given, or if all field names are the same already anyway.
                 if names is None or units.field_names == names:
                     return units
 
-                # Otherwise, turn (the upper level) into a tuple, for renaming.
                 units = units.values()
             else:
-                # Single regular unit: make a tuple for iteration below.
                 units = (units,)
 
         if names is None:
@@ -166,12 +149,9 @@ class StructuredUnit:
         converted = []
         for unit, name in zip(units, names):
             if isinstance(name, list):
-                # For list, the first item is the name of our level,
-                # and the second another tuple of names, i.e., we recurse.
                 unit = cls(unit, name[1])
                 name = name[0]
             else:
-                # We are at the lowest level.  Check unit.
                 unit = Unit(unit)
                 if dtype is not None and isinstance(unit, StructuredUnit):
                     raise ValueError(
@@ -189,28 +169,23 @@ class StructuredUnit:
                     for name in names
                 ]
             )
-        # Decay array to void so we can access by field name and number.
         self._units = np.array(tuple(converted), dtype)[()]
         return self
 
     def __getnewargs__(self):
-        """When de-serializing, e.g. pickle, start with a blank structure."""
         return (), None
 
     @property
     def field_names(self):
-        """Possibly nested tuple of the field names of the parts."""
         return tuple(
             ([name, unit.field_names] if isinstance(unit, StructuredUnit) else name)
             for name, unit in self.items()
         )
 
-    # Allow StructuredUnit to be treated as an (ordered) mapping.
     def __len__(self):
         return len(self._units.dtype.names)
 
     def __getitem__(self, item):
-        # Since we are based on np.void, indexing by field number works too.
         return self._units[item]
 
     def values(self):
@@ -225,42 +200,17 @@ class StructuredUnit:
     def __iter__(self):
         yield from self._units.dtype.names
 
-    # Helpers for methods below.
     def _recursively_apply(self, func, cls=None):
-        """Apply func recursively.
-
-        Parameters
-        ----------
-        func : callable
-            Function to apply to all parts of the structured unit,
-            recursing as needed.
-        cls : type, optional
-            If given, should be a subclass of `~numpy.void`. By default,
-            will return a new `~astropy.units.StructuredUnit` instance.
-        """
         applied = tuple(func(part) for part in self.values())
-        # Once not NUMPY_LT_1_23: results = np.void(applied, self._units.dtype).
         results = np.array(applied, self._units.dtype)[()]
         if cls is not None:
             return results.view((cls, results.dtype))
 
-        # Short-cut; no need to interpret field names, etc.
         result = super().__new__(self.__class__)
         result._units = results
         return result
 
     def _recursively_get_dtype(self, value, enter_lists=True):
-        """Get structured dtype according to value, using our field names.
-
-        This is useful since ``np.array(value)`` would treat tuples as lower
-        levels of the array, rather than as elements of a structured array.
-        The routine does presume that the type of the first tuple is
-        representative of the rest.  Used in ``_get_converter``.
-
-        For the special value of ``UNITY``, all fields are assumed to be 1.0,
-        and hence this will return an all-float dtype.
-
-        """
         if enter_lists:
             while isinstance(value, list):
                 value = value[0]
@@ -275,8 +225,6 @@ class StructuredUnit:
                     (name, unit._recursively_get_dtype(part, enter_lists=False))
                 )
             else:
-                # Got a part associated with a regular unit. Gets its dtype.
-                # Like for Quantity, we cast integers to float.
                 part = np.array(part)
                 part_dtype = part.dtype
                 if part_dtype.kind in "iu":
@@ -286,15 +234,12 @@ class StructuredUnit:
 
     @property
     def si(self):
-        """The `StructuredUnit` instance in SI units."""
         return self._recursively_apply(operator.attrgetter("si"))
 
     @property
     def cgs(self):
-        """The `StructuredUnit` instance in cgs units."""
         return self._recursively_apply(operator.attrgetter("cgs"))
 
-    # Needed to pass through Unit initializer, so might as well use it.
     def _get_physical_type_id(self):
         return self._recursively_apply(
             operator.methodcaller("_get_physical_type_id"), cls=Structure
@@ -302,46 +247,14 @@ class StructuredUnit:
 
     @property
     def physical_type(self):
-        """Physical types of all the fields."""
         return self._recursively_apply(
             operator.attrgetter("physical_type"), cls=Structure
         )
 
     def decompose(self, bases=set()):
-        """The `StructuredUnit` composed of only irreducible units.
-
-        Parameters
-        ----------
-        bases : sequence of `~astropy.units.UnitBase`, optional
-            The bases to decompose into.  When not provided,
-            decomposes down to any irreducible units.  When provided,
-            the decomposed result will only contain the given units.
-            This will raises a `UnitsError` if it's not possible
-            to do so.
-
-        Returns
-        -------
-        `~astropy.units.StructuredUnit`
-            With the unit for each field containing only irreducible units.
-        """
         return self._recursively_apply(operator.methodcaller("decompose", bases=bases))
 
     def is_equivalent(self, other, equivalencies=[]):
-        """`True` if all fields are equivalent to the other's fields.
-
-        Parameters
-        ----------
-        other : `~astropy.units.StructuredUnit`
-            The structured unit to compare with, or what can initialize one.
-        equivalencies : list of tuple, optional
-            A list of equivalence pairs to try if the units are not
-            directly convertible.  See :ref:`unit_equivalencies`.
-            The list will be applied to all fields.
-
-        Returns
-        -------
-        bool
-        """
         try:
             other = StructuredUnit(other)
         except Exception:
@@ -371,69 +284,19 @@ class StructuredUnit:
             result = np.empty_like(value)
             for name, converter_ in zip(result.dtype.names, converters):
                 result[name] = converter_(value[name])
-            # Index with empty tuple to decay array scalars to numpy void.
             return result if result.shape else result[()]
 
         return converter
 
     def to(self, other, value=np._NoValue, equivalencies=[]):
-        """Return values converted to the specified unit.
-
-        Parameters
-        ----------
-        other : `~astropy.units.StructuredUnit`
-            The unit to convert to.  If necessary, will be converted to
-            a `~astropy.units.StructuredUnit` using the dtype of ``value``.
-        value : array-like, optional
-            Value(s) in the current unit to be converted to the
-            specified unit.  If a sequence, the first element must have
-            entries of the correct type to represent all elements (i.e.,
-            not have, e.g., a ``float`` where other elements have ``complex``).
-            If not given, assumed to have 1. in all fields.
-        equivalencies : list of tuple, optional
-            A list of equivalence pairs to try if the units are not
-            directly convertible.  See :ref:`unit_equivalencies`.
-            This list is in addition to possible global defaults set by, e.g.,
-            `set_enabled_equivalencies`.
-            Use `None` to turn off all equivalencies.
-
-        Returns
-        -------
-        values : scalar or array
-            Converted value(s).
-
-        Raises
-        ------
-        UnitsError
-            If units are inconsistent
-        """
         if value is np._NoValue:
-            # We do not have UNITY as a default, since then the docstring
-            # would list 1.0 as default, yet one could not pass that in.
             value = UNITY
         return self._get_converter(other, equivalencies=equivalencies)(value)
 
     def to_string(self, format="generic"):
-        """Output the unit in the given format as a string.
-
-        Units are separated by commas.
-
-        Parameters
-        ----------
-        format : `astropy.units.format.Base` instance or str
-            The name of a format or a formatter object.  If not
-            provided, defaults to the generic format.
-
-        Notes
-        -----
-        Structured units can be written to all formats, but can be
-        re-read only with 'generic'.
-
-        """
         parts = [part.to_string(format) for part in self.values()]
         out_fmt = "({})" if len(self) > 1 else "({},)"
         if format.startswith("latex"):
-            # Strip $ from parts and add them on the outside.
             parts = [part[1:-1] for part in parts]
             out_fmt = "$" + out_fmt + "$"
         return out_fmt.format(", ".join(parts))
@@ -455,7 +318,6 @@ class StructuredUnit:
         if isinstance(other, StructuredUnit):
             return NotImplemented
 
-        # Anything not like a unit, try initialising as a structured quantity.
         try:
             from .quantity import Quantity
 
@@ -511,19 +373,7 @@ class StructuredUnit:
 
 
 class Structure(np.void):
-    """Single element structure for physical type IDs, etc.
 
-    Behaves like a `~numpy.void` and thus mostly like a tuple which can also
-    be indexed with field names, but overrides ``__eq__`` and ``__ne__`` to
-    compare only the contents, not the field names.  Furthermore, this way no
-    `FutureWarning` about comparisons is given.
-
-    """
-
-    # Note that it is important for physical type IDs to not be stored in a
-    # tuple, since then the physical types would be treated as alternatives in
-    # :meth:`~astropy.units.UnitBase.is_equivalent`.  (Of course, in that
-    # case, they could also not be indexed by name.)
 
     def __eq__(self, other):
         if isinstance(other, np.void):
@@ -541,26 +391,9 @@ class Structure(np.void):
 def _structured_unit_like_dtype(
     unit: UnitBase | StructuredUnit, dtype: np.dtype
 ) -> StructuredUnit:
-    """Make a `StructuredUnit` of one unit, with the structure of a `numpy.dtype`.
-
-    Parameters
-    ----------
-    unit : UnitBase
-        The unit that will be filled into the structure.
-    dtype : `numpy.dtype`
-        The structure for the StructuredUnit.
-
-    Returns
-    -------
-    StructuredUnit
-    """
     if isinstance(unit, StructuredUnit):
-        # If unit is structured, it should match the dtype. This function is
-        # only used in Quantity, which performs this check, so it's fine to
-        # return as is.
         return unit
 
-    # Make a structured unit
     units = []
     for name in dtype.names:
         subdtype = dtype.fields[name][0]

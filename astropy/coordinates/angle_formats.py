@@ -1,20 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-# This module includes files automatically generated from ply (these end in
-# _lextab.py and _parsetab.py). To generate these files, remove them from this
-# folder, then build astropy and run the tests in-place:
-#
-#   python setup.py build_ext --inplace
-#   pytest astropy/coordinates
-#
-# You can then commit the changes to the re-generated _lextab.py and
-# _parsetab.py files.
 
-"""
-This module contains formatting functions that are for internal use in
-astropy.coordinates.angles. Mainly they are conversions from one format
-of data to another.
-"""
 
 import threading
 from warnings import warn
@@ -36,33 +21,10 @@ from .errors import (
 
 
 class _AngleParser:
-    """
-    Parses the various angle formats including:
 
-       * 01:02:30.43 degrees
-       * 1 2 0 hours
-       * 1°2′3″
-       * 1d2m3s
-       * -1h2m3s
-       * 1°2′3″N
-
-    This class should not be used directly.  Use `parse_angle`
-    instead.
-    """
-
-    # For safe multi-threaded operation all class (but not instance)
-    # members that carry state should be thread-local. They are stored
-    # in the following class member
     _thread_local = threading.local()
 
     def __init__(self):
-        # TODO: in principle, the parser should be invalidated if we change unit
-        # system (from CDS to FITS, say).  Might want to keep a link to the
-        # unit_registry used, and regenerate the parser/lexer if it changes.
-        # Alternatively, perhaps one should not worry at all and just pre-
-        # generate the parser for each release (as done for unit formats).
-        # For some discussion of this problem, see
-        # https://github.com/astropy/astropy/issues/5350#issuecomment-248770151
         if "_parser" not in _AngleParser._thread_local.__dict__:
             (
                 _AngleParser._thread_local._parser,
@@ -73,8 +35,6 @@ class _AngleParser:
     def _get_simple_unit_names(cls):
         simple_units = set(u.radian.find_equivalent_units(include_prefix_units=True))
         simple_unit_names = set()
-        # We filter out degree and hourangle, since those are treated
-        # separately.
         for unit in simple_units:
             if unit != u.deg and unit != u.hourangle:
                 simple_unit_names.update(unit.names)
@@ -82,7 +42,6 @@ class _AngleParser:
 
     @classmethod
     def _make_parser(cls):
-        # List of token names.
         tokens = (
             "SIGN",
             "UINT",
@@ -97,13 +56,8 @@ class _AngleParser:
             "NORTHSOUTH",
         )
 
-        # NOTE THE ORDERING OF THESE RULES IS IMPORTANT!!
-        # Regular expression rules for simple tokens
         def t_UFLOAT(t):
             r"((\d+\.\d*)|(\.\d+))([eE][+-−]?\d+)?"
-            # The above includes Unicode "MINUS SIGN" \u2212.  It is
-            # important to include the hyphen last, or the regex will
-            # treat this as a range.
             t.value = float(t.value.replace("−", "-"))
             return t
 
@@ -114,9 +68,6 @@ class _AngleParser:
 
         def t_SIGN(t):
             r"[+−-]"
-            # The above include Unicode "MINUS SIGN" \u2212.  It is
-            # important to include the hyphen last, or the regex will
-            # treat this as a range.
             if t.value == "+":
                 t.value = 1.0
             else:
@@ -130,8 +81,6 @@ class _AngleParser:
 
         def t_NORTHSOUTH(t):
             r"[NS]$"
-            # We cannot use lower-case letters otherwise we'll confuse
-            # s[outh] with s[econd]
             t.value = -1.0 if t.value == "S" else 1.0
             return t
 
@@ -149,10 +98,8 @@ class _AngleParser:
         t_MINUTE = r"m(in(ute(s)?)?)?|′|\'|ᵐ"
         t_SECOND = r"s(ec(ond(s)?)?)?|″|\"|ˢ"
 
-        # A string containing ignored characters (spaces)
         t_ignore = " "
 
-        # Error handling rule
         def t_error(t):
             raise ValueError(f"Invalid character at col {t.lexpos}")
 
@@ -320,9 +267,6 @@ class _AngleParser:
 
 
 def _check_hour_range(hrs):
-    """
-    Checks that the given value is in the range (-24, 24).
-    """
     if np.any(np.abs(hrs) == 24.0):
         warn(IllegalHourWarning(hrs, "Treating as 24 hr"))
     elif np.any(hrs < -24.0) or np.any(hrs > 24.0):
@@ -330,84 +274,36 @@ def _check_hour_range(hrs):
 
 
 def _check_minute_range(m):
-    """
-    Checks that the given value is in the range [0,60].  If the value
-    is equal to 60, then a warning is raised.
-    """
     if np.any(m == 60.0):
         warn(IllegalMinuteWarning(m, "Treating as 0 min, +1 hr/deg"))
     elif np.any(m < -60.0) or np.any(m > 60.0):
-        # "Error: minutes not in range [-60,60) ({0}).".format(min))
         raise IllegalMinuteError(m)
 
 
 def _check_second_range(sec):
-    """
-    Checks that the given value is in the range [0,60].  If the value
-    is equal to 60, then a warning is raised.
-    """
     if np.any(sec == 60.0):
         warn(IllegalSecondWarning(sec, "Treating as 0 sec, +1 min"))
     elif sec is None:
         pass
     elif np.any(sec < -60.0) or np.any(sec > 60.0):
-        # "Error: seconds not in range [-60,60) ({0}).".format(sec))
         raise IllegalSecondError(sec)
 
 
 def check_hms_ranges(h, m, s):
-    """
-    Checks that the given hour, minute and second are all within
-    reasonable range.
-    """
     _check_hour_range(h)
     _check_minute_range(m)
     _check_second_range(s)
 
 
 def parse_angle(angle, unit=None, debug=False):
-    """
-    Parses an input string value into an angle value.
-
-    Parameters
-    ----------
-    angle : str
-        A string representing the angle.  May be in one of the following forms:
-
-            * 01:02:30.43 degrees
-            * 1 2 0 hours
-            * 1°2′3″
-            * 1d2m3s
-            * -1h2m3s
-
-    unit : `~astropy.units.UnitBase` instance, optional
-        The unit used to interpret the string.  If ``unit`` is not
-        provided, the unit must be explicitly represented in the
-        string, either at the end or as number separators.
-
-    debug : bool, optional
-        If `True`, print debugging information from the parser.
-
-    Returns
-    -------
-    value, unit : tuple
-        ``value`` is the value as a floating point number or three-part
-        tuple, and ``unit`` is a `Unit` instance which is either the
-        unit passed in or the one explicitly mentioned in the input
-        string.
-    """
     return _AngleParser().parse(angle, unit, debug=debug)
 
 
 def degrees_to_dms(d):
-    """
-    Convert a floating-point degree value into a ``(degree, arcminute,
-    arcsecond)`` tuple.
-    """
     sign = np.copysign(1.0, d)
 
-    (df, d) = np.modf(np.abs(d))  # (degree fraction, degree)
-    (mf, m) = np.modf(df * 60.0)  # (minute fraction, minute)
+    (df, d) = np.modf(np.abs(d))
+    (mf, m) = np.modf(df * 60.0)
     s = mf * 60.0
 
     return np.floor(sign * d), sign * np.floor(m), sign * s
@@ -422,13 +318,9 @@ def degrees_to_dms(d):
     ),
 )
 def dms_to_degrees(d, m, s=None):
-    """
-    Convert degrees, arcminute, arcsecond to a float degrees value.
-    """
     _check_minute_range(m)
     _check_second_range(s)
 
-    # determine sign
     sign = np.copysign(1.0, d)
 
     try:
@@ -462,12 +354,8 @@ def dms_to_degrees(d, m, s=None):
     ),
 )
 def hms_to_hours(h, m, s=None):
-    """
-    Convert hour, minute, second to a float hour value.
-    """
     check_hms_ranges(h, m, s)
 
-    # determine sign
     sign = np.copysign(1.0, h)
 
     try:
@@ -493,101 +381,57 @@ def hms_to_hours(h, m, s=None):
 
 
 def hms_to_degrees(h, m, s):
-    """
-    Convert hour, minute, second to a float degrees value.
-    """
     return hms_to_hours(h, m, s) * 15.0
 
 
 def hms_to_radians(h, m, s):
-    """
-    Convert hour, minute, second to a float radians value.
-    """
     return u.degree.to(u.radian, hms_to_degrees(h, m, s))
 
 
 def hms_to_dms(h, m, s):
-    """
-    Convert degrees, arcminutes, arcseconds to an ``(hour, minute, second)``
-    tuple.
-    """
     return degrees_to_dms(hms_to_degrees(h, m, s))
 
 
 def hours_to_decimal(h):
-    """
-    Convert any parseable hour value into a float value.
-    """
     from . import angles
 
     return angles.Angle(h, unit=u.hourangle).hour
 
 
 def hours_to_radians(h):
-    """
-    Convert an angle in Hours to Radians.
-    """
     return u.hourangle.to(u.radian, h)
 
 
 def hours_to_hms(h):
-    """
-    Convert an floating-point hour value into an ``(hour, minute,
-    second)`` tuple.
-    """
     sign = np.copysign(1.0, h)
 
-    (hf, h) = np.modf(np.abs(h))  # (degree fraction, degree)
-    (mf, m) = np.modf(hf * 60.0)  # (minute fraction, minute)
+    (hf, h) = np.modf(np.abs(h))
+    (mf, m) = np.modf(hf * 60.0)
     s = mf * 60.0
 
     return (np.floor(sign * h), sign * np.floor(m), sign * s)
 
 
 def radians_to_degrees(r):
-    """
-    Convert an angle in Radians to Degrees.
-    """
     return u.radian.to(u.degree, r)
 
 
 def radians_to_hours(r):
-    """
-    Convert an angle in Radians to Hours.
-    """
     return u.radian.to(u.hourangle, r)
 
 
 def radians_to_hms(r):
-    """
-    Convert an angle in Radians to an ``(hour, minute, second)`` tuple.
-    """
     hours = radians_to_hours(r)
     return hours_to_hms(hours)
 
 
 def radians_to_dms(r):
-    """
-    Convert an angle in Radians to an ``(degree, arcminute,
-    arcsecond)`` tuple.
-    """
     degrees = u.radian.to(u.degree, r)
     return degrees_to_dms(degrees)
 
 
 def sexagesimal_to_string(values, precision=None, pad=False, sep=(":",), fields=3):
-    """
-    Given an already separated tuple of sexagesimal values, returns
-    a string.
-
-    See `hours_to_string` and `degrees_to_string` for a higher-level
-    interface to this functionality.
-    """
-    # Check to see if values[0] is negative, using np.copysign to handle -0
     sign = np.copysign(1.0, values[0])
-    # If the coordinates are negative, we need to take the absolute values.
-    # We use np.abs because abs(-0) is -0
-    # TODO: Is this true? (MHvK, 2018-02-01: not on my system)
     values = [np.abs(value) for value in values]
 
     if pad:
@@ -604,7 +448,7 @@ def sexagesimal_to_string(values, precision=None, pad=False, sep=(":",), fields=
     if fields < 1 or fields > 3:
         raise ValueError("fields must be 1, 2, or 3")
 
-    if not sep:  # empty string, False, or None, etc.
+    if not sep:
         sep = ("", "", "")
     elif len(sep) == 1:
         if fields == 3:
@@ -620,10 +464,6 @@ def sexagesimal_to_string(values, precision=None, pad=False, sep=(":",), fields=
             "Invalid separator specification for converting angle to string."
         )
 
-    # Simplify the expression based on the requested precision.  For
-    # example, if the seconds will round up to 60, we should convert
-    # it to 0 and carry upwards.  If the field is hidden (by the
-    # fields kwarg) we round up around the middle, 30.0.
     if precision is None:
         rounding_thresh = 60.0 - (10.0**-8)
     else:
@@ -667,12 +507,6 @@ def sexagesimal_to_string(values, precision=None, pad=False, sep=(":",), fields=
 
 
 def hours_to_string(h, precision=5, pad=False, sep=("h", "m", "s"), fields=3):
-    """
-    Takes a decimal hour value and returns a string formatted as hms with
-    separator specified by the 'sep' parameter.
-
-    ``h`` must be a scalar.
-    """
     h, m, s = hours_to_hms(h)
     return sexagesimal_to_string(
         (h, m, s), precision=precision, pad=pad, sep=sep, fields=fields
@@ -680,12 +514,6 @@ def hours_to_string(h, precision=5, pad=False, sep=("h", "m", "s"), fields=3):
 
 
 def degrees_to_string(d, precision=5, pad=False, sep=":", fields=3):
-    """
-    Takes a decimal hour value and returns a string formatted as dms with
-    separator specified by the 'sep' parameter.
-
-    ``d`` must be a scalar.
-    """
     d, m, s = degrees_to_dms(d)
     return sexagesimal_to_string(
         (d, m, s), precision=precision, pad=pad, sep=sep, fields=fields

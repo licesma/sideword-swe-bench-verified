@@ -1,9 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This package defines the SI units.  They are also available in the
-`astropy.units` namespace.
-
-"""
 
 import numpy as _numpy
 
@@ -14,8 +8,6 @@ from .core import Unit, UnitBase, def_unit
 _ns = globals()
 
 
-###########################################################################
-# DIMENSIONLESS
 
 def_unit(
     ["percent", "pct"],
@@ -26,8 +18,6 @@ def_unit(
     format={"generic": "%", "console": "%", "cds": "%", "latex": r"\%", "unicode": "%"},
 )
 
-###########################################################################
-# LENGTH
 
 def_unit(
     ["m", "meter"],
@@ -52,8 +42,6 @@ def_unit(
 )
 
 
-###########################################################################
-# VOLUMES
 
 def_unit(
     (["l", "L"], ["liter"]),
@@ -65,8 +53,6 @@ def_unit(
 )
 
 
-###########################################################################
-# ANGULAR MEASUREMENTS
 
 def_unit(
     ["rad", "radian"],
@@ -106,7 +92,6 @@ def_unit(
     prefixes=True,
     doc="arc second: angular measurement",
 )
-# These special formats should only be used for the non-prefix versions
 deg._format = {"latex": r"{}^{\circ}", "unicode": "°"}
 arcmin._format = {"latex": r"{}^{\prime}", "unicode": "′"}
 arcsec._format = {"latex": r"{}^{\prime\prime}", "unicode": "″"}
@@ -132,8 +117,6 @@ def_unit(
 )
 
 
-###########################################################################
-# TIME
 
 def_unit(
     ["s", "second"],
@@ -193,8 +176,6 @@ def_unit(
 )
 
 
-###########################################################################
-# FREQUENCY
 
 def_unit(
     ["Hz", "Hertz", "hertz"],
@@ -205,8 +186,6 @@ def_unit(
 )
 
 
-###########################################################################
-# MASS
 
 def_unit(
     ["kg", "kilogram"],
@@ -228,8 +207,6 @@ def_unit(
 )
 
 
-###########################################################################
-# AMOUNT OF SUBSTANCE
 
 def_unit(
     ["mol", "mole"],
@@ -239,8 +216,6 @@ def_unit(
 )
 
 
-###########################################################################
-# TEMPERATURE
 
 def_unit(
     ["K", "Kelvin"],
@@ -256,8 +231,6 @@ def_unit(
 )
 
 
-###########################################################################
-# FORCE
 
 def_unit(
     ["N", "Newton", "newton"],
@@ -268,8 +241,6 @@ def_unit(
 )
 
 
-##########################################################################
-# ENERGY
 
 def_unit(
     ["J", "Joule", "joule"],
@@ -287,8 +258,6 @@ def_unit(
 )
 
 
-##########################################################################
-# PRESSURE
 
 def_unit(
     ["Pa", "Pascal", "pascal"],
@@ -299,8 +268,6 @@ def_unit(
 )
 
 
-###########################################################################
-# POWER
 
 def_unit(
     ["W", "Watt", "watt"],
@@ -311,8 +278,6 @@ def_unit(
 )
 
 
-###########################################################################
-# ELECTRICAL
 
 def_unit(
     ["A", "ampere", "amp"],
@@ -358,8 +323,6 @@ def_unit(
 )
 
 
-###########################################################################
-# MAGNETIC
 
 def_unit(
     ["Wb", "Weber", "weber"],
@@ -384,8 +347,6 @@ def_unit(
 )
 
 
-###########################################################################
-# ILLUMINATION
 
 def_unit(
     ["cd", "candela"],
@@ -408,8 +369,6 @@ def_unit(
     doc="lux: luminous emittance",
 )
 
-###########################################################################
-# RADIOACTIVITY
 
 def_unit(
     ["Bq", "becquerel"],
@@ -427,26 +386,18 @@ def_unit(
 )
 
 
-###########################################################################
-# BASES
 
 bases = {m, s, kg, A, cd, rad, K, mol}
 
 
-###########################################################################
-# CLEANUP
 
 del UnitBase
 del Unit
 del def_unit
 
 
-###########################################################################
-# DOCSTRING
 
 if __doc__ is not None:
-    # This generates a docstring for this module that describes all of the
-    # standard units defined here.
     from .utils import generate_unit_summary as _generate_unit_summary
 
     __doc__ += _generate_unit_summary(globals())
