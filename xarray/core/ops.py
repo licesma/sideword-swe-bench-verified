@@ -1,9 +1,3 @@
-"""Define core operations for xarray objects.
-
-TODO(shoyer): rewrite this module, making use of xarray.core.computation,
-NumPy's __array_ufunc__ and mixin classes instead of the unintuitive "inject"
-functions.
-"""
 
 import operator
 
@@ -17,7 +11,6 @@ try:
 
     has_bottleneck = True
 except ImportError:
-    # use numpy methods instead
     bn = np
     has_bottleneck = False
 
@@ -37,14 +30,9 @@ NUM_BINARY_OPS = [
     "or",
 ]
 
-# methods which pass on the numpy return value unchanged
-# be careful not to list methods that we would want to wrap later
 NUMPY_SAME_METHODS = ["item", "searchsorted"]
-# methods which don't modify the data shape, so the result should still be
-# wrapped in an Variable/DataArray
 NUMPY_UNARY_METHODS = ["argsort", "clip", "conj", "conjugate"]
 PANDAS_UNARY_FUNCTIONS = ["isnull", "notnull"]
-# methods which remove an axis
 REDUCE_METHODS = ["all", "any"]
 NAN_REDUCE_METHODS = [
     "max",
@@ -57,7 +45,6 @@ NAN_REDUCE_METHODS = [
     "median",
 ]
 NAN_CUM_METHODS = ["cumsum", "cumprod"]
-# TODO: wrap take, dot, sort
 
 
 _CUM_DOCSTRING_TEMPLATE = """\
@@ -135,28 +122,6 @@ reduced : DataArray or Dataset
 
 
 def fillna(data, other, join="left", dataset_join="left"):
-    """Fill missing values in this object with data from the other object.
-    Follows normal broadcasting and alignment rules.
-
-    Parameters
-    ----------
-    join : {"outer", "inner", "left", "right"}, optional
-        Method for joining the indexes of the passed objects along each
-        dimension
-        - "outer": use the union of object indexes
-        - "inner": use the intersection of object indexes
-        - "left": use indexes from the first object with each dimension
-        - "right": use indexes from the last object with each dimension
-        - "exact": raise `ValueError` instead of aligning when indexes to be
-          aligned are not equal
-    dataset_join : {"outer", "inner", "left", "right"}, optional
-        Method for joining variables of Dataset objects with mismatched
-        data variables.
-        - "outer": take variables from both Dataset objects
-        - "inner": take only overlapped variables
-        - "left": take only variables from the first object
-        - "right": take only variables from the last object
-    """
     from .computation import apply_ufunc
 
     return apply_ufunc(
@@ -172,23 +137,8 @@ def fillna(data, other, join="left", dataset_join="left"):
 
 
 def where_method(self, cond, other=dtypes.NA):
-    """Return elements from `self` or `other` depending on `cond`.
-
-    Parameters
-    ----------
-    cond : DataArray or Dataset with boolean dtype
-        Locations at which to preserve this objects values.
-    other : scalar, DataArray or Dataset, optional
-        Value to use for locations in this object where ``cond`` is False.
-        By default, inserts missing values.
-
-    Returns
-    -------
-    Same type as caller.
-    """
     from .computation import apply_ufunc
 
-    # alignment for three arguments is complicated, so don't support it yet
     join = "inner" if other is dtypes.NA else "exact"
     return apply_ufunc(
         duck_array_ops.where_method,
@@ -233,9 +183,6 @@ def _method_wrapper(name):
 
 
 def _func_slash_method_wrapper(f, name=None):
-    # try to wrap a method, but if not found use the function
-    # this is useful when patching in a function as both a DataArray and
-    # Dataset method
     if name is None:
         name = f.__name__
 
@@ -314,23 +261,18 @@ def inject_binary_ops(cls, inplace=False):
         setattr(cls, op_str(name), cls._binary_op(f))
 
     for name in NUM_BINARY_OPS:
-        # only numeric operations have in-place and reflexive variants
         setattr(cls, op_str("r" + name), cls._binary_op(get_op(name), reflexive=True))
         if inplace:
             setattr(cls, op_str("i" + name), cls._inplace_binary_op(get_op("i" + name)))
 
 
 def inject_all_ops_and_reduce_methods(cls, priority=50, array_only=True):
-    # prioritize our operations over those of numpy.ndarray (priority=1)
-    # and numpy.matrix (priority=10)
     cls.__array_priority__ = priority
 
-    # patch in standard special operations
     for name in UNARY_OPS:
         setattr(cls, op_str(name), cls._unary_op(get_op(name)))
     inject_binary_ops(cls, inplace=True)
 
-    # patch in numpy/pandas methods
     for name in NUMPY_UNARY_METHODS:
         setattr(cls, name, cls._unary_op(_method_wrapper(name)))
 
@@ -342,8 +284,6 @@ def inject_all_ops_and_reduce_methods(cls, priority=50, array_only=True):
     setattr(cls, "round", cls._unary_op(f))
 
     if array_only:
-        # these methods don't return arrays of the same shape as the input, so
-        # don't try to patch these in for Dataset objects
         for name in NUMPY_SAME_METHODS:
             setattr(cls, name, _values_method_wrapper(name))
 

@@ -57,7 +57,6 @@ def check_result_variables(
     elif kind == "data_vars":
         nice_str = "data"
 
-    # check that coords and data variables are as expected
     missing = expected[kind] - set(getattr(result, kind))
     if missing:
         raise ValueError(
@@ -85,9 +84,6 @@ def dataset_to_dataarray(obj: Dataset) -> DataArray:
 
 
 def dataarray_to_dataset(obj: DataArray) -> Dataset:
-    # only using _to_temp_dataset would break
-    # func = lambda x: x.to_dataset()
-    # since that relies on preserving name.
     if obj.name is None:
         dataset = obj._to_temp_dataset()
     else:
@@ -96,11 +92,6 @@ def dataarray_to_dataset(obj: DataArray) -> Dataset:
 
 
 def make_meta(obj):
-    """If obj is a DataArray or Dataset, return a new object of the same type and with
-    the same variables and dtypes, but where all variables have size 0 and numpy
-    backend.
-    If obj is neither a DataArray nor Dataset, return it unaltered.
-    """
     if isinstance(obj, DataArray):
         obj_array = obj
         obj = obj._to_temp_dataset()
@@ -124,8 +115,6 @@ def make_meta(obj):
 def infer_template(
     func: Callable[..., T_DSorDA], obj: Union[DataArray, Dataset], *args, **kwargs
 ) -> T_DSorDA:
-    """Infer return object by running the function on meta objects.
-    """
     meta_args = [make_meta(arg) for arg in (obj,) + args]
 
     try:
@@ -146,9 +135,6 @@ def infer_template(
 
 
 def make_dict(x: Union[DataArray, Dataset]) -> Dict[Hashable, Any]:
-    """Map variable name to numpy(-like) data
-    (Dataset.to_dict() is too complicated).
-    """
     if isinstance(x, DataArray):
         x = x._to_temp_dataset()
 
@@ -273,10 +259,6 @@ def map_blocks(
         arg_is_array: Iterable[bool],
         expected: dict,
     ):
-        """
-        Wrapper function that receives datasets in args; converts to dataarrays when necessary;
-        passes these to the user function `func` and checks returned objects for expected shapes/sizes/etc.
-        """
 
         converted_args = [
             dataset_to_dataarray(arg) if is_array else arg
@@ -285,14 +267,12 @@ def map_blocks(
 
         result = func(*converted_args, **kwargs)
 
-        # check all dims are present
         missing_dimensions = set(expected["shapes"]) - set(result.sizes)
         if missing_dimensions:
             raise ValueError(
                 f"Dimensions {missing_dimensions} missing on returned object."
             )
 
-        # check that index lengths and values are as expected
         for name, index in result.indexes.items():
             if name in expected["shapes"]:
                 if len(index) != expected["shapes"][name]:
@@ -306,7 +286,6 @@ def map_blocks(
                         f"Expected index {name!r} to be {expected_index!r}. Received {index!r} instead."
                     )
 
-        # check that all expected variables were returned
         check_result_variables(result, expected, "coords")
         if isinstance(result, Dataset):
             check_result_variables(result, expected, "data_vars")
@@ -338,7 +317,6 @@ def map_blocks(
     is_xarray = [isinstance(arg, (Dataset, DataArray)) for arg in all_args]
     is_array = [isinstance(arg, DataArray) for arg in all_args]
 
-    # there should be a better way to group this. partition?
     xarray_indices, xarray_objs = unzip(
         (index, arg) for index, arg in enumerate(all_args) if is_xarray[index]
     )
@@ -346,7 +324,6 @@ def map_blocks(
         (index, arg) for index, arg in enumerate(all_args) if not is_xarray[index]
     ]
 
-    # all xarray objects must be aligned. This is consistent with apply_ufunc.
     aligned = align(*xarray_objs, join="exact")
     xarray_objs = tuple(
         dataarray_to_dataset(arg) if is_da else arg
@@ -357,7 +334,6 @@ def map_blocks(
         sorted(list(zip(xarray_indices, xarray_objs)) + others, key=lambda x: x[0])
     )
 
-    # check that chunk sizes are compatible
     input_chunks = dict(npargs[0].chunks)
     input_indexes = dict(npargs[0].indexes)
     for arg in xarray_objs[1:]:
@@ -366,7 +342,6 @@ def map_blocks(
         input_indexes.update(arg.indexes)
 
     if template is None:
-        # infer template by providing zero-shaped arrays
         template = infer_template(func, aligned[0], *args, **kwargs)
         template_indexes = set(template.indexes)
         preserved_indexes = template_indexes & set(input_indexes)
@@ -378,7 +353,6 @@ def map_blocks(
         }
 
     else:
-        # template xarray object has been provided with proper sizes and chunk shapes
         indexes = dict(template.indexes)
         if isinstance(template, DataArray):
             output_chunks = dict(zip(template.dims, template.chunks))  # type: ignore
@@ -405,9 +379,6 @@ def map_blocks(
             f"func output must be DataArray or Dataset; got {type(template)}"
         )
 
-    # We're building a new HighLevelGraph hlg. We'll have one new layer
-    # for each variable in the dataset, which is the result of the
-    # func applied to the values.
 
     graph: Dict[Any, Any] = {}
     new_layers: DefaultDict[str, Dict[Any, Any]] = collections.defaultdict(dict)
@@ -415,9 +386,7 @@ def map_blocks(
         dask.utils.funcname(func), dask.base.tokenize(npargs[0], args, kwargs)
     )
 
-    # map dims to list of chunk indexes
     ichunk = {dim: range(len(chunks_v)) for dim, chunks_v in input_chunks.items()}
-    # mapping from chunk index to slice bounds
     input_chunk_bounds = {
         dim: np.cumsum((0,) + chunks_v) for dim, chunks_v in input_chunks.items()
     }
@@ -428,24 +397,13 @@ def map_blocks(
     def subset_dataset_to_block(
         graph: dict, gname: str, dataset: Dataset, input_chunk_bounds, chunk_index
     ):
-        """
-        Creates a task that subsets an xarray dataset to a block determined by chunk_index.
-        Block extents are determined by input_chunk_bounds.
-        Also subtasks that subset the constituent variables of a dataset.
-        """
 
-        # this will become [[name1, variable1],
-        #                   [name2, variable2],
-        #                   ...]
-        # which is passed to dict and then to Dataset
         data_vars = []
         coords = []
 
         chunk_tuple = tuple(chunk_index.values())
         for name, variable in dataset.variables.items():
-            # make a task that creates tuple of (dims, chunk)
             if dask.is_dask_collection(variable.data):
-                # recursively index into dask_keys nested list to get chunk
                 chunk = variable.__dask_keys__()
                 for dim in variable.dims:
                     chunk = chunk[chunk_index[dim]]
@@ -456,8 +414,6 @@ def map_blocks(
                     [variable.dims, chunk, variable.attrs],
                 )
             else:
-                # non-dask array possibly with dimensions chunked on other variables
-                # index into variable appropriately
                 subsetter = {
                     dim: _get_chunk_slicer(dim, chunk_index, input_chunk_bounds)
                     for dim in variable.dims
@@ -471,7 +427,6 @@ def map_blocks(
                     [subset.dims, subset, subset.attrs],
                 )
 
-            # this task creates dict mapping variable name to above tuple
             if name in dataset._coord_names:
                 coords.append([name, chunk_variable_task])
             else:
@@ -479,9 +434,7 @@ def map_blocks(
 
         return (Dataset, (dict, data_vars), (dict, coords), dataset.attrs)
 
-    # iterate over all possible chunk combinations
     for chunk_tuple in itertools.product(*ichunk.values()):
-        # mapping from dimension name to chunk index
         chunk_index = dict(zip(ichunk.keys(), chunk_tuple))
 
         blocked_args = [
@@ -491,11 +444,7 @@ def map_blocks(
             for isxr, arg in zip(is_xarray, npargs)
         ]
 
-        # expected["shapes", "coords", "data_vars", "indexes"] are used to
-        # raise nice error messages in _wrapper
         expected = {}
-        # input chunk 0 along a dimension maps to output chunk 0 along the same dimension
-        # even if length of dimension is changed by the applied function
         expected["shapes"] = {
             k: output_chunks[k][v] for k, v in chunk_index.items() if k in output_chunks
         }
@@ -509,7 +458,6 @@ def map_blocks(
         from_wrapper = (gname,) + chunk_tuple
         graph[from_wrapper] = (_wrapper, func, blocked_args, kwargs, is_array, expected)
 
-        # mapping from variable name to dask graph key
         var_key_map: Dict[Hashable, str] = {}
         for name, variable in template.variables.items():
             if name in indexes:
@@ -522,16 +470,8 @@ def map_blocks(
                 if dim in chunk_index:
                     key += (chunk_index[dim],)
                 else:
-                    # unchunked dimensions in the input have one chunk in the result
-                    # output can have new dimensions with exactly one chunk
                     key += (0,)
 
-            # We're adding multiple new layers to the graph:
-            # The first new layer is the result of the computation on
-            # the array.
-            # Then we add one layer per variable, which extracts the
-            # result for that variable, and depends on just the first new
-            # layer.
             new_layers[gname_l][key] = (operator.getitem, from_wrapper, name)
 
     hlg = HighLevelGraph.from_collections(
@@ -541,7 +481,6 @@ def map_blocks(
     )
 
     for gname_l, layer in new_layers.items():
-        # This adds in the getitems for each variable in the dataset.
         hlg.dependencies[gname_l] = {gname}
         hlg.layers[gname_l] = layer
 
@@ -559,7 +498,6 @@ def map_blocks(
             elif dim in indexes:
                 var_chunks.append((len(indexes[dim]),))
             elif dim in template.dims:
-                # new unindexed dimension
                 var_chunks.append((template.sizes[dim],))
 
         data = dask.array.Array(

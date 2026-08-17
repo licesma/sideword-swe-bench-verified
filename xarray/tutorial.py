@@ -1,10 +1,3 @@
-"""
-Useful for:
-
-* users learning xarray
-* building tutorials in the documentation.
-
-"""
 import hashlib
 import os as _os
 from urllib.request import urlretrieve
@@ -25,7 +18,6 @@ def file_md5_checksum(fname):
     return hash_md5.hexdigest()
 
 
-# idea borrowed from Seaborn
 def open_dataset(
     name,
     cache=True,
@@ -34,33 +26,6 @@ def open_dataset(
     branch="master",
     **kws,
 ):
-    """
-    Open a dataset from the online repository (requires internet).
-
-    If a local copy is found then always use that to avoid network traffic.
-
-    Parameters
-    ----------
-    name : str
-        Name of the file containing the dataset. If no suffix is given, assumed
-        to be netCDF ('.nc' is appended)
-        e.g. 'air_temperature'
-    cache_dir : str, optional
-        The directory in which to search for and write cached data.
-    cache : bool, optional
-        If True, then cache data locally for use on subsequent calls
-    github_url : str
-        Github repository where the data is stored
-    branch : str
-        The git branch to download from
-    kws : dict, optional
-        Passed to xarray.open_dataset
-
-    See Also
-    --------
-    xarray.open_dataset
-
-    """
     root, ext = _os.path.splitext(name)
     if not ext:
         ext = ".nc"
@@ -72,8 +37,6 @@ def open_dataset(
 
     if not _os.path.exists(localfile):
 
-        # This will always leave this directory on disk.
-        # May want to add an option to remove it.
         if not _os.path.isdir(longdir):
             _os.mkdir(longdir)
 
@@ -102,14 +65,6 @@ def open_dataset(
 
 
 def load_dataset(*args, **kwargs):
-    """
-    Open, load into memory, and close a dataset from the online repository
-    (requires internet).
-
-    See Also
-    --------
-    open_dataset
-    """
     with open_dataset(*args, **kwargs) as ds:
         return ds.load()
 

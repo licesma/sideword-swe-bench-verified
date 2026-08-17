@@ -1,5 +1,3 @@
-"""Functions for converting to and from xarray objects
-"""
 from collections import Counter
 
 import numpy as np
@@ -55,14 +53,10 @@ def encode(var):
 
 
 def _filter_attrs(attrs, ignored_attrs):
-    """ Return attrs that are not in ignored_attrs
-    """
     return {k: v for k, v in attrs.items() if k not in ignored_attrs}
 
 
 def from_cdms2(variable):
-    """Convert a cdms2 variable into an DataArray
-    """
     values = np.asarray(variable)
     name = variable.id
     dims = variable.getAxisIds()
@@ -89,16 +83,12 @@ def from_cdms2(variable):
 
 
 def to_cdms2(dataarray, copy=True):
-    """Convert a DataArray into a cdms2 variable
-    """
-    # we don't want cdms2 to be a hard dependency
     import cdms2
 
     def set_cdms2_attrs(var, attrs):
         for k, v in attrs.items():
             setattr(var, k, v)
 
-    # 1D axes
     axes = []
     for dim in dataarray.dims:
         coord = encode(dataarray.coords[dim])
@@ -106,16 +96,13 @@ def to_cdms2(dataarray, copy=True):
         set_cdms2_attrs(axis, coord.attrs)
         axes.append(axis)
 
-    # Data
     var = encode(dataarray)
     cdms2_var = cdms2.createVariable(
         var.values, axes=axes, id=dataarray.name, mask=pd.isnull(var.values), copy=copy
     )
 
-    # Attributes
     set_cdms2_attrs(cdms2_var, var.attrs)
 
-    # Curvilinear and unstructured grids
     if dataarray.name not in dataarray.coords:
 
         cdms2_axes = {}
@@ -151,15 +138,10 @@ def to_cdms2(dataarray, copy=True):
 
 
 def _pick_attrs(attrs, keys):
-    """ Return attrs with keys in keys list
-    """
     return {k: v for k, v in attrs.items() if k in keys}
 
 
 def _get_iris_args(attrs):
-    """ Converts the xarray attrs into args that can be passed into Iris
-    """
-    # iris.unit is deprecated in Iris v1.9
     import cf_units
 
     args = {"attributes": _filter_attrs(attrs, iris_forbidden_keys)}
@@ -170,11 +152,7 @@ def _get_iris_args(attrs):
     return args
 
 
-# TODO: Add converting bounds from xarray to Iris and back
 def to_iris(dataarray):
-    """ Convert a DataArray into a Iris Cube
-    """
-    # Iris not a hard dependency
     import iris
     from iris.fileformats.netcdf import parse_cell_methods
 
@@ -213,8 +191,6 @@ def to_iris(dataarray):
 
 
 def _iris_obj_to_attrs(obj):
-    """ Return a dictionary of attrs when given a Iris object
-    """
     attrs = {"standard_name": obj.standard_name, "long_name": obj.long_name}
     if obj.units.calendar:
         attrs["calendar"] = obj.units.calendar
@@ -225,8 +201,6 @@ def _iris_obj_to_attrs(obj):
 
 
 def _iris_cell_methods_to_str(cell_methods_obj):
-    """ Converts a Iris cell methods into a string
-    """
     cell_methods = []
     for cell_method in cell_methods_obj:
         names = "".join(f"{n}: " for n in cell_method.coord_names)
@@ -242,17 +216,10 @@ def _iris_cell_methods_to_str(cell_methods_obj):
 
 
 def _name(iris_obj, default="unknown"):
-    """ Mimicks `iris_obj.name()` but with different name resolution order.
-
-    Similar to iris_obj.name() method, but using iris_obj.var_name first to
-    enable roundtripping.
-    """
     return iris_obj.var_name or iris_obj.standard_name or iris_obj.long_name or default
 
 
 def from_iris(cube):
-    """ Convert a Iris cube into an DataArray
-    """
     import iris.exceptions
 
     from xarray.core.pycompat import dask_array_type
@@ -287,10 +254,8 @@ def from_iris(cube):
     if cell_methods:
         array_attrs["cell_methods"] = cell_methods
 
-    # Deal with iris 1.* and 2.*
     cube_data = cube.core_data() if hasattr(cube, "core_data") else cube.data
 
-    # Deal with dask and numpy masked arrays
     if isinstance(cube_data, dask_array_type):
         from dask.array import ma as dask_ma
 

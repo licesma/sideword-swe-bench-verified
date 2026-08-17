@@ -55,16 +55,6 @@ _SUM_OF_WEIGHTS_DOCSTRING = """
 
 
 class Weighted:
-    """An object that implements weighted operations.
-
-    You should create a Weighted object by using the ``DataArray.weighted`` or
-    ``Dataset.weighted`` methods.
-
-    See Also
-    --------
-    Dataset.weighted
-    DataArray.weighted
-    """
 
     __slots__ = ("obj", "weights")
 
@@ -77,23 +67,6 @@ class Weighted:
         ...
 
     def __init__(self, obj, weights):
-        """
-        Create a Weighted object
-
-        Parameters
-        ----------
-        obj : DataArray or Dataset
-            Object over which the weighted reduction operation is applied.
-        weights : DataArray
-            An array of weights associated with the values in the obj.
-            Each value in the obj contributes to the reduction operation
-            according to its associated weight.
-
-        Notes
-        -----
-        ``weights`` must be a ``DataArray`` and cannot contain missing values.
-        Missing values can be replaced by ``weights.fillna(0)``.
-        """
 
         from .dataarray import DataArray
 
@@ -116,34 +89,21 @@ class Weighted:
         dim: Optional[Union[Hashable, Iterable[Hashable]]] = None,
         skipna: Optional[bool] = None,
     ) -> "DataArray":
-        """reduce using dot; equivalent to (da * weights).sum(dim, skipna)
 
-            for internal use only
-        """
-
-        # need to infer dims as we use `dot`
         if dim is None:
             dim = ...
 
-        # need to mask invalid values in da, as `dot` does not implement skipna
         if skipna or (skipna is None and da.dtype.kind in "cfO"):
             da = da.fillna(0.0)
 
-        # `dot` does not broadcast arrays, so this avoids creating a large
-        # DataArray (if `weights` has additional dimensions)
-        # maybe add fasttrack (`(da * weights).sum(dims=dim, skipna=skipna)`)
         return dot(da, weights, dims=dim)
 
     def _sum_of_weights(
         self, da: "DataArray", dim: Optional[Union[Hashable, Iterable[Hashable]]] = None
     ) -> "DataArray":
-        """ Calculate the sum of weights, accounting for missing values """
 
-        # we need to mask data values that are nan; else the weights are wrong
         mask = da.notnull()
 
-        # bool -> int, because ``xr.dot([True, True], [True, True])`` -> True
-        # (and not 2); GH4074
         if self.weights.dtype == bool:
             sum_of_weights = self._reduce(
                 mask, self.weights.astype(int), dim=dim, skipna=False
@@ -151,7 +111,6 @@ class Weighted:
         else:
             sum_of_weights = self._reduce(mask, self.weights, dim=dim, skipna=False)
 
-        # 0-weights are not valid
         valid_weights = sum_of_weights != 0.0
 
         return sum_of_weights.where(valid_weights)
@@ -162,7 +121,6 @@ class Weighted:
         dim: Optional[Union[Hashable, Iterable[Hashable]]] = None,
         skipna: Optional[bool] = None,
     ) -> "DataArray":
-        """Reduce a DataArray by a by a weighted ``sum`` along some dimension(s)."""
 
         return self._reduce(da, self.weights, dim=dim, skipna=skipna)
 
@@ -172,7 +130,6 @@ class Weighted:
         dim: Optional[Union[Hashable, Iterable[Hashable]]] = None,
         skipna: Optional[bool] = None,
     ) -> "DataArray":
-        """Reduce a DataArray by a weighted ``mean`` along some dimension(s)."""
 
         weighted_sum = self._weighted_sum(da, dim=dim, skipna=skipna)
 
@@ -217,7 +174,6 @@ class Weighted:
         )
 
     def __repr__(self):
-        """provide a nice str repr of our Weighted object"""
 
         klass = self.__class__.__name__
         weight_dims = ", ".join(self.weights.dims)

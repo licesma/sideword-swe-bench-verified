@@ -22,7 +22,6 @@ from .variables import (
     unpack_for_encoding,
 )
 
-# standard calendars recognized by cftime
 _STANDARD_CALENDARS = {"standard", "gregorian", "proleptic_gregorian"}
 
 _NS_PER_TIME_DELTA = {
@@ -54,9 +53,6 @@ def _netcdf_to_numpy_timeunit(units):
 
 
 def _unpack_netcdf_time_units(units):
-    # CF datetime units follow the format: "UNIT since DATE"
-    # this parses out the unit and date allowing for extraneous
-    # whitespace.
     matches = re.match("(.+) since (.+)", units)
     if not matches:
         raise ValueError("invalid time units: %s" % units)
@@ -65,9 +61,6 @@ def _unpack_netcdf_time_units(units):
 
 
 def _decode_cf_datetime_dtype(data, units, calendar, use_cftime):
-    # Verify that at least the first and last date can be decoded
-    # successfully. Otherwise, tracebacks end up swallowed by
-    # Dataset.__repr__ when users try to view their lazily decoded array.
     values = indexing.ImplicitToExplicitIndexingAdapter(indexing.as_indexable(data))
     example_value = np.concatenate(
         [first_n_items(values, 1) or [0], last_item(values) or [0]]
@@ -111,21 +104,13 @@ def _decode_datetime_with_pandas(flat_num_dates, units, calendar):
     try:
         ref_date = pd.Timestamp(ref_date)
     except ValueError:
-        # ValueError is raised by pd.Timestamp for non-ISO timestamp
-        # strings, in which case we fall back to using cftime
         raise OutOfBoundsDatetime
 
-    # fixes: https://github.com/pydata/pandas/issues/14068
-    # these lines check if the the lowest or the highest value in dates
-    # cause an OutOfBoundsDatetime (Overflow) error
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", "invalid value encountered", RuntimeWarning)
         pd.to_timedelta(flat_num_dates.min(), delta) + ref_date
         pd.to_timedelta(flat_num_dates.max(), delta) + ref_date
 
-    # Cast input dates to integers of nanoseconds because `pd.to_datetime`
-    # works much faster when dealing with integers
-    # make _NS_PER_TIME_DELTA an array to ensure type upcasting
     flat_num_dates_ns_int = (
         flat_num_dates.astype(np.float64) * _NS_PER_TIME_DELTA[delta]
     ).astype(np.int64)
@@ -134,20 +119,6 @@ def _decode_datetime_with_pandas(flat_num_dates, units, calendar):
 
 
 def decode_cf_datetime(num_dates, units, calendar=None, use_cftime=None):
-    """Given an array of numeric dates in netCDF format, convert it into a
-    numpy array of date time objects.
-
-    For standard (Gregorian) calendars, this function uses vectorized
-    operations, which makes it much faster than cftime.num2date. In such a
-    case, the returned array will be of type np.datetime64.
-
-    Note that time unit in `units` must not be smaller than microseconds and
-    not larger than days.
-
-    See also
-    --------
-    cftime.num2date
-    """
     num_dates = np.asarray(num_dates)
     flat_num_dates = num_dates.ravel()
     if calendar is None:
@@ -206,9 +177,6 @@ def to_datetime_unboxed(value, **kwargs):
 
 
 def decode_cf_timedelta(num_timedeltas, units):
-    """Given an array of numeric timedeltas in netCDF format, convert it into a
-    numpy timedelta64[ns] array.
-    """
     num_timedeltas = np.asarray(num_timedeltas)
     units = _netcdf_to_numpy_timeunit(units)
     result = to_timedelta_unboxed(num_timedeltas.ravel(), unit=units)
@@ -226,7 +194,6 @@ def _infer_time_units_from_diff(unique_timedeltas):
 
 
 def infer_calendar_name(dates):
-    """Given an array of datetimes, infer the CF calendar name"""
     if np.asarray(dates).dtype == "datetime64[ns]":
         return "proleptic_gregorian"
     else:
@@ -234,11 +201,6 @@ def infer_calendar_name(dates):
 
 
 def infer_datetime_units(dates):
-    """Given an array of datetimes, returns a CF compatible time-unit string of
-    the form "{time_unit} since {date[0]}", where `time_unit` is 'days',
-    'hours', 'minutes' or 'seconds' (the first one that can evenly divide all
-    unique time deltas in `dates`)
-    """
     dates = np.asarray(dates).ravel()
     if np.asarray(dates).dtype == "datetime64[ns]":
         dates = to_datetime_unboxed(dates)
@@ -250,17 +212,12 @@ def infer_datetime_units(dates):
         reference_date = format_cftime_datetime(reference_date)
     unique_timedeltas = np.unique(np.diff(dates))
     if unique_timedeltas.dtype == np.dtype("O"):
-        # Convert to np.timedelta64 objects using pandas to work around a
-        # NumPy casting bug: https://github.com/numpy/numpy/issues/11096
         unique_timedeltas = to_timedelta_unboxed(unique_timedeltas)
     units = _infer_time_units_from_diff(unique_timedeltas)
     return f"{units} since {reference_date}"
 
 
 def format_cftime_datetime(date):
-    """Converts a cftime.datetime object to a string with the format:
-    YYYY-MM-DD HH:MM:SS.UUUUUU
-    """
     return "{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d}.{:06d}".format(
         date.year,
         date.month,
@@ -273,10 +230,6 @@ def format_cftime_datetime(date):
 
 
 def infer_timedelta_units(deltas):
-    """Given an array of timedeltas, returns a CF compatible time-unit from
-    {'days', 'hours', 'minutes' 'seconds'} (the first one that can evenly
-    divide all unique time deltas in `deltas`)
-    """
     deltas = to_timedelta_unboxed(np.asarray(deltas).ravel())
     unique_timedeltas = np.unique(deltas[pd.notnull(deltas)])
     units = _infer_time_units_from_diff(unique_timedeltas)
@@ -284,16 +237,10 @@ def infer_timedelta_units(deltas):
 
 
 def cftime_to_nptime(times):
-    """Given an array of cftime.datetime objects, return an array of
-    numpy.datetime64 objects of the same size"""
     times = np.asarray(times)
     new = np.empty(times.shape, dtype="M8[ns]")
     for i, t in np.ndenumerate(times):
         try:
-            # Use pandas.Timestamp in place of datetime.datetime, because
-            # NumPy casts it safely it np.datetime64[ns] for dates outside
-            # 1678 to 2262 (this is not currently the case for
-            # datetime.datetime).
             dt = pd.Timestamp(
                 t.year, t.month, t.day, t.hour, t.minute, t.second, t.microsecond
             )
@@ -311,21 +258,14 @@ def _cleanup_netcdf_time_units(units):
     try:
         units = "{} since {}".format(delta, format_timestamp(ref_date))
     except OutOfBoundsDatetime:
-        # don't worry about reifying the units if they're out of bounds
         pass
     return units
 
 
 def _encode_datetime_with_cftime(dates, units, calendar):
-    """Fallback method for encoding dates using cftime.
-
-    This method is more flexible than xarray's parsing using datetime64[ns]
-    arrays but also slower because it loops over each element.
-    """
     import cftime
 
     if np.issubdtype(dates.dtype, np.datetime64):
-        # numpy's broken datetime conversion only works for us precision
         dates = dates.astype("M8[us]").astype(datetime)
 
     def encode_datetime(d):
@@ -342,15 +282,6 @@ def cast_to_int_if_safe(num):
 
 
 def encode_cf_datetime(dates, units=None, calendar=None):
-    """Given an array of datetime objects, returns the tuple `(num, units,
-    calendar)` suitable for a CF compliant time variable.
-
-    Unlike `date2num`, this function can handle datetime64 arrays.
-
-    See also
-    --------
-    cftime.date2num
-    """
     dates = np.asarray(dates)
 
     if units is None:
@@ -364,7 +295,6 @@ def encode_cf_datetime(dates, units=None, calendar=None):
     delta, ref_date = _unpack_netcdf_time_units(units)
     try:
         if calendar not in _STANDARD_CALENDARS or dates.dtype.kind == "O":
-            # parse with cftime instead
             raise OutOfBoundsDatetime
         assert dates.dtype == "datetime64[ns]"
 
@@ -372,14 +302,9 @@ def encode_cf_datetime(dates, units=None, calendar=None):
         time_delta = np.timedelta64(1, delta_units).astype("timedelta64[ns]")
         ref_date = pd.Timestamp(ref_date)
 
-        # If the ref_date Timestamp is timezone-aware, convert to UTC and
-        # make it timezone-naive (GH 2649).
         if ref_date.tz is not None:
             ref_date = ref_date.tz_convert(None)
 
-        # Wrap the dates in a DatetimeIndex to do the subtraction to ensure
-        # an OverflowError is raised if the ref_date is too far away from
-        # dates to be encoded (GH 2272).
         num = (pd.DatetimeIndex(dates.ravel()) - ref_date) / time_delta
         num = num.values.reshape(dates.shape)
 

@@ -1,44 +1,11 @@
-"""Time offset classes for use with cftime.datetime objects"""
-# The offset classes and mechanisms for generating time ranges defined in
-# this module were copied/adapted from those defined in pandas.  See in
-# particular the objects and methods defined in pandas.tseries.offsets
-# and pandas.core.indexes.datetimes.
 
-# For reference, here is a copy of the pandas copyright notice:
 
-# (c) 2011-2012, Lambda Foundry, Inc. and PyData Development Team
-# All rights reserved.
 
-# Copyright (c) 2008-2011 AQR Capital Management, LLC
-# All rights reserved.
 
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are
-# met:
 
-#     * Redistributions of source code must retain the above copyright
-#        notice, this list of conditions and the following disclaimer.
 
-#     * Redistributions in binary form must reproduce the above
-#        copyright notice, this list of conditions and the following
-#        disclaimer in the documentation and/or other materials provided
-#        with the distribution.
 
-#     * Neither the name of the copyright holder nor the names of any
-#        contributors may be used to endorse or promote products derived
-#        from this software without specific prior written permission.
 
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS
-# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-# OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import re
 from datetime import timedelta
@@ -54,7 +21,6 @@ from .times import format_cftime_datetime
 
 
 def get_date_type(calendar):
-    """Return the cftime date type for a given calendar name."""
     try:
         import cftime
     except ImportError:
@@ -129,8 +95,6 @@ class BaseCFTimeOffset:
         return NotImplemented
 
     def onOffset(self, date):
-        """Check if the given date is in the set of possible dates created
-        using a length-one version of this offset class."""
         test_date = (self + date) - self
         return date == test_date
 
@@ -153,27 +117,10 @@ class BaseCFTimeOffset:
         return str(self)
 
     def _get_offset_day(self, other):
-        # subclass must implement `_day_option`; calling from the base class
-        # will raise NotImplementedError.
         return _get_day_of_month(other, self._day_option)
 
 
 def _get_day_of_month(other, day_option):
-    """Find the day in `other`'s month that satisfies a BaseCFTimeOffset's
-    onOffset policy, as described by the `day_option` argument.
-
-    Parameters
-    ----------
-    other : cftime.datetime
-    day_option : 'start', 'end'
-        'start': returns 1
-        'end': returns last day of the month
-
-    Returns
-    -------
-    day_of_month : int
-
-    """
 
     if day_option == "start":
         return 1
@@ -181,15 +128,12 @@ def _get_day_of_month(other, day_option):
         days_in_month = _days_in_month(other)
         return days_in_month
     elif day_option is None:
-        # Note: unlike `_shift_month`, _get_day_of_month does not
-        # allow day_option = None
         raise NotImplementedError()
     else:
         raise ValueError(day_option)
 
 
 def _days_in_month(date):
-    """The number of days in the month of the given date"""
     if date.month == 12:
         reference = type(date)(date.year + 1, 1, 1)
     else:
@@ -198,9 +142,6 @@ def _days_in_month(date):
 
 
 def _adjust_n_months(other_day, n, reference_day):
-    """Adjust the number of times a monthly offset is applied based
-    on the day of a given date, and the reference day provided.
-    """
     if n > 0 and other_day < reference_day:
         n = n - 1
     elif n <= 0 and other_day > reference_day:
@@ -209,8 +150,6 @@ def _adjust_n_months(other_day, n, reference_day):
 
 
 def _adjust_n_years(other, n, month, reference_day):
-    """Adjust the number of times an annual offset is applied based on
-    another date, and the reference day provided"""
     if n > 0:
         if other.month < month or (other.month == month and other.day < reference_day):
             n -= 1
@@ -221,8 +160,6 @@ def _adjust_n_years(other, n, month, reference_day):
 
 
 def _shift_month(date, months, day_option="start"):
-    """Shift the date to a month start or end a given number of months away.
-    """
     import cftime
 
     delta_year = (date.month + months) // 12
@@ -241,37 +178,12 @@ def _shift_month(date, months, day_option="start"):
     else:
         raise ValueError(day_option)
     if LooseVersion(cftime.__version__) < LooseVersion("1.0.4"):
-        # dayofwk=-1 is required to update the dayofwk and dayofyr attributes of
-        # the returned date object in versions of cftime between 1.0.2 and
-        # 1.0.3.4.  It can be removed for versions of cftime greater than
-        # 1.0.3.4.
         return date.replace(year=year, month=month, day=day, dayofwk=-1)
     else:
         return date.replace(year=year, month=month, day=day)
 
 
 def roll_qtrday(other, n, month, day_option, modby=3):
-    """Possibly increment or decrement the number of periods to shift
-    based on rollforward/rollbackward conventions.
-
-    Parameters
-    ----------
-    other : cftime.datetime
-    n : number of periods to increment, before adjusting for rolling
-    month : int reference month giving the first month of the year
-    day_option : 'start', 'end'
-        The convention to use in finding the day in a given month against
-        which to compare for rollforward/rollbackward decisions.
-    modby : int 3 for quarters, 12 for years
-
-    Returns
-    -------
-    n : int number of periods to increment
-
-    See Also
-    --------
-    _get_day_of_month : Find the day in a month provided an offset.
-    """
 
     months_since = other.month % modby - month % modby
 
@@ -279,14 +191,11 @@ def roll_qtrday(other, n, month, day_option, modby=3):
         if months_since < 0 or (
             months_since == 0 and other.day < _get_day_of_month(other, day_option)
         ):
-            # pretend to roll back if on same month but
-            # before compare_day
             n -= 1
     else:
         if months_since > 0 or (
             months_since == 0 and other.day > _get_day_of_month(other, day_option)
         ):
-            # make sure to roll forward, so negate
             n += 1
     return n
 
@@ -319,8 +228,6 @@ class MonthBegin(BaseCFTimeOffset):
         return _shift_month(other, n, "start")
 
     def onOffset(self, date):
-        """Check if the given date is in the set of possible dates created
-        using a length-one version of this offset class."""
         return date.day == 1
 
 
@@ -332,8 +239,6 @@ class MonthEnd(BaseCFTimeOffset):
         return _shift_month(other, n, "end")
 
     def onOffset(self, date):
-        """Check if the given date is in the set of possible dates created
-        using a length-one version of this offset class."""
         return date.day == _days_in_month(date)
 
 
@@ -354,8 +259,6 @@ _MONTH_ABBREVIATIONS = {
 
 
 class QuarterOffset(BaseCFTimeOffset):
-    """Quarter representation copied off of pandas/tseries/offsets.py
-    """
 
     _freq: ClassVar[str]
     _default_month: ClassVar[int]
@@ -365,11 +268,6 @@ class QuarterOffset(BaseCFTimeOffset):
         self.month = _validate_month(month, self._default_month)
 
     def __apply__(self, other):
-        # months_since: find the calendar quarter containing other.month,
-        # e.g. if other.month == 8, the calendar quarter is [Jul, Aug, Sep].
-        # Then find the month in that quarter containing an onOffset date for
-        # self.  `months_since` is the number of months to shift other.month
-        # to get to this on-offset month.
         months_since = other.month % 3 - self.month % 3
         qtrs = roll_qtrday(
             other, self.n, self.month, day_option=self._day_option, modby=3
@@ -378,8 +276,6 @@ class QuarterOffset(BaseCFTimeOffset):
         return _shift_month(other, months, self._day_option)
 
     def onOffset(self, date):
-        """Check if the given date is in the set of possible dates created
-        using a length-one version of this offset class."""
         mod_month = (date.month - self.month) % 3
         return mod_month == 0 and date.day == self._get_offset_day(date)
 
@@ -404,24 +300,17 @@ class QuarterOffset(BaseCFTimeOffset):
 
 
 class QuarterBegin(QuarterOffset):
-    # When converting a string to an offset, pandas converts
-    # 'QS' to a QuarterBegin offset starting in the month of
-    # January.  When creating a QuarterBegin offset directly
-    # from the constructor, however, the default month is March.
-    # We follow that behavior here.
     _default_month = 3
     _freq = "QS"
     _day_option = "start"
 
     def rollforward(self, date):
-        """Roll date forward to nearest start of quarter"""
         if self.onOffset(date):
             return date
         else:
             return date + QuarterBegin(month=self.month)
 
     def rollback(self, date):
-        """Roll date backward to nearest start of quarter"""
         if self.onOffset(date):
             return date
         else:
@@ -429,24 +318,17 @@ class QuarterBegin(QuarterOffset):
 
 
 class QuarterEnd(QuarterOffset):
-    # When converting a string to an offset, pandas converts
-    # 'Q' to a QuarterEnd offset starting in the month of
-    # December.  When creating a QuarterEnd offset directly
-    # from the constructor, however, the default month is March.
-    # We follow that behavior here.
     _default_month = 3
     _freq = "Q"
     _day_option = "end"
 
     def rollforward(self, date):
-        """Roll date forward to nearest end of quarter"""
         if self.onOffset(date):
             return date
         else:
             return date + QuarterEnd(month=self.month)
 
     def rollback(self, date):
-        """Roll date backward to nearest end of quarter"""
         if self.onOffset(date):
             return date
         else:
@@ -494,19 +376,15 @@ class YearBegin(YearOffset):
     _default_month = 1
 
     def onOffset(self, date):
-        """Check if the given date is in the set of possible dates created
-        using a length-one version of this offset class."""
         return date.day == 1 and date.month == self.month
 
     def rollforward(self, date):
-        """Roll date forward to nearest start of year"""
         if self.onOffset(date):
             return date
         else:
             return date + YearBegin(month=self.month)
 
     def rollback(self, date):
-        """Roll date backward to nearest start of year"""
         if self.onOffset(date):
             return date
         else:
@@ -519,19 +397,15 @@ class YearEnd(YearOffset):
     _default_month = 12
 
     def onOffset(self, date):
-        """Check if the given date is in the set of possible dates created
-        using a length-one version of this offset class."""
         return date.day == _days_in_month(date) and date.month == self.month
 
     def rollforward(self, date):
-        """Roll date forward to nearest end of year"""
         if self.onOffset(date):
             return date
         else:
             return date + YearEnd(month=self.month)
 
     def rollback(self, date):
-        """Roll date backward to nearest end of year"""
         if self.onOffset(date):
             return date
         else:
@@ -647,14 +521,10 @@ _FREQUENCY_CONDITION = "|".join(_FREQUENCIES.keys())
 _PATTERN = fr"^((?P<multiple>\d+)|())(?P<freq>({_FREQUENCY_CONDITION}))$"
 
 
-# pandas defines these offsets as "Tick" objects, which for instance have
-# distinct behavior from monthly or longer frequencies in resample.
 CFTIME_TICKS = (Day, Hour, Minute, Second)
 
 
 def to_offset(freq):
-    """Convert a frequency string to the appropriate subclass of
-    BaseCFTimeOffset."""
     if isinstance(freq, BaseCFTimeOffset):
         return freq
     else:
@@ -695,12 +565,10 @@ def to_cftime_datetime(date_str_or_date, calendar=None):
 
 
 def normalize_date(date):
-    """Round datetime down to midnight."""
     return date.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def _maybe_normalize_date(date, normalize):
-    """Round datetime down to midnight if normalize is True."""
     if normalize:
         return normalize_date(date)
     else:
@@ -708,8 +576,6 @@ def _maybe_normalize_date(date, normalize):
 
 
 def _generate_linear_range(start, end, periods):
-    """Generate an equally-spaced sequence of cftime.datetime objects between
-    and including two dates (whose length equals the number of periods)."""
     import cftime
 
     total_seconds = (end - start).total_seconds()
@@ -722,26 +588,6 @@ def _generate_linear_range(start, end, periods):
 
 
 def _generate_range(start, end, periods, offset):
-    """Generate a regular range of cftime.datetime objects with a
-    given time offset.
-
-    Adapted from pandas.tseries.offsets.generate_range.
-
-    Parameters
-    ----------
-    start : cftime.datetime, or None
-        Start of range
-    end : cftime.datetime, or None
-        End of range
-    periods : int, or None
-        Number of elements in the sequence
-    offset : BaseCFTimeOffset
-        An offset class designed for working with cftime.datetime objects
-
-    Returns
-    -------
-    A generator object
-    """
     if start:
         start = offset.rollforward(start)
 
@@ -954,7 +800,6 @@ def cftime_range(
     --------
     pandas.date_range
     """
-    # Adapted from pandas.core.indexes.datetimes._generate_range.
     if count_not_none(start, end, periods, freq) != 3:
         raise ValueError(
             "Of the arguments 'start', 'end', 'periods', and 'freq', three "

@@ -57,10 +57,6 @@ _VALID_COMPAT = Frozen(
 
 
 def broadcast_dimension_size(variables: List[Variable],) -> Dict[Hashable, int]:
-    """Extract dimension sizes from a dictionary of variables.
-
-    Raises ValueError if any dimensions have different sizes.
-    """
     dims: Dict[Hashable, int] = {}
     for var in variables:
         for dim, size in zip(var.dims, var.shape):
@@ -71,11 +67,8 @@ def broadcast_dimension_size(variables: List[Variable],) -> Dict[Hashable, int]:
 
 
 class MergeError(ValueError):
-    """Error class for merge failures due to incompatible arguments.
-    """
+    pass
 
-    # inherits from ValueError for backward compatibility
-    # TODO: move this to an xarray.exceptions module?
 
 
 def unique_variable(
@@ -84,28 +77,6 @@ def unique_variable(
     compat: str = "broadcast_equals",
     equals: bool = None,
 ) -> Variable:
-    """Return the unique variable from a list of variables or raise MergeError.
-
-    Parameters
-    ----------
-    name : hashable
-        Name for this variable.
-    variables : list of Variable
-        List of Variable objects, all of which go by the same name in different
-        inputs.
-    compat : {"identical", "equals", "broadcast_equals", "no_conflicts", "override"}, optional
-        Type of equality check to use.
-    equals : None or bool, optional
-        corresponding to result of compat test
-
-    Returns
-    -------
-    Variable to use in the result.
-
-    Raises
-    ------
-    MergeError: if any of the variables are not equal.
-    """
     out = variables[0]
 
     if len(variables) == 1 or compat == "override":
@@ -124,14 +95,12 @@ def unique_variable(
         combine_method = "fillna"
 
     if equals is None:
-        # first check without comparing values i.e. no computes
         for var in variables[1:]:
             equals = getattr(out, compat)(var, equiv=lazy_array_equiv)
             if equals is not True:
                 break
 
         if equals is None:
-            # now compare values with minimum number of computes
             out = out.compute()
             for var in variables[1:]:
                 equals = getattr(out, compat)(var)
@@ -166,21 +135,6 @@ def merge_collected(
     prioritized: Mapping[Hashable, MergeElement] = None,
     compat: str = "minimal",
 ) -> Tuple[Dict[Hashable, Variable], Dict[Hashable, pd.Index]]:
-    """Merge dicts of variables, while resolving conflicts appropriately.
-
-    Parameters
-    ----------
-    grouped : mapping
-    prioritized : mapping
-    compat : str
-        Type of equality check to use when checking for conflicts.
-
-    Returns
-    -------
-    Dict with keys taken by the union of keys on list_of_mappings,
-    and Variable values corresponding to those that should be found on the
-    merged result.
-    """
     if prioritized is None:
         prioritized = {}
 
@@ -203,9 +157,6 @@ def merge_collected(
             ]
 
             if indexed_elements:
-                # TODO(shoyer): consider adjusting this logic. Are we really
-                # OK throwing away variable without an index in favor of
-                # indexed variables, without even checking if values match?
                 variable, index = indexed_elements[0]
                 for _, other_index in indexed_elements[1:]:
                     if not index.equals(other_index):
@@ -230,8 +181,6 @@ def merge_collected(
                     merged_vars[name] = unique_variable(name, variables, compat)
                 except MergeError:
                     if compat != "minimal":
-                        # we need more than "minimal" compatibility (for which
-                        # we drop conflicting coordinates)
                         raise
 
     return merged_vars, merged_indexes
@@ -240,15 +189,6 @@ def merge_collected(
 def collect_variables_and_indexes(
     list_of_mappings: "List[DatasetLike]",
 ) -> Dict[Hashable, List[MergeElement]]:
-    """Collect variables and indexes from list of mappings of xarray objects.
-
-    Mappings must either be Dataset objects, or have values of one of the
-    following types:
-    - an xarray.Variable
-    - a tuple `(dims, data[, attrs[, encoding]])` that can be converted in
-      an xarray.Variable
-    - or an xarray.DataArray
-    """
     from .dataarray import DataArray
     from .dataset import Dataset
 
@@ -269,9 +209,8 @@ def collect_variables_and_indexes(
 
         for name, variable in mapping.items():
             if isinstance(variable, DataArray):
-                coords = variable._coords.copy()  # use private API for speed
+                coords = variable._coords.copy()
                 indexes = dict(variable.indexes)
-                # explicitly overwritten variables should take precedence
                 coords.pop(name, None)
                 indexes.pop(name, None)
                 append_all(coords, indexes)
@@ -290,7 +229,6 @@ def collect_variables_and_indexes(
 def collect_from_coordinates(
     list_of_coords: "List[Coordinates]",
 ) -> Dict[Hashable, List[MergeElement]]:
-    """Collect variables and indexes to be merged from Coordinate objects."""
     grouped: Dict[Hashable, List[Tuple[Variable, pd.Index]]] = {}
 
     for coords in list_of_coords:
@@ -307,11 +245,6 @@ def merge_coordinates_without_align(
     prioritized: Mapping[Hashable, MergeElement] = None,
     exclude_dims: AbstractSet = frozenset(),
 ) -> Tuple[Dict[Hashable, Variable], Dict[Hashable, pd.Index]]:
-    """Merge variables/indexes from coordinates without automatic alignments.
-
-    This function is used for merging coordinate from pre-existing xarray
-    objects.
-    """
     collected = collect_from_coordinates(objects)
 
     if exclude_dims:
@@ -333,20 +266,6 @@ def merge_coordinates_without_align(
 def determine_coords(
     list_of_mappings: Iterable["DatasetLike"],
 ) -> Tuple[Set[Hashable], Set[Hashable]]:
-    """Given a list of dicts with xarray object values, identify coordinates.
-
-    Parameters
-    ----------
-    list_of_mappings : list of dict or list of Dataset
-        Of the same form as the arguments to expand_variable_dicts.
-
-    Returns
-    -------
-    coord_names : set of variable names
-    noncoord_names : set of variable names
-        All variable found in the input should appear in either the set of
-        coordinate or non-coordinate names.
-    """
     from .dataarray import DataArray
     from .dataset import Dataset
 
@@ -360,8 +279,7 @@ def determine_coords(
         else:
             for name, var in mapping.items():
                 if isinstance(var, DataArray):
-                    coords = set(var._coords)  # use private API for speed
-                    # explicitly overwritten variables should take precedence
+                    coords = set(var._coords)
                     coords.discard(name)
                     coord_names.update(coords)
 
@@ -369,19 +287,6 @@ def determine_coords(
 
 
 def coerce_pandas_values(objects: Iterable["CoercibleMapping"]) -> List["DatasetLike"]:
-    """Convert pandas values found in a list of labeled objects.
-
-    Parameters
-    ----------
-    objects : list of Dataset or mapping
-        The mappings may contain any sort of objects coercible to
-        xarray.Variables as keys, including pandas objects.
-
-    Returns
-    -------
-    List of Dataset or dictionary objects. Any inputs or values in the inputs
-    that were pandas objects have been converted into native xarray objects.
-    """
     from .dataarray import DataArray
     from .dataset import Dataset
 
@@ -404,25 +309,6 @@ def coerce_pandas_values(objects: Iterable["CoercibleMapping"]) -> List["Dataset
 def _get_priority_vars_and_indexes(
     objects: List["DatasetLike"], priority_arg: Optional[int], compat: str = "equals"
 ) -> Dict[Hashable, MergeElement]:
-    """Extract the priority variable from a list of mappings.
-
-    We need this method because in some cases the priority argument itself
-    might have conflicting values (e.g., if it is a dict with two DataArray
-    values with conflicting coordinate values).
-
-    Parameters
-    ----------
-    objects : list of dict-like of Variable
-        Dictionaries in which to find the priority variables.
-    priority_arg : int or None
-        Integer object whose variable should take priority.
-    compat : {"identical", "equals", "broadcast_equals", "no_conflicts"}, optional
-        Compatibility checks to use when merging variables.
-
-    Returns
-    -------
-    A dictionary of variables and associated indexes (if any) to prioritize.
-    """
     if priority_arg is None:
         return {}
 
@@ -442,12 +328,6 @@ def merge_coords(
     indexes: Optional[Mapping[Hashable, pd.Index]] = None,
     fill_value: object = dtypes.NA,
 ) -> Tuple[Dict[Hashable, Variable], Dict[Hashable, pd.Index]]:
-    """Merge coordinate variables.
-
-    See merge_core below for argument descriptions. This works similarly to
-    merge_core, except everything we don't worry about whether variables are
-    coordinates or not.
-    """
     _assert_compat_valid(compat)
     coerced = coerce_pandas_values(objects)
     aligned = deep_align(
@@ -461,7 +341,6 @@ def merge_coords(
 
 
 def merge_data_and_coords(data, coords, compat="broadcast_equals", join="outer"):
-    """Used in Dataset.__init__."""
     objects = [data, coords]
     explicit_coords = coords.keys()
     indexes = dict(_extract_indexes_from_coords(coords))
@@ -471,7 +350,6 @@ def merge_data_and_coords(data, coords, compat="broadcast_equals", join="outer")
 
 
 def _extract_indexes_from_coords(coords):
-    """Yields the name & index of valid indexes from a mapping of coords"""
     for name, variable in coords.items():
         variable = as_variable(variable, name=name)
         if variable.dims == (name,):
@@ -479,11 +357,6 @@ def _extract_indexes_from_coords(coords):
 
 
 def assert_valid_explicit_coords(variables, dims, explicit_coords):
-    """Validate explicit coordinate names/dims.
-
-    Raise a MergeError if an explicit coord shares a name with a dimension
-    but is comprised of arbitrary dimensions.
-    """
     for coord_name in explicit_coords:
         if coord_name in dims and variables[coord_name].dims != (coord_name,):
             raise MergeError(
@@ -494,10 +367,7 @@ def assert_valid_explicit_coords(variables, dims, explicit_coords):
 
 
 def merge_attrs(variable_attrs, combine_attrs):
-    """Combine attributes from different variables according to combine_attrs
-    """
     if not variable_attrs:
-        # no attributes to merge
         return None
 
     if combine_attrs == "drop":
@@ -546,44 +416,6 @@ def merge_core(
     indexes: Optional[Mapping[Hashable, pd.Index]] = None,
     fill_value: object = dtypes.NA,
 ) -> _MergeResult:
-    """Core logic for merging labeled objects.
-
-    This is not public API.
-
-    Parameters
-    ----------
-    objects : list of mapping
-        All values must be convertable to labeled arrays.
-    compat : {"identical", "equals", "broadcast_equals", "no_conflicts", "override"}, optional
-        Compatibility checks to use when merging variables.
-    join : {"outer", "inner", "left", "right"}, optional
-        How to combine objects with different indexes.
-    combine_attrs : {"drop", "identical", "no_conflicts", "override"}, optional
-        How to combine attributes of objects
-    priority_arg : int, optional
-        Optional argument in `objects` that takes precedence over the others.
-    explicit_coords : set, optional
-        An explicit list of variables from `objects` that are coordinates.
-    indexes : dict, optional
-        Dictionary with values given by pandas.Index objects.
-    fill_value : scalar, optional
-        Value to use for newly missing values
-
-    Returns
-    -------
-    variables : dict
-        Dictionary of Variable objects.
-    coord_names : set
-        Set of coordinate names.
-    dims : dict
-        Dictionary mapping from dimension names to sizes.
-    attrs : dict
-        Dictionary of attributes
-
-    Raises
-    ------
-    MergeError if the merge cannot be done successfully.
-    """
     from .dataarray import DataArray
     from .dataset import Dataset, calculate_dimensions
 
@@ -873,11 +705,6 @@ def dataset_merge_method(
     join: str,
     fill_value: Any,
 ) -> _MergeResult:
-    """Guts of the Dataset.merge method.
-    """
-    # we are locked into supporting overwrite_vars for the Dataset.merge
-    # method due for backwards compatibility
-    # TODO: consider deprecating it?
 
     if isinstance(overwrite_vars, Iterable) and not isinstance(overwrite_vars, str):
         overwrite_vars = set(overwrite_vars)
@@ -909,12 +736,6 @@ def dataset_merge_method(
 def dataset_update_method(
     dataset: "Dataset", other: "CoercibleMapping"
 ) -> _MergeResult:
-    """Guts of the Dataset.update method.
-
-    This drops a duplicated coordinates from `other` if `other` is not an
-    `xarray.Dataset`, e.g., if it's a dict with DataArray values (GH2068,
-    GH2180).
-    """
     from .dataarray import DataArray
     from .dataset import Dataset
 
@@ -922,7 +743,6 @@ def dataset_update_method(
         other = dict(other)
         for key, value in other.items():
             if isinstance(value, DataArray):
-                # drop conflicting coordinates
                 coord_names = [
                     c
                     for c in value.coords

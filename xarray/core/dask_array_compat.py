@@ -16,29 +16,9 @@ except ImportError:
 if LooseVersion(dask_version) >= LooseVersion("2.0.0"):
     meta_from_array = da.utils.meta_from_array
 else:
-    # Copied from dask v2.4.0
-    # Used under the terms of Dask's license, see licenses/DASK_LICENSE.
     import numbers
 
     def meta_from_array(x, ndim=None, dtype=None):
-        """ Normalize an array to appropriate meta object
-
-        Parameters
-        ----------
-        x: array-like, callable
-        Either an object that looks sufficiently like a Numpy array,
-        or a callable that accepts shape and dtype keywords
-        ndim: int
-        Number of dimensions of the array
-        dtype: Numpy dtype
-        A valid input for ``np.dtype``
-
-        Returns
-        -------
-        array-like with zero elements of the correct dtype
-        """
-        # If using x._meta, x must be a Dask Array, some libraries (e.g. zarr)
-        # implement a _meta attribute that are incompatible with Dask Array._meta
         if hasattr(x, "_meta") and isinstance(x, dask_array_type):
             x = x._meta
 
@@ -101,10 +81,6 @@ else:
 
 
 def _validate_pad_output_shape(input_shape, pad_width, output_shape):
-    """ Validates the output shape of dask.array.pad, raising a RuntimeError if they do not match.
-    In the current versions of dask (2.2/2.4), dask.array.pad with mode='reflect' sometimes returns
-    an invalid shape.
-    """
     isint = lambda i: isinstance(i, int)
 
     if isint(pad_width):
@@ -118,7 +94,6 @@ def _validate_pad_output_shape(input_shape, pad_width, output_shape):
     ):
         pad_width = np.sum(pad_width, axis=1)
     else:
-        # unreachable: dask.array.pad should already have thrown an error
         raise ValueError("Invalid value for `pad_width`")
 
     if not np.array_equal(np.array(input_shape) + pad_width, output_shape):
@@ -132,7 +107,6 @@ def _validate_pad_output_shape(input_shape, pad_width, output_shape):
 
 def pad(array, pad_width, mode="constant", **kwargs):
     padded = da.pad(array, pad_width, mode=mode, **kwargs)
-    # workaround for inconsistency between numpy and dask: https://github.com/dask/dask/issues/5303
     if mode == "mean" and issubclass(array.dtype.type, np.integer):
         warnings.warn(
             'dask.array.pad(mode="mean") converts integers to floats. xarray converts '
@@ -149,13 +123,7 @@ def pad(array, pad_width, mode="constant", **kwargs):
 if LooseVersion(dask_version) >= LooseVersion("2.8.1"):
     median = da.median
 else:
-    # Copied from dask v2.8.1
-    # Used under the terms of Dask's license, see licenses/DASK_LICENSE.
     def median(a, axis=None, keepdims=False):
-        """
-        This works by automatically chunking the reduced axes to a single chunk
-        and then calling ``numpy.median`` function across the remaining dimensions
-        """
 
         if axis is None:
             raise NotImplementedError(
@@ -188,10 +156,6 @@ if LooseVersion(dask_version) > LooseVersion("2.9.0"):
 else:
 
     def nanmedian(a, axis=None, keepdims=False):
-        """
-        This works by automatically chunking the reduced axes to a single chunk
-        and then calling ``numpy.nanmedian`` function across the remaining dimensions
-        """
 
         if axis is None:
             raise NotImplementedError(

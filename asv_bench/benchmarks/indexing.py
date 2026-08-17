@@ -128,7 +128,6 @@ class IndexingDask(Indexing):
 
 
 class BooleanIndexing:
-    # https://github.com/pydata/xarray/issues/2227
     def setup(self):
         self.ds = xr.Dataset(
             {"a": ("time", np.arange(10_000_000))},

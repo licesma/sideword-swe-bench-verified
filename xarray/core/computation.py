@@ -1,6 +1,3 @@
-"""
-Functions for applying functions that act on arrays to xarray's labeled data.
-"""
 import functools
 import itertools
 import operator
@@ -43,17 +40,6 @@ _JOINS_WITHOUT_FILL_VALUES = frozenset({"inner", "exact"})
 
 
 class _UFuncSignature:
-    """Core dimensions signature for a given function.
-
-    Based on the signature provided by generalized ufuncs in NumPy.
-
-    Attributes
-    ----------
-    input_core_dims : tuple[tuple]
-        Core dimension names on each input variable.
-    output_core_dims : tuple[tuple]
-        Core dimension names on each output variable.
-    """
 
     __slots__ = (
         "input_core_dims",
@@ -129,11 +115,6 @@ class _UFuncSignature:
         return f"{lhs}->{rhs}"
 
     def to_gufunc_string(self):
-        """Create an equivalent signature string for a NumPy gufunc.
-
-        Unlike __str__, handles dimensions that don't map to Python
-        identifiers.
-        """
         input_core_dims = [
             [self.dims_map[dim] for dim in core_dims]
             for core_dims in self.input_core_dims
@@ -147,8 +128,6 @@ class _UFuncSignature:
 
 
 def result_name(objects: list) -> Any:
-    # use the same naming heuristics as pandas:
-    # https://github.com/blaze/blaze/issues/458#issuecomment-51936356
     names = {getattr(obj, "name", _DEFAULT_NAME) for obj in objects}
     names.discard(_DEFAULT_NAME)
     if len(names) == 1:
@@ -164,7 +143,7 @@ def _get_coords_list(args) -> List["Coordinates"]:
         try:
             coords = arg.coords
         except AttributeError:
-            pass  # skip this argument
+            pass
         else:
             coords_list.append(coords)
     return coords_list
@@ -173,31 +152,12 @@ def _get_coords_list(args) -> List["Coordinates"]:
 def build_output_coords(
     args: list, signature: _UFuncSignature, exclude_dims: AbstractSet = frozenset()
 ) -> "List[Dict[Any, Variable]]":
-    """Build output coordinates for an operation.
-
-    Parameters
-    ----------
-    args : list
-        List of raw operation arguments. Any valid types for xarray operations
-        are OK, e.g., scalars, Variable, DataArray, Dataset.
-    signature : _UfuncSignature
-        Core dimensions signature for the operation.
-    exclude_dims : set, optional
-        Dimensions excluded from the operation. Coordinates along these
-        dimensions are dropped.
-
-    Returns
-    -------
-    Dictionary of Variable objects with merged coordinates.
-    """
     coords_list = _get_coords_list(args)
 
     if len(coords_list) == 1 and not exclude_dims:
-        # we can skip the expensive merge
         (unpacked_coords,) = coords_list
         merged_vars = dict(unpacked_coords.variables)
     else:
-        # TODO: save these merged indexes, instead of re-computing them later
         merged_vars, unused_indexes = merge_coordinates_without_align(
             coords_list, exclude_dims=exclude_dims
         )
@@ -219,9 +179,6 @@ def build_output_coords(
 def apply_dataarray_vfunc(
     func, *args, signature, join="inner", exclude_dims=frozenset(), keep_attrs=False
 ):
-    """Apply a variable level function over DataArray, Variable and/or ndarray
-    objects.
-    """
     from .dataarray import DataArray
 
     if len(args) > 1:
@@ -321,9 +278,6 @@ def _unpack_dict_tuples(
 def apply_dict_of_variables_vfunc(
     func, *args, signature, join="inner", fill_value=None
 ):
-    """Apply a variable level function over dicts of DataArray, DataArray,
-    Variable and ndarray objects.
-    """
     args = [_as_variables_or_variable(arg) for arg in args]
     names = join_dict_keys(args, how=join)
     grouped_by_name = collect_dict_values(args, names, fill_value)
@@ -341,10 +295,6 @@ def apply_dict_of_variables_vfunc(
 def _fast_dataset(
     variables: Dict[Hashable, Variable], coord_variables: Mapping[Hashable, Variable]
 ) -> "Dataset":
-    """Create a dataset as quickly as possible.
-
-    Beware: the `variables` dict is modified INPLACE.
-    """
     from .dataset import Dataset
 
     variables.update(coord_variables)
@@ -362,12 +312,9 @@ def apply_dataset_vfunc(
     exclude_dims=frozenset(),
     keep_attrs=False,
 ):
-    """Apply a variable level function over Dataset, dict of DataArray,
-    DataArray, Variable and/or ndarray objects.
-    """
     from .dataset import Dataset
 
-    first_obj = args[0]  # we'll copy attrs from this in case keep_attrs=True
+    first_obj = args[0]
 
     if dataset_join not in _JOINS_WITHOUT_FILL_VALUES and fill_value is _NO_FILL_VALUE:
         raise TypeError(
@@ -403,7 +350,6 @@ def apply_dataset_vfunc(
 
 
 def _iter_over_selections(obj, dim, values):
-    """Iterate over selections of an xarray object in the provided order."""
     from .groupby import _dummy_copy
 
     dummy = None
@@ -418,9 +364,6 @@ def _iter_over_selections(obj, dim, values):
 
 
 def apply_groupby_func(func, *args):
-    """Apply a dataset or datarray level function over GroupBy, Dataset,
-    DataArray, Variable and/or ndarray objects.
-    """
     from .groupby import GroupBy, peek_at
     from .variable import Variable
 
@@ -502,7 +445,6 @@ def broadcast_compat_data(
     new_dims = broadcast_dims + core_dims
 
     if new_dims == old_dims:
-        # optimize for the typical case
         return data
 
     set_old_dims = set(old_dims)
@@ -524,7 +466,6 @@ def broadcast_compat_data(
             "dimensions on other input or output variables" % unexpected_dims
         )
 
-    # for consistency with numpy, keep broadcast dimensions to the left
     old_broadcast_dims = tuple(d for d in broadcast_dims if d in set_old_dims)
     reordered_dims = old_broadcast_dims + core_dims
     if reordered_dims != old_dims:
@@ -537,8 +478,6 @@ def broadcast_compat_data(
             if dim in set_old_dims:
                 key_parts.append(SLICE_NONE)
             elif key_parts:
-                # no need to insert new axes at the beginning that are already
-                # handled by broadcasting
                 key_parts.append(np.newaxis)
         data = data[tuple(key_parts)]
 
@@ -567,8 +506,6 @@ def apply_variable_ufunc(
     keep_attrs=False,
     dask_gufunc_kwargs=None,
 ):
-    """Apply a ndarray level function over Variable and/or ndarray objects.
-    """
     from .variable import Variable, as_compatible_data
 
     dim_sizes = unified_dim_sizes(
@@ -630,8 +567,6 @@ def apply_variable_ufunc(
                     **dask_gufunc_kwargs,
                 )
 
-                # todo: covers for https://github.com/dask/dask/pull/6207
-                #  remove when minimal dask version >= 2.17.0
                 from dask import __version__ as dask_version
 
                 if LooseVersion(dask_version) < LooseVersion("2.17.0"):
@@ -699,7 +634,6 @@ def apply_variable_ufunc(
 
 
 def apply_array_ufunc(func, *args, dask="forbidden"):
-    """Apply a ndarray level function over ndarray objects."""
     if any(isinstance(arg, dask_array_type) for arg in args):
         if dask == "forbidden":
             raise ValueError(
@@ -983,11 +917,9 @@ def apply_ufunc(
                 f"Please make {(exclude_dims - signature.all_core_dims)} a core dimension"
             )
 
-    # handle dask_gufunc_kwargs
     if dask == "parallelized":
         if dask_gufunc_kwargs is None:
             dask_gufunc_kwargs = {}
-        # todo: remove warnings after deprecation cycle
         if meta is not None:
             warnings.warn(
                 "``meta`` should be given in the ``dask_gufunc_kwargs`` parameter."
@@ -1021,7 +953,6 @@ def apply_ufunc(
         dask_gufunc_kwargs=dask_gufunc_kwargs,
     )
 
-    # feed groupby-apply_ufunc through apply_groupby_func
     if any(isinstance(a, GroupBy) for a in args):
         this_apply = functools.partial(
             apply_ufunc,
@@ -1039,7 +970,6 @@ def apply_ufunc(
             dask_gufunc_kwargs=dask_gufunc_kwargs,
         )
         return apply_groupby_func(this_apply, *args)
-    # feed datasets apply_variable_ufunc through apply_dataset_vfunc
     elif any(is_dict_like(a) for a in args):
         return apply_dataset_vfunc(
             variables_vfunc,
@@ -1051,7 +981,6 @@ def apply_ufunc(
             fill_value=dataset_fill_value,
             keep_attrs=keep_attrs,
         )
-    # feed DataArray apply_variable_ufunc through apply_dataarray_vfunc
     elif any(isinstance(a, DataArray) for a in args):
         return apply_dataarray_vfunc(
             variables_vfunc,
@@ -1061,11 +990,9 @@ def apply_ufunc(
             exclude_dims=exclude_dims,
             keep_attrs=keep_attrs,
         )
-    # feed Variables directly through apply_variable_ufunc
     elif any(isinstance(a, Variable) for a in args):
         return variables_vfunc(*args)
     else:
-        # feed anything else through apply_array_ufunc
         return apply_array_ufunc(func, *args, dask=dask)
 
 
@@ -1226,14 +1153,8 @@ def corr(da_a, da_b, dim=None):
 
 
 def _cov_corr(da_a, da_b, dim=None, ddof=0, method=None):
-    """
-    Internal method for xr.cov() and xr.corr() so only have to
-    sanitize the input arrays once and we don't repeat code.
-    """
-    # 1. Broadcast the two arrays
     da_a, da_b = align(da_a, da_b, join="inner", copy=False)
 
-    # 2. Ignore the nans
     valid_values = da_a.notnull() & da_b.notnull()
 
     if not valid_values.all():
@@ -1242,21 +1163,15 @@ def _cov_corr(da_a, da_b, dim=None, ddof=0, method=None):
 
     valid_count = valid_values.sum(dim) - ddof
 
-    # 3. Detrend along the given dim
     demeaned_da_a = da_a - da_a.mean(dim=dim)
     demeaned_da_b = da_b - da_b.mean(dim=dim)
 
-    # 4. Compute covariance along the given dim
-    # N.B. `skipna=False` is required or there is a bug when computing
-    # auto-covariance. E.g. Try xr.cov(da,da) for
-    # da = xr.DataArray([[1, 2], [1, np.nan]], dims=["x", "time"])
     cov = (demeaned_da_a * demeaned_da_b).sum(dim=dim, skipna=False) / (valid_count)
 
     if method == "cov":
         return cov
 
     else:
-        # compute std + corr
         da_a_std = da_a.std(dim=dim)
         da_b_std = da_b.std(dim=dim)
         corr = cov / (da_a_std * da_b_std)
@@ -1367,23 +1282,19 @@ def dot(*arrays, dims=None, **kwargs):
     if dims is ...:
         dims = all_dims
     elif dims is None:
-        # find dimensions that occur more than one times
         dim_counts = Counter()
         for arr in arrays:
             dim_counts.update(arr.dims)
         dims = tuple(d for d, c in dim_counts.items() if c > 1)
 
-    dims = tuple(dims)  # make dims a tuple
+    dims = tuple(dims)
 
-    # dimensions to be parallelized
     broadcast_dims = tuple(d for d in all_dims if d in common_dims and d not in dims)
     input_core_dims = [
         [d for d in arr.dims if d not in broadcast_dims] for arr in arrays
     ]
     output_core_dims = [tuple(d for d in all_dims if d not in dims + broadcast_dims)]
 
-    # construct einsum subscripts, such as '...abc,...ab->...c'
-    # Note: input_core_dims are always moved to the last position
     subscripts_list = [
         "..." + "".join(dim_map[d] for d in ds) for ds in input_core_dims
     ]
@@ -1391,12 +1302,9 @@ def dot(*arrays, dims=None, **kwargs):
     subscripts += "->..." + "".join(dim_map[d] for d in output_core_dims[0])
 
     join = OPTIONS["arithmetic_join"]
-    # using "inner" emulates `(a * b).sum()` for all joins (except "exact")
     if join != "exact":
         join = "inner"
 
-    # subscripts should be passed to np.einsum as arg, not as kwargs. We need
-    # to construct a partial function for apply_ufunc to work.
     func = functools.partial(duck_array_ops.einsum, subscripts, **kwargs)
     result = apply_ufunc(
         func,
@@ -1492,7 +1400,6 @@ def where(cond, x, y):
     numpy.where : corresponding numpy function
     Dataset.where, DataArray.where : equivalent methods
     """
-    # alignment for three arguments is complicated, so don't support it yet
     return apply_ufunc(
         duck_array_ops.where,
         cond,
@@ -1505,22 +1412,6 @@ def where(cond, x, y):
 
 
 def polyval(coord, coeffs, degree_dim="degree"):
-    """Evaluate a polynomial at specific values
-
-    Parameters
-    ----------
-    coord : DataArray
-        The 1D coordinate along which to evaluate the polynomial.
-    coeffs : DataArray
-        Coefficients of the polynomials.
-    degree_dim : str, default: "degree"
-        Name of the polynomial degree dimension in `coeffs`.
-
-    See also
-    --------
-    xarray.DataArray.polyfit
-    numpy.polyval
-    """
     from .dataarray import DataArray
     from .missing import get_clean_interp_index
 
@@ -1545,18 +1436,14 @@ def _calc_idxminmax(
     fill_value: Any = dtypes.NA,
     keep_attrs: bool = None,
 ):
-    """Apply common operations for idxmin and idxmax."""
-    # This function doesn't make sense for scalars so don't try
     if not array.ndim:
         raise ValueError("This function does not apply for scalars")
 
     if dim is not None:
-        pass  # Use the dim if available
+        pass
     elif array.ndim == 1:
-        # it is okay to guess the dim if there is only 1
         dim = array.dims[0]
     else:
-        # The dim is not specified and ambiguous.  Don't guess.
         raise ValueError("Must supply 'dim' argument for multidimensional arrays")
 
     if dim not in array.dims:
@@ -1564,36 +1451,28 @@ def _calc_idxminmax(
     if dim not in array.coords:
         raise KeyError(f'Dimension "{dim}" does not have coordinates')
 
-    # These are dtypes with NaN values argmin and argmax can handle
     na_dtypes = "cfO"
 
     if skipna or (skipna is None and array.dtype.kind in na_dtypes):
-        # Need to skip NaN values since argmin and argmax can't handle them
         allna = array.isnull().all(dim)
         array = array.where(~allna, 0)
 
-    # This will run argmin or argmax.
     indx = func(array, dim=dim, axis=None, keep_attrs=keep_attrs, skipna=skipna)
 
-    # Handle dask arrays.
     if isinstance(array.data, dask_array_type):
         import dask.array
 
         chunks = dict(zip(array.dims, array.chunks))
         dask_coord = dask.array.from_array(array[dim].data, chunks=chunks[dim])
         res = indx.copy(data=dask_coord[indx.data.ravel()].reshape(indx.shape))
-        # we need to attach back the dim name
         res.name = dim
     else:
         res = array[dim][(indx,)]
-        # The dim is gone but we need to remove the corresponding coordinate.
         del res.coords[dim]
 
     if skipna or (skipna is None and array.dtype.kind in na_dtypes):
-        # Put the NaN values back in after removing them
         res = res.where(~allna, fill_value)
 
-    # Copy attributes from argmin/argmax, if any
     res.attrs = indx.attrs
 
     return res

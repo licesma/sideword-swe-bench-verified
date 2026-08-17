@@ -1,8 +1,3 @@
-"""Compatibility module defining operations on duck numpy-arrays.
-
-Currently, this means Dask or NumPy arrays. None of these functions should
-accept or return xarray objects.
-"""
 import contextlib
 import datetime
 import inspect
@@ -31,7 +26,6 @@ def _dask_or_eager_func(
     array_args=slice(1),
     requires_dask=None,
 ):
-    """Create a function that dispatches to dask for dask array inputs."""
     if dask_module is not None:
 
         def f(*args, **kwargs):
@@ -65,8 +59,6 @@ def fail_on_dask_array_input(values, msg=None, func_name=None):
         raise NotImplementedError(msg % func_name)
 
 
-# switch to use dask.array / __array_function__ version when dask supports it:
-# https://github.com/dask/dask/pull/4822
 moveaxis = npcompat.moveaxis
 
 around = _dask_or_eager_func("around")
@@ -85,25 +77,15 @@ def isnull(data):
     data = asarray(data)
     scalar_type = data.dtype.type
     if issubclass(scalar_type, (np.datetime64, np.timedelta64)):
-        # datetime types use NaT for null
-        # note: must check timedelta64 before integers, because currently
-        # timedelta64 inherits from np.integer
         return isnat(data)
     elif issubclass(scalar_type, np.inexact):
-        # float types use NaN for null
         return isnan(data)
     elif issubclass(scalar_type, (np.bool_, np.integer, np.character, np.void)):
-        # these types cannot represent missing values
         return zeros_like(data, dtype=bool)
     else:
-        # at this point, array should have dtype=object
         if isinstance(data, (np.ndarray, dask_array_type)):
             return pandas_isnull(data)
         else:
-            # Not reachable yet, but intended for use with other duck array
-            # types. For full consistency with pandas, we should accept None as
-            # a null value as well as NaN, but it isn't clear how to do this
-            # with duck typing.
             return data != data
 
 
@@ -182,7 +164,6 @@ def asarray(data, xp=np):
 
 
 def as_shared_dtype(scalars_or_arrays):
-    """Cast a arrays to a shared dtype using xarray's type promotion rules."""
 
     if any([isinstance(x, cupy_array_type) for x in scalars_or_arrays]):
         import cupy as cp
@@ -190,21 +171,11 @@ def as_shared_dtype(scalars_or_arrays):
         arrays = [asarray(x, xp=cp) for x in scalars_or_arrays]
     else:
         arrays = [asarray(x) for x in scalars_or_arrays]
-    # Pass arrays directly instead of dtypes to result_type so scalars
-    # get handled properly.
-    # Note that result_type() safely gets the dtype from dask arrays without
-    # evaluating them.
     out_type = dtypes.result_type(*arrays)
     return [x.astype(out_type, copy=False) for x in arrays]
 
 
 def lazy_array_equiv(arr1, arr2):
-    """Like array_equal, but doesn't actually compare values.
-       Returns True when arr1, arr2 identical or their dask names are equal.
-       Returns False when shapes are not equal.
-       Returns None when equality cannot determined: one or both of arr1, arr2 are numpy arrays;
-       or their dask names are not equal
-    """
     if arr1 is arr2:
         return True
     arr1 = asarray(arr1)
@@ -216,7 +187,6 @@ def lazy_array_equiv(arr1, arr2):
         and isinstance(arr1, dask_array_type)
         and isinstance(arr2, dask_array_type)
     ):
-        # GH3068
         if arr1.name == arr2.name:
             return True
         else:
@@ -225,8 +195,6 @@ def lazy_array_equiv(arr1, arr2):
 
 
 def allclose_or_equiv(arr1, arr2, rtol=1e-5, atol=1e-8):
-    """Like np.allclose, but also allows values to be NaN in both arrays
-    """
     arr1 = asarray(arr1)
     arr2 = asarray(arr2)
 
@@ -238,8 +206,6 @@ def allclose_or_equiv(arr1, arr2, rtol=1e-5, atol=1e-8):
 
 
 def array_equiv(arr1, arr2):
-    """Like np.array_equal, but also allows values to be NaN in both arrays
-    """
     arr1 = asarray(arr1)
     arr2 = asarray(arr2)
     lazy_equiv = lazy_array_equiv(arr1, arr2)
@@ -253,9 +219,6 @@ def array_equiv(arr1, arr2):
 
 
 def array_notnull_equiv(arr1, arr2):
-    """Like np.array_equal, but also allows values to be NaN in either or both
-    arrays
-    """
     arr1 = asarray(arr1)
     arr2 = asarray(arr2)
     lazy_equiv = lazy_array_equiv(arr1, arr2)
@@ -269,13 +232,10 @@ def array_notnull_equiv(arr1, arr2):
 
 
 def count(data, axis=None):
-    """Count the number of non-NA in this array along the given axis or axes
-    """
     return np.sum(np.logical_not(isnull(data)), axis=axis)
 
 
 def where(condition, x, y):
-    """Three argument where() with better dtype promotion rules."""
     return _where(condition, *as_shared_dtype([x, y]))
 
 
@@ -286,19 +246,14 @@ def where_method(data, cond, other=dtypes.NA):
 
 
 def fillna(data, other):
-    # we need to pass data first so pint has a chance of returning the
-    # correct unit
-    # TODO: revert after https://github.com/hgrecco/pint/issues/1019 is fixed
     return where(notnull(data), data, other)
 
 
 def concatenate(arrays, axis=0):
-    """concatenate() with better dtype promotion rules."""
     return _concatenate(as_shared_dtype(arrays), axis=axis)
 
 
 def stack(arrays, axis=0):
-    """stack() with better dtype promotion rules."""
     return _stack(as_shared_dtype(arrays), axis=axis)
 
 
@@ -336,8 +291,7 @@ def _create_nan_agg_method(name, dask_module=dask_array, coerce_strings=False):
         except AttributeError:
             if not isinstance(values, dask_array_type):
                 raise
-            try:  # dask/dask#3133 dask sometimes needs dtype argument
-                # if func does not accept dtype, then raises TypeError
+            try:
                 return func(values, axis=axis, dtype=values.dtype, **kwargs)
             except (AttributeError, TypeError):
                 raise NotImplementedError(
@@ -348,8 +302,6 @@ def _create_nan_agg_method(name, dask_module=dask_array, coerce_strings=False):
     return f
 
 
-# Attributes `numeric_only`, `available_min_count` is used for docs.
-# See ops.inject_reduce_methods
 argmax = _create_nan_agg_method("argmax", coerce_strings=True)
 argmin = _create_nan_agg_method("argmin", coerce_strings=True)
 max = _create_nan_agg_method("max", coerce_strings=True)
@@ -377,98 +329,38 @@ _mean = _create_nan_agg_method("mean")
 
 
 def _datetime_nanmin(array):
-    """nanmin() function for datetime64.
-
-    Caveats that this function deals with:
-
-    - In numpy < 1.18, min() on datetime64 incorrectly ignores NaT
-    - numpy nanmin() don't work on datetime64 (all versions at the moment of writing)
-    - dask min() does not work on datetime64 (all versions at the moment of writing)
-    """
     assert array.dtype.kind in "mM"
     dtype = array.dtype
-    # (NaT).astype(float) does not produce NaN...
     array = where(pandas_isnull(array), np.nan, array.astype(float))
     array = min(array, skipna=True)
     if isinstance(array, float):
         array = np.array(array)
-    # ...but (NaN).astype("M8") does produce NaT
     return array.astype(dtype)
 
 
 def datetime_to_numeric(array, offset=None, datetime_unit=None, dtype=float):
-    """Convert an array containing datetime-like data to numerical values.
-
-    Convert the datetime array to a timedelta relative to an offset.
-
-    Parameters
-    ----------
-    da : array-like
-      Input data
-    offset: None, datetime or cftime.datetime
-      Datetime offset. If None, this is set by default to the array's minimum
-      value to reduce round off errors.
-    datetime_unit: {None, Y, M, W, D, h, m, s, ms, us, ns, ps, fs, as}
-      If not None, convert output to a given datetime unit. Note that some
-      conversions are not allowed due to non-linear relationships between units.
-    dtype: dtype
-      Output dtype.
-
-    Returns
-    -------
-    array
-      Numerical representation of datetime object relative to an offset.
-
-    Notes
-    -----
-    Some datetime unit conversions won't work, for example from days to years, even
-    though some calendars would allow for them (e.g. no_leap). This is because there
-    is no `cftime.timedelta` object.
-    """
-    # TODO: make this function dask-compatible?
-    # Set offset to minimum if not given
     if offset is None:
         if array.dtype.kind in "Mm":
             offset = _datetime_nanmin(array)
         else:
             offset = min(array)
 
-    # Compute timedelta object.
-    # For np.datetime64, this can silently yield garbage due to overflow.
-    # One option is to enforce 1970-01-01 as the universal offset.
     array = array - offset
 
-    # Scalar is converted to 0d-array
     if not hasattr(array, "dtype"):
         array = np.array(array)
 
-    # Convert timedelta objects to float by first converting to microseconds.
     if array.dtype.kind in "O":
         return py_timedelta_to_float(array, datetime_unit or "ns").astype(dtype)
 
-    # Convert np.NaT to np.nan
     elif array.dtype.kind in "mM":
 
-        # Convert to specified timedelta units.
         if datetime_unit:
             array = array / np.timedelta64(1, datetime_unit)
         return np.where(isnull(array), np.nan, array.astype(dtype))
 
 
 def timedelta_to_numeric(value, datetime_unit="ns", dtype=float):
-    """Convert a timedelta-like object to numerical values.
-
-    Parameters
-    ----------
-    value : datetime.timedelta, numpy.timedelta64, pandas.Timedelta, str
-      Time delta representation.
-    datetime_unit : {Y, M, W, D, h, m, s, ms, us, ns, ps, fs, as}
-      The time units of the output values. Note that some conversions are not allowed due to
-      non-linear relationships between units.
-    dtype : type
-      The output data type.
-
-    """
     import datetime as dt
 
     if isinstance(value, dt.timedelta):
@@ -498,33 +390,17 @@ def _to_pytimedelta(array, unit="us"):
 
 
 def np_timedelta64_to_float(array, datetime_unit):
-    """Convert numpy.timedelta64 to float.
-
-    Notes
-    -----
-    The array is first converted to microseconds, which is less likely to
-    cause overflow errors.
-    """
     array = array.astype("timedelta64[ns]").astype(np.float64)
     conversion_factor = np.timedelta64(1, "ns") / np.timedelta64(1, datetime_unit)
     return conversion_factor * array
 
 
 def pd_timedelta_to_float(value, datetime_unit):
-    """Convert pandas.Timedelta to float.
-
-    Notes
-    -----
-    Built on the assumption that pandas timedelta values are in nanoseconds,
-    which is also the numpy default resolution.
-    """
     value = value.to_timedelta64()
     return np_timedelta64_to_float(value, datetime_unit)
 
 
 def py_timedelta_to_float(array, datetime_unit):
-    """Convert a timedelta object to a float, possibly at a loss of resolution.
-    """
     array = np.asarray(array)
     array = np.reshape([a.total_seconds() for a in array.ravel()], array.shape) * 1e6
     conversion_factor = np.timedelta64(1, "us") / np.timedelta64(1, datetime_unit)
@@ -532,15 +408,12 @@ def py_timedelta_to_float(array, datetime_unit):
 
 
 def mean(array, axis=None, skipna=None, **kwargs):
-    """inhouse mean that can handle np.datetime64 or cftime.datetime
-    dtypes"""
     from .common import _contains_cftime_datetimes
 
     array = asarray(array)
     if array.dtype.kind in "Mm":
         offset = _datetime_nanmin(array)
 
-        # xarray always uses np.datetime64[ns] for np.datetime64 data
         dtype = "timedelta64[ns]"
         return (
             _mean(
@@ -580,12 +453,10 @@ def _nd_cum_func(cum_func, array, axis, **kwargs):
 
 
 def cumprod(array, axis=None, **kwargs):
-    """N-dimensional version of cumprod."""
     return _nd_cum_func(cumprod_1d, array, axis, **kwargs)
 
 
 def cumsum(array, axis=None, **kwargs):
-    """N-dimensional version of cumsum."""
     return _nd_cum_func(cumsum_1d, array, axis, **kwargs)
 
 
@@ -596,39 +467,27 @@ _fail_on_dask_array_input_skipna = partial(
 
 
 def first(values, axis, skipna=None):
-    """Return the first non-NA elements in this array along the given axis
-    """
     if (skipna or skipna is None) and values.dtype.kind not in "iSU":
-        # only bother for dtypes that can hold NaN
         _fail_on_dask_array_input_skipna(values)
         return nanfirst(values, axis)
     return take(values, 0, axis=axis)
 
 
 def last(values, axis, skipna=None):
-    """Return the last non-NA elements in this array along the given axis
-    """
     if (skipna or skipna is None) and values.dtype.kind not in "iSU":
-        # only bother for dtypes that can hold NaN
         _fail_on_dask_array_input_skipna(values)
         return nanlast(values, axis)
     return take(values, -1, axis=axis)
 
 
 def rolling_window(array, axis, window, center, fill_value):
-    """
-    Make an ndarray with a rolling window of axis-th dimension.
-    The rolling dimension will be placed at the last dimension.
-    """
     if isinstance(array, dask_array_type):
         return dask_array_ops.rolling_window(array, axis, window, center, fill_value)
-    else:  # np.ndarray
+    else:
         return nputils.rolling_window(array, axis, window, center, fill_value)
 
 
 def least_squares(lhs, rhs, rcond=None, skipna=False):
-    """Return the coefficients and residuals of a least-squares fit.
-    """
     if isinstance(rhs, dask_array_type):
         return dask_array_ops.least_squares(lhs, rhs, rcond=rcond, skipna=skipna)
     else:

@@ -4,32 +4,24 @@ from . import dtypes, nputils
 
 
 def dask_rolling_wrapper(moving_func, a, window, min_count=None, axis=-1):
-    """Wrapper to apply bottleneck moving window funcs on dask arrays
-    """
     import dask.array as da
 
     dtype, fill_value = dtypes.maybe_promote(a.dtype)
     a = a.astype(dtype)
-    # inputs for overlap
     if axis < 0:
         axis = a.ndim + axis
     depth = {d: 0 for d in range(a.ndim)}
     depth[axis] = (window + 1) // 2
     boundary = {d: fill_value for d in range(a.ndim)}
-    # Create overlap array.
     ag = da.overlap.overlap(a, depth=depth, boundary=boundary)
-    # apply rolling func
     out = ag.map_blocks(
         moving_func, window, min_count=min_count, axis=axis, dtype=a.dtype
     )
-    # trim array
     result = da.overlap.trim_internal(out, depth)
     return result
 
 
 def rolling_window(a, axis, window, center, fill_value):
-    """Dask's equivalence to np.utils.rolling_window
-    """
     import dask.array as da
 
     if not hasattr(axis, "__len__"):
@@ -46,7 +38,6 @@ def rolling_window(a, axis, window, center, fill_value):
         if ax < 0:
             ax = a.ndim + ax
         depth[ax] = int(win / 2)
-        # For evenly sized window, we need to crop the first point of each block.
         offset[ax] = 1 if win % 2 == 0 else 0
 
         if depth[ax] > min(a.chunks[ax]):
@@ -58,33 +49,23 @@ def rolling_window(a, axis, window, center, fill_value):
                 % (win, depth[ax], min(a.chunks[ax]))
             )
 
-        # Although da.overlap pads values to boundaries of the array,
-        # the size of the generated array is smaller than what we want
-        # if center == False.
         if cent:
-            start = int(win / 2)  # 10 -> 5,  9 -> 4
+            start = int(win / 2)
             end = win - 1 - start
         else:
             start, end = win - 1, 0
         pad_size[ax] = max(start, end) + offset[ax] - depth[ax]
         drop_size[ax] = 0
-        # pad_size becomes more than 0 when the overlapped array is smaller than
-        # needed. In this case, we need to enlarge the original array by padding
-        # before overlapping.
         if pad_size[ax] > 0:
             if pad_size[ax] < depth[ax]:
-                # overlapping requires each chunk larger than depth. If pad_size is
-                # smaller than the depth, we enlarge this and truncate it later.
                 drop_size[ax] = depth[ax] - pad_size[ax]
                 pad_size[ax] = depth[ax]
 
-    # TODO maybe following two lines can be summarized.
     a = da.pad(
         a, [(p, 0) for p in pad_size], mode="constant", constant_values=fill_value
     )
     boundary = {d: fill_value for d in range(a.ndim)}
 
-    # create overlap arrays
     ag = da.overlap.overlap(a, depth=depth, boundary=boundary)
 
     def func(x, window, axis):
@@ -101,7 +82,6 @@ def rolling_window(a, axis, window, center, fill_value):
         func, dtype=a.dtype, new_axis=new_axis, chunks=chunks, window=window, axis=axis
     )
 
-    # crop boundary.
     index = [slice(None)] * a.ndim
     for ax in axis:
         index[ax] = slice(drop_size[ax], drop_size[ax] + orig_shape[ax])

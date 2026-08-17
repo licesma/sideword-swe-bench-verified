@@ -30,8 +30,6 @@ class H5NetCDFArrayWrapper(BaseNetCDF4Array):
         )
 
     def _getitem(self, key):
-        # h5py requires using lists for fancy indexing:
-        # https://github.com/h5py/h5py/issues/992
         key = tuple(list(k) if isinstance(k, np.ndarray) else k for k in key)
         with self.datastore.lock:
             array = self.get_array(needs_lock=False)
@@ -46,9 +44,6 @@ def maybe_decode_bytes(txt):
 
 
 def _read_attributes(h5netcdf_var):
-    # GH451
-    # to ensure conventions decoding works properly on Python 3, decode all
-    # bytes attributes to strings
     attrs = {}
     for k, v in h5netcdf_var.attrs.items():
         if k not in ["_FillValue", "missing_value"]:
@@ -67,8 +62,6 @@ def _h5netcdf_create_group(dataset, name):
 
 
 class H5NetCDFStore(WritableCFDataStore):
-    """Store for reading and writing data via h5netcdf
-    """
 
     __slots__ = (
         "autoclose",
@@ -101,8 +94,6 @@ class H5NetCDFStore(WritableCFDataStore):
         self._group = group
         self._mode = mode
         self.format = None
-        # todo: utilizing find_root_and_group seems a bit clunky
-        #  making filename available on h5netcdf.Group seems better
         self._filename = find_root_and_group(self.ds)[0].filename
         self.is_remote = is_remote_uri(self._filename)
         self.lock = ensure_lock(lock)
@@ -162,14 +153,11 @@ class H5NetCDFStore(WritableCFDataStore):
         data = indexing.LazilyOuterIndexedArray(H5NetCDFArrayWrapper(name, self))
         attrs = _read_attributes(var)
 
-        # netCDF4 specific encoding
         encoding = {
             "chunksizes": var.chunks,
             "fletcher32": var.fletcher32,
             "shuffle": var.shuffle,
         }
-        # Convert h5py-style compression options to NetCDF4-Python
-        # style, if possible
         if var.compression == "gzip":
             encoding["zlib"] = True
             encoding["complevel"] = var.compression_opts
@@ -177,7 +165,6 @@ class H5NetCDFStore(WritableCFDataStore):
             encoding["compression"] = var.compression
             encoding["compression_opts"] = var.compression_opts
 
-        # save source so __repr__ can detect if it's local or not
         encoding["source"] = self._filename
         encoding["original_shape"] = var.shape
 
@@ -185,7 +172,6 @@ class H5NetCDFStore(WritableCFDataStore):
         if vlen_dtype is str:
             encoding["dtype"] = str
         elif vlen_dtype is not None:  # pragma: no cover
-            # xarray doesn't support writing arbitrary vlen dtypes yet.
             pass
         else:
             encoding["dtype"] = var.dtype
@@ -248,9 +234,6 @@ class H5NetCDFStore(WritableCFDataStore):
         encoding = _extract_h5nc_encoding(variable, raise_on_invalid=check_encoding)
         kwargs = {}
 
-        # Convert from NetCDF4-Python style compression settings to h5py style
-        # If both styles are used together, h5py takes precedence
-        # If set_encoding=True, raise ValueError in case of mismatch
         if encoding.pop("zlib", False):
             if check_encoding and encoding.get("compression") not in (None, "gzip"):
                 raise ValueError("'zlib' and 'compression' encodings mismatch")
@@ -269,7 +252,6 @@ class H5NetCDFStore(WritableCFDataStore):
 
         encoding["chunks"] = encoding.pop("chunksizes", None)
 
-        # Do not apply compression, filters or chunking to scalars.
         if variable.shape:
             for key in [
                 "compression",

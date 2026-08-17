@@ -1,4 +1,3 @@
-"""Coders for individual Variable objects."""
 import warnings
 from functools import partial
 from typing import Any, Hashable
@@ -12,48 +11,23 @@ from ..core.variable import Variable
 
 
 class SerializationWarning(RuntimeWarning):
-    """Warnings about encoding/decoding issues in serialization."""
+    pass
 
 
 class VariableCoder:
-    """Base class for encoding and decoding transformations on variables.
-
-    We use coders for transforming variables between xarray's data model and
-    a format suitable for serialization. For example, coders apply CF
-    conventions for how data should be represented in netCDF files.
-
-    Subclasses should implement encode() and decode(), which should satisfy
-    the identity ``coder.decode(coder.encode(variable)) == variable``. If any
-    options are necessary, they should be implemented as arguments to the
-    __init__ method.
-
-    The optional name argument to encode() and decode() exists solely for the
-    sake of better error messages, and should correspond to the name of
-    variables in the underlying store.
-    """
 
     def encode(
         self, variable: Variable, name: Hashable = None
     ) -> Variable:  # pragma: no cover
-        """Convert an encoded variable to a decoded variable
-        """
         raise NotImplementedError()
 
     def decode(
         self, variable: Variable, name: Hashable = None
     ) -> Variable:  # pragma: no cover
-        """Convert an decoded variable to a encoded variable
-        """
         raise NotImplementedError()
 
 
 class _ElementwiseFunctionArray(indexing.ExplicitlyIndexedNDArrayMixin):
-    """Lazily computed array holding values of elemwise-function.
-
-    Do not construct this object directly: call lazy_elemwise_func instead.
-
-    Values are computed upon indexing or coercion to a NumPy array.
-    """
 
     def __init__(self, array, func, dtype):
         assert not isinstance(array, dask_array_type)
@@ -78,21 +52,6 @@ class _ElementwiseFunctionArray(indexing.ExplicitlyIndexedNDArrayMixin):
 
 
 def lazy_elemwise_func(array, func, dtype):
-    """Lazily apply an element-wise function to an array.
-
-    Parameters
-    ----------
-    array : any valid value of Variable._data
-    func : callable
-        Function to apply to indexed slices of an array. For use with dask,
-        this should be a pickle-able object.
-    dtype : coercible to np.dtype
-        Dtype for the result of this function.
-
-    Returns
-    -------
-    Either a dask.array.Array or _ElementwiseFunctionArray.
-    """
     if isinstance(array, dask_array_type):
         return array.map_blocks(func, dtype=dtype)
     else:
@@ -120,11 +79,6 @@ def safe_setitem(dest, key, value, name=None):
 
 
 def pop_to(source, dest, key, name=None):
-    """
-    A convenience function which pops a key k from source to dest.
-    None values are not passed on.  If k already exists in dest an
-    error is raised.
-    """
     value = source.pop(key, None)
     if value is not None:
         safe_setitem(dest, key, value, name=name)
@@ -134,7 +88,6 @@ def pop_to(source, dest, key, name=None):
 def _apply_mask(
     data: np.ndarray, encoded_fill_values: list, decoded_fill_value: Any, dtype: Any
 ) -> np.ndarray:
-    """Mask all matching values in a NumPy arrays."""
     data = np.asarray(data, dtype=dtype)
     condition = False
     for fv in encoded_fill_values:
@@ -143,7 +96,6 @@ def _apply_mask(
 
 
 class CFMaskCoder(VariableCoder):
-    """Mask or unmask fill values according to CF conventions."""
 
     def encode(self, variable, name=None):
         dims, data, attrs, encoding = unpack_for_encoding(variable)
@@ -162,14 +114,12 @@ class CFMaskCoder(VariableCoder):
             )
 
         if fv is not None:
-            # Ensure _FillValue is cast to same dtype as data's
             encoding["_FillValue"] = dtype.type(fv)
             fill_value = pop_to(encoding, attrs, "_FillValue", name=name)
             if not pd.isnull(fill_value):
                 data = duck_array_ops.fillna(data, fill_value)
 
         if mv is not None:
-            # Ensure missing_value is cast to same dtype as data's
             encoding["missing_value"] = dtype.type(mv)
             fill_value = pop_to(encoding, attrs, "missing_value", name=name)
             if not pd.isnull(fill_value) and fv is None:
@@ -224,30 +174,15 @@ def _scale_offset_decoding(data, scale_factor, add_offset, dtype):
 
 
 def _choose_float_dtype(dtype, has_offset):
-    """Return a float dtype that can losslessly represent `dtype` values."""
-    # Keep float32 as-is.  Upcast half-precision to single-precision,
-    # because float16 is "intended for storage but not computation"
     if dtype.itemsize <= 4 and np.issubdtype(dtype, np.floating):
         return np.float32
-    # float32 can exactly represent all integers up to 24 bits
     if dtype.itemsize <= 2 and np.issubdtype(dtype, np.integer):
-        # A scale factor is entirely safe (vanishing into the mantissa),
-        # but a large integer offset could lead to loss of precision.
-        # Sensitivity analysis can be tricky, so we just use a float64
-        # if there's any offset at all - better unoptimised than wrong!
         if not has_offset:
             return np.float32
-    # For all other types and circumstances, we just use float64.
-    # (safe because eg. complex numbers are not supported in NetCDF)
     return np.float64
 
 
 class CFScaleOffsetCoder(VariableCoder):
-    """Scale and offset variables according to CF conventions.
-
-    Follows the formula:
-        decode_values = encoded_values * scale_factor + add_offset
-    """
 
     def encode(self, variable, name=None):
         dims, data, attrs, encoding = unpack_for_encoding(variable)
@@ -284,10 +219,6 @@ class UnsignedIntegerCoder(VariableCoder):
     def encode(self, variable, name=None):
         dims, data, attrs, encoding = unpack_for_encoding(variable)
 
-        # from netCDF best practices
-        # https://www.unidata.ucar.edu/software/netcdf/docs/BestPractices.html
-        #     "_Unsigned = "true" to indicate that
-        #      integer data should be treated as unsigned"
         if encoding.get("_Unsigned", "false") == "true":
             pop_to(encoding, attrs, "_Unsigned")
             signed_dtype = np.dtype("i%s" % data.dtype.itemsize)

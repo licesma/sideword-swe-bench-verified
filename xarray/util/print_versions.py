@@ -1,4 +1,3 @@
-"""Utility functions for printing version information."""
 import importlib
 import locale
 import os
@@ -9,11 +8,9 @@ import sys
 
 
 def get_sys_info():
-    """Returns system information as a dict"""
 
     blob = []
 
-    # get full commit hash
     commit = None
     if os.path.isdir(".git") and os.path.isdir("xarray"):
         try:
@@ -44,7 +41,6 @@ def get_sys_info():
                 ("python-bits", struct.calcsize("P") * 8),
                 ("OS", "%s" % (sysname)),
                 ("OS-release", "%s" % (release)),
-                # ("Version", "%s" % (version)),
                 ("machine", "%s" % (machine)),
                 ("processor", "%s" % (processor)),
                 ("byteorder", "%s" % sys.byteorder),
@@ -78,13 +74,6 @@ def netcdf_and_hdf5_versions():
 
 
 def show_versions(file=sys.stdout):
-    """ print the versions of xarray and its dependencies
-
-    Parameters
-    ----------
-    file : file-like, optional
-        print to the given file-like object. Defaults to sys.stdout.
-    """
     sys_info = get_sys_info()
 
     try:
@@ -93,12 +82,10 @@ def show_versions(file=sys.stdout):
         print(f"Error collecting netcdf / hdf5 version: {e}")
 
     deps = [
-        # (MODULE_NAME, f(mod) -> mod version)
         ("xarray", lambda mod: mod.__version__),
         ("pandas", lambda mod: mod.__version__),
         ("numpy", lambda mod: mod.__version__),
         ("scipy", lambda mod: mod.__version__),
-        # xarray optionals
         ("netCDF4", lambda mod: mod.__version__),
         ("pydap", lambda mod: mod.__version__),
         ("h5netcdf", lambda mod: mod.__version__),
@@ -119,12 +106,10 @@ def show_versions(file=sys.stdout):
         ("seaborn", lambda mod: mod.__version__),
         ("numbagg", lambda mod: mod.__version__),
         ("pint", lambda mod: mod.__version__),
-        # xarray setup/test
         ("setuptools", lambda mod: mod.__version__),
         ("pip", lambda mod: mod.__version__),
         ("conda", lambda mod: mod.__version__),
         ("pytest", lambda mod: mod.__version__),
-        # Misc.
         ("IPython", lambda mod: mod.__version__),
         ("sphinx", lambda mod: mod.__version__),
     ]

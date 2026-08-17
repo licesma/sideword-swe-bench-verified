@@ -1,7 +1,3 @@
-"""Fetch from conda database all available versions of the xarray dependencies and their
-publication date. Compare it against requirements/py36-min-all-deps.yml to verify the
-policy on obsolete dependencies is being followed. Print a pretty report :)
-"""
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -26,16 +22,8 @@ IGNORE_DEPS = {
 POLICY_MONTHS = {"python": 42, "numpy": 24, "setuptools": 42}
 POLICY_MONTHS_DEFAULT = 12
 POLICY_OVERRIDE = {
-    # dask < 2.9 has trouble with nan-reductions
-    # TODO remove this special case and the matching note in installing.rst
-    #      after January 2021.
     "dask": (2, 9),
     "distributed": (2, 9),
-    # setuptools-scm doesn't work with setuptools < 36.7 (Nov 2017).
-    # The conda metadata is malformed for setuptools < 38.4 (Jan 2018)
-    # (it's missing a timestamp which prevents this tool from working).
-    # TODO remove this special case and the matching note in installing.rst
-    #      after July 2021.
     "setuptools": (38, 4),
 }
 has_errors = False
@@ -52,10 +40,6 @@ def warning(msg: str) -> None:
 
 
 def parse_requirements(fname) -> Iterator[Tuple[str, int, int, Optional[int]]]:
-    """Load requirements/py36-min-all-deps.yml
-
-    Yield (package name, major version, minor version, [patch version])
-    """
     global has_errors
 
     with open(fname) as fh:
@@ -84,10 +68,6 @@ def parse_requirements(fname) -> Iterator[Tuple[str, int, int, Optional[int]]]:
 
 
 def query_conda(pkg: str) -> Dict[Tuple[int, int], datetime]:
-    """Query the conda repository for a specific package
-
-    Return map of {(major version, minor version): publication date}
-    """
     stdout = subprocess.check_output(
         ["conda", "search", pkg, "--info", "-c", "defaults", "-c", "conda-forge"]
     )
@@ -113,7 +93,6 @@ def query_conda(pkg: str) -> Dict[Tuple[int, int], datetime]:
             else:
                 out[major, minor] = ts
 
-    # Hardcoded fix to work around incorrect dates in conda
     if pkg == "python":
         out.update(
             {
@@ -131,16 +110,6 @@ def query_conda(pkg: str) -> Dict[Tuple[int, int], datetime]:
 def process_pkg(
     pkg: str, req_major: int, req_minor: int, req_patch: Optional[int]
 ) -> Tuple[str, str, str, str, str, str]:
-    """Compare package version from requirements file to available versions in conda.
-    Return row to build pandas dataframe:
-
-    - package name
-    - major.minor.[patch] version in requirements file
-    - publication date of version in requirements file (YYYY-MM-DD)
-    - major.minor version suggested by policy
-    - publication date of version suggested by policy (YYYY-MM-DD)
-    - status ("<", "=", "> (!)")
-    """
     print("Analyzing %s..." % pkg)
     versions = query_conda(pkg)
 
