@@ -1,4 +1,3 @@
-""" version info, help messages, tracing configuration.  """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -14,13 +13,6 @@ from _pytest.config import PrintHelp
 
 
 class HelpAction(Action):
-    """This is an argparse Action that will raise an exception in
-    order to skip the rest of the argument parsing when --help is passed.
-    This prevents argparse from quitting due to missing required arguments
-    when any are defined, for example by ``pytest_addoption``.
-    This is similar to the way that the builtin argparse --help option is
-    implemented by raising SystemExit.
-    """
 
     def __init__(self, option_strings, dest=None, default=False, help=None):
         super(HelpAction, self).__init__(
@@ -35,7 +27,6 @@ class HelpAction(Action):
     def __call__(self, parser, namespace, values, option_string=None):
         setattr(namespace, self.dest, self.const)
 
-        # We should only skip the rest of the parsing after preparse is done
         if getattr(parser._parser, "after_preparse", False):
             raise PrintHelp
 
@@ -151,7 +142,7 @@ def showhelp(config):
     )
     tw.line()
 
-    columns = tw.fullwidth  # costly call
+    columns = tw.fullwidth
     for name in config._parser._ininames:
         help, type, default = config._parser._inidict[name]
         if type is None:

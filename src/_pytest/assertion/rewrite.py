@@ -1,4 +1,3 @@
-"""Rewrite assertion AST to produce nice error messages"""
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -28,7 +27,6 @@ from _pytest.compat import spec_from_file_location
 from _pytest.pathlib import fnmatch_ex
 from _pytest.pathlib import PurePath
 
-# pytest caches rewritten pycs in __pycache__.
 if hasattr(imp, "get_tag"):
     PYTEST_TAG = imp.get_tag() + "-PYTEST"
 else:
@@ -56,7 +54,6 @@ else:
 
 
 class AssertionRewritingHook(object):
-    """PEP302 Import hook which rewrites asserts."""
 
     def __init__(self, config):
         self.config = config
@@ -66,8 +63,6 @@ class AssertionRewritingHook(object):
         self._rewritten_names = set()
         self._register_with_pkg_resources()
         self._must_rewrite = set()
-        # flag to guard against trying to rewrite a pyc file while we are already writing another pyc file,
-        # which might result in infinite recursion (#3506)
         self._writing_pyc = False
         self._basenames_to_check_rewrite = {"conftest"}
         self._marked_for_rewrite_cache = {}
@@ -78,7 +73,6 @@ class AssertionRewritingHook(object):
         self._session_paths_checked = False
 
     def _imp_find_module(self, name, path=None):
-        """Indirection so we can mock calls to find_module originated from the hook during testing"""
         return imp.find_module(name, path)
 
     def find_module(self, name, path=None):
@@ -92,8 +86,6 @@ class AssertionRewritingHook(object):
         lastname = names[-1]
         pth = None
         if path is not None:
-            # Starting with Python 3.3, path is a _NamespacePath(), which
-            # causes problems if not converted to list.
             path = list(path)
             if len(path) == 1:
                 pth = path[0]
@@ -110,13 +102,10 @@ class AssertionRewritingHook(object):
                     try:
                         fn = imp.source_from_cache(fn)
                     except ValueError:
-                        # Python 3 doesn't like orphaned but still-importable
-                        # .pyc files.
                         fn = fn[:-1]
                 else:
                     fn = fn[:-1]
             elif tp != imp.PY_SOURCE:
-                # Don't know what this is.
                 return None
         else:
             fn = os.path.join(pth, name.rpartition(".")[2] + ".py")
@@ -127,14 +116,6 @@ class AssertionRewritingHook(object):
 
         self._rewritten_names.add(name)
 
-        # The requested module looks like a test file, so rewrite it. This is
-        # the most magical part of the process: load the source, rewrite the
-        # asserts, and load the rewritten source. We also cache the rewritten
-        # module code in a special pyc. We must be aware of the possibility of
-        # concurrent pytest processes rewriting and loading pycs. To avoid
-        # tricky race conditions, we maintain the following invariant: The
-        # cached pyc is always a complete, valid pyc. Operations on it must be
-        # atomic. POSIX's atomic rename comes in handy.
         write = not sys.dont_write_bytecode
         cache_dir = os.path.join(fn_pypath.dirname, "__pycache__")
         if write:
@@ -143,13 +124,8 @@ class AssertionRewritingHook(object):
             except OSError:
                 e = sys.exc_info()[1].errno
                 if e == errno.EEXIST:
-                    # Either the __pycache__ directory already exists (the
-                    # common case) or it's blocked by a non-dir node. In the
-                    # latter case, we'll ignore it in _write_pyc.
                     pass
                 elif e in [errno.ENOENT, errno.ENOTDIR]:
-                    # One of the path components was not a directory, likely
-                    # because we're in a zip file.
                     write = False
                 elif e in [errno.EACCES, errno.EROFS, errno.EPERM]:
                     state.trace("read only directory: %r" % fn_pypath.dirname)
@@ -158,14 +134,11 @@ class AssertionRewritingHook(object):
                     raise
         cache_name = fn_pypath.basename[:-3] + PYC_TAIL
         pyc = os.path.join(cache_dir, cache_name)
-        # Notice that even if we're in a read-only directory, I'm going
-        # to check for a cached pyc. This may not be optimal...
         co = _read_pyc(fn_pypath, pyc, state.trace)
         if co is None:
             state.trace("rewriting %r" % (fn,))
             source_stat, co = _rewrite_test(self.config, fn_pypath)
             if co is None:
-                # Probably a SyntaxError in the test.
                 return None
             if write:
                 self._writing_pyc = True
@@ -179,32 +152,19 @@ class AssertionRewritingHook(object):
         return self
 
     def _early_rewrite_bailout(self, name, state):
-        """
-        This is a fast way to get out of rewriting modules. Profiling has
-        shown that the call to imp.find_module (inside of the find_module
-        from this class) is a major slowdown, so, this method tries to
-        filter what we're sure won't be rewritten before getting to it.
-        """
         if self.session is not None and not self._session_paths_checked:
             self._session_paths_checked = True
             for path in self.session._initialpaths:
-                # Make something as c:/projects/my_project/path.py ->
-                #     ['c:', 'projects', 'my_project', 'path.py']
                 parts = str(path).split(os.path.sep)
-                # add 'path' to basenames to be checked.
                 self._basenames_to_check_rewrite.add(os.path.splitext(parts[-1])[0])
 
-        # Note: conftest already by default in _basenames_to_check_rewrite.
         parts = name.split(".")
         if parts[-1] in self._basenames_to_check_rewrite:
             return False
 
-        # For matching the name it must be as if it was a filename.
         path = PurePath(os.path.sep.join(parts) + ".py")
 
         for pat in self.fnpats:
-            # if the pattern contains subdirectories ("tests/**.py" for example) we can't bail out based
-            # on the name alone because we need to match against the full path
             if os.path.dirname(pat):
                 return False
             if fnmatch_ex(pat, path):
@@ -217,7 +177,6 @@ class AssertionRewritingHook(object):
         return True
 
     def _should_rewrite(self, name, fn_pypath, state):
-        # always rewrite conftest files
         fn = str(fn_pypath)
         if fn_pypath.basename == "conftest.py":
             state.trace("rewriting conftest file: %r" % (fn,))
@@ -228,8 +187,6 @@ class AssertionRewritingHook(object):
                 state.trace("matched test file (was specified on cmdline): %r" % (fn,))
                 return True
 
-        # modules not passed explicitly on the command line are only
-        # rewritten if they match the naming convention for test files
         for pat in self.fnpats:
             if fn_pypath.fnmatch(pat):
                 state.trace("matched test file %r" % (fn,))
@@ -251,11 +208,6 @@ class AssertionRewritingHook(object):
             return False
 
     def mark_rewrite(self, *names):
-        """Mark import names as needing to be rewritten.
-
-        The named module or package as well as any nested modules will
-        be rewritten on import.
-        """
         already_imported = (
             set(names).intersection(sys.modules).difference(self._rewritten_names)
         )
@@ -282,21 +234,13 @@ class AssertionRewritingHook(object):
     def load_module(self, name):
         co, pyc = self.modules.pop(name)
         if name in sys.modules:
-            # If there is an existing module object named 'fullname' in
-            # sys.modules, the loader must use that existing module. (Otherwise,
-            # the reload() builtin will not work correctly.)
             mod = sys.modules[name]
         else:
-            # I wish I could just call imp.load_compiled here, but __file__ has to
-            # be set properly. In Python 3.2+, this all would be handled correctly
-            # by load_compiled.
             mod = sys.modules[name] = imp.new_module(name)
         try:
             mod.__file__ = co.co_filename
-            # Normally, this attribute is 3.2+.
             mod.__cached__ = pyc
             mod.__loader__ = self
-            # Normally, this attribute is 3.4+
             mod.__spec__ = spec_from_file_location(name, co.co_filename, loader=self)
             exec(co, mod.__dict__)
         except:  # noqa
@@ -317,49 +261,30 @@ class AssertionRewritingHook(object):
 
     @classmethod
     def _register_with_pkg_resources(cls):
-        """
-        Ensure package resources can be loaded from this loader. May be called
-        multiple times, as the operation is idempotent.
-        """
         try:
             import pkg_resources
 
-            # access an attribute in case a deferred importer is present
             pkg_resources.__name__
         except ImportError:
             return
 
-        # Since pytest tests are always located in the file system, the
-        #  DefaultProvider is appropriate.
         pkg_resources.register_loader_type(cls, pkg_resources.DefaultProvider)
 
     def get_data(self, pathname):
-        """Optional PEP302 get_data API.
-        """
         with open(pathname, "rb") as f:
             return f.read()
 
 
 def _write_pyc(state, co, source_stat, pyc):
-    # Technically, we don't have to have the same pyc format as
-    # (C)Python, since these "pycs" should never be seen by builtin
-    # import. However, there's little reason deviate, and I hope
-    # sometime to be able to use imp.load_compiled to load them. (See
-    # the comment in load_module above.)
     try:
         with atomicwrites.atomic_write(pyc, mode="wb", overwrite=True) as fp:
             fp.write(imp.get_magic())
-            # as of now, bytecode header expects 32-bit numbers for size and mtime (#4903)
             mtime = int(source_stat.mtime) & 0xFFFFFFFF
             size = source_stat.size & 0xFFFFFFFF
-            # "<LL" stands for 2 unsigned longs, little-ending
             fp.write(struct.pack("<LL", mtime, size))
             fp.write(marshal.dumps(co))
     except EnvironmentError as e:
         state.trace("error writing pyc file at %s: errno=%s" % (pyc, e.errno))
-        # we ignore any failure to write the cache file
-        # there are many reasons, permission-denied, __pycache__ being a
-        # file etc.
         return False
     return True
 
@@ -372,7 +297,6 @@ BOM_UTF8 = "\xef\xbb\xbf"
 
 
 def _rewrite_test(config, fn):
-    """Try to read and rewrite *fn* and return the code object."""
     state = config._assertstate
     try:
         stat = fn.stat()
@@ -380,17 +304,6 @@ def _rewrite_test(config, fn):
     except EnvironmentError:
         return None, None
     if ASCII_IS_DEFAULT_ENCODING:
-        # ASCII is the default encoding in Python 2. Without a coding
-        # declaration, Python 2 will complain about any bytes in the file
-        # outside the ASCII range. Sadly, this behavior does not extend to
-        # compile() or ast.parse(), which prefer to interpret the bytes as
-        # latin-1. (At least they properly handle explicit coding cookies.) To
-        # preserve this error behavior, we could force ast.parse() to use ASCII
-        # as the encoding by inserting a coding cookie. Unfortunately, that
-        # messes up line numbers. Thus, we have to check ourselves if anything
-        # is outside the ASCII range in the case no encoding is explicitly
-        # declared. For more context, see issue #269. Yay for Python 3 which
-        # gets this right.
         end1 = source.find("\n")
         end2 = source.find("\n", end1 + 1)
         if (
@@ -399,39 +312,30 @@ def _rewrite_test(config, fn):
             and cookie_re.match(source[end1 + 1 : end2]) is None
         ):
             if hasattr(state, "_indecode"):
-                # encodings imported us again, so don't rewrite.
                 return None, None
             state._indecode = True
             try:
                 try:
                     source.decode("ascii")
                 except UnicodeDecodeError:
-                    # Let it fail in real import.
                     return None, None
             finally:
                 del state._indecode
     try:
         tree = ast.parse(source, filename=fn.strpath)
     except SyntaxError:
-        # Let this pop up again in the real import.
         state.trace("failed to parse: %r" % (fn,))
         return None, None
     rewrite_asserts(tree, fn, config)
     try:
         co = compile(tree, fn.strpath, "exec", dont_inherit=True)
     except SyntaxError:
-        # It's possible that this error is from some bug in the
-        # assertion rewriting, but I don't know of a fast way to tell.
         state.trace("failed to compile: %r" % (fn,))
         return None, None
     return stat, co
 
 
 def _read_pyc(source, pyc, trace=lambda x: None):
-    """Possibly read a pytest pyc containing rewritten code.
-
-    Return rewritten code if successful or None if not.
-    """
     try:
         fp = open(pyc, "rb")
     except IOError:
@@ -444,7 +348,6 @@ def _read_pyc(source, pyc, trace=lambda x: None):
         except EnvironmentError as e:
             trace("_read_pyc(%s): EnvironmentError %s" % (source, e))
             return None
-        # Check for invalid or out of date pyc file.
         if (
             len(data) != 12
             or data[:4] != imp.get_magic()
@@ -464,25 +367,12 @@ def _read_pyc(source, pyc, trace=lambda x: None):
 
 
 def rewrite_asserts(mod, module_path=None, config=None):
-    """Rewrite the assert statements in mod."""
     AssertionRewriter(module_path, config).run(mod)
 
 
 def _saferepr(obj):
-    """Get a safe repr of an object for assertion error messages.
-
-    The assertion formatting (util.format_explanation()) requires
-    newlines to be escaped since they are a special character for it.
-    Normally assertion.util.format_explanation() does this but for a
-    custom repr it is possible to contain one of the special escape
-    sequences, especially '\n{' and '\n}' are likely to be present in
-    JSON reprs.
-
-    """
     r = saferepr(obj)
-    # only occurs in python2.x, repr must return text in python3+
     if isinstance(r, bytes):
-        # Represent unprintable bytes as `\x##`
         r = u"".join(
             u"\\x{:x}".format(ord(c)) if c not in string.printable else c.decode()
             for c in r
@@ -491,17 +381,6 @@ def _saferepr(obj):
 
 
 def _format_assertmsg(obj):
-    """Format the custom assertion message given.
-
-    For strings this simply replaces newlines with '\n~' so that
-    util.format_explanation() will preserve them instead of escaping
-    newlines.  For other objects saferepr() is used first.
-
-    """
-    # reprlib appears to have a bug which means that if a string
-    # contains a newline it gets escaped, however if an object has a
-    # .__repr__() which contains newlines it does not get escaped.
-    # However in either case we want to preserve the newline.
     replaces = [(u"\n", u"\n~"), (u"%", u"%%")]
     if not isinstance(obj, six.string_types):
         obj = saferepr(obj)
@@ -562,7 +441,7 @@ binop_map = {
     ast.Mult: "*",
     ast.Div: "/",
     ast.FloorDiv: "//",
-    ast.Mod: "%%",  # escaped for string formatting
+    ast.Mod: "%%",
     ast.Eq: "==",
     ast.NotEq: "!=",
     ast.Lt: "<",
@@ -575,13 +454,11 @@ binop_map = {
     ast.In: "in",
     ast.NotIn: "not in",
 }
-# Python 3.5+ compatibility
 try:
     binop_map[ast.MatMult] = "@"
 except AttributeError:
     pass
 
-# Python 3.4+ compatibility
 if hasattr(ast, "NameConstant"):
     _NameConstant = ast.NameConstant
 else:
@@ -591,7 +468,6 @@ else:
 
 
 def set_location(node, lineno, col_offset):
-    """Set node location information recursively."""
 
     def _fix(node, lineno, col_offset):
         if "lineno" in node._attributes:
@@ -606,56 +482,6 @@ def set_location(node, lineno, col_offset):
 
 
 class AssertionRewriter(ast.NodeVisitor):
-    """Assertion rewriting implementation.
-
-    The main entrypoint is to call .run() with an ast.Module instance,
-    this will then find all the assert statements and rewrite them to
-    provide intermediate values and a detailed assertion error.  See
-    http://pybites.blogspot.be/2011/07/behind-scenes-of-pytests-new-assertion.html
-    for an overview of how this works.
-
-    The entry point here is .run() which will iterate over all the
-    statements in an ast.Module and for each ast.Assert statement it
-    finds call .visit() with it.  Then .visit_Assert() takes over and
-    is responsible for creating new ast statements to replace the
-    original assert statement: it rewrites the test of an assertion
-    to provide intermediate values and replace it with an if statement
-    which raises an assertion error with a detailed explanation in
-    case the expression is false.
-
-    For this .visit_Assert() uses the visitor pattern to visit all the
-    AST nodes of the ast.Assert.test field, each visit call returning
-    an AST node and the corresponding explanation string.  During this
-    state is kept in several instance attributes:
-
-    :statements: All the AST statements which will replace the assert
-       statement.
-
-    :variables: This is populated by .variable() with each variable
-       used by the statements so that they can all be set to None at
-       the end of the statements.
-
-    :variable_counter: Counter to create new unique variables needed
-       by statements.  Variables are created using .variable() and
-       have the form of "@py_assert0".
-
-    :on_failure: The AST statements which will be executed if the
-       assertion test fails.  This is the code which will construct
-       the failure message and raises the AssertionError.
-
-    :explanation_specifiers: A dict filled by .explanation_param()
-       with %-formatting placeholders and their corresponding
-       expressions to use in the building of an assertion message.
-       This is used by .pop_format_context() to build a message.
-
-    :stack: A stack of the explanation_specifiers dicts maintained by
-       .push_format_context() and .pop_format_context() which allows
-       to build another %-formatted string while already building one.
-
-    This state is reset on every new assert statement visited and used
-    by the other visitors.
-
-    """
 
     def __init__(self, module_path, config):
         super(AssertionRewriter, self).__init__()
@@ -663,12 +489,8 @@ class AssertionRewriter(ast.NodeVisitor):
         self.config = config
 
     def run(self, mod):
-        """Find all assert statements in *mod* and rewrite them."""
         if not mod.body:
-            # Nothing to do.
             return
-        # Insert some special imports at the top of the module but after any
-        # docstrings and __future__ imports.
         aliases = [
             ast.alias(six.moves.builtins.__name__, "@py_builtins"),
             ast.alias("_pytest.assertion.rewrite", "@pytest_ar"),
@@ -703,7 +525,6 @@ class AssertionRewriter(ast.NodeVisitor):
             ast.Import([alias], lineno=lineno, col_offset=0) for alias in aliases
         ]
         mod.body[pos:pos] = imports
-        # Collect asserts.
         nodes = [mod]
         while nodes:
             node = nodes.pop()
@@ -712,7 +533,6 @@ class AssertionRewriter(ast.NodeVisitor):
                     new = []
                     for i, child in enumerate(field):
                         if isinstance(child, ast.Assert):
-                            # Transform assert.
                             new.extend(self.visit(child))
                         else:
                             new.append(child)
@@ -721,8 +541,6 @@ class AssertionRewriter(ast.NodeVisitor):
                     setattr(node, name, new)
                 elif (
                     isinstance(field, ast.AST)
-                    # Don't recurse into expressions as they can't contain
-                    # asserts.
                     and not isinstance(field, ast.expr)
                 ):
                     nodes.append(field)
@@ -732,69 +550,37 @@ class AssertionRewriter(ast.NodeVisitor):
         return "PYTEST_DONT_REWRITE" in docstring
 
     def variable(self):
-        """Get a new variable."""
-        # Use a character invalid in python identifiers to avoid clashing.
         name = "@py_assert" + str(next(self.variable_counter))
         self.variables.append(name)
         return name
 
     def assign(self, expr):
-        """Give *expr* a name."""
         name = self.variable()
         self.statements.append(ast.Assign([ast.Name(name, ast.Store())], expr))
         return ast.Name(name, ast.Load())
 
     def display(self, expr):
-        """Call saferepr on the expression."""
         return self.helper("_saferepr", expr)
 
     def helper(self, name, *args):
-        """Call a helper in this module."""
         py_name = ast.Name("@pytest_ar", ast.Load())
         attr = ast.Attribute(py_name, name, ast.Load())
         return ast_Call(attr, list(args), [])
 
     def builtin(self, name):
-        """Return the builtin called *name*."""
         builtin_name = ast.Name("@py_builtins", ast.Load())
         return ast.Attribute(builtin_name, name, ast.Load())
 
     def explanation_param(self, expr):
-        """Return a new named %-formatting placeholder for expr.
-
-        This creates a %-formatting placeholder for expr in the
-        current formatting context, e.g. ``%(py0)s``.  The placeholder
-        and expr are placed in the current format context so that it
-        can be used on the next call to .pop_format_context().
-
-        """
         specifier = "py" + str(next(self.variable_counter))
         self.explanation_specifiers[specifier] = expr
         return "%(" + specifier + ")s"
 
     def push_format_context(self):
-        """Create a new formatting context.
-
-        The format context is used for when an explanation wants to
-        have a variable value formatted in the assertion message.  In
-        this case the value required can be added using
-        .explanation_param().  Finally .pop_format_context() is used
-        to format a string of %-formatted values as added by
-        .explanation_param().
-
-        """
         self.explanation_specifiers = {}
         self.stack.append(self.explanation_specifiers)
 
     def pop_format_context(self, expl_expr):
-        """Format the %-formatted string with current format context.
-
-        The expl_expr should be an ast.Str instance constructed from
-        the %-placeholders created by .explanation_param().  This will
-        add the required code to format said string to .on_failure and
-        return the ast.Name instance of the formatted string.
-
-        """
         current = self.stack.pop()
         if self.stack:
             self.explanation_specifiers = self.stack[-1]
@@ -806,20 +592,11 @@ class AssertionRewriter(ast.NodeVisitor):
         return ast.Name(name, ast.Load())
 
     def generic_visit(self, node):
-        """Handle expressions we don't have custom code for."""
         assert isinstance(node, ast.expr)
         res = self.assign(node)
         return res, self.explanation_param(self.display(res))
 
     def visit_Assert(self, assert_):
-        """Return the AST statements to replace the ast.Assert instance.
-
-        This rewrites the test of an assertion to provide
-        intermediate values and replace it with an if statement which
-        raises an assertion error with a detailed explanation in case
-        the expression is false.
-
-        """
         if isinstance(assert_.test, ast.Tuple) and len(assert_.test.elts) >= 1:
             from _pytest.warning_types import PytestAssertRewriteWarning
             import warnings
@@ -839,16 +616,13 @@ class AssertionRewriter(ast.NodeVisitor):
         self.stack = []
         self.on_failure = []
         self.push_format_context()
-        # Rewrite assert into a bunch of statements.
         top_condition, explanation = self.visit(assert_.test)
-        # If in a test module, check if directly asserting None, in order to warn [Issue #3191]
         if self.module_path is not None:
             self.statements.append(
                 self.warn_about_none_ast(
                     top_condition, module_path=self.module_path, lineno=assert_.lineno
                 )
             )
-        # Create failure message.
         body = self.on_failure
         negation = ast.UnaryOp(ast.Not(), top_condition)
         self.statements.append(ast.If(negation, body, []))
@@ -868,25 +642,16 @@ class AssertionRewriter(ast.NodeVisitor):
         else:
             raise_ = ast.Raise(exc, None, None)
         body.append(raise_)
-        # Clear temporary variables by setting them to None.
         if self.variables:
             variables = [ast.Name(name, ast.Store()) for name in self.variables]
             clear = ast.Assign(variables, _NameConstant(None))
             self.statements.append(clear)
-        # Fix line numbers.
         for stmt in self.statements:
             set_location(stmt, assert_.lineno, assert_.col_offset)
         return self.statements
 
     def warn_about_none_ast(self, node, module_path, lineno):
-        """
-        Returns an AST issuing a warning if the value of node is `None`.
-        This is used to warn the user when asserting a function that asserts
-        internally already.
-        See issue #3191 for more details.
-        """
 
-        # Using parse because it is different between py2 and py3.
         AST_NONE = ast.parse("None").body[0].value
         val_is_none = ast.Compare(node, [ast.Is()], [AST_NONE])
         send_warning = ast.parse(
@@ -906,8 +671,6 @@ warn_explicit(
         return ast.If(val_is_none, send_warning, [])
 
     def visit_Name(self, name):
-        # Display the repr of the name if it's a local variable or
-        # _should_repr_global_name() thinks it's acceptable.
         locs = ast_Call(self.builtin("locals"), [], [])
         inlocs = ast.Compare(ast.Str(name.id), [ast.In()], [locs])
         dorepr = self.helper("_should_repr_global_name", name)
@@ -924,11 +687,9 @@ warn_explicit(
         fail_save = self.on_failure
         levels = len(boolop.values) - 1
         self.push_format_context()
-        # Process each operand, short-circuting if needed.
         for i, v in enumerate(boolop.values):
             if i:
                 fail_inner = []
-                # cond is set in a prior loop iteration below
                 self.on_failure.append(ast.If(cond, fail_inner, []))  # noqa
                 self.on_failure = fail_inner
             self.push_format_context()
@@ -965,9 +726,6 @@ warn_explicit(
         return res, explanation
 
     def visit_Call_35(self, call):
-        """
-        visit `ast.Call` nodes on Python3.5 and after
-        """
         new_func, func_expl = self.visit(call.func)
         arg_expls = []
         new_args = []
@@ -981,7 +739,7 @@ warn_explicit(
             new_kwargs.append(ast.keyword(keyword.arg, res))
             if keyword.arg:
                 arg_expls.append(keyword.arg + "=" + expl)
-            else:  # **args have `arg` keywords with an .arg of None
+            else:
                 arg_expls.append("**" + expl)
 
         expl = "%s(%s)" % (func_expl, ", ".join(arg_expls))
@@ -992,15 +750,11 @@ warn_explicit(
         return res, outer_expl
 
     def visit_Starred(self, starred):
-        # From Python 3.5, a Starred node can appear in a function call
         res, expl = self.visit(starred.value)
         new_starred = ast.Starred(res, starred.ctx)
         return new_starred, "*" + expl
 
     def visit_Call_legacy(self, call):
-        """
-        visit `ast.Call nodes on 3.4 and below`
-        """
         new_func, func_expl = self.visit(call.func)
         arg_expls = []
         new_args = []
@@ -1027,9 +781,6 @@ warn_explicit(
         outer_expl = "%s\n{%s = %s\n}" % (res_expl, res_expl, expl)
         return res, outer_expl
 
-    # ast.Call signature changed on 3.5,
-    # conditionally change  which methods is named
-    # visit_Call depending on Python version
     if sys.version_info >= (3, 5):
         visit_Call = visit_Call_35
     else:
@@ -1069,7 +820,6 @@ warn_explicit(
             res_expr = ast.Compare(left_res, [op], [next_res])
             self.statements.append(ast.Assign([store_names[i]], res_expr))
             left_res, left_expl = next_res, next_expl
-        # Use pytest.assertion.util._reprcompare if that's available.
         expl_call = self.helper(
             "_call_reprcompare",
             ast.Tuple(syms, ast.Load()),

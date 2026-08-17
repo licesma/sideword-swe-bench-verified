@@ -1,6 +1,3 @@
-"""
-Invoke development tasks.
-"""
 import argparse
 from pathlib import Path
 from subprocess import call
@@ -12,8 +9,6 @@ from colorama import init
 
 
 def announce(version):
-    """Generates a new release announcement entry in the docs."""
-    # Get our list of authors
     stdout = check_output(["git", "describe", "--abbrev=0", "--tags"])
     stdout = stdout.decode("utf-8")
     last_version = stdout.strip()
@@ -43,7 +38,6 @@ def announce(version):
     target.write_text(text, encoding="UTF-8")
     print(f"{Fore.CYAN}[generate.announce] {Fore.RESET}Generated {target.name}")
 
-    # Update index with the new release entry
     index_path = Path(__file__).parent.joinpath("../doc/en/announce/index.rst")
     lines = index_path.read_text(encoding="UTF-8").splitlines()
     indent = "   "
@@ -66,13 +60,11 @@ def announce(version):
 
 
 def regen():
-    """Call regendoc tool to update examples and pytest output in the docs."""
     print(f"{Fore.CYAN}[generate.regen] {Fore.RESET}Updating docs")
     check_call(["tox", "-e", "regen"])
 
 
 def fix_formatting():
-    """Runs pre-commit in all files to ensure they are formatted correctly"""
     print(
         f"{Fore.CYAN}[generate.fix linting] {Fore.RESET}Fixing formatting using pre-commit"
     )
@@ -80,7 +72,6 @@ def fix_formatting():
 
 
 def pre_release(version):
-    """Generates new docs, release announcements and creates a local tag."""
     announce(version)
     regen()
     changelog(version, write_out=True)

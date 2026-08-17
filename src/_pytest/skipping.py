@@ -1,5 +1,4 @@
 # coding=utf8
-""" support for skip/xfail functions and markers. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -32,7 +31,6 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     if config.option.runxfail:
-        # yay a hack
         import pytest
 
         old = pytest.xfail
@@ -72,7 +70,6 @@ def pytest_configure(config):
 
 @hookimpl(tryfirst=True)
 def pytest_runtest_setup(item):
-    # Check if skip or skipif are specified as pytest marks
     item._skipped_by_mark = False
     eval_skipif = MarkEvaluator(item, "skipif")
     if eval_skipif.istrue():
@@ -102,7 +99,6 @@ def pytest_pyfunc_call(pyfuncitem):
 
 
 def check_xfail_no_run(item):
-    """check xfail(run=False)"""
     if not item.config.option.runxfail:
         evalxfail = item._evalxfail
         if evalxfail.istrue():
@@ -111,7 +107,6 @@ def check_xfail_no_run(item):
 
 
 def check_strict_xfail(pyfuncitem):
-    """check xfail(strict=True) for the given PASSING test"""
     evalxfail = pyfuncitem._evalxfail
     if evalxfail.istrue():
         strict_default = pyfuncitem.config.getini("xfail_strict")
@@ -127,7 +122,6 @@ def pytest_runtest_makereport(item, call):
     outcome = yield
     rep = outcome.get_result()
     evalxfail = getattr(item, "_evalxfail", None)
-    # unitttest special case, see setting of _unexpectedsuccess
     if hasattr(item, "_unexpectedsuccess") and rep.when == "call":
         from _pytest.compat import _is_unittest_unexpected_success_a_failure
 
@@ -141,7 +135,7 @@ def pytest_runtest_makereport(item, call):
             rep.outcome = "passed"
             rep.wasxfail = rep.longrepr
     elif item.config.option.runxfail:
-        pass  # don't interefere
+        pass
     elif call.excinfo and call.excinfo.errisinstance(xfail.Exception):
         rep.wasxfail = "reason: " + call.excinfo.value.msg
         rep.outcome = "skipped"
@@ -167,15 +161,11 @@ def pytest_runtest_makereport(item, call):
         and rep.skipped
         and type(rep.longrepr) is tuple
     ):
-        # skipped by mark.skipif; change the location of the failure
-        # to point to the item definition, otherwise it will display
-        # the location of where the skip exception was raised within pytest
         filename, line, reason = rep.longrepr
         filename, line = item.location[:2]
         rep.longrepr = filename, line, reason
 
 
-# called by terminalreporter progress reporting
 
 
 def pytest_report_teststatus(report):

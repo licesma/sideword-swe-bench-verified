@@ -188,7 +188,6 @@ class TestRaises(object):
         assert 41 == 42
 
 
-# thanks to Matthew Scott for this test
 def test_dynamic_compile_shows_nicely():
     import imp
     import sys

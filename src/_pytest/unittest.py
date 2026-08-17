@@ -1,4 +1,3 @@
-""" discovery and running of std-library "unittest" style tests. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -18,19 +17,15 @@ from _pytest.python import Function
 
 
 def pytest_pycollect_makeitem(collector, name, obj):
-    # has unittest been imported and is obj a subclass of its TestCase?
     try:
         if not issubclass(obj, sys.modules["unittest"].TestCase):
             return
     except Exception:
         return
-    # yes, so let's collect it
     return UnitTestCase(name, parent=collector)
 
 
 class UnitTestCase(Class):
-    # marker for fixturemanger.getfixtureinfo()
-    # to declare that our children do not support funcargs
     nofuncargs = True
 
     def collect(self):
@@ -64,8 +59,6 @@ class UnitTestCase(Class):
                     yield TestCaseFunction("runTest", parent=self)
 
     def _inject_setup_teardown_fixtures(self, cls):
-        """Injects a hidden auto-use fixture to invoke setUpClass/setup_method and corresponding
-        teardown functions (#517)"""
         class_fixture = _make_xunit_fixture(
             cls, "setUpClass", "tearDownClass", scope="class", pass_self=False
         )
@@ -117,15 +110,6 @@ class TestCaseFunction(Function):
             self._request._fillfixtures()
 
     def _fix_unittest_skip_decorator(self):
-        """
-        The @unittest.skip decorator calls functools.wraps(self._testcase)
-        The call to functools.wraps() fails unless self._testcase
-        has a __name__ attribute. This is usually automatically supplied
-        if the test is a function or method, but we need to add manually
-        here.
-
-        See issue #1169
-        """
         if sys.version_info[0] == 2:
             setattr(self._testcase, "__name__", self.name)
 
@@ -136,12 +120,9 @@ class TestCaseFunction(Function):
         pass
 
     def _addexcinfo(self, rawexcinfo):
-        # unwrap potential exception info (see twisted trial support below)
         rawexcinfo = getattr(rawexcinfo, "_rawexcinfo", rawexcinfo)
         try:
             excinfo = _pytest._code.ExceptionInfo(rawexcinfo)
-            # invoke the attributes to trigger storing the traceback
-            # trial causes some issue there
             excinfo.value
             excinfo.traceback
         except TypeError:
@@ -197,19 +178,16 @@ class TestCaseFunction(Function):
         pass
 
     def _handle_skip(self):
-        # implements the skipping machinery (see #2137)
-        # analog to pythons Lib/unittest/case.py:run
         testMethod = getattr(self._testcase, self._testcase._testMethodName)
         if getattr(self._testcase.__class__, "__unittest_skip__", False) or getattr(
             testMethod, "__unittest_skip__", False
         ):
-            # If the class or method was skipped.
             skip_why = getattr(
                 self._testcase.__class__, "__unittest_skip_why__", ""
             ) or getattr(testMethod, "__unittest_skip_why__", "")
-            try:  # PY3, unittest2 on PY2
+            try:
                 self._testcase._addSkip(self, self._testcase, skip_why)
-            except TypeError:  # PY2
+            except TypeError:
                 if sys.version_info[0] != 2:
                     raise
                 self._testcase._addSkip(self, skip_why)
@@ -220,7 +198,6 @@ class TestCaseFunction(Function):
         if self.config.pluginmanager.get_plugin("pdbinvoke") is None:
             self._testcase(result=self)
         else:
-            # disables tearDown and cleanups for post mortem debugging (see #1890)
             if self._handle_skip():
                 return
             self._testcase.debug()
@@ -245,7 +222,6 @@ def pytest_runtest_makereport(item, call):
                 pass
 
 
-# twisted trial support
 
 
 @hookimpl(hookwrapper=True)

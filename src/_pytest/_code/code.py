@@ -30,7 +30,6 @@ else:
 
 
 class Code(object):
-    """ wrapper around Python code objects """
 
     def __init__(self, rawcode):
         if not hasattr(rawcode, "co_filename"):
@@ -53,44 +52,28 @@ class Code(object):
 
     @property
     def path(self):
-        """ return a path object pointing to source code (note that it
-        might not point to an actually existing file). """
         try:
             p = py.path.local(self.raw.co_filename)
-            # maybe don't try this checking
             if not p.check():
                 raise OSError("py.path check failed.")
         except OSError:
-            # XXX maybe try harder like the weird logic
-            # in the standard lib [linecache.updatecache] does?
             p = self.raw.co_filename
 
         return p
 
     @property
     def fullsource(self):
-        """ return a _pytest._code.Source object for the full source file of the code
-        """
         from _pytest._code import source
 
         full, _ = source.findsource(self.raw)
         return full
 
     def source(self):
-        """ return a _pytest._code.Source object for the code object's source only
-        """
-        # return source only for that part of code
         import _pytest._code
 
         return _pytest._code.Source(self.raw)
 
     def getargs(self, var=False):
-        """ return a tuple with the argument names for the code object
-
-            if 'var' is set True also return the names of the variable and
-            keyword arguments when present
-        """
-        # handfull shortcut for getting args
         raw = self.raw
         argcount = raw.co_argcount
         if var:
@@ -100,8 +83,6 @@ class Code(object):
 
 
 class Frame(object):
-    """Wrapper around a Python frame holding f_locals and f_globals
-    in which expressions can be evaluated."""
 
     def __init__(self, frame):
         self.lineno = frame.f_lineno - 1
@@ -112,7 +93,6 @@ class Frame(object):
 
     @property
     def statement(self):
-        """ statement this frame is at """
         import _pytest._code
 
         if self.code.fullsource is None:
@@ -120,50 +100,32 @@ class Frame(object):
         return self.code.fullsource.getstatement(self.lineno)
 
     def eval(self, code, **vars):
-        """ evaluate 'code' in the frame
-
-            'vars' are optional additional local variables
-
-            returns the result of the evaluation
-        """
         f_locals = self.f_locals.copy()
         f_locals.update(vars)
         return eval(code, self.f_globals, f_locals)
 
     def exec_(self, code, **vars):
-        """ exec 'code' in the frame
-
-            'vars' are optiona; additional local variables
-        """
         f_locals = self.f_locals.copy()
         f_locals.update(vars)
         exec(code, self.f_globals, f_locals)
 
     def repr(self, object):
-        """ return a 'safe' (non-recursive, one-line) string repr for 'object'
-        """
         return saferepr(object)
 
     def is_true(self, object):
         return object
 
     def getargs(self, var=False):
-        """ return a list of tuples (name, value) for all arguments
-
-            if 'var' is set True also include the variable and keyword
-            arguments when present
-        """
         retval = []
         for arg in self.code.getargs(var):
             try:
                 retval.append((arg, self.f_locals[arg]))
             except KeyError:
-                pass  # this can occur when using Psyco
+                pass
         return retval
 
 
 class TracebackEntry(object):
-    """ a single entry in a traceback """
 
     _repr_style = None
     exprinfo = None
@@ -192,13 +154,11 @@ class TracebackEntry(object):
 
     @property
     def statement(self):
-        """ _pytest._code.Source object for the current statement """
         source = self.frame.code.fullsource
         return source.getstatement(self.lineno)
 
     @property
     def path(self):
-        """ path to the source code """
         return self.frame.code.path
 
     def getlocals(self):
@@ -207,13 +167,9 @@ class TracebackEntry(object):
     locals = property(getlocals, None, None, "locals of underlaying frame")
 
     def getfirstlinesource(self):
-        # on Jython this firstlineno can be -1 apparently
         return max(self.frame.code.firstlineno, 0)
 
     def getsource(self, astcache=None):
-        """ return failing source code. """
-        # we use the passed in astcache to not reparse asttrees
-        # within exception info printing
         from _pytest._code.source import getstatementrange_ast
 
         source = self.frame.code.fullsource
@@ -239,14 +195,6 @@ class TracebackEntry(object):
     source = property(getsource)
 
     def ishidden(self):
-        """ return True if the current frame has a var __tracebackhide__
-            resolving to True.
-
-            If __tracebackhide__ is a callable, it gets called with the
-            ExceptionInfo instance and can decide whether to hide the traceback.
-
-            mostly for internal use
-        """
         f = self.frame
         tbh = f.f_locals.get(
             "__tracebackhide__", f.f_globals.get("__tracebackhide__", False)
@@ -276,14 +224,10 @@ class TracebackEntry(object):
 
 
 class Traceback(list):
-    """ Traceback objects encapsulate and offer higher level
-        access to Traceback entries.
-    """
 
     Entry = TracebackEntry
 
     def __init__(self, tb, excinfo=None):
-        """ initialize from given python traceback object and ExceptionInfo """
         self._excinfo = excinfo
         if hasattr(tb, "tb_next"):
 
@@ -297,15 +241,6 @@ class Traceback(list):
             list.__init__(self, tb)
 
     def cut(self, path=None, lineno=None, firstlineno=None, excludepath=None):
-        """ return a Traceback instance wrapping part of this Traceback
-
-            by provding any combination of path, lineno and firstlineno, the
-            first frame to start the to-be-returned traceback is determined
-
-            this allows cutting the first part of a Traceback instance e.g.
-            for formatting reasons (removing some uninteresting bits that deal
-            with handling of the exception/traceback)
-        """
         for x in self:
             code = x.frame.code
             codepath = code.path
@@ -329,21 +264,9 @@ class Traceback(list):
         return val
 
     def filter(self, fn=lambda x: not x.ishidden()):
-        """ return a Traceback instance with certain items removed
-
-            fn is a function that gets a single argument, a TracebackEntry
-            instance, and should return True when the item should be added
-            to the Traceback, False when not
-
-            by default this removes all the TracebackEntries which are hidden
-            (see ishidden() above)
-        """
         return Traceback(filter(fn, self), self._excinfo)
 
     def getcrashentry(self):
-        """ return last non-hidden traceback entry that lead
-        to the exception of a traceback.
-        """
         for i in range(-1, -len(self) - 1, -1):
             entry = self[i]
             if not entry.ishidden():
@@ -351,17 +274,9 @@ class Traceback(list):
         return self[-1]
 
     def recursionindex(self):
-        """ return the index of the frame/TracebackEntry where recursion
-            originates if appropriate, None if no recursion occurred
-        """
         cache = {}
         for i, entry in enumerate(self):
-            # id for the code.raw is needed to work around
-            # the strange metaprogramming in the decorator lib from pypi
-            # which generates code objects that have hash/value equality
-            # XXX needs a test
             key = entry.frame.code.path, id(entry.frame.code.raw), entry.lineno
-            # print "checking for recursion at", key
             values = cache.setdefault(key, [])
             if values:
                 f = entry.frame
@@ -386,9 +301,6 @@ co_equal = compile(
 
 @attr.s(repr=False)
 class ExceptionInfo(object):
-    """ wraps sys.exc_info() objects and offers
-        help for navigating the traceback.
-    """
 
     _assert_start_repr = (
         "AssertionError(u'assert " if _PY2 else "AssertionError('assert "
@@ -400,17 +312,6 @@ class ExceptionInfo(object):
 
     @classmethod
     def from_current(cls, exprinfo=None):
-        """returns an ExceptionInfo matching the current traceback
-
-        .. warning::
-
-            Experimental API
-
-
-        :param exprinfo: a text string helping to determine if we should
-                         strip ``AssertionError`` from the output, defaults
-                         to the exception message/``__str__()``
-        """
         tup = sys.exc_info()
         assert tup[0] is not None, "no current exception"
         _striptext = ""
@@ -425,33 +326,26 @@ class ExceptionInfo(object):
 
     @classmethod
     def for_later(cls):
-        """return an unfilled ExceptionInfo
-        """
         return cls(None)
 
     @property
     def type(self):
-        """the exception class"""
         return self._excinfo[0]
 
     @property
     def value(self):
-        """the exception value"""
         return self._excinfo[1]
 
     @property
     def tb(self):
-        """the exception raw traceback"""
         return self._excinfo[2]
 
     @property
     def typename(self):
-        """the type name of the exception"""
         return self.type.__name__
 
     @property
     def traceback(self):
-        """the traceback"""
         if self._traceback is None:
             self._traceback = Traceback(self.tb, excinfo=ref(self))
         return self._traceback
@@ -466,13 +360,6 @@ class ExceptionInfo(object):
         return "<ExceptionInfo %s tblen=%d>" % (self.typename, len(self.traceback))
 
     def exconly(self, tryshort=False):
-        """ return the exception as a string
-
-            when 'tryshort' resolves to True, and the exception is a
-            _pytest._code._AssertionError, only the actual exception part of
-            the exception representation is returned (so 'AssertionError: ' is
-            removed from the beginning)
-        """
         lines = format_exception_only(self.type, self.value)
         text = "".join(lines)
         text = text.rstrip()
@@ -482,7 +369,6 @@ class ExceptionInfo(object):
         return text
 
     def errisinstance(self, exc):
-        """ return True if the exception is an instance of exc """
         return isinstance(self.value, exc)
 
     def _getreprcrash(self):
@@ -501,34 +387,6 @@ class ExceptionInfo(object):
         truncate_locals=True,
         chain=True,
     ):
-        """
-        Return str()able representation of this exception info.
-
-        :param bool showlocals:
-            Show locals per traceback entry.
-            Ignored if ``style=="native"``.
-
-        :param str style: long|short|no|native traceback style
-
-        :param bool abspath:
-            If paths should be changed to absolute or left unchanged.
-
-        :param bool tbfilter:
-            Hide entries that contain a local variable ``__tracebackhide__==True``.
-            Ignored if ``style=="native"``.
-
-        :param bool funcargs:
-            Show fixtures ("funcargs" for legacy purposes) per traceback entry.
-
-        :param bool truncate_locals:
-            With ``showlocals==True``, make sure locals can be safely represented as strings.
-
-        :param bool chain: if chained exceptions in Python 3 should be shown.
-
-        .. versionchanged:: 3.9
-
-            Added the ``chain`` parameter.
-        """
         if style == "native":
             return ReprExceptionInfo(
                 ReprTracebackNative(
@@ -563,12 +421,6 @@ class ExceptionInfo(object):
         return text_type(loc)
 
     def match(self, regexp):
-        """
-        Match the regular expression 'regexp' on the string representation of
-        the exception. If it matches then True is returned (so that it is
-        possible to write 'assert excinfo.match()'). If it doesn't match an
-        AssertionError is raised.
-        """
         __tracebackhide__ = True
         if not re.search(regexp, str(self.value)):
             assert 0, "Pattern '{!s}' not found in '{!s}'".format(regexp, self.value)
@@ -577,9 +429,7 @@ class ExceptionInfo(object):
 
 @attr.s
 class FormattedExcinfo(object):
-    """ presenting information about failing Functions and Generators. """
 
-    # for traceback entries
     flow_marker = ">"
     fail_marker = "E"
 
@@ -593,7 +443,6 @@ class FormattedExcinfo(object):
     astcache = attr.ib(default=attr.Factory(dict), init=False, repr=False)
 
     def _getindent(self, source):
-        # figure out indent for given source
         try:
             s = str(source.getstatement(len(source) - 1))
         except KeyboardInterrupt:
@@ -621,7 +470,6 @@ class FormattedExcinfo(object):
             return ReprFuncArgs(args)
 
     def get_source(self, source, line_index=-1, excinfo=None, short=False):
-        """ return formatted and marked up source lines. """
         import _pytest._code
 
         lines = []
@@ -647,7 +495,6 @@ class FormattedExcinfo(object):
     def get_exconly(self, excinfo, indent=4, markall=False):
         lines = []
         indent = " " * indent
-        # get the real exception information out
         exlines = excinfo.exconly(tryshort=True).split("\n")
         failindent = self.fail_marker + indent[1:]
         for line in exlines:
@@ -666,20 +513,11 @@ class FormattedExcinfo(object):
                 if name == "__builtins__":
                     lines.append("__builtins__ = <builtins>")
                 else:
-                    # This formatting could all be handled by the
-                    # _repr() function, which is only reprlib.Repr in
-                    # disguise, so is very configurable.
                     if self.truncate_locals:
                         str_repr = saferepr(value)
                     else:
                         str_repr = safeformat(value)
-                    # if len(str_repr) < 70 or not isinstance(value,
-                    #                            (list, tuple, dict)):
                     lines.append("%-10s = %s" % (name, str_repr))
-                    # else:
-                    #    self._line("%-10s =\\" % (name,))
-                    #    # XXX
-                    #    pprint.pprint(value, stream=self.excinfowriter)
             return ReprLocals(lines)
 
     def repr_traceback_entry(self, entry, excinfo=None):
@@ -690,7 +528,6 @@ class FormattedExcinfo(object):
             source = _pytest._code.Source("???")
             line_index = 0
         else:
-            # entry.getfirstlinesource() can be -1, should be 0 on jython
             line_index = entry.lineno - max(entry.getfirstlinesource(), 0)
 
         lines = []
@@ -745,17 +582,6 @@ class FormattedExcinfo(object):
         return ReprTraceback(entries, extraline, style=self.style)
 
     def _truncate_recursive_traceback(self, traceback):
-        """
-        Truncate the given recursive traceback trying to find the starting point
-        of the recursion.
-
-        The detection is done by going through each traceback entry and finding the
-        point in which the locals of the frame are equal to the locals of a previous frame (see ``recursionindex()``.
-
-        Handle the situation where the recursion process might raise an exception (for example
-        comparing numpy arrays using equality raises a TypeError), in which case we do our best to
-        warn the user of the error and show a limited traceback.
-        """
         try:
             recursionindex = traceback.recursionindex()
         except Exception as e:
@@ -798,8 +624,6 @@ class FormattedExcinfo(object):
                     reprtraceback = self.repr_traceback(excinfo)
                     reprcrash = excinfo._getreprcrash()
                 else:
-                    # fallback to native repr if the exception doesn't have a traceback:
-                    # ExceptionInfo objects require a full traceback to work
                     reprtraceback = ReprTracebackNative(
                         traceback.format_exception(type(e), e, None)
                     )
@@ -840,8 +664,6 @@ class TerminalRepr(object):
         return s
 
     def __unicode__(self):
-        # FYI this is called from pytest-xdist's serialization of exception
-        # information.
         io = py.io.TextIO()
         tw = py.io.TerminalWriter(file=io)
         self.toterminal(tw)
@@ -868,8 +690,6 @@ class ExceptionChainRepr(ExceptionRepr):
     def __init__(self, chain):
         super(ExceptionChainRepr, self).__init__()
         self.chain = chain
-        # reprcrash and reprtraceback of the outermost (the newest) exception
-        # in the chain
         self.reprtraceback = chain[-1][0]
         self.reprcrash = chain[-1][1]
 
@@ -902,7 +722,6 @@ class ReprTraceback(TerminalRepr):
         self.style = style
 
     def toterminal(self, tw):
-        # the entries might have different styles
         for i, entry in enumerate(self.reprentries):
             if entry.style == "long":
                 tw.line("")
@@ -951,7 +770,6 @@ class ReprEntry(TerminalRepr):
             for line in self.lines:
                 red = line.startswith("E   ")
                 tw.line(line, bold=True, red=red)
-            # tw.line("")
             return
         if self.reprfuncargs:
             self.reprfuncargs.toterminal(tw)
@@ -977,8 +795,6 @@ class ReprFileLocation(TerminalRepr):
         self.message = message
 
     def toterminal(self, tw):
-        # filename and lineno output for each entry,
-        # using an output format that most editors unterstand
         msg = self.message
         i = msg.find("\n")
         if i != -1:
@@ -1020,7 +836,6 @@ class ReprFuncArgs(TerminalRepr):
 
 
 def getrawcode(obj, trycall=True):
-    """ return code object for given function. """
     try:
         return obj.__code__
     except AttributeError:
@@ -1036,7 +851,7 @@ def getrawcode(obj, trycall=True):
         return obj
 
 
-if PY35:  # RecursionError introduced in 3.5
+if PY35:
 
     def is_recursion_error(excinfo):
         return excinfo.errisinstance(RecursionError)  # noqa
@@ -1053,13 +868,8 @@ else:
             return False
 
 
-# relative paths that we use to filter traceback entries from appearing to the user;
-# see filter_traceback
-# note: if we need to add more paths than what we have now we should probably use a list
-# for better maintenance
 
 _PLUGGY_DIR = py.path.local(pluggy.__file__.rstrip("oc"))
-# pluggy is either a package or a single module depending on the version
 if _PLUGGY_DIR.basename == "__init__.py":
     _PLUGGY_DIR = _PLUGGY_DIR.dirpath()
 _PYTEST_DIR = py.path.local(_pytest.__file__).dirpath()
@@ -1067,19 +877,10 @@ _PY_DIR = py.path.local(py.__file__).dirpath()
 
 
 def filter_traceback(entry):
-    """Return True if a TracebackEntry instance should be removed from tracebacks:
-    * dynamically generated code (no code to show up for it);
-    * internal traceback from pytest or its internal libraries, py and pluggy.
-    """
-    # entry.path might sometimes return a str object when the entry
-    # points to dynamically generated code
-    # see https://bitbucket.org/pytest-dev/py/issues/71
     raw_filename = entry.frame.code.raw.co_filename
     is_generated = "<" in raw_filename and ">" in raw_filename
     if is_generated:
         return False
-    # entry.path might point to a non-existing file, in which case it will
-    # also return a str object. see #1133
     p = py.path.local(entry.path)
     return (
         not p.relto(_PLUGGY_DIR) and not p.relto(_PYTEST_DIR) and not p.relto(_PY_DIR)

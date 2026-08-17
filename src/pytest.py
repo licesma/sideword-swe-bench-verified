@@ -1,8 +1,3 @@
-# PYTHON_ARGCOMPLETE_OK
-"""
-pytest: unit and functional testing with Python.
-"""
-# else we are imported
 from _pytest import __version__
 from _pytest.assertion import register_assert_rewrite
 from _pytest.config import cmdline
@@ -94,8 +89,6 @@ __all__ = [
 ]
 
 if __name__ == "__main__":
-    # if run as a script or by 'python -m pytest'
-    # we trigger the below "else" condition by the following import
     import pytest
 
     raise SystemExit(pytest.main())

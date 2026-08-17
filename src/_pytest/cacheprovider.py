@@ -1,9 +1,3 @@
-"""
-merged implementation of the cache provider
-
-the name cache was not chosen to ensure pluggy automatically
-ignores the external pytest-cache
-"""
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -69,15 +63,6 @@ class Cache(object):
         )
 
     def makedir(self, name):
-        """ return a directory path object with the given name.  If the
-        directory does not yet exist, it will be created.  You can use it
-        to manage files likes e. g. store/retrieve database
-        dumps across test sessions.
-
-        :param name: must be a string not containing a ``/`` separator.
-             Make sure the name contains your plugin or application
-             identifiers to prevent clashes with other cache users.
-        """
         name = Path(name)
         if len(name.parts) > 1:
             raise ValueError("name is not allowed to contain path separators")
@@ -89,16 +74,6 @@ class Cache(object):
         return self._cachedir.joinpath("v", Path(key))
 
     def get(self, key, default):
-        """ return cached value for the given key.  If no value
-        was yet cached or the value cannot be read, the specified
-        default is returned.
-
-        :param key: must be a ``/`` separated value. Usually the first
-             name is the name of your plugin or your application.
-        :param default: must be provided in case of a cache-miss or
-             invalid cache values.
-
-        """
         path = self._getvaluepath(key)
         try:
             with path.open("r") as f:
@@ -107,14 +82,6 @@ class Cache(object):
             return default
 
     def set(self, key, value):
-        """ save value for the given key.
-
-        :param key: must be a ``/`` separated value. Usually the first
-             name is the name of your plugin or your application.
-        :param value: must be of any combination of basic
-               python types, including nested types
-               like e. g. lists of dictionaries.
-        """
         path = self._getvaluepath(key)
         try:
             if path.parent.is_dir():
@@ -136,7 +103,6 @@ class Cache(object):
                 json.dump(value, f, indent=2, sort_keys=True)
 
     def _ensure_supporting_files(self):
-        """Create supporting files in the cache dir that are not really part of the cache."""
         readme_path = self._cachedir / "README.md"
         readme_path.write_text(README_CONTENT)
 
@@ -149,7 +115,6 @@ class Cache(object):
 
 
 class LFPlugin(object):
-    """ Plugin which implements the --lf (run last-failing) option """
 
     def __init__(self, config):
         self.config = config
@@ -158,11 +123,9 @@ class LFPlugin(object):
         self.lastfailed = config.cache.get("cache/lastfailed", {})
         self._previously_failed_count = None
         self._report_status = None
-        self._skipped_files = 0  # count skipped files during collection due to --lf
+        self._skipped_files = 0
 
     def last_failed_paths(self):
-        """Returns a set with all Paths()s of the previously failed nodeids (cached).
-        """
         result = getattr(self, "_last_failed_paths", None)
         if result is None:
             rootpath = Path(self.config.rootdir)
@@ -171,10 +134,6 @@ class LFPlugin(object):
         return result
 
     def pytest_ignore_collect(self, path):
-        """
-        Ignore this file path if we are in --lf mode and it is not in the list of
-        previously failed files.
-        """
         if (
             self.active
             and self.config.getoption("lf")
@@ -220,8 +179,6 @@ class LFPlugin(object):
             self._previously_failed_count = len(previously_failed)
 
             if not previously_failed:
-                # Running a subset of all tests with recorded failures
-                # only outside of it.
                 self._report_status = "%d known failures not in selected tests" % (
                     len(self.lastfailed),
                 )
@@ -229,7 +186,7 @@ class LFPlugin(object):
                 if self.config.getoption("lf"):
                     items[:] = previously_failed
                     config.hook.pytest_deselected(items=previously_passed)
-                else:  # --failedfirst
+                else:
                     items[:] = previously_failed + previously_passed
 
                 noun = "failure" if self._previously_failed_count == 1 else "failures"
@@ -267,7 +224,6 @@ class LFPlugin(object):
 
 
 class NFPlugin(object):
-    """ Plugin which implements the --nf (run new-first) option """
 
     def __init__(self, config):
         self.config = config
@@ -374,26 +330,12 @@ def pytest_configure(config):
 
 @pytest.fixture
 def cache(request):
-    """
-    Return a cache object that can persist state between testing sessions.
-
-    cache.get(key, default)
-    cache.set(key, value)
-
-    Keys must be a ``/`` separated value, where the first part is usually the
-    name of your plugin or application to avoid clashes with other cache users.
-
-    Values can be any object handled by the json stdlib module.
-    """
     return request.config.cache
 
 
 def pytest_report_header(config):
-    """Display cachedir with --cache-show and if non-default."""
     if config.option.verbose > 0 or config.getini("cache_dir") != ".pytest_cache":
         cachedir = config.cache._cachedir
-        # TODO: evaluate generating upward relative paths
-        # starting with .., ../.. if sensible
 
         try:
             displaypath = cachedir.relative_to(config.rootdir)
@@ -434,8 +376,6 @@ def cacheshow(config, session):
         contents = sorted(ddir.rglob(glob))
         tw.sep("-", "cache directories for %r" % glob)
         for p in contents:
-            # if p.check(dir=1):
-            #    print("%s/" % p.relto(basedir))
             if p.is_file():
                 key = p.relative_to(basedir)
                 tw.line("{} is a file of length {:d}".format(key, p.stat().st_size))

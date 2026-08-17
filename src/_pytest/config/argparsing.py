@@ -10,11 +10,6 @@ FILE_OR_DIR = "file_or_dir"
 
 
 class Parser(object):
-    """ Parser for command line arguments and ini-file values.
-
-    :ivar extra_info: dict of generic param -> value to display in case
-        there's an error processing the command line arguments.
-    """
 
     prog = None
 
@@ -33,17 +28,6 @@ class Parser(object):
                 self._processopt(option)
 
     def getgroup(self, name, description="", after=None):
-        """ get (or create) a named option Group.
-
-        :name: name of the option group.
-        :description: long description for --help output.
-        :after: name of other group, used for ordering --help output.
-
-        The returned group object has an ``addoption`` method with the same
-        signature as :py:func:`parser.addoption
-        <_pytest.config.Parser.addoption>` but will be shown in the
-        respective group in the output of ``pytest. --help``.
-        """
         for group in self._groups:
             if group.name == name:
                 return group
@@ -56,19 +40,6 @@ class Parser(object):
         return group
 
     def addoption(self, *opts, **attrs):
-        """ register a command line option.
-
-        :opts: option names, can be short or long options.
-        :attrs: same attributes which the ``add_option()`` function of the
-           `argparse library
-           <http://docs.python.org/2/library/argparse.html>`_
-           accepts.
-
-        After command line parsing options are available on the pytest config
-        object via ``config.option.NAME`` where ``NAME`` is usually set
-        by passing a ``dest`` attribute, for example
-        ``addoption("--long", dest="NAME", ...)``.
-        """
         self._anonymous.addoption(*opts, **attrs)
 
     def parse(self, args, namespace=None):
@@ -92,7 +63,6 @@ class Parser(object):
                     n = option.names()
                     a = option.attrs()
                     arggroup.add_argument(*n, **a)
-        # bash like autocompletion for dirs (appending '/')
         optparser.add_argument(FILE_OR_DIR, nargs="*").completer = filescompleter
         return optparser
 
@@ -103,40 +73,20 @@ class Parser(object):
         return getattr(parsedoption, FILE_OR_DIR)
 
     def parse_known_args(self, args, namespace=None):
-        """parses and returns a namespace object with known arguments at this
-        point.
-        """
         return self.parse_known_and_unknown_args(args, namespace=namespace)[0]
 
     def parse_known_and_unknown_args(self, args, namespace=None):
-        """parses and returns a namespace object with known arguments, and
-        the remaining arguments unknown at this point.
-        """
         optparser = self._getparser()
         args = [str(x) if isinstance(x, py.path.local) else x for x in args]
         return optparser.parse_known_args(args, namespace=namespace)
 
     def addini(self, name, help, type=None, default=None):
-        """ register an ini-file option.
-
-        :name: name of the ini-variable
-        :type: type of the variable, can be ``pathlist``, ``args``, ``linelist``
-               or ``bool``.
-        :default: default value if no ini-file option exists but is queried.
-
-        The value of ini-variables can be retrieved via a call to
-        :py:func:`config.getini(name) <_pytest.config.Config.getini>`.
-        """
         assert type in (None, "pathlist", "args", "linelist", "bool")
         self._inidict[name] = (help, type, default)
         self._ininames.append(name)
 
 
 class ArgumentError(Exception):
-    """
-    Raised if an Argument instance is created with invalid or
-    inconsistent arguments.
-    """
 
     def __init__(self, msg, option):
         self.msg = msg
@@ -150,17 +100,10 @@ class ArgumentError(Exception):
 
 
 class Argument(object):
-    """class that mimics the necessary behaviour of optparse.Option
-
-    it's currently a least effort implementation
-    and ignoring choices and integer prefixes
-    https://docs.python.org/3/library/optparse.html#optparse-standard-option-types
-    """
 
     _typ_map = {"int": int, "string": str, "float": float, "complex": complex}
 
     def __init__(self, *names, **attrs):
-        """store parms in private vars for use in add_argument"""
         self._attrs = attrs
         self._short_opts = []
         self._long_opts = []
@@ -177,7 +120,6 @@ class Argument(object):
         except KeyError:
             pass
         else:
-            # this might raise a keyerror as well, don't want to catch that
             if isinstance(typ, six.string_types):
                 if typ == "choice":
                     warnings.warn(
@@ -188,8 +130,6 @@ class Argument(object):
                         DeprecationWarning,
                         stacklevel=4,
                     )
-                    # argparse expects a type here take it from
-                    # the type of the first element
                     attrs["type"] = type(attrs["choices"][0])
                 else:
                     warnings.warn(
@@ -200,12 +140,10 @@ class Argument(object):
                         stacklevel=4,
                     )
                     attrs["type"] = Argument._typ_map[typ]
-                # used in test_parseopt -> test_parse_defaultgetter
                 self.type = attrs["type"]
             else:
                 self.type = typ
         try:
-            # attribute existence is tested in Config._processopt
             self.default = attrs["default"]
         except KeyError:
             pass
@@ -223,7 +161,6 @@ class Argument(object):
         return self._short_opts + self._long_opts
 
     def attrs(self):
-        # update any attributes set by processopt
         attrs = "default dest help".split()
         if self.dest:
             attrs.append(self.dest)
@@ -235,14 +172,10 @@ class Argument(object):
         if self._attrs.get("help"):
             a = self._attrs["help"]
             a = a.replace("%default", "%(default)s")
-            # a = a.replace('%prog', '%(prog)s')
             self._attrs["help"] = a
         return self._attrs
 
     def _set_opt_strings(self, opts):
-        """directly from optparse
-
-        might not be necessary as this is passed to argparse later on"""
         for opt in opts:
             if len(opt) < 2:
                 raise ArgumentError(
@@ -289,13 +222,6 @@ class OptionGroup(object):
         self.parser = parser
 
     def addoption(self, *optnames, **attrs):
-        """ add an option to this group.
-
-        if a shortened version of a long option is specified it will
-        be suppressed in the help. addoption('--twowords', '--two-words')
-        results in help showing '--two-words' only, but --twowords gets
-        accepted **and** the automatic destination is in args.twowords
-        """
         conflict = set(optnames).intersection(
             name for opt in self.options for name in opt.names()
         )
@@ -330,12 +256,9 @@ class MyOptionParser(argparse.ArgumentParser):
             add_help=False,
             formatter_class=DropShorterLongHelpFormatter,
         )
-        # extra_info is a dict of (param -> value) to display if there's
-        # an usage error to provide more contextual information to the user
         self.extra_info = extra_info
 
     def error(self, message):
-        """Transform argparse error message into UsageError."""
         msg = "%s: error: %s" % (self.prog, message)
 
         if hasattr(self._parser, "_config_source_hint"):
@@ -344,7 +267,6 @@ class MyOptionParser(argparse.ArgumentParser):
         raise UsageError(self.format_usage() + msg)
 
     def parse_args(self, args=None, namespace=None):
-        """allow splitting of positional arguments"""
         args, argv = self.parse_known_args(args, namespace)
         if argv:
             for arg in argv:
@@ -358,25 +280,16 @@ class MyOptionParser(argparse.ArgumentParser):
 
 
 class DropShorterLongHelpFormatter(argparse.HelpFormatter):
-    """shorten help for long options that differ only in extra hyphens
-
-    - collapse **long** options that are the same except for extra hyphens
-    - special action attribute map_long_option allows surpressing additional
-      long options
-    - shortcut if there are only two options and one of them is a short one
-    - cache result on action object as this is called at least 2 times
-    """
 
     def _format_action_invocation(self, action):
         orgstr = argparse.HelpFormatter._format_action_invocation(self, action)
-        if orgstr and orgstr[0] != "-":  # only optional arguments
+        if orgstr and orgstr[0] != "-":
             return orgstr
         res = getattr(action, "_formatted_action_invocation", None)
         if res:
             return res
         options = orgstr.split(", ")
         if len(options) == 2 and (len(options[0]) == 2 or len(options[1]) == 2):
-            # a shortcut for '-h, --help' or '--abc', '-a'
             action._formatted_action_invocation = orgstr
             return orgstr
         return_list = []
@@ -398,8 +311,6 @@ class DropShorterLongHelpFormatter(argparse.HelpFormatter):
                     xxoption
                 ):
                     short_long[shortened] = xxoption
-        # now short_long has been filled out to the longest with dashes
-        # **and** we keep the right option ordering from add_argument
         for option in options:
             if len(option) == 2 or option[2] == " ":
                 return_list.append(option)

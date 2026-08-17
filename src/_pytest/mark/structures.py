@@ -85,15 +85,6 @@ class ParameterSet(namedtuple("ParameterSet", "values, marks, id")):
 
     @classmethod
     def extract_from(cls, parameterset, force_tuple=False):
-        """
-        :param parameterset:
-            a legacy style parameterset that may or may not be a tuple,
-            and may or may not be wrapped into a mess of mark objects
-
-        :param force_tuple:
-            enforce tuple wrapping so single argument tuple values
-            don't get decomposed and break tests
-        """
 
         if isinstance(parameterset, cls):
             return parameterset
@@ -115,7 +106,6 @@ class ParameterSet(namedtuple("ParameterSet", "values, marks, id")):
         del argvalues
 
         if parameters:
-            # check all parameter sets have the correct number of values
             for param in parameters:
                 if len(param.values) != len(argnames):
                     msg = (
@@ -135,8 +125,6 @@ class ParameterSet(namedtuple("ParameterSet", "values, marks, id")):
                         pytrace=False,
                     )
         else:
-            # empty parameter set (likely computed at runtime): create a single
-            # parameter set with NOTSET values, with the "empty parameter set" mark applied to it
             mark = get_empty_parameterset_mark(config, argnames, func)
             parameters.append(
                 ParameterSet(values=(NOTSET,) * len(argnames), marks=[mark], id=None)
@@ -146,21 +134,11 @@ class ParameterSet(namedtuple("ParameterSet", "values, marks, id")):
 
 @attr.s(frozen=True)
 class Mark(object):
-    #: name of the mark
     name = attr.ib(type=str)
-    #: positional arguments of the mark decorator
-    args = attr.ib()  # List[object]
-    #: keyword arguments of the mark decorator
-    kwargs = attr.ib()  # Dict[str, object]
+    args = attr.ib()
+    kwargs = attr.ib()
 
     def combined_with(self, other):
-        """
-        :param other: the mark to combine with
-        :type other: Mark
-        :rtype: Mark
-
-        combines by appending args and merging the mappings
-        """
         assert self.name == other.name
         return Mark(
             self.name, self.args + other.args, dict(self.kwargs, **other.kwargs)
@@ -169,38 +147,6 @@ class Mark(object):
 
 @attr.s
 class MarkDecorator(object):
-    """ A decorator for test functions and test classes.  When applied
-    it will create :class:`MarkInfo` objects which may be
-    :ref:`retrieved by hooks as item keywords <excontrolskip>`.
-    MarkDecorator instances are often created like this::
-
-        mark1 = pytest.mark.NAME              # simple MarkDecorator
-        mark2 = pytest.mark.NAME(name1=value) # parametrized MarkDecorator
-
-    and can then be applied as decorators to test functions::
-
-        @mark2
-        def test_function():
-            pass
-
-    When a MarkDecorator instance is called it does the following:
-      1. If called with a single class as its only positional argument and no
-         additional keyword arguments, it attaches itself to the class so it
-         gets applied automatically to all test cases found in that class.
-      2. If called with a single function as its only positional argument and
-         no additional keyword arguments, it attaches a MarkInfo object to the
-         function, containing all the arguments already stored internally in
-         the MarkDecorator.
-      3. When called in any other case, it performs a 'fake construction' call,
-         i.e. it returns a new MarkDecorator instance with the original
-         MarkDecorator's content updated with the arguments passed to this
-         call.
-
-    Note: The rules above prevent MarkDecorator objects from storing only a
-    single function or class reference as their positional argument with no
-    additional keyword or positional arguments.
-
-    """
 
     mark = attr.ib(validator=attr.validators.instance_of(Mark))
 
@@ -210,7 +156,7 @@ class MarkDecorator(object):
 
     @property
     def markname(self):
-        return self.name  # for backward-compat (2.4.1 had this attr)
+        return self.name
 
     def __eq__(self, other):
         return self.mark == other.mark if isinstance(other, MarkDecorator) else False
@@ -219,19 +165,11 @@ class MarkDecorator(object):
         return "<MarkDecorator %r>" % (self.mark,)
 
     def with_args(self, *args, **kwargs):
-        """ return a MarkDecorator with extra arguments added
-
-        unlike call this can be used even if the sole argument is a callable/class
-
-        :return: MarkDecorator
-        """
 
         mark = Mark(self.name, args, kwargs)
         return self.__class__(self.mark.combined_with(mark))
 
     def __call__(self, *args, **kwargs):
-        """ if passed a single callable argument: decorate it with mark info.
-            otherwise add *args/**kwargs in-place to mark information. """
         if args and not kwargs:
             func = args[0]
             is_class = inspect.isclass(func)
@@ -242,9 +180,6 @@ class MarkDecorator(object):
 
 
 def get_unpacked_marks(obj):
-    """
-    obtain the unpacked marks that are stored on an object
-    """
     mark_list = getattr(obj, "pytestmark", [])
     if not isinstance(mark_list, list):
         mark_list = [mark_list]
@@ -252,15 +187,9 @@ def get_unpacked_marks(obj):
 
 
 def normalize_mark_list(mark_list):
-    """
-    normalizes marker decorating helpers to mark objects
-
-    :type mark_list: List[Union[Mark, Markdecorator]]
-    :rtype: List[Mark]
-    """
     extracted = [
         getattr(mark, "mark", mark) for mark in mark_list
-    ]  # unpack MarkDecorator
+    ]
     for mark in extracted:
         if not isinstance(mark, Mark):
             raise TypeError("got {!r} instead of Mark".format(mark))
@@ -268,26 +197,11 @@ def normalize_mark_list(mark_list):
 
 
 def store_mark(obj, mark):
-    """store a Mark on an object
-    this is used to implement the Mark declarations/decorators correctly
-    """
     assert isinstance(mark, Mark), mark
-    # always reassign name to avoid updating pytestmark
-    # in a reference that was only borrowed
     obj.pytestmark = get_unpacked_marks(obj) + [mark]
 
 
 class MarkGenerator(object):
-    """ Factory for :class:`MarkDecorator` objects - exposed as
-    a ``pytest.mark`` singleton instance.  Example::
-
-         import pytest
-         @pytest.mark.slowtest
-         def test_function():
-            pass
-
-    will set a 'slowtest' :class:`MarkInfo` object
-    on the ``test_function`` object. """
 
     _config = None
     _markers = set()
@@ -297,19 +211,11 @@ class MarkGenerator(object):
             raise AttributeError("Marker name must NOT start with underscore")
 
         if self._config is not None:
-            # We store a set of markers as a performance optimisation - if a mark
-            # name is in the set we definitely know it, but a mark may be known and
-            # not in the set.  We therefore start by updating the set!
             if name not in self._markers:
                 for line in self._config.getini("markers"):
-                    # example lines: "skipif(condition): skip the given test if..."
-                    # or "hypothesis: tests which use Hypothesis", so to get the
-                    # marker name we split on both `:` and `(`.
                     marker = line.split(":")[0].split("(")[0].strip()
                     self._markers.add(marker)
 
-            # If the name is not in the set of known marks after updating,
-            # then it really is time to issue a warning or an error.
             if name not in self._markers:
                 if self._config.option.strict_markers:
                     fail(
@@ -369,27 +275,13 @@ class NodeKeywords(MappingMixin):
 
 @attr.s(cmp=False, hash=False)
 class NodeMarkers(object):
-    """
-    internal structure for storing marks belonging to a node
-
-    ..warning::
-
-        unstable api
-
-    """
 
     own_markers = attr.ib(default=attr.Factory(list))
 
     def update(self, add_markers):
-        """update the own markers
-        """
         self.own_markers.extend(add_markers)
 
     def find(self, name):
-        """
-        find markers in own nodes or parent nodes
-        needs a better place
-        """
         for mark in self.own_markers:
             if mark.name == name:
                 yield mark

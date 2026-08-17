@@ -1,4 +1,3 @@
-""" interactive debugging with PDB, the Python Debugger. """
 from __future__ import absolute_import
 from __future__ import division
 from __future__ import print_function
@@ -14,7 +13,6 @@ from _pytest.config.exceptions import UsageError
 
 
 def _validate_usepdb_cls(value):
-    """Validate syntax of --pdbcls option."""
     try:
         modname, classname = value.split(":")
     except ValueError:
@@ -53,7 +51,6 @@ def _import_pdbcls(modname, classname):
         __import__(modname)
         mod = sys.modules[modname]
 
-        # Handle --pdbcls=pdb:pdb.Pdb (useful e.g. with pdbpp).
         parts = classname.split(".")
         pdb_cls = getattr(mod, parts[0])
         for part in parts[1:]:
@@ -85,8 +82,6 @@ def pytest_configure(config):
     pytestPDB._config = config
     pytestPDB._pdb_cls = pdb_cls
 
-    # NOTE: not using pytest_unconfigure, since it might get called although
-    #       pytest_configure was not (if another plugin raises UsageError).
     def fin():
         (
             pdb.set_trace,
@@ -99,7 +94,6 @@ def pytest_configure(config):
 
 
 class pytestPDB(object):
-    """ Pseudo PDB that defers to the real pdb. """
 
     _pluginmanager = None
     _config = None
@@ -115,7 +109,6 @@ class pytestPDB(object):
 
     @classmethod
     def _init_pdb(cls, *args, **kwargs):
-        """ Initialize PDB debugging, dropping any IO capturing. """
         import _pytest.config
 
         if cls._pluginmanager is not None:
@@ -125,7 +118,6 @@ class pytestPDB(object):
             tw = _pytest.config.create_terminal_writer(cls._config)
             tw.line()
             if cls._recursive_debug == 0:
-                # Handle header similar to pdb.set_trace in py37+.
                 header = kwargs.pop("header", None)
                 if header is not None:
                     tw.sep(">", header)
@@ -182,12 +174,6 @@ class pytestPDB(object):
                 do_c = do_cont = do_continue
 
                 def do_quit(self, arg):
-                    """Raise Exit outcome when quit command is used in pdb.
-
-                    This is a bit of a hack - it would be better if BdbQuit
-                    could be handled, but this would require to wrap the
-                    whole pytest run, and adjust the report etc.
-                    """
                     ret = super(PytestPdbWrapper, self).do_quit(arg)
 
                     if cls._recursive_debug == 0:
@@ -199,15 +185,8 @@ class pytestPDB(object):
                 do_exit = do_quit
 
                 def setup(self, f, tb):
-                    """Suspend on setup().
-
-                    Needed after do_continue resumed, and entering another
-                    breakpoint again.
-                    """
                     ret = super(PytestPdbWrapper, self).setup(f, tb)
                     if not ret and self._continued:
-                        # pdb.setup() returns True if the command wants to exit
-                        # from the interaction: do not suspend capturing then.
                         if self._pytest_capman:
                             self._pytest_capman.suspend_global_capture(in_=True)
                     return ret
@@ -220,7 +199,6 @@ class pytestPDB(object):
 
     @classmethod
     def set_trace(cls, *args, **kwargs):
-        """Invoke debugging via ``Pdb.set_trace``, dropping any IO capturing."""
         frame = sys._getframe().f_back
         _pdb = cls._init_pdb(*args, **kwargs)
         _pdb.set_trace(frame)
@@ -261,9 +239,6 @@ def _test_pytest_function(pyfuncitem):
 
 
 def _enter_pdb(node, excinfo, rep):
-    # XXX we re-use the TerminalReporter's terminalwriter
-    # because this seems to avoid some encoding related troubles
-    # for not completely clear reasons.
     tw = node.config.pluginmanager.getplugin("terminalreporter")._tw
     tw.line()
 
@@ -291,8 +266,6 @@ def _enter_pdb(node, excinfo, rep):
 
 def _postmortem_traceback(excinfo):
     if isinstance(excinfo.value, UnexpectedException):
-        # A doctest.UnexpectedException is not useful for post_mortem.
-        # Use the underlying exception instead:
         return excinfo.value.exc_info[2]
     else:
         return excinfo._excinfo[2]
