@@ -1,0 +1,6 @@
+sideword/1  examples/ensemble/plot_voting_regressor.py  5 records  ~410 tok
+<module>                  doc   24L
+<module>#assign:X, y      lead  6L
+reg1                      lead  1L
+xt                        lead  4L
+<module>#call:plt.figure  lead  5L

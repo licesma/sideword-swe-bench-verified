@@ -1,0 +1,7 @@
+sideword/1  examples/semi_supervised/plot_label_propagation_structure.py  6 records  ~320 tok
+<module>                                 doc   12L
+<module>                                 lead  3L
+<module>#import:numpy                    lead  4L
+<module>#import:matplotlib.pyplot        lead  1L
+<module>#import:sklearn.semi_supervised  lead  3L
+output_labels                            lead  2L

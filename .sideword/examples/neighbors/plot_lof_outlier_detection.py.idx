@@ -1,0 +1,7 @@
+sideword/1  examples/neighbors/plot_lof_outlier_detection.py  6 records  ~430 tok
+<module>    doc   25L
+X_inliers   lead  1L
+X_outliers  lead  1L
+clf         lead  1L
+y_pred      lead  3L
+radius      lead  1L

@@ -1,0 +1,4 @@
+sideword/1  benchmarks/bench_plot_svd.py  3 records  ~130 tok
+<module>                                                  doc   4L
+<module>#if:__name__ == "__main__"/for:c, (label, timings) in zip("rbg", sorted(results.items()))/call:ax.plot_surface lead  1L
+<module>#if:__name__ == "__main__"/for:c, (label, timings) in zip("rbg", sorted(results.items()))/call:ax.plot lead  2L

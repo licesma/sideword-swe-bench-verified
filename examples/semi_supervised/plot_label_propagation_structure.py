@@ -1,25 +1,6 @@
-"""
-==============================================
-Label Propagation learning a complex structure
-==============================================
 
-Example of LabelPropagation learning a complex internal structure
-to demonstrate "manifold learning". The outer circle should be
-labeled "red" and the inner circle "blue". Because both label groups
-lie inside their own distinct shape, we can see that the labels
-propagate correctly around the circle.
-
-"""
-
-# Authors: Clay Woolam <clay@woolam.org>
-#          Andreas Mueller <amueller@ais.uni-bonn.de>
-# License: BSD
 
 # %%
-# We generate a dataset with two concentric circles. In addition, a label
-# is associated with each sample of the dataset that is: 0 (belonging to
-# the outer circle), 1 (belonging to the inner circle), and -1 (unknown).
-# Here, all labels but two are tagged as unknown.
 
 import numpy as np
 from sklearn.datasets import make_circles
@@ -32,7 +13,6 @@ labels[0] = outer
 labels[-1] = inner
 
 # %%
-# Plot raw data
 import matplotlib.pyplot as plt
 
 plt.figure(figsize=(4, 4))
@@ -65,17 +45,12 @@ plt.legend(scatterpoints=1, shadow=False, loc="center")
 _ = plt.title("Raw data (2 classes=outer and inner)")
 
 # %%
-#
-# The aim of :class:`~sklearn.semi_supervised.LabelSpreading` is to associate
-# a label to sample where the label is initially unknown.
 from sklearn.semi_supervised import LabelSpreading
 
 label_spread = LabelSpreading(kernel="knn", alpha=0.8)
 label_spread.fit(X, labels)
 
 # %%
-# Now, we can check which labels have been associated with each sample
-# when the label was unknown.
 output_labels = label_spread.transduction_
 output_label_array = np.asarray(output_labels)
 outer_numbers = np.where(output_label_array == outer)[0]

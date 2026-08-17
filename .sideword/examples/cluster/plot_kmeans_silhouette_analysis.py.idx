@@ -1,0 +1,19 @@
+sideword/1  examples/cluster/plot_kmeans_silhouette_analysis.py  18 records  ~980 tok
+<module>                                                  doc    32L
+<module>#assign:X, y                                      lead   3L
+<module>#assign:X, y                                      trail  1L
+<module>#for:n_clusters in range_n_clusters/assign:fig, (ax1, ax2) lead   1L
+<module>#for:n_clusters in range_n_clusters/call:ax1.set_xlim lead   3L
+<module>#for:n_clusters in range_n_clusters/call:ax1.set_ylim lead   2L
+clusterer                                                 lead   2L
+silhouette_avg                                            lead   3L
+sample_silhouette_values                                  lead   1L
+ith_cluster_silhouette_values                             lead   2L
+<module>#for:n_clusters in range_n_clusters/for:i in range(n_clusters)/call:ax1.text lead   1L
+<module>#for:n_clusters in range_n_clusters/for:i in range(n_clusters)/assign:y_lower lead   1L
+<module>#for:n_clusters in range_n_clusters/for:i in range(n_clusters)/assign:y_lower trail  1L
+<module>#for:n_clusters in range_n_clusters/call:ax1.axvline lead   1L
+<module>#for:n_clusters in range_n_clusters/call:ax1.set_yticks/arg:[] trail  1L
+colors                                                    lead   1L
+centers                                                   lead   1L
+<module>#for:n_clusters in range_n_clusters/call:ax2.scatter~2 lead   1L

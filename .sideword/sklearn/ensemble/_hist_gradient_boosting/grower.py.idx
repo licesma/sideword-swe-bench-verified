@@ -1,0 +1,42 @@
+sideword/1  sklearn/ensemble/_hist_gradient_boosting/grower.py  41 records  ~3710 tok
+<module>                                                  doc    6L
+<module>                                                  lead   1L
+EPS#arg:Y_DTYPE                                           trail  1L
+TreeNode                                                  doc    50L
+TreeNode.partition_start                                  lead   8L
+TreeNode.set_children_bounds                              doc    1L
+TreeNode.children_lower_bound                             lead   3L
+TreeNode.__lt__                                           doc    13L
+TreeGrower                                                doc    88L
+TreeGrower.__init__#if:monotonic_cst is None              lead   3L
+TreeGrower.total_find_split_time                          trail  1L
+TreeGrower.total_compute_hist_time                        trail  1L
+TreeGrower.total_apply_split_time                         trail  1L
+TreeGrower._validate_parameters                           doc    4L
+TreeGrower.grow                                           doc    1L
+TreeGrower._apply_shrinkage                               doc    8L
+TreeGrower._intilialize_root                              doc    1L
+TreeGrower._intilialize_root#if:self.root.n_samples < 2 * self.min_samples_leaf/call:self._finalize_leaf lead   1L
+TreeGrower._compute_best_split_and_push                   doc    7L
+TreeGrower._compute_best_split_and_push#if:node.split_info.gain <= 0 trail  1L
+TreeGrower.split_next                                     doc    9L
+TreeGrower.split_next#assign:node                         lead   1L
+TreeGrower.split_next#assign:left_child_node.partition_start lead   1L
+TreeGrower.split_next#if:self.interaction_cst is not None lead   1L
+TreeGrower.split_next#if:self.interaction_cst is not None/assign:( left_child_node.allowed_features, left_child_node.interaction_cst_indices, ) lead   2L
+TreeGrower.split_next#if:not self.has_missing_values[node.split_info.feature_idx]/assign:node.split_info.missing_go_to_left lead   3L
+TreeGrower.split_next#if:self.with_monotonic_cst/if:self.monotonic_cst[node.split_info.feature_idx] == MonotonicConstraint.NO_CST lead   2L
+TreeGrower.split_next#if:self.with_monotonic_cst/if:self.monotonic_cst[node.split_info.feature_idx] == MonotonicConstraint.NO_CST/else/if:self.monotonic_cst[node.split_info.feature_idx] == MonotonicConstraint.POS/else trail  1L
+TreeGrower.split_next#assign:should_split_left            lead   2L
+TreeGrower.split_next#if:should_split_left or should_split_right/assign:n_samples_left lead   3L
+TreeGrower.split_next#if:should_split_left or should_split_right/assign:tic~1 lead   4L
+TreeGrower.split_next#if:should_split_left or should_split_right/for:child in (left_child_node, right_child_node) lead   2L
+TreeGrower.split_next#del:node.histograms                 lead   2L
+TreeGrower._compute_interactions                          doc    26L
+TreeGrower._compute_interactions#assign:allowed_features  lead   4L
+TreeGrower._finalize_leaf                                 doc    1L
+TreeGrower._finalize_splittable_nodes                     doc    4L
+TreeGrower.make_predictor                                 doc    15L
+_fill_predictor_arrays                                    doc    1L
+_fill_predictor_arrays#if:grower_node.is_leaf/assign:node["is_leaf"] lead   1L
+_fill_predictor_arrays#if:split_info.bin_idx == n_bins_non_missing[feature_idx] - 1/assign:node["num_threshold"] lead   3L

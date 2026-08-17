@@ -1,0 +1,9 @@
+sideword/1  examples/model_selection/plot_randomized_search.py  8 records  ~350 tok
+<module>              doc   21L
+<module>#assign:X, y  lead  1L
+clf                   lead  1L
+report                lead  1L
+param_dist            lead  1L
+n_iter_search         lead  1L
+param_grid            lead  1L
+grid_search           lead  1L

@@ -1,0 +1,13 @@
+sideword/1  sklearn/decomposition/_base.py  12 records  ~880 tok
+<module>                                                  doc    1L
+<module>#import:numpy                                     lead   7L
+_BasePCA                                                  doc    5L
+_BasePCA.get_covariance                                   doc    11L
+_BasePCA.get_covariance#assign:cov.flat[:: len(cov) + 1]  trail  1L
+_BasePCA.get_precision                                    doc    10L
+_BasePCA.get_precision#if:self.n_components_ == 0         lead   1L
+_BasePCA.get_precision#assign:components_                 lead   1L
+_BasePCA.fit                                              doc    15L
+_BasePCA.transform                                        doc    17L
+_BasePCA.inverse_transform                                doc    21L
+_BasePCA._n_features_out                                  doc    1L

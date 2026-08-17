@@ -1,0 +1,61 @@
+sideword/1  sklearn/model_selection/_search.py  60 records  ~4370 tok
+<module>                                                  doc   4L
+<module>#import:abc                                       lead  6L
+ParameterGrid.__init__#if:isinstance(param_grid, Mapping)/assign:param_grid lead  2L
+ParameterGrid.__init__#for:grid in param_grid             lead  1L
+ParameterGrid.__iter__                                    doc   8L
+ParameterGrid.__iter__#for:p in self.param_grid/assign:items lead  1L
+ParameterGrid.__len__                                     doc   1L
+ParameterGrid.__len__#assign:product                      lead  1L
+ParameterGrid.__getitem__                                 doc   12L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid lead  2L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/if:not sub_grid lead  1L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/assign:keys, values_lists lead  1L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/if:ind >= total/assign:ind lead  1L
+ParameterSampler.__init__#if:isinstance(param_distributions, Mapping)/assign:param_distributions lead  2L
+ParameterSampler.__iter__#if:self._is_all_lists()         lead  2L
+ParameterSampler.__iter__#if:self._is_all_lists()/assign:param_grid lead  1L
+ParameterSampler.__iter__#if:self._is_all_lists()/else/for:_ in range(self.n_iter)/assign:items lead  1L
+ParameterSampler.__len__                                  doc   1L
+_estimator_has                                            doc   9L
+_estimator_has.check#if:hasattr(self, "best_estimator_")/call:getattr lead  1L
+_estimator_has.check#call:getattr                         lead  1L
+BaseSearchCV                                              doc   1L
+BaseSearchCV._more_tags#return                            lead  1L
+BaseSearchCV.score                                        doc   22L
+BaseSearchCV.score#assign:score                           lead  1L
+BaseSearchCV.score_samples                                doc   18L
+BaseSearchCV.predict                                      doc   17L
+BaseSearchCV.predict_proba                                doc   18L
+BaseSearchCV.predict_log_proba                            doc   18L
+BaseSearchCV.decision_function                            doc   18L
+BaseSearchCV.transform                                    doc   17L
+BaseSearchCV.inverse_transform                            doc   17L
+BaseSearchCV.n_features_in_                               doc   4L
+BaseSearchCV.n_features_in_#try                           lead  2L
+BaseSearchCV.classes_                                     doc   4L
+BaseSearchCV._run_search                                  doc   57L
+BaseSearchCV._check_refit_for_multimetric                 doc   1L
+BaseSearchCV._select_best_index                           doc   1L
+BaseSearchCV._select_best_index#if:callable(refit)/assign:best_index lead  2L
+BaseSearchCV.fit                                          doc   32L
+BaseSearchCV.fit.evaluate_candidates#if:callable(self.scoring) lead  4L
+BaseSearchCV.fit#with:parallel/assign:first_test_score    lead  2L
+BaseSearchCV.fit#with:parallel/if:callable(self.scoring) and self.multimetric_ lead  1L
+BaseSearchCV.fit#if:self.refit or not self.multimetric_   lead  3L
+BaseSearchCV.best_score_                                  lead  2L
+BaseSearchCV.best_estimator_                              lead  2L
+BaseSearchCV.scorer_                                      lead  1L
+BaseSearchCV._format_results#for:key, val in results.items()/assign:results[key] lead  2L
+BaseSearchCV._format_results._store                       doc   1L
+BaseSearchCV._format_results._store#assign:array          lead  2L
+BaseSearchCV._format_results._store#if:splits/for:split_idx in range(n_splits)/assign:results["split%d_%s" % (split_idx, key_name)] lead  1L
+BaseSearchCV._format_results._store#assign:array_stds     lead  1L
+BaseSearchCV._format_results._store#if:rank/if:np.isnan(array_means).all() lead  3L
+BaseSearchCV._format_results._store#if:rank/if:np.isnan(array_means).all()/assign:rank_result lead  1L
+BaseSearchCV._format_results#assign:param_results         lead  3L
+BaseSearchCV._format_results#for:cand_idx, params in enumerate(candidate_params)/for:name, value in params.items()/assign:param_results["param_%s" % name][cand_idx] lead  3L
+BaseSearchCV._format_results#assign:results["params"]     lead  1L
+BaseSearchCV._format_results#for:scorer_name in test_scores_dict/call:_store lead  1L
+GridSearchCV._run_search                                  doc   1L
+RandomizedSearchCV._run_search                            doc   1L

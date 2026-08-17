@@ -1,0 +1,17 @@
+sideword/1  sklearn/_loss/link.py  16 records  ~1220 tok
+<module>                         doc    3L
+<module>                         lead   1L
+Interval.__post_init__           doc    1L
+Interval.includes                doc    11L
+Interval.includes#return         lead   1L
+_inclusive_low_high              doc    9L
+BaseLink                         doc    13L
+BaseLink.is_multiclass           trail  1L
+BaseLink.interval_y_pred         lead   3L
+BaseLink.link                    doc    19L
+BaseLink.inverse                 doc    19L
+IdentityLink                     doc    1L
+LogLink                          doc    1L
+LogitLink                        doc    1L
+MultinomialLogit                 doc    44L
+MultinomialLogit.link#assign:gm  lead   1L

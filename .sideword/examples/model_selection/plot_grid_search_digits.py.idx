@@ -1,0 +1,17 @@
+sideword/1  examples/model_selection/plot_grid_search_digits.py  16 records  ~1110 tok
+<module>                                                  doc   16L
+<module>#import:sklearn                                   lead  7L
+n_samples                                                 lead  3L
+<module>#import:sklearn.model_selection~1                 lead  2L
+scores                                                    lead  6L
+<module>#import:pandas                                    lead  11L
+print_dataframe                                           doc   1L
+refit_strategy                                            doc   17L
+refit_strategy#assign:precision_threshold                 lead  1L
+refit_strategy#assign:high_precision_cv_results~1         lead  1L
+refit_strategy#assign:best_recall_std                     lead  2L
+refit_strategy#assign:fastest_top_recall_high_precision_index lead  1L
+<module>#import:sklearn.model_selection~2                 lead  6L
+<module>#expr:grid_search.best_params_                    lead  2L
+<module>#import:sklearn.metrics                           lead  7L
+<module>                                                  post  3L

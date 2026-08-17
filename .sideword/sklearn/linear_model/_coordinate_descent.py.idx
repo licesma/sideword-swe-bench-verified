@@ -1,0 +1,79 @@
+sideword/1  sklearn/linear_model/_coordinate_descent.py  78 records  ~5640 tok
+<module>                                                  lead   6L
+<module>#import:.                                         lead   1L
+_set_order                                                doc    23L
+_alpha_grid                                               lead   2L
+_alpha_grid                                               doc    34L
+_alpha_grid#if:Xy is None/if:not X_sparse/assign:X, y, _, _, _ lead   1L
+_alpha_grid#if:Xy is None/if:sparse_center/assign:_, _, X_offset, _, X_scale lead   2L
+enet_path                                                 doc    116L
+enet_path#if:check_input~1                                lead   2L
+enet_path#if:check_input~1/if:Xy is not None/assign:Xy    lead   1L
+enet_path#if:not multi_output and sparse.isspmatrix(X)    lead   1L
+enet_path#if:not multi_output and sparse.isspmatrix(X)/if:X_offset_param is not None/assign:X_sparse_scaling~1 lead   2L
+enet_path#if:check_input~2                                lead   2L
+enet_path#if:alphas is None/assign:alphas                 lead   2L
+enet_path#if:alphas is None/elif:len(alphas) > 1/assign:alphas/arg:alphas trail  1L
+enet_path#for:i, alpha in enumerate(alphas)/assign:l1_reg lead   1L
+enet_path#for:i, alpha in enumerate(alphas)/if:not multi_output and sparse.isspmatrix(X)/elif:isinstance(precompute, np.ndarray)/if:check_input lead   2L
+enet_path#for:i, alpha in enumerate(alphas)/assign:dual_gaps[i] lead   2L
+ElasticNet                                                lead   2L
+ElasticNet.fit                                            doc    35L
+ElasticNet.fit#assign:X_copied                            lead   1L
+ElasticNet.fit#if:check_input                             lead   2L
+ElasticNet.fit#if:sample_weight is not None/assign:sample_weight lead   27L
+ElasticNet.fit#if:sample_weight is not None/assign:sample_weight post   4L
+ElasticNet.fit#assign:should_copy                         lead   3L
+ElasticNet.fit#if:check_input or sample_weight is not None lead   2L
+ElasticNet.fit#for:k in range(n_targets)/assign:_, this_coef, this_dual_gap, this_iter/arg:tol lead   1L
+ElasticNet.fit#if:not all(np.isfinite(w).all() for w in [self.coef_, self.intercept_]) lead   1L
+ElasticNet.fit#return                                     lead   1L
+ElasticNet.sparse_coef_                                   doc    1L
+ElasticNet._decision_function                             doc    11L
+Lasso                                                     lead   2L
+_path_residuals                                           lead   2L
+_path_residuals                                           doc    44L
+_path_residuals#if:sample_weight is None~1/else/assign:sw_train~2 lead   2L
+_path_residuals#if:sample_weight is None~1/else/assign:sw_train~2 post   4L
+_path_residuals#if:not sparse.issparse(X)/for:array, array_input in ( (X_train, X), (y_train, y), (X_test, X), (y_test, y), )/if:array.base is not array_input and not array.flags["WRITEABLE"]/call:array.setflags lead   2L
+_path_residuals#if:y.ndim == 1~1/else/assign:precompute   lead   2L
+_path_residuals#assign:path_params["sample_weight"]       lead   1L
+_path_residuals#assign:X_train~2                          lead   2L
+_path_residuals#if:y.ndim == 1~2/assign:coefs             lead   1L
+LinearModelCV                                             doc    1L
+LinearModelCV._get_estimator                              doc    1L
+LinearModelCV._is_multitask                               doc    1L
+LinearModelCV.path                                        doc    1L
+LinearModelCV.fit                                         doc    26L
+LinearModelCV.fit#assign:copy_X                           lead   4L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/assign:reference_to_old_X lead   1L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/assign:reference_to_old_X post   3L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/assign:check_X_params lead   4L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/if:sparse.isspmatrix(X)/if:hasattr(reference_to_old_X, "data") and not np.may_share_memory( reference_to_old_X.data, X.data )/assign:copy_X lead   1L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/if:sparse.isspmatrix(X)/elif:not np.may_share_memory(reference_to_old_X, X)/assign:copy_X lead   1L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/else/assign:check_X_params lead   4L
+LinearModelCV.fit#assign:path_params                      lead   1L
+LinearModelCV.fit#call:path_params.pop~1                  lead   1L
+LinearModelCV.fit#if:"l1_ratio" in path_params/assign:path_params["l1_ratio"] lead   1L
+LinearModelCV.fit#if:alphas is None/else/for:index, alpha in enumerate(alphas) lead   1L
+LinearModelCV.fit#if:alphas is None/else/assign:alphas    lead   1L
+LinearModelCV.fit#assign:n_alphas                         lead   1L
+LinearModelCV.fit#if:effective_n_jobs(self.n_jobs) > 1    lead   2L
+LinearModelCV.fit#assign:cv                               lead   1L
+LinearModelCV.fit#assign:folds                            lead   1L
+LinearModelCV.fit#assign:jobs                             lead   2L
+LinearModelCV.fit#assign:mean_mse                         lead   1L
+LinearModelCV.fit#if:self.alphas is None/else             lead   1L
+LinearModelCV.fit#assign:common_params                    lead   1L
+LinearModelCV.fit#if:sample_weight is None/call:model.fit lead   2L
+LinearModelCV._more_tags#return                           lead   2L
+MultiTaskElasticNet                                       lead   2L
+MultiTaskElasticNet.fit                                   doc    23L
+MultiTaskElasticNet.fit#assign:check_X_params             lead   2L
+MultiTaskElasticNet.fit#assign:self.coef_/arg:self.coef_  trail  1L
+MultiTaskElasticNet.fit#assign:self.dual_gap_             lead   1L
+MultiTaskElasticNet.fit#return                            lead   1L
+MultiTaskElasticNetCV.fit                                 lead   2L
+MultiTaskElasticNetCV.fit                                 doc    16L
+MultiTaskLassoCV.fit                                      lead   2L
+MultiTaskLassoCV.fit                                      doc    16L

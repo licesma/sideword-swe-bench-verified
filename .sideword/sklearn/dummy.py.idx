@@ -1,0 +1,16 @@
+sideword/1  sklearn/dummy.py  15 records  ~1550 tok
+<module>                                                  lead  4L
+DummyClassifier.fit                                       doc   18L
+DummyClassifier.fit#if:self._strategy == "constant"~2/for:k in range(self.n_outputs_)/if:not any(constant[k][0] == c for c in self.classes_[k])/assign:err_msg lead  2L
+DummyClassifier.predict                                   doc   12L
+DummyClassifier.predict#assign:n_samples                  lead  2L
+DummyClassifier.predict#if:self.n_outputs_ == 1/assign:n_classes_ lead  1L
+DummyClassifier.predict#if:self._strategy == "stratified" lead  1L
+DummyClassifier.predict_proba                             doc   15L
+DummyClassifier.predict_proba#assign:n_samples            lead  2L
+DummyClassifier.predict_proba#if:self.n_outputs_ == 1~1/assign:n_classes_ lead  1L
+DummyClassifier.predict_log_proba                         doc   15L
+DummyClassifier.score                                     doc   24L
+DummyRegressor.fit                                        doc   18L
+DummyRegressor.predict                                    doc   21L
+DummyRegressor.score                                      doc   28L

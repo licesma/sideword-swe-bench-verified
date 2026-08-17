@@ -1,0 +1,11 @@
+sideword/1  examples/applications/plot_digits_denoising.py  10 records  ~910 tok
+<module>                                          doc     22L
+<module>#import:numpy                             lead~1  2L
+<module>#import:numpy                             lead~2  6L
+<module>#assign:X_train, X_test, y_train, y_test  lead    13L
+<module>#import:matplotlib.pyplot                 lead    2L
+plot_digits                                       doc     1L
+<module>#call:plot_digits~1                       lead    5L
+<module>#import:sklearn.decomposition             lead    5L
+X_reconstructed_kernel_pca                        lead    10L
+<module>                                          post    6L

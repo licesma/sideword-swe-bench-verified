@@ -1,0 +1,73 @@
+sideword/1  sklearn/datasets/_samples_generator.py  72 records  ~9020 tok
+<module>                                                  doc    3L
+<module>#import:numbers~1                                 lead   3L
+_generate_hypercube                                       doc    1L
+make_classification                                       doc    116L
+make_classification#if:n_informative + n_redundant + n_repeated > n_features lead   1L
+make_classification#if:n_informative < np.log2(n_classes * n_clusters_per_class) lead   1L
+make_classification#assign:n_samples_per_cluster          lead   1L
+make_classification#assign:X~1                            lead   1L
+make_classification#assign:centroids~1                    lead   1L
+make_classification#assign:X[:, :n_informative]           lead   1L
+make_classification#assign:stop                           lead   1L
+make_classification#for:k, centroid in enumerate(centroids)/assign:y[start:stop] trail  1L
+make_classification#for:k, centroid in enumerate(centroids)/assign:X_k~1/item:start:stop trail  1L
+make_classification#for:k, centroid in enumerate(centroids)/assign:X_k[...]/arg:X_k trail  1L
+make_classification#for:k, centroid in enumerate(centroids)/assign:X_k~2 trail  1L
+make_classification#if:n_redundant > 0                    lead   1L
+make_classification#if:n_repeated > 0                     lead   1L
+make_classification#if:n_useless > 0                      lead   1L
+make_classification#if:flip_y >= 0.0                      lead   1L
+make_classification#if:shift is None                      lead   1L
+make_classification#if:shuffle/assign:X, y                lead   1L
+make_classification#if:shuffle/assign:indices             lead   1L
+make_multilabel_classification                            doc    76L
+make_multilabel_classification.sample_example#assign:y_size lead   1L
+make_multilabel_classification.sample_example#assign:y~1  lead   1L
+make_multilabel_classification.sample_example#while:len(y) != y_size/assign:c lead   1L
+make_multilabel_classification.sample_example#assign:n_words lead   1L
+make_multilabel_classification.sample_example#if:len(y) == 0 lead   1L
+make_multilabel_classification.sample_example#if:len(y) == 0/assign:words lead   1L
+make_multilabel_classification.sample_example#assign:cumulative_p_w_sample~1 lead   1L
+make_multilabel_classification#if:return_indicator in (True, "sparse", "dense") lead   1L
+make_hastie_10_2                                          doc    36L
+make_regression#if:effective_rank is None/assign:X        lead   1L
+make_regression#if:effective_rank is None/else/assign:X   lead   1L
+make_regression#assign:ground_truth                       lead   3L
+make_regression#if:noise > 0.0                            lead   1L
+make_regression#if:shuffle                                lead   1L
+make_circles                                              doc    41L
+make_circles#assign:linspace_out                          lead   1L
+make_moons                                                doc    33L
+make_blobs#if:isinstance(n_samples, numbers.Integral)/if:centers is None lead   1L
+make_blobs#if:isinstance(n_samples, numbers.Integral)/else/assign:n_centers lead   1L
+make_blobs#if:hasattr(cluster_std, "__len__") and len(cluster_std) != n_centers lead   2L
+make_friedman1                                            doc    49L
+make_friedman2                                            doc    48L
+make_friedman3                                            doc    48L
+make_low_rank_matrix                                      doc    48L
+make_low_rank_matrix#assign:u, _                          lead   1L
+make_low_rank_matrix#assign:singular_ind                  lead   1L
+make_low_rank_matrix#assign:low_rank                      lead   1L
+make_sparse_coded_signal#decorator:validate_params        lead   2L
+make_sparse_coded_signal                                  doc    49L
+make_sparse_coded_signal#assign:D~1                       lead   1L
+make_sparse_coded_signal#assign:X                         lead   1L
+make_sparse_coded_signal#assign:Y                         lead   1L
+make_sparse_coded_signal#if:data_transposed == "warn"     lead   1L
+make_sparse_coded_signal#if:not data_transposed           lead   1L
+make_sparse_uncorrelated                                  doc    39L
+make_spd_matrix                                           doc    23L
+make_sparse_spd_matrix                                    doc    43L
+make_sparse_spd_matrix#assign:permutation                 lead   2L
+make_sparse_spd_matrix#if:norm_diag/assign:d~1            lead   1L
+make_swiss_roll                                           doc    39L
+make_s_curve                                              doc    26L
+make_gaussian_quantiles                                   doc    52L
+make_gaussian_quantiles#assign:X~1                        lead   1L
+make_gaussian_quantiles#assign:idx                        lead   1L
+make_gaussian_quantiles#assign:step                       lead   1L
+make_biclusters                                           doc    53L
+make_biclusters#assign:row_sizes                          lead   1L
+make_checkerboard                                         doc    51L
+make_checkerboard#assign:n_rows, n_cols                   lead   1L

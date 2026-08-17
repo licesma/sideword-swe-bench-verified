@@ -1,0 +1,32 @@
+sideword/1  sklearn/neighbors/_nca.py  31 records  ~1440 tok
+<module>                                                  doc    3L
+<module>#import:warnings                                  lead   3L
+NeighborhoodComponentsAnalysis.fit                        doc    15L
+NeighborhoodComponentsAnalysis.fit#assign:X, y            lead   1L
+NeighborhoodComponentsAnalysis.fit#if:self.n_components is not None and self.n_components > X.shape[1] lead   1L
+NeighborhoodComponentsAnalysis.fit#if:self.warm_start and hasattr(self, "components_") and self.components_.shape[1] != X.shape[1] lead   1L
+NeighborhoodComponentsAnalysis.fit#assign:init            lead   1L
+NeighborhoodComponentsAnalysis.fit#if:isinstance(init, np.ndarray)/if:init.shape[1] != X.shape[1] lead   1L
+NeighborhoodComponentsAnalysis.fit#if:isinstance(init, np.ndarray)/if:init.shape[0] > init.shape[1] lead   1L
+NeighborhoodComponentsAnalysis.fit#if:isinstance(init, np.ndarray)/if:self.n_components is not None and self.n_components != init.shape[0] lead   1L
+NeighborhoodComponentsAnalysis.random_state_              lead   1L
+NeighborhoodComponentsAnalysis.fit#assign:t_train~1       lead   1L
+NeighborhoodComponentsAnalysis.fit#assign:same_class_mask lead   1L
+NeighborhoodComponentsAnalysis.fit#assign:same_class_mask post   1L
+NeighborhoodComponentsAnalysis.fit#assign:transformation  lead   1L
+NeighborhoodComponentsAnalysis.fit#assign:disp            lead   1L
+NeighborhoodComponentsAnalysis.n_iter_                    lead   1L
+NeighborhoodComponentsAnalysis.components_                lead   1L
+NeighborhoodComponentsAnalysis.fit#assign:t_train~2       lead   1L
+NeighborhoodComponentsAnalysis.fit#if:self.verbose/if:not opt_result.success lead   1L
+NeighborhoodComponentsAnalysis.transform                  doc    17L
+NeighborhoodComponentsAnalysis._initialize                doc    19L
+NeighborhoodComponentsAnalysis._callback                  doc    7L
+NeighborhoodComponentsAnalysis._loss_grad_lbfgs           doc    23L
+NeighborhoodComponentsAnalysis._loss_grad_lbfgs#assign:X_embedded/arg:X trail  1L
+NeighborhoodComponentsAnalysis._loss_grad_lbfgs#assign:p_ij~1 lead   1L
+NeighborhoodComponentsAnalysis._loss_grad_lbfgs#assign:p_ij~2/arg:-p_ij trail  1L
+NeighborhoodComponentsAnalysis._loss_grad_lbfgs#assign:masked_p_ij lead   1L
+NeighborhoodComponentsAnalysis._loss_grad_lbfgs#assign:p/arg:masked_p_ij trail  1L
+NeighborhoodComponentsAnalysis._loss_grad_lbfgs#assign:weighted_p_ij lead   1L
+NeighborhoodComponentsAnalysis._loss_grad_lbfgs#assign:gradient post   2L

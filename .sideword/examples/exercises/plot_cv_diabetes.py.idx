@@ -1,0 +1,7 @@
+sideword/1  examples/exercises/plot_cv_diabetes.py  6 records  ~330 tok
+<module>                                    doc     11L
+<module>#import:matplotlib.pyplot           lead    2L
+<module>#call:plt.figure().set_size_inches  lead    2L
+<module>#call:plt.fill_between              lead    1L
+<module>#import:sklearn.linear_model~2      lead~1  2L
+<module>#import:sklearn.linear_model~2      lead~2  5L

@@ -1,0 +1,9 @@
+sideword/1  examples/decomposition/plot_ica_vs_pca.py  8 records  ~440 tok
+<module>                                     doc     30L
+<module>#import:numpy                        lead~1  2L
+<module>#import:numpy                        lead~2  2L
+A                                            lead    1L
+A#arg:[[1, 1], [0, 2]]/item:[1, 1]/item:1~1  trail   1L
+X#arg:S                                      trail   1L
+S_ica_#arg:X~1                               trail   1L
+<module>#import:matplotlib.pyplot            lead    2L

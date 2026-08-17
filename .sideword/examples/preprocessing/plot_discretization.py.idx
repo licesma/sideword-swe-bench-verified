@@ -1,0 +1,7 @@
+sideword/1  examples/preprocessing/plot_discretization.py  6 records  ~460 tok
+<module>                         doc   28L
+<module>#import:numpy            lead  3L
+rnd                              lead  1L
+enc                              lead  1L
+<module>#assign:fig, (ax1, ax2)  lead  1L
+line_binned                      lead  1L

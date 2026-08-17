@@ -1,15 +1,4 @@
-"""Testing utilities."""
 
-# Copyright (c) 2011, 2012
-# Authors: Pietro Berkes,
-#          Andreas Muller
-#          Mathieu Blondel
-#          Olivier Grisel
-#          Arnaud Joly
-#          Denis Engemann
-#          Giorgio Patrini
-#          Thierry Guillemot
-# License: BSD 3 clause
 import os
 import os.path as op
 import inspect
@@ -33,7 +22,6 @@ import atexit
 import unittest
 from unittest import TestCase
 
-# WindowsError only exist on Windows
 try:
     WindowsError  # type: ignore
 except NameError:
@@ -82,28 +70,15 @@ SkipTest = unittest.case.SkipTest
 assert_dict_equal = _dummy.assertDictEqual
 
 assert_raises_regex = _dummy.assertRaisesRegex
-# assert_raises_regexp is deprecated in Python 3.4 in favor of
-# assert_raises_regex but lets keep the backward compat in scikit-learn with
-# the old name for now
 assert_raises_regexp = assert_raises_regex
 
 
-# To remove when we support numpy 1.7
 def assert_no_warnings(func, *args, **kw):
-    """
-    Parameters
-    ----------
-    func
-    *args
-    **kw
-    """
-    # very important to avoid uncontrolled state propagation
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
 
         result = func(*args, **kw)
         if hasattr(np, "FutureWarning"):
-            # Filter out numpy-specific warnings in numpy >= 1.9
             w = [e for e in w if e.category is not np.VisibleDeprecationWarning]
 
         if len(w) > 0:
@@ -143,8 +118,6 @@ def ignore_warnings(obj=None, category=Warning):
     42
     """
     if isinstance(obj, type) and issubclass(obj, Warning):
-        # Avoid common pitfall of passing category as the first positional
-        # argument which result in the test not being run
         warning_name = obj.__name__
         raise ValueError(
             "'obj' should be a callable where you want to ignore warnings. "
@@ -159,17 +132,6 @@ def ignore_warnings(obj=None, category=Warning):
 
 
 class _IgnoreWarnings:
-    """Improved and simplified Python warnings context manager and decorator.
-
-    This class allows the user to ignore the warnings raised by a function.
-    Copied from Python 2.7.5 and modified as required.
-
-    Parameters
-    ----------
-    category : tuple of warning class, default=Warning
-        The category to filter. By default, all the categories will be muted.
-
-    """
 
     def __init__(self, category):
         self._record = True
@@ -179,7 +141,6 @@ class _IgnoreWarnings:
         self.category = category
 
     def __call__(self, fn):
-        """Decorator to catch and hide warnings without visual nesting."""
 
         @wraps(fn)
         def wrapper(*args, **kwargs):
@@ -216,28 +177,6 @@ class _IgnoreWarnings:
 
 
 def assert_raise_message(exceptions, message, function, *args, **kwargs):
-    """Helper function to test the message raised in an exception.
-
-    Given an exception, a callable to raise the exception, and
-    a message string, tests that the correct exception is raised and
-    that the message is a substring of the error thrown. Used to test
-    that the specific message thrown during an exception is correct.
-
-    Parameters
-    ----------
-    exceptions : exception or tuple of exception
-        An Exception object.
-
-    message : str
-        The error message or a substring of the error message.
-
-    function : callable
-        Callable object to raise error.
-
-    *args : the positional arguments to `function`.
-
-    **kwargs : the keyword arguments to `function`.
-    """
     try:
         function(*args, **kwargs)
     except exceptions as e:
@@ -248,7 +187,6 @@ def assert_raise_message(exceptions, message, function, *args, **kwargs):
                 " string: %r. Observed error message: %r" % (message, error_message)
             )
     else:
-        # concatenate exception names
         if isinstance(exceptions, tuple):
             names = " or ".join(e.__name__ for e in exceptions)
         else:
@@ -331,30 +269,6 @@ def assert_allclose(
 
 
 def assert_allclose_dense_sparse(x, y, rtol=1e-07, atol=1e-9, err_msg=""):
-    """Assert allclose for sparse and dense data.
-
-    Both x and y need to be either sparse or dense, they
-    can't be mixed.
-
-    Parameters
-    ----------
-    x : {array-like, sparse matrix}
-        First array to compare.
-
-    y : {array-like, sparse matrix}
-        Second array to compare.
-
-    rtol : float, default=1e-07
-        relative tolerance; see numpy.allclose.
-
-    atol : float, default=1e-9
-        absolute tolerance; see numpy.allclose. Note that the default here is
-        more tolerant than the default for numpy.testing.assert_allclose, where
-        atol=0.
-
-    err_msg : str, default=''
-        Error message to raise.
-    """
     if sp.sparse.issparse(x) and sp.sparse.issparse(y):
         x = x.tocsr()
         y = y.tocsr()
@@ -364,7 +278,6 @@ def assert_allclose_dense_sparse(x, y, rtol=1e-07, atol=1e-9, err_msg=""):
         assert_array_equal(x.indptr, y.indptr, err_msg=err_msg)
         assert_allclose(x.data, y.data, rtol=rtol, atol=atol, err_msg=err_msg)
     elif not sp.sparse.issparse(x) and not sp.sparse.issparse(y):
-        # both dense
         assert_allclose(x, y, rtol=rtol, atol=atol, err_msg=err_msg)
     else:
         raise ValueError(
@@ -373,17 +286,6 @@ def assert_allclose_dense_sparse(x, y, rtol=1e-07, atol=1e-9, err_msg=""):
 
 
 def set_random_state(estimator, random_state=0):
-    """Set random state of an estimator if it has the `random_state` param.
-
-    Parameters
-    ----------
-    estimator : object
-        The estimator.
-    random_state : int, RandomState instance or None, default=0
-        Pseudo random number generator state.
-        Pass an int for reproducible results across multiple function calls.
-        See :term:`Glossary <random_state>`.
-    """
     if "random_state" in estimator.get_params():
         estimator.set_params(random_state=random_state)
 
@@ -401,24 +303,6 @@ try:
         not joblib.parallel.mp, reason="joblib is in serial mode"
     )
 
-    #  Decorator for tests involving both BLAS calls and multiprocessing.
-    #
-    #  Under POSIX (e.g. Linux or OSX), using multiprocessing in conjunction
-    #  with some implementation of BLAS (or other libraries that manage an
-    #  internal posix thread pool) can cause a crash or a freeze of the Python
-    #  process.
-    #
-    #  In practice all known packaged distributions (from Linux distros or
-    #  Anaconda) of BLAS under Linux seems to be safe. So we this problem seems
-    #  to only impact OSX users.
-    #
-    #  This wrapper makes it possible to skip tests that can possibly cause
-    #  this crash under OS X with.
-    #
-    #  Under Python 3.4+ it is possible to use the `forkserver` start method
-    #  for multiprocessing to avoid this issue. However it can cause pickling
-    #  errors on interactively defined functions. It therefore not enabled by
-    #  default.
 
     if_safe_multiprocessing_with_blas = pytest.mark.skipif(
         sys.platform == "darwin", reason="Possible multi-process bug with some BLAS"
@@ -433,14 +317,8 @@ def check_skip_network():
 
 
 def _delete_folder(folder_path, warn=False):
-    """Utility function to cleanup a temporary folder if still existing.
-
-    Copy from joblib.pool (for independence).
-    """
     try:
         if os.path.exists(folder_path):
-            # This can fail under windows,
-            #  but will succeed when called by atexit
             shutil.rmtree(folder_path)
     except WindowsError:
         if warn:
@@ -448,12 +326,6 @@ def _delete_folder(folder_path, warn=False):
 
 
 class TempMemmap:
-    """
-    Parameters
-    ----------
-    data
-    mmap_mode : str, default='r'
-    """
 
     def __init__(self, data, mmap_mode="r"):
         self.mmap_mode = mmap_mode
@@ -470,9 +342,8 @@ class TempMemmap:
 
 
 def _create_memmap_backed_array(array, filename, mmap_mode):
-    # https://numpy.org/doc/stable/reference/generated/numpy.memmap.html
     fp = np.memmap(filename, dtype=array.dtype, mode="w+", shape=array.shape)
-    fp[:] = array[:]  # write array to memmap array
+    fp[:] = array[:]
     fp.flush()
     memmap_backed_array = np.memmap(
         filename, dtype=array.dtype, mode=mmap_mode, shape=array.shape
@@ -502,27 +373,12 @@ def _create_aligned_memmap_backed_arrays(data, mmap_mode, folder):
 
 
 def create_memmap_backed_data(data, mmap_mode="r", return_folder=False, aligned=False):
-    """
-    Parameters
-    ----------
-    data
-    mmap_mode : str, default='r'
-    return_folder :  bool, default=False
-    aligned : bool, default=False
-        If True, if input is a single numpy array and if the input array is aligned,
-        the memory mapped array will also be aligned. This is a workaround for
-        https://github.com/joblib/joblib/issues/563.
-    """
     temp_folder = tempfile.mkdtemp(prefix="sklearn_testing_")
     atexit.register(functools.partial(_delete_folder, temp_folder, warn=True))
-    # OpenBLAS is known to segfault with unaligned data on the Prescott
-    # architecture so force aligned=True on Prescott. For more details, see:
-    # https://github.com/scipy/scipy/issues/14886
     has_prescott_openblas = any(
         True
         for info in threadpool_info()
         if info["internal_api"] == "openblas"
-        # Prudently assume Prescott might be the architecture if it is unknown.
         and info.get("architecture", "prescott").lower() == "prescott"
     )
     if has_prescott_openblas:
@@ -542,16 +398,13 @@ def create_memmap_backed_data(data, mmap_mode="r", return_folder=False, aligned=
     return result
 
 
-# Utils to test docstrings
 
 
 def _get_args(function, varargs=False):
-    """Helper to get function arguments."""
 
     try:
         params = signature(function).parameters
     except ValueError:
-        # Error on builtin C function
         return []
     args = [
         key
@@ -572,18 +425,6 @@ def _get_args(function, varargs=False):
 
 
 def _get_func_name(func):
-    """Get function full name.
-
-    Parameters
-    ----------
-    func : callable
-        The function object.
-
-    Returns
-    -------
-    name : str
-        The function name.
-    """
     parts = []
     module = inspect.getmodule(func)
     if module:
@@ -598,22 +439,6 @@ def _get_func_name(func):
 
 
 def check_docstring_parameters(func, doc=None, ignore=None):
-    """Helper to check docstring.
-
-    Parameters
-    ----------
-    func : callable
-        The function object to test.
-    doc : str, default=None
-        Docstring if it is passed manually to the test.
-    ignore : list, default=None
-        Parameters to ignore.
-
-    Returns
-    -------
-    incorrect : list
-        A list of string describing the incorrect results.
-    """
     from numpydoc import docscrape
 
     incorrect = []
@@ -624,22 +449,16 @@ def check_docstring_parameters(func, doc=None, ignore=None):
         "sklearn.externals"
     ):
         return incorrect
-    # Don't check docstring for property-functions
     if inspect.isdatadescriptor(func):
         return incorrect
-    # Don't check docstring for setup / teardown pytest functions
     if func_name.split(".")[-1] in ("setup_module", "teardown_module"):
         return incorrect
-    # Dont check estimator_checks module
     if func_name.split(".")[2] == "estimator_checks":
         return incorrect
-    # Get the arguments from the function signature
     param_signature = list(filter(lambda x: x not in ignore, _get_args(func)))
-    # drop self
     if len(param_signature) > 0 and param_signature[0] == "self":
         param_signature.remove("self")
 
-    # Analyze function's docstring
     if doc is None:
         records = []
         with warnings.catch_warnings(record=True):
@@ -648,9 +467,6 @@ def check_docstring_parameters(func, doc=None, ignore=None):
                 doc = docscrape.FunctionDoc(func)
             except UserWarning as exp:
                 if "potentially wrong underline length" in str(exp):
-                    # Catch warning raised as of numpydoc 1.2 when
-                    # the underline length for a section of a docstring
-                    # is not consistent.
                     message = str(exp).split("\n")[:3]
                     incorrect += [f"In function: {func_name}"] + message
                     return incorrect
@@ -663,7 +479,6 @@ def check_docstring_parameters(func, doc=None, ignore=None):
 
     param_docs = []
     for name, type_definition, param_doc in doc["Parameters"]:
-        # Type hints are empty only if parameter name ended with :
         if not type_definition.strip():
             if ":" in name and name[: name.index(":")][-1:].strip():
                 incorrect += [
@@ -677,22 +492,14 @@ def check_docstring_parameters(func, doc=None, ignore=None):
                     % (name.lstrip())
                 ]
 
-        # Create a list of parameters to compare with the parameters gotten
-        # from the func signature
         if "*" not in name:
             param_docs.append(name.split(":")[0].strip("` "))
 
-    # If one of the docstring's parameters had an error then return that
-    # incorrect message
     if len(incorrect) > 0:
         return incorrect
 
-    # Remove the parameters that should be ignored from list
     param_docs = list(filter(lambda x: x not in ignore, param_docs))
 
-    # The following is derived from pytest, Copyright (c) 2004-2017 Holger
-    # Krekel and others, Licensed under MIT License. See
-    # https://github.com/pytest-dev/pytest
 
     message = []
     for i in range(min(len(param_docs), len(param_signature))):
@@ -717,9 +524,6 @@ def check_docstring_parameters(func, doc=None, ignore=None):
             % param_docs[len(param_signature)]
         ]
 
-    # If there wasn't any difference in the parameters themselves between
-    # docstring and signature including having the same length then return
-    # empty list
     if len(message) == 0:
         return []
 
@@ -738,27 +542,12 @@ def check_docstring_parameters(func, doc=None, ignore=None):
 
     incorrect.extend(message)
 
-    # Prepend function name
     incorrect = ["In function: " + func_name] + incorrect
 
     return incorrect
 
 
 def assert_run_python_script(source_code, timeout=60):
-    """Utility to check assertions in an independent Python subprocess.
-
-    The script provided in the source code should return 0 and not print
-    anything on stderr or stdout.
-
-    This is a port from cloudpickle https://github.com/cloudpipe/cloudpickle
-
-    Parameters
-    ----------
-    source_code : str
-        The Python source code to execute.
-    timeout : int, default=60
-        Time in seconds before timeout.
-    """
     fd, source_file = tempfile.mkstemp(suffix="_src_test_sklearn.py")
     os.close(fd)
     try:
@@ -772,7 +561,6 @@ def assert_run_python_script(source_code, timeout=60):
         except KeyError:
             env["PYTHONPATH"] = cwd
         kwargs = {"cwd": cwd, "stderr": STDOUT, "env": env}
-        # If coverage is running, pass the config file to the subprocess
         coverage_rc = os.environ.get("COVERAGE_PROCESS_START")
         if coverage_rc:
             kwargs["env"]["COVERAGE_PROCESS_START"] = coverage_rc
@@ -796,26 +584,6 @@ def assert_run_python_script(source_code, timeout=60):
 
 
 def _convert_container(container, constructor_name, columns_name=None, dtype=None):
-    """Convert a given container to a specific array-like with a dtype.
-
-    Parameters
-    ----------
-    container : array-like
-        The container to convert.
-    constructor_name : {"list", "tuple", "array", "sparse", "dataframe", \
-            "series", "index", "slice", "sparse_csr", "sparse_csc"}
-        The type of the returned container.
-    columns_name : index or array-like, default=None
-        For pandas container supporting `columns_names`, it will affect
-        specific names.
-    dtype : dtype, default=None
-        Force the dtype of the container. Does not apply to `"slice"`
-        container.
-
-    Returns
-    -------
-    converted_container
-    """
     if constructor_name == "list":
         if dtype is None:
             return list(container)
@@ -848,47 +616,10 @@ def _convert_container(container, constructor_name, columns_name=None, dtype=Non
 
 
 def raises(expected_exc_type, match=None, may_pass=False, err_msg=None):
-    """Context manager to ensure exceptions are raised within a code block.
-
-    This is similar to and inspired from pytest.raises, but supports a few
-    other cases.
-
-    This is only intended to be used in estimator_checks.py where we don't
-    want to use pytest. In the rest of the code base, just use pytest.raises
-    instead.
-
-    Parameters
-    ----------
-    excepted_exc_type : Exception or list of Exception
-        The exception that should be raised by the block. If a list, the block
-        should raise one of the exceptions.
-    match : str or list of str, default=None
-        A regex that the exception message should match. If a list, one of
-        the entries must match. If None, match isn't enforced.
-    may_pass : bool, default=False
-        If True, the block is allowed to not raise an exception. Useful in
-        cases where some estimators may support a feature but others must
-        fail with an appropriate error message. By default, the context
-        manager will raise an exception if the block does not raise an
-        exception.
-    err_msg : str, default=None
-        If the context manager fails (e.g. the block fails to raise the
-        proper exception, or fails to match), then an AssertionError is
-        raised with this message. By default, an AssertionError is raised
-        with a default error message (depends on the kind of failure). Use
-        this to indicate how users should fix their estimators to pass the
-        checks.
-
-    Attributes
-    ----------
-    raised_and_matched : bool
-        True if an exception was raised and a match was found, False otherwise.
-    """
     return _Raises(expected_exc_type, match, may_pass, err_msg)
 
 
 class _Raises(contextlib.AbstractContextManager):
-    # see raises() for parameters
     def __init__(self, expected_exc_type, match, may_pass, err_msg):
         self.expected_exc_types = (
             expected_exc_type
@@ -901,12 +632,10 @@ class _Raises(contextlib.AbstractContextManager):
         self.raised_and_matched = False
 
     def __exit__(self, exc_type, exc_value, _):
-        # see
-        # https://docs.python.org/2.5/whatsnew/pep-343.html#SECTION000910000000000000000
 
-        if exc_type is None:  # No exception was raised in the block
+        if exc_type is None:
             if self.may_pass:
-                return True  # CM is happy
+                return True
             else:
                 err_msg = self.err_msg or f"Did not raise: {self.expected_exc_types}"
                 raise AssertionError(err_msg)
@@ -918,7 +647,7 @@ class _Raises(contextlib.AbstractContextManager):
             if self.err_msg is not None:
                 raise AssertionError(self.err_msg) from exc_value
             else:
-                return False  # will re-raise the original exception
+                return False
 
         if self.matches is not None:
             err_msg = self.err_msg or (
@@ -933,14 +662,6 @@ class _Raises(contextlib.AbstractContextManager):
 
 
 class MinimalClassifier:
-    """Minimal classifier implementation with inheriting from BaseEstimator.
-
-    This estimator should be tested with:
-
-    * `check_estimator` in `test_estimator_checks.py`;
-    * within a `Pipeline` in `test_pipeline.py`;
-    * within a `SearchCV` in `test_search.py`.
-    """
 
     _estimator_type = "classifier"
 
@@ -982,14 +703,6 @@ class MinimalClassifier:
 
 
 class MinimalRegressor:
-    """Minimal regressor implementation with inheriting from BaseEstimator.
-
-    This estimator should be tested with:
-
-    * `check_estimator` in `test_estimator_checks.py`;
-    * within a `Pipeline` in `test_pipeline.py`;
-    * within a `SearchCV` in `test_search.py`.
-    """
 
     _estimator_type = "regressor"
 
@@ -1022,15 +735,6 @@ class MinimalRegressor:
 
 
 class MinimalTransformer:
-    """Minimal transformer implementation with inheriting from
-    BaseEstimator.
-
-    This estimator should be tested with:
-
-    * `check_estimator` in `test_estimator_checks.py`;
-    * within a `Pipeline` in `test_pipeline.py`;
-    * within a `SearchCV` in `test_search.py`.
-    """
 
     def __init__(self, param=None):
         self.param = param

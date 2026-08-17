@@ -1,0 +1,11 @@
+sideword/1  examples/gaussian_process/plot_gpr_noisy_targets.py  10 records  ~810 tok
+<module>                                           doc     20L
+<module>#import:numpy                              lead~1  5L
+<module>#import:numpy                              lead~2  5L
+rng                                                lead    9L
+<module>#import:sklearn.gaussian_process           lead    3L
+<module>#assign:mean_prediction, std_prediction~1  lead    3L
+noise_std                                          lead    13L
+<module>#assign:gaussian_process~2                 lead    3L
+<module>#call:plt.plot~4                           lead    1L
+<module>                                           post    4L

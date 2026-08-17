@@ -1,0 +1,14 @@
+sideword/1  doc/sphinxext/add_toctree_functions.py  13 records  ~1130 tok
+<module>                                                  doc   32L
+add_toctree_functions                                     doc   5L
+add_toctree_functions.get_nav_object                      doc   14L
+add_toctree_functions.get_nav_object#assign:toctree       lead  3L
+add_toctree_functions.get_nav_object#if:toctree is None   lead  1L
+add_toctree_functions.get_nav_object#assign:toc_items     lead  6L
+add_toctree_functions.get_nav_object#assign:nav           lead  1L
+docutils_node_to_jinja                                    doc   19L
+docutils_node_to_jinja#assign:reference                   lead  4L
+docutils_node_to_jinja#if:only_pages and "#" in url       lead  1L
+docutils_node_to_jinja#assign:nav                         lead  1L
+docutils_node_to_jinja#assign:nav["children"]             lead  3L
+docutils_node_to_jinja#if:len(list_item.children) > 1/assign:subpage_list lead  1L

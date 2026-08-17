@@ -1,0 +1,15 @@
+sideword/1  examples/release_highlights/plot_release_highlights_0_24_0.py  14 records  ~2030 tok
+<module>                                   doc     21L
+<module>#import:numpy~1                    lead    27L
+<module>#import:numpy~2                    lead~1  20L
+<module>#import:numpy~2                    lead~2  9L
+<module>#import:numpy~2                    lead~3  9L
+<module>#import:sklearn.feature_selection  lead    9L
+<module>#import:sklearn.datasets~3         lead    7L
+linear_baseline                            lead    2L
+<module>#import:sklearn.ensemble~2         lead    7L
+<module>#import:sklearn.inspection         lead    1L
+display                                    lead    3L
+<module>#import:sklearn.tree               lead    7L
+y                                          lead    1L
+<module>                                   post    17L

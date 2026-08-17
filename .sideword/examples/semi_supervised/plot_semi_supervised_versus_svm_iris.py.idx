@@ -1,0 +1,11 @@
+sideword/1  examples/semi_supervised/plot_semi_supervised_versus_svm_iris.py  10 records  ~400 tok
+<module>                                                  doc    15L
+<module>#import:numpy                                     lead   3L
+h                                                         lead   1L
+<module>#assign:y_30[y_rand < 0.3]                        trail  1L
+ls30                                                      lead   2L
+base_classifier                                           lead   1L
+<module>#assign:x_min, x_max                              lead   1L
+<module>#for:i, (clf, y_train, title) in enumerate(classifiers)/call:plt.subplot lead   2L
+<module>#for:i, (clf, y_train, title) in enumerate(classifiers)/assign:Z~2 lead   1L
+colors                                                    lead   1L

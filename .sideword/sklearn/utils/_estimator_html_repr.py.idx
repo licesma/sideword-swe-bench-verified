@@ -1,0 +1,13 @@
+sideword/1  sklearn/utils/_estimator_html_repr.py  12 records  ~760 tok
+_IDCounter                                                doc    1L
+_VisualBlock                                              doc    26L
+_write_label_html                                         doc    1L
+_write_label_html#call:out.write~2/arg:"</div></div>"     trail  1L
+_get_visual_block                                         doc    1L
+_get_visual_block#if:hasattr(estimator, "get_params") and not isclass(estimator) lead   1L
+_write_estimator_html                                     doc    1L
+_write_estimator_html#if:est_block.kind in ("serial", "parallel")/for:est, name, name_details in est_infos/if:kind == "serial"/else trail  1L
+_write_estimator_html#if:est_block.kind in ("serial", "parallel")/for:est, name, name_details in est_infos/if:kind == "serial"/else/assign:serial_block lead   1L
+_write_estimator_html#if:est_block.kind in ("serial", "parallel")/for:est, name, name_details in est_infos/if:kind == "serial"/else/call:out.write~2/arg:"</div>" trail  1L
+estimator_html_repr                                       doc    14L
+estimator_html_repr#with:closing(StringIO())/assign:fallback_msg lead   9L

@@ -1,0 +1,42 @@
+sideword/1  sklearn/datasets/_openml.py  41 records  ~5120 tok
+_retry_with_clean_cache                                   doc   4L
+_retry_on_network_error                                   doc   7L
+_retry_on_network_error.decorator.wrapper#while:True/try/except:(URLError, TimeoutError)/if:isinstance(e, HTTPError) and e.code == 412 lead  1L
+_open_openml_url                                          doc   25L
+_open_openml_url#if:not os.path.exists(local_path)/try/with:TemporaryDirectory(dir=dir_name) lead  4L
+_open_openml_url#return                                   lead  2L
+OpenMLError                                               doc   1L
+_get_json_content_from_openml_api                         doc   29L
+_get_json_content_from_openml_api#try/except:HTTPError/if:error.code != 412 lead  2L
+_get_json_content_from_openml_api#raise:OpenMLError       lead  1L
+_get_data_info_by_name                                    doc   34L
+_get_data_info_by_name#if:version == "active"/assign:url  lead  1L
+_get_data_info_by_name#assign:url                         lead  1L
+_get_data_info_by_name#try/except:OpenMLError/assign:url  lead  4L
+_get_data_description_by_id#assign:url                    lead  1L
+_get_data_features#assign:url                             lead  2L
+_get_data_qualities#assign:url                            lead  2L
+_get_data_qualities#return                                lead  2L
+_get_num_samples                                          doc   13L
+_get_num_samples#assign:default_n_samples                 lead  1L
+_load_arff_response                                       doc   57L
+_download_data_to_bunch                                   doc   61L
+_download_data_to_bunch#assign:features_dict              lead  1L
+_download_data_to_bunch#call:_verify_target_data_type     lead  1L
+_verify_target_data_type#if:not isinstance(target_columns, list) lead  2L
+_verify_target_data_type#for:target_column in target_columns/if:features_dict[target_column]["is_ignore"] == "true" lead  1L
+_valid_data_column_names#assign:valid_data_column_names   lead  4L
+fetch_openml                                              doc   172L
+fetch_openml#if:cache is False/assign:data_home           lead  1L
+fetch_openml#if:name is not None                          lead  2L
+fetch_openml#if:name is not None/assign:name              lead  2L
+fetch_openml#if:name is not None/elif:data_id is not None/if:version != "active" lead  1L
+fetch_openml#assign:valid_parsers                         lead  1L
+fetch_openml#if:parser == "warn"/assign:parser            lead  1L
+fetch_openml#if:as_frame or parser_ == "pandas"/try/except:ImportError/if:as_frame/else/if:parser == "auto"/call:warn lead  2L
+fetch_openml#assign:features_list                         lead  1L
+fetch_openml#if:target_column == "default-target"/assign:target_columns lead  3L
+fetch_openml#if:target_column == "default-target"/elif:isinstance(target_column, str)/assign:target_columns lead  1L
+fetch_openml#if:not return_sparse                         lead  1L
+fetch_openml#if:not return_sparse/assign:data_qualities   lead  2L
+fetch_openml#assign:url                                   lead  1L

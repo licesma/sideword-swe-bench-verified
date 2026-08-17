@@ -1,0 +1,12 @@
+sideword/1  benchmarks/bench_isolation_forest.py  11 records  ~440 tok
+<module>                                                  doc    17L
+print_outlier_ratio                                       doc    4L
+with_decision_function_histograms                         lead   1L
+datasets                                                  lead   1L
+<module>#for:dat in datasets                              lead   1L
+<module>#for:dat in datasets/call:print~1                 lead   1L
+s                                                         lead   2L
+<module>#for:dat in datasets/if:dat == "forestcover"/assign:s lead   2L
+scoring                                                   trail  1L
+predict_time                                              lead   1L
+<module>#for:dat in datasets/call:print~6                 lead   1L

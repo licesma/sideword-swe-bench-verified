@@ -1,0 +1,57 @@
+sideword/1  sklearn/utils/_testing.py  56 records  ~3380 tok
+<module>                                                  doc    1L
+<module>#import:os                                        lead   10L
+<module>#try~1                                            lead   1L
+assert_raises_regexp                                      lead   3L
+assert_no_warnings                                        lead   1L
+assert_no_warnings                                        doc    7L
+assert_no_warnings#with:warnings.catch_warnings(record=True) lead   1L
+assert_no_warnings#with:warnings.catch_warnings(record=True)/if:hasattr(np, "FutureWarning")/assign:w lead   1L
+ignore_warnings#if:isinstance(obj, type) and issubclass(obj, Warning)/assign:warning_name lead   2L
+_IgnoreWarnings                                           doc    11L
+_IgnoreWarnings.__call__                                  doc    1L
+assert_raise_message                                      doc    22L
+assert_raise_message#try/else/if:isinstance(exceptions, tuple) lead   1L
+assert_allclose_dense_sparse                              doc    24L
+assert_allclose_dense_sparse#if:sp.sparse.issparse(x) and sp.sparse.issparse(y)/elif:not sp.sparse.issparse(x) and not sp.sparse.issparse(y)/call:assert_allclose lead   1L
+set_random_state                                          doc    11L
+if_safe_multiprocessing_with_blas                         lead   18L
+_delete_folder                                            doc    4L
+_delete_folder#try/if:os.path.exists(folder_path)/call:shutil.rmtree lead   2L
+TempMemmap                                                doc    6L
+_create_memmap_backed_array#assign:fp                     lead   1L
+_create_memmap_backed_array#assign:fp[:]                  trail  1L
+create_memmap_backed_data                                 doc    11L
+create_memmap_backed_data#assign:has_prescott_openblas    lead   3L
+create_memmap_backed_data#assign:has_prescott_openblas/arg:True for info in threadpool_info() if info["internal_api"] == "openblas" and info.get("architecture", "prescott").lower() == "prescott" lead   1L
+_get_args                                                 lead   1L
+_get_args                                                 doc    1L
+_get_args#try/except:ValueError/return                    lead   1L
+_get_func_name                                            doc    12L
+check_docstring_parameters                                doc    16L
+check_docstring_parameters#if:inspect.isdatadescriptor(func) lead   1L
+check_docstring_parameters#if:func_name.split(".")[-1] in ("setup_module", "teardown_module") lead   1L
+check_docstring_parameters#if:func_name.split(".")[2] == "estimator_checks" lead   1L
+check_docstring_parameters#assign:param_signature         lead   1L
+check_docstring_parameters#if:len(param_signature) > 0 and param_signature[0] == "self" lead   1L
+check_docstring_parameters#if:doc is None                 lead   1L
+check_docstring_parameters#if:doc is None/with:warnings.catch_warnings(record=True)/try/except:UserWarning/if:"potentially wrong underline length" in str(exp)/assign:message lead   3L
+check_docstring_parameters#for:name, type_definition, param_doc in doc["Parameters"]/if:not type_definition.strip() lead   1L
+check_docstring_parameters#for:name, type_definition, param_doc in doc["Parameters"]/if:"*" not in name lead   2L
+check_docstring_parameters#if:len(incorrect) > 0          lead   2L
+check_docstring_parameters#assign:param_docs~2            lead   1L
+check_docstring_parameters#assign:message~1               lead   3L
+check_docstring_parameters#if:len(message) == 0           lead   3L
+check_docstring_parameters#assign:incorrect~2             lead   1L
+assert_run_python_script                                  doc    14L
+assert_run_python_script#try/assign:coverage_rc           lead   1L
+_convert_container                                        doc    20L
+raises                                                    doc    36L
+_Raises.__init__                                          lead   1L
+_Raises.__exit__#param:self                               post   2L
+_Raises.__exit__#if:exc_type is None                      trail  1L
+_Raises.__exit__#if:exc_type is None/if:self.may_pass/return trail  1L
+_Raises.__exit__#if:not any( issubclass(exc_type, expected_type) for expected_type in self.expected_exc_types )/if:self.err_msg is not None/else/return trail  1L
+MinimalClassifier                                         doc    8L
+MinimalRegressor                                          doc    8L
+MinimalTransformer                                        doc    9L

@@ -1,0 +1,5 @@
+sideword/1  examples/feature_selection/plot_rfe_digits.py  4 records  ~120 tok
+<module>                   doc   13L
+digits                     lead  1L
+svc                        lead  1L
+<module>#call:plt.matshow  lead  1L

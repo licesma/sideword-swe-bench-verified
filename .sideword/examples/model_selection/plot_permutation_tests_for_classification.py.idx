@@ -1,0 +1,10 @@
+sideword/1  examples/model_selection/plot_permutation_tests_for_classification.py  9 records  ~940 tok
+<module>                           doc   10L
+<module>                           lead  3L
+<module>#import:sklearn.datasets   lead  5L
+<module>#import:numpy              lead  2L
+X_rand                             lead  1L
+<module>#import:sklearn.svm        lead  19L
+<module>#import:matplotlib.pyplot  lead  11L
+<module>#assign:fig, ax~2          lead  9L
+<module>                           post  16L

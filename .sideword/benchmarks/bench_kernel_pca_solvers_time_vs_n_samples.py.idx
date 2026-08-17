@@ -1,0 +1,22 @@
+sideword/1  benchmarks/bench_kernel_pca_solvers_time_vs_n_samples.py  21 records  ~890 tok
+<module>                                                  doc    39L
+<module>                                                  lead   1L
+<module>#assign:min_n_samples, max_n_samples              lead   2L
+<module>#assign:min_n_samples, max_n_samples/item:101     trail  1L
+n_samples_grid_size                                       trail  1L
+n_samples_range                                           lead   1L
+n_components                                              trail  1L
+n_iter                                                    trail  1L
+include_arpack                                            trail  1L
+n_features                                                lead   2L
+ref_time                                                  lead   3L
+<module>#for:j, n_samples in enumerate(n_samples_range)   lead   1L
+<module>#for:j, n_samples in enumerate(n_samples_range)/call:print~2 lead   1L
+<module>#for:j, n_samples in enumerate(n_samples_range)/if:include_arpack lead   1L
+<module>#for:j, n_samples in enumerate(n_samples_range)/if:include_arpack/for:i in range(n_iter)/call:assert_array_almost_equal lead   1L
+<module>#for:j, n_samples in enumerate(n_samples_range)/call:print~3 lead   1L
+<module>#for:j, n_samples in enumerate(n_samples_range)/for:i in range(n_iter)~2/call:assert_array_almost_equal lead   1L
+avg_ref_time                                              lead   1L
+<module>#assign:fig, ax                                   lead   2L
+<module>#call:ax.errorbar~1                               lead   1L
+<module>#call:ax.set_xlim                                 lead   1L

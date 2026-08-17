@@ -6,7 +6,6 @@ from .utils import make_gen_classif_scorers
 
 
 class SVCBenchmark(Predictor, Estimator, Benchmark):
-    """Benchmarks for SVC."""
 
     param_names = ["kernel"]
     params = (["linear", "poly", "rbf", "sigmoid"],)

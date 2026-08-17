@@ -1,0 +1,68 @@
+sideword/1  sklearn/neural_network/_multilayer_perceptron.py  67 records  ~3820 tok
+<module>                                                  doc   2L
+<module>#import:numbers                                   lead  4L
+_pack                                                     doc   1L
+BaseMultilayerPerceptron                                  doc   7L
+BaseMultilayerPerceptron._unpack                          doc   1L
+BaseMultilayerPerceptron._forward_pass                    doc   8L
+BaseMultilayerPerceptron._forward_pass#for:i in range(self.n_layers_ - 1) lead  1L
+BaseMultilayerPerceptron._forward_pass#for:i in range(self.n_layers_ - 1)/if:(i + 1) != (self.n_layers_ - 1) lead  1L
+BaseMultilayerPerceptron._forward_pass#assign:output_activation lead  1L
+BaseMultilayerPerceptron._forward_pass_fast               doc   18L
+BaseMultilayerPerceptron._forward_pass_fast#assign:activation lead  1L
+BaseMultilayerPerceptron._forward_pass_fast#assign:hidden_activation lead  1L
+BaseMultilayerPerceptron._compute_loss_grad               doc   5L
+BaseMultilayerPerceptron._loss_grad_lbfgs                 doc   40L
+BaseMultilayerPerceptron._backprop                        doc   35L
+BaseMultilayerPerceptron._backprop#assign:activations     lead  1L
+BaseMultilayerPerceptron._backprop#assign:loss_func_name  lead  1L
+BaseMultilayerPerceptron._backprop#assign:values          lead  1L
+BaseMultilayerPerceptron._backprop#assign:last            lead  1L
+BaseMultilayerPerceptron._backprop#assign:deltas[last]    lead  4L
+BaseMultilayerPerceptron._backprop#call:self._compute_loss_grad lead  1L
+BaseMultilayerPerceptron._backprop#for:i in range(self.n_layers_ - 2, 0, -1) lead  1L
+BaseMultilayerPerceptron.n_iter_                          lead  2L
+BaseMultilayerPerceptron.n_layers_                        lead  1L
+BaseMultilayerPerceptron._initialize#if:not is_classifier(self) lead  1L
+BaseMultilayerPerceptron._initialize#if:not is_classifier(self)/elif:self._label_binarizer.y_type_ == "multiclass" lead  1L
+BaseMultilayerPerceptron._initialize#if:not is_classifier(self)/else lead  1L
+BaseMultilayerPerceptron.coefs_                           lead  1L
+BaseMultilayerPerceptron._init_coef#assign:factor         lead  2L
+BaseMultilayerPerceptron._init_coef#assign:coef_init~1    lead  1L
+BaseMultilayerPerceptron._fit#assign:hidden_layer_sizes~1 lead  1L
+BaseMultilayerPerceptron._fit#if:y.ndim == 1              lead  1L
+BaseMultilayerPerceptron._random_state                    lead  1L
+BaseMultilayerPerceptron._fit#if:first_pass/call:self._initialize lead  1L
+BaseMultilayerPerceptron._fit#assign:activations          lead  1L
+BaseMultilayerPerceptron._fit#if:self.solver in _STOCHASTIC_SOLVERS lead  1L
+BaseMultilayerPerceptron._fit#if:self.solver in _STOCHASTIC_SOLVERS/elif:self.solver == "lbfgs" lead  1L
+BaseMultilayerPerceptron._fit#assign:weights              lead  1L
+BaseMultilayerPerceptron._coef_indptr                     lead  1L
+BaseMultilayerPerceptron._fit_lbfgs#for:i in range(self.n_layers_ - 1)~1 lead  1L
+BaseMultilayerPerceptron._fit_lbfgs#for:i in range(self.n_layers_ - 1)~2 lead  1L
+BaseMultilayerPerceptron._fit_lbfgs#assign:packed_coef_inter lead  1L
+BaseMultilayerPerceptron._fit_stochastic#assign:early_stopping lead  1L
+BaseMultilayerPerceptron._fit_stochastic#if:early_stopping~1/assign:should_stratify lead  1L
+BaseMultilayerPerceptron._fit_stochastic#try/for:it in range(self.max_iter)/if:self.shuffle/assign:sample_idx lead  3L
+BaseMultilayerPerceptron._fit_stochastic#try/for:it in range(self.max_iter)/for:batch_slice in gen_batches(n_samples, batch_size)/assign:grads lead  1L
+BaseMultilayerPerceptron._fit_stochastic#try/for:it in range(self.max_iter)/call:self._update_no_improvement_count lead  2L
+BaseMultilayerPerceptron._fit_stochastic#try/for:it in range(self.max_iter)/call:self._optimizer.iteration_ends lead  1L
+BaseMultilayerPerceptron._fit_stochastic#try/for:it in range(self.max_iter)/if:self._no_improvement_count > self.n_iter_no_change/if:early_stopping lead  2L
+BaseMultilayerPerceptron._fit_stochastic#if:early_stopping~2/assign:self.coefs_ lead  1L
+BaseMultilayerPerceptron._update_no_improvement_count#if:early_stopping/call:self.validation_scores_.append lead  1L
+BaseMultilayerPerceptron._update_no_improvement_count#if:early_stopping/assign:last_valid_score lead  3L
+BaseMultilayerPerceptron.fit                              doc   16L
+MLPClassifier._validate_input#if:(not hasattr(self, "classes_")) or (not self.warm_start and not incremental) lead  18L
+MLPClassifier._validate_input#assign:y                    lead  2L
+MLPClassifier.predict                                     doc   12L
+MLPClassifier._predict                                    doc   1L
+MLPClassifier._score                                      doc   1L
+MLPClassifier._score#return                               lead  1L
+MLPClassifier.partial_fit                                 doc   23L
+MLPClassifier.predict_log_proba                           doc   14L
+MLPClassifier.predict_proba                               doc   13L
+MLPRegressor.predict                                      doc   12L
+MLPRegressor._predict                                     doc   1L
+MLPRegressor._score                                       doc   1L
+MLPRegressor._score#assign:y_pred                         lead  1L
+MLPRegressor.partial_fit                                  doc   15L

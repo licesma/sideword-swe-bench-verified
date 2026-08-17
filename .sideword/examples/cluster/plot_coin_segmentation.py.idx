@@ -1,0 +1,13 @@
+sideword/1  examples/cluster/plot_coin_segmentation.py  12 records  ~750 tok
+<module>                                                  doc     21L
+<module>#import:time                                      lead    4L
+orig_coins                                                lead    1L
+smoothened_coins                                          lead    3L
+graph                                                     lead    2L
+beta                                                      lead    3L
+n_regions                                                 lead    3L
+n_regions_plus                                            lead~1  1L
+n_regions_plus                                            lead~2  3L
+<module>#for:assign_labels in ("kmeans", "discretize", "cluster_qr") lead    6L
+<module>#for:assign_labels in ("kmeans", "discretize", "cluster_qr")/for:l in range(n_regions)/call:plt.contour/arg:labels == l post    1L
+<module>                                                  post    3L

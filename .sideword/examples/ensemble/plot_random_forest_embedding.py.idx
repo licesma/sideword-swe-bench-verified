@@ -1,0 +1,11 @@
+sideword/1  examples/ensemble/plot_random_forest_embedding.py  10 records  ~460 tok
+<module>                       doc   27L
+<module>#assign:X, y           lead  1L
+hasher                         lead  1L
+svd                            lead  1L
+nb                             lead  1L
+trees                          lead  1L
+fig                            lead  1L
+h                              lead  2L
+transformed_grid               lead  1L
+<module>#assign:y_grid_pred~2  lead  1L

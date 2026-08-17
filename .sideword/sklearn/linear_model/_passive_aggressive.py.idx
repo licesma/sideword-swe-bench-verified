@@ -1,0 +1,6 @@
+sideword/1  sklearn/linear_model/_passive_aggressive.py  5 records  ~670 tok
+<module>#import:numbers                  lead  2L
+PassiveAggressiveClassifier.partial_fit  doc   23L
+PassiveAggressiveClassifier.fit          doc   21L
+PassiveAggressiveRegressor.partial_fit   doc   15L
+PassiveAggressiveRegressor.fit           doc   21L

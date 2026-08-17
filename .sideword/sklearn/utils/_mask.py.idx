@@ -1,0 +1,6 @@
+sideword/1  sklearn/utils/_mask.py  5 records  ~280 tok
+_get_dense_mask#with:suppress(ImportError, AttributeError)/import:pandas lead  2L
+_get_dense_mask#if:is_scalar_nan(value_to_mask)/if:X.dtype.kind == "f"/elif:X.dtype.kind in ("i", "u")/assign:Xt lead  1L
+_get_dense_mask#if:is_scalar_nan(value_to_mask)/if:X.dtype.kind == "f"/else/assign:Xt lead  1L
+_get_mask                                                 doc   16L
+_get_mask#if:not sp.issparse(X)/return                    lead  2L

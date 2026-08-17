@@ -1,0 +1,3 @@
+sideword/1  asv_benchmarks/benchmarks/cluster.py  2 records  ~40 tok
+KMeansBenchmark           doc  3L
+MiniBatchKMeansBenchmark  doc  3L

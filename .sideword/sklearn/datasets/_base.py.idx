@@ -1,0 +1,18 @@
+sideword/1  sklearn/datasets/_base.py  17 records  ~4000 tok
+<module>                                                  doc    3L
+<module>#import:csv                                       lead   4L
+get_data_home                                             doc    25L
+clear_data_home                                           doc    8L
+load_files                                                doc    100L
+load_files#assign:filenames~2                             lead   1L
+load_csv_data                                             doc    39L
+load_gzip_compressed_csv_data                             doc    43L
+load_descr                                                doc    19L
+load_diabetes                                             doc    73L
+load_linnerud                                             doc    66L
+load_linnerud#with:_open_text(DATA_MODULE, data_filename) lead   1L
+load_linnerud#with:_open_text(DATA_MODULE, data_filename)/call:f.seek/arg:0 trail  1L
+load_linnerud#with:_open_text(DATA_MODULE, target_filename)/call:f.seek/arg:0 trail  1L
+_pkl_filepath                                             doc    9L
+_sha256                                                   doc    1L
+_fetch_remote                                             doc    20L

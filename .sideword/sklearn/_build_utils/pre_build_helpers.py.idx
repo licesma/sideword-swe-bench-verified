@@ -1,0 +1,11 @@
+sideword/1  sklearn/_build_utils/pre_build_helpers.py  10 records  ~330 tok
+<module>                                                  doc   1L
+compile_test_program                                      doc   1L
+compile_test_program#if:callable(extra_preargs)           lead  2L
+compile_test_program#with:tempfile.TemporaryDirectory()/try/with:open("test_program.c", "w") lead  1L
+compile_test_program#with:tempfile.TemporaryDirectory()/try/call:ccompiler.compile lead  1L
+compile_test_program#with:tempfile.TemporaryDirectory()/try/assign:objects lead  1L
+compile_test_program#with:tempfile.TemporaryDirectory()/try/if:"PYTHON_CROSSENV" not in os.environ/assign:output~1 lead  2L
+compile_test_program#with:tempfile.TemporaryDirectory()/try/if:"PYTHON_CROSSENV" not in os.environ/else/assign:output lead  2L
+basic_check_build                                         doc   1L
+basic_check_build#if:"PYODIDE_PACKAGE_ABI" in os.environ/return lead  1L

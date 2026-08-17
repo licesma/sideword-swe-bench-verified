@@ -1,0 +1,14 @@
+sideword/1  sklearn/feature_selection/_base.py  13 records  ~1170 tok
+<module>                                                  doc   1L
+<module>#import:warnings                                  lead  2L
+SelectorMixin                                             doc   7L
+SelectorMixin.get_support                                 doc   19L
+SelectorMixin._get_support_mask                           doc   9L
+SelectorMixin.transform                                   doc   12L
+SelectorMixin.transform#assign:X                          lead  2L
+SelectorMixin._transform                                  doc   1L
+SelectorMixin.inverse_transform                           doc   13L
+SelectorMixin.inverse_transform#if:issparse(X)/assign:it  lead  3L
+SelectorMixin.get_feature_names_out                       doc   19L
+_get_feature_importances                                  doc   27L
+_get_feature_importances#if:isinstance(getter, str)/if:getter == "auto"/if:isinstance(estimator, _PLS)/assign:getter lead  1L

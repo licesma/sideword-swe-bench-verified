@@ -1,0 +1,12 @@
+sideword/1  examples/linear_model/plot_lasso_dense_vs_sparse_data.py  11 records  ~430 tok
+<module>                      doc     9L
+<module>#assign:X, y          lead    10L
+X_sp                          lead    1L
+coeff_diff                    lead    1L
+Xs                            lead~1  0L
+Xs                            lead~2  6L
+Xs                            lead~3  1L
+<module>#assign:Xs[Xs < 2.5]  lead    1L
+Xs_sp                         lead    1L
+<module>#call:print~4         lead    1L
+<module>#assign:coeff_diff~2  lead    1L

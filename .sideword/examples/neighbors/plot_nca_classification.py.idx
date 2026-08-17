@@ -1,0 +1,7 @@
+sideword/1  examples/neighbors/plot_nca_classification.py  6 records  ~280 tok
+<module>                                                  doc    16L
+<module>#import:matplotlib.pyplot                         lead   1L
+X                                                         lead   2L
+h                                                         trail  1L
+cmap_light                                                lead   1L
+<module>#for:name, clf in zip(names, classifiers)/call:plt.scatter lead   1L

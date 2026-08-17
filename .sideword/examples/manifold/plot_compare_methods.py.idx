@@ -1,0 +1,14 @@
+sideword/1  examples/manifold/plot_compare_methods.py  13 records  ~870 tok
+<module>                              doc    21L
+<module>                              lead   1L
+<module>#import:matplotlib.pyplot     lead   4L
+<module>#import:mpl_toolkits.mplot3d  lead   1L
+plot_3d                               lead   2L
+n_neighbors                           lead   8L
+n_neighbors                           trail  1L
+n_components                          trail  1L
+params                                lead   7L
+isomap                                lead   6L
+md_scaling                            lead   7L
+spectral                              lead   6L
+t_sne                                 lead   8L

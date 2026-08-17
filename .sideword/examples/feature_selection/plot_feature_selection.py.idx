@@ -1,0 +1,12 @@
+sideword/1  examples/feature_selection/plot_feature_selection.py  11 records  ~510 tok
+<module>                                          doc     17L
+<module>#import:numpy                             lead    3L
+<module>#assign:X, y                              lead    1L
+E                                                 lead    1L
+X                                                 lead    1L
+<module>#assign:X_train, X_test, y_train, y_test  lead    1L
+<module>#import:sklearn.feature_selection         lead    6L
+<module>#import:sklearn.pipeline                  lead~1  3L
+<module>#import:sklearn.pipeline                  lead~2  4L
+clf_selected                                      lead    1L
+<module>                                          post    5L

@@ -1,0 +1,16 @@
+sideword/1  examples/applications/plot_stock_market.py  15 records  ~1030 tok
+<module>                                                  doc     11L
+<module>                                                  lead    2L
+<module>#import:sys                                       lead    8L
+variation                                                 lead    1L
+<module>#import:sklearn~1                                 lead    10L
+X                                                         lead    2L
+<module>#import:sklearn~2                                 lead    14L
+<module>#import:sklearn~3                                 lead~1  9L
+<module>#import:sklearn~3                                 lead~2  2L
+<module>#import:matplotlib.pyplot                         lead    15L
+partial_correlations                                      lead    1L
+<module>#call:plt.scatter                                 lead    1L
+<module>#assign:start_idx, end_idx                        lead    1L
+segments                                                  lead    2L
+<module>#for:index, (name, label, (x, y)) in enumerate(zip(names, labels, embedding.T)) lead    2L

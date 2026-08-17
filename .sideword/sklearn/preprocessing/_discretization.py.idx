@@ -1,0 +1,18 @@
+sideword/1  sklearn/preprocessing/_discretization.py  17 records  ~1010 tok
+<module>                                                  lead~1  2L
+<module>                                                  lead~2  1L
+KBinsDiscretizer.fit                                      doc     23L
+KBinsDiscretizer.fit#if:self.dtype in (np.float64, np.float32)/else trail   1L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy == "uniform"/elif:self.strategy == "kmeans"/import:..cluster/item:KMeans trail   1L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy == "uniform"/elif:self.strategy == "kmeans"/assign:uniform_edges lead    1L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy == "uniform"/elif:self.strategy == "kmeans"/assign:km lead    1L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy == "uniform"/elif:self.strategy == "kmeans"/call:centers.sort lead    1L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy in ("quantile", "kmeans") lead    1L
+KBinsDiscretizer.fit#if:"onehot" in self.encode/call:self._encoder.fit lead    2L
+KBinsDiscretizer._validate_n_bins                         doc     1L
+KBinsDiscretizer.transform                                doc     14L
+KBinsDiscretizer.transform#assign:dtype                   lead    1L
+KBinsDiscretizer.transform#try/finally/assign:self._encoder.dtype lead    1L
+KBinsDiscretizer.inverse_transform                        doc     16L
+KBinsDiscretizer.get_feature_names_out                    doc     19L
+KBinsDiscretizer.get_feature_names_out#return             lead    1L

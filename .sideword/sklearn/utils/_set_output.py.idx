@@ -1,0 +1,15 @@
+sideword/1  sklearn/utils/_set_output.py  14 records  ~1290 tok
+_wrap_in_pandas_container                                 doc   28L
+_get_output_config                                        doc   19L
+_wrap_data_with_container                                 doc   24L
+_wrap_data_with_container#return                          lead  1L
+_wrap_method_output                                       doc   1L
+_wrap_method_output.wrapped#if:isinstance(data_to_wrap, tuple)/return lead  1L
+_auto_wrap_is_configured                                  doc   5L
+_SetOutputMixin                                           doc   8L
+_SetOutputMixin.__init_subclass__#if:not ( isinstance(auto_wrap_output_keys, tuple) or auto_wrap_output_keys is None ) lead  2L
+_SetOutputMixin.__init_subclass__#assign:method_to_key    lead  1L
+_SetOutputMixin.__init_subclass__#for:method, key in method_to_key.items()/if:method not in cls.__dict__ lead  1L
+_SetOutputMixin.set_output                                doc   19L
+_safe_set_output                                          doc   22L
+_safe_set_output#if:not set_output_for_transform/return   lead  2L

@@ -1,0 +1,7 @@
+sideword/1  examples/feature_selection/plot_rfe_with_cross_validation.py  6 records  ~460 tok
+<module>                                   doc    9L
+<module>#import:sklearn.datasets           lead   7L
+<module>#import:sklearn.feature_selection  lead   5L
+min_features_to_select                     trail  1L
+<module>#import:matplotlib.pyplot          lead   5L
+<module>                                   post   7L

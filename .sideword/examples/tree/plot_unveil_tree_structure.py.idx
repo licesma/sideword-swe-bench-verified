@@ -1,0 +1,16 @@
+sideword/1  examples/tree/plot_unveil_tree_structure.py  15 records  ~1180 tok
+<module>                                                  doc    17L
+iris                                                      lead   5L
+n_nodes                                                   lead   29L
+stack#item:(0, 0)/item:0~1                                trail  1L
+<module>#while:len(stack) > 0/assign:node_id, depth       lead   1L
+is_split_node                                             lead   2L
+<module>#while:len(stack) > 0/if:is_split_node            lead   2L
+<module>#call:tree.plot_tree                              lead   2L
+node_indicator                                            lead   18L
+node_index                                                lead   1L
+<module>#for:node_id in node_index/if:leaf_id[sample_id] == node_id lead   1L
+<module>#for:node_id in node_index/if:X_test[sample_id, feature[node_id]] <= threshold[node_id] lead   1L
+sample_ids                                                lead   3L
+common_nodes                                              lead   1L
+common_node_id                                            lead   1L

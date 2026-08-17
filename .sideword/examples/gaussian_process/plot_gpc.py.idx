@@ -1,0 +1,7 @@
+sideword/1  examples/gaussian_process/plot_gpc.py  6 records  ~390 tok
+<module>                    doc   23L
+<module>#import:numpy       lead  3L
+train_size                  lead  1L
+gp_fix                      lead  1L
+<module>#call:plt.figure~1  lead  1L
+<module>#call:plt.figure~2  lead  1L

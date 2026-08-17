@@ -1,0 +1,9 @@
+sideword/1  sklearn/neighbors/_regression.py  8 records  ~720 tok
+<module>                                                  doc   1L
+<module>#import:warnings                                  lead  9L
+KNeighborsRegressor._more_tags#return                     lead  1L
+KNeighborsRegressor.fit                                   doc   17L
+KNeighborsRegressor.predict                               doc   13L
+KNeighborsRegressor.predict#if:self.weights == "uniform"/assign:neigh_ind lead  2L
+RadiusNeighborsRegressor.fit                              doc   17L
+RadiusNeighborsRegressor.predict                          doc   14L

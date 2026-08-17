@@ -1,0 +1,10 @@
+sideword/1  benchmarks/bench_tsne_mnist.py  9 records  ~170 tok
+<module>              doc    6L
+<module>#import:os    lead   1L
+load_data             doc    1L
+load_data#assign:X~2  lead   1L
+nn_accuracy           doc    1L
+tsne                  lead   1L
+bhtsne                doc    1L
+bhtsne#assign:n_iter  lead   1L
+bhtsne#assign:n_iter  trail  1L

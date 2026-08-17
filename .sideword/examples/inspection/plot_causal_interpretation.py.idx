@@ -1,0 +1,10 @@
+sideword/1  examples/inspection/plot_causal_interpretation.py  9 records  ~1070 tok
+<module>                                 doc   16L
+<module>#import:numpy                    lead  10L
+<module>#import:seaborn                  lead  6L
+<module>#import:sklearn.model_selection  lead  3L
+<module>#import:sklearn.linear_model     lead  6L
+<module>#import:matplotlib.pyplot        lead  3L
+<module>#assign:features_names~2         lead  7L
+<module>#assign:model_coef~2             lead  3L
+<module>                                 post  23L

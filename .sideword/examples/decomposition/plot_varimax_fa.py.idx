@@ -1,0 +1,6 @@
+sideword/1  examples/decomposition/plot_varimax_fa.py  5 records  ~260 tok
+<module>                           doc   17L
+<module>#import:matplotlib.pyplot  lead  2L
+data                               lead  1L
+ax                                 lead  1L
+n_comps                            lead  1L

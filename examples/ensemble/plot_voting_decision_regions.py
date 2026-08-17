@@ -1,27 +1,3 @@
-"""
-==================================================
-Plot the decision boundaries of a VotingClassifier
-==================================================
-
-.. currentmodule:: sklearn
-
-Plot the decision boundaries of a :class:`~ensemble.VotingClassifier` for two
-features of the Iris dataset.
-
-Plot the class probabilities of the first sample in a toy dataset predicted by
-three different classifiers and averaged by the
-:class:`~ensemble.VotingClassifier`.
-
-First, three exemplary classifiers are initialized
-(:class:`~tree.DecisionTreeClassifier`,
-:class:`~neighbors.KNeighborsClassifier`, and :class:`~svm.SVC`) and used to
-initialize a soft-voting :class:`~ensemble.VotingClassifier` with weights `[2,
-1, 2]`, which means that the predicted probabilities of the
-:class:`~tree.DecisionTreeClassifier` and :class:`~svm.SVC` each count 2 times
-as much as the weights of the :class:`~neighbors.KNeighborsClassifier`
-classifier when the averaged probability is calculated.
-
-"""
 
 from itertools import product
 
@@ -34,12 +10,10 @@ from sklearn.svm import SVC
 from sklearn.ensemble import VotingClassifier
 from sklearn.inspection import DecisionBoundaryDisplay
 
-# Loading some example data
 iris = datasets.load_iris()
 X = iris.data[:, [0, 2]]
 y = iris.target
 
-# Training classifiers
 clf1 = DecisionTreeClassifier(max_depth=4)
 clf2 = KNeighborsClassifier(n_neighbors=7)
 clf3 = SVC(gamma=0.1, kernel="rbf", probability=True)
@@ -54,7 +28,6 @@ clf2.fit(X, y)
 clf3.fit(X, y)
 eclf.fit(X, y)
 
-# Plotting decision regions
 f, axarr = plt.subplots(2, 2, sharex="col", sharey="row", figsize=(10, 8))
 for idx, clf, tt in zip(
     product([0, 1], [0, 1]),

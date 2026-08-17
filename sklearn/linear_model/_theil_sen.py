@@ -1,10 +1,4 @@
-"""
-A Theil-Sen Estimator for Multiple Linear Regression Model
-"""
 
-# Author: Florian Wilhelm <florian.wilhelm@gmail.com>
-#
-# License: BSD 3 clause
 
 
 import warnings
@@ -28,43 +22,16 @@ _EPSILON = np.finfo(np.double).eps
 
 
 def _modified_weiszfeld_step(X, x_old):
-    """Modified Weiszfeld step.
-
-    This function defines one iteration step in order to approximate the
-    spatial median (L1 median). It is a form of an iteratively re-weighted
-    least squares method.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Training vector, where `n_samples` is the number of samples and
-        `n_features` is the number of features.
-
-    x_old : ndarray of shape = (n_features,)
-        Current start vector.
-
-    Returns
-    -------
-    x_new : ndarray of shape (n_features,)
-        New iteration step.
-
-    References
-    ----------
-    - On Computation of Spatial Median for Robust Data Mining, 2005
-      T. Kärkkäinen and S. Äyrämö
-      http://users.jyu.fi/~samiayr/pdf/ayramo_eurogen05.pdf
-    """
     diff = X - x_old
     diff_norm = np.sqrt(np.sum(diff**2, axis=1))
     mask = diff_norm >= _EPSILON
-    # x_old equals one of our samples
     is_x_old_in_X = int(mask.sum() < X.shape[0])
 
     diff = diff[mask]
     diff_norm = diff_norm[mask][:, np.newaxis]
     quotient_norm = linalg.norm(np.sum(diff / diff_norm, axis=0))
 
-    if quotient_norm > _EPSILON:  # to avoid division by zero
+    if quotient_norm > _EPSILON:
         new_direction = np.sum(X[mask, :] / diff_norm, axis=0) / np.sum(
             1 / diff_norm, axis=0
         )
@@ -79,43 +46,10 @@ def _modified_weiszfeld_step(X, x_old):
 
 
 def _spatial_median(X, max_iter=300, tol=1.0e-3):
-    """Spatial median (L1 median).
-
-    The spatial median is member of a class of so-called M-estimators which
-    are defined by an optimization problem. Given a number of p points in an
-    n-dimensional space, the point x minimizing the sum of all distances to the
-    p other points is called spatial median.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Training vector, where `n_samples` is the number of samples and
-        `n_features` is the number of features.
-
-    max_iter : int, default=300
-        Maximum number of iterations.
-
-    tol : float, default=1.e-3
-        Stop the algorithm if spatial_median has converged.
-
-    Returns
-    -------
-    spatial_median : ndarray of shape = (n_features,)
-        Spatial median.
-
-    n_iter : int
-        Number of iterations needed.
-
-    References
-    ----------
-    - On Computation of Spatial Median for Robust Data Mining, 2005
-      T. Kärkkäinen and S. Äyrämö
-      http://users.jyu.fi/~samiayr/pdf/ayramo_eurogen05.pdf
-    """
     if X.shape[1] == 1:
         return 1, np.median(X.ravel(), keepdims=True)
 
-    tol **= 2  # We are computing the tol on the squared norm
+    tol **= 2
     spatial_median_old = np.mean(X, axis=0)
 
     for n_iter in range(max_iter):
@@ -135,21 +69,6 @@ def _spatial_median(X, max_iter=300, tol=1.0e-3):
 
 
 def _breakdown_point(n_samples, n_subsamples):
-    """Approximation of the breakdown point.
-
-    Parameters
-    ----------
-    n_samples : int
-        Number of samples.
-
-    n_subsamples : int
-        Number of subsamples to consider.
-
-    Returns
-    -------
-    breakdown_point : float
-        Approximation of breakdown point.
-    """
     return (
         1
         - (
@@ -162,38 +81,11 @@ def _breakdown_point(n_samples, n_subsamples):
 
 
 def _lstsq(X, y, indices, fit_intercept):
-    """Least Squares Estimator for TheilSenRegressor class.
-
-    This function calculates the least squares method on a subset of rows of X
-    and y defined by the indices array. Optionally, an intercept column is
-    added if intercept is set to true.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Design matrix, where `n_samples` is the number of samples and
-        `n_features` is the number of features.
-
-    y : ndarray of shape (n_samples,)
-        Target vector, where `n_samples` is the number of samples.
-
-    indices : ndarray of shape (n_subpopulation, n_subsamples)
-        Indices of all subsamples with respect to the chosen subpopulation.
-
-    fit_intercept : bool
-        Fit intercept or not.
-
-    Returns
-    -------
-    weights : ndarray of shape (n_subpopulation, n_features + intercept)
-        Solution matrix of n_subpopulation solved least square problems.
-    """
     fit_intercept = int(fit_intercept)
     n_features = X.shape[1] + fit_intercept
     n_subsamples = indices.shape[1]
     weights = np.empty((indices.shape[0], n_features))
     X_subpopulation = np.ones((n_subsamples, n_features))
-    # gelss need to pad y_subpopulation to be of the max dim of X_subpopulation
     y_subpopulation = np.zeros((max(n_subsamples, n_features)))
     (lstsq,) = get_lapack_funcs(("gelss",), (X_subpopulation, y_subpopulation))
 
@@ -325,7 +217,6 @@ class TheilSenRegressor(RegressorMixin, LinearModel):
     _parameter_constraints: dict = {
         "fit_intercept": ["boolean"],
         "copy_X": ["boolean"],
-        # target_type should be Integral but can accept Real for backward compatibility
         "max_subpopulation": [Interval(Real, 1, None, closed="left")],
         "n_subsamples": [None, Integral],
         "max_iter": [Interval(Integral, 0, None, closed="left")],
@@ -380,7 +271,7 @@ class TheilSenRegressor(RegressorMixin, LinearModel):
                         "> n_subsamples ({1} > {2})."
                         "".format(plus_1, n_dim, n_subsamples)
                     )
-            else:  # if n_samples < n_features
+            else:
                 if n_subsamples != n_samples:
                     raise ValueError(
                         "Invalid parameter since n_subsamples != "
@@ -396,20 +287,6 @@ class TheilSenRegressor(RegressorMixin, LinearModel):
         return n_subsamples, n_subpopulation
 
     def fit(self, X, y):
-        """Fit linear model.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Training data.
-        y : ndarray of shape (n_samples,)
-            Target values.
-
-        Returns
-        -------
-        self : returns an instance of self.
-            Fitted `TheilSenRegressor` estimator.
-        """
         self._validate_params()
         random_state = check_random_state(self.random_state)
         X, y = self._validate_data(X, y, y_numeric=True)
@@ -426,7 +303,6 @@ class TheilSenRegressor(RegressorMixin, LinearModel):
             print("Tolerable outliers: {0}".format(tol_outliers))
             print("Number of subpopulations: {0}".format(self.n_subpopulation_))
 
-        # Determine indices of subpopulation
         if np.rint(binom(n_samples, n_subsamples)) <= self.max_subpopulation:
             indices = list(combinations(range(n_samples), n_subsamples))
         else:

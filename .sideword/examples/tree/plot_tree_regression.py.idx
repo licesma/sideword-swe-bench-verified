@@ -1,0 +1,7 @@
+sideword/1  examples/tree/plot_tree_regression.py  6 records  ~220 tok
+<module>                  doc   15L
+<module>#import:numpy     lead  1L
+rng                       lead  1L
+regr_1                    lead  1L
+X_test                    lead  1L
+<module>#call:plt.figure  lead  1L

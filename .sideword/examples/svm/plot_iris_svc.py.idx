@@ -1,0 +1,8 @@
+sideword/1  examples/svm/plot_iris_svc.py  7 records  ~460 tok
+<module>                  doc    35L
+iris                      lead   1L
+X                         lead   1L
+C                         lead   2L
+C                         trail  1L
+titles                    lead   1L
+<module>#assign:fig, sub  lead   1L

@@ -1,0 +1,10 @@
+sideword/1  examples/gaussian_process/plot_gpr_noisy.py  9 records  ~880 tok
+<module>                                  doc     10L
+<module>#import:numpy                     lead~1  3L
+<module>#import:numpy                     lead~2  6L
+X                                         lead    2L
+rng                                       lead    3L
+<module>#import:sklearn.gaussian_process  lead    18L
+<module>#assign:kernel~2                  lead    9L
+<module>#import:matplotlib.colors         lead    10L
+<module>                                  post    5L

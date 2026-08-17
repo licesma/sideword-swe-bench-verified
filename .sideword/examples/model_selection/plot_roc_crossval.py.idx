@@ -1,0 +1,5 @@
+sideword/1  examples/model_selection/plot_roc_crossval.py  4 records  ~600 tok
+<module>                           doc   28L
+<module>#import:numpy              lead  11L
+random_state                       lead  1L
+<module>#import:matplotlib.pyplot  lead  7L

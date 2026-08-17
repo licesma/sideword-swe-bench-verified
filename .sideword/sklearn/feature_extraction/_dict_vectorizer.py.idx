@@ -1,0 +1,15 @@
+sideword/1  sklearn/feature_extraction/_dict_vectorizer.py  14 records  ~1090 tok
+<module>                                                  lead   3L
+DictVectorizer._parameter_constraints#key:dtype           trail  1L
+DictVectorizer._add_iterable_element                      doc    1L
+DictVectorizer.fit                                        doc    19L
+DictVectorizer._transform#assert:array("i").itemsize == 4 lead   4L
+DictVectorizer._transform#assign:X                        lead   1L
+DictVectorizer._transform#assign:values                   lead   2L
+DictVectorizer._transform#for:x in X                      lead   2L
+DictVectorizer._transform#if:fitting and self.sort        lead   1L
+DictVectorizer.fit_transform                              doc    22L
+DictVectorizer.inverse_transform                          doc    22L
+DictVectorizer.inverse_transform#assign:X                 lead   1L
+DictVectorizer.transform                                  doc    16L
+DictVectorizer.get_feature_names_out                      doc    12L

@@ -1,0 +1,32 @@
+sideword/1  sklearn/_loss/glm_distribution.py  31 records  ~2210 tok
+<module>                                                  doc   3L
+<module>#import:abc                                       lead  6L
+ExponentialDispersionModel                                doc   27L
+ExponentialDispersionModel.in_y_range                     doc   7L
+ExponentialDispersionModel.in_y_range#param:self          post  1L
+ExponentialDispersionModel.unit_variance                  doc   19L
+ExponentialDispersionModel.unit_deviance                  doc   23L
+ExponentialDispersionModel.unit_deviance_derivative       doc   15L
+ExponentialDispersionModel.deviance                       doc   21L
+ExponentialDispersionModel.deviance_derivative            doc   16L
+TweedieDistribution                                       doc   24L
+TweedieDistribution.power~2#if:not isinstance(power, numbers.Real) lead  3L
+TweedieDistribution._lower_bound                          lead  1L
+TweedieDistribution.power~2#if:power <= 0/elif:1 <= power < 2/assign:self._lower_bound lead  1L
+TweedieDistribution.power~2#if:power <= 0/elif:power >= 2/assign:self._lower_bound lead  1L
+TweedieDistribution.power~2#if:power <= 0/else/raise:ValueError lead  1L
+TweedieDistribution.unit_variance                         doc   8L
+TweedieDistribution.unit_deviance                         doc   23L
+TweedieDistribution.unit_deviance#if:check_input/if:p < 0/if:(y_pred <= 0).any() lead  1L
+TweedieDistribution.unit_deviance#if:check_input/if:p < 0/elif:p == 0/pass lead  1L
+TweedieDistribution.unit_deviance#if:check_input/if:p < 0/elif:1 <= p < 2/if:(y < 0).any() or (y_pred <= 0).any() lead  1L
+TweedieDistribution.unit_deviance#if:check_input/if:p < 0/elif:p >= 2/if:(y <= 0).any() or (y_pred <= 0).any() lead  1L
+TweedieDistribution.unit_deviance#if:check_input/if:p < 0/else/raise:ValueError lead  1L
+TweedieDistribution.unit_deviance#if:p < 0/assign:dev     lead  1L
+TweedieDistribution.unit_deviance#if:p < 0/elif:p == 0/assign:dev lead  1L
+TweedieDistribution.unit_deviance#if:p < 0/elif:p == 1/assign:dev lead  1L
+TweedieDistribution.unit_deviance#if:p < 0/elif:p == 2/assign:dev lead  1L
+NormalDistribution                                        doc   1L
+PoissonDistribution                                       doc   1L
+GammaDistribution                                         doc   1L
+InverseGaussianDistribution                               doc   1L

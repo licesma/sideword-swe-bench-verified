@@ -1,0 +1,4 @@
+sideword/1  build_tools/azure/get_selected_tests.py  3 records  ~140 tok
+get_selected_tests                                        doc    10L
+selected_tests                                            lead   1L
+<module>#if:__name__ == "__main__"/if:selected_tests/call:print~2/arg:f"selected tests: {selected_tests}" trail  1L

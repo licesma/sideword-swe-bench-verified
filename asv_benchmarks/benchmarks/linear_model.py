@@ -18,9 +18,6 @@ from .utils import make_gen_classif_scorers, make_gen_reg_scorers
 
 
 class LogisticRegressionBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for LogisticRegression.
-    """
 
     param_names = ["representation", "solver", "n_jobs"]
     params = (["dense", "sparse"], ["lbfgs", "saga"], Benchmark.n_jobs_vals)
@@ -65,9 +62,6 @@ class LogisticRegressionBenchmark(Predictor, Estimator, Benchmark):
 
 
 class RidgeBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for Ridge.
-    """
 
     param_names = ["representation", "solver"]
     params = (
@@ -109,9 +103,6 @@ class RidgeBenchmark(Predictor, Estimator, Benchmark):
 
 
 class LinearRegressionBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for Linear Regression.
-    """
 
     param_names = ["representation"]
     params = (["dense", "sparse"],)
@@ -141,9 +132,6 @@ class LinearRegressionBenchmark(Predictor, Estimator, Benchmark):
 
 
 class SGDRegressorBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmark for SGD
-    """
 
     param_names = ["representation"]
     params = (["dense", "sparse"],)
@@ -173,9 +161,6 @@ class SGDRegressorBenchmark(Predictor, Estimator, Benchmark):
 
 
 class ElasticNetBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for ElasticNet.
-    """
 
     param_names = ["representation", "precompute"]
     params = (["dense", "sparse"], [True, False])
@@ -214,9 +199,6 @@ class ElasticNetBenchmark(Predictor, Estimator, Benchmark):
 
 
 class LassoBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for Lasso.
-    """
 
     param_names = ["representation", "precompute"]
     params = (["dense", "sparse"], [True, False])

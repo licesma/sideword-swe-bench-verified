@@ -1,0 +1,39 @@
+sideword/1  examples/applications/plot_cyclical_feature_engineering.py  38 records  ~5270 tok
+<module>                                                  doc     14L
+<module>#import:sklearn.datasets                          lead    4L
+<module>#import:matplotlib.pyplot                         lead    7L
+<module>#call:df["count"].max                             lead    3L
+y                                                         lead    16L
+X                                                         lead    5L
+<module>#call:X["weather"].value_counts~1                 lead    10L
+<module>#call:X["weather"].replace                        lead    4L
+<module>#call:X["season"].value_counts                    lead    2L
+<module>#import:sklearn.model_selection~1                 lead    12L
+all_splits                                                lead    2L
+<module>#assign:train_4, test_4                           lead    1L
+<module>#import:sklearn.pipeline~1                        lead    19L
+gbrt_pipeline#arg:ColumnTransformer( transformers=[ ("categorical", ordinal_encoder, categorical_columns), ], remainder="passthrough", verbose_feature_names_out=False, )/arg:verbose_feature_names_out lead    3L
+evaluate                                                  lead    3L
+<module>#import:sklearn.preprocessing~2                   lead    17L
+one_hot_linear_pipeline                                   lead    27L
+<module>#import:sklearn.preprocessing~4                   lead    29L
+<module>#import:pandas                                    lead    3L
+<module>#assign:fig, ax~3                                 lead    6L
+cyclic_cossin_transformer                                 lead    2L
+<module>#import:sklearn.preprocessing~5                   lead    13L
+periodic_spline_transformer#assign:n_knots                trail   1L
+<module>#assign:hour_df~2                                 lead    3L
+cyclic_spline_transformer                                 lead    9L
+<module>#call:naive_linear_pipeline.fit                   lead    13L
+last_hours                                                lead    2L
+<module>#expr:naive_linear_pipeline[:-1].transform(X).shape lead~1  26L
+<module>#expr:naive_linear_pipeline[:-1].transform(X).shape lead~2  2L
+<module>#import:sklearn.preprocessing~6                   lead~1  16L
+<module>#import:sklearn.preprocessing~6                   lead~2  11L
+cyclic_spline_interactions_pipeline                       lead    3L
+<module>#import:sklearn.kernel_approximation              lead    16L
+one_hot_poly_pipeline                                     lead    11L
+<module>#call:gbrt_pipeline.fit                           lead    9L
+<module>#assign:last_hours~2                              lead    1L
+<module>#assign:fig, axes                                 lead    21L
+<module>#call:plt.show                                    post    36L

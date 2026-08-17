@@ -1,0 +1,6 @@
+sideword/1  examples/linear_model/plot_logistic.py  5 records  ~160 tok
+<module>                           doc   10L
+<module>#import:matplotlib.pyplot  lead  2L
+<module>#assign:xmin, xmax         lead  1L
+clf                                lead  1L
+<module>#call:plt.figure           lead  1L

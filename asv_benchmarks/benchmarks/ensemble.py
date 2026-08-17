@@ -14,9 +14,6 @@ from .utils import make_gen_classif_scorers
 
 
 class RandomForestClassifierBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for RandomForestClassifier.
-    """
 
     param_names = ["representation", "n_jobs"]
     params = (["dense", "sparse"], Benchmark.n_jobs_vals)
@@ -54,9 +51,6 @@ class RandomForestClassifierBenchmark(Predictor, Estimator, Benchmark):
 
 
 class GradientBoostingClassifierBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for GradientBoostingClassifier.
-    """
 
     param_names = ["representation"]
     params = (["dense", "sparse"],)
@@ -93,9 +87,6 @@ class GradientBoostingClassifierBenchmark(Predictor, Estimator, Benchmark):
 
 
 class HistGradientBoostingClassifierBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for HistGradientBoostingClassifier.
-    """
 
     param_names = []
     params = ()

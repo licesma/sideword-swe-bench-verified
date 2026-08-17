@@ -1,0 +1,5 @@
+sideword/1  sklearn/metrics/_plot/base.py  4 records  ~480 tok
+_check_classifier_response_method                         doc    18L
+_get_response                                             doc    32L
+_get_response#if:y_pred.ndim != 1                         trail  1L
+_get_response#if:y_pred.ndim != 1/elif:pos_label == estimator.classes_[0] trail  1L

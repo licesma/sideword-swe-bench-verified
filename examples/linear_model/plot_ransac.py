@@ -1,19 +1,3 @@
-"""
-===========================================
-Robust linear model estimation using RANSAC
-===========================================
-
-In this example, we see how to robustly fit a linear model to faulty data using
-the :ref:`RANSAC <ransac_regression>` algorithm.
-
-The ordinary linear regressor is sensitive to outliers, and the fitted line can
-easily be skewed away from the true underlying relationship of data.
-
-The RANSAC regressor automatically splits the data into inliers and outliers,
-and the fitted line is determined only by the identified inliers.
-
-
-"""
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -34,27 +18,22 @@ X, y, coef = datasets.make_regression(
     random_state=0,
 )
 
-# Add outlier data
 np.random.seed(0)
 X[:n_outliers] = 3 + 0.5 * np.random.normal(size=(n_outliers, 1))
 y[:n_outliers] = -3 + 10 * np.random.normal(size=n_outliers)
 
-# Fit line using all data
 lr = linear_model.LinearRegression()
 lr.fit(X, y)
 
-# Robustly fit linear model with RANSAC algorithm
 ransac = linear_model.RANSACRegressor()
 ransac.fit(X, y)
 inlier_mask = ransac.inlier_mask_
 outlier_mask = np.logical_not(inlier_mask)
 
-# Predict data of estimated models
 line_X = np.arange(X.min(), X.max())[:, np.newaxis]
 line_y = lr.predict(line_X)
 line_y_ransac = ransac.predict(line_X)
 
-# Compare estimated coefficients
 print("Estimated coefficients (true, linear regression, RANSAC):")
 print(coef, lr.coef_, ransac.estimator_.coef_)
 

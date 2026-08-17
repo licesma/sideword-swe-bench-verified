@@ -1,0 +1,39 @@
+sideword/1  sklearn/calibration.py  38 records  ~3020 tok
+<module>                                                  doc    1L
+<module>#import:numbers                                   lead   6L
+CalibratedClassifierCV.fit                                doc    22L
+CalibratedClassifierCV.fit#if:self.base_estimator != "deprecated" lead   1L
+CalibratedClassifierCV.fit#if:estimator is None/assign:estimator lead   2L
+CalibratedClassifierCV.fit#if:self.cv == "prefit"/call:check_is_fitted lead   1L
+CalibratedClassifierCV.fit#if:self.cv == "prefit"/else/assign:label_encoder_ lead   1L
+CalibratedClassifierCV.fit#if:self.cv == "prefit"/else/assign:fit_parameters lead   1L
+CalibratedClassifierCV.fit#if:self.cv == "prefit"/else/if:isinstance(self.cv, int) lead   2L
+CalibratedClassifierCV.fit#if:self.cv == "prefit"/else/if:self.ensemble/else/assign:calibrated_classifier lead   2L
+CalibratedClassifierCV.predict_proba                      doc    15L
+CalibratedClassifierCV.predict_proba#assign:mean_proba~1  lead   2L
+CalibratedClassifierCV.predict                            doc    15L
+_fit_classifier_calibrator_pair                           doc    43L
+_get_prediction_method                                    doc    17L
+_compute_predictions                                      doc    23L
+_compute_predictions#if:method_name == "decision_function"/else/raise:ValueError lead   1L
+_fit_calibrator                                           doc    31L
+_fit_calibrator#for:class_idx, this_pred in zip(pos_class_indices, predictions.T)/if:method == "isotonic"/else trail  1L
+_CalibratedClassifier                                     doc    21L
+_CalibratedClassifier.predict_proba                       doc    15L
+_CalibratedClassifier.predict_proba#for:class_idx, this_pred, calibrator in zip( pos_class_indices, predictions.T, self.calibrators )/if:n_classes == 2/assign:class_idx lead   2L
+_CalibratedClassifier.predict_proba#if:n_classes == 2     lead   1L
+_CalibratedClassifier.predict_proba#if:n_classes == 2/else/assign:uniform_proba lead   3L
+_CalibratedClassifier.predict_proba#assign:proba[(1.0 < proba) & (proba <= 1.0 + 1e-5)] lead   1L
+_sigmoid_calibration                                      doc    25L
+_sigmoid_calibration#assign:F                             trail  1L
+_sigmoid_calibration#assign:mask_negative_samples         lead   3L
+_sigmoid_calibration.objective#assign:P                   lead   1L
+_sigmoid_calibration.grad#assign:P                        lead   1L
+_SigmoidCalibration                                       doc    10L
+_SigmoidCalibration.fit                                   doc    18L
+_SigmoidCalibration.predict                               doc    12L
+calibration_curve#if:normalize != "deprecated"            lead   1L
+calibration_curve#if:normalize != "deprecated"/if:normalize trail  1L
+calibration_curve#if:strategy == "quantile"               trail  1L
+CalibrationDisplay.plot                                   doc    27L
+CalibrationDisplay.plot#call:ax.legend                    lead   1L

@@ -1,0 +1,6 @@
+sideword/1  examples/svm/plot_separating_hyperplane.py  5 records  ~140 tok
+<module>                  doc   10L
+<module>#assign:X, y      lead  1L
+clf                       lead  1L
+ax                        lead  1L
+<module>#call:ax.scatter  lead  1L

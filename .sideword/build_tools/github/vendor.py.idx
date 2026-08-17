@@ -1,0 +1,6 @@
+sideword/1  build_tools/github/vendor.py  5 records  ~130 tok
+<module>                              doc   1L
+make_distributor_init_64_bits         doc   5L
+main                                  doc   1L
+main#if:not op.exists(target_folder)  lead  1L
+main#call:print~3                     lead  1L

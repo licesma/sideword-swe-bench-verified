@@ -8,7 +8,6 @@ from .. import config_context
 
 
 class _IDCounter:
-    """Generate sequential ids with a prefix."""
 
     def __init__(self, prefix):
         self.prefix = prefix
@@ -24,32 +23,6 @@ _ESTIMATOR_ID_COUNTER = _IDCounter("sk-estimator-id")
 
 
 class _VisualBlock:
-    """HTML Representation of Estimator
-
-    Parameters
-    ----------
-    kind : {'serial', 'parallel', 'single'}
-        kind of HTML block
-
-    estimators : list of estimators or `_VisualBlock`s or a single estimator
-        If kind != 'single', then `estimators` is a list of
-        estimators.
-        If kind == 'single', then `estimators` is a single estimator.
-
-    names : list of str, default=None
-        If kind != 'single', then `names` corresponds to estimators.
-        If kind == 'single', then `names` is a single string corresponding to
-        the single estimator.
-
-    name_details : list of str, str, or None, default=None
-        If kind != 'single', then `name_details` corresponds to `names`.
-        If kind == 'single', then `name_details` is a single string
-        corresponding to the single estimator.
-
-    dash_wrapped : bool, default=True
-        If true, wrapped HTML element will be wrapped with a dashed border.
-        Only active when kind != 'single'.
-    """
 
     def __init__(
         self, kind, estimators, *, names=None, name_details=None, dash_wrapped=True
@@ -79,7 +52,6 @@ def _write_label_html(
     inner_class="sk-label",
     checked=False,
 ):
-    """Write labeled html with or without a dropdown with named details"""
     out.write(f'<div class="{outer_class}"><div class="{inner_class} sk-toggleable">')
     name = html.escape(name)
 
@@ -98,11 +70,10 @@ def _write_label_html(
         )
     else:
         out.write(f"<label>{name}</label>")
-    out.write("</div></div>")  # outer_class inner_class
+    out.write("</div></div>")
 
 
 def _get_visual_block(estimator):
-    """Generate information about how to display an estimator."""
     if hasattr(estimator, "_sk_visual_block_"):
         try:
             return estimator._sk_visual_block_()
@@ -121,7 +92,6 @@ def _get_visual_block(estimator):
     elif estimator is None:
         return _VisualBlock("single", estimator, names="None", name_details="None")
 
-    # check if estimator looks like a meta estimator wraps estimators
     if hasattr(estimator, "get_params") and not isclass(estimator):
         estimators = [
             (key, est)
@@ -147,7 +117,6 @@ def _get_visual_block(estimator):
 def _write_estimator_html(
     out, estimator, estimator_label, estimator_label_details, first_call=False
 ):
-    """Write estimator to html in serial, parallel, or by itself (single)."""
     if first_call:
         est_block = _get_visual_block(estimator)
     else:
@@ -169,12 +138,11 @@ def _write_estimator_html(
         for est, name, name_details in est_infos:
             if kind == "serial":
                 _write_estimator_html(out, est, name, name_details)
-            else:  # parallel
+            else:
                 out.write('<div class="sk-parallel-item">')
-                # wrap element in a serial visualblock
                 serial_block = _VisualBlock("serial", [est], dash_wrapped=False)
                 _write_estimator_html(out, serial_block, name, name_details)
-                out.write("</div>")  # sk-parallel-item
+                out.write("</div>")
 
         out.write("</div></div>")
     elif est_block.kind == "single":
@@ -372,35 +340,12 @@ _STYLE = """
 
 
 def estimator_html_repr(estimator):
-    """Build a HTML representation of an estimator.
-
-    Read more in the :ref:`User Guide <visualizing_composite_estimators>`.
-
-    Parameters
-    ----------
-    estimator : estimator object
-        The estimator to visualize.
-
-    Returns
-    -------
-    html: str
-        HTML representation of estimator.
-    """
     with closing(StringIO()) as out:
         container_id = _CONTAINER_ID_COUNTER.get_id()
         style_template = Template(_STYLE)
         style_with_id = style_template.substitute(id=container_id)
         estimator_str = str(estimator)
 
-        # The fallback message is shown by default and loading the CSS sets
-        # div.sk-text-repr-fallback to display: none to hide the fallback message.
-        #
-        # If the notebook is trusted, the CSS is loaded which hides the fallback
-        # message. If the notebook is not trusted, then the CSS is not loaded and the
-        # fallback message is shown by default.
-        #
-        # The reverse logic applies to HTML repr div.sk-container.
-        # div.sk-container is hidden by default and the loading the CSS displays it.
         fallback_msg = (
             "In a Jupyter environment, please rerun this cell to show the HTML"
             " representation or trust the notebook. <br />On GitHub, the"

@@ -1,0 +1,60 @@
+sideword/1  sklearn/linear_model/_logistic.py  59 records  ~6570 tok
+<module>                                                  doc    3L
+<module>#import:numbers~1                                 lead   7L
+_check_solver#if:solver not in ["liblinear", "saga"] and penalty not in ("l2", "none", None) lead   1L
+_check_multi_class                                        doc    5L
+_logistic_regression_path                                 doc    149L
+_logistic_regression_path#if:check_input                  lead   1L
+_logistic_regression_path#if:pos_class is None and multi_class != "multinomial"/assign:pos_class lead   1L
+_logistic_regression_path#assign:sample_weight            lead   3L
+_logistic_regression_path#if:solver == "newton-cholesky"/assign:sw_sum lead   13L
+_logistic_regression_path#if:solver == "newton-cholesky"/assign:sw_sum trail  1L
+_logistic_regression_path#assign:le                       lead   3L
+_logistic_regression_path#if:multi_class == "ovr"         lead   2L
+_logistic_regression_path#if:multi_class == "ovr"/if:solver in ["lbfgs", "newton-cg", "newton-cholesky"]/assign:mask_classes lead   2L
+_logistic_regression_path#if:multi_class == "ovr"/if:class_weight == "balanced" lead   1L
+_logistic_regression_path#if:multi_class == "ovr"/else/if:solver in ["sag", "saga", "lbfgs", "newton-cg"]/assign:le lead   4L
+_logistic_regression_path#if:multi_class == "ovr"/else/if:solver in ["sag", "saga", "lbfgs", "newton-cg"]/else/assign:lbin lead   1L
+_logistic_regression_path#if:coef is not None/if:multi_class == "ovr" lead   1L
+_logistic_regression_path#if:coef is not None/if:multi_class == "ovr"/else/assign:n_classes lead   2L
+_logistic_regression_path#if:multi_class == "multinomial"/if:solver in ["lbfgs", "newton-cg"]/assign:w0 lead   4L
+_logistic_regression_path#if:multi_class == "multinomial"/if:solver in "lbfgs"/elif:solver == "newton-cg"/assign:hess trail  1L
+_logistic_regression_path#if:multi_class == "multinomial"/else/if:solver == "lbfgs"/elif:solver == "newton-cg"/assign:hess trail  1L
+_logistic_regression_path#for:i, C in enumerate(Cs)/if:solver == "lbfgs"/elif:solver == "newton-cholesky"/assign:l2_reg_strength lead   2L
+_logistic_regression_path#for:i, C in enumerate(Cs)/if:solver == "lbfgs"/elif:solver in ["sag", "saga"]/if:penalty == "l1" lead   1L
+_logistic_regression_path#for:i, C in enumerate(Cs)/if:solver == "lbfgs"/elif:solver in ["sag", "saga"]/if:penalty == "l1"/else trail  1L
+_log_reg_scoring_path                                     lead   1L
+_log_reg_scoring_path                                     doc    126L
+_log_reg_scoring_path#if:multi_class == "ovr"             lead   1L
+LogisticRegression._parameter_constraints#key:penalty     lead   1L
+LogisticRegression.fit                                    doc    28L
+LogisticRegression.fit#if:self.penalty == "none"          lead   1L
+LogisticRegression.fit#if:self.penalty is None or self.penalty == "none"/if:self.C != 1.0 trail  1L
+LogisticRegression.fit#if:self.penalty is None or self.penalty == "none"/if:self.C != 1.0/call:warnings.warn post   1L
+LogisticRegression.fit#if:multi_class == "multinomial"~1  lead   1L
+LogisticRegression.fit#if:solver in ["sag", "saga"]~2     lead   2L
+LogisticRegression.fit#if:solver in ["lbfgs", "newton-cg", "newton-cholesky"] and len(classes_) == 1 and effective_n_jobs(self.n_jobs) == 1 lead   3L
+LogisticRegression.fit#if:solver in ["lbfgs", "newton-cg", "newton-cholesky"] and len(classes_) == 1 and effective_n_jobs(self.n_jobs) == 1/assign:n_threads lead   2L
+LogisticRegression.predict_proba                          doc    25L
+LogisticRegression.predict_proba#if:ovr/else/if:decision.ndim == 1/assign:decision_2d lead   2L
+LogisticRegression.predict_log_proba                      doc    18L
+LogisticRegressionCV.fit                                  doc    20L
+LogisticRegressionCV.fit#assign:label_encoder             lead   1L
+LogisticRegressionCV.fit#assign:classes                   lead   1L
+LogisticRegressionCV.fit#assign:cv                        lead   1L
+LogisticRegressionCV.fit#assign:n_classes                 lead   1L
+LogisticRegressionCV.fit#if:n_classes == 2/assign:n_classes lead   2L
+LogisticRegressionCV.fit#if:multi_class == "multinomial"~1 lead   2L
+LogisticRegressionCV.fit#if:class_weight == "balanced"    lead   1L
+LogisticRegressionCV.fit#if:self.solver in ["sag", "saga"] lead   2L
+LogisticRegressionCV.fit#assign:coefs_paths, Cs, scores, n_iter_ lead   11L
+LogisticRegressionCV.fit#if:multi_class == "multinomial"~2/assign:coefs_paths~2 lead   2L
+LogisticRegressionCV.fit#if:multi_class == "multinomial"~2/assign:scores lead   1L
+LogisticRegressionCV.fit#for:index, (cls, encoded_label) in enumerate( zip(iter_classes, iter_encoded_labels) )/if:multi_class == "ovr"/else/assign:scores lead   1L
+LogisticRegressionCV.fit#for:index, (cls, encoded_label) in enumerate( zip(iter_classes, iter_encoded_labels) )/if:multi_class == "ovr"/else/assign:scores post   2L
+LogisticRegressionCV.fit#for:index, (cls, encoded_label) in enumerate( zip(iter_classes, iter_encoded_labels) )/if:self.refit/assign:best_index lead   5L
+LogisticRegressionCV.fit#for:index, (cls, encoded_label) in enumerate( zip(iter_classes, iter_encoded_labels) )/if:self.refit/assign:w, _, _ lead   2L
+LogisticRegressionCV.fit#for:index, (cls, encoded_label) in enumerate( zip(iter_classes, iter_encoded_labels) )/if:self.refit/else/assign:best_indices lead   2L
+LogisticRegressionCV.fit#if:self.l1_ratios is not None    lead   2L
+LogisticRegressionCV.fit#if:self.l1_ratios is not None/for:cls, coefs_path in self.coefs_paths_.items() lead   10L
+LogisticRegressionCV.score                                doc    18L

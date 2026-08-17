@@ -1,0 +1,12 @@
+sideword/1  examples/semi_supervised/plot_label_propagation_digits.py  11 records  ~440 tok
+<module>                                 doc     17L
+<module>#import:sklearn                  lead~1  2L
+<module>#import:sklearn                  lead~2  4L
+X                                        lead    4L
+y_train                                  lead    1L
+<module>#import:sklearn.semi_supervised  lead    5L
+<module>#call:print~2                    lead    1L
+<module>#import:sklearn.metrics~2        lead    1L
+<module>#import:scipy                    lead    4L
+uncertainty_index                        lead    1L
+<module>#import:matplotlib.pyplot        lead    1L

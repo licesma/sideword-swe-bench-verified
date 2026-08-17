@@ -1,0 +1,60 @@
+sideword/1  sklearn/cross_decomposition/_pls.py  59 records  ~3080 tok
+<module>                                                  doc     3L
+<module>#import:numbers                                   lead    2L
+<module>#if:sp_version >= parse_version("1.7")/import:scipy.linalg lead    2L
+_pinv2_old#assign:u, s, vh                                lead    5L
+_get_first_singular_vectors_power_method                  doc     7L
+_get_first_singular_vectors_power_method#assign:x_weights_old trail   1L
+_get_first_singular_vectors_power_method#if:mode == "B"/assign:X_pinv, Y_pinv lead    6L
+_get_first_singular_vectors_svd                           doc     4L
+_center_scale_xy                                          doc     6L
+_center_scale_xy#assign:x_mean                            lead    1L
+_center_scale_xy#if:scale                                 lead    1L
+_svd_flip_1d                                              doc     1L
+_svd_flip_1d#assign:biggest_abs_val_idx                   lead    2L
+_PLS                                                      doc     8L
+_PLS.fit                                                  doc     17L
+_PLS.fit#assign:rank_upper_bound                          lead    3L
+_PLS._norm_y_weights                                      trail   1L
+_PLS.fit#assign:Xk, Yk, self._x_mean, self._y_mean, self._x_std, self._y_std lead    1L
+_PLS.x_weights_#arg:(p, n_components)/item:p              trail   1L
+_PLS.y_weights_#arg:(q, n_components)/item:q              trail   1L
+_PLS._x_scores#arg:(n, n_components)/item:n               trail   1L
+_PLS._y_scores#arg:(n, n_components)/item:n               trail   1L
+_PLS.x_loadings_#arg:(p, n_components)/item:p             trail   1L
+_PLS.y_loadings_#arg:(q, n_components)/item:q             trail   1L
+_PLS.fit#assign:Y_eps                                     lead    3L
+_PLS.fit#for:k in range(n_components)/if:self.algorithm == "nipals" lead    2L
+_PLS.fit#for:k in range(n_components)/if:self.algorithm == "nipals"/assign:Yk_mask lead    1L
+_PLS.fit#for:k in range(n_components)/call:_svd_flip_1d   lead    1L
+_PLS.fit#for:k in range(n_components)/assign:x_scores     lead    1L
+_PLS.fit#for:k in range(n_components)/assign:x_loadings   lead    1L
+_PLS.fit#for:k in range(n_components)/if:self.deflation_mode == "canonical"/assign:y_loadings lead    1L
+_PLS.fit#for:k in range(n_components)/if:self.deflation_mode == "regression"/assign:y_loadings lead    1L
+_PLS.x_rotations_                                         lead~1  5L
+_PLS.x_rotations_                                         lead~2  1L
+_PLS._coef_                                               lead    1L
+_PLS.transform                                            doc     18L
+_PLS.transform#assign:X~2                                 lead    1L
+_PLS.transform#assign:x_scores                            lead    1L
+_PLS.inverse_transform                                    doc     24L
+_PLS.inverse_transform#assign:X_reconstructed~1           lead    1L
+_PLS.inverse_transform#assign:X_reconstructed~2           lead    1L
+_PLS.inverse_transform#if:Y is not None/assign:Y_reconstructed~1 lead    1L
+_PLS.inverse_transform#if:Y is not None/assign:Y_reconstructed~2 lead    1L
+_PLS.predict                                              doc     21L
+_PLS.predict#assign:X~2                                   lead    1L
+_PLS.predict#assign:Ypred                                 lead    1L
+_PLS.fit_transform                                        doc     17L
+_PLS.coef_                                                doc     1L
+_PLS.coef_#if:hasattr(self, "_coef_") and getattr(self, "_coef_warning", True) lead    4L
+_PLS._coef_warning                                        lead    1L
+PLSRegression.__init__                                    lead    5L
+PLSRegression.fit                                         doc     17L
+PLSRegression.x_scores_                                   lead    1L
+PLSCanonical.__init__                                     lead    7L
+PLSSVD.fit                                                doc     15L
+PLSSVD.fit#assign:n_components                            lead    3L
+PLSSVD.fit#assign:C                                       lead    1L
+PLSSVD.transform                                          doc     18L
+PLSSVD.fit_transform                                      doc     17L

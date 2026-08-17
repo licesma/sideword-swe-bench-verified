@@ -1,8 +1,4 @@
 #! /usr/bin/env python
-#
-# Copyright (C) 2007-2009 Cournapeau David <cournape@gmail.com>
-#               2010 Fabian Pedregosa <fabian.pedregosa@inria.fr>
-# License: 3-clause BSD
 
 import sys
 import os
@@ -19,14 +15,8 @@ import importlib
 try:
     import builtins
 except ImportError:
-    # Python 2 compat: just to be able to declare that Python >=3.8 is needed.
     import __builtin__ as builtins
 
-# This is a bit (!) hackish: we are setting a global variable so that the main
-# sklearn __init__ can detect if it is being loaded by the setup routine, to
-# avoid attempting to load components that aren't built yet.
-# TODO: can this be simplified or removed since the switch to setuptools
-# away from numpy.distutils?
 builtins.__SKLEARN_SETUP__ = True
 
 
@@ -45,8 +35,6 @@ PROJECT_URLS = {
     "Source Code": "https://github.com/scikit-learn/scikit-learn",
 }
 
-# We can actually import a restricted version of sklearn that
-# does not need the compiled code
 import sklearn  # noqa
 import sklearn._min_dependencies as min_deps  # noqa
 from sklearn._build_utils import _check_cython_version  # noqa
@@ -55,17 +43,11 @@ from sklearn.externals._packaging.version import parse as parse_version  # noqa
 
 VERSION = sklearn.__version__
 
-# See: https://numpy.org/doc/stable/reference/c-api/deprecations.html
 DEFINE_MACRO_NUMPY_C_API = (
     "NPY_NO_DEPRECATED_API",
     "NPY_1_7_API_VERSION",
 )
 
-# XXX: add new extensions to this list when they
-# are not using the old NumPy C API (i.e. version 1.7)
-# TODO: when Cython>=3.0 is used, make sure all Cython extensions
-# use the newest NumPy C API by `#defining` `NPY_NO_DEPRECATED_API` to be
-# `NPY_1_7_API_VERSION`, and remove this list.
 # See: https://github.com/cython/cython/blob/1777f13461f971d064bd1644b02d92b350e6e7d1/docs/src/userguide/migrating_to_cy30.rst#numpy-c-api # noqa
 USE_NEWEST_NUMPY_C_API = (
     "sklearn.__check_build._check_build",
@@ -130,7 +112,6 @@ USE_NEWEST_NUMPY_C_API = (
 )
 
 
-# Custom clean command to remove build artifacts
 
 
 class CleanCommand(Command):
@@ -145,7 +126,6 @@ class CleanCommand(Command):
         pass
 
     def run(self):
-        # Remove c files if we are not within a sdist package
         cwd = os.path.abspath(os.path.dirname(__file__))
         remove_c_files = not os.path.exists(os.path.join(cwd, "PKG-INFO"))
         if remove_c_files:
@@ -170,18 +150,12 @@ class CleanCommand(Command):
                     shutil.rmtree(os.path.join(dirpath, dirname))
 
 
-# Custom build_ext command to set OpenMP compile flags depending on os and
-# compiler. Also makes it possible to set the parallelism level via
-# and environment variable (useful for the wheel building CI).
-# build_ext has to be imported after setuptools
 
 
 class build_ext_subclass(build_ext):
     def finalize_options(self):
         build_ext.finalize_options(self)
         if self.parallel is None:
-            # Do not override self.parallel if already defined by
-            # command-line flag (--parallel or -j)
 
             parallel = os.environ.get("SKLEARN_BUILD_PARALLEL")
             if parallel:
@@ -209,8 +183,6 @@ class build_ext_subclass(build_ext):
         build_ext.build_extensions(self)
 
     def run(self):
-        # Specifying `build_clib` allows running `python setup.py develop`
-        # fully from a fresh clone.
         self.run_command("build_clib")
         build_ext.run(self)
 
@@ -222,11 +194,6 @@ cmdclass = {
 
 
 def check_package_status(package, min_version):
-    """
-    Returns a dictionary containing a boolean specifying whether given package
-    is up-to-date, along with the version string (empty string if
-    not installed).
-    """
     package_status = {}
     try:
         module = importlib.import_module(package)
@@ -372,7 +339,6 @@ extension_config = {
             "include_np": True,
             "include_dirs": [join("src", "newrand")],
             "language": "c++",
-            # Use C++11 random number generator fix
             "extra_compile_args": ["-std=c++11"],
         },
         {
@@ -464,8 +430,6 @@ extension_config = {
     ],
 }
 
-# Paths in `libraries` must be relative to the root directory because `libraries` is
-# passed directly to `setup`
 libraries = [
     (
         "libsvm-skl",
@@ -478,7 +442,6 @@ libraries = [
                 join("sklearn", "svm", "src", "libsvm", "svm.h"),
                 join("sklearn", "svm", "src", "newrand", "newrand.h"),
             ],
-            # Use C++11 to use the random number generator fix
             "extra_compiler_args": ["-std=c++11"],
             "extra_link_args": ["-lstdc++"],
         },
@@ -495,7 +458,6 @@ libraries = [
                 join("sklearn", "svm", "src", "liblinear", "tron.h"),
                 join("sklearn", "svm", "src", "newrand", "newrand.h"),
             ],
-            # Use C++11 to use the random number generator fix
             "extra_compiler_args": ["-std=c++11"],
             "extra_link_args": ["-lstdc++"],
         },
@@ -504,9 +466,6 @@ libraries = [
 
 
 def configure_extension_modules():
-    # Skip cythonization as we do not want to include the generated
-    # C/C++ files in the release tarballs as they are not necessarily
-    # forward compatible with future versions of Python for instance.
     if "sdist" in sys.argv or "--help" in sys.argv:
         return []
 
@@ -531,7 +490,6 @@ def configure_extension_modules():
         if build_with_debug_symbols:
             default_extra_compile_args.append("-g")
         else:
-            # Setting -g0 will strip symbols, reducing the binary size of extensions
             default_extra_compile_args.append("-g0")
 
     cython_exts = []
@@ -542,7 +500,6 @@ def configure_extension_modules():
             if is_pypy and not extension.get("compile_for_pypy", True):
                 continue
 
-            # Generate files with Tempita
             tempita_sources = []
             sources = []
             for source in extension["sources"]:
@@ -553,17 +510,14 @@ def configure_extension_modules():
                     sources.append(source)
                     continue
 
-                # `source` is a Tempita file
                 tempita_sources.append(source)
 
-                # Do not include pxd files that were generated by tempita
                 if os.path.splitext(new_source_path)[-1] == ".pxd":
                     continue
                 sources.append(new_source_path)
 
             gen_from_templates(tempita_sources)
 
-            # By convention, our extensions always use the name of the first source
             source_name = os.path.splitext(os.path.basename(sources[0]))[0]
             if submodule:
                 name_parts = ["sklearn", submodule, source_name]
@@ -571,7 +525,6 @@ def configure_extension_modules():
                 name_parts = ["sklearn", source_name]
             name = ".".join(name_parts)
 
-            # Make paths start from the root directory
             include_dirs = [
                 join(parent_dir, include_dir)
                 for include_dir in extension.get("include_dirs", [])
@@ -651,7 +604,7 @@ def setup_package():
         python_requires=python_requires,
         install_requires=min_deps.tag_to_packages["install"],
         package_data={"": ["*.csv", "*.gz", "*.txt", "*.pxd", "*.rst", "*.jpg"]},
-        zip_safe=False,  # the package can run out of an .egg file
+        zip_safe=False,
         extras_require={
             key: min_deps.tag_to_packages[key]
             for key in ["examples", "docs", "tests", "benchmark"]

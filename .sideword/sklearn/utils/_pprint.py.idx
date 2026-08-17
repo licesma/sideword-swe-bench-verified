@@ -1,0 +1,31 @@
+sideword/1  sklearn/utils/_pprint.py  30 records  ~2220 tok
+<module>                                                  doc     2L
+<module>                                                  lead~1  3L
+<module>                                                  lead~2  2L
+<module>                                                  lead~3  1L
+<module>                                                  lead~4  2L
+<module>                                                  lead~5  4L
+<module>                                                  lead~6  9L
+<module>                                                  lead~7  4L
+<module>#import:inspect                                   lead~1  5L
+<module>#import:inspect                                   lead~2  4L
+<module>#import:inspect                                   lead~3  2L
+<module>#import:inspect                                   lead~4  5L
+<module>#import:inspect                                   lead~5  2L
+<module>#import:inspect                                   lead~6  5L
+KeyValTuple                                               doc     1L
+KeyValTuple.__repr__#return                               lead    1L
+KeyValTupleParam                                          doc     1L
+_changed_params                                           doc     2L
+_changed_params.has_changed#if:k not in init_params       trail   1L
+_changed_params.has_changed#if:init_params[k] == inspect._empty trail   1L
+_changed_params.has_changed#if:isinstance(v, BaseEstimator) and v.__class__ != init_params[k].__class__ lead    1L
+_changed_params.has_changed#if:repr(v) != repr(init_params[k]) and not ( is_scalar_nan(init_params[k]) and is_scalar_nan(v) ) lead    1L
+_EstimatorPrettyPrinter                                   doc     49L
+_EstimatorPrettyPrinter._indent_per_level                 trail   1L
+_EstimatorPrettyPrinter.n_max_elements_to_show            lead    3L
+_EstimatorPrettyPrinter._format_params_or_dict_items      doc     10L
+_EstimatorPrettyPrinter._format_items                     doc     4L
+_EstimatorPrettyPrinter._pprint_key_val_tuple             doc     1L
+_EstimatorPrettyPrinter._dispatch                         lead    4L
+_safe_repr                                                doc     2L

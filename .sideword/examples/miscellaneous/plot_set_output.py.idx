@@ -1,0 +1,14 @@
+sideword/1  examples/miscellaneous/plot_set_output.py  13 records  ~640 tok
+<module>                                                  doc   13L
+<module>#import:sklearn.datasets~1                        lead  1L
+<module>#import:sklearn.preprocessing~1                   lead  2L
+scaler2                                                   lead  1L
+<module>#import:sklearn.pipeline                          lead  2L
+<module>#expr:clf[-1].feature_names_in_                   lead  2L
+<module>#import:sklearn.datasets~2                        lead  2L
+<module>#import:sklearn.compose                           lead  2L
+<module>#import:pandas                                    lead  2L
+<module>#call:set_config~2                                lead  2L
+<module>#import:sklearn~2                                 lead  4L
+<module>#with:config_context(transform_output="pandas")/assign:X_test_scaled lead  1L
+<module>#assign:X_test_scaled~2                           lead  1L

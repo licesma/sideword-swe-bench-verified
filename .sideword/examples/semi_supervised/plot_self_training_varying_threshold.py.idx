@@ -1,0 +1,6 @@
+sideword/1  examples/semi_supervised/plot_self_training_varying_threshold.py  5 records  ~520 tok
+<module>                                                  doc   30L
+<module>#import:numpy                                     lead  2L
+skfolds                                                   lead  2L
+<module>#for:i, threshold in enumerate(x_values)/for:fold, (train_index, test_index) in enumerate(skfolds.split(X, y))/assign:amount_labeled[i, fold] lead  1L
+<module>#for:i, threshold in enumerate(x_values)/for:fold, (train_index, test_index) in enumerate(skfolds.split(X, y))/assign:amount_iterations[i, fold] lead  1L

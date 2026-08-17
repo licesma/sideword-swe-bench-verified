@@ -1,0 +1,8 @@
+sideword/1  sklearn/feature_extraction/_hash.py  7 records  ~430 tok
+<module>                                        lead   2L
+_iteritems                                      doc    1L
+FeatureHasher._parameter_constraints#key:dtype  trail  1L
+FeatureHasher.fit                               doc    18L
+FeatureHasher.fit#call:self._validate_params    lead   1L
+FeatureHasher.transform                         doc    16L
+FeatureHasher.transform#call:X.sum_duplicates   trail  1L

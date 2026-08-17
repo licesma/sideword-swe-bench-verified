@@ -1,0 +1,11 @@
+sideword/1  sklearn/decomposition/_incremental_pca.py  10 records  ~510 tok
+<module>                                                  doc   1L
+<module>#import:numbers                                   lead  3L
+IncrementalPCA.fit                                        doc   16L
+IncrementalPCA.partial_fit                                doc   19L
+IncrementalPCA.partial_fit#if:not hasattr(self, "n_samples_seen_") lead  1L
+IncrementalPCA.partial_fit#assign:col_mean, col_var, n_total_samples lead  1L
+IncrementalPCA.partial_fit#if:self.n_samples_seen_ == 0   lead  1L
+IncrementalPCA.partial_fit#if:self.n_samples_seen_ == 0/assign:X lead  1L
+IncrementalPCA.partial_fit#if:self.n_samples_seen_ == 0/else/assign:mean_correction lead  1L
+IncrementalPCA.partial_fit#if:self.n_components_ not in (n_samples, n_features) lead  1L

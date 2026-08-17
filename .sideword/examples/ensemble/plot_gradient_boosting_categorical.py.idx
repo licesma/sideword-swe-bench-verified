@@ -1,0 +1,14 @@
+sideword/1  examples/ensemble/plot_gradient_boosting_categorical.py  13 records  ~1500 tok
+<module>                                                  doc     24L
+<module>#import:sklearn.datasets                          lead    4L
+categorical_columns_subset                                lead    1L
+<module>#import:sklearn.ensemble                          lead    4L
+<module>#import:sklearn.preprocessing~1                   lead    4L
+<module>#import:sklearn.preprocessing~2                   lead    5L
+ordinal_encoder#arg:verbose_feature_names_out             lead    3L
+hist_native                                               lead~1  13L
+hist_native                                               lead~2  2L
+<module>#import:sklearn.model_selection                   lead    5L
+<module>#for:pipe in (hist_dropped, hist_one_hot, hist_ordinal, hist_native) lead~1  13L
+<module>#for:pipe in (hist_dropped, hist_one_hot, hist_ordinal, hist_native) lead~2  20L
+<module>                                                  post    5L

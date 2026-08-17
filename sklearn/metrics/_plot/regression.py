@@ -87,39 +87,6 @@ class PredictionErrorDisplay:
         scatter_kwargs=None,
         line_kwargs=None,
     ):
-        """Plot visualization.
-
-        Extra keyword arguments will be passed to matplotlib's ``plot``.
-
-        Parameters
-        ----------
-        ax : matplotlib axes, default=None
-            Axes object to plot on. If `None`, a new figure and axes is
-            created.
-
-        kind : {"actual_vs_predicted", "residual_vs_predicted"}, \
-                default="residual_vs_predicted"
-            The type of plot to draw:
-
-            - "actual_vs_predicted" draws the the observed values (y-axis) vs.
-              the predicted values (x-axis).
-            - "residual_vs_predicted" draws the residuals, i.e difference
-              between observed and predicted values, (y-axis) vs. the predicted
-              values (x-axis).
-
-        scatter_kwargs : dict, default=None
-            Dictionary with keywords passed to the `matplotlib.pyplot.scatter`
-            call.
-
-        line_kwargs : dict, default=None
-            Dictionary with keyword passed to the `matplotlib.pyplot.plot`
-            call to draw the optimal line.
-
-        Returns
-        -------
-        display : :class:`~sklearn.metrics.plot.PredictionErrorDisplay`
-            Object that stores computed values.
-        """
         check_matplotlib_support(f"{self.__class__.__name__}.plot")
 
         expected_kind = ("actual_vs_predicted", "residual_vs_predicted")
@@ -157,11 +124,10 @@ class PredictionErrorDisplay:
 
             self.scatter_ = ax.scatter(x_data, y_data, **scatter_kwargs)
 
-            # force to have a squared axis
             ax.set_aspect("equal", adjustable="datalim")
             ax.set_xticks(np.linspace(min_value, max_value, num=5))
             ax.set_yticks(np.linspace(min_value, max_value, num=5))
-        else:  # kind == "residual_vs_predicted"
+        else:
             self.line_ = ax.plot(
                 [np.min(self.y_pred), np.max(self.y_pred)],
                 [0, 0],

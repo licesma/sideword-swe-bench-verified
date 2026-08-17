@@ -1,0 +1,10 @@
+sideword/1  examples/model_selection/plot_multi_metric_evaluation.py  9 records  ~470 tok
+<module>                                                  doc   17L
+<module>#import:numpy                                     lead  2L
+<module>#assign:X, y                                      lead  3L
+scoring                                                   lead  2L
+gs                                                        lead  5L
+<module>#call:plt.figure                                  lead  2L
+X_axis                                                    lead  1L
+<module>#for:scorer, color in zip(sorted(scoring), ["g", "k"])/call:ax.plot lead  1L
+<module>#for:scorer, color in zip(sorted(scoring), ["g", "k"])/call:ax.annotate lead  1L

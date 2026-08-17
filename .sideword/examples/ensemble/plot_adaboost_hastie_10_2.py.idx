@@ -1,0 +1,10 @@
+sideword/1  examples/ensemble/plot_adaboost_hastie_10_2.py  9 records  ~600 tok
+<module>                                 doc   21L
+<module>                                 lead  4L
+<module>#import:sklearn                  lead  4L
+n_estimators                             lead  2L
+<module>#import:sklearn.model_selection  lead  3L
+<module>#import:sklearn.ensemble         lead  4L
+<module>#import:numpy                    lead  3L
+<module>#import:matplotlib.pyplot        lead  4L
+<module>#call:plt.show                   post  6L

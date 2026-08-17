@@ -1,0 +1,19 @@
+sideword/1  examples/linear_model/plot_polynomial_interpolation.py  18 records  ~1280 tok
+<module>                          doc     37L
+<module>#import:numpy             lead    5L
+f                                 lead    2L
+f                                 doc     1L
+x_plot                            lead    1L
+x_train                           lead    1L
+X_train                           lead    1L
+lw                                lead~1  2L
+lw                                lead~2  1L
+<module>#call:ax.scatter~1        lead    1L
+<module>#for:degree in [3, 4, 5]  lead    1L
+<module>#assign:model             lead    1L
+<module>#assign:fig, axes         lead    11L
+knots                             lead    1L
+g                                 lead~1  9L
+g                                 lead~2  18L
+g                                 doc     1L
+x_plot_ext                        lead    1L

@@ -1,0 +1,8 @@
+sideword/1  examples/neighbors/plot_lof_novelty_detection.py  7 records  ~490 tok
+<module>             doc   26L
+X                    lead  1L
+<module>#assign:X~2  lead  1L
+X_outliers           lead  1L
+clf                  lead  1L
+y_pred_test          lead  3L
+Z                    lead  1L

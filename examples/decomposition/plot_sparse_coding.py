@@ -1,20 +1,3 @@
-"""
-===========================================
-Sparse coding with a precomputed dictionary
-===========================================
-
-Transform a signal as a sparse combination of Ricker wavelets. This example
-visually compares different sparse coding methods using the
-:class:`~sklearn.decomposition.SparseCoder` estimator. The Ricker (also known
-as Mexican hat or the second derivative of a Gaussian) is not a particularly
-good kernel to represent piecewise constant signals like this one. It can
-therefore be seen how much adding different widths of atoms matters and it
-therefore motivates learning the dictionary to best fit your type of signals.
-
-The richer dictionary on the right is not larger in size, heavier subsampling
-is performed in order to stay on the same order of magnitude.
-
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -23,7 +6,6 @@ from sklearn.decomposition import SparseCoder
 
 
 def ricker_function(resolution, center, width):
-    """Discrete sub-sampled Ricker (Mexican hat) wavelet"""
     x = np.linspace(0, resolution - 1, resolution)
     x = (
         (2 / (np.sqrt(3 * width) * np.pi**0.25))
@@ -34,7 +16,6 @@ def ricker_function(resolution, center, width):
 
 
 def ricker_matrix(width, resolution, n_components):
-    """Dictionary of Ricker (Mexican hat) wavelets"""
     centers = np.linspace(0, resolution - 1, n_components)
     D = np.empty((n_components, resolution))
     for i, center in enumerate(centers):
@@ -44,11 +25,10 @@ def ricker_matrix(width, resolution, n_components):
 
 
 resolution = 1024
-subsampling = 3  # subsampling factor
+subsampling = 3
 width = 100
 n_components = resolution // subsampling
 
-# Compute a wavelet dictionary
 D_fixed = ricker_matrix(width=width, resolution=resolution, n_components=n_components)
 D_multi = np.r_[
     tuple(
@@ -57,15 +37,11 @@ D_multi = np.r_[
     )
 ]
 
-# Generate a signal
 y = np.linspace(0, resolution - 1, resolution)
 first_quarter = y < resolution / 4
 y[first_quarter] = 3.0
 y[np.logical_not(first_quarter)] = -1.0
 
-# List the different sparse coding methods in the following format:
-# (title, transform_algorithm, transform_alpha,
-#  transform_n_nozero_coefs, color)
 estimators = [
     ("OMP", "omp", None, 15, "navy"),
     ("Lasso", "lasso_lars", 2, None, "turquoise"),
@@ -79,7 +55,6 @@ for subplot, (D, title) in enumerate(
     plt.subplot(1, 2, subplot + 1)
     plt.title("Sparse coding against %s dictionary" % title)
     plt.plot(y, lw=lw, linestyle="--", label="Original signal")
-    # Do a wavelet approximation
     for title, algo, alpha, n_nonzero, color in estimators:
         coder = SparseCoder(
             dictionary=D,
@@ -98,7 +73,6 @@ for subplot, (D, title) in enumerate(
             label="%s: %s nonzero coefs,\n%.2f error" % (title, density, squared_error),
         )
 
-    # Soft thresholding debiasing
     coder = SparseCoder(
         dictionary=D, transform_algorithm="threshold", transform_alpha=20
     )

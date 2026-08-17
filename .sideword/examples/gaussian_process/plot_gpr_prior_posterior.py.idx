@@ -1,0 +1,21 @@
+sideword/1  examples/gaussian_process/plot_gpr_prior_posterior.py  20 records  ~850 tok
+<module>                                            doc     14L
+<module>#import:matplotlib.pyplot                   lead~1  3L
+<module>#import:matplotlib.pyplot                   lead~2  12L
+plot_gpr_samples                                    doc     16L
+rng                                                 lead    3L
+<module>#import:sklearn.gaussian_process            lead    8L
+<module>#call:plot_gpr_samples~1                    lead    1L
+<module>#call:gpr.fit~1                             lead    1L
+<module>#import:sklearn.gaussian_process.kernels~2  lead    2L
+<module>#call:plot_gpr_samples~3                    lead    1L
+<module>#call:gpr.fit~2                             lead    1L
+<module>#import:sklearn.gaussian_process.kernels~3  lead    2L
+<module>#call:plot_gpr_samples~5                    lead    1L
+<module>#call:gpr.fit~3                             lead    1L
+<module>#import:sklearn.gaussian_process.kernels~4  lead    2L
+<module>#call:plot_gpr_samples~7                    lead    1L
+<module>#call:gpr.fit~4                             lead    1L
+<module>#import:sklearn.gaussian_process.kernels~5  lead    2L
+<module>#call:plot_gpr_samples~9                    lead    1L
+<module>#call:gpr.fit~5                             lead    1L

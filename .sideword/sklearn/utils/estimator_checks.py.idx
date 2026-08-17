@@ -1,0 +1,291 @@
+sideword/1  sklearn/utils/estimator_checks.py  290 records  ~12350 tok
+_yield_checks#if:has_fit_parameter(estimator, "sample_weight")/if:not tags["pairwise"]/yield~1 lead    1L
+_yield_checks#if:not tags["no_validation"]                lead    2L
+_yield_checks#if:name not in CROSS_DECOMPOSITION/yield    lead    1L
+_yield_checks#if:not tags["allow_nan"] and not tags["no_validation"]/yield lead    1L
+_yield_checks#if:tags["pairwise"]/yield                   lead    1L
+_yield_checks#yield~8                                     lead    2L
+_yield_classifier_checks#yield~1                          lead    1L
+_yield_classifier_checks#yield~2                          lead    1L
+_yield_classifier_checks#yield~6                          lead    1L
+_yield_classifier_checks#yield~11                         lead    1L
+check_supervised_y_no_nan#assign:estimator                lead    1L
+check_supervised_y_no_nan#for:value in [np.nan, np.inf]/if:module_name.startswith("sklearn.") and not ( "test_" in module_name or module_name.endswith("_testing") )/if:np.isinf(value) lead    2L
+check_supervised_y_no_nan#for:value in [np.nan, np.inf]/if:module_name.startswith("sklearn.") and not ( "test_" in module_name or module_name.endswith("_testing") )/else/assign:match lead    1L
+_yield_regressor_checks#yield~1                           lead    3L
+_yield_regressor_checks#if:name != "CCA"/yield            lead    1L
+_yield_transformer_checks#if:not tags["no_validation"]    lead    2L
+_yield_transformer_checks#yield~1                         lead    1L
+_yield_transformer_checks#assign:external_solver          lead    2L
+_yield_clustering_checks#if:name not in ("WardAgglomeration", "FeatureAgglomeration")/yield~1 lead    2L
+_yield_outliers_checks#if:hasattr(estimator, "contamination") lead    1L
+_yield_outliers_checks#if:hasattr(estimator, "fit_predict") lead    1L
+_yield_outliers_checks#if:hasattr(estimator, "predict")   lead    1L
+_yield_outliers_checks#if:hasattr(estimator, "predict")/yield~3 lead    1L
+_yield_outliers_checks#if:hasattr(estimator, "predict")/if:_safe_tags(estimator, key="requires_fit") lead    1L
+_get_check_estimator_ids                                  doc     23L
+_construct_instance                                       doc     1L
+_construct_instance#if:len(required_parameters)/if:required_parameters in (["estimator"], ["base_estimator"])/if:issubclass(Estimator, RANSACRegressor) lead    4L
+_construct_instance#if:len(required_parameters)/if:required_parameters in (["estimator"], ["base_estimator"])/if:issubclass(Estimator, RANSACRegressor)/elif:issubclass(Estimator, SelectFromModel)/assign:estimator lead    1L
+_construct_instance#if:len(required_parameters)/if:required_parameters in (["estimator"], ["base_estimator"])/elif:required_parameters in (["estimators"],)/if:issubclass(Estimator, RegressorMixin) lead    1L
+_construct_instance#if:len(required_parameters)/if:required_parameters in (["estimator"], ["base_estimator"])/else/call:warnings.warn lead    1L
+_maybe_mark_xfail#param:estimator                         post    4L
+_maybe_skip#assign:should_be_skipped, reason              lead    5L
+_should_be_skipped_or_marked#param:estimator              post    5L
+check_estimator                                           doc     53L
+check_estimator#for:estimator, check in checks_generator()/try/except:SkipTest/call:warnings.warn lead    2L
+_set_checking_parameters#assign:params                    lead    2L
+_set_checking_parameters#if:"max_iter" in params/if:name in ["LinearSVR", "LinearSVC"] lead    1L
+_set_checking_parameters#if:"max_iter" in params/if:name == "NMF" lead    1L
+_set_checking_parameters#if:"max_iter" in params/if:name == "DictionaryLearning" lead    1L
+_set_checking_parameters#if:"max_iter" in params/if:estimator.__class__.__name__ == "MiniBatchNMF" lead    1L
+_set_checking_parameters#if:"max_iter" in params/if:name in ["MLPClassifier", "MLPRegressor"] lead    1L
+_set_checking_parameters#if:"max_iter" in params/if:name == "MiniBatchDictionaryLearning" lead    1L
+_set_checking_parameters#if:"n_resampling" in params/call:estimator.set_params lead    1L
+_set_checking_parameters#if:"max_trials" in params/call:estimator.set_params lead    1L
+_set_checking_parameters#if:"n_init" in params/call:estimator.set_params lead    1L
+_set_checking_parameters#if:name == "MeanShift"/call:estimator.set_params lead    3L
+_set_checking_parameters#if:name == "TruncatedSVD"/assign:estimator.n_components lead    2L
+_set_checking_parameters#if:name == "LassoLarsIC"/call:estimator.set_params lead    2L
+_set_checking_parameters#if:name == "SelectFdr"/call:estimator.set_params lead    1L
+_set_checking_parameters#if:isinstance(estimator, BaseRandomProjection)/call:estimator.set_params lead    4L
+_set_checking_parameters#if:isinstance(estimator, SelectKBest)/call:estimator.set_params lead    2L
+_set_checking_parameters#if:name in ("HistGradientBoostingClassifier", "HistGradientBoostingRegressor")/call:estimator.set_params lead    2L
+_set_checking_parameters#if:name == "DummyClassifier"/call:estimator.set_params lead    2L
+_set_checking_parameters#assign:loo_cv                    lead    1L
+_set_checking_parameters#if:name == "QuantileRegressor"/assign:solver lead    1L
+_set_checking_parameters#if:name == "SpectralEmbedding"   lead    2L
+_NotAnArray                                               doc     7L
+_is_pairwise_metric                                       doc     12L
+_generate_sparse_matrix                                   doc     13L
+_generate_sparse_matrix#assign:X_coo                      lead    1L
+check_estimator_sparse_data#with:ignore_warnings(category=FutureWarning) lead    1L
+check_estimator_sparse_data#for:matrix_format, X in _generate_sparse_matrix(X_csr)/with:ignore_warnings(category=FutureWarning) lead    1L
+check_estimator_sparse_data#for:matrix_format, X in _generate_sparse_matrix(X_csr)/if:"64" in matrix_format lead    1L
+check_sample_weights_pandas_series#assign:estimator       lead    2L
+check_sample_weights_not_an_array#assign:estimator        lead    2L
+check_sample_weights_list#assign:estimator                lead    2L
+check_sample_weights_list#call:estimator.fit              lead    1L
+check_sample_weights_shape#assign:estimator               lead    2L
+check_sample_weights_invariance#assign:estimator1         lead    4L
+check_sample_weights_invariance#if:kind == "ones"/elif:kind == "zeros"/assign:X2 lead    2L
+check_sample_weights_not_overwritten#assign:estimator     lead    1L
+check_dtype_object#assign:rng                             lead    1L
+check_dtype_object#if:"string" not in tags["X_types"]/else/call:estimator.fit lead    4L
+check_complex_data#assign:X~1                             lead    1L
+check_complex_data#assign:y                               lead    1L
+check_dict_unchanged#if:name in ["SpectralCoclustering"]  lead    4L
+check_dont_overwrite_parameters#if:hasattr(estimator_orig.__init__, "deprecated_original") lead    1L
+check_dont_overwrite_parameters#if:hasattr(estimator_orig.__init__, "deprecated_original")/return lead    1L
+check_dont_overwrite_parameters#assert:not attrs_added_by_fit lead    1L
+check_dont_overwrite_parameters#assign:attrs_changed_by_fit lead    1L
+check_fit2d_predict1d#assign:rnd                          lead    1L
+_apply_on_subsets#assign:result_full                      lead    1L
+_apply_on_subsets#if:type(result_full) == tuple           lead    1L
+check_methods_subset_invariance#assign:rnd                lead    2L
+check_methods_sample_order_invariance#assign:rnd          lead    2L
+check_fit2d_1sample#assign:rnd                            lead    3L
+check_fit2d_1sample#if:name == "OPTICS"                   lead    1L
+check_fit2d_1sample#if:name == "TSNE"                     lead    1L
+check_fit2d_1feature#assign:rnd                           lead    2L
+check_fit2d_1feature#if:name == "RandomizedLogisticRegression" lead    1L
+check_fit2d_1feature#if:name == "RANSACRegressor"         lead    1L
+check_fit1d#assign:rnd                                    lead    1L
+check_transformer_data_not_an_array#call:_check_transformer~2 lead    1L
+check_transformers_unfitted_stateless                     doc     3L
+_check_transformer#if:name in CROSS_DECOMPOSITION         lead    1L
+_check_transformer#assign:transformer_clone               lead    1L
+_check_transformer#if:isinstance(X_pred, tuple)/else/assert:X_pred.shape[0] == n_samples lead    1L
+_check_transformer#if:hasattr(transformer, "transform")/if:hasattr(X, "shape") and not _safe_tags(transformer, key="stateless") and X.ndim == 2 and X.shape[1] > 1 lead    1L
+_check_transformer#if:hasattr(transformer, "transform")/if:hasattr(X, "shape") and not _safe_tags(transformer, key="stateless") and X.ndim == 2 and X.shape[1] > 1/with:raises( ValueError, err_msg=( f"The transformer {name} does not raise an error " "when the number of features in transform is different from " "the number of features in fit." ), ) lead    1L
+check_pipeline_consistency#assign:X, y                    lead    1L
+check_fit_score_takes_y#assign:rnd                        lead    2L
+check_fit_score_takes_y#for:func_name in funcs/if:func is not None/if:args[0] == "self"/assign:args lead    2L
+check_transformer_preserve_dtypes#assign:X, y             lead    2L
+check_transformer_preserve_dtypes#for:dtype in _safe_tags(transformer_orig, key="preserves_dtype")/for:Xt, method in zip([X_trans1, X_trans2], ["fit_transform", "transform"])/if:isinstance(Xt, tuple)/assign:Xt lead    2L
+check_transformer_preserve_dtypes#for:dtype in _safe_tags(transformer_orig, key="preserves_dtype")/for:Xt, method in zip([X_trans1, X_trans2], ["fit_transform", "transform"])/assert:Xt.dtype == dtype lead    1L
+check_estimators_empty_data_messages#assign:err_msg       lead    2L
+check_estimators_empty_data_messages#assign:y             lead    2L
+check_estimators_nan_inf#assign:rnd                       lead    1L
+check_estimators_nan_inf#for:X_train in [X_train_nan, X_train_inf]/with:ignore_warnings(category=FutureWarning) lead    1L
+check_estimators_nan_inf#for:X_train in [X_train_nan, X_train_inf]/with:ignore_warnings(category=FutureWarning)/with:raises(ValueError, match=["inf", "NaN"], err_msg=error_string_fit) lead    1L
+check_estimators_nan_inf#for:X_train in [X_train_nan, X_train_inf]/with:ignore_warnings(category=FutureWarning)/call:estimator.fit lead    1L
+check_estimators_nan_inf#for:X_train in [X_train_nan, X_train_inf]/with:ignore_warnings(category=FutureWarning)/if:hasattr(estimator, "predict") lead    1L
+check_estimators_nan_inf#for:X_train in [X_train_nan, X_train_inf]/with:ignore_warnings(category=FutureWarning)/if:hasattr(estimator, "transform") lead    1L
+check_nonsquare_error                                     doc     1L
+check_estimators_pickle                                   doc     1L
+check_estimators_pickle#if:tags["allow_nan"]              lead    1L
+check_estimators_pickle#if:tags["allow_nan"]/assign:rng   lead    1L
+check_estimators_pickle#assign:pickled_estimator          lead    1L
+check_estimators_pickle#if:module_name.startswith("sklearn.") and not ( "test_" in module_name or module_name.endswith("_testing") )/assert:b"version" in pickled_estimator lead    2L
+check_estimators_partial_fit_n_features#if:not hasattr(estimator_orig, "partial_fit") lead    1L
+check_clustering#if:hasattr(clusterer, "n_clusters")~1    lead    1L
+check_clustering#call:clusterer.fit~1                     lead    1L
+check_clustering#call:clusterer.fit~2                     lead    1L
+check_clustering#assert:pred.dtype in [np.dtype("int32"), np.dtype("int64")] lead    1L
+check_clustering#assign:labels                            lead    1L
+check_clustering#assign:labels_sorted                     lead    3L
+check_clustering#assert:labels_sorted[0] in [0, -1]       lead    1L
+check_clustering#if:hasattr(clusterer, "n_clusters")~2    lead    1L
+check_clustering#if:hasattr(clusterer, "n_clusters")~2    post    1L
+check_clusterer_compute_labels_predict                    doc     1L
+check_clusterer_compute_labels_predict#if:hasattr(clusterer, "compute_labels")/assign:X_pred1 lead    1L
+check_classifiers_one_label#with:ignore_warnings(category=FutureWarning) lead    1L
+check_classifiers_one_label#with:ignore_warnings(category=FutureWarning)/if:cm.raised_and_matched/return lead    1L
+check_classifiers_one_label_sample_weights                doc     3L
+check_classifiers_one_label_sample_weights#assign:X_train lead    1L
+check_classifiers_one_label_sample_weights#assign:sample_weight trail   1L
+check_classifiers_one_label_sample_weights#with:raises(err_type, match=match, may_pass=True, err_msg=err_msg)/if:cm.raised_and_matched/return lead    1L
+check_classifiers_one_label_sample_weights#with:raises(err_type, match=match, may_pass=True, err_msg=err_msg)/call:assert_array_equal lead    2L
+check_classifiers_train#decorator:ignore_warnings         trail   1L
+check_classifiers_train#assign:y_b                        lead    1L
+check_classifiers_train#for:X, y in problems/if:not tags["no_validation"]~1 lead    1L
+check_classifiers_train#for:X, y in problems/call:classifier.fit~1 lead    1L
+check_classifiers_train#for:X, y in problems/call:classifier.fit~2 lead    1L
+check_classifiers_train#for:X, y in problems/if:not tags["poor_score"] lead    1L
+check_classifiers_train#for:X, y in problems/assign:msg_pairwise lead    1L
+check_classifiers_train#for:X, y in problems/if:hasattr(classifier, "decision_function")/try/assign:decision lead    1L
+check_classifiers_train#for:X, y in problems/if:hasattr(classifier, "decision_function")/try/if:not tags["no_validation"] lead    1L
+check_classifiers_train#for:X, y in problems/if:hasattr(classifier, "predict_proba")/assign:y_prob lead    1L
+check_classifiers_train#for:X, y in problems/if:hasattr(classifier, "predict_proba")/call:assert_array_almost_equal lead    1L
+check_classifiers_train#for:X, y in problems/if:hasattr(classifier, "predict_proba")/if:not tags["no_validation"]/if:tags["pairwise"] lead    1L
+check_classifiers_train#for:X, y in problems/if:hasattr(classifier, "predict_proba")/if:hasattr(classifier, "predict_log_proba")/assign:y_log_prob lead    1L
+check_outlier_corruption#if:num_outliers < expected_outliers lead    2L
+check_outlier_corruption#assign:sorted_decision           lead    3L
+check_outliers_train#call:estimator.fit~1                 lead    1L
+check_outliers_train#call:estimator.fit~2                 lead    1L
+check_outliers_train#with:raises(ValueError)~1            lead    1L
+check_outliers_train#assign:dec_pred                      lead    1L
+check_outliers_train#with:raises(ValueError)~2            lead    1L
+check_outliers_train#assign:y_dec                         lead    1L
+check_outliers_train#with:raises(ValueError)~3            lead    1L
+check_outliers_train#if:hasattr(estimator, "contamination") and not hasattr(estimator, "novelty") lead    1L
+check_outliers_train#if:hasattr(estimator, "contamination") and not hasattr(estimator, "novelty")/assign:expected_outliers lead    4L
+check_outliers_train#if:hasattr(estimator, "contamination") and not hasattr(estimator, "novelty")/if:num_outliers != expected_outliers lead    5L
+check_outlier_contamination#param:name                    post    2L
+check_outlier_contamination#if:not hasattr(estimator_orig, "_parameter_constraints")/return lead    1L
+check_classifiers_multilabel_output_format_predict        doc     2L
+check_classifiers_multilabel_output_format_predict#assert:isinstance(y_pred, np.ndarray) lead    1L
+check_classifiers_multilabel_output_format_predict_proba  doc     2L
+check_classifiers_multilabel_output_format_predict_proba#if:isinstance(y_pred, list) lead    4L
+check_classifiers_multilabel_output_format_predict_proba#if:isinstance(y_pred, list)/for:pred in y_pred/assign:err_msg lead    1L
+check_classifiers_multilabel_output_format_decision_function doc     2L
+check_classifiers_multilabel_output_format_decision_function#assert:isinstance(y_pred, np.ndarray) lead    1L
+check_get_feature_names_out_error                         doc     4L
+check_estimators_fit_returns_self                         doc     1L
+check_estimators_unfitted                                 doc     4L
+check_estimators_unfitted#assign:X, y                     lead    1L
+check_supervised_y_2d#call:estimator.fit                  lead    1L
+check_supervised_y_2d#with:warnings.catch_warnings(record=True) lead    2L
+check_supervised_y_2d#if:not tags["multioutput"]/assert:len(w) > 0 lead    1L
+check_classifiers_predictions#if:name != "ComplementNB"   lead    1L
+check_classifiers_predictions#if:name != "ComplementNB"/call:assert_array_equal lead    3L
+_choose_check_classifiers_labels#return                   lead    2L
+check_regressors_int#assign:regressor_1                   lead    1L
+check_regressors_int#call:regressor_1.fit                 lead    1L
+check_regressors_train#assign:y~1/arg:y                   trail   1L
+check_regressors_train#if:not hasattr(regressor, "alphas") and hasattr(regressor, "alpha")/assign:regressor.alpha lead    1L
+check_regressors_train#with:raises( ValueError, err_msg=( f"The classifier {name} does not raise an error when " "incorrect/malformed input data for fit is passed. The number of " "training examples is not the same as the number of labels. Perhaps " "use check_X_y in fit." ), ) lead    1L
+check_regressors_train#call:set_random_state              lead    1L
+check_regressors_train#if:not _safe_tags(regressor, key="poor_score") lead    3L
+check_regressors_no_decision_function#assign:rng          lead    2L
+check_class_weight_classifiers#for:n_centers in problems/assign:X, y lead    1L
+check_class_weight_classifiers#for:n_centers in problems/if:_safe_tags(classifier_orig, key="pairwise") lead    1L
+check_class_weight_classifiers#for:n_centers in problems/if:not _safe_tags(classifier_orig, key="poor_score") lead    2L
+check_class_weight_balanced_linear_classifier             doc     1L
+check_class_weight_balanced_linear_classifier#assign:X    lead    1L
+check_class_weight_balanced_linear_classifier#if:hasattr(classifier, "n_iter")/call:classifier.set_params lead    2L
+check_class_weight_balanced_linear_classifier#call:classifier.set_params~1 lead    1L
+check_class_weight_balanced_linear_classifier#assign:n_samples lead    1L
+check_estimators_overwrite_params#assign:params           lead    1L
+check_estimators_overwrite_params#call:estimator.fit      lead    1L
+check_estimators_overwrite_params#assign:new_params       lead    1L
+check_estimators_overwrite_params#for:param_name, original_value in original_params.items()/assert:joblib.hash(new_value) == joblib.hash(original_value) lead    6L
+check_no_attributes_set_in_init                           doc     1L
+check_no_attributes_set_in_init#try/assign:estimator      lead    2L
+check_no_attributes_set_in_init#if:IS_PYPY/for:key in ["obj"] lead    1L
+check_no_attributes_set_in_init#assign:invalid_attr       lead    1L
+check_sparsify_coefficients#call:est.sparsify             lead    1L
+check_sparsify_coefficients#assign:est~2                  lead    1L
+check_estimators_data_not_an_array#assign:estimator_1     lead    1L
+check_estimators_data_not_an_array#if:obj_type == "NotAnArray"/else/try lead    3L
+check_estimators_data_not_an_array#call:estimator_1.fit   lead    1L
+check_parameters_default_constructible#param:name         post    2L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/call:clone lead    1L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/call:repr lead    1L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/assert:estimator.set_params() is estimator lead    1L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/assign:init lead~1  4L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/assign:init lead~2  1L
+check_parameters_default_constructible.param_filter       doc     1L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/try/except:(TypeError, ValueError)/return lead    2L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/assign:init_params lead    1L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/for:init_param in init_params/call:allowed_types.update lead    1L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/for:init_param in init_params/assign:allowed_value lead    4L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/for:init_param in init_params/if:init_param.name not in params.keys()/assert:init_param.default is None lead    1L
+check_parameters_default_constructible#with:ignore_warnings(category=FutureWarning)/for:init_param in init_params/if:isinstance(param_value, np.ndarray)/else/if:is_scalar_nan(param_value)/assert:param_value is init_param.default lead    1L
+_enforce_estimator_tags_y#if:_safe_tags(estimator, key="requires_positive_y") lead    2L
+_enforce_estimator_tags_y#if:_safe_tags(estimator, key="requires_positive_y")/assign:y lead    2L
+_enforce_estimator_tags_y#if:_safe_tags(estimator, key="binary_only") and y.size > 0 lead    1L
+_enforce_estimator_tags_y#if:_safe_tags(estimator, key="multioutput_only") lead    2L
+_enforce_estimator_tags_X#if:"1darray" in _safe_tags(estimator, key="X_types") lead    2L
+_enforce_estimator_tags_X#if:_safe_tags(estimator, key="requires_positive_X") lead    2L
+_enforce_estimator_tags_X#if:estimator.__class__.__name__ == "SkewedChi2Sampler"/assign:X lead    1L
+_enforce_estimator_tags_X#if:_is_pairwise_metric(estimator) lead    2L
+check_non_transformer_estimators_n_iter#param:name        post    2L
+check_non_transformer_estimators_n_iter#assign:not_run_check_n_iter~1 lead    4L
+check_non_transformer_estimators_n_iter#assign:not_run_check_n_iter~2 lead    1L
+check_non_transformer_estimators_n_iter#if:name == "LassoLars" lead    1L
+check_transformer_n_iter#assign:estimator                 lead    2L
+check_transformer_n_iter#if:hasattr(estimator, "max_iter")/if:name in CROSS_DECOMPOSITION~1/assign:X lead    1L
+check_transformer_n_iter#if:hasattr(estimator, "max_iter")/if:name in CROSS_DECOMPOSITION~2 lead    1L
+check_get_params_invariance#assign:e                      lead    1L
+check_set_params#assign:estimator                         lead    2L
+check_set_params#assign:test_values                       lead    1L
+check_set_params#for:param_name in orig_params.keys()/for:value in test_values/try/except:(TypeError, ValueError)/call:warnings.warn lead    1L
+check_classifiers_regression_target#param:name            post    1L
+check_decision_proba_consistency#param:name               post    2L
+check_decision_proba_consistency#if:hasattr(estimator, "decision_function") and hasattr(estimator, "predict_proba")/assign:a lead    5L
+check_decision_proba_consistency#if:hasattr(estimator, "decision_function") and hasattr(estimator, "predict_proba")/try/except:AssertionError/assign:grouped_y_score lead    5L
+check_outliers_fit_predict#param:name                     post    1L
+check_outliers_fit_predict#if:hasattr(estimator, "predict") lead    3L
+check_outliers_fit_predict#if:hasattr(estimator, "contamination")/assign:expected_outliers lead    2L
+check_outliers_fit_predict#if:hasattr(estimator, "contamination")/if:num_outliers != expected_outliers and hasattr( estimator, "decision_function" ) lead    4L
+check_fit_non_negative#assign:X                           lead    2L
+check_fit_idempotent#param:name                           post    6L
+check_fit_idempotent#call:estimator.fit~1                 lead    1L
+check_fit_idempotent#call:set_random_state~2              lead    1L
+check_fit_check_is_fitted#param:name                      post    2L
+check_fit_check_is_fitted#if:not _safe_tags(estimator).get("stateless", False)/try lead    1L
+check_n_features_in#param:name                            post    2L
+check_requires_y_none#param:name                          post    2L
+check_n_features_in_after_fitting#assign:tags             lead    1L
+check_n_features_in_after_fitting#assign:check_methods    lead    1L
+check_n_features_in_after_fitting#if:not hasattr(estimator, "partial_fit") lead    1L
+check_estimator_get_tags_default_keys#assign:estimator    lead    2L
+check_dataframe_column_names_consistency#with:warnings.catch_warnings() lead    1L
+check_dataframe_column_names_consistency#assign:module_name lead    1L
+check_dataframe_column_names_consistency#for:_, method in check_methods/with:warnings.catch_warnings()/call:method/arg:X trail   1L
+check_dataframe_column_names_consistency#for:invalid_name, additional_message in invalid_names/if:not hasattr(estimator, "partial_fit") or early_stopping_enabled lead    2L
+check_transformer_get_feature_names_out#with:raises(ValueError, match="input_features should have length equal") lead    1L
+check_transformer_get_feature_names_out_pandas#assign:invalid_feature_names lead    1L
+check_param_validation#assign:rng                         lead    2L
+check_param_validation#if:estimator_params                lead    1L
+check_param_validation#assign:param_with_bad_type         lead    1L
+check_param_validation#for:param_name in estimator_params/if:constraints == "no_validation"/continue lead    1L
+check_param_validation#for:param_name in estimator_params/call:estimator.set_params lead    1L
+check_param_validation#for:param_name in estimator_params/for:method in fit_methods/if:not hasattr(estimator, method)/continue lead    1L
+check_param_validation#for:param_name in estimator_params/for:method in fit_methods/with:raises(InvalidParameterError, match=match, err_msg=err_msg)/if:any( isinstance(X_type, str) and X_type.endswith("labels") for X_type in _safe_tags(estimator, key="X_types") )/call:getattr(estimator, method) lead    1L
+check_param_validation#for:param_name in estimator_params/assign:constraints~2 lead    3L
+check_param_validation#for:param_name in estimator_params/for:constraint in constraints/for:method in fit_methods/if:not hasattr(estimator, method)/continue lead    1L
+check_param_validation#for:param_name in estimator_params/for:constraint in constraints/for:method in fit_methods/with:raises(InvalidParameterError, match=match, err_msg=err_msg)/if:any( X_type.endswith("labels") for X_type in _safe_tags(estimator, key="X_types") )/call:getattr(estimator, method) lead    1L
+check_set_output_transform#assign:tags                    lead    2L
+check_set_output_transform#for:transform_method in transform_methods/if:name in CROSS_DECOMPOSITION~1 lead    1L
+check_set_output_transform#for:transform_method in transform_methods/call:assert_allclose_dense_sparse lead    1L
+_output_from_fit_transform                                doc     6L
+_output_from_fit_transform#assign:cases~1                 lead    1L
+_output_from_fit_transform#assign:cases~2                 lead    1L
+_check_generated_dataframe#assign:expected_dataframe      lead    3L
+check_set_output_transform_pandas#try~1                   lead    1L
+check_set_output_transform_pandas#try~2/except:ValueError/assert:str(e) == "Pandas output does not support sparse data." lead    1L
+check_global_ouptut_transform_pandas                      doc     2L
+check_global_ouptut_transform_pandas#try~2/except:ValueError/assert:str(e) == "Pandas output does not support sparse data." lead    1L

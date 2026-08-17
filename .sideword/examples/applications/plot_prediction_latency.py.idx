@@ -1,0 +1,16 @@
+sideword/1  examples/applications/plot_prediction_latency.py  15 records  ~670 tok
+<module>                     doc   14L
+<module>#import:collections  lead  2L
+_not_in_sphinx#return        lead  1L
+atomic_benchmark_estimator   lead  2L
+atomic_benchmark_estimator   doc   1L
+bulk_benchmark_estimator     doc   1L
+benchmark_estimator          doc   15L
+generate_dataset             doc   1L
+boxplot_runtimes             doc   10L
+benchmark                    doc   1L
+n_feature_influence          doc   19L
+benchmark_throughputs        doc   1L
+configuration                lead  2L
+percentile                   lead  2L
+throughputs                  lead  2L

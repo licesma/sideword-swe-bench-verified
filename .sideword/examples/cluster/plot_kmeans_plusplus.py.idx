@@ -1,0 +1,5 @@
+sideword/1  examples/cluster/plot_kmeans_plusplus.py  4 records  ~150 tok
+<module>                               doc   11L
+n_samples                              lead  1L
+<module>#assign:centers_init, indices  lead  1L
+<module>#call:plt.figure               lead  1L

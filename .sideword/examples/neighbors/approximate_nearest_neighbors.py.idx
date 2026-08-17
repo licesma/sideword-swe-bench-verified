@@ -1,0 +1,17 @@
+sideword/1  examples/neighbors/approximate_nearest_neighbors.py  16 records  ~1450 tok
+<module>                                                  doc     15L
+<module>#import:sys                                       lead~1  2L
+<module>#import:sys                                       lead~2  2L
+<module>#import:joblib                                    lead    2L
+NMSlibTransformer                                         doc     1L
+NMSlibTransformer.fit#assign:space                        lead    2L
+NMSlibTransformer.transform#assign:n_neighbors            lead    2L
+NMSlibTransformer.transform#if:self.n_jobs < 0/assign:num_threads lead    2L
+load_mnist                                                doc     1L
+<module>#import:time                                      lead    1L
+n_neighbors                                               lead    3L
+tsne_params#arg:init                                      trail   1L
+<module>#import:matplotlib.pyplot                         lead    29L
+nrows                                                     lead    1L
+<module>#for:dataset_name, (X, y) in datasets~2/for:transformer_name, transformer in transformers/call:axes[i_ax].set_title lead    1L
+<module>                                                  post    38L

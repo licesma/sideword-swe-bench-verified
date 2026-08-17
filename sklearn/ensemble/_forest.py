@@ -1,43 +1,4 @@
-"""
-Forest of trees-based ensemble methods.
 
-Those methods include random forests and extremely randomized trees.
-
-The module structure is the following:
-
-- The ``BaseForest`` base class implements a common ``fit`` method for all
-  the estimators in the module. The ``fit`` method of the base ``Forest``
-  class calls the ``fit`` method of each sub-estimator on random samples
-  (with replacement, a.k.a. bootstrap) of the training set.
-
-  The init of the sub-estimator is further delegated to the
-  ``BaseEnsemble`` constructor.
-
-- The ``ForestClassifier`` and ``ForestRegressor`` base classes further
-  implement the prediction logic by computing an average of the predicted
-  outcomes of the sub-estimators.
-
-- The ``RandomForestClassifier`` and ``RandomForestRegressor`` derived
-  classes provide the user with concrete implementations of
-  the forest ensemble method using classical, deterministic
-  ``DecisionTreeClassifier`` and ``DecisionTreeRegressor`` as
-  sub-estimator implementations.
-
-- The ``ExtraTreesClassifier`` and ``ExtraTreesRegressor`` derived
-  classes provide the user with concrete implementations of the
-  forest ensemble method using the extremely randomized trees
-  ``ExtraTreeClassifier`` and ``ExtraTreeRegressor`` as
-  sub-estimator implementations.
-
-Single and multi-output problems are both handled.
-"""
-
-# Authors: Gilles Louppe <g.louppe@gmail.com>
-#          Brian Holt <bdholt1@gmail.com>
-#          Joly Arnaud <arnaud.v.joly@gmail.com>
-#          Fares Hedayati <fares.hedayati@gmail.com>
-#
-# License: BSD 3 clause
 
 
 from numbers import Integral, Real
@@ -88,25 +49,6 @@ MAX_INT = np.iinfo(np.int32).max
 
 
 def _get_n_samples_bootstrap(n_samples, max_samples):
-    """
-    Get the number of samples in a bootstrap sample.
-
-    Parameters
-    ----------
-    n_samples : int
-        Number of samples in the dataset.
-    max_samples : int or float
-        The maximum number of samples to draw from the total available:
-            - if float, this indicates a fraction of the total and should be
-              the interval `(0.0, 1.0]`;
-            - if int, this indicates the exact number of samples;
-            - if None, this indicates the total number of samples.
-
-    Returns
-    -------
-    n_samples_bootstrap : int
-        The total number of samples to draw for the bootstrap sample.
-    """
     if max_samples is None:
         return n_samples
 
@@ -121,8 +63,6 @@ def _get_n_samples_bootstrap(n_samples, max_samples):
 
 
 def _generate_sample_indices(random_state, n_samples, n_samples_bootstrap):
-    """
-    Private function used to _parallel_build_trees function."""
 
     random_instance = check_random_state(random_state)
     sample_indices = random_instance.randint(0, n_samples, n_samples_bootstrap)
@@ -131,8 +71,6 @@ def _generate_sample_indices(random_state, n_samples, n_samples_bootstrap):
 
 
 def _generate_unsampled_indices(random_state, n_samples, n_samples_bootstrap):
-    """
-    Private function used to forest._set_oob_score function."""
     sample_indices = _generate_sample_indices(
         random_state, n_samples, n_samples_bootstrap
     )
@@ -156,8 +94,6 @@ def _parallel_build_trees(
     class_weight=None,
     n_samples_bootstrap=None,
 ):
-    """
-    Private function used to fit a single tree in parallel."""
     if verbose > 1:
         print("building tree %d of %d" % (tree_idx + 1, n_trees))
 
@@ -189,12 +125,6 @@ def _parallel_build_trees(
 
 
 class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
-    """
-    Base class for forests of trees.
-
-    Warning: This class should not be used directly. Use derived classes
-    instead.
-    """
 
     _parameter_constraints: dict = {
         "n_estimators": [Interval(Integral, 1, None, closed="left")],
@@ -245,22 +175,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
         self.max_samples = max_samples
 
     def apply(self, X):
-        """
-        Apply trees in the forest to X, return leaf indices.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, its dtype will be converted to
-            ``dtype=np.float32``. If a sparse matrix is provided, it will be
-            converted into a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        X_leaves : ndarray of shape (n_samples, n_estimators)
-            For each datapoint x in X and for each tree in the forest,
-            return the index of the leaf x ends up in.
-        """
         X = self._validate_X_predict(X)
         results = Parallel(
             n_jobs=self.n_jobs,
@@ -271,29 +185,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
         return np.array(results).T
 
     def decision_path(self, X):
-        """
-        Return the decision path in the forest.
-
-        .. versionadded:: 0.18
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, its dtype will be converted to
-            ``dtype=np.float32``. If a sparse matrix is provided, it will be
-            converted into a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        indicator : sparse matrix of shape (n_samples, n_nodes)
-            Return a node indicator matrix where non zero elements indicates
-            that the samples goes through the nodes. The matrix is of CSR
-            format.
-
-        n_nodes_ptr : ndarray of shape (n_estimators + 1,)
-            The columns from indicator[n_nodes_ptr[i]:n_nodes_ptr[i+1]]
-            gives the indicator value for the i-th estimator.
-        """
         X = self._validate_X_predict(X)
         indicators = Parallel(
             n_jobs=self.n_jobs,
@@ -311,35 +202,8 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
         return sparse_hstack(indicators).tocsr(), n_nodes_ptr
 
     def fit(self, X, y, sample_weight=None):
-        """
-        Build a forest of trees from the training set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Internally, its dtype will be converted
-            to ``dtype=np.float32``. If a sparse matrix is provided, it will be
-            converted into a sparse ``csc_matrix``.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_outputs)
-            The target values (class labels in classification, real numbers in
-            regression).
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted. Splits
-            that would create child nodes with net zero or negative weight are
-            ignored while searching for a split in each node. In the case of
-            classification, splits are also ignored if they would result in any
-            single class carrying a negative weight in either child node.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
 
-        # Validate or convert input data
         if issparse(y):
             raise ValueError("sparse multilabel-indicator for y is not supported.")
         X, y = self._validate_data(
@@ -349,8 +213,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
             sample_weight = _check_sample_weight(sample_weight, X)
 
         if issparse(X):
-            # Pre-sort indices to avoid that each individual tree of the
-            # ensemble sorts the indices.
             X.sort_indices()
 
         y = np.atleast_1d(y)
@@ -364,8 +226,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
             )
 
         if y.ndim == 1:
-            # reshape is necessary to preserve the data contiguity against vs
-            # [:, np.newaxis] that does not.
             y = np.reshape(y, (-1, 1))
 
         if self.criterion == "poisson":
@@ -408,7 +268,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
 
         self._validate_estimator()
         if isinstance(self, (RandomForestRegressor, ExtraTreesRegressor)):
-            # TODO(1.3): Remove "auto"
             if self.max_features == "auto":
                 warn(
                     "`max_features='auto'` has been deprecated in 1.1 "
@@ -419,7 +278,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
                     FutureWarning,
                 )
         elif isinstance(self, (RandomForestClassifier, ExtraTreesClassifier)):
-            # TODO(1.3): Remove "auto"
             if self.max_features == "auto":
                 warn(
                     "`max_features='auto'` has been deprecated in 1.1 "
@@ -436,7 +294,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
         random_state = check_random_state(self.random_state)
 
         if not self.warm_start or not hasattr(self, "estimators_"):
-            # Free allocated memory, if any
             self.estimators_ = []
 
         n_more_estimators = self.n_estimators - len(self.estimators_)
@@ -455,8 +312,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
             )
         else:
             if self.warm_start and len(self.estimators_) > 0:
-                # We draw from the random state to get the random state we
-                # would have got if we hadn't used a warm_start.
                 random_state.randint(MAX_INT, size=len(self.estimators_))
 
             trees = [
@@ -464,12 +319,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
                 for i in range(n_more_estimators)
             ]
 
-            # Parallel loop: we prefer the threading backend as the Cython code
-            # for fitting the trees is internally releasing the Python GIL
-            # making threading more efficient than multiprocessing in
-            # that case. However, for joblib 0.12+ we respect any
-            # parallel_backend contexts set at a higher level,
-            # since correctness does not rely on using threads.
             trees = Parallel(
                 n_jobs=self.n_jobs,
                 verbose=self.verbose,
@@ -490,16 +339,11 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
                 for i, t in enumerate(trees)
             )
 
-            # Collect newly grown trees
             self.estimators_.extend(trees)
 
         if self.oob_score:
             y_type = type_of_target(y)
             if y_type in ("multiclass-multioutput", "unknown"):
-                # FIXME: we could consider to support multiclass-multioutput if
-                # we introduce or reuse a constructor parameter (e.g.
-                # oob_score) allowing our user to pass a callable defining the
-                # scoring strategy on OOB sample.
                 raise ValueError(
                     "The type of target cannot be used to compute OOB "
                     f"estimates. Got {y_type} while only the following are "
@@ -514,7 +358,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
             else:
                 self._set_oob_score_and_attributes(X, y)
 
-        # Decapsulate classes_ attributes
         if hasattr(self, "classes_") and self.n_outputs_ == 1:
             self.n_classes_ = self.n_classes_[0]
             self.classes_ = self.classes_[0]
@@ -523,51 +366,17 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
 
     @abstractmethod
     def _set_oob_score_and_attributes(self, X, y, scoring_function=None):
-        """Compute and set the OOB score and attributes.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data matrix.
-        y : ndarray of shape (n_samples, n_outputs)
-            The target matrix.
-        scoring_function : callable, default=None
-            Scoring function for OOB score. Default depends on whether
-            this is a regression (R2 score) or classification problem
-            (accuracy score).
-        """
+        pass
 
     def _compute_oob_predictions(self, X, y):
-        """Compute and set the OOB score.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data matrix.
-        y : ndarray of shape (n_samples, n_outputs)
-            The target matrix.
-
-        Returns
-        -------
-        oob_pred : ndarray of shape (n_samples, n_classes, n_outputs) or \
-                (n_samples, 1, n_outputs)
-            The OOB predictions.
-        """
-        # Prediction requires X to be in CSR format
         if issparse(X):
             X = X.tocsr()
 
         n_samples = y.shape[0]
         n_outputs = self.n_outputs_
         if is_classifier(self) and hasattr(self, "n_classes_"):
-            # n_classes_ is a ndarray at this stage
-            # all the supported type of target will have the same number of
-            # classes in all outputs
             oob_pred_shape = (n_samples, self.n_classes_[0], n_outputs)
         else:
-            # for regression, n_classes_ does not exist and we create an empty
-            # axis to be consistent with the classification case and make
-            # the array operations compatible with the 2 settings
             oob_pred_shape = (n_samples, 1, n_outputs)
 
         oob_pred = np.zeros(shape=oob_pred_shape, dtype=np.float64)
@@ -602,12 +411,9 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
         return oob_pred
 
     def _validate_y_class_weight(self, y):
-        # Default implementation
         return y, None
 
     def _validate_X_predict(self, X):
-        """
-        Validate X whenever one tries to predict, apply, predict_proba."""
         check_is_fitted(self)
         X = self._validate_data(X, dtype=DTYPE, accept_sparse="csr", reset=False)
         if issparse(X) and (X.indices.dtype != np.intc or X.indptr.dtype != np.intc):
@@ -616,25 +422,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
 
     @property
     def feature_importances_(self):
-        """
-        The impurity-based feature importances.
-
-        The higher, the more important the feature.
-        The importance of a feature is computed as the (normalized)
-        total reduction of the criterion brought by that feature.  It is also
-        known as the Gini importance.
-
-        Warning: impurity-based feature importances can be misleading for
-        high cardinality features (many unique values). See
-        :func:`sklearn.inspection.permutation_importance` as an alternative.
-
-        Returns
-        -------
-        feature_importances_ : ndarray of shape (n_features,)
-            The values of this array sum to 1, unless all trees are single node
-            trees consisting of only the root node, in which case it will be an
-            array of zeros.
-        """
         check_is_fitted(self)
 
         all_importances = Parallel(n_jobs=self.n_jobs, prefer="threads")(
@@ -651,12 +438,6 @@ class BaseForest(MultiOutputMixin, BaseEnsemble, metaclass=ABCMeta):
 
 
 def _accumulate_prediction(predict, X, out, lock):
-    """
-    This is a utility function for joblib's Parallel.
-
-    It can't go locally in ForestClassifier or ForestRegressor, because joblib
-    complains that it cannot pickle it when placed there.
-    """
     prediction = predict(X, check_input=False)
     with lock:
         if len(out) == 1:
@@ -667,12 +448,6 @@ def _accumulate_prediction(predict, X, out, lock):
 
 
 class ForestClassifier(ClassifierMixin, BaseForest, metaclass=ABCMeta):
-    """
-    Base class for forest of trees-based classifiers.
-
-    Warning: This class should not be used directly. Use derived classes
-    instead.
-    """
 
     @abstractmethod
     def __init__(
@@ -708,47 +483,17 @@ class ForestClassifier(ClassifierMixin, BaseForest, metaclass=ABCMeta):
 
     @staticmethod
     def _get_oob_predictions(tree, X):
-        """Compute the OOB predictions for an individual tree.
-
-        Parameters
-        ----------
-        tree : DecisionTreeClassifier object
-            A single decision tree classifier.
-        X : ndarray of shape (n_samples, n_features)
-            The OOB samples.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples, n_classes, n_outputs)
-            The OOB associated predictions.
-        """
         y_pred = tree.predict_proba(X, check_input=False)
         y_pred = np.array(y_pred, copy=False)
         if y_pred.ndim == 2:
-            # binary and multiclass
             y_pred = y_pred[..., np.newaxis]
         else:
-            # Roll the first `n_outputs` axis to the last axis. We will reshape
-            # from a shape of (n_outputs, n_samples, n_classes) to a shape of
-            # (n_samples, n_classes, n_outputs).
             y_pred = np.rollaxis(y_pred, axis=0, start=3)
         return y_pred
 
     def _set_oob_score_and_attributes(self, X, y, scoring_function=None):
-        """Compute and set the OOB score and attributes.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data matrix.
-        y : ndarray of shape (n_samples, n_outputs)
-            The target matrix.
-        scoring_function : callable, default=None
-            Scoring function for OOB score. Defaults to `accuracy_score`.
-        """
         self.oob_decision_function_ = super()._compute_oob_predictions(X, y)
         if self.oob_decision_function_.shape[-1] == 1:
-            # drop the n_outputs axis if there is a single output
             self.oob_decision_function_ = self.oob_decision_function_.squeeze(axis=-1)
 
         if scoring_function is None:
@@ -813,26 +558,6 @@ class ForestClassifier(ClassifierMixin, BaseForest, metaclass=ABCMeta):
         return y, expanded_class_weight
 
     def predict(self, X):
-        """
-        Predict class for X.
-
-        The predicted class of an input sample is a vote by the trees in
-        the forest, weighted by their probability estimates. That is,
-        the predicted class is the one with highest mean probability
-        estimate across the trees.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, its dtype will be converted to
-            ``dtype=np.float32``. If a sparse matrix is provided, it will be
-            converted into a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,) or (n_samples, n_outputs)
-            The predicted classes.
-        """
         proba = self.predict_proba(X)
 
         if self.n_outputs_ == 1:
@@ -840,7 +565,6 @@ class ForestClassifier(ClassifierMixin, BaseForest, metaclass=ABCMeta):
 
         else:
             n_samples = proba[0].shape[0]
-            # all dtypes should be the same, so just take the first
             class_type = self.classes_[0].dtype
             predictions = np.empty((n_samples, self.n_outputs_), dtype=class_type)
 
@@ -852,35 +576,11 @@ class ForestClassifier(ClassifierMixin, BaseForest, metaclass=ABCMeta):
             return predictions
 
     def predict_proba(self, X):
-        """
-        Predict class probabilities for X.
-
-        The predicted class probabilities of an input sample are computed as
-        the mean predicted class probabilities of the trees in the forest.
-        The class probability of a single tree is the fraction of samples of
-        the same class in a leaf.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, its dtype will be converted to
-            ``dtype=np.float32``. If a sparse matrix is provided, it will be
-            converted into a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        p : ndarray of shape (n_samples, n_classes), or a list of such arrays
-            The class probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-        """
         check_is_fitted(self)
-        # Check data
         X = self._validate_X_predict(X)
 
-        # Assign chunk of trees to jobs
         n_jobs, _, _ = _partition_estimators(self.n_estimators, self.n_jobs)
 
-        # avoid storing the output of every estimator by summing them here
         all_proba = [
             np.zeros((X.shape[0], j), dtype=np.float64)
             for j in np.atleast_1d(self.n_classes_)
@@ -900,26 +600,6 @@ class ForestClassifier(ClassifierMixin, BaseForest, metaclass=ABCMeta):
             return all_proba
 
     def predict_log_proba(self, X):
-        """
-        Predict class log-probabilities for X.
-
-        The predicted class log-probabilities of an input sample is computed as
-        the log of the mean predicted class probabilities of the trees in the
-        forest.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, its dtype will be converted to
-            ``dtype=np.float32``. If a sparse matrix is provided, it will be
-            converted into a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        p : ndarray of shape (n_samples, n_classes), or a list of such arrays
-            The class probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-        """
         proba = self.predict_proba(X)
 
         if self.n_outputs_ == 1:
@@ -936,12 +616,6 @@ class ForestClassifier(ClassifierMixin, BaseForest, metaclass=ABCMeta):
 
 
 class ForestRegressor(RegressorMixin, BaseForest, metaclass=ABCMeta):
-    """
-    Base class for forest of trees-based regressors.
-
-    Warning: This class should not be used directly. Use derived classes
-    instead.
-    """
 
     @abstractmethod
     def __init__(
@@ -974,38 +648,16 @@ class ForestRegressor(RegressorMixin, BaseForest, metaclass=ABCMeta):
         )
 
     def predict(self, X):
-        """
-        Predict regression target for X.
-
-        The predicted regression target of an input sample is computed as the
-        mean predicted regression targets of the trees in the forest.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, its dtype will be converted to
-            ``dtype=np.float32``. If a sparse matrix is provided, it will be
-            converted into a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,) or (n_samples, n_outputs)
-            The predicted values.
-        """
         check_is_fitted(self)
-        # Check data
         X = self._validate_X_predict(X)
 
-        # Assign chunk of trees to jobs
         n_jobs, _, _ = _partition_estimators(self.n_estimators, self.n_jobs)
 
-        # avoid storing the output of every estimator by summing them here
         if self.n_outputs_ > 1:
             y_hat = np.zeros((X.shape[0], self.n_outputs_), dtype=np.float64)
         else:
             y_hat = np.zeros((X.shape[0]), dtype=np.float64)
 
-        # Parallel loop
         lock = threading.Lock()
         Parallel(n_jobs=n_jobs, verbose=self.verbose, require="sharedmem")(
             delayed(_accumulate_prediction)(e.predict, X, [y_hat], lock)
@@ -1018,44 +670,16 @@ class ForestRegressor(RegressorMixin, BaseForest, metaclass=ABCMeta):
 
     @staticmethod
     def _get_oob_predictions(tree, X):
-        """Compute the OOB predictions for an individual tree.
-
-        Parameters
-        ----------
-        tree : DecisionTreeRegressor object
-            A single decision tree regressor.
-        X : ndarray of shape (n_samples, n_features)
-            The OOB samples.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples, 1, n_outputs)
-            The OOB associated predictions.
-        """
         y_pred = tree.predict(X, check_input=False)
         if y_pred.ndim == 1:
-            # single output regression
             y_pred = y_pred[:, np.newaxis, np.newaxis]
         else:
-            # multioutput regression
             y_pred = y_pred[:, np.newaxis, :]
         return y_pred
 
     def _set_oob_score_and_attributes(self, X, y, scoring_function=None):
-        """Compute and set the OOB score and attributes.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data matrix.
-        y : ndarray of shape (n_samples, n_outputs)
-            The target matrix.
-        scoring_function : callable, default=None
-            Scoring function for OOB score. Defaults to `r2_score`.
-        """
         self.oob_prediction_ = super()._compute_oob_predictions(X, y).squeeze(axis=1)
         if self.oob_prediction_.shape[-1] == 1:
-            # drop the n_outputs axis if there is a single output
             self.oob_prediction_ = self.oob_prediction_.squeeze(axis=-1)
 
         if scoring_function is None:
@@ -1064,34 +688,15 @@ class ForestRegressor(RegressorMixin, BaseForest, metaclass=ABCMeta):
         self.oob_score_ = scoring_function(y, self.oob_prediction_)
 
     def _compute_partial_dependence_recursion(self, grid, target_features):
-        """Fast partial dependence computation.
-
-        Parameters
-        ----------
-        grid : ndarray of shape (n_samples, n_target_features)
-            The grid points on which the partial dependence should be
-            evaluated.
-        target_features : ndarray of shape (n_target_features)
-            The set of target features for which the partial dependence
-            should be evaluated.
-
-        Returns
-        -------
-        averaged_predictions : ndarray of shape (n_samples,)
-            The value of the partial dependence function on each grid point.
-        """
         grid = np.asarray(grid, dtype=DTYPE, order="C")
         averaged_predictions = np.zeros(
             shape=grid.shape[0], dtype=np.float64, order="C"
         )
 
         for tree in self.estimators_:
-            # Note: we don't sum in parallel because the GIL isn't released in
-            # the fast method.
             tree.tree_.compute_partial_dependence(
                 grid, target_features, averaged_predictions
             )
-        # Average over the forest
         averaged_predictions /= len(self.estimators_)
 
         return averaged_predictions
@@ -2731,60 +2336,10 @@ class RandomTreesEmbedding(TransformerMixin, BaseForest):
         raise NotImplementedError("OOB score not supported by tree embedding")
 
     def fit(self, X, y=None, sample_weight=None):
-        """
-        Fit estimator.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Use ``dtype=np.float32`` for maximum
-            efficiency. Sparse matrices are also supported, use sparse
-            ``csc_matrix`` for maximum efficiency.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted. Splits
-            that would create child nodes with net zero or negative weight are
-            ignored while searching for a split in each node. In the case of
-            classification, splits are also ignored if they would result in any
-            single class carrying a negative weight in either child node.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
-        # Parameters are validated in fit_transform
         self.fit_transform(X, y, sample_weight=sample_weight)
         return self
 
     def fit_transform(self, X, y=None, sample_weight=None):
-        """
-        Fit estimator and transform dataset.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Input data used to build forests. Use ``dtype=np.float32`` for
-            maximum efficiency.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted. Splits
-            that would create child nodes with net zero or negative weight are
-            ignored while searching for a split in each node. In the case of
-            classification, splits are also ignored if they would result in any
-            single class carrying a negative weight in either child node.
-
-        Returns
-        -------
-        X_transformed : sparse matrix of shape (n_samples, n_out)
-            Transformed dataset.
-        """
         self._validate_params()
 
         rnd = check_random_state(self.random_state)
@@ -2797,25 +2352,6 @@ class RandomTreesEmbedding(TransformerMixin, BaseForest):
         return output
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Only used to validate feature names with the names seen in :meth:`fit`.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names, in the format of
-            `randomtreesembedding_{tree}_{leaf}`, where `tree` is the tree used
-            to generate the leaf and `leaf` is the index of a leaf node
-            in that tree. Note that the node indexing scheme is used to
-            index both nodes with children (split nodes) and leaf nodes.
-            Only the latter can be present as output features.
-            As a consequence, there are missing indices in the output
-            feature names.
-        """
         check_is_fitted(self, "_n_features_out")
         _check_feature_names_in(
             self, input_features=input_features, generate_names=False
@@ -2829,20 +2365,5 @@ class RandomTreesEmbedding(TransformerMixin, BaseForest):
         return np.asarray(feature_names, dtype=object)
 
     def transform(self, X):
-        """
-        Transform dataset.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Input data to be transformed. Use ``dtype=np.float32`` for maximum
-            efficiency. Sparse matrices are also supported, use sparse
-            ``csr_matrix`` for maximum efficiency.
-
-        Returns
-        -------
-        X_transformed : sparse matrix of shape (n_samples, n_out)
-            Transformed dataset.
-        """
         check_is_fitted(self)
         return self.one_hot_encoder_.transform(self.apply(X))

@@ -1,0 +1,4 @@
+sideword/1  sklearn/metrics/_plot/regression.py  3 records  ~370 tok
+PredictionErrorDisplay.plot                               doc    33L
+PredictionErrorDisplay.plot#if:kind == "actual_vs_predicted"/call:ax.set_aspect lead   1L
+PredictionErrorDisplay.plot#if:kind == "actual_vs_predicted"/else trail  1L

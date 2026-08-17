@@ -1,0 +1,40 @@
+sideword/1  sklearn/utils/multiclass.py  39 records  ~1790 tok
+<module>#import:collections.abc                           lead   3L
+<module>                                                  doc    5L
+unique_labels#if:not ys                                   post   1L
+unique_labels#if:label_type == "multilabel-indicator" and len( set( check_array(y, accept_sparse=["csr", "csc", "coo"]).shape[1] for y in ys ) ) > 1 lead   1L
+unique_labels#assign:_unique_labels                       lead   1L
+unique_labels#if:is_array_api/assign:unique_ys            lead   1L
+unique_labels#if:len(set(isinstance(label, str) for label in ys_labels)) > 1 lead   1L
+is_multilabel#if:hasattr(y, "__array__") or isinstance(y, Sequence) or is_array_api/with:warnings.catch_warnings() lead   2L
+is_multilabel#if:hasattr(y, "__array__") or isinstance(y, Sequence) or is_array_api/with:warnings.catch_warnings()/try/except:(np.VisibleDeprecationWarning, ValueError)/assign:y lead   2L
+is_multilabel#if:issparse(y)/return                       lead   1L
+is_multilabel#if:issparse(y)/else/return                  lead   1L
+check_classification_targets                              doc    11L
+type_of_target#with:warnings.catch_warnings()             lead   4L
+type_of_target#with:warnings.catch_warnings()/if:not issparse(y)/try/except:(np.VisibleDeprecationWarning, ValueError)/assign:y lead   2L
+type_of_target#try                                        lead   1L
+type_of_target#if:y.ndim not in (1, 2)                    lead   1L
+type_of_target#if:y.ndim not in (1, 2)/return             lead   1L
+type_of_target#if:not min(y.shape)/if:y.ndim == 1         lead   1L
+type_of_target#if:not min(y.shape)/if:y.ndim == 1/return  lead   1L
+type_of_target#if:not min(y.shape)/if:y.ndim == 1/return  trail  1L
+type_of_target#if:not min(y.shape)/return                 lead   1L
+type_of_target#if:not issparse(y) and y.dtype == object and not isinstance(y.flat[0], str)/return lead   1L
+type_of_target#if:y.ndim == 2 and y.shape[1] > 1          lead   1L
+type_of_target#if:y.ndim == 2 and y.shape[1] > 1/assign:suffix trail  1L
+type_of_target#if:y.ndim == 2 and y.shape[1] > 1/else/assign:suffix trail  1L
+type_of_target#if:y.dtype.kind == "f"                     lead   1L
+type_of_target#if:y.dtype.kind == "f"/assign:data         lead   1L
+type_of_target#assign:first_row                           lead   1L
+type_of_target#if:xp.unique_values(y).shape[0] > 2 or (y.ndim == 2 and len(first_row) > 1)/return lead   1L
+type_of_target#if:xp.unique_values(y).shape[0] > 2 or (y.ndim == 2 and len(first_row) > 1)/else/return trail  1L
+_check_partial_fit_first_call                             doc    13L
+_check_partial_fit_first_call#if:getattr(clf, "classes_", None) is None and classes is None/elif:classes is not None/if:getattr(clf, "classes_", None) is not None/else/assign:clf.classes_ lead   1L
+_check_partial_fit_first_call#return                      lead   2L
+class_distribution                                        doc    21L
+class_distribution#if:issparse(y)/for:k in range(n_outputs)/if:sample_weight is not None lead   1L
+class_distribution#if:issparse(y)/for:k in range(n_outputs)/if:0 in classes_k lead   2L
+class_distribution#if:issparse(y)/for:k in range(n_outputs)/if:0 not in classes_k and y_nnz[k] < y.shape[0] lead   2L
+_ovr_decision_function                                    doc    18L
+_ovr_decision_function#assign:transformed_confidences     lead   7L

@@ -1,0 +1,6 @@
+sideword/1  examples/linear_model/plot_elastic_net_precomputed_gram_matrix_with_weighted_samples.py  5 records  ~360 tok
+<module>                              doc   18L
+<module>#import:numpy                 lead  1L
+normalized_weights                    lead  1L
+X_offset                              lead  3L
+<module>#import:sklearn.linear_model  lead  4L

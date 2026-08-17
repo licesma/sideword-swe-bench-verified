@@ -1,0 +1,9 @@
+sideword/1  examples/manifold/plot_mds.py  8 records  ~190 tok
+<module>                            doc   11L
+<module>#import:numpy               lead  2L
+<module>#assign:X_true~3            lead  1L
+noise                               lead  1L
+<module>#assign:pos~2               lead  1L
+clf                                 lead  1L
+<module>#assign:start_idx, end_idx  lead  1L
+segments                            lead  2L

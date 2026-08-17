@@ -1,23 +1,4 @@
-"""
-=============================================
-A demo of the Spectral Biclustering algorithm
-=============================================
 
-This example demonstrates how to generate a checkerboard dataset and
-bicluster it using the Spectral Biclustering algorithm.
-
-The data is generated with the ``make_checkerboard`` function, then
-shuffled and passed to the Spectral Biclustering algorithm. The rows
-and columns of the shuffled matrix are rearranged to show the
-biclusters found by the algorithm.
-
-The outer product of the row and column label vectors shows a
-representation of the checkerboard structure.
-
-"""
-
-# Author: Kemal Eren <kemal@kemaleren.com>
-# License: BSD 3 clause
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -35,7 +16,6 @@ data, rows, columns = make_checkerboard(
 plt.matshow(data, cmap=plt.cm.Blues)
 plt.title("Original dataset")
 
-# shuffle clusters
 rng = np.random.RandomState(0)
 row_idx = rng.permutation(data.shape[0])
 col_idx = rng.permutation(data.shape[1])

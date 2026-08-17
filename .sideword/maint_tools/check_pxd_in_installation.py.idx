@@ -1,0 +1,4 @@
+sideword/1  maint_tools/check_pxd_in_installation.py  3 records  ~170 tok
+<module>                                                  doc   6L
+<module>#with:tempfile.TemporaryDirectory()/with:open(tmpdir / "tst.pyx", "w") lead  3L
+<module>#with:tempfile.TemporaryDirectory()/with:open(tmpdir / "setup_tst.py", "w") lead  3L

@@ -1,0 +1,7 @@
+sideword/1  examples/ensemble/plot_gradient_boosting_early_stopping.py  6 records  ~550 tok
+<module>                    doc   33L
+<module>#import:time        lead  3L
+gbes                        lead  2L
+<module>#call:plt.figure~1  lead  2L
+autolabel                   doc   3L
+<module>#call:plt.figure~2  lead  2L

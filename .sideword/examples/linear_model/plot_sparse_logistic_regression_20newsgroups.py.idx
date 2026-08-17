@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_sparse_logistic_regression_20newsgroups.py  6 records  ~320 tok
+<module>                                                  doc   21L
+<module>#import:timeit                                    lead  1L
+solver                                                    lead  1L
+n_samples                                                 lead  1L
+accuracies                                                lead  1L
+<module>#for:model in models~1/for:this_max_iter in model_params["iters"] lead  1L

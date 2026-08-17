@@ -1,8 +1,4 @@
-"""Module :mod:`sklearn.kernel_ridge` implements kernel ridge regression."""
 
-# Authors: Mathieu Blondel <mathieu@mblondel.org>
-#          Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-# License: BSD 3 clause
 from numbers import Integral, Real
 
 import numpy as np
@@ -171,28 +167,8 @@ class KernelRidge(MultiOutputMixin, RegressorMixin, BaseEstimator):
         return {"pairwise": self.kernel == "precomputed"}
 
     def fit(self, X, y, sample_weight=None):
-        """Fit Kernel Ridge regression model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training data. If kernel == "precomputed" this is instead
-            a precomputed kernel matrix, of shape (n_samples, n_samples).
-
-        y : array-like of shape (n_samples,) or (n_samples, n_targets)
-            Target values.
-
-        sample_weight : float or array-like of shape (n_samples,), default=None
-            Individual weights for each sample, ignored if None is passed.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
 
-        # Convert data
         X, y = self._validate_data(
             X, y, accept_sparse=("csr", "csc"), multi_output=True, y_numeric=True
         )
@@ -217,21 +193,6 @@ class KernelRidge(MultiOutputMixin, RegressorMixin, BaseEstimator):
         return self
 
     def predict(self, X):
-        """Predict using the kernel ridge model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Samples. If kernel == "precomputed" this is instead a
-            precomputed kernel matrix, shape = [n_samples,
-            n_samples_fitted], where n_samples_fitted is the number of
-            samples used in the fitting for this estimator.
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples,) or (n_samples, n_targets)
-            Returns predicted values.
-        """
         check_is_fitted(self)
         X = self._validate_data(X, accept_sparse=("csr", "csc"), reset=False)
         K = self._get_kernel(X, self.X_fit_)

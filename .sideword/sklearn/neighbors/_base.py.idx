@@ -1,0 +1,53 @@
+sideword/1  sklearn/neighbors/_base.py  52 records  ~3760 tok
+<module>                                                  doc     1L
+<module>#import:itertools                                 lead    7L
+<module>#if:sp_base_version < parse_version("1.11")/assign:SCIPY_METRICS lead    1L
+VALID_METRICS#arg:brute                                   lead    2L
+<module>#if:sp_version < parse_version("1.8.0.dev0")      lead    1L
+<module>#if:sp_version < parse_version("1.8.0.dev0")/call:VALID_METRICS["brute"].append lead    2L
+_get_weights                                              doc     17L
+_get_weights#if:weights == "distance"/if:dist.dtype is np.dtype(object) lead    3L
+_get_weights#if:weights == "distance"/if:dist.dtype is np.dtype(object)/for:point_dist_i, point_dist in enumerate(dist)/if:hasattr(point_dist, "__contains__") and 0.0 in point_dist lead    3L
+_is_sorted_by_data                                        doc     19L
+_check_precomputed                                        doc     17L
+sort_graph_by_row_values                                  doc     26L
+sort_graph_by_row_values#if:graph.format not in ("csr", "csc", "coo", "lil")/elif:copy trail   1L
+sort_graph_by_row_values#if:row_nnz.max() == row_nnz.min()/assign:n_samples lead    1L
+_kneighbors_from_graph                                    doc     22L
+_kneighbors_from_graph#assign:row_nnz                     lead    1L
+_kneighbors_from_graph.extract#if:row_nnz.max() == row_nnz_min lead    1L
+_radius_neighbors_from_graph                              doc     22L
+NeighborsBase                                             doc     1L
+NeighborsBase._check_algorithm_metric#if:callable(self.metric)/if:self.algorithm == "kd_tree"/raise:ValueError lead    1L
+NeighborsBase._fit#if:self._get_tags()["requires_y"]/if:is_classifier(self)/if:y.ndim == 1 or y.ndim == 2 and y.shape[1] == 1 lead    1L
+NeighborsBase._fit#if:self.metric == "minkowski"          lead    1L
+NeighborsBase._fit#if:self.metric == "minkowski"/if:p == 1 and w is None/else/assign:self.effective_metric_params_["p"] lead    1L
+NeighborsBase._fit#if:self.metric == "precomputed"/if:X.shape[0] != X.shape[1] lead    1L
+NeighborsBase._fit#if:self._fit_method == "auto"/if:self.metric == "precomputed" or self._fit_X.shape[1] > 15 or ( self.n_neighbors is not None and self.n_neighbors >= self._fit_X.shape[0] // 2 ) lead    2L
+NeighborsBase._fit#if:self._fit_method == "auto"/if:self.metric == "precomputed" or self._fit_X.shape[1] > 15 or ( self.n_neighbors is not None and self.n_neighbors >= self._fit_X.shape[0] // 2 )/else/if:self.effective_metric_ in ("wminkowski", "minkowski") and self.effective_metric_params_["p"] < 1/assign:self._fit_method lead    1L
+NeighborsBase._fit#if:self._fit_method == "auto"/if:self.metric == "precomputed" or self._fit_X.shape[1] > 15 or ( self.n_neighbors is not None and self.n_neighbors >= self._fit_X.shape[0] // 2 )/else/if:self.effective_metric_ in ("wminkowski", "minkowski") and self.effective_metric_params_["p"] < 1/elif:self.effective_metric_ == "minkowski" and self.effective_metric_params_.get("w") is not None/assign:self._fit_method lead    9L
+NeighborsBase._fit#if:self.effective_metric_ in ("wminkowski", "minkowski") and self.effective_metric_params_["p"] < 1/if:self._fit_method == "brute" lead~1  1L
+NeighborsBase._fit#if:self.effective_metric_ in ("wminkowski", "minkowski") and self.effective_metric_params_["p"] < 1/if:self._fit_method == "brute" lead~2  6L
+NeighborsBase._fit#if:self.effective_metric_ in ("wminkowski", "minkowski") and self.effective_metric_params_["p"] < 1/if:self._fit_method == "brute"/else trail   1L
+NeighborsBase._more_tags#return                           lead    1L
+_tree_query_parallel_helper                               doc     5L
+KNeighborsMixin                                           doc     1L
+KNeighborsMixin._kneighbors_reduce_func                   doc     26L
+KNeighborsMixin._kneighbors_reduce_func#assign:neigh_ind~3 lead    1L
+KNeighborsMixin.kneighbors#if:query_is_train/assign:n_neighbors lead    2L
+KNeighborsMixin.kneighbors#if:use_pairwise_distances_reductions/elif:self._fit_method == "brute"/assign:reduce_func lead~1  2L
+KNeighborsMixin.kneighbors#if:use_pairwise_distances_reductions/elif:self._fit_method == "brute"/assign:reduce_func lead~2  4L
+KNeighborsMixin.kneighbors#if:use_pairwise_distances_reductions/elif:self._fit_method == "brute"/if:self.effective_metric_ == "euclidean" lead    1L
+KNeighborsMixin.kneighbors#if:not query_is_train/else/if:return_distance~1 lead    3L
+KNeighborsMixin.kneighbors#if:not query_is_train/else/assign:dup_gr_nbrs lead    4L
+KNeighborsMixin.kneighbors_graph#if:mode == "connectivity" lead~1  1L
+KNeighborsMixin.kneighbors_graph#if:mode == "connectivity" lead~2  1L
+_tree_query_radius_parallel_helper                        doc     5L
+RadiusNeighborsMixin                                      doc     1L
+RadiusNeighborsMixin._radius_neighbors_reduce_func        doc     26L
+RadiusNeighborsMixin.radius_neighbors#if:use_pairwise_distances_reductions/elif:self._fit_method == "brute"/if:self.effective_metric_ == "euclidean" lead~1  2L
+RadiusNeighborsMixin.radius_neighbors#if:use_pairwise_distances_reductions/elif:self._fit_method == "brute"/if:self.effective_metric_ == "euclidean" lead~2  4L
+RadiusNeighborsMixin.radius_neighbors#if:use_pairwise_distances_reductions/elif:self._fit_method == "brute"/if:self.effective_metric_ == "euclidean" lead~3  1L
+RadiusNeighborsMixin.radius_neighbors#if:not query_is_train/else/if:return_distance~1 lead    3L
+RadiusNeighborsMixin.radius_neighbors_graph#if:radius is None lead    1L
+RadiusNeighborsMixin.radius_neighbors_graph#if:mode == "connectivity" lead    1L

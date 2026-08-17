@@ -1,0 +1,9 @@
+sideword/1  examples/decomposition/plot_pca_vs_fa_model_selection.py  8 records  ~460 tok
+<module>                                                  doc    26L
+<module>                                                  lead   3L
+<module>#import:numpy                                     lead   2L
+X_homo                                                    lead   1L
+sigmas                                                    lead   1L
+<module>#import:matplotlib.pyplot                         lead   2L
+n_components#arg:0                                        trail  1L
+<module>#for:X, title in [(X_homo, "Homoscedastic Noise"), (X_hetero, "Heteroscedastic Noise")]/call:plt.axhline~1 lead   1L

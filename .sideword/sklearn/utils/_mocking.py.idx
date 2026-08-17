@@ -1,0 +1,14 @@
+sideword/1  sklearn/utils/_mocking.py  13 records  ~1000 tok
+ArraySlicingWrapper                                       doc   5L
+MockDataFrame                                             doc   5L
+MockDataFrame.__init__                                    lead  1L
+MockDataFrame.iloc                                        lead  1L
+MockDataFrame.__array__#return                            lead  3L
+CheckingClassifier._check_X_y                             doc   16L
+CheckingClassifier.fit                                    doc   23L
+CheckingClassifier.predict                                doc   12L
+CheckingClassifier.predict_proba                          doc   15L
+CheckingClassifier.decision_function                      doc   13L
+CheckingClassifier.decision_function#if:len(self.classes_) == 2/return lead  2L
+CheckingClassifier.score                                  doc   18L
+NoSampleWeightWrapper                                     doc   7L

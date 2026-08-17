@@ -1,0 +1,6 @@
+sideword/1  sklearn/kernel_ridge.py  5 records  ~400 tok
+<module>                     doc   1L
+<module>#import:numbers      lead  3L
+KernelRidge.fit              doc   19L
+KernelRidge.fit#assign:X, y  lead  1L
+KernelRidge.predict          doc   15L

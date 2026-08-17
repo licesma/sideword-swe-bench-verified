@@ -1,0 +1,9 @@
+sideword/1  examples/covariance/plot_sparse_cov.py  8 records  ~770 tok
+<module>                            doc     51L
+<module>#import:numpy               lead~1  3L
+<module>#import:numpy               lead~2  2L
+<module>#import:sklearn.covariance  lead    2L
+<module>#import:matplotlib.pyplot   lead    2L
+covs                                lead    1L
+precs                               lead    1L
+<module>#call:plt.figure~2          lead    1L

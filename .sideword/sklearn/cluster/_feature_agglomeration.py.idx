@@ -1,0 +1,8 @@
+sideword/1  sklearn/cluster/_feature_agglomeration.py  7 records  ~430 tok
+<module>                                                  doc   4L
+<module>                                                  lead  2L
+AgglomerationTransform                                    lead  2L
+AgglomerationTransform                                    doc   3L
+AgglomerationTransform.transform                          doc   15L
+AgglomerationTransform.transform#if:self.pooling_func == np.mean and not issparse(X)/assign:nX lead  1L
+AgglomerationTransform.inverse_transform                  doc   14L

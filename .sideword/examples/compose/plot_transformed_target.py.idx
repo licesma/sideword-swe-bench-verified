@@ -1,0 +1,16 @@
+sideword/1  examples/compose/plot_transformed_target.py  15 records  ~860 tok
+<module>                                                  doc   12L
+<module>#call:print                                       lead  2L
+<module>#import:numpy                                     lead  14L
+<module>#import:matplotlib.pyplot                         lead  2L
+<module>#import:sklearn.metrics~1                         lead  5L
+<module>#for:ax, y_pred in zip([ax0, ax1], [y_pred_ridge, y_pred_ridge_with_trans_target]) lead  1L
+<module>#import:sklearn.datasets~2                        lead  6L
+X                                                         lead  1L
+<module>#assign:X~2                                       lead  1L
+<module>#assign:y~2                                       lead  1L
+<module>#assign:f, (ax0, ax1)~3                           lead  3L
+<module>#import:sklearn.preprocessing~2                   lead  7L
+<module>#call:PredictionErrorDisplay.from_predictions~3   lead  1L
+<module>#for:ax, y_pred in zip([ax0[0], ax0[1]], [y_pred_ridge, y_pred_ridge_with_trans_target]) lead  1L
+<module>#call:PredictionErrorDisplay.from_predictions~5   lead  1L

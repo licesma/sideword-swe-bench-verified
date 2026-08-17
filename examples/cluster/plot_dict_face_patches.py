@@ -1,37 +1,11 @@
-"""
-Online learning of a dictionary of parts of faces
-=================================================
-
-This example uses a large dataset of faces to learn a set of 20 x 20
-images patches that constitute faces.
-
-From the programming standpoint, it is interesting because it shows how
-to use the online API of the scikit-learn to process a very large
-dataset by chunks. The way we proceed is that we load an image at a time
-and extract randomly 50 patches from this image. Once we have accumulated
-500 of these patches (using 10 images), we run the
-:func:`~sklearn.cluster.MiniBatchKMeans.partial_fit` method
-of the online KMeans object, MiniBatchKMeans.
-
-The verbose setting on the MiniBatchKMeans enables us to see that some
-clusters are reassigned during the successive calls to
-partial-fit. This is because the number of patches that they represent
-has become too low, and it is better to choose a random new
-cluster.
-
-"""
 
 # %%
-# Load the data
-# -------------
 
 from sklearn import datasets
 
 faces = datasets.fetch_olivetti_faces()
 
 # %%
-# Learn the dictionary of images
-# ------------------------------
 
 import time
 
@@ -48,7 +22,6 @@ patch_size = (20, 20)
 buffer = []
 t0 = time.time()
 
-# The online learning part: cycle over the whole dataset 6 times
 index = 0
 for _ in range(6):
     for img in faces.images:
@@ -69,8 +42,6 @@ dt = time.time() - t0
 print("done in %.2fs." % dt)
 
 # %%
-# Plot the results
-# ----------------
 
 import matplotlib.pyplot as plt
 

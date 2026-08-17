@@ -1,0 +1,5 @@
+sideword/1  examples/ensemble/plot_adaboost_multiclass.py  4 records  ~420 tok
+<module>                           doc   25L
+<module>#import:matplotlib.pyplot  lead  3L
+discrete_estimator_errors          lead  2L
+<module>#call:plt.subplots_adjust  lead  1L

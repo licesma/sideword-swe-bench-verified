@@ -1,0 +1,12 @@
+sideword/1  sklearn/neighbors/_graph.py  11 records  ~1040 tok
+<module>                                  doc   1L
+<module>#import:._base~1                  lead  4L
+_check_params                             doc   1L
+_query_include_self                       doc   1L
+_query_include_self#if:not include_self   lead  1L
+KNeighborsTransformer.fit                 doc   15L
+KNeighborsTransformer.transform           doc   15L
+KNeighborsTransformer.fit_transform       doc   21L
+RadiusNeighborsTransformer.fit            doc   16L
+RadiusNeighborsTransformer.transform      doc   15L
+RadiusNeighborsTransformer.fit_transform  doc   21L

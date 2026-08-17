@@ -1,17 +1,3 @@
-"""
-==========================
-Plotting Validation Curves
-==========================
-
-In this plot you can see the training scores and validation scores of an SVM
-for different values of the kernel parameter gamma. For very low values of
-gamma, you can see that both the training score and the validation score are
-low. This is called underfitting. Medium values of gamma will result in high
-values for both scores, i.e. the classifier is performing fairly well. If gamma
-is too high, the classifier will overfit, which means that the training score
-is good but the validation score is poor.
-
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -21,7 +7,7 @@ from sklearn.svm import SVC
 from sklearn.model_selection import validation_curve
 
 X, y = load_digits(return_X_y=True)
-subset_mask = np.isin(y, [1, 2])  # binary classification: 1 vs 2
+subset_mask = np.isin(y, [1, 2])
 X, y = X[subset_mask], y[subset_mask]
 
 param_range = np.logspace(-6, -1, 5)

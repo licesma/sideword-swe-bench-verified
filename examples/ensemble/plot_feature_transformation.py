@@ -1,40 +1,7 @@
-"""
-===============================================
-Feature transformations with ensembles of trees
-===============================================
-
-Transform your features into a higher dimensional, sparse space. Then train a
-linear model on these features.
-
-First fit an ensemble of trees (totally random trees, a random forest, or
-gradient boosted trees) on the training set. Then each leaf of each tree in the
-ensemble is assigned a fixed arbitrary feature index in a new feature space.
-These leaf indices are then encoded in a one-hot fashion.
-
-Each sample goes through the decisions of each tree of the ensemble and ends up
-in one leaf per tree. The sample is encoded by setting feature values for these
-leaves to 1 and the other feature values to 0.
-
-The resulting transformer has then learned a supervised, sparse,
-high-dimensional categorical embedding of the data.
-
-"""
 
 
-# Author: Tim Head <betatim@gmail.com>
-#
-# License: BSD 3 clause
 
 # %%
-# First, we will create a large dataset and split it into three sets:
-#
-# - a set to train the ensemble methods which are later used to as a feature
-#   engineering transformer;
-# - a set to train the linear model;
-# - a set to test the linear model.
-#
-# It is important to split the data in such way to avoid overfitting by leaking
-# data.
 
 from sklearn.datasets import make_classification
 from sklearn.model_selection import train_test_split
@@ -49,15 +16,11 @@ X_train_ensemble, X_train_linear, y_train_ensemble, y_train_linear = train_test_
 )
 
 # %%
-# For each of the ensemble methods, we will use 10 estimators and a maximum
-# depth of 3 levels.
 
 n_estimators = 10
 max_depth = 3
 
 # %%
-# First, we will start by training the random forest and gradient boosting on
-# the separated training set
 
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 
@@ -72,13 +35,6 @@ gradient_boosting = GradientBoostingClassifier(
 _ = gradient_boosting.fit(X_train_ensemble, y_train_ensemble)
 
 # %%
-# Notice that :class:`~sklearn.ensemble.HistGradientBoostingClassifier` is much
-# faster than :class:`~sklearn.ensemble.GradientBoostingClassifier` starting
-# with intermediate datasets (`n_samples >= 10_000`), which is not the case of
-# the present example.
-#
-# The :class:`~sklearn.ensemble.RandomTreesEmbedding` is an unsupervised method
-# and thus does not required to be trained independently.
 
 from sklearn.ensemble import RandomTreesEmbedding
 
@@ -87,11 +43,6 @@ random_tree_embedding = RandomTreesEmbedding(
 )
 
 # %%
-# Now, we will create three pipelines that will use the above embedding as
-# a preprocessing stage.
-#
-# The random trees embedding can be directly pipelined with the logistic
-# regression because it is a standard scikit-learn transformer.
 
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
@@ -100,10 +51,6 @@ rt_model = make_pipeline(random_tree_embedding, LogisticRegression(max_iter=1000
 rt_model.fit(X_train_linear, y_train_linear)
 
 # %%
-# Then, we can pipeline random forest or gradient boosting with a logistic
-# regression. However, the feature transformation will happen by calling the
-# method `apply`. The pipeline in scikit-learn expects a call to `transform`.
-# Therefore, we wrapped the call to `apply` within a `FunctionTransformer`.
 
 from sklearn.preprocessing import FunctionTransformer
 from sklearn.preprocessing import OneHotEncoder
@@ -140,7 +87,6 @@ gbdt_model = make_pipeline(
 gbdt_model.fit(X_train_linear, y_train_linear)
 
 # %%
-# We can finally show the different ROC curves for all the models.
 
 import matplotlib.pyplot as plt
 from sklearn.metrics import RocCurveDisplay

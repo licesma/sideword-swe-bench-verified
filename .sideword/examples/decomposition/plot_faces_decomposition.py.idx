@@ -1,0 +1,24 @@
+sideword/1  examples/decomposition/plot_faces_decomposition.py  23 records  ~1430 tok
+<module>                                   doc     14L
+<module>#import:logging                    lead    4L
+<module>#call:logging.basicConfig          lead    1L
+faces_centered                             lead    1L
+<module>#assign:faces_centered~2           lead    1L
+<module>#assign:n_row, n_col               lead    1L
+<module>#call:plot_gallery~1               lead    2L
+pca_estimator                              lead~1  9L
+pca_estimator                              lead~2  11L
+nmf_estimator                              lead    4L
+<module>#call:nmf_estimator.fit/arg:faces  trail   1L
+ica_estimator                              lead    4L
+batch_pca_estimator                        lead    6L
+batch_dict_estimator                       lead    6L
+kmeans_estimator                           lead    6L
+fa_estimator                               lead    7L
+<module>#call:plt.figure                   lead    1L
+<module>#call:plot_gallery~9               lead~1  12L
+<module>#call:plot_gallery~9               lead~2  3L
+dict_pos_dict_estimator                    lead~1  10L
+dict_pos_dict_estimator                    lead~2  4L
+dict_pos_code_estimator                    lead    4L
+dict_pos_estimator                         lead    5L

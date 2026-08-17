@@ -1,0 +1,19 @@
+sideword/1  examples/decomposition/plot_ica_blind_source_separation.py  18 records  ~400 tok
+<module>                                                  doc    15L
+<module>#import:numpy                                     lead   2L
+s1#arg:2 * time                                           trail  1L
+s2#arg:np.sin(3 * time)/arg:3 * time                      trail  1L
+s3#arg:2 * np.pi * time                                   trail  1L
+<module>#assign:S~2                                       trail  1L
+<module>#assign:S~3/arg:axis                              trail  1L
+A                                                         lead   1L
+A#arg:[[1, 1, 1], [0.5, 2, 1.0], [1.5, 1.0, 2.0]]/item:[1, 1, 1]/item:1~1 trail  1L
+X#arg:S                                                   trail  1L
+<module>#import:sklearn.decomposition                     lead   2L
+ica                                                       lead   1L
+S_#arg:X                                                  trail  1L
+A_                                                        trail  1L
+<module>#assert:np.allclose(X, np.dot(S_, A_.T) + ica.mean_) lead   1L
+pca                                                       lead   1L
+H#arg:X                                                   trail  1L
+<module>#import:matplotlib.pyplot                         lead   2L

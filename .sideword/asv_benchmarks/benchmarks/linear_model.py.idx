@@ -1,0 +1,7 @@
+sideword/1  asv_benchmarks/benchmarks/linear_model.py  6 records  ~110 tok
+LogisticRegressionBenchmark  doc  3L
+RidgeBenchmark               doc  3L
+LinearRegressionBenchmark    doc  3L
+SGDRegressorBenchmark        doc  3L
+ElasticNetBenchmark          doc  3L
+LassoBenchmark               doc  3L

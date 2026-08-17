@@ -1,0 +1,13 @@
+sideword/1  sklearn/_build_utils/__init__.py  12 records  ~610 tok
+<module>                                                  doc     3L
+<module>                                                  lead    2L
+_check_cython_version#try/except:ModuleNotFoundError/raise:ModuleNotFoundError lead    1L
+cythonize_extensions                                      doc     1L
+cythonize_extensions#call:basic_check_build               lead    2L
+cythonize_extensions#assign:sklearn._OPENMP_SUPPORTED     lead    12L
+cythonize_extensions#assign:cython_enable_debug_directives lead    1L
+cythonize_extensions#if:parse(Cython.__version__) > parse("3.0.0a11") lead~1  9L
+cythonize_extensions#if:parse(Cython.__version__) > parse("3.0.0a11") lead~2  2L
+gen_from_templates                                        doc     1L
+gen_from_templates#import:Cython                          lead    1L
+gen_from_templates#for:template in templates/if:not ( os.path.exists(outfile) and os.stat(template).st_mtime < os.stat(outfile).st_mtime ) lead    1L

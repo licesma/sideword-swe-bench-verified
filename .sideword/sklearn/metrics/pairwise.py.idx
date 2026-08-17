@@ -1,0 +1,86 @@
+sideword/1  sklearn/metrics/pairwise.py  85 records  ~9960 tok
+<module>                                                  lead    8L
+_return_float_dtype                                       lead    1L
+_return_float_dtype                                       doc     4L
+check_pairwise_arrays                                     doc     66L
+check_paired_arrays                                       doc     25L
+euclidean_distances                                       lead    1L
+_euclidean_distances                                      doc     8L
+_euclidean_distances#if:X.dtype == np.float32/assign:distances lead    2L
+_euclidean_distances#if:X.dtype == np.float32/else/assign:distances~1 lead    1L
+_euclidean_distances#if:X is Y                            lead    2L
+nan_euclidean_distances#assign:missing_X                  lead    1L
+nan_euclidean_distances#assign:missing_Y                  lead    1L
+nan_euclidean_distances#assign:X[missing_X]               lead    1L
+nan_euclidean_distances#assign:XX                         lead    1L
+nan_euclidean_distances#if:X is Y/call:np.fill_diagonal   lead    2L
+nan_euclidean_distances#call:np.maximum                   lead    1L
+_euclidean_distances_upcast                               doc     8L
+_euclidean_distances_upcast#if:batch_size is None/assign:maxmem lead    2L
+_euclidean_distances_upcast#if:batch_size is None/assign:tmp lead    6L
+_euclidean_distances_upcast#for:i, x_slice in enumerate(x_batches)/for:j, y_slice in enumerate(y_batches)/if:X is Y and j < i/assign:d lead    2L
+_argmin_min_reduce#assign:indices                         lead    3L
+_argmin_reduce#return                                     lead    3L
+pairwise_distances_argmin_min                             doc     71L
+pairwise_distances_argmin_min#if:ArgKmin.is_usable_for(X, Y, metric)/if:metric_kwargs.get("squared", False) and metric == "euclidean" lead    2L
+pairwise_distances_argmin_min#if:ArgKmin.is_usable_for(X, Y, metric)/assign:indices post    2L
+pairwise_distances_argmin_min#if:ArgKmin.is_usable_for(X, Y, metric)/else/with:config_context(assume_finite=True) lead~1  3L
+pairwise_distances_argmin_min#if:ArgKmin.is_usable_for(X, Y, metric)/else/with:config_context(assume_finite=True) lead~2  2L
+pairwise_distances_argmin                                 doc     67L
+pairwise_distances_argmin#if:ArgKmin.is_usable_for(X, Y, metric)/if:metric_kwargs.get("squared", False) and metric == "euclidean" lead    2L
+pairwise_distances_argmin#if:ArgKmin.is_usable_for(X, Y, metric)/assign:indices~2 post    2L
+pairwise_distances_argmin#if:ArgKmin.is_usable_for(X, Y, metric)/else/with:config_context(assume_finite=True) lead~1  3L
+pairwise_distances_argmin#if:ArgKmin.is_usable_for(X, Y, metric)/else/with:config_context(assume_finite=True) lead~2  2L
+pairwise_distances_argmin#if:ArgKmin.is_usable_for(X, Y, metric)/else/with:config_context(assume_finite=True)/assign:indices/arg:list( pairwise_distances_chunked( X, Y, reduce_func=_argmin_reduce, metric=metric, **metric_kwargs ) )/arg:pairwise_distances_chunked( X, Y, reduce_func=_argmin_reduce, metric=metric, **metric_kwargs ) lead    2L
+manhattan_distances#if:sum_over_features != "deprecated"  lead    1L
+manhattan_distances#if:issparse(X) or issparse(Y)/call:X.sum_duplicates trail   1L
+cosine_distances                                          doc     25L
+cosine_distances#assign:S~1                               lead    1L
+cosine_distances#if:X is Y or Y is None/assign:S[np.diag_indices_from(S)] lead    2L
+paired_euclidean_distances                                lead    1L
+paired_euclidean_distances                                doc     18L
+paired_cosine_distances                                   doc     25L
+paired_distances#if:metric in PAIRED_DISTANCES/elif:callable(metric)/assign:X, Y lead    1L
+linear_kernel                                             lead    1L
+linear_kernel                                             doc     24L
+polynomial_kernel                                         doc     29L
+sigmoid_kernel                                            doc     25L
+sigmoid_kernel#call:np.tanh/arg:K~1                       trail   1L
+rbf_kernel                                                doc     24L
+rbf_kernel#call:np.exp/arg:K~1                            trail   1L
+laplacian_kernel                                          doc     27L
+laplacian_kernel#call:np.exp/arg:K~1                      trail   1L
+cosine_similarity                                         doc     33L
+cosine_similarity#param:X                                 post    1L
+additive_chi2_kernel                                      doc     47L
+chi2_kernel                                               doc     44L
+PAIRWISE_DISTANCE_FUNCTIONS                               lead    1L
+PAIRWISE_DISTANCE_FUNCTIONS#key:cityblock                 lead    2L
+PAIRWISE_DISTANCE_FUNCTIONS#key:precomputed               trail   1L
+distance_metrics                                          doc     28L
+_dist_wrapper                                             doc     1L
+_parallel_pairwise                                        doc     2L
+_parallel_pairwise#assign:fd                              lead    1L
+_parallel_pairwise#if:(X is Y or Y is None) and func is euclidean_distances/call:np.fill_diagonal lead    2L
+_pairwise_callable                                        doc     1L
+_pairwise_callable#if:X is Y/assign:out~1                 lead    1L
+_pairwise_callable#if:X is Y/assign:out~2                 lead    2L
+_pairwise_callable#if:X is Y/for:i in range(X.shape[0])   lead    2L
+_pairwise_callable#if:X is Y/else/assign:out              lead    1L
+<module>#if:sp_base_version < parse_version("1.11")~1/assign:_VALID_METRICS lead    1L
+_check_chunk_size                                         doc     1L
+_precompute_metric_params                                 doc     1L
+_precompute_metric_params#if:metric == "seuclidean" and "V" not in kwds/assign:dtype lead    2L
+pairwise_distances_chunked#if:metric == "precomputed"/else/assign:chunk_n_rows lead    9L
+pairwise_distances_chunked#assign:params                  lead    1L
+pairwise_distances_chunked#for:sl in slices/if:sl.start == 0 and sl.stop == n_samples_X/assign:X_chunk trail   1L
+pairwise_distances_chunked#for:sl in slices/if:(X is Y or Y is None) and PAIRWISE_DISTANCE_FUNCTIONS.get( metric, None ) is euclidean_distances/assign:D_chunk.flat[sl.start :: _num_samples(X) + 1] lead    2L
+pairwise_distances                                        doc     109L
+pairwise_distances#if:metric == "precomputed"/else/assign:params lead    1L
+PAIRWISE_BOOLEAN_FUNCTIONS                                lead    1L
+<module>#if:sp_base_version < parse_version("1.11")~2/assign:PAIRWISE_BOOLEAN_FUNCTIONS lead    1L
+PAIRWISE_KERNEL_FUNCTIONS                                 lead    1L
+PAIRWISE_KERNEL_FUNCTIONS#key:additive_chi2               lead    2L
+kernel_metrics                                            doc     28L
+pairwise_kernels                                          doc     69L
+pairwise_kernels#import:..gaussian_process.kernels        lead    1L

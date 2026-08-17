@@ -1,0 +1,7 @@
+sideword/1  benchmarks/bench_sparsify.py  6 records  ~500 tok
+<module>                                          doc    44L
+<module>#assign:X[inds[int(n_features / 1.2) :]]  trail  1L
+<module>#assign:coef[inds[n_features // 2 :]]     trail  1L
+<module>#assign:y~2                               lead   1L
+n_samples                                         lead   1L
+clf                                               lead   1L

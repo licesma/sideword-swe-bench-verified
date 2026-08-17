@@ -1,11 +1,3 @@
-"""
-The :mod:`sklearn.compose._column_transformer` module implements utilities
-to work with heterogeneous data and to apply different transformers to
-different columns.
-"""
-# Author: Andreas Mueller
-#         Joris Van den Bossche
-# License: BSD
 from numbers import Integral, Real
 from itertools import chain
 from collections import Counter
@@ -250,12 +242,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
 
     @property
     def _transformers(self):
-        """
-        Internal list of transformer only containing the name and
-        transformers, dropping the columns. This is for the implementation
-        of get_params via BaseComposition._get_params which expects lists
-        of tuples of len 2.
-        """
         try:
             return [(name, trans) for name, trans, _ in self.transformers]
         except (TypeError, ValueError):
@@ -272,25 +258,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
             self.transformers = value
 
     def set_output(self, *, transform=None):
-        """Set the output container when `"transform"` and `"fit_transform"` are called.
-
-        Calling `set_output` will set the output of all estimators in `transformers`
-        and `transformers_`.
-
-        Parameters
-        ----------
-        transform : {"default", "pandas"}, default=None
-            Configure output of `transform` and `fit_transform`.
-
-            - `"default"`: Default output format of a transformer
-            - `"pandas"`: DataFrame output
-            - `None`: Transform configuration is unchanged
-
-        Returns
-        -------
-        self : estimator instance
-            Estimator instance.
-        """
         super().set_output(transform=transform)
         transformers = (
             trans
@@ -305,58 +272,15 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         return self
 
     def get_params(self, deep=True):
-        """Get parameters for this estimator.
-
-        Returns the parameters given in the constructor as well as the
-        estimators contained within the `transformers` of the
-        `ColumnTransformer`.
-
-        Parameters
-        ----------
-        deep : bool, default=True
-            If True, will return the parameters for this estimator and
-            contained subobjects that are estimators.
-
-        Returns
-        -------
-        params : dict
-            Parameter names mapped to their values.
-        """
         return self._get_params("_transformers", deep=deep)
 
     def set_params(self, **kwargs):
-        """Set the parameters of this estimator.
-
-        Valid parameter keys can be listed with ``get_params()``. Note that you
-        can directly set the parameters of the estimators contained in
-        `transformers` of `ColumnTransformer`.
-
-        Parameters
-        ----------
-        **kwargs : dict
-            Estimator parameters.
-
-        Returns
-        -------
-        self : ColumnTransformer
-            This estimator.
-        """
         self._set_params("_transformers", **kwargs)
         return self
 
     def _iter(self, fitted=False, replace_strings=False, column_as_strings=False):
-        """
-        Generate (name, trans, column, weight) tuples.
-
-        If fitted=True, use the fitted transformers, else use the
-        user specified transformers updated with converted column names
-        and potentially appended with transformer for remainder.
-
-        """
         if fitted:
             if replace_strings:
-                # Replace "passthrough" with the fitted version in
-                # _name_to_fitted_passthrough
                 def replace_passthrough(name, trans, columns):
                     if name not in self._name_to_fitted_passthrough:
                         return name, trans, columns
@@ -368,12 +292,10 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
             else:
                 transformers = self.transformers_
         else:
-            # interleave the validated column specifiers
             transformers = [
                 (name, trans, column)
                 for (name, trans, _), column in zip(self.transformers, self._columns)
             ]
-            # add transformer tuple for remainder
             if self._remainder[2]:
                 transformers = chain(transformers, [self._remainder])
         get_weight = (self.transformer_weights or {}).get
@@ -381,8 +303,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         output_config = _get_output_config("transform", self)
         for name, trans, columns in transformers:
             if replace_strings:
-                # replace 'passthrough' with identity transformer and
-                # skip in case of 'drop'
                 if trans == "passthrough":
                     trans = FunctionTransformer(
                         accept_sparse=True,
@@ -395,14 +315,12 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                     continue
 
             if column_as_strings:
-                # Convert all columns to using their string labels
                 columns_is_scalar = np.isscalar(columns)
 
                 indices = self._transformer_to_input_indices[name]
                 columns = self.feature_names_in_[indices]
 
                 if columns_is_scalar:
-                    # selection is done with one dimension
                     columns = columns[0]
 
             yield (name, trans, columns, get_weight(name))
@@ -413,17 +331,14 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
 
         names, transformers, _ = zip(*self.transformers)
 
-        # validate names
         self._validate_names(names)
 
-        # validate estimators
         for t in transformers:
             if t in ("drop", "passthrough"):
                 continue
             if not (hasattr(t, "fit") or hasattr(t, "fit_transform")) or not hasattr(
                 t, "transform"
             ):
-                # Used to validate the transformers in the `transformers` list
                 raise TypeError(
                     "All estimators should implement fit and "
                     "transform, or can be 'drop' or 'passthrough' "
@@ -431,9 +346,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                 )
 
     def _validate_column_callables(self, X):
-        """
-        Converts callable column specifications.
-        """
         all_columns = []
         transformer_to_input_indices = {}
         for name, _, columns in self.transformers:
@@ -446,10 +358,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         self._transformer_to_input_indices = transformer_to_input_indices
 
     def _validate_remainder(self, X):
-        """
-        Validates ``remainder`` and defines ``_remainder`` targeting
-        the remaining columns.
-        """
         self._n_features = X.shape[1]
         cols = set(chain(*self._transformer_to_input_indices.values()))
         remaining = sorted(set(range(self._n_features)) - cols)
@@ -458,22 +366,11 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
 
     @property
     def named_transformers_(self):
-        """Access the fitted transformer by name.
-
-        Read-only attribute to access any transformer by given name.
-        Keys are transformer names and values are the fitted transformer
-        objects.
-        """
-        # Use Bunch object to improve autocomplete
         return Bunch(**{name: trans for name, trans, _ in self.transformers_})
 
     def _get_feature_name_out_for_transformer(
         self, name, trans, column, feature_names_in
     ):
-        """Gets feature names of transformer.
-
-        Used in conjunction with self._iter(fitted=True) in get_feature_names_out.
-        """
         column_indices = self._transformer_to_input_indices[name]
         names = feature_names_in[column_indices]
         if trans == "drop" or _is_empty_column_selection(column):
@@ -481,7 +378,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         elif trans == "passthrough":
             return names
 
-        # An actual transformer
         if not hasattr(trans, "get_feature_names_out"):
             raise AttributeError(
                 f"Transformer {name} (type {type(trans).__name__}) does "
@@ -490,29 +386,9 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         return trans.get_feature_names_out(names)
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-            - If `input_features` is `None`, then `feature_names_in_` is
-              used as feature names in. If `feature_names_in_` is not defined,
-              then the following input feature names are generated:
-              `["x0", "x1", ..., "x(n_features_in_ - 1)"]`.
-            - If `input_features` is an array-like, then `input_features` must
-              match `feature_names_in_` if `feature_names_in_` is defined.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         check_is_fitted(self)
         input_features = _check_feature_names_in(self, input_features)
 
-        # List of tuples (name, feature_names_out)
         transformer_with_feature_names_out = []
         for name, trans, column, _ in self._iter(fitted=True):
             feature_names_out = self._get_feature_name_out_for_transformer(
@@ -523,7 +399,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
             transformer_with_feature_names_out.append((name, feature_names_out))
 
         if not transformer_with_feature_names_out:
-            # No feature names
             return np.array([], dtype=object)
 
         return self._add_prefix_for_feature_names_out(
@@ -531,20 +406,7 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         )
 
     def _add_prefix_for_feature_names_out(self, transformer_with_feature_names_out):
-        """Add prefix for feature names out that includes the transformer names.
-
-        Parameters
-        ----------
-        transformer_with_feature_names_out : list of tuples of (str, array-like of str)
-            The tuple consistent of the transformer's name and its feature names out.
-
-        Returns
-        -------
-        feature_names_out : ndarray of shape (n_features,), dtype=str
-            Transformed feature names.
-        """
         if self.verbose_feature_names_out:
-            # Prefix the feature names out with the transformers name
             names = list(
                 chain.from_iterable(
                     (f"{name}__{i}" for i in feature_names_out)
@@ -553,8 +415,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
             )
             return np.asarray(names, dtype=object)
 
-        # verbose_feature_names_out is False
-        # Check that names are all unique without a prefix
         feature_names_count = Counter(
             chain.from_iterable(s for _, s in transformer_with_feature_names_out)
         )
@@ -564,8 +424,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         top_6_overlap.sort()
         if top_6_overlap:
             if len(top_6_overlap) == 6:
-                # There are more than 5 overlapping names, we only show the 5
-                # of the feature names
                 names_repr = str(top_6_overlap[:5])[:-1] + ", ...]"
             else:
                 names_repr = str(top_6_overlap)
@@ -579,7 +437,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         )
 
     def _update_fitted_transformers(self, transformers):
-        # transformers are fitted; excludes 'drop' cases
         fitted_transformers = iter(transformers)
         transformers_ = []
         self._name_to_fitted_passthrough = {}
@@ -588,13 +445,9 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
             if old == "drop":
                 trans = "drop"
             elif old == "passthrough":
-                # FunctionTransformer is present in list of transformers,
-                # so get next transformer, but save original string
                 func_transformer = next(fitted_transformers)
                 trans = "passthrough"
 
-                # The fitted FunctionTransformer is saved in another attribute,
-                # so it can be used during transform for set_output.
                 self._name_to_fitted_passthrough[name] = func_transformer
             elif _is_empty_column_selection(column):
                 trans = old
@@ -602,15 +455,10 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                 trans = next(fitted_transformers)
             transformers_.append((name, trans, column))
 
-        # sanity check that transformers is exhausted
         assert not list(fitted_transformers)
         self.transformers_ = transformers_
 
     def _validate_output(self, result):
-        """
-        Ensure that the output of each transformer is 2D. Otherwise
-        hstack can raise an error or produce incorrect results.
-        """
         names = [
             name for name, _, _, _ in self._iter(fitted=True, replace_strings=True)
         ]
@@ -622,9 +470,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                 )
 
     def _record_output_indices(self, Xs):
-        """
-        Record which transformer produced which column.
-        """
         idx = 0
         self.output_indices_ = {}
 
@@ -635,9 +480,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
             self.output_indices_[name] = slice(idx, idx + n_columns)
             idx += n_columns
 
-        # `_iter` only generates transformers that have a non empty
-        # selection. Here we set empty slices for transformers that
-        # generate no output, which are safe for indexing
         all_names = [t[0] for t in self.transformers] + ["remainder"]
         for name in all_names:
             if name not in self.output_indices_:
@@ -649,13 +491,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         return "(%d of %d) Processing %s" % (idx, total, name)
 
     def _fit_transform(self, X, y, func, fitted=False, column_as_strings=False):
-        """
-        Private function to fit and/or transform on demand.
-
-        Return value (transformers and/or transformed X data) depends
-        on the passed function.
-        ``fitted=True`` ensures the fitted transformers are used.
-        """
         transformers = list(
             self._iter(
                 fitted=fitted, replace_strings=True, column_as_strings=column_as_strings
@@ -680,54 +515,15 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                 raise
 
     def fit(self, X, y=None):
-        """Fit all transformers using X.
-
-        Parameters
-        ----------
-        X : {array-like, dataframe} of shape (n_samples, n_features)
-            Input data, of which specified subsets are used to fit the
-            transformers.
-
-        y : array-like of shape (n_samples,...), default=None
-            Targets for supervised learning.
-
-        Returns
-        -------
-        self : ColumnTransformer
-            This estimator.
-        """
         self._validate_params()
-        # we use fit_transform to make sure to set sparse_output_ (for which we
-        # need the transformed data) to have consistent output type in predict
         self.fit_transform(X, y=y)
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit all transformers, transform the data and concatenate results.
-
-        Parameters
-        ----------
-        X : {array-like, dataframe} of shape (n_samples, n_features)
-            Input data, of which specified subsets are used to fit the
-            transformers.
-
-        y : array-like of shape (n_samples,), default=None
-            Targets for supervised learning.
-
-        Returns
-        -------
-        X_t : {array-like, sparse matrix} of \
-                shape (n_samples, sum_n_components)
-            Horizontally stacked results of transformers. sum_n_components is the
-            sum of n_components (output dimension) over transformers. If
-            any result is a sparse matrix, everything will be converted to
-            sparse matrices.
-        """
         self._validate_params()
         self._check_feature_names(X, reset=True)
 
         X = _check_X(X)
-        # set n_features_in_ attribute
         self._check_n_features(X, reset=True)
         self._validate_transformers()
         self._validate_column_callables(X)
@@ -737,12 +533,10 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
 
         if not result:
             self._update_fitted_transformers([])
-            # All transformers are None
             return np.zeros((X.shape[0], 0))
 
         Xs, transformers = zip(*result)
 
-        # determine if concatenated output will be sparse or not
         if any(sparse.issparse(X) for X in Xs):
             nnz = sum(X.nnz if sparse.issparse(X) else X.size for X in Xs)
             total = sum(
@@ -760,22 +554,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         return self._hstack(list(Xs))
 
     def transform(self, X):
-        """Transform X separately by each transformer, concatenate results.
-
-        Parameters
-        ----------
-        X : {array-like, dataframe} of shape (n_samples, n_features)
-            The data to be transformed by subset.
-
-        Returns
-        -------
-        X_t : {array-like, sparse matrix} of \
-                shape (n_samples, sum_n_components)
-            Horizontally stacked results of transformers. sum_n_components is the
-            sum of n_components (output dimension) over transformers. If
-            any result is a sparse matrix, everything will be converted to
-            sparse matrices.
-        """
         check_is_fitted(self)
         X = _check_X(X)
 
@@ -785,8 +563,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
 
         if fit_dataframe_and_transform_dataframe:
             named_transformers = self.named_transformers_
-            # check that all names seen in fit are in transform, unless
-            # they were dropped
             non_dropped_indices = [
                 ind
                 for name, ind in self._transformer_to_input_indices.items()
@@ -802,8 +578,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
             if diff:
                 raise ValueError(f"columns are missing: {diff}")
         else:
-            # ndarray was used for fitting or transforming, thus we only
-            # check that n_features_in_ is consistent
             self._check_n_features(X, reset=False)
 
         Xs = self._fit_transform(
@@ -816,26 +590,13 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         self._validate_output(Xs)
 
         if not Xs:
-            # All transformers are None
             return np.zeros((X.shape[0], 0))
 
         return self._hstack(list(Xs))
 
     def _hstack(self, Xs):
-        """Stacks Xs horizontally.
-
-        This allows subclasses to control the stacking behavior, while reusing
-        everything else from ColumnTransformer.
-
-        Parameters
-        ----------
-        Xs : list of {array-like, sparse matrix, dataframe}
-        """
         if self.sparse_output_:
             try:
-                # since all columns should be numeric before stacking them
-                # in a sparse matrix, `check_array` is used for the
-                # dtype conversion if necessary.
                 converted_Xs = [
                     check_array(X, accept_sparse=True, force_all_finite=False)
                     for X in Xs
@@ -854,10 +615,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                 pd = check_pandas_support("transform")
                 output = pd.concat(Xs, axis=1)
 
-                # If all transformers define `get_feature_names_out`, then transform
-                # will adjust the column names to be consistent with
-                # verbose_feature_names_out. Here we prefix the feature names if
-                # verbose_feature_names_out=True.
 
                 if not self.verbose_feature_names_out:
                     return output
@@ -865,8 +622,6 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                 transformer_names = [
                     t[0] for t in self._iter(fitted=True, replace_strings=True)
                 ]
-                # Selection of columns might be empty.
-                # Hence feature names are filtered for non-emptiness.
                 feature_names_outs = [X.columns for X in Xs if X.shape[1] != 0]
                 names_out = self._add_prefix_for_feature_names_out(
                     list(zip(transformer_names, feature_names_outs))
@@ -900,18 +655,12 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
 
 
 def _check_X(X):
-    """Use check_array only on lists and other non-array-likes / sparse"""
     if hasattr(X, "__array__") or sparse.issparse(X):
         return X
     return check_array(X, force_all_finite="allow-nan", dtype=object)
 
 
 def _is_empty_column_selection(column):
-    """
-    Return True if the column selection is empty (empty list or all-False
-    boolean array).
-
-    """
     if hasattr(column, "dtype") and np.issubdtype(column.dtype, np.bool_):
         return not column.any()
     elif hasattr(column, "__len__"):
@@ -925,10 +674,6 @@ def _is_empty_column_selection(column):
 
 
 def _get_transformer_list(estimators):
-    """
-    Construct (name, trans, column) tuples from list
-
-    """
     transformers, columns = zip(*estimators)
     names, _ = zip(*_name_estimators(transformers))
 
@@ -1036,8 +781,6 @@ def make_column_transformer(
                                     ('onehotencoder', OneHotEncoder(...),
                                      ['categorical_column'])])
     """
-    # transformer_weights keyword is not passed through because the user
-    # would need to know the automatically generated names of the transformers
     transformer_list = _get_transformer_list(transformers)
     return ColumnTransformer(
         transformer_list,
@@ -1110,14 +853,6 @@ class make_column_selector:
         self.dtype_exclude = dtype_exclude
 
     def __call__(self, df):
-        """Callable for column selection to be used by a
-        :class:`ColumnTransformer`.
-
-        Parameters
-        ----------
-        df : dataframe of shape (n_features, n_samples)
-            DataFrame to select columns from.
-        """
         if not hasattr(df, "iloc"):
             raise ValueError(
                 "make_column_selector can only be applied to pandas dataframes"

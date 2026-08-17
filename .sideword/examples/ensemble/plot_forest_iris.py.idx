@@ -1,0 +1,19 @@
+sideword/1  examples/ensemble/plot_forest_iris.py  18 records  ~960 tok
+<module>                                                  doc    43L
+n_classes                                                 lead   1L
+plot_step                                                 trail  1L
+plot_step_coarser                                         trail  1L
+RANDOM_SEED                                               trail  1L
+iris                                                      lead   1L
+X                                                         lead   1L
+idx                                                       lead   1L
+mean                                                      lead   1L
+<module>#for:pair in ([0, 1], [0, 2], [2, 3])/for:model in models/call:model.fit lead   1L
+model_title                                               lead   2L
+<module>#for:pair in ([0, 1], [0, 2], [2, 3])/for:model in models/if:plot_idx <= len(models)/call:plt.title lead   1L
+<module>#for:pair in ([0, 1], [0, 2], [2, 3])/for:model in models/assign:x_min, x_max lead   2L
+<module>#for:pair in ([0, 1], [0, 2], [2, 3])/for:model in models/if:isinstance(model, DecisionTreeClassifier) lead   2L
+estimator_alpha                                           lead   4L
+<module>#for:pair in ([0, 1], [0, 2], [2, 3])/for:model in models/assign:xx_coarser, yy_coarser lead   4L
+<module>#for:pair in ([0, 1], [0, 2], [2, 3])/for:model in models/call:plt.scatter lead   2L
+<module>#for:pair in ([0, 1], [0, 2], [2, 3])/for:model in models/assign:plot_idx trail  1L

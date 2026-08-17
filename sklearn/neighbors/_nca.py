@@ -1,10 +1,4 @@
-"""
-Neighborhood Component Analysis
-"""
 
-# Authors: William de Vazelhes <wdevazelhes@gmail.com>
-#          John Chiotellis <ioannis.chiotellis@in.tum.de>
-# License: BSD 3 clause
 
 from warnings import warn
 from numbers import Integral, Real
@@ -216,29 +210,12 @@ class NeighborhoodComponentsAnalysis(
         self.random_state = random_state
 
     def fit(self, X, y):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The training samples.
-
-        y : array-like of shape (n_samples,)
-            The corresponding training labels.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
 
-        # Validate the inputs X and y, and converts y to numerical classes.
         X, y = self._validate_data(X, y, ensure_min_samples=2)
         check_classification_targets(y)
         y = LabelEncoder().fit_transform(y)
 
-        # Check the preferred dimensionality of the projected space
         if self.n_components is not None and self.n_components > X.shape[1]:
             raise ValueError(
                 "The preferred dimensionality of the "
@@ -246,7 +223,6 @@ class NeighborhoodComponentsAnalysis(
                 "be greater than the given data "
                 f"dimensionality ({X.shape[1]})!"
             )
-        # If warm_start is enabled, check that the inputs are consistent
         if (
             self.warm_start
             and hasattr(self, "components_")
@@ -257,25 +233,21 @@ class NeighborhoodComponentsAnalysis(
                 "match the input dimensionality of the "
                 f"previously learned transformation ({self.components_.shape[1]})."
             )
-        # Check how the linear transformation should be initialized
         init = self.init
         if isinstance(init, np.ndarray):
             init = check_array(init)
-            # Assert that init.shape[1] = X.shape[1]
             if init.shape[1] != X.shape[1]:
                 raise ValueError(
                     f"The input dimensionality ({init.shape[1]}) of the given "
                     "linear transformation `init` must match the "
                     f"dimensionality of the given inputs `X` ({X.shape[1]})."
                 )
-            # Assert that init.shape[0] <= init.shape[1]
             if init.shape[0] > init.shape[1]:
                 raise ValueError(
                     f"The output dimensionality ({init.shape[0]}) of the given "
                     "linear transformation `init` cannot be "
                     f"greater than its input dimensionality ({init.shape[1]})."
                 )
-            # Assert that self.n_components = init.shape[0]
             if self.n_components is not None and self.n_components != init.shape[0]:
                 raise ValueError(
                     "The preferred dimensionality of the "
@@ -285,20 +257,14 @@ class NeighborhoodComponentsAnalysis(
                     f"`init` ({init.shape[0]})!"
                 )
 
-        # Initialize the random generator
         self.random_state_ = check_random_state(self.random_state)
 
-        # Measure the total training time
         t_train = time.time()
 
-        # Compute a mask that stays fixed during optimization:
         same_class_mask = y[:, np.newaxis] == y[np.newaxis, :]
-        # (n_samples, n_samples)
 
-        # Initialize the transformation
         transformation = np.ravel(self._initialize(X, y, init))
 
-        # Create a dictionary of parameters to be passed to the optimizer
         disp = self.verbose - 2 if self.verbose > 1 else -1
         optimizer_params = {
             "method": "L-BFGS-B",
@@ -311,20 +277,16 @@ class NeighborhoodComponentsAnalysis(
             "callback": self._callback,
         }
 
-        # Call the optimizer
         self.n_iter_ = 0
         opt_result = minimize(**optimizer_params)
 
-        # Reshape the solution found by the optimizer
         self.components_ = opt_result.x.reshape(-1, X.shape[1])
         self._n_features_out = self.components_.shape[1]
 
-        # Stop timer
         t_train = time.time() - t_train
         if self.verbose:
             cls_name = self.__class__.__name__
 
-            # Warn the user if the algorithm did not converge
             if not opt_result.success:
                 warn(
                     "[{}] NCA did not converge: {}".format(
@@ -338,23 +300,6 @@ class NeighborhoodComponentsAnalysis(
         return self
 
     def transform(self, X):
-        """Apply the learned transformation to the given data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Data samples.
-
-        Returns
-        -------
-        X_embedded: ndarray of shape (n_samples, n_components)
-            The data samples transformed.
-
-        Raises
-        ------
-        NotFittedError
-            If :meth:`fit` has not been called before.
-        """
 
         check_is_fitted(self)
         X = self._validate_data(X, reset=False)
@@ -362,25 +307,6 @@ class NeighborhoodComponentsAnalysis(
         return np.dot(X, self.components_.T)
 
     def _initialize(self, X, y, init):
-        """Initialize the transformation.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The training samples.
-
-        y : array-like of shape (n_samples,)
-            The training labels.
-
-        init : str or ndarray of shape (n_features_a, n_features_b)
-            The validated initialization of the linear transformation.
-
-        Returns
-        -------
-        transformation : ndarray of shape (n_components, n_features)
-            The initialized linear transformation.
-
-        """
 
         transformation = init
         if self.warm_start and hasattr(self, "components_"):
@@ -429,42 +355,12 @@ class NeighborhoodComponentsAnalysis(
         return transformation
 
     def _callback(self, transformation):
-        """Called after each iteration of the optimizer.
-
-        Parameters
-        ----------
-        transformation : ndarray of shape (n_components * n_features,)
-            The solution computed by the optimizer in this iteration.
-        """
         if self.callback is not None:
             self.callback(transformation, self.n_iter_)
 
         self.n_iter_ += 1
 
     def _loss_grad_lbfgs(self, transformation, X, same_class_mask, sign=1.0):
-        """Compute the loss and the loss gradient w.r.t. `transformation`.
-
-        Parameters
-        ----------
-        transformation : ndarray of shape (n_components * n_features,)
-            The raveled linear transformation on which to compute loss and
-            evaluate gradient.
-
-        X : ndarray of shape (n_samples, n_features)
-            The training samples.
-
-        same_class_mask : ndarray of shape (n_samples, n_samples)
-            A mask where `mask[i, j] == 1` if `X[i]` and `X[j]` belong
-            to the same class, and `0` otherwise.
-
-        Returns
-        -------
-        loss : float
-            The loss computed for the given transformation.
-
-        gradient : ndarray of shape (n_components * n_features,)
-            The new (flattened) gradient of the loss.
-        """
 
         if self.n_iter_ == 0:
             self.n_iter_ += 1
@@ -483,25 +379,20 @@ class NeighborhoodComponentsAnalysis(
         t_funcall = time.time()
 
         transformation = transformation.reshape(-1, X.shape[1])
-        X_embedded = np.dot(X, transformation.T)  # (n_samples, n_components)
+        X_embedded = np.dot(X, transformation.T)
 
-        # Compute softmax distances
         p_ij = pairwise_distances(X_embedded, squared=True)
         np.fill_diagonal(p_ij, np.inf)
-        p_ij = softmax(-p_ij)  # (n_samples, n_samples)
+        p_ij = softmax(-p_ij)
 
-        # Compute loss
         masked_p_ij = p_ij * same_class_mask
-        p = np.sum(masked_p_ij, axis=1, keepdims=True)  # (n_samples, 1)
+        p = np.sum(masked_p_ij, axis=1, keepdims=True)
         loss = np.sum(p)
 
-        # Compute gradient of loss w.r.t. `transform`
         weighted_p_ij = masked_p_ij - p_ij * p
         weighted_p_ij_sym = weighted_p_ij + weighted_p_ij.T
         np.fill_diagonal(weighted_p_ij_sym, -weighted_p_ij.sum(axis=0))
         gradient = 2 * X_embedded.T.dot(weighted_p_ij_sym).dot(X)
-        # time complexity of the gradient: O(n_components x n_samples x (
-        # n_samples + n_features))
 
         if self.verbose:
             t_funcall = time.time() - t_funcall

@@ -1,0 +1,27 @@
+sideword/1  examples/applications/plot_species_distribution_modeling.py  26 records  ~1130 tok
+<module>                                                  doc   37L
+<module>#import:time                                      lead  4L
+<module>#try                                              lead  2L
+construct_grids                                           doc   12L
+construct_grids#assign:xmin                               lead  1L
+construct_grids#assign:xgrid                              lead  1L
+construct_grids#assign:ygrid                              lead  1L
+create_species_bunch                                      doc   5L
+create_species_bunch#for:label, pts in points.items()/assign:pts lead  1L
+create_species_bunch#for:label, pts in points.items()/assign:ix lead  1L
+plot_species_distribution                                 doc   3L
+plot_species_distribution#assign:data                     lead  1L
+plot_species_distribution#assign:xgrid, ygrid             lead  1L
+plot_species_distribution#assign:X, Y                     lead  1L
+plot_species_distribution#assign:BV_bunch                 lead  1L
+plot_species_distribution#call:np.random.seed             lead  1L
+plot_species_distribution#assign:land_reference           lead  2L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch]) lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/assign:mean lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/call:print~3 lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/call:plt.subplot lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/assign:Z~1 lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/assign:idx lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/call:plt.contourf lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/call:plt.scatter~1 lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/assign:pred_background lead  1L

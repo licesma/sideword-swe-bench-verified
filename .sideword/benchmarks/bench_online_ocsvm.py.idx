@@ -1,0 +1,17 @@
+sideword/1  benchmarks/bench_online_ocsvm.py  16 records  ~590 tok
+<module>                                                  doc    15L
+print_outlier_ratio                                       doc    4L
+n_axis                                                    lead   1L
+novelty_detection                                         trail  1L
+<module>#for:dat, dataset_name in enumerate(datasets)/if:dataset_name in ["http", "smtp", "SA", "SF"] lead   1L
+s                                                         lead   2L
+<module>#for:dat, dataset_name in enumerate(datasets)/if:dataset_name == "SF" lead   1L
+lb                                                        lead   2L
+<module>#for:dat, dataset_name in enumerate(datasets)/if:dataset_name == "SA"~1/assign:x1 lead   2L
+<module>#for:dat, dataset_name in enumerate(datasets)/if:dataset_name == "SA"~2 trail  1L
+gamma                                                     trail  1L
+scoring                                                   lead   1L
+<module>#for:dat, dataset_name in enumerate(datasets)/for:random_state in random_states/assign:scoring~2 lead   1L
+fit_time_libsvm_all                                       lead   1L
+autolabel_auc                                             doc    1L
+autolabel_time                                            doc    1L

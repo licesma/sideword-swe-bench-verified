@@ -1,0 +1,7 @@
+sideword/1  examples/svm/plot_svm_anova.py  6 records  ~260 tok
+<module>                           doc   11L
+<module>#import:numpy              lead  2L
+rng                                lead  1L
+<module>#import:sklearn.pipeline   lead  2L
+clf                                lead  2L
+<module>#import:matplotlib.pyplot  lead  2L

@@ -1,0 +1,8 @@
+sideword/1  examples/linear_model/plot_logistic_l1_l2_sparsity.py  7 records  ~330 tok
+<module>                                                  doc    16L
+<module>#import:numpy                                     lead   4L
+y                                                         lead   1L
+l1_ratio                                                  trail  1L
+<module>#for:i, (C, axes_row) in enumerate(zip((1, 0.1, 0.01), axes)) lead   1L
+clf_l1_LR                                                 lead   1L
+sparsity_l1_LR                                            lead   2L

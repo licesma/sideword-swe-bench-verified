@@ -1,0 +1,8 @@
+sideword/1  examples/datasets/plot_iris_dataset.py  7 records  ~280 tok
+<module>                              doc    16L
+<module>#import:matplotlib.pyplot     lead   3L
+<module>#import:mpl_toolkits.mplot3d  lead   1L
+iris                                  lead   1L
+X#item::                              trail  1L
+<module>#call:plt.scatter             lead   1L
+fig                                   lead   2L

@@ -1,19 +1,5 @@
-"""
-====================================================================
-Linear and Quadratic Discriminant Analysis with covariance ellipsoid
-====================================================================
-
-This example plots the covariance ellipsoids of each class and
-decision boundary learned by LDA and QDA. The ellipsoids display
-the double standard deviation for each class. With LDA, the
-standard deviation is the same for all the classes, while each
-class has its own standard deviation with QDA.
-
-"""
 
 # %%
-# Colormap
-# --------
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
@@ -31,14 +17,11 @@ plt.cm.register_cmap(cmap=cmap)
 
 
 # %%
-# Datasets generation functions
-# -----------------------------
 
 import numpy as np
 
 
 def dataset_fixed_cov():
-    """Generate 2 Gaussians samples with the same covariance matrix"""
     n, dim = 300, 2
     np.random.seed(0)
     C = np.array([[0.0, -0.23], [0.83, 0.23]])
@@ -51,7 +34,6 @@ def dataset_fixed_cov():
 
 
 def dataset_cov():
-    """Generate 2 Gaussians samples with different covariance matrices"""
     n, dim = 300, 2
     np.random.seed(0)
     C = np.array([[0.0, -1.0], [2.5, 0.7]]) * 2.0
@@ -64,8 +46,6 @@ def dataset_cov():
 
 
 # %%
-# Plot functions
-# --------------
 
 from scipy import linalg
 
@@ -80,23 +60,20 @@ def plot_data(lda, X, y, y_pred, fig_index):
     elif fig_index == 3:
         plt.ylabel("Data with\n varying covariances")
 
-    tp = y == y_pred  # True Positive
+    tp = y == y_pred
     tp0, tp1 = tp[y == 0], tp[y == 1]
     X0, X1 = X[y == 0], X[y == 1]
     X0_tp, X0_fp = X0[tp0], X0[~tp0]
     X1_tp, X1_fp = X1[tp1], X1[~tp1]
 
-    # class 0: dots
     plt.scatter(X0_tp[:, 0], X0_tp[:, 1], marker=".", color="red")
-    plt.scatter(X0_fp[:, 0], X0_fp[:, 1], marker="x", s=20, color="#990000")  # dark red
+    plt.scatter(X0_fp[:, 0], X0_fp[:, 1], marker="x", s=20, color="#990000")
 
-    # class 1: dots
     plt.scatter(X1_tp[:, 0], X1_tp[:, 1], marker=".", color="blue")
     plt.scatter(
         X1_fp[:, 0], X1_fp[:, 1], marker="x", s=20, color="#000099"
-    )  # dark blue
+    )
 
-    # class 0 and 1 : areas
     nx, ny = 200, 100
     x_min, x_max = plt.xlim()
     y_min, y_max = plt.ylim()
@@ -108,7 +85,6 @@ def plot_data(lda, X, y, y_pred, fig_index):
     )
     plt.contour(xx, yy, Z, [0.5], linewidths=2.0, colors="white")
 
-    # means
     plt.plot(
         lda.means_[0][0],
         lda.means_[0][1],
@@ -133,8 +109,7 @@ def plot_ellipse(splot, mean, cov, color):
     v, w = linalg.eigh(cov)
     u = w[0] / linalg.norm(w[0])
     angle = np.arctan(u[1] / u[0])
-    angle = 180 * angle / np.pi  # convert to degrees
-    # filled Gaussian at 2 standard deviation
+    angle = 180 * angle / np.pi
     ell = mpl.patches.Ellipse(
         mean,
         2 * v[0] ** 0.5,
@@ -162,8 +137,6 @@ def plot_qda_cov(qda, splot):
 
 
 # %%
-# Plot
-# ----
 
 plt.figure(figsize=(10, 8), facecolor="white")
 plt.suptitle(
@@ -176,14 +149,12 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.discriminant_analysis import QuadraticDiscriminantAnalysis
 
 for i, (X, y) in enumerate([dataset_fixed_cov(), dataset_cov()]):
-    # Linear Discriminant Analysis
     lda = LinearDiscriminantAnalysis(solver="svd", store_covariance=True)
     y_pred = lda.fit(X, y).predict(X)
     splot = plot_data(lda, X, y, y_pred, fig_index=2 * i + 1)
     plot_lda_cov(lda, splot)
     plt.axis("tight")
 
-    # Quadratic Discriminant Analysis
     qda = QuadraticDiscriminantAnalysis(store_covariance=True)
     y_pred = qda.fit(X, y).predict(X)
     splot = plot_data(qda, X, y, y_pred, fig_index=2 * i + 2)

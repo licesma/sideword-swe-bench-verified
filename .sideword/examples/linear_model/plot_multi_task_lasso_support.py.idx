@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_multi_task_lasso_support.py  6 records  ~280 tok
+<module>                                        doc   14L
+<module>                                        lead  2L
+<module>#import:numpy                           lead  2L
+<module>#assign:n_samples, n_features, n_tasks  lead  1L
+<module>#import:sklearn.linear_model            lead  2L
+<module>#import:matplotlib.pyplot               lead  2L

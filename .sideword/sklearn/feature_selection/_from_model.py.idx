@@ -1,0 +1,13 @@
+sideword/1  sklearn/feature_selection/_from_model.py  12 records  ~630 tok
+<module>                                                  lead   2L
+_calculate_threshold                                      doc    1L
+_calculate_threshold#if:threshold is None/assign:est_name lead   1L
+_calculate_threshold#if:threshold is None/if:is_l1_penalized or is_lasso or is_elasticnet_l1_penalized/assign:threshold lead   1L
+_estimator_has                                            doc    5L
+SelectFromModel._get_support_mask#if:callable(max_features)/raise:NotFittedError lead   3L
+SelectFromModel._check_max_features#if:self.max_features is not None/if:callable(self.max_features)/else trail  1L
+SelectFromModel.fit                                       doc    19L
+SelectFromModel.threshold_                                doc    1L
+SelectFromModel.partial_fit                               doc    19L
+SelectFromModel.n_features_in_                            doc    1L
+SelectFromModel.n_features_in_#try                        lead   2L

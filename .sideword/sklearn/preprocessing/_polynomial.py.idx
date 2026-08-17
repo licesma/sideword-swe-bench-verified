@@ -1,0 +1,41 @@
+sideword/1  sklearn/preprocessing/_polynomial.py  40 records  ~2970 tok
+<module>                                                  doc     3L
+PolynomialFeatures._num_combinations                      doc     5L
+PolynomialFeatures.powers_                                doc     1L
+PolynomialFeatures.get_feature_names_out                  doc     19L
+PolynomialFeatures.fit                                    doc     16L
+PolynomialFeatures._n_out_full                            lead    2L
+PolynomialFeatures.transform                              doc     28L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/if:len(to_stack) == 0/assign:XP lead    1L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/assign:XP lead    2L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/if:self.include_bias lead~1  12L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/if:self.include_bias lead~2  1L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/assign:XP[:, current_col : current_col + n_features] lead    1L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/for:_ in range(2, self._max_degree + 1) lead    1L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/for:_ in range(2, self._max_degree + 1)/for:feature_idx in range(n_features)/call:np.multiply lead    2L
+SplineTransformer                                         lead    2L
+SplineTransformer._get_base_knot_positions                doc     11L
+SplineTransformer._get_base_knot_positions#if:knots == "quantile"/else/assign:mask lead    4L
+SplineTransformer.get_feature_names_out                   doc     19L
+SplineTransformer.fit                                     doc     20L
+SplineTransformer.fit#assign:n_knots                      lead    1L
+SplineTransformer.fit#if:self.extrapolation != "periodic" lead    1L
+SplineTransformer.fit#if:self.extrapolation != "periodic"/else/assign:n_splines lead    1L
+SplineTransformer.fit#if:self.extrapolation == "periodic"~1 lead    2L
+SplineTransformer.fit#if:self.extrapolation == "periodic"~1/assign:period lead    3L
+SplineTransformer.fit#if:self.extrapolation == "periodic"~1/else/assign:dist_min lead    12L
+SplineTransformer.fit#assign:coef                         lead    3L
+SplineTransformer.transform                               doc     13L
+SplineTransformer.transform#assign:n_out                  lead    2L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation in ("continue", "error", "periodic")/if:self.extrapolation == "periodic"/assign:n lead    4L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation in ("continue", "error", "periodic")/if:self.extrapolation == "periodic"/assign:x lead    1L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error" lead    2L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error"/if:np.any(np.isnan(XBS[:, (i * n_splines) : ((i + 1) * n_splines)])) lead    2L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error"/if:np.any(np.isnan(XBS[:, (i * n_splines) : ((i + 1) * n_splines)])) post    4L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error"/elif:self.extrapolation == "constant"/assign:f_min lead    1L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error"/elif:self.extrapolation == "linear"/assign:f_min, f_max lead~1  5L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error"/elif:self.extrapolation == "linear"/assign:f_min, f_max lead~2  1L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error"/elif:self.extrapolation == "linear"/assign:fp_min, fp_max lead    1L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error"/elif:self.extrapolation == "linear"/if:degree <= 1 lead    1L
+SplineTransformer.transform#for:i in range(n_features)/if:self.extrapolation == "error"/elif:self.extrapolation == "linear"/if:degree <= 1/assign:degree lead    2L
+SplineTransformer.transform#if:self.include_bias/else/assign:indices lead    2L

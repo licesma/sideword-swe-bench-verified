@@ -1,0 +1,9 @@
+sideword/1  examples/cluster/plot_birch_vs_minibatchkmeans.py  8 records  ~400 tok
+<module>                doc   22L
+<module>#import:joblib  lead  3L
+xx                      lead  1L
+<module>#assign:X, y    lead  1L
+colors_                 lead  1L
+birch_models            lead  2L
+labels                  lead  1L
+mbk                     lead  1L

@@ -1,0 +1,17 @@
+sideword/1  sklearn/utils/metaestimators.py  16 records  ~1160 tok
+<module>                                                  doc   1L
+<module>#import:typing                                    lead  3L
+_BaseComposition                                          doc   1L
+_BaseComposition._get_params#try/except:(TypeError, ValueError)/return lead  5L
+_BaseComposition._set_params#if:attr in params            lead  2L
+_BaseComposition._set_params#assign:items                 lead  1L
+_BaseComposition._set_params#if:isinstance(items, list) and items/with:suppress(TypeError) lead  3L
+_BaseComposition._set_params#call:super().set_params      lead  1L
+_BaseComposition._replace_estimator#assign:new_estimators lead  1L
+_IffHasAttrDescriptor                                     lead  1L
+_IffHasAttrDescriptor                                     doc   14L
+_IffHasAttrDescriptor._check#call:getattr                 lead  1L
+if_delegate_has_method                                    lead  1L
+if_delegate_has_method                                    doc   22L
+_safe_split                                               doc   43L
+_safe_split#if:_safe_tags(estimator, key="pairwise")/if:X.shape[0] != X.shape[1] lead  1L

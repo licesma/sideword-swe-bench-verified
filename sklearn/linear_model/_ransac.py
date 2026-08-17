@@ -1,6 +1,3 @@
-# Author: Johannes Schönberger
-#
-# License: BSD 3 clause
 
 from numbers import Integral, Real
 import warnings
@@ -21,29 +18,6 @@ _EPSILON = np.spacing(1)
 
 
 def _dynamic_max_trials(n_inliers, n_samples, min_samples, probability):
-    """Determine number trials such that at least one outlier-free subset is
-    sampled for the given inlier/outlier ratio.
-
-    Parameters
-    ----------
-    n_inliers : int
-        Number of inliers in the data.
-
-    n_samples : int
-        Total number of samples in the data.
-
-    min_samples : int
-        Minimum number of samples chosen randomly from original data.
-
-    probability : float
-        Probability (confidence) that one outlier-free sample is generated.
-
-    Returns
-    -------
-    trials : int
-        Number of trials.
-
-    """
     inlier_ratio = n_inliers / float(n_samples)
     nom = max(_EPSILON, 1 - probability)
     denom = max(_EPSILON, 1 - inlier_ratio**min_samples)
@@ -298,40 +272,8 @@ class RANSACRegressor(
         self.base_estimator = base_estimator
 
     def fit(self, X, y, sample_weight=None):
-        """Fit estimator using RANSAC algorithm.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training data.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_targets)
-            Target values.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Individual weights for each sample
-            raises error if sample_weight is passed and estimator
-            fit method does not support it.
-
-            .. versionadded:: 0.18
-
-        Returns
-        -------
-        self : object
-            Fitted `RANSACRegressor` estimator.
-
-        Raises
-        ------
-        ValueError
-            If no valid consensus set could be found. This occurs if
-            `is_data_valid` and `is_model_valid` return False for all
-            `max_trials` randomly chosen sub-samples.
-        """
         self._validate_params()
 
-        # Need to validate separately here. We can't pass multi_output=True
-        # because that would allow y to be csr. Delay expensive finiteness
-        # check to the estimator's own input validation.
         check_X_params = dict(accept_sparse="csr", force_all_finite=False)
         check_y_params = dict(ensure_2d=False)
         X, y = self._validate_data(
@@ -370,7 +312,6 @@ class RANSACRegressor(
             )
 
         if self.residual_threshold is None:
-            # MAD (median absolute deviation)
             residual_threshold = np.median(np.abs(y - np.median(y)))
         else:
             residual_threshold = self.residual_threshold
@@ -395,7 +336,7 @@ class RANSACRegressor(
 
         random_state = check_random_state(self.random_state)
 
-        try:  # Not all estimator accept a random_state
+        try:
             estimator.set_params(random_state=random_state)
         except ValueError:
             pass
@@ -421,7 +362,6 @@ class RANSACRegressor(
         self.n_skips_invalid_data_ = 0
         self.n_skips_invalid_model_ = 0
 
-        # number of data samples
         n_samples = X.shape[0]
         sample_idxs = np.arange(n_samples)
 
@@ -437,21 +377,18 @@ class RANSACRegressor(
             ) > self.max_skips:
                 break
 
-            # choose random sample set
             subset_idxs = sample_without_replacement(
                 n_samples, min_samples, random_state=random_state
             )
             X_subset = X[subset_idxs]
             y_subset = y[subset_idxs]
 
-            # check if random sample set is valid
             if self.is_data_valid is not None and not self.is_data_valid(
                 X_subset, y_subset
             ):
                 self.n_skips_invalid_data_ += 1
                 continue
 
-            # fit model for current random sample set
             if sample_weight is None:
                 estimator.fit(X_subset, y_subset)
             else:
@@ -459,40 +396,31 @@ class RANSACRegressor(
                     X_subset, y_subset, sample_weight=sample_weight[subset_idxs]
                 )
 
-            # check if estimated model is valid
             if self.is_model_valid is not None and not self.is_model_valid(
                 estimator, X_subset, y_subset
             ):
                 self.n_skips_invalid_model_ += 1
                 continue
 
-            # residuals of all data for current random sample model
             y_pred = estimator.predict(X)
             residuals_subset = loss_function(y, y_pred)
 
-            # classify data into inliers and outliers
             inlier_mask_subset = residuals_subset <= residual_threshold
             n_inliers_subset = np.sum(inlier_mask_subset)
 
-            # less inliers -> skip current random sample
             if n_inliers_subset < n_inliers_best:
                 self.n_skips_no_inliers_ += 1
                 continue
 
-            # extract inlier data set
             inlier_idxs_subset = sample_idxs[inlier_mask_subset]
             X_inlier_subset = X[inlier_idxs_subset]
             y_inlier_subset = y[inlier_idxs_subset]
 
-            # score of inlier data set
             score_subset = estimator.score(X_inlier_subset, y_inlier_subset)
 
-            # same number of inliers but worse score -> skip current random
-            # sample
             if n_inliers_subset == n_inliers_best and score_subset < score_best:
                 continue
 
-            # save current random sample as best sample
             n_inliers_best = n_inliers_subset
             score_best = score_subset
             inlier_mask_best = inlier_mask_subset
@@ -507,11 +435,9 @@ class RANSACRegressor(
                 ),
             )
 
-            # break if sufficient number of inliers or score is reached
             if n_inliers_best >= self.stop_n_inliers or score_best >= self.stop_score:
                 break
 
-        # if none of the iterations met the required criteria
         if inlier_mask_best is None:
             if (
                 self.n_skips_no_inliers_
@@ -546,7 +472,6 @@ class RANSACRegressor(
                     ConvergenceWarning,
                 )
 
-        # estimate final model using all inliers
         if sample_weight is None:
             estimator.fit(X_inlier_best, y_inlier_best)
         else:
@@ -561,20 +486,6 @@ class RANSACRegressor(
         return self
 
     def predict(self, X):
-        """Predict using the estimated model.
-
-        This is a wrapper for `estimator_.predict(X)`.
-
-        Parameters
-        ----------
-        X : {array-like or sparse matrix} of shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        y : array, shape = [n_samples] or [n_samples, n_targets]
-            Returns predicted values.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X,
@@ -585,23 +496,6 @@ class RANSACRegressor(
         return self.estimator_.predict(X)
 
     def score(self, X, y):
-        """Return the score of the prediction.
-
-        This is a wrapper for `estimator_.score(X, y)`.
-
-        Parameters
-        ----------
-        X : (array-like or sparse matrix} of shape (n_samples, n_features)
-            Training data.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_targets)
-            Target values.
-
-        Returns
-        -------
-        z : float
-            Score of the prediction.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X,

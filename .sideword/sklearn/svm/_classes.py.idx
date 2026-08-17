@@ -1,0 +1,13 @@
+sideword/1  sklearn/svm/_classes.py  12 records  ~1130 tok
+LinearSVC.fit                                   doc    23L
+LinearSVC.n_iter_                               lead   4L
+LinearSVR.fit                                   doc    23L
+LinearSVR.fit#assign:penalty                    trail  1L
+LinearSVR.n_iter_                               lead   4L
+SVR.class_weight_#decorator:deprecated          lead   1L
+NuSVR.class_weight_#decorator:deprecated        lead   1L
+OneClassSVM.class_weight_#decorator:deprecated  lead   1L
+OneClassSVM.fit                                 doc    24L
+OneClassSVM.decision_function                   doc    14L
+OneClassSVM.score_samples                       doc    12L
+OneClassSVM.predict                             doc    16L

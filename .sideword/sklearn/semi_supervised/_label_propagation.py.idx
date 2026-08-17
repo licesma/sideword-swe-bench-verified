@@ -1,0 +1,22 @@
+sideword/1  sklearn/semi_supervised/_label_propagation.py  21 records  ~1420 tok
+<module>#import:abc                                       lead   3L
+BaseLabelPropagation                                      doc    32L
+BaseLabelPropagation.kernel                               lead   1L
+BaseLabelPropagation.alpha                                lead   1L
+BaseLabelPropagation.predict                              doc    12L
+BaseLabelPropagation.predict#assign:probas                lead   4L
+BaseLabelPropagation.predict_proba                        doc    17L
+BaseLabelPropagation.fit                                  doc    23L
+BaseLabelPropagation.fit#assign:graph_matrix              lead   1L
+BaseLabelPropagation.fit#assign:classes~1                 lead   2L
+BaseLabelPropagation.label_distributions_                 lead   1L
+BaseLabelPropagation.fit#if:self._variant == "propagation"/assign:y_static[unlabeled] lead   1L
+BaseLabelPropagation.fit#if:self._variant == "propagation"/else/assign:y_static lead   1L
+BaseLabelPropagation.fit#for:self.n_iter_ in range(self.max_iter)/if:self._variant == "propagation"/else/assign:self.label_distributions_ lead   1L
+BaseLabelPropagation.fit#assign:transduction              lead   1L
+LabelPropagation._build_graph                             doc    5L
+LabelPropagation.fit                                      doc    18L
+LabelSpreading.__init__#call:super().__init__             lead   1L
+LabelSpreading._build_graph                               doc    1L
+LabelSpreading._build_graph#if:self.kernel == "knn"       lead   1L
+LabelSpreading._build_graph#if:sparse.isspmatrix(laplacian)/else/assign:laplacian.flat[:: n_samples + 1] trail  1L

@@ -1,0 +1,9 @@
+sideword/1  sklearn/feature_selection/_sequential.py  8 records  ~480 tok
+<module>                                                  doc   3L
+SequentialFeatureSelector.fit                             doc   17L
+SequentialFeatureSelector.fit#if:self.n_features_to_select in ("warn", None)~1 lead  1L
+SequentialFeatureSelector.fit#if:self.n_features_to_select in ("warn", None)~1/call:warnings.warn lead  1L
+SequentialFeatureSelector.fit#assign:error_msg            lead  1L
+SequentialFeatureSelector.fit#if:self.n_features_to_select in ("warn", None)~2/elif:self.n_features_to_select == "auto"/if:self.tol is not None/assign:self.n_features_to_select_ lead  2L
+SequentialFeatureSelector.fit#assign:current_mask         lead  3L
+SequentialFeatureSelector._get_best_new_feature_score#assign:candidate_feature_indices lead  5L

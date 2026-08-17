@@ -1,0 +1,32 @@
+sideword/1  sklearn/ensemble/_stacking.py  31 records  ~2960 tok
+<module>                                                  doc   1L
+<module>#import:abc                                       lead  2L
+_estimator_has                                            doc   5L
+_BaseStacking                                             doc   1L
+_BaseStacking._concatenate_predictions                    doc   17L
+_BaseStacking._concatenate_predictions#for:est_idx, preds in enumerate(predictions)/if:isinstance(preds, list)/for:pred in preds lead  7L
+_BaseStacking._concatenate_predictions#for:est_idx, preds in enumerate(predictions)/if:isinstance(preds, list)/elif:preds.ndim == 1/call:X_meta.append lead  2L
+_BaseStacking._concatenate_predictions#for:est_idx, preds in enumerate(predictions)/if:isinstance(preds, list)/elif:self.stack_method_[est_idx] == "predict_proba" and len(self.classes_) == 2/call:X_meta.append lead  3L
+_BaseStacking.fit                                         doc   24L
+_BaseStacking.fit#assign:names, all_estimators            lead  2L
+_BaseStacking.fit#if:self.cv == "prefit"~1/else/assign:self.estimators_ lead  3L
+_BaseStacking.fit#if:self.cv == "prefit"~2/assign:predictions lead  1L
+_BaseStacking.fit#if:self.cv == "prefit"~2/else/assign:cv lead  5L
+_BaseStacking.fit#assign:self.stack_method_~2             lead  2L
+_BaseStacking.n_features_in_                              doc   1L
+_BaseStacking._transform                                  doc   1L
+_BaseStacking.get_feature_names_out                       doc   22L
+_BaseStacking.predict                                     doc   19L
+_BaseStacking._sk_visual_block_with_final_estimator#assign:final_block lead  2L
+StackingClassifier._validate_estimators                   doc   5L
+StackingClassifier.fit                                    doc   24L
+StackingClassifier.predict                                doc   19L
+StackingClassifier.predict#if:isinstance(self._label_encoder, list)/assign:y_pred lead  1L
+StackingClassifier.predict_proba                          doc   14L
+StackingClassifier.predict_proba#if:isinstance(self._label_encoder, list)/assign:y_pred lead  1L
+StackingClassifier.decision_function                      doc   14L
+StackingClassifier.transform                              doc   14L
+StackingClassifier._sk_visual_block_#if:self.final_estimator is None lead  2L
+StackingRegressor.fit                                     doc   21L
+StackingRegressor.transform                               doc   13L
+StackingRegressor._sk_visual_block_#if:self.final_estimator is None lead  2L

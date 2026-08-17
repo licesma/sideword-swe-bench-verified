@@ -1,0 +1,24 @@
+sideword/1  sklearn/impute/_knn.py  23 records  ~1200 tok
+<module>                                                  lead  3L
+KNNImputer._calc_impute                                   doc   23L
+KNNImputer._calc_impute#assign:donors_idx                 lead  1L
+KNNImputer._calc_impute#assign:donors_dist                lead  1L
+KNNImputer._calc_impute#if:weight_matrix is not None      lead  1L
+KNNImputer._calc_impute#assign:donors~1                   lead  1L
+KNNImputer.fit                                            doc   16L
+KNNImputer.fit#if:not is_scalar_nan(self.missing_values)  lead  1L
+KNNImputer.transform                                      doc   13L
+KNNImputer.transform#if:not np.any(mask)                  lead  1L
+KNNImputer.transform#if:not np.any(mask)/if:self.keep_empty_features lead  1L
+KNNImputer.transform#assign:dist_idx_map                  lead  1L
+KNNImputer.transform.process_chunk#for:col in range(X.shape[1]) lead  1L
+KNNImputer.transform.process_chunk#for:col in range(X.shape[1])/if:not valid_mask[col]/continue lead  1L
+KNNImputer.transform.process_chunk#for:col in range(X.shape[1])/if:not np.any(col_mask)/continue lead  1L
+KNNImputer.transform.process_chunk#for:col in range(X.shape[1])/assign:receivers_idx lead  1L
+KNNImputer.transform.process_chunk#for:col in range(X.shape[1])/assign:dist_subset lead  1L
+KNNImputer.transform.process_chunk#for:col in range(X.shape[1])/assign:all_nan_dist_mask lead  1L
+KNNImputer.transform.process_chunk#for:col in range(X.shape[1])/if:all_nan_receivers_idx.size/if:len(all_nan_receivers_idx) == len(receivers_idx)/continue lead  1L
+KNNImputer.transform.process_chunk#for:col in range(X.shape[1])/if:all_nan_receivers_idx.size/assign:receivers_idx lead  1L
+KNNImputer.transform#assign:gen                           lead  1L
+KNNImputer.transform#for:chunk in gen/pass                lead  1L
+KNNImputer.get_feature_names_out                          doc   19L

@@ -1,0 +1,13 @@
+sideword/1  maint_tools/update_tracking_issue.py  12 records  ~420 tok
+<module>                                                  doc    12L
+get_issue#return                                          lead   1L
+create_or_update_issue#assign:link                        lead   1L
+create_or_update_issue#if:original_body_length > max_body_length lead   1L
+create_or_update_issue#if:issue is None/assign:header     lead   1L
+create_or_update_issue#if:issue is None/else/assign:header lead   1L
+close_issue_if_opened#if:issue is not None/for:comment in issue.get_comments() lead   2L
+close_issue_if_opened#if:issue is not None/for:comment in issue.get_comments()/else trail  1L
+tree                                                      lead   1L
+error                                                     lead   1L
+<module>#if:error is not None/call:failure_cases.append   lead   1L
+body_list                                                 lead   1L

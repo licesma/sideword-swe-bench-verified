@@ -1,0 +1,12 @@
+sideword/1  examples/miscellaneous/plot_kernel_ridge_regression.py  11 records  ~790 tok
+<module>                                   doc     19L
+<module>                                   lead    2L
+<module>#import:numpy                      lead    2L
+<module>#assign:y[::5]                     lead    1L
+<module>#import:sklearn.model_selection~1  lead    2L
+<module>#import:time                       lead    2L
+<module>#import:matplotlib.pyplot          lead    2L
+<module>#call:plt.figure                   lead~1  12L
+<module>#call:plt.figure                   lead~2  2L
+<module>#import:sklearn.model_selection~2  lead~1  8L
+<module>#import:sklearn.model_selection~2  lead~2  2L

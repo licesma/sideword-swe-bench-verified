@@ -1,0 +1,37 @@
+sideword/1  sklearn/covariance/_shrunk_covariance.py  36 records  ~2560 tok
+<module>                                                  doc     7L
+<module>#import:warnings                                  lead~1  5L
+<module>#import:warnings                                  lead~2  1L
+_ledoit_wolf                                              doc     1L
+_ledoit_wolf#if:len(X.shape) == 2 and X.shape[1] == 1     lead    1L
+_ledoit_wolf#assign:shrinkage                             lead    1L
+_oas                                                      doc     8L
+_oas#if:len(X.shape) == 2 and X.shape[1] == 1/if:not assume_centered lead    1L
+_oas#assign:alpha                                         lead~1  7L
+_oas#assign:alpha                                         lead~2  4L
+_oas#assign:num                                           lead    2L
+_oas#assign:shrunk_cov                                    lead    4L
+shrunk_covariance#decorator:validate_params               lead    3L
+shrunk_covariance                                         doc     26L
+ShrunkCovariance.fit                                      doc     16L
+ShrunkCovariance.fit#if:self.assume_centered              lead    2L
+ledoit_wolf_shrinkage                                     lead    1L
+ledoit_wolf_shrinkage                                     doc     32L
+ledoit_wolf_shrinkage#if:len(X.shape) == 2 and X.shape[1] == 1 lead    1L
+ledoit_wolf_shrinkage#if:not assume_centered              lead    1L
+ledoit_wolf_shrinkage#assign:n_splits                     lead~1  2L
+ledoit_wolf_shrinkage#assign:n_splits                     lead~2  1L
+ledoit_wolf_shrinkage#assign:beta_~1                      trail   1L
+ledoit_wolf_shrinkage#assign:delta_~1                     trail   1L
+ledoit_wolf_shrinkage#for:i in range(n_splits)            lead    1L
+ledoit_wolf_shrinkage#assign:beta~1                       lead    1L
+ledoit_wolf_shrinkage#assign:delta~1                      lead    1L
+ledoit_wolf_shrinkage#assign:beta~2                       lead    3L
+ledoit_wolf_shrinkage#assign:shrinkage                    lead    1L
+ledoit_wolf                                               doc     36L
+LedoitWolf.fit                                            doc     15L
+LedoitWolf.fit#assign:X                                   lead    2L
+oas#decorator:validate_params                             lead    1L
+oas                                                       doc     46L
+OAS.fit                                                   doc     15L
+OAS.fit#if:self.assume_centered                           lead    2L

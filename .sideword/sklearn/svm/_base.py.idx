@@ -1,0 +1,64 @@
+sideword/1  sklearn/svm/_base.py  63 records  ~4400 tok
+<module>#import:.~1                                       lead   2L
+_one_vs_one_coef                                          doc    3L
+_one_vs_one_coef#assign:n_class                           lead   4L
+_one_vs_one_coef#assign:coef                              lead   2L
+_one_vs_one_coef#for:class1 in range(n_class)/assign:sv1  lead   1L
+_one_vs_one_coef#for:class1 in range(n_class)/for:class2 in range(class1 + 1, n_class)/assign:sv2 lead   1L
+_one_vs_one_coef#for:class1 in range(n_class)/for:class2 in range(class1 + 1, n_class)/assign:alpha1 lead   1L
+_one_vs_one_coef#for:class1 in range(n_class)/for:class2 in range(class1 + 1, n_class)/assign:alpha2 lead   1L
+_one_vs_one_coef#for:class1 in range(n_class)/for:class2 in range(class1 + 1, n_class)/assign:alpha2/item:class1 post   1L
+BaseLibSVM                                                doc    6L
+BaseLibSVM._sparse_kernels                                lead   3L
+BaseLibSVM._more_tags#return                              lead   1L
+BaseLibSVM.fit                                            doc    32L
+BaseLibSVM.fit#assign:n_samples                           lead   1L
+BaseLibSVM._gamma                                         lead   2L
+BaseLibSVM.fit#if:kernel == "precomputed"/elif:isinstance(self.gamma, str)/if:self.gamma == "scale"/assign:X_var lead   1L
+BaseLibSVM.fit#call:fit/arg:X                             post   1L
+BaseLibSVM._intercept_                                    lead   3L
+BaseLibSVM.fit#if:self._impl in ["c_svc", "nu_svc"]       lead   6L
+BaseLibSVM._validate_targets                              doc    4L
+BaseLibSVM.__Xfit                                         lead   2L
+BaseLibSVM._dense_fit#assign:( self.support_, self.support_vectors_, self._n_support, self.dual_coef_, self.intercept_, self._probA, self._probB, self.fit_status_, self._num_iter, ) lead   2L
+BaseLibSVM._dense_fit#assign:( self.support_, self.support_vectors_, self._n_support, self.dual_coef_, self.intercept_, self._probA, self._probB, self.fit_status_, self._num_iter, )/arg:class_weight lead   1L
+BaseLibSVM._sparse_fit#assign:( self.support_, self.support_vectors_, dual_coef_data, self.intercept_, self._n_support, self._probA, self._probB, self.fit_status_, self._num_iter, )/arg:getattr(self, "_class_weight", np.empty(0)) lead   1L
+BaseLibSVM._sparse_fit#if:hasattr(self, "classes_")/else  trail  1L
+BaseLibSVM.predict                                        doc    15L
+BaseLibSVM._sparse_predict#assign:kernel                  lead   1L
+BaseLibSVM._sparse_predict#assign:C                       trail  1L
+BaseLibSVM._sparse_predict#return/arg:getattr(self, "_class_weight", np.empty(0)) lead   1L
+BaseLibSVM._compute_kernel                                doc    1L
+BaseLibSVM._compute_kernel#if:callable(self.kernel)/assign:kernel lead   2L
+BaseLibSVM._decision_function                             doc    12L
+BaseLibSVM._decision_function#assign:X~1                  lead   2L
+BaseLibSVM._decision_function#if:self._impl in ["c_svc", "nu_svc"] and len(self.classes_) == 2 lead   2L
+BaseLibSVM._sparse_decision_function#return/arg:getattr(self, "_class_weight", np.empty(0)) lead   1L
+BaseLibSVM._validate_for_predict#assign:sv                lead   2L
+BaseLibSVM.coef_                                          doc    6L
+BaseLibSVM.coef_#if:sp.issparse(coef)                     lead   2L
+BaseLibSVM.coef_#if:sp.issparse(coef)/assign:coef.data.flags.writeable lead   1L
+BaseLibSVM.coef_#if:sp.issparse(coef)/else/assign:coef.flags.writeable lead   1L
+BaseLibSVM.n_support_                                     doc    1L
+BaseLibSVM.n_support_#if:svm_type in (0, 1)/else/return   lead   2L
+BaseSVC                                                   doc    1L
+BaseSVC.decision_function                                 doc    26L
+BaseSVC.predict                                           doc    16L
+BaseSVC._check_proba                                      lead   4L
+BaseSVC.predict_proba                                     doc    25L
+BaseSVC.predict_log_proba                                 doc    26L
+BaseSVC._sparse_predict_proba#return/arg:getattr(self, "_class_weight", np.empty(0)) lead   1L
+BaseSVC._get_coef#if:self.dual_coef_.shape[0] == 1/assign:coef lead   1L
+BaseSVC._get_coef#if:self.dual_coef_.shape[0] == 1/else/assign:coef lead   1L
+BaseSVC.probA_                                            doc    6L
+BaseSVC.probB_                                            doc    6L
+BaseSVC._class_weight#decorator:property                  lead   1L
+BaseSVC._class_weight                                     doc    1L
+BaseSVC._class_weight#return                              lead   2L
+_get_liblinear_solver_type                                doc    11L
+_get_liblinear_solver_type#assign:_solver_type_dict       lead   4L
+_fit_liblinear                                            doc    90L
+_fit_liblinear#assign:bias                                lead   1L
+_fit_liblinear#if:sp.issparse(X)                          lead   1L
+_fit_liblinear#assign:y_ind~1                             lead   1L
+_fit_liblinear#assign:n_iter_max                          lead   4L

@@ -1,0 +1,21 @@
+sideword/1  examples/ensemble/plot_gradient_boosting_quantile.py  20 records  ~1960 tok
+<module>                                                  doc    9L
+<module>#import:numpy                                     lead   2L
+f                                                         doc    1L
+sigma                                                     lead   9L
+<module>#assign:X_train, X_test, y_train, y_test          lead   1L
+<module>#import:sklearn.ensemble                          lead   12L
+gbr_ls                                                    lead   7L
+xx                                                        lead   2L
+<module>#import:matplotlib.pyplot                         lead   3L
+<module>#import:pandas                                    lead   15L
+<module>#assign:results~2                                 lead   15L
+coverage_fraction                                         lead   20L
+<module>#call:coverage_fraction~2                         lead   2L
+<module>#import:sklearn.experimental                      lead   17L
+neg_mean_pinball_loss_05p_scorer#arg:greater_is_better    trail  1L
+<module>#import:sklearn.base                              lead   8L
+neg_mean_pinball_loss_95p_scorer#arg:greater_is_better    trail  1L
+<module>#assign:y_lower~2                                 lead   8L
+<module>#call:coverage_fraction~3                         lead   5L
+<module>#call:coverage_fraction~4/arg:search_05p.predict(X_test)/arg:X_test post   5L

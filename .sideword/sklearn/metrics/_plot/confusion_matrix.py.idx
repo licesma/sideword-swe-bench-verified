@@ -1,0 +1,3 @@
+sideword/1  sklearn/metrics/_plot/confusion_matrix.py  2 records  ~390 tok
+ConfusionMatrixDisplay.plot                               doc   39L
+ConfusionMatrixDisplay.plot#if:include_values/assign:thresh lead  1L

@@ -1,0 +1,25 @@
+sideword/1  sklearn/model_selection/_search_successive_halving.py  24 records  ~1430 tok
+_SubsampleMetaSplitter                                    doc    1L
+_top_k#assign:iteration, mean_test_score, params          lead   1L
+_top_k#assign:sorted_indices                              lead   3L
+BaseSuccessiveHalving                                     doc    6L
+BaseSuccessiveHalving._parameter_constraints#key:scoring  lead   1L
+BaseSuccessiveHalving#call:_parameter_constraints.pop/arg:"pre_dispatch" trail  1L
+BaseSuccessiveHalving._check_input_parameters#if:not _yields_constant_splits(self._checked_cv_orig) lead   2L
+BaseSuccessiveHalving._check_input_parameters#if:isinstance(self, HalvingRandomSearchCV)/if:self.min_resources == self.n_candidates == "exhaust"/raise:ValueError lead   3L
+BaseSuccessiveHalving._check_input_parameters#if:self.min_resources_ in ("smallest", "exhaust")/if:self.resource == "n_samples"/assign:magic_factor lead   1L
+BaseSuccessiveHalving._check_input_parameters#if:self.min_resources_ in ("smallest", "exhaust")/if:self.resource == "n_samples"/else post   2L
+BaseSuccessiveHalving._select_best_index                  doc    8L
+BaseSuccessiveHalving._select_best_index#if:np.isnan(test_scores).all() lead   2L
+BaseSuccessiveHalving.fit                                 doc    26L
+BaseSuccessiveHalving.best_score_                         lead   1L
+BaseSuccessiveHalving._run_search#if:self.resource != "n_samples" and any( self.resource in candidate for candidate in candidate_params )/raise:ValueError lead   1L
+BaseSuccessiveHalving._run_search#assign:n_required_iterations lead   2L
+BaseSuccessiveHalving._run_search#if:self.min_resources == "exhaust"/assign:last_iteration lead   3L
+BaseSuccessiveHalving._run_search#assign:n_possible_iterations lead   5L
+BaseSuccessiveHalving._run_search#for:itr in range(n_iterations)/assign:power trail  1L
+BaseSuccessiveHalving._run_search#for:itr in range(n_iterations)/if:self.aggressive_elimination/assign:power lead   4L
+BaseSuccessiveHalving._run_search#for:itr in range(n_iterations)/assign:n_resources~2 lead   1L
+BaseSuccessiveHalving._run_search#for:itr in range(n_iterations)/if:self.resource == "n_samples"/assign:cv lead   1L
+BaseSuccessiveHalving._run_search#for:itr in range(n_iterations)/if:self.resource == "n_samples"/else/assign:candidate_params lead   2L
+HalvingRandomSearchCV._generate_candidate_params#if:n_candidates_first_iter == "exhaust"/assign:n_candidates_first_iter lead   2L

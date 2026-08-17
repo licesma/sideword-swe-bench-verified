@@ -1,0 +1,126 @@
+sideword/1  sklearn/decomposition/_nmf.py  125 records  ~7070 tok
+<module>                                                  doc    2L
+<module>                                                  lead   5L
+norm                                                      doc    9L
+trace_dot                                                 doc    9L
+_beta_divergence                                          doc    26L
+_beta_divergence#if:not sp.issparse(X)                    lead   1L
+_beta_divergence#if:beta == 2                             lead   1L
+_beta_divergence#if:beta == 2/if:sp.issparse(X)           lead   1L
+_beta_divergence#if:sp.issparse(X)/assign:WH_data         lead   1L
+_beta_divergence#assign:indices                           lead   1L
+_beta_divergence#assign:WH_data[WH_data == 0]             lead   1L
+_beta_divergence#if:beta == 1                             lead   1L
+_beta_divergence#if:beta == 1/assign:sum_WH               lead   1L
+_beta_divergence#if:beta == 1/assign:div                  lead   1L
+_beta_divergence#if:beta == 1/assign:res~2                lead   1L
+_beta_divergence#if:beta == 1/elif:beta == 0              lead   1L
+_beta_divergence#if:beta == 1/else                        lead   1L
+_beta_divergence#if:beta == 1/else/if:sp.issparse(X)/assign:sum_WH_beta lead   2L
+_beta_divergence#if:square_root/assign:res/arg:res        trail  1L
+_special_sparse_dot                                       doc    1L
+_beta_loss_to_float                                       doc    1L
+_initialize_nmf                                           doc    61L
+_initialize_nmf#if:init == "random"                       lead   1L
+_initialize_nmf#assign:U, S, V                            lead   1L
+_initialize_nmf#assign:W[:, 0]                            lead   2L
+_initialize_nmf#for:j in range(1, n_components)/assign:x_p, y_p lead   1L
+_initialize_nmf#for:j in range(1, n_components)/assign:x_p_nrm, y_p_nrm lead   1L
+_initialize_nmf#for:j in range(1, n_components)/if:m_p > m_n lead   1L
+_update_coordinate_descent                                doc    7L
+_update_coordinate_descent#if:l2_reg != 0.0               lead   1L
+_update_coordinate_descent#if:l2_reg != 0.0/assign:HHt.flat[:: n_components + 1] lead   1L
+_update_coordinate_descent#if:l1_reg != 0.0               lead   1L
+_update_coordinate_descent#assign:permutation             lead   1L
+_fit_coordinate_descent                                   doc    69L
+_fit_coordinate_descent#assign:Ht                         lead   1L
+_fit_coordinate_descent#for:n_iter in range(1, max_iter + 1)/assign:violation~2 lead   1L
+_fit_coordinate_descent#for:n_iter in range(1, max_iter + 1)/if:update_H lead   1L
+_multiplicative_update_w                                  doc    1L
+_multiplicative_update_w#if:beta_loss == 2/if:XHt is None lead   1L
+_multiplicative_update_w#if:beta_loss == 2/if:update_H/assign:numerator lead   1L
+_multiplicative_update_w#if:beta_loss == 2/if:update_H/else/assign:numerator lead   1L
+_multiplicative_update_w#if:beta_loss == 2/if:HHt is None lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/assign:WH_safe_X lead   2L
+_multiplicative_update_w#if:beta_loss == 2/else/if:sp.issparse(X)/else/assign:WH lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss - 2.0 < 0 lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~1/elif:beta_loss == 0/assign:WH_safe_X_data~1 lead   2L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~1/elif:beta_loss == 0/assign:WH_safe_X_data~3 lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~1/else/assign:WH_safe_X_data~2 lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/assign:numerator lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~2 lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~2/if:H_sum is None/assign:H_sum/arg:H trail  1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~2/else/if:sp.issparse(X) lead   1L
+_multiplicative_update_w#if:beta_loss == 2/else/if:beta_loss == 1~2/else/if:sp.issparse(X)/assign:WHHt lead   2L
+_multiplicative_update_w#if:l1_reg_W > 0                  lead   1L
+_multiplicative_update_w#if:gamma != 1                    lead   1L
+_multiplicative_update_h                                  doc    1L
+_multiplicative_update_h#if:beta_loss == 2/else/assign:WH_safe_X lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:sp.issparse(X)/else/assign:WH lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss - 2.0 < 0 lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~1/elif:beta_loss == 0/assign:WH_safe_X_data~1 lead   2L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~1/elif:beta_loss == 0/assign:WH_safe_X_data~3 lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~1/else/assign:WH_safe_X_data~2 lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/assign:numerator lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2 lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2/assign:W_sum/arg:W trail  1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2/else lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2/else/if:sp.issparse(X) lead   1L
+_multiplicative_update_h#if:beta_loss == 2/else/if:beta_loss == 1~2/else/if:sp.issparse(X)/assign:WtWH lead   2L
+_multiplicative_update_h#if:l1_reg_H > 0                  lead   1L
+_multiplicative_update_h#if:A is not None and B is not None/if:gamma != 1~1 lead   1L
+_fit_multiplicative_update                                doc    69L
+_fit_multiplicative_update#if:beta_loss < 1               lead   1L
+_fit_multiplicative_update#assign:error_at_init           lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/assign:W, H_sum, HHt, XHt lead   2L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:beta_loss < 1 lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:update_H lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:update_H/assign:H_sum, HHt, XHt lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:update_H/if:beta_loss <= 1 lead   1L
+_fit_multiplicative_update#for:n_iter in range(1, max_iter + 1)/if:tol > 0 and n_iter % 10 == 0 lead   1L
+_fit_multiplicative_update#if:verbose and (tol == 0 or n_iter % 10 != 0) lead   1L
+_BaseNMF                                                  doc    1L
+_BaseNMF._n_components                                    lead   1L
+_BaseNMF._beta_loss                                       lead   1L
+_BaseNMF._check_w_h                                       doc    1L
+_BaseNMF._check_w_h#if:self.init == "custom" and update_H/elif:not update_H/if:self.solver == "mu" lead   1L
+_BaseNMF._compute_regularization                          doc    1L
+_BaseNMF.fit                                              doc    20L
+_BaseNMF.fit#param:self                                   post   1L
+_BaseNMF.inverse_transform                                doc    14L
+_BaseNMF._n_features_out                                  doc    1L
+NMF._check_params#if:self.solver != "mu" and self.beta_loss not in (2, "frobenius") lead   1L
+NMF._check_params#if:self.solver != "mu" and self.beta_loss not in (2, "frobenius")/raise:ValueError lead   1L
+NMF.fit_transform                                         doc    24L
+NMF._fit_transform                                        doc    33L
+NMF._fit_transform#call:self._check_params                lead   1L
+NMF._fit_transform#assign:W, H                            lead   1L
+NMF._fit_transform#assign:l1_reg_W, l1_reg_H, l2_reg_W, l2_reg_H lead   1L
+NMF.transform                                             doc    13L
+MiniBatchNMF._batch_size                                  lead   1L
+MiniBatchNMF._rho                                         lead   1L
+MiniBatchNMF._check_params#if:self._beta_loss < 1         lead   1L
+MiniBatchNMF._transform_max_iter                          lead   1L
+MiniBatchNMF._solve_W                                     doc    5L
+MiniBatchNMF._solve_W#assign:l1_reg_W, _, l2_reg_W, _     lead   2L
+MiniBatchNMF._minibatch_step                              doc    1L
+MiniBatchNMF._minibatch_step#assign:l1_reg_W, l1_reg_H, l2_reg_W, l2_reg_H lead   2L
+MiniBatchNMF._minibatch_step#if:self.fresh_restarts or W is None lead   1L
+MiniBatchNMF._minibatch_step#if:self._beta_loss < 1       lead   1L
+MiniBatchNMF._minibatch_step#if:update_H                  lead   1L
+MiniBatchNMF._minibatch_step#if:update_H/if:self._beta_loss <= 1 lead   1L
+MiniBatchNMF._minibatch_convergence                       doc    1L
+MiniBatchNMF._minibatch_convergence#assign:step           lead   1L
+MiniBatchNMF._minibatch_convergence#if:step == 1          lead   1L
+MiniBatchNMF._minibatch_convergence#if:self._ewa_cost is None lead   3L
+MiniBatchNMF._minibatch_convergence#if:self.verbose       lead   1L
+MiniBatchNMF._minibatch_convergence#assign:H_diff         lead   1L
+MiniBatchNMF._minibatch_convergence#if:self._ewa_cost_min is None or self._ewa_cost < self._ewa_cost_min lead   2L
+MiniBatchNMF.fit_transform                                doc    23L
+MiniBatchNMF._fit_transform                               doc    34L
+MiniBatchNMF._fit_transform#assign:W, H                   lead   1L
+MiniBatchNMF._components_numerator                        lead   1L
+MiniBatchNMF._fit_transform#assign:self._ewa_cost         lead   1L
+MiniBatchNMF.transform                                    doc    12L
+MiniBatchNMF.partial_fit                                  doc    30L
+MiniBatchNMF.partial_fit#if:not has_components~2/call:self._check_params lead   1L

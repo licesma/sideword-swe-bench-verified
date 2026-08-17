@@ -1,0 +1,13 @@
+sideword/1  examples/cluster/plot_kmeans_assumptions.py  12 records  ~1000 tok
+<module>                            doc    9L
+<module>                            lead   3L
+<module>#import:numpy               lead   6L
+X_aniso#arg:X                       trail  1L
+<module>#assign:X_varied, y_varied  trail  1L
+X_filtered                          trail  1L
+<module>#import:matplotlib.pyplot   lead   1L
+<module>#import:sklearn.cluster     lead   21L
+<module>#assign:y_pred~5            lead   6L
+<module>#assign:y_pred~6            lead   3L
+<module>#import:sklearn.mixture     lead   10L
+<module>                            post   13L

@@ -1,0 +1,38 @@
+sideword/1  sklearn/linear_model/_linear_loss.py  37 records  ~4220 tok
+<module>                                                  doc    3L
+LinearModelLoss                                           doc    55L
+LinearModelLoss.init_zero_coef                            doc    15L
+LinearModelLoss.weight_intercept                          doc    17L
+LinearModelLoss.weight_intercept#if:not self.base_loss.is_multiclass/else/if:coef.ndim == 1 lead   1L
+LinearModelLoss.weight_intercept_raw                      doc    21L
+LinearModelLoss.weight_intercept_raw#if:not self.base_loss.is_multiclass/else/assign:raw_prediction lead   1L
+LinearModelLoss.weight_intercept_raw#if:not self.base_loss.is_multiclass/else/assign:raw_prediction trail  1L
+LinearModelLoss.l2_penalty                                doc    1L
+LinearModelLoss.loss                                      doc    29L
+LinearModelLoss.loss_gradient                             doc    32L
+LinearModelLoss.loss_gradient#if:not self.base_loss.is_multiclass/else/assign:grad[:, :n_features] lead   1L
+LinearModelLoss.gradient                                  doc    29L
+LinearModelLoss.gradient#if:not self.base_loss.is_multiclass/else/assign:grad[:, :n_features] lead   1L
+LinearModelLoss.gradient_hessian                          doc    41L
+LinearModelLoss.gradient_hessian#assign:hessian_warning   lead   3L
+LinearModelLoss.gradient_hessian#if:not self.base_loss.is_multiclass/if:gradient_out is None lead   1L
+LinearModelLoss.gradient_hessian#if:not self.base_loss.is_multiclass/if:hessian_out is None lead   1L
+LinearModelLoss.gradient_hessian#if:not self.base_loss.is_multiclass/if:hessian_warning/return lead   1L
+LinearModelLoss.gradient_hessian#if:not self.base_loss.is_multiclass/if:sparse.issparse(X) lead   3L
+LinearModelLoss.gradient_hessian#if:not self.base_loss.is_multiclass/if:sparse.issparse(X)/else/assign:WX lead   2L
+LinearModelLoss.gradient_hessian#if:not self.base_loss.is_multiclass/if:l2_reg_strength > 0/assign:hess.reshape(-1)[ : (n_features * n_dof) : (n_dof + 1) ] lead   2L
+LinearModelLoss.gradient_hessian#if:not self.base_loss.is_multiclass/if:self.fit_intercept~2/assign:Xh lead   6L
+LinearModelLoss.gradient_hessian#if:not self.base_loss.is_multiclass/else/raise:NotImplementedError lead   2L
+LinearModelLoss.gradient_hessian_product                  doc    29L
+LinearModelLoss.gradient_hessian_product#if:not self.base_loss.is_multiclass/assign:hessian_sum lead   1L
+LinearModelLoss.gradient_hessian_product#if:not self.base_loss.is_multiclass/if:self.fit_intercept~2/assign:hX_sum~1 lead   2L
+LinearModelLoss.gradient_hessian_product#if:not self.base_loss.is_multiclass/if:self.fit_intercept~2/assign:hX_sum~2 lead   1L
+LinearModelLoss.gradient_hessian_product.hessp~1          lead   5L
+LinearModelLoss.gradient_hessian_product#if:not self.base_loss.is_multiclass/else/assign:grad_pointwise, proba lead   5L
+LinearModelLoss.gradient_hessian_product.hessp~2          lead   20L
+LinearModelLoss.gradient_hessian_product.hessp~2#assign:s/arg:(n_classes, -1)/item:n_classes trail  1L
+LinearModelLoss.gradient_hessian_product.hessp~2#if:self.fit_intercept~1/assign:s/item:: trail  1L
+LinearModelLoss.gradient_hessian_product.hessp~2#assign:tmp~1 trail  1L
+LinearModelLoss.gradient_hessian_product.hessp~2#assign:tmp~2/arg:axis trail  1L
+LinearModelLoss.gradient_hessian_product.hessp~2#assign:tmp~3 trail  1L
+LinearModelLoss.gradient_hessian_product.hessp~2#assign:hess_prod lead   2L

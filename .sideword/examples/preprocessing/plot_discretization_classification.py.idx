@@ -1,0 +1,17 @@
+sideword/1  examples/preprocessing/plot_discretization_classification.py  16 records  ~900 tok
+<module>                                                  doc    29L
+<module>#import:numpy                                     lead   4L
+h                                                         trail  1L
+classifiers                                               lead   4L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)        lead   1L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/assign:X_train, X_test, y_train, y_test lead   1L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/assign:x_min, x_max lead   1L
+ax                                                        lead   1L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/call:ax.scatter~1 lead   1L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/call:ax.scatter~2 lead   1L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/for:est_idx, (name, (estimator, param_grid)) in enumerate(zip(names, classifiers)) lead   1L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/for:est_idx, (name, (estimator, param_grid)) in enumerate(zip(names, classifiers))/if:hasattr(clf, "decision_function") lead   2L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/for:est_idx, (name, (estimator, param_grid)) in enumerate(zip(names, classifiers))/assign:Z lead   1L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/for:est_idx, (name, (estimator, param_grid)) in enumerate(zip(names, classifiers))/call:ax.scatter~1 lead   1L
+<module>#for:ds_cnt, (X, y) in enumerate(datasets)/for:est_idx, (name, (estimator, param_grid)) in enumerate(zip(names, classifiers))/call:ax.scatter~2 lead   1L
+<module>#call:plt.subplots_adjust                         lead   1L

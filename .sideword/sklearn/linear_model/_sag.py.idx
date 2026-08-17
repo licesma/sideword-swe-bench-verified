@@ -1,0 +1,13 @@
+sideword/1  sklearn/linear_model/_sag.py  12 records  ~660 tok
+<module>                                                  doc   1L
+<module>#import:warnings                                  lead  3L
+get_auto_step_size                                        doc   43L
+get_auto_step_size#if:loss in ("log", "multinomial")/elif:loss == "squared"/assign:L lead  1L
+get_auto_step_size#if:is_saga/assign:mun                  lead  2L
+get_auto_step_size#if:is_saga/else/assign:step            lead  3L
+sag_solver#if:max_iter is None                            lead  1L
+sag_solver#assign:alpha_scaled                            lead  1L
+sag_solver#assign:n_classes                               lead  1L
+sag_solver#assign:sample_weight                           lead  1L
+sag_solver#if:"coef" in warm_start_mem.keys()/else/assign:coef_init lead  1L
+sag_solver#assign:fit_intercept                           lead  2L

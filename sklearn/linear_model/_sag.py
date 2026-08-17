@@ -1,8 +1,4 @@
-"""Solvers for Ridge and LogisticRegression using SAG algorithm"""
 
-# Authors: Tom Dupre la Tour <tom.dupre-la-tour@m4x.org>
-#
-# License: BSD 3 clause
 
 import warnings
 
@@ -19,53 +15,9 @@ from ..utils.extmath import row_norms
 def get_auto_step_size(
     max_squared_sum, alpha_scaled, loss, fit_intercept, n_samples=None, is_saga=False
 ):
-    """Compute automatic step size for SAG solver.
-
-    The step size is set to 1 / (alpha_scaled + L + fit_intercept) where L is
-    the max sum of squares for over all samples.
-
-    Parameters
-    ----------
-    max_squared_sum : float
-        Maximum squared sum of X over samples.
-
-    alpha_scaled : float
-        Constant that multiplies the regularization term, scaled by
-        1. / n_samples, the number of samples.
-
-    loss : {'log', 'squared', 'multinomial'}
-        The loss function used in SAG solver.
-
-    fit_intercept : bool
-        Specifies if a constant (a.k.a. bias or intercept) will be
-        added to the decision function.
-
-    n_samples : int, default=None
-        Number of rows in X. Useful if is_saga=True.
-
-    is_saga : bool, default=False
-        Whether to return step size for the SAGA algorithm or the SAG
-        algorithm.
-
-    Returns
-    -------
-    step_size : float
-        Step size used in SAG solver.
-
-    References
-    ----------
-    Schmidt, M., Roux, N. L., & Bach, F. (2013).
-    Minimizing finite sums with the stochastic average gradient
-    https://hal.inria.fr/hal-00860051/document
-
-    :arxiv:`Defazio, A., Bach F. & Lacoste-Julien S. (2014).
-    "SAGA: A Fast Incremental Gradient Method With Support
-    for Non-Strongly Convex Composite Objectives" <1407.0202>`
-    """
     if loss in ("log", "multinomial"):
         L = 0.25 * (max_squared_sum + int(fit_intercept)) + alpha_scaled
     elif loss == "squared":
-        # inverse Lipschitz constant for squared loss
         L = max_squared_sum + int(fit_intercept) + alpha_scaled
     else:
         raise ValueError(
@@ -73,14 +25,9 @@ def get_auto_step_size(
             % loss
         )
     if is_saga:
-        # SAGA theoretical step size is 1/3L or 1 / (2 * (L + mu n))
-        # See Defazio et al. 2014
         mun = min(2 * n_samples * alpha_scaled, L)
         step = 1.0 / (2 * L + mun)
     else:
-        # SAG theoretical step size is 1/16L but it is recommended to use 1 / L
-        # see http://www.birs.ca//workshops//2014/14w5003/files/schmidt.pdf,
-        # slide 65
         step = 1.0 / L
     return step
 
@@ -242,7 +189,6 @@ def sag_solver(
     """
     if warm_start_mem is None:
         warm_start_mem = {}
-    # Ridge default max_iter is None
     if max_iter is None:
         max_iter = 1000
 
@@ -252,24 +198,18 @@ def sag_solver(
         y = check_array(y, dtype=_dtype, ensure_2d=False, order="C")
 
     n_samples, n_features = X.shape[0], X.shape[1]
-    # As in SGD, the alpha is scaled by n_samples.
     alpha_scaled = float(alpha) / n_samples
     beta_scaled = float(beta) / n_samples
 
-    # if loss == 'multinomial', y should be label encoded.
     n_classes = int(y.max()) + 1 if loss == "multinomial" else 1
 
-    # initialization
     sample_weight = _check_sample_weight(sample_weight, X, dtype=X.dtype)
 
     if "coef" in warm_start_mem.keys():
         coef_init = warm_start_mem["coef"]
     else:
-        # assume fit_intercept is False
         coef_init = np.zeros((n_features, n_classes), dtype=X.dtype, order="C")
 
-    # coef_init contains possibly the intercept_init at the end.
-    # Note that Ridge centers the data before fitting, so fit_intercept=False.
     fit_intercept = coef_init.shape[0] == (n_features + 1)
     if fit_intercept:
         intercept_init = coef_init[-1, :]

@@ -1,0 +1,14 @@
+sideword/1  examples/decomposition/plot_image_denoising.py  13 records  ~680 tok
+<module>                                            doc    33L
+<module>#import:numpy                               lead   2L
+<module>#try                                        trail  1L
+<module>#assign:raccoon_face~2                      lead   2L
+<module>#assign:raccoon_face~3                      lead   1L
+<module>#call:print~1                               lead   1L
+<module>#import:matplotlib.pyplot                   lead   2L
+show_with_diff                                      doc    1L
+<module>#import:time                                lead   2L
+<module>#call:print~2                               lead   1L
+<module>#import:sklearn.decomposition               lead   2L
+dico#arg:n_components                               lead   2L
+<module>#import:sklearn.feature_extraction.image~2  lead   2L

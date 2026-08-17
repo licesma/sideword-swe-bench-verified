@@ -1,0 +1,9 @@
+sideword/1  examples/cross_decomposition/plot_pcr_vs_pls.py  8 records  ~1100 tok
+<module>                                 doc    34L
+<module>#import:numpy                    lead   7L
+comp                                     trail  1L
+y                                        lead   3L
+<module>#import:sklearn.model_selection  lead   11L
+<module>#assign:pca~2                    trail  1L
+<module>#call:print~1                    lead   17L
+pca_2                                    lead   3L

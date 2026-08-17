@@ -1,0 +1,9 @@
+sideword/1  sklearn/ensemble/_hist_gradient_boosting/predictor.py  8 records  ~700 tok
+<module>                                  doc   3L
+<module>                                  lead  1L
+TreePredictor                             doc   16L
+TreePredictor.get_n_leaf_nodes            doc   1L
+TreePredictor.get_max_depth               doc   1L
+TreePredictor.predict                     doc   22L
+TreePredictor.predict_binned              doc   18L
+TreePredictor.compute_partial_dependence  doc   14L

@@ -1,0 +1,7 @@
+sideword/1  sklearn/datasets/_covtype.py  6 records  ~970 tok
+<module>                                                  doc   11L
+<module>#import:gzip                                      lead  3L
+ARCHIVE                                                   lead  2L
+FEATURE_NAMES                                             lead  2L
+fetch_covtype                                             doc   74L
+fetch_covtype#if:download_if_missing and not available/with:TemporaryDirectory(dir=covtype_dir) lead  3L

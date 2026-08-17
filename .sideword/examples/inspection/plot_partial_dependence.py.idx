@@ -1,0 +1,29 @@
+sideword/1  examples/inspection/plot_partial_dependence.py  28 records  ~3320 tok
+<module>                                                  doc   35L
+<module>#import:sklearn.datasets                          lead  5L
+<module>#assign:X, y                                      lead  1L
+<module>#call:X["weather"].value_counts                   lead  2L
+<module>#call:X["weather"].replace                        lead  1L
+<module>#call:X["year"].value_counts                      lead  1L
+mask_training                                             lead  2L
+<module>#call:X_train.info                                lead  2L
+numerical_features                                        lead  6L
+<module>#import:itertools                                 lead  7L
+<module>#for:ax, (idx, df) in zip(axs, average_bike_rentals.groupby("year"))/call:ax.set_xticks lead  1L
+<module>#import:sklearn.compose                           lead  22L
+<module>#import:sklearn.preprocessing~3                   lead  6L
+<module>#import:time                                      lead  14L
+<module>#import:matplotlib.pyplot~2                       lead  19L
+features_info#key:features                                lead  1L
+features_info#key:kind                                    lead  1L
+features_info#key:categorical_features                    lead  1L
+<module>#import:sklearn.ensemble                          lead  6L
+<module>#call:print~9                                     lead  11L
+<module>#call:print~11                                    lead  29L
+<module>#import:sklearn.base                              lead  10L
+<module>#call:print~14                                    lead  8L
+<module>#call:print~16                                    lead  16L
+<module>#call:print~18                                    lead  21L
+<module>#import:numpy~2                                   lead  5L
+<module>#import:mpl_toolkits.mplot3d                      lead  1L
+<module>#call:ax.view_init                                lead  1L

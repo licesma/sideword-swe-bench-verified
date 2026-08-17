@@ -1,4 +1,3 @@
-"""Implementation of ARFF parsers: via LIAC-ARFF and pandas."""
 import itertools
 import re
 from collections import OrderedDict
@@ -21,26 +20,6 @@ from ..utils import (
 def _split_sparse_columns(
     arff_data: ArffSparseDataType, include_columns: List
 ) -> ArffSparseDataType:
-    """Obtains several columns from sparse ARFF representation. Additionally,
-    the column indices are re-labelled, given the columns that are not
-    included. (e.g., when including [1, 2, 3], the columns will be relabelled
-    to [0, 1, 2]).
-
-    Parameters
-    ----------
-    arff_data : tuple
-        A tuple of three lists of equal size; first list indicating the value,
-        second the x coordinate and the third the y coordinate.
-
-    include_columns : list
-        A list of columns to include.
-
-    Returns
-    -------
-    arff_data_new : tuple
-        Subset of arff data with only the include columns indicated by the
-        include_columns argument.
-    """
     arff_data_new: ArffSparseDataType = (list(), list(), list())
     reindexed_columns = {
         column_idx: array_idx for array_idx, column_idx in enumerate(include_columns)
@@ -56,14 +35,11 @@ def _split_sparse_columns(
 def _sparse_data_to_array(
     arff_data: ArffSparseDataType, include_columns: List
 ) -> np.ndarray:
-    # turns the sparse data back into an array (can't use toarray() function,
-    # as this does only work on numeric data)
     num_obs = max(arff_data[1]) + 1
     y_shape = (num_obs, len(include_columns))
     reindexed_columns = {
         column_idx: array_idx for array_idx, column_idx in enumerate(include_columns)
     }
-    # TODO: improve for efficiency
     y = np.empty(y_shape, dtype=np.float64)
     for val, row_idx, col_idx in zip(arff_data[0], arff_data[1], arff_data[2]):
         if col_idx in include_columns:
@@ -72,27 +48,6 @@ def _sparse_data_to_array(
 
 
 def _post_process_frame(frame, feature_names, target_names):
-    """Post process a dataframe to select the desired columns in `X` and `y`.
-
-    Parameters
-    ----------
-    frame : dataframe
-        The dataframe to split into `X` and `y`.
-
-    feature_names : list of str
-        The list of feature names to populate `X`.
-
-    target_names : list of str
-        The list of target names to populate `y`.
-
-    Returns
-    -------
-    X : dataframe
-        The dataframe containing the features.
-
-    y : {series, dataframe} or None
-        The series or dataframe containing the target.
-    """
     X = frame[feature_names]
     if len(target_names) >= 2:
         y = frame[target_names]
@@ -111,52 +66,6 @@ def _liac_arff_parser(
     target_names_to_select,
     shape=None,
 ):
-    """ARFF parser using the LIAC-ARFF library coded purely in Python.
-
-    This parser is quite slow but consumes a generator. Currently it is needed
-    to parse sparse datasets. For dense datasets, it is recommended to instead
-    use the pandas-based parser, although it does not always handles the
-    dtypes exactly the same.
-
-    Parameters
-    ----------
-    gzip_file : GzipFile instance
-        The file compressed to be read.
-
-    output_arrays_type : {"numpy", "sparse", "pandas"}
-        The type of the arrays that will be returned. The possibilities ara:
-
-        - `"numpy"`: both `X` and `y` will be NumPy arrays;
-        - `"sparse"`: `X` will be sparse matrix and `y` will be a NumPy array;
-        - `"pandas"`: `X` will be a pandas DataFrame and `y` will be either a
-          pandas Series or DataFrame.
-
-    columns_info : dict
-        The information provided by OpenML regarding the columns of the ARFF
-        file.
-
-    feature_names_to_select : list of str
-        A list of the feature names to be selected.
-
-    target_names_to_select : list of str
-        A list of the target names to be selected.
-
-    Returns
-    -------
-    X : {ndarray, sparse matrix, dataframe}
-        The data matrix.
-
-    y : {ndarray, dataframe, series}
-        The target.
-
-    frame : dataframe or None
-        A dataframe containing both `X` and `y`. `None` if
-        `output_array_type != "pandas"`.
-
-    categories : list of str or None
-        The names of the features that are categorical. `None` if
-        `output_array_type == "pandas"`.
-    """
 
     def _io_to_generator(gzip_file):
         for line in gzip_file:
@@ -164,10 +73,7 @@ def _liac_arff_parser(
 
     stream = _io_to_generator(gzip_file)
 
-    # find which type (dense or sparse) ARFF type we will have to deal with
     return_type = _arff.COO if output_arrays_type == "sparse" else _arff.DENSE_GEN
-    # we should not let LIAC-ARFF to encode the nominal attributes with NumPy
-    # arrays to have only numerical values.
     encode_nominal = not (output_arrays_type == "pandas")
     arff_container = _arff.load(
         stream, return_type=return_type, encode_nominal=encode_nominal
@@ -185,14 +91,12 @@ def _liac_arff_parser(
         columns_info = OrderedDict(arff_container["attributes"])
         columns_names = list(columns_info.keys())
 
-        # calculate chunksize
         first_row = next(arff_container["data"])
         first_df = pd.DataFrame([first_row], columns=columns_names)
 
         row_bytes = first_df.memory_usage(deep=True).sum()
         chunksize = get_chunk_n_rows(row_bytes)
 
-        # read arff data with chunks
         columns_to_keep = [col for col in columns_names if col in columns_to_select]
         dfs = [first_df[columns_to_keep]]
         for data in _chunk_generator(arff_container["data"], chunksize):
@@ -200,13 +104,10 @@ def _liac_arff_parser(
         frame = pd.concat(dfs, ignore_index=True)
         del dfs, first_df
 
-        # cast the columns frame
         dtypes = {}
         for name in frame.columns:
             column_dtype = openml_columns_info[name]["data_type"]
             if column_dtype.lower() == "integer":
-                # Use a pandas extension array instead of np.int64 to be able
-                # to support missing values.
                 dtypes[name] = "Int64"
             elif column_dtype.lower() == "nominal":
                 dtypes[name] = "category"
@@ -258,7 +159,6 @@ def _liac_arff_parser(
             X = X.tocsr()
             y = _sparse_data_to_array(arff_data, target_indices_to_select)
         else:
-            # This should never happen
             raise ValueError(
                 f"Unexpected type for data obtained from arff: {type(arff_data)}"
             )
@@ -267,7 +167,6 @@ def _liac_arff_parser(
             col_name in categories for col_name in target_names_to_select
         }
         if not is_classification:
-            # No target
             pass
         elif all(is_classification):
             y = np.hstack(
@@ -284,8 +183,6 @@ def _liac_arff_parser(
                 "Mix of nominal and non-nominal targets is not currently supported"
             )
 
-        # reshape y back to 1-D array, if there is only 1 target column;
-        # back to None if there are not target columns
         if y.shape[1] == 1:
             y = y.reshape((-1,))
         elif y.shape[1] == 0:
@@ -303,53 +200,8 @@ def _pandas_arff_parser(
     feature_names_to_select,
     target_names_to_select,
 ):
-    """ARFF parser using `pandas.read_csv`.
-
-    This parser uses the metadata fetched directly from OpenML and skips the metadata
-    headers of ARFF file itself. The data is loaded as a CSV file.
-
-    Parameters
-    ----------
-    gzip_file : GzipFile instance
-        The GZip compressed file with the ARFF formatted payload.
-
-    output_arrays_type : {"numpy", "sparse", "pandas"}
-        The type of the arrays that will be returned. The possibilities are:
-
-        - `"numpy"`: both `X` and `y` will be NumPy arrays;
-        - `"sparse"`: `X` will be sparse matrix and `y` will be a NumPy array;
-        - `"pandas"`: `X` will be a pandas DataFrame and `y` will be either a
-          pandas Series or DataFrame.
-
-    openml_columns_info : dict
-        The information provided by OpenML regarding the columns of the ARFF
-        file.
-
-    feature_names_to_select : list of str
-        A list of the feature names to be selected to build `X`.
-
-    target_names_to_select : list of str
-        A list of the target names to be selected to build `y`.
-
-    Returns
-    -------
-    X : {ndarray, sparse matrix, dataframe}
-        The data matrix.
-
-    y : {ndarray, dataframe, series}
-        The target.
-
-    frame : dataframe or None
-        A dataframe containing both `X` and `y`. `None` if
-        `output_array_type != "pandas"`.
-
-    categories : list of str or None
-        The names of the features that are categorical. `None` if
-        `output_array_type == "pandas"`.
-    """
     import pandas as pd
 
-    # read the file until the data section to skip the ARFF metadata headers
     for line in gzip_file:
         if line.decode("utf-8").lower().startswith("@data"):
             break
@@ -358,39 +210,25 @@ def _pandas_arff_parser(
     for name in openml_columns_info:
         column_dtype = openml_columns_info[name]["data_type"]
         if column_dtype.lower() == "integer":
-            # Use Int64 to infer missing values from data
-            # XXX: this line is not covered by our tests. Is this really needed?
             dtypes[name] = "Int64"
         elif column_dtype.lower() == "nominal":
             dtypes[name] = "category"
 
-    # ARFF represents missing values with "?"
     frame = pd.read_csv(
         gzip_file,
         header=None,
-        na_values=["?"],  # missing values are represented by `?`
-        comment="%",  # skip line starting by `%` since they are comments
-        quotechar='"',  # delimiter to use for quoted strings
+        na_values=["?"],
+        comment="%",
+        quotechar='"',
         names=[name for name in openml_columns_info],
         dtype=dtypes,
-        skipinitialspace=True,  # skip spaces after delimiter to follow ARFF specs
+        skipinitialspace=True,
     )
 
     columns_to_select = feature_names_to_select + target_names_to_select
     columns_to_keep = [col for col in frame.columns if col in columns_to_select]
     frame = frame[columns_to_keep]
 
-    # `pd.read_csv` automatically handles double quotes for quoting non-numeric
-    # CSV cell values. Contrary to LIAC-ARFF, `pd.read_csv` cannot be configured to
-    # consider either single quotes and double quotes as valid quoting chars at
-    # the same time since this case does not occur in regular (non-ARFF) CSV files.
-    # To mimic the behavior of LIAC-ARFF parser, we manually strip single quotes
-    # on categories as a post-processing steps if needed.
-    #
-    # Note however that we intentionally do not attempt to do this kind of manual
-    # post-processing of (non-categorical) string-typed columns because we cannot
-    # resolve the ambiguity of the case of CSV cell with nesting quoting such as
-    # `"'some string value'"` with pandas.
     single_quote_pattern = re.compile(r"^'(?P<contents>.*)'$")
 
     def strip_single_quotes(input_string):
@@ -432,51 +270,6 @@ def load_arff_from_gzip_file(
     target_names_to_select,
     shape=None,
 ):
-    """Load a compressed ARFF file using a given parser.
-
-    Parameters
-    ----------
-    gzip_file : GzipFile instance
-        The file compressed to be read.
-
-    parser : {"pandas", "liac-arff"}
-        The parser used to parse the ARFF file. "pandas" is recommended
-        but only supports loading dense datasets.
-
-    output_type : {"numpy", "sparse", "pandas"}
-        The type of the arrays that will be returned. The possibilities ara:
-
-        - `"numpy"`: both `X` and `y` will be NumPy arrays;
-        - `"sparse"`: `X` will be sparse matrix and `y` will be a NumPy array;
-        - `"pandas"`: `X` will be a pandas DataFrame and `y` will be either a
-          pandas Series or DataFrame.
-
-    openml_columns_info : dict
-        The information provided by OpenML regarding the columns of the ARFF
-        file.
-
-    feature_names_to_select : list of str
-        A list of the feature names to be selected.
-
-    target_names_to_select : list of str
-        A list of the target names to be selected.
-
-    Returns
-    -------
-    X : {ndarray, sparse matrix, dataframe}
-        The data matrix.
-
-    y : {ndarray, dataframe, series}
-        The target.
-
-    frame : dataframe or None
-        A dataframe containing both `X` and `y`. `None` if
-        `output_array_type != "pandas"`.
-
-    categories : list of str or None
-        The names of the features that are categorical. `None` if
-        `output_array_type == "pandas"`.
-    """
     if parser == "liac-arff":
         return _liac_arff_parser(
             gzip_file,

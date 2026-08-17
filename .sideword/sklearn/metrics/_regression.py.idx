@@ -1,0 +1,30 @@
+sideword/1  sklearn/metrics/_regression.py  29 records  ~1600 tok
+<module>                                                  doc    8L
+<module>#import:numbers                                   lead   18L
+_check_reg_targets                                        doc    33L
+mean_absolute_error#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/elif:multioutput == "uniform_average"/assign:multioutput lead   1L
+mean_pinball_loss#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/elif:multioutput == "uniform_average"/assign:multioutput lead   1L
+mean_absolute_percentage_error#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/elif:multioutput == "uniform_average"/assign:multioutput lead   1L
+mean_squared_error#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/elif:multioutput == "uniform_average"/assign:multioutput lead   1L
+median_absolute_error#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/elif:multioutput == "uniform_average"/assign:multioutput lead   1L
+_assemble_r2_explained_variance                           doc    1L
+_assemble_r2_explained_variance#if:not force_finite/assign:output_scores lead   1L
+_assemble_r2_explained_variance#if:not force_finite/else/assign:output_scores lead   2L
+_assemble_r2_explained_variance#if:not force_finite/else/assign:valid_score lead   1L
+_assemble_r2_explained_variance#if:not force_finite/else/assign:output_scores[nonzero_numerator & ~nonzero_denominator] lead   2L
+_assemble_r2_explained_variance#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/return lead   1L
+_assemble_r2_explained_variance#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/elif:multioutput == "uniform_average"/assign:avg_weights lead   1L
+_assemble_r2_explained_variance#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/elif:multioutput == "variance_weighted"/if:not np.any(nonzero_denominator)/assign:avg_weights lead   3L
+_mean_tweedie_deviance                                    doc    1L
+_mean_tweedie_deviance#if:p < 0/assign:dev                lead   1L
+_mean_tweedie_deviance#if:p < 0/elif:p == 0/assign:dev    lead   1L
+_mean_tweedie_deviance#if:p < 0/elif:p == 1/assign:dev    lead   1L
+_mean_tweedie_deviance#if:p < 0/elif:p == 2/assign:dev    lead   1L
+mean_tweedie_deviance#if:power < 0/if:(y_pred <= 0).any() lead   1L
+mean_tweedie_deviance#if:power < 0/elif:power == 0/pass   lead   1L
+mean_tweedie_deviance#if:power < 0/elif:1 <= power < 2/if:(y_true < 0).any() or (y_pred <= 0).any() lead   1L
+mean_tweedie_deviance#if:power < 0/elif:power >= 2/if:(y_true <= 0).any() or (y_pred <= 0).any() lead   1L
+mean_tweedie_deviance#if:power < 0/else/raise:ValueError  lead   1L
+d2_pinball_score#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/return lead   1L
+d2_pinball_score#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/else trail  1L
+d2_pinball_score#if:isinstance(multioutput, str)/if:multioutput == "raw_values"/else/assign:avg_weights lead   1L

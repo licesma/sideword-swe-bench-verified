@@ -1,0 +1,37 @@
+sideword/1  sklearn/tree/_classes.py  36 records  ~3370 tok
+<module>                                                  doc    4L
+<module>#import:numbers~1                                 lead   10L
+DTYPE                                                     lead   3L
+BaseDecisionTree                                          lead   3L
+BaseDecisionTree                                          doc    5L
+BaseDecisionTree.get_depth                                doc    10L
+BaseDecisionTree.get_n_leaves                             doc    7L
+BaseDecisionTree.fit#if:check_input/assign:check_X_params lead   3L
+BaseDecisionTree.fit#assign:n_samples, self.n_features_in_ lead   1L
+BaseDecisionTree.fit#if:y.ndim == 1/assign:y              lead   2L
+BaseDecisionTree.fit#if:isinstance(self.min_samples_leaf, numbers.Integral)/else trail  1L
+BaseDecisionTree.fit#if:isinstance(self.min_samples_split, numbers.Integral)/else trail  1L
+BaseDecisionTree.fit#if:isinstance(self.max_features, str)/else trail  1L
+BaseDecisionTree.fit#if:sample_weight is None             lead   1L
+BaseDecisionTree.fit#assign:criterion                     lead   1L
+BaseDecisionTree.fit#if:not isinstance(criterion, Criterion)/else/assign:criterion lead   2L
+BaseDecisionTree.fit#if:is_classifier(self)/else/assign:self.tree_/arg:np.array([1] * self.n_outputs_, dtype=np.intp) lead   1L
+BaseDecisionTree.fit#if:max_leaf_nodes < 0                lead   1L
+BaseDecisionTree._validate_X_predict                      doc    1L
+BaseDecisionTree._validate_X_predict#if:check_input/else/call:self._check_n_features lead   1L
+BaseDecisionTree.predict                                  doc    22L
+BaseDecisionTree.predict#if:is_classifier(self)           lead   1L
+BaseDecisionTree.predict#if:is_classifier(self)/else      lead   1L
+BaseDecisionTree.apply                                    doc    23L
+BaseDecisionTree.decision_path                            doc    21L
+BaseDecisionTree._prune_tree                              doc    1L
+BaseDecisionTree._prune_tree#if:is_classifier(self)       lead   1L
+BaseDecisionTree._prune_tree#if:is_classifier(self)/else/assign:pruned_tree/arg:np.array([1] * self.n_outputs_, dtype=np.intp) lead   1L
+BaseDecisionTree.cost_complexity_pruning_path             doc    34L
+BaseDecisionTree.feature_importances_                     doc    16L
+DecisionTreeClassifier                                    lead   3L
+DecisionTreeClassifier.fit                                doc    28L
+DecisionTreeClassifier.predict_proba                      doc    23L
+DecisionTreeClassifier.predict_log_proba                  doc    16L
+DecisionTreeRegressor.fit                                 doc    27L
+DecisionTreeRegressor._compute_partial_dependence_recursion doc    16L

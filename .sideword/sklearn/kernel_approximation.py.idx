@@ -1,0 +1,31 @@
+sideword/1  sklearn/kernel_approximation.py  30 records  ~2170 tok
+<module>                                                  doc     4L
+<module>                                                  lead    2L
+<module>#import:numbers                                   lead    1L
+<module>#try/except:ImportError                           trail   1L
+PolynomialCountSketch.fit                                 doc     20L
+PolynomialCountSketch.transform                           doc     13L
+PolynomialCountSketch.transform#assign:count_sketches_fft lead    2L
+RBFSampler.fit                                            doc     19L
+RBFSampler.fit#if:self.gamma == "scale"/assign:X_var      lead    1L
+RBFSampler.fit#if:X.dtype == np.float32/assign:self.random_weights_ lead    2L
+RBFSampler.transform                                      doc     13L
+SkewedChi2Sampler.fit                                     doc     19L
+SkewedChi2Sampler.random_weights_                         lead    1L
+SkewedChi2Sampler.fit#if:X.dtype == np.float32/assign:self.random_weights_ lead    2L
+SkewedChi2Sampler.transform                               doc     14L
+AdditiveChi2Sampler.fit                                   doc     20L
+AdditiveChi2Sampler.fit#if:self.sample_interval is None   lead    1L
+AdditiveChi2Sampler.fit#if:self.sample_interval is None/if:self.sample_steps == 1 lead    4L
+AdditiveChi2Sampler.sample_interval_#decorator:deprecated lead    1L
+AdditiveChi2Sampler.transform                             doc     15L
+AdditiveChi2Sampler.transform#if:hasattr(self, "_sample_interval")/assign:sample_interval lead    1L
+AdditiveChi2Sampler.transform#if:hasattr(self, "_sample_interval")/else/if:self.sample_interval is None/if:self.sample_steps == 1 lead~1  1L
+AdditiveChi2Sampler.transform#if:hasattr(self, "_sample_interval")/else/if:self.sample_interval is None/if:self.sample_steps == 1 lead~2  1L
+AdditiveChi2Sampler.transform#assign:transf               lead    3L
+AdditiveChi2Sampler.get_feature_names_out                 doc     12L
+Nystroem.fit                                              doc     20L
+Nystroem.fit#if:self.n_components > n_samples             lead    1L
+Nystroem.fit#if:self.n_components > n_samples/assign:n_components lead    1L
+Nystroem.fit#assign:U, S, V                               lead    1L
+Nystroem.transform                                        doc     15L

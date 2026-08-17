@@ -1,0 +1,126 @@
+sideword/1  sklearn/preprocessing/_data.py  125 records  ~11190 tok
+<module>                                                  lead    8L
+_is_constant_feature                                      doc     8L
+_is_constant_feature#assign:eps                           lead    1L
+_handle_zeros_in_scale                                    doc     13L
+_handle_zeros_in_scale#if:np.isscalar(scale)              lead    1L
+_handle_zeros_in_scale#if:np.isscalar(scale)/elif:isinstance(scale, np.ndarray)/if:constant_mask is None/assign:constant_mask lead    3L
+_handle_zeros_in_scale#if:np.isscalar(scale)/elif:isinstance(scale, np.ndarray)/if:copy/assign:scale lead    1L
+scale                                                     doc     75L
+scale#if:sparse.issparse(X)/else/assign:Xr                lead    2L
+scale#if:sparse.issparse(X)/else/if:with_mean~2/if:not np.allclose(mean_1, 0) lead    5L
+scale#if:sparse.issparse(X)/else/if:with_std~2/if:with_mean/if:not np.allclose(mean_2, 0) lead    5L
+MinMaxScaler._reset                                       doc     4L
+MinMaxScaler._reset#if:hasattr(self, "scale_")            lead    2L
+MinMaxScaler.fit                                          doc     16L
+MinMaxScaler.fit#call:self._reset                         lead    1L
+MinMaxScaler.partial_fit                                  doc     20L
+MinMaxScaler.transform                                    doc     12L
+MinMaxScaler.inverse_transform                            doc     12L
+minmax_scale                                              doc     72L
+minmax_scale#assign:X                                     lead    2L
+StandardScaler._reset                                     doc     4L
+StandardScaler._reset#if:hasattr(self, "scale_")          lead    2L
+StandardScaler.fit                                        doc     22L
+StandardScaler.fit#call:self._reset                       lead    1L
+StandardScaler.partial_fit                                doc     31L
+StandardScaler.partial_fit#assign:dtype                   lead~1  3L
+StandardScaler.partial_fit#assign:dtype                   lead~2  3L
+StandardScaler.partial_fit#if:sparse.issparse(X)/if:self.with_std/if:not hasattr(self, "scale_") lead    1L
+StandardScaler.partial_fit#if:sparse.issparse(X)/if:self.with_std/if:not hasattr(self, "scale_")/else lead    1L
+StandardScaler.mean_                                      lead    2L
+StandardScaler.partial_fit#if:sparse.issparse(X)/if:self.with_std/else/assign:self.mean_ trail   1L
+StandardScaler.partial_fit#if:sparse.issparse(X)/else/if:not hasattr(self, "scale_") lead    1L
+StandardScaler.partial_fit#if:np.ptp(self.n_samples_seen_) == 0 lead    3L
+StandardScaler.partial_fit#if:self.with_std/assign:constant_mask lead    2L
+StandardScaler.transform                                  doc     14L
+StandardScaler.inverse_transform                          doc     14L
+MaxAbsScaler._reset                                       doc     4L
+MaxAbsScaler._reset#if:hasattr(self, "scale_")            lead    2L
+MaxAbsScaler.fit                                          doc     16L
+MaxAbsScaler.fit#call:self._reset                         lead    1L
+MaxAbsScaler.partial_fit                                  doc     20L
+MaxAbsScaler.transform                                    doc     12L
+MaxAbsScaler.inverse_transform                            doc     12L
+maxabs_scale                                              doc     53L
+maxabs_scale#param:X                                      post    1L
+maxabs_scale#assign:X                                     lead    1L
+RobustScaler.fit                                          doc     16L
+RobustScaler.fit#assign:X                                 lead    2L
+RobustScaler.transform                                    doc     12L
+RobustScaler.inverse_transform                            doc     12L
+robust_scale                                              doc     85L
+normalize                                                 doc     48L
+Normalizer.fit                                            doc     18L
+Normalizer.transform                                      doc     16L
+binarize                                                  doc     30L
+Binarizer.fit                                             doc     18L
+Binarizer.transform                                       doc     17L
+Binarizer.transform#assign:X                              lead    2L
+KernelCenterer.__init__#pass                              lead    1L
+KernelCenterer.fit                                        doc     15L
+KernelCenterer.transform                                  doc     15L
+KernelCenterer._n_features_out                            doc     1L
+KernelCenterer._n_features_out#return                     lead    4L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:col~1 lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:col~2 lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:row lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:data lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indptr~1 lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indptr~2 lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indices lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:data lead    1L
+QuantileTransformer._dense_fit                            doc     7L
+QuantileTransformer._dense_fit#assign:self.quantiles_~3   lead    4L
+QuantileTransformer._sparse_fit                           doc     9L
+QuantileTransformer._sparse_fit#for:feature_idx in range(n_features)/if:not column_data.size/call:self.quantiles_.append lead    2L
+QuantileTransformer._sparse_fit#assign:self.quantiles_~3  lead    4L
+QuantileTransformer.fit                                   doc     18L
+QuantileTransformer.references_                           lead    1L
+QuantileTransformer._transform_col                        doc     1L
+QuantileTransformer._transform_col#if:not inverse~1/else/with:np.errstate(invalid="ignore") lead    1L
+QuantileTransformer._transform_col#if:not inverse~1/else/with:np.errstate(invalid="ignore") trail   1L
+QuantileTransformer._transform_col#if:not inverse~1/else/with:np.errstate(invalid="ignore")/if:output_distribution == "normal" post    1L
+QuantileTransformer._transform_col#with:np.errstate(invalid="ignore") lead    1L
+QuantileTransformer._transform_col#with:np.errstate(invalid="ignore") trail   1L
+QuantileTransformer._transform_col#if:not inverse~2/assign:X_col[isfinite_mask] lead    7L
+QuantileTransformer._transform_col#if:not inverse~3       lead    1L
+QuantileTransformer._transform_col#if:not inverse~3/with:np.errstate(invalid="ignore") trail   1L
+QuantileTransformer._transform_col#if:not inverse~3/with:np.errstate(invalid="ignore")/if:output_distribution == "normal"/assign:clip_min lead    3L
+QuantileTransformer._transform_col#if:not inverse~3/with:np.errstate(invalid="ignore")/if:output_distribution == "normal" post    2L
+QuantileTransformer._check_inputs                         doc     1L
+QuantileTransformer._check_inputs#with:np.errstate(invalid="ignore") lead    2L
+QuantileTransformer._check_inputs#with:np.errstate(invalid="ignore") trail   1L
+QuantileTransformer._transform                            doc     16L
+QuantileTransformer.transform                             doc     15L
+QuantileTransformer.inverse_transform                     doc     15L
+PowerTransformer.fit                                      doc     18L
+PowerTransformer.fit_transform                            doc     16L
+PowerTransformer._fit#if:not self.copy and not force_transform trail   1L
+PowerTransformer._fit#if:not self.copy and not force_transform/assign:X trail   1L
+PowerTransformer._fit#with:np.errstate(invalid="ignore")  trail   1L
+PowerTransformer._fit#if:self.standardize or force_transform/for:i, lmbda in enumerate(self.lambdas_)/with:np.errstate(invalid="ignore") trail   1L
+PowerTransformer.transform                                doc     12L
+PowerTransformer.transform#for:i, lmbda in enumerate(self.lambdas_)/with:np.errstate(invalid="ignore") trail   1L
+PowerTransformer.inverse_transform                        doc     30L
+PowerTransformer.inverse_transform#for:i, lmbda in enumerate(self.lambdas_)/with:np.errstate(invalid="ignore") trail   1L
+PowerTransformer._box_cox_inverse_tranform                doc     3L
+PowerTransformer._yeo_johnson_inverse_transform           doc     3L
+PowerTransformer._yeo_johnson_inverse_transform#if:abs(lmbda) < np.spacing(1.0) lead    1L
+PowerTransformer._yeo_johnson_inverse_transform#if:abs(lmbda) < np.spacing(1.0)/else trail   1L
+PowerTransformer._yeo_johnson_inverse_transform#if:abs(lmbda - 2) > np.spacing(1.0) lead    1L
+PowerTransformer._yeo_johnson_inverse_transform#if:abs(lmbda - 2) > np.spacing(1.0)/else trail   1L
+PowerTransformer._yeo_johnson_transform                   doc     3L
+PowerTransformer._yeo_johnson_transform#assign:pos        trail   1L
+PowerTransformer._yeo_johnson_transform#if:abs(lmbda) < np.spacing(1.0) lead    1L
+PowerTransformer._yeo_johnson_transform#if:abs(lmbda) < np.spacing(1.0)/else trail   1L
+PowerTransformer._yeo_johnson_transform#if:abs(lmbda - 2) > np.spacing(1.0) lead    1L
+PowerTransformer._yeo_johnson_transform#if:abs(lmbda - 2) > np.spacing(1.0)/else trail   1L
+PowerTransformer._box_cox_optimize                        doc     5L
+PowerTransformer._box_cox_optimize#assign:_, lmbda        lead    2L
+PowerTransformer._yeo_johnson_optimize                    doc     5L
+PowerTransformer._yeo_johnson_optimize._neg_log_likelihood doc     2L
+PowerTransformer._yeo_johnson_optimize._neg_log_likelihood#if:x_trans_var < x_tiny lead    1L
+PowerTransformer._yeo_johnson_optimize#assign:x           lead    2L
+PowerTransformer._yeo_johnson_optimize#return             lead    1L
+PowerTransformer._check_input                             doc     17L

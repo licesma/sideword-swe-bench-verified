@@ -1,0 +1,100 @@
+sideword/1  sklearn/cluster/_kmeans.py  99 records  ~7930 tok
+<module>                                                  doc   1L
+<module>#import:abc                                       lead  10L
+kmeans_plusplus#decorator:validate_params                 lead  2L
+kmeans_plusplus#call:check_array                          lead  1L
+kmeans_plusplus#if:x_squared_norms is None                lead  1L
+kmeans_plusplus#assign:centers, indices                   lead  1L
+_kmeans_plusplus                                          doc   33L
+_kmeans_plusplus#if:n_local_trials is None                lead  1L
+_kmeans_plusplus#if:n_local_trials is None/assign:n_local_trials lead  3L
+_kmeans_plusplus#assign:center_id                         lead  1L
+_kmeans_plusplus#assign:closest_dist_sq                   lead  1L
+_kmeans_plusplus#for:c in range(1, n_clusters)            lead  1L
+_kmeans_plusplus#for:c in range(1, n_clusters)/assign:rand_vals lead  2L
+_kmeans_plusplus#for:c in range(1, n_clusters)/call:np.clip lead  1L
+_kmeans_plusplus#for:c in range(1, n_clusters)/assign:distance_to_candidates lead  1L
+_kmeans_plusplus#for:c in range(1, n_clusters)/call:np.minimum lead  1L
+_kmeans_plusplus#for:c in range(1, n_clusters)/assign:best_candidate~1 lead  1L
+_kmeans_plusplus#for:c in range(1, n_clusters)/if:sp.issparse(X) lead  1L
+_tolerance                                                lead  2L
+_tolerance                                                doc   1L
+k_means                                                   doc   110L
+_kmeans_single_elkan                                      doc   47L
+_kmeans_single_elkan#assign:centers                       lead  1L
+_kmeans_single_elkan#for:i in range(max_iter)/assign:center_half_distances lead  2L
+_kmeans_single_elkan#for:i in range(max_iter)/if:np.array_equal(labels, labels_old)/if:verbose lead  1L
+_kmeans_single_elkan#for:i in range(max_iter)/if:np.array_equal(labels, labels_old)/else/assign:center_shift_tot lead  1L
+_kmeans_single_elkan#if:not strict_convergence/call:elkan_iter lead  1L
+_kmeans_single_lloyd                                      doc   47L
+_kmeans_single_lloyd#assign:centers                       lead  1L
+_kmeans_single_lloyd#with:threadpool_limits(limits=1, user_api="blas") lead  2L
+_kmeans_single_lloyd#with:threadpool_limits(limits=1, user_api="blas")/for:i in range(max_iter)/if:np.array_equal(labels, labels_old)/if:verbose lead  1L
+_kmeans_single_lloyd#with:threadpool_limits(limits=1, user_api="blas")/for:i in range(max_iter)/if:np.array_equal(labels, labels_old)/else/assign:center_shift_tot lead  1L
+_kmeans_single_lloyd#with:threadpool_limits(limits=1, user_api="blas")/if:not strict_convergence/call:lloyd_iter lead  1L
+_labels_inertia                                           doc   37L
+_labels_inertia_threadpool_limit                          doc   1L
+_BaseKMeans                                               doc   1L
+_BaseKMeans._check_params_vs_input#if:X.shape[0] < self.n_clusters lead  1L
+_BaseKMeans._tol                                          lead  1L
+_BaseKMeans._n_init                                       lead  2L
+_BaseKMeans._warn_mkl_vcomp                               doc   4L
+_BaseKMeans._check_mkl_vcomp                              doc   1L
+_BaseKMeans._check_mkl_vcomp#if:sp.issparse(X)            lead  4L
+_BaseKMeans._validate_center_shape                        doc   1L
+_BaseKMeans._init_centroids                               doc   32L
+_BaseKMeans.fit_predict                                   doc   22L
+_BaseKMeans.predict                                       doc   24L
+_BaseKMeans.fit_transform                                 doc   21L
+_BaseKMeans.transform                                     doc   16L
+_BaseKMeans._transform                                    doc   1L
+_BaseKMeans.score                                         doc   19L
+KMeans._warn_mkl_vcomp                                    doc   1L
+KMeans.fit                                                doc   25L
+KMeans.fit#assign:init                                    lead  1L
+KMeans.fit#if:not sp.issparse(X)~1                        lead  1L
+KMeans.fit#if:not sp.issparse(X)~1/assign:X               lead  1L
+KMeans.fit#assign:x_squared_norms                         lead  1L
+KMeans.fit#for:i in range(self._n_init)/assign:centers_init lead  1L
+KMeans.fit#for:i in range(self._n_init)/assign:labels, inertia, centers, n_iter_ lead  1L
+KMeans.fit#for:i in range(self._n_init)/if:best_inertia is None or ( inertia < best_inertia and not _is_same_clustering(labels, best_labels, self.n_clusters) ) lead  5L
+_mini_batch_step                                          doc   52L
+_mini_batch_step#assign:labels, inertia                   lead  3L
+_mini_batch_step#if:sp.issparse(X)                        lead  1L
+_mini_batch_step#if:random_reassign and reassignment_ratio > 0 lead  1L
+_mini_batch_step#if:random_reassign and reassignment_ratio > 0/if:to_reassign.sum() > 0.5 * X.shape[0] lead  1L
+_mini_batch_step#if:random_reassign and reassignment_ratio > 0/if:n_reassigns/assign:new_centers lead  1L
+_mini_batch_step#if:random_reassign and reassignment_ratio > 0/assign:weight_sums[to_reassign] lead  3L
+MiniBatchKMeans._init_size                                lead  1L
+MiniBatchKMeans._check_params_vs_input#if:self.reassignment_ratio < 0 lead  1L
+MiniBatchKMeans._warn_mkl_vcomp                           doc   1L
+MiniBatchKMeans._mini_batch_convergence                   doc   1L
+MiniBatchKMeans._mini_batch_convergence#assign:batch_inertia lead  2L
+MiniBatchKMeans._mini_batch_convergence#assign:step       lead  1L
+MiniBatchKMeans._mini_batch_convergence#if:step == 1      lead  1L
+MiniBatchKMeans._mini_batch_convergence#if:self._ewa_inertia is None lead  3L
+MiniBatchKMeans._mini_batch_convergence#if:self.verbose   lead  1L
+MiniBatchKMeans._mini_batch_convergence#if:self._tol > 0.0 and centers_squared_diff <= self._tol lead  2L
+MiniBatchKMeans._mini_batch_convergence#if:self._ewa_inertia_min is None or self._ewa_inertia < self._ewa_inertia_min lead  2L
+MiniBatchKMeans._random_reassign                          doc   7L
+MiniBatchKMeans.fit                                       doc   25L
+MiniBatchKMeans.fit#assign:init                           lead  1L
+MiniBatchKMeans.fit#assign:x_squared_norms                lead  1L
+MiniBatchKMeans.fit#assign:validation_indices             lead  1L
+MiniBatchKMeans.fit#assign:best_inertia                   lead  1L
+MiniBatchKMeans.fit#for:init_idx in range(self._n_init)/assign:cluster_centers lead  2L
+MiniBatchKMeans.fit#for:init_idx in range(self._n_init)/assign:_, inertia lead  1L
+MiniBatchKMeans._counts                                   lead  1L
+MiniBatchKMeans.fit#assign:self._ewa_inertia              lead  1L
+MiniBatchKMeans.fit#assign:self._n_since_last_reassign    lead  1L
+MiniBatchKMeans.fit#with:threadpool_limits(limits=1, user_api="blas")/for:i in range(n_steps) lead  1L
+MiniBatchKMeans.fit#with:threadpool_limits(limits=1, user_api="blas")/for:i in range(n_steps)/assign:minibatch_indices lead  1L
+MiniBatchKMeans.fit#with:threadpool_limits(limits=1, user_api="blas")/for:i in range(n_steps)/assign:batch_inertia lead  1L
+MiniBatchKMeans.fit#with:threadpool_limits(limits=1, user_api="blas")/for:i in range(n_steps)/if:self._mini_batch_convergence( i, n_steps, n_samples, centers_squared_diff, batch_inertia ) lead  1L
+MiniBatchKMeans.partial_fit                               doc   23L
+MiniBatchKMeans.partial_fit#assign:x_squared_norms        lead  1L
+MiniBatchKMeans.partial_fit#if:not has_centers~2/call:self._check_params_vs_input lead  1L
+MiniBatchKMeans.partial_fit#if:not has_centers~2/assign:init lead  1L
+MiniBatchKMeans.partial_fit#if:not has_centers~2/assign:self.cluster_centers_ lead  1L
+MiniBatchKMeans.partial_fit#if:not has_centers~2/assign:self._counts lead  1L
+MiniBatchKMeans.partial_fit#if:not has_centers~2/assign:self._n_since_last_reassign lead  1L

@@ -1,0 +1,32 @@
+sideword/1  examples/linear_model/plot_tweedie_regression_insurance_claims.py  31 records  ~3140 tok
+<module>                                                  doc    38L
+<module>                                                  lead   4L
+load_mtpl2                                                doc    8L
+load_mtpl2#assign:df_freq                                 lead   1L
+load_mtpl2#assign:df_sev~1                                lead   1L
+load_mtpl2#assign:df_sev~2                                lead   1L
+load_mtpl2#for:column_name in df.columns[df.dtypes.values == object] lead   1L
+plot_obs_pred                                             doc    17L
+plot_obs_pred#assign:df_~1                                lead   1L
+score_estimator                                           doc    1L
+score_estimator#assign:metrics/item:("D² explained", None)/item:"D² explained" trail  1L
+score_estimator#for:subset_label, X, df in [ ("train", X_train, df_train), ("test", X_test, df_test), ]/for:score_label, metric in metrics/if:isinstance(estimator, tuple) and len(estimator) == 2/assign:est_freq, est_sev lead   2L
+<module>#import:sklearn.pipeline                          lead   7L
+<module>#assign:df.loc[(df["ClaimAmount"] == 0) & (df["ClaimNb"] >= 1), "ClaimNb"] lead   2L
+<module>#assign:df["ClaimNb"]                             lead   2L
+<module>#assign:df["PurePremium"]                         lead   3L
+<module>#assign:df["Frequency"]                           lead   2L
+<module>#import:sklearn.model_selection                   lead   10L
+<module>#call:len~1                                       lead   4L
+glm_freq                                                  lead   8L
+<module>#assign:fig, ax~1                                 lead   9L
+<module>#import:sklearn.linear_model~2                    lead   17L
+<module>#import:sklearn.dummy                             lead   5L
+<module>#call:print~7                                     lead   10L
+<module>#assign:fig, ax~2                                 lead   2L
+<module>#import:sklearn.linear_model~3                    lead   30L
+res                                                       lead   8L
+<module>#import:sklearn.metrics~4                         lead   30L
+lorenz_curve#assign:ranking                               lead   1L
+<module>#assign:ordered_samples, cum_claims               lead   1L
+<module>#call:ax.plot~2                                   lead   1L

@@ -1,0 +1,5 @@
+sideword/1  examples/linear_model/plot_ridge_coeffs.py  4 records  ~490 tok
+<module>                           doc   39L
+<module>#import:matplotlib.pyplot  lead  1L
+<module>#for:a in alphas           lead  1L
+<module>#call:plt.figure           lead  1L

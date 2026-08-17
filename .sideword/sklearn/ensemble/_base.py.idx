@@ -1,0 +1,27 @@
+sideword/1  sklearn/ensemble/_base.py  26 records  ~1630 tok
+<module>                                                  doc   1L
+<module>#import:abc                                       lead  2L
+_fit_single_estimator                                     doc   1L
+_set_random_states                                        doc   27L
+BaseEnsemble                                              doc   39L
+BaseEnsemble._required_parameters                         lead  1L
+BaseEnsemble.estimator                                    lead  1L
+BaseEnsemble.base_estimator                               post  3L
+BaseEnsemble._validate_estimator                          doc   4L
+BaseEnsemble.base_estimator_#decorator:deprecated         lead  2L
+BaseEnsemble.base_estimator_                              doc   1L
+BaseEnsemble.estimator_#decorator:property                lead  1L
+BaseEnsemble.estimator_                                   doc   1L
+BaseEnsemble._make_estimator                              doc   5L
+BaseEnsemble._make_estimator#if:isinstance(estimator, BaseDecisionTree) lead  3L
+BaseEnsemble.__len__                                      doc   1L
+BaseEnsemble.__getitem__                                  doc   1L
+BaseEnsemble.__iter__                                     doc   1L
+_partition_estimators                                     doc   1L
+_partition_estimators#assign:n_jobs                       lead  1L
+_partition_estimators#assign:n_estimators_per_job         lead  1L
+_BaseHeterogeneousEnsemble                                doc   17L
+_BaseHeterogeneousEnsemble.named_estimators               doc   6L
+_BaseHeterogeneousEnsemble._validate_estimators#call:self._validate_names lead  1L
+_BaseHeterogeneousEnsemble.set_params                     doc   21L
+_BaseHeterogeneousEnsemble.get_params                     doc   18L

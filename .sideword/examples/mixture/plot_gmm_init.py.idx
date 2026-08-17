@@ -1,0 +1,5 @@
+sideword/1  examples/mixture/plot_gmm_init.py  4 records  ~470 tok
+<module>                           doc   34L
+<module>#import:matplotlib.pyplot  lead  2L
+<module>#assign:X, y_true          lead  1L
+get_initial_means#assign:gmm       lead  1L

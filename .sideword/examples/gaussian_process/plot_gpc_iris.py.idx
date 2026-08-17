@@ -1,0 +1,9 @@
+sideword/1  examples/gaussian_process/plot_gpc_iris.py  8 records  ~300 tok
+<module>                                                  doc    11L
+iris                                                      lead   1L
+X#item::                                                  trail  1L
+h                                                         trail  1L
+<module>#assign:x_min, x_max                              lead   1L
+<module>#for:i, clf in enumerate((gpc_rbf_isotropic, gpc_rbf_anisotropic))/call:plt.subplot lead   2L
+<module>#for:i, clf in enumerate((gpc_rbf_isotropic, gpc_rbf_anisotropic))/assign:Z~2 lead   1L
+<module>#for:i, clf in enumerate((gpc_rbf_isotropic, gpc_rbf_anisotropic))/call:plt.scatter lead   1L

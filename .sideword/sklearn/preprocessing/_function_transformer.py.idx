@@ -1,0 +1,11 @@
+sideword/1  sklearn/preprocessing/_function_transformer.py  10 records  ~1030 tok
+_identity                                                 doc   1L
+FunctionTransformer._check_input#if:self.validate/elif:reset/call:self._check_n_features lead  3L
+FunctionTransformer._check_inverse_transform              doc   1L
+FunctionTransformer._check_inverse_transform#if:hasattr(X, "dtype")/elif:hasattr(X, "dtypes")/assign:dtypes lead  1L
+FunctionTransformer.fit                                   doc   18L
+FunctionTransformer.transform                             doc   13L
+FunctionTransformer.inverse_transform                     doc   13L
+FunctionTransformer.get_feature_names_out                 doc   30L
+FunctionTransformer.__sklearn_is_fitted__                 doc   1L
+FunctionTransformer.set_output                            doc   19L

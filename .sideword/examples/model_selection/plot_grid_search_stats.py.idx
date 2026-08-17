@@ -1,0 +1,38 @@
+sideword/1  examples/model_selection/plot_grid_search_stats.py  37 records  ~4380 tok
+<module>                                                  doc     9L
+<module>#import:matplotlib.pyplot                         lead    4L
+<module>#import:sklearn.model_selection                   lead    8L
+<module>#import:pandas                                    lead    2L
+model_scores                                              lead~1  23L
+model_scores                                              lead~2  1L
+<module>#assign:fig, ax                                   lead    1L
+<module>#call:print~1                                     lead    1L
+<module>#import:numpy                                     lead~1  11L
+<module>#import:numpy                                     lead~2  36L
+corrected_std                                             doc     16L
+corrected_std#assign:kr                                   lead    2L
+compute_corrected_ttest                                   doc     20L
+compute_corrected_ttest#assign:p_val/arg:np.abs(t_stat)/arg:t_stat trail   1L
+model_1_scores                                            trail   1L
+model_2_scores                                            trail   1L
+n                                                         trail   1L
+t_stat_uncorrected                                        lead    1L
+t_post                                                    lead~1  9L
+t_post                                                    lead~2  41L
+t_post                                                    lead~3  1L
+x                                                         lead    1L
+better_prob                                               lead    5L
+rope_interval                                             lead~1  6L
+rope_interval                                             lead~2  19L
+x_rope                                                    lead    1L
+cred_intervals                                            lead~1  4L
+cred_intervals                                            lead~2  10L
+<module>#import:itertools                                 lead~1  4L
+<module>#import:itertools                                 lead~2  16L
+<module>#for:model_i, model_k in combinations(range(len(model_scores)), 2)~1/assign:p_val~1 trail   1L
+p_val                                                     lead    1L
+pairwise_bayesian                                         lead~1  5L
+pairwise_bayesian                                         lead~2  8L
+<module>#expr:pairwise_comp_df~2                          post    13L
+<module>                                                  post~1  19L
+<module>                                                  post~2  24L

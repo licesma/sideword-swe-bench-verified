@@ -1,0 +1,13 @@
+sideword/1  examples/calibration/plot_calibration.py  12 records  ~590 tok
+<module>                                                  doc    24L
+<module>                                                  lead   6L
+<module>#import:numpy                                     lead   2L
+n_bins                                                    trail  1L
+centers                                                   lead   3L
+<module>#assign:X_train, X_test, y_train, y_test, sw_train, sw_test lead   1L
+<module>#import:sklearn.calibration                       lead   2L
+clf                                                       lead   1L
+<module>#call:clf.fit/arg:X_train                         trail  1L
+clf_isotonic                                              lead   1L
+clf_sigmoid                                               lead   1L
+<module>#import:matplotlib                                lead   2L

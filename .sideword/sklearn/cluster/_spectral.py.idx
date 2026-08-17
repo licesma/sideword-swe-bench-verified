@@ -1,0 +1,16 @@
+sideword/1  sklearn/cluster/_spectral.py  15 records  ~3160 tok
+<module>                                                  doc   1L
+<module>#import:numbers                                   lead  5L
+cluster_qr                                                doc   23L
+discretize                                                doc   51L
+discretize#assign:norm_ones                               lead  5L
+discretize#assign:vectors~2                               lead  3L
+discretize#while:(svd_restarts < max_svd_restarts) and not has_converged lead  2L
+discretize#while:(svd_restarts < max_svd_restarts) and not has_converged/assign:rotation lead  2L
+discretize#while:(svd_restarts < max_svd_restarts) and not has_converged/assign:c lead  3L
+discretize#while:(svd_restarts < max_svd_restarts) and not has_converged/for:j in range(1, n_components)/assign:c lead  2L
+discretize#while:(svd_restarts < max_svd_restarts) and not has_converged/while:not has_converged/if:(abs(ncut_value - last_objective_value) < eps) or (n_iter > n_iter_max)/else/assign:last_objective_value lead  1L
+spectral_clustering                                       doc   142L
+SpectralClustering.fit                                    doc   21L
+SpectralClustering.fit#assign:maps                        lead  6L
+SpectralClustering.fit_predict                            doc   21L

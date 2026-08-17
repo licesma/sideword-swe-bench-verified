@@ -1,0 +1,19 @@
+sideword/1  examples/classification/plot_lda_qda.py  18 records  ~400 tok
+<module>                                             doc    12L
+<module>#import:matplotlib.pyplot                    lead   2L
+<module>#import:numpy                                lead   2L
+dataset_fixed_cov                                    doc    1L
+dataset_cov                                          doc    1L
+<module>#import:scipy                                lead   2L
+plot_data#assign:tp                                  trail  1L
+plot_data#call:plt.scatter~1                         lead   1L
+plot_data#call:plt.scatter~2/arg:X0_fp[:, 0]/item::  trail  1L
+plot_data#call:plt.scatter~3                         lead   1L
+plot_data#call:plt.scatter~4                         trail  1L
+plot_data#assign:nx, ny                              lead   1L
+plot_data#call:plt.plot~1                            lead   1L
+plot_ellipse#assign:angle~2                          trail  1L
+plot_ellipse#assign:ell                              lead   1L
+<module>#call:plt.figure                             lead   2L
+lda                                                  lead   1L
+qda                                                  lead   1L

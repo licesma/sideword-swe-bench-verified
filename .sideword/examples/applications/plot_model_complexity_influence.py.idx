@@ -1,0 +1,15 @@
+sideword/1  examples/applications/plot_model_complexity_influence.py  14 records  ~1340 tok
+<module>                                                  doc    37L
+<module>#import:time                                      lead   4L
+<module>#call:np.random.seed                              lead   1L
+generate_data                                             lead   13L
+generate_data                                             doc    1L
+generate_data#if:case == "regression"/elif:case == "classification"/assign:train_size trail  1L
+benchmark_influence                                       lead   10L
+benchmark_influence                                       doc    3L
+_count_nonzero_coefficients                               lead   13L
+plot_influence                                            lead   18L
+plot_influence                                            doc    3L
+plot_influence#assign:ax1                                 lead   1L
+plot_influence#assign:ax2                                 lead   1L
+<module>                                                  post   12L

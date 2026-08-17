@@ -1,8 +1,4 @@
-"""Locally Linear Embedding"""
 
-# Author: Fabian Pedregosa -- <fabian.pedregosa@inria.fr>
-#         Jake Vanderplas  -- <vanderplas@astro.washington.edu>
-# License: BSD 3 clause (C) INRIA 2011
 
 from numbers import Integral, Real
 
@@ -28,32 +24,6 @@ from ..neighbors import NearestNeighbors
 
 
 def barycenter_weights(X, Y, indices, reg=1e-3):
-    """Compute barycenter weights of X from Y along the first axis
-
-    We estimate the weights to assign to each point in Y[indices] to recover
-    the point X[i]. The barycenter weights sum to 1.
-
-    Parameters
-    ----------
-    X : array-like, shape (n_samples, n_dim)
-
-    Y : array-like, shape (n_samples, n_dim)
-
-    indices : array-like, shape (n_samples, n_dim)
-            Indices of the points in Y used to compute the barycenter
-
-    reg : float, default=1e-3
-        Amount of regularization to add for the problem to be
-        well-posed in the case of n_neighbors > n_dim
-
-    Returns
-    -------
-    B : array-like, shape (n_samples, n_neighbors)
-
-    Notes
-    -----
-    See developers note for more information.
-    """
     X = check_array(X, dtype=FLOAT_DTYPES)
     Y = check_array(Y, dtype=FLOAT_DTYPES)
     indices = check_array(indices, dtype=int)
@@ -64,11 +34,9 @@ def barycenter_weights(X, Y, indices, reg=1e-3):
     B = np.empty((n_samples, n_neighbors), dtype=X.dtype)
     v = np.ones(n_neighbors, dtype=X.dtype)
 
-    # this might raise a LinalgError if G is singular and has trace
-    # zero
     for i, ind in enumerate(indices):
         A = Y[ind]
-        C = A - X[i]  # broadcasting
+        C = A - X[i]
         G = np.dot(C, C.T)
         trace = np.trace(G)
         if trace > 0:
@@ -82,38 +50,6 @@ def barycenter_weights(X, Y, indices, reg=1e-3):
 
 
 def barycenter_kneighbors_graph(X, n_neighbors, reg=1e-3, n_jobs=None):
-    """Computes the barycenter weighted graph of k-Neighbors for points in X
-
-    Parameters
-    ----------
-    X : {array-like, NearestNeighbors}
-        Sample data, shape = (n_samples, n_features), in the form of a
-        numpy array or a NearestNeighbors object.
-
-    n_neighbors : int
-        Number of neighbors for each sample.
-
-    reg : float, default=1e-3
-        Amount of regularization when solving the least-squares
-        problem. Only relevant if mode='barycenter'. If None, use the
-        default.
-
-    n_jobs : int or None, default=None
-        The number of parallel jobs to run for neighbors search.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    Returns
-    -------
-    A : sparse matrix in CSR format, shape = [n_samples, n_samples]
-        A[i, j] is assigned the weight of edge that connects i to j.
-
-    See Also
-    --------
-    sklearn.neighbors.kneighbors_graph
-    sklearn.neighbors.radius_neighbors_graph
-    """
     knn = NearestNeighbors(n_neighbors=n_neighbors + 1, n_jobs=n_jobs).fit(X)
     X = knn._fit_X
     n_samples = knn.n_samples_fit_
@@ -126,45 +62,6 @@ def barycenter_kneighbors_graph(X, n_neighbors, reg=1e-3, n_jobs=None):
 def null_space(
     M, k, k_skip=1, eigen_solver="arpack", tol=1e-6, max_iter=100, random_state=None
 ):
-    """
-    Find the null space of a matrix M.
-
-    Parameters
-    ----------
-    M : {array, matrix, sparse matrix, LinearOperator}
-        Input covariance matrix: should be symmetric positive semi-definite
-
-    k : int
-        Number of eigenvalues/vectors to return
-
-    k_skip : int, default=1
-        Number of low eigenvalues to skip.
-
-    eigen_solver : {'auto', 'arpack', 'dense'}, default='arpack'
-        auto : algorithm will attempt to choose the best method for input data
-        arpack : use arnoldi iteration in shift-invert mode.
-                    For this method, M may be a dense matrix, sparse matrix,
-                    or general linear operator.
-                    Warning: ARPACK can be unstable for some problems.  It is
-                    best to try several random seeds in order to check results.
-        dense  : use standard dense matrix operations for the eigenvalue
-                    decomposition.  For this method, M must be an array
-                    or matrix type.  This method should be avoided for
-                    large problems.
-
-    tol : float, default=1e-6
-        Tolerance for 'arpack' method.
-        Not used if eigen_solver=='dense'.
-
-    max_iter : int, default=100
-        Maximum number of iterations for 'arpack' method.
-        Not used if eigen_solver=='dense'
-
-    random_state : int, RandomState instance, default=None
-        Determines the random number generator when ``solver`` == 'arpack'.
-        Pass an int for reproducible results across multiple function calls.
-        See :term:`Glossary <random_state>`.
-    """
     if eigen_solver == "auto":
         if M.shape[0] > 200 and k + k_skip < 10:
             eigen_solver = "arpack"
@@ -214,101 +111,6 @@ def locally_linear_embedding(
     random_state=None,
     n_jobs=None,
 ):
-    """Perform a Locally Linear Embedding analysis on the data.
-
-    Read more in the :ref:`User Guide <locally_linear_embedding>`.
-
-    Parameters
-    ----------
-    X : {array-like, NearestNeighbors}
-        Sample data, shape = (n_samples, n_features), in the form of a
-        numpy array or a NearestNeighbors object.
-
-    n_neighbors : int
-        Number of neighbors to consider for each point.
-
-    n_components : int
-        Number of coordinates for the manifold.
-
-    reg : float, default=1e-3
-        Regularization constant, multiplies the trace of the local covariance
-        matrix of the distances.
-
-    eigen_solver : {'auto', 'arpack', 'dense'}, default='auto'
-        auto : algorithm will attempt to choose the best method for input data
-
-        arpack : use arnoldi iteration in shift-invert mode.
-                    For this method, M may be a dense matrix, sparse matrix,
-                    or general linear operator.
-                    Warning: ARPACK can be unstable for some problems.  It is
-                    best to try several random seeds in order to check results.
-
-        dense  : use standard dense matrix operations for the eigenvalue
-                    decomposition.  For this method, M must be an array
-                    or matrix type.  This method should be avoided for
-                    large problems.
-
-    tol : float, default=1e-6
-        Tolerance for 'arpack' method
-        Not used if eigen_solver=='dense'.
-
-    max_iter : int, default=100
-        Maximum number of iterations for the arpack solver.
-
-    method : {'standard', 'hessian', 'modified', 'ltsa'}, default='standard'
-        standard : use the standard locally linear embedding algorithm.
-                   see reference [1]_
-        hessian  : use the Hessian eigenmap method.  This method requires
-                   n_neighbors > n_components * (1 + (n_components + 1) / 2.
-                   see reference [2]_
-        modified : use the modified locally linear embedding algorithm.
-                   see reference [3]_
-        ltsa     : use local tangent space alignment algorithm
-                   see reference [4]_
-
-    hessian_tol : float, default=1e-4
-        Tolerance for Hessian eigenmapping method.
-        Only used if method == 'hessian'.
-
-    modified_tol : float, default=1e-12
-        Tolerance for modified LLE method.
-        Only used if method == 'modified'.
-
-    random_state : int, RandomState instance, default=None
-        Determines the random number generator when ``solver`` == 'arpack'.
-        Pass an int for reproducible results across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    n_jobs : int or None, default=None
-        The number of parallel jobs to run for neighbors search.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    Returns
-    -------
-    Y : array-like, shape [n_samples, n_components]
-        Embedding vectors.
-
-    squared_error : float
-        Reconstruction error for the embedding vectors. Equivalent to
-        ``norm(Y - W Y, 'fro')**2``, where W are the reconstruction weights.
-
-    References
-    ----------
-
-    .. [1] Roweis, S. & Saul, L. Nonlinear dimensionality reduction
-        by locally linear embedding.  Science 290:2323 (2000).
-    .. [2] Donoho, D. & Grimes, C. Hessian eigenmaps: Locally
-        linear embedding techniques for high-dimensional data.
-        Proc Natl Acad Sci U S A.  100:5591 (2003).
-    .. [3] `Zhang, Z. & Wang, J. MLLE: Modified Locally Linear
-        Embedding Using Multiple Weights.
-        <https://citeseerx.ist.psu.edu/doc_view/pid/0b060fdbd92cbcc66b383bcaa9ba5e5e624d7ee3>`_
-    .. [4] Zhang, Z. & Zha, H. Principal manifolds and nonlinear
-        dimensionality reduction via tangent space alignment.
-        Journal of Shanghai Univ.  8:406 (2004)
-    """
     if eigen_solver not in ("auto", "arpack", "dense"):
         raise ValueError("unrecognized eigen_solver '%s'" % eigen_solver)
 
@@ -341,14 +143,12 @@ def locally_linear_embedding(
             nbrs, n_neighbors=n_neighbors, reg=reg, n_jobs=n_jobs
         )
 
-        # we'll compute M = (I-W)'(I-W)
-        # depending on the solver, we'll do this differently
         if M_sparse:
             M = eye(*W.shape, format=W.format) - W
             M = (M.T * M).tocsr()
         else:
             M = (W.T * W - W.T - W).toarray()
-            M.flat[:: M.shape[0] + 1] += 1  # W = W - I = W - I
+            M.flat[:: M.shape[0] + 1] += 1
 
     elif method == "hessian":
         dp = n_components * (n_components + 1) // 2
@@ -376,7 +176,6 @@ def locally_linear_embedding(
             Gi = X[neighbors[i]]
             Gi -= Gi.mean(0)
 
-            # build Hessian estimator
             if use_svd:
                 U = svd(Gi, full_matrices=0)[0]
             else:
@@ -413,14 +212,10 @@ def locally_linear_embedding(
         )
         neighbors = neighbors[:, 1:]
 
-        # find the eigenvectors and eigenvalues of each local covariance
-        # matrix. We want V[i] to be a [n_neighbors x n_neighbors] matrix,
-        # where the columns are eigenvectors
         V = np.zeros((N, n_neighbors, n_neighbors))
         nev = min(d_in, n_neighbors)
         evals = np.zeros([N, nev])
 
-        # choose the most efficient way to find the eigenvectors
         use_svd = n_neighbors > d_in
 
         if use_svd:
@@ -436,9 +231,6 @@ def locally_linear_embedding(
                 evals[i] = evi[::-1]
                 V[i] = vi[:, ::-1]
 
-        # find regularized weights: this is like normal LLE.
-        # because we've already computed the SVD of each covariance matrix,
-        # it's faster to use this rather than np.linalg.solve
         reg = 1e-3 * evals.sum(1)
 
         tmp = np.dot(V.transpose(0, 2, 1), np.ones(n_neighbors))
@@ -450,34 +242,23 @@ def locally_linear_embedding(
             w_reg[i] = np.dot(V[i], tmp[i])
         w_reg /= w_reg.sum(1)[:, None]
 
-        # calculate eta: the median of the ratio of small to large eigenvalues
-        # across the points.  This is used to determine s_i, below
         rho = evals[:, n_components:].sum(1) / evals[:, :n_components].sum(1)
         eta = np.median(rho)
 
-        # find s_i, the size of the "almost null space" for each point:
-        # this is the size of the largest set of eigenvalues
-        # such that Sum[v; v in set]/Sum[v; v not in set] < eta
         s_range = np.zeros(N, dtype=int)
         evals_cumsum = stable_cumsum(evals, 1)
         eta_range = evals_cumsum[:, -1:] / evals_cumsum[:, :-1] - 1
         for i in range(N):
             s_range[i] = np.searchsorted(eta_range[i, ::-1], eta)
-        s_range += n_neighbors - nev  # number of zero eigenvalues
+        s_range += n_neighbors - nev
 
-        # Now calculate M.
-        # This is the [N x N] matrix whose null space is the desired embedding
         M = np.zeros((N, N), dtype=np.float64)
         for i in range(N):
             s_i = s_range[i]
 
-            # select bottom s_i eigenvectors and calculate alpha
             Vi = V[i, :, n_neighbors - s_i :]
             alpha_i = np.linalg.norm(Vi.sum(0)) / np.sqrt(s_i)
 
-            # compute Householder matrix which satisfies
-            #  Hi*Vi.T*ones(n_neighbors) = alpha_i*ones(s)
-            # using prescription from paper
             h = np.full(s_i, alpha_i) - np.dot(Vi.T, np.ones(n_neighbors))
 
             norm_h = np.linalg.norm(h)
@@ -486,19 +267,8 @@ def locally_linear_embedding(
             else:
                 h /= norm_h
 
-            # Householder matrix is
-            #  >> Hi = np.identity(s_i) - 2*np.outer(h,h)
-            # Then the weight matrix is
-            #  >> Wi = np.dot(Vi,Hi) + (1-alpha_i) * w_reg[i,:,None]
-            # We do this much more efficiently:
             Wi = Vi - 2 * np.outer(np.dot(Vi, h), h) + (1 - alpha_i) * w_reg[i, :, None]
 
-            # Update M as follows:
-            # >> W_hat = np.zeros( (N,s_i) )
-            # >> W_hat[neighbors[i],:] = Wi
-            # >> W_hat[i] -= 1
-            # >> M += np.dot(W_hat,W_hat.T)
-            # We can do this much more efficiently:
             nbrs_x, nbrs_y = np.meshgrid(neighbors[i], neighbors[i])
             M[nbrs_x, nbrs_y] += np.dot(Wi, Wi.T)
             Wi_sum1 = Wi.sum(1)
@@ -523,7 +293,6 @@ def locally_linear_embedding(
             Xi = X[neighbors[i]]
             Xi -= Xi.mean(0)
 
-            # compute n_components largest eigenvalues of Xi * Xi^T
             if use_svd:
                 v = svd(Xi, full_matrices=True)[0]
             else:
@@ -760,64 +529,16 @@ class LocallyLinearEmbedding(
         self._n_features_out = self.embedding_.shape[1]
 
     def fit(self, X, y=None):
-        """Compute the embedding vectors for data X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training set.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Fitted `LocallyLinearEmbedding` class instance.
-        """
         self._validate_params()
         self._fit_transform(X)
         return self
 
     def fit_transform(self, X, y=None):
-        """Compute the embedding vectors for data X and transform X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training set.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-            Returns the instance itself.
-        """
         self._validate_params()
         self._fit_transform(X)
         return self.embedding_
 
     def transform(self, X):
-        """
-        Transform new points into embedding space.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training set.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Returns the instance itself.
-
-        Notes
-        -----
-        Because of scaling performed by this method, it is discouraged to use
-        it together with methods that are not scale-invariant (like SVMs).
-        """
         check_is_fitted(self)
 
         X = self._validate_data(X, reset=False)

@@ -1,0 +1,33 @@
+sideword/1  sklearn/linear_model/_glm/glm.py  32 records  ~2990 tok
+<module>                                                  doc     3L
+<module>#import:numbers                                   lead    3L
+_GeneralizedLinearRegressor                               doc     103L
+_GeneralizedLinearRegressor._parameter_constraints        lead    3L
+_GeneralizedLinearRegressor.fit                           doc     18L
+_GeneralizedLinearRegressor.fit#if:self.solver == "lbfgs"~1 lead    1L
+_GeneralizedLinearRegressor.fit#if:self.solver == "lbfgs"~1/assign:loss_dtype lead    3L
+_GeneralizedLinearRegressor.fit#assign:sample_weight~1    lead    3L
+_GeneralizedLinearRegressor.fit#assign:sample_weight~2    lead~1  1L
+_GeneralizedLinearRegressor.fit#assign:sample_weight~2    lead~2  10L
+_GeneralizedLinearRegressor.fit#if:self.warm_start and hasattr(self, "coef_")/if:self.fit_intercept/assign:coef lead    1L
+_GeneralizedLinearRegressor.fit#if:self.solver == "lbfgs"~2 lead    2L
+_GeneralizedLinearRegressor.fit#if:self.solver == "lbfgs"~2/assign:opt_res/arg:options/key:maxls trail   1L
+_GeneralizedLinearRegressor.fit#if:self.solver == "lbfgs"~2/assign:opt_res/arg:options/key:ftol lead    3L
+_GeneralizedLinearRegressor.fit#if:self.fit_intercept/else/assign:self.intercept_ lead    1L
+_GeneralizedLinearRegressor._linear_predictor             doc     14L
+_GeneralizedLinearRegressor.predict                       doc     12L
+_GeneralizedLinearRegressor.predict#assign:raw_prediction lead    1L
+_GeneralizedLinearRegressor.score                         doc     30L
+_GeneralizedLinearRegressor.score#assign:raw_prediction   lead    6L
+_GeneralizedLinearRegressor.score#assign:raw_prediction/arg:X trail   1L
+_GeneralizedLinearRegressor.score#assign:y                lead    1L
+_GeneralizedLinearRegressor.score#if:sample_weight is not None~1/assign:sample_weight lead    2L
+_GeneralizedLinearRegressor.score#assign:constant         lead    1L
+_GeneralizedLinearRegressor.score#assign:deviance         lead    1L
+_GeneralizedLinearRegressor._more_tags#try/assign:base_loss lead    3L
+_GeneralizedLinearRegressor._more_tags#try/except:(ValueError, AttributeError, TypeError)/return lead    2L
+_GeneralizedLinearRegressor._get_loss                     doc     6L
+_GeneralizedLinearRegressor.family#decorator:deprecated   lead    1L
+_GeneralizedLinearRegressor.family                        doc     5L
+TweedieRegressor._get_loss#if:self.link == "auto"/if:self.power <= 0/return lead    1L
+TweedieRegressor._get_loss#if:self.link == "auto"/if:self.power <= 0/else/return lead    1L

@@ -1,0 +1,39 @@
+sideword/1  sklearn/gaussian_process/_gpr.py  38 records  ~2650 tok
+<module>                                                  doc    1L
+<module>#import:warnings                                  lead   3L
+GaussianProcessRegressor.fit                              doc    15L
+GaussianProcessRegressor.fit#if:self.kernel is None       trail  1L
+GaussianProcessRegressor.fit#if:self.normalize_y          lead   1L
+GaussianProcessRegressor.fit#if:self.normalize_y/assign:y lead   1L
+GaussianProcessRegressor.fit.obj_func                     lead   2L
+GaussianProcessRegressor.fit#if:self.optimizer is not None and self.kernel_.n_dims > 0/assign:optima lead   1L
+GaussianProcessRegressor.fit#if:self.optimizer is not None and self.kernel_.n_dims > 0/if:self.n_restarts_optimizer > 0 lead   2L
+GaussianProcessRegressor.fit#if:self.optimizer is not None and self.kernel_.n_dims > 0/assign:lml_values lead   2L
+GaussianProcessRegressor.fit#assign:K                     lead   3L
+GaussianProcessRegressor.alpha_                           lead   1L
+GaussianProcessRegressor.predict                          doc    34L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_") trail  1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else trail  1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/assign:K_trans lead   1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/assign:y_mean~2 lead   1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/if:y_mean.ndim > 1 and y_mean.shape[1] == 1 lead   1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/assign:V lead   1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/if:return_cov/assign:y_cov~1 lead   1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/if:return_cov/assign:y_cov~2 lead   1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/if:return_cov/if:y_cov.shape[2] == 1 lead   2L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/if:return_cov/elif:return_std/assign:y_var~1 lead   3L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/if:return_cov/elif:return_std/assign:y_var_negative lead   2L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/if:return_cov/elif:return_std/assign:y_var~3 lead   1L
+GaussianProcessRegressor.predict#if:not hasattr(self, "X_train_")/else/if:return_cov/elif:return_std/if:y_var.shape[1] == 1 lead   1L
+GaussianProcessRegressor.sample_y                         doc    23L
+GaussianProcessRegressor.log_marginal_likelihood          doc    28L
+GaussianProcessRegressor.log_marginal_likelihood#assign:K[np.diag_indices_from(K)] lead   1L
+GaussianProcessRegressor.log_marginal_likelihood#assign:y_train lead   1L
+GaussianProcessRegressor.log_marginal_likelihood#assign:alpha lead   1L
+GaussianProcessRegressor.log_marginal_likelihood#assign:log_likelihood_dims~1 lead   10L
+GaussianProcessRegressor.log_marginal_likelihood#assign:log_likelihood lead   1L
+GaussianProcessRegressor.log_marginal_likelihood#if:eval_gradient~2/assign:inner_term~1 lead   9L
+GaussianProcessRegressor.log_marginal_likelihood#if:eval_gradient~2/assign:K_inv lead   1L
+GaussianProcessRegressor.log_marginal_likelihood#if:eval_gradient~2/assign:inner_term~2 lead   2L
+GaussianProcessRegressor.log_marginal_likelihood#if:eval_gradient~2/assign:log_likelihood_gradient_dims lead   10L
+GaussianProcessRegressor.log_marginal_likelihood#if:eval_gradient~2/assign:log_likelihood_gradient lead   1L

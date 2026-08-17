@@ -32,22 +32,9 @@ _ImputerTriplet = namedtuple(
 
 
 def _assign_where(X1, X2, cond):
-    """Assign X2 to X1 where cond is True.
-
-    Parameters
-    ----------
-    X1 : ndarray or dataframe of shape (n_samples, n_features)
-        Data.
-
-    X2 : ndarray of shape (n_samples, n_features)
-        Data to be assigned.
-
-    cond : ndarray of shape (n_samples, n_features)
-        Boolean mask to assign data.
-    """
-    if hasattr(X1, "mask"):  # pandas dataframes
+    if hasattr(X1, "mask"):
         X1.mask(cond=cond, other=X2, inplace=True)
-    else:  # ndarrays
+    else:
         X1[cond] = X2[cond]
 
 
@@ -290,7 +277,7 @@ class IterativeImputer(_BaseImputer):
         "initial_strategy": [
             StrOptions({"mean", "median", "most_frequent", "constant"})
         ],
-        "fill_value": "no_validation",  # any object is valid
+        "fill_value": "no_validation",
         "imputation_order": [
             StrOptions({"ascending", "descending", "roman", "arabic", "random"})
         ],
@@ -350,45 +337,6 @@ class IterativeImputer(_BaseImputer):
         estimator=None,
         fit_mode=True,
     ):
-        """Impute a single feature from the others provided.
-
-        This function predicts the missing values of one of the features using
-        the current estimates of all the other features. The `estimator` must
-        support `return_std=True` in its `predict` method for this function
-        to work.
-
-        Parameters
-        ----------
-        X_filled : ndarray
-            Input data with the most recent imputations.
-
-        mask_missing_values : ndarray
-            Input data's missing indicator matrix.
-
-        feat_idx : int
-            Index of the feature currently being imputed.
-
-        neighbor_feat_idx : ndarray
-            Indices of the features to be used in imputing `feat_idx`.
-
-        estimator : object
-            The estimator to use at this step of the round-robin imputation.
-            If `sample_posterior=True`, the estimator must support
-            `return_std` in its `predict` method.
-            If None, it will be cloned from self._estimator.
-
-        fit_mode : boolean, default=True
-            Whether to fit and predict with the estimator or just predict.
-
-        Returns
-        -------
-        X_filled : ndarray
-            Input data with `X_filled[missing_row_mask, feat_idx]` updated.
-
-        estimator : estimator with sklearn API
-            The fitted estimator used to impute
-            `X_filled[missing_row_mask, feat_idx]`.
-        """
         if estimator is None and fit_mode is False:
             raise ValueError(
                 "If fit_mode is False, then an already-fitted "
@@ -412,11 +360,9 @@ class IterativeImputer(_BaseImputer):
             )
             estimator.fit(X_train, y_train)
 
-        # if no missing values, don't predict
         if np.sum(missing_row_mask) == 0:
             return X_filled, estimator
 
-        # get posterior samples if there is at least one missing value
         X_test = _safe_indexing(
             _safe_indexing(X_filled, neighbor_feat_idx, axis=1),
             missing_row_mask,
@@ -425,16 +371,12 @@ class IterativeImputer(_BaseImputer):
         if self.sample_posterior:
             mus, sigmas = estimator.predict(X_test, return_std=True)
             imputed_values = np.zeros(mus.shape, dtype=X_filled.dtype)
-            # two types of problems: (1) non-positive sigmas
-            # (2) mus outside legal range of min_value and max_value
-            # (results in inf sample)
             positive_sigmas = sigmas > 0
             imputed_values[~positive_sigmas] = mus[~positive_sigmas]
             mus_too_low = mus < self._min_value[feat_idx]
             imputed_values[mus_too_low] = self._min_value[feat_idx]
             mus_too_high = mus > self._max_value[feat_idx]
             imputed_values[mus_too_high] = self._max_value[feat_idx]
-            # the rest can be sampled without statistical issues
             inrange_mask = positive_sigmas & ~mus_too_low & ~mus_too_high
             mus = mus[inrange_mask]
             sigmas = sigmas[inrange_mask]
@@ -451,7 +393,6 @@ class IterativeImputer(_BaseImputer):
                 imputed_values, self._min_value[feat_idx], self._max_value[feat_idx]
             )
 
-        # update the feature
         _safe_assign(
             X_filled,
             imputed_values,
@@ -461,30 +402,6 @@ class IterativeImputer(_BaseImputer):
         return X_filled, estimator
 
     def _get_neighbor_feat_idx(self, n_features, feat_idx, abs_corr_mat):
-        """Get a list of other features to predict `feat_idx`.
-
-        If `self.n_nearest_features` is less than or equal to the total
-        number of features, then use a probability proportional to the absolute
-        correlation between `feat_idx` and each other feature to randomly
-        choose a subsample of the other features (without replacement).
-
-        Parameters
-        ----------
-        n_features : int
-            Number of features in `X`.
-
-        feat_idx : int
-            Index of the feature currently being imputed.
-
-        abs_corr_mat : ndarray, shape (n_features, n_features)
-            Absolute correlation matrix of `X`. The diagonal has been zeroed
-            out and each feature has been normalized to sum to 1. Can be None.
-
-        Returns
-        -------
-        neighbor_feat_idx : array-like
-            The features to use to impute `feat_idx`.
-        """
         if self.n_nearest_features is not None and self.n_nearest_features < n_features:
             p = abs_corr_mat[:, feat_idx]
             neighbor_feat_idx = self.random_state_.choice(
@@ -497,25 +414,6 @@ class IterativeImputer(_BaseImputer):
         return neighbor_feat_idx
 
     def _get_ordered_idx(self, mask_missing_values):
-        """Decide in what order we will update the features.
-
-        As a homage to the MICE R package, we will have 4 main options of
-        how to order the updates, and use a random order if anything else
-        is specified.
-
-        Also, this function skips features which have no missing values.
-
-        Parameters
-        ----------
-        mask_missing_values : array-like, shape (n_samples, n_features)
-            Input data's missing indicator matrix, where `n_samples` is the
-            number of samples and `n_features` is the number of features.
-
-        Returns
-        -------
-        ordered_idx : ndarray, shape (n_features,)
-            The order in which to impute the features.
-        """
         frac_of_missing_values = mask_missing_values.mean(axis=0)
         if self.skip_complete:
             missing_values_idx = np.flatnonzero(frac_of_missing_values)
@@ -537,74 +435,18 @@ class IterativeImputer(_BaseImputer):
         return ordered_idx
 
     def _get_abs_corr_mat(self, X_filled, tolerance=1e-6):
-        """Get absolute correlation matrix between features.
-
-        Parameters
-        ----------
-        X_filled : ndarray, shape (n_samples, n_features)
-            Input data with the most recent imputations.
-
-        tolerance : float, default=1e-6
-            `abs_corr_mat` can have nans, which will be replaced
-            with `tolerance`.
-
-        Returns
-        -------
-        abs_corr_mat : ndarray, shape (n_features, n_features)
-            Absolute correlation matrix of `X` at the beginning of the
-            current round. The diagonal has been zeroed out and each feature's
-            absolute correlations with all others have been normalized to sum
-            to 1.
-        """
         n_features = X_filled.shape[1]
         if self.n_nearest_features is None or self.n_nearest_features >= n_features:
             return None
         with np.errstate(invalid="ignore"):
-            # if a feature in the neighborhood has only a single value
-            # (e.g., categorical feature), the std. dev. will be null and
-            # np.corrcoef will raise a warning due to a division by zero
             abs_corr_mat = np.abs(np.corrcoef(X_filled.T))
-        # np.corrcoef is not defined for features with zero std
         abs_corr_mat[np.isnan(abs_corr_mat)] = tolerance
-        # ensures exploration, i.e. at least some probability of sampling
         np.clip(abs_corr_mat, tolerance, None, out=abs_corr_mat)
-        # features are not their own neighbors
         np.fill_diagonal(abs_corr_mat, 0)
-        # needs to sum to 1 for np.random.choice sampling
         abs_corr_mat = normalize(abs_corr_mat, norm="l1", axis=0, copy=False)
         return abs_corr_mat
 
     def _initial_imputation(self, X, in_fit=False):
-        """Perform initial imputation for input `X`.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        in_fit : bool, default=False
-            Whether function is called in :meth:`fit`.
-
-        Returns
-        -------
-        Xt : ndarray of shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        X_filled : ndarray of shape (n_samples, n_features)
-            Input data with the most recent imputations.
-
-        mask_missing_values : ndarray of shape (n_samples, n_features)
-            Input data's missing indicator matrix, where `n_samples` is the
-            number of samples and `n_features` is the number of features,
-            masked by non-missing features.
-
-        X_missing_mask : ndarray, shape (n_samples, n_features)
-            Input data's mask matrix indicating missing datapoints, where
-            `n_samples` is the number of samples and `n_features` is the
-            number of features.
-        """
         if is_scalar_nan(self.missing_values):
             force_all_finite = "allow-nan"
         else:
@@ -637,12 +479,9 @@ class IterativeImputer(_BaseImputer):
         )
 
         if not self.keep_empty_features:
-            # drop empty features
             Xt = X[:, valid_mask]
             mask_missing_values = mask_missing_values[:, valid_mask]
         else:
-            # mark empty features as not missing and keep the original
-            # imputation
             mask_missing_values[:, valid_mask] = True
             Xt = X
 
@@ -650,24 +489,6 @@ class IterativeImputer(_BaseImputer):
 
     @staticmethod
     def _validate_limit(limit, limit_type, n_features):
-        """Validate the limits (min/max) of the feature values.
-
-        Converts scalar min/max limits to vectors of shape `(n_features,)`.
-
-        Parameters
-        ----------
-        limit: scalar or array-like
-            The user-specified limit (i.e, min_value or max_value).
-        limit_type: {'max', 'min'}
-            Type of limit to validate.
-        n_features: int
-            Number of features in the dataset.
-
-        Returns
-        -------
-        limit: ndarray, shape(n_features,)
-            Array of limits, one for each feature.
-        """
         limit_bound = np.inf if limit_type == "max" else -np.inf
         limit = limit_bound if limit is None else limit
         if np.isscalar(limit):
@@ -682,22 +503,6 @@ class IterativeImputer(_BaseImputer):
         return limit
 
     def fit_transform(self, X, y=None):
-        """Fit the imputer on `X` and return the transformed `X`.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        Xt : array-like, shape (n_samples, n_features)
-            The imputed input data.
-        """
         self._validate_params()
         self.random_state_ = getattr(
             self, "random_state_", check_random_state(self.random_state)
@@ -725,7 +530,6 @@ class IterativeImputer(_BaseImputer):
             self.n_iter_ = 0
             return super()._concatenate_indicator(Xt, X_indicator)
 
-        # Edge case: a single feature. We return the initial ...
         if Xt.shape[1] == 1:
             self.n_iter_ = 0
             return super()._concatenate_indicator(Xt, X_indicator)
@@ -736,10 +540,6 @@ class IterativeImputer(_BaseImputer):
         if not np.all(np.greater(self._max_value, self._min_value)):
             raise ValueError("One (or more) features have min_value >= max_value.")
 
-        # order in which to impute
-        # note this is probably too slow for large feature data (d > 100000)
-        # and a better way would be good.
-        # see: https://goo.gl/KyCNwj and subsequent comments
         ordered_idx = self._get_ordered_idx(mask_missing_values)
         self.n_features_with_missing_ = len(ordered_idx)
 
@@ -804,21 +604,6 @@ class IterativeImputer(_BaseImputer):
         return super()._concatenate_indicator(Xt, X_indicator)
 
     def transform(self, X):
-        """Impute all missing values in `X`.
-
-        Note that this is stochastic, and that if `random_state` is not fixed,
-        repeated calls, or permuted input, results will differ.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data to complete.
-
-        Returns
-        -------
-        Xt : array-like, shape (n_samples, n_features)
-             The imputed input data.
-        """
         check_is_fitted(self)
 
         X, Xt, mask_missing_values, complete_mask = self._initial_imputation(
@@ -858,45 +643,10 @@ class IterativeImputer(_BaseImputer):
         return super()._concatenate_indicator(Xt, X_indicator)
 
     def fit(self, X, y=None):
-        """Fit the imputer on `X` and return self.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self.fit_transform(X)
         return self
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-            - If `input_features` is `None`, then `feature_names_in_` is
-              used as feature names in. If `feature_names_in_` is not defined,
-              then the following input feature names are generated:
-              `["x0", "x1", ..., "x(n_features_in_ - 1)"]`.
-            - If `input_features` is an array-like, then `input_features` must
-              match `feature_names_in_` if `feature_names_in_` is defined.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         check_is_fitted(self, "n_features_in_")
         input_features = _check_feature_names_in(self, input_features)
         names = self.initial_imputer_.get_feature_names_out(input_features)

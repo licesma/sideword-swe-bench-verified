@@ -1,22 +1,4 @@
-"""
-==============================================
-A demo of the Spectral Co-Clustering algorithm
-==============================================
 
-This example demonstrates how to generate a dataset and bicluster it
-using the Spectral Co-Clustering algorithm.
-
-The dataset is generated using the ``make_biclusters`` function, which
-creates a matrix of small values and implants bicluster with large
-values. The rows and columns are then shuffled and passed to the
-Spectral Co-Clustering algorithm. Rearranging the shuffled matrix to
-make biclusters contiguous shows how accurately the algorithm found
-the biclusters.
-
-"""
-
-# Author: Kemal Eren <kemal@kemaleren.com>
-# License: BSD 3 clause
 
 import numpy as np
 from matplotlib import pyplot as plt
@@ -32,7 +14,6 @@ data, rows, columns = make_biclusters(
 plt.matshow(data, cmap=plt.cm.Blues)
 plt.title("Original dataset")
 
-# shuffle clusters
 rng = np.random.RandomState(0)
 row_idx = rng.permutation(data.shape[0])
 col_idx = rng.permutation(data.shape[1])

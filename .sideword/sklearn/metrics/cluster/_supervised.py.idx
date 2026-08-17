@@ -1,0 +1,32 @@
+sideword/1  sklearn/metrics/cluster/_supervised.py  31 records  ~2600 tok
+<module>                                                  doc   5L
+<module>                                                  lead  10L
+check_clusterings                                         doc   10L
+check_clusterings#if:labels_true.ndim != 1                lead  1L
+_generalized_average                                      doc   1L
+contingency_matrix                                        doc   36L
+contingency_matrix#assign:contingency                     lead  3L
+contingency_matrix#if:sparse/else/if:eps is not None/assign:contingency lead  1L
+pair_confusion_matrix                                     lead  1L
+pair_confusion_matrix#assign:contingency                  lead  1L
+rand_score#if:numerator == denominator or denominator == 0/return lead  3L
+adjusted_rand_score#assign:tn, fp, fn, tp                 lead  1L
+adjusted_rand_score#if:fn == 0 and fp == 0                lead  1L
+homogeneity_completeness_v_measure                        doc   58L
+mutual_info_score                                         doc   56L
+mutual_info_score#if:isinstance(contingency, np.ndarray)/assign:nzx, nzy lead  1L
+mutual_info_score#if:isinstance(contingency, np.ndarray)/else/assign:nzx, nzy, nz_val lead  1L
+mutual_info_score#if:pi.size == 1 or pj.size == 1         lead  2L
+mutual_info_score#assign:outer                            lead  1L
+adjusted_mutual_info_score#if:classes.shape[0] == clusters.shape[0] == 1 or classes.shape[0] == clusters.shape[0] == 0 lead  3L
+adjusted_mutual_info_score#assign:mi                      lead  1L
+adjusted_mutual_info_score#assign:emi                     lead  1L
+adjusted_mutual_info_score#assign:h_true, h_pred          lead  1L
+adjusted_mutual_info_score#if:denominator < 0             lead  4L
+normalized_mutual_info_score#if:classes.shape[0] == clusters.shape[0] == 1 or classes.shape[0] == clusters.shape[0] == 0 lead  3L
+normalized_mutual_info_score#assign:mi                    lead  1L
+normalized_mutual_info_score#if:mi == 0                   lead  3L
+normalized_mutual_info_score#assign:h_true, h_pred        lead  1L
+entropy                                                   doc   16L
+entropy#if:pi.size == 1                                   lead  1L
+entropy#return                                            lead  2L

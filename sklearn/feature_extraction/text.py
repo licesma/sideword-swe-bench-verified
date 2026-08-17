@@ -1,15 +1,3 @@
-# Authors: Olivier Grisel <olivier.grisel@ensta.org>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Lars Buitinck
-#          Robert Layton <robertlayton@gmail.com>
-#          Jochen Wersdörfer <jochen@wersdoerfer.de>
-#          Roman Sinayev <roman.sinayev@gmail.com>
-#
-# License: BSD 3 clause
-"""
-The :mod:`sklearn.feature_extraction.text` submodule gathers utilities to
-build feature vectors from text documents.
-"""
 
 import array
 from collections import defaultdict
@@ -47,24 +35,6 @@ __all__ = [
 
 
 def _preprocess(doc, accent_function=None, lower=False):
-    """Chain together an optional series of text preprocessing steps to
-    apply to a document.
-
-    Parameters
-    ----------
-    doc: str
-        The string to preprocess
-    accent_function: callable, default=None
-        Function for handling accented characters. Common strategies include
-        normalizing and removing.
-    lower: bool, default=False
-        Whether to use str.lower to lowercase all of the text
-
-    Returns
-    -------
-    doc: str
-        preprocessed string
-    """
     if lower:
         doc = doc.lower()
     if accent_function is not None:
@@ -81,26 +51,6 @@ def _analyze(
     decoder=None,
     stop_words=None,
 ):
-    """Chain together an optional series of text processing steps to go from
-    a single document to ngrams, with or without tokenizing or preprocessing.
-
-    If analyzer is used, only the decoder argument is used, as the analyzer is
-    intended to replace the preprocessor, tokenizer, and ngrams steps.
-
-    Parameters
-    ----------
-    analyzer: callable, default=None
-    tokenizer: callable, default=None
-    ngrams: callable, default=None
-    preprocessor: callable, default=None
-    decoder: callable, default=None
-    stop_words: list, default=None
-
-    Returns
-    -------
-    ngrams: list
-        A sequence of tokens, possibly with pairs, triples, etc.
-    """
 
     if decoder is not None:
         doc = decoder(doc)
@@ -120,30 +70,7 @@ def _analyze(
 
 
 def strip_accents_unicode(s):
-    """Transform accentuated unicode symbols into their simple counterpart.
-
-    Warning: the python-level loop and join operations make this
-    implementation 20 times slower than the strip_accents_ascii basic
-    normalization.
-
-    Parameters
-    ----------
-    s : str
-        The string to strip.
-
-    Returns
-    -------
-    s : str
-        The stripped string.
-
-    See Also
-    --------
-    strip_accents_ascii : Remove accentuated char for any unicode symbol that
-        has a direct ASCII equivalent.
-    """
     try:
-        # If `s` is ASCII-compatible, then it does not contain any accented
-        # characters and we can avoid an expensive list comprehension
         s.encode("ASCII", errors="strict")
         return s
     except UnicodeEncodeError:
@@ -152,45 +79,11 @@ def strip_accents_unicode(s):
 
 
 def strip_accents_ascii(s):
-    """Transform accentuated unicode symbols into ascii or nothing.
-
-    Warning: this solution is only suited for languages that have a direct
-    transliteration to ASCII symbols.
-
-    Parameters
-    ----------
-    s : str
-        The string to strip.
-
-    Returns
-    -------
-    s : str
-        The stripped string.
-
-    See Also
-    --------
-    strip_accents_unicode : Remove accentuated char for any unicode symbol.
-    """
     nkfd_form = unicodedata.normalize("NFKD", s)
     return nkfd_form.encode("ASCII", "ignore").decode("ASCII")
 
 
 def strip_tags(s):
-    """Basic regexp based HTML / XML tag stripper function.
-
-    For serious HTML/XML preprocessing you should rather use an external
-    library such as lxml or BeautifulSoup.
-
-    Parameters
-    ----------
-    s : str
-        The string to strip.
-
-    Returns
-    -------
-    s : str
-        The stripped string.
-    """
     return re.compile(r"<([^>]+)>", flags=re.UNICODE).sub(" ", s)
 
 
@@ -201,30 +94,15 @@ def _check_stop_list(stop):
         raise ValueError("not a built-in stop list: %s" % stop)
     elif stop is None:
         return None
-    else:  # assume it's a collection
+    else:
         return frozenset(stop)
 
 
 class _VectorizerMixin:
-    """Provides common code for text vectorizers (tokenization logic)."""
 
     _white_spaces = re.compile(r"\s\s+")
 
     def decode(self, doc):
-        """Decode the input into a string of unicode symbols.
-
-        The decoding strategy depends on the vectorizer parameters.
-
-        Parameters
-        ----------
-        doc : bytes or str
-            The string to decode.
-
-        Returns
-        -------
-        doc: str
-            A string of unicode symbols.
-        """
         if self.input == "filename":
             with open(doc, "rb") as fh:
                 doc = fh.read()
@@ -243,18 +121,13 @@ class _VectorizerMixin:
         return doc
 
     def _word_ngrams(self, tokens, stop_words=None):
-        """Turn tokens into a sequence of n-grams after stop words filtering"""
-        # handle stop words
         if stop_words is not None:
             tokens = [w for w in tokens if w not in stop_words]
 
-        # handle token n-grams
         min_n, max_n = self.ngram_range
         if max_n != 1:
             original_tokens = tokens
             if min_n == 1:
-                # no need to do any slicing for unigrams
-                # just iterate through the original tokens
                 tokens = list(original_tokens)
                 min_n += 1
             else:
@@ -262,7 +135,6 @@ class _VectorizerMixin:
 
             n_original_tokens = len(original_tokens)
 
-            # bind method outside of loop to reduce overhead
             tokens_append = tokens.append
             space_join = " ".join
 
@@ -273,21 +145,16 @@ class _VectorizerMixin:
         return tokens
 
     def _char_ngrams(self, text_document):
-        """Tokenize text_document into a sequence of character n-grams"""
-        # normalize white spaces
         text_document = self._white_spaces.sub(" ", text_document)
 
         text_len = len(text_document)
         min_n, max_n = self.ngram_range
         if min_n == 1:
-            # no need to do any slicing for unigrams
-            # iterate through the string
             ngrams = list(text_document)
             min_n += 1
         else:
             ngrams = []
 
-        # bind method outside of loop to reduce overhead
         ngrams_append = ngrams.append
 
         for n in range(min_n, min(max_n + 1, text_len + 1)):
@@ -296,18 +163,11 @@ class _VectorizerMixin:
         return ngrams
 
     def _char_wb_ngrams(self, text_document):
-        """Whitespace sensitive char-n-gram tokenization.
-
-        Tokenize text_document into a sequence of character n-grams
-        operating only inside word boundaries. n-grams at the edges
-        of words are padded with space."""
-        # normalize white spaces
         text_document = self._white_spaces.sub(" ", text_document)
 
         min_n, max_n = self.ngram_range
         ngrams = []
 
-        # bind method outside of loop to reduce overhead
         ngrams_append = ngrams.append
 
         for w in text_document.split():
@@ -319,22 +179,14 @@ class _VectorizerMixin:
                 while offset + n < w_len:
                     offset += 1
                     ngrams_append(w[offset : offset + n])
-                if offset == 0:  # count a short word (w_len < n) only once
+                if offset == 0:
                     break
         return ngrams
 
     def build_preprocessor(self):
-        """Return a function to preprocess the text before tokenization.
-
-        Returns
-        -------
-        preprocessor: callable
-              A function to preprocess the text before tokenization.
-        """
         if self.preprocessor is not None:
             return self.preprocessor
 
-        # accent stripping
         if not self.strip_accents:
             strip_accents = None
         elif callable(self.strip_accents):
@@ -351,13 +203,6 @@ class _VectorizerMixin:
         return partial(_preprocess, accent_function=strip_accents, lower=self.lowercase)
 
     def build_tokenizer(self):
-        """Return a function that splits a string into a sequence of tokens.
-
-        Returns
-        -------
-        tokenizer: callable
-              A function to split a string into a sequence of tokens.
-        """
         if self.tokenizer is not None:
             return self.tokenizer
         token_pattern = re.compile(self.token_pattern)
@@ -371,31 +216,12 @@ class _VectorizerMixin:
         return token_pattern.findall
 
     def get_stop_words(self):
-        """Build or fetch the effective stop words list.
-
-        Returns
-        -------
-        stop_words: list or None
-                A list of stop words.
-        """
         return _check_stop_list(self.stop_words)
 
     def _check_stop_words_consistency(self, stop_words, preprocess, tokenize):
-        """Check if stop words are consistent
-
-        Returns
-        -------
-        is_consistent : True if stop words are consistent with the preprocessor
-                        and tokenizer, False if they are not, None if the check
-                        was previously performed, "error" if it could not be
-                        performed (e.g. because of the use of a custom
-                        preprocessor / tokenizer)
-        """
         if id(self.stop_words) == getattr(self, "_stop_words_id", None):
-            # Stop words are were previously validated
             return None
 
-        # NB: stop_words is validated, unlike self.stop_words
         try:
             inconsistent = set()
             for w in stop_words or ():
@@ -415,22 +241,10 @@ class _VectorizerMixin:
                 )
             return not inconsistent
         except Exception:
-            # Failed to check stop words consistency (e.g. because a custom
-            # preprocessor or tokenizer was used)
             self._stop_words_id = id(self.stop_words)
             return "error"
 
     def build_analyzer(self):
-        """Return a callable to process input data.
-
-        The callable handles preprocessing, tokenization, and n-grams generation.
-
-        Returns
-        -------
-        analyzer: callable
-            A function to handle preprocessing, tokenization
-            and n-grams generation.
-        """
 
         if callable(self.analyzer):
             return partial(_analyze, analyzer=self.analyzer, decoder=self.decode)
@@ -503,7 +317,6 @@ class _VectorizerMixin:
             self.fixed_vocabulary_ = False
 
     def _check_vocabulary(self):
-        """Check if vocabulary is empty or missing (not fitted)"""
         if not hasattr(self, "vocabulary_"):
             self._validate_vocabulary()
             if not self.fixed_vocabulary_:
@@ -513,7 +326,6 @@ class _VectorizerMixin:
             raise ValueError("Vocabulary is empty")
 
     def _validate_ngram_range(self):
-        """Check validity of ngram_range parameter"""
         min_n, max_m = self.ngram_range
         if min_n > max_m:
             raise ValueError(
@@ -762,7 +574,7 @@ class HashingVectorizer(
         "binary": ["boolean"],
         "norm": [StrOptions({"l1", "l2"}), None],
         "alternate_sign": ["boolean"],
-        "dtype": "no_validation",  # delegate to numpy
+        "dtype": "no_validation",
     }
 
     def __init__(
@@ -803,50 +615,12 @@ class HashingVectorizer(
         self.dtype = dtype
 
     def partial_fit(self, X, y=None):
-        """Only validates estimator's parameters.
-
-        This method allows to: (i) validate the estimator's parameters and
-        (ii) be consistent with the scikit-learn transformer API.
-
-        Parameters
-        ----------
-        X : ndarray of shape [n_samples, n_features]
-            Training data.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            HashingVectorizer instance.
-        """
-        # TODO: only validate during the first call
         self._validate_params()
         return self
 
     def fit(self, X, y=None):
-        """Only validates estimator's parameters.
-
-        This method allows to: (i) validate the estimator's parameters and
-        (ii) be consistent with the scikit-learn transformer API.
-
-        Parameters
-        ----------
-        X : ndarray of shape [n_samples, n_features]
-            Training data.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            HashingVectorizer instance.
-        """
         self._validate_params()
 
-        # triggers a parameter validation
         if isinstance(X, str):
             raise ValueError(
                 "Iterable over raw text documents expected, string object received."
@@ -859,20 +633,6 @@ class HashingVectorizer(
         return self
 
     def transform(self, X):
-        """Transform a sequence of documents to a document-term matrix.
-
-        Parameters
-        ----------
-        X : iterable over raw text documents, length = n_samples
-            Samples. Each sample must be a text document (either bytes or
-            unicode strings, file name or file object depending on the
-            constructor argument) which will be tokenized and hashed.
-
-        Returns
-        -------
-        X : sparse matrix of shape (n_samples, n_features)
-            Document-term matrix.
-        """
         if isinstance(X, str):
             raise ValueError(
                 "Iterable over raw text documents expected, string object received."
@@ -889,23 +649,6 @@ class HashingVectorizer(
         return X
 
     def fit_transform(self, X, y=None):
-        """Transform a sequence of documents to a document-term matrix.
-
-        Parameters
-        ----------
-        X : iterable over raw text documents, length = n_samples
-            Samples. Each sample must be a text document (either bytes or
-            unicode strings, file name or file object depending on the
-            constructor argument) which will be tokenized and hashed.
-        y : any
-            Ignored. This parameter exists only for compatibility with
-            sklearn.pipeline.Pipeline.
-
-        Returns
-        -------
-        X : sparse matrix of shape (n_samples, n_features)
-            Document-term matrix.
-        """
         return self.fit(X, y).transform(X)
 
     def _get_hasher(self):
@@ -921,7 +664,6 @@ class HashingVectorizer(
 
 
 def _document_frequency(X):
-    """Count the number of non-zero values for each feature in sparse X."""
     if sp.isspmatrix_csr(X):
         return np.bincount(X.indices, minlength=X.shape[1])
     else:
@@ -1157,7 +899,7 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
         "max_features": [Interval(Integral, 1, None, closed="left"), None],
         "vocabulary": [Mapping, HasMethods("__iter__"), None],
         "binary": ["boolean"],
-        "dtype": "no_validation",  # delegate to numpy
+        "dtype": "no_validation",
     }
 
     def __init__(
@@ -1200,10 +942,6 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
         self.dtype = dtype
 
     def _sort_features(self, X, vocabulary):
-        """Sort features by name
-
-        Returns a reordered matrix and modifies the vocabulary in place
-        """
         sorted_features = sorted(vocabulary.items())
         map_index = np.empty(len(sorted_features), dtype=X.indices.dtype)
         for new_val, (term, old_val) in enumerate(sorted_features):
@@ -1214,18 +952,9 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
         return X
 
     def _limit_features(self, X, vocabulary, high=None, low=None, limit=None):
-        """Remove too rare or too common features.
-
-        Prune features that are non zero in more samples than high or less
-        documents than low, modifying the vocabulary, and restricting it to
-        at most the limit most frequent.
-
-        This does not prune samples with zero features.
-        """
         if high is None and low is None and limit is None:
             return X, set()
 
-        # Calculate a mask based on document frequencies
         dfs = _document_frequency(X)
         mask = np.ones(len(dfs), dtype=bool)
         if high is not None:
@@ -1239,7 +968,7 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
             new_mask[np.where(mask)[0][mask_inds]] = True
             mask = new_mask
 
-        new_indices = np.cumsum(mask) - 1  # maps old indices to new
+        new_indices = np.cumsum(mask) - 1
         removed_terms = set()
         for term, old_index in list(vocabulary.items()):
             if mask[old_index]:
@@ -1255,11 +984,9 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
         return X[:, kept_indices], removed_terms
 
     def _count_vocab(self, raw_documents, fixed_vocab):
-        """Create sparse feature matrix, and vocabulary where fixed_vocab=False"""
         if fixed_vocab:
             vocabulary = self.vocabulary_
         else:
-            # Add a new value when a new vocabulary item is seen
             vocabulary = defaultdict()
             vocabulary.default_factory = vocabulary.__len__
 
@@ -1279,7 +1006,6 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
                     else:
                         feature_counter[feature_idx] += 1
                 except KeyError:
-                    # Ignore out-of-vocabulary items for fixed_vocab=True
                     continue
 
             j_indices.extend(feature_counter.keys())
@@ -1287,14 +1013,13 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
             indptr.append(len(j_indices))
 
         if not fixed_vocab:
-            # disable defaultdict behaviour
             vocabulary = dict(vocabulary)
             if not vocabulary:
                 raise ValueError(
                     "empty vocabulary; perhaps the documents only contain stop words"
                 )
 
-        if indptr[-1] > np.iinfo(np.int32).max:  # = 2**31 - 1
+        if indptr[-1] > np.iinfo(np.int32).max:
             if _IS_32BIT:
                 raise ValueError(
                     (
@@ -1320,46 +1045,10 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
         return vocabulary, X
 
     def fit(self, raw_documents, y=None):
-        """Learn a vocabulary dictionary of all tokens in the raw documents.
-
-        Parameters
-        ----------
-        raw_documents : iterable
-            An iterable which generates either str, unicode or file objects.
-
-        y : None
-            This parameter is ignored.
-
-        Returns
-        -------
-        self : object
-            Fitted vectorizer.
-        """
         self.fit_transform(raw_documents)
         return self
 
     def fit_transform(self, raw_documents, y=None):
-        """Learn the vocabulary dictionary and return document-term matrix.
-
-        This is equivalent to fit followed by transform, but more efficiently
-        implemented.
-
-        Parameters
-        ----------
-        raw_documents : iterable
-            An iterable which generates either str, unicode or file objects.
-
-        y : None
-            This parameter is ignored.
-
-        Returns
-        -------
-        X : array of shape (n_samples, n_features)
-            Document-term matrix.
-        """
-        # We intentionally don't call the transform method to make
-        # fit_transform overridable without unwanted side effects in
-        # TfidfVectorizer.
         if isinstance(raw_documents, str):
             raise ValueError(
                 "Iterable over raw text documents expected, string object received."
@@ -1407,48 +1096,19 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
         return X
 
     def transform(self, raw_documents):
-        """Transform documents to document-term matrix.
-
-        Extract token counts out of raw text documents using the vocabulary
-        fitted with fit or the one provided to the constructor.
-
-        Parameters
-        ----------
-        raw_documents : iterable
-            An iterable which generates either str, unicode or file objects.
-
-        Returns
-        -------
-        X : sparse matrix of shape (n_samples, n_features)
-            Document-term matrix.
-        """
         if isinstance(raw_documents, str):
             raise ValueError(
                 "Iterable over raw text documents expected, string object received."
             )
         self._check_vocabulary()
 
-        # use the same matrix-building strategy as fit_transform
         _, X = self._count_vocab(raw_documents, fixed_vocab=True)
         if self.binary:
             X.data.fill(1)
         return X
 
     def inverse_transform(self, X):
-        """Return terms per document with nonzero entries in X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Document-term matrix.
-
-        Returns
-        -------
-        X_inv : list of arrays of shape (n_samples,)
-            List of arrays of terms.
-        """
         self._check_vocabulary()
-        # We need CSR format for fast row manipulations.
         X = check_array(X, accept_sparse="csr")
         n_samples = X.shape[0]
 
@@ -1468,18 +1128,6 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
             ]
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         self._check_vocabulary()
         return np.asarray(
             [t for t, i in sorted(self.vocabulary_.items(), key=itemgetter(1))],
@@ -1491,7 +1139,6 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
 
 
 def _make_int_array():
-    """Construct an array.array of a type suitable for scipy.sparse indices."""
     return array.array(str("i"))
 
 
@@ -1640,26 +1287,8 @@ class TfidfTransformer(
         self.sublinear_tf = sublinear_tf
 
     def fit(self, X, y=None):
-        """Learn the idf vector (global term weights).
-
-        Parameters
-        ----------
-        X : sparse matrix of shape n_samples, n_features)
-            A matrix of term/token counts.
-
-        y : None
-            This parameter is not needed to compute tf-idf.
-
-        Returns
-        -------
-        self : object
-            Fitted transformer.
-        """
         self._validate_params()
 
-        # large sparse data is not supported for 32bit platforms because
-        # _document_frequency uses np.bincount which works on arrays of
-        # dtype NPY_INTP which is int32 for 32bit platforms. See #20923
         X = self._validate_data(
             X, accept_sparse=("csr", "csc"), accept_large_sparse=not _IS_32BIT
         )
@@ -1672,12 +1301,9 @@ class TfidfTransformer(
             df = _document_frequency(X)
             df = df.astype(dtype, copy=False)
 
-            # perform idf smoothing if required
             df += int(self.smooth_idf)
             n_samples += int(self.smooth_idf)
 
-            # log+1 instead of log makes sure terms with zero idf don't get
-            # suppressed entirely.
             idf = np.log(n_samples / df) + 1
             self._idf_diag = sp.diags(
                 idf,
@@ -1690,22 +1316,6 @@ class TfidfTransformer(
         return self
 
     def transform(self, X, copy=True):
-        """Transform a count matrix to a tf or tf-idf representation.
-
-        Parameters
-        ----------
-        X : sparse matrix of (n_samples, n_features)
-            A matrix of term/token counts.
-
-        copy : bool, default=True
-            Whether to copy X and operate on the copy or perform in-place
-            operations.
-
-        Returns
-        -------
-        vectors : sparse matrix of shape (n_samples, n_features)
-            Tf-idf-weighted document-term matrix.
-        """
         X = self._validate_data(
             X, accept_sparse="csr", dtype=FLOAT_DTYPES, copy=copy, reset=False
         )
@@ -1717,12 +1327,8 @@ class TfidfTransformer(
             X.data += 1
 
         if self.use_idf:
-            # idf_ being a property, the automatic attributes detection
-            # does not work as usual and we need to specify the attribute
-            # name:
             check_is_fitted(self, attributes=["idf_"], msg="idf vector is not fitted")
 
-            # *= doesn't work
             X = X * self._idf_diag
 
         if self.norm is not None:
@@ -1732,14 +1338,6 @@ class TfidfTransformer(
 
     @property
     def idf_(self):
-        """Inverse document frequency vector, only defined if `use_idf=True`.
-
-        Returns
-        -------
-        ndarray of shape (n_features,)
-        """
-        # if _idf_diag is not set, this will raise an attribute error,
-        # which means hasattr(self, "idf_") is False
         return np.ravel(self._idf_diag.sum(axis=0))
 
     @idf_.setter
@@ -2024,17 +1622,9 @@ class TfidfVectorizer(CountVectorizer):
         self.smooth_idf = smooth_idf
         self.sublinear_tf = sublinear_tf
 
-    # Broadcast the TF-IDF parameters to the underlying transformer instance
-    # for easy grid search and repr
 
     @property
     def idf_(self):
-        """Inverse document frequency vector, only defined if `use_idf=True`.
-
-        Returns
-        -------
-        ndarray of shape (n_features,)
-        """
         if not hasattr(self, "_tfidf"):
             raise NotFittedError(
                 f"{self.__class__.__name__} is not fitted yet. Call 'fit' with "
@@ -2047,9 +1637,6 @@ class TfidfVectorizer(CountVectorizer):
         if not self.use_idf:
             raise ValueError("`idf_` cannot be set when `user_idf=False`.")
         if not hasattr(self, "_tfidf"):
-            # We should support transferring `idf_` from another `TfidfTransformer`
-            # and therefore, we need to create the transformer instance it does not
-            # exist yet.
             self._tfidf = TfidfTransformer(
                 norm=self.norm,
                 use_idf=self.use_idf,
@@ -2074,21 +1661,6 @@ class TfidfVectorizer(CountVectorizer):
             )
 
     def fit(self, raw_documents, y=None):
-        """Learn vocabulary and idf from training set.
-
-        Parameters
-        ----------
-        raw_documents : iterable
-            An iterable which generates either str, unicode or file objects.
-
-        y : None
-            This parameter is not needed to compute tfidf.
-
-        Returns
-        -------
-        self : object
-            Fitted vectorizer.
-        """
         self._validate_params()
         self._check_params()
         self._warn_for_unused_params()
@@ -2103,24 +1675,6 @@ class TfidfVectorizer(CountVectorizer):
         return self
 
     def fit_transform(self, raw_documents, y=None):
-        """Learn vocabulary and idf, return document-term matrix.
-
-        This is equivalent to fit followed by transform, but more efficiently
-        implemented.
-
-        Parameters
-        ----------
-        raw_documents : iterable
-            An iterable which generates either str, unicode or file objects.
-
-        y : None
-            This parameter is ignored.
-
-        Returns
-        -------
-        X : sparse matrix of (n_samples, n_features)
-            Tf-idf-weighted document-term matrix.
-        """
         self._check_params()
         self._tfidf = TfidfTransformer(
             norm=self.norm,
@@ -2130,26 +1684,9 @@ class TfidfVectorizer(CountVectorizer):
         )
         X = super().fit_transform(raw_documents)
         self._tfidf.fit(X)
-        # X is already a transformed view of raw_documents so
-        # we set copy to False
         return self._tfidf.transform(X, copy=False)
 
     def transform(self, raw_documents):
-        """Transform documents to document-term matrix.
-
-        Uses the vocabulary and document frequencies (df) learned by fit (or
-        fit_transform).
-
-        Parameters
-        ----------
-        raw_documents : iterable
-            An iterable which generates either str, unicode or file objects.
-
-        Returns
-        -------
-        X : sparse matrix of (n_samples, n_features)
-            Tf-idf-weighted document-term matrix.
-        """
         check_is_fitted(self, msg="The TF-IDF vectorizer is not fitted")
 
         X = super().transform(raw_documents)

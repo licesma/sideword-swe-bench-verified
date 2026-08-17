@@ -1,0 +1,5 @@
+sideword/1  benchmarks/bench_isotonic.py  4 records  ~220 tok
+<module>                                                  doc   12L
+generate_pathological_dataset#return                      lead  1L
+bench_isotonic_regression                                 doc   4L
+<module>#if:__name__ == "__main__"/for:exponent in range(args.log_min_problem_size, args.log_max_problem_size)/if:not args.show_plot lead  1L

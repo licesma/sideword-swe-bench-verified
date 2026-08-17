@@ -1,0 +1,10 @@
+sideword/1  examples/datasets/plot_random_multilabel_dataset.py  9 records  ~600 tok
+<module>                                                  doc    36L
+COLORS#arg:[ "!", "#FF3333", "#0198E1", "#BF5FFF", "#FCD116", "#FF7216", "#4DBD33", "#87421F", ]/item:"#FF3333" trail  1L
+COLORS#arg:[ "!", "#FF3333", "#0198E1", "#BF5FFF", "#FCD116", "#FF7216", "#4DBD33", "#87421F", ]/item:"#0198E1" trail  1L
+COLORS#arg:[ "!", "#FF3333", "#0198E1", "#BF5FFF", "#FCD116", "#FF7216", "#4DBD33", "#87421F", ]/item:"#BF5FFF" trail  1L
+COLORS#arg:[ "!", "#FF3333", "#0198E1", "#BF5FFF", "#FCD116", "#FF7216", "#4DBD33", "#87421F", ]/item:"#FCD116" trail  1L
+COLORS#arg:[ "!", "#FF3333", "#0198E1", "#BF5FFF", "#FCD116", "#FF7216", "#4DBD33", "#87421F", ]/item:"#FF7216" trail  1L
+COLORS#arg:[ "!", "#FF3333", "#0198E1", "#BF5FFF", "#FCD116", "#FF7216", "#4DBD33", "#87421F", ]/item:"#4DBD33" trail  1L
+COLORS#arg:[ "!", "#FF3333", "#0198E1", "#BF5FFF", "#FCD116", "#FF7216", "#4DBD33", "#87421F", ]/item:"#87421F" trail  1L
+RANDOM_SEED                                               lead   2L

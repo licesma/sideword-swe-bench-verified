@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_adjusted_for_chance_measures.py  9 records  ~1410 tok
+<module>                                doc   16L
+<module>                                lead  3L
+<module>#import:sklearn                 lead  34L
+<module>#import:numpy                   lead  4L
+fixed_classes_uniform_labelings_scores  lead  4L
+<module>#import:matplotlib.pyplot       lead  3L
+uniform_labelings_scores                lead  15L
+<module>#assign:n_samples~2             lead  2L
+<module>                                post  19L

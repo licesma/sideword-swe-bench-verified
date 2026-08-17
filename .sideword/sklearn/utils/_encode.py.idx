@@ -1,0 +1,22 @@
+sideword/1  sklearn/utils/_encode.py  21 records  ~1220 tok
+_unique                                                   doc   30L
+_unique#return                                            lead  1L
+_unique_np                                                doc   2L
+_unique_np#if:uniques.size and is_scalar_nan(uniques[-1]) lead  2L
+MissingValues                                             doc   1L
+MissingValues.to_list                                     doc   1L
+_extract_missing                                          doc   15L
+_extract_missing#if:None in missing_values_set/if:len(missing_values_set) == 1/else/assign:output_missing_values lead  2L
+_extract_missing#assign:output                            lead  1L
+_nandict                                                  doc   1L
+_map_to_integer                                           doc   1L
+_unique_python#try                                        lead  1L
+_encode                                                   doc   28L
+_check_unknown                                            doc   24L
+_check_unknown#if:values.dtype.kind in "OUS"/else/if:np.isnan(known_values).any() lead  1L
+_check_unknown#if:values.dtype.kind in "OUS"/else/if:np.isnan(known_values).any()/if:diff_is_nan.any()/if:diff.size and return_mask lead  1L
+_check_unknown#if:values.dtype.kind in "OUS"/else/if:np.isnan(known_values).any()/if:diff_is_nan.any()/assign:diff lead  1L
+_NaNCounter                                               doc   1L
+_NaNCounter._generate_items                               doc   1L
+_get_counts                                               doc   5L
+_get_counts#assign:uniques_in_values                      lead  1L

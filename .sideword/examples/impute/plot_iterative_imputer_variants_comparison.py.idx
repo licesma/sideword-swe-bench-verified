@@ -1,0 +1,11 @@
+sideword/1  examples/impute/plot_iterative_imputer_variants_comparison.py  10 records  ~840 tok
+<module>                                                  doc   45L
+<module>#import:sklearn.experimental                      lead  1L
+X_full                                                    lead  2L
+br_estimator                                              lead  1L
+X_missing                                                 lead  1L
+score_simple_imputer                                      lead  1L
+estimators                                                lead  2L
+estimators#item:RandomForestRegressor( n_estimators=4, max_depth=10, bootstrap=True, max_samples=0.5, n_jobs=2, random_state=0, )/arg:n_estimators lead  2L
+tolerances                                                lead  5L
+<module>#assign:fig, ax                                   lead  1L

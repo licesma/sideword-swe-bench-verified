@@ -1,14 +1,4 @@
-"""
-The :mod:`sklearn.model_selection._search` includes utilities to fine-tune the
-parameters of an estimator.
-"""
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>,
-#         Gael Varoquaux <gael.varoquaux@normalesup.org>
-#         Andreas Mueller <amueller@ais.uni-bonn.de>
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Raghav RV <rvraghav93@gmail.com>
-# License: BSD 3 clause
 
 from abc import ABCMeta, abstractmethod
 from collections import defaultdict
@@ -98,11 +88,8 @@ class ParameterGrid:
             )
 
         if isinstance(param_grid, Mapping):
-            # wrap dictionary in a singleton list to support either dict
-            # or list of dicts
             param_grid = [param_grid]
 
-        # check if all entries are dictionaries of lists
         for grid in param_grid:
             if not isinstance(grid, dict):
                 raise TypeError(f"Parameter grid is not a dict ({grid!r})")
@@ -130,16 +117,7 @@ class ParameterGrid:
         self.param_grid = param_grid
 
     def __iter__(self):
-        """Iterate over the points in the grid.
-
-        Returns
-        -------
-        params : iterator over dict of str to any
-            Yields dictionaries mapping each estimator parameter to one of its
-            allowed values.
-        """
         for p in self.param_grid:
-            # Always sort the keys of a dictionary, for reproducibility
             items = sorted(p.items())
             if not items:
                 yield {}
@@ -150,30 +128,13 @@ class ParameterGrid:
                     yield params
 
     def __len__(self):
-        """Number of points on the grid."""
-        # Product function that can handle iterables (np.product can't).
         product = partial(reduce, operator.mul)
         return sum(
             product(len(v) for v in p.values()) if p else 1 for p in self.param_grid
         )
 
     def __getitem__(self, ind):
-        """Get the parameters that would be ``ind``th in iteration
-
-        Parameters
-        ----------
-        ind : int
-            The iteration index
-
-        Returns
-        -------
-        params : dict of str to any
-            Equal to list(self)[ind]
-        """
-        # This is used to make discrete sampling without replacement memory
-        # efficient.
         for sub_grid in self.param_grid:
-            # XXX: could memoize information used here
             if not sub_grid:
                 if ind == 0:
                     return {}
@@ -181,13 +142,11 @@ class ParameterGrid:
                     ind -= 1
                     continue
 
-            # Reverse so most frequent cycling parameter comes first
             keys, values_lists = zip(*sorted(sub_grid.items())[::-1])
             sizes = [len(v_list) for v_list in values_lists]
             total = np.product(sizes)
 
             if ind >= total:
-                # Try the next grid
                 ind -= total
             else:
                 out = {}
@@ -264,8 +223,6 @@ class ParameterSampler:
             )
 
         if isinstance(param_distributions, Mapping):
-            # wrap dictionary in a singleton list to support either dict
-            # or list of dicts
             param_distributions = [param_distributions]
 
         for dist in param_distributions:
@@ -294,10 +251,7 @@ class ParameterSampler:
     def __iter__(self):
         rng = check_random_state(self.random_state)
 
-        # if all distributions are given as lists, we want to sample without
-        # replacement
         if self._is_all_lists():
-            # look up sampled parameter settings in parameter grid
             param_grid = ParameterGrid(self.param_distributions)
             grid_size = len(param_grid)
             n_iter = self.n_iter
@@ -316,7 +270,6 @@ class ParameterSampler:
         else:
             for _ in range(self.n_iter):
                 dist = rng.choice(self.param_distributions)
-                # Always sort the keys of a dictionary, for reproducibility
                 items = sorted(dist.items())
                 params = dict()
                 for k, v in items:
@@ -327,7 +280,6 @@ class ParameterSampler:
                 yield params
 
     def __len__(self):
-        """Number of points that will be sampled."""
         if self._is_all_lists():
             grid_size = len(ParameterGrid(self.param_distributions))
             return min(self.n_iter, grid_size)
@@ -346,23 +298,12 @@ def _check_refit(search_cv, attr):
 
 
 def _estimator_has(attr):
-    """Check if we can delegate a method to the underlying estimator.
-
-    Calling a prediction method will only be available if `refit=True`. In
-    such case, we check first the fitted best estimator. If it is not
-    fitted, we check the unfitted estimator.
-
-    Checking the unfitted estimator allows to use `hasattr` on the `SearchCV`
-    instance even before calling `fit`.
-    """
 
     def check(self):
         _check_refit(self, attr)
         if hasattr(self, "best_estimator_"):
-            # raise an AttributeError if `attr` does not exist
             getattr(self.best_estimator_, attr)
             return True
-        # raise an AttributeError if `attr` does not exist
         getattr(self.estimator, attr)
         return True
 
@@ -370,7 +311,6 @@ def _estimator_has(attr):
 
 
 class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
-    """Abstract base class for hyper parameter search with cross-validation."""
 
     _parameter_constraints: dict = {
         "estimator": [HasMethods(["fit"])],
@@ -421,7 +361,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
         return self.estimator._estimator_type
 
     def _more_tags(self):
-        # allows cross-validation to see 'precomputed' metrics
         return {
             "pairwise": _safe_tags(self.estimator, "pairwise"),
             "_xfail_checks": {
@@ -430,28 +369,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
         }
 
     def score(self, X, y=None):
-        """Return the score on the given data, if the estimator has been refit.
-
-        This uses the score defined by ``scoring`` where provided, and the
-        ``best_estimator_.score`` method otherwise.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples, n_output) \
-            or (n_samples,), default=None
-            Target relative to X for classification or regression;
-            None for unsupervised learning.
-
-        Returns
-        -------
-        score : float
-            The score defined by ``scoring`` if provided, and the
-            ``best_estimator_.score`` method otherwise.
-        """
         _check_refit(self, "score")
         check_is_fitted(self)
         if self.scorer_ is None:
@@ -467,7 +384,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
                 scorer = self.scorer_
             return scorer(self.best_estimator_, X, y)
 
-        # callable
         score = self.scorer_(self.best_estimator_, X, y)
         if self.multimetric_:
             score = score[self.refit]
@@ -475,170 +391,41 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
 
     @available_if(_estimator_has("score_samples"))
     def score_samples(self, X):
-        """Call score_samples on the estimator with the best found parameters.
-
-        Only available if ``refit=True`` and the underlying estimator supports
-        ``score_samples``.
-
-        .. versionadded:: 0.24
-
-        Parameters
-        ----------
-        X : iterable
-            Data to predict on. Must fulfill input requirements
-            of the underlying estimator.
-
-        Returns
-        -------
-        y_score : ndarray of shape (n_samples,)
-            The ``best_estimator_.score_samples`` method.
-        """
         check_is_fitted(self)
         return self.best_estimator_.score_samples(X)
 
     @available_if(_estimator_has("predict"))
     def predict(self, X):
-        """Call predict on the estimator with the best found parameters.
-
-        Only available if ``refit=True`` and the underlying estimator supports
-        ``predict``.
-
-        Parameters
-        ----------
-        X : indexable, length n_samples
-            Must fulfill the input assumptions of the
-            underlying estimator.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,)
-            The predicted labels or values for `X` based on the estimator with
-            the best found parameters.
-        """
         check_is_fitted(self)
         return self.best_estimator_.predict(X)
 
     @available_if(_estimator_has("predict_proba"))
     def predict_proba(self, X):
-        """Call predict_proba on the estimator with the best found parameters.
-
-        Only available if ``refit=True`` and the underlying estimator supports
-        ``predict_proba``.
-
-        Parameters
-        ----------
-        X : indexable, length n_samples
-            Must fulfill the input assumptions of the
-            underlying estimator.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,) or (n_samples, n_classes)
-            Predicted class probabilities for `X` based on the estimator with
-            the best found parameters. The order of the classes corresponds
-            to that in the fitted attribute :term:`classes_`.
-        """
         check_is_fitted(self)
         return self.best_estimator_.predict_proba(X)
 
     @available_if(_estimator_has("predict_log_proba"))
     def predict_log_proba(self, X):
-        """Call predict_log_proba on the estimator with the best found parameters.
-
-        Only available if ``refit=True`` and the underlying estimator supports
-        ``predict_log_proba``.
-
-        Parameters
-        ----------
-        X : indexable, length n_samples
-            Must fulfill the input assumptions of the
-            underlying estimator.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,) or (n_samples, n_classes)
-            Predicted class log-probabilities for `X` based on the estimator
-            with the best found parameters. The order of the classes
-            corresponds to that in the fitted attribute :term:`classes_`.
-        """
         check_is_fitted(self)
         return self.best_estimator_.predict_log_proba(X)
 
     @available_if(_estimator_has("decision_function"))
     def decision_function(self, X):
-        """Call decision_function on the estimator with the best found parameters.
-
-        Only available if ``refit=True`` and the underlying estimator supports
-        ``decision_function``.
-
-        Parameters
-        ----------
-        X : indexable, length n_samples
-            Must fulfill the input assumptions of the
-            underlying estimator.
-
-        Returns
-        -------
-        y_score : ndarray of shape (n_samples,) or (n_samples, n_classes) \
-                or (n_samples, n_classes * (n_classes-1) / 2)
-            Result of the decision function for `X` based on the estimator with
-            the best found parameters.
-        """
         check_is_fitted(self)
         return self.best_estimator_.decision_function(X)
 
     @available_if(_estimator_has("transform"))
     def transform(self, X):
-        """Call transform on the estimator with the best found parameters.
-
-        Only available if the underlying estimator supports ``transform`` and
-        ``refit=True``.
-
-        Parameters
-        ----------
-        X : indexable, length n_samples
-            Must fulfill the input assumptions of the
-            underlying estimator.
-
-        Returns
-        -------
-        Xt : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            `X` transformed in the new space based on the estimator with
-            the best found parameters.
-        """
         check_is_fitted(self)
         return self.best_estimator_.transform(X)
 
     @available_if(_estimator_has("inverse_transform"))
     def inverse_transform(self, Xt):
-        """Call inverse_transform on the estimator with the best found params.
-
-        Only available if the underlying estimator implements
-        ``inverse_transform`` and ``refit=True``.
-
-        Parameters
-        ----------
-        Xt : indexable, length n_samples
-            Must fulfill the input assumptions of the
-            underlying estimator.
-
-        Returns
-        -------
-        X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            Result of the `inverse_transform` function for `Xt` based on the
-            estimator with the best found parameters.
-        """
         check_is_fitted(self)
         return self.best_estimator_.inverse_transform(Xt)
 
     @property
     def n_features_in_(self):
-        """Number of features seen during :term:`fit`.
-
-        Only available when `refit=True`.
-        """
-        # For consistency with other estimators we raise a AttributeError so
-        # that hasattr() fails if the search estimator isn't fitted.
         try:
             check_is_fitted(self)
         except NotFittedError as nfe:
@@ -652,75 +439,13 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
 
     @property
     def classes_(self):
-        """Class labels.
-
-        Only available when `refit=True` and the estimator is a classifier.
-        """
         _estimator_has("classes_")(self)
         return self.best_estimator_.classes_
 
     def _run_search(self, evaluate_candidates):
-        """Repeatedly calls `evaluate_candidates` to conduct a search.
-
-        This method, implemented in sub-classes, makes it possible to
-        customize the scheduling of evaluations: GridSearchCV and
-        RandomizedSearchCV schedule evaluations for their whole parameter
-        search space at once but other more sequential approaches are also
-        possible: for instance is possible to iteratively schedule evaluations
-        for new regions of the parameter search space based on previously
-        collected evaluation results. This makes it possible to implement
-        Bayesian optimization or more generally sequential model-based
-        optimization by deriving from the BaseSearchCV abstract base class.
-        For example, Successive Halving is implemented by calling
-        `evaluate_candidates` multiples times (once per iteration of the SH
-        process), each time passing a different set of candidates with `X`
-        and `y` of increasing sizes.
-
-        Parameters
-        ----------
-        evaluate_candidates : callable
-            This callback accepts:
-                - a list of candidates, where each candidate is a dict of
-                  parameter settings.
-                - an optional `cv` parameter which can be used to e.g.
-                  evaluate candidates on different dataset splits, or
-                  evaluate candidates on subsampled data (as done in the
-                  SucessiveHaling estimators). By default, the original `cv`
-                  parameter is used, and it is available as a private
-                  `_checked_cv_orig` attribute.
-                - an optional `more_results` dict. Each key will be added to
-                  the `cv_results_` attribute. Values should be lists of
-                  length `n_candidates`
-
-            It returns a dict of all results so far, formatted like
-            ``cv_results_``.
-
-            Important note (relevant whether the default cv is used or not):
-            in randomized splitters, and unless the random_state parameter of
-            cv was set to an int, calling cv.split() multiple times will
-            yield different splits. Since cv.split() is called in
-            evaluate_candidates, this means that candidates will be evaluated
-            on different splits each time evaluate_candidates is called. This
-            might be a methodological issue depending on the search strategy
-            that you're implementing. To prevent randomized splitters from
-            being used, you may use _split._yields_constant_splits()
-
-        Examples
-        --------
-
-        ::
-
-            def _run_search(self, evaluate_candidates):
-                'Try C=0.1 only if C=1 is better than C=10'
-                all_results = evaluate_candidates([{'C': 1}, {'C': 10}])
-                score = all_results['mean_test_score']
-                if score[0] < score[1]:
-                    evaluate_candidates([{'C': 0.1}])
-        """
         raise NotImplementedError("_run_search not implemented.")
 
     def _check_refit_for_multimetric(self, scores):
-        """Check `refit` is compatible with `scores` is valid"""
         multimetric_refit_msg = (
             "For multi-metric scoring, the parameter refit must be set to a "
             "scorer key or a callable to refit an estimator with the best "
@@ -741,10 +466,7 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
 
     @staticmethod
     def _select_best_index(refit, refit_metric, results):
-        """Select index of the best combination of hyperparemeters."""
         if callable(refit):
-            # If callable, refit is expected to return the index of the best
-            # parameter set.
             best_index = refit(results)
             if not isinstance(best_index, numbers.Integral):
                 raise TypeError("best_index_ returned is not an integer")
@@ -755,38 +477,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
         return best_index
 
     def fit(self, X, y=None, *, groups=None, **fit_params):
-        """Run fit with all sets of parameters.
-
-        Parameters
-        ----------
-
-        X : array-like of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples, n_output) \
-            or (n_samples,), default=None
-            Target relative to X for classification or regression;
-            None for unsupervised learning.
-
-        groups : array-like of shape (n_samples,), default=None
-            Group labels for the samples used while splitting the dataset into
-            train/test set. Only used in conjunction with a "Group" :term:`cv`
-            instance (e.g., :class:`~sklearn.model_selection.GroupKFold`).
-
-        **fit_params : dict of str -> object
-            Parameters passed to the `fit` method of the estimator.
-
-            If a fit parameter is an array-like whose length is equal to
-            `num_samples` then it will be split across CV groups along with `X`
-            and `y`. For example, the :term:`sample_weight` parameter is split
-            because `len(sample_weights) = len(X)`.
-
-        Returns
-        -------
-        self : object
-            Instance of fitted estimator.
-        """
         self._validate_params()
         estimator = self.estimator
         refit_metric = "score"
@@ -871,10 +561,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
 
                 _warn_or_raise_about_fit_failures(out, self.error_score)
 
-                # For callable self.scoring, the return type is only know after
-                # calling. If the return type is a dictionary, the error scores
-                # can now be inserted with the correct key. The type checking
-                # of out will be done in `_insert_error_scores`.
                 if callable(self.scoring):
                     _insert_error_scores(out, self.error_score)
 
@@ -894,34 +580,24 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
 
             self._run_search(evaluate_candidates)
 
-            # multimetric is determined here because in the case of a callable
-            # self.scoring the return type is only known after calling
             first_test_score = all_out[0]["test_scores"]
             self.multimetric_ = isinstance(first_test_score, dict)
 
-            # check refit_metric now for a callabe scorer that is multimetric
             if callable(self.scoring) and self.multimetric_:
                 self._check_refit_for_multimetric(first_test_score)
                 refit_metric = self.refit
 
-        # For multi-metric evaluation, store the best_index_, best_params_ and
-        # best_score_ iff refit is one of the scorer names
-        # In single metric evaluation, refit_metric is "score"
         if self.refit or not self.multimetric_:
             self.best_index_ = self._select_best_index(
                 self.refit, refit_metric, results
             )
             if not callable(self.refit):
-                # With a non-custom callable, we can select the best score
-                # based on the best index
                 self.best_score_ = results[f"mean_test_{refit_metric}"][
                     self.best_index_
                 ]
             self.best_params_ = results["params"][self.best_index_]
 
         if self.refit:
-            # we clone again after setting params in case some
-            # of the params are estimators as well.
             self.best_estimator_ = clone(
                 clone(base_estimator).set_params(**self.best_params_)
             )
@@ -936,7 +612,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
             if hasattr(self.best_estimator_, "feature_names_in_"):
                 self.feature_names_in_ = self.best_estimator_.feature_names_in_
 
-        # Store the only scorer not as a dict for single metric evaluation
         self.scorer_ = scorers
 
         self.cv_results_ = results
@@ -950,18 +625,12 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
 
         results = dict(more_results or {})
         for key, val in results.items():
-            # each value is a list (as per evaluate_candidate's convention)
-            # we convert it to an array for consistency with the other keys
             results[key] = np.asarray(val)
 
         def _store(key_name, array, weights=None, splits=False, rank=False):
-            """A small helper to store the scores/times to the cv_results_"""
-            # When iterated first by splits, then by parameters
-            # We want `array` to have `n_candidates` rows and `n_splits` cols.
             array = np.array(array, dtype=np.float64).reshape(n_candidates, n_splits)
             if splits:
                 for split_idx in range(n_splits):
-                    # Uses closure to alter the results
                     results["split%d_%s" % (split_idx, key_name)] = array[:, split_idx]
 
             array_means = np.average(array, axis=1, weights=weights)
@@ -976,7 +645,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
                     category=UserWarning,
                 )
 
-            # Weighted std is not directly available in numpy
             array_stds = np.sqrt(
                 np.average(
                     (array - array_means[:, np.newaxis]) ** 2, axis=1, weights=weights
@@ -985,11 +653,7 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
             results["std_%s" % key_name] = array_stds
 
             if rank:
-                # When the fit/scoring fails `array_means` contains NaNs, we
-                # will exclude them from the ranking process and consider them
-                # as tied with the worst performers.
                 if np.isnan(array_means).all():
-                    # All fit/scoring routines failed.
                     rank_result = np.ones_like(array_means, dtype=np.int32)
                 else:
                     min_array_means = np.nanmin(array_means) - 1
@@ -1001,9 +665,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
 
         _store("fit_time", out["fit_time"])
         _store("score_time", out["score_time"])
-        # Use one MaskedArray and mask all the places where the param is not
-        # applicable for that candidate. Use defaultdict as each candidate may
-        # not contain all the params
         param_results = defaultdict(
             partial(
                 MaskedArray,
@@ -1016,13 +677,9 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
         )
         for cand_idx, params in enumerate(candidate_params):
             for name, value in params.items():
-                # An all masked empty array gets created for the key
-                # `"param_%s" % name` at the first occurrence of `name`.
-                # Setting the value at an index also unmasks that index
                 param_results["param_%s" % name][cand_idx] = value
 
         results.update(param_results)
-        # Store a list of param dicts at the key 'params'
         results["params"] = candidate_params
 
         test_scores_dict = _normalize_score_results(out["test_scores"])
@@ -1030,7 +687,6 @@ class BaseSearchCV(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta):
             train_scores_dict = _normalize_score_results(out["train_scores"])
 
         for scorer_name in test_scores_dict:
-            # Computed the (weighted) mean and std for test scores alone
             _store(
                 "test_%s" % scorer_name,
                 test_scores_dict[scorer_name],
@@ -1410,7 +1066,6 @@ class GridSearchCV(BaseSearchCV):
         self.param_grid = param_grid
 
     def _run_search(self, evaluate_candidates):
-        """Search all candidates in param_grid"""
         evaluate_candidates(ParameterGrid(self.param_grid))
 
 
@@ -1797,7 +1452,6 @@ class RandomizedSearchCV(BaseSearchCV):
         )
 
     def _run_search(self, evaluate_candidates):
-        """Search n_iter candidates from param_distributions"""
         evaluate_candidates(
             ParameterSampler(
                 self.param_distributions, self.n_iter, random_state=self.random_state

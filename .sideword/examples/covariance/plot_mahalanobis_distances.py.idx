@@ -1,0 +1,22 @@
+sideword/1  examples/covariance/plot_mahalanobis_distances.py  21 records  ~1400 tok
+<module>                           doc   63L
+<module>#import:numpy              lead  9L
+<module>#call:np.random.seed       lead  1L
+gen_cov                            lead  1L
+outliers_cov                       lead  1L
+<module>#import:matplotlib.pyplot  lead  9L
+robust_cov                         lead  1L
+emp_cov                            lead  1L
+<module>#assign:fig, ax            lead  5L
+inlier_plot                        lead  1L
+<module>#assign:xx, yy             lead  1L
+mahal_emp_cov                      lead  1L
+mahal_robust_cov                   lead  1L
+<module>#call:ax.legend            lead  1L
+<module>#assign:fig, (ax1, ax2)    lead  6L
+emp_mahal                          lead  1L
+<module>#call:ax1.boxplot          lead  1L
+<module>#call:ax1.plot~1           lead  1L
+robust_mahal                       lead  1L
+<module>#call:ax2.boxplot          lead  1L
+<module>#call:ax2.plot~1           lead  1L

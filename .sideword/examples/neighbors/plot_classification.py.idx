@@ -1,0 +1,7 @@
+sideword/1  examples/neighbors/plot_classification.py  6 records  ~160 tok
+<module>                                                  doc   9L
+iris                                                      lead  1L
+X                                                         lead  2L
+cmap_light                                                lead  1L
+clf                                                       lead  1L
+<module>#for:weights in ["uniform", "distance"]/call:sns.scatterplot lead  1L

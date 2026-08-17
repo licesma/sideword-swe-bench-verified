@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_mini_batch_kmeans.py  9 records  ~360 tok
+<module>                                  doc   15L
+<module>#import:numpy                     lead  4L
+<module>#import:time                      lead  2L
+<module>#import:sklearn.cluster~2         lead  2L
+<module>#import:sklearn.metrics.pairwise  lead  6L
+<module>#import:matplotlib.pyplot         lead  2L
+ax                                        lead  1L
+<module>#assign:ax~2                      lead  1L
+different                                 lead  1L

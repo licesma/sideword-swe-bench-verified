@@ -1,0 +1,16 @@
+sideword/1  sklearn/manifold/_mds.py  15 records  ~2540 tok
+<module>                                                  doc   3L
+<module>#import:numbers                                   lead  2L
+_smacof_single                                            doc   71L
+_smacof_single#if:init is None/assign:X~1                 lead  1L
+_smacof_single#if:init is None/else/assign:n_components   lead  1L
+_smacof_single#for:it in range(max_iter)/assign:dis~1     lead  1L
+_smacof_single#for:it in range(max_iter)/if:metric/else/assign:dis_flat_w lead  1L
+_smacof_single#for:it in range(max_iter)/if:metric/else/assign:disparities_flat lead  1L
+_smacof_single#for:it in range(max_iter)/assign:stress    lead  1L
+_smacof_single#for:it in range(max_iter)/assign:dis[dis == 0] lead  1L
+smacof                                                    doc   107L
+smacof#if:normalized_stress == "warn"                     lead  1L
+MDS.fit                                                   doc   23L
+MDS.fit#call:self.fit_transform                           lead  1L
+MDS.fit_transform                                         doc   23L

@@ -1,11 +1,3 @@
-"""
-This script generates an html table of contributors, with names and avatars.
-The list is generated from scikit-learn's teams on GitHub, plus a small number
-of hard-coded contributors.
-
-The table should be updated for each new inclusion in the teams.
-Generating the table requires admin rights.
-"""
 import sys
 import requests
 import getpass
@@ -39,8 +31,6 @@ def get(url):
 
 
 def get_contributors():
-    """Get the list of contributor profiles. Require admin rights."""
-    # get core devs and contributor experience team
     core_devs = []
     contributor_experience_team = []
     comm_team = []
@@ -54,40 +44,33 @@ def get_contributors():
         (core_devs_slug, contributor_experience_team_slug, comm_team_slug),
         (core_devs, contributor_experience_team, comm_team),
     ):
-        for page in [1, 2]:  # 30 per page
+        for page in [1, 2]:
             reply = get(f"{entry_point}teams/{team_slug}/members?page={page}")
             lst.extend(reply.json())
 
-    # get members of scikit-learn on GitHub
     members = []
-    for page in [1, 2, 3]:  # 30 per page
+    for page in [1, 2, 3]:
         reply = get(f"{entry_point}members?page={page}")
         members.extend(reply.json())
 
-    # keep only the logins
     core_devs = set(c["login"] for c in core_devs)
     contributor_experience_team = set(c["login"] for c in contributor_experience_team)
     comm_team = set(c["login"] for c in comm_team)
     members = set(c["login"] for c in members)
 
-    # add missing contributors with GitHub accounts
     members |= {"dubourg", "mbrucher", "thouis", "jarrodmillman"}
-    # add missing contributors without GitHub accounts
     members |= {"Angel Soler Gollonet"}
-    # remove CI bots
     members -= {"sklearn-ci", "sklearn-wheels", "sklearn-lgtm"}
     contributor_experience_team -= (
-        core_devs  # remove ogrisel from contributor_experience_team
+        core_devs
     )
 
     emeritus = members - core_devs - contributor_experience_team - comm_team
 
-    # hard coded
     emeritus_comm_team = {"reshamas"}
 
-    comm_team -= {"reshamas"}  # in the comm team but not on the web page
+    comm_team -= {"reshamas"}
 
-    # get profiles from GitHub
     core_devs = [get_profile(login) for login in core_devs]
     emeritus = [get_profile(login) for login in emeritus]
     contributor_experience_team = [
@@ -96,7 +79,6 @@ def get_contributors():
     comm_team = [get_profile(login) for login in comm_team]
     emeritus_comm_team = [get_profile(login) for login in emeritus_comm_team]
 
-    # sort by last name
     core_devs = sorted(core_devs, key=key)
     emeritus = sorted(emeritus, key=key)
     contributor_experience_team = sorted(contributor_experience_team, key=key)
@@ -113,7 +95,6 @@ def get_contributors():
 
 
 def get_profile(login):
-    """Get the GitHub profile from login"""
     print("get profile for %s" % (login,))
     try:
         profile = get("https://api.github.com/users/%s" % login).json()
@@ -123,7 +104,6 @@ def get_profile(login):
     if profile["name"] is None:
         profile["name"] = profile["login"]
 
-    # fix missing names
     missing_names = {
         "bthirion": "Bertrand Thirion",
         "dubourg": "Vincent Dubourg",
@@ -138,7 +118,6 @@ def get_profile(login):
 
 
 def key(profile):
-    """Get a sorting key based on the lower case last name, then firstname"""
     components = profile["name"].lower().split(" ")
     return " ".join([components[-1]] + components[:-1])
 

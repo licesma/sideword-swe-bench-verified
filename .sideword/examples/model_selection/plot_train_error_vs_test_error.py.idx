@@ -1,0 +1,8 @@
+sideword/1  examples/model_selection/plot_train_error_vs_test_error.py  7 records  ~270 tok
+<module>                           doc     13L
+<module>#import:numpy              lead~1  2L
+<module>#import:numpy              lead~2  2L
+alphas                             lead    2L
+<module>#call:enet.set_params      lead    1L
+<module>#import:matplotlib.pyplot  lead    2L
+<module>#call:plt.subplot~2        lead    1L

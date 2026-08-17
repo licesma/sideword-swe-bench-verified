@@ -1,37 +1,6 @@
-"""
-===============================================================
-Model selection with Probabilistic PCA and Factor Analysis (FA)
-===============================================================
 
-Probabilistic PCA and Factor Analysis are probabilistic models.
-The consequence is that the likelihood of new data can be used
-for model selection and covariance estimation.
-Here we compare PCA and FA with cross-validation on low rank data corrupted
-with homoscedastic noise (noise variance
-is the same for each feature) or heteroscedastic noise (noise variance
-is the different for each feature). In a second step we compare the model
-likelihood to the likelihoods obtained from shrinkage covariance estimators.
-
-One can observe that with homoscedastic noise both FA and PCA succeed
-in recovering the size of the low rank subspace. The likelihood with PCA
-is higher than FA in this case. However PCA fails and overestimates
-the rank when heteroscedastic noise is present. Under appropriate
-circumstances (choice of the number of components), the held-out
-data is more likely for low rank models than for shrinkage models.
-
-The automatic estimation from
-Automatic Choice of Dimensionality for PCA. NIPS 2000: 598-604
-by Thomas P. Minka is also compared.
-
-"""
-
-# Authors: Alexandre Gramfort
-#          Denis A. Engemann
-# License: BSD 3 clause
 
 # %%
-# Create the data
-# ---------------
 
 import numpy as np
 
@@ -43,16 +12,12 @@ rng = np.random.RandomState(42)
 U, _, _ = linalg.svd(rng.randn(n_features, n_features))
 X = np.dot(rng.randn(n_samples, rank), U[:, :rank].T)
 
-# Adding homoscedastic noise
 X_homo = X + sigma * rng.randn(n_samples, n_features)
 
-# Adding heteroscedastic noise
 sigmas = sigma * rng.rand(n_features) + sigma / 2.0
 X_hetero = X + rng.randn(n_samples, n_features) * sigmas
 
 # %%
-# Fit the models
-# --------------
 
 import matplotlib.pyplot as plt
 
@@ -61,7 +26,7 @@ from sklearn.covariance import ShrunkCovariance, LedoitWolf
 from sklearn.model_selection import cross_val_score
 from sklearn.model_selection import GridSearchCV
 
-n_components = np.arange(0, n_features, 5)  # options for n_components
+n_components = np.arange(0, n_features, 5)
 
 
 def compute_scores(X):
@@ -124,7 +89,6 @@ for X, title in [(X_homo, "Homoscedastic Noise"), (X_hetero, "Heteroscedastic No
         linestyle="--",
     )
 
-    # compare with other covariance estimators
     plt.axhline(
         shrunk_cov_score(X),
         color="violet",

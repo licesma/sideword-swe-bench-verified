@@ -1,4 +1,3 @@
-# License: BSD 3 clause
 
 from .glm import (
     _GeneralizedLinearRegressor,

@@ -1,0 +1,31 @@
+sideword/1  sklearn/cluster/_bisect_k_means.py  30 records  ~1660 tok
+<module>                                                  doc    1L
+<module>                                                  lead   1L
+_BisectingTree                                            doc    1L
+_BisectingTree.__init__                                   doc    5L
+_BisectingTree.split                                      doc    1L
+_BisectingTree.split#assign:self.indices                  lead   1L
+_BisectingTree.get_cluster_to_bisect                      doc    6L
+_BisectingTree.iter_leaves                                doc    1L
+BisectingKMeans._warn_mkl_vcomp                           doc    1L
+BisectingKMeans._inertia_per_cluster                      doc    21L
+BisectingKMeans._bisect                                   doc    16L
+BisectingKMeans._bisect#for:_ in range(self.n_init)       lead   2L
+BisectingKMeans._bisect#for:_ in range(self.n_init)/if:best_inertia is None or inertia < best_inertia * (1 - 1e-6) lead   2L
+BisectingKMeans._bisect#if:self.bisecting_strategy == "biggest_inertia"/else trail  1L
+BisectingKMeans._bisect#if:self.bisecting_strategy == "biggest_inertia"/else/assign:scores lead   2L
+BisectingKMeans.fit                                       doc    24L
+BisectingKMeans.fit#if:not sp.issparse(X)~1               lead   1L
+BisectingKMeans._bisecting_tree                           lead   1L
+BisectingKMeans.fit#for:_ in range(self.n_clusters - 1)/assign:cluster_to_bisect lead   1L
+BisectingKMeans.fit#for:_ in range(self.n_clusters - 1)/call:self._bisect lead   1L
+BisectingKMeans.labels_                                   lead   1L
+BisectingKMeans.fit#for:i, cluster_node in enumerate(self._bisecting_tree.iter_leaves())/assign:cluster_node.label trail  1L
+BisectingKMeans.fit#for:i, cluster_node in enumerate(self._bisecting_tree.iter_leaves())/assign:cluster_node.indices trail  1L
+BisectingKMeans.fit#if:not sp.issparse(X)~2               lead   1L
+BisectingKMeans.predict                                   doc    19L
+BisectingKMeans.predict#assign:sample_weight              lead   1L
+BisectingKMeans._predict_recursive                        doc    19L
+BisectingKMeans._predict_recursive#if:cluster_node.left is None/return lead   1L
+BisectingKMeans._predict_recursive#assign:centers         lead   1L
+BisectingKMeans._predict_recursive#assign:labels          lead   1L

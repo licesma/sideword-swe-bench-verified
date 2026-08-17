@@ -1,0 +1,9 @@
+sideword/1  examples/linear_model/plot_sgdocsvm_vs_ocsvm.py  8 records  ~360 tok
+<module>                    doc   20L
+X                           lead  1L
+<module>#assign:X~2         lead  1L
+X_outliers                  lead  1L
+nu                          lead  1L
+clf                         lead  1L
+transform                   lead  1L
+<module>#call:plt.figure~1  lead  1L

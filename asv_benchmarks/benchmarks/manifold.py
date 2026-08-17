@@ -5,9 +5,6 @@ from .datasets import _digits_dataset
 
 
 class TSNEBenchmark(Estimator, Benchmark):
-    """
-    Benchmarks for t-SNE.
-    """
 
     param_names = ["method"]
     params = (["exact", "barnes_hut"],)

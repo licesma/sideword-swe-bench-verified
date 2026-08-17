@@ -1,0 +1,10 @@
+sideword/1  sklearn/manifold/_isomap.py  9 records  ~870 tok
+<module>                                                  doc   1L
+<module>#import:warnings                                  lead  2L
+Isomap._fit_transform#assign:n_connected_components, labels lead  4L
+Isomap._fit_transform#if:n_connected_components > 1/assign:nbg lead  1L
+Isomap.reconstruction_error                               doc   19L
+Isomap.fit                                                doc   17L
+Isomap.fit_transform                                      doc   16L
+Isomap.transform                                          doc   22L
+Isomap.transform#assign:n_samples_fit                     lead  4L

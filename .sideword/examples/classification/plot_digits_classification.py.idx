@@ -1,0 +1,18 @@
+sideword/1  examples/classification/plot_digits_classification.py  17 records  ~850 tok
+<module>                                          doc     9L
+<module>#import:matplotlib.pyplot                 lead~1  2L
+<module>#import:matplotlib.pyplot                 lead~2  1L
+<module>#import:sklearn                           lead    1L
+digits                                            lead    13L
+n_samples                                         lead~1  14L
+n_samples                                         lead~2  1L
+clf                                               lead    1L
+<module>#assign:X_train, X_test, y_train, y_test  lead    1L
+<module>#call:clf.fit                             lead    1L
+predicted                                         lead    1L
+<module>#assign:_, axes~2                         lead    3L
+<module>#call:print~1                             lead    3L
+disp                                              lead    3L
+y_true                                            lead~1  5L
+y_true                                            lead~2  1L
+<module>#for:gt in range(len(cm))                 lead    2L

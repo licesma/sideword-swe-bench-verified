@@ -1,0 +1,6 @@
+sideword/1  examples/cluster/plot_dict_face_patches.py  5 records  ~320 tok
+<module>                           doc   22L
+<module>#import:sklearn            lead  2L
+<module>#import:time               lead  2L
+index                              lead  1L
+<module>#import:matplotlib.pyplot  lead  2L

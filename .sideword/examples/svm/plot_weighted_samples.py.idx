@@ -1,0 +1,9 @@
+sideword/1  examples/svm/plot_weighted_samples.py  8 records  ~260 tok
+<module>                                     doc     15L
+plot_decision_function#assign:xx, yy         lead    1L
+plot_decision_function#call:axis.contourf    lead    1L
+<module>#call:np.random.seed                 lead    1L
+<module>#assign:sample_weight_last_ten[15:]  lead    1L
+clf_no_weights                               lead~1  1L
+clf_no_weights                               lead~2  1L
+clf_weights                                  lead    1L

@@ -11,7 +11,6 @@ import numpy as np
 
 
 def get_from_config():
-    """Get benchmarks configuration from the config.json file"""
     current_path = Path(__file__).resolve().parent
 
     config_path = current_path / "config.json"
@@ -57,7 +56,6 @@ def get_from_config():
 
 
 def get_estimator_path(benchmark, directory, params, save=False):
-    """Get path of pickled fitted estimator"""
     path = Path(__file__).resolve().parent / "cache"
     path = (path / "estimators" / directory) if save else (path / "tmp")
 
@@ -72,16 +70,14 @@ def get_estimator_path(benchmark, directory, params, save=False):
 
 
 def clear_tmp():
-    """Clean the tmp directory"""
     path = Path(__file__).resolve().parent / "cache" / "tmp"
     for child in path.iterdir():
         child.unlink()
 
 
 class Benchmark(ABC):
-    """Abstract base class for all the benchmarks"""
 
-    timer = timeit.default_timer  # wall time
+    timer = timeit.default_timer
     processes = 1
     timeout = 500
 
@@ -118,27 +114,19 @@ class Benchmark(ABC):
 
 
 class Estimator(ABC):
-    """Abstract base class for all benchmarks of estimators"""
 
     @abstractmethod
     def make_data(self, params):
-        """Return the dataset for a combination of parameters"""
-        # The datasets are cached using joblib.Memory so it's fast and can be
-        # called for each repeat
         pass
 
     @abstractmethod
     def make_estimator(self, params):
-        """Return an instance of the estimator for a combination of parameters"""
         pass
 
     def skip(self, params):
-        """Return True if the benchmark should be skipped for these params"""
         return False
 
     def setup_cache(self):
-        """Pickle a fitted estimator for all combinations of parameters"""
-        # This is run once per benchmark class.
 
         clear_tmp()
 
@@ -160,9 +148,6 @@ class Estimator(ABC):
                 pickle.dump(estimator, f)
 
     def setup(self, *params):
-        """Generate dataset and load the fitted estimator"""
-        # This is run once per combination of parameters and per repeat so we
-        # need to avoid doing expensive operations there.
 
         if self.skip(params):
             raise NotImplementedError
@@ -199,7 +184,6 @@ class Estimator(ABC):
 
 
 class Predictor(ABC):
-    """Abstract base class for benchmarks of estimators implementing predict"""
 
     if Benchmark.bench_predict:
 
@@ -228,7 +212,6 @@ class Predictor(ABC):
 
 
 class Transformer(ABC):
-    """Abstract base class for benchmarks of estimators implementing transform"""
 
     if Benchmark.bench_transform:
 

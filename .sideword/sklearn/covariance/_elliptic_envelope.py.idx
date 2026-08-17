@@ -1,0 +1,8 @@
+sideword/1  sklearn/covariance/_elliptic_envelope.py  7 records  ~660 tok
+<module>                               lead  3L
+EllipticEnvelope.fit                   doc   15L
+EllipticEnvelope.fit#call:super().fit  lead  1L
+EllipticEnvelope.decision_function     doc   15L
+EllipticEnvelope.score_samples         doc   12L
+EllipticEnvelope.predict               doc   13L
+EllipticEnvelope.score                 doc   22L

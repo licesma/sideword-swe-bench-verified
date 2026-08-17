@@ -1,0 +1,11 @@
+sideword/1  examples/semi_supervised/plot_semi_supervised_newsgroups.py  10 records  ~320 tok
+<module>                                                  doc   12L
+data                                                      lead  1L
+sdg_params                                                lead  1L
+pipeline                                                  lead  1L
+st_pipeline                                               lead  1L
+ls_pipeline                                               lead  1L
+ls_pipeline#arg:[ ("vect", CountVectorizer(**vectorizer_params)), ("tfidf", TfidfTransformer()), ("toarray", FunctionTransformer(lambda x: x.toarray())), ("clf", LabelSpreading()), ]/item:("toarray", FunctionTransformer(lambda x: x.toarray())) lead  1L
+y_mask                                                    lead  1L
+<module>#if:__name__ == "__main__"/assign:X_20, y_20      lead  1L
+<module>#if:__name__ == "__main__"/assign:y_train[~y_mask] lead  1L

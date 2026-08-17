@@ -1,10 +1,3 @@
-""" Non-negative matrix factorization.
-"""
-# Author: Vlad Niculae
-#         Lars Buitinck
-#         Mathieu Blondel <mathieu@mblondel.org>
-#         Tom Dupre la Tour
-# License: BSD 3 clause
 
 from abc import ABC
 from numbers import Integral, Real
@@ -37,28 +30,10 @@ EPSILON = np.finfo(np.float32).eps
 
 
 def norm(x):
-    """Dot product-based Euclidean norm implementation.
-
-    See: http://fa.bianp.net/blog/2011/computing-the-vector-norm/
-
-    Parameters
-    ----------
-    x : array-like
-        Vector for which to compute the norm.
-    """
     return sqrt(squared_norm(x))
 
 
 def trace_dot(X, Y):
-    """Trace of np.dot(X, Y.T).
-
-    Parameters
-    ----------
-    X : array-like
-        First matrix.
-    Y : array-like
-        Second matrix.
-    """
     return np.dot(X.ravel(), Y.ravel())
 
 
@@ -75,43 +50,14 @@ def _check_init(A, shape, whom):
 
 
 def _beta_divergence(X, W, H, beta, square_root=False):
-    """Compute the beta-divergence of X and dot(W, H).
-
-    Parameters
-    ----------
-    X : float or array-like of shape (n_samples, n_features)
-
-    W : float or array-like of shape (n_samples, n_components)
-
-    H : float or array-like of shape (n_components, n_features)
-
-    beta : float or {'frobenius', 'kullback-leibler', 'itakura-saito'}
-        Parameter of the beta-divergence.
-        If beta == 2, this is half the Frobenius *squared* norm.
-        If beta == 1, this is the generalized Kullback-Leibler divergence.
-        If beta == 0, this is the Itakura-Saito divergence.
-        Else, this is the general beta-divergence.
-
-    square_root : bool, default=False
-        If True, return np.sqrt(2 * res)
-        For beta == 2, it corresponds to the Frobenius norm.
-
-    Returns
-    -------
-        res : float
-            Beta divergence of X and np.dot(X, H).
-    """
     beta = _beta_loss_to_float(beta)
 
-    # The method can be called with scalars
     if not sp.issparse(X):
         X = np.atleast_2d(X)
     W = np.atleast_2d(W)
     H = np.atleast_2d(H)
 
-    # Frobenius norm
     if beta == 2:
-        # Avoid the creation of the dense np.dot(W, H) if X is sparse.
         if sp.issparse(X):
             norm_X = np.dot(X.data, X.data)
             norm_WH = trace_dot(np.linalg.multi_dot([W.T, W, H]), H)
@@ -126,7 +72,6 @@ def _beta_divergence(X, W, H, beta, square_root=False):
             return res
 
     if sp.issparse(X):
-        # compute np.dot(W, H) only where X is nonzero
         WH_data = _special_sparse_dot(W, H, X).data
         X_data = X.data
     else:
@@ -134,34 +79,24 @@ def _beta_divergence(X, W, H, beta, square_root=False):
         WH_data = WH.ravel()
         X_data = X.ravel()
 
-    # do not affect the zeros: here 0 ** (-1) = 0 and not infinity
     indices = X_data > EPSILON
     WH_data = WH_data[indices]
     X_data = X_data[indices]
 
-    # used to avoid division by zero
     WH_data[WH_data == 0] = EPSILON
 
-    # generalized Kullback-Leibler divergence
     if beta == 1:
-        # fast and memory efficient computation of np.sum(np.dot(W, H))
         sum_WH = np.dot(np.sum(W, axis=0), np.sum(H, axis=1))
-        # computes np.sum(X * log(X / WH)) only where X is nonzero
         div = X_data / WH_data
         res = np.dot(X_data, np.log(div))
-        # add full np.sum(np.dot(W, H)) - np.sum(X)
         res += sum_WH - X_data.sum()
 
-    # Itakura-Saito divergence
     elif beta == 0:
         div = X_data / WH_data
         res = np.sum(div) - np.product(X.shape) - np.sum(np.log(div))
 
-    # beta-divergence, beta not in (0, 1, 2)
     else:
         if sp.issparse(X):
-            # slow loop, but memory efficient computation of :
-            # np.sum(np.dot(W, H) ** beta)
             sum_WH_beta = 0
             for i in range(X.shape[1]):
                 sum_WH_beta += np.sum(np.dot(W, H[:, i]) ** beta)
@@ -175,14 +110,13 @@ def _beta_divergence(X, W, H, beta, square_root=False):
         res /= beta * (beta - 1)
 
     if square_root:
-        res = max(res, 0)  # avoid negative number due to rounding errors
+        res = max(res, 0)
         return np.sqrt(2 * res)
     else:
         return res
 
 
 def _special_sparse_dot(W, H, X):
-    """Computes np.dot(W, H), only where X is non zero."""
     if sp.issparse(X):
         ii, jj = X.nonzero()
         n_vals = ii.shape[0]
@@ -203,7 +137,6 @@ def _special_sparse_dot(W, H, X):
 
 
 def _beta_loss_to_float(beta_loss):
-    """Convert string beta_loss to float."""
     beta_loss_map = {"frobenius": 2, "kullback-leibler": 1, "itakura-saito": 0}
     if isinstance(beta_loss, str):
         beta_loss = beta_loss_map[beta_loss]
@@ -211,67 +144,6 @@ def _beta_loss_to_float(beta_loss):
 
 
 def _initialize_nmf(X, n_components, init=None, eps=1e-6, random_state=None):
-    """Algorithms for NMF initialization.
-
-    Computes an initial guess for the non-negative
-    rank k matrix approximation for X: X = WH.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        The data matrix to be decomposed.
-
-    n_components : int
-        The number of components desired in the approximation.
-
-    init :  {'random', 'nndsvd', 'nndsvda', 'nndsvdar'}, default=None
-        Method used to initialize the procedure.
-        Valid options:
-
-        - None: 'nndsvda' if n_components <= min(n_samples, n_features),
-            otherwise 'random'.
-
-        - 'random': non-negative random matrices, scaled with:
-            sqrt(X.mean() / n_components)
-
-        - 'nndsvd': Nonnegative Double Singular Value Decomposition (NNDSVD)
-            initialization (better for sparseness)
-
-        - 'nndsvda': NNDSVD with zeros filled with the average of X
-            (better when sparsity is not desired)
-
-        - 'nndsvdar': NNDSVD with zeros filled with small random values
-            (generally faster, less accurate alternative to NNDSVDa
-            for when sparsity is not desired)
-
-        - 'custom': use custom matrices W and H
-
-        .. versionchanged:: 1.1
-            When `init=None` and n_components is less than n_samples and n_features
-            defaults to `nndsvda` instead of `nndsvd`.
-
-    eps : float, default=1e-6
-        Truncate all values less then this in output to zero.
-
-    random_state : int, RandomState instance or None, default=None
-        Used when ``init`` == 'nndsvdar' or 'random'. Pass an int for
-        reproducible results across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    Returns
-    -------
-    W : array-like of shape (n_samples, n_components)
-        Initial guesses for solving X ~= WH.
-
-    H : array-like of shape (n_components, n_features)
-        Initial guesses for solving X ~= WH.
-
-    References
-    ----------
-    C. Boutsidis, E. Gallopoulos: SVD based initialization: A head start for
-    nonnegative matrix factorization - Pattern Recognition, 2008
-    http://tinyurl.com/nndsvd
-    """
     check_non_negative(X, "NMF initialization")
     n_samples, n_features = X.shape
 
@@ -291,7 +163,6 @@ def _initialize_nmf(X, n_components, init=None, eps=1e-6, random_state=None):
         else:
             init = "random"
 
-    # Random initialization
     if init == "random":
         avg = np.sqrt(X.mean() / n_components)
         rng = check_random_state(random_state)
@@ -305,30 +176,24 @@ def _initialize_nmf(X, n_components, init=None, eps=1e-6, random_state=None):
         np.abs(W, out=W)
         return W, H
 
-    # NNDSVD initialization
     U, S, V = randomized_svd(X, n_components, random_state=random_state)
     W = np.zeros_like(U)
     H = np.zeros_like(V)
 
-    # The leading singular triplet is non-negative
-    # so it can be used as is for initialization.
     W[:, 0] = np.sqrt(S[0]) * np.abs(U[:, 0])
     H[0, :] = np.sqrt(S[0]) * np.abs(V[0, :])
 
     for j in range(1, n_components):
         x, y = U[:, j], V[j, :]
 
-        # extract positive and negative parts of column vectors
         x_p, y_p = np.maximum(x, 0), np.maximum(y, 0)
         x_n, y_n = np.abs(np.minimum(x, 0)), np.abs(np.minimum(y, 0))
 
-        # and their norms
         x_p_nrm, y_p_nrm = norm(x_p), norm(y_p)
         x_n_nrm, y_n_nrm = norm(x_n), norm(y_n)
 
         m_p, m_n = x_p_nrm * y_p_nrm, x_n_nrm * y_n_nrm
 
-        # choose update
         if m_p > m_n:
             u = x_p / x_p_nrm
             v = y_p / y_p_nrm
@@ -366,23 +231,13 @@ def _initialize_nmf(X, n_components, init=None, eps=1e-6, random_state=None):
 
 
 def _update_coordinate_descent(X, W, Ht, l1_reg, l2_reg, shuffle, random_state):
-    """Helper function for _fit_coordinate_descent.
-
-    Update W to minimize the objective function, iterating once over all
-    coordinates. By symmetry, to update H, one can call
-    _update_coordinate_descent(X.T, Ht, W, ...).
-
-    """
     n_components = Ht.shape[1]
 
     HHt = np.dot(Ht.T, Ht)
     XHt = safe_sparse_dot(X, Ht)
 
-    # L2 regularization corresponds to increase of the diagonal of HHt
     if l2_reg != 0.0:
-        # adds l2_reg only on the diagonal
         HHt.flat[:: n_components + 1] += l2_reg
-    # L1 regularization corresponds to decrease of each element of XHt
     if l1_reg != 0.0:
         XHt -= l1_reg
 
@@ -390,7 +245,6 @@ def _update_coordinate_descent(X, W, Ht, l1_reg, l2_reg, shuffle, random_state):
         permutation = random_state.permutation(n_components)
     else:
         permutation = np.arange(n_components)
-    # The following seems to be required on 64-bit Windows w/ Python 3.5.
     permutation = np.asarray(permutation, dtype=np.intp)
     return _update_cdnmf_fast(W, HHt, XHt, permutation)
 
@@ -410,76 +264,6 @@ def _fit_coordinate_descent(
     shuffle=False,
     random_state=None,
 ):
-    """Compute Non-negative Matrix Factorization (NMF) with Coordinate Descent
-
-    The objective function is minimized with an alternating minimization of W
-    and H. Each minimization is done with a cyclic (up to a permutation of the
-    features) Coordinate Descent.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Constant matrix.
-
-    W : array-like of shape (n_samples, n_components)
-        Initial guess for the solution.
-
-    H : array-like of shape (n_components, n_features)
-        Initial guess for the solution.
-
-    tol : float, default=1e-4
-        Tolerance of the stopping condition.
-
-    max_iter : int, default=200
-        Maximum number of iterations before timing out.
-
-    l1_reg_W : float, default=0.
-        L1 regularization parameter for W.
-
-    l1_reg_H : float, default=0.
-        L1 regularization parameter for H.
-
-    l2_reg_W : float, default=0.
-        L2 regularization parameter for W.
-
-    l2_reg_H : float, default=0.
-        L2 regularization parameter for H.
-
-    update_H : bool, default=True
-        Set to True, both W and H will be estimated from initial guesses.
-        Set to False, only W will be estimated.
-
-    verbose : int, default=0
-        The verbosity level.
-
-    shuffle : bool, default=False
-        If true, randomize the order of coordinates in the CD solver.
-
-    random_state : int, RandomState instance or None, default=None
-        Used to randomize the coordinates in the CD solver, when
-        ``shuffle`` is set to ``True``. Pass an int for reproducible
-        results across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    Returns
-    -------
-    W : ndarray of shape (n_samples, n_components)
-        Solution to the non-negative least squares problem.
-
-    H : ndarray of shape (n_components, n_features)
-        Solution to the non-negative least squares problem.
-
-    n_iter : int
-        The number of iterations done by the algorithm.
-
-    References
-    ----------
-    .. [1] :doi:`"Fast local algorithms for large scale nonnegative matrix and tensor
-       factorizations" <10.1587/transfun.E92.A.708>`
-       Cichocki, Andrzej, and P. H. A. N. Anh-Huy. IEICE transactions on fundamentals
-       of electronics, communications and computer sciences 92.3: 708-721, 2009.
-    """
-    # so W and Ht are both in C order in memory
     Ht = check_array(H.T, order="C")
     X = check_array(X, accept_sparse="csr")
 
@@ -488,11 +272,9 @@ def _fit_coordinate_descent(
     for n_iter in range(1, max_iter + 1):
         violation = 0.0
 
-        # Update W
         violation += _update_coordinate_descent(
             X, W, Ht, l1_reg_W, l2_reg_W, shuffle, rng
         )
-        # Update H
         if update_H:
             violation += _update_coordinate_descent(
                 X.T, Ht, W, l1_reg_H, l2_reg_H, shuffle, rng
@@ -528,26 +310,19 @@ def _multiplicative_update_w(
     XHt=None,
     update_H=True,
 ):
-    """Update W in Multiplicative Update NMF."""
     if beta_loss == 2:
-        # Numerator
         if XHt is None:
             XHt = safe_sparse_dot(X, H.T)
         if update_H:
-            # avoid a copy of XHt, which will be re-computed (update_H=True)
             numerator = XHt
         else:
-            # preserve the XHt, which is not re-computed (update_H=False)
             numerator = XHt.copy()
 
-        # Denominator
         if HHt is None:
             HHt = np.dot(H, H.T)
         denominator = np.dot(W, HHt)
 
     else:
-        # Numerator
-        # if X is sparse, compute WH only where X is non zero
         WH_safe_X = _special_sparse_dot(W, H, X)
         if sp.issparse(X):
             WH_safe_X_data = WH_safe_X.data
@@ -555,43 +330,32 @@ def _multiplicative_update_w(
         else:
             WH_safe_X_data = WH_safe_X
             X_data = X
-            # copy used in the Denominator
             WH = WH_safe_X.copy()
             if beta_loss - 1.0 < 0:
                 WH[WH == 0] = EPSILON
 
-        # to avoid taking a negative power of zero
         if beta_loss - 2.0 < 0:
             WH_safe_X_data[WH_safe_X_data == 0] = EPSILON
 
         if beta_loss == 1:
             np.divide(X_data, WH_safe_X_data, out=WH_safe_X_data)
         elif beta_loss == 0:
-            # speeds up computation time
-            # refer to /numpy/numpy/issues/9363
             WH_safe_X_data **= -1
             WH_safe_X_data **= 2
-            # element-wise multiplication
             WH_safe_X_data *= X_data
         else:
             WH_safe_X_data **= beta_loss - 2
-            # element-wise multiplication
             WH_safe_X_data *= X_data
 
-        # here numerator = dot(X * (dot(W, H) ** (beta_loss - 2)), H.T)
         numerator = safe_sparse_dot(WH_safe_X, H.T)
 
-        # Denominator
         if beta_loss == 1:
             if H_sum is None:
-                H_sum = np.sum(H, axis=1)  # shape(n_components, )
+                H_sum = np.sum(H, axis=1)
             denominator = H_sum[np.newaxis, :]
 
         else:
-            # computation of WHHt = dot(dot(W, H) ** beta_loss - 1, H.T)
             if sp.issparse(X):
-                # memory efficient computation
-                # (compute row by row, avoiding the dense matrix WH)
                 WHHt = np.empty(W.shape)
                 for i in range(X.shape[0]):
                     WHi = np.dot(W[i, :], H)
@@ -604,7 +368,6 @@ def _multiplicative_update_w(
                 WHHt = np.dot(WH, H.T)
             denominator = WHHt
 
-    # Add L1 and L2 regularization
     if l1_reg_W > 0:
         denominator += l1_reg_W
     if l2_reg_W > 0:
@@ -614,7 +377,6 @@ def _multiplicative_update_w(
     numerator /= denominator
     delta_W = numerator
 
-    # gamma is in ]0, 1]
     if gamma != 1:
         delta_W **= gamma
 
@@ -626,13 +388,11 @@ def _multiplicative_update_w(
 def _multiplicative_update_h(
     X, W, H, beta_loss, l1_reg_H, l2_reg_H, gamma, A=None, B=None, rho=None
 ):
-    """update H in Multiplicative Update NMF."""
     if beta_loss == 2:
         numerator = safe_sparse_dot(W.T, X)
         denominator = np.linalg.multi_dot([W.T, W, H])
 
     else:
-        # Numerator
         WH_safe_X = _special_sparse_dot(W, H, X)
         if sp.issparse(X):
             WH_safe_X_data = WH_safe_X.data
@@ -640,44 +400,32 @@ def _multiplicative_update_h(
         else:
             WH_safe_X_data = WH_safe_X
             X_data = X
-            # copy used in the Denominator
             WH = WH_safe_X.copy()
             if beta_loss - 1.0 < 0:
                 WH[WH == 0] = EPSILON
 
-        # to avoid division by zero
         if beta_loss - 2.0 < 0:
             WH_safe_X_data[WH_safe_X_data == 0] = EPSILON
 
         if beta_loss == 1:
             np.divide(X_data, WH_safe_X_data, out=WH_safe_X_data)
         elif beta_loss == 0:
-            # speeds up computation time
-            # refer to /numpy/numpy/issues/9363
             WH_safe_X_data **= -1
             WH_safe_X_data **= 2
-            # element-wise multiplication
             WH_safe_X_data *= X_data
         else:
             WH_safe_X_data **= beta_loss - 2
-            # element-wise multiplication
             WH_safe_X_data *= X_data
 
-        # here numerator = dot(W.T, (dot(W, H) ** (beta_loss - 2)) * X)
         numerator = safe_sparse_dot(W.T, WH_safe_X)
 
-        # Denominator
         if beta_loss == 1:
-            W_sum = np.sum(W, axis=0)  # shape(n_components, )
+            W_sum = np.sum(W, axis=0)
             W_sum[W_sum == 0] = 1.0
             denominator = W_sum[:, np.newaxis]
 
-        # beta_loss not in (1, 2)
         else:
-            # computation of WtWH = dot(W.T, dot(W, H) ** beta_loss - 1)
             if sp.issparse(X):
-                # memory efficient computation
-                # (compute column by column, avoiding the dense matrix WH)
                 WtWH = np.empty(H.shape)
                 for i in range(X.shape[1]):
                     WHi = np.dot(W, H[:, i])
@@ -690,7 +438,6 @@ def _multiplicative_update_h(
                 WtWH = np.dot(W.T, WH)
             denominator = WtWH
 
-    # Add L1 and L2 regularization
     if l1_reg_H > 0:
         denominator += l1_reg_H
     if l2_reg_H > 0:
@@ -698,7 +445,6 @@ def _multiplicative_update_h(
     denominator[denominator == 0] = EPSILON
 
     if A is not None and B is not None:
-        # Updates for the online nmf
         if gamma != 1:
             H **= 1 / gamma
         numerator *= H
@@ -734,80 +480,10 @@ def _fit_multiplicative_update(
     update_H=True,
     verbose=0,
 ):
-    """Compute Non-negative Matrix Factorization with Multiplicative Update.
-
-    The objective function is _beta_divergence(X, WH) and is minimized with an
-    alternating minimization of W and H. Each minimization is done with a
-    Multiplicative Update.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Constant input matrix.
-
-    W : array-like of shape (n_samples, n_components)
-        Initial guess for the solution.
-
-    H : array-like of shape (n_components, n_features)
-        Initial guess for the solution.
-
-    beta_loss : float or {'frobenius', 'kullback-leibler', \
-            'itakura-saito'}, default='frobenius'
-        String must be in {'frobenius', 'kullback-leibler', 'itakura-saito'}.
-        Beta divergence to be minimized, measuring the distance between X
-        and the dot product WH. Note that values different from 'frobenius'
-        (or 2) and 'kullback-leibler' (or 1) lead to significantly slower
-        fits. Note that for beta_loss <= 0 (or 'itakura-saito'), the input
-        matrix X cannot contain zeros.
-
-    max_iter : int, default=200
-        Number of iterations.
-
-    tol : float, default=1e-4
-        Tolerance of the stopping condition.
-
-    l1_reg_W : float, default=0.
-        L1 regularization parameter for W.
-
-    l1_reg_H : float, default=0.
-        L1 regularization parameter for H.
-
-    l2_reg_W : float, default=0.
-        L2 regularization parameter for W.
-
-    l2_reg_H : float, default=0.
-        L2 regularization parameter for H.
-
-    update_H : bool, default=True
-        Set to True, both W and H will be estimated from initial guesses.
-        Set to False, only W will be estimated.
-
-    verbose : int, default=0
-        The verbosity level.
-
-    Returns
-    -------
-    W : ndarray of shape (n_samples, n_components)
-        Solution to the non-negative least squares problem.
-
-    H : ndarray of shape (n_components, n_features)
-        Solution to the non-negative least squares problem.
-
-    n_iter : int
-        The number of iterations done by the algorithm.
-
-    References
-    ----------
-    Lee, D. D., & Seung, H., S. (2001). Algorithms for Non-negative Matrix
-    Factorization. Adv. Neural Inform. Process. Syst.. 13.
-    Fevotte, C., & Idier, J. (2011). Algorithms for nonnegative matrix
-    factorization with the beta-divergence. Neural Computation, 23(9).
-    """
     start_time = time.time()
 
     beta_loss = _beta_loss_to_float(beta_loss)
 
-    # gamma for Maximization-Minimization (MM) algorithm [Fevotte 2011]
     if beta_loss < 1:
         gamma = 1.0 / (2.0 - beta_loss)
     elif beta_loss > 2:
@@ -815,14 +491,11 @@ def _fit_multiplicative_update(
     else:
         gamma = 1.0
 
-    # used for the convergence criterion
     error_at_init = _beta_divergence(X, W, H, beta_loss, square_root=True)
     previous_error = error_at_init
 
     H_sum, HHt, XHt = None, None, None
     for n_iter in range(1, max_iter + 1):
-        # update W
-        # H_sum, HHt and XHt are saved and reused if not update_H
         W, H_sum, HHt, XHt = _multiplicative_update_w(
             X,
             W,
@@ -837,11 +510,9 @@ def _fit_multiplicative_update(
             update_H=update_H,
         )
 
-        # necessary for stability with beta_loss < 1
         if beta_loss < 1:
             W[W < np.finfo(np.float64).eps] = 0.0
 
-        # update H (only at fit or fit_transform)
         if update_H:
             H = _multiplicative_update_h(
                 X,
@@ -853,14 +524,11 @@ def _fit_multiplicative_update(
                 gamma=gamma,
             )
 
-            # These values will be recomputed since H changed
             H_sum, HHt, XHt = None, None, None
 
-            # necessary for stability with beta_loss < 1
             if beta_loss <= 1:
                 H[H < np.finfo(np.float64).eps] = 0.0
 
-        # test convergence criterion every 10 iterations
         if tol > 0 and n_iter % 10 == 0:
             error = _beta_divergence(X, W, H, beta_loss, square_root=True)
 
@@ -875,7 +543,6 @@ def _fit_multiplicative_update(
                 break
             previous_error = error
 
-    # do not print if we have already printed in the convergence test
     if verbose and (tol == 0 or n_iter % 10 != 0):
         end_time = time.time()
         print(
@@ -1114,7 +781,6 @@ def non_negative_factorization(
 
 
 class _BaseNMF(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator, ABC):
-    """Base class for NMF and MiniBatchNMF."""
 
     _parameter_constraints: dict = {
         "n_components": [Interval(Integral, 1, None, closed="left"), None],
@@ -1161,16 +827,13 @@ class _BaseNMF(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator,
         self.verbose = verbose
 
     def _check_params(self, X):
-        # n_components
         self._n_components = self.n_components
         if self._n_components is None:
             self._n_components = X.shape[1]
 
-        # beta_loss
         self._beta_loss = _beta_loss_to_float(self.beta_loss)
 
     def _check_w_h(self, X, W, H, update_H):
-        """Check W and H, or initialize them."""
         n_samples, n_features = X.shape
         if self.init == "custom" and update_H:
             _check_init(H, (self._n_components, n_features), "NMF (input H)")
@@ -1188,7 +851,6 @@ class _BaseNMF(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator,
                         H.dtype
                     )
                 )
-            # 'mu' solver should not be initialized by zeros
             if self.solver == "mu":
                 avg = np.sqrt(X.mean() / self._n_components)
                 W = np.full((n_samples, self._n_components), avg, dtype=X.dtype)
@@ -1201,7 +863,6 @@ class _BaseNMF(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator,
         return W, H
 
     def _compute_regularization(self, X):
-        """Compute scaled regularization terms."""
         n_samples, n_features = X.shape
         alpha_W = self.alpha_W
         alpha_H = self.alpha_W if self.alpha_H == "same" else self.alpha_H
@@ -1214,52 +875,16 @@ class _BaseNMF(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator,
         return l1_reg_W, l1_reg_H, l2_reg_W, l2_reg_H
 
     def fit(self, X, y=None, **params):
-        """Learn a NMF model for the data X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        **params : kwargs
-            Parameters (keyword arguments) and values passed to
-            the fit_transform instance.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
-        # param validation is done in fit_transform
 
         self.fit_transform(X, **params)
         return self
 
     def inverse_transform(self, W):
-        """Transform data back to its original space.
-
-        .. versionadded:: 0.18
-
-        Parameters
-        ----------
-        W : {ndarray, sparse matrix} of shape (n_samples, n_components)
-            Transformed data matrix.
-
-        Returns
-        -------
-        X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            Returns a data matrix of the original shape.
-        """
         check_is_fitted(self)
         return W @ self.components_
 
     @property
     def _n_features_out(self):
-        """Number of transformed output features."""
         return self.components_.shape[0]
 
     def _more_tags(self):
@@ -1513,9 +1138,7 @@ class NMF(_BaseNMF):
     def _check_params(self, X):
         super()._check_params(X)
 
-        # solver
         if self.solver != "mu" and self.beta_loss not in (2, "frobenius"):
-            # 'mu' is the only solver that handles other beta losses than 'frobenius'
             raise ValueError(
                 f"Invalid beta_loss parameter: solver {self.solver!r} does not handle "
                 f"beta_loss = {self.beta_loss!r}"
@@ -1532,30 +1155,6 @@ class NMF(_BaseNMF):
         return self
 
     def fit_transform(self, X, y=None, W=None, H=None):
-        """Learn a NMF model for the data X and returns the transformed data.
-
-        This is more efficient than calling fit followed by transform.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        W : array-like of shape (n_samples, n_components)
-            If init='custom', it is used as initial guess for the solution.
-
-        H : array-like of shape (n_components, n_features)
-            If init='custom', it is used as initial guess for the solution.
-
-        Returns
-        -------
-        W : ndarray of shape (n_samples, n_components)
-            Transformed data.
-        """
         self._validate_params()
 
         X = self._validate_data(
@@ -1576,42 +1175,8 @@ class NMF(_BaseNMF):
         return W
 
     def _fit_transform(self, X, y=None, W=None, H=None, update_H=True):
-        """Learn a NMF model for the data X and returns the transformed data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data matrix to be decomposed
-
-        y : Ignored
-
-        W : array-like of shape (n_samples, n_components)
-            If init='custom', it is used as initial guess for the solution.
-
-        H : array-like of shape (n_components, n_features)
-            If init='custom', it is used as initial guess for the solution.
-            If update_H=False, it is used as a constant, to solve for W only.
-
-        update_H : bool, default=True
-            If True, both W and H will be estimated from initial guesses,
-            this corresponds to a call to the 'fit_transform' method.
-            If False, only W will be estimated, this corresponds to a call
-            to the 'transform' method.
-
-        Returns
-        -------
-        W : ndarray of shape (n_samples, n_components)
-            Transformed data.
-
-        H : ndarray of shape (n_components, n_features)
-            Factorization matrix, sometimes called 'dictionary'.
-
-        n_iter_ : int
-            Actual number of iterations.
-        """
         check_non_negative(X, "NMF (input X)")
 
-        # check parameters
         self._check_params(X)
 
         if X.min() == 0 and self._beta_loss <= 0:
@@ -1621,10 +1186,8 @@ class NMF(_BaseNMF):
                 "to X, or use a positive beta_loss."
             )
 
-        # initialize or check W and H
         W, H = self._check_w_h(X, W, H, update_H)
 
-        # scale the regularization terms
         l1_reg_W, l1_reg_H, l2_reg_W, l2_reg_H = self._compute_regularization(X)
 
         if self.solver == "cd":
@@ -1672,19 +1235,6 @@ class NMF(_BaseNMF):
         return W, H, n_iter
 
     def transform(self, X):
-        """Transform the data X according to the fitted NMF model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        Returns
-        -------
-        W : ndarray of shape (n_samples, n_components)
-            Transformed data.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X, accept_sparse=("csr", "csc"), dtype=[np.float64, np.float32], reset=False
@@ -1950,13 +1500,10 @@ class MiniBatchNMF(_BaseNMF):
     def _check_params(self, X):
         super()._check_params(X)
 
-        # batch_size
         self._batch_size = min(self.batch_size, X.shape[0])
 
-        # forget_factor
         self._rho = self.forget_factor ** (self._batch_size / X.shape[0])
 
-        # gamma for Maximization-Minimization (MM) algorithm [Fevotte 2011]
         if self._beta_loss < 1:
             self._gamma = 1.0 / (2.0 - self._beta_loss)
         elif self._beta_loss > 2:
@@ -1964,7 +1511,6 @@ class MiniBatchNMF(_BaseNMF):
         else:
             self._gamma = 1.0
 
-        # transform_max_iter
         self._transform_max_iter = (
             self.max_iter
             if self.transform_max_iter is None
@@ -1974,17 +1520,10 @@ class MiniBatchNMF(_BaseNMF):
         return self
 
     def _solve_W(self, X, H, max_iter):
-        """Minimize the objective function w.r.t W.
-
-        Update W with H being fixed, until convergence. This is the heart
-        of `transform` but it's also used during `fit` when doing fresh restarts.
-        """
         avg = np.sqrt(X.mean() / self._n_components)
         W = np.full((X.shape[0], self._n_components), avg, dtype=X.dtype)
         W_buffer = W.copy()
 
-        # Get scaled regularization terms. Done for each minibatch to take into account
-        # variable sizes of minibatches.
         l1_reg_W, _, l2_reg_W, _ = self._compute_regularization(X)
 
         for _ in range(max_iter):
@@ -2001,14 +1540,10 @@ class MiniBatchNMF(_BaseNMF):
         return W
 
     def _minibatch_step(self, X, W, H, update_H):
-        """Perform the update of W and H for one minibatch."""
         batch_size = X.shape[0]
 
-        # get scaled regularization terms. Done for each minibatch to take into account
-        # variable sizes of minibatches.
         l1_reg_W, l1_reg_H, l2_reg_W, l2_reg_H = self._compute_regularization(X)
 
-        # update W
         if self.fresh_restarts or W is None:
             W = self._solve_W(X, H, self.fresh_restarts_max_iter)
         else:
@@ -2016,7 +1551,6 @@ class MiniBatchNMF(_BaseNMF):
                 X, W, H, self._beta_loss, l1_reg_W, l2_reg_W, self._gamma
             )
 
-        # necessary for stability with beta_loss < 1
         if self._beta_loss < 1:
             W[W < np.finfo(np.float64).eps] = 0.0
 
@@ -2028,7 +1562,6 @@ class MiniBatchNMF(_BaseNMF):
             + l2_reg_H * (H**2).sum()
         ) / batch_size
 
-        # update H (only at fit or fit_transform)
         if update_H:
             H[:] = _multiplicative_update_h(
                 X,
@@ -2043,7 +1576,6 @@ class MiniBatchNMF(_BaseNMF):
                 rho=self._rho,
             )
 
-            # necessary for stability with beta_loss < 1
             if self._beta_loss <= 1:
                 H[H < np.finfo(np.float64).eps] = 0.0
 
@@ -2052,21 +1584,15 @@ class MiniBatchNMF(_BaseNMF):
     def _minibatch_convergence(
         self, X, batch_cost, H, H_buffer, n_samples, step, n_steps
     ):
-        """Helper function to encapsulate the early stopping logic"""
         batch_size = X.shape[0]
 
-        # counts steps starting from 1 for user friendly verbose mode.
         step = step + 1
 
-        # Ignore first iteration because H is not updated yet.
         if step == 1:
             if self.verbose:
                 print(f"Minibatch step {step}/{n_steps}: mean batch cost: {batch_cost}")
             return False
 
-        # Compute an Exponentially Weighted Average of the cost function to
-        # monitor the convergence while discarding minibatch-local stochastic
-        # variability: https://en.wikipedia.org/wiki/Moving_average
         if self._ewa_cost is None:
             self._ewa_cost = batch_cost
         else:
@@ -2074,22 +1600,18 @@ class MiniBatchNMF(_BaseNMF):
             alpha = min(alpha, 1)
             self._ewa_cost = self._ewa_cost * (1 - alpha) + batch_cost * alpha
 
-        # Log progress to be able to monitor convergence
         if self.verbose:
             print(
                 f"Minibatch step {step}/{n_steps}: mean batch cost: "
                 f"{batch_cost}, ewa cost: {self._ewa_cost}"
             )
 
-        # Early stopping based on change of H
         H_diff = linalg.norm(H - H_buffer) / linalg.norm(H)
         if self.tol > 0 and H_diff <= self.tol:
             if self.verbose:
                 print(f"Converged (small H change) at step {step}/{n_steps}")
             return True
 
-        # Early stopping heuristic due to lack of improvement on smoothed
-        # cost function
         if self._ewa_cost_min is None or self._ewa_cost < self._ewa_cost_min:
             self._no_improvement = 0
             self._ewa_cost_min = self._ewa_cost
@@ -2110,29 +1632,6 @@ class MiniBatchNMF(_BaseNMF):
         return False
 
     def fit_transform(self, X, y=None, W=None, H=None):
-        """Learn a NMF model for the data X and returns the transformed data.
-
-        This is more efficient than calling fit followed by transform.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data matrix to be decomposed.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        W : array-like of shape (n_samples, n_components), default=None
-            If `init='custom'`, it is used as initial guess for the solution.
-
-        H : array-like of shape (n_components, n_features), default=None
-            If `init='custom'`, it is used as initial guess for the solution.
-
-        Returns
-        -------
-        W : ndarray of shape (n_samples, n_components)
-            Transformed data.
-        """
         self._validate_params()
 
         X = self._validate_data(
@@ -2154,40 +1653,6 @@ class MiniBatchNMF(_BaseNMF):
         return W
 
     def _fit_transform(self, X, W=None, H=None, update_H=True):
-        """Learn a NMF model for the data X and returns the transformed data.
-
-        Parameters
-        ----------
-        X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            Data matrix to be decomposed.
-
-        W : array-like of shape (n_samples, n_components), default=None
-            If init='custom', it is used as initial guess for the solution.
-
-        H : array-like of shape (n_components, n_features), default=None
-            If init='custom', it is used as initial guess for the solution.
-            If update_H=False, it is used as a constant, to solve for W only.
-
-        update_H : bool, default=True
-            If True, both W and H will be estimated from initial guesses,
-            this corresponds to a call to the `fit_transform` method.
-            If False, only W will be estimated, this corresponds to a call
-            to the `transform` method.
-
-        Returns
-        -------
-        W : ndarray of shape (n_samples, n_components)
-            Transformed data.
-
-        H : ndarray of shape (n_components, n_features)
-            Factorization matrix, sometimes called 'dictionary'.
-
-        n_iter : int
-            Actual number of started iterations over the whole dataset.
-
-        n_steps : int
-            Number of mini-batches processed.
-        """
         check_non_negative(X, "MiniBatchNMF (input X)")
         self._check_params(X)
 
@@ -2200,15 +1665,12 @@ class MiniBatchNMF(_BaseNMF):
 
         n_samples = X.shape[0]
 
-        # initialize or check W and H
         W, H = self._check_w_h(X, W, H, update_H)
         H_buffer = H.copy()
 
-        # Initialize auxiliary matrices
         self._components_numerator = H.copy()
         self._components_denominator = np.ones(H.shape, dtype=H.dtype)
 
-        # Attributes to monitor the convergence
         self._ewa_cost = None
         self._ewa_cost_min = None
         self._no_improvement = 0
@@ -2245,18 +1707,6 @@ class MiniBatchNMF(_BaseNMF):
         return W, H, n_iter, n_steps
 
     def transform(self, X):
-        """Transform the data X according to the fitted MiniBatchNMF model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data matrix to be transformed by the model.
-
-        Returns
-        -------
-        W : ndarray of shape (n_samples, n_components)
-            Transformed data.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X, accept_sparse=("csr", "csc"), dtype=[np.float64, np.float32], reset=False
@@ -2267,36 +1717,6 @@ class MiniBatchNMF(_BaseNMF):
         return W
 
     def partial_fit(self, X, y=None, W=None, H=None):
-        """Update the model using the data in `X` as a mini-batch.
-
-        This method is expected to be called several times consecutively
-        on different chunks of a dataset so as to implement out-of-core
-        or online learning.
-
-        This is especially useful when the whole dataset is too big to fit in
-        memory at once (see :ref:`scaling_strategies`).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data matrix to be decomposed.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        W : array-like of shape (n_samples, n_components), default=None
-            If `init='custom'`, it is used as initial guess for the solution.
-            Only used for the first call to `partial_fit`.
-
-        H : array-like of shape (n_components, n_features), default=None
-            If `init='custom'`, it is used as initial guess for the solution.
-            Only used for the first call to `partial_fit`.
-
-        Returns
-        -------
-        self
-            Returns the instance itself.
-        """
         has_components = hasattr(self, "components_")
 
         if not has_components:
@@ -2310,7 +1730,6 @@ class MiniBatchNMF(_BaseNMF):
         )
 
         if not has_components:
-            # This instance has not been fitted yet (fit or partial_fit)
             self._check_params(X)
             _, H = self._check_w_h(X, W=W, H=H, update_H=True)
 

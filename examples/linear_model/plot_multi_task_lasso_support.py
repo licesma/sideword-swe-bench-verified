@@ -1,30 +1,11 @@
-"""
-=============================================
-Joint feature selection with multi-task Lasso
-=============================================
 
-The multi-task lasso allows to fit multiple regression problems
-jointly enforcing the selected features to be the same across
-tasks. This example simulates sequential measurements, each task
-is a time instant, and the relevant features vary in amplitude
-over time while being the same. The multi-task lasso imposes that
-features that are selected at one time point are select for all time
-point. This makes feature selection by the Lasso more stable.
-
-"""
-
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-# License: BSD 3 clause
 
 # %%
-# Generate data
-# -------------
 
 import numpy as np
 
 rng = np.random.RandomState(42)
 
-# Generate some 2D coefficients with sine waves with random frequency and phase
 n_samples, n_features, n_tasks = 100, 30, 40
 n_relevant_features = 5
 coef = np.zeros((n_tasks, n_features))
@@ -36,8 +17,6 @@ X = rng.randn(n_samples, n_features)
 Y = np.dot(X, coef.T) + rng.randn(n_samples, n_tasks)
 
 # %%
-# Fit models
-# ----------
 
 from sklearn.linear_model import MultiTaskLasso, Lasso
 
@@ -45,8 +24,6 @@ coef_lasso_ = np.array([Lasso(alpha=0.5).fit(X, y).coef_ for y in Y.T])
 coef_multi_task_lasso_ = MultiTaskLasso(alpha=1.0).fit(X, Y).coef_
 
 # %%
-# Plot support and time series
-# ----------------------------
 
 import matplotlib.pyplot as plt
 

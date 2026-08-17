@@ -1,0 +1,16 @@
+sideword/1  sklearn/neural_network/_rbm.py  15 records  ~1220 tok
+<module>                                                  doc    2L
+<module>#import:time                                      lead   5L
+<module>#import:scipy.special/item:expit                  trail  1L
+BernoulliRBM.transform                                    doc    12L
+BernoulliRBM._mean_hiddens                                doc    12L
+BernoulliRBM._sample_hiddens                              doc    15L
+BernoulliRBM._sample_visibles                             doc    15L
+BernoulliRBM._free_energy                                 doc    12L
+BernoulliRBM.gibbs                                        doc    12L
+BernoulliRBM.partial_fit                                  doc    15L
+BernoulliRBM._fit                                         doc    13L
+BernoulliRBM._fit#assign:h_neg[rng.uniform(size=h_neg.shape) < h_neg] trail  1L
+BernoulliRBM.score_samples                                doc    18L
+BernoulliRBM.score_samples#assign:ind                     lead   1L
+BernoulliRBM.fit                                          doc    15L

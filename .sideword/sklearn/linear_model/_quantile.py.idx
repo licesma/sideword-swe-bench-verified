@@ -1,0 +1,11 @@
+sideword/1  sklearn/linear_model/_quantile.py  10 records  ~630 tok
+<module>#import:warnings                                  lead   3L
+QuantileRegressor.fit                                     doc    18L
+QuantileRegressor.fit#if:self.fit_intercept~1/assign:n_params post   2L
+QuantileRegressor.fit#assign:alpha                        lead   2L
+QuantileRegressor.fit#if:self.solver_options is None and solver == "interior-point" lead   1L
+QuantileRegressor.fit#assign:indices                      lead   20L
+QuantileRegressor.fit#assign:n_indices/arg:indices        trail  1L
+QuantileRegressor.fit#if:self.fit_intercept~2/assign:c[0] lead   1L
+QuantileRegressor.fit#if:solver in ["highs", "highs-ds", "highs-ipm"]/assign:eye lead   4L
+QuantileRegressor.fit#assign:params                       lead   2L

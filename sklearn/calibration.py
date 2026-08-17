@@ -1,11 +1,4 @@
-"""Calibration of predicted probabilities."""
 
-# Author: Alexandre Gramfort <alexandre.gramfort@telecom-paristech.fr>
-#         Balazs Kegl <balazs.kegl@gmail.com>
-#         Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-#         Mathieu Blondel <mathieu@mblondel.org>
-#
-# License: BSD 3 clause
 
 from numbers import Integral
 import warnings
@@ -279,28 +272,6 @@ class CalibratedClassifierCV(ClassifierMixin, MetaEstimatorMixin, BaseEstimator)
         self.base_estimator = base_estimator
 
     def fit(self, X, y, sample_weight=None, **fit_params):
-        """Fit the calibrated model.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data.
-
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted.
-
-        **fit_params : dict
-            Parameters to pass to the `fit` method of the underlying
-            classifier.
-
-        Returns
-        -------
-        self : object
-            Returns an instance of self.
-        """
         self._validate_params()
 
         check_classification_targets(y)
@@ -311,7 +282,6 @@ class CalibratedClassifierCV(ClassifierMixin, MetaEstimatorMixin, BaseEstimator)
         for sample_aligned_params in fit_params.values():
             check_consistent_length(y, sample_aligned_params)
 
-        # TODO(1.4): Remove when base_estimator is removed
         if self.base_estimator != "deprecated":
             if self.estimator is not None:
                 raise ValueError(
@@ -328,13 +298,10 @@ class CalibratedClassifierCV(ClassifierMixin, MetaEstimatorMixin, BaseEstimator)
             estimator = self.estimator
 
         if estimator is None:
-            # we want all classifiers that don't expose a random_state
-            # to be deterministic (and we don't want to expose this one).
             estimator = LinearSVC(random_state=0)
 
         self.calibrated_classifiers_ = []
         if self.cv == "prefit":
-            # `classes_` should be consistent with that of estimator
             check_is_fitted(self.estimator, attributes=["classes_"])
             self.classes_ = self.estimator.classes_
 
@@ -352,12 +319,10 @@ class CalibratedClassifierCV(ClassifierMixin, MetaEstimatorMixin, BaseEstimator)
             )
             self.calibrated_classifiers_.append(calibrated_classifier)
         else:
-            # Set `classes_` using all `y`
             label_encoder_ = LabelEncoder().fit(y)
             self.classes_ = label_encoder_.classes_
             n_classes = len(self.classes_)
 
-            # sample_weight checks
             fit_parameters = signature(estimator.fit).parameters
             supports_sw = "sample_weight" in fit_parameters
             if sample_weight is not None and not supports_sw:
@@ -372,8 +337,6 @@ class CalibratedClassifierCV(ClassifierMixin, MetaEstimatorMixin, BaseEstimator)
                     "incorrect."
                 )
 
-            # Check that each cross-validation fold can have at least one
-            # example per class
             if isinstance(self.cv, int):
                 n_folds = self.cv
             elif hasattr(self.cv, "n_splits"):
@@ -433,8 +396,6 @@ class CalibratedClassifierCV(ClassifierMixin, MetaEstimatorMixin, BaseEstimator)
                     this_estimator.fit(X, y, sample_weight=sample_weight)
                 else:
                     this_estimator.fit(X, y)
-                # Note: Here we don't pass on fit_params because the supported
-                # calibrators don't support fit_params anyway
                 calibrated_classifier = _fit_calibrator(
                     this_estimator,
                     predictions,
@@ -453,24 +414,7 @@ class CalibratedClassifierCV(ClassifierMixin, MetaEstimatorMixin, BaseEstimator)
         return self
 
     def predict_proba(self, X):
-        """Calibrated probabilities of classification.
-
-        This function returns calibrated probabilities of classification
-        according to each class on an array of test vectors X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The samples, as accepted by `estimator.predict_proba`.
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples, n_classes)
-            The predicted probas.
-        """
         check_is_fitted(self)
-        # Compute the arithmetic mean of the predictions of the calibrated
-        # classifiers
         mean_proba = np.zeros((_num_samples(X), len(self.classes_)))
         for calibrated_classifier in self.calibrated_classifiers_:
             proba = calibrated_classifier.predict_proba(X)
@@ -481,21 +425,6 @@ class CalibratedClassifierCV(ClassifierMixin, MetaEstimatorMixin, BaseEstimator)
         return mean_proba
 
     def predict(self, X):
-        """Predict the target of new samples.
-
-        The predicted class is the class that has the highest probability,
-        and can thus be different from the prediction of the uncalibrated classifier.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The samples, as accepted by `estimator.predict`.
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples,)
-            The predicted class.
-        """
         check_is_fitted(self)
         return self.classes_[np.argmax(self.predict_proba(X), axis=1)]
 
@@ -523,49 +452,6 @@ def _fit_classifier_calibrator_pair(
     sample_weight=None,
     **fit_params,
 ):
-    """Fit a classifier/calibration pair on a given train/test split.
-
-    Fit the classifier on the train set, compute its predictions on the test
-    set and use the predictions as input to fit the calibrator along with the
-    test labels.
-
-    Parameters
-    ----------
-    estimator : estimator instance
-        Cloned base estimator.
-
-    X : array-like, shape (n_samples, n_features)
-        Sample data.
-
-    y : array-like, shape (n_samples,)
-        Targets.
-
-    train : ndarray, shape (n_train_indices,)
-        Indices of the training subset.
-
-    test : ndarray, shape (n_test_indices,)
-        Indices of the testing subset.
-
-    supports_sw : bool
-        Whether or not the `estimator` supports sample weights.
-
-    method : {'sigmoid', 'isotonic'}
-        Method to use for calibration.
-
-    classes : ndarray, shape (n_classes,)
-        The target classes.
-
-    sample_weight : array-like, default=None
-        Sample weights for `X`.
-
-    **fit_params : dict
-        Parameters to pass to the `fit` method of the underlying
-        classifier.
-
-    Returns
-    -------
-    calibrated_classifier : _CalibratedClassifier instance
-    """
     fit_params_train = _check_fit_params(X, fit_params, train)
     X_train, y_train = _safe_indexing(X, train), _safe_indexing(y, train)
     X_test, y_test = _safe_indexing(X, test), _safe_indexing(y, test)
@@ -588,23 +474,6 @@ def _fit_classifier_calibrator_pair(
 
 
 def _get_prediction_method(clf):
-    """Return prediction method.
-
-    `decision_function` method of `clf` returned, if it
-    exists, otherwise `predict_proba` method returned.
-
-    Parameters
-    ----------
-    clf : Estimator instance
-        Fitted classifier to obtain the prediction method from.
-
-    Returns
-    -------
-    prediction_method : callable
-        The prediction method.
-    method_name : str
-        The name of the prediction method.
-    """
     if hasattr(clf, "decision_function"):
         method = getattr(clf, "decision_function")
         return method, "decision_function"
@@ -615,29 +484,6 @@ def _get_prediction_method(clf):
 
 
 def _compute_predictions(pred_method, method_name, X, n_classes):
-    """Return predictions for `X` and reshape binary outputs to shape
-    (n_samples, 1).
-
-    Parameters
-    ----------
-    pred_method : callable
-        Prediction method.
-
-    method_name: str
-        Name of the prediction method
-
-    X : array-like or None
-        Data used to obtain predictions.
-
-    n_classes : int
-        Number of classes present.
-
-    Returns
-    -------
-    predictions : array-like, shape (X.shape[0], len(clf.classes_))
-        The predictions. Note if there are 2 classes, array is of shape
-        (X.shape[0], 1).
-    """
     predictions = pred_method(X=X)
 
     if method_name == "decision_function":
@@ -647,43 +493,11 @@ def _compute_predictions(pred_method, method_name, X, n_classes):
         if n_classes == 2:
             predictions = predictions[:, 1:]
     else:  # pragma: no cover
-        # this branch should be unreachable.
         raise ValueError(f"Invalid prediction method: {method_name}")
     return predictions
 
 
 def _fit_calibrator(clf, predictions, y, classes, method, sample_weight=None):
-    """Fit calibrator(s) and return a `_CalibratedClassifier`
-    instance.
-
-    `n_classes` (i.e. `len(clf.classes_)`) calibrators are fitted.
-    However, if `n_classes` equals 2, one calibrator is fitted.
-
-    Parameters
-    ----------
-    clf : estimator instance
-        Fitted classifier.
-
-    predictions : array-like, shape (n_samples, n_classes) or (n_samples, 1) \
-                    when binary.
-        Raw predictions returned by the un-calibrated base classifier.
-
-    y : array-like, shape (n_samples,)
-        The targets.
-
-    classes : ndarray, shape (n_classes,)
-        All the prediction classes.
-
-    method : {'sigmoid', 'isotonic'}
-        The method to use for calibration.
-
-    sample_weight : ndarray, shape (n_samples,), default=None
-        Sample weights. If None, then samples are equally weighted.
-
-    Returns
-    -------
-    pipeline : _CalibratedClassifier instance
-    """
     Y = label_binarize(y, classes=classes)
     label_encoder = LabelEncoder().fit(classes)
     pos_class_indices = label_encoder.transform(clf.classes_)
@@ -691,7 +505,7 @@ def _fit_calibrator(clf, predictions, y, classes, method, sample_weight=None):
     for class_idx, this_pred in zip(pos_class_indices, predictions.T):
         if method == "isotonic":
             calibrator = IsotonicRegression(out_of_bounds="clip")
-        else:  # "sigmoid"
+        else:
             calibrator = _SigmoidCalibration()
         calibrator.fit(this_pred, Y[:, class_idx], sample_weight)
         calibrators.append(calibrator)
@@ -701,27 +515,6 @@ def _fit_calibrator(clf, predictions, y, classes, method, sample_weight=None):
 
 
 class _CalibratedClassifier:
-    """Pipeline-like chaining a fitted classifier and its fitted calibrators.
-
-    Parameters
-    ----------
-    estimator : estimator instance
-        Fitted classifier.
-
-    calibrators : list of fitted estimator instances
-        List of fitted calibrators (either 'IsotonicRegression' or
-        '_SigmoidCalibration'). The number of calibrators equals the number of
-        classes. However, if there are 2 classes, the list contains only one
-        fitted calibrator.
-
-    classes : array-like of shape (n_classes,)
-        All the prediction classes.
-
-    method : {'sigmoid', 'isotonic'}, default='sigmoid'
-        The method to use for calibration. Can be 'sigmoid' which
-        corresponds to Platt's method or 'isotonic' which is a
-        non-parametric approach based on isotonic regression.
-    """
 
     def __init__(self, estimator, calibrators, *, classes, method="sigmoid"):
         self.estimator = estimator
@@ -730,21 +523,6 @@ class _CalibratedClassifier:
         self.method = method
 
     def predict_proba(self, X):
-        """Calculate calibrated probabilities.
-
-        Calculates classification calibrated probabilities
-        for each class, in a one-vs-all manner, for `X`.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            The sample data.
-
-        Returns
-        -------
-        proba : array, shape (n_samples, n_classes)
-            The predicted probabilities. Can be exact zeros.
-        """
         n_classes = len(self.classes)
         pred_method, method_name = _get_prediction_method(self.estimator)
         predictions = _compute_predictions(pred_method, method_name, X, n_classes)
@@ -757,64 +535,29 @@ class _CalibratedClassifier:
             pos_class_indices, predictions.T, self.calibrators
         ):
             if n_classes == 2:
-                # When binary, `predictions` consists only of predictions for
-                # clf.classes_[1] but `pos_class_indices` = 0
                 class_idx += 1
             proba[:, class_idx] = calibrator.predict(this_pred)
 
-        # Normalize the probabilities
         if n_classes == 2:
             proba[:, 0] = 1.0 - proba[:, 1]
         else:
             denominator = np.sum(proba, axis=1)[:, np.newaxis]
-            # In the edge case where for each class calibrator returns a null
-            # probability for a given sample, use the uniform distribution
-            # instead.
             uniform_proba = np.full_like(proba, 1 / n_classes)
             proba = np.divide(
                 proba, denominator, out=uniform_proba, where=denominator != 0
             )
 
-        # Deal with cases where the predicted probability minimally exceeds 1.0
         proba[(1.0 < proba) & (proba <= 1.0 + 1e-5)] = 1.0
 
         return proba
 
 
 def _sigmoid_calibration(predictions, y, sample_weight=None):
-    """Probability Calibration with sigmoid method (Platt 2000)
-
-    Parameters
-    ----------
-    predictions : ndarray of shape (n_samples,)
-        The decision function or predict proba for the samples.
-
-    y : ndarray of shape (n_samples,)
-        The targets.
-
-    sample_weight : array-like of shape (n_samples,), default=None
-        Sample weights. If None, then samples are equally weighted.
-
-    Returns
-    -------
-    a : float
-        The slope.
-
-    b : float
-        The intercept.
-
-    References
-    ----------
-    Platt, "Probabilistic Outputs for Support Vector Machines"
-    """
     predictions = column_or_1d(predictions)
     y = column_or_1d(y)
 
-    F = predictions  # F follows Platt's notations
+    F = predictions
 
-    # Bayesian priors (see Platt end of section 2.2):
-    # It corresponds to the number of samples, taking into account the
-    # `sample_weight`.
     mask_negative_samples = y <= 0
     if sample_weight is not None:
         prior0 = (sample_weight[mask_negative_samples]).sum()
@@ -828,7 +571,6 @@ def _sigmoid_calibration(predictions, y, sample_weight=None):
     T1 = 1.0 - T
 
     def objective(AB):
-        # From Platt (beginning of Section 2.2)
         P = expit(-(AB[0] * F + AB[1]))
         loss = -(xlogy(T, P) + xlogy(T1, 1.0 - P))
         if sample_weight is not None:
@@ -837,7 +579,6 @@ def _sigmoid_calibration(predictions, y, sample_weight=None):
             return loss.sum()
 
     def grad(AB):
-        # gradient of the objective function
         P = expit(-(AB[0] * F + AB[1]))
         TEP_minus_T1P = T - P
         if sample_weight is not None:
@@ -852,36 +593,8 @@ def _sigmoid_calibration(predictions, y, sample_weight=None):
 
 
 class _SigmoidCalibration(RegressorMixin, BaseEstimator):
-    """Sigmoid regression model.
-
-    Attributes
-    ----------
-    a_ : float
-        The slope.
-
-    b_ : float
-        The intercept.
-    """
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the model using X, y as training data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples,)
-            Training data.
-
-        y : array-like of shape (n_samples,)
-            Training target.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted.
-
-        Returns
-        -------
-        self : object
-            Returns an instance of self.
-        """
         X = column_or_1d(X)
         y = column_or_1d(y)
         X, y = indexable(X, y)
@@ -890,18 +603,6 @@ class _SigmoidCalibration(RegressorMixin, BaseEstimator):
         return self
 
     def predict(self, T):
-        """Predict new data by linear interpolation.
-
-        Parameters
-        ----------
-        T : array-like of shape (n_samples,)
-            Data to predict from.
-
-        Returns
-        -------
-        T_ : ndarray of shape (n_samples,)
-            The predicted data.
-        """
         T = column_or_1d(T)
         return expit(-(self.a_ * T + self.b_))
 
@@ -995,7 +696,6 @@ def calibration_curve(
     check_consistent_length(y_true, y_prob)
     pos_label = _check_pos_label_consistency(pos_label, y_true)
 
-    # TODO(1.3): Remove normalize conditional block.
     if normalize != "deprecated":
         warnings.warn(
             "The normalize argument is deprecated in v1.1 and will be removed in v1.3."
@@ -1005,7 +705,7 @@ def calibration_curve(
             " with `CalibratedClassifierCV`).",
             FutureWarning,
         )
-        if normalize:  # Normalize predicted values into interval [0, 1]
+        if normalize:
             y_prob = (y_prob - y_prob.min()) / (y_prob.max() - y_prob.min())
 
     if y_prob.min() < 0 or y_prob.max() > 1:
@@ -1018,7 +718,7 @@ def calibration_curve(
         )
     y_true = y_true == pos_label
 
-    if strategy == "quantile":  # Determine bin edges by distribution of data
+    if strategy == "quantile":
         quantiles = np.linspace(0, 1, n_bins + 1)
         bins = np.percentile(y_prob, quantiles * 100)
     elif strategy == "uniform":
@@ -1126,33 +826,6 @@ class CalibrationDisplay:
         self.pos_label = pos_label
 
     def plot(self, *, ax=None, name=None, ref_line=True, **kwargs):
-        """Plot visualization.
-
-        Extra keyword arguments will be passed to
-        :func:`matplotlib.pyplot.plot`.
-
-        Parameters
-        ----------
-        ax : Matplotlib Axes, default=None
-            Axes object to plot on. If `None`, a new figure and axes is
-            created.
-
-        name : str, default=None
-            Name for labeling curve. If `None`, use `estimator_name` if
-            not `None`, otherwise no labeling is shown.
-
-        ref_line : bool, default=True
-            If `True`, plots a reference line representing a perfectly
-            calibrated classifier.
-
-        **kwargs : dict
-            Keyword arguments to be passed to :func:`matplotlib.pyplot.plot`.
-
-        Returns
-        -------
-        display : :class:`~sklearn.calibration.CalibrationDisplay`
-            Object that stores computed values.
-        """
         check_matplotlib_support("CalibrationDisplay.plot")
         import matplotlib.pyplot as plt
 
@@ -1175,7 +848,6 @@ class CalibrationDisplay:
             ax.plot([0, 1], [0, 1], "k:", label=ref_line_label)
         self.line_ = ax.plot(self.prob_pred, self.prob_true, "s-", **line_kwargs)[0]
 
-        # We always have to show the legend for at least the reference line
         ax.legend(loc="lower right")
 
         xlabel = f"Mean predicted probability {info_pos_label}"

@@ -1,0 +1,69 @@
+sideword/1  sklearn/preprocessing/_encoders.py  68 records  ~4410 tok
+<module>                                                  lead   3L
+_BaseEncoder                                              doc    5L
+_BaseEncoder._check_X                                     doc    11L
+_BaseEncoder._check_X#if:not (hasattr(X, "iloc") and getattr(X, "ndim", 0) == 2)/assign:X_temp lead   1L
+_BaseEncoder._check_X#if:not (hasattr(X, "iloc") and getattr(X, "ndim", 0) == 2)/else/assign:needs_validation lead   2L
+_BaseEncoder._fit#for:i in range(n_features)/if:self.categories == "auto"/else/if:np.issubdtype(Xi.dtype, np.str_)/assign:Xi_dtype lead   3L
+_BaseEncoder._fit#for:i in range(n_features)/if:self.categories == "auto"/else/if:Xi.dtype.kind not in "OUS"/assign:stop_idx lead   1L
+_BaseEncoder._transform#for:i in range(n_features)/if:not np.all(valid_mask)/if:handle_unknown == "error"/else/assign:X_mask[:, i] lead   3L
+_BaseEncoder._transform#for:i in range(n_features)/if:not np.all(valid_mask)/if:handle_unknown == "error"/else/if:self.categories_[i].dtype.kind in ("U", "S") and self.categories_[i].itemsize > Xi.itemsize lead   2L
+_BaseEncoder._transform#for:i in range(n_features)/if:not np.all(valid_mask)/if:handle_unknown == "error"/else/if:self.categories_[i].dtype.kind in ("U", "S") and self.categories_[i].itemsize > Xi.itemsize/elif:self.categories_[i].dtype.kind == "O" and Xi.dtype.kind == "U"/assign:Xi lead   3L
+_BaseEncoder._transform#for:i in range(n_features)/assign:X_int[:, i] lead   2L
+OneHotEncoder._parameter_constraints#key:dtype            trail  1L
+OneHotEncoder._parameter_constraints#key:sparse/item:Hidden(StrOptions({"deprecated"}))/arg:StrOptions({"deprecated"})/arg:{"deprecated"}/item:"deprecated" trail  1L
+OneHotEncoder.sparse                                      lead   1L
+OneHotEncoder.infrequent_categories_                      doc    1L
+OneHotEncoder.infrequent_categories_#assign:infrequent_indices lead   1L
+OneHotEncoder._check_infrequent_enabled                   doc    4L
+OneHotEncoder._map_drop_idx_to_infrequent                 doc    6L
+OneHotEncoder._map_drop_idx_to_infrequent#assign:infrequent_indices lead   1L
+OneHotEncoder._compute_drop_idx                           doc    12L
+OneHotEncoder._compute_drop_idx#if:self.drop is None/else/for:feature_idx, (drop_val, cat_list) in enumerate( zip(drop_array, self.categories_) )/if:not is_scalar_nan(drop_val)/if:drop_idx.size trail  1L
+OneHotEncoder._compute_drop_idx#if:self.drop is None/else/for:feature_idx, (drop_val, cat_list) in enumerate( zip(drop_array, self.categories_) )/for:cat_idx, cat in enumerate(cat_list) lead   1L
+OneHotEncoder._compute_drop_idx#if:self.drop is None/else/for:feature_idx, (drop_val, cat_list) in enumerate( zip(drop_array, self.categories_) )/for:cat_idx, cat in enumerate(cat_list)/else trail  1L
+OneHotEncoder._identify_infrequent                        doc    19L
+OneHotEncoder._identify_infrequent#if:self.max_categories is not None and self.max_categories < n_current_features/assign:smallest_levels lead   1L
+OneHotEncoder._fit_infrequent_category_mapping            doc    29L
+OneHotEncoder._default_to_infrequent_mappings             lead   1L
+OneHotEncoder._fit_infrequent_category_mapping#for:cats, infreq_idx in zip(self.categories_, self._infrequent_indices)/if:infreq_idx is None lead   1L
+OneHotEncoder._fit_infrequent_category_mapping#for:cats, infreq_idx in zip(self.categories_, self._infrequent_indices)/assign:mapping lead   1L
+OneHotEncoder._fit_infrequent_category_mapping#for:cats, infreq_idx in zip(self.categories_, self._infrequent_indices)/assign:n_frequent_cats lead   1L
+OneHotEncoder._map_infrequent_categories                  doc    14L
+OneHotEncoder._map_infrequent_categories#for:col_idx in range(X_int.shape[1])/if:self.handle_unknown == "infrequent_if_exist"/assign:X_mask[:, col_idx] lead   4L
+OneHotEncoder._map_infrequent_categories#for:i, mapping in enumerate(self._default_to_infrequent_mappings) lead   2L
+OneHotEncoder._compute_transformed_categories             doc    6L
+OneHotEncoder._compute_transformed_categories#if:self._infrequent_enabled/if:infreq_map is not None/assign:cats lead   1L
+OneHotEncoder._remove_dropped_categories                  doc    1L
+OneHotEncoder._compute_n_features_outs                    doc    1L
+OneHotEncoder._compute_n_features_outs#for:i, infreq_idx in enumerate(self._infrequent_indices) lead   2L
+OneHotEncoder.fit                                         doc    17L
+OneHotEncoder.transform                                   doc    18L
+OneHotEncoder.transform#assign:warn_on_unknown            lead   1L
+OneHotEncoder.transform#if:self.drop_idx_ is not None/assign:keep_cells lead   2L
+OneHotEncoder.transform#if:self.drop_idx_ is not None/for:i, cats in enumerate(self.categories_)/if:to_drop[i] is None lead   1L
+OneHotEncoder.transform#if:self.drop_idx_ is not None/for:i, cats in enumerate(self.categories_)/if:to_drop[i] is None/assign:to_drop[i] lead   1L
+OneHotEncoder.inverse_transform                           doc    22L
+OneHotEncoder.inverse_transform#assign:msg                lead   1L
+OneHotEncoder.inverse_transform#assign:dt                 lead   1L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/if:n_categories == 0 lead   3L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/assign:labels lead   1L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/if:self.handle_unknown == "ignore" or ( self.handle_unknown == "infrequent_if_exist" and infrequent_indices[i] is None )/if:unknown.any() lead   1L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/if:self.handle_unknown == "ignore" or ( self.handle_unknown == "infrequent_if_exist" and infrequent_indices[i] is None )/if:unknown.any()/if:self.drop_idx_ is None or self.drop_idx_[i] is None lead   2L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/if:self.handle_unknown == "ignore" or ( self.handle_unknown == "infrequent_if_exist" and infrequent_indices[i] is None )/else/if:dropped.any()/assign:drop_idx lead   2L
+OneHotEncoder.inverse_transform#if:found_unknown          lead   2L
+OneHotEncoder.get_feature_names_out                       doc    19L
+OneHotEncoder._check_get_feature_name_combiner#if:self.feature_name_combiner == "concat"/else trail  1L
+OrdinalEncoder._parameter_constraints#key:dtype           trail  1L
+OrdinalEncoder.fit                                        doc    17L
+OrdinalEncoder.fit#call:self._fit                         lead   1L
+OrdinalEncoder._missing_indices                           lead   1L
+OrdinalEncoder.fit#if:self._missing_indices/if:not is_scalar_nan(self.encoded_missing_value)/assign:invalid_features lead   3L
+OrdinalEncoder.fit#if:self._missing_indices/if:not is_scalar_nan(self.encoded_missing_value)/if:invalid_features/if:hasattr(self, "feature_names_in_") lead   1L
+OrdinalEncoder.transform                                  doc    13L
+OrdinalEncoder.transform#if:self.handle_unknown == "use_encoded_value" lead   1L
+OrdinalEncoder.inverse_transform                          doc    13L
+OrdinalEncoder.inverse_transform#assign:msg               lead   1L
+OrdinalEncoder.inverse_transform#assign:dt                lead   1L
+OrdinalEncoder.inverse_transform#for:i in range(n_features)/if:i in self._missing_indices lead   1L
+OrdinalEncoder.inverse_transform#if:found_unknown         lead   1L

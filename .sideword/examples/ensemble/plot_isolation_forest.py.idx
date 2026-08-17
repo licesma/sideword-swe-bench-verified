@@ -1,0 +1,9 @@
+sideword/1  examples/ensemble/plot_isolation_forest.py  8 records  ~630 tok
+<module>                             doc    17L
+<module>#import:numpy                lead   12L
+cluster_1                            trail  1L
+cluster_2                            trail  1L
+<module>#import:matplotlib.pyplot~1  lead   1L
+<module>#import:sklearn.ensemble     lead   2L
+<module>#import:matplotlib.pyplot~2  lead   7L
+<module>#assign:disp~2               lead   13L

@@ -1,0 +1,25 @@
+sideword/1  setup.py  24 records  ~1470 tok
+<module>                                                  lead   4L
+<module>#try/except:ImportError/import:__builtin__        lead   1L
+<module>#assign:builtins.__SKLEARN_SETUP__                lead   5L
+<module>#import:sklearn                                   lead   2L
+DEFINE_MACRO_NUMPY_C_API                                  lead   1L
+USE_NEWEST_NUMPY_C_API                                    lead   5L
+CleanCommand                                              lead   1L
+CleanCommand.run#assign:cwd                               lead   1L
+build_ext_subclass                                        lead   4L
+build_ext_subclass.finalize_options#call:build_ext.finalize_options/arg:self post   2L
+build_ext_subclass.run#call:self.run_command              lead   2L
+check_package_status                                      doc    5L
+extension_config#key:svm/item:{ "sources": ["_newrand.pyx"], "include_np": True, "include_dirs": [join("src", "newrand")], "language": "c++", "extra_compile_args": ["-std=c++11"], }/key:extra_compile_args lead   1L
+libraries                                                 lead   2L
+libraries#item:( "libsvm-skl", { "sources": [ join("sklearn", "svm", "src", "libsvm", "libsvm_template.cpp"), ], "depends": [ join("sklearn", "svm", "src", "libsvm", "svm.cpp"), join("sklearn", "svm", "src", "libsvm", "svm.h"), join("sklearn", "svm", "src", "newrand", "newrand.h"), ], "extra_compiler_args": ["-std=c++11"], "extra_link_args": ["-lstdc++"], }, )/item:{ "sources": [ join("sklearn", "svm", "src", "libsvm", "libsvm_template.cpp"), ], "depends": [ join("sklearn", "svm", "src", "libsvm", "svm.cpp"), join("sklearn", "svm", "src", "libsvm", "svm.h"), join("sklearn", "svm", "src", "newrand", "newrand.h"), ], "extra_compiler_args": ["-std=c++11"], "extra_link_args": ["-lstdc++"], }/key:extra_compiler_args lead   1L
+libraries#item:( "liblinear-skl", { "sources": [ join("sklearn", "svm", "src", "liblinear", "linear.cpp"), join("sklearn", "svm", "src", "liblinear", "tron.cpp"), ], "depends": [ join("sklearn", "svm", "src", "liblinear", "linear.h"), join("sklearn", "svm", "src", "liblinear", "tron.h"), join("sklearn", "svm", "src", "newrand", "newrand.h"), ], "extra_compiler_args": ["-std=c++11"], "extra_link_args": ["-lstdc++"], }, )/item:{ "sources": [ join("sklearn", "svm", "src", "liblinear", "linear.cpp"), join("sklearn", "svm", "src", "liblinear", "tron.cpp"), ], "depends": [ join("sklearn", "svm", "src", "liblinear", "linear.h"), join("sklearn", "svm", "src", "liblinear", "tron.h"), join("sklearn", "svm", "src", "newrand", "newrand.h"), ], "extra_compiler_args": ["-std=c++11"], "extra_link_args": ["-lstdc++"], }/key:extra_compiler_args lead   1L
+configure_extension_modules#if:"sdist" in sys.argv or "--help" in sys.argv lead   3L
+configure_extension_modules#if:os.name == "posix"~2/if:build_with_debug_symbols/else/call:default_extra_compile_args.append lead   1L
+configure_extension_modules#for:submodule, extensions in extension_config.items()/for:extension in extensions/assign:tempita_sources lead   1L
+configure_extension_modules#for:submodule, extensions in extension_config.items()/for:extension in extensions/for:source in extension["sources"]/call:tempita_sources.append lead   1L
+configure_extension_modules#for:submodule, extensions in extension_config.items()/for:extension in extensions/for:source in extension["sources"]/if:os.path.splitext(new_source_path)[-1] == ".pxd" lead   1L
+configure_extension_modules#for:submodule, extensions in extension_config.items()/for:extension in extensions/assign:source_name lead   1L
+configure_extension_modules#for:submodule, extensions in extension_config.items()/for:extension in extensions/assign:include_dirs lead   1L
+setup_package#assign:metadata/arg:zip_safe                trail  1L

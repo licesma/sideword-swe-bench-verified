@@ -1,0 +1,10 @@
+sideword/1  examples/ensemble/plot_feature_transformation.py  9 records  ~710 tok
+<module>                                 doc     21L
+<module>#import:sklearn.datasets         lead~1  3L
+<module>#import:sklearn.datasets         lead~2  9L
+n_estimators                             lead    2L
+<module>#import:sklearn.ensemble~1       lead    2L
+<module>#import:sklearn.ensemble~2       lead    7L
+<module>#import:sklearn.linear_model     lead    5L
+<module>#import:sklearn.preprocessing~1  lead    4L
+<module>#import:matplotlib.pyplot        lead    1L

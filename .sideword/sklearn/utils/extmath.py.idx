@@ -1,0 +1,44 @@
+sideword/1  sklearn/utils/extmath.py  43 records  ~4980 tok
+<module>                                                  doc    3L
+<module>                                                  lead   9L
+squared_norm                                              doc    15L
+row_norms                                                 doc    19L
+density                                                   doc    18L
+safe_sparse_dot                                           doc    15L
+safe_sparse_dot#if:a.ndim > 2 or b.ndim > 2/if:sparse.issparse(a)/assign:b_ lead   2L
+safe_sparse_dot#if:a.ndim > 2 or b.ndim > 2/if:sparse.issparse(a)/elif:sparse.issparse(b)/assign:a_2d lead   2L
+randomized_range_finder                                   doc    48L
+randomized_range_finder#assign:Q                          lead   1L
+randomized_range_finder#if:hasattr(A, "dtype") and A.dtype.kind == "f"/assign:Q lead   1L
+randomized_range_finder#if:power_iteration_normalizer == "auto" lead   1L
+randomized_range_finder#for:i in range(n_iter)            lead   2L
+randomized_range_finder#assign:Q, _                       lead   2L
+randomized_svd#if:n_iter == "auto"/assign:n_iter          lead   2L
+randomized_svd#if:transpose~1/assign:M                    lead   1L
+randomized_svd#assign:B                                   lead   1L
+randomized_svd#assign:Uhat, s, Vt                         lead   1L
+randomized_svd#if:flip_sign/if:not transpose/else/assign:U, Vt lead   2L
+randomized_svd#if:transpose~2/return                      lead   1L
+_randomized_eigsh                                         doc    109L
+_randomized_eigsh#if:selection == "value"/raise:NotImplementedError lead   1L
+_randomized_eigsh#if:selection == "value"/elif:selection == "module"/assign:U, S, Vt lead   2L
+_randomized_eigsh#if:selection == "value"/elif:selection == "module"/assign:diag_VtU lead   6L
+weighted_mode#assign:scores/arg:np.ravel(a)/arg:a         trail  1L
+cartesian#if:out is None/assign:dtype/arg:*arrays         trail  1L
+svd_flip                                                  doc    32L
+svd_flip#if:u_based_decision/assign:max_abs_cols          lead   1L
+svd_flip#if:u_based_decision/else/assign:max_abs_rows     lead   1L
+log_logistic                                              doc    28L
+softmax                                                   doc    23L
+softmax#if:xp.__name__ in {"numpy", "numpy.array_api"}/call:np.exp lead   1L
+softmax#if:xp.__name__ in {"numpy", "numpy.array_api"}/else/assign:X lead   1L
+make_nonnegative                                          doc    19L
+_safe_accumulator_op                                      lead   3L
+_safe_accumulator_op                                      doc    22L
+_incremental_mean_and_var                                 doc    52L
+_incremental_mean_and_var#assign:last_sum                 lead   3L
+_incremental_mean_and_var#if:sample_weight is not None/assign:new_sum lead   2L
+_incremental_mean_and_var#if:last_variance is None/else/if:sample_weight is not None/assign:correction lead   2L
+_incremental_mean_and_var#if:last_variance is None/else/assign:new_unnormalized_variance lead   3L
+_deterministic_vector_sign_flip                           doc    15L
+stable_cumsum                                             doc    22L

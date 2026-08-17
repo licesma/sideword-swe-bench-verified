@@ -1,0 +1,17 @@
+sideword/1  sklearn/semi_supervised/_self_training.py  16 records  ~1060 tok
+_estimator_has                                            lead  3L
+_estimator_has                                            doc   1L
+SelfTrainingClassifier._parameter_constraints#key:base_estimator lead  2L
+SelfTrainingClassifier.fit                                doc   17L
+SelfTrainingClassifier.fit#assign:X, y                    lead  2L
+SelfTrainingClassifier.fit#while:not np.all(has_label) and ( self.max_iter is None or self.n_iter_ < self.max_iter )/assign:prob lead  1L
+SelfTrainingClassifier.fit#while:not np.all(has_label) and ( self.max_iter is None or self.n_iter_ < self.max_iter )/if:self.criterion == "threshold" lead  1L
+SelfTrainingClassifier.fit#while:not np.all(has_label) and ( self.max_iter is None or self.n_iter_ < self.max_iter )/if:self.criterion == "threshold"/else/if:n_to_select == max_proba.shape[0]/else/assign:selected lead  1L
+SelfTrainingClassifier.fit#while:not np.all(has_label) and ( self.max_iter is None or self.n_iter_ < self.max_iter )/assign:selected_full lead  1L
+SelfTrainingClassifier.fit#while:not np.all(has_label) and ( self.max_iter is None or self.n_iter_ < self.max_iter )/assign:self.transduction_[selected_full] lead  1L
+SelfTrainingClassifier.termination_condition_             lead  1L
+SelfTrainingClassifier.predict                            doc   12L
+SelfTrainingClassifier.predict_proba                      doc   12L
+SelfTrainingClassifier.decision_function                  doc   12L
+SelfTrainingClassifier.predict_log_proba                  doc   12L
+SelfTrainingClassifier.score                              doc   15L

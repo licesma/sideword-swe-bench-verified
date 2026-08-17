@@ -1,18 +1,3 @@
-"""
-=====================================
-SGDOneClassSVM benchmark
-=====================================
-This benchmark compares the :class:`SGDOneClassSVM` with :class:`OneClassSVM`.
-The former is an online One-Class SVM implemented with a Stochastic Gradient
-Descent (SGD). The latter is based on the LibSVM implementation. The
-complexity of :class:`SGDOneClassSVM` is linear in the number of samples
-whereas the one of :class:`OneClassSVM` is at best quadratic in the number of
-samples. We here compare the performance in terms of AUC and training time on
-classical anomaly detection datasets.
-
-The :class:`OneClassSVM` is applied with a Gaussian kernel and we therefore
-use a kernel approximation prior to the application of :class:`SGDOneClassSVM`.
-"""
 
 from time import time
 import numpy as np
@@ -39,10 +24,6 @@ print(__doc__)
 
 
 def print_outlier_ratio(y):
-    """
-    Helper function to show the distinct value count of element in the target.
-    Useful indicator for the datasets used in bench_isolation_forest.py.
-    """
     uniq, cnt = np.unique(y, return_counts=True)
     print("----- Target count values: ")
     for u, c in zip(uniq, cnt):
@@ -50,13 +31,12 @@ def print_outlier_ratio(y):
     print("----- Outlier ratio: %.5f" % (np.min(cnt) / len(y)))
 
 
-# for roc curve computation
 n_axis = 1000
 x_axis = np.linspace(0, 1, n_axis)
 
 datasets = ["http", "smtp", "SA", "SF", "forestcover"]
 
-novelty_detection = False  # if False, training set polluted by outliers
+novelty_detection = False
 
 random_states = [42]
 nu = 0.05
@@ -68,7 +48,6 @@ for dat, dataset_name in enumerate(datasets):
 
     print(dataset_name)
 
-    # Loading datasets
     if dataset_name in ["http", "smtp", "SA", "SF"]:
         dataset = fetch_kddcup99(
             subset=dataset_name, shuffle=False, percent10=False, random_state=88
@@ -80,17 +59,12 @@ for dat, dataset_name in enumerate(datasets):
         dataset = fetch_covtype(shuffle=False)
         X = dataset.data
         y = dataset.target
-        # normal data are those with attribute 2
-        # abnormal those with attribute 4
         s = (y == 2) + (y == 4)
         X = X[s, :]
         y = y[s]
         y = (y != 2).astype(int)
 
-    # Vectorizing data
     if dataset_name == "SF":
-        # Casting type of X (object) as string is needed for string categorical
-        # features to apply LabelBinarizer
         lb = LabelBinarizer()
         x1 = lb.fit_transform(X[:, 1].astype(str))
         X = np.c_[X[:, :1], x1, X[:, 2:]]
@@ -98,8 +72,6 @@ for dat, dataset_name in enumerate(datasets):
 
     if dataset_name == "SA":
         lb = LabelBinarizer()
-        # Casting type of X (object) as string is needed for string categorical
-        # features to apply LabelBinarizer
         x1 = lb.fit_transform(X[:, 1].astype(str))
         x2 = lb.fit_transform(X[:, 2].astype(str))
         x3 = lb.fit_transform(X[:, 3].astype(str))
@@ -112,7 +84,7 @@ for dat, dataset_name in enumerate(datasets):
     print_outlier_ratio(y)
 
     n_samples, n_features = np.shape(X)
-    if dataset_name == "SA":  # LibSVM too long with n_samples // 2
+    if dataset_name == "SA":
         n_samples_train = n_samples // 20
     else:
         n_samples_train = n_samples // 2
@@ -130,7 +102,7 @@ for dat, dataset_name in enumerate(datasets):
 
     X = X.astype(float)
 
-    gamma = 1 / n_features  # OCSVM default parameter
+    gamma = 1 / n_features
 
     for random_state in random_states:
 
@@ -157,7 +129,6 @@ for dat, dataset_name in enumerate(datasets):
         fit_time_libsvm += time() - tstart
 
         tstart = time()
-        # scoring such that the lower, the more normal
         scoring = -pipe_libsvm.decision_function(X_test)
         predict_time_libsvm += time() - tstart
         fpr_libsvm_, tpr_libsvm_, _ = roc_curve(y_test, scoring)
@@ -175,7 +146,6 @@ for dat, dataset_name in enumerate(datasets):
         fit_time_online += time() - tstart
 
         tstart = time()
-        # scoring such that the lower, the more normal
         scoring = -pipe_online.decision_function(X_test)
         predict_time_online += time() - tstart
         fpr_online_, tpr_online_, _ = roc_curve(y_test, scoring)
@@ -212,7 +182,6 @@ for dat, dataset_name in enumerate(datasets):
     ] + list(tpr_libsvm)
 
 
-# -------- Plotting bar charts -------------
 fit_time_libsvm_all = results_libsvm[:, 0]
 predict_time_libsvm_all = results_libsvm[:, 1]
 auc_libsvm_all = results_libsvm[:, 2]
@@ -233,7 +202,6 @@ x_tickslabels = [
 
 
 def autolabel_auc(rects, ax):
-    """Attach a text label above each bar displaying its height."""
     for rect in rects:
         height = rect.get_height()
         ax.text(
@@ -246,7 +214,6 @@ def autolabel_auc(rects, ax):
 
 
 def autolabel_time(rects, ax):
-    """Attach a text label above each bar displaying its height."""
     for rect in rects:
         height = rect.get_height()
         ax.text(

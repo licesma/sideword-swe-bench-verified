@@ -1,0 +1,6 @@
+sideword/1  examples/neighbors/plot_caching_nearest_neighbors.py  5 records  ~380 tok
+<module>                                                  doc   19L
+<module>#import:tempfile                                  lead  3L
+graph_model                                               lead  3L
+<module>#with:TemporaryDirectory(prefix="sklearn_graph_cache_") lead  3L
+<module>#assign:fig, axes                                 lead  1L

@@ -1,29 +1,7 @@
-"""Vendoered from
-https://github.com/pypa/packaging/blob/main/packaging/version.py
-"""
-# Copyright (c) Donald Stufft and individual contributors.
-# All rights reserved.
 
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are met:
 
-#     1. Redistributions of source code must retain the above copyright notice,
-#        this list of conditions and the following disclaimer.
 
-#     2. Redistributions in binary form must reproduce the above copyright
-#        notice, this list of conditions and the following disclaimer in the
-#        documentation and/or other materials provided with the distribution.
 
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-# WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import collections
 import itertools
@@ -63,19 +41,6 @@ _Version = collections.namedtuple(
 
 
 def parse(version: str) -> Union["LegacyVersion", "Version"]:
-    """Parse the given version from a string to an appropriate class.
-
-    Parameters
-    ----------
-    version : str
-        Version in a string format, eg. "0.9.1" or "1.2.dev0".
-
-    Returns
-    -------
-    version : :class:`Version` object or a :class:`LegacyVersion` object
-        Returned class depends on the given version: if is a valid
-        PEP 440 version or a legacy version.
-    """
     try:
         return Version(version)
     except InvalidVersion:
@@ -83,9 +48,7 @@ def parse(version: str) -> Union["LegacyVersion", "Version"]:
 
 
 class InvalidVersion(ValueError):
-    """
-    An invalid version was found, users should refer to PEP 440.
-    """
+    pass
 
 
 class _BaseVersion:
@@ -94,9 +57,6 @@ class _BaseVersion:
     def __hash__(self) -> int:
         return hash(self._key)
 
-    # Please keep the duplicated `isinstance` check
-    # in the six comparisons hereunder
-    # unless you find a way to avoid adding overhead function calls.
     def __lt__(self, other: "_BaseVersion") -> bool:
         if not isinstance(other, _BaseVersion):
             return NotImplemented
@@ -215,34 +175,24 @@ def _parse_version_parts(s: str) -> Iterator[str]:
             continue
 
         if part[:1] in "0123456789":
-            # pad for numeric comparison
             yield part.zfill(8)
         else:
             yield "*" + part
 
-    # ensure that alpha/beta/candidate are before final
     yield "*final"
 
 
 def _legacy_cmpkey(version: str) -> LegacyCmpKey:
 
-    # We hardcode an epoch of -1 here. A PEP 440 version can only have a epoch
-    # greater than or equal to 0. This will effectively put the LegacyVersion,
-    # which uses the defacto standard originally implemented by setuptools,
-    # as before all PEP 440 versions.
     epoch = -1
 
-    # This scheme is taken from pkg_resources.parse_version setuptools prior to
-    # it's adoption of the packaging library.
     parts: List[str] = []
     for part in _parse_version_parts(version.lower()):
         if part.startswith("*"):
-            # remove "-" before a prerelease tag
             if part < "*final":
                 while parts and parts[-1] == "*final-":
                     parts.pop()
 
-            # remove trailing zeros from each series of numeric parts
             while parts and parts[-1] == "00000000":
                 parts.pop()
 
@@ -251,8 +201,6 @@ def _legacy_cmpkey(version: str) -> LegacyCmpKey:
     return epoch, tuple(parts)
 
 
-# Deliberately not anchored to the start and end of the string, to make it
-# easier for 3rd party code to reuse
 VERSION_PATTERN = r"""
     v?
     (?:
@@ -291,12 +239,10 @@ class Version(_BaseVersion):
 
     def __init__(self, version: str) -> None:
 
-        # Validate the version and parse it into pieces
         match = self._regex.search(version)
         if not match:
             raise InvalidVersion(f"Invalid version: '{version}'")
 
-        # Store the parsed out pieces of the version
         self._version = _Version(
             epoch=int(match.group("epoch")) if match.group("epoch") else 0,
             release=tuple(int(i) for i in match.group("release").split(".")),
@@ -308,7 +254,6 @@ class Version(_BaseVersion):
             local=_parse_local_version(match.group("local")),
         )
 
-        # Generate a key which will be used for sorting
         self._key = _cmpkey(
             self._version.epoch,
             self._version.release,
@@ -324,26 +269,20 @@ class Version(_BaseVersion):
     def __str__(self) -> str:
         parts = []
 
-        # Epoch
         if self.epoch != 0:
             parts.append(f"{self.epoch}!")
 
-        # Release segment
         parts.append(".".join(str(x) for x in self.release))
 
-        # Pre-release
         if self.pre is not None:
             parts.append("".join(str(x) for x in self.pre))
 
-        # Post-release
         if self.post is not None:
             parts.append(f".post{self.post}")
 
-        # Development release
         if self.dev is not None:
             parts.append(f".dev{self.dev}")
 
-        # Local version segment
         if self.local is not None:
             parts.append(f"+{self.local}")
 
@@ -387,11 +326,9 @@ class Version(_BaseVersion):
     def base_version(self) -> str:
         parts = []
 
-        # Epoch
         if self.epoch != 0:
             parts.append(f"{self.epoch}!")
 
-        # Release segment
         parts.append(".".join(str(x) for x in self.release))
 
         return "".join(parts)
@@ -426,17 +363,11 @@ def _parse_letter_version(
 ) -> Optional[Tuple[str, int]]:
 
     if letter:
-        # We consider there to be an implicit 0 in a pre-release if there is
-        # not a numeral associated with it.
         if number is None:
             number = 0
 
-        # We normalize any letters to their lower case form
         letter = letter.lower()
 
-        # We consider some words to be alternate spellings of other words and
-        # in those cases we want to normalize the spellings to our preferred
-        # spelling.
         if letter == "alpha":
             letter = "a"
         elif letter == "beta":
@@ -448,8 +379,6 @@ def _parse_letter_version(
 
         return letter, int(number)
     if not letter and number:
-        # We assume if we are given a number, but we are not given a letter
-        # then this is using the implicit post release syntax (e.g. 1.0-1)
         letter = "post"
 
         return letter, int(number)
@@ -461,9 +390,6 @@ _local_version_separators = re.compile(r"[\._-]")
 
 
 def _parse_local_version(local: str) -> Optional[LocalType]:
-    """
-    Takes a string like abc.1.twelve and turns it into ("abc", 1, "twelve").
-    """
     if local is not None:
         return tuple(
             part.lower() if not part.isdigit() else int(part)
@@ -481,36 +407,23 @@ def _cmpkey(
     local: Optional[Tuple[SubLocalType]],
 ) -> CmpKey:
 
-    # When we compare a release version, we want to compare it with all of the
-    # trailing zeros removed. So we'll use a reverse the list, drop all the now
-    # leading zeros until we come to something non zero, then take the rest
-    # re-reverse it back into the correct order and make it a tuple and use
-    # that for our sorting key.
     _release = tuple(
         reversed(list(itertools.dropwhile(lambda x: x == 0, reversed(release))))
     )
 
-    # We need to "trick" the sorting algorithm to put 1.0.dev0 before 1.0a0.
-    # We'll do this by abusing the pre segment, but we _only_ want to do this
-    # if there is not a pre or a post segment. If we have one of those then
-    # the normal sorting rules will handle this case correctly.
     if pre is None and post is None and dev is not None:
         _pre: PrePostDevType = NegativeInfinity
-    # Versions without a pre-release (except as noted above) should sort after
-    # those with one.
     elif pre is None:
         _pre = Infinity
     else:
         _pre = pre
 
-    # Versions without a post segment should sort before those with one.
     if post is None:
         _post: PrePostDevType = NegativeInfinity
 
     else:
         _post = post
 
-    # Versions without a development segment should sort after those with one.
     if dev is None:
         _dev: PrePostDevType = Infinity
 
@@ -518,16 +431,8 @@ def _cmpkey(
         _dev = dev
 
     if local is None:
-        # Versions without a local segment should sort before those with one.
         _local: LocalType = NegativeInfinity
     else:
-        # Versions with a local segment need that segment parsed to implement
-        # the sorting rules in PEP440.
-        # - Alpha numeric segments sort before numeric segments
-        # - Alpha numeric segments sort lexicographically
-        # - Numeric segments sort numerically
-        # - Shorter versions sort before longer versions when the prefixes
-        #   match exactly
         _local = tuple(
             (i, "") if isinstance(i, int) else (NegativeInfinity, i) for i in local
         )

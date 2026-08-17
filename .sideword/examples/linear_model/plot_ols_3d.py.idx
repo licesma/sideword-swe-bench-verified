@@ -1,0 +1,8 @@
+sideword/1  examples/linear_model/plot_ols_3d.py  7 records  ~250 tok
+<module>                              doc   10L
+<module>                              lead  3L
+<module>#import:sklearn~1             lead  1L
+<module>#import:sklearn~2             lead  1L
+<module>#import:matplotlib.pyplot     lead  1L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+elev                                  lead  1L

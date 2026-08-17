@@ -1,0 +1,11 @@
+sideword/1  examples/release_highlights/plot_release_highlights_1_1_0.py  10 records  ~1260 tok
+<module>                                 doc     21L
+<module>#import:sklearn.ensemble         lead    4L
+rng                                      lead    1L
+<module>#import:sklearn.compose          lead    5L
+<module>#import:pandas                   lead    4L
+<module>#import:sklearn.preprocessing~2  lead    6L
+encoded                                  lead    2L
+<module>#import:numpy~3                  lead~1  40L
+<module>#import:numpy~3                  lead~2  9L
+<module>#import:sklearn.datasets~2       lead    7L

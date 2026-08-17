@@ -1,4 +1,3 @@
-"""Unsupervised nearest neighbors learner"""
 from ._base import NeighborsBase
 from ._base import KNeighborsMixin
 from ._base import RadiusNeighborsMixin
@@ -156,21 +155,5 @@ class NearestNeighbors(KNeighborsMixin, RadiusNeighborsMixin, NeighborsBase):
         )
 
     def fit(self, X, y=None):
-        """Fit the nearest neighbors estimator from the training dataset.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features) or \
-                (n_samples, n_samples) if metric='precomputed'
-            Training data.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : NearestNeighbors
-            The fitted nearest neighbors estimator.
-        """
         self._validate_params()
         return self._fit(X)

@@ -19,7 +19,6 @@ __all__ = ["HalvingGridSearchCV", "HalvingRandomSearchCV"]
 
 
 class _SubsampleMetaSplitter:
-    """Splitter that subsamples a given fraction of the dataset"""
 
     def __init__(self, *, base_cv, fraction, subsample_test, random_state):
         self.base_cv = base_cv
@@ -46,31 +45,20 @@ class _SubsampleMetaSplitter:
 
 
 def _top_k(results, k, itr):
-    # Return the best candidates of a given iteration
     iteration, mean_test_score, params = (
         np.asarray(a)
         for a in (results["iter"], results["mean_test_score"], results["params"])
     )
     iter_indices = np.flatnonzero(iteration == itr)
     scores = mean_test_score[iter_indices]
-    # argsort() places NaNs at the end of the array so we move NaNs to the
-    # front of the array so the last `k` items are the those with the
-    # highest scores.
     sorted_indices = np.roll(np.argsort(scores), np.count_nonzero(np.isnan(scores)))
     return np.array(params[iter_indices][sorted_indices[-k:]])
 
 
 class BaseSuccessiveHalving(BaseSearchCV):
-    """Implements successive halving.
-
-    Ref:
-    Almost optimal exploration in multi-armed bandits, ICML 13
-    Zohar Karnin, Tomer Koren, Oren Somekh
-    """
 
     _parameter_constraints: dict = {
         **BaseSearchCV._parameter_constraints,
-        # overwrite `scoring` since multi-metrics are not supported
         "scoring": [StrOptions(set(get_scorer_names())), callable, None],
         "random_state": ["random_state"],
         "max_resources": [
@@ -85,7 +73,7 @@ class BaseSuccessiveHalving(BaseSearchCV):
         "factor": [Interval(Real, 0, None, closed="neither")],
         "aggressive_elimination": ["boolean"],
     }
-    _parameter_constraints.pop("pre_dispatch")  # not used in this class
+    _parameter_constraints.pop("pre_dispatch")
 
     def __init__(
         self,
@@ -125,8 +113,6 @@ class BaseSuccessiveHalving(BaseSearchCV):
 
     def _check_input_parameters(self, X, y, groups):
 
-        # We need to enforce that successive calls to cv.split() yield the same
-        # splits: see https://github.com/scikit-learn/scikit-learn/issues/15149
         if not _yields_constant_splits(self._checked_cv_orig):
             raise ValueError(
                 "The cv parameter must yield consistent folds across "
@@ -145,9 +131,6 @@ class BaseSuccessiveHalving(BaseSearchCV):
 
         if isinstance(self, HalvingRandomSearchCV):
             if self.min_resources == self.n_candidates == "exhaust":
-                # for n_candidates=exhaust to work, we need to know what
-                # min_resources is. Similarly min_resources=exhaust needs to
-                # know the actual number of candidates.
                 raise ValueError(
                     "n_candidates and min_resources cannot be both set to 'exhaust'."
                 )
@@ -156,7 +139,6 @@ class BaseSuccessiveHalving(BaseSearchCV):
         if self.min_resources_ in ("smallest", "exhaust"):
             if self.resource == "n_samples":
                 n_splits = self._checked_cv_orig.get_n_splits(X, y, groups)
-                # please see https://gph.is/1KjihQe for a justification
                 magic_factor = 2
                 self.min_resources_ = n_splits * magic_factor
                 if is_classifier(self.estimator):
@@ -166,8 +148,6 @@ class BaseSuccessiveHalving(BaseSearchCV):
                     self.min_resources_ *= n_classes
             else:
                 self.min_resources_ = 1
-            # if 'exhaust', min_resources_ might be set to a higher value later
-            # in _run_search
 
         self.max_resources_ = self.max_resources
         if self.max_resources_ == "auto":
@@ -191,20 +171,10 @@ class BaseSuccessiveHalving(BaseSearchCV):
 
     @staticmethod
     def _select_best_index(refit, refit_metric, results):
-        """Custom refit callable to return the index of the best candidate.
-
-        We want the best candidate out of the last iteration. By default
-        BaseSearchCV would return the best candidate out of all iterations.
-
-        Currently, we only support for a single metric thus `refit` and
-        `refit_metric` are not required.
-        """
         last_iter = np.max(results["iter"])
         last_iter_indices = np.flatnonzero(results["iter"] == last_iter)
 
         test_scores = results["mean_test_score"][last_iter_indices]
-        # If all scores are NaNs there is no way to pick between them,
-        # so we (arbitrarily) declare the zero'th entry the best one
         if np.isnan(test_scores).all():
             best_idx = 0
         else:
@@ -213,32 +183,6 @@ class BaseSuccessiveHalving(BaseSearchCV):
         return last_iter_indices[best_idx]
 
     def fit(self, X, y=None, groups=None, **fit_params):
-        """Run fit with all sets of parameters.
-
-        Parameters
-        ----------
-
-        X : array-like, shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like, shape (n_samples,) or (n_samples, n_output), optional
-            Target relative to X for classification or regression;
-            None for unsupervised learning.
-
-        groups : array-like of shape (n_samples,), default=None
-            Group labels for the samples used while splitting the dataset into
-            train/test set. Only used in conjunction with a "Group" :term:`cv`
-            instance (e.g., :class:`~sklearn.model_selection.GroupKFold`).
-
-        **fit_params : dict of string -> object
-            Parameters passed to the ``fit`` method of the estimator.
-
-        Returns
-        -------
-        self : object
-            Instance of fitted estimator.
-        """
         self._validate_params()
         self._checked_cv_orig = check_cv(
             self.cv, y, classifier=is_classifier(self.estimator)
@@ -254,7 +198,6 @@ class BaseSuccessiveHalving(BaseSearchCV):
 
         super().fit(X, y=y, groups=groups, **fit_params)
 
-        # Set best_score_: BaseSearchCV does not set it, as refit is a callable
         self.best_score_ = self.cv_results_["mean_test_score"][self.best_index_]
 
         return self
@@ -265,31 +208,20 @@ class BaseSuccessiveHalving(BaseSearchCV):
         if self.resource != "n_samples" and any(
             self.resource in candidate for candidate in candidate_params
         ):
-            # Can only check this now since we need the candidates list
             raise ValueError(
                 f"Cannot use parameter {self.resource} as the resource since "
                 "it is part of the searched parameters."
             )
 
-        # n_required_iterations is the number of iterations needed so that the
-        # last iterations evaluates less than `factor` candidates.
         n_required_iterations = 1 + floor(log(len(candidate_params), self.factor))
 
         if self.min_resources == "exhaust":
-            # To exhaust the resources, we want to start with the biggest
-            # min_resources possible so that the last (required) iteration
-            # uses as many resources as possible
             last_iteration = n_required_iterations - 1
             self.min_resources_ = max(
                 self.min_resources_,
                 self.max_resources_ // self.factor**last_iteration,
             )
 
-        # n_possible_iterations is the number of iterations that we can
-        # actually do starting from min_resources and without exceeding
-        # max_resources. Depending on max_resources and the number of
-        # candidates, this may be higher or smaller than
-        # n_required_iterations.
         n_possible_iterations = 1 + floor(
             log(self.max_resources_ // self.min_resources_, self.factor)
         )
@@ -313,16 +245,11 @@ class BaseSuccessiveHalving(BaseSearchCV):
 
         for itr in range(n_iterations):
 
-            power = itr  # default
+            power = itr
             if self.aggressive_elimination:
-                # this will set n_resources to the initial value (i.e. the
-                # value of n_resources at the first iteration) for as many
-                # iterations as needed (while candidates are being
-                # eliminated), and then go on as usual.
                 power = max(0, itr - n_required_iterations + n_possible_iterations)
 
             n_resources = int(self.factor**power * self.min_resources_)
-            # guard, probably not needed
             n_resources = min(n_resources, self.max_resources_)
             self.n_resources_.append(n_resources)
 
@@ -336,7 +263,6 @@ class BaseSuccessiveHalving(BaseSearchCV):
                 print(f"n_resources: {n_resources}")
 
             if self.resource == "n_samples":
-                # subsampling will be done in cv.split()
                 cv = _SubsampleMetaSplitter(
                     base_cv=self._checked_cv_orig,
                     fraction=n_resources / self._n_samples_orig,
@@ -345,8 +271,6 @@ class BaseSuccessiveHalving(BaseSearchCV):
                 )
 
             else:
-                # Need copy so that the n_resources of next iteration does
-                # not overwrite
                 candidate_params = [c.copy() for c in candidate_params]
                 for candidate in candidate_params:
                     candidate[self.resource] = n_resources
@@ -1072,8 +996,6 @@ class HalvingRandomSearchCV(BaseSuccessiveHalving):
     def _generate_candidate_params(self):
         n_candidates_first_iter = self.n_candidates
         if n_candidates_first_iter == "exhaust":
-            # This will generate enough candidate so that the last iteration
-            # uses as much resources as possible
             n_candidates_first_iter = self.max_resources_ // self.min_resources_
         return ParameterSampler(
             self.param_distributions,

@@ -1,0 +1,27 @@
+sideword/1  sklearn/manifold/_locally_linear.py  26 records  ~3100 tok
+<module>                                                  doc    1L
+<module>#import:numbers                                   lead   3L
+barycenter_weights                                        doc    26L
+barycenter_weights#for:i, ind in enumerate(indices)       lead   2L
+barycenter_weights#for:i, ind in enumerate(indices)/assign:C trail  1L
+barycenter_kneighbors_graph                               doc    32L
+null_space                                                doc    39L
+locally_linear_embedding                                  doc    95L
+locally_linear_embedding#if:method == "standard"/if:M_sparse lead   2L
+locally_linear_embedding#if:method == "standard"/if:M_sparse/else/assign:M.flat[:: M.shape[0] + 1] trail  1L
+locally_linear_embedding#if:method == "standard"/elif:method == "hessian"/for:i in range(N)/if:use_svd lead   1L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/assign:V lead   3L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/assign:use_svd lead   1L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/assign:reg lead   3L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/assign:rho lead   2L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/assign:s_range~1 lead   3L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/assign:s_range~2 trail  1L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/assign:M lead   2L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/for:i in range(N)~3/assign:Vi lead   1L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/for:i in range(N)~3/assign:h lead   3L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/for:i in range(N)~3/assign:Wi lead   5L
+locally_linear_embedding#if:method == "standard"/elif:method == "modified"/for:i in range(N)~3/assign:nbrs_x, nbrs_y lead   6L
+locally_linear_embedding#if:method == "standard"/elif:method == "ltsa"/for:i in range(N)/if:use_svd lead   1L
+LocallyLinearEmbedding.fit                                doc    15L
+LocallyLinearEmbedding.fit_transform                      doc    15L
+LocallyLinearEmbedding.transform                          doc    18L

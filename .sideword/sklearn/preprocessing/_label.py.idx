@@ -1,0 +1,36 @@
+sideword/1  sklearn/preprocessing/_label.py  35 records  ~2410 tok
+<module>                                                  lead  7L
+LabelEncoder.fit                                          doc   12L
+LabelEncoder.fit_transform                                doc   12L
+LabelEncoder.transform                                    doc   12L
+LabelEncoder.transform#if:_num_samples(y) == 0            lead  1L
+LabelEncoder.inverse_transform                            doc   12L
+LabelEncoder.inverse_transform#if:_num_samples(y) == 0    lead  1L
+LabelBinarizer.fit                                        doc   13L
+LabelBinarizer.fit_transform                              doc   19L
+LabelBinarizer.transform                                  doc   19L
+LabelBinarizer.inverse_transform                          doc   31L
+label_binarize#if:not isinstance(y, list)/assign:y        lead  2L
+label_binarize#assign:pos_switch                          lead  1L
+label_binarize#if:y_type in ("binary", "multiclass")/assign:y_in_classes lead  1L
+label_binarize#if:np.any(classes != sorted_class)         lead  1L
+_inverse_binarize_multiclass                              doc   4L
+_inverse_binarize_multiclass#if:sp.issparse(y)/assign:y   lead  1L
+_inverse_binarize_multiclass#if:sp.issparse(y)/assign:y_i_all_argmax lead  1L
+_inverse_binarize_multiclass#if:sp.issparse(y)/if:row_max[-1] == 0 lead  1L
+_inverse_binarize_multiclass#if:sp.issparse(y)/assign:index_first_argmax lead  1L
+_inverse_binarize_multiclass#if:sp.issparse(y)/assign:y_ind_ext lead  1L
+_inverse_binarize_multiclass#if:sp.issparse(y)/assign:y_i_argmax[np.where(row_nnz == 0)[0]] lead  1L
+_inverse_binarize_multiclass#if:sp.issparse(y)/assign:samples lead  1L
+_inverse_binarize_thresholding                            doc   1L
+_inverse_binarize_thresholding#if:sp.issparse(y)          lead  1L
+_inverse_binarize_thresholding#if:output_type == "binary" lead  1L
+MultiLabelBinarizer.fit                                   doc   14L
+MultiLabelBinarizer.fit_transform                         doc   16L
+MultiLabelBinarizer.fit_transform#assign:class_mapping~1  lead  1L
+MultiLabelBinarizer.fit_transform#assign:tmp              lead  1L
+MultiLabelBinarizer.fit_transform#assign:dtype            lead  1L
+MultiLabelBinarizer.fit_transform#assign:yt.indices       lead  1L
+MultiLabelBinarizer.transform                             doc   15L
+MultiLabelBinarizer._transform                            doc   17L
+MultiLabelBinarizer.inverse_transform                     doc   13L

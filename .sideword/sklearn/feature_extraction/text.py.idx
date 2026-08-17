@@ -1,0 +1,79 @@
+sideword/1  sklearn/feature_extraction/text.py  78 records  ~4600 tok
+<module>                                                  lead   8L
+<module>                                                  doc    4L
+_preprocess                                               doc    18L
+_analyze                                                  doc    20L
+strip_accents_unicode                                     doc    21L
+strip_accents_unicode#try/call:s.encode                   lead   2L
+strip_accents_ascii                                       doc    19L
+strip_tags                                                doc    15L
+_check_stop_list#if:stop == "english"/else                trail  1L
+_VectorizerMixin                                          doc    1L
+_VectorizerMixin.decode                                   doc    14L
+_VectorizerMixin._word_ngrams                             doc    1L
+_VectorizerMixin._word_ngrams#if:stop_words is not None   lead   1L
+_VectorizerMixin._word_ngrams#assign:min_n, max_n         lead   1L
+_VectorizerMixin._word_ngrams#if:max_n != 1/if:min_n == 1/assign:tokens lead   2L
+_VectorizerMixin._word_ngrams#if:max_n != 1/assign:tokens_append lead   1L
+_VectorizerMixin._char_ngrams                             doc    1L
+_VectorizerMixin._char_ngrams#assign:text_document        lead   1L
+_VectorizerMixin._char_ngrams#if:min_n == 1/assign:ngrams lead   2L
+_VectorizerMixin._char_ngrams#assign:ngrams_append        lead   1L
+_VectorizerMixin._char_wb_ngrams                          doc    5L
+_VectorizerMixin._char_wb_ngrams#assign:text_document     lead   1L
+_VectorizerMixin._char_wb_ngrams#assign:ngrams_append     lead   1L
+_VectorizerMixin._char_wb_ngrams#for:w in text_document.split()/for:n in range(min_n, max_n + 1)/if:offset == 0 trail  1L
+_VectorizerMixin.build_preprocessor                       doc    7L
+_VectorizerMixin.build_preprocessor#if:not self.strip_accents lead   1L
+_VectorizerMixin.build_tokenizer                          doc    7L
+_VectorizerMixin.get_stop_words                           doc    7L
+_VectorizerMixin._check_stop_words_consistency            doc    10L
+_VectorizerMixin._check_stop_words_consistency#if:id(self.stop_words) == getattr(self, "_stop_words_id", None)/return lead   1L
+_VectorizerMixin._check_stop_words_consistency#try        lead   1L
+_VectorizerMixin._check_stop_words_consistency#try/except:Exception/assign:self._stop_words_id lead   2L
+_VectorizerMixin.build_analyzer                           doc    10L
+_VectorizerMixin._check_vocabulary                        doc    1L
+_VectorizerMixin._validate_ngram_range                    doc    1L
+HashingVectorizer._parameter_constraints#key:dtype        trail  1L
+HashingVectorizer.partial_fit                             doc    18L
+HashingVectorizer.partial_fit#call:self._validate_params  lead   1L
+HashingVectorizer.fit                                     doc    18L
+HashingVectorizer.fit#if:isinstance(X, str)               lead   1L
+HashingVectorizer.transform                               doc    14L
+HashingVectorizer.fit_transform                           doc    17L
+_document_frequency                                       doc    1L
+CountVectorizer._parameter_constraints#key:dtype          trail  1L
+CountVectorizer._sort_features                            doc    4L
+CountVectorizer._limit_features                           doc    8L
+CountVectorizer._limit_features#assign:dfs                lead   1L
+CountVectorizer._limit_features#assign:new_indices        trail  1L
+CountVectorizer._count_vocab                              doc    1L
+CountVectorizer._count_vocab#if:fixed_vocab/else/assign:vocabulary lead   1L
+CountVectorizer._count_vocab#for:doc in raw_documents/for:feature in analyze(doc)/try/except:KeyError/continue lead   1L
+CountVectorizer._count_vocab#if:not fixed_vocab/assign:vocabulary lead   1L
+CountVectorizer._count_vocab#if:indptr[-1] > np.iinfo(np.int32).max trail  1L
+CountVectorizer.fit                                       doc    15L
+CountVectorizer.fit_transform                             doc    18L
+CountVectorizer.fit_transform#if:isinstance(raw_documents, str) lead   3L
+CountVectorizer.transform                                 doc    15L
+CountVectorizer.transform#assign:_, X                     lead   1L
+CountVectorizer.inverse_transform                         doc    12L
+CountVectorizer.inverse_transform#assign:X                lead   1L
+CountVectorizer.get_feature_names_out                     doc    12L
+_make_int_array                                           doc    1L
+TfidfTransformer.fit                                      doc    15L
+TfidfTransformer.fit#assign:X                             lead   3L
+TfidfTransformer.fit#if:self.use_idf/assign:df~3          lead   1L
+TfidfTransformer.fit#if:self.use_idf/assign:idf           lead   2L
+TfidfTransformer.transform                                doc    16L
+TfidfTransformer.transform#if:self.use_idf/call:check_is_fitted lead   3L
+TfidfTransformer.transform#if:self.use_idf/assign:X       lead   1L
+TfidfTransformer.idf_~1                                   doc    6L
+TfidfTransformer.idf_~1#return                            lead   2L
+TfidfVectorizer.idf_~1#decorator:property                 lead   2L
+TfidfVectorizer.idf_~1                                    doc    6L
+TfidfVectorizer._tfidf                                    lead   3L
+TfidfVectorizer.fit                                       doc    15L
+TfidfVectorizer.fit_transform                             doc    18L
+TfidfVectorizer.fit_transform#return                      lead   2L
+TfidfVectorizer.transform                                 doc    15L

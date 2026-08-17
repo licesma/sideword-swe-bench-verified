@@ -1,0 +1,11 @@
+sideword/1  examples/inspection/plot_permutation_importance.py  10 records  ~1440 tok
+<module>                                                  doc   26L
+<module>#import:sklearn.datasets                          lead  12L
+<module>#import:sklearn.ensemble                          lead  7L
+<module>#call:print~1                                     lead  20L
+<module>#import:pandas                                    lead  21L
+<module>#import:sklearn.inspection                        lead  8L
+<module>#assign:result~2                                  lead  5L
+<module>#call:rf.set_params(classifier__min_samples_leaf=20).fit lead  2L
+<module>#call:print~3                                     lead  3L
+<module>                                                  post  4L

@@ -1,0 +1,7 @@
+sideword/1  examples/feature_selection/plot_select_from_model_diabetes.py  6 records  ~1060 tok
+<module>                                     doc   20L
+<module>#import:sklearn.datasets             lead  5L
+<module>#import:matplotlib.pyplot            lead  12L
+<module>#import:sklearn.feature_selection~1  lead  11L
+<module>#import:sklearn.feature_selection~2  lead  14L
+<module>                                     post  23L

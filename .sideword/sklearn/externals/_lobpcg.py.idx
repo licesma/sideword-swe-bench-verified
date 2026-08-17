@@ -1,0 +1,42 @@
+sideword/1  sklearn/externals/_lobpcg.py  41 records  ~1340 tok
+<module>                                                  doc    21L
+_report_nonhermitian                                      doc    3L
+_as2d                                                     doc    4L
+_as2d#if:ar.ndim == 2/else                                trail  1L
+_applyConstraints                                         doc    1L
+_b_orthonormalize                                         doc    1L
+_b_orthonormalize#if:blockVectorBV is None/if:B is not None/else/assign:blockVectorBV trail  1L
+_b_orthonormalize#try/assign:VBV~1                        lead   1L
+_b_orthonormalize#try/if:B is not None                    lead   1L
+_b_orthonormalize#try/if:B is not None/assign:blockVectorBV post   1L
+_get_indx                                                 doc    1L
+lobpcg#if:blockVectorX is None~1                          lead   1L
+lobpcg#if:not np.issubdtype(blockVectorX.dtype, np.inexact) lead   1L
+lobpcg#if:(n - sizeY) < (5 * sizeX)/if:largest            lead   1L
+lobpcg#if:(n - sizeY) < (5 * sizeX)/try~2/if:"subset_by_index" in inspect.signature(eigh).parameters/assign:additional_params lead   1L
+lobpcg#if:(n - sizeY) < (5 * sizeX)/try~2/if:"subset_by_index" in inspect.signature(eigh).parameters/else/assign:additional_params lead   1L
+lobpcg#if:(n - sizeY) < (5 * sizeX)/try~2/if:largest/assign:vals lead   1L
+lobpcg#if:blockVectorY is not None~2                      lead   1L
+lobpcg#if:blockVectorY is not None~2/assign:gramYBY       lead   1L
+lobpcg#if:blockVectorY is not None~2/try/assign:gramYBY   lead   1L
+lobpcg#assign:blockVectorX, blockVectorBX, _, _           lead   2L
+lobpcg#assign:blockVectorAX~1                             lead   2L
+lobpcg#assign:activeMask                                  lead   2L
+lobpcg#assign:blockVectorP                                lead   2L
+lobpcg#assign:blockVectorP                                trail  1L
+lobpcg#while:iterationNumber < maxiter/if:M is not None/assign:activeBlockVectorR lead   1L
+lobpcg#while:iterationNumber < maxiter/if:blockVectorY is not None lead   2L
+lobpcg#while:iterationNumber < maxiter/if:B is not None~2 lead   2L
+lobpcg#while:iterationNumber < maxiter/assign:aux~2       lead   2L
+lobpcg#while:iterationNumber < maxiter/if:iterationNumber > 0~2/if:activeBlockVectorP is not None lead   1L
+lobpcg#while:iterationNumber < maxiter/if:activeBlockVectorAR.dtype == "float32" lead   3L
+lobpcg#while:iterationNumber < maxiter/if:residualNorms.max() > myeps and not explicitGramFlag/else/assign:explicitGramFlag lead   1L
+lobpcg#while:iterationNumber < maxiter/if:B is None       lead   1L
+lobpcg#while:iterationNumber < maxiter/assign:gramXAR     lead   1L
+lobpcg#while:iterationNumber < maxiter/if:not restart/try/except:LinAlgError/if:verbosityLevel lead   1L
+lobpcg#while:iterationNumber < maxiter/if:not restart/try/except:LinAlgError/assign:restart lead   1L
+lobpcg#while:iterationNumber < maxiter/if:restart/try/except:LinAlgError/call:warnings.warn lead   1L
+lobpcg#while:iterationNumber < maxiter/if:B is not None~3 lead   1L
+lobpcg#if:retLambdaHistory~3                              lead   1L
+lobpcg#if:blockVectorY is not None~3                      lead   1L
+lobpcg#assign:blockVectorAX~3                             lead   1L

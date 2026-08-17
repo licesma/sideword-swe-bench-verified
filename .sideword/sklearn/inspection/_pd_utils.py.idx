@@ -1,0 +1,6 @@
+sideword/1  sklearn/inspection/_pd_utils.py  5 records  ~360 tok
+_check_feature_names                                      doc   18L
+_check_feature_names#if:feature_names is None/if:hasattr(X, "columns") and hasattr(X.columns, "tolist")/assign:feature_names lead  1L
+_check_feature_names#if:feature_names is None/if:hasattr(X, "columns") and hasattr(X.columns, "tolist")/else/assign:feature_names lead  1L
+_check_feature_names#if:feature_names is None/elif:hasattr(feature_names, "tolist")/assign:feature_names lead  1L
+_get_feature_index                                        doc   15L

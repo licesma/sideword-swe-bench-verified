@@ -1,0 +1,5 @@
+sideword/1  examples/cluster/plot_agglomerative_clustering.py  4 records  ~430 tok
+<module>              doc   25L
+<module>#import:time  lead  2L
+n_samples             lead  1L
+knn_graph             lead  5L

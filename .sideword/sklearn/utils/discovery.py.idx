@@ -1,0 +1,18 @@
+sideword/1  sklearn/utils/discovery.py  17 records  ~830 tok
+all_estimators                                            doc    22L
+all_estimators#import:.                                   lead   1L
+all_estimators#assign:root/arg:Path(__file__).parent.parent/arg:__file__ trail  1L
+all_estimators#with:ignore_warnings(category=FutureWarning) lead   2L
+all_estimators#with:ignore_warnings(category=FutureWarning)/for:_, module_name, _ in pkgutil.walk_packages(path=[root], prefix="sklearn.")/if:IS_PYPY and "feature_extraction" in module_name lead   2L
+all_estimators#assign:estimators~2                        lead   1L
+all_estimators#if:type_filter is not None/if:not isinstance(type_filter, list)/else/assign:type_filter/arg:type_filter trail  1L
+all_estimators#return                                     lead   3L
+all_displays                                              doc    8L
+all_displays#import:._testing                             lead   1L
+all_displays#assign:root/arg:Path(__file__).parent.parent/arg:__file__ trail  1L
+all_displays#with:ignore_warnings(category=FutureWarning) lead   2L
+all_functions                                             doc    8L
+all_functions#import:._testing                            lead   1L
+all_functions#assign:root/arg:Path(__file__).parent.parent/arg:__file__ trail  1L
+all_functions#with:ignore_warnings(category=FutureWarning) lead   2L
+all_functions#return                                      lead   3L

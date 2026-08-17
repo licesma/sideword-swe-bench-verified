@@ -1,0 +1,17 @@
+sideword/1  sklearn/metrics/_pairwise_distances_reduction/_dispatcher.py  16 records  ~3110 tok
+sqeuclidean_row_norms                                     doc     15L
+BaseDistancesReductionDispatcher                          doc     5L
+BaseDistancesReductionDispatcher.valid_metrics#assign:excluded/item:"pyfunc" lead    2L
+BaseDistancesReductionDispatcher.valid_metrics#assign:excluded/item:"mahalanobis" trail   1L
+BaseDistancesReductionDispatcher.valid_metrics#assign:excluded/item:"hamming" lead    5L
+BaseDistancesReductionDispatcher.is_usable_for            doc     20L
+BaseDistancesReductionDispatcher.is_usable_for.is_valid_sparse_matrix#return lead~1  1L
+BaseDistancesReductionDispatcher.is_usable_for.is_valid_sparse_matrix#return lead~2  2L
+BaseDistancesReductionDispatcher.is_usable_for#assign:fused_sparse_dense_euclidean_case_guard lead~1  8L
+BaseDistancesReductionDispatcher.is_usable_for#assign:fused_sparse_dense_euclidean_case_guard lead~2  4L
+BaseDistancesReductionDispatcher.is_usable_for#assign:fused_sparse_dense_euclidean_case_guard lead~3  1L
+BaseDistancesReductionDispatcher.compute                  doc     17L
+ArgKmin                                                   doc     12L
+ArgKmin.compute                                           doc     80L
+RadiusNeighbors                                           doc     14L
+RadiusNeighbors.compute                                   doc     85L

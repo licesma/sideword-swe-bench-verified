@@ -1,0 +1,6 @@
+sideword/1  sklearn/_config.py  5 records  ~980 tok
+<module>                 doc   2L
+_get_threadlocal_config  doc   2L
+get_config               doc   12L
+get_config#return        lead  2L
+set_config               doc   84L

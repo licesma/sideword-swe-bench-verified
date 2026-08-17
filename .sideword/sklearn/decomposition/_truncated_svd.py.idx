@@ -1,0 +1,13 @@
+sideword/1  sklearn/decomposition/_truncated_svd.py  12 records  ~680 tok
+<module>                                                  doc    2L
+<module>#import:numbers                                   lead   4L
+TruncatedSVD.fit                                          doc    15L
+TruncatedSVD.fit#call:self.fit_transform                  lead   1L
+TruncatedSVD.fit_transform                                doc    15L
+TruncatedSVD.fit_transform#if:self.algorithm == "arpack"/assign:Sigma lead   2L
+TruncatedSVD.fit_transform#if:self.algorithm == "randomized" or ( self.algorithm == "arpack" and self.tol > 0 ) lead   2L
+TruncatedSVD.fit_transform#assign:self.explained_variance_ lead   1L
+TruncatedSVD.singular_values_                             trail  1L
+TruncatedSVD.transform                                    doc    12L
+TruncatedSVD.inverse_transform                            doc    14L
+TruncatedSVD._n_features_out                              doc    1L

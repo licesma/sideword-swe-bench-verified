@@ -1,0 +1,5 @@
+sideword/1  examples/decomposition/plot_pca_iris.py  4 records  ~160 tok
+<module>                              doc   11L
+<module>#import:numpy                 lead  2L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+<module>#assign:y~2                   lead  1L

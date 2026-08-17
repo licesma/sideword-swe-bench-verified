@@ -1,0 +1,15 @@
+sideword/1  sklearn/datasets/_species_distributions.py  14 records  ~1370 tok
+<module>                                                  doc    33L
+<module>#import:io                                        lead   4L
+SAMPLES                                                   lead   2L
+COVERAGES                                                 lead   2L
+_load_coverage                                            doc    4L
+_load_csv                                                 doc    12L
+construct_grids                                           doc    12L
+construct_grids#assign:xmin                               lead   1L
+construct_grids#assign:xgrid                              lead   1L
+construct_grids#assign:ygrid                              lead   1L
+fetch_species_distributions                               doc    68L
+fetch_species_distributions#assign:extra_params           lead   3L
+fetch_species_distributions#if:not exists(archive_path)/with:np.load(samples_path) trail  1L
+fetch_species_distributions#if:not exists(archive_path)/with:np.load(coverages_path) trail  1L

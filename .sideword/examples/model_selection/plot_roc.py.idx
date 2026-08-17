@@ -1,0 +1,24 @@
+sideword/1  examples/model_selection/plot_roc.py  23 records  ~2100 tok
+<module>                                                  doc    34L
+<module>#import:numpy                                     lead   8L
+<module>#import:sklearn.linear_model                      lead   3L
+<module>#import:sklearn.preprocessing                     lead   19L
+<module>#expr:y_onehot_test.shape                         trail  1L
+<module>#call:label_binarizer.transform                   lead   1L
+class_of_interest                                         lead   5L
+<module>#call:print~1                                     lead   11L
+<module>#call:RocCurveDisplay.from_predictions~2          lead   3L
+<module>#import:sklearn.metrics~2                         lead   3L
+<module>#import:sklearn.metrics~3                         lead   3L
+<module>#assign:fpr, tpr, roc_auc                         lead   1L
+<module>#assign:fpr["micro"], tpr["micro"], _             lead   1L
+<module>#for:i in range(n_classes)~1                      lead   11L
+mean_tpr                                                  lead   1L
+<module>#for:i in range(n_classes)~2/assign:mean_tpr/arg:fpr_grid trail  1L
+<module>#assign:mean_tpr~2                                lead   1L
+macro_roc_auc_ovr                                         lead   1L
+<module>#import:itertools~1                               lead   2L
+<module>#import:itertools~2                               lead   21L
+macro_roc_auc_ovo                                         lead   3L
+ovo_tpr                                                   lead   2L
+<module>                                                  post   17L

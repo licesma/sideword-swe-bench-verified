@@ -7,9 +7,6 @@ from .utils import make_gen_classif_scorers
 
 
 class CrossValidationBenchmark(Benchmark):
-    """
-    Benchmarks for Cross Validation.
-    """
 
     timeout = 20000
 
@@ -39,9 +36,6 @@ class CrossValidationBenchmark(Benchmark):
 
 
 class GridSearchBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for GridSearch.
-    """
 
     timeout = 20000
 

@@ -1,0 +1,22 @@
+sideword/1  benchmarks/bench_kernel_pca_solvers_time_vs_n_components.py  21 records  ~840 tok
+<module>                                                  doc    37L
+<module>                                                  lead   1L
+<module>#assign:n_train, n_test                           lead   2L
+<module>#assign:n_train, n_test/item:2000                 trail  1L
+max_n_compo                                               trail  1L
+n_compo_grid_size                                         trail  1L
+n_compo_range                                             lead   1L
+n_iter                                                    trail  1L
+arpack_all                                                trail  1L
+n_features                                                lead   2L
+ref_time                                                  lead   3L
+<module>#for:j, n_components in enumerate(n_compo_range)  lead   1L
+<module>#for:j, n_components in enumerate(n_compo_range)/call:print~2 lead   1L
+<module>#for:j, n_components in enumerate(n_compo_range)/if:arpack_all or n_components < 100 lead   1L
+<module>#for:j, n_components in enumerate(n_compo_range)/if:arpack_all or n_components < 100/for:i in range(n_iter)/call:assert_array_almost_equal lead   1L
+<module>#for:j, n_components in enumerate(n_compo_range)/call:print~3 lead   1L
+<module>#for:j, n_components in enumerate(n_compo_range)/for:i in range(n_iter)~2/call:assert_array_almost_equal lead   1L
+avg_ref_time                                              lead   1L
+<module>#assign:fig, ax                                   lead   2L
+<module>#call:ax.errorbar~1                               lead   1L
+<module>#call:ax.set_xscale                               lead   1L

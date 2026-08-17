@@ -1,0 +1,13 @@
+sideword/1  sklearn/utils/fixes.py  12 records  ~520 tok
+<module>                                                  doc    5L
+<module>                                                  lead   6L
+<module>#if:sp_version >= parse_version("1.4")/else/import:..externals._lobpcg lead   3L
+<module>#try/except:ImportError                           trail  1L
+<module>#if:sp_version >= parse_version("1.5")            lead   1L
+_eigh                                                     doc    1L
+_percentile                                               lead   2L
+<module>#if:np_version < parse_version("1.22")/else       trail  1L
+_get_threadpool_controller                                lead   4L
+_mode                                                     lead   1L
+_mode#if:sp_version >= parse_version("1.9.0")/if:sp_version >= parse_version("1.10.999")/if:axis is None lead   2L
+_open_text                                                lead   3L

@@ -1,0 +1,6 @@
+sideword/1  examples/cluster/plot_mean_shift.py  5 records  ~170 tok
+<module>                           doc     12L
+centers                            lead    2L
+bandwidth                          lead~1  2L
+bandwidth                          lead~2  1L
+<module>#import:matplotlib.pyplot  lead    2L

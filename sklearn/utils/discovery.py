@@ -15,29 +15,6 @@ _MODULE_TO_IGNORE = {
 
 
 def all_estimators(type_filter=None):
-    """Get a list of all estimators from `sklearn`.
-
-    This function crawls the module and gets all classes that inherit
-    from BaseEstimator. Classes that are defined in test-modules are not
-    included.
-
-    Parameters
-    ----------
-    type_filter : {"classifier", "regressor", "cluster", "transformer"} \
-            or list of such str, default=None
-        Which kind of estimators should be returned. If None, no filter is
-        applied and all estimators are returned.  Possible values are
-        'classifier', 'regressor', 'cluster' and 'transformer' to get
-        estimators only of these specific types, or a list of these to
-        get the estimators that fit at least one of the types.
-
-    Returns
-    -------
-    estimators : list of tuples
-        List of (name, class), where ``name`` is the class name as string
-        and ``class`` is the actual type of the class.
-    """
-    # lazy import to avoid circular imports from sklearn.base
     from . import IS_PYPY
     from ._testing import ignore_warnings
     from ..base import (
@@ -56,9 +33,7 @@ def all_estimators(type_filter=None):
         return True
 
     all_classes = []
-    root = str(Path(__file__).parent.parent)  # sklearn package
-    # Ignore deprecation warnings triggered at import time and from walking
-    # packages
+    root = str(Path(__file__).parent.parent)
     with ignore_warnings(category=FutureWarning):
         for _, module_name, _ in pkgutil.walk_packages(path=[root], prefix="sklearn."):
             module_parts = module_name.split(".")
@@ -73,8 +48,6 @@ def all_estimators(type_filter=None):
                 (name, est_cls) for name, est_cls in classes if not name.startswith("_")
             ]
 
-            # TODO: Remove when FeatureHasher is implemented in PYPY
-            # Skips FeatureHasher for PYPY
             if IS_PYPY and "feature_extraction" in module_name:
                 classes = [
                     (name, est_cls)
@@ -91,14 +64,13 @@ def all_estimators(type_filter=None):
         for c in all_classes
         if (issubclass(c[1], BaseEstimator) and c[0] != "BaseEstimator")
     ]
-    # get rid of abstract base classes
     estimators = [c for c in estimators if not is_abstract(c[1])]
 
     if type_filter is not None:
         if not isinstance(type_filter, list):
             type_filter = [type_filter]
         else:
-            type_filter = list(type_filter)  # copy
+            type_filter = list(type_filter)
         filtered_estimators = []
         filters = {
             "classifier": ClassifierMixin,
@@ -121,28 +93,14 @@ def all_estimators(type_filter=None):
                 f" {repr(type_filter)}."
             )
 
-    # drop duplicates, sort for reproducibility
-    # itemgetter is used to ensure the sort does not extend to the 2nd item of
-    # the tuple
     return sorted(set(estimators), key=itemgetter(0))
 
 
 def all_displays():
-    """Get a list of all displays from `sklearn`.
-
-    Returns
-    -------
-    displays : list of tuples
-        List of (name, class), where ``name`` is the display class name as
-        string and ``class`` is the actual type of the class.
-    """
-    # lazy import to avoid circular imports from sklearn.base
     from ._testing import ignore_warnings
 
     all_classes = []
-    root = str(Path(__file__).parent.parent)  # sklearn package
-    # Ignore deprecation warnings triggered at import time and from walking
-    # packages
+    root = str(Path(__file__).parent.parent)
     with ignore_warnings(category=FutureWarning):
         for _, module_name, _ in pkgutil.walk_packages(path=[root], prefix="sklearn."):
             module_parts = module_name.split(".")
@@ -178,21 +136,10 @@ def _is_checked_function(item):
 
 
 def all_functions():
-    """Get a list of all functions from `sklearn`.
-
-    Returns
-    -------
-    functions : list of tuples
-        List of (name, function), where ``name`` is the function name as
-        string and ``function`` is the actual function.
-    """
-    # lazy import to avoid circular imports from sklearn.base
     from ._testing import ignore_warnings
 
     all_functions = []
-    root = str(Path(__file__).parent.parent)  # sklearn package
-    # Ignore deprecation warnings triggered at import time and from walking
-    # packages
+    root = str(Path(__file__).parent.parent)
     with ignore_warnings(category=FutureWarning):
         for _, module_name, _ in pkgutil.walk_packages(path=[root], prefix="sklearn."):
             module_parts = module_name.split(".")
@@ -211,7 +158,4 @@ def all_functions():
             ]
             all_functions.extend(functions)
 
-    # drop duplicates, sort for reproducibility
-    # itemgetter is used to ensure the sort does not extend to the 2nd item of
-    # the tuple
     return sorted(set(all_functions), key=itemgetter(0))

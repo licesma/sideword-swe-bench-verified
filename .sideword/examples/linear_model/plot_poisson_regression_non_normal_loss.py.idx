@@ -1,0 +1,23 @@
+sideword/1  examples/linear_model/plot_poisson_regression_non_normal_loss.py  22 records  ~3560 tok
+<module>                                                  doc   37L
+<module>#import:numpy                                     lead  4L
+<module>#import:sklearn.datasets                          lead  6L
+<module>#assign:df["Frequency"]                           lead  8L
+<module>#import:sklearn.pipeline~1                        lead  6L
+<module>#import:sklearn.dummy                             lead  11L
+<module>#import:sklearn.metrics~1                         lead  3L
+score_estimator                                           doc   1L
+score_estimator#assign:mask                               lead  2L
+<module>#import:sklearn.linear_model~1                    lead  7L
+<module>#call:print~4                                     lead  6L
+<module>#import:sklearn.linear_model~2                    lead  10L
+<module>#import:sklearn.ensemble                          lead  19L
+<module>#assign:fig, axes                                 lead  11L
+<module>#import:sklearn.utils                             lead  34L
+_mean_frequency_by_risk_group                             doc   25L
+<module>#for:axi, model in zip(ax.ravel(), [ridge_glm, poisson_glm, poisson_gbrt, dummy])/call:print lead  2L
+<module>#import:sklearn.metrics~4                         lead  31L
+lorenz_curve#assign:ranking                               lead  1L
+<module>#assign:cum_exposure, cum_claims                  lead  1L
+<module>#call:ax.plot~2                                   lead  1L
+<module>#call:plt.show                                    lead  54L

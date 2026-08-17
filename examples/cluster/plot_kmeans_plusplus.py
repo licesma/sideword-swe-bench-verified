@@ -1,20 +1,8 @@
-"""
-===========================================================
-An example of K-Means++ initialization
-===========================================================
-
-An example to show the output of the :func:`sklearn.cluster.kmeans_plusplus`
-function for generating initial seeds for clustering.
-
-K-Means++ is used as the default initialization for :ref:`k_means`.
-
-"""
 
 from sklearn.cluster import kmeans_plusplus
 from sklearn.datasets import make_blobs
 import matplotlib.pyplot as plt
 
-# Generate sample data
 n_samples = 4000
 n_components = 4
 
@@ -23,10 +11,8 @@ X, y_true = make_blobs(
 )
 X = X[:, ::-1]
 
-# Calculate seeds from kmeans++
 centers_init, indices = kmeans_plusplus(X, n_clusters=4, random_state=0)
 
-# Plot init seeds along side sample data
 plt.figure(1)
 colors = ["#4EACC5", "#FF9C34", "#4E9A06", "m"]
 

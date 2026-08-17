@@ -1,0 +1,6 @@
+sideword/1  sklearn/inspection/_plot/decision_boundary.py  5 records  ~540 tok
+_check_boundary_response_method                           doc   18L
+DecisionBoundaryDisplay.plot                              doc   29L
+DecisionBoundaryDisplay.from_estimator#if:hasattr(X, "iloc")/assign:X_grid lead  1L
+DecisionBoundaryDisplay.from_estimator#if:pred_func.__name__ == "predict" and hasattr(estimator, "classes_") lead  1L
+DecisionBoundaryDisplay.from_estimator#if:response.ndim != 1/assign:response lead  1L

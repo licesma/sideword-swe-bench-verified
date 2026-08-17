@@ -1,5 +1,3 @@
-# Author: Peter Prettenhofer <peter.prettenhofer@gmail.com>
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -51,7 +49,6 @@ if __name__ == "__main__":
             print("n_features:", n_features)
             print("n_samples:", n_train)
 
-            # Shuffle data
             idx = np.arange(n_train)
             np.random.seed(13)
             np.random.shuffle(idx)
@@ -120,7 +117,6 @@ if __name__ == "__main__":
             ridge_results[i, j, 0] = mean_squared_error(clf.predict(X_test), y_test)
             ridge_results[i, j, 1] = time() - tstart
 
-    # Plot results
     i = 0
     m = len(list_n_features)
     plt.figure("scikit-learn SGD regression benchmark results", figsize=(5 * 2, 4 * m))

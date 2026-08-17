@@ -1,0 +1,97 @@
+sideword/1  sklearn/externals/_arff.py  96 records  ~5400 tok
+<module>                                                  lead    25L
+<module>                                                  doc     117L
+_SIMPLE_TYPES                                             lead    1L
+<module>#if:TYPE_CHECKING/import:typing_extensions        lead    1L
+_build_re_values#assign:value_re                          lead    1L
+_build_re_values#assign:dense                             lead    3L
+_build_re_values#assign:sparse                            lead    3L
+_parse_values                                             doc     1L
+_parse_values#if:not _RE_NONTRIVIAL_DATA.search(s)/return lead    2L
+_parse_values#assign:values, errors                       lead    1L
+_parse_values#if:_RE_SPARSE_LINE.match(s)/try/except:ValueError/for:match in _RE_SPARSE_KEY_VALUES.finditer(s) lead    1L
+_parse_values#if:_RE_SPARSE_LINE.match(s)/else/for:match in _RE_DENSE_VALUES.finditer(s) lead    1L
+DENSE                                                     trail   1L
+COO                                                       trail   1L
+LOD                                                       trail   1L
+LOD                                                       post    1L
+DENSE_GEN                                                 trail   1L
+LOD_GEN                                                   trail   1L
+ArffException                                             lead    1L
+BadRelationFormat                                         doc     1L
+BadAttributeFormat                                        doc     1L
+BadDataFormat                                             doc     1L
+BadAttributeType                                          doc     2L
+BadAttributeName                                          doc     2L
+BadNominalValue                                           doc     2L
+BadNominalFormatting                                      doc     1L
+BadNumericalValue                                         doc     2L
+BadStringValue                                            doc     1L
+BadLayout                                                 doc     1L
+BadObject                                                 doc     2L
+_unescape_sub_callback                                    lead~1  1L
+_unescape_sub_callback                                    lead~2  1L
+NominalConversor.__call__#if:value not in self.values/if:value == 0/return lead    4L
+DenseGeneratorData                                        doc     2L
+DenseGeneratorData.decode_rows#for:row in stream/if:isinstance(values, dict)/assign:values lead    1L
+DenseGeneratorData.encode_data                            doc     9L
+_DataListMixin                                            doc     1L
+COOData.decode_rows#for:i, row in enumerate(stream)/try/except:IndexError/raise:BadDataFormat lead    1L
+COOData.encode_data#if:not all(row[i] <= row[i + 1] for i in range(len(row) - 1)) lead    1L
+COOData.encode_data#for:v, col, row in zip(data, col, row)/if:row > current_row/while:current_row < row lead    1L
+LODGeneratorData.decode_rows#for:row in stream/try/except:IndexError/raise:BadDataFormat lead    1L
+_get_data_object_for_encoding#if:hasattr(matrix, 'format') lead    1L
+ArffDecoder                                               lead~1  1L
+ArffDecoder                                               lead~2  1L
+ArffDecoder                                               doc     1L
+ArffDecoder.__init__                                      doc     1L
+ArffDecoder._decode_comment                               doc     12L
+ArffDecoder._decode_relation                              doc     13L
+ArffDecoder._decode_attribute                             doc     26L
+ArffDecoder._decode_attribute#assign:m                    lead    1L
+ArffDecoder._decode_attribute#assign:name, type_          lead    1L
+ArffDecoder._decode_attribute#assign:name                 lead    1L
+ArffDecoder._decode_attribute#if:type_[:1] == "{" and type_[-1:] == "}" lead    1L
+ArffDecoder._decode_attribute#if:type_[:1] == "{" and type_[-1:] == "}"/else/assign:type_ lead    1L
+ArffDecoder._decode                                       doc     1L
+ArffDecoder._decode#assign:self._current_line             lead    1L
+ArffDecoder._decode#if:isinstance(s, str)                 lead    1L
+ArffDecoder._decode#assign:obj                            lead    1L
+ArffDecoder._decode#assign:data                           lead    1L
+ArffDecoder._decode#assign:STATE                          lead    1L
+ArffDecoder._decode#for:row in s/assign:row               lead    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION lead    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/assign:obj['description'] post    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/elif:u_row.startswith(_TK_RELATION) lead    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/elif:u_row.startswith(_TK_RELATION) post    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/elif:u_row.startswith(_TK_ATTRIBUTE) lead    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/elif:u_row.startswith(_TK_ATTRIBUTE) post    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/elif:u_row.startswith(_TK_DATA) lead    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/elif:u_row.startswith(_TK_DATA) post    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/elif:u_row.startswith(_TK_COMMENT) lead    1L
+ArffDecoder._decode#for:row in s/if:u_row.startswith(_TK_DESCRIPTION) and STATE == _TK_DESCRIPTION/elif:u_row.startswith(_TK_COMMENT) post    1L
+ArffDecoder._decode#for:row in s/else/raise:BadLayout     lead    1L
+ArffDecoder._decode.stream#for:row in s/if:row and not row.startswith(_TK_COMMENT) lead    1L
+ArffDecoder._decode#assign:obj['data']                    lead    1L
+ArffDecoder.decode                                        doc     14L
+ArffEncoder                                               doc     1L
+ArffEncoder._encode_comment                               doc     11L
+ArffEncoder._encode_relation                              doc     8L
+ArffEncoder._encode_attribute                             doc     22L
+ArffEncoder.encode                                        doc     5L
+ArffEncoder.iter_encode                                   doc     8L
+ArffEncoder.iter_encode#if:obj.get('description', None)   lead    1L
+ArffEncoder.iter_encode#if:not obj.get('relation')        lead    1L
+ArffEncoder.iter_encode#if:not obj.get('attributes')      lead    1L
+ArffEncoder.iter_encode#for:attr in obj['attributes']/if:not isinstance(attr, (tuple, list)) or len(attr) != 2 or not isinstance(attr[0], str) lead    1L
+ArffEncoder.iter_encode#for:attr in obj['attributes']/if:isinstance(attr[1], str)/if:attr[1] not in _SIMPLE_TYPES lead    1L
+ArffEncoder.iter_encode#for:attr in obj['attributes']/if:isinstance(attr[1], str)/elif:not isinstance(attr[1], (tuple, list)) lead    1L
+ArffEncoder.iter_encode#for:attr in obj['attributes']/if:attr[0] in attribute_names lead    1L
+ArffEncoder.iter_encode#yield~4                           lead    1L
+load                                                      lead~1  1L
+load                                                      lead~2  1L
+load                                                      doc     13L
+loads                                                     doc     13L
+dump                                                      doc     6L
+dumps                                                     doc     5L
+dumps                                                     post    1L

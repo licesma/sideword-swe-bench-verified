@@ -1,10 +1,4 @@
-"""Truncated SVD for sparse matrices, aka latent semantic analysis (LSA).
-"""
 
-# Author: Lars Buitinck
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Michael Becker <mike@beckerfuffle.com>
-# License: 3-clause BSD.
 
 from numbers import Integral, Real
 import numpy as np
@@ -185,41 +179,10 @@ class TruncatedSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstima
         self.tol = tol
 
     def fit(self, X, y=None):
-        """Fit model on training data X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training data.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the transformer object.
-        """
-        # param validation is done in fit_transform
         self.fit_transform(X)
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit model to X and perform dimensionality reduction on X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training data.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Reduced version of X. This will always be a dense array.
-        """
         self._validate_params()
         X = self._validate_data(X, accept_sparse=["csr", "csc"], ensure_min_features=2)
         random_state = check_random_state(self.random_state)
@@ -227,8 +190,6 @@ class TruncatedSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstima
         if self.algorithm == "arpack":
             v0 = _init_arpack_v0(min(X.shape), random_state)
             U, Sigma, VT = svds(X, k=self.n_components, tol=self.tol, v0=v0)
-            # svds doesn't abide by scipy.linalg.svd/randomized_svd
-            # conventions, so reverse its outputs.
             Sigma = Sigma[::-1]
             U, VT = svd_flip(U[:, ::-1], VT[::-1])
 
@@ -249,8 +210,6 @@ class TruncatedSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstima
 
         self.components_ = VT
 
-        # As a result of the SVD approximation error on X ~ U @ Sigma @ V.T,
-        # X @ V is not the same as U @ Sigma
         if self.algorithm == "randomized" or (
             self.algorithm == "arpack" and self.tol > 0
         ):
@@ -258,7 +217,6 @@ class TruncatedSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstima
         else:
             X_transformed = U * Sigma
 
-        # Calculate explained variance & explained variance ratio
         self.explained_variance_ = exp_var = np.var(X_transformed, axis=0)
         if sp.issparse(X):
             _, full_var = mean_variance_axis(X, axis=0)
@@ -266,42 +224,16 @@ class TruncatedSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstima
         else:
             full_var = np.var(X, axis=0).sum()
         self.explained_variance_ratio_ = exp_var / full_var
-        self.singular_values_ = Sigma  # Store the singular values.
+        self.singular_values_ = Sigma
 
         return X_transformed
 
     def transform(self, X):
-        """Perform dimensionality reduction on X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            New data.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Reduced version of X. This will always be a dense array.
-        """
         check_is_fitted(self)
         X = self._validate_data(X, accept_sparse=["csr", "csc"], reset=False)
         return safe_sparse_dot(X, self.components_.T)
 
     def inverse_transform(self, X):
-        """Transform X back to its original space.
-
-        Returns an array X_original whose transform would be X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_components)
-            New data.
-
-        Returns
-        -------
-        X_original : ndarray of shape (n_samples, n_features)
-            Note that this is always a dense array.
-        """
         X = check_array(X)
         return np.dot(X, self.components_)
 
@@ -310,5 +242,4 @@ class TruncatedSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstima
 
     @property
     def _n_features_out(self):
-        """Number of transformed output features."""
         return self.components_.shape[0]

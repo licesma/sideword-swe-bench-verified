@@ -1,0 +1,5 @@
+sideword/1  sklearn/utils/_available_if.py  4 records  ~220 tok
+_AvailableIfDescriptor                                    doc   9L
+_AvailableIfDescriptor.__init__#call:update_wrapper       lead  1L
+_AvailableIfDescriptor.__get__#if:obj is not None/if:not self.check(obj) lead  2L
+_AvailableIfDescriptor.__get__.out#decorator:wraps        lead  2L

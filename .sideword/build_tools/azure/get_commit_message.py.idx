@@ -1,0 +1,6 @@
+sideword/1  build_tools/azure/get_commit_message.py  5 records  ~330 tok
+get_commit_message                                        doc    1L
+get_commit_message#if:os.environ["BUILD_REASON"] == "PullRequest"/assign:commit_id lead   3L
+get_commit_message#assign:commit_message                  lead   11L
+<module>#if:__name__ == "__main__"/if:args.only_show_message/else/call:print~1 lead   1L
+<module>#if:__name__ == "__main__"/if:args.only_show_message/else/call:print~2/arg:f"commit message: {commit_message}" trail  1L

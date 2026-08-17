@@ -1,9 +1,5 @@
-"""Affinity Propagation clustering algorithm."""
 
-# Author: Alexandre Gramfort alexandre.gramfort@inria.fr
-#        Gael Varoquaux gael.varoquaux@normalesup.org
 
-# License: BSD 3 clause
 
 from numbers import Integral, Real
 import warnings
@@ -25,7 +21,6 @@ def _equal_similarities_and_preferences(S, preference):
         return np.all(preference == preference.flat[0])
 
     def all_equal_similarities():
-        # Create mask to ignore diagonal of S
         mask = np.ones(S.shape, dtype=bool)
         np.fill_diagonal(mask, 0)
 
@@ -45,11 +40,8 @@ def _affinity_propagation(
     return_n_iter,
     random_state,
 ):
-    """Main affinity propagation algorithm."""
     n_samples = S.shape[0]
     if n_samples == 1 or _equal_similarities_and_preferences(S, preference):
-        # It makes no sense to run the algorithm in this case, so return 1 or
-        # n_samples clusters, depending on preferences
         warnings.warn(
             "All samples have mutually equal similarities. "
             "Returning arbitrary cluster center(s)."
@@ -67,57 +59,46 @@ def _affinity_propagation(
                 else (np.array([0]), np.array([0] * n_samples))
             )
 
-    # Place preference on the diagonal of S
     S.flat[:: (n_samples + 1)] = preference
 
     A = np.zeros((n_samples, n_samples))
-    R = np.zeros((n_samples, n_samples))  # Initialize messages
-    # Intermediate results
+    R = np.zeros((n_samples, n_samples))
     tmp = np.zeros((n_samples, n_samples))
 
-    # Remove degeneracies
     S += (
         np.finfo(S.dtype).eps * S + np.finfo(S.dtype).tiny * 100
     ) * random_state.standard_normal(size=(n_samples, n_samples))
 
-    # Execute parallel affinity propagation updates
     e = np.zeros((n_samples, convergence_iter))
 
     ind = np.arange(n_samples)
 
     for it in range(max_iter):
-        # tmp = A + S; compute responsibilities
         np.add(A, S, tmp)
         I = np.argmax(tmp, axis=1)
-        Y = tmp[ind, I]  # np.max(A + S, axis=1)
+        Y = tmp[ind, I]
         tmp[ind, I] = -np.inf
         Y2 = np.max(tmp, axis=1)
 
-        # tmp = Rnew
         np.subtract(S, Y[:, None], tmp)
         tmp[ind, I] = S[ind, I] - Y2
 
-        # Damping
         tmp *= 1 - damping
         R *= damping
         R += tmp
 
-        # tmp = Rp; compute availabilities
         np.maximum(R, 0, tmp)
         tmp.flat[:: n_samples + 1] = R.flat[:: n_samples + 1]
 
-        # tmp = -Anew
         tmp -= np.sum(tmp, axis=0)
         dA = np.diag(tmp).copy()
         tmp.clip(0, np.inf, tmp)
         tmp.flat[:: n_samples + 1] = dA
 
-        # Damping
         tmp *= 1 - damping
         A *= damping
         A -= tmp
 
-        # Check for convergence
         E = (np.diag(A) + np.diag(R)) > 0
         e[:, it % convergence_iter] = E
         K = np.sum(E, axis=0)
@@ -136,7 +117,7 @@ def _affinity_propagation(
             print("Did not converge")
 
     I = np.flatnonzero(E)
-    K = I.size  # Identify exemplars
+    K = I.size
 
     if K > 0:
         if never_converged:
@@ -146,8 +127,7 @@ def _affinity_propagation(
                 ConvergenceWarning,
             )
         c = np.argmax(S[:, I], axis=1)
-        c[I] = np.arange(K)  # Identify clusters
-        # Refine the final set of exemplars and clusters and return results
+        c[I] = np.arange(K)
         for k in range(K):
             ii = np.where(c == k)[0]
             j = np.argmax(np.sum(S[ii[:, np.newaxis], ii], axis=0))
@@ -156,7 +136,6 @@ def _affinity_propagation(
         c = np.argmax(S[:, I], axis=1)
         c[I] = np.arange(K)
         labels = I[c]
-        # Reduce labels to a sorted, gapless, list
         cluster_centers_indices = np.unique(labels)
         labels = np.searchsorted(cluster_centers_indices, labels)
     else:
@@ -174,8 +153,6 @@ def _affinity_propagation(
         return cluster_centers_indices, labels
 
 
-###############################################################################
-# Public API
 
 
 @validate_params(
@@ -196,85 +173,6 @@ def affinity_propagation(
     return_n_iter=False,
     random_state=None,
 ):
-    """Perform Affinity Propagation Clustering of data.
-
-    Read more in the :ref:`User Guide <affinity_propagation>`.
-
-    Parameters
-    ----------
-    S : array-like of shape (n_samples, n_samples)
-        Matrix of similarities between points.
-
-    preference : array-like of shape (n_samples,) or float, default=None
-        Preferences for each point - points with larger values of
-        preferences are more likely to be chosen as exemplars. The number of
-        exemplars, i.e. of clusters, is influenced by the input preferences
-        value. If the preferences are not passed as arguments, they will be
-        set to the median of the input similarities (resulting in a moderate
-        number of clusters). For a smaller amount of clusters, this can be set
-        to the minimum value of the similarities.
-
-    convergence_iter : int, default=15
-        Number of iterations with no change in the number
-        of estimated clusters that stops the convergence.
-
-    max_iter : int, default=200
-        Maximum number of iterations.
-
-    damping : float, default=0.5
-        Damping factor between 0.5 and 1.
-
-    copy : bool, default=True
-        If copy is False, the affinity matrix is modified inplace by the
-        algorithm, for memory efficiency.
-
-    verbose : bool, default=False
-        The verbosity level.
-
-    return_n_iter : bool, default=False
-        Whether or not to return the number of iterations.
-
-    random_state : int, RandomState instance or None, default=None
-        Pseudo-random number generator to control the starting state.
-        Use an int for reproducible results across function calls.
-        See the :term:`Glossary <random_state>`.
-
-        .. versionadded:: 0.23
-            this parameter was previously hardcoded as 0.
-
-    Returns
-    -------
-    cluster_centers_indices : ndarray of shape (n_clusters,)
-        Index of clusters centers.
-
-    labels : ndarray of shape (n_samples,)
-        Cluster labels for each point.
-
-    n_iter : int
-        Number of iterations run. Returned only if `return_n_iter` is
-        set to True.
-
-    Notes
-    -----
-    For an example, see :ref:`examples/cluster/plot_affinity_propagation.py
-    <sphx_glr_auto_examples_cluster_plot_affinity_propagation.py>`.
-
-    When the algorithm does not converge, it will still return a arrays of
-    ``cluster_center_indices`` and labels if there are any exemplars/clusters,
-    however they may be degenerate and should be used with caution.
-
-    When all training samples have equal similarities and equal preferences,
-    the assignment of cluster centers and labels depends on the preference.
-    If the preference is smaller than the similarities, a single cluster center
-    and label ``0`` for every sample will be returned. Otherwise, every
-    training sample becomes its own cluster center and is assigned a unique
-    label.
-
-    References
-    ----------
-    Brendan J. Frey and Delbert Dueck, "Clustering by Passing Messages
-    Between Data Points", Science Feb. 2007
-    """
     estimator = AffinityPropagation(
         damping=damping,
         max_iter=max_iter,
@@ -467,24 +365,6 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
         return {"pairwise": self.affinity == "precomputed"}
 
     def fit(self, X, y=None):
-        """Fit the clustering from features, or affinity matrix.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features), or \
-                array-like of shape (n_samples, n_samples)
-            Training instances to cluster, or similarities / affinities between
-            instances if ``affinity='precomputed'``. If a sparse feature matrix
-            is provided, it will be converted into a sparse ``csr_matrix``.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self
-            Returns the instance itself.
-        """
         self._validate_params()
 
         if self.affinity == "precomputed":
@@ -494,7 +374,7 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
         X = self._validate_data(X, accept_sparse=accept_sparse)
         if self.affinity == "precomputed":
             self.affinity_matrix_ = X.copy() if self.copy else X
-        else:  # self.affinity == "euclidean"
+        else:
             self.affinity_matrix_ = -euclidean_distances(X, squared=True)
 
         if self.affinity_matrix_.shape[0] != self.affinity_matrix_.shape[1]:
@@ -532,19 +412,6 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
         return self
 
     def predict(self, X):
-        """Predict the closest cluster each sample in X belongs to.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            New data to predict. If a sparse matrix is provided, it will be
-            converted into a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        labels : ndarray of shape (n_samples,)
-            Cluster labels.
-        """
         check_is_fitted(self)
         X = self._validate_data(X, reset=False, accept_sparse="csr")
         if not hasattr(self, "cluster_centers_"):
@@ -565,22 +432,4 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
             return np.array([-1] * X.shape[0])
 
     def fit_predict(self, X, y=None):
-        """Fit clustering from features/affinity matrix; return cluster labels.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features), or \
-                array-like of shape (n_samples, n_samples)
-            Training instances to cluster, or similarities / affinities between
-            instances if ``affinity='precomputed'``. If a sparse feature matrix
-            is provided, it will be converted into a sparse ``csr_matrix``.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        labels : ndarray of shape (n_samples,)
-            Cluster labels.
-        """
         return super().fit_predict(X, y)

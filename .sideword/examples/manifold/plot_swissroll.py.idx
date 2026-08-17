@@ -1,0 +1,9 @@
+sideword/1  examples/manifold/plot_swissroll.py  8 records  ~580 tok
+<module>                             doc     10L
+<module>                             lead    4L
+fig                                  lead    1L
+<module>#assign:sr_lle, sr_err       lead    5L
+<module>#assign:sh_points, sh_color  lead~1  7L
+<module>#assign:sh_points, sh_color  lead~2  5L
+<module>#assign:sh_lle, sh_err       lead    4L
+<module>                             post    11L

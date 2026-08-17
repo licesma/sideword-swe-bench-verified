@@ -1,0 +1,5 @@
+sideword/1  examples/gaussian_process/plot_gpc_xor.py  4 records  ~210 tok
+<module>                  doc   12L
+<module>#import:numpy     lead  3L
+<module>#call:plt.figure  lead  1L
+Z                         lead  1L

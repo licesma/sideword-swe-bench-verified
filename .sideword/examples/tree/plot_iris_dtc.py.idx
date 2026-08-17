@@ -1,0 +1,10 @@
+sideword/1  examples/tree/plot_iris_dtc.py  9 records  ~340 tok
+<module>                                                  doc   16L
+<module>#import:sklearn.datasets~1                        lead  1L
+<module>#import:numpy                                     lead  1L
+n_classes                                                 lead  1L
+X                                                         lead  1L
+clf                                                       lead  1L
+ax                                                        lead  1L
+<module>#for:pairidx, pair in enumerate([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])/for:i, color in zip(range(n_classes), plot_colors) lead  1L
+<module>#import:sklearn.tree~2                            lead  2L

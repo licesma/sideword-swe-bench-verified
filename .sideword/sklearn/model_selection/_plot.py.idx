@@ -1,0 +1,5 @@
+sideword/1  sklearn/model_selection/_plot.py  4 records  ~550 tok
+LearningCurveDisplay.plot                                 doc    47L
+LearningCurveDisplay.plot#if:score_type == "train"/else   trail  1L
+LearningCurveDisplay.plot#if:std_display_style in ("fill_between", None)/if:line_kw is None lead   1L
+LearningCurveDisplay.fill_between_                        trail  1L

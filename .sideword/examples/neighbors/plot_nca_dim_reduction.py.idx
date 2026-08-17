@@ -1,0 +1,17 @@
+sideword/1  examples/neighbors/plot_nca_dim_reduction.py  16 records  ~680 tok
+<module>                                                  doc   29L
+<module>#import:numpy                                     lead  1L
+<module>#assign:X, y                                      lead  1L
+<module>#assign:X_train, X_test, y_train, y_test          lead  1L
+pca                                                       lead  1L
+lda                                                       lead  1L
+nca                                                       lead  1L
+knn                                                       lead  1L
+dim_reduction_methods                                     lead  1L
+<module>#for:i, (name, model) in enumerate(dim_reduction_methods) lead  1L
+<module>#for:i, (name, model) in enumerate(dim_reduction_methods)/call:plt.figure post  1L
+<module>#for:i, (name, model) in enumerate(dim_reduction_methods)/call:model.fit lead  1L
+<module>#for:i, (name, model) in enumerate(dim_reduction_methods)/call:knn.fit lead  1L
+acc_knn                                                   lead  1L
+X_embedded                                                lead  1L
+<module>#for:i, (name, model) in enumerate(dim_reduction_methods)/call:plt.scatter lead  1L

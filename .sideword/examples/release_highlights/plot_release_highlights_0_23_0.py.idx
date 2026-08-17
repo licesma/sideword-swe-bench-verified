@@ -1,0 +1,11 @@
+sideword/1  examples/release_highlights/plot_release_highlights_0_23_0.py  10 records  ~1120 tok
+<module>                                               doc   21L
+<module>#import:numpy~1                                lead  12L
+y                                                      lead  1L
+<module>#import:sklearn                                lead  9L
+<module>#import:scipy                                  lead  9L
+<module>#import:numpy~3                                lead  15L
+<module>#import:sklearn.inspection                     lead  1L
+disp                                                   lead  3L
+<module>#call:PartialDependenceDisplay.from_estimator  lead  1L
+<module>#import:sklearn.model_selection~4              lead  5L

@@ -1,0 +1,81 @@
+sideword/1  sklearn/decomposition/_dict_learning.py  80 records  ~7760 tok
+<module>                                                  doc    2L
+<module>                                                  lead   2L
+_sparse_encode                                            doc    75L
+_sparse_encode#if:cov is None and algorithm != "lasso_cd"/assign:copy_cov lead   1L
+_sparse_encode#if:algorithm == "lasso_lars"/assign:alpha  trail  1L
+_sparse_encode#if:algorithm == "lasso_lars"/try/assign:lasso_lars lead   2L
+_sparse_encode#if:algorithm == "lasso_lars"/elif:algorithm == "lasso_cd"/assign:alpha trail  1L
+_sparse_encode#if:algorithm == "lasso_lars"/elif:algorithm == "lasso_cd"/assign:clf lead   3L
+_sparse_encode#if:algorithm == "lasso_lars"/elif:algorithm == "lasso_cd"/if:init is not None/if:not init.flags["WRITEABLE"] lead   5L
+_sparse_encode#if:algorithm == "lasso_lars"/elif:algorithm == "lars"/try/assign:lars lead   2L
+sparse_encode                                             lead   1L
+sparse_encode                                             doc    99L
+sparse_encode#assign:code                                 lead   1L
+_update_dict                                              doc    34L
+_update_dict#for:k in range(n_components)/if:A[k, k] > 1e-6/assign:dictionary[k] lead   1L
+_update_dict#for:k in range(n_components)/if:A[k, k] > 1e-6/else/assign:newd lead   1L
+_update_dict#for:k in range(n_components)/if:A[k, k] > 1e-6/else/assign:noise_level lead   1L
+_update_dict#for:k in range(n_components)/if:A[k, k] > 1e-6/else/assign:noise_level trail  1L
+_update_dict#for:k in range(n_components)/assign:dictionary[k] lead   1L
+_dict_learning                                            doc    1L
+_dict_learning#if:code_init is not None and dict_init is not None lead   1L
+_dict_learning#if:code_init is not None and dict_init is not None/assign:dictionary lead   1L
+_dict_learning#if:code_init is not None and dict_init is not None/else/assign:code, dictionary lead   1L
+_dict_learning#if:n_components <= r                       trail  1L
+_dict_learning#assign:dictionary                          lead   2L
+_dict_learning#assign:ii                                  lead   1L
+_dict_learning#for:ii in range(max_iter)/assign:code      lead   1L
+_dict_learning#for:ii in range(max_iter)/call:_update_dict lead   1L
+_dict_learning#for:ii in range(max_iter)/assign:current_cost lead   1L
+_dict_learning#for:ii in range(max_iter)/if:ii > 0/if:dE < tol * errors[-1] lead   1L
+_dict_learning#for:ii in range(max_iter)/if:ii > 0/if:dE < tol * errors[-1]/if:verbose == 1/call:print lead   1L
+dict_learning_online                                      doc    173L
+dict_learning_online#assign:n_iter                        lead   2L
+dict_learning_online#assign:alpha                         lead   1L
+dict_learning_online#if:dict_init is not None             lead   1L
+dict_learning_online#assign:dictionary~1                  lead   2L
+dict_learning_online#if:inner_stats is None               lead   1L
+dict_learning_online#if:inner_stats is None/assign:B      lead   1L
+dict_learning_online#assign:ii                            lead   1L
+dict_learning_online#for:ii, batch in zip(range(iter_offset, iter_offset + n_iter), batches)/if:ii < batch_size - 1 lead   1L
+dict_learning_online#for:ii, batch in zip(range(iter_offset, iter_offset + n_iter), batches)/call:_update_dict lead   1L
+dict_learning_online#for:ii, batch in zip(range(iter_offset, iter_offset + n_iter), batches)/if:callback is not None lead   2L
+dict_learning                                             doc    109L
+_BaseSparseCoding                                         doc    1L
+_BaseSparseCoding._transform                              doc    2L
+_BaseSparseCoding._transform#if:self.split_sign/assign:n_samples, n_features lead   1L
+_BaseSparseCoding.transform                               doc    16L
+SparseCoder.fit                                           doc    18L
+SparseCoder.transform                                     doc    19L
+SparseCoder.n_components_                                 doc    1L
+SparseCoder.n_features_in_                                doc    1L
+SparseCoder._n_features_out                               doc    1L
+DictionaryLearning.fit                                    doc    16L
+DictionaryLearning.fit_transform                          doc    16L
+DictionaryLearning._n_features_out                        doc    1L
+MiniBatchDictionaryLearning._n_components                 lead   1L
+MiniBatchDictionaryLearning._check_params#call:_check_positive_coding lead   1L
+MiniBatchDictionaryLearning._batch_size                   lead   1L
+MiniBatchDictionaryLearning._initialize_dict              doc    1L
+MiniBatchDictionaryLearning._initialize_dict#if:self.dict_init is not None/else/assign:_, S, dictionary lead   1L
+MiniBatchDictionaryLearning._update_inner_stats           doc    1L
+MiniBatchDictionaryLearning._minibatch_step               doc    1L
+MiniBatchDictionaryLearning._minibatch_step#assign:code   lead   1L
+MiniBatchDictionaryLearning._minibatch_step#call:self._update_inner_stats lead   1L
+MiniBatchDictionaryLearning._minibatch_step#call:_update_dict lead   1L
+MiniBatchDictionaryLearning._check_convergence            doc    9L
+MiniBatchDictionaryLearning._check_convergence#assign:step lead   1L
+MiniBatchDictionaryLearning._check_convergence#if:step <= min(100, n_samples / batch_size) lead   2L
+MiniBatchDictionaryLearning._check_convergence#if:self._ewa_cost is None lead   3L
+MiniBatchDictionaryLearning._check_convergence#assign:dict_diff lead   1L
+MiniBatchDictionaryLearning._check_convergence#if:self._ewa_cost_min is None or self._ewa_cost < self._ewa_cost_min lead   2L
+MiniBatchDictionaryLearning.fit                           doc    16L
+MiniBatchDictionaryLearning._A                            lead   1L
+MiniBatchDictionaryLearning.fit#if:self.max_iter is not None/assign:self._ewa_cost lead   1L
+MiniBatchDictionaryLearning.fit#if:self.max_iter is not None/assign:i trail  1L
+MiniBatchDictionaryLearning.fit#if:self.max_iter is not None/for:i, batch in zip(range(n_steps), batches)/if:self.callback is not None lead   2L
+MiniBatchDictionaryLearning.fit#if:self.max_iter is not None/else/assign:n_iter lead   1L
+MiniBatchDictionaryLearning.partial_fit                   doc    16L
+MiniBatchDictionaryLearning.partial_fit#if:not has_components~2/call:self._check_params lead   1L
+MiniBatchDictionaryLearning._n_features_out               doc    1L

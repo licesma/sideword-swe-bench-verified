@@ -1,7 +1,3 @@
-""" Dictionary learning.
-"""
-# Author: Vlad Niculae, Gael Varoquaux, Alexandre Gramfort
-# License: BSD 3 clause
 
 import time
 import sys
@@ -46,81 +42,6 @@ def _sparse_encode(
     verbose=0,
     positive=False,
 ):
-    """Generic sparse coding.
-
-    Each column of the result is the solution to a Lasso problem.
-
-    Parameters
-    ----------
-    X : ndarray of shape (n_samples, n_features)
-        Data matrix.
-
-    dictionary : ndarray of shape (n_components, n_features)
-        The dictionary matrix against which to solve the sparse coding of
-        the data. Some of the algorithms assume normalized rows.
-
-    gram : ndarray of shape (n_components, n_components) or None
-        Precomputed Gram matrix, `dictionary * dictionary'`
-        gram can be `None` if method is 'threshold'.
-
-    cov : ndarray of shape (n_components, n_samples), default=None
-        Precomputed covariance, `dictionary * X'`.
-
-    algorithm : {'lasso_lars', 'lasso_cd', 'lars', 'omp', 'threshold'}, \
-            default='lasso_lars'
-        The algorithm used:
-
-        * `'lars'`: uses the least angle regression method
-          (`linear_model.lars_path`);
-        * `'lasso_lars'`: uses Lars to compute the Lasso solution;
-        * `'lasso_cd'`: uses the coordinate descent method to compute the
-          Lasso solution (`linear_model.Lasso`). lasso_lars will be faster if
-          the estimated components are sparse;
-        * `'omp'`: uses orthogonal matching pursuit to estimate the sparse
-          solution;
-        * `'threshold'`: squashes to zero all coefficients less than
-          regularization from the projection `dictionary * data'`.
-
-    regularization : int or float, default=None
-        The regularization parameter. It corresponds to alpha when
-        algorithm is `'lasso_lars'`, `'lasso_cd'` or `'threshold'`.
-        Otherwise it corresponds to `n_nonzero_coefs`.
-
-    init : ndarray of shape (n_samples, n_components), default=None
-        Initialization value of the sparse code. Only used if
-        `algorithm='lasso_cd'`.
-
-    max_iter : int, default=1000
-        Maximum number of iterations to perform if `algorithm='lasso_cd'` or
-        `'lasso_lars'`.
-
-    copy_cov : bool, default=True
-        Whether to copy the precomputed covariance matrix; if `False`, it may
-        be overwritten.
-
-    check_input : bool, default=True
-        If `False`, the input arrays `X` and dictionary will not be checked.
-
-    verbose : int, default=0
-        Controls the verbosity; the higher, the more messages.
-
-    positive: bool, default=False
-        Whether to enforce a positivity constraint on the sparse code.
-
-        .. versionadded:: 0.20
-
-    Returns
-    -------
-    code : ndarray of shape (n_components, n_features)
-        The sparse codes.
-
-    See Also
-    --------
-    sklearn.linear_model.lars_path
-    sklearn.linear_model.orthogonal_mp
-    sklearn.linear_model.Lasso
-    SparseCoder
-    """
     if X.ndim == 1:
         X = X[:, np.newaxis]
     n_samples, n_features = X.shape
@@ -131,19 +52,16 @@ def _sparse_encode(
             "dictionary.shape: {} X.shape{}".format(dictionary.shape, X.shape)
         )
     if cov is None and algorithm != "lasso_cd":
-        # overwriting cov is safe
         copy_cov = False
         cov = np.dot(dictionary, X.T)
 
     _check_positive_coding(algorithm, positive)
 
     if algorithm == "lasso_lars":
-        alpha = float(regularization) / n_features  # account for scaling
+        alpha = float(regularization) / n_features
         try:
             err_mgt = np.seterr(all="ignore")
 
-            # Not passing in verbose=max(0, verbose-1) because Lars.fit already
-            # corrects the verbosity level.
             lasso_lars = LassoLars(
                 alpha=alpha,
                 fit_intercept=False,
@@ -159,11 +77,8 @@ def _sparse_encode(
             np.seterr(**err_mgt)
 
     elif algorithm == "lasso_cd":
-        alpha = float(regularization) / n_features  # account for scaling
+        alpha = float(regularization) / n_features
 
-        # TODO: Make verbosity argument for Lasso?
-        # sklearn.linear_model.coordinate_descent.enet_path has a verbosity
-        # argument that we could pass in from Lasso.
         clf = Lasso(
             alpha=alpha,
             fit_intercept=False,
@@ -174,11 +89,6 @@ def _sparse_encode(
         )
 
         if init is not None:
-            # In some workflows using coordinate descent algorithms:
-            #  - users might provide NumPy arrays with read-only buffers
-            #  - `joblib` might memmap arrays making their buffer read-only
-            # TODO: move this handling (which is currently too broad)
-            # closer to the actual private function which need buffers to be writable.
             if not init.flags["WRITEABLE"]:
                 init = np.array(init)
             clf.coef_ = init
@@ -190,8 +100,6 @@ def _sparse_encode(
         try:
             err_mgt = np.seterr(all="ignore")
 
-            # Not passing in verbose=max(0, verbose-1) because Lars.fit already
-            # corrects the verbosity level.
             lars = Lars(
                 fit_intercept=False,
                 verbose=verbose,
@@ -248,7 +156,6 @@ def _sparse_encode(
         "positive": ["boolean"],
     }
 )
-# XXX : could be moved to the linear_model module
 def sparse_encode(
     X,
     dictionary,
@@ -266,105 +173,6 @@ def sparse_encode(
     verbose=0,
     positive=False,
 ):
-    """Sparse coding.
-
-    Each row of the result is the solution to a sparse coding problem.
-    The goal is to find a sparse array `code` such that::
-
-        X ~= code * dictionary
-
-    Read more in the :ref:`User Guide <SparseCoder>`.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Data matrix.
-
-    dictionary : array-like of shape (n_components, n_features)
-        The dictionary matrix against which to solve the sparse coding of
-        the data. Some of the algorithms assume normalized rows for meaningful
-        output.
-
-    gram : array-like of shape (n_components, n_components), default=None
-        Precomputed Gram matrix, `dictionary * dictionary'`.
-
-    cov : array-like of shape (n_components, n_samples), default=None
-        Precomputed covariance, `dictionary' * X`.
-
-    algorithm : {'lasso_lars', 'lasso_cd', 'lars', 'omp', 'threshold'}, \
-            default='lasso_lars'
-        The algorithm used:
-
-        * `'lars'`: uses the least angle regression method
-          (`linear_model.lars_path`);
-        * `'lasso_lars'`: uses Lars to compute the Lasso solution;
-        * `'lasso_cd'`: uses the coordinate descent method to compute the
-          Lasso solution (`linear_model.Lasso`). lasso_lars will be faster if
-          the estimated components are sparse;
-        * `'omp'`: uses orthogonal matching pursuit to estimate the sparse
-          solution;
-        * `'threshold'`: squashes to zero all coefficients less than
-          regularization from the projection `dictionary * data'`.
-
-    n_nonzero_coefs : int, default=None
-        Number of nonzero coefficients to target in each column of the
-        solution. This is only used by `algorithm='lars'` and `algorithm='omp'`
-        and is overridden by `alpha` in the `omp` case. If `None`, then
-        `n_nonzero_coefs=int(n_features / 10)`.
-
-    alpha : float, default=None
-        If `algorithm='lasso_lars'` or `algorithm='lasso_cd'`, `alpha` is the
-        penalty applied to the L1 norm.
-        If `algorithm='threshold'`, `alpha` is the absolute value of the
-        threshold below which coefficients will be squashed to zero.
-        If `algorithm='omp'`, `alpha` is the tolerance parameter: the value of
-        the reconstruction error targeted. In this case, it overrides
-        `n_nonzero_coefs`.
-        If `None`, default to 1.
-
-    copy_cov : bool, default=True
-        Whether to copy the precomputed covariance matrix; if `False`, it may
-        be overwritten.
-
-    init : ndarray of shape (n_samples, n_components), default=None
-        Initialization value of the sparse codes. Only used if
-        `algorithm='lasso_cd'`.
-
-    max_iter : int, default=1000
-        Maximum number of iterations to perform if `algorithm='lasso_cd'` or
-        `'lasso_lars'`.
-
-    n_jobs : int, default=None
-        Number of parallel jobs to run.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    check_input : bool, default=True
-        If `False`, the input arrays X and dictionary will not be checked.
-
-    verbose : int, default=0
-        Controls the verbosity; the higher, the more messages.
-
-    positive : bool, default=False
-        Whether to enforce positivity when finding the encoding.
-
-        .. versionadded:: 0.20
-
-    Returns
-    -------
-    code : ndarray of shape (n_samples, n_components)
-        The sparse codes.
-
-    See Also
-    --------
-    sklearn.linear_model.lars_path : Compute Least Angle Regression or Lasso
-        path using LARS algorithm.
-    sklearn.linear_model.orthogonal_mp : Solves Orthogonal Matching Pursuit problems.
-    sklearn.linear_model.Lasso : Train Linear Model with L1 prior as regularizer.
-    SparseCoder : Find a sparse representation of data from a fixed precomputed
-        dictionary.
-    """
     if check_input:
         if algorithm == "lasso_cd":
             dictionary = check_array(
@@ -411,7 +219,6 @@ def sparse_encode(
         )
         return code
 
-    # Enter parallel code block
     code = np.empty((n_samples, n_components))
     slices = list(gen_even_slices(n_samples, effective_n_jobs(n_jobs)))
 
@@ -447,40 +254,6 @@ def _update_dict(
     random_state=None,
     positive=False,
 ):
-    """Update the dense dictionary factor in place.
-
-    Parameters
-    ----------
-    dictionary : ndarray of shape (n_components, n_features)
-        Value of the dictionary at the previous iteration.
-
-    Y : ndarray of shape (n_samples, n_features)
-        Data matrix.
-
-    code : ndarray of shape (n_samples, n_components)
-        Sparse coding of the data against which to optimize the dictionary.
-
-    A : ndarray of shape (n_components, n_components), default=None
-        Together with `B`, sufficient stats of the online model to update the
-        dictionary.
-
-    B : ndarray of shape (n_features, n_components), default=None
-        Together with `A`, sufficient stats of the online model to update the
-        dictionary.
-
-    verbose: bool, default=False
-        Degree of output the procedure will print.
-
-    random_state : int, RandomState instance or None, default=None
-        Used for randomly initializing the dictionary. Pass an int for
-        reproducible results across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    positive : bool, default=False
-        Whether to enforce positivity when finding the dictionary.
-
-        .. versionadded:: 0.20
-    """
     n_samples, n_components = code.shape
     random_state = check_random_state(random_state)
 
@@ -493,14 +266,11 @@ def _update_dict(
 
     for k in range(n_components):
         if A[k, k] > 1e-6:
-            # 1e-6 is arbitrary but consistent with the spams implementation
             dictionary[k] += (B[:, k] - A[k] @ dictionary) / A[k, k]
         else:
-            # kth atom is almost never used -> sample a new one from the data
             newd = Y[random_state.choice(n_samples)]
 
-            # add small noise to avoid making the sparse coding ill conditioned
-            noise_level = 0.01 * (newd.std() or 1)  # avoid 0 std
+            noise_level = 0.01 * (newd.std() or 1)
             noise = random_state.normal(0, noise_level, size=len(newd))
 
             dictionary[k] = newd + noise
@@ -510,7 +280,6 @@ def _update_dict(
         if positive:
             np.clip(dictionary[k], 0, None, out=dictionary[k])
 
-        # Projection on the constraint set ||V_k|| <= 1
         dictionary[k] /= max(linalg.norm(dictionary[k]), 1)
 
     if verbose and n_unused > 0:
@@ -536,20 +305,16 @@ def _dict_learning(
     positive_code,
     method_max_iter,
 ):
-    """Main dictionary learning algorithm"""
     t0 = time.time()
-    # Init the code and the dictionary with SVD of Y
     if code_init is not None and dict_init is not None:
         code = np.array(code_init, order="F")
-        # Don't copy V, it will happen below
         dictionary = dict_init
     else:
         code, S, dictionary = linalg.svd(X, full_matrices=False)
-        # flip the initial code's sign to enforce deterministic output
         code, dictionary = svd_flip(code, dictionary)
         dictionary = S[:, np.newaxis] * dictionary
     r = len(dictionary)
-    if n_components <= r:  # True even if n_components=None
+    if n_components <= r:
         code = code[:, :n_components]
         dictionary = dictionary[:n_components, :]
     else:
@@ -558,8 +323,6 @@ def _dict_learning(
             dictionary, np.zeros((n_components - r, dictionary.shape[1]))
         ]
 
-    # Fortran-order dict better suited for the sparse coding which is the
-    # bottleneck of this algorithm.
     dictionary = np.asfortranarray(dictionary)
 
     errors = []
@@ -568,7 +331,6 @@ def _dict_learning(
     if verbose == 1:
         print("[dict_learning]", end=" ")
 
-    # If max_iter is 0, number of iterations returned should be zero
     ii = -1
 
     for ii in range(max_iter):
@@ -582,7 +344,6 @@ def _dict_learning(
                 % (ii, dt, dt / 60, current_cost)
             )
 
-        # Update code
         code = sparse_encode(
             X,
             dictionary,
@@ -595,7 +356,6 @@ def _dict_learning(
             verbose=verbose,
         )
 
-        # Update dictionary in place
         _update_dict(
             dictionary,
             X,
@@ -605,7 +365,6 @@ def _dict_learning(
             positive=positive_dict,
         )
 
-        # Cost function
         current_cost = 0.5 * np.sum((X - code @ dictionary) ** 2) + alpha * np.sum(
             np.abs(code)
         )
@@ -613,10 +372,8 @@ def _dict_learning(
 
         if ii > 0:
             dE = errors[-2] - errors[-1]
-            # assert(dE >= -tol * errors[-1])
             if dE < tol * errors[-1]:
                 if verbose == 1:
-                    # A line return
                     print("")
                 elif verbose:
                     print("--- Convergence reached after %d iterations" % ii)
@@ -669,179 +426,6 @@ def dict_learning_online(
     tol=1e-3,
     max_no_improvement=10,
 ):
-    """Solve a dictionary learning matrix factorization problem online.
-
-    Finds the best dictionary and the corresponding sparse code for
-    approximating the data matrix X by solving::
-
-        (U^*, V^*) = argmin 0.5 || X - U V ||_Fro^2 + alpha * || U ||_1,1
-                     (U,V)
-                     with || V_k ||_2 = 1 for all  0 <= k < n_components
-
-    where V is the dictionary and U is the sparse code. ||.||_Fro stands for
-    the Frobenius norm and ||.||_1,1 stands for the entry-wise matrix norm
-    which is the sum of the absolute values of all the entries in the matrix.
-    This is accomplished by repeatedly iterating over mini-batches by slicing
-    the input data.
-
-    Read more in the :ref:`User Guide <DictionaryLearning>`.
-
-    Parameters
-    ----------
-    X : ndarray of shape (n_samples, n_features)
-        Data matrix.
-
-    n_components : int or None, default=2
-        Number of dictionary atoms to extract. If None, then ``n_components``
-        is set to ``n_features``.
-
-    alpha : float, default=1
-        Sparsity controlling parameter.
-
-    n_iter : int, default=100
-        Number of mini-batch iterations to perform.
-
-        .. deprecated:: 1.1
-           `n_iter` is deprecated in 1.1 and will be removed in 1.4. Use
-           `max_iter` instead.
-
-    max_iter : int, default=None
-        Maximum number of iterations over the complete dataset before
-        stopping independently of any early stopping criterion heuristics.
-        If ``max_iter`` is not None, ``n_iter`` is ignored.
-
-        .. versionadded:: 1.1
-
-    return_code : bool, default=True
-        Whether to also return the code U or just the dictionary `V`.
-
-    dict_init : ndarray of shape (n_components, n_features), default=None
-        Initial values for the dictionary for warm restart scenarios.
-        If `None`, the initial values for the dictionary are created
-        with an SVD decomposition of the data via :func:`~sklearn.utils.randomized_svd`.
-
-    callback : callable, default=None
-        A callable that gets invoked at the end of each iteration.
-
-    batch_size : int, default=256
-        The number of samples to take in each batch.
-
-        .. versionchanged:: 1.3
-           The default value of `batch_size` changed from 3 to 256 in version 1.3.
-
-    verbose : bool, default=False
-        To control the verbosity of the procedure.
-
-    shuffle : bool, default=True
-        Whether to shuffle the data before splitting it in batches.
-
-    n_jobs : int, default=None
-        Number of parallel jobs to run.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    method : {'lars', 'cd'}, default='lars'
-        * `'lars'`: uses the least angle regression method to solve the lasso
-          problem (`linear_model.lars_path`);
-        * `'cd'`: uses the coordinate descent method to compute the
-          Lasso solution (`linear_model.Lasso`). Lars will be faster if
-          the estimated components are sparse.
-
-    iter_offset : int, default=0
-        Number of previous iterations completed on the dictionary used for
-        initialization.
-
-        .. deprecated:: 1.1
-           `iter_offset` serves internal purpose only and will be removed in 1.4.
-
-    random_state : int, RandomState instance or None, default=None
-        Used for initializing the dictionary when ``dict_init`` is not
-        specified, randomly shuffling the data when ``shuffle`` is set to
-        ``True``, and updating the dictionary. Pass an int for reproducible
-        results across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    return_inner_stats : bool, default=False
-        Return the inner statistics A (dictionary covariance) and B
-        (data approximation). Useful to restart the algorithm in an
-        online setting. If `return_inner_stats` is `True`, `return_code` is
-        ignored.
-
-        .. deprecated:: 1.1
-           `return_inner_stats` serves internal purpose only and will be removed in 1.4.
-
-    inner_stats : tuple of (A, B) ndarrays, default=None
-        Inner sufficient statistics that are kept by the algorithm.
-        Passing them at initialization is useful in online settings, to
-        avoid losing the history of the evolution.
-        `A` `(n_components, n_components)` is the dictionary covariance matrix.
-        `B` `(n_features, n_components)` is the data approximation matrix.
-
-        .. deprecated:: 1.1
-           `inner_stats` serves internal purpose only and will be removed in 1.4.
-
-    return_n_iter : bool, default=False
-        Whether or not to return the number of iterations.
-
-        .. deprecated:: 1.1
-           `return_n_iter` will be removed in 1.4 and n_iter will never be returned.
-
-    positive_dict : bool, default=False
-        Whether to enforce positivity when finding the dictionary.
-
-        .. versionadded:: 0.20
-
-    positive_code : bool, default=False
-        Whether to enforce positivity when finding the code.
-
-        .. versionadded:: 0.20
-
-    method_max_iter : int, default=1000
-        Maximum number of iterations to perform when solving the lasso problem.
-
-        .. versionadded:: 0.22
-
-    tol : float, default=1e-3
-        Control early stopping based on the norm of the differences in the
-        dictionary between 2 steps. Used only if `max_iter` is not None.
-
-        To disable early stopping based on changes in the dictionary, set
-        `tol` to 0.0.
-
-        .. versionadded:: 1.1
-
-    max_no_improvement : int, default=10
-        Control early stopping based on the consecutive number of mini batches
-        that does not yield an improvement on the smoothed cost function. Used only if
-        `max_iter` is not None.
-
-        To disable convergence detection based on cost function, set
-        `max_no_improvement` to None.
-
-        .. versionadded:: 1.1
-
-    Returns
-    -------
-    code : ndarray of shape (n_samples, n_components),
-        The sparse code (only returned if `return_code=True`).
-
-    dictionary : ndarray of shape (n_components, n_features),
-        The solutions to the dictionary learning problem.
-
-    n_iter : int
-        Number of iterations run. Returned only if `return_n_iter` is
-        set to `True`.
-
-    See Also
-    --------
-    dict_learning : Solve a dictionary learning matrix factorization problem.
-    DictionaryLearning : Find a dictionary that sparsely encodes data.
-    MiniBatchDictionaryLearning : A faster, less accurate, version of the dictionary
-        learning algorithm.
-    SparsePCA : Sparse Principal Components Analysis.
-    MiniBatchSparsePCA : Mini-batch Sparse Principal Components Analysis.
-    """
     deps = (return_n_iter, return_inner_stats, iter_offset, inner_stats)
     if max_iter is not None and not all(arg == "deprecated" for arg in deps):
         raise ValueError(
@@ -897,8 +481,6 @@ def dict_learning_online(
             code = est.transform(X)
             return code, est.components_
 
-    # TODO(1.4) remove the whole old behavior
-    # Fallback to old behavior
 
     n_iter = _check_warn_deprecated(
         n_iter, "n_iter", default=100, additional_message="Use 'max_iter' instead."
@@ -916,11 +498,9 @@ def dict_learning_online(
 
     t0 = time.time()
     n_samples, n_features = X.shape
-    # Avoid integer division problems
     alpha = float(alpha)
     random_state = check_random_state(random_state)
 
-    # Init V with SVD of X
     if dict_init is not None:
         dictionary = dict_init
     else:
@@ -948,24 +528,19 @@ def dict_learning_online(
         X_train, order="C", dtype=[np.float64, np.float32], copy=False
     )
 
-    # Fortran-order dict better suited for the sparse coding which is the
-    # bottleneck of this algorithm.
     dictionary = check_array(dictionary, order="F", dtype=X_train.dtype, copy=False)
     dictionary = np.require(dictionary, requirements="W")
 
     batches = gen_batches(n_samples, batch_size)
     batches = itertools.cycle(batches)
 
-    # The covariance of the dictionary
     if inner_stats is None:
         A = np.zeros((n_components, n_components), dtype=X_train.dtype)
-        # The data approximation
         B = np.zeros((n_features, n_components), dtype=X_train.dtype)
     else:
         A = inner_stats[0].copy()
         B = inner_stats[1].copy()
 
-    # If n_iter is zero, we need to return zero.
     ii = iter_offset - 1
 
     for ii, batch in zip(range(iter_offset, iter_offset + n_iter), batches):
@@ -992,7 +567,6 @@ def dict_learning_online(
             verbose=verbose,
         )
 
-        # Update the auxiliary variables
         if ii < batch_size - 1:
             theta = float((ii + 1) * batch_size)
         else:
@@ -1004,7 +578,6 @@ def dict_learning_online(
         B *= beta
         B += np.dot(this_X.T, this_code)
 
-        # Update dictionary in place
         _update_dict(
             dictionary,
             this_X,
@@ -1016,8 +589,6 @@ def dict_learning_online(
             positive=positive_dict,
         )
 
-        # Maybe we need a stopping criteria based on the amount of
-        # modification in the dictionary
         if callback is not None:
             callback(locals())
 
@@ -1083,115 +654,6 @@ def dict_learning(
     positive_code=False,
     method_max_iter=1000,
 ):
-    """Solve a dictionary learning matrix factorization problem.
-
-    Finds the best dictionary and the corresponding sparse code for
-    approximating the data matrix X by solving::
-
-        (U^*, V^*) = argmin 0.5 || X - U V ||_Fro^2 + alpha * || U ||_1,1
-                     (U,V)
-                    with || V_k ||_2 = 1 for all  0 <= k < n_components
-
-    where V is the dictionary and U is the sparse code. ||.||_Fro stands for
-    the Frobenius norm and ||.||_1,1 stands for the entry-wise matrix norm
-    which is the sum of the absolute values of all the entries in the matrix.
-
-    Read more in the :ref:`User Guide <DictionaryLearning>`.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Data matrix.
-
-    n_components : int
-        Number of dictionary atoms to extract.
-
-    alpha : int or float
-        Sparsity controlling parameter.
-
-    max_iter : int, default=100
-        Maximum number of iterations to perform.
-
-    tol : float, default=1e-8
-        Tolerance for the stopping condition.
-
-    method : {'lars', 'cd'}, default='lars'
-        The method used:
-
-        * `'lars'`: uses the least angle regression method to solve the lasso
-           problem (`linear_model.lars_path`);
-        * `'cd'`: uses the coordinate descent method to compute the
-          Lasso solution (`linear_model.Lasso`). Lars will be faster if
-          the estimated components are sparse.
-
-    n_jobs : int, default=None
-        Number of parallel jobs to run.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    dict_init : ndarray of shape (n_components, n_features), default=None
-        Initial value for the dictionary for warm restart scenarios. Only used
-        if `code_init` and `dict_init` are not None.
-
-    code_init : ndarray of shape (n_samples, n_components), default=None
-        Initial value for the sparse code for warm restart scenarios. Only used
-        if `code_init` and `dict_init` are not None.
-
-    callback : callable, default=None
-        Callable that gets invoked every five iterations.
-
-    verbose : bool, default=False
-        To control the verbosity of the procedure.
-
-    random_state : int, RandomState instance or None, default=None
-        Used for randomly initializing the dictionary. Pass an int for
-        reproducible results across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    return_n_iter : bool, default=False
-        Whether or not to return the number of iterations.
-
-    positive_dict : bool, default=False
-        Whether to enforce positivity when finding the dictionary.
-
-        .. versionadded:: 0.20
-
-    positive_code : bool, default=False
-        Whether to enforce positivity when finding the code.
-
-        .. versionadded:: 0.20
-
-    method_max_iter : int, default=1000
-        Maximum number of iterations to perform.
-
-        .. versionadded:: 0.22
-
-    Returns
-    -------
-    code : ndarray of shape (n_samples, n_components)
-        The sparse code factor in the matrix factorization.
-
-    dictionary : ndarray of shape (n_components, n_features),
-        The dictionary factor in the matrix factorization.
-
-    errors : array
-        Vector of errors at each iteration.
-
-    n_iter : int
-        Number of iterations run. Returned only if `return_n_iter` is
-        set to True.
-
-    See Also
-    --------
-    dict_learning_online : Solve a dictionary learning matrix factorization
-        problem online.
-    DictionaryLearning : Find a dictionary that sparsely encodes data.
-    MiniBatchDictionaryLearning : A faster, less accurate version
-        of the dictionary learning algorithm.
-    SparsePCA : Sparse Principal Components Analysis.
-    MiniBatchSparsePCA : Mini-batch Sparse Principal Components Analysis.
-    """
     estimator = DictionaryLearning(
         n_components=n_components,
         alpha=alpha,
@@ -1220,7 +682,6 @@ def dict_learning(
 
 
 class _BaseSparseCoding(ClassNamePrefixFeaturesOutMixin, TransformerMixin):
-    """Base class from SparseCoder and DictionaryLearning algorithms."""
 
     def __init__(
         self,
@@ -1241,8 +702,6 @@ class _BaseSparseCoding(ClassNamePrefixFeaturesOutMixin, TransformerMixin):
         self.positive_code = positive_code
 
     def _transform(self, X, dictionary):
-        """Private method allowing to accommodate both DictionaryLearning and
-        SparseCoder."""
         X = self._validate_data(X, reset=False)
 
         if hasattr(self, "alpha") and self.transform_alpha is None:
@@ -1262,7 +721,6 @@ class _BaseSparseCoding(ClassNamePrefixFeaturesOutMixin, TransformerMixin):
         )
 
         if self.split_sign:
-            # feature vector is split into a positive and negative side
             n_samples, n_features = code.shape
             split_code = np.empty((n_samples, 2 * n_features))
             split_code[:, :n_features] = np.maximum(code, 0)
@@ -1272,22 +730,6 @@ class _BaseSparseCoding(ClassNamePrefixFeaturesOutMixin, TransformerMixin):
         return code
 
     def transform(self, X):
-        """Encode the data as a sparse combination of the dictionary atoms.
-
-        Coding method is determined by the object parameter
-        `transform_algorithm`.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Test data to be transformed, must have the same number of
-            features as the data used to train the model.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Transformed data.
-        """
         check_is_fitted(self)
         return self._transform(X, self.components_)
 
@@ -1438,46 +880,9 @@ class SparseCoder(_BaseSparseCoding, BaseEstimator):
         self.dictionary = dictionary
 
     def fit(self, X, y=None):
-        """Do nothing and return the estimator unchanged.
-
-        This method is just there to implement the usual API and hence
-        work in pipelines.
-
-        Parameters
-        ----------
-        X : Ignored
-            Not used, present for API consistency by convention.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         return self
 
     def transform(self, X, y=None):
-        """Encode the data as a sparse combination of the dictionary atoms.
-
-        Coding method is determined by the object parameter
-        `transform_algorithm`.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Transformed data.
-        """
         return super()._transform(X, self.dictionary)
 
     def _more_tags(self):
@@ -1488,17 +893,14 @@ class SparseCoder(_BaseSparseCoding, BaseEstimator):
 
     @property
     def n_components_(self):
-        """Number of atoms."""
         return self.dictionary.shape[0]
 
     @property
     def n_features_in_(self):
-        """Number of features seen during `fit`."""
         return self.dictionary.shape[1]
 
     @property
     def _n_features_out(self):
-        """Number of transformed output features."""
         return self.n_components_
 
 
@@ -1763,42 +1165,10 @@ class DictionaryLearning(_BaseSparseCoding, BaseEstimator):
         self.positive_dict = positive_dict
 
     def fit(self, X, y=None):
-        """Fit the model from data in X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self.fit_transform(X)
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit the model from data in X and return the transformed data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        V : ndarray of shape (n_samples, n_components)
-            Transformed data.
-        """
         self._validate_params()
 
         _check_positive_coding(method=self.fit_algorithm, positive=self.positive_code)
@@ -1838,7 +1208,6 @@ class DictionaryLearning(_BaseSparseCoding, BaseEstimator):
 
     @property
     def _n_features_out(self):
-        """Number of transformed output features."""
         return self.components_.shape[0]
 
     def _more_tags(self):
@@ -2146,24 +1515,19 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
         self.tol = tol
 
     def _check_params(self, X):
-        # n_components
         self._n_components = self.n_components
         if self._n_components is None:
             self._n_components = X.shape[1]
 
-        # fit_algorithm
         _check_positive_coding(self.fit_algorithm, self.positive_code)
         self._fit_algorithm = "lasso_" + self.fit_algorithm
 
-        # batch_size
         self._batch_size = min(self.batch_size, X.shape[0])
 
     def _initialize_dict(self, X, random_state):
-        """Initialization of the dictionary."""
         if self.dict_init is not None:
             dictionary = self.dict_init
         else:
-            # Init V with SVD of X
             _, S, dictionary = randomized_svd(
                 X, self._n_components, random_state=random_state
             )
@@ -2188,7 +1552,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
         return dictionary
 
     def _update_inner_stats(self, X, code, batch_size, step):
-        """Update the inner stats inplace."""
         if step < batch_size - 1:
             theta = (step + 1) * batch_size
         else:
@@ -2201,10 +1564,8 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
         self._B += X.T @ code / batch_size
 
     def _minibatch_step(self, X, dictionary, random_state, step):
-        """Perform the update on the dictionary for one minibatch."""
         batch_size = X.shape[0]
 
-        # Compute code for this batch
         code = sparse_encode(
             X,
             dictionary,
@@ -2222,10 +1583,8 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
             + self.alpha * np.sum(np.abs(code))
         ) / batch_size
 
-        # Update inner stats
         self._update_inner_stats(X, code, batch_size, step)
 
-        # Update dictionary
         _update_dict(
             dictionary,
             X,
@@ -2242,30 +1601,15 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
     def _check_convergence(
         self, X, batch_cost, new_dict, old_dict, n_samples, step, n_steps
     ):
-        """Helper function to encapsulate the early stopping logic.
-
-        Early stopping is based on two factors:
-        - A small change of the dictionary between two minibatch updates. This is
-          controlled by the tol parameter.
-        - No more improvement on a smoothed estimate of the objective function for a
-          a certain number of consecutive minibatch updates. This is controlled by
-          the max_no_improvement parameter.
-        """
         batch_size = X.shape[0]
 
-        # counts steps starting from 1 for user friendly verbose mode.
         step = step + 1
 
-        # Ignore 100 first steps or 1 epoch to avoid initializing the ewa_cost with a
-        # too bad value
         if step <= min(100, n_samples / batch_size):
             if self.verbose:
                 print(f"Minibatch step {step}/{n_steps}: mean batch cost: {batch_cost}")
             return False
 
-        # Compute an Exponentially Weighted Average of the cost function to
-        # monitor the convergence while discarding minibatch-local stochastic
-        # variability: https://en.wikipedia.org/wiki/Moving_average
         if self._ewa_cost is None:
             self._ewa_cost = batch_cost
         else:
@@ -2279,15 +1623,12 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
                 f"{batch_cost}, ewa cost: {self._ewa_cost}"
             )
 
-        # Early stopping based on change of dictionary
         dict_diff = linalg.norm(new_dict - old_dict) / self._n_components
         if self.tol > 0 and dict_diff <= self.tol:
             if self.verbose:
                 print(f"Converged (small dictionary change) at step {step}/{n_steps}")
             return True
 
-        # Early stopping heuristic due to lack of improvement on smoothed
-        # cost function
         if self._ewa_cost_min is None or self._ewa_cost < self._ewa_cost_min:
             self._no_improvement = 0
             self._ewa_cost_min = self._ewa_cost
@@ -2308,22 +1649,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
         return False
 
     def fit(self, X, y=None):
-        """Fit the model from data in X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
 
         X = self._validate_data(
@@ -2358,7 +1683,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
         if self.verbose:
             print("[dict_learning]")
 
-        # Inner stats
         self._A = np.zeros(
             (self._n_components, self._n_components), dtype=X_train.dtype
         )
@@ -2366,7 +1690,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
 
         if self.max_iter is not None:
 
-            # Attributes to monitor the convergence
             self._ewa_cost = None
             self._ewa_cost_min = None
             self._no_improvement = 0
@@ -2376,7 +1699,7 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
             n_steps_per_iter = int(np.ceil(n_samples / self._batch_size))
             n_steps = self.max_iter * n_steps_per_iter
 
-            i = -1  # to allow max_iter = 0
+            i = -1
 
             for i, batch in zip(range(n_steps), batches):
                 X_batch = X_train[batch]
@@ -2390,8 +1713,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
                 ):
                     break
 
-                # XXX callback param added for backward compat in #18975 but a common
-                # unified callback API should be preferred
                 if self.callback is not None:
                     self.callback(locals())
 
@@ -2400,7 +1721,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
             self.n_steps_ = i + 1
             self.n_iter_ = np.ceil(self.n_steps_ / n_steps_per_iter)
         else:
-            # TODO remove this branch in 1.3
             n_iter = 1000 if self.n_iter == "deprecated" else self.n_iter
 
             batches = gen_batches(n_samples, self._batch_size)
@@ -2424,22 +1744,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
         return self
 
     def partial_fit(self, X, y=None):
-        """Update the model using the data in X as a mini-batch.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Return the instance itself.
-        """
         has_components = hasattr(self, "components_")
 
         if not has_components:
@@ -2450,7 +1754,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
         )
 
         if not has_components:
-            # This instance has not been fitted yet (fit or partial_fit)
             self._check_params(X)
             self._random_state = check_random_state(self.random_state)
 
@@ -2472,7 +1775,6 @@ class MiniBatchDictionaryLearning(_BaseSparseCoding, BaseEstimator):
 
     @property
     def _n_features_out(self):
-        """Number of transformed output features."""
         return self.components_.shape[0]
 
     def _more_tags(self):

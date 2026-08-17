@@ -1,0 +1,4 @@
+sideword/1  examples/bicluster/plot_spectral_biclustering.py  3 records  ~200 tok
+<module>               doc   17L
+<module>#import:numpy  lead  2L
+rng                    lead  1L

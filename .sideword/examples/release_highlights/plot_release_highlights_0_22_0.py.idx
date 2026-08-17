@@ -1,0 +1,15 @@
+sideword/1  examples/release_highlights/plot_release_highlights_0_22_0.py  14 records  ~1580 tok
+<module>                                                  doc   21L
+<module>#import:sklearn.model_selection~1                 lead  12L
+<module>#import:sklearn.metrics~1                         lead  1L
+svc_disp                                                  lead  3L
+<module>#import:sklearn.datasets~2                        lead  15L
+<module>#import:numpy                                     lead  5L
+<module>#import:sklearn.ensemble~4                        lead  7L
+<module>#import:tempfile                                  lead  11L
+<module>#with:TemporaryDirectory(prefix="sklearn_cache_")/call:estimator.set_params lead  2L
+<module>#import:sklearn.impute                            lead  14L
+<module>#assign:X, y~5                                    lead  6L
+<module>#import:sklearn.datasets~4                        lead  4L
+<module>#import:sklearn.linear_model~2                    lead  12L
+<module>#import:sklearn.datasets~5                        lead  13L

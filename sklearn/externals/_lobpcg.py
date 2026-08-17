@@ -1,24 +1,3 @@
-"""
-scikit-learn copy of scipy/sparse/linalg/_eigen/lobpcg/lobpcg.py v1.10
-to be deleted after scipy 1.4 becomes a dependency in scikit-lean
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-Locally Optimal Block Preconditioned Conjugate Gradient Method (LOBPCG).
-
-References
-----------
-.. [1] A. V. Knyazev (2001),
-       Toward the Optimal Preconditioned Eigensolver: Locally Optimal
-       Block Preconditioned Conjugate Gradient Method.
-       SIAM Journal on Scientific Computing 23, no. 2,
-       pp. 517-541. :doi:`10.1137/S1064827500366124`
-
-.. [2] A. V. Knyazev, I. Lashuk, M. E. Argentati, and E. Ovchinnikov (2007),
-       Block Locally Optimal Preconditioned Eigenvalue Xolvers (BLOPEX)
-       in hypre and PETSc.  :arxiv:`0705.2626`
-
-.. [3] A. V. Knyazev's C and MATLAB implementations:
-       https://github.com/lobpcg/blopex
-"""
 import inspect
 import warnings
 import numpy as np
@@ -32,9 +11,6 @@ __all__ = ["lobpcg"]
 
 
 def _report_nonhermitian(M, name):
-    """
-    Report if `M` is not a Hermitian matrix given its type.
-    """
     from scipy.linalg import norm
 
     md = M - M.T.conj()
@@ -49,13 +25,9 @@ def _report_nonhermitian(M, name):
          )
 
 def _as2d(ar):
-    """
-    If the input array is 2D return it, if it is 1D, append a dimension,
-    making it a column vector.
-    """
     if ar.ndim == 2:
         return ar
-    else:  # Assume 1!
+    else:
         aux = np.array(ar, copy=False)
         aux.shape = (ar.shape[0], 1)
         return aux
@@ -71,7 +43,6 @@ def _makeMatMat(m):
 
 
 def _applyConstraints(blockVectorV, factYBY, blockVectorBY, blockVectorY):
-    """Changes blockVectorV in place."""
     YBV = np.dot(blockVectorBY.T.conj(), blockVectorV)
     tmp = cho_solve(factYBY, YBV)
     blockVectorV -= np.dot(blockVectorY, tmp)
@@ -79,7 +50,6 @@ def _applyConstraints(blockVectorV, factYBY, blockVectorBY, blockVectorY):
 
 def _b_orthonormalize(B, blockVectorV, blockVectorBV=None,
                       verbosityLevel=0):
-    """in-place B-orthonormalize the given block vector using Cholesky."""
     normalization = blockVectorV.max(axis=0) + np.finfo(blockVectorV.dtype).eps
     blockVectorV = blockVectorV / normalization
     if blockVectorBV is None:
@@ -102,19 +72,16 @@ def _b_orthonormalize(B, blockVectorV, blockVectorBV=None,
                     f"after multiplying by the secondary matrix.\n"
                 )
         else:
-            blockVectorBV = blockVectorV  # Shared data!!!
+            blockVectorBV = blockVectorV
     else:
         blockVectorBV = blockVectorBV / normalization
     VBV = blockVectorV.T.conj() @ blockVectorBV
     try:
-        # VBV is a Cholesky factor from now on...
         VBV = cholesky(VBV, overwrite_a=True)
         VBV = inv(VBV, overwrite_a=True)
         blockVectorV = blockVectorV @ VBV
-        # blockVectorV = (cho_solve((VBV.T, True), blockVectorV.T)).T
         if B is not None:
             blockVectorBV = blockVectorBV @ VBV
-            # blockVectorBV = (cho_solve((VBV.T, True), blockVectorBV.T)).T
         return blockVectorV, blockVectorBV, VBV, normalization
     except LinAlgError:
         if verbosityLevel:
@@ -126,7 +93,6 @@ def _b_orthonormalize(B, blockVectorV, blockVectorBV=None,
 
 
 def _get_indx(_lambda, num, largest):
-    """Get `num` indices into `_lambda` depending on `largest` option."""
     ii = np.argsort(_lambda)
     if largest:
         ii = ii[:-num - 1:-1]
@@ -359,7 +325,6 @@ def lobpcg(
         else:
             sizeY = blockVectorY.shape[1]
 
-    # Block size.
     if blockVectorX is None:
         raise ValueError("The mandatory initial matrix X cannot be None")
     if len(blockVectorX.shape) != 2:
@@ -367,7 +332,6 @@ def lobpcg(
 
     n, sizeX = blockVectorX.shape
 
-    # Data type of iterates, determined by X, must be inexact
     if not np.issubdtype(blockVectorX.dtype, np.inexact):
         warnings.warn(
             f"Data type for argument X is {blockVectorX.dtype}, "
@@ -420,7 +384,6 @@ def lobpcg(
                 "The dense eigensolver does not support constraints."
             )
 
-        # Define the closed range of indices of eigenvalues to return.
         if largest:
             eigvals = (n - sizeX, n - 1)
         else:
@@ -467,17 +430,14 @@ def lobpcg(
 
         try:
             if "subset_by_index" in inspect.signature(eigh).parameters:
-                # scipy >= 1.5
                 additional_params = {"subset_by_index": eigvals}
             else:
-                # deprecated in scipy == 1.10
                 additional_params = {"eigvals": eigvals}
             vals, vecs = eigh(A,
                               B,
                               check_finite=False,
                               **additional_params)
             if largest:
-                # Reverse order to be compatible with eigs() in 'LM' mode.
                 vals = vals[::-1]
                 vecs = vecs[:, ::-1]
 
@@ -495,7 +455,6 @@ def lobpcg(
     B = _makeMatMat(B)
     M = _makeMatMat(M)
 
-    # Apply constraints to X.
     if blockVectorY is not None:
 
         if B is not None:
@@ -510,25 +469,19 @@ def lobpcg(
         else:
             blockVectorBY = blockVectorY
 
-        # gramYBY is a dense array.
         gramYBY = np.dot(blockVectorY.T.conj(), blockVectorBY)
         try:
-            # gramYBY is a Cholesky factor from now on...
             gramYBY = cho_factor(gramYBY)
         except LinAlgError as e:
             raise ValueError("Linearly dependent constraints") from e
 
         _applyConstraints(blockVectorX, gramYBY, blockVectorBY, blockVectorY)
 
-    ##
-    # B-orthonormalize X.
     blockVectorX, blockVectorBX, _, _ = _b_orthonormalize(
         B, blockVectorX, verbosityLevel=verbosityLevel)
     if blockVectorX is None:
         raise ValueError("Linearly dependent initial approximations")
 
-    ##
-    # Compute the initial Ritz vectors: solve the eigenproblem.
     blockVectorAX = A(blockVectorX)
     if blockVectorAX.shape != blockVectorX.shape:
         raise ValueError(
@@ -552,14 +505,10 @@ def lobpcg(
     if B is not None:
         blockVectorBX = np.dot(blockVectorBX, eigBlockVector)
 
-    ##
-    # Active index set.
     activeMask = np.ones((sizeX,), dtype=bool)
 
-    ##
-    # Main iteration loop.
 
-    blockVectorP = None  # set during iteration
+    blockVectorP = None
     blockVectorAP = None
     blockVectorBP = None
 
@@ -631,19 +580,14 @@ def lobpcg(
                 activeBlockVectorBP = _as2d(blockVectorBP[:, activeMask])
 
         if M is not None:
-            # Apply preconditioner T to the active residuals.
             activeBlockVectorR = M(activeBlockVectorR)
 
-        ##
-        # Apply constraints to the preconditioned residuals.
         if blockVectorY is not None:
             _applyConstraints(activeBlockVectorR,
                               gramYBY,
                               blockVectorBY,
                               blockVectorY)
 
-        ##
-        # B-orthogonalize the preconditioned residuals to X.
         if B is not None:
             activeBlockVectorR = activeBlockVectorR - (
                 blockVectorX @
@@ -655,8 +599,6 @@ def lobpcg(
                 (blockVectorX.T.conj() @ activeBlockVectorR)
             )
 
-        ##
-        # B-orthonormalize the preconditioned residuals.
         aux = _b_orthonormalize(
             B, activeBlockVectorR, verbosityLevel=verbosityLevel)
         activeBlockVectorR, activeBlockVectorBR, _, _ = aux
@@ -682,7 +624,6 @@ def lobpcg(
                 aux = _b_orthonormalize(B, activeBlockVectorP,
                                         verbosityLevel=verbosityLevel)
                 activeBlockVectorP, _, invR, normal = aux
-            # Function _b_orthonormalize returns None if Cholesky fails
             if activeBlockVectorP is not None:
                 activeBlockVectorAP = activeBlockVectorAP / normal
                 activeBlockVectorAP = np.dot(activeBlockVectorAP, invR)
@@ -690,9 +631,6 @@ def lobpcg(
             else:
                 restart = True
 
-        ##
-        # Perform the Rayleigh Ritz Procedure:
-        # Compute symmetric Gram matrices:
 
         if activeBlockVectorAR.dtype == "float32":
             myeps = 1
@@ -702,17 +640,14 @@ def lobpcg(
         if residualNorms.max() > myeps and not explicitGramFlag:
             explicitGramFlag = False
         else:
-            # Once explicitGramFlag, forever explicitGramFlag.
             explicitGramFlag = True
 
-        # Shared memory assingments to simplify the code
         if B is None:
             blockVectorBX = blockVectorX
             activeBlockVectorBR = activeBlockVectorR
             if not restart:
                 activeBlockVectorBP = activeBlockVectorP
 
-        # Common submatrices:
         gramXAR = np.dot(blockVectorX.T.conj(), activeBlockVectorAR)
         gramRAR = np.dot(activeBlockVectorR.T.conj(), activeBlockVectorAR)
 
@@ -765,14 +700,12 @@ def lobpcg(
                                                gramB,
                                                check_finite=False)
             except LinAlgError as e:
-                # raise ValueError("eigh failed in lobpcg iterations") from e
                 if verbosityLevel:
                     warnings.warn(
                         f"eigh failed at iteration {iterationNumber} \n"
                         f"with error {e} causing a restart.\n",
                         UserWarning, stacklevel=2
                     )
-                # try again after dropping the direction vectors P from RR
                 restart = True
 
         if restart:
@@ -786,7 +719,6 @@ def lobpcg(
                                                gramB,
                                                check_finite=False)
             except LinAlgError as e:
-                # raise ValueError("eigh failed in lobpcg iterations") from e
                 warnings.warn(
                     f"eigh failed at iteration {iterationNumber} with error\n"
                     f"{e}\n",
@@ -800,7 +732,6 @@ def lobpcg(
         if retLambdaHistory:
             lambdaHistory[iterationNumber + 1, :] = _lambda
 
-        # Compute Ritz vectors.
         if B is not None:
             if not restart:
                 eigBlockVectorX = eigBlockVector[:sizeX]
@@ -863,7 +794,6 @@ def lobpcg(
 
     aux = np.sum(blockVectorR.conj() * blockVectorR, 0)
     residualNorms = np.sqrt(np.abs(aux))
-    # Use old lambda in case of early loop exit.
     if retLambdaHistory:
         lambdaHistory[iterationNumber + 1, :] = _lambda
     if retResidualNormsHistory:
@@ -889,14 +819,12 @@ def lobpcg(
         print(f"Final iterative residual norm(s):\n{residualNorms}")
 
     blockVectorX = bestblockVectorX
-    # Making eigenvectors "exactly" satisfy the blockVectorY constrains
     if blockVectorY is not None:
         _applyConstraints(blockVectorX,
                           gramYBY,
                           blockVectorBY,
                           blockVectorY)
 
-    # Making eigenvectors "exactly" othonormalized by final "exact" RR
     blockVectorAX = A(blockVectorX)
     if blockVectorAX.shape != blockVectorX.shape:
         raise ValueError(

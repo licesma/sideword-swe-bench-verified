@@ -1,0 +1,11 @@
+sideword/1  examples/cluster/plot_linkage_comparison.py  10 records  ~410 tok
+<module>                                                  doc     24L
+n_samples                                                 lead    2L
+random_state                                              lead    1L
+varied                                                    lead    1L
+<module>#call:plt.figure                                  lead~1  1L
+<module>#call:plt.figure                                  lead~2  1L
+params                                                    lead    1L
+X                                                         lead    1L
+ward                                                      lead    3L
+<module>#for:i_dataset, (dataset, algo_params) in enumerate(datasets)/for:name, algorithm in clustering_algorithms/with:warnings.catch_warnings() lead    1L

@@ -1,0 +1,14 @@
+sideword/1  sklearn/neighbors/_kde.py  13 records  ~980 tok
+<module>                                                  doc    4L
+<module>#import:itertools                                 lead   1L
+KernelDensity                                             lead   2L
+KernelDensity._choose_algorithm#if:algorithm == "auto"    lead   2L
+KernelDensity._choose_algorithm#if:algorithm == "auto"/if:metric in KDTree.valid_metrics lead   1L
+KernelDensity._choose_algorithm#if:algorithm == "auto"/else trail  1L
+KernelDensity.fit                                         doc    22L
+KernelDensity.score_samples                               doc    15L
+KernelDensity.score_samples#assign:X                      lead   3L
+KernelDensity.score                                       doc    19L
+KernelDensity.sample                                      doc    20L
+KernelDensity.sample#if:self.kernel not in ["gaussian", "tophat"] lead   1L
+KernelDensity.sample#if:self.kernel == "gaussian"/elif:self.kernel == "tophat"/assign:dim lead   3L

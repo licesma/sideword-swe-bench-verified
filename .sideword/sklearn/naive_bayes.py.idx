@@ -1,0 +1,66 @@
+sideword/1  sklearn/naive_bayes.py  65 records  ~5120 tok
+<module>                                                  doc    5L
+<module>#import:warnings                                  lead   9L
+_BaseNB                                                   doc    1L
+_BaseNB._joint_log_likelihood                             doc    10L
+_BaseNB._check_X                                          doc    4L
+_BaseNB.predict_joint_log_proba                           doc    19L
+_BaseNB.predict                                           doc    13L
+_BaseNB.predict_log_proba                                 doc    15L
+_BaseNB.predict_log_proba#assign:log_prob_x               lead   1L
+_BaseNB.predict_proba                                     doc    15L
+GaussianNB.fit                                            doc    22L
+GaussianNB._check_X                                       doc    1L
+GaussianNB._update_mean_variance                          doc    38L
+GaussianNB._update_mean_variance#if:sample_weight is not None lead   1L
+GaussianNB._update_mean_variance#assign:total_mu          lead   2L
+GaussianNB._update_mean_variance#assign:old_ssd           lead   3L
+GaussianNB.partial_fit                                    doc    39L
+GaussianNB._partial_fit                                   doc    28L
+GaussianNB.epsilon_                                       lead   4L
+GaussianNB._partial_fit#if:first_call/assign:n_features   lead   2L
+GaussianNB._partial_fit#if:first_call/if:self.priors is not None lead   2L
+GaussianNB._partial_fit#if:first_call/if:self.priors is not None/if:len(priors) != n_classes lead   1L
+GaussianNB._partial_fit#if:first_call/if:self.priors is not None/if:not np.isclose(priors.sum(), 1.0) lead   1L
+GaussianNB._partial_fit#if:first_call/if:self.priors is not None/if:(priors < 0).any() lead   1L
+GaussianNB._partial_fit#if:first_call/if:self.priors is not None/else/assign:self.class_prior_ lead   1L
+GaussianNB._partial_fit#if:first_call/else/assign:self.var_[:, :] lead   1L
+GaussianNB._partial_fit#if:self.priors is None            lead   1L
+GaussianNB._partial_fit#if:self.priors is None/assign:self.class_prior_ lead   1L
+_BaseDiscreteNB                                           doc    9L
+_BaseDiscreteNB._count                                    doc    14L
+_BaseDiscreteNB._update_feature_log_prob                  doc    10L
+_BaseDiscreteNB._check_X                                  doc    1L
+_BaseDiscreteNB._check_X_y                                doc    1L
+_BaseDiscreteNB._update_class_log_prior                   doc    6L
+_BaseDiscreteNB._update_class_log_prior#if:class_prior is not None/elif:self.fit_prior/with:warnings.catch_warnings()/call:warnings.simplefilter lead   2L
+_BaseDiscreteNB._update_class_log_prior#if:class_prior is not None/elif:self.fit_prior/assign:self.class_log_prior_ lead   1L
+_BaseDiscreteNB._check_alpha#if:isinstance(alpha, np.ndarray)/if:alpha_min < 0 lead   1L
+_BaseDiscreteNB._check_alpha#assign:_force_alpha          lead   2L
+_BaseDiscreteNB.partial_fit                               doc    36L
+_BaseDiscreteNB.partial_fit#if:_check_partial_fit_first_call(self, classes)/assign:n_classes lead   2L
+_BaseDiscreteNB.partial_fit#if:Y.shape[1] == 1/if:len(self.classes_) == 2/else trail  1L
+_BaseDiscreteNB.partial_fit#assign:Y~2                    lead   2L
+_BaseDiscreteNB.partial_fit#call:self._count              lead   2L
+_BaseDiscreteNB.partial_fit#assign:alpha                  lead   4L
+_BaseDiscreteNB.fit                                       doc    19L
+_BaseDiscreteNB.fit#if:Y.shape[1] == 1/if:len(self.classes_) == 2/else trail  1L
+_BaseDiscreteNB.fit#if:sample_weight is not None          lead   3L
+_BaseDiscreteNB.fit#assign:n_classes                      lead   2L
+MultinomialNB._count                                      doc    1L
+MultinomialNB._update_feature_log_prob                    doc    1L
+MultinomialNB._joint_log_likelihood                       doc    1L
+ComplementNB._count                                       doc    1L
+ComplementNB._update_feature_log_prob                     doc    1L
+ComplementNB._update_feature_log_prob#if:self.norm        lead   1L
+ComplementNB._joint_log_likelihood                        doc    1L
+BernoulliNB._check_X                                      doc    1L
+BernoulliNB._count                                        doc    1L
+BernoulliNB._update_feature_log_prob                      doc    1L
+BernoulliNB._joint_log_likelihood                         doc    1L
+BernoulliNB._joint_log_likelihood#assign:jll~1            lead   1L
+CategoricalNB.fit                                         doc    24L
+CategoricalNB.partial_fit                                 doc    41L
+CategoricalNB._check_X                                    doc    1L
+CategoricalNB._validate_n_categories#assign:n_categories_X lead   1L
+CategoricalNB._count._update_cat_count_dims#if:diff > 0/return lead   1L

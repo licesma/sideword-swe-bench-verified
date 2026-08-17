@@ -1,0 +1,21 @@
+sideword/1  examples/gaussian_process/plot_compare_gpr_krr.py  20 records  ~1980 tok
+<module>                                            doc     26L
+<module>#import:numpy                               lead~1  3L
+<module>#import:numpy                               lead~2  6L
+training_sample_indices                             lead    5L
+<module>#import:matplotlib.pyplot                   lead    1L
+<module>#import:sklearn.linear_model                lead    6L
+<module>#import:time                                lead    26L
+<module>#expr:kernel_ridge.kernel                   lead    2L
+<module>#import:sklearn.model_selection             lead    9L
+<module>#expr:kernel_ridge_tuned.best_params_       lead    3L
+<module>#assign:start_time~3                        lead    3L
+<module>#import:sklearn.gaussian_process            lead    14L
+<module>#expr:gaussian_process.kernel_              lead    3L
+<module>#assign:start_time~5                        lead    4L
+<module>#call:plt.plot~9                            lead    1L
+<module>#call:plt.plot~10                           lead    1L
+<module>#import:sklearn.gaussian_process.kernels~3  lead    23L
+<module>#call:plt.plot~12                           lead    1L
+<module>#call:plt.plot~13                           lead    1L
+<module>                                            post    5L

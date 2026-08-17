@@ -1,0 +1,69 @@
+sideword/1  sklearn/ensemble/_weight_boosting.py  68 records  ~5190 tok
+<module>                                                  doc    17L
+<module>#import:abc                                       lead   6L
+BaseWeightBoosting                                        doc    5L
+BaseWeightBoosting._check_X#return                        lead   1L
+BaseWeightBoosting.fit                                    doc    20L
+BaseWeightBoosting.fit#call:self._validate_estimator      lead   1L
+BaseWeightBoosting.estimators_                            lead   1L
+BaseWeightBoosting.fit#assign:random_state                lead   2L
+BaseWeightBoosting.fit#for:iboost in range(self.n_estimators)/assign:sample_weight lead   1L
+BaseWeightBoosting.fit#for:iboost in range(self.n_estimators)/assign:sample_weight[zero_weight_mask] lead   1L
+BaseWeightBoosting.fit#for:iboost in range(self.n_estimators)/assign:sample_weight, estimator_weight, estimator_error lead   1L
+BaseWeightBoosting.fit#for:iboost in range(self.n_estimators)/if:sample_weight is None lead   1L
+BaseWeightBoosting.fit#for:iboost in range(self.n_estimators)/if:estimator_error == 0 lead   1L
+BaseWeightBoosting.fit#for:iboost in range(self.n_estimators)/if:sample_weight_sum <= 0 lead   1L
+BaseWeightBoosting.fit#for:iboost in range(self.n_estimators)/if:iboost < self.n_estimators - 1/assign:sample_weight lead   1L
+BaseWeightBoosting._boost                                 doc    36L
+BaseWeightBoosting.staged_score                           doc    22L
+BaseWeightBoosting.feature_importances_                   doc    16L
+_samme_proba                                              doc    7L
+_samme_proba#call:np.clip                                 lead   3L
+AdaBoostClassifier._validate_estimator                    doc    1L
+AdaBoostClassifier._validate_estimator#if:self.algorithm == "SAMME.R" lead   1L
+AdaBoostClassifier._boost                                 doc    38L
+AdaBoostClassifier._boost#if:self.algorithm == "SAMME.R"/else trail  1L
+AdaBoostClassifier._boost_real                            doc    1L
+AdaBoostClassifier._boost_real#assign:incorrect           lead   1L
+AdaBoostClassifier._boost_real#assign:estimator_error     lead   1L
+AdaBoostClassifier._boost_real#if:estimator_error <= 0    lead   1L
+AdaBoostClassifier._boost_real#assign:n_classes           lead   7L
+AdaBoostClassifier._boost_real#assign:proba               lead   3L
+AdaBoostClassifier._boost_real#assign:proba               trail  1L
+AdaBoostClassifier._boost_real#assign:estimator_weight    lead   1L
+AdaBoostClassifier._boost_real#if:not iboost == self.n_estimators - 1 lead   1L
+AdaBoostClassifier._boost_real#if:not iboost == self.n_estimators - 1/assign:sample_weight lead   1L
+AdaBoostClassifier._boost_discrete                        doc    1L
+AdaBoostClassifier._boost_discrete#assign:incorrect       lead   1L
+AdaBoostClassifier._boost_discrete#assign:estimator_error lead   1L
+AdaBoostClassifier._boost_discrete#if:estimator_error <= 0 lead   1L
+AdaBoostClassifier._boost_discrete#if:estimator_error >= 1.0 - (1.0 / n_classes) lead   1L
+AdaBoostClassifier._boost_discrete#assign:estimator_weight lead   1L
+AdaBoostClassifier._boost_discrete#if:not iboost == self.n_estimators - 1 lead   1L
+AdaBoostClassifier._boost_discrete#if:not iboost == self.n_estimators - 1/assign:sample_weight lead   1L
+AdaBoostClassifier.predict                                doc    16L
+AdaBoostClassifier.staged_predict                         doc    20L
+AdaBoostClassifier.decision_function                      doc    18L
+AdaBoostClassifier.decision_function#if:self.algorithm == "SAMME.R"/assign:pred lead   1L
+AdaBoostClassifier.decision_function#if:self.algorithm == "SAMME.R"/else trail  1L
+AdaBoostClassifier.staged_decision_function               doc    21L
+AdaBoostClassifier.staged_decision_function#for:weight, estimator in zip(self.estimator_weights_, self.estimators_)/if:self.algorithm == "SAMME.R"/assign:current_pred lead   1L
+AdaBoostClassifier.staged_decision_function#for:weight, estimator in zip(self.estimator_weights_, self.estimators_)/if:self.algorithm == "SAMME.R"/else trail  1L
+AdaBoostClassifier._compute_proba_from_decision           doc    11L
+AdaBoostClassifier.predict_proba                          doc    18L
+AdaBoostClassifier.staged_predict_proba                   doc    23L
+AdaBoostClassifier.predict_log_proba                      doc    18L
+AdaBoostRegressor._validate_estimator                     doc    1L
+AdaBoostRegressor._boost                                  doc    41L
+AdaBoostRegressor._boost#assign:bootstrap_idx             lead   1L
+AdaBoostRegressor._boost#assign:X_                        lead   2L
+AdaBoostRegressor._boost#assign:estimator_error           lead   1L
+AdaBoostRegressor._boost#if:estimator_error <= 0/return   lead   1L
+AdaBoostRegressor._boost#if:estimator_error <= 0/elif:estimator_error >= 0.5/if:len(self.estimators_) > 1 lead   1L
+AdaBoostRegressor._boost#assign:estimator_weight          lead   1L
+AdaBoostRegressor._get_median_predict#assign:predictions  lead   1L
+AdaBoostRegressor._get_median_predict#assign:sorted_idx   lead   1L
+AdaBoostRegressor._get_median_predict#assign:weight_cdf   lead   1L
+AdaBoostRegressor._get_median_predict#return              lead   1L
+AdaBoostRegressor.predict                                 doc    16L
+AdaBoostRegressor.staged_predict                          doc    19L

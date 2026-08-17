@@ -14,24 +14,6 @@ from ...utils.validation import (
 
 
 def _check_boundary_response_method(estimator, response_method):
-    """Return prediction method from the `response_method` for decision boundary.
-
-    Parameters
-    ----------
-    estimator : object
-        Fitted estimator to check.
-
-    response_method : {'auto', 'predict_proba', 'decision_function', 'predict'}
-        Specifies whether to use :term:`predict_proba`,
-        :term:`decision_function`, :term:`predict` as the target response.
-        If set to 'auto', the response method is tried in the following order:
-        :term:`decision_function`, :term:`predict_proba`, :term:`predict`.
-
-    Returns
-    -------
-    prediction_method: callable
-        Prediction method of estimator.
-    """
     has_classes = hasattr(estimator, "classes_")
     if has_classes and _is_arraylike_not_scalar(estimator.classes_[0]):
         msg = "Multi-label and multi-output multi-class classifiers are not supported"
@@ -143,35 +125,6 @@ class DecisionBoundaryDisplay:
         self.ylabel = ylabel
 
     def plot(self, plot_method="contourf", ax=None, xlabel=None, ylabel=None, **kwargs):
-        """Plot visualization.
-
-        Parameters
-        ----------
-        plot_method : {'contourf', 'contour', 'pcolormesh'}, default='contourf'
-            Plotting method to call when plotting the response. Please refer
-            to the following matplotlib documentation for details:
-            :func:`contourf <matplotlib.pyplot.contourf>`,
-            :func:`contour <matplotlib.pyplot.contour>`,
-            :func:`pcolormesh <matplotlib.pyplot.pcolormesh>`.
-
-        ax : Matplotlib axes, default=None
-            Axes object to plot on. If `None`, a new figure and axes is
-            created.
-
-        xlabel : str, default=None
-            Overwrite the x-axis label.
-
-        ylabel : str, default=None
-            Overwrite the y-axis label.
-
-        **kwargs : dict
-            Additional keyword arguments to be passed to the `plot_method`.
-
-        Returns
-        -------
-        display: :class:`~sklearn.inspection.DecisionBoundaryDisplay`
-            Object that stores computed values.
-        """
         check_matplotlib_support("DecisionBoundaryDisplay.plot")
         import matplotlib.pyplot as plt  # noqa
 
@@ -336,7 +289,6 @@ class DecisionBoundaryDisplay:
             np.linspace(x1_min, x1_max, grid_resolution),
         )
         if hasattr(X, "iloc"):
-            # we need to preserve the feature names and therefore get an empty dataframe
             X_grid = X.iloc[[], :].copy()
             X_grid.iloc[:, 0] = xx0.ravel()
             X_grid.iloc[:, 1] = xx1.ravel()
@@ -346,7 +298,6 @@ class DecisionBoundaryDisplay:
         pred_func = _check_boundary_response_method(estimator, response_method)
         response = pred_func(X_grid)
 
-        # convert classes predictions into integers
         if pred_func.__name__ == "predict" and hasattr(estimator, "classes_"):
             encoder = LabelEncoder()
             encoder.classes_ = estimator.classes_
@@ -356,7 +307,6 @@ class DecisionBoundaryDisplay:
             if is_regressor(estimator):
                 raise ValueError("Multi-output regressors are not supported")
 
-            # TODO: Support pos_label
             response = response[:, 1]
 
         if xlabel is None:

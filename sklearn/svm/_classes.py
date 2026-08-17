@@ -235,29 +235,6 @@ class LinearSVC(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
         self.loss = loss
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target vector relative to X.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Array of weights that are assigned to individual
-            samples. If not provided,
-            then each sample is given unit weight.
-
-            .. versionadded:: 0.18
-
-        Returns
-        -------
-        self : object
-            An instance of the estimator.
-        """
         self._validate_params()
 
         X, y = self._validate_data(
@@ -288,10 +265,6 @@ class LinearSVC(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
             self.loss,
             sample_weight=sample_weight,
         )
-        # Backward compatibility: _fit_liblinear is used both by LinearSVC/R
-        # and LogisticRegression but LogisticRegression sets a structured
-        # `n_iter_` attribute with information about the underlying OvR fits
-        # while LinearSVC/R only reports the maximum value.
         self.n_iter_ = n_iter_.max().item()
 
         if self.multi_class == "crammer_singer" and len(self.classes_) == 2:
@@ -481,29 +454,6 @@ class LinearSVR(RegressorMixin, LinearModel):
         self.loss = loss
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target vector relative to X.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Array of weights that are assigned to individual
-            samples. If not provided,
-            then each sample is given unit weight.
-
-            .. versionadded:: 0.18
-
-        Returns
-        -------
-        self : object
-            An instance of the estimator.
-        """
         self._validate_params()
 
         X, y = self._validate_data(
@@ -514,7 +464,7 @@ class LinearSVR(RegressorMixin, LinearModel):
             order="C",
             accept_large_sparse=False,
         )
-        penalty = "l2"  # SVR only accepts l2 penalty
+        penalty = "l2"
         self.coef_, self.intercept_, n_iter_ = _fit_liblinear(
             X,
             y,
@@ -533,10 +483,6 @@ class LinearSVR(RegressorMixin, LinearModel):
             sample_weight=sample_weight,
         )
         self.coef_ = self.coef_.ravel()
-        # Backward compatibility: _fit_liblinear is used both by LinearSVC/R
-        # and LogisticRegression but LogisticRegression sets a structured
-        # `n_iter_` attribute with information about the underlying OvR fits
-        # while LinearSVC/R only reports the maximum value.
         self.n_iter_ = n_iter_.max().item()
 
         return self
@@ -1298,7 +1244,6 @@ class SVR(RegressorMixin, BaseLibSVM):
             random_state=None,
         )
 
-    # TODO(1.4): Remove
     @deprecated(  # type: ignore
         "Attribute `class_weight_` was deprecated in version 1.2 and will be removed in"
         " 1.4."
@@ -1507,7 +1452,6 @@ class NuSVR(RegressorMixin, BaseLibSVM):
             random_state=None,
         )
 
-    # TODO(1.4): Remove
     @deprecated(  # type: ignore
         "Attribute `class_weight_` was deprecated in version 1.2 and will be removed in"
         " 1.4."
@@ -1705,7 +1649,6 @@ class OneClassSVM(OutlierMixin, BaseLibSVM):
             random_state=None,
         )
 
-    # TODO(1.4): Remove
     @deprecated(  # type: ignore
         "Attribute `class_weight_` was deprecated in version 1.2 and will be removed in"
         " 1.4."
@@ -1715,84 +1658,18 @@ class OneClassSVM(OutlierMixin, BaseLibSVM):
         return np.empty(0)
 
     def fit(self, X, y=None, sample_weight=None):
-        """Detect the soft boundary of the set of samples X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Set of samples, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Per-sample weights. Rescale C per sample. Higher weights
-            force the classifier to put more emphasis on these points.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-
-        Notes
-        -----
-        If X is not a C-ordered contiguous array it is copied.
-        """
         super().fit(X, np.ones(_num_samples(X)), sample_weight=sample_weight)
         self.offset_ = -self._intercept_
         return self
 
     def decision_function(self, X):
-        """Signed distance to the separating hyperplane.
-
-        Signed distance is positive for an inlier and negative for an outlier.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data matrix.
-
-        Returns
-        -------
-        dec : ndarray of shape (n_samples,)
-            Returns the decision function of the samples.
-        """
         dec = self._decision_function(X).ravel()
         return dec
 
     def score_samples(self, X):
-        """Raw scoring function of the samples.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data matrix.
-
-        Returns
-        -------
-        score_samples : ndarray of shape (n_samples,)
-            Returns the (unshifted) scoring function of the samples.
-        """
         return self.decision_function(X) + self.offset_
 
     def predict(self, X):
-        """Perform classification on samples in X.
-
-        For a one-class model, +1 or -1 is returned.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features) or \
-                (n_samples_test, n_samples_train)
-            For kernel="precomputed", the expected shape of X is
-            (n_samples_test, n_samples_train).
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,)
-            Class labels for samples in X.
-        """
         y = super().predict(X)
         return np.asarray(y, dtype=np.intp)
 

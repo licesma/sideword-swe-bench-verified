@@ -1,0 +1,7 @@
+sideword/1  examples/miscellaneous/plot_isotonic_regression.py  6 records  ~380 tok
+<module>                                          doc    20L
+<module>#import:numpy                             lead   3L
+ir                                                lead   1L
+<module>#call:lr.fit/arg:x[:, np.newaxis]/item::  trail  1L
+segments                                          lead   1L
+<module>                                          post   4L

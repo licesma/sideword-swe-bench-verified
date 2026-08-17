@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_iris_logistic.py  6 records  ~210 tok
+<module>                           doc    11L
+<module>#import:matplotlib.pyplot  lead   3L
+iris                               lead   1L
+X#item::                           trail  1L
+logreg                             lead   1L
+<module>#call:plt.scatter          lead   1L

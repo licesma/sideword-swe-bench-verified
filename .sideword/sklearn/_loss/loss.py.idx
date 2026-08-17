@@ -1,0 +1,41 @@
+sideword/1  sklearn/_loss/loss.py  40 records  ~5560 tok
+<module>                                                  doc   7L
+<module>                                                  lead  9L
+BaseLoss                                                  lead  18L
+BaseLoss                                                  doc   48L
+BaseLoss.need_update_leaves_values                        lead  9L
+BaseLoss.in_y_true_range                                  doc   6L
+BaseLoss.in_y_pred_range                                  doc   6L
+BaseLoss.loss                                             doc   22L
+BaseLoss.loss#if:raw_prediction.ndim == 2 and raw_prediction.shape[1] == 1 lead  1L
+BaseLoss.loss_gradient                                    doc   29L
+BaseLoss.loss_gradient#if:raw_prediction.ndim == 2 and raw_prediction.shape[1] == 1 lead  1L
+BaseLoss.gradient                                         doc   23L
+BaseLoss.gradient#if:raw_prediction.ndim == 2 and raw_prediction.shape[1] == 1 lead  1L
+BaseLoss.gradient_hessian                                 doc   30L
+BaseLoss.gradient_hessian#if:raw_prediction.ndim == 2 and raw_prediction.shape[1] == 1 lead  1L
+BaseLoss.__call__                                         doc   19L
+BaseLoss.fit_intercept_only                               doc   17L
+BaseLoss.fit_intercept_only#assign:y_pred                 lead  2L
+BaseLoss.constant_to_optimal_zero                         doc   4L
+BaseLoss.init_gradient_and_hessian                        doc   27L
+BaseLoss.init_gradient_and_hessian#if:self.constant_hessian/assign:hessian lead  4L
+HalfSquaredError                                          lead  4L
+HalfSquaredError                                          doc   16L
+AbsoluteError                                             doc   12L
+AbsoluteError.fit_intercept_only                          doc   5L
+PinballLoss                                               doc   24L
+PinballLoss.fit_intercept_only                            doc   5L
+HalfPoissonLoss                                           doc   19L
+HalfGammaLoss                                             doc   18L
+HalfTweedieLoss                                           doc   29L
+HalfTweedieLossIdentity                                   doc   26L
+HalfBinomialLoss                                          doc   25L
+HalfBinomialLoss.constant_to_optimal_zero#assign:term     lead  1L
+HalfBinomialLoss.predict_proba                            doc   12L
+HalfBinomialLoss.predict_proba#if:raw_prediction.ndim == 2 and raw_prediction.shape[1] == 1 lead  1L
+HalfMultinomialLoss                                       doc   33L
+HalfMultinomialLoss.in_y_true_range                       doc   6L
+HalfMultinomialLoss.fit_intercept_only                    doc   5L
+HalfMultinomialLoss.predict_proba                         doc   12L
+HalfMultinomialLoss.gradient_proba                        doc   27L

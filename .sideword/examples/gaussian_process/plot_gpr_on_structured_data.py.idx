@@ -1,0 +1,9 @@
+sideword/1  examples/gaussian_process/plot_gpr_on_structured_data.py  8 records  ~610 tok
+<module>                           doc   39L
+SequenceKernel                     doc   3L
+SequenceKernel._f                  doc   3L
+SequenceKernel._g                  doc   3L
+<module>#import:matplotlib.pyplot  lead  2L
+<module>#assign:X~2                lead  2L
+X_train                            lead  2L
+Y_train                            lead  1L

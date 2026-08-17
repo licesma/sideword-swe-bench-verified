@@ -1,0 +1,24 @@
+sideword/1  sklearn/inspection/_partial_dependence.py  23 records  ~1520 tok
+<module>                                                  doc    1L
+<module>#import:collections.abc                           lead   4L
+_grid_from_X                                              doc    39L
+_grid_from_X#for:feature, is_cat in enumerate(is_categorical)/if:is_cat or uniques.shape[0] < grid_resolution/assign:axis lead   3L
+_grid_from_X#for:feature, is_cat in enumerate(is_categorical)/if:is_cat or uniques.shape[0] < grid_resolution/else/assign:emp_percentiles lead   1L
+_partial_dependence_recursion#if:averaged_predictions.ndim == 1/assign:averaged_predictions lead   2L
+_partial_dependence_brute#if:is_regressor(est)            lead   1L
+_partial_dependence_brute#if:is_regressor(est)/else/if:response_method == "auto"/assign:prediction_method lead   1L
+_partial_dependence_brute#for:new_values in grid/try/assign:pred lead   6L
+_partial_dependence_brute#for:new_values in grid/try/call:averaged_predictions.append lead   1L
+_partial_dependence_brute#assign:predictions~2            lead   5L
+_partial_dependence_brute#if:is_regressor(est) and predictions.ndim == 2/assign:predictions lead   1L
+_partial_dependence_brute#if:is_regressor(est) and predictions.ndim == 2/elif:is_classifier(est) and predictions.shape[0] == 2/assign:predictions~1 lead   2L
+_partial_dependence_brute#assign:averaged_predictions~2   lead   5L
+_partial_dependence_brute#if:is_regressor(est) and averaged_predictions.ndim == 1/assign:averaged_predictions lead   1L
+_partial_dependence_brute#if:is_regressor(est) and averaged_predictions.ndim == 1/elif:is_classifier(est) and averaged_predictions.shape[0] == 2/assign:averaged_predictions~1 lead   2L
+partial_dependence#if:not (hasattr(X, "__array__") or sparse.issparse(X)) lead   2L
+partial_dependence#if:_determine_key_type(features, accept_slice=False) == "int"/if:np.any(np.less(features, 0)) lead   3L
+partial_dependence#if:categorical_features is None/else/if:categorical_features.dtype.kind == "b"/if:categorical_features.size != n_features lead   1L
+partial_dependence#if:categorical_features is None/else/if:categorical_features.dtype.kind == "b"/elif:categorical_features.dtype.kind in ("i", "O", "U")/assign:categorical_features_idx lead   1L
+partial_dependence#if:method == "brute"/assign:predictions lead   2L
+partial_dependence#assign:averaged_predictions            lead   2L
+partial_dependence#if:kind == "average"/else              trail  1L

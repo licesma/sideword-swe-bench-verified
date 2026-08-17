@@ -1,6 +1,3 @@
-"""
-This file contains preprocessing tools based on polynomials.
-"""
 import collections
 from numbers import Integral
 from itertools import chain, combinations
@@ -154,11 +151,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
     def _num_combinations(
         n_features, min_degree, max_degree, interaction_only, include_bias
     ):
-        """Calculate number of terms in polynomial expansion
-
-        This should be equivalent to counting the number of terms returned by
-        _combinations(...) but much faster.
-        """
 
         if interaction_only:
             combinations = sum(
@@ -180,7 +172,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
 
     @property
     def powers_(self):
-        """Exponent for each of the inputs in the output."""
         check_is_fitted(self)
 
         combinations = self._combinations(
@@ -195,25 +186,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
         )
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-            - If `input_features is None`, then `feature_names_in_` is
-              used as feature names in. If `feature_names_in_` is not defined,
-              then the following input feature names are generated:
-              `["x0", "x1", ..., "x(n_features_in_ - 1)"]`.
-            - If `input_features` is an array-like, then `input_features` must
-              match `feature_names_in_` if `feature_names_in_` is defined.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         powers = self.powers_
         input_features = _check_feature_names_in(self, input_features)
         feature_names = []
@@ -232,22 +204,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
         return np.asarray(feature_names, dtype=object)
 
     def fit(self, X, y=None):
-        """
-        Compute number of output features.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The data.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Fitted transformer.
-        """
         self._validate_params()
         _, n_features = self._validate_data(X, accept_sparse=True).shape
 
@@ -295,8 +251,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
             interaction_only=self.interaction_only,
             include_bias=self.include_bias,
         )
-        # We also record the number of output features for
-        # _max_degree = 0
         self._n_out_full = self._num_combinations(
             n_features=n_features,
             min_degree=0,
@@ -308,34 +262,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        """Transform data to polynomial features.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The data to transform, row by row.
-
-            Prefer CSR over CSC for sparse input (for speed), but CSC is
-            required if the degree is 4 or higher. If the degree is less than
-            4 and the input format is CSC, it will be converted to CSR, have
-            its polynomial features generated, then converted back to CSC.
-
-            If the degree is 2 or 3, the method described in "Leveraging
-            Sparsity to Speed Up Polynomial Feature Expansions of CSR Matrices
-            Using K-Simplex Numbers" by Andrew Nystrom and John Hughes is
-            used, which is much faster than the method used on CSC input. For
-            this reason, a CSC input will be converted to CSR, and the output
-            will be converted back to CSC prior to being returned, hence the
-            preference of CSR.
-
-        Returns
-        -------
-        XP : {ndarray, sparse matrix} of shape (n_samples, NP)
-            The matrix of features, where `NP` is the number of polynomial
-            features generated from the combination of inputs. If a sparse
-            matrix is provided, it will be converted into a sparse
-            `csr_matrix`.
-        """
         check_is_fitted(self)
 
         X = self._validate_data(
@@ -362,7 +288,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
                     break
                 to_stack.append(Xp_next)
             if len(to_stack) == 0:
-                # edge case: deal with empty matrix
                 XP = sparse.csr_matrix((n_samples, 0), dtype=X.dtype)
             else:
                 XP = sparse.hstack(to_stack, format="csr")
@@ -388,26 +313,11 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
                     columns.append(bias)
             XP = sparse.hstack(columns, dtype=X.dtype).tocsc()
         else:
-            # Do as if _min_degree = 0 and cut down array after the
-            # computation, i.e. use _n_out_full instead of n_output_features_.
             XP = np.empty(
                 shape=(n_samples, self._n_out_full), dtype=X.dtype, order=self.order
             )
 
-            # What follows is a faster implementation of:
-            # for i, comb in enumerate(combinations):
-            #     XP[:, i] = X[:, comb].prod(1)
-            # This implementation uses two optimisations.
-            # First one is broadcasting,
-            # multiply ([X1, ..., Xn], X1) -> [X1 X1, ..., Xn X1]
-            # multiply ([X2, ..., Xn], X2) -> [X2 X2, ..., Xn X2]
-            # ...
-            # multiply ([X[:, start:end], X[:, start]) -> ...
-            # Second optimisation happens for degrees >= 3.
-            # Xi^3 is computed reusing previous computation:
-            # Xi^3 = Xi^2 * Xi.
 
-            # degree 0 term
             if self.include_bias:
                 XP[:, 0] = 1
                 current_col = 1
@@ -417,13 +327,11 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
             if self._max_degree == 0:
                 return XP
 
-            # degree 1 term
             XP[:, current_col : current_col + n_features] = X
             index = list(range(current_col, current_col + n_features))
             current_col += n_features
             index.append(current_col)
 
-            # loop over degree >= 2 terms
             for _ in range(2, self._max_degree + 1):
                 new_index = []
                 end = index[-1]
@@ -435,8 +343,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
                     next_col = current_col + end - start
                     if next_col <= current_col:
                         break
-                    # XP[:, start:end] are terms of degree d - 1
-                    # that exclude feature #feature_idx.
                     np.multiply(
                         XP[:, start:end],
                         X[:, feature_idx : feature_idx + 1],
@@ -462,8 +368,6 @@ class PolynomialFeatures(TransformerMixin, BaseEstimator):
         return XP
 
 
-# TODO:
-# - sparse support (either scipy or own cython solution)?
 class SplineTransformer(TransformerMixin, BaseEstimator):
     """Generate univariate B-spline bases for features.
 
@@ -608,17 +512,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
 
     @staticmethod
     def _get_base_knot_positions(X, n_knots=10, knots="uniform", sample_weight=None):
-        """Calculate base knot positions.
-
-        Base knots such that first knot <= feature <= last knot. For the
-        B-spline construction with scipy.interpolate.BSpline, 2*degree knots
-        beyond the base interval are added.
-
-        Returns
-        -------
-        knots : ndarray of shape (n_knots, n_features), dtype=np.float64
-            Knot positions (points) of base interval.
-        """
         if knots == "quantile":
             percentiles = 100 * np.linspace(
                 start=0, stop=1, num=n_knots, dtype=np.float64
@@ -635,10 +528,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
                 )
 
         else:
-            # knots == 'uniform':
-            # Note that the variable `knots` has already been validated and
-            # `else` is therefore safe.
-            # Disregard observations with zero weight.
             mask = slice(None, None, 1) if sample_weight is None else sample_weight > 0
             x_min = np.amin(X[mask], axis=0)
             x_max = np.amax(X[mask], axis=0)
@@ -654,25 +543,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
         return knots
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-            - If `input_features` is `None`, then `feature_names_in_` is
-              used as feature names in. If `feature_names_in_` is not defined,
-              then the following input feature names are generated:
-              `["x0", "x1", ..., "x(n_features_in_ - 1)"]`.
-            - If `input_features` is an array-like, then `input_features` must
-              match `feature_names_in_` if `feature_names_in_` is defined.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         check_is_fitted(self, "n_features_in_")
         n_splines = self.bsplines_[0].c.shape[1]
 
@@ -684,26 +554,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
         return np.asarray(feature_names, dtype=object)
 
     def fit(self, X, y=None, sample_weight=None):
-        """Compute knot positions of splines.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data.
-
-        y : None
-            Ignored.
-
-        sample_weight : array-like of shape (n_samples,), default = None
-            Individual weights for each sample. Used to calculate quantiles if
-            `knots="quantile"`. For `knots="uniform"`, zero weighted
-            observations are ignored for finding the min and max of `X`.
-
-        Returns
-        -------
-        self : object
-            Fitted transformer.
-        """
         self._validate_params()
 
         X = self._validate_data(
@@ -731,7 +581,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
             elif not np.all(np.diff(base_knots, axis=0) > 0):
                 raise ValueError("knots must be sorted without duplicates.")
 
-        # number of knots for base interval
         n_knots = base_knots.shape[0]
 
         if self.extrapolation == "periodic" and n_knots <= self.degree:
@@ -740,21 +589,14 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
                 f"{n_knots} and degree={self.degree}."
             )
 
-        # number of splines basis functions
         if self.extrapolation != "periodic":
             n_splines = n_knots + self.degree - 1
         else:
-            # periodic splines have self.degree less degrees of freedom
             n_splines = n_knots - 1
 
         degree = self.degree
         n_out = n_features * n_splines
-        # We have to add degree number of knots below, and degree number knots
-        # above the base knots in order to make the spline basis complete.
         if self.extrapolation == "periodic":
-            # For periodic splines the spacing of the first / last degree knots
-            # needs to be a continuation of the spacing of the last / first
-            # base knots.
             period = base_knots[-1] - base_knots[0]
             knots = np.r_[
                 base_knots[-(degree + 1) : -1] - period,
@@ -763,18 +605,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
             ]
 
         else:
-            # Eilers & Marx in "Flexible smoothing with B-splines and
-            # penalties" https://doi.org/10.1214/ss/1038425655 advice
-            # against repeating first and last knot several times, which
-            # would have inferior behaviour at boundaries if combined with
-            # a penalty (hence P-Spline). We follow this advice even if our
-            # splines are unpenalized. Meaning we do not:
-            # knots = np.r_[
-            #     np.tile(base_knots.min(axis=0), reps=[degree, 1]),
-            #     base_knots,
-            #     np.tile(base_knots.max(axis=0), reps=[degree, 1])
-            # ]
-            # Instead, we reuse the distance of the 2 fist/last knots.
             dist_min = base_knots[1] - base_knots[0]
             dist_max = base_knots[-1] - base_knots[-2]
 
@@ -792,9 +622,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
                 ),
             ]
 
-        # With a diagonal coefficient matrix, we get back the spline basis
-        # elements, i.e. the design matrix of the spline.
-        # Note, BSpline appreciates C-contiguous float64 arrays as c=coef.
         coef = np.eye(n_splines, dtype=np.float64)
         if self.extrapolation == "periodic":
             coef = np.concatenate((coef, coef[:degree, :]))
@@ -813,19 +640,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        """Transform each feature data to B-splines.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data to transform.
-
-        Returns
-        -------
-        XBS : ndarray of shape (n_samples, n_features * n_splines)
-            The matrix of features, where n_splines is the number of bases
-            elements of the B-splines, n_knots + degree - 1.
-        """
         check_is_fitted(self)
 
         X = self._validate_data(X, reset=False, accept_sparse=False, ensure_2d=True)
@@ -834,8 +648,6 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
         n_splines = self.bsplines_[0].c.shape[1]
         degree = self.degree
 
-        # Note that scipy BSpline returns float64 arrays and converts input
-        # x=X[:, i] to c-contiguous float64.
         n_out = self.n_features_out_ + n_features * (1 - self.include_bias)
         if X.dtype in FLOAT_DTYPES:
             dtype = X.dtype
@@ -848,12 +660,7 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
 
             if self.extrapolation in ("continue", "error", "periodic"):
                 if self.extrapolation == "periodic":
-                    # With periodic extrapolation we map x to the segment
-                    # [spl.t[k], spl.t[n]].
-                    # This is equivalent to BSpline(.., extrapolate="periodic")
-                    # for scipy>=1.0.0.
                     n = spl.t.size - spl.k - 1
-                    # Assign to new array to avoid inplace operation
                     x = spl.t[spl.k] + (X[:, i] - spl.t[spl.k]) % (
                         spl.t[n] - spl.t[spl.k]
                     )
@@ -868,22 +675,13 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
                 mask = (xmin <= X[:, i]) & (X[:, i] <= xmax)
                 XBS[mask, (i * n_splines) : ((i + 1) * n_splines)] = spl(X[mask, i])
 
-            # Note for extrapolation:
-            # 'continue' is already returned as is by scipy BSplines
             if self.extrapolation == "error":
-                # BSpline with extrapolate=False does not raise an error, but
-                # output np.nan.
                 if np.any(np.isnan(XBS[:, (i * n_splines) : ((i + 1) * n_splines)])):
                     raise ValueError(
                         "X contains values beyond the limits of the knots."
                     )
             elif self.extrapolation == "constant":
-                # Set all values beyond xmin and xmax to the value of the
-                # spline basis functions at those two positions.
-                # Only the first degree and last degree number of splines
-                # have non-zero values at the boundaries.
 
-                # spline values at boundaries
                 f_min = spl(xmin)
                 f_max = spl(xmax)
                 mask = X[:, i] < xmin
@@ -900,20 +698,10 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
                     ] = f_max[-degree:]
 
             elif self.extrapolation == "linear":
-                # Continue the degree first and degree last spline bases
-                # linearly beyond the boundaries, with slope = derivative at
-                # the boundary.
-                # Note that all others have derivative = value = 0 at the
-                # boundaries.
 
-                # spline values at boundaries
                 f_min, f_max = spl(xmin), spl(xmax)
-                # spline derivatives = slopes at boundaries
                 fp_min, fp_max = spl(xmin, nu=1), spl(xmax, nu=1)
-                # Compute the linear continuation.
                 if degree <= 1:
-                    # For degree=1, the derivative of 2nd spline is not zero at
-                    # boundary. For degree=0 it is the same as 'constant'.
                     degree += 1
                 for j in range(degree):
                     mask = X[:, i] < xmin
@@ -932,7 +720,5 @@ class SplineTransformer(TransformerMixin, BaseEstimator):
         if self.include_bias:
             return XBS
         else:
-            # We throw away one spline basis per feature.
-            # We chose the last one.
             indices = [j for j in range(XBS.shape[1]) if (j + 1) % n_splines != 0]
             return XBS[:, indices]

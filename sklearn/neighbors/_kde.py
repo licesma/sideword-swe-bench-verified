@@ -1,8 +1,3 @@
-"""
-Kernel Density Estimation
--------------------------
-"""
-# Author: Jake Vanderplas <jakevdp@cs.washington.edu>
 import itertools
 from numbers import Integral, Real
 
@@ -31,8 +26,6 @@ VALID_KERNELS = [
 TREE_DICT = {"ball_tree": BallTree, "kd_tree": KDTree}
 
 
-# TODO: implement a brute force version for testing purposes
-# TODO: create a density estimation base class?
 class KernelDensity(BaseEstimator):
     """Kernel Density Estimation.
 
@@ -170,15 +163,12 @@ class KernelDensity(BaseEstimator):
         self.metric_params = metric_params
 
     def _choose_algorithm(self, algorithm, metric):
-        # given the algorithm string + metric string, choose the optimal
-        # algorithm to compute the result.
         if algorithm == "auto":
-            # use KD Tree if possible
             if metric in KDTree.valid_metrics:
                 return "kd_tree"
             elif metric in BallTree.valid_metrics:
                 return "ball_tree"
-        else:  # kd_tree or ball_tree
+        else:
             if metric not in TREE_DICT[algorithm].valid_metrics:
                 raise ValueError(
                     "invalid metric for {0}: '{1}'".format(TREE_DICT[algorithm], metric)
@@ -186,28 +176,6 @@ class KernelDensity(BaseEstimator):
             return algorithm
 
     def fit(self, X, y=None, sample_weight=None):
-        """Fit the Kernel Density model on the data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            List of n_features-dimensional data points.  Each row
-            corresponds to a single data point.
-
-        y : None
-            Ignored. This parameter exists only for compatibility with
-            :class:`~sklearn.pipeline.Pipeline`.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            List of sample weights attached to the data X.
-
-            .. versionadded:: 0.20
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
 
         algorithm = self._choose_algorithm(self.algorithm, self.metric)
@@ -242,25 +210,7 @@ class KernelDensity(BaseEstimator):
         return self
 
     def score_samples(self, X):
-        """Compute the log-likelihood of each sample under the model.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            An array of points to query.  Last dimension should match dimension
-            of training data (n_features).
-
-        Returns
-        -------
-        density : ndarray of shape (n_samples,)
-            Log-likelihood of each sample in `X`. These are normalized to be
-            probability densities, so values will be low for high-dimensional
-            data.
-        """
         check_is_fitted(self)
-        # The returned density is normalized to the number of points.
-        # For it to be a probability, we must scale it.  For this reason
-        # we'll also scale atol.
         X = self._validate_data(X, order="C", dtype=DTYPE, reset=False)
         if self.tree_.sample_weight is None:
             N = self.tree_.data.shape[0]
@@ -280,50 +230,10 @@ class KernelDensity(BaseEstimator):
         return log_density
 
     def score(self, X, y=None):
-        """Compute the total log-likelihood under the model.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            List of n_features-dimensional data points.  Each row
-            corresponds to a single data point.
-
-        y : None
-            Ignored. This parameter exists only for compatibility with
-            :class:`~sklearn.pipeline.Pipeline`.
-
-        Returns
-        -------
-        logprob : float
-            Total log-likelihood of the data in X. This is normalized to be a
-            probability density, so the value will be low for high-dimensional
-            data.
-        """
         return np.sum(self.score_samples(X))
 
     def sample(self, n_samples=1, random_state=None):
-        """Generate random samples from the model.
-
-        Currently, this is implemented only for gaussian and tophat kernels.
-
-        Parameters
-        ----------
-        n_samples : int, default=1
-            Number of samples to generate.
-
-        random_state : int, RandomState instance or None, default=None
-            Determines random number generation used to generate
-            random samples. Pass an int for reproducible results
-            across multiple function calls.
-            See :term:`Glossary <random_state>`.
-
-        Returns
-        -------
-        X : array-like of shape (n_samples, n_features)
-            List of samples.
-        """
         check_is_fitted(self)
-        # TODO: implement sampling for other valid kernel shapes
         if self.kernel not in ["gaussian", "tophat"]:
             raise NotImplementedError()
 
@@ -341,9 +251,6 @@ class KernelDensity(BaseEstimator):
             return np.atleast_2d(rng.normal(data[i], self.bandwidth_))
 
         elif self.kernel == "tophat":
-            # we first draw points from a d-dimensional normal distribution,
-            # then use an incomplete gamma function to map them to a uniform
-            # d-dimensional tophat distribution.
             dim = data.shape[1]
             X = rng.normal(size=(n_samples, dim))
             s_sq = row_norms(X, squared=True)

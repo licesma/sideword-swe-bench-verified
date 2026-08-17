@@ -1,4 +1,3 @@
-"""Script to download the movie review dataset"""
 
 from pathlib import Path
 from hashlib import sha256

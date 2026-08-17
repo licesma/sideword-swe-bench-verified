@@ -1,0 +1,18 @@
+sideword/1  examples/compose/plot_column_transformer_mixed_types.py  17 records  ~1290 tok
+<module>                                          doc     26L
+<module>#import:numpy                             lead    3L
+<module>#assign:X, y                              lead    1L
+numeric_features                                  lead~1  3L
+numeric_features                                  lead~2  18L
+clf                                               lead    2L
+<module>#expr:clf~1                               lead    4L
+subset_feature                                    lead    8L
+<module>#call:X_train.info                        lead    1L
+<module>#import:sklearn.compose~2                 lead~1  5L
+<module>#import:sklearn.compose~2                 lead~2  5L
+<module>#call:selector(dtype_exclude="category")  lead    3L
+param_grid                                        lead    12L
+<module>#call:search_cv.fit                       lead    3L
+<module>#call:print~5                             lead    1L
+<module>#import:pandas                            lead    1L
+<module>#call:print~6                             lead    4L

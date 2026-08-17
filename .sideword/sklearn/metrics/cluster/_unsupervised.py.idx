@@ -1,0 +1,16 @@
+sideword/1  sklearn/metrics/cluster/_unsupervised.py  15 records  ~2380 tok
+<module>                                                  doc    1L
+<module>                                                  lead   4L
+check_number_of_labels                                    doc    10L
+silhouette_score                                          doc    67L
+_silhouette_reduce                                        doc    13L
+_silhouette_reduce#assign:clust_dists~1                   lead   1L
+_silhouette_reduce#assign:intra_index                     lead   1L
+_silhouette_reduce#assign:intra_clust_dists               lead   1L
+_silhouette_reduce#assign:clust_dists[intra_index]        lead   1L
+silhouette_samples                                        doc    59L
+silhouette_samples#if:metric == "precomputed"             lead   1L
+silhouette_samples#if:metric == "precomputed"/if:X.dtype.kind == "f"/elif:np.any(np.diagonal(X) != 0) trail  1L
+silhouette_samples#return                                 lead   1L
+calinski_harabasz_score                                   doc    29L
+davies_bouldin_score                                      doc    35L

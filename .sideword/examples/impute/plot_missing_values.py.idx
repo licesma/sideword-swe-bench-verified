@@ -1,0 +1,17 @@
+sideword/1  examples/impute/plot_missing_values.py  16 records  ~1020 tok
+<module>                                doc   29L
+<module>                                lead  2L
+<module>#import:numpy                   lead  9L
+add_missing_values#assign:missing_rate  lead  1L
+<module>#assign:rng~2                   lead  5L
+<module>#import:sklearn.experimental    lead  1L
+get_scores_for_imputer                  lead  6L
+get_full_score                          lead  4L
+get_impute_zero_score                   lead  6L
+get_impute_knn_score                    lead  5L
+get_impute_mean                         lead  3L
+get_impute_iterative                    lead  10L
+<module>#import:matplotlib.pyplot       lead  5L
+<module>#call:plt.figure                lead  1L
+ax2                                     lead  1L
+<module>                                post  3L

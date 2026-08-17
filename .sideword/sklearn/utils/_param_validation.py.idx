@@ -1,0 +1,59 @@
+sideword/1  sklearn/utils/_param_validation.py  58 records  ~3500 tok
+InvalidParameterError                                     doc     3L
+InvalidParameterError                                     post    1L
+validate_parameter_constraints                            doc     33L
+validate_parameter_constraints#for:param_name, param_val in params.items()/if:param_name not in parameter_constraints lead    3L
+validate_parameter_constraints#for:param_name, param_val in params.items()/for:constraint in constraints/if:constraint.is_satisfied_by(param_val)/break lead    1L
+validate_parameter_constraints#for:param_name, param_val in params.items()/for:constraint in constraints/if:constraint.is_satisfied_by(param_val) post    1L
+validate_parameter_constraints#for:param_name, param_val in params.items()/for:constraint in constraints/else/assign:constraints lead    2L
+make_constraint                                           doc     12L
+validate_params                                           doc     16L
+validate_params.decorator#call:setattr                    lead    3L
+validate_params.decorator.wrapper#assign:params~1         lead    1L
+validate_params.decorator.wrapper#assign:to_ignore~1      lead    1L
+validate_params.decorator.wrapper#try/except:InvalidParameterError/assign:msg lead    4L
+_type_name                                                doc     1L
+_Constraint                                               doc     1L
+_Constraint.is_satisfied_by                               doc     12L
+_Constraint.__str__                                       doc     1L
+_InstancesOf                                              doc     7L
+_NoneConstraint                                           doc     1L
+_NanConstraint                                            doc     1L
+_PandasNAConstraint                                       doc     1L
+Options                                                   doc     13L
+Options._mark_if_deprecated                               doc     1L
+StrOptions                                                doc     11L
+Interval                                                  doc     31L
+_ArrayLikes                                               doc     1L
+_SparseMatrices                                           doc     1L
+_Callables                                                doc     1L
+_RandomStates                                             doc     5L
+_Booleans                                                 doc     5L
+_Booleans.is_satisfied_by#if:isinstance(val, Integral) and not isinstance(val, bool) lead    1L
+_VerboseHelper                                            doc     5L
+_MissingValues                                            doc     12L
+_MissingValues._constraints#item:Interval(Real, None, None, closed="both") lead    1L
+HasMethods                                                doc     10L
+_IterablesNotString                                       doc     1L
+_CVObjects                                                doc     10L
+Hidden                                                    doc     7L
+generate_invalid_param_val                                doc     20L
+generate_invalid_param_val#assign:constraints             lead    1L
+_generate_invalid_param_val_interval                      doc     22L
+_generate_invalid_param_val_interval#if:interval.type is Real/if:interval.left is None and interval.right is None lead    2L
+_generate_invalid_param_val_interval#if:interval.type is Real/if:interval.left is not None/else trail   1L
+_generate_invalid_param_val_interval#if:interval.type is Real/else trail   1L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/assign:real_intervals lead    2L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/if:real_interval is None/if:interval.left is not None lead    1L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/if:real_interval is None/if:interval.left is not None/else trail   1L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/assign:int_left lead~1  2L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/assign:int_left lead~2  2L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/if:int_left is not None and real_left is not None/return lead    1L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/if:int_right is not None and real_right is not None/return lead    1L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/if:int_left is not None/if:real_right is not None and int_left - real_right >= 2/return lead    1L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/if:int_left is not None/else trail   1L
+_generate_invalid_param_val_interval#if:interval.type is Real/else/if:int_left is not None/else/if:real_left is not None and real_left - int_right >= 2/return lead    1L
+generate_valid_param                                      doc     14L
+generate_valid_param#if:isinstance(constraint, _InstancesOf)/if:constraint.type is np.ndarray/return lead    1L
+generate_valid_param#if:isinstance(constraint, _InstancesOf)/if:constraint.type in (Integral, Real)/return lead    1L
+generate_valid_param#if:isinstance(constraint, Options)   trail   1L

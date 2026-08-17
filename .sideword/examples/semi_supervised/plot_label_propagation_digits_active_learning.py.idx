@@ -1,0 +1,9 @@
+sideword/1  examples/semi_supervised/plot_label_propagation_digits_active_learning.py  8 records  ~440 tok
+<module>                                                  doc   21L
+<module>#import:numpy                                     lead  2L
+pred_entropies                                            lead  1L
+uncertainty_index                                         lead  1L
+delete_indices                                            lead  1L
+<module>#for:i in range(max_iterations)/if:i < 5          lead  1L
+<module>#for:i in range(max_iterations)/for:index, image_index in enumerate(uncertainty_index)/if:i < 5 lead  1L
+<module>#for:i in range(max_iterations)/for:index, image_index in enumerate(uncertainty_index)/assign:(delete_index,) lead  1L

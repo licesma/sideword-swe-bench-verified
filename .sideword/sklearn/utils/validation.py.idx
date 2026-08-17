@@ -1,0 +1,99 @@
+sideword/1  sklearn/utils/validation.py  98 records  ~9500 tok
+<module>                                                  doc     1L
+<module>#import:functools                                 lead    8L
+<module>#import:numpy.core.numeric                        lead    1L
+_deprecate_positional_args                                lead    3L
+_deprecate_positional_args                                doc     12L
+_deprecate_positional_args._inner_deprecate_positional_args.inner_f#assign:args_msg~1 lead    1L
+_assert_all_finite                                        doc     1L
+_assert_all_finite#if:X.dtype == np.dtype("object") and not allow_nan lead    1L
+_assert_all_finite#if:X.dtype.kind not in "fc"            lead    1L
+_assert_all_finite#with:np.errstate(over="ignore")        lead    4L
+_assert_all_finite#assign:use_cython                      lead    1L
+_assert_all_finite#if:has_inf or has_nan_error/if:estimator_name and input_name == "X" and has_nan_error/assign:msg_err lead    2L
+assert_all_finite                                         doc     19L
+as_float_array                                            doc     35L
+as_float_array#if:isinstance(X, np.matrix) or ( not isinstance(X, np.ndarray) and not sp.issparse(X) )/elif:X.dtype in [np.float32, np.float64] trail   1L
+_is_arraylike                                             doc     1L
+_is_arraylike_not_scalar                                  doc     1L
+_num_features                                             doc     17L
+_num_features#if:not hasattr(X, "__len__") and not hasattr(X, "shape")/assign:X lead    2L
+_num_features#if:isinstance(first_sample, (str, bytes, dict)) lead    1L
+_num_features#try/return                                  lead    3L
+_num_samples                                              doc     1L
+_num_samples#if:hasattr(x, "fit") and callable(x.fit)/raise:TypeError lead    1L
+_num_samples#if:hasattr(x, "shape") and x.shape is not None/if:isinstance(x.shape[0], numbers.Integral) lead    2L
+check_memory                                              doc     22L
+check_consistent_length                                   doc     9L
+_make_indexable                                           doc     10L
+indexable                                                 doc     17L
+_ensure_sparse_format                                     doc     53L
+_ensure_sparse_format#call:_check_large_sparse            lead    1L
+_ensure_sparse_format#if:accept_sparse is False/elif:isinstance(accept_sparse, (list, tuple))/if:spmatrix.format not in accept_sparse lead    1L
+_ensure_sparse_format#if:accept_sparse is False/elif:isinstance(accept_sparse, (list, tuple))/if:spmatrix.format not in accept_sparse/assign:spmatrix lead    1L
+_ensure_sparse_format#if:accept_sparse is False/elif:accept_sparse is not True/raise:ValueError lead    1L
+_ensure_sparse_format#if:dtype != spmatrix.dtype/assign:spmatrix lead    1L
+_ensure_sparse_format#if:dtype != spmatrix.dtype/elif:copy and not changed_format/assign:spmatrix lead    1L
+_pandas_dtype_needs_early_conversion                      doc     1L
+_pandas_dtype_needs_early_conversion#import:pandas.api.types lead    1L
+_pandas_dtype_needs_early_conversion#if:is_bool_dtype(pd_dtype)/return lead    2L
+_pandas_dtype_needs_early_conversion#if:is_sparse(pd_dtype)/return lead    1L
+_pandas_dtype_needs_early_conversion#if:is_sparse(pd_dtype) or not is_extension_array_dtype(pd_dtype)/return lead    2L
+_pandas_dtype_needs_early_conversion#if:is_sparse(pd_dtype) or not is_extension_array_dtype(pd_dtype)/elif:is_float_dtype(pd_dtype)/return lead    2L
+_pandas_dtype_needs_early_conversion#if:is_sparse(pd_dtype) or not is_extension_array_dtype(pd_dtype)/elif:is_integer_dtype(pd_dtype)/return lead    1L
+check_array                                               doc     90L
+check_array#assign:array_orig                             lead    2L
+check_array#assign:dtype_numeric                          lead    1L
+check_array#if:not hasattr(dtype_orig, "kind")/assign:dtype_orig lead    1L
+check_array#assign:dtypes_orig                            lead    2L
+check_array#if:hasattr(array, "dtypes") and hasattr(array.dtypes, "__array__")/with:suppress(ImportError) lead    2L
+check_array#if:hasattr(array, "dtypes") and hasattr(array.dtypes, "__array__")/elif:hasattr(array, "iloc") and hasattr(array, "dtype")/assign:pandas_requires_conversion lead    1L
+check_array#if:hasattr(array, "dtypes") and hasattr(array.dtypes, "__array__")/elif:hasattr(array, "iloc") and hasattr(array, "dtype")/if:isinstance(array.dtype, np.dtype)/else/assign:dtype_orig lead    1L
+check_array#if:dtype_numeric/if:dtype_orig is not None and dtype_orig.kind == "O"/assign:dtype lead    1L
+check_array#if:isinstance(dtype, (list, tuple))/if:dtype_orig is not None and dtype_orig in dtype/assign:dtype lead    1L
+check_array#if:isinstance(dtype, (list, tuple))/if:dtype_orig is not None and dtype_orig in dtype/else/assign:dtype lead    2L
+check_array#if:pandas_requires_conversion/assign:new_dtype lead    3L
+check_array#if:pandas_requires_conversion/assign:dtype    lead    1L
+check_array#if:hasattr(array, "sparse") and array.ndim > 1 lead    1L
+check_array#if:hasattr(array, "sparse") and array.ndim > 1/with:suppress(ImportError)/if:array.dtypes.apply(is_sparse).all()/assign:array lead    1L
+check_array#if:sp.issparse(array)/else/with:warnings.catch_warnings() lead    5L
+check_array#if:sp.issparse(array)/else/with:warnings.catch_warnings()/try/if:dtype is not None and np.dtype(dtype).kind in "iu"/assign:array~1 lead    3L
+check_array#if:sp.issparse(array)/else/call:_ensure_no_complex_data lead    4L
+check_array#if:sp.issparse(array)/else/if:ensure_2d/if:array.ndim == 0 lead    1L
+check_array#if:sp.issparse(array)/else/if:ensure_2d/if:array.ndim == 1 lead    1L
+check_array#if:copy/if:xp.__name__ in {"numpy", "numpy.array_api"}/if:np.may_share_memory(array, array_orig) lead    1L
+check_array#if:copy/if:xp.__name__ in {"numpy", "numpy.array_api"}/else/assign:array lead    1L
+_check_large_sparse                                       doc     1L
+check_X_y                                                 doc     98L
+_check_y                                                  doc     1L
+column_or_1d                                              doc     25L
+check_random_state                                        doc     15L
+check_symmetric                                           doc     28L
+check_symmetric#if:sp.issparse(array)/if:diff.format not in ["csr", "csc", "coo"] lead    1L
+check_is_fitted                                           doc     44L
+check_non_negative                                        doc     11L
+check_non_negative#if:sp.issparse(X)                      lead    1L
+check_scalar                                              doc     48L
+check_scalar.type_name                                    doc     1L
+_check_psd_eigenvalues#assign:significant_imag_ratio      lead~1  3L
+_check_psd_eigenvalues#assign:significant_imag_ratio      lead~2  2L
+_check_psd_eigenvalues#if:not np.isreal(lambdas).all()    lead    1L
+_check_psd_eigenvalues#if:not np.isreal(lambdas).all()/if:enable_warnings lead    1L
+_check_psd_eigenvalues#assign:lambdas~2                   lead    1L
+_check_psd_eigenvalues#assign:max_eig                     lead    1L
+_check_psd_eigenvalues#if:max_eig < 0/else/if:min_eig < -significant_neg_ratio * max_eig and min_eig < -significant_neg_value/elif:min_eig < 0/if:enable_warnings lead    1L
+_check_psd_eigenvalues#assign:too_small_lambdas           lead    1L
+_check_sample_weight                                      doc     35L
+_allclose_dense_sparse                                    doc     21L
+_check_fit_params                                         doc     18L
+_check_fit_params#for:param_key, param_value in fit_params.items()/if:not _is_arraylike(param_value) or _num_samples(param_value) != _num_samples( X )/assign:fit_params_validated[param_key] lead    2L
+_check_fit_params#for:param_key, param_value in fit_params.items()/if:not _is_arraylike(param_value) or _num_samples(param_value) != _num_samples( X )/else/assign:fit_params_validated[param_key]~1 lead    2L
+_get_feature_names                                        doc     19L
+_get_feature_names#if:hasattr(X, "columns")               lead    1L
+_get_feature_names#if:len(types) > 1 and "str" in types   lead    1L
+_get_feature_names#if:len(types) == 1 and types[0] == "str" lead    1L
+_check_feature_names_in                                   doc     27L
+_check_feature_names_in#if:n_features_in_ is None         lead    1L
+_generate_get_feature_names_out                           doc     21L
+_check_monotonic_cst                                      doc     28L
+_check_monotonic_cst#if:monotonic_cst is None or isinstance(monotonic_cst, dict)/if:isinstance(original_monotonic_cst, dict)/call:unexpected_feature_names.sort trail   1L

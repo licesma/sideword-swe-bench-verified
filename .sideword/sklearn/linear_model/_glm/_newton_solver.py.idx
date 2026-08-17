@@ -1,0 +1,38 @@
+sideword/1  sklearn/linear_model/_glm/_newton_solver.py  37 records  ~2520 tok
+<module>                                                  doc     3L
+<module>#import:warnings                                  lead    2L
+NewtonSolver                                              doc     96L
+NewtonSolver.setup                                        doc     8L
+NewtonSolver.update_gradient_hessian                      doc     1L
+NewtonSolver.inner_solve                                  doc     6L
+NewtonSolver.fallback_lbfgs_solve                         doc     9L
+NewtonSolver.fallback_lbfgs_solve#assign:opt_res/arg:options/key:maxls trail   1L
+NewtonSolver.line_search                                  doc     11L
+NewtonSolver.line_search#assign:beta, sigma               lead    1L
+NewtonSolver.line_search#assign:beta, sigma/item:0.5      trail   1L
+NewtonSolver.line_search#assign:t                         trail   1L
+NewtonSolver.line_search#assign:armijo_term               lead    2L
+NewtonSolver.line_search#assign:sum_abs_grad_old          lead    1L
+NewtonSolver.line_search#for:i in range(21)               trail   1L
+NewtonSolver.line_search#for:i in range(21)/assign:self.loss_value, self.gradient post    3L
+NewtonSolver.line_search#for:i in range(21)/assign:loss_improvement lead    2L
+NewtonSolver.line_search#for:i in range(21)/assign:tiny_loss lead    1L
+NewtonSolver.line_search#for:i in range(21)/if:check~2/assign:sum_abs_grad lead    1L
+NewtonSolver.check_convergence                            doc     4L
+NewtonSolver.check_convergence#if:self.verbose~1          post    5L
+NewtonSolver.check_convergence#assign:check               lead    2L
+NewtonSolver.check_convergence#assign:d2                  lead    4L
+NewtonSolver.finalize                                     doc     4L
+NewtonSolver.solve                                        doc     18L
+NewtonSolver.solve#call:self.setup                        lead    3L
+NewtonSolver.solve#while:self.iteration <= self.max_iter and not self.converged/assign:self.use_fallback_lbfgs_solve trail   1L
+NewtonSolver.solve#while:self.iteration <= self.max_iter and not self.converged/call:self.update_gradient_hessian lead    1L
+NewtonSolver.solve#while:self.iteration <= self.max_iter and not self.converged/call:self.inner_solve lead~1  4L
+NewtonSolver.solve#while:self.iteration <= self.max_iter and not self.converged/call:self.inner_solve lead~2  3L
+NewtonSolver.solve#while:self.iteration <= self.max_iter and not self.converged/call:self.line_search lead    4L
+NewtonSolver.solve#while:self.iteration <= self.max_iter and not self.converged/call:self.check_convergence lead    2L
+NewtonSolver.solve#while:self.iteration <= self.max_iter and not self.converged/assign:self.iteration lead    1L
+NewtonSolver.solve#if:not self.converged/if:self.use_fallback_lbfgs_solve/call:self.fallback_lbfgs_solve lead    3L
+NewtonCholeskySolver                                      doc     5L
+NewtonCholeskySolver.update_gradient_hessian#assign:_, _, self.hessian_warning/arg:raw_prediction trail   1L
+NewtonCholeskySolver.inner_solve#try/except:(np.linalg.LinAlgError, scipy.linalg.LinAlgWarning)/if:self.verbose lead    10L

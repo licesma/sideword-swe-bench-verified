@@ -1,0 +1,9 @@
+sideword/1  sklearn/utils/parallel.py  8 records  ~580 tok
+<module>                         doc   1L
+_with_config                     doc   1L
+Parallel                         doc   11L
+Parallel.__call__                doc   13L
+Parallel.__call__#assign:config  lead  4L
+delayed                          lead  1L
+delayed                          doc   24L
+_FuncWrapper                     doc   1L

@@ -1,0 +1,7 @@
+sideword/1  examples/miscellaneous/plot_display_object_visualization.py  6 records  ~610 tok
+<module>                           doc   16L
+<module>#import:sklearn.datasets   lead  7L
+<module>#import:sklearn.metrics~1  lead  5L
+<module>#import:sklearn.metrics~3  lead  5L
+<module>#import:sklearn.metrics~5  lead  4L
+<module>#import:matplotlib.pyplot  lead  6L

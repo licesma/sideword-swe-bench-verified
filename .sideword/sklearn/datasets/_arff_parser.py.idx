@@ -1,0 +1,26 @@
+sideword/1  sklearn/datasets/_arff_parser.py  25 records  ~2270 tok
+<module>                                                  doc    1L
+_split_sparse_columns                                     doc    20L
+_sparse_data_to_array#assign:num_obs                      lead   2L
+_sparse_data_to_array#assign:y                            lead   1L
+_post_process_frame                                       doc    21L
+_liac_arff_parser                                         doc    46L
+_liac_arff_parser#assign:return_type                      lead   1L
+_liac_arff_parser#assign:encode_nominal                   lead   2L
+_liac_arff_parser#if:output_arrays_type == "pandas"~1/assign:first_row lead   1L
+_liac_arff_parser#if:output_arrays_type == "pandas"~1/assign:columns_to_keep lead   1L
+_liac_arff_parser#if:output_arrays_type == "pandas"~1/assign:dtypes lead   1L
+_liac_arff_parser#if:output_arrays_type == "pandas"~1/for:name in frame.columns/if:column_dtype.lower() == "integer"/assign:dtypes[name] lead   2L
+_liac_arff_parser#if:output_arrays_type == "pandas"~1/else/if:isinstance(arff_data, Generator)/else/raise:ValueError lead   1L
+_liac_arff_parser#if:output_arrays_type == "pandas"~1/else/if:not is_classification/pass lead   1L
+_liac_arff_parser#if:output_arrays_type == "pandas"~1/else/if:y.shape[1] == 1 lead   2L
+_pandas_arff_parser                                       doc    44L
+_pandas_arff_parser#for:line in gzip_file                 lead   1L
+_pandas_arff_parser#for:name in openml_columns_info/if:column_dtype.lower() == "integer"/assign:dtypes[name] lead   2L
+_pandas_arff_parser#assign:frame~1                        lead   1L
+_pandas_arff_parser#assign:frame~1/arg:na_values/item:"?" trail  1L
+_pandas_arff_parser#assign:frame~1/arg:comment            trail  1L
+_pandas_arff_parser#assign:frame~1/arg:quotechar          trail  1L
+_pandas_arff_parser#assign:frame~1/arg:skipinitialspace   trail  1L
+_pandas_arff_parser#assign:single_quote_pattern           lead   11L
+load_arff_from_gzip_file                                  doc    45L

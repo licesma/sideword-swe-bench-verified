@@ -1,0 +1,17 @@
+sideword/1  asv_benchmarks/benchmarks/common.py  16 records  ~340 tok
+get_from_config                   doc    1L
+get_estimator_path                doc    1L
+clear_tmp                         doc    1L
+Benchmark                         doc    1L
+Benchmark.timer                   trail  1L
+Estimator                         doc    1L
+Estimator.make_data               doc    1L
+Estimator.make_data#pass          lead   2L
+Estimator.make_estimator          doc    1L
+Estimator.skip                    doc    1L
+Estimator.setup_cache             doc    1L
+Estimator.setup_cache#param:self  post   1L
+Estimator.setup                   doc    1L
+Estimator.setup#param:self        post   2L
+Predictor                         doc    1L
+Transformer                       doc    1L

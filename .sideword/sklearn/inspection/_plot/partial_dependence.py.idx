@@ -1,0 +1,46 @@
+sideword/1  sklearn/inspection/_plot/partial_dependence.py  45 records  ~3810 tok
+PartialDependenceDisplay.from_estimator#if:hasattr(estimator, "classes_") and np.size(estimator.classes_) > 2 lead   1L
+PartialDependenceDisplay.from_estimator#if:hasattr(estimator, "classes_") and np.size(estimator.classes_) > 2/else/assign:target_idx lead   1L
+PartialDependenceDisplay.from_estimator#if:not (hasattr(X, "__array__") or sparse.issparse(X)) lead   2L
+PartialDependenceDisplay.from_estimator#assign:kind_      lead   1L
+PartialDependenceDisplay.from_estimator#assign:tmp_features, ice_for_two_way_pd lead   1L
+PartialDependenceDisplay.from_estimator#for:kind_plot, fxs in zip(kind_, features)/call:ice_for_two_way_pd.append lead   3L
+PartialDependenceDisplay.from_estimator#if:any(ice_for_two_way_pd)/assign:kind_ lead   2L
+PartialDependenceDisplay.from_estimator#if:categorical_features is None/else/assign:categorical_features lead   2L
+PartialDependenceDisplay.from_estimator#if:categorical_features is None/else/if:categorical_features.dtype.kind == "b"/if:categorical_features.size != n_features lead   1L
+PartialDependenceDisplay.from_estimator#if:categorical_features is None/else/if:categorical_features.dtype.kind == "b"/elif:categorical_features.dtype.kind in ("i", "O", "U")/assign:categorical_features_idx lead   1L
+PartialDependenceDisplay.from_estimator#if:categorical_features is None/else/assign:categorical_features_targeted lead   2L
+PartialDependenceDisplay.from_estimator#if:ax is not None and not isinstance(ax, plt.Axes) lead   1L
+PartialDependenceDisplay.from_estimator#assign:pd_results lead   1L
+PartialDependenceDisplay.from_estimator#assign:pd_result  lead   5L
+PartialDependenceDisplay.from_estimator#assign:pd_result  trail  1L
+PartialDependenceDisplay._get_sample_count                doc    1L
+PartialDependenceDisplay._plot_ice_lines                  doc    22L
+PartialDependenceDisplay._plot_ice_lines#assign:ice_lines_idx lead   1L
+PartialDependenceDisplay._plot_ice_lines#for:ice_idx, ice in enumerate(ice_lines_subsampled) lead   1L
+PartialDependenceDisplay._plot_average_dependence         doc    21L
+PartialDependenceDisplay._plot_one_way_partial_dependence doc    41L
+PartialDependenceDisplay._plot_one_way_partial_dependence#if:kind in ("average", "both")/if:kind == "average" lead   1L
+PartialDependenceDisplay._plot_one_way_partial_dependence#assign:vlines_idx lead   1L
+PartialDependenceDisplay._plot_one_way_partial_dependence#assign:min_val lead   1L
+PartialDependenceDisplay._plot_one_way_partial_dependence#if:not ax.get_xlabel() lead   1L
+PartialDependenceDisplay._plot_two_way_partial_dependence doc    28L
+PartialDependenceDisplay._plot_two_way_partial_dependence#if:categorical/assign:thresh lead   1L
+PartialDependenceDisplay._plot_two_way_partial_dependence#if:categorical/else/assign:xlim, ylim lead   1L
+PartialDependenceDisplay._plot_two_way_partial_dependence#if:categorical/else/assign:hlines_idx lead   1L
+PartialDependenceDisplay._plot_two_way_partial_dependence#if:categorical/else/call:ax.set_xlim lead   2L
+PartialDependenceDisplay._plot_two_way_partial_dependence#if:categorical/else/if:not ax.get_xlabel() lead   1L
+PartialDependenceDisplay.plot                             doc    75L
+PartialDependenceDisplay.plot#if:self.pdp_lim != "deprecated" lead   1L
+PartialDependenceDisplay.plot#if:not centered             lead   1L
+PartialDependenceDisplay.plot#if:pdp_lim is None/assign:pdp_lim lead   1L
+PartialDependenceDisplay.plot#if:pdp_lim is None/for:kind_plot, pdp in zip(kind, pd_results_)/assign:span lead   2L
+PartialDependenceDisplay.plot#if:all(is_average_plot)/assign:n_ice_lines lead   1L
+PartialDependenceDisplay.plot#if:all(is_average_plot)/else/assign:ice_plot_idx lead   1L
+PartialDependenceDisplay.plot#if:all(is_average_plot)/else/if:any([kind_plot == "both" for kind_plot in kind])/assign:n_lines trail  1L
+PartialDependenceDisplay.plot#if:isinstance(ax, plt.Axes)/if:not ax.axison lead   2L
+PartialDependenceDisplay.plot#if:isinstance(ax, plt.Axes)/else trail  1L
+PartialDependenceDisplay.plot#if:2 in pdp_lim             lead   1L
+PartialDependenceDisplay.plot#for:pd_plot_idx, (axi, feature_idx, cat, pd_result, kind_plot) in enumerate( zip( self.axes_.ravel(), self.features, is_categorical, pd_results_, kind, ) )/if:kind_plot == "individual"/else trail  1L
+PartialDependenceDisplay.plot#for:pd_plot_idx, (axi, feature_idx, cat, pd_result, kind_plot) in enumerate( zip( self.axes_.ravel(), self.features, is_categorical, pd_results_, kind, ) )/if:len(feature_values) == 1/assign:default_line_kws lead   1L
+PartialDependenceDisplay.plot#for:pd_plot_idx, (axi, feature_idx, cat, pd_result, kind_plot) in enumerate( zip( self.axes_.ravel(), self.features, is_categorical, pd_results_, kind, ) )/if:len(feature_values) == 1/if:kind_plot == "individual"/elif:kind_plot == "both"/assign:default_ice_lines_kws lead   2L

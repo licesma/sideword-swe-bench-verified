@@ -1,0 +1,7 @@
+sideword/1  examples/svm/plot_oneclass.py  6 records  ~180 tok
+<module>             doc   12L
+X                    lead  1L
+<module>#assign:X~2  lead  1L
+X_outliers           lead  1L
+clf                  lead  1L
+Z                    lead  1L

@@ -1,0 +1,40 @@
+sideword/1  sklearn/externals/_packaging/version.py  39 records  ~1630 tok
+<module>                                                  doc     3L
+<module>                                                  lead~1  2L
+<module>                                                  lead~2  2L
+<module>                                                  lead~3  2L
+<module>#import:collections                               lead~1  3L
+<module>#import:collections                               lead~2  10L
+parse                                                     doc     13L
+InvalidVersion                                            doc     3L
+_BaseVersion.__lt__                                       lead    3L
+_parse_version_parts#for:part in _legacy_version_component_re.split(s)/if:part[:1] in "0123456789"/yield lead    1L
+_parse_version_parts#yield                                lead    1L
+_legacy_cmpkey#assign:epoch                               lead    4L
+_legacy_cmpkey#assign:parts                               lead    2L
+_legacy_cmpkey#for:part in _parse_version_parts(version.lower())/if:part.startswith("*")/if:part < "*final" lead    1L
+_legacy_cmpkey#for:part in _parse_version_parts(version.lower())/if:part.startswith("*")/while:parts and parts[-1] == "00000000" lead    1L
+VERSION_PATTERN                                           lead    2L
+Version.__init__#assign:match                             lead    1L
+Version._version                                          lead    1L
+Version._key                                              lead    1L
+Version.__str__#if:self.epoch != 0                        lead    1L
+Version.__str__#call:parts.append                         lead    1L
+Version.__str__#if:self.pre is not None                   lead    1L
+Version.__str__#if:self.post is not None                  lead    1L
+Version.__str__#if:self.dev is not None                   lead    1L
+Version.__str__#if:self.local is not None                 lead    1L
+Version.base_version#if:self.epoch != 0                   lead    1L
+Version.base_version#call:parts.append                    lead    1L
+_parse_letter_version#if:letter/if:number is None         lead    2L
+_parse_letter_version#if:letter/assign:letter             lead    1L
+_parse_letter_version#if:letter/if:letter == "alpha"      lead    3L
+_parse_letter_version#if:not letter and number/assign:letter lead    2L
+_parse_local_version                                      doc     3L
+_cmpkey#assign:_release                                   lead    5L
+_cmpkey#if:pre is None and post is None and dev is not None lead    4L
+_cmpkey#if:pre is None and post is None and dev is not None/elif:pre is None lead    2L
+_cmpkey#if:post is None                                   lead    1L
+_cmpkey#if:dev is None                                    lead    1L
+_cmpkey#if:local is None/assign:_local                    lead    1L
+_cmpkey#if:local is None/else/assign:_local               lead    7L

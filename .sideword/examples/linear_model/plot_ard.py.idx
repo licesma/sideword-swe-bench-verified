@@ -1,0 +1,14 @@
+sideword/1  examples/linear_model/plot_ard.py  13 records  ~1090 tok
+<module>                           doc     20L
+<module>                           lead    1L
+<module>#import:sklearn.datasets   lead    12L
+<module>#import:pandas             lead    5L
+<module>#import:matplotlib.pyplot  lead    5L
+<module>#import:numpy              lead~1  7L
+<module>#import:numpy              lead~2  2L
+<module>#import:sklearn.pipeline   lead    9L
+X                                  lead    1L
+X_plot                             lead    1L
+ard_poly                           lead    12L
+<module>#assign:ax~2               lead    2L
+<module>                           post    8L

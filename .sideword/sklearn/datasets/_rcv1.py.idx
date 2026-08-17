@@ -1,0 +1,18 @@
+sideword/1  sklearn/datasets/_rcv1.py  17 records  ~1440 tok
+<module>                                                  doc    6L
+<module>#import:logging                                   lead   2L
+XY_METADATA                                               lead   9L
+TOPICS_METADATA                                           lead   2L
+fetch_rcv1                                                doc    72L
+fetch_rcv1#if:download_if_missing and (not exists(samples_path) or not exists(sample_id_path)) lead   1L
+fetch_rcv1#if:download_if_missing and (not exists(samples_path) or not exists(sample_id_path))/assign:X lead   1L
+fetch_rcv1#if:download_if_missing and (not exists(samples_path) or not exists(sample_id_path))/for:f in files lead   1L
+fetch_rcv1#if:download_if_missing and ( not exists(sample_topics_path) or not exists(topics_path) ) lead   1L
+fetch_rcv1#if:download_if_missing and ( not exists(sample_topics_path) or not exists(topics_path) )/assign:n_cat lead   1L
+fetch_rcv1#if:download_if_missing and ( not exists(sample_topics_path) or not exists(topics_path) )/call:remove lead   1L
+fetch_rcv1#if:download_if_missing and ( not exists(sample_topics_path) or not exists(topics_path) )/assign:permutation lead   2L
+fetch_rcv1#if:download_if_missing and ( not exists(sample_topics_path) or not exists(topics_path) )/assign:categories~1 lead   1L
+fetch_rcv1#if:download_if_missing and ( not exists(sample_topics_path) or not exists(topics_path) )/assign:order lead   1L
+_inverse_permutation                                      doc    1L
+_inverse_permutation#call:np.put/arg:s                    trail  1L
+_find_permutation                                         doc    1L

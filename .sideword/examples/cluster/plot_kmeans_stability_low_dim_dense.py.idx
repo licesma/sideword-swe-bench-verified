@@ -1,0 +1,8 @@
+sideword/1  examples/cluster/plot_kmeans_stability_low_dim_dense.py  7 records  ~430 tok
+<module>                    doc   24L
+<module>#import:numpy       lead  2L
+n_runs                      lead  2L
+n_init_range                lead  2L
+n_samples_per_center        lead  1L
+<module>#call:plt.figure~1  lead  1L
+<module>#assign:X, y        lead  1L

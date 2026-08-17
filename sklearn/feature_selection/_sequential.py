@@ -1,6 +1,3 @@
-"""
-Sequential feature selection
-"""
 from numbers import Integral, Real
 
 import numpy as np
@@ -181,28 +178,9 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
         self.n_jobs = n_jobs
 
     def fit(self, X, y=None):
-        """Learn the features to select from X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of predictors.
-
-        y : array-like of shape (n_samples,), default=None
-            Target values. This parameter may be ignored for
-            unsupervised learning.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
 
-        # FIXME: to be removed in 1.3
         if self.n_features_to_select in ("warn", None):
-            # for backwards compatibility
             warnings.warn(
                 "Leaving `n_features_to_select` to "
                 "None is deprecated in 1.0 and will become 'auto' "
@@ -223,7 +201,6 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
         )
         n_features = X.shape[1]
 
-        # FIXME: to be fixed in 1.3
         error_msg = (
             "n_features_to_select must be either 'auto', 'warn', "
             "None, an integer in [1, n_features - 1] "
@@ -238,8 +215,6 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
             self.n_features_to_select_ = n_features // 2
         elif self.n_features_to_select == "auto":
             if self.tol is not None:
-                # With auto feature selection, `n_features_to_select_` will be updated
-                # to `support_.sum()` after features are selected.
                 self.n_features_to_select_ = n_features - 1
             else:
                 self.n_features_to_select_ = n_features // 2
@@ -252,9 +227,6 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
 
         cloned_estimator = clone(self.estimator)
 
-        # the current mask corresponds to the set of features:
-        # - that we have already *selected* if we do forward selection
-        # - that we have already *excluded* if we do backward selection
         current_mask = np.zeros(shape=n_features, dtype=bool)
         n_iterations = (
             self.n_features_to_select_
@@ -283,11 +255,6 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
         return self
 
     def _get_best_new_feature_score(self, estimator, X, y, current_mask):
-        # Return the best new feature and its score to add to the current_mask,
-        # i.e. return the best new feature and its score to add (resp. remove)
-        # when doing forward selection (resp. backward selection).
-        # Feature will be added if the current score and past score are greater
-        # than tol when n_feature is auto,
         candidate_feature_indices = np.flatnonzero(~current_mask)
         scores = {}
         for feature_idx in candidate_feature_indices:

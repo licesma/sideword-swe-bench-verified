@@ -1,0 +1,21 @@
+sideword/1  sklearn/multioutput.py  20 records  ~2380 tok
+<module>                                                  doc   7L
+<module>#import:numbers                                   lead  7L
+_available_if_estimator_has                               doc   4L
+_MultiOutputEstimator.partial_fit                         doc   29L
+_MultiOutputEstimator.fit                                 doc   26L
+_MultiOutputEstimator.predict                             doc   13L
+MultiOutputRegressor.partial_fit                          doc   20L
+MultiOutputClassifier.fit                                 doc   25L
+MultiOutputClassifier._check_predict_proba#if:hasattr(self, "estimators_")/expr:[getattr(est, "predict_proba") for est in self.estimators_] lead  2L
+MultiOutputClassifier._check_predict_proba#call:getattr   lead  2L
+MultiOutputClassifier.predict_proba                       doc   22L
+MultiOutputClassifier.score                               doc   15L
+MultiOutputClassifier._more_tags#return                   lead  1L
+_available_if_base_estimator_has                          doc   4L
+_BaseChain.fit                                            doc   20L
+_BaseChain.predict                                        doc   12L
+ClassifierChain.fit                                       doc   15L
+ClassifierChain.predict_proba                             doc   12L
+ClassifierChain.decision_function                         doc   13L
+RegressorChain.fit                                        doc   21L

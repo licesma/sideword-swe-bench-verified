@@ -1,0 +1,14 @@
+sideword/1  sklearn/neighbors/_lof.py  13 records  ~1680 tok
+<module>                                               lead  3L
+LocalOutlierFactor.fit_predict                         doc   20L
+LocalOutlierFactor.fit_predict#return                  lead  2L
+LocalOutlierFactor.fit                                 doc   16L
+LocalOutlierFactor.fit#assign:lrd_ratios_array         lead  1L
+LocalOutlierFactor.offset_                             lead  1L
+LocalOutlierFactor.predict                             doc   19L
+LocalOutlierFactor._predict                            doc   16L
+LocalOutlierFactor.decision_function                   doc   24L
+LocalOutlierFactor.score_samples                       doc   26L
+LocalOutlierFactor.score_samples#return                lead  1L
+LocalOutlierFactor._local_reachability_density         doc   20L
+LocalOutlierFactor._local_reachability_density#return  lead  1L

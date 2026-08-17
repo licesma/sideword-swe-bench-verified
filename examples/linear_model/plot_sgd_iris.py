@@ -1,13 +1,3 @@
-"""
-========================================
-Plot multi-class SGD on the iris dataset
-========================================
-
-Plot decision surface of multi-class SGD on iris dataset.
-The hyperplanes corresponding to the three one-versus-all (OVA) classifiers
-are represented by the dashed lines.
-
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -15,23 +5,18 @@ from sklearn import datasets
 from sklearn.linear_model import SGDClassifier
 from sklearn.inspection import DecisionBoundaryDisplay
 
-# import some data to play with
 iris = datasets.load_iris()
 
-# we only take the first two features. We could
-# avoid this ugly slicing by using a two-dim dataset
 X = iris.data[:, :2]
 y = iris.target
 colors = "bry"
 
-# shuffle
 idx = np.arange(X.shape[0])
 np.random.seed(13)
 np.random.shuffle(idx)
 X = X[idx]
 y = y[idx]
 
-# standardize
 mean = X.mean(axis=0)
 std = X.std(axis=0)
 X = (X - mean) / std
@@ -49,7 +34,6 @@ DecisionBoundaryDisplay.from_estimator(
 )
 plt.axis("tight")
 
-# Plot also the training points
 for i, color in zip(clf.classes_, colors):
     idx = np.where(y == i)
     plt.scatter(
@@ -64,7 +48,6 @@ for i, color in zip(clf.classes_, colors):
 plt.title("Decision surface of multi-class SGD")
 plt.axis("tight")
 
-# Plot the three one-against-all classifiers
 xmin, xmax = plt.xlim()
 ymin, ymax = plt.ylim()
 coef = clf.coef_

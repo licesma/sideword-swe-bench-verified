@@ -1,0 +1,71 @@
+sideword/1  sklearn/pipeline.py  70 records  ~5460 tok
+<module>                                                  doc   4L
+<module>                                                  lead  6L
+_final_estimator_has                                      doc   3L
+_final_estimator_has.check#call:getattr                   lead  1L
+Pipeline._required_parameters                             lead  1L
+Pipeline.set_output                                       doc   18L
+Pipeline.get_params                                       doc   16L
+Pipeline.set_params                                       doc   18L
+Pipeline._validate_steps#call:self._validate_names        lead  1L
+Pipeline._validate_steps#assign:transformers              lead  1L
+Pipeline._validate_steps#if:estimator is not None and estimator != "passthrough" and not hasattr(estimator, "fit") lead  1L
+Pipeline._iter                                            doc   6L
+Pipeline.__len__                                          doc   3L
+Pipeline.__getitem__                                      doc   8L
+Pipeline.__getitem__#try/except:TypeError/return          lead  1L
+Pipeline.named_steps                                      doc   4L
+Pipeline.named_steps#return                               lead  1L
+Pipeline._final_estimator#try/except:(ValueError, AttributeError, TypeError)/return lead  4L
+Pipeline._fit                                             lead  1L
+Pipeline._fit#assign:self.steps                           lead  1L
+Pipeline._fit#assign:memory                               lead  1L
+Pipeline._fit#for:step_idx, name, transformer in self._iter( with_final=False, filter_passthrough=False )/if:hasattr(memory, "location") and memory.location is None/assign:cloned_transformer lead  2L
+Pipeline._fit#for:step_idx, name, transformer in self._iter( with_final=False, filter_passthrough=False )/assign:X, fitted_transformer lead  1L
+Pipeline._fit#for:step_idx, name, transformer in self._iter( with_final=False, filter_passthrough=False )/assign:self.steps[step_idx] lead  3L
+Pipeline.fit                                              doc   25L
+Pipeline.fit_transform                                    doc   26L
+Pipeline.predict                                          doc   27L
+Pipeline.fit_predict                                      doc   27L
+Pipeline.predict_proba                                    doc   22L
+Pipeline.decision_function                                doc   18L
+Pipeline.score_samples                                    doc   18L
+Pipeline.predict_log_proba                                doc   22L
+Pipeline.transform                                        doc   21L
+Pipeline.inverse_transform                                doc   18L
+Pipeline.score                                            doc   25L
+Pipeline.classes_                                         doc   1L
+Pipeline._more_tags#try/except:(ValueError, AttributeError, TypeError)/return lead  2L
+Pipeline.get_feature_names_out                            doc   14L
+Pipeline.n_features_in_                                   doc   1L
+Pipeline.n_features_in_#return                            lead  1L
+Pipeline.feature_names_in_                                doc   1L
+Pipeline.feature_names_in_#return                         lead  1L
+Pipeline.__sklearn_is_fitted__                            doc   1L
+Pipeline.__sklearn_is_fitted__#try/call:check_is_fitted   lead  4L
+Pipeline._sk_visual_block_._get_name#return               lead  1L
+_name_estimators                                          doc   1L
+_transform_one#if:weight is None                          lead  1L
+_fit_transform_one                                        doc   5L
+_fit_one                                                  doc   3L
+FeatureUnion.set_output                                   doc   18L
+FeatureUnion.named_transformers#return                    lead  1L
+FeatureUnion.get_params                                   doc   17L
+FeatureUnion.set_params                                   doc   18L
+FeatureUnion._validate_transformers#call:self._validate_names lead  1L
+FeatureUnion._validate_transformers#for:t in transformers lead  1L
+FeatureUnion._iter                                        doc   4L
+FeatureUnion.get_feature_names_out                        doc   12L
+FeatureUnion.fit                                          doc   18L
+FeatureUnion.fit#if:not transformers/return               lead  1L
+FeatureUnion.fit_transform                                doc   20L
+FeatureUnion.fit_transform#if:not results/return          lead  1L
+FeatureUnion._parallel_func                               doc   1L
+FeatureUnion.transform                                    doc   14L
+FeatureUnion.transform#if:not Xs/return                   lead  1L
+FeatureUnion.n_features_in_                               doc   1L
+FeatureUnion.n_features_in_#return                        lead  1L
+FeatureUnion.feature_names_in_                            doc   1L
+FeatureUnion.feature_names_in_#return                     lead  1L
+FeatureUnion.__sklearn_is_fitted__#for:_, transformer, _ in self._iter() lead  1L
+FeatureUnion.__getitem__                                  doc   1L

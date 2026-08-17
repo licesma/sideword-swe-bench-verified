@@ -1,0 +1,60 @@
+sideword/1  sklearn/ensemble/_bagging.py  59 records  ~2860 tok
+<module>                                                  doc    1L
+<module>                                                  lead   2L
+_generate_indices                                         doc    1L
+_generate_indices#if:bootstrap                            lead   1L
+_generate_bagging_indices                                 doc    1L
+_generate_bagging_indices#assign:random_state             lead   1L
+_generate_bagging_indices#assign:feature_indices          lead   1L
+_parallel_build_estimators                                doc    1L
+_parallel_build_estimators#assign:n_samples, n_features   lead   1L
+_parallel_build_estimators#assign:estimators              lead   1L
+_parallel_build_estimators#for:i in range(n_estimators)/assign:features, indices lead   1L
+_parallel_build_estimators#for:i in range(n_estimators)/if:support_sample_weight lead   1L
+_parallel_predict_proba                                   doc    1L
+_parallel_predict_proba#for:estimator, features in zip(estimators, estimators_features)/if:hasattr(estimator, "predict_proba")/else/assign:predictions lead   1L
+_parallel_predict_log_proba                               doc    1L
+_parallel_decision_function                               doc    1L
+_parallel_predict_regression                              doc    1L
+_estimator_has                                            doc    5L
+_estimator_has.check#if:hasattr(self, "estimators_")/else trail  1L
+BaseBagging                                               doc    5L
+BaseBagging.fit                                           doc    22L
+BaseBagging.fit#assign:X, y                               lead   1L
+BaseBagging._fit                                          doc    34L
+BaseBagging._fit#assign:n_samples                         lead   1L
+BaseBagging._fit#call:self._validate_estimator            lead   1L
+BaseBagging._fit#if:max_samples is None                   lead   1L
+BaseBagging._max_samples                                  lead   1L
+BaseBagging._fit#if:isinstance(self.max_features, numbers.Integral) lead   1L
+BaseBagging._max_features                                 lead   1L
+BaseBagging._fit#if:not self.bootstrap and self.oob_score lead   1L
+BaseBagging.estimators_                                   lead   1L
+BaseBagging._fit#assign:n_jobs, n_estimators, starts      lead   1L
+BaseBagging._fit#if:self.warm_start and len(self.estimators_) > 0 lead   2L
+BaseBagging._fit#assign:self.estimators_                  lead   1L
+BaseBagging._set_oob_score                                doc    1L
+BaseBagging._get_estimators_indices#for:seed in self._seeds lead   1L
+BaseBagging._get_estimators_indices#for:seed in self._seeds/assign:feature_indices, sample_indices lead   2L
+BaseBagging.estimators_samples_                           doc    11L
+BaggingClassifier._validate_estimator                     doc    1L
+BaggingClassifier._set_oob_score#for:estimator, samples, features in zip( self.estimators_, self.estimators_samples_, self.estimators_features_ )/assign:mask lead   1L
+BaggingClassifier.predict                                 doc    17L
+BaggingClassifier.predict_proba                           doc    21L
+BaggingClassifier.predict_proba#assign:X                  lead   1L
+BaggingClassifier.predict_proba#assign:n_jobs, _, starts  lead   1L
+BaggingClassifier.predict_proba#assign:proba              lead   1L
+BaggingClassifier.predict_log_proba                       doc    18L
+BaggingClassifier.predict_log_proba#if:hasattr(self.estimator_, "predict_log_proba")/assign:X lead   1L
+BaggingClassifier.predict_log_proba#if:hasattr(self.estimator_, "predict_log_proba")/assign:n_jobs, _, starts lead   1L
+BaggingClassifier.predict_log_proba#if:hasattr(self.estimator_, "predict_log_proba")/assign:log_proba~1 lead   1L
+BaggingClassifier.decision_function                       doc    16L
+BaggingClassifier.decision_function#assign:X              lead   1L
+BaggingClassifier.decision_function#assign:n_jobs, _, starts lead   1L
+BaggingClassifier.decision_function#assign:decisions      lead   1L
+BaggingRegressor.predict                                  doc    16L
+BaggingRegressor.predict#assign:X                         lead   1L
+BaggingRegressor.predict#assign:n_jobs, _, starts         lead   1L
+BaggingRegressor.predict#assign:y_hat                     lead   1L
+BaggingRegressor._validate_estimator                      doc    1L
+BaggingRegressor._set_oob_score#for:estimator, samples, features in zip( self.estimators_, self.estimators_samples_, self.estimators_features_ )/assign:mask lead   1L

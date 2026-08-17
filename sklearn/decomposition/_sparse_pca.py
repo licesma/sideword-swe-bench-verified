@@ -1,6 +1,3 @@
-"""Matrix factorization with Sparse PCA."""
-# Author: Vlad Niculae, Gael Varoquaux, Alexandre Gramfort
-# License: BSD 3 clause
 
 from numbers import Integral, Real
 
@@ -16,7 +13,6 @@ from ._dict_learning import dict_learning, MiniBatchDictionaryLearning
 
 
 class _BaseSparsePCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator):
-    """Base class for SparsePCA and MiniBatchSparsePCA"""
 
     _parameter_constraints: dict = {
         "n_components": [None, Interval(Integral, 1, None, closed="left")],
@@ -54,22 +50,6 @@ class _BaseSparsePCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEsti
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        """Fit the model from data in X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
         random_state = check_random_state(self.random_state)
         X = self._validate_data(X)
@@ -85,26 +65,6 @@ class _BaseSparsePCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEsti
         return self._fit(X, n_components, random_state)
 
     def transform(self, X):
-        """Least Squares projection of the data onto the sparse components.
-
-        To avoid instability issues in case the system is under-determined,
-        regularization can be applied (Ridge regression) via the
-        `ridge_alpha` parameter.
-
-        Note that Sparse PCA components orthogonality is not enforced as in PCA
-        hence one cannot use a simple linear projection.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Test data to be transformed, must have the same number of
-            features as the data used to train the model.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Transformed data.
-        """
         check_is_fitted(self)
 
         X = self._validate_data(X, reset=False)
@@ -117,23 +77,6 @@ class _BaseSparsePCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEsti
         return U
 
     def inverse_transform(self, X):
-        """Transform data from the latent space to the original space.
-
-        This inversion is an approximation due to the loss of information
-        induced by the forward decomposition.
-
-        .. versionadded:: 1.2
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_components)
-            Data in the latent space.
-
-        Returns
-        -------
-        X_original : ndarray of shape (n_samples, n_features)
-            Reconstructed data in the original space.
-        """
         check_is_fitted(self)
         X = check_array(X)
 
@@ -141,7 +84,6 @@ class _BaseSparsePCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEsti
 
     @property
     def _n_features_out(self):
-        """Number of transformed output features."""
         return self.components_.shape[0]
 
     def _more_tags(self):
@@ -300,7 +242,6 @@ class SparsePCA(_BaseSparsePCA):
         self.V_init = V_init
 
     def _fit(self, X, n_components, random_state):
-        """Specialized `fit` for SparsePCA."""
 
         code_init = self.V_init.T if self.V_init is not None else None
         dict_init = self.U_init.T if self.U_init is not None else None
@@ -318,7 +259,6 @@ class SparsePCA(_BaseSparsePCA):
             dict_init=dict_init,
             return_n_iter=True,
         )
-        # flip eigenvectors' sign to enforce deterministic output
         code, dictionary = svd_flip(code, dictionary, u_based_decision=False)
         self.components_ = code.T
         components_norm = np.linalg.norm(self.components_, axis=1)[:, np.newaxis]
@@ -521,7 +461,6 @@ class MiniBatchSparsePCA(_BaseSparsePCA):
         self.max_no_improvement = max_no_improvement
 
     def _fit(self, X, n_components, random_state):
-        """Specialized `fit` for MiniBatchSparsePCA."""
 
         transform_algorithm = "lasso_" + self.method
         est = MiniBatchDictionaryLearning(

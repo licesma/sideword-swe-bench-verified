@@ -1,0 +1,37 @@
+sideword/1  sklearn/multiclass.py  36 records  ~2940 tok
+<module>                                                  doc   29L
+<module>#import:array                                     lead  4L
+_fit_binary                                               doc   1L
+_partial_fit_binary                                       doc   1L
+_predict_binary                                           doc   1L
+_predict_binary#try/except:(AttributeError, NotImplementedError)/assign:score lead  1L
+_threshold_for_binary_predict                             doc   1L
+_threshold_for_binary_predict#if:hasattr(estimator, "decision_function") and is_classifier(estimator)/else/return lead  1L
+_estimators_has                                           doc   5L
+OneVsRestClassifier.fit                                   doc   16L
+OneVsRestClassifier.label_binarizer_                      lead  4L
+OneVsRestClassifier.estimators_                           lead  3L
+OneVsRestClassifier.partial_fit                           doc   26L
+OneVsRestClassifier.partial_fit#if:_check_partial_fit_first_call(self, classes)/assign:self.label_binarizer_ lead  4L
+OneVsRestClassifier.predict                               doc   12L
+OneVsRestClassifier.predict_proba                         doc   23L
+OneVsRestClassifier.predict_proba#assign:Y                lead  2L
+OneVsRestClassifier.predict_proba#if:len(self.estimators_) == 1/assign:Y lead  2L
+OneVsRestClassifier.predict_proba#if:not self.multilabel_/assign:Y lead  1L
+OneVsRestClassifier.decision_function                     doc   21L
+OneVsRestClassifier.multilabel_                           doc   1L
+OneVsRestClassifier.n_classes_                            doc   1L
+OneVsRestClassifier._more_tags                            doc   1L
+_fit_ovo_binary                                           doc   1L
+_partial_fit_ovo_binary                                   doc   1L
+OneVsOneClassifier.fit                                    doc   15L
+OneVsOneClassifier.fit#assign:X, y                        lead  1L
+OneVsOneClassifier.partial_fit                            doc   26L
+OneVsOneClassifier.predict                                doc   16L
+OneVsOneClassifier.decision_function                      doc   21L
+OneVsOneClassifier.n_classes_                             doc   1L
+OneVsOneClassifier._more_tags                             doc   1L
+OutputCodeClassifier.fit                                  doc   15L
+OutputCodeClassifier.code_book_                           lead  2L
+OutputCodeClassifier.predict                              doc   12L
+OutputCodeClassifier.predict#assign:Y                     lead  3L

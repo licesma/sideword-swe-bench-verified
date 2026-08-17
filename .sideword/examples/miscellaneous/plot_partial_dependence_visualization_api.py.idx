@@ -1,0 +1,9 @@
+sideword/1  examples/miscellaneous/plot_partial_dependence_visualization_api.py  8 records  ~900 tok
+<module>                           doc   14L
+diabetes                           lead  5L
+<module>#assign:fig, ax~1          lead  8L
+<module>#assign:fig, ax~2          lead  4L
+<module>#assign:fig, (ax1, ax2)~1  lead  17L
+<module>#assign:fig, (ax1, ax2)~2  lead  5L
+<module>#call:tree_disp.plot~3     lead  6L
+<module>#assign:tree_disp~2        lead  6L

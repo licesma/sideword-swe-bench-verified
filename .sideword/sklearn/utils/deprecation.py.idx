@@ -1,0 +1,8 @@
+sideword/1  sklearn/utils/deprecation.py  7 records  ~240 tok
+deprecated.__init__                                       lead  2L
+deprecated.__call__                                       doc   6L
+deprecated.__call__#if:isinstance(obj, type)/elif:isinstance(obj, property)/return lead  7L
+deprecated._decorate_class#assign:init                    lead  1L
+deprecated._decorate_fun                                  doc   1L
+deprecated._decorate_fun#assign:wrapped.__wrapped__       lead  2L
+_is_deprecated                                            doc   1L

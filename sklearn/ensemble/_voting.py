@@ -1,17 +1,4 @@
-"""
-Soft Voting/Majority Rule classifier and Voting regressor.
 
-This module contains:
- - A Soft Voting/Majority Rule classifier for classification estimators.
- - A Voting regressor for regression estimators.
-"""
-
-# Authors: Sebastian Raschka <se.raschka@gmail.com>,
-#          Gilles Louppe <g.louppe@gmail.com>,
-#          Ramil Nugmanov <stsouko@live.ru>
-#          Mohamed Ali Jamaoui <m.ali.jamaoui@gmail.com>
-#
-# License: BSD 3 clause
 
 from abc import abstractmethod
 from numbers import Integral
@@ -38,11 +25,6 @@ from ..utils.parallel import delayed, Parallel
 
 
 class _BaseVoting(TransformerMixin, _BaseHeterogeneousEnsemble):
-    """Base class for voting.
-
-    Warning: This class should not be used directly. Use derived classes
-    instead.
-    """
 
     _parameter_constraints: dict = {
         "estimators": [list],
@@ -58,18 +40,15 @@ class _BaseVoting(TransformerMixin, _BaseHeterogeneousEnsemble):
 
     @property
     def _weights_not_none(self):
-        """Get the weights of not `None` estimators."""
         if self.weights is None:
             return None
         return [w for est, w in zip(self.estimators, self.weights) if est[1] != "drop"]
 
     def _predict(self, X):
-        """Collect results from clf.predict calls."""
         return np.asarray([est.predict(X) for est in self.estimators_]).T
 
     @abstractmethod
     def fit(self, X, y, sample_weight=None):
-        """Get common fit operations."""
         names, clfs = self._validate_estimators()
 
         if self.weights is not None and len(self.weights) != len(self.estimators):
@@ -93,7 +72,6 @@ class _BaseVoting(TransformerMixin, _BaseHeterogeneousEnsemble):
 
         self.named_estimators_ = Bunch()
 
-        # Uses 'drop' as placeholder for dropped estimators
         est_iter = iter(self.estimators_)
         for name, est in self.estimators:
             current_est = est if est == "drop" else next(est_iter)
@@ -105,34 +83,10 @@ class _BaseVoting(TransformerMixin, _BaseHeterogeneousEnsemble):
         return self
 
     def fit_transform(self, X, y=None, **fit_params):
-        """Return class labels or probabilities for each estimator.
-
-        Return predictions for X for each estimator.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix, dataframe} of shape \
-                (n_samples, n_features)
-            Input samples.
-
-        y : ndarray of shape (n_samples,), default=None
-            Target values (None for unsupervised transformations).
-
-        **fit_params : dict
-            Additional fit parameters.
-
-        Returns
-        -------
-        X_new : ndarray array of shape (n_samples, n_features_new)
-            Transformed array.
-        """
         return super().fit_transform(X, y, **fit_params)
 
     @property
     def n_features_in_(self):
-        """Number of features seen during :term:`fit`."""
-        # For consistency with other estimators we raise a AttributeError so
-        # that hasattr() fails if the estimator isn't fitted.
         try:
             check_is_fitted(self)
         except NotFittedError as nfe:
@@ -309,29 +263,6 @@ class VotingClassifier(ClassifierMixin, _BaseVoting):
         self.verbose = verbose
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if all underlying estimators
-            support sample weights.
-
-            .. versionadded:: 0.18
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
         check_classification_targets(y)
         if isinstance(y, np.ndarray) and len(y.shape) > 1 and y.shape[1] > 1:
@@ -346,23 +277,11 @@ class VotingClassifier(ClassifierMixin, _BaseVoting):
         return super().fit(X, transformed_y, sample_weight)
 
     def predict(self, X):
-        """Predict class labels for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples.
-
-        Returns
-        -------
-        maj : array-like of shape (n_samples,)
-            Predicted class labels.
-        """
         check_is_fitted(self)
         if self.voting == "soft":
             maj = np.argmax(self.predict_proba(X), axis=1)
 
-        else:  # 'hard' voting
+        else:
             predictions = self._predict(X)
             maj = np.apply_along_axis(
                 lambda x: np.argmax(np.bincount(x, weights=self._weights_not_none)),
@@ -375,7 +294,6 @@ class VotingClassifier(ClassifierMixin, _BaseVoting):
         return maj
 
     def _collect_probas(self, X):
-        """Collect results from clf.predict calls."""
         return np.asarray([clf.predict_proba(X) for clf in self.estimators_])
 
     def _check_voting(self):
@@ -387,18 +305,6 @@ class VotingClassifier(ClassifierMixin, _BaseVoting):
 
     @available_if(_check_voting)
     def predict_proba(self, X):
-        """Compute probabilities of possible outcomes for samples in X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples.
-
-        Returns
-        -------
-        avg : array-like of shape (n_samples, n_classes)
-            Weighted average probability for each class per sample.
-        """
         check_is_fitted(self)
         avg = np.average(
             self._collect_probas(X), axis=0, weights=self._weights_not_none
@@ -406,26 +312,6 @@ class VotingClassifier(ClassifierMixin, _BaseVoting):
         return avg
 
     def transform(self, X):
-        """Return class labels or probabilities for X for each estimator.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        Returns
-        -------
-        probabilities_or_labels
-            If `voting='soft'` and `flatten_transform=True`:
-                returns ndarray of shape (n_samples, n_classifiers * n_classes),
-                being class probabilities calculated by each classifier.
-            If `voting='soft' and `flatten_transform=False`:
-                ndarray of shape (n_classifiers, n_samples, n_classes)
-            If `voting='hard'`:
-                ndarray of shape (n_samples, n_classifiers), being
-                class labels predicted by each classifier.
-        """
         check_is_fitted(self)
 
         if self.voting == "soft":
@@ -438,18 +324,6 @@ class VotingClassifier(ClassifierMixin, _BaseVoting):
             return self._predict(X)
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         check_is_fitted(self, "n_features_in_")
         if self.voting == "soft" and not self.flatten_transform:
             raise ValueError(
@@ -467,7 +341,6 @@ class VotingClassifier(ClassifierMixin, _BaseVoting):
                 [f"{class_name}_{name}" for name in active_names], dtype=object
             )
 
-        # voting == "soft"
         n_classes = len(self.classes_)
         names_out = [
             f"{class_name}_{name}{i}" for name in active_names for i in range(n_classes)
@@ -573,79 +446,19 @@ class VotingRegressor(RegressorMixin, _BaseVoting):
         self.verbose = verbose
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if all underlying estimators
-            support sample weights.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
         y = column_or_1d(y, warn=True)
         return super().fit(X, y, sample_weight)
 
     def predict(self, X):
-        """Predict regression target for X.
-
-        The predicted regression target of an input sample is computed as the
-        mean predicted regression targets of the estimators in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,)
-            The predicted values.
-        """
         check_is_fitted(self)
         return np.average(self._predict(X), axis=1, weights=self._weights_not_none)
 
     def transform(self, X):
-        """Return predictions for X for each estimator.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples.
-
-        Returns
-        -------
-        predictions : ndarray of shape (n_samples, n_classifiers)
-            Values predicted by each regressor.
-        """
         check_is_fitted(self)
         return self._predict(X)
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         check_is_fitted(self, "n_features_in_")
         _check_feature_names_in(self, input_features, generate_names=False)
         class_name = self.__class__.__name__.lower()

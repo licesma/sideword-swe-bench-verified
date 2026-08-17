@@ -38,10 +38,6 @@ def _get_local_path(openml_path: str, data_home: str) -> str:
 
 
 def _retry_with_clean_cache(openml_path: str, data_home: Optional[str]) -> Callable:
-    """If the first call to the decorated function fails, the local cached
-    file is removed, and the function is called again. If ``data_home`` is
-    ``None``, then the function is called once.
-    """
 
     def decorator(f):
         @wraps(f)
@@ -67,13 +63,6 @@ def _retry_with_clean_cache(openml_path: str, data_home: Optional[str]) -> Calla
 def _retry_on_network_error(
     n_retries: int = 3, delay: float = 1.0, url: str = ""
 ) -> Callable:
-    """If the function call results in a network error, call the function again
-    up to ``n_retries`` times with a ``delay`` between each call. If the error
-    has a 412 status code, don't call the function again as this is a specific
-    OpenML error.
-    The url parameter is used to give more information to the user about the
-    error.
-    """
 
     def decorator(f):
         @wraps(f)
@@ -83,7 +72,6 @@ def _retry_on_network_error(
                 try:
                     return f(*args, **kwargs)
                 except (URLError, TimeoutError) as e:
-                    # 412 is a specific OpenML error code.
                     if isinstance(e, HTTPError) and e.code == 412:
                         raise
                     if retry_counter == 0:
@@ -102,31 +90,6 @@ def _retry_on_network_error(
 def _open_openml_url(
     openml_path: str, data_home: Optional[str], n_retries: int = 3, delay: float = 1.0
 ):
-    """
-    Returns a resource from OpenML.org. Caches it to data_home if required.
-
-    Parameters
-    ----------
-    openml_path : str
-        OpenML URL that will be accessed. This will be prefixes with
-        _OPENML_PREFIX.
-
-    data_home : str
-        Directory to which the files will be cached. If None, no caching will
-        be applied.
-
-    n_retries : int, default=3
-        Number of retries when HTTP errors are encountered. Error with status
-        code 412 won't be retried as they represent OpenML generic errors.
-
-    delay : float, default=1.0
-        Number of seconds between retries.
-
-    Returns
-    -------
-    result : stream
-        A stream to the OpenML resource.
-    """
 
     def is_gzip_encoded(_fsrc):
         return _fsrc.info().get("Content-Encoding", "") == "gzip"
@@ -145,10 +108,6 @@ def _open_openml_url(
     if not os.path.exists(local_path):
         os.makedirs(dir_name, exist_ok=True)
         try:
-            # Create a tmpdir as a subfolder of dir_name where the final file will
-            # be moved to if the download is successful. This guarantees that the
-            # renaming operation to the final location is atomic to ensure the
-            # concurrence safety of the dataset caching mechanism.
             with TemporaryDirectory(dir=dir_name) as tmpdir:
                 with closing(
                     _retry_on_network_error(n_retries, delay, req.full_url)(urlopen)(
@@ -168,13 +127,10 @@ def _open_openml_url(
                 os.unlink(local_path)
             raise
 
-    # XXX: First time, decompression will not be necessary (by using fsrc), but
-    # it will happen nonetheless
     return gzip.GzipFile(local_path, "rb")
 
 
 class OpenMLError(ValueError):
-    """HTTP 412 is a specific OpenML error code, indicating a generic error"""
 
     pass
 
@@ -186,35 +142,6 @@ def _get_json_content_from_openml_api(
     n_retries: int = 3,
     delay: float = 1.0,
 ) -> Dict:
-    """
-    Loads json data from the openml api.
-
-    Parameters
-    ----------
-    url : str
-        The URL to load from. Should be an official OpenML endpoint.
-
-    error_message : str or None
-        The error message to raise if an acceptable OpenML error is thrown
-        (acceptable error is, e.g., data id not found. Other errors, like 404's
-        will throw the native error message).
-
-    data_home : str or None
-        Location to cache the response. None if no cache is required.
-
-    n_retries : int, default=3
-        Number of retries when HTTP errors are encountered. Error with status
-        code 412 won't be retried as they represent OpenML generic errors.
-
-    delay : float, default=1.0
-        Number of seconds between retries.
-
-    Returns
-    -------
-    json_data : json
-        the json result from the OpenML server if the call was successful.
-        An exception otherwise.
-    """
 
     @_retry_with_clean_cache(url, data_home)
     def _load_json():
@@ -226,12 +153,9 @@ def _get_json_content_from_openml_api(
     try:
         return _load_json()
     except HTTPError as error:
-        # 412 is an OpenML specific error code, indicating a generic error
-        # (e.g., data not found)
         if error.code != 412:
             raise error
 
-    # 412 error, not in except for nicer traceback
     raise OpenMLError(error_message)
 
 
@@ -242,42 +166,7 @@ def _get_data_info_by_name(
     n_retries: int = 3,
     delay: float = 1.0,
 ):
-    """
-    Utilizes the openml dataset listing api to find a dataset by
-    name/version
-    OpenML api function:
-    https://www.openml.org/api_docs#!/data/get_data_list_data_name_data_name
-
-    Parameters
-    ----------
-    name : str
-        name of the dataset
-
-    version : int or str
-        If version is an integer, the exact name/version will be obtained from
-        OpenML. If version is a string (value: "active") it will take the first
-        version from OpenML that is annotated as active. Any other string
-        values except "active" are treated as integer.
-
-    data_home : str or None
-        Location to cache the response. None if no cache is required.
-
-    n_retries : int, default=3
-        Number of retries when HTTP errors are encountered. Error with status
-        code 412 won't be retried as they represent OpenML generic errors.
-
-    delay : float, default=1.0
-        Number of seconds between retries.
-
-    Returns
-    -------
-    first_dataset : json
-        json representation of the first dataset object that adhired to the
-        search criteria
-
-    """
     if version == "active":
-        # situation in which we return the oldest active version
         url = _SEARCH_NAME.format(name) + "/status/active/"
         error_msg = "No active dataset {} found.".format(name)
         json_data = _get_json_content_from_openml_api(
@@ -297,7 +186,6 @@ def _get_data_info_by_name(
             )
         return res[0]
 
-    # an integer version has been provided
     url = (_SEARCH_NAME + "/data_version/{}").format(name, version)
     try:
         json_data = _get_json_content_from_openml_api(
@@ -308,10 +196,6 @@ def _get_data_info_by_name(
             delay=delay,
         )
     except OpenMLError:
-        # we can do this in 1 function call if OpenML does not require the
-        # specification of the dataset status (i.e., return datasets with a
-        # given name / version regardless of active, deactivated, etc. )
-        # TODO: feature request OpenML.
         url += "/status/deactivated"
         error_msg = "Dataset {} with version {} not found.".format(name, version)
         json_data = _get_json_content_from_openml_api(
@@ -331,7 +215,6 @@ def _get_data_description_by_id(
     n_retries: int = 3,
     delay: float = 1.0,
 ) -> Dict[str, Any]:
-    # OpenML API function: https://www.openml.org/api_docs#!/data/get_data_id
     url = _DATA_INFO.format(data_id)
     error_message = "Dataset with data_id {} not found.".format(data_id)
     json_data = _get_json_content_from_openml_api(
@@ -350,8 +233,6 @@ def _get_data_features(
     n_retries: int = 3,
     delay: float = 1.0,
 ) -> OpenmlFeaturesType:
-    # OpenML function:
-    # https://www.openml.org/api_docs#!/data/get_data_features_id
     url = _DATA_FEATURES.format(data_id)
     error_message = "Dataset with data_id {} not found.".format(data_id)
     json_data = _get_json_content_from_openml_api(
@@ -370,8 +251,6 @@ def _get_data_qualities(
     n_retries: int = 3,
     delay: float = 1.0,
 ) -> OpenmlQualitiesType:
-    # OpenML API function:
-    # https://www.openml.org/api_docs#!/data/get_data_qualities_id
     url = _DATA_QUALITIES.format(data_id)
     error_message = "Dataset with data_id {} not found.".format(data_id)
     json_data = _get_json_content_from_openml_api(
@@ -381,26 +260,10 @@ def _get_data_qualities(
         n_retries=n_retries,
         delay=delay,
     )
-    # the qualities might not be available, but we still try to process
-    # the data
     return json_data.get("data_qualities", {}).get("quality", [])
 
 
 def _get_num_samples(data_qualities: OpenmlQualitiesType) -> int:
-    """Get the number of samples from data qualities.
-
-    Parameters
-    ----------
-    data_qualities : list of dict
-        Used to retrieve the number of instances (samples) in the dataset.
-
-    Returns
-    -------
-    n_samples : int
-        The number of samples in the dataset or -1 if data qualities are
-        unavailable.
-    """
-    # If the data qualities are unavailable, we return -1
     default_n_samples = -1
 
     qualities = {d["name"]: d["value"] for d in data_qualities}
@@ -420,63 +283,6 @@ def _load_arff_response(
     n_retries: int = 3,
     delay: float = 1.0,
 ):
-    """Load the ARFF data associated with the OpenML URL.
-
-    In addition of loading the data, this function will also check the
-    integrity of the downloaded file from OpenML using MD5 checksum.
-
-    Parameters
-    ----------
-    url : str
-        The URL of the ARFF file on OpenML.
-
-    data_home : str
-        The location where to cache the data.
-
-    parser : {"liac-arff", "pandas"}
-        The parser used to parse the ARFF file.
-
-    output_type : {"numpy", "pandas", "sparse"}
-        The type of the arrays that will be returned. The possibilities are:
-
-        - `"numpy"`: both `X` and `y` will be NumPy arrays;
-        - `"sparse"`: `X` will be sparse matrix and `y` will be a NumPy array;
-        - `"pandas"`: `X` will be a pandas DataFrame and `y` will be either a
-          pandas Series or DataFrame.
-
-    openml_columns_info : dict
-        The information provided by OpenML regarding the columns of the ARFF
-        file.
-
-    feature_names_to_select : list of str
-        The list of the features to be selected.
-
-    target_names_to_select : list of str
-        The list of the target variables to be selected.
-
-    shape : tuple or None
-        With `parser="liac-arff"`, when using a generator to load the data,
-        one needs to provide the shape of the data beforehand.
-
-    md5_checksum : str
-        The MD5 checksum provided by OpenML to check the data integrity.
-
-    Returns
-    -------
-    X : {ndarray, sparse matrix, dataframe}
-        The data matrix.
-
-    y : {ndarray, dataframe, series}
-        The target.
-
-    frame : dataframe or None
-        A dataframe containing both `X` and `y`. `None` if
-        `output_array_type != "pandas"`.
-
-    categories : list of str or None
-        The names of the features that are categorical. `None` if
-        `output_array_type == "pandas"`.
-    """
     gzip_file = _open_openml_url(url, data_home, n_retries=n_retries, delay=delay)
     with closing(gzip_file):
         md5 = hashlib.md5()
@@ -523,68 +329,6 @@ def _download_data_to_bunch(
     delay: float = 1.0,
     parser: str,
 ):
-    """Download ARFF data, load it to a specific container and create to Bunch.
-
-    This function has a mechanism to retry/cache/clean the data.
-
-    Parameters
-    ----------
-    url : str
-        The URL of the ARFF file on OpenML.
-
-    sparse : bool
-        Whether the dataset is expected to use the sparse ARFF format.
-
-    data_home : str
-        The location where to cache the data.
-
-    as_frame : bool
-        Whether or not to return the data into a pandas DataFrame.
-
-    openml_columns_info : list of dict
-        The information regarding the columns provided by OpenML for the
-        ARFF dataset. The information is stored as a list of dictionaries.
-
-    data_columns : list of str
-        The list of the features to be selected.
-
-    target_columns : list of str
-        The list of the target variables to be selected.
-
-    shape : tuple or None
-        With `parser="liac-arff"`, when using a generator to load the data,
-        one needs to provide the shape of the data beforehand.
-
-    md5_checksum : str
-        The MD5 checksum provided by OpenML to check the data integrity.
-
-    n_retries : int, default=3
-        Number of retries when HTTP errors are encountered. Error with status
-        code 412 won't be retried as they represent OpenML generic errors.
-
-    delay : float, default=1.0
-        Number of seconds between retries.
-
-    parser : {"liac-arff", "pandas"}
-        The parser used to parse the ARFF file.
-
-    Returns
-    -------
-    data : :class:`~sklearn.utils.Bunch`
-        Dictionary-like object, with the following attributes.
-
-        X : {ndarray, sparse matrix, dataframe}
-            The data matrix.
-        y : {ndarray, dataframe, series}
-            The target.
-        frame : dataframe or None
-            A dataframe containing both `X` and `y`. `None` if
-            `output_array_type != "pandas"`.
-        categories : list of str or None
-            The names of the features that are categorical. `None` if
-            `output_array_type == "pandas"`.
-    """
-    # Prepare which columns and data types should be returned for the X and y
     features_dict = {feature["name"]: feature for feature in openml_columns_info}
 
     if sparse:
@@ -594,7 +338,6 @@ def _download_data_to_bunch(
     else:
         output_type = "numpy"
 
-    # XXX: target columns should all be categorical or all numeric
     _verify_target_data_type(features_dict, target_columns)
     for name in target_columns:
         column_info = features_dict[name]
@@ -632,8 +375,6 @@ def _download_data_to_bunch(
 
 
 def _verify_target_data_type(features_dict, target_columns):
-    # verifies the data type of the y array in case there are multiple targets
-    # (throws an error if these targets do not comply with sklearn support)
     if not isinstance(target_columns, list):
         raise ValueError("target_column should be list, got: %s" % type(target_columns))
     found_types = set()
@@ -645,7 +386,6 @@ def _verify_target_data_type(features_dict, target_columns):
         else:
             found_types.add(object)
 
-        # note: we compare to a string, not boolean
         if features_dict[target_column]["is_ignore"] == "true":
             warn(f"target_column='{target_column}' has flag is_ignore.")
         if features_dict[target_column]["is_row_identifier"] == "true":
@@ -659,10 +399,6 @@ def _verify_target_data_type(features_dict, target_columns):
 
 
 def _valid_data_column_names(features_list, target_columns):
-    # logic for determining on which columns can be learned. Note that from the
-    # OpenML guide follows that columns that have the `is_row_identifier` or
-    # `is_ignore` flag, these can not be learned on. Also target columns are
-    # excluded.
     valid_data_column_names = []
     for feature in features_list:
         if (
@@ -688,190 +424,13 @@ def fetch_openml(
     delay: float = 1.0,
     parser: Optional[str] = "warn",
 ):
-    """Fetch dataset from openml by name or dataset id.
-
-    Datasets are uniquely identified by either an integer ID or by a
-    combination of name and version (i.e. there might be multiple
-    versions of the 'iris' dataset). Please give either name or data_id
-    (not both). In case a name is given, a version can also be
-    provided.
-
-    Read more in the :ref:`User Guide <openml>`.
-
-    .. versionadded:: 0.20
-
-    .. note:: EXPERIMENTAL
-
-        The API is experimental (particularly the return value structure),
-        and might have small backward-incompatible changes without notice
-        or warning in future releases.
-
-    Parameters
-    ----------
-    name : str, default=None
-        String identifier of the dataset. Note that OpenML can have multiple
-        datasets with the same name.
-
-    version : int or 'active', default='active'
-        Version of the dataset. Can only be provided if also ``name`` is given.
-        If 'active' the oldest version that's still active is used. Since
-        there may be more than one active version of a dataset, and those
-        versions may fundamentally be different from one another, setting an
-        exact version is highly recommended.
-
-    data_id : int, default=None
-        OpenML ID of the dataset. The most specific way of retrieving a
-        dataset. If data_id is not given, name (and potential version) are
-        used to obtain a dataset.
-
-    data_home : str, default=None
-        Specify another download and cache folder for the data sets. By default
-        all scikit-learn data is stored in '~/scikit_learn_data' subfolders.
-
-    target_column : str, list or None, default='default-target'
-        Specify the column name in the data to use as target. If
-        'default-target', the standard target column a stored on the server
-        is used. If ``None``, all columns are returned as data and the
-        target is ``None``. If list (of strings), all columns with these names
-        are returned as multi-target (Note: not all scikit-learn classifiers
-        can handle all types of multi-output combinations).
-
-    cache : bool, default=True
-        Whether to cache the downloaded datasets into `data_home`.
-
-    return_X_y : bool, default=False
-        If True, returns ``(data, target)`` instead of a Bunch object. See
-        below for more information about the `data` and `target` objects.
-
-    as_frame : bool or 'auto', default='auto'
-        If True, the data is a pandas DataFrame including columns with
-        appropriate dtypes (numeric, string or categorical). The target is
-        a pandas DataFrame or Series depending on the number of target_columns.
-        The Bunch will contain a ``frame`` attribute with the target and the
-        data. If ``return_X_y`` is True, then ``(data, target)`` will be pandas
-        DataFrames or Series as describe above.
-
-        If `as_frame` is 'auto', the data and target will be converted to
-        DataFrame or Series as if `as_frame` is set to True, unless the dataset
-        is stored in sparse format.
-
-        If `as_frame` is False, the data and target will be NumPy arrays and
-        the `data` will only contain numerical values when `parser="liac-arff"`
-        where the categories are provided in the attribute `categories` of the
-        `Bunch` instance. When `parser="pandas"`, no ordinal encoding is made.
-
-        .. versionchanged:: 0.24
-           The default value of `as_frame` changed from `False` to `'auto'`
-           in 0.24.
-
-    n_retries : int, default=3
-        Number of retries when HTTP errors or network timeouts are encountered.
-        Error with status code 412 won't be retried as they represent OpenML
-        generic errors.
-
-    delay : float, default=1.0
-        Number of seconds between retries.
-
-    parser : {"auto", "pandas", "liac-arff"}, default="liac-arff"
-        Parser used to load the ARFF file. Two parsers are implemented:
-
-        - `"pandas"`: this is the most efficient parser. However, it requires
-          pandas to be installed and can only open dense datasets.
-        - `"liac-arff"`: this is a pure Python ARFF parser that is much less
-          memory- and CPU-efficient. It deals with sparse ARFF dataset.
-
-        If `"auto"` (future default), the parser is chosen automatically such that
-        `"liac-arff"` is selected for sparse ARFF datasets, otherwise
-        `"pandas"` is selected.
-
-        .. versionadded:: 1.2
-        .. versionchanged:: 1.4
-           The default value of `parser` will change from `"liac-arff"` to
-           `"auto"` in 1.4. You can set `parser="auto"` to silence this
-           warning. Therefore, an `ImportError` will be raised from 1.4 if
-           the dataset is dense and pandas is not installed.
-
-    Returns
-    -------
-    data : :class:`~sklearn.utils.Bunch`
-        Dictionary-like object, with the following attributes.
-
-        data : np.array, scipy.sparse.csr_matrix of floats, or pandas DataFrame
-            The feature matrix. Categorical features are encoded as ordinals.
-        target : np.array, pandas Series or DataFrame
-            The regression target or classification labels, if applicable.
-            Dtype is float if numeric, and object if categorical. If
-            ``as_frame`` is True, ``target`` is a pandas object.
-        DESCR : str
-            The full description of the dataset.
-        feature_names : list
-            The names of the dataset columns.
-        target_names: list
-            The names of the target columns.
-
-        .. versionadded:: 0.22
-
-        categories : dict or None
-            Maps each categorical feature name to a list of values, such
-            that the value encoded as i is ith in the list. If ``as_frame``
-            is True, this is None.
-        details : dict
-            More metadata from OpenML.
-        frame : pandas DataFrame
-            Only present when `as_frame=True`. DataFrame with ``data`` and
-            ``target``.
-
-    (data, target) : tuple if ``return_X_y`` is True
-
-        .. note:: EXPERIMENTAL
-
-            This interface is **experimental** and subsequent releases may
-            change attributes without notice (although there should only be
-            minor changes to ``data`` and ``target``).
-
-        Missing values in the 'data' are represented as NaN's. Missing values
-        in 'target' are represented as NaN's (numerical target) or None
-        (categorical target).
-
-    Notes
-    -----
-    The `"pandas"` and `"liac-arff"` parsers can lead to different data types
-    in the output. The notable differences are the following:
-
-    - The `"liac-arff"` parser always encodes categorical features as `str` objects.
-      To the contrary, the `"pandas"` parser instead infers the type while
-      reading and numerical categories will be casted into integers whenever
-      possible.
-    - The `"liac-arff"` parser uses float64 to encode numerical features
-      tagged as 'REAL' and 'NUMERICAL' in the metadata. The `"pandas"`
-      parser instead infers if these numerical features corresponds
-      to integers and uses panda's Integer extension dtype.
-    - In particular, classification datasets with integer categories are
-      typically loaded as such `(0, 1, ...)` with the `"pandas"` parser while
-      `"liac-arff"` will force the use of string encoded class labels such as
-      `"0"`, `"1"` and so on.
-    - The `"pandas"` parser will not strip single quotes - i.e. `'` - from
-      string columns. For instance, a string `'my string'` will be kept as is
-      while the `"liac-arff"` parser will strip the single quotes. For
-      categorical columns, the single quotes are stripped from the values.
-
-    In addition, when `as_frame=False` is used, the `"liac-arff"` parser
-    returns ordinally encoded data where the categories are provided in the
-    attribute `categories` of the `Bunch` instance. Instead, `"pandas"` returns
-    a NumPy array were the categories are not encoded.
-    """
     if cache is False:
-        # no caching will be applied
         data_home = None
     else:
         data_home = get_data_home(data_home=data_home)
         data_home = join(data_home, "openml")
 
-    # check valid function arguments. data_id XOR (name, version) should be
-    # provided
     if name is not None:
-        # OpenML is case-insensitive, but the caching mechanism is not
-        # convert all data names (str) to lower case
         name = name.lower()
         if data_id is not None:
             raise ValueError(
@@ -884,7 +443,6 @@ def fetch_openml(
         )
         data_id = data_info["did"]
     elif data_id is not None:
-        # from the previous if statement, it is given that name is None
         if version != "active":
             raise ValueError(
                 "Dataset data_id={} and version={} passed, but you can only "
@@ -918,7 +476,6 @@ def fetch_openml(
             "unusable. Warning: {}".format(data_description["warning"])
         )
 
-    # TODO(1.4): remove "warn" from the valid parser
     valid_parsers = ("auto", "pandas", "liac-arff", "warn")
     if parser not in valid_parsers:
         raise ValueError(
@@ -927,7 +484,6 @@ def fetch_openml(
         )
 
     if parser == "warn":
-        # TODO(1.4): remove this warning
         parser = "liac-arff"
         warn(
             "The default value of `parser` will change from `'liac-arff'` to "
@@ -968,8 +524,6 @@ def fetch_openml(
                     "Alternatively, explicitely set `parser='liac-arff'`."
                 )
                 if parser == "auto":
-                    # TODO(1.4): In version 1.4, we will raise an error instead of
-                    # a warning.
                     warn(
                         "From version 1.4, `parser='auto'` with `as_frame=False` "
                         "will use pandas. Either install pandas or set explicitely "
@@ -992,7 +546,6 @@ def fetch_openml(
                 "Use parser='liac-arff' or parser='auto' instead."
             )
 
-    # download data features, meta-info about column types
     features_list = _get_data_features(data_id, data_home)
 
     if not as_frame:
@@ -1006,16 +559,12 @@ def fetch_openml(
                 )
 
     if target_column == "default-target":
-        # determines the default target based on the data feature results
-        # (which is currently more reliable than the data description;
-        # see issue: https://github.com/openml/OpenML/issues/768)
         target_columns = [
             feature["name"]
             for feature in features_list
             if feature["is_target"] == "true"
         ]
     elif isinstance(target_column, str):
-        # for code-simplicity, make target_column by default a list
         target_columns = [target_column]
     elif target_column is None:
         target_columns = []
@@ -1030,16 +579,12 @@ def fetch_openml(
     data_columns = _valid_data_column_names(features_list, target_columns)
 
     shape: Optional[Tuple[int, int]]
-    # determine arff encoding to return
     if not return_sparse:
-        # The shape must include the ignored features to keep the right indexes
-        # during the arff data conversion.
         data_qualities = _get_data_qualities(data_id, data_home)
         shape = _get_num_samples(data_qualities), len(features_list)
     else:
         shape = None
 
-    # obtain the data
     url = _DATA_FILE.format(data_description["file_id"])
     bunch = _download_data_to_bunch(
         url,

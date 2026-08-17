@@ -1,9 +1,5 @@
 #!/usr/local/bin/python
 
-"""
-Based on: http://wxpsvg.googlecode.com/svn/trunk/svg/pathdata.py
-According to that project, this file is licensed under the LGPL
-"""
 
 try:
     from pyparsing import (ParserElement, Literal, Word, CaselessLiteral, 
@@ -13,10 +9,8 @@ except ImportError:
     sys.exit("pyparsing is required")
     
     
-#ParserElement.enablePackrat()
 
 def Command(char):
-    """ Case insensitive but case preserving"""
     return CaselessPreservingLiteral(char)
     
 def Arguments(token):
@@ -24,9 +18,6 @@ def Arguments(token):
     
     
 class CaselessPreservingLiteral(CaselessLiteral):
-    """ Like CaselessLiteral, but returns the match as found
-        instead of as defined.
-    """
     def __init__( self, matchString ):
         super().__init__(matchString.upper())
         self.name = "'%s'" % matchString
@@ -37,14 +28,12 @@ class CaselessPreservingLiteral(CaselessLiteral):
         test = instring[ loc:loc+self.matchLen ]
         if test.upper() == self.match:
             return loc+self.matchLen, test
-        #~ raise ParseException( instring, loc, self.errmsg )
         exc = self.myException
         exc.loc = loc
         exc.pstr = instring
         raise exc   
     
 def Sequence(token):
-    """ A sequence of the token"""
     return OneOrMore(token+maybeComma)
 
 digit_sequence = Word(nums)
@@ -59,10 +48,6 @@ def convertToFloat(s, loc, toks):
 
 exponent = CaselessLiteral("e")+Optional(sign)+Word(nums)
 
-#note that almost all these fields are optional, 
-#and this can match almost anything. We rely on Pythons built-in
-#float() function to clear out invalid values - loosely matching like this
-#speeds up parsing quite a lot
 floatingPointConstant = Combine(
     Optional(sign) + 
     Optional(Word(nums)) + 
@@ -74,7 +59,6 @@ floatingPointConstant.setParseAction(convertToFloat)
 
 number = floatingPointConstant
 
-#same as FP constant but don't allow a - sign
 nonnegativeNumber = Combine(
     Optional(Word(nums)) + 
     Optional(Literal(".") + Optional(Word(nums)))+
@@ -84,7 +68,6 @@ nonnegativeNumber.setParseAction(convertToFloat)
 
 coordinate = number
 
-#comma or whitespace can separate values all over the place in SVG
 maybeComma = Optional(Literal(',')).suppress()
 
 coordinateSequence = Sequence(coordinate)
@@ -98,7 +81,6 @@ coordinatePairPairSequence = Sequence(Group(coordinatePairPair))
 coordinatePairTriple = coordinatePair + maybeComma + coordinatePair + maybeComma + coordinatePair
 coordinatePairTripleSequence = Sequence(Group(coordinatePairTriple))
 
-#commands
 lineTo = Group(Command("L") + Arguments(coordinatePairSequence))
 curve = Group(Command("C") + Arguments(coordinatePairSequence))
 
@@ -109,17 +91,17 @@ closePath = Group(Command("Z")).setParseAction(lambda t: ('Z', (None,)))
 flag = oneOf("1 0").setParseAction(lambda t: bool(int((t[0]))))
 
 arcRadius = (
-    nonnegativeNumber + maybeComma + #rx
-    nonnegativeNumber #ry
+    nonnegativeNumber + maybeComma +
+    nonnegativeNumber
 ).setParseAction(tuple)
 
 arcFlags = (flag + maybeComma + flag).setParseAction(tuple)
 
 ellipticalArcArgument = Group(
-    arcRadius + maybeComma + #rx, ry
-    number + maybeComma +#rotation
-    arcFlags + #large-arc-flag, sweep-flag
-    coordinatePair #(x,y)
+    arcRadius + maybeComma +
+    number + maybeComma +
+    arcFlags +
+    coordinatePair
 )
 
 ellipticalArc = Group(Command("A") + Arguments(Sequence(ellipticalArcArgument)))
@@ -130,7 +112,6 @@ quadraticBezierCurveto = Group(Command("Q") + Arguments(coordinatePairPairSequen
 
 smoothCurve = Group(Command("S") + Arguments(coordinatePairPairSequence))
 
-#curve = Group(Command("C") + Arguments(coordinatePairTripleSequence))
 
 horizontalLine = Group(Command("H") + Arguments(coordinateSequence))
 verticalLine = Group(Command("V") + Arguments(coordinateSequence))
@@ -140,7 +121,6 @@ drawToCommand = (
     quadraticBezierCurveto | smoothCurve | curve | horizontalLine | verticalLine
     )
 
-#~ number.debug = True
 moveToDrawToCommands = moveTo + ZeroOrMore(drawToCommand)
 
 path = ZeroOrMore(moveToDrawToCommands)

@@ -11,13 +11,9 @@ from ..utils import safe_mask
 
 __all__ = ["SelfTrainingClassifier"]
 
-# Authors: Oliver Rausch   <rauscho@ethz.ch>
-#          Patrice Becker  <beckerp@ethz.ch>
-# License: BSD 3 clause
 
 
 def _estimator_has(attr):
-    """Check if `self.base_estimator_ `or `self.base_estimator_` has `attr`."""
     return lambda self: (
         hasattr(self.base_estimator_, attr)
         if hasattr(self, "base_estimator_")
@@ -145,8 +141,6 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
     _estimator_type = "classifier"
 
     _parameter_constraints: dict = {
-        # We don't require `predic_proba` here to allow passing a meta-estimator
-        # that only exposes `predict_proba` after fitting.
         "base_estimator": [HasMethods(["fit"])],
         "threshold": [Interval(Real, 0.0, 1.0, closed="left")],
         "criterion": [StrOptions({"threshold", "k_best"})],
@@ -172,27 +166,8 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
         self.verbose = verbose
 
     def fit(self, X, y):
-        """
-        Fit self-training classifier using `X`, `y` as training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Array representing the data.
-
-        y : {array-like, sparse matrix} of shape (n_samples,)
-            Array representing the labels. Unlabeled samples should have the
-            label -1.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
 
-        # we need row slicing support for sparce matrices, but costly finiteness check
-        # can be delegated to the base estimator.
         X, y = self._validate_data(
             X, y, accept_sparse=["csr", "csc", "lil", "dok"], force_all_finite=False
         )
@@ -235,12 +210,10 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
                 X[safe_mask(X, has_label)], self.transduction_[has_label]
             )
 
-            # Predict on the unlabeled samples
             prob = self.base_estimator_.predict_proba(X[safe_mask(X, ~has_label)])
             pred = self.base_estimator_.classes_[np.argmax(prob, axis=1)]
             max_proba = np.max(prob, axis=1)
 
-            # Select new labeled samples
             if self.criterion == "threshold":
                 selected = max_proba > self.threshold
             else:
@@ -248,19 +221,15 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
                 if n_to_select == max_proba.shape[0]:
                     selected = np.ones_like(max_proba, dtype=bool)
                 else:
-                    # NB these are indices, not a mask
                     selected = np.argpartition(-max_proba, n_to_select)[:n_to_select]
 
-            # Map selected indices into original array
             selected_full = np.nonzero(~has_label)[0][selected]
 
-            # Add newly labeled confident predictions to the dataset
             self.transduction_[selected_full] = pred[selected]
             has_label[selected_full] = True
             self.labeled_iter_[selected_full] = self.n_iter_
 
             if selected_full.shape[0] == 0:
-                # no changed labels
                 self.termination_condition_ = "no_change"
                 break
 
@@ -283,18 +252,6 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
 
     @available_if(_estimator_has("predict"))
     def predict(self, X):
-        """Predict the classes of `X`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Array representing the data.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,)
-            Array with predicted labels.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X,
@@ -306,18 +263,6 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
 
     @available_if(_estimator_has("predict_proba"))
     def predict_proba(self, X):
-        """Predict probability for each possible outcome.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Array representing the data.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples, n_features)
-            Array with prediction probabilities.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X,
@@ -329,18 +274,6 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
 
     @available_if(_estimator_has("decision_function"))
     def decision_function(self, X):
-        """Call decision function of the `base_estimator`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Array representing the data.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples, n_features)
-            Result of the decision function of the `base_estimator`.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X,
@@ -352,18 +285,6 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
 
     @available_if(_estimator_has("predict_log_proba"))
     def predict_log_proba(self, X):
-        """Predict log probability for each possible outcome.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Array representing the data.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples, n_features)
-            Array with log prediction probabilities.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X,
@@ -375,21 +296,6 @@ class SelfTrainingClassifier(MetaEstimatorMixin, BaseEstimator):
 
     @available_if(_estimator_has("score"))
     def score(self, X, y):
-        """Call score on the `base_estimator`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Array representing the data.
-
-        y : array-like of shape (n_samples,)
-            Array representing the labels.
-
-        Returns
-        -------
-        score : float
-            Result of calling score on the `base_estimator`.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X,

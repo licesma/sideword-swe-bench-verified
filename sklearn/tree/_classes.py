@@ -1,18 +1,4 @@
-"""
-This module gathers tree-based methods, including decision, regression and
-randomized trees. Single and multi-output problems are both handled.
-"""
 
-# Authors: Gilles Louppe <g.louppe@gmail.com>
-#          Peter Prettenhofer <peter.prettenhofer@gmail.com>
-#          Brian Holt <bdholt1@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-#          Satrajit Gosh <satrajit.ghosh@gmail.com>
-#          Joly Arnaud <arnaud.v.joly@gmail.com>
-#          Fares Hedayati <fares.hedayati@gmail.com>
-#          Nelson Liu <nelson@nelsonliu.me>
-#
-# License: BSD 3 clause
 
 import numbers
 import warnings
@@ -56,9 +42,6 @@ __all__ = [
 ]
 
 
-# =============================================================================
-# Types and constants
-# =============================================================================
 
 DTYPE = _tree.DTYPE
 DOUBLE = _tree.DOUBLE
@@ -82,17 +65,9 @@ SPARSE_SPLITTERS = {
     "random": _splitter.RandomSparseSplitter,
 }
 
-# =============================================================================
-# Base decision tree
-# =============================================================================
 
 
 class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
-    """Base class for decision trees.
-
-    Warning: This class should not be used directly.
-    Use derived classes instead.
-    """
 
     _parameter_constraints: dict = {
         "splitter": [StrOptions({"best", "random"})],
@@ -149,27 +124,10 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
         self.ccp_alpha = ccp_alpha
 
     def get_depth(self):
-        """Return the depth of the decision tree.
-
-        The depth of a tree is the maximum distance between the root
-        and any leaf.
-
-        Returns
-        -------
-        self.tree_.max_depth : int
-            The maximum depth of the tree.
-        """
         check_is_fitted(self)
         return self.tree_.max_depth
 
     def get_n_leaves(self):
-        """Return the number of leaves of the decision tree.
-
-        Returns
-        -------
-        self.tree_.n_leaves : int
-            Number of leaves.
-        """
         check_is_fitted(self)
         return self.tree_.n_leaves
 
@@ -178,9 +136,6 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
         random_state = check_random_state(self.random_state)
 
         if check_input:
-            # Need to validate separately here.
-            # We can't pass multi_output=True because that would allow y to be
-            # csr.
             check_X_params = dict(dtype=DTYPE, accept_sparse="csc")
             check_y_params = dict(ensure_2d=False, dtype=None)
             X, y = self._validate_data(
@@ -206,7 +161,6 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
                         "necessary for Poisson regression."
                     )
 
-        # Determine output settings
         n_samples, self.n_features_in_ = X.shape
         is_classification = is_classifier(self)
 
@@ -214,8 +168,6 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
         expanded_class_weight = None
 
         if y.ndim == 1:
-            # reshape is necessary to preserve the data contiguity against vs
-            # [:, np.newaxis] that does not.
             y = np.reshape(y, (-1, 1))
 
         self.n_outputs_ = y.shape[1]
@@ -251,12 +203,12 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
 
         if isinstance(self.min_samples_leaf, numbers.Integral):
             min_samples_leaf = self.min_samples_leaf
-        else:  # float
+        else:
             min_samples_leaf = int(ceil(self.min_samples_leaf * n_samples))
 
         if isinstance(self.min_samples_split, numbers.Integral):
             min_samples_split = self.min_samples_split
-        else:  # float
+        else:
             min_samples_split = int(ceil(self.min_samples_split * n_samples))
             min_samples_split = max(2, min_samples_split)
 
@@ -288,7 +240,7 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
             max_features = self.n_features_in_
         elif isinstance(self.max_features, numbers.Integral):
             max_features = self.max_features
-        else:  # float
+        else:
             if self.max_features > 0.0:
                 max_features = max(1, int(self.max_features * self.n_features_in_))
             else:
@@ -313,13 +265,11 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
             else:
                 sample_weight = expanded_class_weight
 
-        # Set min_weight_leaf from min_weight_fraction_leaf
         if sample_weight is None:
             min_weight_leaf = self.min_weight_fraction_leaf * n_samples
         else:
             min_weight_leaf = self.min_weight_fraction_leaf * np.sum(sample_weight)
 
-        # Build tree
         criterion = self.criterion
         if not isinstance(criterion, Criterion):
             if is_classification:
@@ -329,8 +279,6 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
             else:
                 criterion = CRITERIA_REG[self.criterion](self.n_outputs_, n_samples)
         else:
-            # Make a deepcopy in case the criterion has mutable attributes that
-            # might be shared and modified concurrently during parallel fitting
             criterion = copy.deepcopy(criterion)
 
         SPLITTERS = SPARSE_SPLITTERS if issparse(X) else DENSE_SPLITTERS
@@ -350,12 +298,10 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
         else:
             self.tree_ = Tree(
                 self.n_features_in_,
-                # TODO: tree shouldn't need this in this case
                 np.array([1] * self.n_outputs_, dtype=np.intp),
                 self.n_outputs_,
             )
 
-        # Use BestFirst if max_leaf_nodes given; use DepthFirst otherwise
         if max_leaf_nodes < 0:
             builder = DepthFirstTreeBuilder(
                 splitter,
@@ -387,7 +333,6 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
         return self
 
     def _validate_X_predict(self, X, check_input):
-        """Validate the training data on predict (probabilities)."""
         if check_input:
             X = self._validate_data(X, dtype=DTYPE, accept_sparse="csr", reset=False)
             if issparse(X) and (
@@ -395,39 +340,15 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
             ):
                 raise ValueError("No support for np.int64 index based sparse matrices")
         else:
-            # The number of features is checked regardless of `check_input`
             self._check_n_features(X, reset=False)
         return X
 
     def predict(self, X, check_input=True):
-        """Predict class or regression value for X.
-
-        For a classification model, the predicted class for each sample in X is
-        returned. For a regression model, the predicted value based on X is
-        returned.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        check_input : bool, default=True
-            Allow to bypass several input checking.
-            Don't use this parameter unless you know what you're doing.
-
-        Returns
-        -------
-        y : array-like of shape (n_samples,) or (n_samples, n_outputs)
-            The predicted classes, or the predict values.
-        """
         check_is_fitted(self)
         X = self._validate_X_predict(X, check_input)
         proba = self.tree_.predict(X)
         n_samples = X.shape[0]
 
-        # Classification
         if is_classifier(self):
             if self.n_outputs_ == 1:
                 return self.classes_.take(np.argmax(proba, axis=1), axis=0)
@@ -442,7 +363,6 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
 
                 return predictions
 
-        # Regression
         else:
             if self.n_outputs_ == 1:
                 return proba[:, 0]
@@ -451,73 +371,26 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
                 return proba[:, :, 0]
 
     def apply(self, X, check_input=True):
-        """Return the index of the leaf that each sample is predicted as.
-
-        .. versionadded:: 0.17
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        check_input : bool, default=True
-            Allow to bypass several input checking.
-            Don't use this parameter unless you know what you're doing.
-
-        Returns
-        -------
-        X_leaves : array-like of shape (n_samples,)
-            For each datapoint x in X, return the index of the leaf x
-            ends up in. Leaves are numbered within
-            ``[0; self.tree_.node_count)``, possibly with gaps in the
-            numbering.
-        """
         check_is_fitted(self)
         X = self._validate_X_predict(X, check_input)
         return self.tree_.apply(X)
 
     def decision_path(self, X, check_input=True):
-        """Return the decision path in the tree.
-
-        .. versionadded:: 0.18
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        check_input : bool, default=True
-            Allow to bypass several input checking.
-            Don't use this parameter unless you know what you're doing.
-
-        Returns
-        -------
-        indicator : sparse matrix of shape (n_samples, n_nodes)
-            Return a node indicator CSR matrix where non zero elements
-            indicates that the samples goes through the nodes.
-        """
         X = self._validate_X_predict(X, check_input)
         return self.tree_.decision_path(X)
 
     def _prune_tree(self):
-        """Prune tree using Minimal Cost-Complexity Pruning."""
         check_is_fitted(self)
 
         if self.ccp_alpha == 0.0:
             return
 
-        # build pruned tree
         if is_classifier(self):
             n_classes = np.atleast_1d(self.n_classes_)
             pruned_tree = Tree(self.n_features_in_, n_classes, self.n_outputs_)
         else:
             pruned_tree = Tree(
                 self.n_features_in_,
-                # TODO: the tree shouldn't need this param
                 np.array([1] * self.n_outputs_, dtype=np.intp),
                 self.n_outputs_,
             )
@@ -526,70 +399,17 @@ class BaseDecisionTree(MultiOutputMixin, BaseEstimator, metaclass=ABCMeta):
         self.tree_ = pruned_tree
 
     def cost_complexity_pruning_path(self, X, y, sample_weight=None):
-        """Compute the pruning path during Minimal Cost-Complexity Pruning.
-
-        See :ref:`minimal_cost_complexity_pruning` for details on the pruning
-        process.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csc_matrix``.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_outputs)
-            The target values (class labels) as integers or strings.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted. Splits
-            that would create child nodes with net zero or negative weight are
-            ignored while searching for a split in each node. Splits are also
-            ignored if they would result in any single class carrying a
-            negative weight in either child node.
-
-        Returns
-        -------
-        ccp_path : :class:`~sklearn.utils.Bunch`
-            Dictionary-like object, with the following attributes.
-
-            ccp_alphas : ndarray
-                Effective alphas of subtree during pruning.
-
-            impurities : ndarray
-                Sum of the impurities of the subtree leaves for the
-                corresponding alpha value in ``ccp_alphas``.
-        """
         est = clone(self).set_params(ccp_alpha=0.0)
         est.fit(X, y, sample_weight=sample_weight)
         return Bunch(**ccp_pruning_path(est.tree_))
 
     @property
     def feature_importances_(self):
-        """Return the feature importances.
-
-        The importance of a feature is computed as the (normalized) total
-        reduction of the criterion brought by that feature.
-        It is also known as the Gini importance.
-
-        Warning: impurity-based feature importances can be misleading for
-        high cardinality features (many unique values). See
-        :func:`sklearn.inspection.permutation_importance` as an alternative.
-
-        Returns
-        -------
-        feature_importances_ : ndarray of shape (n_features,)
-            Normalized total reduction of criteria by feature
-            (Gini importance).
-        """
         check_is_fitted(self)
 
         return self.tree_.compute_feature_importances()
 
 
-# =============================================================================
-# Public estimators
-# =============================================================================
 
 
 class DecisionTreeClassifier(ClassifierMixin, BaseDecisionTree):
@@ -857,34 +677,6 @@ class DecisionTreeClassifier(ClassifierMixin, BaseDecisionTree):
         )
 
     def fit(self, X, y, sample_weight=None, check_input=True):
-        """Build a decision tree classifier from the training set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csc_matrix``.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_outputs)
-            The target values (class labels) as integers or strings.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted. Splits
-            that would create child nodes with net zero or negative weight are
-            ignored while searching for a split in each node. Splits are also
-            ignored if they would result in any single class carrying a
-            negative weight in either child node.
-
-        check_input : bool, default=True
-            Allow to bypass several input checking.
-            Don't use this parameter unless you know what you're doing.
-
-        Returns
-        -------
-        self : DecisionTreeClassifier
-            Fitted estimator.
-        """
 
         super().fit(
             X,
@@ -895,29 +687,6 @@ class DecisionTreeClassifier(ClassifierMixin, BaseDecisionTree):
         return self
 
     def predict_proba(self, X, check_input=True):
-        """Predict class probabilities of the input samples X.
-
-        The predicted class probability is the fraction of samples of the same
-        class in a leaf.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        check_input : bool, default=True
-            Allow to bypass several input checking.
-            Don't use this parameter unless you know what you're doing.
-
-        Returns
-        -------
-        proba : ndarray of shape (n_samples, n_classes) or list of n_outputs \
-            such arrays if n_outputs > 1
-            The class probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-        """
         check_is_fitted(self)
         X = self._validate_X_predict(X, check_input)
         proba = self.tree_.predict(X)
@@ -943,22 +712,6 @@ class DecisionTreeClassifier(ClassifierMixin, BaseDecisionTree):
             return all_proba
 
     def predict_log_proba(self, X):
-        """Predict class log-probabilities of the input samples X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        proba : ndarray of shape (n_samples, n_classes) or list of n_outputs \
-            such arrays if n_outputs > 1
-            The class log-probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-        """
         proba = self.predict_proba(X)
 
         if self.n_outputs_ == 1:
@@ -1216,33 +969,6 @@ class DecisionTreeRegressor(RegressorMixin, BaseDecisionTree):
         )
 
     def fit(self, X, y, sample_weight=None, check_input=True):
-        """Build a decision tree regressor from the training set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csc_matrix``.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_outputs)
-            The target values (real numbers). Use ``dtype=np.float64`` and
-            ``order='C'`` for maximum efficiency.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted. Splits
-            that would create child nodes with net zero or negative weight are
-            ignored while searching for a split in each node.
-
-        check_input : bool, default=True
-            Allow to bypass several input checking.
-            Don't use this parameter unless you know what you're doing.
-
-        Returns
-        -------
-        self : DecisionTreeRegressor
-            Fitted estimator.
-        """
 
         super().fit(
             X,
@@ -1253,22 +979,6 @@ class DecisionTreeRegressor(RegressorMixin, BaseDecisionTree):
         return self
 
     def _compute_partial_dependence_recursion(self, grid, target_features):
-        """Fast partial dependence computation.
-
-        Parameters
-        ----------
-        grid : ndarray of shape (n_samples, n_target_features)
-            The grid points on which the partial dependence should be
-            evaluated.
-        target_features : ndarray of shape (n_target_features)
-            The set of target features for which the partial dependence
-            should be evaluated.
-
-        Returns
-        -------
-        averaged_predictions : ndarray of shape (n_samples,)
-            The value of the partial dependence function on each grid point.
-        """
         grid = np.asarray(grid, dtype=DTYPE, order="C")
         averaged_predictions = np.zeros(
             shape=grid.shape[0], dtype=np.float64, order="C"

@@ -1,0 +1,12 @@
+sideword/1  examples/cluster/plot_face_compress.py  11 records  ~1060 tok
+<module>                               doc     8L
+<module>#try                           lead~1  3L
+<module>#try                           lead~2  10L
+<module>#try                           trail   1L
+<module>#import:matplotlib.pyplot      lead    7L
+<module>#import:sklearn.preprocessing  lead    17L
+bin_edges                              lead    7L
+<module>#assign:encoder~2              lead    5L
+<module>#call:print~4                  lead    8L
+<module>#call:print~6                  lead    4L
+<module>                               post    10L

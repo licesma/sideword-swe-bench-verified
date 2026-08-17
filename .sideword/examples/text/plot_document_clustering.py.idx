@@ -1,0 +1,17 @@
+sideword/1  examples/text/plot_document_clustering.py  16 records  ~3060 tok
+<module>                                           doc   24L
+<module>                                           lead  5L
+<module>#import:numpy                              lead  14L
+<module>#import:collections                        lead  32L
+<module>#import:sklearn.feature_extraction.text~1  lead  27L
+<module>#call:print~4                              lead  5L
+<module>#import:sklearn.cluster~1                  lead  17L
+<module>#assign:kmeans~1                           lead  3L
+<module>#import:sklearn.decomposition              lead  21L
+<module>#assign:kmeans~2                           lead  3L
+<module>#import:sklearn.cluster~2                  lead  5L
+original_space_centroids                           lead  8L
+<module>#import:sklearn.feature_extraction.text~2  lead  10L
+<module>#call:fit_and_evaluate~4                   lead  9L
+<module>#import:pandas                             lead  5L
+<module>                                           post  34L

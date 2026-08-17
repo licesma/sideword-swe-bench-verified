@@ -1,0 +1,8 @@
+sideword/1  benchmarks/bench_lof.py  7 records  ~320 tok
+<module>                                                  doc    18L
+random_state                                              trail  1L
+datasets                                                  lead   1L
+<module>#for:dataset_name in datasets/call:print~1        lead   1L
+s                                                         lead   2L
+<module>#for:dataset_name in datasets/if:dataset_name == "forestcover"/assign:s lead   2L
+scoring                                                   trail  1L

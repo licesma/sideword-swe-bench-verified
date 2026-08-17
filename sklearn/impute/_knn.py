@@ -1,6 +1,3 @@
-# Authors: Ashim Bhattarai <ashimb9@gmail.com>
-#          Thomas J Fan <thomasjpfan@gmail.com>
-# License: BSD 3 clause
 
 from numbers import Integral
 import numpy as np
@@ -153,46 +150,19 @@ class KNNImputer(_BaseImputer):
         self.copy = copy
 
     def _calc_impute(self, dist_pot_donors, n_neighbors, fit_X_col, mask_fit_X_col):
-        """Helper function to impute a single column.
-
-        Parameters
-        ----------
-        dist_pot_donors : ndarray of shape (n_receivers, n_potential_donors)
-            Distance matrix between the receivers and potential donors from
-            training set. There must be at least one non-nan distance between
-            a receiver and a potential donor.
-
-        n_neighbors : int
-            Number of neighbors to consider.
-
-        fit_X_col : ndarray of shape (n_potential_donors,)
-            Column of potential donors from training set.
-
-        mask_fit_X_col : ndarray of shape (n_potential_donors,)
-            Missing mask for fit_X_col.
-
-        Returns
-        -------
-        imputed_values: ndarray of shape (n_receivers,)
-            Imputed values for receiver.
-        """
-        # Get donors
         donors_idx = np.argpartition(dist_pot_donors, n_neighbors - 1, axis=1)[
             :, :n_neighbors
         ]
 
-        # Get weight matrix from distance matrix
         donors_dist = dist_pot_donors[
             np.arange(donors_idx.shape[0])[:, None], donors_idx
         ]
 
         weight_matrix = _get_weights(donors_dist, self.weights)
 
-        # fill nans with zeros
         if weight_matrix is not None:
             weight_matrix[np.isnan(weight_matrix)] = 0.0
 
-        # Retrieve donor values and calculate kNN average
         donors = fit_X_col.take(donors_idx)
         donors_mask = mask_fit_X_col.take(donors_idx)
         donors = np.ma.array(donors, mask=donors_mask)
@@ -200,24 +170,7 @@ class KNNImputer(_BaseImputer):
         return np.ma.average(donors, axis=1, weights=weight_matrix).data
 
     def fit(self, X, y=None):
-        """Fit the imputer on X.
-
-        Parameters
-        ----------
-        X : array-like shape of (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            The fitted `KNNImputer` class instance.
-        """
         self._validate_params()
-        # Check data integrity and calling arguments
         if not is_scalar_nan(self.missing_values):
             force_all_finite = True
         else:
@@ -240,19 +193,6 @@ class KNNImputer(_BaseImputer):
         return self
 
     def transform(self, X):
-        """Impute all missing values in X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data to complete.
-
-        Returns
-        -------
-        X : array-like of shape (n_samples, n_output_features)
-            The imputed dataset. `n_output_features` is the number of features
-            that is not always missing during `fit`.
-        """
 
         check_is_fitted(self)
         if not is_scalar_nan(self.missing_values):
@@ -274,9 +214,7 @@ class KNNImputer(_BaseImputer):
 
         X_indicator = super()._transform_indicator(mask)
 
-        # Removes columns where the training data is all nan
         if not np.any(mask):
-            # No missing values in X
             if self.keep_empty_features:
                 Xc = X
                 Xc[:, ~valid_mask] = 0
@@ -288,35 +226,28 @@ class KNNImputer(_BaseImputer):
 
         non_missing_fix_X = np.logical_not(mask_fit_X)
 
-        # Maps from indices from X to indices in dist matrix
         dist_idx_map = np.zeros(X.shape[0], dtype=int)
         dist_idx_map[row_missing_idx] = np.arange(row_missing_idx.shape[0])
 
         def process_chunk(dist_chunk, start):
             row_missing_chunk = row_missing_idx[start : start + len(dist_chunk)]
 
-            # Find and impute missing by column
             for col in range(X.shape[1]):
                 if not valid_mask[col]:
-                    # column was all missing during training
                     continue
 
                 col_mask = mask[row_missing_chunk, col]
                 if not np.any(col_mask):
-                    # column has no missing values
                     continue
 
                 (potential_donors_idx,) = np.nonzero(non_missing_fix_X[:, col])
 
-                # receivers_idx are indices in X
                 receivers_idx = row_missing_chunk[np.flatnonzero(col_mask)]
 
-                # distances for samples that needed imputation for column
                 dist_subset = dist_chunk[dist_idx_map[receivers_idx] - start][
                     :, potential_donors_idx
                 ]
 
-                # receivers with all nan distances impute with mean
                 all_nan_dist_mask = np.isnan(dist_subset).all(axis=1)
                 all_nan_receivers_idx = receivers_idx[all_nan_dist_mask]
 
@@ -327,10 +258,8 @@ class KNNImputer(_BaseImputer):
                     X[all_nan_receivers_idx, col] = col_mean
 
                     if len(all_nan_receivers_idx) == len(receivers_idx):
-                        # all receivers imputed with mean
                         continue
 
-                    # receivers with at least one defined distance
                     receivers_idx = receivers_idx[~all_nan_dist_mask]
                     dist_subset = dist_chunk[dist_idx_map[receivers_idx] - start][
                         :, potential_donors_idx
@@ -345,7 +274,6 @@ class KNNImputer(_BaseImputer):
                 )
                 X[receivers_idx, col] = value
 
-        # process in fixed-memory chunks
         gen = pairwise_distances_chunked(
             X[row_missing_idx, :],
             self._fit_X,
@@ -355,7 +283,6 @@ class KNNImputer(_BaseImputer):
             reduce_func=process_chunk,
         )
         for chunk in gen:
-            # process_chunk modifies X in place. No return value.
             pass
 
         if self.keep_empty_features:
@@ -367,25 +294,6 @@ class KNNImputer(_BaseImputer):
         return super()._concatenate_indicator(Xc, X_indicator)
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-            - If `input_features` is `None`, then `feature_names_in_` is
-              used as feature names in. If `feature_names_in_` is not defined,
-              then the following input feature names are generated:
-              `["x0", "x1", ..., "x(n_features_in_ - 1)"]`.
-            - If `input_features` is an array-like, then `input_features` must
-              match `feature_names_in_` if `feature_names_in_` is defined.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         check_is_fitted(self, "n_features_in_")
         input_features = _check_feature_names_in(self, input_features)
         names = input_features[self._valid_mask]

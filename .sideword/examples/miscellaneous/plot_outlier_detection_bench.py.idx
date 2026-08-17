@@ -1,0 +1,16 @@
+sideword/1  examples/miscellaneous/plot_outlier_detection_bench.py  15 records  ~760 tok
+<module>                                                  doc    17L
+<module>#call:print                                       lead   2L
+<module>#import:numpy                                     lead   8L
+preprocess_dataset#call:print                             lead   1L
+preprocess_dataset#if:dataset_name in ["http", "smtp", "SA", "SF"]/if:dataset_name == "SF"/assign:X~1 trail  1L
+preprocess_dataset#if:dataset_name in ["http", "smtp", "SA", "SF"]/if:dataset_name == "SF"/elif:dataset_name == "SA"/assign:X~1 trail  1L
+preprocess_dataset#if:dataset_name == "forestcover"/assign:X~2 trail  1L
+preprocess_dataset#if:dataset_name == "forestcover"/assign:s lead   2L
+preprocess_dataset#if:dataset_name in ["glass", "wdbc", "cardiotocography"]/if:dataset_name == "wdbc"/assign:idx lead   1L
+preprocess_dataset#assign:y                               lead   1L
+<module>#import:sklearn.neighbors                         lead   7L
+<module>#import:math                                      lead   8L
+cols                                                      lead   1L
+pos_label                                                 trail  1L
+<module>#call:plt.tight_layout/arg:pad                    trail  1L

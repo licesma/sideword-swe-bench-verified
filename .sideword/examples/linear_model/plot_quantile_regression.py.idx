@@ -1,0 +1,13 @@
+sideword/1  examples/linear_model/plot_quantile_regression.py  12 records  ~1570 tok
+<module>                                 doc     15L
+<module>#import:numpy                    lead~1  4L
+<module>#import:numpy                    lead~2  7L
+y_normal                                 lead    5L
+<module>#import:matplotlib.pyplot        lead    2L
+<module>#import:sklearn.utils.fixes      lead    35L
+solver                                   lead    2L
+<module>#call:plt.plot~1                 lead    3L
+<module>#assign:quantiles~2              lead    14L
+<module>#import:sklearn.linear_model~2   lead    24L
+<module>#import:sklearn.model_selection  lead    11L
+<module>                                 post    1L

@@ -1,9 +1,4 @@
-"""Nearest Neighbors graph functions"""
 
-# Author: Jake Vanderplas <vanderplas@astro.washington.edu>
-#         Tom Dupre la Tour
-#
-# License: BSD 3 clause (C) INRIA, University of Amsterdam
 from ._base import KNeighborsMixin, RadiusNeighborsMixin
 from ._base import NeighborsBase
 from ._unsupervised import NearestNeighbors
@@ -13,7 +8,6 @@ from ..utils.validation import check_is_fitted
 
 
 def _check_params(X, metric, p, metric_params):
-    """Check the validity of the input parameters"""
     params = zip(["metric", "p", "metric_params"], [metric, p, metric_params])
     est_params = X.get_params()
     for param_name, func_param in params:
@@ -25,11 +19,9 @@ def _check_params(X, metric, p, metric_params):
 
 
 def _query_include_self(X, include_self, mode):
-    """Return the query based on include_self param"""
     if include_self == "auto":
         include_self = mode == "connectivity"
 
-    # it does not include each sample as its own neighbors
     if not include_self:
         X = None
 
@@ -373,42 +365,12 @@ class KNeighborsTransformer(
         self.mode = mode
 
     def fit(self, X, y=None):
-        """Fit the k-nearest neighbors transformer from the training dataset.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features) or \
-                (n_samples, n_samples) if metric='precomputed'
-            Training data.
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : KNeighborsTransformer
-            The fitted k-nearest neighbors transformer.
-        """
         self._validate_params()
         self._fit(X)
         self._n_features_out = self.n_samples_fit_
         return self
 
     def transform(self, X):
-        """Compute the (weighted) graph of Neighbors for points in X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_transform, n_features)
-            Sample data.
-
-        Returns
-        -------
-        Xt : sparse matrix of shape (n_samples_transform, n_samples_fit)
-            Xt[i, j] is assigned the weight of edge that connects i to j.
-            Only the neighbors have an explicit value.
-            The diagonal is always explicit.
-            The matrix is of CSR format.
-        """
         check_is_fitted(self)
         add_one = self.mode == "distance"
         return self.kneighbors_graph(
@@ -416,27 +378,6 @@ class KNeighborsTransformer(
         )
 
     def fit_transform(self, X, y=None):
-        """Fit to data, then transform it.
-
-        Fits transformer to X and y with optional parameters fit_params
-        and returns a transformed version of X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training set.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        Xt : sparse matrix of shape (n_samples, n_samples)
-            Xt[i, j] is assigned the weight of edge that connects i to j.
-            Only the neighbors have an explicit value.
-            The diagonal is always explicit.
-            The matrix is of CSR format.
-        """
         return self.fit(X).transform(X)
 
     def _more_tags(self):
@@ -601,68 +542,16 @@ class RadiusNeighborsTransformer(
         self.mode = mode
 
     def fit(self, X, y=None):
-        """Fit the radius neighbors transformer from the training dataset.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features) or \
-                (n_samples, n_samples) if metric='precomputed'
-            Training data.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : RadiusNeighborsTransformer
-            The fitted radius neighbors transformer.
-        """
         self._validate_params()
         self._fit(X)
         self._n_features_out = self.n_samples_fit_
         return self
 
     def transform(self, X):
-        """Compute the (weighted) graph of Neighbors for points in X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_transform, n_features)
-            Sample data.
-
-        Returns
-        -------
-        Xt : sparse matrix of shape (n_samples_transform, n_samples_fit)
-            Xt[i, j] is assigned the weight of edge that connects i to j.
-            Only the neighbors have an explicit value.
-            The diagonal is always explicit.
-            The matrix is of CSR format.
-        """
         check_is_fitted(self)
         return self.radius_neighbors_graph(X, mode=self.mode, sort_results=True)
 
     def fit_transform(self, X, y=None):
-        """Fit to data, then transform it.
-
-        Fits transformer to X and y with optional parameters fit_params
-        and returns a transformed version of X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training set.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        Xt : sparse matrix of shape (n_samples, n_samples)
-            Xt[i, j] is assigned the weight of edge that connects i to j.
-            Only the neighbors have an explicit value.
-            The diagonal is always explicit.
-            The matrix is of CSR format.
-        """
         return self.fit(X).transform(X)
 
     def _more_tags(self):

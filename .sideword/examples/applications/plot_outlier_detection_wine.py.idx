@@ -1,0 +1,15 @@
+sideword/1  examples/applications/plot_outlier_detection_wine.py  14 records  ~810 tok
+<module>                          doc     35L
+<module>#import:numpy             lead    2L
+classifiers                       lead    1L
+X1                                lead    1L
+X1#item:[1, 2]/item:1             trail   1L
+<module>#assign:xx1, yy1          lead    1L
+<module>#call:plt.figure~1        lead    1L
+<module>#call:plt.figure~1/arg:1  trail   1L
+X2                                lead~1  10L
+X2                                lead~2  1L
+X2#item:[6, 9]/item:6             trail   1L
+<module>#assign:xx2, yy2          lead    1L
+<module>#call:plt.figure~2        lead    1L
+<module>#call:plt.figure~2/arg:2  trail   1L

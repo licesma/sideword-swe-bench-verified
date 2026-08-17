@@ -1,0 +1,5 @@
+sideword/1  examples/miscellaneous/plot_multilabel.py  4 records  ~400 tok
+<module>                                 doc    30L
+<module>#import:numpy                    lead   2L
+plot_hyperplane#assign:w                 lead   1L
+plot_hyperplane#assign:xx/arg:min_x - 5  trail  1L

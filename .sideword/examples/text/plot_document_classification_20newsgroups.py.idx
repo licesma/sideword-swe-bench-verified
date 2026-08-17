@@ -1,0 +1,28 @@
+sideword/1  examples/text/plot_document_classification_20newsgroups.py  27 records  ~2990 tok
+<module>                                                  doc     15L
+<module>                                                  lead    6L
+<module>#import:sklearn.datasets                          lead    12L
+load_dataset                                              doc     1L
+load_dataset#assign:target_names                          lead    1L
+load_dataset#assign:y_train, y_test                       lead    1L
+load_dataset#assign:t0~1                                  lead    1L
+load_dataset#assign:t0~2                                  lead    1L
+load_dataset#if:verbose/assign:data_train_size_mb         lead    1L
+<module>#assign:X_train, X_test, y_train, y_test, feature_names, target_names~1 lead    14L
+<module>#import:sklearn.linear_model~1                    lead    8L
+<module>#import:matplotlib.pyplot                         lead    2L
+<module>#import:pandas                                    lead    12L
+plot_feature_effects#assign:average_feature_effects       lead    1L
+plot_feature_effects#assign:bar_size                      lead    1L
+data_train                                                lead    11L
+<module>#assign:( X_train, X_test, y_train, y_test, feature_names, target_names, )~2 lead    16L
+<module>#assign:_~4                                       lead    4L
+<module>#import:sklearn.utils.extmath                     lead~1  2L
+<module>#import:sklearn.utils.extmath                     lead~2  9L
+<module>#import:sklearn.linear_model~2                    lead    10L
+<module>#for:clf, name in ( (LogisticRegression(C=5, max_iter=1000), "Logistic Regression"), (RidgeClassifier(alpha=1.0, solver="sparse_cg"), "Ridge Classifier"), (KNeighborsClassifier(n_neighbors=100), "kNN"), (RandomForestClassifier(), "Random Forest"), (LinearSVC(C=0.1, dual=False, max_iter=1000), "Linear SVC"), ( SGDClassifier( loss="log_loss", alpha=1e-4, n_iter_no_change=3, early_stopping=True ), "log-loss SGD", ), (NearestCentroid(), "NearestCentroid"), (ComplementNB(alpha=0.1), "Complement naive Bayes"), )/call:print~1 lead~1  1L
+<module>#for:clf, name in ( (LogisticRegression(C=5, max_iter=1000), "Logistic Regression"), (RidgeClassifier(alpha=1.0, solver="sparse_cg"), "Ridge Classifier"), (KNeighborsClassifier(n_neighbors=100), "kNN"), (RandomForestClassifier(), "Random Forest"), (LinearSVC(C=0.1, dual=False, max_iter=1000), "Linear SVC"), ( SGDClassifier( loss="log_loss", alpha=1e-4, n_iter_no_change=3, early_stopping=True ), "log-loss SGD", ), (NearestCentroid(), "NearestCentroid"), (ComplementNB(alpha=0.1), "Complement naive Bayes"), )/call:print~1 lead~2  1L
+<module>#for:clf, name in ( (LogisticRegression(C=5, max_iter=1000), "Logistic Regression"), (RidgeClassifier(alpha=1.0, solver="sparse_cg"), "Ridge Classifier"), (KNeighborsClassifier(n_neighbors=100), "kNN"), (RandomForestClassifier(), "Random Forest"), (LinearSVC(C=0.1, dual=False, max_iter=1000), "Linear SVC"), ( SGDClassifier( loss="log_loss", alpha=1e-4, n_iter_no_change=3, early_stopping=True ), "log-loss SGD", ), (NearestCentroid(), "NearestCentroid"), (ComplementNB(alpha=0.1), "Complement naive Bayes"), )/call:print~1 lead~3  1L
+<module>#for:clf, name in ( (LogisticRegression(C=5, max_iter=1000), "Logistic Regression"), (RidgeClassifier(alpha=1.0, solver="sparse_cg"), "Ridge Classifier"), (KNeighborsClassifier(n_neighbors=100), "kNN"), (RandomForestClassifier(), "Random Forest"), (LinearSVC(C=0.1, dual=False, max_iter=1000), "Linear SVC"), ( SGDClassifier( loss="log_loss", alpha=1e-4, n_iter_no_change=3, early_stopping=True ), "log-loss SGD", ), (NearestCentroid(), "NearestCentroid"), (ComplementNB(alpha=0.1), "Complement naive Bayes"), )/call:print~1 lead~4  1L
+indices                                                   lead    5L
+<module>                                                  post    22L

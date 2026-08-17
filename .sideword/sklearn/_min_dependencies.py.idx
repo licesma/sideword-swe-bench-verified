@@ -1,0 +1,8 @@
+sideword/1  sklearn/_min_dependencies.py  7 records  ~230 tok
+<module>                                                doc     1L
+<module>#if:platform.python_implementation() == "PyPy"  lead~1  1L
+<module>#if:platform.python_implementation() == "PyPy"  lead~2  3L
+dependent_packages                                      lead    3L
+dependent_packages#key:conda-lock                       lead    2L
+tag_to_packages                                         lead    1L
+<module>#if:__name__ == "__main__"                      lead    1L

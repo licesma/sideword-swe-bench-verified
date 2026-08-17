@@ -1,0 +1,2 @@
+sideword/1  benchmarks/bench_plot_fastkmeans.py  1 record  ~40 tok
+compute_bench#for:n_samples in samples_range/for:n_features in features_range/assign:mbkmeans lead  1L

@@ -1,0 +1,31 @@
+sideword/1  sklearn/metrics/_scorer.py  30 records  ~2610 tok
+<module>                                                  doc    14L
+<module>#import:collections.abc                           lead   4L
+_cached_call                                              doc    1L
+_MultimetricScorer                                        doc    17L
+_MultimetricScorer.__call__                               doc    1L
+_MultimetricScorer._use_cache                             doc    12L
+_MultimetricScorer._use_cache#if:len(self._scorers) == 1  trail  1L
+_BaseScorer._select_proba_binary                          doc    16L
+_BaseScorer.__call__                                      doc    22L
+_BaseScorer._factory_args                                 doc    1L
+_PredictScorer._score                                     doc    26L
+_ProbaScorer._score                                       doc    27L
+_ProbaScorer._score#if:y_type == "binary" and y_pred.shape[1] <= 2/assign:y_pred lead   3L
+_ThresholdScorer._score                                   doc    29L
+_ThresholdScorer._score#if:is_regressor(clf)/else/try/if:isinstance(y_pred, list)/assign:y_pred lead   1L
+_ThresholdScorer._score#if:is_regressor(clf)/else/try/if:isinstance(y_pred, list)/elif:y_type == "binary" and "pos_label" in self._kwargs/if:self._kwargs["pos_label"] == clf.classes_[0]/assign:y_pred lead   3L
+get_scorer                                                doc    22L
+_passthrough_scorer                                       doc    1L
+check_scoring                                             doc    25L
+check_scoring#if:isinstance(scoring, str)/elif:callable(scoring)/assign:module lead   1L
+_check_multimetric_scoring                                doc    25L
+explained_variance_scorer                                 lead   1L
+accuracy_scorer                                           lead   1L
+top_k_accuracy_scorer                                     lead   1L
+neg_log_loss_scorer                                       lead   1L
+adjusted_rand_scorer                                      lead   1L
+_DeprecatedScorers                                        lead   1L
+_DeprecatedScorers                                        doc    1L
+_SCORERS#arg:adjusted_rand_score                          lead   1L
+get_scorer_names                                          doc    10L

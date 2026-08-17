@@ -1,0 +1,7 @@
+sideword/1  examples/cluster/plot_bisect_kmeans.py  6 records  ~270 tok
+<module>                     doc   15L
+n_samples                    lead  1L
+n_clusters_list              lead  1L
+clustering_algorithms        lead  1L
+<module>#assign:fig, axs     lead  1L
+<module>#for:ax in axs.flat  lead  1L

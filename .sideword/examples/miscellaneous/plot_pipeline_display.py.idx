@@ -1,0 +1,15 @@
+sideword/1  examples/miscellaneous/plot_pipeline_display.py  14 records  ~840 tok
+<module>                            doc    12L
+<module>#import:sklearn.pipeline~1  lead   6L
+<module>#call:set_config~1          lead   1L
+<module>#expr:pipe~1                trail  1L
+<module>#call:set_config~2          lead   1L
+<module>#call:set_config~3          lead   1L
+<module>#import:sklearn.pipeline~2  lead   7L
+<module>#expr:pipe~3                trail  1L
+<module>#import:sklearn.pipeline~3  lead   6L
+<module>#expr:pipe~4                trail  1L
+<module>#import:numpy~1             lead   6L
+<module>#expr:pipe~5                trail  1L
+<module>#import:numpy~2             lead   6L
+<module>#expr:grid_search           trail  1L

@@ -1,0 +1,33 @@
+sideword/1  sklearn/feature_selection/_univariate_selection.py  32 records  ~3360 tok
+<module>                                                  doc     1L
+<module>                                                  lead    3L
+_clean_nans                                               doc     4L
+_clean_nans#assign:scores                                 lead    2L
+f_oneway                                                  lead~1  2L
+f_oneway                                                  lead~2  3L
+f_oneway                                                  doc     48L
+f_oneway#assign:f~2                                       lead    1L
+f_classif                                                 doc     25L
+_chisquare                                                doc     5L
+_chisquare#assign:chisq~1                                 lead    1L
+chi2                                                      doc     39L
+chi2#assign:X                                             lead    4L
+chi2#assign:Y                                             lead    2L
+chi2#assign:observed/arg:Y.T                              trail   1L
+chi2#if:issparse(observed)/assign:observed                lead    4L
+r_regression                                              doc     52L
+r_regression#if:center                                    lead    3L
+r_regression#if:center/assign:X_norms                     lead    1L
+r_regression#if:force_finite and not np.isfinite(correlation_coefficient).all()/assign:nan_mask lead    2L
+f_regression                                              doc     79L
+f_regression#if:force_finite and not np.isfinite(f_statistic).all()/assign:mask_inf lead    2L
+f_regression#if:force_finite and not np.isfinite(f_statistic).all()/assign:mask_nan lead    2L
+_BaseFilter                                               lead    2L
+_BaseFilter                                               doc     8L
+_BaseFilter.fit                                           doc     16L
+SelectPercentile                                          lead    3L
+SelectPercentile._get_support_mask#if:self.percentile == 100 lead    1L
+SelectKBest._get_support_mask#if:self.k == "all"/else/assign:mask[np.argsort(scores, kind="mergesort")[-self.k :]] lead    2L
+GenericUnivariateSelect                                   lead~1  3L
+GenericUnivariateSelect                                   lead~2  2L
+GenericUnivariateSelect._make_selector#assign:possible_params lead    2L

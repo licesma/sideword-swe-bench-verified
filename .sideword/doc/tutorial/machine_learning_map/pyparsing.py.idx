@@ -1,0 +1,254 @@
+sideword/1  doc/tutorial/machine_learning_map/pyparsing.py  253 records  ~27120 tok
+<module>                                                  lead     23L
+__all__                                                   lead     1L
+singleArgBuiltins                                         lead     1L
+_ustr                                                     doc      4L
+_ustr#try/return                                          lead     2L
+_ustr#try/except:UnicodeEncodeError/assign:ret            lead     1L
+<module>#if:PY_3/else/assign:singleArgBuiltins            lead     1L
+_xml_escape                                               doc      1L
+_xml_escape#assign:from_symbols                           lead     1L
+ParseBaseException                                        doc      1L
+ParseBaseException.__init__                               lead     2L
+ParseBaseException._from_exception                        doc      4L
+ParseBaseException.__getattr__                            doc      5L
+ParseBaseException.markInputline                          doc      3L
+ParseException                                            doc      18L
+ParseFatalException                                       doc      2L
+ParseSyntaxException                                      doc      3L
+RecursiveGrammarException                                 lead     1L
+ParseSyntaxException#pass                                 post~1   1L
+ParseSyntaxException#pass                                 post~2   1L
+ParseSyntaxException#pass                                 post~3   2L
+ParseSyntaxException#pass                                 post~4   4L
+ParseSyntaxException#pass                                 post~5   1L
+ParseSyntaxException#pass                                 post~6   2L
+RecursiveGrammarException                                 doc      1L
+ParseResults                                              doc      38L
+ParseResults.__init__                                     lead     2L
+ParseResults.__init__#if:name is not None and name/if:isinstance(name,int)/assign:name/arg:name trail    1L
+ParseResults.__delitem__#if:isinstance(i,(int,slice))/if:isinstance(i, int) lead     1L
+ParseResults.__delitem__#if:isinstance(i,(int,slice))/assign:removed lead     1L
+ParseResults.__delitem__#if:isinstance(i,(int,slice))/for:name,occurrences in self.__tokdict.items() lead     1L
+ParseResults.keys                                         doc      1L
+ParseResults.values                                       doc      1L
+ParseResults.items                                        doc      1L
+ParseResults.haskeys                                      doc      2L
+ParseResults.pop                                          doc      33L
+ParseResults.get                                          doc      16L
+ParseResults.insert                                       doc      13L
+ParseResults.insert#for:name,occurrences in self.__tokdict.items() lead     1L
+ParseResults.append                                       doc      11L
+ParseResults.extend                                       doc      12L
+ParseResults.clear                                        doc      3L
+ParseResults.__radd__#if:isinstance(other,int) and other == 0/return lead     1L
+ParseResults.__radd__#if:isinstance(other,int) and other == 0/else/return lead     1L
+ParseResults.asList                                       doc      13L
+ParseResults.asDict                                       doc      18L
+ParseResults.copy                                         doc      3L
+ParseResults.asXML                                        doc      3L
+ParseResults.asXML#if:not formatted                       lead     1L
+ParseResults.asXML#for:i,res in enumerate(self.__toklist)/if:isinstance(res,ParseResults)/else/assign:resTag lead     1L
+ParseResults.getName                                      doc      21L
+ParseResults.dump                                         doc      17L
+ParseResults.pprint                                       doc      20L
+ParseResults.__getstate__                                 lead     1L
+col                                                       doc      9L
+lineno                                                    doc      9L
+line                                                      doc      2L
+nullDebugAction                                           doc      1L
+<module>#expr:'decorator to trim function calls to match the arity of the target' lead~1   3L
+nullDebugAction#pass                                      post~1   1L
+nullDebugAction#pass                                      post~2   1L
+nullDebugAction#pass                                      post~3   3L
+nullDebugAction#pass                                      post~4   2L
+nullDebugAction#pass                                      post~5   1L
+nullDebugAction#pass                                      post~6   3L
+nullDebugAction#pass                                      post~7   1L
+nullDebugAction#pass                                      post~8   1L
+nullDebugAction#pass                                      post~9   1L
+nullDebugAction#pass                                      post~10  2L
+nullDebugAction#pass                                      post~11  1L
+<module>#expr:'decorator to trim function calls to match the arity of the target' lead~2   1L
+_trim_arity#assign:LINE_DIFF                              lead     2L
+_trim_arity#assign:this_line                              lead     2L
+_trim_arity.wrapper#while:1/try/except:TypeError/if:foundArity[0] lead     1L
+_trim_arity#assign:func_name                              lead     1L
+ParserElement                                             doc      1L
+ParserElement.setDefaultWhitespaceChars                   doc      11L
+ParserElement.inlineLiteralsUsing                         doc      17L
+ParserElement.strRepr                                     lead     1L
+ParserElement.mayReturnEmpty                              trail    1L
+ParserElement.mayIndexError                               trail    1L
+ParserElement.modalResults                                trail    1L
+ParserElement.debugActions#item:None~1                    trail    1L
+ParserElement.callPreparse                                trail    1L
+ParserElement.copy                                        doc      15L
+ParserElement.setName                                     doc      7L
+ParserElement.setResultsName                              doc      19L
+ParserElement.setBreak                                    doc      4L
+ParserElement.setParseAction                              doc      33L
+ParserElement.addParseAction                              doc      5L
+ParserElement.addCondition                                doc      16L
+ParserElement.setFailAction                               doc      9L
+ParserElement._parseNoCache                               lead     1L
+ParserElement._parseNoCache#assign:debugging              trail    1L
+ParserElement._parseNoCache#if:debugging or self.failAction/if:self.debugActions[0] lead     1L
+ParserElement._parseNoCache#if:debugging or self.failAction/try/except:ParseBaseException/if:self.debugActions[2] lead     1L
+ParserElement._parseNoCache#if:self.parseAction and (doActions or self.callDuringTry)/if:debugging/try/except:ParseBaseException/if:self.debugActions[2] lead     1L
+ParserElement._parseNoCache#if:debugging/if:self.debugActions[1] lead     1L
+ParserElement.packrat_cache                               lead     1L
+ParserElement.packrat_cache                               trail    1L
+ParserElement._parseCache                                 lead     2L
+ParserElement._parseCache#with:ParserElement.packrat_cache_lock/if:value is cache.not_in_cache/try/except:ParseBaseException/call:cache.set lead     1L
+ParserElement.enablePackrat                               doc      25L
+ParserElement.parseString                                 doc      26L
+ParserElement.parseString#if:not self.streamlined/call:self.streamline post     1L
+ParserElement.parseString#try/except:ParseBaseException/if:ParserElement.verbose_stacktrace/else/raise:exc lead     1L
+ParserElement.scanString                                  doc      29L
+ParserElement.scanString#try/except:ParseBaseException/if:ParserElement.verbose_stacktrace/else/raise:exc lead     1L
+ParserElement.transformString                             doc      16L
+ParserElement.transformString#assign:self.keepTabs        lead     2L
+ParserElement.transformString#try/except:ParseBaseException/if:ParserElement.verbose_stacktrace/else/raise:exc lead     1L
+ParserElement.searchString                                doc      17L
+ParserElement.searchString#try/except:ParseBaseException/if:ParserElement.verbose_stacktrace/else/raise:exc lead     1L
+ParserElement.split                                       doc      12L
+ParserElement.__add__                                     doc      11L
+ParserElement.__radd__                                    doc      3L
+ParserElement.__sub__                                     doc      3L
+ParserElement.__rsub__                                    doc      3L
+ParserElement.__mul__                                     doc      19L
+ParserElement.__or__                                      doc      3L
+ParserElement.__ror__                                     doc      3L
+ParserElement.__xor__                                     doc      3L
+ParserElement.__rxor__                                    doc      3L
+ParserElement.__and__                                     doc      3L
+ParserElement.__rand__                                    doc      3L
+ParserElement.__invert__                                  doc      3L
+ParserElement.__call__                                    doc      13L
+ParserElement.suppress                                    doc      4L
+ParserElement.leaveWhitespace                             doc      5L
+ParserElement.setWhitespaceChars                          doc      3L
+ParserElement.parseWithTabs                               doc      5L
+ParserElement.ignore                                      doc      12L
+ParserElement.setDebugActions                             doc      3L
+ParserElement.setDebug                                    doc      34L
+ParserElement.validate                                    doc      3L
+ParserElement.parseFile                                   doc      5L
+ParserElement.parseFile#try~2/except:ParseBaseException/if:ParserElement.verbose_stacktrace/else/raise:exc lead     1L
+ParserElement.matches                                     doc      12L
+ParserElement.runTests                                    doc      86L
+Token                                                     doc      3L
+Empty                                                     doc      3L
+NoMatch                                                   doc      3L
+Literal                                                   doc      13L
+Literal.parseImpl                                         lead     4L
+Keyword                                                   doc      16L
+Keyword.setDefaultKeywordChars                            doc      2L
+CaselessLiteral                                           doc      10L
+CaselessLiteral.returnString                              lead     1L
+CaselessKeyword                                           doc      8L
+CloseMatch                                                doc      24L
+Word                                                      doc      46L
+Regex                                                     doc      12L
+Regex.__init__                                            doc      1L
+QuotedString                                              doc      24L
+QuotedString.__init__#assign:quoteChar                    lead     1L
+QuotedString.parseImpl#if:self.unquoteResults/assign:ret  lead     1L
+QuotedString.parseImpl#if:self.unquoteResults/if:isinstance(ret,basestring)/if:'\\' in ret and self.convertWhitespaceEscapes lead     1L
+QuotedString.parseImpl#if:self.unquoteResults/if:isinstance(ret,basestring)/if:self.escChar lead     1L
+QuotedString.parseImpl#if:self.unquoteResults/if:isinstance(ret,basestring)/if:self.escQuote lead     1L
+CharsNotIn                                                doc      15L
+White                                                     doc      7L
+White.name                                                lead     1L
+GoToColumn                                                doc      3L
+LineStart                                                 doc      20L
+LineEnd                                                   doc      3L
+StringStart                                               doc      3L
+StringStart.parseImpl#if:loc != 0/if:loc != self.preParse( instring, 0 ) lead     1L
+StringEnd                                                 doc      3L
+WordStart                                                 doc      7L
+WordEnd                                                   doc      7L
+ParseExpression                                           doc      3L
+ParseExpression.__init__#if:isinstance( exprs, basestring )/elif:isinstance( exprs, collections.Iterable )/if:all(isinstance(expr, basestring) for expr in exprs) lead     1L
+ParseExpression.leaveWhitespace                           doc      2L
+ParseExpression.streamline#if:len(self.exprs) == 2        lead     3L
+And                                                       doc      14L
+And.parseImpl#assign:loc, resultlist                      lead     2L
+And.__iadd__#return/arg:other                             trail    1L
+Or                                                        doc      13L
+Or.parseImpl#for:e in self.exprs/try/else/call:matches.append lead     1L
+Or.__ixor__#return/arg:other                              trail    1L
+MatchFirst                                                doc      16L
+MatchFirst.parseImpl#for:e in self.exprs/else             lead     1L
+MatchFirst.__ior__#return/arg:other                       trail    1L
+Each                                                      doc      53L
+Each.parseImpl#assign:matchOrder~2                        lead     1L
+ParseElementEnhance                                       doc      3L
+FollowedBy                                                doc      16L
+NotAny                                                    doc      10L
+NotAny.skipWhitespace                                     lead     1L
+NotAny.skipWhitespace                                     trail    1L
+_MultipleMatch.parseImpl#if:check_ender~2                 lead     2L
+OneOrMore                                                 doc      24L
+ZeroOrMore                                                doc      11L
+Optional                                                  doc      34L
+SkipTo                                                    doc      54L
+SkipTo.parseImpl#while:tmploc <= instrlen/if:self_failOn_canParseNext is not None/if:self_failOn_canParseNext(instring, tmploc) lead     1L
+SkipTo.parseImpl#while:tmploc <= instrlen/if:self_ignoreExpr_tryParse is not None/while:1 lead     1L
+SkipTo.parseImpl#while:tmploc <= instrlen/try/except:(ParseException, IndexError)/assign:tmploc lead     1L
+SkipTo.parseImpl#while:tmploc <= instrlen/try/else/break  lead     1L
+SkipTo.parseImpl#while:tmploc <= instrlen/else/raise:ParseException lead     1L
+SkipTo.parseImpl#assign:loc                               lead     1L
+Forward                                                   doc      18L
+Forward._revertClass                                      lead     1L
+TokenConverter                                            doc      3L
+TokenConverter.__init__#call:super(TokenConverter,self).__init__/arg:TokenConverter trail    1L
+Combine                                                   doc      16L
+Combine.__init__#if:adjacent                              lead     1L
+Group                                                     doc      13L
+Dict                                                      doc      35L
+Dict.postParse#for:i,tok in enumerate(tokenlist)/if:len(tok)==1/else/assign:dictvalue trail    1L
+Suppress                                                  doc      18L
+OnlyOnce                                                  doc      3L
+traceParseAction                                          doc      20L
+delimitedList                                             lead     3L
+delimitedList                                             doc      12L
+countedArray                                              doc      17L
+matchPreviousLiteral                                      doc      12L
+matchPreviousLiteral.copyTokenToRepeater#if:t/if:len(t) == 1/else/assign:tflat lead     1L
+matchPreviousExpr                                         doc      13L
+_escapeRegexRangeChars#for:c in r"\^-]"                   lead     1L
+oneOf                                                     doc      22L
+oneOf#if:not caseless and useRegex/try                    lead     1L
+oneOf#return                                              lead     1L
+dictOf                                                    doc      32L
+originalTextFor                                           doc      23L
+ungroup                                                   doc      4L
+locatedExpr                                               doc      19L
+empty                                                     lead     1L
+srange                                                    doc      17L
+matchOnlyAtCol                                            doc      4L
+replaceWith                                               doc      11L
+removeQuotes                                              doc      11L
+tokenMap                                                  doc      31L
+_makeTags                                                 doc      1L
+makeHTMLTags                                              doc      16L
+makeXMLTags                                               doc      6L
+withAttribute                                             doc      49L
+withClass                                                 doc      31L
+infixNotation                                             doc      60L
+infixNotation#for:i,operDef in enumerate(opList)/if:rightLeftAssoc == opAssoc.LEFT/elif:rightLeftAssoc == opAssoc.RIGHT/if:arity == 1/if:not isinstance(opExpr, Optional) lead     1L
+nestedExpr                                                doc      57L
+indentedBlock                                             doc      77L
+indentedBlock#if:indent/assign:smExpr                     lead     1L
+replaceHTMLEntity                                         doc      1L
+cStyleComment                                             lead     1L
+pyparsing_common                                          lead     1L
+pyparsing_common                                          doc      134L
+pyparsing_common.number                                   lead     1L
+pyparsing_common.convertToDate                            doc      13L
+pyparsing_common.convertToDatetime                        doc      13L
+pyparsing_common.stripHTMLTags                            doc      11L
+<module>#if:__name__ == "__main__"/call:simpleSQL.runTests lead     1L
+<module>#if:__name__ == "__main__"/call:pyparsing_common.fnumber.runTests lead     1L

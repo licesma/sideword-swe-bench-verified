@@ -1,0 +1,32 @@
+sideword/1  sklearn/decomposition/_fastica.py  31 records  ~2940 tok
+<module>                                                  doc    6L
+<module>#import:warnings                                  lead   3L
+_gs_decorrelation                                         doc    20L
+_sym_decorrelation                                        doc    3L
+_sym_decorrelation#assign:s                               lead   3L
+_sym_decorrelation#return                                 lead   2L
+_ica_def                                                  doc    4L
+_ica_def#for:j in range(n_components)                     lead   1L
+_ica_par                                                  doc    5L
+_ica_par#for:ii in range(max_iter)/assign:lim             lead   3L
+_logcosh                                                  lead   2L
+_logcosh#assign:alpha/arg:"alpha"                         trail  1L
+_logcosh#assign:gx/arg:x~1                                trail  1L
+_logcosh#for:i, gx_i in enumerate(gx)                     lead   1L
+_logcosh#for:i, gx_i in enumerate(gx)                     trail  1L
+fastica                                                   doc    136L
+FastICA._fit_transform                                    doc    17L
+FastICA._fit_transform#if:self._whiten~1/assign:X_mean    lead   1L
+FastICA._fit_transform#if:self._whiten~1/if:self.whiten_solver == "eigh" lead   1L
+FastICA._fit_transform#if:self._whiten~1/if:self.whiten_solver == "eigh"/assign:d, u~1 lead   1L
+FastICA._fit_transform#if:self._whiten~1/if:self.whiten_solver == "eigh"/assign:d[degenerate_idx] trail  1L
+FastICA._fit_transform#if:self._whiten~1/assign:u         lead   1L
+FastICA._fit_transform#if:self._whiten~1/assign:K         trail  1L
+FastICA._fit_transform#if:self._whiten~1/assign:X1~2      lead   2L
+FastICA._fit_transform#if:self._whiten~1/else/assign:X1   lead   2L
+FastICA._fit_transform#if:self._whiten~1/else/assign:X1/arg:XT trail  1L
+FastICA.fit_transform                                     doc    17L
+FastICA.fit                                               doc    16L
+FastICA.transform                                         doc    17L
+FastICA.inverse_transform                                 doc    15L
+FastICA._n_features_out                                   doc    1L

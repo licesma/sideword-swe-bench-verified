@@ -1,0 +1,16 @@
+sideword/1  examples/cluster/plot_kmeans_digits.py  15 records  ~1030 tok
+<module>                                 doc    26L
+<module>#import:numpy                    lead   6L
+<module>#import:time                     lead   10L
+bench_k_means                            doc    16L
+bench_k_means#assign:clustering_metrics  lead   2L
+bench_k_means#assign:results~3           lead   1L
+bench_k_means#assign:formatter_result    lead   1L
+<module>#import:sklearn.cluster          lead   13L
+<module>#import:matplotlib.pyplot        lead   7L
+h                                        lead   1L
+h                                        trail  1L
+<module>#assign:x_min, x_max             lead   1L
+Z                                        lead   1L
+<module>#assign:Z~2                      lead   1L
+centroids                                lead   1L

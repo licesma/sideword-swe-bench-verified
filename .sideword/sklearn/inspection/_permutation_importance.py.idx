@@ -1,0 +1,7 @@
+sideword/1  sklearn/inspection/_permutation_importance.py  6 records  ~480 tok
+<module>                                                  doc   1L
+_calculate_permutation_scores                             doc   1L
+_calculate_permutation_scores#if:max_samples < X.shape[0] lead  6L
+_create_importances_bunch                                 doc   20L
+permutation_importance#assign:random_state                lead  5L
+permutation_importance#if:isinstance(baseline_score, dict)/return lead  1L

@@ -1,0 +1,9 @@
+sideword/1  examples/cluster/plot_coin_ward_segmentation.py  8 records  ~340 tok
+<module>                                          doc    10L
+<module>                                          lead   3L
+<module>#import:skimage.data                      lead   2L
+<module>#import:numpy                             lead   3L
+<module>#import:sklearn.feature_extraction.image  lead   4L
+<module>#import:time                              lead   2L
+n_clusters                                        trail  1L
+<module>#import:matplotlib.pyplot                 lead   6L

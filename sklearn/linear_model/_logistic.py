@@ -1,14 +1,4 @@
-"""
-Logistic Regression
-"""
 
-# Author: Gael Varoquaux <gael.varoquaux@normalesup.org>
-#         Fabian Pedregosa <f@bianp.net>
-#         Alexandre Gramfort <alexandre.gramfort@telecom-paristech.fr>
-#         Manoj Kumar <manojkumarsivaraj334@gmail.com>
-#         Lars Buitinck
-#         Simon Wu <s8wu@uwaterloo.ca>
-#         Arthur Mensch <arthur.mensch@m4x.org
 
 import numbers
 from numbers import Integral, Real
@@ -49,7 +39,6 @@ _LOGISTIC_SOLVER_CONVERGENCE_MSG = (
 
 def _check_solver(solver, penalty, dual):
 
-    # TODO(1.4): Remove "none" option
     if solver not in ["liblinear", "saga"] and penalty not in ("l2", "none", None):
         raise ValueError(
             "Solver %s supports only 'l2' or 'none' penalties, got %s penalty."
@@ -74,11 +63,6 @@ def _check_solver(solver, penalty, dual):
 
 
 def _check_multi_class(multi_class, solver, n_classes):
-    """Computes the multi class type, either "multinomial" or "ovr".
-
-    For `n_classes` > 2 and a solver that supports it, returns "multinomial".
-    For all other cases, in particular binary classification, return "ovr".
-    """
     if multi_class == "auto":
         if solver in ("liblinear", "newton-cholesky"):
             multi_class = "ovr"
@@ -114,161 +98,11 @@ def _logistic_regression_path(
     l1_ratio=None,
     n_threads=1,
 ):
-    """Compute a Logistic Regression model for a list of regularization
-    parameters.
-
-    This is an implementation that uses the result of the previous model
-    to speed up computations along the set of solutions, making it faster
-    than sequentially calling LogisticRegression for the different parameters.
-    Note that there will be no speedup with liblinear solver, since it does
-    not handle warm-starting.
-
-    Read more in the :ref:`User Guide <logistic_regression>`.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix} of shape (n_samples, n_features)
-        Input data.
-
-    y : array-like of shape (n_samples,) or (n_samples, n_targets)
-        Input data, target values.
-
-    pos_class : int, default=None
-        The class with respect to which we perform a one-vs-all fit.
-        If None, then it is assumed that the given problem is binary.
-
-    Cs : int or array-like of shape (n_cs,), default=10
-        List of values for the regularization parameter or integer specifying
-        the number of regularization parameters that should be used. In this
-        case, the parameters will be chosen in a logarithmic scale between
-        1e-4 and 1e4.
-
-    fit_intercept : bool, default=True
-        Whether to fit an intercept for the model. In this case the shape of
-        the returned array is (n_cs, n_features + 1).
-
-    max_iter : int, default=100
-        Maximum number of iterations for the solver.
-
-    tol : float, default=1e-4
-        Stopping criterion. For the newton-cg and lbfgs solvers, the iteration
-        will stop when ``max{|g_i | i = 1, ..., n} <= tol``
-        where ``g_i`` is the i-th component of the gradient.
-
-    verbose : int, default=0
-        For the liblinear and lbfgs solvers set verbose to any positive
-        number for verbosity.
-
-    solver : {'lbfgs', 'liblinear', 'newton-cg', 'newton-cholesky', 'sag', 'saga'}, \
-            default='lbfgs'
-        Numerical solver to use.
-
-    coef : array-like of shape (n_features,), default=None
-        Initialization value for coefficients of logistic regression.
-        Useless for liblinear solver.
-
-    class_weight : dict or 'balanced', default=None
-        Weights associated with classes in the form ``{class_label: weight}``.
-        If not given, all classes are supposed to have weight one.
-
-        The "balanced" mode uses the values of y to automatically adjust
-        weights inversely proportional to class frequencies in the input data
-        as ``n_samples / (n_classes * np.bincount(y))``.
-
-        Note that these weights will be multiplied with sample_weight (passed
-        through the fit method) if sample_weight is specified.
-
-    dual : bool, default=False
-        Dual or primal formulation. Dual formulation is only implemented for
-        l2 penalty with liblinear solver. Prefer dual=False when
-        n_samples > n_features.
-
-    penalty : {'l1', 'l2', 'elasticnet'}, default='l2'
-        Used to specify the norm used in the penalization. The 'newton-cg',
-        'sag' and 'lbfgs' solvers support only l2 penalties. 'elasticnet' is
-        only supported by the 'saga' solver.
-
-    intercept_scaling : float, default=1.
-        Useful only when the solver 'liblinear' is used
-        and self.fit_intercept is set to True. In this case, x becomes
-        [x, self.intercept_scaling],
-        i.e. a "synthetic" feature with constant value equal to
-        intercept_scaling is appended to the instance vector.
-        The intercept becomes ``intercept_scaling * synthetic_feature_weight``.
-
-        Note! the synthetic feature weight is subject to l1/l2 regularization
-        as all other features.
-        To lessen the effect of regularization on synthetic feature weight
-        (and therefore on the intercept) intercept_scaling has to be increased.
-
-    multi_class : {'ovr', 'multinomial', 'auto'}, default='auto'
-        If the option chosen is 'ovr', then a binary problem is fit for each
-        label. For 'multinomial' the loss minimised is the multinomial loss fit
-        across the entire probability distribution, *even when the data is
-        binary*. 'multinomial' is unavailable when solver='liblinear'.
-        'auto' selects 'ovr' if the data is binary, or if solver='liblinear',
-        and otherwise selects 'multinomial'.
-
-        .. versionadded:: 0.18
-           Stochastic Average Gradient descent solver for 'multinomial' case.
-        .. versionchanged:: 0.22
-            Default changed from 'ovr' to 'auto' in 0.22.
-
-    random_state : int, RandomState instance, default=None
-        Used when ``solver`` == 'sag', 'saga' or 'liblinear' to shuffle the
-        data. See :term:`Glossary <random_state>` for details.
-
-    check_input : bool, default=True
-        If False, the input arrays X and y will not be checked.
-
-    max_squared_sum : float, default=None
-        Maximum squared sum of X over samples. Used only in SAG solver.
-        If None, it will be computed, going through all the samples.
-        The value should be precomputed to speed up cross validation.
-
-    sample_weight : array-like of shape(n_samples,), default=None
-        Array of weights that are assigned to individual samples.
-        If not provided, then each sample is given unit weight.
-
-    l1_ratio : float, default=None
-        The Elastic-Net mixing parameter, with ``0 <= l1_ratio <= 1``. Only
-        used if ``penalty='elasticnet'``. Setting ``l1_ratio=0`` is equivalent
-        to using ``penalty='l2'``, while setting ``l1_ratio=1`` is equivalent
-        to using ``penalty='l1'``. For ``0 < l1_ratio <1``, the penalty is a
-        combination of L1 and L2.
-
-    n_threads : int, default=1
-       Number of OpenMP threads to use.
-
-    Returns
-    -------
-    coefs : ndarray of shape (n_cs, n_features) or (n_cs, n_features + 1)
-        List of coefficients for the Logistic Regression model. If
-        fit_intercept is set to True then the second dimension will be
-        n_features + 1, where the last item represents the intercept. For
-        ``multiclass='multinomial'``, the shape is (n_classes, n_cs,
-        n_features) or (n_classes, n_cs, n_features + 1).
-
-    Cs : ndarray
-        Grid of Cs used for cross-validation.
-
-    n_iter : array of shape (n_cs,)
-        Actual number of iteration for each Cs.
-
-    Notes
-    -----
-    You might get slightly different results with the solver liblinear than
-    with the others since this uses LIBLINEAR which penalizes the intercept.
-
-    .. versionchanged:: 0.19
-        The "copy" parameter was removed.
-    """
     if isinstance(Cs, numbers.Integral):
         Cs = np.logspace(-4, 4, Cs)
 
     solver = _check_solver(solver, penalty, dual)
 
-    # Preprocessing.
     if check_input:
         X = check_array(
             X,
@@ -287,55 +121,30 @@ def _logistic_regression_path(
     if pos_class is None and multi_class != "multinomial":
         if classes.size > 2:
             raise ValueError("To fit OvR, use the pos_class argument")
-        # np.unique(y) gives labels in sorted order.
         pos_class = classes[1]
 
-    # If sample weights exist, convert them to array (support for lists)
-    # and check length
-    # Otherwise set them to 1 for all examples
     sample_weight = _check_sample_weight(sample_weight, X, dtype=X.dtype, copy=True)
 
     if solver == "newton-cholesky":
-        # IMPORTANT NOTE: Rescaling of sample_weight:
-        # Same as in _GeneralizedLinearRegressor.fit().
-        # We want to minimize
-        #     obj = 1/(2*sum(sample_weight)) * sum(sample_weight * deviance)
-        #         + 1/2 * alpha * L2,
-        # with
-        #     deviance = 2 * log_loss.
-        # The objective is invariant to multiplying sample_weight by a constant. We
-        # choose this constant such that sum(sample_weight) = 1. Thus, we end up with
-        #     obj = sum(sample_weight * loss) + 1/2 * alpha * L2.
-        # Note that LinearModelLoss.loss() computes sum(sample_weight * loss).
-        #
-        # This rescaling has to be done before multiplying by class_weights.
-        sw_sum = sample_weight.sum()  # needed to rescale penalty, nasty matter!
+        sw_sum = sample_weight.sum()
         sample_weight = sample_weight / sw_sum
 
-    # If class_weights is a dict (provided by the user), the weights
-    # are assigned to the original labels. If it is "balanced", then
-    # the class_weights are assigned after masking the labels with a OvR.
     le = LabelEncoder()
     if isinstance(class_weight, dict) or multi_class == "multinomial":
         class_weight_ = compute_class_weight(class_weight, classes=classes, y=y)
         sample_weight *= class_weight_[le.fit_transform(y)]
 
-    # For doing a ovr, we need to mask the labels first. For the
-    # multinomial case this is not necessary.
     if multi_class == "ovr":
         w0 = np.zeros(n_features + int(fit_intercept), dtype=X.dtype)
         mask = y == pos_class
         y_bin = np.ones(y.shape, dtype=X.dtype)
         if solver in ["lbfgs", "newton-cg", "newton-cholesky"]:
-            # HalfBinomialLoss, used for those solvers, represents y in [0, 1] instead
-            # of in [-1, 1].
             mask_classes = np.array([0, 1])
             y_bin[~mask] = 0.0
         else:
             mask_classes = np.array([-1, 1])
             y_bin[~mask] = -1.0
 
-        # for compute_class_weight
         if class_weight == "balanced":
             class_weight_ = compute_class_weight(
                 class_weight, classes=mask_classes, y=y_bin
@@ -344,14 +153,9 @@ def _logistic_regression_path(
 
     else:
         if solver in ["sag", "saga", "lbfgs", "newton-cg"]:
-            # SAG, lbfgs and newton-cg multinomial solvers need LabelEncoder,
-            # not LabelBinarizer, i.e. y as a 1d-array of integers.
-            # LabelEncoder also saves memory compared to LabelBinarizer, especially
-            # when n_classes is large.
             le = LabelEncoder()
             Y_multi = le.fit_transform(y).astype(X.dtype, copy=False)
         else:
-            # For liblinear solver, apply LabelBinarizer, i.e. y is one-hot encoded.
             lbin = LabelBinarizer()
             Y_multi = lbin.fit_transform(y)
             if Y_multi.shape[1] == 1:
@@ -362,7 +166,6 @@ def _logistic_regression_path(
         )
 
     if coef is not None:
-        # it must work both giving the bias term and not
         if multi_class == "ovr":
             if coef.size not in (n_features, w0.size):
                 raise ValueError(
@@ -371,8 +174,6 @@ def _logistic_regression_path(
                 )
             w0[: coef.size] = coef
         else:
-            # For binary problems coef.shape[0] should be 1, otherwise it
-            # should be classes.size.
             n_classes = classes.size
             if n_classes == 2:
                 n_classes = 1
@@ -402,10 +203,6 @@ def _logistic_regression_path(
 
     if multi_class == "multinomial":
         if solver in ["lbfgs", "newton-cg"]:
-            # scipy.optimize.minimize and newton-cg accept only ravelled parameters,
-            # i.e. 1d-arrays. LinearModelLoss expects classes to be contiguous and
-            # reconstructs the 2d-array via w0.reshape((n_classes, -1), order="F").
-            # As w0 is F-contiguous, ravel(order="F") also avoids a copy.
             w0 = w0.ravel(order="F")
             loss = LinearModelLoss(
                 base_loss=HalfMultinomialLoss(n_classes=classes.size),
@@ -417,7 +214,7 @@ def _logistic_regression_path(
         elif solver == "newton-cg":
             func = loss.loss
             grad = loss.gradient
-            hess = loss.gradient_hessian_product  # hess = [gradient, hessp]
+            hess = loss.gradient_hessian_product
         warm_start_sag = {"coef": w0.T}
     else:
         target = y_bin
@@ -432,7 +229,7 @@ def _logistic_regression_path(
             )
             func = loss.loss
             grad = loss.gradient
-            hess = loss.gradient_hessian_product  # hess = [gradient, hessp]
+            hess = loss.gradient_hessian_product
         elif solver == "newton-cholesky":
             loss = LinearModelLoss(
                 base_loss=HalfBinomialLoss(), fit_intercept=fit_intercept
@@ -469,8 +266,6 @@ def _logistic_regression_path(
                 hess, func, grad, w0, args=args, maxiter=max_iter, tol=tol
             )
         elif solver == "newton-cholesky":
-            # The division by sw_sum is a consequence of the rescaling of
-            # sample_weight, see comment above.
             l2_reg_strength = 1.0 / C / sw_sum
             sol = NewtonCholeskySolver(
                 coef=w0,
@@ -510,14 +305,13 @@ def _logistic_regression_path(
                 loss = "multinomial"
             else:
                 loss = "log"
-            # alpha is for L2-norm, beta is for L1-norm
             if penalty == "l1":
                 alpha = 0.0
                 beta = 1.0 / C
             elif penalty == "l2":
                 alpha = 1.0 / C
                 beta = 0.0
-            else:  # Elastic-Net penalty
+            else:
                 alpha = (1.0 / C) * (1 - l1_ratio)
                 beta = (1.0 / C) * l1_ratio
 
@@ -561,7 +355,6 @@ def _logistic_regression_path(
     return np.array(coefs), np.array(Cs), n_iter
 
 
-# helper function for LogisticCV
 def _log_reg_scoring_path(
     X,
     y,
@@ -585,132 +378,6 @@ def _log_reg_scoring_path(
     sample_weight=None,
     l1_ratio=None,
 ):
-    """Computes scores across logistic_regression_path
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix} of shape (n_samples, n_features)
-        Training data.
-
-    y : array-like of shape (n_samples,) or (n_samples, n_targets)
-        Target labels.
-
-    train : list of indices
-        The indices of the train set.
-
-    test : list of indices
-        The indices of the test set.
-
-    pos_class : int, default=None
-        The class with respect to which we perform a one-vs-all fit.
-        If None, then it is assumed that the given problem is binary.
-
-    Cs : int or list of floats, default=10
-        Each of the values in Cs describes the inverse of
-        regularization strength. If Cs is as an int, then a grid of Cs
-        values are chosen in a logarithmic scale between 1e-4 and 1e4.
-        If not provided, then a fixed set of values for Cs are used.
-
-    scoring : callable, default=None
-        A string (see model evaluation documentation) or
-        a scorer callable object / function with signature
-        ``scorer(estimator, X, y)``. For a list of scoring functions
-        that can be used, look at :mod:`sklearn.metrics`. The
-        default scoring option used is accuracy_score.
-
-    fit_intercept : bool, default=False
-        If False, then the bias term is set to zero. Else the last
-        term of each coef_ gives us the intercept.
-
-    max_iter : int, default=100
-        Maximum number of iterations for the solver.
-
-    tol : float, default=1e-4
-        Tolerance for stopping criteria.
-
-    class_weight : dict or 'balanced', default=None
-        Weights associated with classes in the form ``{class_label: weight}``.
-        If not given, all classes are supposed to have weight one.
-
-        The "balanced" mode uses the values of y to automatically adjust
-        weights inversely proportional to class frequencies in the input data
-        as ``n_samples / (n_classes * np.bincount(y))``
-
-        Note that these weights will be multiplied with sample_weight (passed
-        through the fit method) if sample_weight is specified.
-
-    verbose : int, default=0
-        For the liblinear and lbfgs solvers set verbose to any positive
-        number for verbosity.
-
-    solver : {'lbfgs', 'liblinear', 'newton-cg', 'newton-cholesky', 'sag', 'saga'}, \
-            default='lbfgs'
-        Decides which solver to use.
-
-    penalty : {'l1', 'l2', 'elasticnet'}, default='l2'
-        Used to specify the norm used in the penalization. The 'newton-cg',
-        'sag' and 'lbfgs' solvers support only l2 penalties. 'elasticnet' is
-        only supported by the 'saga' solver.
-
-    dual : bool, default=False
-        Dual or primal formulation. Dual formulation is only implemented for
-        l2 penalty with liblinear solver. Prefer dual=False when
-        n_samples > n_features.
-
-    intercept_scaling : float, default=1.
-        Useful only when the solver 'liblinear' is used
-        and self.fit_intercept is set to True. In this case, x becomes
-        [x, self.intercept_scaling],
-        i.e. a "synthetic" feature with constant value equals to
-        intercept_scaling is appended to the instance vector.
-        The intercept becomes intercept_scaling * synthetic feature weight
-        Note! the synthetic feature weight is subject to l1/l2 regularization
-        as all other features.
-        To lessen the effect of regularization on synthetic feature weight
-        (and therefore on the intercept) intercept_scaling has to be increased.
-
-    multi_class : {'auto', 'ovr', 'multinomial'}, default='auto'
-        If the option chosen is 'ovr', then a binary problem is fit for each
-        label. For 'multinomial' the loss minimised is the multinomial loss fit
-        across the entire probability distribution, *even when the data is
-        binary*. 'multinomial' is unavailable when solver='liblinear'.
-
-    random_state : int, RandomState instance, default=None
-        Used when ``solver`` == 'sag', 'saga' or 'liblinear' to shuffle the
-        data. See :term:`Glossary <random_state>` for details.
-
-    max_squared_sum : float, default=None
-        Maximum squared sum of X over samples. Used only in SAG solver.
-        If None, it will be computed, going through all the samples.
-        The value should be precomputed to speed up cross validation.
-
-    sample_weight : array-like of shape(n_samples,), default=None
-        Array of weights that are assigned to individual samples.
-        If not provided, then each sample is given unit weight.
-
-    l1_ratio : float, default=None
-        The Elastic-Net mixing parameter, with ``0 <= l1_ratio <= 1``. Only
-        used if ``penalty='elasticnet'``. Setting ``l1_ratio=0`` is equivalent
-        to using ``penalty='l2'``, while setting ``l1_ratio=1`` is equivalent
-        to using ``penalty='l1'``. For ``0 < l1_ratio <1``, the penalty is a
-        combination of L1 and L2.
-
-    Returns
-    -------
-    coefs : ndarray of shape (n_cs, n_features) or (n_cs, n_features + 1)
-        List of coefficients for the Logistic Regression model. If
-        fit_intercept is set to True then the second dimension will be
-        n_features + 1, where the last item represents the intercept.
-
-    Cs : ndarray
-        Grid of Cs used for cross-validation.
-
-    scores : ndarray of shape (n_cs,)
-        Scores obtained for each Cs.
-
-    n_iter : ndarray of shape(n_cs,)
-        Actual number of iteration for each Cs.
-    """
     X_train = X[train]
     X_test = X[test]
     y_train = y[train]
@@ -744,7 +411,6 @@ def _log_reg_scoring_path(
 
     log_reg = LogisticRegression(solver=solver, multi_class=multi_class)
 
-    # The score method of Logistic Regression has a classes_ attribute.
     if multi_class == "ovr":
         log_reg.classes_ = np.array([-1, 1])
     elif multi_class == "multinomial":
@@ -1066,7 +732,6 @@ class LogisticRegression(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
     """
 
     _parameter_constraints: dict = {
-        # TODO(1.4): Remove "none" option
         "penalty": [
             StrOptions({"l1", "l2", "elasticnet", "none"}, deprecated={"none"}),
             None,
@@ -1128,34 +793,6 @@ class LogisticRegression(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
         self.l1_ratio = l1_ratio
 
     def fit(self, X, y, sample_weight=None):
-        """
-        Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target vector relative to X.
-
-        sample_weight : array-like of shape (n_samples,) default=None
-            Array of weights that are assigned to individual samples.
-            If not provided, then each sample is given unit weight.
-
-            .. versionadded:: 0.17
-               *sample_weight* support to LogisticRegression.
-
-        Returns
-        -------
-        self
-            Fitted estimator.
-
-        Notes
-        -----
-        The SAGA solver supports both float64 and float32 bit arrays.
-        """
 
         self._validate_params()
 
@@ -1168,7 +805,6 @@ class LogisticRegression(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
                 "(penalty={})".format(self.penalty)
             )
 
-        # TODO(1.4): Remove "none" option
         if self.penalty == "none":
             warnings.warn(
                 "`penalty='none'`has been deprecated in 1.2 and will be removed in 1.4."
@@ -1177,11 +813,10 @@ class LogisticRegression(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
             )
 
         if self.penalty is None or self.penalty == "none":
-            if self.C != 1.0:  # default values
+            if self.C != 1.0:
                 warnings.warn(
                     "Setting penalty=None will ignore the C and l1_ratio parameters"
                 )
-                # Note that check for l1_ratio is done right above
             C_ = np.inf
             penalty = "l2"
         else:
@@ -1258,7 +893,6 @@ class LogisticRegression(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
                 warm_start_coef, self.intercept_[:, np.newaxis], axis=1
             )
 
-        # Hack so that we iterate only once for the multinomial case.
         if multi_class == "multinomial":
             classes_ = [None]
             warm_start_coef = [warm_start_coef]
@@ -1267,23 +901,16 @@ class LogisticRegression(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
 
         path_func = delayed(_logistic_regression_path)
 
-        # The SAG solver releases the GIL so it's more efficient to use
-        # threads for this solver.
         if solver in ["sag", "saga"]:
             prefer = "threads"
         else:
             prefer = "processes"
 
-        # TODO: Refactor this to avoid joblib parallelism entirely when doing binary
-        # and multinomial multiclass classification and use joblib only for the
-        # one-vs-rest multiclass case.
         if (
             solver in ["lbfgs", "newton-cg", "newton-cholesky"]
             and len(classes_) == 1
             and effective_n_jobs(self.n_jobs) == 1
         ):
-            # In the future, we would like n_threads = _openmp_effective_n_threads()
-            # For the time being, we just do
             n_threads = 1
         else:
             n_threads = 1
@@ -1334,31 +961,6 @@ class LogisticRegression(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
         return self
 
     def predict_proba(self, X):
-        """
-        Probability estimates.
-
-        The returned estimates for all classes are ordered by the
-        label of classes.
-
-        For a multi_class problem, if multi_class is set to be "multinomial"
-        the softmax function is used to find the predicted probability of
-        each class.
-        Else use a one-vs-rest approach, i.e calculate the probability
-        of each class assuming it to be positive using the logistic function.
-        and normalize these values across all the classes.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Vector to be scored, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        Returns
-        -------
-        T : array-like of shape (n_samples, n_classes)
-            Returns the probability of the sample for each class in the model,
-            where classes are ordered as they are in ``self.classes_``.
-        """
         check_is_fitted(self)
 
         ovr = self.multi_class in ["ovr", "warn"] or (
@@ -1373,32 +975,12 @@ class LogisticRegression(LinearClassifierMixin, SparseCoefMixin, BaseEstimator):
         else:
             decision = self.decision_function(X)
             if decision.ndim == 1:
-                # Workaround for multi_class="multinomial" and binary outcomes
-                # which requires softmax prediction with only a 1D decision.
                 decision_2d = np.c_[-decision, decision]
             else:
                 decision_2d = decision
             return softmax(decision_2d, copy=False)
 
     def predict_log_proba(self, X):
-        """
-        Predict logarithm of probability estimates.
-
-        The returned estimates for all classes are ordered by the
-        label of classes.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Vector to be scored, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        Returns
-        -------
-        T : array-like of shape (n_samples, n_classes)
-            Returns the log-probability of the sample for each class in the
-            model, where classes are ordered as they are in ``self.classes_``.
-        """
         return np.log(self.predict_proba(X))
 
 
@@ -1736,26 +1318,6 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
         self.l1_ratios = l1_ratios
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target vector relative to X.
-
-        sample_weight : array-like of shape (n_samples,) default=None
-            Array of weights that are assigned to individual samples.
-            If not provided, then each sample is given unit weight.
-
-        Returns
-        -------
-        self : object
-            Fitted LogisticRegressionCV estimator.
-        """
 
         self._validate_params()
 
@@ -1801,7 +1363,6 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
 
         class_weight = self.class_weight
 
-        # Encode for string labels
         label_encoder = LabelEncoder().fit(y)
         y = label_encoder.transform(y)
         if isinstance(class_weight, dict):
@@ -1809,7 +1370,6 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
                 label_encoder.transform([cls])[0]: v for cls, v in class_weight.items()
             }
 
-        # The original class labels
         classes = self.classes_ = label_encoder.classes_
         encoded_labels = label_encoder.transform(label_encoder.classes_)
 
@@ -1820,11 +1380,9 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
         else:
             max_squared_sum = None
 
-        # init cross-validation generator
         cv = check_cv(self.cv, y, classifier=True)
         folds = list(cv.split(X, y))
 
-        # Use the label encoded classes
         n_classes = len(encoded_labels)
 
         if n_classes < 2:
@@ -1836,21 +1394,16 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
             )
 
         if n_classes == 2:
-            # OvR in case of binary problems is as good as fitting
-            # the higher label
             n_classes = 1
             encoded_labels = encoded_labels[1:]
             classes = classes[1:]
 
-        # We need this hack to iterate only once over labels, in the case of
-        # multi_class = multinomial, without changing the value of the labels.
         if multi_class == "multinomial":
             iter_encoded_labels = iter_classes = [None]
         else:
             iter_encoded_labels = encoded_labels
             iter_classes = classes
 
-        # compute the class weights for the entire dataset y
         if class_weight == "balanced":
             class_weight = compute_class_weight(
                 class_weight, classes=np.arange(len(self.classes_)), y=y
@@ -1859,8 +1412,6 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
 
         path_func = delayed(_log_reg_scoring_path)
 
-        # The SAG solver releases the GIL so it's more efficient to use
-        # threads for this solver.
         if self.solver in ["sag", "saga"]:
             prefer = "threads"
         else:
@@ -1895,17 +1446,6 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
             for l1_ratio in l1_ratios_
         )
 
-        # _log_reg_scoring_path will output different shapes depending on the
-        # multi_class param, so we need to reshape the outputs accordingly.
-        # Cs is of shape (n_classes . n_folds . n_l1_ratios, n_Cs) and all the
-        # rows are equal, so we just take the first one.
-        # After reshaping,
-        # - scores is of shape (n_classes, n_folds, n_Cs . n_l1_ratios)
-        # - coefs_paths is of shape
-        #  (n_classes, n_folds, n_Cs . n_l1_ratios, n_features)
-        # - n_iter is of shape
-        #  (n_classes, n_folds, n_Cs . n_l1_ratios) or
-        #  (1, n_folds, n_Cs . n_l1_ratios)
         coefs_paths, Cs, scores, n_iter_ = zip(*fold_coefs_)
         self.Cs_ = Cs[0]
         if multi_class == "multinomial":
@@ -1913,14 +1453,11 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
                 coefs_paths,
                 (len(folds), len(l1_ratios_) * len(self.Cs_), n_classes, -1),
             )
-            # equiv to coefs_paths = np.moveaxis(coefs_paths, (0, 1, 2, 3),
-            #                                                 (1, 2, 0, 3))
             coefs_paths = np.swapaxes(coefs_paths, 0, 1)
             coefs_paths = np.swapaxes(coefs_paths, 0, 2)
             self.n_iter_ = np.reshape(
                 n_iter_, (1, len(folds), len(self.Cs_) * len(l1_ratios_))
             )
-            # repeat same scores across all classes
             scores = np.tile(scores, (n_classes, 1, 1))
         else:
             coefs_paths = np.reshape(
@@ -1946,17 +1483,9 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
                 scores = self.scores_[cls]
                 coefs_paths = self.coefs_paths_[cls]
             else:
-                # For multinomial, all scores are the same across classes
                 scores = scores[0]
-                # coefs_paths will keep its original shape because
-                # logistic_regression_path expects it this way
 
             if self.refit:
-                # best_index is between 0 and (n_Cs . n_l1_ratios - 1)
-                # for example, with n_cs=2 and n_l1_ratios=3
-                # the layout of scores is
-                # [c1, c2, c1, c2, c1, c2]
-                #   l1_1 ,  l1_2 ,  l1_3
                 best_index = scores.sum(axis=0).argmax()
 
                 best_index_C = best_index % len(self.Cs_)
@@ -1972,8 +1501,6 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
                 else:
                     coef_init = np.mean(coefs_paths[:, best_index, :], axis=0)
 
-                # Note that y is label encoded and hence pos_class must be
-                # the encoded label / None (for 'multinomial')
                 w, _, _ = _logistic_regression_path(
                     X,
                     y,
@@ -1997,8 +1524,6 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
                 w = w[0]
 
             else:
-                # Take the best scores across every fold and the average of
-                # all coefficients corresponding to the best scores.
                 best_indices = np.argmax(scores, axis=1)
                 if multi_class == "ovr":
                     w = np.mean(
@@ -2037,19 +1562,7 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
         self.C_ = np.asarray(self.C_)
         self.l1_ratio_ = np.asarray(self.l1_ratio_)
         self.l1_ratios_ = np.asarray(l1_ratios_)
-        # if elasticnet was used, add the l1_ratios dimension to some
-        # attributes
         if self.l1_ratios is not None:
-            # with n_cs=2 and n_l1_ratios=3
-            # the layout of scores is
-            # [c1, c2, c1, c2, c1, c2]
-            #   l1_1 ,  l1_2 ,  l1_3
-            # To get a 2d array with the following layout
-            #      l1_1, l1_2, l1_3
-            # c1 [[ .  ,  .  ,  .  ],
-            # c2  [ .  ,  .  ,  .  ]]
-            # We need to first reshape and then transpose.
-            # The same goes for the other arrays
             for cls, coefs_path in self.coefs_paths_.items():
                 self.coefs_paths_[cls] = coefs_path.reshape(
                     (len(folds), self.l1_ratios_.size, self.Cs_.size, -1)
@@ -2071,24 +1584,6 @@ class LogisticRegressionCV(LogisticRegression, LinearClassifierMixin, BaseEstima
         return self
 
     def score(self, X, y, sample_weight=None):
-        """Score using the `scoring` option on the given test data and labels.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Test samples.
-
-        y : array-like of shape (n_samples,)
-            True labels for X.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            Score of self.predict(X) wrt. y.
-        """
         scoring = self.scoring or "accuracy"
         scoring = get_scorer(scoring)
 

@@ -1,0 +1,29 @@
+sideword/1  sklearn/impute/_iterative.py  28 records  ~2670 tok
+_assign_where                                             doc    13L
+_assign_where#if:hasattr(X1, "mask")                      trail  1L
+_assign_where#if:hasattr(X1, "mask")/else                 trail  1L
+IterativeImputer._parameter_constraints#key:fill_value    trail  1L
+IterativeImputer._impute_one_feature                      doc    39L
+IterativeImputer._impute_one_feature#if:np.sum(missing_row_mask) == 0 lead   1L
+IterativeImputer._impute_one_feature#assign:X_test        lead   1L
+IterativeImputer._impute_one_feature#if:self.sample_posterior/assign:positive_sigmas lead   3L
+IterativeImputer._impute_one_feature#if:self.sample_posterior/assign:inrange_mask lead   1L
+IterativeImputer._impute_one_feature#call:_safe_assign    lead   1L
+IterativeImputer._get_neighbor_feat_idx                   doc    24L
+IterativeImputer._get_ordered_idx                         doc    19L
+IterativeImputer._get_abs_corr_mat                        doc    19L
+IterativeImputer._get_abs_corr_mat#with:np.errstate(invalid="ignore")/assign:abs_corr_mat lead   3L
+IterativeImputer._get_abs_corr_mat#assign:abs_corr_mat[np.isnan(abs_corr_mat)] lead   1L
+IterativeImputer._get_abs_corr_mat#call:np.clip           lead   1L
+IterativeImputer._get_abs_corr_mat#call:np.fill_diagonal  lead   1L
+IterativeImputer._get_abs_corr_mat#assign:abs_corr_mat    lead   1L
+IterativeImputer._initial_imputation                      doc    30L
+IterativeImputer._initial_imputation#if:not self.keep_empty_features/assign:Xt lead   1L
+IterativeImputer._initial_imputation#if:not self.keep_empty_features/else/assign:mask_missing_values[:, valid_mask] lead   2L
+IterativeImputer._validate_limit                          doc    18L
+IterativeImputer.fit_transform                            doc    16L
+IterativeImputer.fit_transform#if:Xt.shape[1] == 1        lead   1L
+IterativeImputer.fit_transform#assign:ordered_idx         lead   4L
+IterativeImputer.transform                                doc    15L
+IterativeImputer.fit                                      doc    16L
+IterativeImputer.get_feature_names_out                    doc    19L

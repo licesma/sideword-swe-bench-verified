@@ -1,0 +1,4 @@
+sideword/1  asv_benchmarks/benchmarks/decomposition.py  3 records  ~65 tok
+PCABenchmark                          doc  3L
+DictionaryLearningBenchmark           doc  3L
+MiniBatchDictionaryLearningBenchmark  doc  3L

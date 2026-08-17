@@ -1,37 +1,4 @@
-"""
-Multiclass classification strategies
-====================================
 
-This module implements multiclass learning algorithms:
-    - one-vs-the-rest / one-vs-all
-    - one-vs-one
-    - error correcting output codes
-
-The estimators provided in this module are meta-estimators: they require a base
-estimator to be provided in their constructor. For example, it is possible to
-use these estimators to turn a binary classifier or a regressor into a
-multiclass classifier. It is also possible to use these estimators with
-multiclass estimators in the hope that their accuracy or runtime performance
-improves.
-
-All classifiers in scikit-learn implement multiclass classification; you
-only need to use this module if you want to experiment with custom multiclass
-strategies.
-
-The one-vs-the-rest meta-classifier also implements a `predict_proba` method,
-so long as such a method is implemented by the base classifier. This method
-returns probabilities of class membership in both the single label and
-multilabel case.  Note that in the multilabel case, probabilities are the
-marginal probability that a given sample falls in the given class. As such, in
-the multilabel case the sum of these probabilities over all possible labels
-for a given sample *will not* sum to unity, as they do in the single label
-case.
-"""
-
-# Author: Mathieu Blondel <mathieu@mblondel.org>
-# Author: Hamzeh Alsalhi <93hamsal@gmail.com>
-#
-# License: BSD 3 clause
 
 import array
 from numbers import Integral, Real
@@ -66,7 +33,6 @@ __all__ = [
 
 
 def _fit_binary(estimator, X, y, classes=None):
-    """Fit a single binary estimator."""
     unique_y = np.unique(y)
     if len(unique_y) == 1:
         if classes is not None:
@@ -85,29 +51,24 @@ def _fit_binary(estimator, X, y, classes=None):
 
 
 def _partial_fit_binary(estimator, X, y):
-    """Partially fit a single binary estimator."""
     estimator.partial_fit(X, y, np.array((0, 1)))
     return estimator
 
 
 def _predict_binary(estimator, X):
-    """Make predictions using a single binary estimator."""
     if is_regressor(estimator):
         return estimator.predict(X)
     try:
         score = np.ravel(estimator.decision_function(X))
     except (AttributeError, NotImplementedError):
-        # probabilities of the positive class
         score = estimator.predict_proba(X)[:, 1]
     return score
 
 
 def _threshold_for_binary_predict(estimator):
-    """Threshold for predictions from binary estimator."""
     if hasattr(estimator, "decision_function") and is_classifier(estimator):
         return 0.0
     else:
-        # predict_proba threshold
         return 0.5
 
 
@@ -163,11 +124,6 @@ class _ConstantPredictor(BaseEstimator):
 
 
 def _estimators_has(attr):
-    """Check if self.estimator or self.estimators_[0] has attr.
-
-    If `self.estimators_[0]` has the attr, then its safe to assume that other
-    values has it too. This function is used together with `avaliable_if`.
-    """
     return lambda self: (
         hasattr(self.estimator, attr)
         or (hasattr(self, "estimators_") and hasattr(self.estimators_[0], attr))
@@ -297,36 +253,13 @@ class OneVsRestClassifier(
         self.verbose = verbose
 
     def fit(self, X, y):
-        """Fit underlying estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data.
-
-        y : {array-like, sparse matrix} of shape (n_samples,) or (n_samples, n_classes)
-            Multi-class targets. An indicator matrix turns on multilabel
-            classification.
-
-        Returns
-        -------
-        self : object
-            Instance of fitted estimator.
-        """
         self._validate_params()
 
-        # A sparse LabelBinarizer, with sparse_output=True, has been shown to
-        # outperform or match a dense label binarizer in all cases and has also
-        # resulted in less or equal memory consumption in the fit_ovr function
-        # overall.
         self.label_binarizer_ = LabelBinarizer(sparse_output=True)
         Y = self.label_binarizer_.fit_transform(y)
         Y = Y.tocsc()
         self.classes_ = self.label_binarizer_.classes_
         columns = (col.toarray().ravel() for col in Y.T)
-        # In cases where individual estimators are very fast to train setting
-        # n_jobs > 1 in can results in slower performance due to the overhead
-        # of spawning threads.  See joblib issue #112.
         self.estimators_ = Parallel(n_jobs=self.n_jobs, verbose=self.verbose)(
             delayed(_fit_binary)(
                 self.estimator,
@@ -349,32 +282,6 @@ class OneVsRestClassifier(
 
     @available_if(_estimators_has("partial_fit"))
     def partial_fit(self, X, y, classes=None):
-        """Partially fit underlying estimators.
-
-        Should be used when memory is inefficient to train all data.
-        Chunks of data can be passed in several iteration.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data.
-
-        y : {array-like, sparse matrix} of shape (n_samples,) or (n_samples, n_classes)
-            Multi-class targets. An indicator matrix turns on multilabel
-            classification.
-
-        classes : array, shape (n_classes, )
-            Classes across all calls to partial_fit.
-            Can be obtained via `np.unique(y_all)`, where y_all is the
-            target vector of the entire dataset.
-            This argument is only required in the first call of partial_fit
-            and can be omitted in the subsequent calls.
-
-        Returns
-        -------
-        self : object
-            Instance of partially fitted estimator.
-        """
         if _check_partial_fit_first_call(self, classes):
             self._validate_params()
 
@@ -386,10 +293,6 @@ class OneVsRestClassifier(
                 )
             self.estimators_ = [clone(self.estimator) for _ in range(self.n_classes_)]
 
-            # A sparse LabelBinarizer, with sparse_output=True, has been
-            # shown to outperform or match a dense label binarizer in all
-            # cases and has also resulted in less or equal memory consumption
-            # in the fit_ovr function overall.
             self.label_binarizer_ = LabelBinarizer(sparse_output=True)
             self.label_binarizer_.fit(self.classes_)
 
@@ -415,18 +318,6 @@ class OneVsRestClassifier(
         return self
 
     def predict(self, X):
-        """Predict multi-class targets using underlying estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data.
-
-        Returns
-        -------
-        y : {array-like, sparse matrix} of shape (n_samples,) or (n_samples, n_classes)
-            Predicted multi-class targets.
-        """
         check_is_fitted(self)
 
         n_samples = _num_samples(X)
@@ -454,67 +345,18 @@ class OneVsRestClassifier(
 
     @available_if(_estimators_has("predict_proba"))
     def predict_proba(self, X):
-        """Probability estimates.
-
-        The returned estimates for all classes are ordered by label of classes.
-
-        Note that in the multilabel case, each sample can have any number of
-        labels. This returns the marginal probability that the given sample has
-        the label in question. For example, it is entirely consistent that two
-        labels both have a 90% probability of applying to a given sample.
-
-        In the single label multiclass case, the rows of the returned matrix
-        sum to 1.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        T : array-like of shape (n_samples, n_classes)
-            Returns the probability of the sample for each class in the model,
-            where classes are ordered as they are in `self.classes_`.
-        """
         check_is_fitted(self)
-        # Y[i, j] gives the probability that sample i has the label j.
-        # In the multi-label case, these are not disjoint.
         Y = np.array([e.predict_proba(X)[:, 1] for e in self.estimators_]).T
 
         if len(self.estimators_) == 1:
-            # Only one estimator, but we still want to return probabilities
-            # for two classes.
             Y = np.concatenate(((1 - Y), Y), axis=1)
 
         if not self.multilabel_:
-            # Then, probabilities should be normalized to 1.
             Y /= np.sum(Y, axis=1)[:, np.newaxis]
         return Y
 
     @available_if(_estimators_has("decision_function"))
     def decision_function(self, X):
-        """Decision function for the OneVsRestClassifier.
-
-        Return the distance of each sample from the decision boundary for each
-        class. This can only be used with estimators which implement the
-        `decision_function` method.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        T : array-like of shape (n_samples, n_classes) or (n_samples,) for \
-            binary classification.
-            Result of calling `decision_function` on the final estimator.
-
-            .. versionchanged:: 0.19
-                output shape changed to ``(n_samples,)`` to conform to
-                scikit-learn conventions for binary classification.
-        """
         check_is_fitted(self)
         if len(self.estimators_) == 1:
             return self.estimators_[0].decision_function(X)
@@ -524,21 +366,17 @@ class OneVsRestClassifier(
 
     @property
     def multilabel_(self):
-        """Whether this is a multilabel classifier."""
         return self.label_binarizer_.y_type_.startswith("multilabel")
 
     @property
     def n_classes_(self):
-        """Number of classes."""
         return len(self.classes_)
 
     def _more_tags(self):
-        """Indicate if wrapped estimator is using a precomputed Gram matrix"""
         return {"pairwise": _safe_tags(self.estimator, key="pairwise")}
 
 
 def _fit_ovo_binary(estimator, X, y, i, j):
-    """Fit a single binary estimator (one-vs-one)."""
     cond = np.logical_or(y == i, y == j)
     y = y[cond]
     y_binary = np.empty(y.shape, int)
@@ -557,7 +395,6 @@ def _fit_ovo_binary(estimator, X, y, i, j):
 
 
 def _partial_fit_ovo_binary(estimator, X, y, i, j):
-    """Partially fit a single binary estimator(one-vs-one)."""
 
     cond = np.logical_or(y == i, y == j)
     y = y[cond]
@@ -656,23 +493,7 @@ class OneVsOneClassifier(MetaEstimatorMixin, ClassifierMixin, BaseEstimator):
         self.n_jobs = n_jobs
 
     def fit(self, X, y):
-        """Fit underlying estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data.
-
-        y : array-like of shape (n_samples,)
-            Multi-class targets.
-
-        Returns
-        -------
-        self : object
-            The fitted underlying estimator.
-        """
         self._validate_params()
-        # We need to validate the data because we do a safe_indexing later.
         X, y = self._validate_data(
             X, y, accept_sparse=["csr", "csc"], force_all_finite=False
         )
@@ -707,32 +528,6 @@ class OneVsOneClassifier(MetaEstimatorMixin, ClassifierMixin, BaseEstimator):
 
     @available_if(_estimators_has("partial_fit"))
     def partial_fit(self, X, y, classes=None):
-        """Partially fit underlying estimators.
-
-        Should be used when memory is inefficient to train all data. Chunks
-        of data can be passed in several iteration, where the first call
-        should have an array of all target variables.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix) of shape (n_samples, n_features)
-            Data.
-
-        y : array-like of shape (n_samples,)
-            Multi-class targets.
-
-        classes : array, shape (n_classes, )
-            Classes across all calls to partial_fit.
-            Can be obtained via `np.unique(y_all)`, where y_all is the
-            target vector of the entire dataset.
-            This argument is only required in the first call of partial_fit
-            and can be omitted in the subsequent calls.
-
-        Returns
-        -------
-        self : object
-            The partially fitted underlying estimator.
-        """
         first_call = _check_partial_fit_first_call(self, classes)
         if first_call:
             self._validate_params()
@@ -773,22 +568,6 @@ class OneVsOneClassifier(MetaEstimatorMixin, ClassifierMixin, BaseEstimator):
         return self
 
     def predict(self, X):
-        """Estimate the best class label for each sample in X.
-
-        This is implemented as ``argmax(decision_function(X), axis=1)`` which
-        will return the label of the class with most votes by estimators
-        predicting the outcome of a decision for each possible class pair.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data.
-
-        Returns
-        -------
-        y : numpy array of shape [n_samples]
-            Predicted multi-class targets.
-        """
         Y = self.decision_function(X)
         if self.n_classes_ == 2:
             thresh = _threshold_for_binary_predict(self.estimators_[0])
@@ -796,27 +575,6 @@ class OneVsOneClassifier(MetaEstimatorMixin, ClassifierMixin, BaseEstimator):
         return self.classes_[Y.argmax(axis=1)]
 
     def decision_function(self, X):
-        """Decision function for the OneVsOneClassifier.
-
-        The decision values for the samples are computed by adding the
-        normalized sum of pair-wise classification confidence levels to the
-        votes in order to disambiguate between the decision values when the
-        votes for all the classes are equal leading to a tie.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        Y : array-like of shape (n_samples, n_classes) or (n_samples,)
-            Result of calling `decision_function` on the final estimator.
-
-            .. versionchanged:: 0.19
-                output shape changed to ``(n_samples,)`` to conform to
-                scikit-learn conventions for binary classification.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X,
@@ -844,11 +602,9 @@ class OneVsOneClassifier(MetaEstimatorMixin, ClassifierMixin, BaseEstimator):
 
     @property
     def n_classes_(self):
-        """Number of classes."""
         return len(self.classes_)
 
     def _more_tags(self):
-        """Indicate if wrapped estimator is using a precomputed Gram matrix"""
         return {"pairwise": _safe_tags(self.estimator, key="pairwise")}
 
 
@@ -969,21 +725,6 @@ class OutputCodeClassifier(MetaEstimatorMixin, ClassifierMixin, BaseEstimator):
         self.n_jobs = n_jobs
 
     def fit(self, X, y):
-        """Fit underlying estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data.
-
-        y : array-like of shape (n_samples,)
-            Multi-class targets.
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance of self.
-        """
         self._validate_params()
         y = self._validate_data(X="no_validation", y=y)
 
@@ -998,8 +739,6 @@ class OutputCodeClassifier(MetaEstimatorMixin, ClassifierMixin, BaseEstimator):
             )
         code_size_ = int(n_classes * self.code_size)
 
-        # FIXME: there are more elaborate methods than generating the codebook
-        # randomly.
         self.code_book_ = random_state.uniform(size=(n_classes, code_size_))
         self.code_book_[self.code_book_ > 0.5] = 1.0
 
@@ -1027,22 +766,7 @@ class OutputCodeClassifier(MetaEstimatorMixin, ClassifierMixin, BaseEstimator):
         return self
 
     def predict(self, X):
-        """Predict multi-class targets using underlying estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Data.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,)
-            Predicted multi-class targets.
-        """
         check_is_fitted(self)
-        # ArgKmin only accepts C-contiguous array. The aggregated predictions need to be
-        # transposed. We therefore create a F-contiguous array to avoid a copy and have
-        # a C-contiguous array after the transpose operation.
         Y = np.array(
             [_predict_binary(e, X) for e in self.estimators_],
             order="F",

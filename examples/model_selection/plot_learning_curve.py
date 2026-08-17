@@ -1,28 +1,5 @@
-"""
-=========================================================
-Plotting Learning Curves and Checking Models' Scalability
-=========================================================
-
-In this example, we show how to use the class
-:class:`~sklearn.model_selection.LearningCurveDisplay` to easily plot learning
-curves. In addition, we give an interpretation to the learning curves obtained
-for a naive Bayes and SVM classifiers.
-
-Then, we explore and draw some conclusions about the scalability of these predictive
-models by looking at their computational cost and not only at their statistical
-accuracy.
-"""
 
 # %%
-# Learning Curve
-# ==============
-#
-# Learning curves show the effect of adding more samples during the training
-# process. The effect is depicted by checking the statistical performance of
-# the model in terms of training score and testing score.
-#
-# Here, we compute the learning curve of a naive Bayes classifier and a SVM
-# classifier with a RBF kernel using the digits dataset.
 from sklearn.datasets import load_digits
 from sklearn.naive_bayes import GaussianNB
 from sklearn.svm import SVC
@@ -32,10 +9,6 @@ naive_bayes = GaussianNB()
 svc = SVC(kernel="rbf", gamma=0.001)
 
 # %%
-# The :meth:`~sklearn.model_selection.LearningCurveDisplay.from_estimator`
-# displays the learning curve given the dataset and the predictive model to
-# analyze. To get an estimate of the scores uncertainty, this method uses
-# a cross-validation procedure.
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.model_selection import LearningCurveDisplay, ShuffleSplit
@@ -61,31 +34,6 @@ for ax_idx, estimator in enumerate([naive_bayes, svc]):
     ax[ax_idx].set_title(f"Learning Curve for {estimator.__class__.__name__}")
 
 # %%
-# We first analyze the learning curve of the naive Bayes classifier. Its shape
-# can be found in more complex datasets very often: the training score is very
-# high when using few samples for training and decreases when increasing the
-# number of samples, whereas the test score is very low at the beginning and
-# then increases when adding samples. The training and test scores become more
-# realistic when all the samples are used for training.
-#
-# We see another typical learning curve for the SVM classifier with RBF kernel.
-# The training score remains high regardless of the size of the training set.
-# On the other hand, the test score increases with the size of the training
-# dataset. Indeed, it increases up to a point where it reaches a plateau.
-# Observing such a plateau is an indication that it might not be useful to
-# acquire new data to train the model since the generalization performance of
-# the model will not increase anymore.
-#
-# Complexity analysis
-# ===================
-#
-# In addition to these learning curves, it is also possible to look at the
-# scalability of the predictive models in terms of training and scoring times.
-#
-# The :class:`~sklearn.model_selection.LearningCurveDisplay` class does not
-# provide such information. We need to resort to the
-# :func:`~sklearn.model_selection.learning_curve` function instead and make
-# the plot manually.
 
 # %%
 from sklearn.model_selection import learning_curve
@@ -116,7 +64,6 @@ for ax_idx, (fit_times, score_times, estimator) in enumerate(
         [naive_bayes, svc],
     )
 ):
-    # scalability regarding the fit time
     ax[0, ax_idx].plot(train_sizes, fit_times.mean(axis=1), "o-")
     ax[0, ax_idx].fill_between(
         train_sizes,
@@ -129,7 +76,6 @@ for ax_idx, (fit_times, score_times, estimator) in enumerate(
         f"Scalability of the {estimator.__class__.__name__} classifier"
     )
 
-    # scalability regarding the score time
     ax[1, ax_idx].plot(train_sizes, score_times.mean(axis=1), "o-")
     ax[1, ax_idx].fill_between(
         train_sizes,
@@ -141,16 +87,6 @@ for ax_idx, (fit_times, score_times, estimator) in enumerate(
     ax[1, ax_idx].set_xlabel("Number of training samples")
 
 # %%
-# We see that the scalability of the SVM and naive Bayes classifiers is very
-# different. The SVM classifier complexity at fit and score time increases
-# rapidly with the number of samples. Indeed, it is known that the fit time
-# complexity of this classifier is more than quadratic with the number of
-# samples which makes it hard to scale to dataset with more than a few
-# 10,000 samples. In contrast, the naive Bayes classifier scales much better
-# with a lower complexity at fit and score time.
-#
-# Subsequently, we can check the trade-off between increased training time and
-# the cross-validation score.
 
 # %%
 fig, ax = plt.subplots(nrows=1, ncols=2, figsize=(16, 6))
@@ -178,6 +114,3 @@ for ax_idx, (fit_times, test_scores, estimator) in enumerate(
 plt.show()
 
 # %%
-# In these plots, we can look for the inflection point for which the
-# cross-validation score does not increase anymore and only the training time
-# increases.

@@ -1,0 +1,45 @@
+sideword/1  sklearn/linear_model/_base.py  44 records  ~3420 tok
+<module>                                                  doc    3L
+<module>#import:abc                                       lead   11L
+SPARSE_INTERCEPT_DECAY                                    lead   2L
+SPARSE_INTERCEPT_DECAY                                    post   2L
+_deprecate_normalize                                      lead   2L
+_deprecate_normalize                                      doc    25L
+make_dataset                                              doc    29L
+make_dataset#assign:seed                                  lead   1L
+_preprocess_data                                          doc    33L
+_preprocess_data#if:fit_intercept/if:normalize/assign:constant_mask lead   3L
+_rescale_data                                             lead   3L
+_rescale_data                                             doc    21L
+LinearModel                                               doc    1L
+LinearModel.fit                                           doc    1L
+LinearModel.predict                                       doc    13L
+LinearModel._set_intercept                                doc    1L
+LinearModel.coef_                                         lead   2L
+LinearClassifierMixin                                     lead   2L
+LinearClassifierMixin                                     doc    4L
+LinearClassifierMixin.decision_function                   doc    18L
+LinearClassifierMixin.predict                             doc    13L
+LinearClassifierMixin._predict_proba_lr                   doc    6L
+LinearClassifierMixin._predict_proba_lr#if:prob.ndim == 1/else/assign:prob lead   1L
+SparseCoefMixin                                           doc    4L
+SparseCoefMixin.densify                                   doc    13L
+SparseCoefMixin.sparsify                                  doc    25L
+LinearRegression.fit                                      doc    22L
+LinearRegression.fit#assign:X, y, sample_weight_sqrt      lead   1L
+LinearRegression.fit#if:self.positive/if:y.ndim < 2/else/assign:outs lead   1L
+LinearRegression.fit#if:self.positive/elif:sp.issparse(X)/if:y.ndim < 2/else/assign:outs lead   1L
+_check_precomputed_gram_matrix                            doc    34L
+_pre_fit                                                  doc    5L
+_pre_fit#if:sparse.isspmatrix(X)/assign:precompute        lead   1L
+_pre_fit#if:sparse.isspmatrix(X)/else/assign:X, y, X_offset, y_offset, X_scale lead   1L
+_pre_fit#if:sparse.isspmatrix(X)/else/if:sample_weight is not None lead   2L
+_pre_fit#if:sparse.isspmatrix(X)/else/if:sample_weight is not None/assign:X, y, _ lead   1L
+_pre_fit#if:hasattr(precompute, "__array__")              lead   1L
+_pre_fit#if:hasattr(precompute, "__array__")/if:fit_intercept and not np.allclose(X_offset, np.zeros(n_features)) or normalize and not np.allclose(X_scale, np.ones(n_features))/assign:precompute lead   1L
+_pre_fit#if:hasattr(precompute, "__array__")/if:fit_intercept and not np.allclose(X_offset, np.zeros(n_features)) or normalize and not np.allclose(X_scale, np.ones(n_features))/elif:check_input/call:_check_precomputed_gram_matrix lead   2L
+_pre_fit#if:isinstance(precompute, str) and precompute == "auto" lead   1L
+_pre_fit#if:precompute is True/assign:precompute          lead   1L
+_pre_fit#if:not hasattr(precompute, "__array__")/assign:Xy trail  1L
+_pre_fit#if:hasattr(precompute, "__array__") and Xy is None/if:y.ndim == 1/assign:Xy lead   1L
+_pre_fit#if:hasattr(precompute, "__array__") and Xy is None/if:y.ndim == 1/else/assign:n_targets lead   3L

@@ -1,0 +1,23 @@
+sideword/1  sklearn/random_projection.py  22 records  ~2290 tok
+<module>                                                  doc   24L
+<module>                                                  lead  3L
+_check_density                                            doc   1L
+_check_input_size                                         doc   1L
+_gaussian_random_matrix                                   doc   31L
+_sparse_random_matrix                                     doc   60L
+_sparse_random_matrix#if:density == 1/assign:components   lead  1L
+_sparse_random_matrix#if:density == 1/else/assign:indices~1 lead  1L
+_sparse_random_matrix#if:density == 1/else/for:_ in range(n_components)/assign:n_nonzero_i lead  1L
+_sparse_random_matrix#if:density == 1/else/assign:data    lead  1L
+_sparse_random_matrix#if:density == 1/else/assign:components lead  1L
+BaseRandomProjection                                      doc   5L
+BaseRandomProjection._make_random_matrix                  doc   16L
+BaseRandomProjection._compute_inverse_components          doc   1L
+BaseRandomProjection.fit                                  doc   17L
+BaseRandomProjection.components_                          lead  1L
+BaseRandomProjection._n_features_out                      lead  1L
+BaseRandomProjection.inverse_transform                    doc   18L
+GaussianRandomProjection._make_random_matrix              doc   15L
+GaussianRandomProjection.transform                        doc   12L
+SparseRandomProjection._make_random_matrix                doc   16L
+SparseRandomProjection.transform                          doc   13L

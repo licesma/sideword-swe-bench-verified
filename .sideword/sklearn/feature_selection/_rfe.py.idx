@@ -1,0 +1,33 @@
+sideword/1  sklearn/feature_selection/_rfe.py  32 records  ~1860 tok
+<module>                                                  lead    5L
+<module>                                                  doc     1L
+_rfe_single_fit                                           doc     3L
+_estimator_has                                            doc     5L
+RFE.classes_                                              doc     6L
+RFE.fit                                                   doc     19L
+RFE._fit#param:self                                       post    4L
+RFE._fit#assign:n_features                                lead    1L
+RFE._fit#if:self.n_features_to_select is None/elif:isinstance(self.n_features_to_select, Integral) trail   1L
+RFE._fit#if:self.n_features_to_select is None/else        trail   1L
+RFE._fit#while:np.sum(support_) > n_features_to_select    lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:features lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:estimator lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:importances lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:ranks~2 lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/assign:threshold lead    1L
+RFE._fit#while:np.sum(support_) > n_features_to_select/if:step_score lead    3L
+RFE._fit#assign:features                                  lead    1L
+RFE._fit#if:step_score~2                                  lead    1L
+RFE.predict                                               doc     12L
+RFE.score                                                 doc     22L
+RFE.decision_function                                     doc     17L
+RFE.predict_proba                                         doc     15L
+RFE.predict_log_proba                                     doc     13L
+RFECV.fit                                                 doc     24L
+RFECV.fit#assign:cv                                       lead    1L
+RFECV.fit#assign:rfe~1                                    lead    2L
+RFECV.fit#if:effective_n_jobs(self.n_jobs) == 1           lead~1  3L
+RFECV.fit#if:effective_n_jobs(self.n_jobs) == 1           lead~2  7L
+RFECV.fit#assign:rfe~2                                    lead    1L
+RFECV.support_                                            lead    1L
+RFECV.fit#assign:scores_rev                               lead    1L
