@@ -1,1 +1,1 @@
-import pandas as pandas  # [useless-import-alias]
+import pandas as pandas

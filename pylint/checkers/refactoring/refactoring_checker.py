@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -40,7 +37,7 @@ CALLS_THAT_COULD_BE_REPLACED_BY_WITH = frozenset(
 )
 CALLS_RETURNING_CONTEXT_MANAGERS = frozenset(
     (
-        "_io.open",  # regular 'open()' call
+        "_io.open",
         "codecs.open",
         "urllib.request.urlopen",
         "tempfile.NamedTemporaryFile",
@@ -64,26 +61,15 @@ def _if_statement_is_always_returning(if_node, returning_node_class) -> bool:
 
 
 def _is_trailing_comma(tokens: list[tokenize.TokenInfo], index: int) -> bool:
-    """Check if the given token is a trailing comma.
-
-    :param tokens: Sequence of modules tokens
-    :type tokens: list[tokenize.TokenInfo]
-    :param int index: Index of token under check in tokens
-    :returns: True if the token is a comma which trails an expression
-    :rtype: bool
-    """
     token = tokens[index]
     if token.exact_type != tokenize.COMMA:
         return False
-    # Must have remaining tokens on the same line such as NEWLINE
     left_tokens = list(itertools.islice(tokens, index + 1, None))
 
     more_tokens_on_line = False
     for remaining_token in left_tokens:
         if remaining_token.start[0] == token.start[0]:
             more_tokens_on_line = True
-            # If one of the remaining same line tokens is not NEWLINE or COMMENT
-            # the comma is not trailing.
             if remaining_token.type not in (tokenize.NEWLINE, tokenize.COMMENT):
                 return False
 
@@ -91,9 +77,7 @@ def _is_trailing_comma(tokens: list[tokenize.TokenInfo], index: int) -> bool:
         return False
 
     def get_curline_index_start():
-        """Get the index denoting the start of the current line."""
         for subindex, token in enumerate(reversed(tokens[:index])):
-            # See Lib/tokenize.py and Lib/token.py in cpython for more info
             if token.type == tokenize.NEWLINE:
                 return index - subindex
         return 0
@@ -128,9 +112,6 @@ def _is_a_return_statement(node: nodes.Call) -> bool:
 
 
 def _is_part_of_with_items(node: nodes.Call) -> bool:
-    """Checks if one of the node's parents is a ``nodes.With`` node and that the node itself is located
-    somewhere under its ``items``.
-    """
     frame = node.frame(future=True)
     current = node
     while current != frame:
@@ -143,13 +124,10 @@ def _is_part_of_with_items(node: nodes.Call) -> bool:
 
 
 def _will_be_released_automatically(node: nodes.Call) -> bool:
-    """Checks if a call that could be used in a ``with`` statement is used in an alternative
-    construct which would ensure that its __exit__ method is called.
-    """
     callables_taking_care_of_exit = frozenset(
         (
             "contextlib._BaseExitStack.enter_context",
-            "contextlib.ExitStack.enter_context",  # necessary for Python 3.6 compatibility
+            "contextlib.ExitStack.enter_context",
         )
     )
     if not isinstance(node.parent, nodes.Call):
@@ -161,9 +139,6 @@ def _will_be_released_automatically(node: nodes.Call) -> bool:
 
 
 class ConsiderUsingWithStack(NamedTuple):
-    """Stack for objects that may potentially trigger a R1732 message
-    if they are not used in a ``with`` block later on.
-    """
 
     module_scope: dict[str, nodes.NodeNG] = {}
     class_scope: dict[str, nodes.NodeNG] = {}
@@ -175,7 +150,6 @@ class ConsiderUsingWithStack(NamedTuple):
     def get_stack_for_frame(
         self, frame: nodes.FunctionDef | nodes.ClassDef | nodes.Module
     ):
-        """Get the stack corresponding to the scope of the given frame."""
         if isinstance(frame, nodes.FunctionDef):
             return self.function_scope
         if isinstance(frame, nodes.ClassDef):
@@ -183,18 +157,11 @@ class ConsiderUsingWithStack(NamedTuple):
         return self.module_scope
 
     def clear_all(self) -> None:
-        """Convenience method to clear all stacks."""
         for stack in self:
             stack.clear()
 
 
 class RefactoringChecker(checkers.BaseTokenChecker):
-    """Looks for code which can be refactored.
-
-    This checker also mixes the astroid and the token approaches
-    in order to create knowledge about whether an "else if" node
-    is a true "else if" node, or an "elif" node.
-    """
 
     name = "refactoring"
 
@@ -486,7 +453,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         self._consider_using_with_stack.clear_all()
 
     def open(self):
-        # do this in open since config not fully initialized in __init__
         self._never_returning_functions = set(
             self.linter.config.never_returning_functions
         )
@@ -502,38 +468,20 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         )
 
     def _is_actual_elif(self, node):
-        """Check if the given node is an actual elif.
-
-        This is a problem we're having with the builtin ast module,
-        which splits `elif` branches into a separate if statement.
-        Unfortunately we need to know the exact type in certain
-        cases.
-        """
         if isinstance(node.parent, nodes.If):
             orelse = node.parent.orelse
-            # current if node must directly follow an "else"
             if orelse and orelse == [node]:
                 if (node.lineno, node.col_offset) in self._elifs:
                     return True
         return False
 
     def _check_simplifiable_if(self, node):
-        """Check if the given if node can be simplified.
-
-        The if statement can be reduced to a boolean expression
-        in some cases. For instance, if there are two branches
-        and both of them return a boolean value that depends on
-        the result of the statement's test, then this can be reduced
-        to `bool(test)` without losing any functionality.
-        """
 
         if self._is_actual_elif(node):
-            # Not interested in if statements with multiple branches.
             return
         if len(node.orelse) != 1 or len(node.body) != 1:
             return
 
-        # Check if both branches can be reduced.
         first_branch = node.body[0]
         else_branch = node.orelse[0]
         if isinstance(first_branch, nodes.Return):
@@ -546,7 +494,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             if not isinstance(else_branch, nodes.Assign):
                 return
 
-            # Check if we assign to the same value
             first_branch_targets = [
                 target.name
                 for target in first_branch.targets
@@ -571,34 +518,14 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         if not first_branch_is_bool or not else_branch_is_bool:
             return
         if not first_branch.value.value:
-            # This is a case that can't be easily simplified and
-            # if it can be simplified, it will usually result in a
-            # code that's harder to understand and comprehend.
-            # Let's take for instance `arg and arg <= 3`. This could theoretically be
-            # reduced to `not arg or arg > 3`, but the net result is that now the
-            # condition is harder to understand, because it requires understanding of
-            # an extra clause:
-            #   * first, there is the negation of truthness with `not arg`
-            #   * the second clause is `arg > 3`, which occurs when arg has a
-            #     a truth value, but it implies that `arg > 3` is equivalent
-            #     with `arg and arg > 3`, which means that the user must
-            #     think about this assumption when evaluating `arg > 3`.
-            #     The original form is easier to grasp.
             return
 
         self.add_message("simplifiable-if-statement", node=node, args=(reduced_to,))
 
     def process_tokens(self, tokens: list[tokenize.TokenInfo]) -> None:
-        # Process tokens and look for 'if' or 'elif'
         for index, token in enumerate(tokens):
             token_string = token[1]
             if token_string == "elif":
-                # AST exists by the time process_tokens is called, so
-                # it's safe to assume tokens[index+1] exists.
-                # tokens[index+1][2] is the elif's position as
-                # reported by CPython and PyPy,
-                # token[2] is the actual position and also is
-                # reported by IronPython.
                 self._elifs.extend([token[2], tokens[index + 1][2]])
             elif _is_trailing_comma(tokens, index):
                 if self.linter.is_message_enabled("trailing-comma-tuple"):
@@ -606,7 +533,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     @utils.only_required_for_messages("consider-using-with")
     def leave_module(self, _: nodes.Module) -> None:
-        # check for context managers that have been created but not used
         self._emit_consider_using_with_if_needed(
             self._consider_using_with_stack.module_scope
         )
@@ -623,7 +549,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         if self._dummy_rgx and self._dummy_rgx.match(name_node.name):
             return
         if not name_node.lineno:
-            # Unknown position, maybe it is a manually built AST?
             return
 
         scope = name_node.scope()
@@ -666,8 +591,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         for var, names in node.items:
             if isinstance(var, nodes.Name):
                 for stack in self._consider_using_with_stack:
-                    # We don't need to restrict the stacks we search to the current scope and outer scopes,
-                    # as e.g. the function_scope stack will be empty when we check a ``with`` on the class level.
                     if var.name in stack:
                         del stack[var.name]
                         break
@@ -678,11 +601,9 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     def _check_superfluous_else(self, node, msg_id, returning_node_class):
         if not node.orelse:
-            # Not interested in if statements without else.
             return
 
         if self._is_actual_elif(node):
-            # Not interested in elif nodes; only if
             return
 
         if _if_statement_is_always_returning(node, returning_node_class):
@@ -724,15 +645,12 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     def _is_dict_get_block(self, node):
 
-        # "if <compare node>"
         if not isinstance(node.test, nodes.Compare):
             return False
 
-        # Does not have a single statement in the guard's body
         if len(node.body) != 1:
             return False
 
-        # Look for a single variable assignment on the LHS and a subscript on RHS
         stmt = node.body[0]
         if not (
             isinstance(stmt, nodes.Assign)
@@ -742,7 +660,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         ):
             return False
 
-        # The subscript's slice needs to be the same as the test variable.
         slice_value = stmt.value.slice
         if not (
             self._type_and_name_are_equal(stmt.value.value, node.test.ops[0][1])
@@ -750,7 +667,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         ):
             return False
 
-        # The object needs to be a dictionary instance
         return isinstance(utils.safe_infer(node.test.ops[0][1]), nodes.Dict)
 
     def _check_consider_get(self, node):
@@ -790,16 +706,13 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         self._check_consider_using_min_max_builtin(node)
 
     def _check_consider_using_min_max_builtin(self, node: nodes.If):
-        """Check if the given if node can be refactored as a min/max python builtin."""
         if self._is_actual_elif(node) or node.orelse:
-            # Not interested in if statements with multiple branches.
             return
 
         if len(node.body) != 1:
             return
 
         body = node.body[0]
-        # Check if condition can be reduced.
         if not hasattr(body, "targets") or len(body.targets) != 1:
             return
 
@@ -812,7 +725,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         ):
             return
 
-        # Check that the assignation is on the same variable.
         if hasattr(node.test.left, "name"):
             left_operand = node.test.left.name
         elif hasattr(node.test.left, "attrname"):
@@ -849,7 +761,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         else:
             return
 
-        # Verify the right part of the statement is the same.
         if right_statement_value != body_value:
             return
 
@@ -904,16 +815,11 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         "consider-using-with",
     )
     def leave_functiondef(self, node: nodes.FunctionDef) -> None:
-        # check left-over nested blocks stack
         self._emit_nested_blocks_message_if_needed(self._nested_blocks)
-        # new scope = reinitialize the stack of nested blocks
         self._nested_blocks = []
-        # check consistent return statements
         self._check_consistent_returns(node)
-        # check for single return or return None at the end
         self._check_return_at_the_end(node)
         self._return_nodes[node.name] = []
-        # check for context managers that have been created but not used
         self._emit_consider_using_with_if_needed(
             self._consider_using_with_stack.function_scope
         )
@@ -921,7 +827,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     @utils.only_required_for_messages("consider-using-with")
     def leave_classdef(self, _: nodes.ClassDef) -> None:
-        # check for context managers that have been created but not used
         self._emit_consider_using_with_if_needed(
             self._consider_using_with_stack.class_scope
         )
@@ -932,7 +837,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         self._check_stop_iteration_inside_generator(node)
 
     def _check_stop_iteration_inside_generator(self, node):
-        """Check if an exception of type StopIteration is raised inside a generator."""
         frame = node.frame(future=True)
         if not isinstance(frame, nodes.FunctionDef) or not frame.is_generator():
             return
@@ -948,7 +852,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     @staticmethod
     def _check_exception_inherit_from_stopiteration(exc):
-        """Return True if the exception node in argument inherit from StopIteration."""
         stopiteration_qname = f"{utils.EXCEPTIONS_MODULE}.StopIteration"
         return any(_class.qname() == stopiteration_qname for _class in exc.mro())
 
@@ -963,8 +866,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                 if isinstance(element, nodes.Call):
                     return
 
-                # If we have an `IfExp` here where both the key AND value
-                # are different, then don't raise the issue. See #5588
                 if (
                     isinstance(element, nodes.IfExp)
                     and isinstance(element.body, (nodes.Tuple, nodes.List))
@@ -987,8 +888,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                 self.add_message(message_name, node=node)
 
     def _check_consider_using_generator(self, node):
-        # 'any' and 'all' definitely should use generator, while 'list' and 'tuple' need to be considered first
-        # See https://github.com/PyCQA/pylint/pull/3309#discussion_r576683109
         checked_call = ["any", "all", "list", "tuple"]
         if (
             isinstance(node, nodes.Call)
@@ -996,10 +895,7 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             and isinstance(node.func, nodes.Name)
             and node.func.name in checked_call
         ):
-            # functions in checked_calls take exactly one argument
-            # check whether the argument is list comprehension
             if len(node.args) == 1 and isinstance(node.args[0], nodes.ListComp):
-                # remove square brackets '[]'
                 inside_comp = node.args[0].as_string()[1:-1]
                 call_name = node.func.name
                 if call_name in {"any", "all"}:
@@ -1046,7 +942,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
     def _check_quit_exit_call(self, node):
 
         if isinstance(node.func, nodes.Name) and node.func.name in BUILTIN_EXIT_FUNCS:
-            # If we have `exit` imported from `sys` in the current or global scope, exempt this instance.
             local_scope = node.scope()
             if self._has_exit_in_scope(local_scope) or self._has_exit_in_scope(
                 node.root()
@@ -1073,13 +968,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         self.add_message("super-with-arguments", node=node)
 
     def _check_raising_stopiteration_in_generator_next_call(self, node):
-        """Check if a StopIteration exception is raised by the call to next function.
-
-        If the next value has a default value, then do not add message.
-
-        :param node: Check to see if this Call node is a next function
-        :type node: :class:`nodes.Call`
-        """
 
         def _looks_like_infinite_iterator(param):
             inferred = utils.safe_infer(param)
@@ -1088,14 +976,11 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             return False
 
         if isinstance(node.func, nodes.Attribute):
-            # A next() method, which is now what we want.
             return
 
         inferred = utils.safe_infer(node.func)
         if getattr(inferred, "name", "") == "next":
             frame = node.frame(future=True)
-            # The next builtin can only have up to two
-            # positional arguments and no keyword arguments
             has_sentinel_value = len(node.args) > 1
             if (
                 isinstance(frame, nodes.FunctionDef)
@@ -1107,28 +992,21 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                 self.add_message("stop-iteration-return", node=node)
 
     def _check_nested_blocks(self, node):
-        """Update and check the number of nested blocks."""
-        # only check block levels inside functions or methods
         if not isinstance(node.scope(), nodes.FunctionDef):
             return
-        # messages are triggered on leaving the nested block. Here we save the
-        # stack in case the current node isn't nested in the previous one
         nested_blocks = self._nested_blocks[:]
         if node.parent == node.scope():
             self._nested_blocks = [node]
         else:
-            # go through ancestors from the most nested to the less
             for ancestor_node in reversed(self._nested_blocks):
                 if ancestor_node == node.parent:
                     break
                 self._nested_blocks.pop()
-            # if the node is an elif, this should not be another nesting level
             if isinstance(node, nodes.If) and self._is_actual_elif(node):
                 if self._nested_blocks:
                     self._nested_blocks.pop()
             self._nested_blocks.append(node)
 
-        # send message only once per group of nested blocks
         if len(nested_blocks) > len(self._nested_blocks):
             self._emit_nested_blocks_message_if_needed(nested_blocks)
 
@@ -1146,13 +1024,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     @staticmethod
     def _duplicated_isinstance_types(node):
-        """Get the duplicated types from the underlying isinstance calls.
-
-        :param nodes.BoolOp node: Node which should contain a bunch of isinstance calls.
-        :returns: Dictionary of the comparison objects from the isinstance calls,
-                  to duplicate values from consecutive calls.
-        :rtype: dict
-        """
         duplicated_objects = set()
         all_types = collections.defaultdict(set)
 
@@ -1181,13 +1052,11 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                 elems = [isinstance_types.as_string()]
             all_types[isinstance_object].update(elems)
 
-        # Remove all keys which not duplicated
         return {
             key: value for key, value in all_types.items() if key in duplicated_objects
         }
 
     def _check_consider_merging_isinstance(self, node):
-        """Check isinstance calls which can be merged together."""
         if node.op != "or":
             return
 
@@ -1217,7 +1086,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                 if isinstance(comparable, nodes.Call):
                     return
 
-        # Gather variables and values from comparisons
         variables, values = [], []
         for value in node.values:
             variable_set = set()
@@ -1227,13 +1095,11 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                 values.append(comparable.as_string())
             variables.append(variable_set)
 
-        # Look for (common-)variables that occur in all comparisons
         common_variables = reduce(lambda a, b: a.intersection(b), variables)
 
         if not common_variables:
             return
 
-        # Gather information for the suggestion
         common_variable = sorted(list(common_variables))[0]
         comprehension = "in" if node.op == "or" else "not in"
         values = list(collections.OrderedDict.fromkeys(values))
@@ -1244,13 +1110,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         self.add_message("consider-using-in", node=node, args=(suggestion,))
 
     def _check_chained_comparison(self, node):
-        """Check if there is any chained comparison in the expression.
-
-        Add a refactoring message if a boolOp contains comparison like a < b and b < c,
-        which can be chained as a < b < c.
-
-        Care is taken to avoid simplifying a < b < c and b < d.
-        """
         if node.op != "and" or len(node.values) < 2:
             return
 
@@ -1296,15 +1155,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     @staticmethod
     def _apply_boolean_simplification_rules(operator, values):
-        """Removes irrelevant values or returns short-circuiting values.
-
-        This function applies the following two rules:
-        1) an OR expression with True in it will always be true, and the
-           reverse for AND
-
-        2) False values in OR expressions are only relevant if all values are
-           false, and the reverse for AND
-        """
         simplified_values = []
 
         for subnode in values:
@@ -1322,11 +1172,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         return simplified_values or [nodes.Const(operator == "and")]
 
     def _simplify_boolean_operation(self, bool_op):
-        """Attempts to simplify a boolean operation.
-
-        Recursively applies simplification on the operator terms,
-        and keeps track of whether reductions have been made.
-        """
         children = list(bool_op.get_children())
         intermediate = [
             self._simplify_boolean_operation(child)
@@ -1344,11 +1189,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         return simplified_bool_op
 
     def _check_simplifiable_condition(self, node):
-        """Check if a boolean condition can be simplified.
-
-        Variables will not be simplified, even if the value can be inferred,
-        and expressions like '3 + 4' will remain expanded.
-        """
         if not utils.is_test_condition(node):
             return
 
@@ -1416,7 +1256,7 @@ class RefactoringChecker(checkers.BaseTokenChecker):
     )
     def visit_assign(self, node: nodes.Assign) -> None:
         self._append_context_managers_to_stack(node)
-        self.visit_return(node)  # remaining checks are identical as for return nodes
+        self.visit_return(node)
 
     @utils.only_required_for_messages(
         "simplify-boolean-expression",
@@ -1451,13 +1291,11 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     def _append_context_managers_to_stack(self, node: nodes.Assign) -> None:
         if _is_inside_context_manager(node):
-            # if we are inside a context manager itself, we assume that it will handle the resource management itself.
             return
         if isinstance(node.targets[0], (nodes.Tuple, nodes.List, nodes.Set)):
             assignees = node.targets[0].elts
             value = utils.safe_infer(node.value)
             if value is None or not hasattr(value, "elts"):
-                # We cannot deduce what values are assigned, so we have to skip this
                 return
             values = value.elts
         else:
@@ -1486,10 +1324,8 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             if varname in stack:
                 existing_node = stack[varname]
                 if astroid.are_exclusive(node, existing_node):
-                    # only one of the two assignments can be executed at runtime, thus it is fine
                     stack[varname] = value
                     continue
-                # variable was redefined before it was used in a ``with`` block
                 self.add_message(
                     "consider-using-with",
                     node=existing_node,
@@ -1498,9 +1334,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     def _check_consider_using_with(self, node: nodes.Call):
         if _is_inside_context_manager(node) or _is_a_return_statement(node):
-            # If we are inside a context manager itself, we assume that it will handle the resource management itself.
-            # If the node is a child of a return, we assume that the caller knows he is getting a context manager
-            # he should use properly (i.e. in a ``with``).
             return
         if (
             node
@@ -1508,16 +1341,13 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                 node.frame(future=True)
             ).values()
         ):
-            # the result of this call was already assigned to a variable and will be checked when leaving the scope.
             return
         inferred = utils.safe_infer(node.func)
         if not inferred:
             return
         could_be_used_in_with = (
-            # things like ``lock.acquire()``
             inferred.qname() in CALLS_THAT_COULD_BE_REPLACED_BY_WITH
             or (
-                # things like ``open("foo")`` which are not already inside a ``with`` statement
                 inferred.qname() in CALLS_RETURNING_CONTEXT_MANAGERS
                 and not _is_part_of_with_items(node)
             )
@@ -1526,7 +1356,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             self.add_message("consider-using-with", node=node)
 
     def _check_use_list_or_dict_literal(self, node: nodes.Call) -> None:
-        """Check if empty list or dict is created by using the literal [] or {}."""
         if node.as_string() in {"list()", "dict()"}:
             inferred = utils.safe_infer(node.func)
             if isinstance(inferred, nodes.ClassDef) and not node.args:
@@ -1536,13 +1365,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                     self.add_message("use-dict-literal", node=node)
 
     def _check_consider_using_join(self, aug_assign):
-        """We start with the augmented assignment and work our way upwards.
-
-        Names of variables for nodes if match successful:
-        result = ''  # assign
-        for number in ['1', '2', '3']  # for_loop
-            result += number  # aug_assign
-        """
         for_loop = aug_assign.parent
         if not isinstance(for_loop, nodes.For) or len(for_loop.body) > 1:
             return
@@ -1665,10 +1487,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
     @staticmethod
     def _is_and_or_ternary(node):
-        """Returns true if node is 'condition and true_value or false_value' form.
-
-        All of: condition, true_value and false_value should not be a complex boolean expression
-        """
         return (
             isinstance(node, nodes.BoolOp)
             and node.op == "or"
@@ -1692,17 +1510,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         )
 
     def _check_consistent_returns(self, node: nodes.FunctionDef) -> None:
-        """Check that all return statements inside a function are consistent.
-
-        Return statements are consistent if:
-            - all returns are explicit and if there is no implicit return;
-            - all returns are empty and if there is, possibly, an implicit return.
-
-        Args:
-            node (nodes.FunctionDef): the function holding the return statements.
-
-        """
-        # explicit return statements are those with a not None value
         explicit_returns = [
             _node for _node in self._return_nodes[node.name] if _node.value is not None
         ]
@@ -1715,28 +1522,15 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         self.add_message("inconsistent-return-statements", node=node)
 
     def _is_if_node_return_ended(self, node: nodes.If) -> bool:
-        """Check if the If node ends with an explicit return statement.
-
-        Args:
-            node (nodes.If): If node to be checked.
-
-        Returns:
-            bool: True if the node ends with an explicit statement, False otherwise.
-        """
-        # Do not check if inner function definition are return ended.
         is_if_returning = any(
             self._is_node_return_ended(_ifn)
             for _ifn in node.body
             if not isinstance(_ifn, nodes.FunctionDef)
         )
         if not node.orelse:
-            # If there is not orelse part then the if statement is returning if :
-            # - there is at least one return statement in its siblings;
-            # - the if body is itself returning.
             if not self._has_return_in_siblings(node):
                 return False
             return is_if_returning
-        # If there is an orelse part then both if body and orelse part should return.
         is_orelse_returning = any(
             self._is_node_return_ended(_ore)
             for _ore in node.orelse
@@ -1745,24 +1539,9 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         return is_if_returning and is_orelse_returning
 
     def _is_raise_node_return_ended(self, node: nodes.Raise) -> bool:
-        """Check if the Raise node ends with an explicit return statement.
-
-        Args:
-            node (nodes.Raise): Raise node to be checked.
-
-        Returns:
-            bool: True if the node ends with an explicit statement, False otherwise.
-        """
-        # a Raise statement doesn't need to end with a return statement
-        # but if the exception raised is handled, then the handler has to
-        # ends with a return statement
         if not node.exc:
-            # Ignore bare raises
             return True
         if not utils.is_node_inside_try_except(node):
-            # If the raise statement is not inside a try/except statement
-            # then the exception is raised and cannot be caught. No need
-            # to infer it.
             return True
         exc = utils.safe_infer(node.exc)
         if exc is None or exc is astroid.Uninferable or not hasattr(exc, "pytype"):
@@ -1771,23 +1550,10 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         handlers = utils.get_exception_handlers(node, exc_name)
         handlers = list(handlers) if handlers is not None else []
         if handlers:
-            # among all the handlers handling the exception at least one
-            # must end with a return statement
             return any(self._is_node_return_ended(_handler) for _handler in handlers)
-        # if no handlers handle the exception then it's ok
         return True
 
     def _is_node_return_ended(self, node: nodes.NodeNG) -> bool:
-        """Check if the node ends with an explicit return statement.
-
-        Args:
-            node (nodes.NodeNG): node to be checked.
-
-        Returns:
-            bool: True if the node ends with an explicit statement, False otherwise.
-
-        """
-        # Recursion base case
         if isinstance(node, nodes.Return):
             return True
         if isinstance(node, nodes.Call):
@@ -1797,8 +1563,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                     return True
             except astroid.InferenceError:
                 pass
-        # Avoid the check inside while loop as we don't know
-        # if they will be completed
         if isinstance(node, nodes.While):
             return True
         if isinstance(node, nodes.Raise):
@@ -1820,14 +1584,11 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             and isinstance(node.test, nodes.Const)
             and not node.test.value
         ):
-            # consider assert False as a return node
             return True
-        # recurses on the children of the node
         return any(self._is_node_return_ended(_child) for _child in node.get_children())
 
     @staticmethod
     def _has_return_in_siblings(node: nodes.NodeNG) -> bool:
-        """Returns True if there is at least one return in the node's siblings."""
         next_sibling = node.next_sibling()
         while next_sibling:
             if isinstance(next_sibling, nodes.Return):
@@ -1836,14 +1597,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
         return False
 
     def _is_function_def_never_returning(self, node: nodes.FunctionDef) -> bool:
-        """Return True if the function never returns, False otherwise.
-
-        Args:
-            node (nodes.FunctionDef): function definition node to be analyzed.
-
-        Returns:
-            bool: True if the function never returns, False otherwise.
-        """
         if isinstance(node, nodes.FunctionDef) and node.returns:
             return (
                 isinstance(node.returns, nodes.Attribute)
@@ -1857,17 +1610,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             return False
 
     def _check_return_at_the_end(self, node):
-        """Check for presence of a *single* return statement at the end of a
-        function.
-
-        "return" or "return None" are useless because None is the
-        default return type if they are missing.
-
-        NOTE: produces a message only if there is a single return statement
-        in the function body. Otherwise _check_consistent_returns() is called!
-        Per its implementation and PEP8 we can have a "return None" at the end
-        of the function body if there are other return statements before that!
-        """
         if len(self._return_nodes[node.name]) > 1:
             return
         if len(node.body) <= 1:
@@ -1875,21 +1617,14 @@ class RefactoringChecker(checkers.BaseTokenChecker):
 
         last = node.body[-1]
         if isinstance(last, nodes.Return):
-            # e.g. "return"
             if last.value is None:
                 self.add_message("useless-return", node=node)
-            # return None"
             elif isinstance(last.value, nodes.Const) and (last.value.value is None):
                 self.add_message("useless-return", node=node)
 
     def _check_unnecessary_dict_index_lookup(
         self, node: nodes.For | nodes.Comprehension
     ) -> None:
-        """Add message when accessing dict values by index lookup."""
-        # Verify that we have an .items() call and
-        # that the object which is iterated is used as a subscript in the
-        # body of the for.
-        # Is it a proper items call?
         if (
             isinstance(node.iter, nodes.Call)
             and isinstance(node.iter.func, nodes.Attribute)
@@ -1900,10 +1635,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                 return
             iterating_object_name = node.iter.func.expr.as_string()
 
-            # Verify that the body of the for loop uses a subscript
-            # with the object that was iterated. This uses some heuristics
-            # in order to make sure that the same object is used in the
-            # for body.
 
             children = (
                 node.body if isinstance(node, nodes.For) else node.parent.get_children()
@@ -1921,18 +1652,13 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                         or isinstance(subscript.parent, nodes.AugAssign)
                         and subscript == subscript.parent.target
                     ):
-                        # Ignore this subscript if it is the target of an assignment
-                        # Early termination; after reassignment dict index lookup will be necessary
                         return
                     if isinstance(subscript.parent, nodes.Delete):
-                        # Ignore this subscript if it's used with the delete keyword
                         return
 
-                    # Case where .items is assigned to k,v (i.e., for k, v in d.items())
                     if isinstance(value, nodes.Name):
                         if (
                             not isinstance(node.target, nodes.Tuple)
-                            # Ignore 1-tuples: for k, in d.items()
                             or len(node.target.elts) < 2
                             or value.name != node.target.elts[0].name
                             or iterating_object_name != subscript.value.as_string()
@@ -1943,10 +1669,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                             isinstance(node, nodes.For)
                             and value.lookup(value.name)[1][-1].lineno > node.lineno
                         ):
-                            # Ignore this subscript if it has been redefined after
-                            # the for loop. This checks for the line number using .lookup()
-                            # to get the line number where the iterating object was last
-                            # defined and compare that to the for loop's line number
                             continue
 
                         self.add_message(
@@ -1955,7 +1677,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                             args=(node.target.elts[1].as_string()),
                         )
 
-                    # Case where .items is assigned to single var (i.e., for item in d.items())
                     elif isinstance(value, nodes.Subscript):
                         if (
                             not isinstance(node.target, nodes.AssignName)
@@ -1969,13 +1690,8 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                             and value.value.lookup(value.value.name)[1][-1].lineno
                             > node.lineno
                         ):
-                            # Ignore this subscript if it has been redefined after
-                            # the for loop. This checks for the line number using .lookup()
-                            # to get the line number where the iterating object was last
-                            # defined and compare that to the for loop's line number
                             continue
 
-                        # check if subscripted by 0 (key)
                         inferred = utils.safe_infer(value.slice)
                         if not isinstance(inferred, nodes.Const) or inferred.value != 0:
                             continue
@@ -1997,12 +1713,9 @@ class RefactoringChecker(checkers.BaseTokenChecker):
             return
 
         if not isinstance(node.target, nodes.Tuple) or len(node.target.elts) < 2:
-            # enumerate() result is being assigned without destructuring
             return
 
         if not isinstance(node.target.elts[1], nodes.AssignName):
-            # The value is not being assigned to a single variable, e.g. being
-            # destructured, so we can't necessarily use it.
             return
 
         iterating_object_name = node.iter.args[0].name
@@ -2019,12 +1732,9 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                     or isinstance(subscript.parent, nodes.AugAssign)
                     and subscript == subscript.parent.target
                 ):
-                    # Ignore this subscript if it is the target of an assignment
-                    # Early termination; after reassignment index lookup will be necessary
                     return
 
                 if isinstance(subscript.parent, nodes.Delete):
-                    # Ignore this subscript if it's used with the delete keyword
                     return
 
                 index = subscript.slice
@@ -2039,8 +1749,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                         isinstance(node, nodes.For)
                         and index.lookup(index.name)[1][-1].lineno > node.lineno
                     ):
-                        # Ignore this subscript if it has been redefined after
-                        # the for loop.
                         continue
 
                     if (
@@ -2048,8 +1756,6 @@ class RefactoringChecker(checkers.BaseTokenChecker):
                         and index.lookup(value_variable.name)[1][-1].lineno
                         > node.lineno
                     ):
-                        # The variable holding the value from iteration has been
-                        # reassigned on a later line, so it can't be used.
                         continue
 
                     self.add_message(

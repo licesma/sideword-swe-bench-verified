@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -20,10 +17,6 @@ _SET_MODIFIER_METHODS = {"add", "remove"}
 
 
 class ModifiedIterationChecker(checkers.BaseChecker):
-    """Checks for modified iterators in for loops iterations.
-
-    Currently supports `for` loops for Sets, Dictionaries and Lists.
-    """
 
     name = "modified_iteration"
 
@@ -63,7 +56,6 @@ class ModifiedIterationChecker(checkers.BaseChecker):
     def _modified_iterating_check_on_node_and_children(
         self, body_node: nodes.NodeNG, iter_obj: nodes.NodeNG
     ) -> None:
-        """See if node or any of its children raises modified iterating messages."""
         self._modified_iterating_check(body_node, iter_obj)
         for child in body_node.get_children():
             self._modified_iterating_check_on_node_and_children(child, iter_obj)

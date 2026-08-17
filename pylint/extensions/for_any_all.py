@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Check for use of for loops that only check for a condition."""
 
 from __future__ import annotations
 
@@ -30,18 +26,17 @@ class ConsiderUsingAnyOrAllChecker(BaseChecker):
 
     @only_required_for_messages("consider-using-any-or-all")
     def visit_for(self, node: nodes.For) -> None:
-        if len(node.body) != 1:  # Only If node with no Else
+        if len(node.body) != 1:
             return
         if not isinstance(node.body[0], nodes.If):
             return
 
         if_children = list(node.body[0].get_children())
-        if not len(if_children) == 2:  # The If node has only a comparison and return
+        if not len(if_children) == 2:
             return
         if not returns_bool(if_children[1]):
             return
 
-        # Check for terminating boolean return right after the loop
         node_after_loop = node.next_sibling()
         if returns_bool(node_after_loop):
             final_return_bool = node_after_loop.value.value
@@ -52,15 +47,11 @@ class ConsiderUsingAnyOrAllChecker(BaseChecker):
 
     @staticmethod
     def _build_suggested_string(node: nodes.For, final_return_bool: bool) -> str:
-        """When a nodes.For node can be rewritten as an any/all statement, return a suggestion for that statement
-        final_return_bool is the boolean literal returned after the for loop if all conditions fail.
-        """
         loop_var = node.target.as_string()
         loop_iter = node.iter.as_string()
         test_node = next(node.body[0].get_children())
 
         if isinstance(test_node, nodes.UnaryOp) and test_node.op == "not":
-            # The condition is negated. Advance the node to the operand and modify the suggestion
             test_node = test_node.operand
             suggested_function = "all" if final_return_bool else "not all"
         else:

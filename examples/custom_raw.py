@@ -9,9 +9,6 @@ if TYPE_CHECKING:
 
 
 class MyRawChecker(BaseRawFileChecker):
-    """Check for line continuations with '\' instead of using triple
-    quoted string or parenthesis
-    """
 
     name = "custom_raw"
     msgs = {
@@ -27,10 +24,6 @@ class MyRawChecker(BaseRawFileChecker):
     options = ()
 
     def process_module(self, node: nodes.Module) -> None:
-        """Process a module.
-
-        the module's content is accessible via node.stream() function
-        """
         with node.stream() as stream:
             for (lineno, line) in enumerate(stream):
                 if line.rstrip().endswith("\\"):
@@ -38,8 +31,4 @@ class MyRawChecker(BaseRawFileChecker):
 
 
 def register(linter: "PyLinter") -> None:
-    """This required method auto registers the checker during initialization.
-
-    :param linter: The linter to register the checker to.
-    """
     linter.register_checker(MyRawChecker(linter))

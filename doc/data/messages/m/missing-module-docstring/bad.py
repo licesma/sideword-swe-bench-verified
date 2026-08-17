@@ -1,4 +1,4 @@
-import sys  # [missing-module-docstring]
+import sys
 
 
 def print_python_version():

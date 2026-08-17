@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Special methods checker and helper function's module."""
 
 import astroid
 from astroid import nodes
@@ -21,31 +17,23 @@ NEXT_METHOD = "__next__"
 
 
 def _safe_infer_call_result(node, caller, context=None):
-    """Safely infer the return value of a function.
-
-    Returns None if inference failed or if there is some ambiguity (more than
-    one node has been inferred). Otherwise, returns inferred value.
-    """
     try:
         inferit = node.infer_call_result(caller, context=context)
         value = next(inferit)
     except astroid.InferenceError:
-        return None  # inference failed
+        return None
     except StopIteration:
-        return None  # no values inferred
+        return None
     try:
         next(inferit)
-        return None  # there is ambiguity on the inferred node
+        return None
     except astroid.InferenceError:
-        return None  # there is some kind of ambiguity
+        return None
     except StopIteration:
         return value
 
 
 class SpecialMethodsChecker(BaseChecker):
-    """Checker which verifies that special methods
-    are implemented correctly.
-    """
 
     name = "classes"
     msgs = {
@@ -168,7 +156,6 @@ class SpecialMethodsChecker(BaseChecker):
             return
 
         inferred = _safe_infer_call_result(node, node)
-        # Only want to check types that we are able to infer
         if (
             inferred
             and node.name in self._protocol_map
@@ -185,15 +172,11 @@ class SpecialMethodsChecker(BaseChecker):
         expected_params = SPECIAL_METHODS_PARAMS[node.name]
 
         if expected_params is None:
-            # This can support a variable number of parameters.
             return
         if not node.args.args and not node.args.vararg:
-            # Method has no parameter, will be caught
-            # by no-method-argument.
             return
 
         if decorated_with(node, ["builtins.staticmethod"]):
-            # We expect to not take in consideration self.
             all_args = node.args.args
         else:
             all_args = node.args.args[1:]
@@ -201,19 +184,12 @@ class SpecialMethodsChecker(BaseChecker):
         optional = len(node.args.defaults)
         current_params = mandatory + optional
 
-        emit = False  # If we don't know we choose a false negative
+        emit = False
         if isinstance(expected_params, tuple):
-            # The expected number of parameters can be any value from this
-            # tuple, although the user should implement the method
-            # to take all of them in consideration.
             emit = mandatory not in expected_params
             # pylint: disable-next=consider-using-f-string
             expected_params = "between %d or %d" % expected_params
         else:
-            # If the number of mandatory parameters doesn't
-            # suffice, the expected parameters for this
-            # function will be deduced from the optional
-            # parameters.
             rest = expected_params - mandatory
             if rest == 0:
                 emit = False
@@ -283,14 +259,10 @@ class SpecialMethodsChecker(BaseChecker):
     @staticmethod
     def _is_iterator(node):
         if node is astroid.Uninferable:
-            # Just ignore Uninferable objects.
             return True
         if isinstance(node, astroid.bases.Generator):
-            # Generators can be iterated.
             return True
-        # TODO: 2.14: Should be covered by https://github.com/PyCQA/astroid/pull/1475
         if isinstance(node, nodes.ComprehensionScope):
-            # Comprehensions can be iterated.
             return True
 
         if isinstance(node, astroid.Instance):
@@ -363,7 +335,6 @@ class SpecialMethodsChecker(BaseChecker):
             return
 
         if not isinstance(inferred, nodes.Tuple):
-            # If it's not an astroid.Tuple we can't analyze it further
             return
 
         found_error = False

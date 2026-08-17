@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -11,14 +8,11 @@ from pylint.constants import DEFAULT_PYLINT_HOME, OLD_DEFAULT_PYLINT_HOME
 
 
 class _HelpFormatter(argparse.RawDescriptionHelpFormatter):
-    """Formatter for the help message emitted by argparse."""
 
     def _get_help_string(self, action: argparse.Action) -> str | None:
-        """Copied from argparse.ArgumentDefaultsHelpFormatter."""
         assert action.help
         help_string = action.help
 
-        # CallbackActions don't have a default
         if isinstance(action, _CallbackAction):
             return help_string
 

@@ -1,1 +1,1 @@
-empty_list = list()  # [use-list-literal]
+empty_list = list()

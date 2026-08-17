@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -8,7 +5,7 @@ try:
     import isort.api
 
     HAS_ISORT_5 = True
-except ImportError:  # isort < 5
+except ImportError:
     import isort
 
     HAS_ISORT_5 = False
@@ -51,7 +48,6 @@ if TYPE_CHECKING:
 
 DEFAULT_LINE_LENGTH = 79
 
-# These are types used to overload get_global_option() and refer to the options type
 GLOBAL_OPTION_BOOL = Literal[
     "suggestion-mode",
     "analyse-fallback-blocks",
@@ -89,7 +85,6 @@ T_GlobalOptionReturnTypes = TypeVar(
 def normalize_text(
     text: str, line_len: int = DEFAULT_LINE_LENGTH, indent: str = ""
 ) -> str:
-    """Wrap the text on the given line length."""
     return "\n".join(
         textwrap.wrap(
             text, width=line_len, initial_indent=indent, subsequent_indent=indent
@@ -100,22 +95,17 @@ def normalize_text(
 CMPS = ["=", "-", "+"]
 
 
-# py3k has no more cmp builtin
 def cmp(a: int | float, b: int | float) -> int:
     return (a > b) - (a < b)
 
 
 def diff_string(old: int | float, new: int | float) -> str:
-    """Given an old and new int value, return a string representing the
-    difference.
-    """
     diff = abs(old - new)
     diff_str = f"{CMPS[cmp(old, new)]}{diff and f'{diff:.2f}' or ''}"
     return diff_str
 
 
 def get_module_and_frameid(node: nodes.NodeNG) -> tuple[str, str]:
-    """Return the module name and the frame id in the module."""
     frame = node.frame(future=True)
     module, obj = "", []
     while frame:
@@ -132,7 +122,6 @@ def get_module_and_frameid(node: nodes.NodeNG) -> tuple[str, str]:
 
 
 def get_rst_title(title: str, character: str) -> str:
-    """Permit to get a title formatted as ReStructuredText test (underlined with a chosen character)."""
     return f"{title}\n{character * len(title)}\n"
 
 
@@ -141,7 +130,6 @@ def get_rst_section(
     options: list[tuple[str, OptionDict, Any]],
     doc: str | None = None,
 ) -> str:
-    """Format an option's section using as a ReStructuredText formatted output."""
     result = ""
     if section:
         result += get_rst_title(section, "'")
@@ -180,9 +168,6 @@ def tokenize_module(node: nodes.Module) -> list[tokenize.TokenInfo]:
 
 
 def register_plugins(linter: PyLinter, directory: str) -> None:
-    """Load all module and package in the given directory, looking for a
-    'register' function in each one, used to register pylint checkers.
-    """
     imported = {}
     for filename in os.listdir(directory):
         base, extension = os.path.splitext(filename)
@@ -202,7 +187,6 @@ def register_plugins(linter: PyLinter, directory: str) -> None:
                     os.path.join(directory, filename)
                 )
             except ValueError:
-                # empty module name (usually Emacs auto-save files)
                 continue
             except ImportError as exc:
                 print(f"Problem importing module {filename}: {exc}", file=sys.stderr)
@@ -267,13 +251,6 @@ def get_global_option(
     option: GLOBAL_OPTION_NAMES,
     default: T_GlobalOptionReturnTypes | None = None,  # pylint: disable=unused-argument
 ) -> T_GlobalOptionReturnTypes | None | Any:
-    """DEPRECATED: Retrieve an option defined by the given *checker* or
-    by all known option providers.
-
-    It will look in the list of all options providers
-    until the given *option* will be found.
-    If the option wasn't found, the *default* value will be returned.
-    """
     warnings.warn(
         "get_global_option has been deprecated. You can use "
         "checker.linter.config to get all global options instead.",
@@ -306,11 +283,6 @@ def _splitstrip(string: str, sep: str = ",") -> list[str]:
 
 
 def _unquote(string: str) -> str:
-    """Remove optional quotes (simple or double) from the string.
-
-    :param string: an optionally quoted string
-    :return: the unquoted string (or the input string if it wasn't quoted)
-    """
     if not string:
         return string
     if string[0] in "\"'":
@@ -327,25 +299,19 @@ def _check_csv(value: list[str] | tuple[str] | str) -> Sequence[str]:
 
 
 def _comment(string: str) -> str:
-    """Return string as a comment."""
     lines = [line.strip() for line in string.splitlines()]
     sep = "\n"
     return "# " + f"{sep}# ".join(lines)
 
 
 def _format_option_value(optdict: OptionDict, value: Any) -> str:
-    """Return the user input's value from a 'compiled' value.
-
-    TODO: 3.0: Remove deprecated function
-    """
     if optdict.get("type", None) == "py_version":
         value = ".".join(str(item) for item in value)
     elif isinstance(value, (list, tuple)):
         value = ",".join(_format_option_value(optdict, item) for item in value)
     elif isinstance(value, dict):
         value = ",".join(f"{k}:{v}" for k, v in value.items())
-    elif hasattr(value, "match"):  # optdict.get('type') == 'regexp'
-        # compiled regexp
+    elif hasattr(value, "match"):
         value = value.pattern
     elif optdict.get("type") == "yn":
         value = "yes" if value else "no"
@@ -360,7 +326,6 @@ def format_section(
     options: list[tuple[str, OptionDict, Any]],
     doc: str | None = None,
 ) -> None:
-    """Format an option's section using the INI format."""
     warnings.warn(
         "format_section has been deprecated. It will be removed in pylint 3.0.",
         DeprecationWarning,
@@ -374,7 +339,6 @@ def format_section(
 
 
 def _ini_format(stream: TextIO, options: list[tuple[str, OptionDict, Any]]) -> None:
-    """Format options using the INI format."""
     warnings.warn(
         "_ini_format has been deprecated. It will be removed in pylint 3.0.",
         DeprecationWarning,
@@ -396,21 +360,15 @@ def _ini_format(stream: TextIO, options: list[tuple[str, OptionDict, Any]]) -> N
             if re.match(r"^([\w-]+,)+[\w-]+$", str(value)):
                 separator = "\n " + " " * len(optname)
                 value = separator.join(x + "," for x in str(value).split(","))
-                # remove trailing ',' from last element of the list
                 value = value[:-1]
             print(f"{optname}={value}", file=stream)
 
 
 class IsortDriver:
-    """A wrapper around isort API that changed between versions 4 and 5."""
 
     def __init__(self, config: argparse.Namespace) -> None:
         if HAS_ISORT_5:
             self.isort5_config = isort.api.Config(
-                # There is no typo here. EXTRA_standard_library is
-                # what most users want. The option has been named
-                # KNOWN_standard_library for ages in pylint, and we
-                # don't want to break compatibility.
                 extra_standard_library=config.known_standard_library,
                 known_third_party=config.known_third_party,
             )

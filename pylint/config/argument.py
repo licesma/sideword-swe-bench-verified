@@ -1,11 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Definition of an Argument class and transformers for various argument types.
-
-An Argument instance represents a pylint option to be handled by an argparse.ArgumentParser
-"""
 
 from __future__ import annotations
 
@@ -43,7 +36,6 @@ _ArgumentTypes = Union[
 
 
 def _confidence_transformer(value: str) -> Sequence[str]:
-    """Transforms a comma separated string of confidence values."""
     if not value:
         return interfaces.CONFIDENCE_LEVEL_NAMES
     values = pylint_utils._check_csv(value)
@@ -56,7 +48,6 @@ def _confidence_transformer(value: str) -> Sequence[str]:
 
 
 def _csv_transformer(value: str) -> Sequence[str]:
-    """Transforms a comma separated string."""
     return pylint_utils._check_csv(value)
 
 
@@ -65,7 +56,6 @@ NO_VALUES = {"n", "no", "false"}
 
 
 def _yn_transformer(value: str) -> bool:
-    """Transforms a yes/no or stringified bool into a bool."""
     value = value.lower()
     if value in YES_VALUES:
         return True
@@ -77,19 +67,16 @@ def _yn_transformer(value: str) -> bool:
 
 
 def _non_empty_string_transformer(value: str) -> str:
-    """Check that a string is not empty and remove quotes."""
     if not value:
         raise argparse.ArgumentTypeError("Option cannot be an empty string.")
     return pylint_utils._unquote(value)
 
 
 def _path_transformer(value: str) -> str:
-    """Expand user and variables in a path."""
     return os.path.expandvars(os.path.expanduser(value))
 
 
 def _py_version_transformer(value: str) -> tuple[int, ...]:
-    """Transforms a version string into a version tuple."""
     try:
         version = tuple(int(val) for val in value.replace(",", ".").split("."))
     except ValueError:
@@ -100,7 +87,6 @@ def _py_version_transformer(value: str) -> tuple[int, ...]:
 
 
 def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
-    """Transforms a comma separated list of regular expressions."""
     patterns: list[Pattern[str]] = []
     for pattern in _csv_transformer(value):
         patterns.append(re.compile(pattern))
@@ -108,7 +94,6 @@ def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
 
 
 def _regexp_paths_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
-    """Transforms a comma separated list of regular expressions paths."""
     patterns: list[Pattern[str]] = []
     for pattern in _csv_transformer(value):
         patterns.append(
@@ -146,12 +131,6 @@ Non-string default values are assumed to be of the correct type.
 
 
 class _Argument:
-    """Class representing an argument to be parsed by an argparse.ArgumentsParser.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     def __init__(
         self,
@@ -167,7 +146,6 @@ class _Argument:
         self.hide_help = hide_help
         """Whether to hide this argument in the help message."""
 
-        # argparse uses % formatting on help strings, so a % needs to be escaped
         self.help = arg_help.replace("%", "%%")
         """The description of the argument."""
 
@@ -179,12 +157,6 @@ class _Argument:
 
 
 class _BaseStoreArgument(_Argument):
-    """Base class for store arguments to be parsed by an argparse.ArgumentsParser.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     def __init__(
         self,
@@ -208,12 +180,6 @@ class _BaseStoreArgument(_Argument):
 
 
 class _StoreArgument(_BaseStoreArgument):
-    """Class representing a store argument to be parsed by an argparse.ArgumentsParser.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     def __init__(
         self,
@@ -255,12 +221,6 @@ class _StoreArgument(_BaseStoreArgument):
 
 
 class _StoreTrueArgument(_BaseStoreArgument):
-    """Class representing a 'store_true' argument to be parsed by an argparse.ArgumentsParser.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     # pylint: disable-next=useless-super-delegation # We narrow down the type of action
     def __init__(
@@ -284,12 +244,6 @@ class _StoreTrueArgument(_BaseStoreArgument):
 
 
 class _DeprecationArgument(_Argument):
-    """Store arguments while also handling deprecation warnings for old and new names.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     def __init__(
         self,
@@ -332,12 +286,6 @@ class _DeprecationArgument(_Argument):
 
 
 class _ExtendArgument(_DeprecationArgument):
-    """Class for extend arguments to be parsed by an argparse.ArgumentsParser.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     def __init__(
         self,
@@ -353,7 +301,6 @@ class _ExtendArgument(_DeprecationArgument):
         choices: list[str] | None,
         dest: str | None,
     ) -> None:
-        # The extend action is included in the stdlib from 3.8+
         if PY38_PLUS:
             action_class = argparse._ExtendAction  # type: ignore[attr-defined]
         else:
@@ -376,12 +323,6 @@ class _ExtendArgument(_DeprecationArgument):
 
 
 class _StoreOldNamesArgument(_DeprecationArgument):
-    """Store arguments while also handling old names.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     def __init__(
         self,
@@ -413,12 +354,6 @@ class _StoreOldNamesArgument(_DeprecationArgument):
 
 
 class _StoreNewNamesArgument(_DeprecationArgument):
-    """Store arguments while also emitting deprecation warnings.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     def __init__(
         self,
@@ -450,12 +385,6 @@ class _StoreNewNamesArgument(_DeprecationArgument):
 
 
 class _CallableArgument(_Argument):
-    """Class representing an callable argument to be parsed by an argparse.ArgumentsParser.
-
-    This is based on the parameters passed to argparse.ArgumentsParser.add_message.
-    See:
-    https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument
-    """
 
     def __init__(
         self,

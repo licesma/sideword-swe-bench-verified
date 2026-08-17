@@ -1,6 +1,6 @@
 def next_seven_elements(iterator):
     for i, item in enumerate(iterator):
-        if i == 7:  # [no-else-break]
+        if i == 7:
             break
         else:
             yield item

@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -83,7 +80,6 @@ class OutputLine(NamedTuple):
 
     @classmethod
     def from_msg(cls, msg: Message, check_endline: bool = True) -> OutputLine:
-        """Create an OutputLine from a Pylint Message."""
         column = cls._get_column(msg.column)
         end_line = cls._get_py38_none_value(msg.end_line, check_endline)
         end_column = cls._get_py38_none_value(msg.end_column, check_endline)
@@ -100,20 +96,12 @@ class OutputLine(NamedTuple):
 
     @staticmethod
     def _get_column(column: str | int) -> int:
-        """Handle column numbers except for python < 3.8.
-
-        The ast parser in those versions doesn't return them.
-        """
         if not PY38_PLUS:
-            # We check the column only for the new better ast parser introduced in python 3.8
             return 0  # pragma: no cover
         return int(column)
 
     @staticmethod
     def _get_py38_none_value(value: _T, check_endline: bool) -> _T | None:
-        """Used to make end_line and end_column None as indicated by our version compared to
-        `min_pyver_end_position`.
-        """
         if not check_endline:
             return None  # pragma: no cover
         return value
@@ -122,9 +110,6 @@ class OutputLine(NamedTuple):
     def from_csv(
         cls, row: Sequence[str] | str, check_endline: bool = True
     ) -> OutputLine:
-        """Create an OutputLine from a comma separated list (the functional tests expected
-        output .txt files).
-        """
         if isinstance(row, str):
             row = row.split(",")
         try:
@@ -174,9 +159,6 @@ class OutputLine(NamedTuple):
             raise MalformedOutputLineException(row, e) from e
 
     def to_csv(self) -> tuple[str, str, str, str, str, str, str, str]:
-        """Convert an OutputLine to a tuple of string to be written by a
-        csv-writer.
-        """
         return (
             str(self.symbol),
             str(self.lineno),
@@ -190,7 +172,6 @@ class OutputLine(NamedTuple):
 
     @staticmethod
     def _value_to_optional_int(value: str | None) -> int | None:
-        """Checks if a (stringified) value should be None or a Python integer."""
         if value == "None" or not value:
             return None
         return int(value)

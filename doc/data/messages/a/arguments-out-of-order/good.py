@@ -1,5 +1,4 @@
 def function_3_args(first_argument, second_argument, third_argument):
-    """Three arguments function"""
     return first_argument, second_argument, third_argument
 
 

@@ -1,5 +1,5 @@
 class Klass:
 
     @classmethod
-    def get_instance(self):  # [bad-classmethod-argument]
+    def get_instance(self):
         return self()

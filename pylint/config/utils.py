@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Utils for arguments/options parsing and handling."""
 
 from __future__ import annotations
 
@@ -38,7 +34,6 @@ def _convert_option_to_argument(
     | _StoreNewNamesArgument
     | _ExtendArgument
 ):
-    """Convert an optdict to an Argument class instance."""
     if "level" in optdict and "hide" not in optdict:
         warnings.warn(
             "The 'level' key in optdicts has been deprecated. "
@@ -46,12 +41,10 @@ def _convert_option_to_argument(
             DeprecationWarning,
         )
 
-    # Get the long and short flags
     flags = [f"--{opt}"]
     if "short" in optdict:
         flags += [f"-{optdict['short']}"]
 
-    # Get the action type
     action = optdict.get("action", "store")
 
     if action == "store_true":
@@ -147,7 +140,6 @@ def _convert_option_to_argument(
 
 
 def _parse_rich_type_value(value: Any) -> str:
-    """Parse rich (toml) types into strings."""
     if isinstance(value, (list, tuple)):
         return ",".join(_parse_rich_type_value(i) for i in value)
     if isinstance(value, re.Pattern):
@@ -159,28 +151,21 @@ def _parse_rich_type_value(value: Any) -> str:
 
 # pylint: disable-next=unused-argument
 def _init_hook(run: Run, value: str | None) -> None:
-    """Execute arbitrary code from the init_hook.
-
-    This can be used to set the 'sys.path' for example.
-    """
     assert value is not None
     exec(value)  # pylint: disable=exec-used
 
 
 def _set_rcfile(run: Run, value: str | None) -> None:
-    """Set the rcfile."""
     assert value is not None
     run._rcfile = value
 
 
 def _set_output(run: Run, value: str | None) -> None:
-    """Set the output."""
     assert value is not None
     run._output = value
 
 
 def _add_plugins(run: Run, value: str | None) -> None:
-    """Add plugins to the list of loadable plugins."""
     assert value is not None
     run._plugins.extend(utils._splitstrip(value))
 
@@ -191,7 +176,6 @@ def _set_verbose_mode(run: Run, value: str | None) -> None:
 
 
 def _enable_all_extensions(run: Run, value: str | None) -> None:
-    """Enable all extensions."""
     assert value is None
     for filename in Path(extensions.__file__).parent.iterdir():
         if filename.suffix == ".py" and not filename.stem.startswith("_"):
@@ -214,7 +198,6 @@ PREPROCESSABLE_OPTIONS: dict[
 
 
 def _preprocess_options(run: Run, args: Sequence[str]) -> list[str]:
-    """Pre-process options before full config parsing has started."""
     processed_args: list[str] = []
 
     i = 0

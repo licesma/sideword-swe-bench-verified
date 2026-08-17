@@ -4,4 +4,4 @@ class Animal:
 
 class Cat(Animal):
     def __init__(self):
-        super(Animal, self).__init__()  # [bad-super-call]
+        super(Animal, self).__init__()

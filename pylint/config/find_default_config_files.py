@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -40,7 +37,6 @@ def _cfg_has_config(path: Path | str) -> bool:
 
 
 def find_default_config_files() -> Iterator[Path]:
-    """Find all possible config files."""
     for config_name in CONFIG_NAMES:
         if config_name.is_file():
             if config_name.suffix == ".toml" and not _toml_has_config(config_name):
@@ -77,8 +73,6 @@ def find_default_config_files() -> Iterator[Path]:
 
 
 def find_pylintrc() -> str | None:
-    """Search the pylint rc file and return its path if it finds it, else return None."""
-    # TODO: 3.0: Remove deprecated function
     warnings.warn(
         "find_pylintrc and the PYLINTRC constant have been deprecated. "
         "Use find_default_config_files if you want access to pylint's configuration file "

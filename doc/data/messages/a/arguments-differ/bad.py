@@ -4,7 +4,7 @@ class Drink:
 
 
 class Cocktail(Drink):
-    def mix(self, fluid_one, fluid_two, alcoholic_fluid_one):  # [arguments-differ]
+    def mix(self, fluid_one, fluid_two, alcoholic_fluid_one):
         return fluid_one + fluid_two + alcoholic_fluid_one
 
 
@@ -18,6 +18,6 @@ class Car:
 class Airplane(Car):
     kerosene_tank = 0
 
-    def fill_tank(self, gas, kerosene):  # [arguments-differ]
+    def fill_tank(self, gas, kerosene):
         self.tank += gas
         self.kerosene_tank += kerosene

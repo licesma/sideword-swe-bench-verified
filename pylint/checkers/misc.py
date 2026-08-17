@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Check source code is ascii only or has an encoding declaration (PEP 263)."""
 
 from __future__ import annotations
 
@@ -22,7 +18,6 @@ if TYPE_CHECKING:
 
 class ByIdManagedMessagesChecker(BaseRawFileChecker):
 
-    """Checks for messages that are enabled or disabled by id instead of symbol."""
 
     name = "miscellaneous"
     msgs = {
@@ -41,7 +36,6 @@ class ByIdManagedMessagesChecker(BaseRawFileChecker):
         return self.linter._by_id_managed_msgs
 
     def process_module(self, node: nodes.Module) -> None:
-        """Inspect the source file to find messages activated or deactivated by id."""
         managed_msgs = self._get_by_id_managed_msgs()
         for (mod_name, msgid, symbol, lineno, is_disabled) in managed_msgs:
             if mod_name == node.name:
@@ -53,14 +47,7 @@ class ByIdManagedMessagesChecker(BaseRawFileChecker):
 
 class EncodingChecker(BaseTokenChecker, BaseRawFileChecker):
 
-    """BaseChecker for encoding issues.
 
-    Checks for:
-    * warning notes in the code like FIXME, XXX
-    * encoding issues.
-    """
-
-    # configuration section name
     name = "miscellaneous"
     msgs = {
         "W0511": (
@@ -123,7 +110,6 @@ class EncodingChecker(BaseTokenChecker, BaseRawFileChecker):
         return None
 
     def process_module(self, node: nodes.Module) -> None:
-        """Inspect the source file to find encoding problem."""
         encoding = node.file_encoding if node.file_encoding else "ascii"
 
         with node.stream() as stream:
@@ -131,16 +117,14 @@ class EncodingChecker(BaseTokenChecker, BaseRawFileChecker):
                 self._check_encoding(lineno + 1, line, encoding)
 
     def process_tokens(self, tokens: list[tokenize.TokenInfo]) -> None:
-        """Inspect the source to find fixme problems."""
         if not self.linter.config.notes:
             return
         comments = (
             token_info for token_info in tokens if token_info.type == tokenize.COMMENT
         )
         for comment in comments:
-            comment_text = comment.string[1:].lstrip()  # trim '#' and white-spaces
+            comment_text = comment.string[1:].lstrip()
 
-            # handle pylint disable clauses
             disable_option_match = OPTION_PO.search(comment_text)
             if disable_option_match:
                 try:
@@ -153,7 +137,6 @@ class EncodingChecker(BaseTokenChecker, BaseRawFileChecker):
                         ):
                             values.extend(pragma_repr.messages)
                     except PragmaParserError:
-                        # Printing useful information dealing with this error is done in the lint package
                         pass
                 except ValueError:
                     self.add_message(
@@ -165,7 +148,6 @@ class EncodingChecker(BaseTokenChecker, BaseRawFileChecker):
                 self.linter.add_ignored_message("fixme", line=comment.start[0])
                 continue
 
-            # emit warnings if necessary
             match = self._fixme_pattern.search("#" + comment_text.lower())
             if match:
                 self.add_message(

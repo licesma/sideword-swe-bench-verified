@@ -8,5 +8,5 @@ class Animal:
 
 
 class Cat(Animal):
-    def can_breathe(self):  # [overridden-final-method]
+    def can_breathe(self):
         pass

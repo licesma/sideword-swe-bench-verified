@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 import astroid
 from astroid import nodes
@@ -10,11 +7,6 @@ from pylint.checkers import utils
 
 
 class NotChecker(checkers.BaseChecker):
-    """Checks for too many not in comparison expressions.
-
-    - "not not" should trigger a warning
-    - "not" followed by a comparison should trigger a warning
-    """
 
     msgs = {
         "C0113": (
@@ -34,10 +26,7 @@ class NotChecker(checkers.BaseChecker):
         "in": "not in",
         "is": "is not",
     }
-    # sets are not ordered, so for example "not set(LEFT_VALS) <= set(RIGHT_VALS)" is
-    # not equivalent to "set(LEFT_VALS) > set(RIGHT_VALS)"
     skipped_nodes = (nodes.Set,)
-    # 'builtins' py3, '__builtin__' py2
     skipped_classnames = [f"builtins.{qname}" for qname in ("set", "frozenset")]
 
     @utils.only_required_for_messages("unneeded-not")
@@ -54,13 +43,11 @@ class NotChecker(checkers.BaseChecker):
             )
         elif isinstance(operand, nodes.Compare):
             left = operand.left
-            # ignore multiple comparisons
             if len(operand.ops) > 1:
                 return
             operator, right = operand.ops[0]
             if operator not in self.reverse_op:
                 return
-            # Ignore __ne__ as function of __eq__
             frame = node.frame(future=True)
             if frame.name == "__ne__" and operator == "==":
                 return

@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Optional checker to warn when loop variables are overwritten in the loop's body."""
 
 from __future__ import annotations
 
@@ -55,7 +51,6 @@ class RedefinedLoopNameChecker(checkers.BaseChecker):
     @utils.only_required_for_messages("redefined-loop-name")
     def visit_for(self, node: nodes.For) -> None:
         assigned_to = [a.name for a in node.target.nodes_of_class(nodes.AssignName)]
-        # Only check variables that are used
         assigned_to = [
             var
             for var in assigned_to

@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -13,7 +10,6 @@ PRIMER_DIRECTORY_PATH = Path(".pylint_primer_tests")
 
 
 class PackageToLint:
-    """Represents data about a package to be tested during primer tests."""
 
     url: str
     """URL of the repository to clone."""
@@ -57,32 +53,21 @@ class PackageToLint:
 
     @property
     def clone_directory(self) -> Path:
-        """Directory to clone repository into."""
         clone_name = "/".join(self.url.split("/")[-2:]).replace(".git", "")
         return PRIMER_DIRECTORY_PATH / clone_name
 
     @property
     def paths_to_lint(self) -> list[str]:
-        """The paths we need to lint."""
         return [str(self.clone_directory / path) for path in self.directories]
 
     @property
     def pylint_args(self) -> list[str]:
         options: list[str] = []
         if self.pylintrc is not None:
-            # There is an error if rcfile is given but does not exist
             options += [f"--rcfile={self.pylintrc}"]
         return self.paths_to_lint + options + self.pylint_additional_args
 
     def lazy_clone(self) -> None:  # pragma: no cover
-        """Concatenates the target directory and clones the file.
-
-        Not expected to be tested as the primer won't work if it doesn't.
-        It's tested in the continuous integration primers, only the coverage
-        is not calculated on everything. If lazy clone breaks for local use
-        we'll probably notice because we'll have a fatal when launching the
-        primer locally.
-        """
         logging.info("Lazy cloning %s", self.url)
         if not self.clone_directory.exists():
             options: dict[str, str | int] = {

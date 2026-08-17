@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -16,8 +13,6 @@ from pylint.utils import LinterStats
 def _get_pdata_path(
     base_name: Path, recurs: int, pylint_home: Path = Path(PYLINT_HOME)
 ) -> Path:
-    # We strip all characters that can't be used in a filename
-    # Also strip '/' and '\\' because we want to create a single file, not sub-directories
     underscored_name = "_".join(
         str(p.replace(":", "_").replace("/", "_").replace("\\", "_"))
         for p in base_name.parts
@@ -47,7 +42,6 @@ def load_results(
                 raise TypeError
             return data
     except Exception:  # pylint: disable=broad-except
-        # There's an issue with the cache but we just continue as if it isn't there
         return None
 
 

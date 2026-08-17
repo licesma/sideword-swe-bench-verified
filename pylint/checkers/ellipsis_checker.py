@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Ellipsis checker for Python code."""
 
 from __future__ import annotations
 
@@ -32,14 +28,6 @@ class EllipsisChecker(BaseChecker):
 
     @only_required_for_messages("unnecessary-ellipsis")
     def visit_const(self, node: nodes.Const) -> None:
-        """Check if the ellipsis constant is used unnecessarily.
-
-        Emits a warning when:
-         - A line consisting of an ellipsis is preceded by a docstring.
-         - A statement exists in the same scope as the ellipsis.
-           For example: A function consisting of an ellipsis followed by a
-           return statement on the next line.
-        """
         if (
             node.pytype() == "builtins.Ellipsis"
             and isinstance(node.parent, nodes.Expr)

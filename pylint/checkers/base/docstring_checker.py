@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Docstring checker from the basic checker."""
 
 import re
 import sys
@@ -24,12 +20,10 @@ if sys.version_info >= (3, 8):
 else:
     from typing_extensions import Literal
 
-# do not require a doc string on private/system methods
 NO_REQUIRED_DOC_RGX = re.compile("^_")
 
 
 def _infer_dunder_doc_attribute(node):
-    # Try to see if we have a `__doc__` attribute.
     try:
         docstring = node["__doc__"]
     except KeyError:
@@ -131,7 +125,6 @@ class DocStringChecker(_BasicChecker):
                     if utils.has_known_bases(node.parent.frame(future=True))
                     else interfaces.INFERENCE_FAILURE
                 )
-                # check if node is from a method overridden by its ancestor
                 for ancestor in node.parent.frame(future=True).ancestors():
                     if ancestor.qname() == "builtins.object":
                         continue
@@ -157,7 +150,6 @@ class DocStringChecker(_BasicChecker):
         report_missing=True,
         confidence=interfaces.HIGH,
     ):
-        """Check if the node has a non-empty docstring."""
         docstring = node.doc_node.value if node.doc_node else None
         if docstring is None:
             docstring = _infer_dunder_doc_attribute(node)
@@ -168,8 +160,6 @@ class DocStringChecker(_BasicChecker):
             lines = utils.get_node_last_lineno(node) - node.lineno
 
             if node_type == "module" and not lines:
-                # If the module does not have a body, there's no reason
-                # to require a docstring.
                 return
             max_lines = self.linter.config.docstring_min_length
 
@@ -184,12 +174,10 @@ class DocStringChecker(_BasicChecker):
                 and isinstance(node.body[0], nodes.Expr)
                 and isinstance(node.body[0].value, nodes.Call)
             ):
-                # Most likely a string with a format call. Let's see.
                 func = utils.safe_infer(node.body[0].value.func)
                 if isinstance(func, astroid.BoundMethod) and isinstance(
                     func.bound, astroid.Instance
                 ):
-                    # Strings.
                     if func.bound.name in {"str", "unicode", "bytes"}:
                         return
             if node_type == "module":

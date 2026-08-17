@@ -6,5 +6,5 @@ class Color(Enum):
     CHERRY = 2
 
 
-class Fruit(Color):  # [invalid-enum-extension]
+class Fruit(Color):
     APPLE = 3

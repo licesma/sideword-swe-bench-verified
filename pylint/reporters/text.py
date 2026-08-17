@@ -1,12 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Plain text reporters:.
-
-:text: the default one grouping messages by module
-:colorized: an ANSI colorized text reporter
-"""
 
 from __future__ import annotations
 
@@ -28,7 +20,6 @@ if TYPE_CHECKING:
 
 
 class MessageStyle(NamedTuple):
-    """Styling of a message."""
 
     color: str | None
     """The color name (see `ANSI_COLORS` for available values)
@@ -71,14 +62,6 @@ MESSAGE_FIELDS = {i.name for i in fields(Message)}
 
 
 def _get_ansi_code(msg_style: MessageStyle) -> str:
-    """Return ANSI escape code corresponding to color and style.
-
-    :param msg_style: the message style
-
-    :raise KeyError: if a nonexistent color or style identifier is given
-
-    :return: the built escape code
-    """
     ansi_code = [ANSI_STYLES[effect] for effect in msg_style.style]
     if msg_style.color:
         if msg_style.color.isdigit():
@@ -107,7 +90,6 @@ def colorize_ansi(
     *,
     color: str | None = ...,
 ) -> str:
-    # Remove for pylint 3.0
     ...
 
 
@@ -117,20 +99,6 @@ def colorize_ansi(
     style: str = "",
     **kwargs: str | None,
 ) -> str:
-    r"""colorize message by wrapping it with ANSI escape codes
-
-    :param msg: the message string to colorize
-
-    :param msg_style: the message style
-        or color (for backwards compatibility): the color of the message style
-
-    :param style: the message's style elements, this will be deprecated
-
-    :param \**kwargs: used to accept `color` parameter while it is being deprecated
-
-    :return: the ANSI escaped string
-    """
-    # TODO: 3.0: Remove deprecated typing and only accept MessageStyle as parameter
     if not isinstance(msg_style, MessageStyle):
         warnings.warn(
             "In pylint 3.0, the colorize_ansi function of Text reporters will only accept a MessageStyle parameter",
@@ -139,18 +107,15 @@ def colorize_ansi(
         color = kwargs.get("color")
         style_attrs = tuple(_splitstrip(style))
         msg_style = MessageStyle(color or msg_style, style_attrs)
-    # If both color and style are not defined, then leave the text as is
     if msg_style.color is None and len(msg_style.style) == 0:
         return msg
     escape_code = _get_ansi_code(msg_style)
-    # If invalid (or unknown) color, don't wrap msg with ANSI codes
     if escape_code:
         return f"{escape_code}{msg}{ANSI_RESET}"
     return msg
 
 
 class TextReporter(BaseReporter):
-    """Reports messages and layouts in plain text."""
 
     name = "text"
     extension = "txt"
@@ -164,17 +129,13 @@ class TextReporter(BaseReporter):
         """The output format template with any unrecognized arguments removed."""
 
     def on_set_current_module(self, module: str, filepath: str | None) -> None:
-        """Set the format template to be used and check for unrecognized arguments."""
         template = str(self.linter.config.msg_template or self._template)
 
-        # Return early if the template is the same as the previous one
         if template == self._template:
             return
 
-        # Set template to the currently selected template
         self._template = template
 
-        # Check to see if all parameters in the template are attributes of the Message
         arguments = re.findall(r"\{(.+?)(:.*)?\}", template)
         for argument in arguments:
             if argument[0] not in MESSAGE_FIELDS:
@@ -186,7 +147,6 @@ class TextReporter(BaseReporter):
         self._fixed_template = template
 
     def write_message(self, msg: Message) -> None:
-        """Convenience method to write a formatted message with class default template."""
         self_dict = asdict(msg)
         for key in ("end_line", "end_column"):
             self_dict[key] = self_dict[key] or ""
@@ -194,7 +154,6 @@ class TextReporter(BaseReporter):
         self.writeln(self._fixed_template.format(**self_dict))
 
     def handle_message(self, msg: Message) -> None:
-        """Manage message of different type and in the context of path."""
         if msg.module not in self._modules:
             if msg.module:
                 self.writeln(f"************* Module {msg.module}")
@@ -204,17 +163,11 @@ class TextReporter(BaseReporter):
         self.write_message(msg)
 
     def _display(self, layout: Section) -> None:
-        """Launch layouts display."""
         print(file=self.out)
         TextWriter().format(layout, self.out)
 
 
 class ParseableTextReporter(TextReporter):
-    """A reporter very similar to TextReporter, but display messages in a form
-    recognized by most text editors :
-
-    <filename>:<linenum>:<msg>
-    """
 
     name = "parseable"
     line_format = "{path}:{line}: [{msg_id}({symbol}), {obj}] {msg}"
@@ -228,14 +181,12 @@ class ParseableTextReporter(TextReporter):
 
 
 class VSTextReporter(ParseableTextReporter):
-    """Visual studio text reporter."""
 
     name = "msvs"
     line_format = "{path}({line}): [{msg_id}({symbol}){obj}] {msg}"
 
 
 class ColorizedTextReporter(TextReporter):
-    """Simple TextReporter that colorizes text output."""
 
     name = "colorized"
     COLOR_MAPPING: ColorMappingDict = {
@@ -245,7 +196,7 @@ class ColorizedTextReporter(TextReporter):
         "W": MessageStyle("magenta"),
         "E": MessageStyle("red", ("bold",)),
         "F": MessageStyle("red", ("bold", "underline")),
-        "S": MessageStyle("yellow", ("inverse",)),  # S stands for module Separator
+        "S": MessageStyle("yellow", ("inverse",)),
     }
 
     def __init__(
@@ -256,7 +207,6 @@ class ColorizedTextReporter(TextReporter):
         ) = None,
     ) -> None:
         super().__init__(output)
-        # TODO: 3.0: Remove deprecated typing and only accept ColorMappingDict as color_mapping parameter
         if color_mapping and not isinstance(
             list(color_mapping.values())[0], MessageStyle
         ):
@@ -282,13 +232,9 @@ class ColorizedTextReporter(TextReporter):
                 self.out = colorama.AnsiToWin32(self.out)
 
     def _get_decoration(self, msg_id: str) -> MessageStyle:
-        """Returns the message style as defined in self.color_mapping."""
         return self.color_mapping.get(msg_id[0]) or MessageStyle(None)
 
     def handle_message(self, msg: Message) -> None:
-        """Manage message of different types, and colorize output
-        using ANSI escape codes.
-        """
         if msg.module not in self._modules:
             msg_style = self._get_decoration("S")
             if msg.module:

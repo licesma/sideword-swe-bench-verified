@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -24,11 +21,6 @@ def _modpath_from_file(filename: str, is_namespace: bool, path: list[str]) -> li
 
 
 def get_python_path(filepath: str) -> str:
-    """TODO This get the python path with the (bad) assumption that there is always
-    an __init__.py.
-
-    This is not true since python 3.3 and is causing problem.
-    """
     dirname = os.path.realpath(os.path.expanduser(filepath))
     if not os.path.isdir(dirname):
         dirname = os.path.dirname(dirname)
@@ -42,7 +34,6 @@ def get_python_path(filepath: str) -> str:
 
 
 def _is_in_ignore_list_re(element: str, ignore_list_re: list[Pattern[str]]) -> bool:
-    """Determines if the element is matched in a regex ignore-list."""
     return any(file_pattern.match(element) for file_pattern in ignore_list_re)
 
 
@@ -52,9 +43,6 @@ def expand_modules(
     ignore_list_re: list[Pattern[str]],
     ignore_list_paths_re: list[Pattern[str]],
 ) -> tuple[list[ModuleDescriptionDict], list[ErrorDescriptionDict]]:
-    """Take a list of files/modules/packages and return the list of tuple
-    (file, module name) which have to be actually checked.
-    """
     result: list[ModuleDescriptionDict] = []
     errors: list[ErrorDescriptionDict] = []
     path = sys.path.copy()
@@ -70,7 +58,6 @@ def expand_modules(
         module_path = get_python_path(something)
         additional_search_path = [".", module_path] + path
         if os.path.exists(something):
-            # this is a file or a directory
             try:
                 modname = ".".join(
                     modutils.modpath_from_file(something, path=additional_search_path)
@@ -82,7 +69,6 @@ def expand_modules(
             else:
                 filepath = something
         else:
-            # suppose it's a module or package
             modname = something
             try:
                 filepath = modutils.file_from_modpath(
@@ -91,8 +77,6 @@ def expand_modules(
                 if filepath is None:
                     continue
             except (ImportError, SyntaxError) as ex:
-                # The SyntaxError is a Python bug and should be
-                # removed once we move away from imp.find_module: https://bugs.python.org/issue10588
                 errors.append({"key": "fatal", "mod": modname, "ex": ex})
                 continue
         filepath = os.path.normpath(filepath)
@@ -102,7 +86,6 @@ def expand_modules(
                 modparts, path=additional_search_path
             )
         except ImportError:
-            # Might not be acceptable, don't crash.
             is_namespace = False
             is_directory = os.path.isdir(something)
         else:

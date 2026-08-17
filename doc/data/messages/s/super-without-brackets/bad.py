@@ -7,5 +7,5 @@ class Soup:
 class TomatoSoup(Soup):
     @staticmethod
     def temp():
-        super.temp()  # [super-without-brackets]
+        super.temp()
         print("But tomato soup is even hotter!")

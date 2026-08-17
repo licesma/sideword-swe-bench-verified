@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 import optparse  # pylint: disable=deprecated-module
 import warnings
@@ -11,19 +8,16 @@ from pylint.typing import Options
 
 
 class UnsupportedAction(Exception):
-    """Raised by set_option when it doesn't know what to do for an action."""
+    pass
 
 
 class OptionsProviderMixIn:
-    """Mixin to provide options to an OptionsManager."""
 
-    # those attributes should be overridden
     name = "default"
     options: Options = ()
     level = 0
 
     def __init__(self):
-        # TODO: 3.0: Remove deprecated class
         warnings.warn(
             "OptionsProviderMixIn has been deprecated and will be removed in pylint 3.0",
             DeprecationWarning,
@@ -32,28 +26,23 @@ class OptionsProviderMixIn:
         self.load_defaults()
 
     def load_defaults(self):
-        """Initialize the provider using default values."""
         for opt, optdict in self.options:
             action = optdict.get("action")
             if action != "callback":
-                # callback action have no default
                 if optdict is None:
                     optdict = self.get_option_def(opt)
                 default = optdict.get("default")
                 self.set_option(opt, default, action, optdict)
 
     def option_attrname(self, opt, optdict=None):
-        """Get the config attribute corresponding to opt."""
         if optdict is None:
             optdict = self.get_option_def(opt)
         return optdict.get("dest", opt.replace("-", "_"))
 
     def option_value(self, opt):
-        """Get the current value for the given option."""
         return getattr(self.config, self.option_attrname(opt), None)
 
     def set_option(self, optname, value, action=None, optdict=None):
-        """Method called to set an option (registered in the options list)."""
         if optdict is None:
             optdict = self.get_option_def(optname)
         if value is not None:
@@ -89,7 +78,6 @@ class OptionsProviderMixIn:
             raise UnsupportedAction(action)
 
     def get_option_def(self, opt):
-        """Return the dictionary defining an option given its name."""
         assert self.options
         for option in self.options:
             if option[0] == opt:
@@ -99,10 +87,6 @@ class OptionsProviderMixIn:
         )
 
     def options_by_section(self):
-        """Return an iterator on options grouped by section.
-
-        (section, [list of (optname, optdict, optvalue)])
-        """
         sections = {}
         for optname, optdict in self.options:
             sections.setdefault(optdict.get("group"), []).append(

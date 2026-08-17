@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from astroid import nodes
 
@@ -9,7 +6,6 @@ from pylint.checkers.base.basic_checker import _BasicChecker
 
 
 class PassChecker(_BasicChecker):
-    """Check if the pass statement is really necessary."""
 
     msgs = {
         "W0107": (

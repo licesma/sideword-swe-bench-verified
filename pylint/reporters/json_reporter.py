@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""JSON reporter."""
 
 from __future__ import annotations
 
@@ -17,13 +13,11 @@ if TYPE_CHECKING:
 
 
 class JSONReporter(BaseReporter):
-    """Report messages and layouts in JSON."""
 
     name = "json"
     extension = "json"
 
     def display_messages(self, layout: Section | None) -> None:
-        """Launch layouts display."""
         json_dumpable = [
             {
                 "type": msg.category,
@@ -43,10 +37,10 @@ class JSONReporter(BaseReporter):
         print(json.dumps(json_dumpable, indent=4), file=self.out)
 
     def display_reports(self, layout: Section) -> None:
-        """Don't do anything in this reporter."""
+        pass
 
     def _display(self, layout: Section) -> None:
-        """Do nothing."""
+        pass
 
 
 def register(linter: PyLinter) -> None:

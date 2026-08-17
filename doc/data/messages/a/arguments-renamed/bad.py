@@ -6,7 +6,7 @@ class Apple(Fruit):
     ...
 
 class Orange(Fruit):
-    def brew(self, flavor: str):  # [arguments-renamed]
+    def brew(self, flavor: str):
         print(f"Brewing an orange with {flavor}")
 
 for fruit, ingredient_name in [[Orange(), "thyme"], [Apple(), "cinnamon"]]:

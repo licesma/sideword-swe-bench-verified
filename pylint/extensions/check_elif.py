@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -18,7 +15,6 @@ if TYPE_CHECKING:
 
 
 class ElseifUsedChecker(BaseTokenChecker):
-    """Checks for use of "else if" when an "elif" could be used."""
 
     name = "else_if_used"
     msgs = {
@@ -39,7 +35,6 @@ class ElseifUsedChecker(BaseTokenChecker):
         self._elifs = {}
 
     def process_tokens(self, tokens: list[TokenInfo]) -> None:
-        """Process tokens and look for 'if' or 'elif'."""
         self._elifs = {
             begin: token for _, token, begin, _, _ in tokens if token in {"elif", "if"}
         }
@@ -49,7 +44,6 @@ class ElseifUsedChecker(BaseTokenChecker):
 
     @only_required_for_messages("else-if-used")
     def visit_if(self, node: nodes.If) -> None:
-        """Current if node must directly follow an 'else'."""
         if (
             isinstance(node.parent, nodes.If)
             and node.parent.orelse == [node]

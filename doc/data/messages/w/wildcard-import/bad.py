@@ -1,1 +1,1 @@
-from abc import *  # [wildcard-import]
+from abc import *

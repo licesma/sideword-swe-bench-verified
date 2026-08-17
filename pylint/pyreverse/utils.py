@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Generic classes/functions for pyreverse core/extensions."""
 
 from __future__ import annotations
 
@@ -19,7 +15,6 @@ RCFILE = ".pyreverserc"
 
 
 def get_default_options() -> list[str]:
-    """Read config file and return list of options."""
     options = []
     home = os.environ.get("HOME", "")
     if home:
@@ -28,26 +23,23 @@ def get_default_options() -> list[str]:
             with open(rcfile, encoding="utf-8") as file_handle:
                 options = file_handle.read().split()
         except OSError:
-            pass  # ignore if no config file found
+            pass
     return options
 
 
 def insert_default_options() -> None:
-    """Insert default options to sys.argv."""
     options = get_default_options()
     options.reverse()
     for arg in options:
         sys.argv.insert(1, arg)
 
 
-# astroid utilities ###########################################################
 SPECIAL = re.compile(r"^__([^\W_]_*)+__$")
 PRIVATE = re.compile(r"^__(_*[^\W_])+_?$")
 PROTECTED = re.compile(r"^_\w*$")
 
 
 def get_visibility(name):
-    """Return the visibility from a name: public, protected, private or special."""
     if SPECIAL.match(name):
         visibility = "special"
     elif PRIVATE.match(name):
@@ -65,30 +57,21 @@ FINAL = re.compile(r"^[^\W\da-z]*$")
 
 
 def is_abstract(node):
-    """Return true if the given class node correspond to an abstract class
-    definition.
-    """
     return ABSTRACT.match(node.name)
 
 
 def is_final(node):
-    """Return true if the given class/function node correspond to final
-    definition.
-    """
     return FINAL.match(node.name)
 
 
 def is_interface(node):
-    # bw compatibility
     return node.type == "interface"
 
 
 def is_exception(node):
-    # bw compatibility
     return node.type == "exception"
 
 
-# Helpers #####################################################################
 
 _CONSTRUCTOR = 1
 _SPECIAL = 2
@@ -109,10 +92,8 @@ VIS_MOD = {
 
 
 class FilterMixIn:
-    """Filter nodes according to a mode and nodes' visibility."""
 
     def __init__(self, mode):
-        """Init filter modes."""
         __mode = 0
         for nummod in mode.split("+"):
             try:
@@ -122,27 +103,17 @@ class FilterMixIn:
         self.__mode = __mode
 
     def show_attr(self, node):
-        """Return true if the node should be treated."""
         visibility = get_visibility(getattr(node, "name", node))
         return not self.__mode & VIS_MOD[visibility]
 
 
 class ASTWalker:
-    """A walker visiting a tree in preorder, calling on the handler:.
-
-    * visit_<class name> on entering a node, where class name is the class of
-    the node in lower case
-
-    * leave_<class name> on leaving a node, where class name is the class of
-    the node in lower case
-    """
 
     def __init__(self, handler):
         self.handler = handler
         self._cache = {}
 
     def walk(self, node, _done=None):
-        """Walk on the tree from <node>, getting callbacks from handler."""
         if _done is None:
             _done = set()
         if node in _done:
@@ -156,7 +127,6 @@ class ASTWalker:
         assert node.parent is not node
 
     def get_callbacks(self, node):
-        """Get callbacks from handler for the visited node."""
         klass = node.__class__
         methods = self._cache.get(klass)
         if methods is None:
@@ -174,27 +144,23 @@ class ASTWalker:
         return e_method, l_method
 
     def visit(self, node):
-        """Walk on the tree from <node>, getting callbacks from handler."""
         method = self.get_callbacks(node)[0]
         if method is not None:
             method(node)
 
     def leave(self, node):
-        """Walk on the tree from <node>, getting callbacks from handler."""
         method = self.get_callbacks(node)[1]
         if method is not None:
             method(node)
 
 
 class LocalsVisitor(ASTWalker):
-    """Visit a project by traversing the locals dictionary."""
 
     def __init__(self):
         super().__init__(self)
         self._visited = set()
 
     def visit(self, node):
-        """Launch the visit starting from the given node."""
         if node in self._visited:
             return None
 
@@ -202,7 +168,7 @@ class LocalsVisitor(ASTWalker):
         methods = self.get_callbacks(node)
         if methods[0] is not None:
             methods[0](node)
-        if hasattr(node, "locals"):  # skip Instance and other proxy
+        if hasattr(node, "locals"):
             for local_node in node.values():
                 self.visit(local_node)
         if methods[1] is not None:
@@ -221,7 +187,6 @@ def get_annotation_label(ann: nodes.Name | nodes.NodeNG) -> str:
 def get_annotation(
     node: nodes.AssignAttr | nodes.AssignName,
 ) -> nodes.Name | nodes.Subscript | None:
-    """Return the annotation for `node`."""
     ann = None
     if isinstance(node.parent, nodes.AnnAssign):
         ann = node.parent.annotation
@@ -254,9 +219,6 @@ def get_annotation(
 
 
 def infer_node(node: nodes.AssignAttr | nodes.AssignName) -> set:
-    """Return a set containing the node annotation if it exists
-    otherwise return a set of the inferred types using the NodeNG.infer method.
-    """
 
     ann = get_annotation(node)
     try:
@@ -270,22 +232,12 @@ def infer_node(node: nodes.AssignAttr | nodes.AssignName) -> set:
 
 
 def check_graphviz_availability():
-    """Check if the ``dot`` command is available on the machine.
-
-    This is needed if image output is desired and ``dot`` is used to convert
-    from *.dot or *.gv into the final output format.
-    """
     if shutil.which("dot") is None:
         print("'Graphviz' needs to be installed for your chosen output format.")
         sys.exit(32)
 
 
 def check_if_graphviz_supports_format(output_format: str) -> None:
-    """Check if the ``dot`` command supports the requested output format.
-
-    This is needed if image output is desired and ``dot`` is used to convert
-    from *.gv into the final output format.
-    """
     dot_output = subprocess.run(
         ["dot", "-T?"], capture_output=True, check=False, encoding="utf-8"
     )

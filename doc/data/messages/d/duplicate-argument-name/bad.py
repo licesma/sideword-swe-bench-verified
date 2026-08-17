@@ -1,2 +1,2 @@
-def get_fruits(apple, banana, apple):  # [duplicate-argument-name]
+def get_fruits(apple, banana, apple):
     pass

@@ -1,4 +1,4 @@
 class Wolf:
     @staticmethod
-    def eat(self):  # [bad-staticmethod-argument]
+    def eat(self):
         pass

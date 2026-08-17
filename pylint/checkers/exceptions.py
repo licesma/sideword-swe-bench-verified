@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Checks for various exception related errors."""
 
 from __future__ import annotations
 
@@ -30,12 +26,6 @@ def _builtin_exceptions():
 
 
 def _annotated_unpack_infer(stmt, context=None):
-    """Recursively generate nodes inferred by the given statement.
-
-    If the inferred value is a list or a tuple, recurse on the elements.
-    Returns an iterator which yields tuples in the format
-    ('original node', 'inferred node').
-    """
     if isinstance(stmt, (nodes.List, nodes.Tuple)):
         for elt in stmt.elts:
             inferred = utils.safe_infer(elt)
@@ -49,7 +39,6 @@ def _annotated_unpack_infer(stmt, context=None):
 
 
 def _is_raising(body: list) -> bool:
-    """Return whether the given statement node raises an exception."""
     return any(isinstance(node, nodes.Raise) for node in body)
 
 
@@ -164,7 +153,6 @@ MSGS: dict[
 
 
 class BaseVisitor:
-    """Base class for visitors defined in this module."""
 
     def __init__(self, checker, node):
         self._checker = checker
@@ -179,11 +167,10 @@ class BaseVisitor:
             self.visit_default(node)
 
     def visit_default(self, _: nodes.NodeNG) -> None:
-        """Default implementation for all the nodes."""
+        pass
 
 
 class ExceptionRaiseRefVisitor(BaseVisitor):
-    """Visit references (anything that is not an AST leaf)."""
 
     def visit_name(self, node: nodes.Name) -> None:
         if node.name == "NotImplemented":
@@ -203,7 +190,6 @@ class ExceptionRaiseRefVisitor(BaseVisitor):
 
 
 class ExceptionRaiseLeafVisitor(BaseVisitor):
-    """Visitor for handling leaf kinds of a raise value."""
 
     def visit_const(self, node: nodes.Const) -> None:
         self._checker.add_message(
@@ -214,7 +200,6 @@ class ExceptionRaiseLeafVisitor(BaseVisitor):
         cls = instance._proxied
         self.visit_classdef(cls)
 
-    # Exception instances have a particular class type
     visit_exceptioninstance = visit_instance
 
     def visit_classdef(self, node: nodes.ClassDef) -> None:
@@ -231,7 +216,6 @@ class ExceptionRaiseLeafVisitor(BaseVisitor):
 
 
 class ExceptionsChecker(checkers.BaseChecker):
-    """Exception related checks."""
 
     name = "exceptions"
     msgs = MSGS
@@ -281,7 +265,6 @@ class ExceptionsChecker(checkers.BaseChecker):
         ExceptionRaiseLeafVisitor(self, node).visit(inferred)
 
     def _check_misplaced_bare_raise(self, node):
-        # Filter out if it's present in __exit__.
         scope = node.scope()
         if (
             isinstance(scope, nodes.FunctionDef)
@@ -291,8 +274,6 @@ class ExceptionsChecker(checkers.BaseChecker):
             return
 
         current = node
-        # Stop when a new scope is generated or when the raise
-        # statement is found inside a TryFinally.
         ignores = (nodes.ExceptHandler, nodes.FunctionDef)
         while current and not isinstance(current.parent, ignores):
             current = current.parent
@@ -302,10 +283,6 @@ class ExceptionsChecker(checkers.BaseChecker):
             self.add_message("misplaced-bare-raise", node=node)
 
     def _check_bad_exception_context(self, node: nodes.Raise) -> None:
-        """Verify that the exception context is properly set.
-
-        An exception context can be only `None` or an exception.
-        """
         cause = utils.safe_infer(node.cause)
         if cause in (astroid.Uninferable, None):
             return
@@ -320,39 +297,24 @@ class ExceptionsChecker(checkers.BaseChecker):
 
     def _check_raise_missing_from(self, node: nodes.Raise) -> None:
         if node.exc is None:
-            # This is a plain `raise`, raising the previously-caught exception. No need for a
-            # cause.
             return
-        # We'd like to check whether we're inside an `except` clause:
         containing_except_node = utils.find_except_wrapper_node_in_scope(node)
         if not containing_except_node:
             return
-        # We found a surrounding `except`! We're almost done proving there's a
-        # `raise-missing-from` here. The only thing we need to protect against is that maybe
-        # the `raise` is raising the exception that was caught, possibly with some shenanigans
-        # like `exc.with_traceback(whatever)`. We won't analyze these, we'll just assume
-        # there's a violation on two simple cases: `raise SomeException(whatever)` and `raise
-        # SomeException`.
         if containing_except_node.name is None:
-            # The `except` doesn't have an `as exception:` part, meaning there's no way that
-            # the `raise` is raising the same exception.
             self.add_message("raise-missing-from", node=node)
         elif isinstance(node.exc, nodes.Call) and isinstance(node.exc.func, nodes.Name):
-            # We have a `raise SomeException(whatever)`.
             self.add_message("raise-missing-from", node=node)
         elif (
             isinstance(node.exc, nodes.Name)
             and node.exc.name != containing_except_node.name.name
         ):
-            # We have a `raise SomeException`.
             self.add_message("raise-missing-from", node=node)
 
     def _check_catching_non_exception(self, handler, exc, part):
         if isinstance(exc, nodes.Tuple):
-            # Check if it is a tuple of exceptions.
             inferred = [utils.safe_infer(elt) for elt in exc.elts]
             if any(node is astroid.Uninferable for node in inferred):
-                # Don't emit if we don't know every component.
                 return
             if all(
                 node
@@ -362,17 +324,10 @@ class ExceptionsChecker(checkers.BaseChecker):
                 return
 
         if not isinstance(exc, nodes.ClassDef):
-            # Don't emit the warning if the inferred stmt
-            # is None, but the exception handler is something else,
-            # maybe it was redefined.
             if isinstance(exc, nodes.Const) and exc.value is None:
                 if (
                     isinstance(handler.type, nodes.Const) and handler.type.value is None
                 ) or handler.type.parent_of(exc):
-                    # If the exception handler catches None or
-                    # the exception component, which is None, is
-                    # defined by the entire exception handler, then
-                    # emit a warning.
                     self.add_message(
                         "catching-non-exception",
                         node=handler.type,
@@ -413,7 +368,6 @@ class ExceptionsChecker(checkers.BaseChecker):
                 elif exceptions_in_handler:
                     exceptions = [exceptions_in_handler]
                 else:
-                    # Break when we cannot infer anything reliably.
                     return None
             return exceptions
 
@@ -422,15 +376,11 @@ class ExceptionsChecker(checkers.BaseChecker):
         exceptions_in_bare_handler = []
         for handler in node.handlers:
             if bare_raise:
-                # check that subsequent handler is not parent of handler which had bare raise.
-                # since utils.safe_infer can fail for bare except, check it before.
-                # also break early if bare except is followed by bare except.
 
                 excs_in_current_handler = gather_exceptions_from_handler(handler)
                 if not excs_in_current_handler:
                     break
                 if exceptions_in_bare_handler is None:
-                    # It can be `None` when the inference failed
                     break
                 for exc_in_current_handler in excs_in_current_handler:
                     inferred_current = utils.safe_infer(exc_in_current_handler)
@@ -441,9 +391,7 @@ class ExceptionsChecker(checkers.BaseChecker):
                         bare_raise = False
                         break
 
-            # `raise` as the first operator inside the except handler
             if _is_raising([handler.body[0]]):
-                # flags when there is a bare raise
                 if handler.body[0].exc is None:
                     bare_raise = True
                     handler_having_bare_raise = handler
@@ -455,14 +403,12 @@ class ExceptionsChecker(checkers.BaseChecker):
     @utils.only_required_for_messages("wrong-exception-operation")
     def visit_binop(self, node: nodes.BinOp) -> None:
         if isinstance(node.parent, nodes.ExceptHandler):
-            # except (V | A)
             suggestion = f"Did you mean '({node.left.as_string()}, {node.right.as_string()})' instead?"
             self.add_message("wrong-exception-operation", node=node, args=(suggestion,))
 
     @utils.only_required_for_messages("wrong-exception-operation")
     def visit_compare(self, node: nodes.Compare) -> None:
         if isinstance(node.parent, nodes.ExceptHandler):
-            # except (V < A)
             suggestion = f"Did you mean '({node.left.as_string()}, {', '.join(operand.as_string() for _, operand in node.ops)})' instead?"
             self.add_message("wrong-exception-operation", node=node, args=(suggestion,))
 
@@ -476,7 +422,6 @@ class ExceptionsChecker(checkers.BaseChecker):
         "duplicate-except",
     )
     def visit_tryexcept(self, node: nodes.TryExcept) -> None:
-        """Check for empty except."""
         self._check_try_except_raise(node)
         exceptions_classes: list[Any] = []
         nb_handlers = len(node.handlers)
@@ -485,8 +430,6 @@ class ExceptionsChecker(checkers.BaseChecker):
                 if not _is_raising(handler.body):
                     self.add_message("bare-except", node=handler)
 
-                # check if an "except:" is followed by some other
-                # except
                 if index < (nb_handlers - 1):
                     msg = "empty except clause should always appear last"
                     self.add_message("bad-except-order", node=node, args=msg)

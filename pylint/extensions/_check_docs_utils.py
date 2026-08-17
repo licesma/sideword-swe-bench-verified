@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Utility methods for docstring checking."""
 
 from __future__ import annotations
 
@@ -15,26 +11,10 @@ from pylint.checkers import utils
 
 
 def space_indentation(s):
-    """The number of leading spaces in a string.
-
-    :param str s: input string
-
-    :rtype: int
-    :return: number of leading spaces
-    """
     return len(s) - len(s.lstrip(" "))
 
 
 def get_setters_property_name(node):
-    """Get the name of the property that the given node is a setter for.
-
-    :param node: The node to get the property name for.
-    :type node: str
-
-    :rtype: str or None
-    :returns: The name of the property that the node is a setter for,
-        or None if one could not be found.
-    """
     decorators = node.decorators.nodes if node.decorators else []
     for decorator in decorators:
         if (
@@ -47,15 +27,6 @@ def get_setters_property_name(node):
 
 
 def get_setters_property(node):
-    """Get the property node for the given setter node.
-
-    :param node: The node to get the property for.
-    :type node: nodes.FunctionDef
-
-    :rtype: nodes.FunctionDef or None
-    :returns: The node relating to the property of the given setter node,
-        or None if one could not be found.
-    """
     property_ = None
 
     property_name = get_setters_property_name(node)
@@ -71,15 +42,6 @@ def get_setters_property(node):
 
 
 def returns_something(return_node):
-    """Check if a return node returns a value other than None.
-
-    :param return_node: The return node to check.
-    :type return_node: astroid.Return
-
-    :rtype: bool
-    :return: True if the return node returns a value other than None,
-        False otherwise.
-    """
     returns = return_node.value
 
     if returns is None:
@@ -102,17 +64,6 @@ def _split_multiple_exc_types(target: str) -> list[str]:
 
 
 def possible_exc_types(node: nodes.NodeNG) -> set[nodes.ClassDef]:
-    """Gets all the possible raised exception types for the given raise node.
-
-    .. note::
-
-        Caught exception types are ignored.
-
-
-    :param node: The raise node to find exception types for.
-
-    :returns: A list of exception types possibly raised by :param:`node`.
-    """
     exceptions = []
     if isinstance(node.exc, nodes.Name):
         inferred = utils.safe_infer(node.exc)
@@ -137,7 +88,6 @@ def possible_exc_types(node: nodes.NodeNG) -> set[nodes.ClassDef]:
         elif isinstance(target, nodes.FunctionDef):
             for ret in target.nodes_of_class(nodes.Return):
                 if ret.frame(future=True) != target:
-                    # return from inner function - ignore it
                     continue
 
                 val = utils.safe_infer(ret.value)
@@ -189,7 +139,6 @@ class Docstring:
     False if the docstring uses the returns section to document generators.
     """
 
-    # These methods are designed to be overridden
     def __init__(self, doc: nodes.Const | None) -> None:
         docstring = doc.value if doc else ""
         self.doc = docstring.expandtabs()
@@ -198,7 +147,6 @@ class Docstring:
         return f"<{self.__class__.__name__}:'''{self.doc}'''>"
 
     def matching_sections(self) -> int:
-        """Returns the number of matching docstring sections."""
         return 0
 
     def exceptions(self):
@@ -311,7 +259,6 @@ class SphinxDocstring(Docstring):
     supports_yields = False
 
     def matching_sections(self) -> int:
-        """Returns the number of matching docstring sections."""
         return sum(
             bool(i)
             for i in (
@@ -354,8 +301,6 @@ class SphinxDocstring(Docstring):
         if not self.doc:
             return False
 
-        # The summary line is the return doc,
-        # so the first line must not be a known directive.
         return not self.doc.lstrip().startswith(":")
 
     def has_property_type(self):
@@ -370,7 +315,6 @@ class SphinxDocstring(Docstring):
 
         for match in re.finditer(self.re_param_in_docstring, self.doc):
             name = match.group(2)
-            # Remove escape characters necessary for asterisks
             name = name.replace("\\", "")
             params_with_doc.add(name)
             param_type = match.group(1)
@@ -382,16 +326,6 @@ class SphinxDocstring(Docstring):
 
 
 class EpytextDocstring(SphinxDocstring):
-    """Epytext is similar to Sphinx.
-
-    See the docs:
-        http://epydoc.sourceforge.net/epytext.html
-        http://epydoc.sourceforge.net/fields.html#fields
-
-    It's used in PyCharm:
-        https://www.jetbrains.com/help/pycharm/2016.1/creating-documentation-comments.html#d848203e314
-        https://www.jetbrains.com/help/pycharm/2016.1/using-docstrings-to-specify-types.html
-    """
 
     re_param_in_docstring = re.compile(
         SphinxDocstring.re_param_raw.replace(":", "@", 1), re.X | re.S
@@ -426,10 +360,7 @@ class EpytextDocstring(SphinxDocstring):
         if not self.doc:
             return False
 
-        # If this is a property docstring, the summary is the return doc.
         if self.has_property_type():
-            # The summary line is the return doc,
-            # so the first line must not be a known directive.
             return not self.doc.lstrip().startswith("@")
 
         return False
@@ -520,7 +451,6 @@ class GoogleDocstring(Docstring):
     supports_yields = True
 
     def matching_sections(self) -> int:
-        """Returns the number of matching docstring sections."""
         return sum(
             bool(i)
             for i in (
@@ -571,8 +501,6 @@ class GoogleDocstring(Docstring):
         return False
 
     def has_property_returns(self):
-        # The summary line is the return doc,
-        # so the first line must not be a known directive.
         first_line = self._first_line()
         return not bool(
             self.re_param_section.search(first_line)
@@ -647,7 +575,6 @@ class GoogleDocstring(Docstring):
                 continue
 
             param_name = match.group(1)
-            # Remove escape characters necessary for asterisks
             param_name = param_name.replace("\\", "")
 
             param_type = match.group(2)
@@ -670,8 +597,6 @@ class GoogleDocstring(Docstring):
 
     @staticmethod
     def _is_section_header(_):
-        # Google parsing does not need to detect section headers,
-        # because it works off of indentation level only
         return False
 
     def _parse_section(self, section_re):
@@ -691,8 +616,6 @@ class GoogleDocstring(Docstring):
             if indentation < min_indentation:
                 break
 
-            # The first line after the header defines the minimum
-            # indentation.
             if is_first:
                 min_indentation = indentation
                 is_first = False
@@ -700,8 +623,6 @@ class GoogleDocstring(Docstring):
             if indentation == min_indentation:
                 if self._is_section_header(line):
                     break
-                # Lines with minimum indentation must contain the beginning
-                # of a new parameter documentation.
                 if entry:
                     entries.append("\n".join(entry))
                     entry = []
@@ -769,7 +690,6 @@ class NumpyDocstring(GoogleDocstring):
     supports_yields = True
 
     def match_param_docs(self) -> tuple[set[str], set[str]]:
-        """Matches parameter documentation section to parameter documentation rules."""
         params_with_doc = set()
         params_with_type = set()
 
@@ -780,7 +700,6 @@ class NumpyDocstring(GoogleDocstring):
             if not match:
                 continue
 
-            # check if parameter has description only
             re_only_desc = re.match(r"\s*  (\*{0,2}\w+)\s*:?\n", entry)
             if re_only_desc:
                 param_name = match.group(1)

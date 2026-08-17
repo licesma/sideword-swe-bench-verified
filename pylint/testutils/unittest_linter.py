@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 # pylint: disable=duplicate-code
 
@@ -22,7 +19,6 @@ else:
 
 
 class UnittestLinter(PyLinter):
-    """A fake linter class to capture checker messages."""
 
     # pylint: disable=unused-argument
 
@@ -40,7 +36,6 @@ class UnittestLinter(PyLinter):
         self,
         msgid: str,
         line: int | None = None,
-        # TODO: Make node non optional
         node: nodes.NodeNG | None = None,
         args: Any = None,
         confidence: Confidence | None = None,
@@ -48,12 +43,9 @@ class UnittestLinter(PyLinter):
         end_lineno: int | None = None,
         end_col_offset: int | None = None,
     ) -> None:
-        """Add a MessageTest to the _messages attribute of the linter class."""
-        # If confidence is None we set it to UNDEFINED as well in PyLinter
         if confidence is None:
             confidence = UNDEFINED
 
-        # Look up "location" data of node if not yet supplied
         if node:
             if node.position:
                 if not line:

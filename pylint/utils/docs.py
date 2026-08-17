@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Various helper functions to create the docs of a linter object."""
 
 from __future__ import annotations
 
@@ -18,7 +14,6 @@ if TYPE_CHECKING:
 
 
 def _get_checkers_infos(linter: PyLinter) -> dict[str, dict[str, Any]]:
-    """Get info from a checker and handle KeyError."""
     by_checker: dict[str, dict[str, Any]] = {}
     for checker in linter.get_checkers():
         name = checker.name
@@ -43,7 +38,6 @@ def _get_checkers_infos(linter: PyLinter) -> dict[str, dict[str, Any]]:
 
 
 def _get_checkers_documentation(linter: PyLinter) -> str:
-    """Get documentation for individual checkers."""
     result = get_rst_title("Pylint global options and switches", "-")
     result += """
 Pylint provides global options and switches.
@@ -85,5 +79,4 @@ Below is a list of all checkers and their features.
 
 
 def print_full_documentation(linter: PyLinter, stream: TextIO = sys.stdout) -> None:
-    """Output a full documentation in ReST format."""
     print(_get_checkers_documentation(linter)[:-1], file=stream)

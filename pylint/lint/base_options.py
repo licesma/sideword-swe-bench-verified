@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Functions that creates the basic options for the Run and PyLinter classes."""
 
 from __future__ import annotations
 
@@ -35,7 +31,6 @@ if TYPE_CHECKING:
 
 
 def _make_linter_options(linter: PyLinter) -> Options:
-    """Return the options used in a PyLinter class."""
     return (
         (
             "ignore",
@@ -393,7 +388,6 @@ def _make_linter_options(linter: PyLinter) -> Options:
 
 
 def _make_run_options(self: Run) -> Options:
-    """Return the options used in a Run class."""
     return (
         (
             "rcfile",

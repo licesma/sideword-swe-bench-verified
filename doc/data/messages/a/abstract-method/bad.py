@@ -3,7 +3,7 @@ class Pet:
         raise NotImplementedError
 
 
-class Cat(Pet):  # [abstract-method]
+class Cat(Pet):
     pass
 
 
@@ -16,5 +16,5 @@ class WildAnimal:
         pass
 
 
-class Panther(WildAnimal):  # [abstract-method]
+class Panther(WildAnimal):
     pass

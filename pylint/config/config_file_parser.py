@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Configuration file parser class."""
 
 from __future__ import annotations
 
@@ -25,7 +21,6 @@ if TYPE_CHECKING:
 
 
 class _ConfigurationFileParser:
-    """Class to parse various formats of configuration files."""
 
     def __init__(self, verbose: bool, linter: PyLinter) -> None:
         self.verbose_mode = verbose
@@ -33,10 +28,8 @@ class _ConfigurationFileParser:
 
     @staticmethod
     def _parse_ini_file(file_path: Path) -> tuple[dict[str, str], list[str]]:
-        """Parse and handle errors of a ini configuration file."""
         parser = configparser.ConfigParser(inline_comment_prefixes=("#", ";"))
 
-        # Use this encoding in order to strip the BOM marker, if any.
         with open(file_path, encoding="utf_8_sig") as fp:
             parser.read_file(fp)
 
@@ -45,7 +38,6 @@ class _ConfigurationFileParser:
         for section in parser.sections():
             if "setup.cfg" in str(file_path) and not section.startswith("pylint"):
                 if section.lower() == "master":
-                    # TODO: 3.0: Remove deprecated handling of master, only allow 'pylint.' sections
                     warnings.warn(
                         "The use of 'MASTER' or 'master' as configuration section for pylint "
                         "has been deprecated, as it's bad practice to not start sections titles with the "
@@ -61,7 +53,6 @@ class _ConfigurationFileParser:
         return config_content, options
 
     def _parse_toml_file(self, file_path: Path) -> tuple[dict[str, str], list[str]]:
-        """Parse and handle errors of a toml configuration file."""
         try:
             with open(file_path, mode="rb") as fp:
                 content = tomllib.load(fp)
@@ -91,7 +82,6 @@ class _ConfigurationFileParser:
     def parse_config_file(
         self, file_path: Path | None
     ) -> tuple[dict[str, str], list[str]]:
-        """Parse a config file and return str-str pairs."""
         if file_path is None:
             if self.verbose_mode:
                 print(

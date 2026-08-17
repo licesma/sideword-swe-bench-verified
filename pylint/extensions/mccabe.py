@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Module to add McCabe checker class for pylint."""
 
 from __future__ import annotations
 
@@ -47,7 +43,6 @@ class PathGraphingAstVisitor(Mccabe_PathGraphingAstVisitor):
 
     def visitFunctionDef(self, node):
         if self.graph is not None:
-            # closure
             pathnode = self._append_node(node)
             self.tail = pathnode
             self.dispatch_list(node.body)
@@ -108,9 +103,7 @@ class PathGraphingAstVisitor(Mccabe_PathGraphingAstVisitor):
         return node
 
     def _subgraph(self, node, name, extra_blocks=()):
-        """Create the subgraphs representing any `if` and `for` statements."""
         if self.graph is None:
-            # global loop
             self.graph = PathGraph(node)
             self._subgraph_parse(node, node, extra_blocks)
             self.graphs[f"{self.classname}{name}"] = self.graph
@@ -120,7 +113,6 @@ class PathGraphingAstVisitor(Mccabe_PathGraphingAstVisitor):
             self._subgraph_parse(node, node, extra_blocks)
 
     def _subgraph_parse(self, node, pathnode, extra_blocks):
-        """Parse the body and any `else` block of `if` and `for` statements."""
         loose_ends = []
         self.tail = node
         self.dispatch_list(node.body)
@@ -144,9 +136,6 @@ class PathGraphingAstVisitor(Mccabe_PathGraphingAstVisitor):
 
 
 class McCabeMethodChecker(checkers.BaseChecker):
-    """Checks McCabe complexity cyclomatic threshold in methods and functions
-    to validate a too complex code.
-    """
 
     name = "design"
 
@@ -172,9 +161,6 @@ class McCabeMethodChecker(checkers.BaseChecker):
 
     @only_required_for_messages("too-complex")
     def visit_module(self, node: nodes.Module) -> None:
-        """Visit an astroid.Module node to check too complex rating and
-        add message if is greater than max_complexity stored from options.
-        """
         visitor = PathGraphingAstVisitor()
         for child in node.body:
             visitor.preorder(child, visitor)

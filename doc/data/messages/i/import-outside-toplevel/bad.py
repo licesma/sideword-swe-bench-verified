@@ -1,3 +1,3 @@
 def print_python_version():
-    import sys  # [import-outside-toplevel]
+    import sys
     print(sys.version_info)

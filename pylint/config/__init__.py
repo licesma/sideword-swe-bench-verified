@@ -1,23 +1,20 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
 __all__ = [
-    "ConfigurationMixIn",  # Deprecated
+    "ConfigurationMixIn",
     "find_default_config_files",
-    "find_pylintrc",  # Deprecated
-    "Option",  # Deprecated
-    "OptionsManagerMixIn",  # Deprecated
-    "OptionParser",  # Deprecated
-    "OptionsProviderMixIn",  # Deprecated
-    "UnsupportedAction",  # Deprecated
+    "find_pylintrc",
+    "Option",
+    "OptionsManagerMixIn",
+    "OptionParser",
+    "OptionsProviderMixIn",
+    "UnsupportedAction",
     "PYLINTRC",
-    "USER_HOME",  # Compatibility with the old API
-    "PYLINT_HOME",  # Compatibility with the old API
-    "save_results",  # Compatibility with the old API # Deprecated
-    "load_results",  # Compatibility with the old API # Deprecated
+    "USER_HOME",
+    "PYLINT_HOME",
+    "save_results",
+    "load_results",
 ]
 
 import warnings
@@ -38,7 +35,6 @@ from pylint.utils import LinterStats
 
 
 def load_results(base: str) -> LinterStats | None:
-    # TODO: 3.0: Remove deprecated function
     # pylint: disable=import-outside-toplevel
     from pylint.lint.caching import load_results as _real_load_results
 
@@ -51,7 +47,6 @@ def load_results(base: str) -> LinterStats | None:
 
 
 def save_results(results: LinterStats, base: str) -> None:
-    # TODO: 3.0: Remove deprecated function
     # pylint: disable=import-outside-toplevel
     from pylint.lint.caching import save_results as _real_save_results
 

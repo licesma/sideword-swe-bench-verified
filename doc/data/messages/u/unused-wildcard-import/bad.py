@@ -1,4 +1,4 @@
-from abc import *  # [unused-wildcard-import]
+from abc import *
 
 
 class Animal(ABC): ...

@@ -1,21 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""A similarities / code duplication command line tool and pylint checker.
-
-The algorithm is based on comparing the hash value of n successive lines of a file.
-First the files are read and any line that doesn't fulfill requirement are removed (comments, docstrings...)
-Those stripped lines are stored in the LineSet class which gives access to them.
-Then each index of the stripped lines collection is associated with the hash of n successive entries of the stripped lines starting at the current index
-(n is the minimum common lines option).
-The common hashes between both linesets are then looked for. If there are matches, then the match indices in both linesets are stored and associated
-with the corresponding couples (start line number/end line number) in both files.
-This association is then post-processed to handle the case of successive matches. For example if the minimum common lines setting is set to four, then
-the hashes are computed with four lines. If one of match indices couple (12, 34) is the successor of another one (11, 33) then it means that there are
-in fact five lines which are common.
-Once post-processed the values of association table are the result looked for, i.e start and end lines numbers of common lines in both files.
-"""
 
 from __future__ import annotations
 
@@ -60,34 +43,24 @@ DEFAULT_MIN_SIMILARITY_LINE = 4
 
 REGEX_FOR_LINES_WITH_CONTENT = re.compile(r".*\w+")
 
-# Index defines a location in a LineSet stripped lines collection
 Index = NewType("Index", int)
 
-# LineNumber defines a location in a LinesSet real lines collection (the whole file lines)
 LineNumber = NewType("LineNumber", int)
 
 
-# LineSpecifs holds characteristics of a line in a file
 class LineSpecifs(NamedTuple):
     line_number: LineNumber
     text: str
 
 
-# Links LinesChunk object to the starting indices (in lineset's stripped lines)
-# of the different chunk of lines that are used to compute the hash
 HashToIndex_T = Dict["LinesChunk", List[Index]]
 
-# Links index in the lineset's stripped lines to the real lines in the file
 IndexToLines_T = Dict[Index, "SuccessiveLinesLimits"]
 
-# The types the streams read by pylint can take. Originating from astroid.nodes.Module.stream() and open()
 STREAM_TYPES = Union[TextIO, BufferedReader, BytesIO]
 
 
 class CplSuccessiveLinesLimits:
-    """Holds a SuccessiveLinesLimits object for each file compared and a
-    counter on the number of common lines between both stripped lines collections extracted from both files.
-    """
 
     __slots__ = ("first_file", "second_file", "effective_cmn_lines_nb")
 
@@ -102,13 +75,10 @@ class CplSuccessiveLinesLimits:
         self.effective_cmn_lines_nb = effective_cmn_lines_nb
 
 
-# Links the indices to the starting line in both lineset's stripped lines to
-# the start and end lines in both files
 CplIndexToCplLines_T = Dict["LineSetStartCouple", CplSuccessiveLinesLimits]
 
 
 class LinesChunk:
-    """The LinesChunk object computes and stores the hash of some consecutive stripped lines of a lineset."""
 
     __slots__ = ("_fileid", "_index", "_hash")
 
@@ -143,10 +113,6 @@ class LinesChunk:
 
 
 class SuccessiveLinesLimits:
-    """A class to handle the numbering of begin and end of successive lines.
-
-    :note: Only the end line number can be updated.
-    """
 
     __slots__ = ("_start", "_end")
 
@@ -171,7 +137,6 @@ class SuccessiveLinesLimits:
 
 
 class LineSetStartCouple(NamedTuple):
-    """Indices in both linesets that mark the beginning of successive lines."""
 
     fst_lineset_index: Index
     snd_lineset_index: Index
@@ -205,24 +170,9 @@ LinesChunkLimits_T = Tuple["LineSet", LineNumber, LineNumber]
 def hash_lineset(
     lineset: LineSet, min_common_lines: int = DEFAULT_MIN_SIMILARITY_LINE
 ) -> tuple[HashToIndex_T, IndexToLines_T]:
-    """Return two dicts.
-
-    The first associates the hash of successive stripped lines of a lineset
-    to the indices of the starting lines.
-    The second dict, associates the index of the starting line in the lineset's stripped lines to the
-    couple [start, end] lines number in the corresponding file.
-
-    :param lineset: lineset object (i.e the lines in a file)
-    :param min_common_lines: number of successive lines that are used to compute the hash
-    :return: a dict linking hashes to corresponding start index and a dict that links this
-             index to the start and end lines in the file
-    """
     hash2index = defaultdict(list)
     index2lines = {}
-    # Comments, docstring and other specific patterns maybe excluded -> call to stripped_lines
-    # to get only what is desired
     lines = tuple(x.text for x in lineset.stripped_lines)
-    # Need different iterators on same lines but each one is shifted 1 from the precedent
     shifted_lines = [iter(lines[i:]) for i in range(min_common_lines)]
 
     for index_i, *succ_lines in enumerate(zip(*shifted_lines)):
@@ -295,20 +245,6 @@ def filter_noncode_lines(
     stindex_2: Index,
     common_lines_nb: int,
 ) -> int:
-    """Return the effective number of common lines between lineset1
-    and lineset2 filtered from non code lines.
-
-    That is to say the number of common successive stripped
-    lines except those that do not contain code (for example
-    a line with only an ending parenthesis)
-
-    :param ls_1: first lineset
-    :param stindex_1: first lineset starting index
-    :param ls_2: second lineset
-    :param stindex_2: second lineset starting index
-    :param common_lines_nb: number of common successive stripped lines before being filtered from non code lines
-    :return: the number of common successive stripped lines that contain code
-    """
     stripped_l1 = [
         lspecif.text
         for lspecif in ls_1.stripped_lines[stindex_1 : stindex_1 + common_lines_nb]
@@ -333,7 +269,6 @@ class Commonality(NamedTuple):
 
 
 class Similar:
-    """Finds copy-pasted lines of code in a project."""
 
     def __init__(
         self,
@@ -343,7 +278,6 @@ class Similar:
         ignore_imports: bool = False,
         ignore_signatures: bool = False,
     ) -> None:
-        # If we run in pylint mode we link the namespace objects
         if isinstance(self, BaseChecker):
             self.namespace = self.linter.config
         else:
@@ -359,7 +293,6 @@ class Similar:
     def append_stream(
         self, streamid: str, stream: STREAM_TYPES, encoding: str | None = None
     ) -> None:
-        """Append a file to search for similarities."""
         if isinstance(stream, BufferedIOBase):
             if encoding is None:
                 raise ValueError
@@ -387,13 +320,11 @@ class Similar:
         )
 
     def run(self) -> None:
-        """Start looking for similarities and display results on stdout."""
         if self.namespace.min_similarity_lines == 0:
             return
         self._display_sims(self._compute_sims())
 
     def _compute_sims(self) -> list[tuple[int, set[LinesChunkLimits_T]]]:
-        """Compute similarities in appended files."""
         no_duplicates: dict[int, list[set[LinesChunkLimits_T]]] = defaultdict(list)
 
         for commonality in self._iter_sims():
@@ -434,14 +365,12 @@ class Similar:
     def _display_sims(
         self, similarities: list[tuple[int, set[LinesChunkLimits_T]]]
     ) -> None:
-        """Display computed similarities on stdout."""
         report = self._get_similarity_report(similarities)
         print(report)
 
     def _get_similarity_report(
         self, similarities: list[tuple[int, set[LinesChunkLimits_T]]]
     ) -> str:
-        """Create a report from similarities."""
         report: str = ""
         duplicated_line_number: int = 0
         for number, couples in similarities:
@@ -461,15 +390,6 @@ class Similar:
     def _find_common(
         self, lineset1: LineSet, lineset2: LineSet
     ) -> Generator[Commonality, None, None]:
-        """Find similarities in the two given linesets.
-
-        This the core of the algorithm.
-        The idea is to compute the hashes of a minimal number of successive lines of each lineset and then compare the hashes.
-        Every match of such comparison is stored in a dict that links the couple of starting indices in both linesets to
-        the couple of corresponding starting and ending lines in both files.
-        Last regroups all successive couples in a bigger one. It allows to take into account common chunk of lines that have more
-        than the minimal number of successive lines required.
-        """
         hash_to_index_1: HashToIndex_T
         hash_to_index_2: HashToIndex_T
         index_to_lines_1: IndexToLines_T
@@ -488,8 +408,6 @@ class Similar:
             hash_1 & hash_2, key=lambda m: hash_to_index_1[m][0]
         )
 
-        # all_couples is a dict that links the couple of indices in both linesets that mark the beginning of
-        # successive common lines, to the corresponding starting and ending number lines in both files
         all_couples: CplIndexToCplLines_T = {}
 
         for c_hash in sorted(common_hashes, key=operator.attrgetter("_index")):
@@ -531,26 +449,14 @@ class Similar:
                 yield com
 
     def _iter_sims(self) -> Generator[Commonality, None, None]:
-        """Iterate on similarities among all files, by making a Cartesian
-        product.
-        """
         for idx, lineset in enumerate(self.linesets[:-1]):
             for lineset2 in self.linesets[idx + 1 :]:
                 yield from self._find_common(lineset, lineset2)
 
     def get_map_data(self):
-        """Returns the data we can use for a map/reduce process.
-
-        In this case we are returning this instance's Linesets, that is all file
-        information that will later be used for vectorisation.
-        """
         return self.linesets
 
     def combine_mapreduce_data(self, linesets_collection):
-        """Reduces and recombines data into a format that we can report on.
-
-        The partner function of get_map_data()
-        """
         self.linesets = [line for lineset in linesets_collection for line in lineset]
 
 
@@ -562,16 +468,6 @@ def stripped_lines(
     ignore_signatures: bool,
     line_enabled_callback: Callable[[str, int], bool] | None = None,
 ) -> list[LineSpecifs]:
-    """Return tuples of line/line number/line type with leading/trailing white-space and any ignored code features removed.
-
-    :param lines: a collection of lines
-    :param ignore_comments: if true, any comment in the lines collection is removed from the result
-    :param ignore_docstrings: if true, any line that is a docstring is removed from the result
-    :param ignore_imports: if true, any line that is an import is removed from the result
-    :param ignore_signatures: if true, any line that is part of a function signature is removed from the result
-    :param line_enabled_callback: If called with "R0801" and a line number, a return value of False will disregard the line
-    :return: the collection of line/line number/line type tuples
-    """
     if ignore_imports or ignore_signatures:
         tree = astroid.parse("".join(lines))
     if ignore_imports:
@@ -591,7 +487,6 @@ def stripped_lines(
         def _get_functions(
             functions: list[nodes.NodeNG], tree: nodes.NodeNG
         ) -> list[nodes.NodeNG]:
-            """Recursively get all functions including nested in the classes from the tree."""
 
             for node in tree.body:
                 if isinstance(node, (nodes.FunctionDef, nodes.AsyncFunctionDef)):
@@ -657,11 +552,6 @@ def stripped_lines(
 
 @functools.total_ordering
 class LineSet:
-    """Holds and indexes all the lines of a single source file.
-
-    Allows for correspondence between real lines of the source file and stripped ones, which
-    are the real ones from which undesired patterns have been removed.
-    """
 
     def __init__(
         self,
@@ -729,26 +619,15 @@ def report_similarities(
     stats: LinterStats,
     old_stats: LinterStats | None,
 ) -> None:
-    """Make a layout with some stats about duplication."""
     lines = ["", "now", "previous", "difference"]
     lines += table_lines_from_stats(stats, old_stats, "duplicated_lines")
     sect.append(Table(children=lines, cols=4, rheaders=1, cheaders=1))
 
 
-# wrapper to get a pylint checker from the similar class
 class SimilarChecker(BaseRawFileChecker, Similar):
-    """Checks for similarities and duplicated code.
 
-    This computation may be memory / CPU intensive, so you
-    should disable it if you experience some problems.
-    """
-
-    # configuration section name
     name = "similarities"
-    # messages
     msgs = MSGS
-    # configuration options
-    # for available dict keys/values see the optik parser 'add_option' method
     options: Options = (
         (
             "min-similarity-lines",
@@ -796,7 +675,6 @@ class SimilarChecker(BaseRawFileChecker, Similar):
             },
         ),
     )
-    # reports
     reports = (("RP0801", "Duplication", report_similarities),)
 
     def __init__(self, linter: PyLinter) -> None:
@@ -811,17 +689,10 @@ class SimilarChecker(BaseRawFileChecker, Similar):
         )
 
     def open(self):
-        """Init the checkers: reset linesets and statistics information."""
         self.linesets = []
         self.linter.stats.reset_duplicated_lines()
 
     def process_module(self, node: nodes.Module) -> None:
-        """Process a module.
-
-        the module's content is accessible via the stream object
-
-        stream must implement the readlines method
-        """
         if self.linter.current_name is None:
             warnings.warn(
                 (
@@ -834,7 +705,6 @@ class SimilarChecker(BaseRawFileChecker, Similar):
             self.append_stream(self.linter.current_name, stream, node.file_encoding)  # type: ignore[arg-type]
 
     def close(self):
-        """Compute and display similarities on closing (i.e. end of parsing)."""
         total = sum(len(lineset) for lineset in self.linesets)
         duplicated = 0
         stats = self.linter.stats
@@ -855,14 +725,9 @@ class SimilarChecker(BaseRawFileChecker, Similar):
         stats.percent_duplicated_lines += float(total and duplicated * 100.0 / total)
 
     def get_map_data(self):
-        """Passthru override."""
         return Similar.get_map_data(self)
 
     def reduce_map_data(self, linter, data):
-        """Reduces and recombines data into a format that we can report on.
-
-        The partner function of get_map_data()
-        """
         Similar.combine_mapreduce_data(self, linesets_collection=data)
 
 
@@ -871,7 +736,6 @@ def register(linter: PyLinter) -> None:
 
 
 def usage(status=0):
-    """Display command line usage information."""
     print("finds copy pasted blocks in a set of files")
     print()
     print(
@@ -882,7 +746,6 @@ def usage(status=0):
 
 
 def Run(argv=None) -> NoReturn:
-    """Standalone command line access point."""
     if argv is None:
         argv = sys.argv[1:]
 

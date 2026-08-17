@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -8,9 +5,6 @@ import re
 from collections import namedtuple
 from collections.abc import Generator
 
-# Allow stopping after the first semicolon/hash encountered,
-# so that an option can be continued with the reasons
-# why it is active or disabled.
 OPTION_RGX = r"""
     (?:^\s*\#.*|\s*|               # Comment line, or whitespaces,
        \s*\#.*(?=\#.*?\bpylint:))  # or a beginning of an inline comment
@@ -34,10 +28,6 @@ ATOMIC_KEYWORDS = frozenset(("disable-all", "skip-file"))
 MESSAGE_KEYWORDS = frozenset(
     ("disable-next", "disable-msg", "enable-msg", "disable", "enable")
 )
-# sorted is necessary because sets are unordered collections and ALL_KEYWORDS
-# string should not vary between executions
-# reverse is necessary in order to have the longest keywords first, so that, for example,
-# 'disable' string should not be matched instead of 'disable-all'
 ALL_KEYWORDS = "|".join(
     sorted(ATOMIC_KEYWORDS | MESSAGE_KEYWORDS, key=len, reverse=True)
 )
@@ -45,8 +35,8 @@ ALL_KEYWORDS = "|".join(
 
 TOKEN_SPECIFICATION = [
     ("KEYWORD", rf"\b({ALL_KEYWORDS:s})\b"),
-    ("MESSAGE_STRING", r"[0-9A-Za-z\-\_]{2,}"),  # Identifiers
-    ("ASSIGN", r"="),  # Assignment operator
+    ("MESSAGE_STRING", r"[0-9A-Za-z\-\_]{2,}"),
+    ("ASSIGN", r"="),
     ("MESSAGE_NUMBER", r"[CREIWF]{1}\d*"),
 ]
 
@@ -65,23 +55,19 @@ def emit_pragma_representer(action: str, messages: list[str]) -> PragmaRepresent
 
 
 class PragmaParserError(Exception):
-    """A class for exceptions thrown by pragma_parser module."""
 
     def __init__(self, message: str, token: str) -> None:
-        """:args message: explain the reason why the exception has been thrown
-        :args token: token concerned by the exception.
-        """
         self.message = message
         self.token = token
         super().__init__(self.message)
 
 
 class UnRecognizedOptionError(PragmaParserError):
-    """Thrown in case the of a valid but unrecognized option."""
+    pass
 
 
 class InvalidPragmaError(PragmaParserError):
-    """Thrown in case the pragma is invalid."""
+    pass
 
 
 def parse_pragma(pylint_pragma: str) -> Generator[PragmaRepresenter, None, None]:
@@ -97,16 +83,13 @@ def parse_pragma(pylint_pragma: str) -> Generator[PragmaRepresenter, None, None]
         if kind == "ASSIGN":
             if not assignment_required:
                 if action:
-                    # A keyword has been found previously but doesn't support assignment
                     raise UnRecognizedOptionError(
                         "The keyword doesn't support assignment", action
                     )
                 if previous_token:
-                    # Something found previously but not a known keyword
                     raise UnRecognizedOptionError(
                         "The keyword is unknown", previous_token
                     )
-                # Nothing at all detected before this assignment
                 raise InvalidPragmaError("Missing keyword before assignment", "")
             assignment_required = False
         elif assignment_required:

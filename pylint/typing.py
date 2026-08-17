@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""A collection of typing utilities."""
 
 from __future__ import annotations
 
@@ -33,13 +29,6 @@ if TYPE_CHECKING:
 
 
 class FileItem(NamedTuple):
-    """Represents data about a file handled by pylint.
-
-    Each file item has:
-    - name: full name of the module
-    - filepath: path of the file
-    - modname: module name
-    """
 
     name: str
     filepath: str
@@ -47,7 +36,6 @@ class FileItem(NamedTuple):
 
 
 class ModuleDescriptionDict(TypedDict):
-    """Represents data about a checked module."""
 
     path: str
     name: str
@@ -57,7 +45,6 @@ class ModuleDescriptionDict(TypedDict):
 
 
 class ErrorDescriptionDict(TypedDict):
-    """Represents data about errors collected during checking of a module."""
 
     key: Literal["fatal"]
     mod: str
@@ -65,7 +52,6 @@ class ErrorDescriptionDict(TypedDict):
 
 
 class MessageLocationTuple(NamedTuple):
-    """Tuple with information about the location of a to-be-displayed message."""
 
     abspath: str
     path: str
@@ -78,7 +64,6 @@ class MessageLocationTuple(NamedTuple):
 
 
 class ManagedMessage(NamedTuple):
-    """Tuple with information about a managed message of the linter."""
 
     name: str | None
     msgid: str
@@ -115,7 +100,6 @@ ReportsCallable = Callable[["Section", "LinterStats", Optional["LinterStats"]], 
 
 
 class ExtraMessageOptions(TypedDict, total=False):
-    """All allowed keys in the extra options for message definitions."""
 
     scope: str
     old_names: list[tuple[str, str]]

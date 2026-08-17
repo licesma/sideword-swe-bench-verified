@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Base class defining the interface for a printer."""
 
 from __future__ import annotations
 
@@ -44,7 +40,6 @@ class NodeProperties(NamedTuple):
 
 
 class Printer(ABC):
-    """Base class defining the interface for a printer."""
 
     def __init__(
         self,
@@ -60,16 +55,14 @@ class Printer(ABC):
         self._open_graph()
 
     def _inc_indent(self) -> None:
-        """Increment indentation."""
         self._indent += "  "
 
     def _dec_indent(self) -> None:
-        """Decrement indentation."""
         self._indent = self._indent[:-2]
 
     @abstractmethod
     def _open_graph(self) -> None:
-        """Emit the header lines, i.e. all boilerplate code that defines things like layout etc."""
+        pass
 
     def emit(self, line: str, force_newline: bool | None = True) -> None:
         if force_newline and not line.endswith("\n"):
@@ -83,10 +76,7 @@ class Printer(ABC):
         type_: NodeType,
         properties: NodeProperties | None = None,
     ) -> None:
-        """Create a new node.
-
-        Nodes can be classes, packages, participants etc.
-        """
+        pass
 
     @abstractmethod
     def emit_edge(
@@ -96,7 +86,7 @@ class Printer(ABC):
         type_: EdgeType,
         label: str | None = None,
     ) -> None:
-        """Create an edge from one node to another to display relationships."""
+        pass
 
     @staticmethod
     def _get_method_arguments(method: nodes.FunctionDef) -> list[str]:
@@ -120,11 +110,10 @@ class Printer(ABC):
         ]
 
     def generate(self, outputfile: str) -> None:
-        """Generate and save the final outputfile."""
         self._close_graph()
         with open(outputfile, "w", encoding="utf-8") as outfile:
             outfile.writelines(self.lines)
 
     @abstractmethod
     def _close_graph(self) -> None:
-        """Emit the lines needed to properly close the graph."""
+        pass

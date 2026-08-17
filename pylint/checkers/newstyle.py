@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Check for new / old style related problems."""
 
 from __future__ import annotations
 
@@ -33,30 +29,18 @@ MSGS: dict[str, MessageDefinitionTuple] = {
 
 
 class NewStyleConflictChecker(BaseChecker):
-    """Checks for usage of new style capabilities on old style classes and
-    other new/old styles conflicts problems.
 
-    * use of property, __slots__, super
-    * "super" usage
-    """
-
-    # configuration section name
     name = "newstyle"
-    # messages
     msgs = MSGS
-    # configuration options
     options = ()
 
     @only_required_for_messages("bad-super-call")
     def visit_functiondef(self, node: nodes.FunctionDef) -> None:
-        """Check use of super."""
-        # ignore actual functions or method within a new style class
         if not node.is_method():
             return
         klass = node.parent.frame(future=True)
         for stmt in node.nodes_of_class(nodes.Call):
             if node_frame_class(stmt) != node_frame_class(node):
-                # Don't look down in other scopes.
                 continue
 
             expr = stmt.func
@@ -64,7 +48,6 @@ class NewStyleConflictChecker(BaseChecker):
                 continue
 
             call = expr.expr
-            # skip the test if using super
             if not (
                 isinstance(call, nodes.Call)
                 and isinstance(call.func, nodes.Name)
@@ -72,14 +55,10 @@ class NewStyleConflictChecker(BaseChecker):
             ):
                 continue
 
-            # super should not be used on an old style class
             if klass.newstyle or not has_known_bases(klass):
-                # super first arg should not be the class
                 if not call.args:
                     continue
 
-                # calling super(type(self), self) can lead to recursion loop
-                # in derived classes
                 arg0 = call.args[0]
                 if (
                     isinstance(arg0, nodes.Call)
@@ -89,8 +68,6 @@ class NewStyleConflictChecker(BaseChecker):
                     self.add_message("bad-super-call", node=call, args=("type",))
                     continue
 
-                # calling super(self.__class__, self) can lead to recursion loop
-                # in derived classes
                 if (
                     len(call.args) >= 2
                     and isinstance(call.args[1], nodes.Name)
@@ -110,9 +87,6 @@ class NewStyleConflictChecker(BaseChecker):
 
                 if klass is not supcls:
                     name = None
-                    # if supcls is not Uninferable, then supcls was inferred
-                    # and use its name. Otherwise, try to look
-                    # for call.args[0].name
                     if supcls:
                         name = supcls.name
                     elif call.args and hasattr(call.args[0], "name"):

@@ -1,3 +1,3 @@
 game_won = True
-if game_won == True:  # [singleton-comparison]
+if game_won == True:
     print("Game won !")
