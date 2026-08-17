@@ -1,0 +1,8 @@
+sideword/1  requests/packages/urllib3/contrib/appengine.py  7 records  ~430 tok
+AppEngineManager                                          doc    19L
+AppEngineManager.__exit__#return                          lead   1L
+AppEngineManager.urlopen#if:http_response.get_redirect_location() and retries.raise_on_redirect and redirect lead   1L
+AppEngineManager.urlopen#if:retries.is_forced_retry(method, status_code=http_response.status) lead   1L
+AppEngineManager._urlfetch_response_to_http_response#if:is_prod_appengine()/assign:content_encoding lead   2L
+AppEngineManager._urlfetch_response_to_http_response#return/arg:body lead   2L
+AppEngineManager._get_absolute_timeout#if:timeout is Timeout.DEFAULT_TIMEOUT/return trail  1L

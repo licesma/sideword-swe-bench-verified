@@ -1,0 +1,5 @@
+sideword/1  requests/packages/urllib3/packages/ssl_match_hostname/__init__.py  4 records  ~90 tok
+<module>#try/import:ssl                                   lead  1L
+<module>#try/except:ImportError/try/import:backports.ssl_match_hostname lead  1L
+<module>#try/except:ImportError/try/except:ImportError/import:._implementation lead  1L
+__all__                                                   lead  1L

@@ -1,0 +1,10 @@
+sideword/1  requests/packages/urllib3/util/response.py  9 records  ~360 tok
+is_fp_closed                                              doc    6L
+is_fp_closed#try~1/return                                 lead   1L
+is_fp_closed#try~2/return                                 lead   2L
+assert_header_parsing                                     doc    12L
+assert_header_parsing#if:not isinstance(headers, httplib.HTTPMessage) lead   2L
+assert_header_parsing#if:get_payload                      trail  1L
+is_response_to_head                                       doc    7L
+is_response_to_head#assign:method                         lead   1L
+is_response_to_head#if:isinstance(method, int)            trail  1L

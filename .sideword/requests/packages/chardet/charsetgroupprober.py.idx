@@ -1,0 +1,4 @@
+sideword/1  requests/packages/chardet/charsetgroupprober.py  3 records  ~360 tok
+<module>                                    lead  26L
+CharSetGroupProber.get_charset_name#return  lead  1L
+CharSetGroupProber                          post  3L

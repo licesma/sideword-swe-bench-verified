@@ -1,0 +1,61 @@
+sideword/1  requests/utils.py  60 records  ~2220 tok
+<module>                                                  doc    8L
+dict_to_sequence                                          doc    1L
+super_len#if:hasattr(o, '__len__')/elif:hasattr(o, 'getvalue')/assign:total_length lead   1L
+super_len#if:hasattr(o, '__len__')/elif:hasattr(o, 'fileno')/try/else/if:'b' not in o.mode lead   2L
+get_netrc_auth                                            doc    1L
+get_netrc_auth#try/for:f in NETRC_FILES/try/except:KeyError/return lead   3L
+get_netrc_auth#try/if:netrc_path is None                  lead   1L
+get_netrc_auth#try/assign:host                            lead   1L
+get_netrc_auth#try/try/if:_netrc/assign:login_i           lead   1L
+get_netrc_auth#try/try/except:(NetrcParseError, IOError)/if:raise_errors lead   2L
+get_netrc_auth#try/except:(ImportError, AttributeError)   lead   1L
+guess_filename                                            doc    1L
+parse_list_header                                         lead   1L
+parse_dict_header                                         lead   1L
+unquote_header_value                                      lead   1L
+unquote_header_value                                      doc    6L
+unquote_header_value#if:value and value[0] == value[-1] == '"'/assign:value lead   4L
+unquote_header_value#if:value and value[0] == value[-1] == '"'/if:not is_filename or value[:2] != '\\\\' lead   5L
+dict_from_cookiejar                                       doc    4L
+add_dict_to_cookiejar                                     doc    5L
+get_encodings_from_content                                doc    4L
+get_encoding_from_headers                                 doc    4L
+stream_decode_response_unicode                            doc    1L
+iter_slices                                               doc    1L
+get_unicode_from_response                                 doc    10L
+get_unicode_from_response#assign:encoding                 lead   1L
+get_unicode_from_response#try                             lead   1L
+UNRESERVED_SET                                            lead   1L
+unquote_unreserved                                        doc    3L
+requote_uri                                               doc    5L
+requote_uri#try/return                                    lead   3L
+requote_uri#try/except:InvalidURL/return                  lead   3L
+address_in_network                                        doc    5L
+dotted_netmask                                            doc    4L
+is_valid_cidr                                             doc    1L
+should_bypass_proxies                                     doc    3L
+should_bypass_proxies#assign:no_proxy                     lead   2L
+should_bypass_proxies#if:no_proxy/assign:no_proxy         lead   2L
+should_bypass_proxies#if:no_proxy/if:is_ipv4_address(ip)/else/for:host in no_proxy/if:netloc.endswith(host) or netloc.split(':')[0].endswith(host)/return lead   2L
+should_bypass_proxies#try                                 lead   6L
+get_environ_proxies                                       doc    1L
+select_proxy                                              doc    5L
+default_user_agent                                        doc    1L
+parse_header_links                                        doc    5L
+_null                                                     lead   1L
+_null#arg:'ascii'                                         trail  1L
+guess_json_utf#assign:sample                              lead   3L
+guess_json_utf#if:sample in (codecs.BOM_UTF32_LE, codecs.BOM32_BE)/return trail  1L
+guess_json_utf#if:sample[:3] == codecs.BOM_UTF8/return    trail  1L
+guess_json_utf#if:sample[:2] in (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)/return trail  1L
+guess_json_utf#if:nullcount == 2/if:sample[::2] == _null2 trail  1L
+guess_json_utf#if:nullcount == 2/if:sample[1::2] == _null2 trail  1L
+guess_json_utf#if:nullcount == 2/if:sample[1::2] == _null2 post   1L
+guess_json_utf#if:nullcount == 3/if:sample[1:] == _null3  post   1L
+prepend_scheme_if_needed                                  doc    2L
+prepend_scheme_if_needed#if:not netloc                    lead   3L
+get_auth_from_url                                         doc    2L
+to_native_string                                          doc    5L
+urldefragauth                                             doc    3L
+urldefragauth#if:not netloc                               lead   1L

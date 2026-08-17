@@ -1,0 +1,21 @@
+sideword/1  requests/auth.py  20 records  ~590 tok
+<module>                                                  doc   6L
+_basic_auth_str                                           doc   1L
+AuthBase                                                  doc   1L
+HTTPBasicAuth                                             doc   1L
+HTTPProxyAuth                                             doc   1L
+HTTPDigestAuth                                            doc   1L
+HTTPDigestAuth._thread_local                              lead  1L
+HTTPDigestAuth.init_per_thread_state#if:not hasattr(self._thread_local, 'init') lead  1L
+HTTPDigestAuth.build_digest_header#if:_algorithm == 'MD5' or _algorithm == 'MD5-SESS' lead  1L
+HTTPDigestAuth.build_digest_header#assign:entdig          lead  1L
+HTTPDigestAuth.build_digest_header#assign:path            lead  1L
+HTTPDigestAuth.build_digest_header#if:not qop/else/return lead  1L
+HTTPDigestAuth.build_digest_header#assign:base            lead  1L
+HTTPDigestAuth.handle_redirect                            doc   1L
+HTTPDigestAuth.handle_401                                 doc   1L
+HTTPDigestAuth.handle_401#if:self._thread_local.pos is not None/call:r.request.body.seek lead  2L
+HTTPDigestAuth.handle_401#if:'digest' in s_auth.lower() and self._thread_local.num_401_calls < 2/expr:r.content lead  2L
+HTTPDigestAuth.__call__#call:self.init_per_thread_state   lead  1L
+HTTPDigestAuth.__call__#if:self._thread_local.last_nonce  lead  1L
+HTTPDigestAuth.__call__#try/except:AttributeError/assign:self._thread_local.pos lead  4L

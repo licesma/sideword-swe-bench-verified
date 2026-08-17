@@ -1,0 +1,6 @@
+sideword/1  requests/packages/chardet/gb2312freq.py  5 records  ~440 tok
+<module>                           lead~1  26L
+<module>                           lead~2  3L
+GB2312_TYPICAL_DISTRIBUTION_RATIO  lead    9L
+GB2312CharToFreqOrder#item:852     trail   1L
+GB2312CharToFreqOrder#item:5508    lead    1L

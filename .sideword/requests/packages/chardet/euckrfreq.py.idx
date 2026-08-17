@@ -1,0 +1,8 @@
+sideword/1  requests/packages/chardet/euckrfreq.py  7 records  ~450 tok
+<module>                          lead~1  26L
+<module>                          lead~2  1L
+EUCKR_TYPICAL_DISTRIBUTION_RATIO  lead    10L
+EUCKRCharToFreqOrder              lead    1L
+EUCKRCharToFreqOrder#item:670     trail   1L
+EUCKRCharToFreqOrder#item:2643    lead    1L
+EUCKRCharToFreqOrder#item:6257    trail   1L

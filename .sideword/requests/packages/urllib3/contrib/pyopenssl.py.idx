@@ -1,0 +1,18 @@
+sideword/1  requests/packages/urllib3/contrib/pyopenssl.py  17 records  ~830 tok
+<module>                                                  doc    45L
+HAS_SNI                                                   lead   1L
+_openssl_versions                                         lead   1L
+SSL_WRITE_BLOCKSIZE                                       lead   1L
+inject_into_urllib3                                       doc    1L
+extract_from_urllib3                                      doc    1L
+SubjectAltName                                            lead   1L
+SubjectAltName                                            doc    1L
+SubjectAltName.sizeSpec                                   lead   3L
+get_subj_alt_name                                         lead   1L
+get_subj_alt_name#assign:dns_name                         lead   1L
+get_subj_alt_name#for:i in range(peer_cert.get_extension_count())/assign:ext_dat lead   1L
+WrappedSocket                                             doc    5L
+WrappedSocket.shutdown#call:self.connection.shutdown      lead   1L
+ssl_wrap_socket#if:certfile/assign:keyfile                trail  1L
+ssl_wrap_socket#assign:OP_NO_COMPRESSION                  lead   1L
+ssl_wrap_socket#call:ctx.set_cipher_list                  lead   1L

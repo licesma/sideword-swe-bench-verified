@@ -1,0 +1,16 @@
+sideword/1  requests/packages/urllib3/util/timeout.py  15 records  ~1720 tok
+<module>#import:socket                                    lead   2L
+_Default                                                  lead   2L
+current_time                                              doc    3L
+Timeout                                                   doc    70L
+Timeout.DEFAULT_TIMEOUT                                   lead   1L
+Timeout._validate_timeout                                 doc    9L
+Timeout._validate_timeout#try~2/except:TypeError          trail  1L
+Timeout.from_float                                        doc    12L
+Timeout.clone                                             doc    8L
+Timeout.clone#return                                      lead   3L
+Timeout.start_connect                                     doc    5L
+Timeout.get_connect_duration                              doc    7L
+Timeout.connect_timeout                                   doc    8L
+Timeout.read_timeout                                      doc    15L
+Timeout.read_timeout#if:self.total is not None and self.total is not self.DEFAULT_TIMEOUT and self._read is not None and self._read is not self.DEFAULT_TIMEOUT/if:self._start_connect is None lead   1L

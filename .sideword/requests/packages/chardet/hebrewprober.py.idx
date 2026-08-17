@@ -1,0 +1,24 @@
+sideword/1  requests/packages/chardet/hebrewprober.py  23 records  ~2820 tok
+<module>                                                  lead    26L
+FINAL_KAF                                                 lead~1  2L
+FINAL_KAF                                                 lead~2  93L
+FINAL_KAF                                                 lead~3  1L
+MIN_FINAL_CHAR_DISTANCE                                   lead    3L
+MIN_MODEL_DISTANCE                                        lead    3L
+HebrewProber._mPrev                                       lead    3L
+HebrewProber._mBeforePrev                                 post    1L
+HebrewProber.is_non_final#return                          lead    10L
+HebrewProber.feed#param:self                              post    25L
+HebrewProber.feed#if:self.get_state() == eNotMe/return    lead    1L
+HebrewProber.feed#for:cur in aBuf/if:cur == ' '/if:self._mBeforePrev != ' ' lead    1L
+HebrewProber.feed#for:cur in aBuf/if:cur == ' '/if:self._mBeforePrev != ' '/if:self.is_final(self._mPrev) lead    2L
+HebrewProber.feed#for:cur in aBuf/if:cur == ' '/if:self._mBeforePrev != ' '/if:self.is_final(self._mPrev)/assign:self._mFinalCharLogicalScore lead    1L
+HebrewProber.feed#for:cur in aBuf/if:cur == ' '/if:self._mBeforePrev != ' '/if:self.is_final(self._mPrev)/elif:self.is_non_final(self._mPrev)/assign:self._mFinalCharVisualScore lead    2L
+HebrewProber.feed#for:cur in aBuf/if:cur == ' '/else/if:(self._mBeforePrev == ' ') and (self.is_final(self._mPrev)) and (cur != ' ') lead    1L
+HebrewProber.feed#for:cur in aBuf/if:cur == ' '/else/if:(self._mBeforePrev == ' ') and (self.is_final(self._mPrev)) and (cur != ' ')/assign:self._mFinalCharVisualScore lead    1L
+HebrewProber.feed#return                                  lead    2L
+HebrewProber.get_charset_name#assign:finalsub             lead    2L
+HebrewProber.get_charset_name#assign:modelsub             lead    1L
+HebrewProber.get_charset_name#if:finalsub < 0.0           lead    2L
+HebrewProber.get_charset_name#return                      lead    2L
+HebrewProber.get_state#if:(self._mLogicalProber.get_state() == eNotMe) and (self._mVisualProber.get_state() == eNotMe) lead    1L

@@ -1,0 +1,8 @@
+sideword/1  requests/packages/chardet/sbcharsetprober.py  7 records  ~450 tok
+<module>                                                  lead   27L
+POSITIVE_CAT                                              post   1L
+SingleByteCharSetProber._mReversed                        lead   1L
+SingleByteCharSetProber._mNameProber                      lead   1L
+SingleByteCharSetProber._mLastOrder                       lead   1L
+SingleByteCharSetProber._mFreqChar                        lead   1L
+SingleByteCharSetProber.feed#for:c in aBuf/if:order < SAMPLE_SIZE/if:self._mLastOrder < SAMPLE_SIZE/if:not self._mReversed/else trail  1L

@@ -1,0 +1,18 @@
+sideword/1  requests/packages/urllib3/util/retry.py  17 records  ~1390 tok
+Retry                                                     doc    87L
+Retry.BACKOFF_MAX                                         lead   1L
+Retry._observed_errors                                    trail  1L
+Retry.from_int                                            doc    1L
+Retry.get_backoff_time                                    doc    4L
+Retry.sleep                                               doc    5L
+Retry._is_connection_error                                doc    3L
+Retry._is_read_error                                      doc    3L
+Retry.is_forced_retry                                     doc    2L
+Retry.is_exhausted                                        doc    1L
+Retry.increment                                           doc    10L
+Retry.increment#if:self.total is False and error/raise:six.reraise lead   1L
+Retry.increment#if:error and self._is_connection_error(error)/if:connect is False lead   1L
+Retry.increment#if:error and self._is_connection_error(error)/elif:error and self._is_read_error(error)/if:read is False lead   1L
+Retry.increment#if:error and self._is_connection_error(error)/elif:response and response.get_redirect_location()/if:redirect is not None lead   1L
+Retry.increment#if:error and self._is_connection_error(error)/else/assign:_observed_errors lead   2L
+<module>#assign:Retry.DEFAULT                             lead   1L

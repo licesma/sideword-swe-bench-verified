@@ -1,0 +1,6 @@
+sideword/1  requests/__init__.py  5 records  ~100 tok
+<module>                             lead   4L
+<module>#try~1                       lead   1L
+<module>#import:logging              lead   1L
+<module>#try~2                       trail  1L
+<module>#call:warnings.simplefilter  lead   1L

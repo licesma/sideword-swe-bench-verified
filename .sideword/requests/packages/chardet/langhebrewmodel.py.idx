@@ -1,0 +1,13 @@
+sideword/1  requests/packages/chardet/langhebrewmodel.py  12 records  ~520 tok
+<module>                            lead    28L
+win1255_CharToOrderMap              lead~1  4L
+win1255_CharToOrderMap              lead~2  2L
+win1255_CharToOrderMap#item:255~1   trail   1L
+win1255_CharToOrderMap#item:255~15  trail   1L
+win1255_CharToOrderMap#item:253~1   trail   1L
+win1255_CharToOrderMap#item:252~1   trail   1L
+win1255_CharToOrderMap#item:253~23  trail   1L
+win1255_CharToOrderMap#item:78      trail   1L
+win1255_CharToOrderMap#item:253~29  trail   1L
+win1255_CharToOrderMap#item:66      trail   1L
+HebrewLangModel                     lead    6L

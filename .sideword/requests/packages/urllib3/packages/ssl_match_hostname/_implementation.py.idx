@@ -1,0 +1,15 @@
+sideword/1  requests/packages/urllib3/packages/ssl_match_hostname/_implementation.py  14 records  ~610 tok
+<module>                                                  doc   1L
+<module>#import:re                                        lead  2L
+_dnsname_match                                            doc   4L
+_dnsname_match#assign:parts                               lead  2L
+_dnsname_match#if:wildcards > max_wildcards/raise:CertificateError lead  4L
+_dnsname_match#if:not wildcards                           lead  1L
+_dnsname_match#if:leftmost == '*'                         lead  3L
+_dnsname_match#if:leftmost == '*'/call:pats.append        lead  2L
+_dnsname_match#if:leftmost == '*'/elif:leftmost.startswith('xn--') or hostname.startswith('xn--')/call:pats.append lead  4L
+_dnsname_match#if:leftmost == '*'/else/call:pats.append   lead  1L
+_dnsname_match#for:frag in remainder                      lead  1L
+match_hostname                                            doc   7L
+match_hostname#if:not dnsnames/for:sub in cert.get('subject', ()) lead  2L
+match_hostname#if:not dnsnames/for:sub in cert.get('subject', ())/for:key, value in sub/if:key == 'commonName' lead  2L

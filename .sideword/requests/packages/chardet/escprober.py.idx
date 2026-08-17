@@ -1,0 +1,3 @@
+sideword/1  requests/packages/chardet/escprober.py  2 records  ~320 tok
+<module>                                                  lead  26L
+EscCharSetProber.feed#for:c in aBuf/for:codingSM in self._mCodingSM lead  1L

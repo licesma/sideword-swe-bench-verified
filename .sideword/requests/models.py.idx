@@ -1,0 +1,88 @@
+sideword/1  requests/models.py  87 records  ~2980 tok
+<module>                                                  doc     6L
+REDIRECT_STATI                                            lead    2L
+REDIRECT_STATI#item:codes.moved                           trail   1L
+REDIRECT_STATI#item:codes.found                           trail   1L
+REDIRECT_STATI#item:codes.other                           trail   1L
+REDIRECT_STATI#item:codes.temporary_redirect              trail   1L
+REDIRECT_STATI#item:codes.permanent_redirect              trail   1L
+RequestEncodingMixin.path_url                             doc     1L
+RequestEncodingMixin._encode_params                       doc     6L
+RequestEncodingMixin._encode_files                        doc     7L
+RequestEncodingMixin._encode_files#for:field, val in fields/for:v in val/if:v is not None/if:not isinstance(v, bytes) lead    1L
+RequestEncodingMixin._encode_files#for:(k, v) in files/assign:ft lead    1L
+RequestHooksMixin.register_hook                           doc     1L
+RequestHooksMixin.deregister_hook                         doc     3L
+Request.__init__#assign:data                              lead    1L
+Request.prepare                                           doc     1L
+PreparedRequest.method                                    lead    1L
+PreparedRequest.url                                       lead    1L
+PreparedRequest.headers                                   lead    1L
+PreparedRequest._cookies                                  lead    2L
+PreparedRequest.body                                      lead    1L
+PreparedRequest.hooks                                     lead    1L
+PreparedRequest.prepare                                   doc     1L
+PreparedRequest.prepare#call:self.prepare_hooks           lead~1  2L
+PreparedRequest.prepare#call:self.prepare_hooks           lead~2  1L
+PreparedRequest.prepare_method                            doc     1L
+PreparedRequest.prepare_url                               doc     1L
+PreparedRequest.prepare_url#if:isinstance(url, bytes)     lead    5L
+PreparedRequest.prepare_url#if:':' in url and not url.lower().startswith('http') lead    3L
+PreparedRequest.prepare_url#try~1                         lead    1L
+PreparedRequest.prepare_url#try~2                         lead    1L
+PreparedRequest.prepare_url#assign:netloc~1               lead    1L
+PreparedRequest.prepare_url#if:not path                   lead    1L
+PreparedRequest.prepare_headers                           doc     1L
+PreparedRequest.prepare_body                              doc     1L
+PreparedRequest.prepare_body#assign:body                  lead~1  2L
+PreparedRequest.prepare_body#assign:body                  lead~2  1L
+PreparedRequest.prepare_body#if:is_stream/else/if:files   lead    1L
+PreparedRequest.prepare_body#if:is_stream/else/if:content_type and ('content-type' not in self.headers) lead    1L
+PreparedRequest.prepare_auth                              doc     1L
+PreparedRequest.prepare_auth#if:auth is None              lead    1L
+PreparedRequest.prepare_auth#if:auth/if:isinstance(auth, tuple) and len(auth) == 2/assign:auth lead    1L
+PreparedRequest.prepare_auth#if:auth/assign:r             lead    1L
+PreparedRequest.prepare_auth#if:auth/call:self.__dict__.update lead    1L
+PreparedRequest.prepare_auth#if:auth/call:self.prepare_content_length lead    1L
+PreparedRequest.prepare_cookies                           doc     9L
+PreparedRequest.prepare_hooks                             doc     1L
+PreparedRequest.prepare_hooks#assign:hooks                lead    3L
+Response                                                  doc     3L
+Response.status_code                                      lead    1L
+Response.headers                                          lead    3L
+Response.raw                                              lead    3L
+Response.url                                              lead    1L
+Response.encoding                                         lead    1L
+Response.history                                          lead    3L
+Response.reason                                           lead    1L
+Response.cookies                                          lead    1L
+Response.elapsed                                          lead    6L
+Response.request                                          lead    2L
+Response.__getstate__#if:not self._content_consumed       lead    2L
+Response.__setstate__#call:setattr~1                      lead    1L
+Response.__bool__                                         doc     1L
+Response.__nonzero__                                      doc     1L
+Response.__iter__                                         doc     1L
+Response.is_redirect                                      doc     3L
+Response.is_permanent_redirect                            doc     1L
+Response.apparent_encoding                                doc     1L
+Response.iter_content                                     doc     9L
+Response.iter_content.generate#if:hasattr(self.raw, 'stream') lead    1L
+Response.iter_content.generate#if:hasattr(self.raw, 'stream')/else/while:True lead    1L
+Response.iter_content#assign:reused_chunks                lead    1L
+Response.iter_lines                                       doc     6L
+Response.content                                          doc     1L
+Response.content#if:self._content is False/try            lead    1L
+Response.content#return                                   lead    2L
+Response.text                                             doc     10L
+Response.text#assign:content                              lead    1L
+Response.text#if:self.encoding is None                    lead    1L
+Response.text#try                                         lead    1L
+Response.text#try/except:(LookupError, TypeError)/assign:content lead    6L
+Response.json                                             doc     4L
+Response.json#if:not self.encoding and len(self.content) > 3/assign:encoding lead    4L
+Response.json#if:not self.encoding and len(self.content) > 3/if:encoding is not None/try/except:UnicodeDecodeError/pass lead    4L
+Response.links                                            doc     1L
+Response.links#assign:l                                   lead    1L
+Response.raise_for_status                                 doc     1L
+Response.close                                            doc     5L

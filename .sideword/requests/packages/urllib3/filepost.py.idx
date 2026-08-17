@@ -1,0 +1,6 @@
+sideword/1  requests/packages/urllib3/filepost.py  5 records  ~280 tok
+choose_boundary                                           doc    3L
+iter_field_objects                                        doc    7L
+iter_fields                                               doc    11L
+encode_multipart_formdata                                 doc    10L
+encode_multipart_formdata#for:field in iter_field_objects(fields)/if:isinstance(data, int)/assign:data/arg:data trail  1L

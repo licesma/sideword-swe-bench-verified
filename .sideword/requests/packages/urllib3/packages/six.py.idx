@@ -1,0 +1,25 @@
+sideword/1  requests/packages/urllib3/packages/six.py  24 records  ~670 tok
+<module>                                                  doc     1L
+<module>                                                  lead~1  1L
+<module>                                                  lead~2  6L
+<module>#import:operator                                  lead~1  2L
+<module>#import:operator                                  lead~2  6L
+__version__                                               trail   1L
+PY3                                                       lead    1L
+<module>#if:PY3~1/else/if:sys.platform.startswith("java")/assign:MAXSIZE lead    1L
+X                                                         lead    1L
+<module>#if:PY3~1/else/if:sys.platform.startswith("java")/else/try/except:OverflowError/assign:MAXSIZE lead    1L
+<module>#if:PY3~1/else/if:sys.platform.startswith("java")/else/try/else/assign:MAXSIZE lead    1L
+_add_doc                                                  doc     1L
+_import_module                                            doc     1L
+_LazyDescr.__get__#call:delattr                           lead    1L
+_MovedItems                                               doc     1L
+add_move                                                  doc     1L
+remove_move                                               doc     1L
+iterkeys                                                  doc     1L
+itervalues                                                doc     1L
+iteritems                                                 doc     1L
+<module>#if:PY3~4/if:sys.version_info[1] <= 1/else/assign:int2byte lead    1L
+exec_                                                     doc     1L
+print_                                                    doc     1L
+with_metaclass                                            doc     1L

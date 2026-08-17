@@ -1,0 +1,14 @@
+sideword/1  requests/packages/chardet/universaldetector.py  13 records  ~720 tok
+<module>                                                  lead   27L
+<module>#import:.latin1prober/item:Latin1Prober           trail  1L
+<module>#import:.mbcsgroupprober/item:MBCSGroupProber     trail  1L
+<module>#import:.sbcsgroupprober/item:SBCSGroupProber     trail  1L
+<module>#import:.escprober/item:EscCharSetProber          trail  1L
+UniversalDetector.feed#if:not self._mGotData/if:aBuf[:3] == codecs.BOM_UTF8 lead   1L
+UniversalDetector.feed#if:not self._mGotData/if:aBuf[:3] == codecs.BOM_UTF8/assign:self.result lead   1L
+UniversalDetector.feed#if:not self._mGotData/if:aBuf[:3] == codecs.BOM_UTF8/elif:aBuf[:4] == codecs.BOM_UTF32_LE/assign:self.result lead   1L
+UniversalDetector.feed#if:not self._mGotData/if:aBuf[:3] == codecs.BOM_UTF8/elif:aBuf[:4] == codecs.BOM_UTF32_BE/assign:self.result lead   1L
+UniversalDetector.feed#if:not self._mGotData/if:aBuf[:3] == codecs.BOM_UTF8/elif:aBuf[:4] == b'\xFE\xFF\x00\x00'/assign:self.result lead   1L
+UniversalDetector.feed#if:not self._mGotData/if:aBuf[:3] == codecs.BOM_UTF8/elif:aBuf[:4] == b'\x00\x00\xFF\xFE'/assign:self.result lead   1L
+UniversalDetector.feed#if:not self._mGotData/if:aBuf[:3] == codecs.BOM_UTF8/elif:aBuf[:2] == codecs.BOM_LE/assign:self.result lead   1L
+UniversalDetector.feed#if:not self._mGotData/if:aBuf[:3] == codecs.BOM_UTF8/elif:aBuf[:2] == codecs.BOM_BE/assign:self.result lead   1L

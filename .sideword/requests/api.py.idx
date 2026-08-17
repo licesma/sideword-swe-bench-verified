@@ -1,0 +1,10 @@
+sideword/1  requests/api.py  9 records  ~670 tok
+<module>                         doc   10L
+request#with:sessions.Session()  lead  3L
+get                              doc   8L
+options                          doc   7L
+head                             doc   7L
+post                             doc   9L
+put                              doc   8L
+patch                            doc   8L
+delete                           doc   7L

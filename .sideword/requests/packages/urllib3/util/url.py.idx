@@ -1,0 +1,20 @@
+sideword/1  requests/packages/urllib3/util/url.py  19 records  ~390 tok
+Url                                                    doc   4L
+Url.hostname                                           doc   1L
+Url.request_uri                                        doc   1L
+Url.netloc                                             doc   1L
+Url.url#if:scheme is not None                          lead  1L
+parse_url#if:not url                                   lead  4L
+parse_url#if:not url/return                            lead  1L
+parse_url#if:'://' in url                              lead  1L
+parse_url#assign:url, path_, delim                     lead  2L
+parse_url#if:delim/assign:path                         lead  1L
+parse_url#if:'@' in url                                lead  1L
+parse_url#if:'@' in url/assign:auth, url               lead  1L
+parse_url#if:url and url[0] == '['                     lead  1L
+parse_url#if:':' in url                                lead  1L
+parse_url#if:':' in url/if:port/if:not port.isdigit()  lead  1L
+parse_url#if:':' in url/if:port/else/assign:port       lead  1L
+parse_url#if:'#' in path                               lead  1L
+parse_url#if:'?' in path                               lead  1L
+get_host                                               doc   3L

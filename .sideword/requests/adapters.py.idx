@@ -1,0 +1,29 @@
+sideword/1  requests/adapters.py  28 records  ~1790 tok
+<module>                                                  doc   7L
+BaseAdapter                                               doc   1L
+HTTPAdapter.__setstate__#assign:self.proxy_manager        lead  2L
+HTTPAdapter.init_poolmanager                              doc   11L
+HTTPAdapter.init_poolmanager#assign:self._pool_connections lead  1L
+HTTPAdapter.proxy_manager_for                             doc   10L
+HTTPAdapter.cert_verify                                   doc   9L
+HTTPAdapter.cert_verify#if:url.lower().startswith('https') and verify/if:verify is not True lead  1L
+HTTPAdapter.build_response                                doc   8L
+HTTPAdapter.build_response#assign:response.status_code    lead  1L
+HTTPAdapter.build_response#assign:response.headers        lead  1L
+HTTPAdapter.build_response#assign:response.encoding       lead  1L
+HTTPAdapter.build_response#call:extract_cookies_to_jar    lead  1L
+HTTPAdapter.build_response#assign:response.request        lead  1L
+HTTPAdapter.get_connection                                doc   7L
+HTTPAdapter.get_connection#if:proxy/else/assign:parsed    lead  1L
+HTTPAdapter.close                                         doc   5L
+HTTPAdapter.request_url                                   doc   12L
+HTTPAdapter.add_headers                                   doc   11L
+HTTPAdapter.proxy_headers                                 doc   11L
+HTTPAdapter.send                                          doc   12L
+HTTPAdapter.send#if:isinstance(timeout, tuple)/try/except:ValueError/assign:err lead  1L
+HTTPAdapter.send#try/if:not chunked/else                  lead  1L
+HTTPAdapter.send#try/if:not chunked/else/try/try          lead  1L
+HTTPAdapter.send#try/if:not chunked/else/try/try/assign:r lead  2L
+HTTPAdapter.send#try/if:not chunked/else/try/try/except:TypeError/assign:r lead  1L
+HTTPAdapter.send#try/if:not chunked/else/try/except:*/call:low_conn.close lead  2L
+HTTPAdapter.send#try/except:MaxRetryError/if:isinstance(e.reason, ConnectTimeoutError)/if:not isinstance(e.reason, NewConnectionError) lead  1L

@@ -1,0 +1,36 @@
+sideword/1  requests/packages/urllib3/packages/ordered_dict.py  35 records  ~1140 tok
+<module>#try~1                                            lead    4L
+OrderedDict                                               doc     1L
+OrderedDict.__init__                                      lead~1  4L
+OrderedDict.__init__                                      lead~2  4L
+OrderedDict.__init__                                      doc     5L
+OrderedDict.__init__#try/except:AttributeError/assign:self.__root trail   1L
+OrderedDict.__setitem__                                   doc     1L
+OrderedDict.__setitem__#if:key not in self                lead    2L
+OrderedDict.__delitem__                                   doc     1L
+OrderedDict.__delitem__#call:dict_delitem                 lead    2L
+OrderedDict.__iter__                                      doc     1L
+OrderedDict.__reversed__                                  doc     1L
+OrderedDict.clear                                         doc     1L
+OrderedDict.popitem                                       doc     4L
+OrderedDict.keys                                          lead    1L
+OrderedDict.keys                                          doc     1L
+OrderedDict.values                                        doc     1L
+OrderedDict.items                                         doc     1L
+OrderedDict.iterkeys                                      doc     1L
+OrderedDict.itervalues                                    doc     1L
+OrderedDict.iteritems                                     doc     1L
+OrderedDict.update                                        doc     8L
+OrderedDict.update#assign:other                           lead    1L
+OrderedDict.__update                                      trail   1L
+OrderedDict.pop                                           doc     4L
+OrderedDict.setdefault                                    doc     1L
+OrderedDict.__repr__                                      doc     1L
+OrderedDict.__reduce__                                    doc     1L
+OrderedDict.copy                                          doc     1L
+OrderedDict.fromkeys                                      doc     4L
+OrderedDict.__eq__                                        doc     4L
+OrderedDict.viewkeys                                      lead    1L
+OrderedDict.viewkeys                                      doc     1L
+OrderedDict.viewvalues                                    doc     1L
+OrderedDict.viewitems                                     doc     1L

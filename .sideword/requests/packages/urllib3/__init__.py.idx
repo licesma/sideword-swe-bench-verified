@@ -1,0 +1,12 @@
+sideword/1  requests/packages/urllib3/__init__.py  11 records  ~280 tok
+<module>                               doc    3L
+<module>#import:logging                lead   1L
+<module>#try                           trail  1L
+add_stderr_logger                      doc    6L
+add_stderr_logger#assign:logger        lead   2L
+<module>#del:NullHandler               lead   1L
+<module>#call:warnings.simplefilter~1  lead   1L
+<module>#call:warnings.simplefilter~2  lead   1L
+<module>#call:warnings.simplefilter~3  lead   1L
+<module>#call:warnings.simplefilter~4  lead   1L
+disable_warnings                       doc    3L

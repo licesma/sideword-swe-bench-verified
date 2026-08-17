@@ -1,0 +1,9 @@
+sideword/1  requests/packages/urllib3/contrib/ntlmpool.py  8 records  ~300 tok
+<module>                                                  doc   5L
+NTLMConnectionPool                                        doc   3L
+NTLMConnectionPool.__init__                               doc   5L
+NTLMConnectionPool._new_conn#assign:self.num_connections  lead  2L
+NTLMConnectionPool._new_conn#assign:headers[req_header]~1 lead  1L
+NTLMConnectionPool._new_conn#assign:res.fp~1              lead  2L
+NTLMConnectionPool._new_conn#assign:auth_header_values    lead  1L
+NTLMConnectionPool._new_conn#assign:ServerChallenge, NegotiateFlags lead  1L

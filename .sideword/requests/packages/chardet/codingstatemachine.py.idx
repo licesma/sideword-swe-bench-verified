@@ -1,0 +1,4 @@
+sideword/1  requests/packages/chardet/codingstatemachine.py  3 records  ~370 tok
+<module>                                         lead  26L
+CodingStateMachine.next_state#assign:byteCls     lead  3L
+CodingStateMachine.next_state#assign:curr_state  lead  1L

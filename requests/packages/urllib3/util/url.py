@@ -8,10 +8,6 @@ url_attrs = ['scheme', 'auth', 'host', 'port', 'path', 'query', 'fragment']
 
 
 class Url(namedtuple('Url', url_attrs)):
-    """
-    Datastructure for representing an HTTP URL. Used as a return value for
-    :func:`parse_url`.
-    """
     slots = ()
 
     def __new__(cls, scheme=None, auth=None, host=None, port=None, path=None,
@@ -23,12 +19,10 @@ class Url(namedtuple('Url', url_attrs)):
 
     @property
     def hostname(self):
-        """For backwards-compatibility with urlparse. We're nice like that."""
         return self.host
 
     @property
     def request_uri(self):
-        """Absolute path including the query string."""
         uri = self.path or '/'
 
         if self.query is not None:
@@ -38,7 +32,6 @@ class Url(namedtuple('Url', url_attrs)):
 
     @property
     def netloc(self):
-        """Network location including host and port"""
         if self.port:
             return '%s:%d' % (self.host, self.port)
         return self.host
@@ -65,7 +58,6 @@ class Url(namedtuple('Url', url_attrs)):
         scheme, auth, host, port, path, query, fragment = self
         url = ''
 
-        # We use "is not None" we want things to happen with empty strings (or 0 port)
         if scheme is not None:
             url += scheme + '://'
         if auth is not None:
@@ -137,13 +129,8 @@ def parse_url(url):
         Url(scheme=None, host=None, port=None, path='/foo', query='bar', ...)
     """
 
-    # While this code has overlap with stdlib's urlparse, it is much
-    # simplified for our needs and less annoying.
-    # Additionally, this implementations does silly things to be optimal
-    # on CPython.
 
     if not url:
-        # Empty
         return Url()
 
     scheme = None
@@ -154,29 +141,21 @@ def parse_url(url):
     fragment = None
     query = None
 
-    # Scheme
     if '://' in url:
         scheme, url = url.split('://', 1)
 
-    # Find the earliest Authority Terminator
-    # (http://tools.ietf.org/html/rfc3986#section-3.2)
     url, path_, delim = split_first(url, ['/', '?', '#'])
 
     if delim:
-        # Reassemble the path
         path = delim + path_
 
-    # Auth
     if '@' in url:
-        # Last '@' denotes end of auth part
         auth, url = url.rsplit('@', 1)
 
-    # IPv6
     if url and url[0] == '[':
         host, url = url.split(']', 1)
         host += ']'
 
-    # Port
     if ':' in url:
         _host, port = url.split(':', 1)
 
@@ -184,12 +163,10 @@ def parse_url(url):
             host = _host
 
         if port:
-            # If given, ports must be integers.
             if not port.isdigit():
                 raise LocationParseError(url)
             port = int(port)
         else:
-            # Blank ports are cool, too. (rfc3986#section-3.2.3)
             port = None
 
     elif not host and url:
@@ -198,11 +175,9 @@ def parse_url(url):
     if not path:
         return Url(scheme, auth, host, port, path, query, fragment)
 
-    # Fragment
     if '#' in path:
         path, fragment = path.split('#', 1)
 
-    # Query
     if '?' in path:
         path, query = path.split('?', 1)
 
@@ -210,8 +185,5 @@ def parse_url(url):
 
 
 def get_host(url):
-    """
-    Deprecated. Use :func:`.parse_url` instead.
-    """
     p = parse_url(url)
     return p.scheme or 'http', p.hostname, p.port

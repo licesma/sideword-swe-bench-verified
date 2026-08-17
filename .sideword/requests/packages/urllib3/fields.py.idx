@@ -1,0 +1,10 @@
+sideword/1  requests/packages/urllib3/fields.py  9 records  ~770 tok
+guess_content_type                  doc    8L
+format_header_param                 doc    12L
+format_header_param#if:not six.PY3  trail  1L
+RequestField                        doc    12L
+RequestField.from_tuples            doc    16L
+RequestField._render_part           doc    8L
+RequestField._render_parts          doc    10L
+RequestField.render_headers         doc    3L
+RequestField.make_multipart         doc    12L

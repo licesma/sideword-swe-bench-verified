@@ -1,0 +1,23 @@
+sideword/1  requests/packages/chardet/chardistribution.py  22 records  ~1150 tok
+<module>                                                  lead   26L
+CharDistributionAnalysis._mCharToFreqOrder                lead   2L
+CharDistributionAnalysis._mTableSize                      trail  1L
+CharDistributionAnalysis._mTypicalDistributionRatio       lead   4L
+CharDistributionAnalysis.reset                            doc    1L
+CharDistributionAnalysis._mDone                           lead   2L
+CharDistributionAnalysis._mTotalChars                     trail  1L
+CharDistributionAnalysis._mFreqChars                      lead   1L
+CharDistributionAnalysis.feed                             doc    1L
+CharDistributionAnalysis.feed#if:aCharLen == 2/assign:order lead   1L
+CharDistributionAnalysis.feed#if:order >= 0/if:order < self._mTableSize lead   1L
+CharDistributionAnalysis.get_confidence                   doc    1L
+CharDistributionAnalysis.get_confidence#if:self._mTotalChars <= 0 or self._mFreqChars <= MINIMUM_DATA_THRESHOLD lead   2L
+CharDistributionAnalysis.get_confidence#return            lead   1L
+CharDistributionAnalysis.got_enough_data#return           lead   2L
+CharDistributionAnalysis.get_order#return                 lead   4L
+EUCTWDistributionAnalysis.get_order#assign:first_char     lead   4L
+EUCKRDistributionAnalysis.get_order#assign:first_char     lead   4L
+GB2312DistributionAnalysis.get_order#assign:first_char, second_char lead   4L
+Big5DistributionAnalysis.get_order#assign:first_char, second_char lead   4L
+SJISDistributionAnalysis.get_order#assign:first_char, second_char lead   4L
+EUCJPDistributionAnalysis.get_order#assign:char           lead   4L

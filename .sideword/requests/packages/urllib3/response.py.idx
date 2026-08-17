@@ -1,0 +1,48 @@
+sideword/1  requests/packages/urllib3/response.py  47 records  ~2370 tok
+HTTPResponse                                              doc    24L
+HTTPResponse.chunked                                      lead   1L
+HTTPResponse.__init__#assign:encodings                    lead   1L
+HTTPResponse.__init__#if:preload_content and not self._body lead   1L
+HTTPResponse.get_redirect_location                        doc    7L
+HTTPResponse.data#if:self._body                           lead   1L
+HTTPResponse.tell                                         doc    5L
+HTTPResponse._init_decoder                                doc    3L
+HTTPResponse._init_decoder#assign:content_encoding        lead   2L
+HTTPResponse._decode                                      doc    3L
+HTTPResponse._flush_decoder                               doc    4L
+HTTPResponse._error_catcher                               doc    7L
+HTTPResponse._error_catcher#try/try/except:SocketTimeout/raise:ReadTimeoutError lead   2L
+HTTPResponse._error_catcher#try/try/except:BaseSSLError/if:'read operation timed out' not in str(e) lead   1L
+HTTPResponse._error_catcher#try/try/except:BaseSSLError/if:'read operation timed out' not in str(e) trail  1L
+HTTPResponse._error_catcher#try/try/except:BaseSSLError/if:'read operation timed out' not in str(e)/raise lead   2L
+HTTPResponse._error_catcher#try/try/except:(HTTPException, SocketError)/raise:ProtocolError lead   1L
+HTTPResponse._error_catcher#try/except:Exception/if:self._original_response and not self._original_response.isclosed() lead   2L
+HTTPResponse._error_catcher#try/except:Exception/if:self._connection is not None lead   3L
+HTTPResponse.read                                         doc    20L
+HTTPResponse.read#with:self._error_catcher()/if:amt is None/assign:data lead   1L
+HTTPResponse.read#with:self._error_catcher()/if:amt is None/else/if:amt != 0 and not data trail  1L
+HTTPResponse.read#with:self._error_catcher()/if:amt is None/else/if:amt != 0 and not data/call:self._fp.close lead   7L
+HTTPResponse.stream                                       doc    15L
+HTTPResponse.from_httplib                                 doc    7L
+HTTPResponse.from_httplib#if:not isinstance(headers, HTTPHeaderDict)/if:PY3 trail  1L
+HTTPResponse.from_httplib#if:not isinstance(headers, HTTPHeaderDict)/if:PY3/else trail  1L
+HTTPResponse.from_httplib#assign:strict                   lead   1L
+HTTPResponse.getheaders                                   lead   1L
+HTTPResponse.close                                        lead   1L
+HTTPResponse.closed#if:self._fp is None/elif:hasattr(self._fp, 'isclosed') trail  1L
+HTTPResponse.readable#return                              lead   1L
+HTTPResponse.readinto#assign:temp                         lead   1L
+HTTPResponse._update_chunk_length#if:self.chunk_left is not None lead   2L
+HTTPResponse._update_chunk_length#try/except:ValueError/call:self.close lead   1L
+HTTPResponse._handle_chunk#if:amt is None/call:self._fp._safe_read/arg:2 trail  1L
+HTTPResponse._handle_chunk#if:amt is None/elif:amt == self.chunk_left/call:self._fp._safe_read/arg:2 trail  1L
+HTTPResponse._handle_chunk#if:amt is None/else            trail  1L
+HTTPResponse._handle_chunk#if:amt is None/else/call:self._fp._safe_read/arg:2 trail  1L
+HTTPResponse.read_chunked                                 doc    8L
+HTTPResponse.read_chunked#if:not self.chunked             lead   1L
+HTTPResponse.read_chunked#if:self._original_response and is_response_to_head(self._original_response) lead   1L
+HTTPResponse.read_chunked#with:self._error_catcher()/if:decode_content/assign:decoded lead   3L
+HTTPResponse.read_chunked#with:self._error_catcher()/if:decode_content/if:decoded trail  1L
+HTTPResponse.read_chunked#with:self._error_catcher()/while:True~2 lead   1L
+HTTPResponse.read_chunked#with:self._error_catcher()/while:True~2/if:not line/break lead   1L
+HTTPResponse.read_chunked#with:self._error_catcher()/if:self._original_response lead   1L

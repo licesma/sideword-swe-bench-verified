@@ -1,0 +1,3 @@
+sideword/1  requests/packages/chardet/eucjpprober.py  2 records  ~320 tok
+<module>                                                  lead  26L
+EUCJPProber.feed#for:i in range(0, aLen)/assign:codingState lead  1L

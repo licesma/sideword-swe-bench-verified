@@ -1,33 +1,16 @@
-"""Utilities for writing code that runs on Python 2 and 3"""
 
-#Copyright (c) 2010-2011 Benjamin Peterson
 
-#Permission is hereby granted, free of charge, to any person obtaining a copy of
-#this software and associated documentation files (the "Software"), to deal in
-#the Software without restriction, including without limitation the rights to
-#use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-#the Software, and to permit persons to whom the Software is furnished to do so,
-#subject to the following conditions:
 
-#The above copyright notice and this permission notice shall be included in all
-#copies or substantial portions of the Software.
 
-#THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-#IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-#FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-#COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-#IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-#CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 import operator
 import sys
 import types
 
 __author__ = "Benjamin Peterson <benjamin@python.org>"
-__version__ = "1.2.0"  # Revision 41c74fef2ded
+__version__ = "1.2.0"
 
 
-# True if we are running on Python 3.
 PY3 = sys.version_info[0] == 3
 
 if PY3:
@@ -46,31 +29,25 @@ else:
     binary_type = str
 
     if sys.platform.startswith("java"):
-        # Jython always uses 32 bits.
         MAXSIZE = int((1 << 31) - 1)
     else:
-        # It's possible to have sizeof(long) != sizeof(Py_ssize_t).
         class X(object):
             def __len__(self):
                 return 1 << 31
         try:
             len(X())
         except OverflowError:
-            # 32-bit
             MAXSIZE = int((1 << 31) - 1)
         else:
-            # 64-bit
             MAXSIZE = int((1 << 63) - 1)
             del X
 
 
 def _add_doc(func, doc):
-    """Add documentation to a function."""
     func.__doc__ = doc
 
 
 def _import_module(name):
-    """Import module, returning the module after the last dot."""
     __import__(name)
     return sys.modules[name]
 
@@ -83,7 +60,6 @@ class _LazyDescr(object):
     def __get__(self, obj, tp):
         result = self._resolve()
         setattr(obj, self.name, result)
-        # This is a bit ugly, but it avoids running this again.
         delattr(tp, self.name)
         return result
 
@@ -130,7 +106,7 @@ class MovedAttribute(_LazyDescr):
 
 
 class _MovedItems(types.ModuleType):
-    """Lazy loading of moved objects"""
+    pass
 
 
 _moved_attributes = [
@@ -187,12 +163,10 @@ moves = sys.modules[__name__ + ".moves"] = _MovedItems("moves")
 
 
 def add_move(move):
-    """Add an item to six.moves."""
     setattr(_MovedItems, move.name, move)
 
 
 def remove_move(name):
-    """Remove item from six.moves."""
     try:
         delattr(_MovedItems, name)
     except AttributeError:
@@ -261,15 +235,12 @@ get_function_defaults = operator.attrgetter(_func_defaults)
 
 
 def iterkeys(d):
-    """Return an iterator over the keys of a dictionary."""
     return iter(getattr(d, _iterkeys)())
 
 def itervalues(d):
-    """Return an iterator over the values of a dictionary."""
     return iter(getattr(d, _itervalues)())
 
 def iteritems(d):
-    """Return an iterator over the (key, value) pairs of a dictionary."""
     return iter(getattr(d, _iteritems)())
 
 
@@ -282,7 +253,6 @@ if PY3:
         def int2byte(i):
             return bytes((i,))
     else:
-        # This is about 2x faster than the implementation above on 3.2+
         int2byte = operator.methodcaller("to_bytes", 1, "big")
     import io
     StringIO = io.StringIO
@@ -315,7 +285,6 @@ if PY3:
 
 else:
     def exec_(code, globs=None, locs=None):
-        """Execute code in a namespace."""
         if globs is None:
             frame = sys._getframe(1)
             globs = frame.f_globals
@@ -333,7 +302,6 @@ else:
 
 
     def print_(*args, **kwargs):
-        """The new-style print function."""
         fp = kwargs.pop("file", sys.stdout)
         if fp is None:
             return
@@ -381,5 +349,4 @@ _add_doc(reraise, """Reraise an exception.""")
 
 
 def with_metaclass(meta, base=object):
-    """Create a base class with a metaclass."""
     return meta("NewBase", (base,), {})

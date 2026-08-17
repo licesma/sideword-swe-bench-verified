@@ -1,0 +1,13 @@
+sideword/1  requests/packages/urllib3/util/connection.py  12 records  ~540 tok
+<module>#try/except:ImportError                           trail  1L
+<module>#try/except:ImportError/try/except:ImportError    trail  1L
+is_connection_dropped                                     trail  1L
+is_connection_dropped                                     doc    9L
+is_connection_dropped#if:sock is False                    trail  1L
+is_connection_dropped#if:sock is None                     trail  1L
+is_connection_dropped#if:not poll/if:not select           trail  1L
+is_connection_dropped#assign:p                            lead   1L
+is_connection_dropped#for:(fno, ev) in p.poll(0.0)/if:fno == sock.fileno()/return lead   1L
+create_connection                                         lead   2L
+create_connection                                         doc    11L
+create_connection#for:res in socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM)/try/call:_set_socket_options lead   2L

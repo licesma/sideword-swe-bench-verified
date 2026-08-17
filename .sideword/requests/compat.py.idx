@@ -1,0 +1,8 @@
+sideword/1  requests/compat.py  7 records  ~110 tok
+<module>                                                  doc     3L
+_ver                                                      lead~1  3L
+_ver                                                      lead~2  1L
+is_py2                                                    lead    1L
+is_py3                                                    lead    1L
+<module>#try/except:(ImportError, SyntaxError)/import:json lead    2L
+<module>#if:is_py2                                        lead    3L

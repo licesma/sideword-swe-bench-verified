@@ -1,0 +1,49 @@
+sideword/1  requests/cookies.py  48 records  ~2230 tok
+<module>                                                  doc    5L
+<module>#try/expr:threading                               lead   1L
+MockRequest                                               doc    10L
+MockRequest.get_full_url#if:not self._r.headers.get('Host') lead   2L
+MockRequest.get_full_url#assign:host                      lead   1L
+MockRequest.get_full_url#return                           lead   1L
+MockRequest.add_header                                    doc    1L
+MockResponse                                              doc    5L
+MockResponse.__init__                                     doc    4L
+extract_cookies_to_jar                                    doc    6L
+extract_cookies_to_jar#assign:req                         lead   1L
+extract_cookies_to_jar#assign:res                         lead   1L
+get_cookie_header                                         doc    1L
+remove_cookie_by_name                                     doc    4L
+CookieConflictError                                       doc    2L
+RequestsCookieJar                                         doc    16L
+RequestsCookieJar.get                                     doc    5L
+RequestsCookieJar.set                                     doc    3L
+RequestsCookieJar.set#if:value is None                    lead   1L
+RequestsCookieJar.iterkeys                                doc    2L
+RequestsCookieJar.keys                                    doc    2L
+RequestsCookieJar.itervalues                              doc    2L
+RequestsCookieJar.values                                  doc    2L
+RequestsCookieJar.iteritems                               doc    2L
+RequestsCookieJar.items                                   doc    4L
+RequestsCookieJar.list_domains                            doc    1L
+RequestsCookieJar.list_paths                              doc    1L
+RequestsCookieJar.multiple_domains                        doc    2L
+RequestsCookieJar.multiple_domains#return                 trail  1L
+RequestsCookieJar.get_dict                                doc    3L
+RequestsCookieJar.__getitem__                             doc    5L
+RequestsCookieJar.__setitem__                             doc    3L
+RequestsCookieJar.__delitem__                             doc    2L
+RequestsCookieJar.update                                  doc    1L
+RequestsCookieJar._find                                   doc    5L
+RequestsCookieJar._find_no_duplicates                     doc    5L
+RequestsCookieJar._find_no_duplicates#for:cookie in iter(self)/if:cookie.name == name/if:domain is None or cookie.domain == domain/if:path is None or cookie.path == path/if:toReturn is not None trail  1L
+RequestsCookieJar._find_no_duplicates#for:cookie in iter(self)/if:cookie.name == name/if:domain is None or cookie.domain == domain/if:path is None or cookie.path == path/assign:toReturn trail  1L
+RequestsCookieJar.__getstate__                            doc    1L
+RequestsCookieJar.__getstate__#call:state.pop             lead   1L
+RequestsCookieJar.__setstate__                            doc    1L
+RequestsCookieJar.copy                                    doc    1L
+_copy_cookie_jar#if:hasattr(jar, 'copy')/return           lead   1L
+_copy_cookie_jar#assign:new_jar                           lead   1L
+create_cookie                                             doc    5L
+morsel_to_cookie                                          doc    1L
+cookiejar_from_dict                                       doc    7L
+merge_cookies                                             doc    5L

@@ -1,0 +1,25 @@
+sideword/1  requests/packages/urllib3/_collections.py  24 records  ~870 tok
+<module>#try~1/except:ImportError                         trail  1L
+<module>#try~2                                            trail  1L
+RecentlyUsedContainer                                     doc    12L
+RecentlyUsedContainer.__getitem__#with:self.lock          lead   1L
+RecentlyUsedContainer.__setitem__#with:self.lock/assign:evicted_value lead   1L
+RecentlyUsedContainer.__setitem__#with:self.lock/if:len(self._container) > self._maxsize lead   2L
+RecentlyUsedContainer.clear#with:self.lock/assign:values  lead   1L
+HTTPHeaderDict#if:not PY3                                 trail  1L
+HTTPHeaderDict.__iter__#for:vals in self._container.values() lead   1L
+HTTPHeaderDict.pop                                        doc    3L
+HTTPHeaderDict.pop#try                                    lead   3L
+HTTPHeaderDict.add#assign:vals                            lead   1L
+HTTPHeaderDict.add#if:new_vals is not vals/if:isinstance(vals, list) lead   1L
+HTTPHeaderDict.add#if:new_vals is not vals/if:isinstance(vals, list)/call:vals.append lead   1L
+HTTPHeaderDict.add#if:new_vals is not vals/if:isinstance(vals, list)/else/assign:self._container[key_lower] lead   2L
+HTTPHeaderDict.extend                                     doc    4L
+HTTPHeaderDict.getlist                                    doc    2L
+HTTPHeaderDict.getheaders                                 lead   1L
+HTTPHeaderDict._copy_from#for:key in other/if:isinstance(val, list)/assign:val lead   1L
+HTTPHeaderDict.iteritems                                  doc    1L
+HTTPHeaderDict.itermerged                                 doc    1L
+HTTPHeaderDict.from_httplib                               trail  1L
+HTTPHeaderDict.from_httplib                               doc    1L
+HTTPHeaderDict.from_httplib#assign:headers                lead   3L

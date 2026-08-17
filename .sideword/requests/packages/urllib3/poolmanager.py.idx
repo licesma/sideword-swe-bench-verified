@@ -1,0 +1,15 @@
+sideword/1  requests/packages/urllib3/poolmanager.py  14 records  ~660 tok
+<module>#try                                              trail  1L
+PoolManager.__exit__#return                               lead   1L
+PoolManager._new_pool                                     doc    7L
+PoolManager.clear                                         doc    6L
+PoolManager.connection_from_host                          doc    6L
+PoolManager.connection_from_host#with:self.pools.lock/assign:pool~1 lead   2L
+PoolManager.connection_from_host#with:self.pools.lock/assign:pool~2 lead   1L
+PoolManager.connection_from_url                           doc    8L
+PoolManager.urlopen                                       doc    8L
+PoolManager.urlopen#assign:redirect_location~2            lead   1L
+PoolManager.urlopen#if:response.status == 303             lead   1L
+ProxyManager._set_proxy_headers                           doc    4L
+ProxyManager.urlopen                                      doc    1L
+ProxyManager.urlopen#if:u.scheme == "http"/assign:headers lead   3L

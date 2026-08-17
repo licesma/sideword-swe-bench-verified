@@ -1,0 +1,79 @@
+sideword/1  requests/packages/urllib3/connectionpool.py  78 records  ~4560 tok
+<module>#try                                              trail  1L
+<module>#try/except:ImportError/import:Queue~2            lead   1L
+ConnectionPool                                            lead   1L
+ConnectionPool                                            doc    4L
+ConnectionPool.__exit__#return                            lead   1L
+ConnectionPool.close                                      doc    3L
+_blocking_errnos                                          lead   1L
+HTTPConnectionPool                                        doc    58L
+HTTPConnectionPool.__init__#for:_ in xrange(maxsize)      lead   1L
+HTTPConnectionPool.num_connections                        lead   1L
+HTTPConnectionPool.__init__#if:self.proxy/call:self.conn_kw.setdefault lead   3L
+HTTPConnectionPool._new_conn                              doc    3L
+HTTPConnectionPool._get_conn                              doc    11L
+HTTPConnectionPool._get_conn#try/except:AttributeError    trail  1L
+HTTPConnectionPool._get_conn#try/except:Empty/pass        trail  1L
+HTTPConnectionPool._get_conn#if:conn and is_connection_dropped(conn) lead   1L
+HTTPConnectionPool._get_conn#if:conn and is_connection_dropped(conn)/if:getattr(conn, 'auto_open', 1) == 0/assign:conn lead   3L
+HTTPConnectionPool._put_conn                              doc    13L
+HTTPConnectionPool._put_conn#try/return                   trail  1L
+HTTPConnectionPool._put_conn#try/except:AttributeError/pass lead   1L
+HTTPConnectionPool._put_conn#try/except:Full/call:log.warning lead   1L
+HTTPConnectionPool._put_conn#if:conn                      lead   1L
+HTTPConnectionPool._validate_conn                         doc    3L
+HTTPConnectionPool._prepare_proxy#pass                    lead   1L
+HTTPConnectionPool._get_timeout                           doc    1L
+HTTPConnectionPool._get_timeout#if:isinstance(timeout, Timeout)/else/return lead   2L
+HTTPConnectionPool._raise_timeout                         doc    1L
+HTTPConnectionPool._raise_timeout#if:hasattr(err, 'errno') and err.errno in _blocking_errnos lead   2L
+HTTPConnectionPool._raise_timeout#if:'timed out' in str(err) or 'did not complete (read)' in str(err) lead   3L
+HTTPConnectionPool._raise_timeout#if:'timed out' in str(err) or 'did not complete (read)' in str(err) trail  1L
+HTTPConnectionPool._make_request                          doc    14L
+HTTPConnectionPool._make_request#try~1                    lead   1L
+HTTPConnectionPool._make_request#try~1/except:(SocketTimeout, BaseSSLError)/call:self._raise_timeout lead   1L
+HTTPConnectionPool._make_request#call:conn.request        lead   2L
+HTTPConnectionPool._make_request#assign:read_timeout      lead   1L
+HTTPConnectionPool._make_request#if:getattr(conn, 'sock', None) lead   1L
+HTTPConnectionPool._make_request#if:getattr(conn, 'sock', None)/if:read_timeout == 0 lead   5L
+HTTPConnectionPool._make_request#if:getattr(conn, 'sock', None)/if:read_timeout is Timeout.DEFAULT_TIMEOUT/else trail  1L
+HTTPConnectionPool._make_request#try~2                    lead   1L
+HTTPConnectionPool._make_request#try~2/try                trail  1L
+HTTPConnectionPool._make_request#try~2/try/except:TypeError trail  1L
+HTTPConnectionPool._make_request#assign:http_version      lead   1L
+HTTPConnectionPool._make_request#try~3/except:HeaderParsingError trail  1L
+HTTPConnectionPool.close                                  doc    3L
+HTTPConnectionPool.close#assign:old_pool, self.pool       lead   1L
+HTTPConnectionPool.close#try/except:Empty/pass            trail  1L
+HTTPConnectionPool.is_same_host                           doc    4L
+HTTPConnectionPool.is_same_host#assign:scheme, host, port lead   1L
+HTTPConnectionPool.is_same_host#if:self.port and not port lead   1L
+HTTPConnectionPool.urlopen                                doc    80L
+HTTPConnectionPool.urlopen#if:assert_same_host and not self.is_same_host(url) lead   1L
+HTTPConnectionPool.urlopen#if:self.scheme == 'http'       lead   3L
+HTTPConnectionPool.urlopen#assign:err                     lead   2L
+HTTPConnectionPool.urlopen#try/assign:timeout_obj         lead   1L
+HTTPConnectionPool.urlopen#try/assign:httplib_response    lead   1L
+HTTPConnectionPool.urlopen#try/assign:response_conn       lead   4L
+HTTPConnectionPool.urlopen#try/assign:response            lead   1L
+HTTPConnectionPool.urlopen#try/assign:response            post   4L
+HTTPConnectionPool.urlopen#try/except:Empty/raise:EmptyPoolError lead   1L
+HTTPConnectionPool.urlopen#try/except:(BaseSSLError, CertificateError)/assign:conn lead   3L
+HTTPConnectionPool.urlopen#try/except:SSLError/assign:conn lead   2L
+HTTPConnectionPool.urlopen#try/except:(TimeoutError, HTTPException, SocketError, ProtocolError)/assign:conn lead   2L
+HTTPConnectionPool.urlopen#try/except:(TimeoutError, HTTPException, SocketError, ProtocolError)/assign:err lead   1L
+HTTPConnectionPool.urlopen#try/finally/if:release_conn/call:self._put_conn lead   3L
+HTTPConnectionPool.urlopen#if:not conn/call:log.warning   lead   1L
+HTTPConnectionPool.urlopen#assign:redirect_location       lead   1L
+HTTPConnectionPool.urlopen#if:redirect_location/try/except:MaxRetryError/if:retries.raise_on_redirect/call:response.release_conn lead   2L
+HTTPConnectionPool.urlopen#if:retries.is_forced_retry(method, status_code=response.status) lead   1L
+HTTPSConnectionPool                                       doc    16L
+HTTPSConnectionPool._prepare_conn                         doc    4L
+HTTPSConnectionPool._prepare_proxy                        doc    4L
+HTTPSConnectionPool._prepare_proxy#try                    lead   1L
+HTTPSConnectionPool._prepare_proxy#try/except:AttributeError trail  1L
+HTTPSConnectionPool._prepare_proxy#if:sys.version_info <= (2, 6, 4) and not self.proxy_headers trail  1L
+HTTPSConnectionPool._new_conn                             doc    3L
+HTTPSConnectionPool._validate_conn                        doc    3L
+HTTPSConnectionPool._validate_conn#if:not getattr(conn, 'sock', None) lead   1L
+HTTPSConnectionPool._validate_conn#if:not getattr(conn, 'sock', None) trail  1L

@@ -1,0 +1,23 @@
+sideword/1  requests/exceptions.py  22 records  ~440 tok
+<module>                   doc   7L
+RequestException           doc   2L
+RequestException.__init__  doc   3L
+HTTPError                  doc   1L
+ConnectionError            doc   1L
+ProxyError                 doc   1L
+SSLError                   doc   1L
+Timeout                    doc   6L
+ConnectTimeout             doc   4L
+ReadTimeout                doc   1L
+URLRequired                doc   1L
+TooManyRedirects           doc   1L
+MissingSchema              doc   1L
+InvalidSchema              doc   1L
+InvalidURL                 doc   1L
+ChunkedEncodingError       doc   1L
+ContentDecodingError       doc   1L
+StreamConsumedError        doc   1L
+RetryError                 doc   1L
+RequestsWarning            lead  1L
+RequestsWarning            doc   1L
+FileModeWarning            doc   3L

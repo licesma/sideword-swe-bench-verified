@@ -1,0 +1,9 @@
+sideword/1  requests/structures.py  8 records  ~420 tok
+<module>                                                  doc   7L
+CaseInsensitiveDict                                       doc   27L
+CaseInsensitiveDict.__setitem__#assign:self._store[key.lower()] lead  2L
+CaseInsensitiveDict.lower_items                           doc   1L
+CaseInsensitiveDict.__eq__#return                         lead  1L
+CaseInsensitiveDict.copy                                  lead  1L
+LookupDict                                                doc   1L
+LookupDict.__getitem__#param:self                         post  1L

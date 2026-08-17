@@ -1,0 +1,28 @@
+sideword/1  requests/packages/urllib3/util/ssl_.py  27 records  ~1490 tok
+HASHFUNC_MAP                                              lead   1L
+_const_compare_digest_backport                            doc    6L
+<module>#try~1                                            trail  1L
+<module>#try~1/import:ssl~3/item:HAS_SNI                  trail  1L
+DEFAULT_CIPHERS                                           lead   13L
+<module>#try~3/import:ssl/item:SSLContext                 trail  1L
+SSLContext                                                trail  1L
+SSLContext.check_hostname                                 lead   1L
+SSLContext.wrap_socket#if:self.supports_set_ciphers       trail  1L
+SSLContext.wrap_socket#if:self.supports_set_ciphers/else  trail  1L
+assert_fingerprint                                        doc    8L
+assert_fingerprint#assign:fingerprint_bytes               lead   1L
+resolve_cert_reqs                                         doc    10L
+resolve_ssl_version                                       doc    3L
+create_urllib3_context                                    doc    33L
+create_urllib3_context#assign:cert_reqs                   lead   1L
+create_urllib3_context#if:options is None/assign:options~2 lead   1L
+create_urllib3_context#if:options is None/assign:options~3 lead   1L
+create_urllib3_context#if:options is None/assign:options~4 lead   2L
+create_urllib3_context#if:getattr(context, 'supports_set_ciphers', True) trail  1L
+create_urllib3_context#if:getattr(context, 'check_hostname', None) is not None trail  1L
+create_urllib3_context#if:getattr(context, 'check_hostname', None) is not None/assign:context.check_hostname lead   2L
+ssl_wrap_socket                                           doc    17L
+ssl_wrap_socket#if:ca_certs or ca_cert_dir/try/except:IOError trail  1L
+ssl_wrap_socket#if:ca_certs or ca_cert_dir/try/except:OSError lead   2L
+ssl_wrap_socket#if:ca_certs or ca_cert_dir/try/except:OSError trail  1L
+ssl_wrap_socket#if:HAS_SNI                                trail  1L

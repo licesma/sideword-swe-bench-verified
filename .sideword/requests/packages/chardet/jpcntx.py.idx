@@ -1,0 +1,14 @@
+sideword/1  requests/packages/chardet/jpcntx.py  13 records  ~730 tok
+<module>                                                  lead   26L
+jp2CharContext                                            lead   1L
+JapaneseContextAnalysis._mTotalRel                        trail  1L
+JapaneseContextAnalysis._mRelSample                       lead   1L
+JapaneseContextAnalysis._mNeedToSkipCharNum               lead   2L
+JapaneseContextAnalysis._mLastCharOrder                   trail  1L
+JapaneseContextAnalysis._mDone                            lead   2L
+JapaneseContextAnalysis.feed#assign:i                     lead   7L
+JapaneseContextAnalysis.get_confidence#if:self._mTotalRel > MINIMUM_DATA_THRESHOLD lead   1L
+SJISContextAnalysis.get_order#assign:first_char           lead   1L
+SJISContextAnalysis.get_order#if:len(aBuf) > 1            lead   1L
+EUCJPContextAnalysis.get_order#assign:first_char          lead   1L
+EUCJPContextAnalysis.get_order#if:len(aBuf) > 1           lead   1L

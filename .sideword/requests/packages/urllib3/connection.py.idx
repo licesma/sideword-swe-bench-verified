@@ -1,0 +1,30 @@
+sideword/1  requests/packages/urllib3/connection.py  29 records  ~1100 tok
+<module>#try~1                                            trail  1L
+<module>#try~2                                            trail  1L
+<module>#try~2/except:(ImportError, AttributeError)       trail  1L
+<module>#try~3                                            trail  1L
+<module>#try~3/assign:ConnectionError                     lead   1L
+<module>#try~3/except:NameError                           trail  1L
+DummyConnection                                           doc    1L
+HTTPConnection                                            doc    25L
+HTTPConnection.default_socket_options                     lead   2L
+HTTPConnection.is_verified                                lead   1L
+HTTPConnection.__init__#if:six.PY3                        trail  1L
+HTTPConnection.source_address                             lead   1L
+HTTPConnection.__init__#if:sys.version_info < (2, 7)      trail  1L
+HTTPConnection.__init__#if:sys.version_info < (2, 7)/call:kw.pop lead   4L
+HTTPConnection.socket_options                             lead   2L
+HTTPConnection.__init__#call:_HTTPConnection.__init__     lead   1L
+HTTPConnection._new_conn                                  doc    4L
+HTTPConnection._prepare_conn#if:getattr(self, '_tunnel_host', None) lead   3L
+HTTPConnection._prepare_conn#if:getattr(self, '_tunnel_host', None)/call:self._tunnel lead   1L
+HTTPConnection.auto_open                                  lead   1L
+HTTPSConnection._protocol                                 lead   2L
+VerifiedHTTPSConnection                                   doc    4L
+VerifiedHTTPSConnection.connect#assign:conn               lead   1L
+VerifiedHTTPSConnection.connect#assign:hostname           post   2L
+VerifiedHTTPSConnection.connect#if:getattr(self, '_tunnel_host', None)/call:self._tunnel lead   2L
+VerifiedHTTPSConnection.auto_open                         lead   1L
+VerifiedHTTPSConnection.connect#if:getattr(self, '_tunnel_host', None)/assign:hostname lead   1L
+VerifiedHTTPSConnection.connect#assign:self.sock          lead   2L
+UnverifiedHTTPSConnection                                 lead   1L

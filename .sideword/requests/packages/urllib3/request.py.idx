@@ -1,0 +1,6 @@
+sideword/1  requests/packages/urllib3/request.py  5 records  ~890 tok
+RequestMethods                      doc    27L
+RequestMethods.urlopen              trail  1L
+RequestMethods.request              doc    10L
+RequestMethods.request_encode_url   doc    4L
+RequestMethods.request_encode_body  doc    35L

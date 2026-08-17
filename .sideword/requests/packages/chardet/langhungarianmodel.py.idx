@@ -1,0 +1,13 @@
+sideword/1  requests/packages/chardet/langhungarianmodel.py  12 records  ~520 tok
+<module>                                    lead    26L
+Latin2_HungarianCharToOrderMap              lead~1  4L
+Latin2_HungarianCharToOrderMap              lead~2  1L
+Latin2_HungarianCharToOrderMap#item:255~1   trail   1L
+Latin2_HungarianCharToOrderMap#item:255~15  trail   1L
+Latin2_HungarianCharToOrderMap#item:253~1   trail   1L
+Latin2_HungarianCharToOrderMap#item:252~1   trail   1L
+win1250HungarianCharToOrderMap#item:255~1   trail   1L
+win1250HungarianCharToOrderMap#item:255~15  trail   1L
+win1250HungarianCharToOrderMap#item:253~1   trail   1L
+win1250HungarianCharToOrderMap#item:252~1   trail   1L
+HungarianLangModel                          lead    6L
