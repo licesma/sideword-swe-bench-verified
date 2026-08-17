@@ -1,4 +1,3 @@
-"""Tools for manipulating of large commutative expressions. """
 
 from .add import Add
 from .mul import Mul, _keep_coeff
@@ -104,7 +103,6 @@ def _monotonic_sign(self):
             return S.Zero
         return None
 
-    # univariate polynomial
     free = self.free_symbols
     if len(free) == 1:
         if self.is_polynomial():
@@ -169,11 +167,9 @@ def _monotonic_sign(self):
                     return Dummy('npos', nonpositive=True)
         return None
 
-    # multivariate
     c, a = self.as_coeff_Add()
     v = None
     if not a.is_polynomial():
-        # F/A or A/F where A is a number and F is a signed, rational monomial
         n, d = a.as_numer_denom()
         if not (n.is_number or d.is_number):
             return
@@ -194,7 +190,6 @@ def _monotonic_sign(self):
                         return
                 v *= ai.subs(reps)
     elif c:
-        # signed linear expression
         if not any(p for p in a.atoms(Pow) if not p.is_number) and (a.is_nonpositive or a.is_nonnegative):
             free = list(a.free_symbols)
             p = {}
@@ -265,10 +260,6 @@ def decompose_power(expr):
 
 
 def decompose_power_rat(expr):
-    """
-    Decompose power into symbolic base and rational exponent.
-
-    """
     base, exp = expr.as_base_exp()
 
     if exp.is_Number:
@@ -289,11 +280,10 @@ def decompose_power_rat(expr):
 
 
 class Factors:
-    """Efficient representation of ``f_1*f_2*...*f_n``."""
 
     __slots__ = ('factors', 'gens')
 
-    def __init__(self, factors=None):  # Factors
+    def __init__(self, factors=None):
         """Initialize Factors from dict or expr.
 
         Examples
@@ -342,9 +332,6 @@ class Factors:
                 if n.is_Float or n.is_Integer or n is S.Infinity:
                     factors[n] = S.One
                 elif n.is_Rational:
-                    # since we're processing Numbers, the denominator is
-                    # stored with a negative exponent; all other factors
-                    # are left .
                     if n.p != 1:
                         factors[Integer(n.p)] = S.One
                     factors[Integer(n.q)] = S.NegativeOne
@@ -358,7 +345,6 @@ class Factors:
             for _ in range(i):
                 c.remove(I)
             factors = dict(Mul._from_args(c).as_powers_dict())
-            # Handle all rational Coefficients
             for f in list(factors.keys()):
                 if isinstance(f, Rational) and not isinstance(f, Integer):
                     p, q = Integer(f.p), Integer(f.q)
@@ -370,9 +356,8 @@ class Factors:
             if nc:
                 factors[Mul(*nc, evaluate=False)] = S.One
         else:
-            factors = factors.copy()  # /!\ should be dict-like
+            factors = factors.copy()
 
-            # tidy up -/+1 and I exponents if Rational
 
             handle = []
             for k in factors:
@@ -385,7 +370,7 @@ class Factors:
                         continue
                     i1 *= k**factors.pop(k)
                 if i1 is not S.One:
-                    for a in i1.args if i1.is_Mul else [i1]:  # at worst, -1.0*I*(-1)**e
+                    for a in i1.args if i1.is_Mul else [i1]:
                         if a is S.NegativeOne:
                             factors[a] = S.One
                         elif a is I:
@@ -406,17 +391,17 @@ class Factors:
             raise TypeError('expecting Expr or dictionary')
         self.gens = frozenset(keys())
 
-    def __hash__(self):  # Factors
+    def __hash__(self):
         keys = tuple(ordered(self.factors.keys()))
         values = [self.factors[k] for k in keys]
         return hash((keys, values))
 
-    def __repr__(self):  # Factors
+    def __repr__(self):
         return "Factors({%s})" % ', '.join(
             ['%s: %s' % (k, v) for k, v in ordered(self.factors.items())])
 
     @property
-    def is_zero(self):  # Factors
+    def is_zero(self):
         """
         >>> from sympy.core.exprtools import Factors
         >>> Factors(0).is_zero
@@ -426,7 +411,7 @@ class Factors:
         return len(f) == 1 and S.Zero in f
 
     @property
-    def is_one(self):  # Factors
+    def is_one(self):
         """
         >>> from sympy.core.exprtools import Factors
         >>> Factors(1).is_one
@@ -434,7 +419,7 @@ class Factors:
         """
         return not self.factors
 
-    def as_expr(self):  # Factors
+    def as_expr(self):
         """Return the underlying expression.
 
         Examples
@@ -460,7 +445,7 @@ class Factors:
                 args.append(factor)
         return Mul(*args)
 
-    def mul(self, other):  # Factors
+    def mul(self, other):
         """Return Factors of ``self * other``.
 
         Examples
@@ -494,16 +479,6 @@ class Factors:
         return Factors(factors)
 
     def normal(self, other):
-        """Return ``self`` and ``other`` with ``gcd`` removed from each.
-        The only differences between this and method ``div`` is that this
-        is 1) optimized for the case when there are few factors in common and
-        2) this does not raise an error if ``other`` is zero.
-
-        See Also
-        ========
-        div
-
-        """
         if not isinstance(other, Factors):
             other = Factors(other)
             if other.is_zero:
@@ -538,7 +513,7 @@ class Factors:
                     if r:
                         self_factors[factor] = r
                         del other_factors[factor]
-                    else:  # should be handled already
+                    else:
                         del self_factors[factor]
                         del other_factors[factor]
                 else:
@@ -563,7 +538,7 @@ class Factors:
 
         return Factors(self_factors), Factors(other_factors)
 
-    def div(self, other):  # Factors
+    def div(self, other):
         """Return ``self`` and ``other`` with ``gcd`` removed from each.
         This is optimized for the case when there are many factors in common.
 
@@ -638,7 +613,7 @@ class Factors:
                     if r is not None:
                         if r:
                             quo[factor] = r
-                        else:  # should be handled already
+                        else:
                             del quo[factor]
                     else:
                         other_exp = exp
@@ -665,7 +640,7 @@ class Factors:
 
         return Factors(quo), Factors(rem)
 
-    def quo(self, other):  # Factors
+    def quo(self, other):
         """Return numerator Factor of ``self / other``.
 
         Examples
@@ -680,7 +655,7 @@ class Factors:
         """
         return self.div(other)[0]
 
-    def rem(self, other):  # Factors
+    def rem(self, other):
         """Return denominator Factors of ``self / other``.
 
         Examples
@@ -697,7 +672,7 @@ class Factors:
         """
         return self.div(other)[1]
 
-    def pow(self, other):  # Factors
+    def pow(self, other):
         """Return self raised to a non-negative integer power.
 
         Examples
@@ -725,7 +700,7 @@ class Factors:
         else:
             raise ValueError("expected non-negative integer, got %s" % other)
 
-    def gcd(self, other):  # Factors
+    def gcd(self, other):
         """Return Factors of ``gcd(self, other)``. The keys are
         the intersection of factors with the minimum exponent for
         each factor.
@@ -758,7 +733,7 @@ class Factors:
 
         return Factors(factors)
 
-    def lcm(self, other):  # Factors
+    def lcm(self, other):
         """Return Factors of ``lcm(self, other)`` which are
         the union of factors with the maximum exponent for
         each factor.
@@ -788,36 +763,35 @@ class Factors:
 
         return Factors(factors)
 
-    def __mul__(self, other):  # Factors
+    def __mul__(self, other):
         return self.mul(other)
 
-    def __divmod__(self, other):  # Factors
+    def __divmod__(self, other):
         return self.div(other)
 
-    def __truediv__(self, other):  # Factors
+    def __truediv__(self, other):
         return self.quo(other)
 
-    def __mod__(self, other):  # Factors
+    def __mod__(self, other):
         return self.rem(other)
 
-    def __pow__(self, other):  # Factors
+    def __pow__(self, other):
         return self.pow(other)
 
-    def __eq__(self, other):  # Factors
+    def __eq__(self, other):
         if not isinstance(other, Factors):
             other = Factors(other)
         return self.factors == other.factors
 
-    def __ne__(self, other):  # Factors
+    def __ne__(self, other):
         return not self == other
 
 
 class Term:
-    """Efficient representation of ``coeff*(numer/denom)``. """
 
     __slots__ = ('coeff', 'numer', 'denom')
 
-    def __init__(self, term, numer=None, denom=None):  # Term
+    def __init__(self, term, numer=None, denom=None):
         if numer is None and denom is None:
             if not term.is_commutative:
                 raise NonCommutativeExpression(
@@ -853,16 +827,16 @@ class Term:
         self.numer = numer
         self.denom = denom
 
-    def __hash__(self):  # Term
+    def __hash__(self):
         return hash((self.coeff, self.numer, self.denom))
 
-    def __repr__(self):  # Term
+    def __repr__(self):
         return "Term(%s, %s, %s)" % (self.coeff, self.numer, self.denom)
 
-    def as_expr(self):  # Term
+    def as_expr(self):
         return self.coeff*(self.numer.as_expr()/self.denom.as_expr())
 
-    def mul(self, other):  # Term
+    def mul(self, other):
         coeff = self.coeff*other.coeff
         numer = self.numer.mul(other.numer)
         denom = self.denom.mul(other.denom)
@@ -871,13 +845,13 @@ class Term:
 
         return Term(coeff, numer, denom)
 
-    def inv(self):  # Term
+    def inv(self):
         return Term(1/self.coeff, self.denom, self.numer)
 
-    def quo(self, other):  # Term
+    def quo(self, other):
         return self.mul(other.inv())
 
-    def pow(self, other):  # Term
+    def pow(self, other):
         if other < 0:
             return self.inv().pow(-other)
         else:
@@ -885,67 +859,50 @@ class Term:
                         self.numer.pow(other),
                         self.denom.pow(other))
 
-    def gcd(self, other):  # Term
+    def gcd(self, other):
         return Term(self.coeff.gcd(other.coeff),
                     self.numer.gcd(other.numer),
                     self.denom.gcd(other.denom))
 
-    def lcm(self, other):  # Term
+    def lcm(self, other):
         return Term(self.coeff.lcm(other.coeff),
                     self.numer.lcm(other.numer),
                     self.denom.lcm(other.denom))
 
-    def __mul__(self, other):  # Term
+    def __mul__(self, other):
         if isinstance(other, Term):
             return self.mul(other)
         else:
             return NotImplemented
 
-    def __truediv__(self, other):  # Term
+    def __truediv__(self, other):
         if isinstance(other, Term):
             return self.quo(other)
         else:
             return NotImplemented
 
-    def __pow__(self, other):  # Term
+    def __pow__(self, other):
         if isinstance(other, SYMPY_INTS):
             return self.pow(other)
         else:
             return NotImplemented
 
-    def __eq__(self, other):  # Term
+    def __eq__(self, other):
         return (self.coeff == other.coeff and
                 self.numer == other.numer and
                 self.denom == other.denom)
 
-    def __ne__(self, other):  # Term
+    def __ne__(self, other):
         return not self == other
 
 
 def _gcd_terms(terms, isprimitive=False, fraction=True):
-    """Helper function for :func:`gcd_terms`.
-
-    Parameters
-    ==========
-
-    isprimitive : boolean, optional
-        If ``isprimitive`` is True then the call to primitive
-        for an Add will be skipped. This is useful when the
-        content has already been extrated.
-
-    fraction : boolean, optional
-        If ``fraction`` is True then the expression will appear over a common
-        denominator, the lcm of all term denominators.
-    """
 
     if isinstance(terms, Basic) and not isinstance(terms, Tuple):
         terms = Add.make_args(terms)
 
     terms = list(map(Term, [t for t in terms if t]))
 
-    # there is some simplification that may happen if we leave this
-    # here rather than duplicate it before the mapping of Term onto
-    # the terms
     if len(terms) == 0:
         return S.Zero, S.Zero, S.One
 
@@ -1049,8 +1006,6 @@ def gcd_terms(terms, isprimitive=False, clear=True, fraction=True):
 
     """
     def mask(terms):
-        """replace nc portions of each term with a unique Dummy symbols
-        and return the replacements to restore them"""
         args = [(a, []) if a.is_commutative else a.args_cnc() for a in terms]
         reps = []
         for i, (c, nc) in enumerate(args):
@@ -1070,7 +1025,7 @@ def gcd_terms(terms, isprimitive=False, clear=True, fraction=True):
         not isinstance(terms, Dict)
 
     if addlike:
-        if isadd:  # i.e. an Add
+        if isadd:
             terms = list(terms.args)
         else:
             terms = sympify(terms)
@@ -1101,7 +1056,6 @@ def gcd_terms(terms, isprimitive=False, clear=True, fraction=True):
             for i in args]), clear=clear)
 
     def handle(a):
-        # don't treat internal args like terms of an Add
         if not isinstance(a, Expr):
             if isinstance(a, Basic):
                 if not a.args:
@@ -1151,10 +1105,8 @@ def _factor_sum_int(expr, **kwargs):
         return S.Zero
     limits = expr.limits
 
-    # get the wrt variables
     wrt = {i.args[0] for i in limits}
 
-    # factor out any common terms that are independent of wrt
     f = factor_terms(result, **kwargs)
     i, d = f.as_independent(*wrt)
     if isinstance(f, Add):
@@ -1250,19 +1202,16 @@ def factor_terms(expr, radical=False, clear=False, fraction=False, sign=True):
         cont, p = expr.as_content_primitive(radical=radical, clear=clear)
         if p.is_Add:
             list_args = [do(a) for a in Add.make_args(p)]
-            # get a common negative (if there) which gcd_terms does not remove
             if not any(a.as_coeff_Mul()[0].extract_multiplicatively(-1) is None
                        for a in list_args):
                 cont = -cont
                 list_args = [-a for a in list_args]
-            # watch out for exp(-(x+2)) which gcd_terms will change to exp(-x-2)
             special = {}
             for i, a in enumerate(list_args):
                 b, e = a.as_base_exp()
                 if e.is_Mul and e != Mul(*e.args):
                     list_args[i] = Dummy()
                     special[list_args[i]] = a
-            # rebuild p not worrying about the order which gcd_terms will fix
             p = Add._from_args(list_args)
             p = gcd_terms(p,
                 isprimitive=True,
@@ -1346,7 +1295,6 @@ def _mask_nc(eq, name=None):
 
     """
     name = name or 'mask'
-    # Make Dummy() append sequential numbers to the name
 
     def numbered_names():
         i = 0
@@ -1364,7 +1312,6 @@ def _mask_nc(eq, name=None):
     if expr.is_commutative:
         return eq, {}, []
 
-    # identify nc-objects; symbols and other
     rep = []
     nc_obj = set()
     nc_syms = set()
@@ -1380,15 +1327,11 @@ def _mask_nc(eq, name=None):
                 nc_obj.add(a)
                 pot.skip()
 
-    # If there is only one nc symbol or object, it can be factored regularly
-    # but polys is going to complain, so replace it with a Dummy.
     if len(nc_obj) == 1 and not nc_syms:
         rep.append((nc_obj.pop(), Dummy()))
     elif len(nc_syms) == 1 and not nc_obj:
         rep.append((nc_syms.pop(), Dummy()))
 
-    # Any remaining nc-objects will be replaced with an nc-Dummy and
-    # identified as an nc-Symbol to watch out for
     nc_obj = sorted(nc_obj, key=default_sort_key)
     for n in nc_obj:
         nc = Dummy(commutative=False)
@@ -1431,7 +1374,6 @@ def factor_nc(expr):
         args = [a.args_cnc() for a in Add.make_args(expr)]
         c = g = l = r = S.One
         hit = False
-        # find any commutative gcd term
         for i, a in enumerate(args):
             if i == 0:
                 c = Mul._from_args(a[0])
@@ -1449,14 +1391,12 @@ def factor_nc(expr):
             for i, (cc, _) in enumerate(args):
                 cc[0] = cc[0]/c
                 args[i][0] = cc
-        # find any noncommutative common prefix
         for i, a in enumerate(args):
             if i == 0:
                 n = a[1][:]
             else:
                 n = common_prefix(n, a[1])
             if not n:
-                # is there a power that can be extracted?
                 if not args[0][1]:
                     break
                 b, e = args[0][1][0].as_base_exp()
@@ -1485,14 +1425,12 @@ def factor_nc(expr):
             l = Mul(*n)
             for _ in args:
                 _[1] = _[1][lenn:]
-        # find any noncommutative common suffix
         for i, a in enumerate(args):
             if i == 0:
                 n = a[1][:]
             else:
                 n = common_suffix(n, a[1])
             if not n:
-                # is there a power that can be extracted?
                 if not args[0][1]:
                     break
                 b, e = args[0][1][-1].as_base_exp()
@@ -1528,11 +1466,6 @@ def factor_nc(expr):
 
         from sympy.simplify.powsimp import powsimp
 
-        # sort the symbols so the Dummys would appear in the same
-        # order as the original symbols, otherwise you may introduce
-        # a factor of -1, e.g. A**2 - B**2) -- {A:y, B:x} --> y**2 - x**2
-        # and the former factors into two terms, (A - B)*(A + B) while the
-        # latter factors into 3 terms, (-1)*(x - y)*(x + y)
         rep1 = [(n, Dummy()) for n in sorted(nc_symbols, key=default_sort_key)]
         unrep1 = [(v, k) for k, v in rep1]
         unrep1.reverse()
@@ -1546,12 +1479,8 @@ def factor_nc(expr):
 
         if new_mid.is_Mul:
             def _pemexpand(expr):
-                "Expand with the minimal set of hints necessary to check the result."
                 return expr.expand(deep=True, mul=True, power_exp=True,
                     power_base=False, basic=False, multinomial=True, log=False)
-            # XXX TODO there should be a way to inspect what order the terms
-            # must be in and just select the plausible ordering without
-            # checking permutations
             cfac = []
             ncfac = []
             for f in new_mid.args:
@@ -1570,5 +1499,4 @@ def factor_nc(expr):
                 if _pemexpand(ok) == target:
                     return _keep_coeff(c, ok)
 
-        # mid was an Add that didn't factor successfully
         return _keep_coeff(c, g*l*mid*r)

@@ -188,14 +188,12 @@ class AccumulationBounds(Expr):
         min = _sympify(min)
         max = _sympify(max)
 
-        # Only allow real intervals (use symbols with 'is_extended_real=True').
         if not min.is_extended_real or not max.is_extended_real:
             raise ValueError("Only real AccumulationBounds are supported")
 
         if max == min:
             return max
 
-        # Make sure that the created AccumBounds object will be valid.
         if max.is_number and min.is_number:
             bad = max.is_comparable and min.is_comparable and max < min
         else:
@@ -206,7 +204,6 @@ class AccumulationBounds(Expr):
 
         return Basic.__new__(cls, min, max)
 
-    # setting the operation priority
     _op_priority = 11.0
 
     def _eval_is_real(self):
@@ -404,9 +401,6 @@ class AccumulationBounds(Expr):
                         if other.max.is_zero:
                             return AccumBounds(self.max / other.min, oo)
                         if other.max.is_extended_positive:
-                            # if we were dealing with intervals we would return
-                            # Union(Interval(-oo, self.max/other.max),
-                            #       Interval(self.max/other.min, oo))
                             return AccumBounds(-oo, oo)
 
                     if other.min.is_zero and other.max.is_extended_positive:
@@ -417,9 +411,6 @@ class AccumulationBounds(Expr):
                         if other.max.is_zero:
                             return AccumBounds(-oo, self.min / other.min)
                         if other.max.is_extended_positive:
-                            # if we were dealing with intervals we would return
-                            # Union(Interval(-oo, self.min/other.min),
-                            #       Interval(self.min/other.max, oo))
                             return AccumBounds(-oo, oo)
 
                     if other.min.is_zero and other.max.is_extended_positive:
@@ -495,17 +486,13 @@ class AccumulationBounds(Expr):
             if other is S.NegativeInfinity:
                 return (1/self)**oo
 
-            # generically true
             if (self.max - self.min).is_nonnegative:
-                # well defined
                 if self.min.is_nonnegative:
-                    # no 0 to worry about
                     if other.is_nonnegative:
-                        # no infinity to worry about
                         return self.func(self.min**other, self.max**other)
 
             if other.is_zero:
-                return S.One  # x**0 = 1
+                return S.One
 
             if other.is_Integer or other.is_integer:
                 if self.min.is_extended_positive:
@@ -535,8 +522,6 @@ class AccumulationBounds(Expr):
                         return AccumBounds(-oo, oo)
                     return AccumBounds(self.min**other, self.max**other)
 
-            # non-integer exponent
-            # 0**neg or neg**frac yields complex
             if (other.is_number or other.is_rational) and (
                     self.min.is_extended_nonnegative or (
                     other.is_extended_nonnegative and
@@ -545,8 +530,8 @@ class AccumulationBounds(Expr):
                 if num is S.One:
                     return AccumBounds(*[i**(1/den) for i in self.args])
 
-                elif den is not S.One:  # e.g. if other is not Float
-                    return (self**num)**(1/den)  # ok for non-negative base
+                elif den is not S.One:
+                    return (self**num)**(1/den)
 
             if isinstance(other, AccumBounds):
                 if (self.min.is_extended_positive or
@@ -557,7 +542,7 @@ class AccumulationBounds(Expr):
                         a = [j for i in p for j in i.args or (i,)]
                         try:
                             return self.func(min(a), max(a))
-                        except TypeError:  # can't sort
+                        except TypeError:
                             pass
 
             return Pow(self, other, evaluate=False)
@@ -685,9 +670,6 @@ class AccumulationBounds(Expr):
                 return self
 
     def union(self, other):
-        # TODO : Devise a better method for Union of AccumBounds
-        # this method is not actually correct and
-        # can be made better
         if not isinstance(other, AccumBounds):
             raise TypeError(
                 "Input must be AccumulationBounds or FiniteSet object")
@@ -800,5 +782,4 @@ def _eval_is_ge(lhs, rhs): # noqa:F811
     if is_lt(lhs.max, rhs.min):
         return False
 
-# setting an alias for AccumulationBounds
 AccumBounds = AccumulationBounds

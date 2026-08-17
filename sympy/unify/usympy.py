@@ -1,7 +1,3 @@
-""" SymPy interface to Unification engine
-
-See sympy.unify for module level docstring
-See sympy.unify.core for algorithmic docstring """
 
 from sympy.core import Basic, Add, Mul, Pow
 from sympy.core.operations import AssocOp, LatticeOp
@@ -40,7 +36,6 @@ def mk_matchtype(typ):
     return matchtype
 
 def deconstruct(s, variables=()):
-    """ Turn a SymPy object into a Compound """
     if s in variables:
         return Variable(s)
     if isinstance(s, (Variable, CondVariable)):
@@ -51,7 +46,6 @@ def deconstruct(s, variables=()):
                     tuple(deconstruct(arg, variables) for arg in s.args))
 
 def construct(t):
-    """ Turn a Compound into a SymPy object """
     if isinstance(t, (Variable, CondVariable)):
         return t.arg
     if not isinstance(t, Compound):
@@ -64,10 +58,6 @@ def construct(t):
         return t.op(*map(construct, t.args))
 
 def rebuild(s):
-    """ Rebuild a SymPy expression.
-
-    This removes harm caused by Expr-Rules interactions.
-    """
     return construct(deconstruct(s))
 
 def unify(x, y, s=None, variables=(), **kwargs):

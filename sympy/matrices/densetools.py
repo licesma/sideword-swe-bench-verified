@@ -1,8 +1,3 @@
-"""
-Fundamental operations of dense matrices.
-The dense matrix is stored as a list of lists
-
-"""
 
 from sympy.utilities.exceptions import SymPyDeprecationWarning
 
@@ -212,26 +207,17 @@ def col(matlist, i):
 
 
 def rowswap(matlist, index1, index2, K):
-    """
-    Returns the matrix with index1 row and index2 row swapped
-    """
     matlist[index1], matlist[index2] = matlist[index2], matlist[index1]
     return matlist
 
 
 def rowmul(matlist, index, k,  K):
-    """
-    Multiplies index row with k
-    """
     for i in range(len(matlist[index])):
         matlist[index][i] = k*matlist[index][i]
     return matlist
 
 
 def rowadd(matlist, index1, index2, k, K):
-    """
-    Adds the index1 row with index2 row which in turn is multiplied by k
-    """
     for i in range(len(matlist[index1])):
         matlist[index1][i] = (matlist[index1][i] + k*matlist[index2][i])
     return matlist

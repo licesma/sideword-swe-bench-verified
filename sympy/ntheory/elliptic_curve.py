@@ -11,27 +11,6 @@ from .residue_ntheory import polynomial_congruence
 
 
 class EllipticCurve:
-    """
-    Create the following Elliptic Curve over domain.
-
-    `y^{2} + a_{1} x y + a_{3} y = x^{3} + a_{2} x^{2} + a_{4} x + a_{6}`
-
-    The default domain is ``QQ``. If no coefficient ``a1``, ``a2``, ``a3``,
-    it create curve as following form.
-
-    `y^{2} = x^{3} + a_{4} x + a_{6}`
-
-    Examples
-    ========
-
-    References
-    ==========
-
-    .. [1] J. Silverman "A Friendly Introduction to Number Theory" Third Edition
-    .. [2] http://mathworld.wolfram.com/EllipticDiscriminant.html
-    .. [3] G. Hardy, E. Wright "An Introduction to the Theory of Numbers" Sixth Edition
-
-    """
 
     def __init__(self, a4, a6, a1=0, a2=0, a3=0, modulus = 0):
         if modulus == 0:
@@ -41,7 +20,6 @@ class EllipticCurve:
         a1, a2, a3, a4, a6 = map(domain.convert, (a1, a2, a3, a4, a6))
         self._domain = domain
         self.modulus = modulus
-        # Calculate discriminant
         b2 = a1**2 + 4 * a2
         b4 = 2 * a4 + a1 * a3
         b6 = a3**2 + 4 * a6
@@ -132,7 +110,6 @@ class EllipticCurve:
             raise ValueError("Infinitely many points")
 
     def points_x(self, x):
-        "Returns points on with curve where xcoordinate = x"
         pt = []
         if self._domain == QQ:
             for y in solve(self._eq.subs(self.x, x)):
@@ -212,9 +189,6 @@ class EllipticCurve:
 
     @property
     def is_singular(self):
-        """
-        Return True if curve discriminant is equal to zero.
-        """
         return self.discriminant == 0
 
     @property
@@ -254,11 +228,6 @@ class EllipticCurve:
 
     @property
     def rank(self):
-        """
-        Number of independent points of infinite order.
-
-        For Finite field, it must be 0.
-        """
         if self._rank is not None:
             return self._rank
         raise NotImplementedError("Still not implemented")
@@ -369,16 +338,12 @@ class EllipticCurvePoint:
         return self.__add__(-other)
 
     def order(self):
-        """
-        Return point order n where nP = 0.
-
-        """
         if self.z == 0:
             return 1
-        if self.y == 0:  # P = -P
+        if self.y == 0:
             return 2
         p = self * 2
-        if p.y == -self.y:  # 2P = -P
+        if p.y == -self.y:
             return 3
         i = 2
         if self._domain != QQ:

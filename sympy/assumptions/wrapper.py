@@ -50,9 +50,6 @@ from sympy.core.basic import Basic
 
 
 class AssumptionsWrapperMeta(ManagedProperties):
-    """
-    Metaclass to give _eval_is_[...] attributes to AssumptionsWrapper
-    """
     def __init__(cls, *args, **kws):
         for fact in _assume_defined:
             pname = "_eval_%s" % as_property(fact)
@@ -71,7 +68,6 @@ def make_eval_method(fact):
     return getit
 
 
-# we subclass Basic to use the fact deduction and caching
 class AssumptionsWrapper(Basic, metaclass=AssumptionsWrapperMeta):
     """
     Wrapper over ``Basic`` instances to call predicate query by
@@ -127,7 +123,6 @@ class AssumptionsWrapper(Basic, metaclass=AssumptionsWrapperMeta):
         return obj
 
 
-# one shot functions which are faster than AssumptionsWrapper
 
 def is_infinite(obj, assumptions=None):
     if assumptions is None:

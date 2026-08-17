@@ -1,45 +1,3 @@
-"""Power series evaluation and manipulation using sparse Polynomials
-
-Implementing a new function
----------------------------
-
-There are a few things to be kept in mind when adding a new function here::
-
-    - The implementation should work on all possible input domains/rings.
-      Special cases include the ``EX`` ring and a constant term in the series
-      to be expanded. There can be two types of constant terms in the series:
-
-        + A constant value or symbol.
-        + A term of a multivariate series not involving the generator, with
-          respect to which the series is to expanded.
-
-      Strictly speaking, a generator of a ring should not be considered a
-      constant. However, for series expansion both the cases need similar
-      treatment (as the user doesn't care about inner details), i.e, use an
-      addition formula to separate the constant part and the variable part (see
-      rs_sin for reference).
-
-    - All the algorithms used here are primarily designed to work for Taylor
-      series (number of iterations in the algo equals the required order).
-      Hence, it becomes tricky to get the series of the right order if a
-      Puiseux series is input. Use rs_puiseux? in your function if your
-      algorithm is not designed to handle fractional powers.
-
-Extending rs_series
--------------------
-
-To make a function work with rs_series you need to do two things::
-
-    - Many sure it works with a constant term (as explained above).
-    - If the series contains constant terms, you might need to extend its ring.
-      You do so by adding the new terms to the rings as generators.
-      ``PolyRing.compose`` and ``PolyRing.add_gens`` are two functions that do
-      so and need to be called every time you expand a series containing a
-      constant term.
-
-Look at rs_sin and rs_series for further reference.
-
-"""
 
 from sympy.polys.domains import QQ, EX
 from sympy.polys.rings import PolyElement, ring, sring
@@ -87,7 +45,6 @@ def _invert_monoms(p1):
     return p
 
 def _giant_steps(target):
-    """Return a list of precision steps for the Newton's method"""
     res = giant_steps(2, target)
     if res[0] != 2:
         res = [2] + res
@@ -185,11 +142,6 @@ def rs_puiseux(f, p, x, prec):
     return r
 
 def rs_puiseux2(f, p, q, x, prec):
-    """
-    Return the puiseux series for `f(p, q, x, prec)`.
-
-    To be used when function ``f`` is implemented only for regular series.
-    """
     index = p.ring.gens.index(x)
     n = 1
     for k in p:
@@ -449,12 +401,6 @@ def _has_constant_term(p, x):
     return False
 
 def _get_constant_term(p, x):
-    """Return constant term in p with respect to x
-
-    Note that it is not simply `p[R.zero_monom]` as there might be multiple
-    generators in the ring R. We want the `x`-free term which can contain other
-    generators.
-    """
     R = p.ring
     i = R.gens.index(x)
     zm = R.zero_monom
@@ -498,8 +444,6 @@ def _series_inversion1(p, x, prec):
     zm = R.zero_monom
     c = p[zm]
 
-    # giant_steps does not seem to work with PythonRational numbers with 1 as
-    # denominator. This makes sure such a number is converted to integer.
     if prec == int(prec):
         prec = int(prec)
 
@@ -512,7 +456,6 @@ def _series_inversion1(p, x, prec):
     if R.domain is EX:
         one = 1
     if c != one:
-        # TODO add check that it is a unit
         p1 = R(1)/c
     else:
         p1 = R(1)
@@ -560,7 +503,6 @@ def rs_series_inversion(p, x, prec):
     return r
 
 def _coefficient_t(p, t):
-    r"""Coefficient of `x_i**j` in p, where ``t`` = (i, j)"""
     i, j = t
     R = p.ring
     expv1 = [0]*R.ngens
@@ -673,7 +615,6 @@ def rs_series_from_list(p, c, x, prec, concur=1):
 
     """
 
-    # TODO: Add this when it is documented in Sphinx
     """
     See Also
     ========
@@ -707,7 +648,6 @@ def rs_series_from_list(p, c, x, prec, concur=1):
             else:
                 q = rs_mul(q, p, x, prec)
             ax.append(q)
-    # optimize using rs_square
     pj = rs_mul(ax[-1], p, x, prec)
     b = R(1)
     s = R(0)
@@ -834,8 +774,6 @@ def rs_fun(p, f, *args):
     h = int(args[-1])
     args1 = args[:-2] + (_x, h)
     zm = _R.zero_monom
-    # separate the constant term of the series
-    # compute the univariate series f(_x, .., 'x', sum(nv))
     if zm in p:
         x1 = _x + p[zm]
         p1 = p - p[zm]
@@ -854,11 +792,6 @@ def rs_fun(p, f, *args):
     return p1
 
 def mul_xin(p, i, n):
-    r"""
-    Return `p*x_i**n`.
-
-    `x\_i` is the ith variable in ``p``.
-    """
     R = p.ring
     q = R(0)
     for k, v in p.items():
@@ -887,11 +820,6 @@ def pow_xin(p, i, n):
     return q
 
 def _nth_root1(p, n, x, prec):
-    """
-    Univariate series expansion of the nth root of ``p``.
-
-    The Newton method is used.
-    """
     if rs_is_puiseux(p, x):
         return rs_puiseux2(_nth_root1, p, n, x, prec)
     R = p.ring
@@ -984,9 +912,9 @@ def rs_nth_root(p, n, x, prec):
                 raise DomainError("The given series cannot be expanded in "
                     "this domain.")
         else:
-            try:                              # RealElement doesn't support
-                const = R(c**Rational(1, n))  # exponentiation with mpq object
-            except ValueError:                # as exponent
+            try:
+                const = R(c**Rational(1, n))
+            except ValueError:
                 raise DomainError("The given series cannot be expanded in "
                     "this domain.")
         res = rs_nth_root(p/c, n, x, prec)*const
@@ -1094,7 +1022,6 @@ def rs_LambertW(p, x, prec):
         raise NotImplementedError
 
 def _exp1(p, x, prec):
-    r"""Helper function for `rs\_exp`. """
     R = p.ring
     p1 = R(1)
     for precx in _giant_steps(prec):
@@ -1143,8 +1070,6 @@ def rs_exp(p, x, prec):
                     "this domain.")
         p1 = p - c
 
-    # Makes use of SymPy functions to evaluate the values of the cos/sin
-    # of the constant term.
         return const*rs_exp(p1, x, prec)
 
     if len(p) > 20:
@@ -1161,11 +1086,6 @@ def rs_exp(p, x, prec):
     return r
 
 def _atan(p, iv, prec):
-    """
-    Expansion using formula.
-
-    Faster on very small and univariate series.
-    """
     R = p.ring
     mo = R(-1)
     c = [-mo]
@@ -1221,9 +1141,6 @@ def rs_atan(p, x, prec):
                 raise DomainError("The given series cannot be expanded in "
                     "this domain.")
 
-    # Instead of using a closed form formula, we differentiate atan(p) to get
-    # `1/(1+p**2) * dp`, whose series expansion is much easier to calculate.
-    # Finally we integrate to get back atan
     dp = p.diff(x)
     p1 = rs_square(p, x, prec) + R(1)
     p1 = rs_series_inversion(p1, x, prec - 1)
@@ -1258,7 +1175,6 @@ def rs_asin(p, x, prec):
                                   "series variables")
     R = p.ring
     if x in R.gens:
-        # get a good value
         if len(p) > 20:
             dp = rs_diff(p, x)
             p1 = 1 - rs_square(p, x, prec - 1)
@@ -1276,18 +1192,6 @@ def rs_asin(p, x, prec):
         raise NotImplementedError
 
 def _tan1(p, x, prec):
-    r"""
-    Helper function of :func:`rs_tan`.
-
-    Return the series expansion of tan of a univariate series using Newton's
-    method. It takes advantage of the fact that series expansion of atan is
-    easier than that of tan.
-
-    Consider `f(x) = y - \arctan(x)`
-    Let r be a root of f(x) found using Newton's method.
-    Then `f(r) = 0`
-    Or `y = \arctan(x)` where `x = \tan(y)` as required.
-    """
     R = p.ring
     p1 = R(0)
     for precx in _giant_steps(prec):
@@ -1345,8 +1249,6 @@ def rs_tan(p, x, prec):
                     "this domain.")
         p1 = p - c
 
-    # Makes use of SymPy functions to evaluate the values of the cos/sin
-    # of the constant term.
         t2 = rs_tan(p1, x, prec)
         t = rs_series_inversion(1 - const*t2, x, prec)
         return rs_mul(const + t2, t, x, prec)
@@ -1377,8 +1279,6 @@ def rs_cot(p, x, prec):
 
     cot
     """
-    # It can not handle series like `p = x + x*y` where the coefficient of the
-    # linear term in the series variable is symbolic.
     if rs_is_puiseux(p, x):
         r = rs_puiseux(rs_cot, p, x, prec)
         return r
@@ -1443,11 +1343,8 @@ def rs_sin(p, x, prec):
                     "this domain.")
         p1 = p - c
 
-    # Makes use of SymPy cos, sin functions to evaluate the values of the
-    # cos/sin of the constant term.
         return rs_sin(p1, x, prec)*t2 + rs_cos(p1, x, prec)*t1
 
-    # Series is calculated in terms of tan as its evaluation is fast.
     if len(p) > 20 and R.ngens == 1:
         t = rs_tan(p/2, x, prec)
         t2 = rs_square(t, x, prec)
@@ -1510,8 +1407,6 @@ def rs_cos(p, x, prec):
                     "this domain.")
         p1 = p - c
 
-    # Makes use of SymPy cos, sin functions to evaluate the values of the
-    # cos/sin of the constant term.
         p_cos = rs_cos(p1, x, prec)
         p_sin = rs_sin(p1, x, prec)
         R = R.compose(p_cos.ring).compose(p_sin.ring)
@@ -1520,7 +1415,6 @@ def rs_cos(p, x, prec):
         t1, t2 = R(sin(c_expr)), R(cos(c_expr))
         return p_cos*t2 - p_sin*t1
 
-    # Series is calculated in terms of tan as its evaluation is fast.
     if len(p) > 20 and R.ngens == 1:
         t = rs_tan(p/2, x, prec)
         t2 = rs_square(t, x, prec)
@@ -1536,11 +1430,6 @@ def rs_cos(p, x, prec):
     return rs_series_from_list(p, c, x, prec)
 
 def rs_cos_sin(p, x, prec):
-    r"""
-    Return the tuple ``(rs_cos(p, x, prec)`, `rs_sin(p, x, prec))``.
-
-    Is faster than calling rs_cos and rs_sin separately
-    """
     if rs_is_puiseux(p, x):
         return rs_puiseux(rs_cos_sin, p, x, prec)
     t = rs_tan(p/2, x, prec)
@@ -1549,11 +1438,6 @@ def rs_cos_sin(p, x, prec):
     return (rs_mul(p1, 1 - t2, x, prec), rs_mul(p1, 2*t, x, prec))
 
 def _atanh(p, x, prec):
-    """
-    Expansion using formula
-
-    Faster for very small and univariate series
-    """
     R = p.ring
     one = R(1)
     c = [one]
@@ -1609,9 +1493,6 @@ def rs_atanh(p, x, prec):
                 raise DomainError("The given series cannot be expanded in "
                     "this domain.")
 
-    # Instead of using a closed form formula, we differentiate atanh(p) to get
-    # `1/(1-p**2) * dp`, whose series expansion is much easier to calculate.
-    # Finally we integrate to get back atanh
     dp = rs_diff(p, x)
     p1 = - rs_square(p, x, prec) + 1
     p1 = rs_series_inversion(p1, x, prec - 1)
@@ -1673,18 +1554,6 @@ def rs_cosh(p, x, prec):
     return (t + t1)/2
 
 def _tanh(p, x, prec):
-    r"""
-    Helper function of :func:`rs_tanh`
-
-    Return the series expansion of tanh of a univariate series using Newton's
-    method. It takes advantage of the fact that series expansion of atanh is
-    easier than that of tanh.
-
-    See Also
-    ========
-
-    _tanh
-    """
     R = p.ring
     p1 = R(0)
     for precx in _giant_steps(prec):
@@ -1838,13 +1707,6 @@ def rs_compose_add(p1, p2):
     q = _invert_monoms(q)
     q = q.primitive()[1]
     dp = p1.degree()*p2.degree() - q.degree()
-    # `dp` is the multiplicity of the zeroes of the resultant;
-    # these zeroes are missed in this computation so they are put here.
-    # if p1 and p2 are monic irreducible polynomials,
-    # there are zeroes in the resultant
-    # if and only if p1 = p2 ; in fact in that case p1 and p2 have a
-    # root in common, so gcd(p1, p2) != 1; being p1 and p2 irreducible
-    # this means p1 = p2
     if dp:
         q = q*x**dp
     return q
@@ -1859,7 +1721,6 @@ _convert_func = {
         }
 
 def rs_min_pow(expr, series_rs, a):
-    """Find the minimum power of `a` in the series expansion of expr"""
     series = 0
     n = 2
     while series == 0:
@@ -1872,12 +1733,9 @@ def rs_min_pow(expr, series_rs, a):
 
 
 def _rs_series(expr, series_rs, a, prec):
-    # TODO Use _parallel_dict_from_expr instead of sring as sring is
-    # inefficient. For details, read the todo in sring.
     args = expr.args
     R = series_rs.ring
 
-    # expr does not contain any function to be expanded
     if not any(arg.has(Function) for arg in args) and not expr.is_Function:
         return series_rs
 
@@ -1891,19 +1749,6 @@ def _rs_series(expr, series_rs, a, prec):
         R1, series = sring(arg, domain=QQ, expand=False, series=True)
         series_inner = _rs_series(arg, series, a, prec)
 
-        # Why do we need to compose these three rings?
-        #
-        # We want to use a simple domain (like ``QQ`` or ``RR``) but they don't
-        # support symbolic coefficients. We need a ring that for example lets
-        # us have `sin(1)` and `cos(1)` as coefficients if we are expanding
-        # `sin(x + 1)`. The ``EX`` domain allows all symbolic coefficients, but
-        # that makes it very complex and hence slow.
-        #
-        # To solve this problem, we add only those symbolic elements as
-        # generators to our ring, that we need. Here, series_inner might
-        # involve terms like `sin(4)`, `exp(a)`, etc, which are not there in
-        # R1 or R. Hence, we compose these three rings to create one that has
-        # the generators of all three.
         R = R.compose(R1).compose(series_inner.ring)
         series_inner = series_inner.set_ring(R)
         series = eval(_convert_func[str(expr.func)])(series_inner,
@@ -1912,7 +1757,7 @@ def _rs_series(expr, series_rs, a, prec):
 
     elif expr.is_Mul:
         n = len(args)
-        for arg in args:    # XXX Looks redundant
+        for arg in args:
             if not arg.is_Number:
                 R1, _ = sring(arg, expand=False, series=True)
                 R = R.compose(R1)
@@ -1948,8 +1793,6 @@ def _rs_series(expr, series_rs, a, prec):
         series_inner = _rs_series(expr.base, R(expr.base), a, prec)
         return rs_pow(series_inner, expr.exp, series_inner.ring(a), prec)
 
-    # The `is_constant` method is buggy hence we check it at the end.
-    # See issue #9786 for details.
     elif isinstance(expr, Expr) and expr.is_constant():
         return sring(expr, domain=QQ, expand=False, series=True)[1]
 
@@ -2000,10 +1843,6 @@ def rs_series(expr, a, prec):
     if prec_got >= prec:
         return rs_trunc(series, gen, prec)
     else:
-        # increase the requested number of terms to get the desired
-        # number keep increasing (up to 9) until the received order
-        # is different than the original order and then predict how
-        # many additional terms are needed
         for more in range(1, 9):
             p1 = _rs_series(expr, series, a, prec=prec + more)
             gen = gen.set_ring(p1.ring)

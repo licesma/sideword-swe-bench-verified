@@ -46,13 +46,11 @@ class MatPow(MatrixExpr):
         from sympy.matrices.expressions import MatMul
         A = self.doit()
         if isinstance(A, MatPow):
-            # We still have a MatPow, make an explicit MatMul out of it.
             if A.exp.is_Integer and A.exp.is_positive:
                 A = MatMul(*[A.base for k in range(A.exp)])
             elif not self._is_shape_symbolic():
                 return A._get_explicit_matrix()[i, j]
             else:
-                # Leave the expression unevaluated:
                 from sympy.matrices.expressions.matexpr import MatrixElement
                 return MatrixElement(self, i, j)
         return A[i, j]
@@ -63,16 +61,13 @@ class MatPow(MatrixExpr):
         else:
             base, exp = self.args
 
-        # combine all powers, e.g. (A ** 2) ** 3 -> A ** 6
         while isinstance(base, MatPow):
             exp *= base.args[1]
             base = base.args[0]
 
         if isinstance(base, MatrixBase):
-            # Delegate
             return base ** exp
 
-        # Handle simple cases so that _eval_power() in MatrixExpr sub-classes can ignore them
         if exp == S.One:
             return base
         if exp == S.Zero:

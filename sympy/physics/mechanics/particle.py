@@ -58,7 +58,6 @@ class Particle:
 
     @property
     def mass(self):
-        """Mass of the particle."""
         return self._mass
 
     @mass.setter
@@ -67,7 +66,6 @@ class Particle:
 
     @property
     def point(self):
-        """Point of the particle."""
         return self._point
 
     @point.setter
@@ -252,26 +250,6 @@ class Particle:
         self.potential_energy = scalar
 
     def parallel_axis(self, point, frame):
-        """Returns an inertia dyadic of the particle with respect to another
-        point and frame.
-
-        Parameters
-        ==========
-
-        point : sympy.physics.vector.Point
-            The point to express the inertia dyadic about.
-        frame : sympy.physics.vector.ReferenceFrame
-            The reference frame used to construct the dyadic.
-
-        Returns
-        =======
-
-        inertia : sympy.physics.vector.Dyadic
-            The inertia dyadic of the particle expressed about the provided
-            point and frame.
-
-        """
-        # circular import issue
         from sympy.physics.mechanics import inertia_of_point_mass
         return inertia_of_point_mass(self.mass, self.point.pos_from(point),
                                      frame)

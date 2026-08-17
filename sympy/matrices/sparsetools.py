@@ -33,7 +33,7 @@ def _doktocsr(dok):
     row, JA, A = [list(i) for i in zip(*dok.row_list())]
     IA = [0]*((row[0] if row else 0) + 1)
     for i, r in enumerate(row):
-        IA.extend([i]*(r - row[i - 1]))  # if i = 0 nothing is extended
+        IA.extend([i]*(r - row[i - 1]))
     IA.extend([len(A)]*(dok.rows - len(IA) + 1))
     shape = [dok.rows, dok.cols]
     return [A, JA, IA, shape]
@@ -211,26 +211,20 @@ def banded(*args, **kwargs):
             rows = cols = as_int(args[0])
         else:
             rows, cols = map(as_int, args[:2])
-        # fails with ValueError if any keys are not ints
         _ = all(as_int(k) for k in args[-1])
     except (ValueError, TypeError):
         raise TypeError(filldedent(
             '''unrecognized input to banded:
             expecting [[row,] col,] {int: value}'''))
     def rc(d):
-        # return row,col coord of diagonal start
         r = -d if d < 0 else 0
         c = 0 if r else d
         return r, c
     smat = {}
     undone = []
     tba = Dummy()
-    # first handle objects with size
     for d, v in args[-1].items():
         r, c = rc(d)
-        # note: only list and tuple are recognized since this
-        # will allow other Basic objects like Tuple
-        # into the matrix if so desired
         if isinstance(v, (list, tuple)):
             extra = 0
             for i, vi in enumerate(v):
@@ -268,9 +262,8 @@ def banded(*args, **kwargs):
         elif v:
             smat[r, c] = tba
             undone.append((d, v))
-    s = SparseMatrix(None, smat)  # to expand matrices
+    s = SparseMatrix(None, smat)
     smat = s.todok()
-    # check for dim errors here
     if rows is not None and rows < s.rows:
         raise ValueError('Designated rows %s < needed %s' % (rows, s.rows))
     if cols is not None and cols < s.cols:
@@ -283,8 +276,6 @@ def banded(*args, **kwargs):
     elif cols is not None and rows is None:
         rows = max(cols, s.rows)
     def update(i, j, v):
-        # update smat and make sure there are
-        # no collisions
         if v:
             if (i, j) in smat and smat[i, j] not in (tba, v):
                 raise ValueError('collision at %s' % ((i, j),))

@@ -1,4 +1,3 @@
-"""Utilities for algebraic number theory. """
 
 from sympy.core.sympify import sympify
 from sympy.ntheory.factor_ import factorint
@@ -14,62 +13,14 @@ from mpmath import mp
 
 
 def is_rat(c):
-    r"""
-    Test whether an argument is of an acceptable type to be used as a rational
-    number.
-
-    Explanation
-    ===========
-
-    Returns ``True`` on any argument of type ``int``, :ref:`ZZ`, or :ref:`QQ`.
-
-    See Also
-    ========
-
-    is_int
-
-    """
-    # ``c in QQ`` is too accepting (e.g. ``3.14 in QQ`` is ``True``),
-    # ``QQ.of_type(c)`` is too demanding (e.g. ``QQ.of_type(3)`` is ``False``).
-    #
-    # Meanwhile, if gmpy2 is installed then ``ZZ.of_type()`` accepts only
-    # ``mpz``, not ``int``, so we need another clause to ensure ``int`` is
-    # accepted.
     return isinstance(c, int) or ZZ.of_type(c) or QQ.of_type(c)
 
 
 def is_int(c):
-    r"""
-    Test whether an argument is of an acceptable type to be used as an integer.
-
-    Explanation
-    ===========
-
-    Returns ``True`` on any argument of type ``int`` or :ref:`ZZ`.
-
-    See Also
-    ========
-
-    is_rat
-
-    """
-    # If gmpy2 is installed then ``ZZ.of_type()`` accepts only
-    # ``mpz``, not ``int``, so we need another clause to ensure ``int`` is
-    # accepted.
     return isinstance(c, int) or ZZ.of_type(c)
 
 
 def get_num_denom(c):
-    r"""
-    Given any argument on which :py:func:`~.is_rat` is ``True``, return the
-    numerator and denominator of this number.
-
-    See Also
-    ========
-
-    is_rat
-
-    """
     r = QQ(c)
     return r.numerator, r.denominator
 
@@ -137,8 +88,6 @@ def extract_fundamental_discriminant(a):
     a_factors = factorint(a)
     D = {}
     F = {}
-    # First pass: just make d squarefree, and a/d a perfect square.
-    # We'll count primes (and units! i.e. -1) that are 3 mod 4 and present in d.
     num_3_mod_4 = 0
     for p, e in a_factors.items():
         if e % 2 == 1:
@@ -149,8 +98,6 @@ def extract_fundamental_discriminant(a):
                 F[p] = (e - 1) // 2
         else:
             F[p] = e // 2
-    # Second pass: if d is cong. to 2 or 3 mod 4, then we must steal away
-    # another factor of 4 from f**2 and give it to d.
     even = 2 in D
     if even or num_3_mod_4 % 2 == 1:
         e2 = F[2]
@@ -205,18 +152,6 @@ class AlgIntPowers:
     """
 
     def __init__(self, T, modulus=None):
-        """
-        Parameters
-        ==========
-
-        T : :py:class:`~.Poly`
-            The monic irreducible polynomial over :ref:`ZZ` defining the
-            algebraic integer.
-
-        modulus : int, None, optional
-            If not ``None``, all representations will be reduced w.r.t. this.
-
-        """
         self.T = T
         self.modulus = modulus
         self.n = T.degree()
@@ -382,22 +317,12 @@ def supplement_a_subspace(M):
 
     """
     n, r = M.shape
-    # Let In be the n x n identity matrix.
-    # Form the augmented matrix [M | In] and compute RREF.
     Maug = M.hstack(M.eye(n, M.domain))
     R, pivots = Maug.rref()
     if pivots[:r] != tuple(range(r)):
         raise DMRankError('M was not of maximal rank')
-    # Let J be the n x r matrix equal to the first r columns of In.
-    # Since M is of rank r, RREF reduces [M | In] to [J | A], where A is the product of
-    # elementary matrices Ei corresp. to the row ops performed by RREF. Since the Ei are
-    # invertible, so is A. Let B = A^(-1).
     A = R[:, r:]
     B = A.inv()
-    # Then B is the desired matrix. It is invertible, since B^(-1) == A.
-    # And A * [M | In] == [J | A]
-    #  => A * M == J
-    #  => M == B * J == the first r columns of B.
     return B
 
 

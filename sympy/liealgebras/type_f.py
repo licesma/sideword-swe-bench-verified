@@ -25,9 +25,6 @@ class TypeF(Standard_Cartan):
 
 
     def basic_root(self, i, j):
-        """Generate roots with 1 in ith position and -1 in jth position
-
-        """
 
         n = self.n
         root = [0]*n
@@ -120,9 +117,6 @@ class TypeF(Standard_Cartan):
 
 
     def roots(self):
-        """
-        Returns the total number of roots for F_4
-        """
         return 48
 
     def cartan_matrix(self):
@@ -151,9 +145,6 @@ class TypeF(Standard_Cartan):
         return m
 
     def basis(self):
-        """
-        Returns the number of independent generators of F_4
-        """
         return 52
 
     def dynkin_diagram(self):

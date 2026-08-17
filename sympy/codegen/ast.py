@@ -141,21 +141,6 @@ from sympy.utilities.iterables import (iterable, topological_sort,
 
 
 def _mk_Tuple(args):
-    """
-    Create a SymPy Tuple object from an iterable, converting Python strings to
-    AST strings.
-
-    Parameters
-    ==========
-
-    args: iterable
-        Arguments to :class:`sympy.Tuple`.
-
-    Returns
-    =======
-
-    sympy.Tuple
-    """
     args = [String(arg) if isinstance(arg, str) else arg for arg in args]
     return Tuple(*args)
 
@@ -165,22 +150,6 @@ class CodegenAST(Basic):
 
 
 class Token(CodegenAST):
-    """ Base class for the AST types.
-
-    Explanation
-    ===========
-
-    Defining fields are set in ``__slots__``. Attributes (defined in __slots__)
-    are only allowed to contain instances of Basic (unless atomic, see
-    ``String``). The arguments to ``__new__()`` correspond to the attributes in
-    the order defined in ``__slots__`. The ``defaults`` class attribute is a
-    dictionary mapping attribute names to their default values.
-
-    Subclasses should not need to override the ``__new__()`` method. They may
-    define a class or static method named ``_construct_<attr>`` for each
-    attribute to process the value passed to ``__new__()``. Attributes listed
-    in the class attribute ``not_in_args`` are not passed to :class:`~.Basic`.
-    """
 
     __slots__ = ()
     defaults = {}  # type: tDict[str, Any]
@@ -193,23 +162,19 @@ class Token(CodegenAST):
 
     @classmethod
     def _get_constructor(cls, attr):
-        """ Get the constructor function for an attribute by name. """
         return getattr(cls, '_construct_%s' % attr, lambda x: x)
 
     @classmethod
     def _construct(cls, attr, arg):
-        """ Construct an attribute value from argument passed to ``__new__()``. """
-        # arg may be ``NoneToken()``, so comparation is done using == instead of ``is`` operator
         if arg == None:
             return cls.defaults.get(attr, none)
         else:
-            if isinstance(arg, Dummy):  # SymPy's replace uses Dummy instances
+            if isinstance(arg, Dummy):
                 return arg
             else:
                 return cls._get_constructor(attr)(arg)
 
     def __new__(cls, *args, **kwargs):
-        # Pass through existing instances when given as sole argument
         if len(args) == 1 and not kwargs and isinstance(args[0], cls):
             return args[0]
 
@@ -218,14 +183,12 @@ class Token(CodegenAST):
 
         attrvals = []
 
-        # Process positional arguments
         for attrname, argval in zip(cls.__slots__, args):
             if attrname in kwargs:
                 raise TypeError('Got multiple values for attribute %r' % attrname)
 
             attrvals.append(cls._construct(attrname, argval))
 
-        # Process keyword arguments
         for attrname in cls.__slots__[len(args):]:
             if attrname in kwargs:
                 argval = kwargs.pop(attrname)
@@ -241,14 +204,12 @@ class Token(CodegenAST):
         if kwargs:
             raise ValueError("Unknown keyword arguments: %s" % ' '.join(kwargs))
 
-        # Parent constructor
         basic_args = [
             val for attr, val in zip(cls.__slots__, attrvals)
             if attr not in cls.not_in_args
         ]
         obj = CodegenAST.__new__(cls, *basic_args)
 
-        # Set attributes
         for attr, arg in zip(cls.__slots__, attrvals):
             setattr(obj, attr, arg)
 
@@ -300,7 +261,6 @@ class Token(CodegenAST):
             if attr in exclude:
                 continue
 
-            # Skip attributes which have the default value
             if attr in self.defaults and value == self.defaults[attr]:
                 continue
 
@@ -313,22 +273,11 @@ class Token(CodegenAST):
 
     _sympystr = _sympyrepr
 
-    def __repr__(self):  # sympy.core.Basic.__repr__ uses sstr
+    def __repr__(self):
         from sympy.printing import srepr
         return srepr(self)
 
     def kwargs(self, exclude=(), apply=None):
-        """ Get instance's attributes as dict of keyword arguments.
-
-        Parameters
-        ==========
-
-        exclude : collection of str
-            Collection of keywords to exclude.
-
-        apply : callable, optional
-            Function to apply to all values.
-        """
         kwargs = {k: getattr(self, k) for k in self.__slots__ if k not in exclude}
         if apply is not None:
             return {k: apply(v) for k, v in kwargs.items()}
@@ -400,14 +349,6 @@ none = NoneToken()
 
 
 class AssignmentBase(CodegenAST):
-    """ Abstract base class for Assignment and AugmentedAssignment.
-
-    Attributes:
-    ===========
-
-    op : str
-        Symbol for assignment operator, e.g. "=", "+=", etc.
-    """
 
     def __new__(cls, lhs, rhs):
         lhs = _sympify(lhs)
@@ -427,26 +368,17 @@ class AssignmentBase(CodegenAST):
 
     @classmethod
     def _check_args(cls, lhs, rhs):
-        """ Check arguments to __new__ and raise exception if any problems found.
-
-        Derived classes may wish to override this.
-        """
         from sympy.matrices.expressions.matexpr import (
             MatrixElement, MatrixSymbol)
         from sympy.tensor.indexed import Indexed
 
-        # Tuple of things that can be on the lhs of an assignment
         assignable = (Symbol, MatrixSymbol, MatrixElement, Indexed, Element, Variable)
         if not isinstance(lhs, assignable):
             raise TypeError("Cannot assign to lhs of type %s." % type(lhs))
 
-        # Indexed types implement shape, but don't define it until later. This
-        # causes issues in assignment validation. For now, matrices are defined
-        # as anything with a shape that is not an Indexed
         lhs_is_mat = hasattr(lhs, 'shape') and not isinstance(lhs, Indexed)
         rhs_is_mat = hasattr(rhs, 'shape') and not isinstance(rhs, Indexed)
 
-        # If lhs and rhs have same structure, then this assignment is ok
         if lhs_is_mat:
             if not rhs_is_mat:
                 raise ValueError("Cannot assign a scalar to a matrix.")
@@ -497,16 +429,6 @@ class Assignment(AssignmentBase):
 
 
 class AugmentedAssignment(AssignmentBase):
-    """
-    Base class for augmented assignments.
-
-    Attributes:
-    ===========
-
-    binop : str
-       Symbol for binary operation being applied in the assignment, such as "+",
-       "*", etc.
-    """
     binop = None  # type: str
 
     @property
@@ -534,7 +456,6 @@ class ModAugmentedAssignment(AugmentedAssignment):
     binop = '%'
 
 
-# Mapping from binary op strings to AugmentedAssignment subclasses
 augassign_classes = {
     cls.binop: cls for cls in [
         AddAugmentedAssignment, SubAugmentedAssignment, MulAugmentedAssignment,
@@ -696,40 +617,22 @@ class CodeBlock(CodegenAST):
         """
 
         if not all(isinstance(i, Assignment) for i in assignments):
-            # Will support more things later
             raise NotImplementedError("CodeBlock.topological_sort only supports Assignments")
 
         if any(isinstance(i, AugmentedAssignment) for i in assignments):
             raise NotImplementedError("CodeBlock.topological_sort doesn't yet work with AugmentedAssignments")
 
-        # Create a graph where the nodes are assignments and there is a directed edge
-        # between nodes that use a variable and nodes that assign that
-        # variable, like
 
-        # [(x := 1, y := x + 1), (x := 1, z := y + z), (y := x + 1, z := y + z)]
 
-        # If we then topologically sort these nodes, they will be in
-        # assignment order, like
 
-        # x := 1
-        # y := x + 1
-        # z := y + z
 
-        # A = The nodes
-        #
-        # enumerate keeps nodes in the same order they are already in if
-        # possible. It will also allow us to handle duplicate assignments to
-        # the same variable when those are implemented.
         A = list(enumerate(assignments))
 
-        # var_map = {variable: [nodes for which this variable is assigned to]}
-        # like {x: [(1, x := y + z), (4, x := 2 * w)], ...}
         var_map = defaultdict(list)
         for node in A:
             i, a = node
             var_map[a.lhs].append(node)
 
-        # E = Edges in the graph
         E = []
         for dst_node in A:
             i, a = dst_node
@@ -739,7 +642,6 @@ class CodeBlock(CodegenAST):
 
         ordered_assignments = topological_sort([A, E])
 
-        # De-enumerate the result
         return cls(*[a for i, a in ordered_assignments])
 
     def cse(self, symbols=None, optimizations=None, postprocess=None,
@@ -777,9 +679,7 @@ class CodeBlock(CodegenAST):
         """
         from sympy.simplify.cse_main import cse
 
-        # Check that the CodeBlock only contains assignments to unique variables
         if not all(isinstance(i, Assignment) for i in self.args):
-            # Will support more things later
             raise NotImplementedError("CodeBlock.cse only supports Assignments")
 
         if any(isinstance(i, AugmentedAssignment) for i in self.args):
@@ -790,7 +690,6 @@ class CodeBlock(CodegenAST):
                 raise NotImplementedError("Duplicate assignments to the same "
                     "variable are not yet supported (%s)" % lhs)
 
-        # Ensure new symbols for subexpressions do not conflict with existing
         existing_symbols = self.atoms(Symbol)
         if symbols is None:
             symbols = numbered_symbols()
@@ -863,7 +762,7 @@ class For(Token):
     def _construct_iterable(cls, itr):
         if not iterable(itr):
             raise TypeError("iterable must be an iterable")
-        if isinstance(itr, list):  # _sympify errors on lists because they are mutable
+        if isinstance(itr, list):
             itr = tuple(itr)
         return _sympify(itr)
 
@@ -909,7 +808,6 @@ class String(Atom, Token):
     def kwargs(self, exclude = (), apply = None):
         return {}
 
-    #to be removed when Atom is given a suitable func
     @property
     def func(self):
         return lambda: self
@@ -918,10 +816,10 @@ class String(Atom, Token):
         return r'\texttt{{"{}"}}'.format(self.text)
 
 class QuotedString(String):
-    """ Represents a string which should be printed with quotes. """
+    pass
 
 class Comment(String):
-    """ Represents a comment. """
+    pass
 
 class Node(Token):
     """ Subclass of Token, carrying the attribute 'attrs' (Tuple)
@@ -951,7 +849,6 @@ class Node(Token):
     _construct_attrs = staticmethod(_mk_Tuple)
 
     def attr_params(self, looking_for):
-        """ Returns the parameters of the Attribute with name ``looking_for`` in self.attrs """
         for attr in self.attrs:
             if str(attr.name) == str(looking_for):
                 return attr.parameters
@@ -1127,7 +1024,7 @@ class Type(Token):
         self._check(new_val)
 
         delta = new_val - val
-        if abs(delta) > tol(val):  # rounding, e.g. int(3.5) != 3.5
+        if abs(delta) > tol(val):
             raise ValueError("Casting gives a significantly different value.")
 
         return new_val
@@ -1138,7 +1035,6 @@ class Type(Token):
 
 
 class IntBaseType(Type):
-    """ Integer base type, contains no size information. """
     __slots__ = ('name',)
     cast_nocheck = lambda self, i: Integer(int(i))
 
@@ -1156,7 +1052,6 @@ class _SizedIntType(IntBaseType):
 
 
 class SignedIntType(_SizedIntType):
-    """ Represents a signed integer type. """
     @property
     def min(self):
         return -2**(self.nbits-1)
@@ -1167,7 +1062,6 @@ class SignedIntType(_SizedIntType):
 
 
 class UnsignedIntType(_SizedIntType):
-    """ Represents an unsigned integer type. """
     @property
     def min(self):
         return 0
@@ -1179,7 +1073,6 @@ class UnsignedIntType(_SizedIntType):
 two = Integer(2)
 
 class FloatBaseType(Type):
-    """ Represents a floating point number type. """
     cast_nocheck = Float
 
 class FloatType(FloatBaseType):
@@ -1230,65 +1123,39 @@ class FloatType(FloatBaseType):
 
     @property
     def max_exponent(self):
-        """ The largest positive number n, such that 2**(n - 1) is a representable finite value. """
-        # cf. C++'s ``std::numeric_limits::max_exponent``
         return two**(self.nexp - 1)
 
     @property
     def min_exponent(self):
-        """ The lowest negative number n, such that 2**(n - 1) is a valid normalized number. """
-        # cf. C++'s ``std::numeric_limits::min_exponent``
         return 3 - self.max_exponent
 
     @property
     def max(self):
-        """ Maximum value representable. """
         return (1 - two**-(self.nmant+1))*two**self.max_exponent
 
     @property
     def tiny(self):
-        """ The minimum positive normalized value. """
-        # See C macros: FLT_MIN, DBL_MIN, LDBL_MIN
-        # or C++'s ``std::numeric_limits::min``
-        # or numpy.finfo(dtype).tiny
         return two**(self.min_exponent - 1)
 
 
     @property
     def eps(self):
-        """ Difference between 1.0 and the next representable value. """
         return two**(-self.nmant)
 
     @property
     def dig(self):
-        """ Number of decimal digits that are guaranteed to be preserved in text.
-
-        When converting text -> float -> text, you are guaranteed that at least ``dig``
-        number of digits are preserved with respect to rounding or overflow.
-        """
         from sympy.functions import floor, log
         return floor(self.nmant * log(2)/log(10))
 
     @property
     def decimal_dig(self):
-        """ Number of digits needed to store & load without loss.
-
-        Explanation
-        ===========
-
-        Number of decimal digits needed to guarantee that two consecutive conversions
-        (float -> text -> float) to be idempotent. This is useful when one do not want
-        to loose precision due to rounding errors when storing a floating point value
-        as text.
-        """
         from sympy.functions import ceiling, log
         return ceiling((self.nmant + 1) * log(2)/log(10) + 1)
 
     def cast_nocheck(self, value):
-        """ Casts without checking if out of bounds or subnormal. """
-        if value == oo:  # float(oo) or oo
+        if value == oo:
             return float(oo)
-        elif value == -oo:  # float(-oo) or -oo
+        elif value == -oo:
             return float(-oo)
         return Float(str(sympify(value).evalf(self.decimal_dig)), self.decimal_dig)
 
@@ -1303,7 +1170,6 @@ class FloatType(FloatBaseType):
 class ComplexBaseType(FloatBaseType):
 
     def cast_nocheck(self, value):
-        """ Casts without checking if out of bounds or subnormal. """
         from sympy.functions import re, im
         return (
             super().cast_nocheck(re(value)) +
@@ -1317,10 +1183,9 @@ class ComplexBaseType(FloatBaseType):
 
 
 class ComplexType(ComplexBaseType, FloatType):
-    """ Represents a complex floating point number. """
+    pass
 
 
-# NumPy types:
 intc = IntBaseType('intc')
 intp = IntBaseType('intp')
 int8 = SignedIntType('int8', 8)
@@ -1331,17 +1196,16 @@ uint8 = UnsignedIntType('uint8', 8)
 uint16 = UnsignedIntType('uint16', 16)
 uint32 = UnsignedIntType('uint32', 32)
 uint64 = UnsignedIntType('uint64', 64)
-float16 = FloatType('float16', 16, nexp=5, nmant=10)  # IEEE 754 binary16, Half precision
-float32 = FloatType('float32', 32, nexp=8, nmant=23)  # IEEE 754 binary32, Single precision
-float64 = FloatType('float64', 64, nexp=11, nmant=52)  # IEEE 754 binary64, Double precision
-float80 = FloatType('float80', 80, nexp=15, nmant=63)  # x86 extended precision (1 integer part bit), "long double"
-float128 = FloatType('float128', 128, nexp=15, nmant=112)  # IEEE 754 binary128, Quadruple precision
-float256 = FloatType('float256', 256, nexp=19, nmant=236)  # IEEE 754 binary256, Octuple precision
+float16 = FloatType('float16', 16, nexp=5, nmant=10)
+float32 = FloatType('float32', 32, nexp=8, nmant=23)
+float64 = FloatType('float64', 64, nexp=11, nmant=52)
+float80 = FloatType('float80', 80, nexp=15, nmant=63)
+float128 = FloatType('float128', 128, nexp=15, nmant=112)
+float256 = FloatType('float256', 256, nexp=19, nmant=236)
 
 complex64 = ComplexType('complex64', nbits=64, **float32.kwargs(exclude=('name', 'nbits')))
 complex128 = ComplexType('complex128', nbits=128, **float64.kwargs(exclude=('name', 'nbits')))
 
-# Generic types (precision may be chosen by code printers):
 untyped = Type('untyped')
 real = FloatBaseType('real')
 integer = IntBaseType('integer')
@@ -1657,15 +1521,6 @@ class While(Token):
 
 
 class Scope(Token):
-    """ Represents a scope in the code.
-
-    Parameters
-    ==========
-
-    body : CodeBlock or iterable
-        When passed an iterable it is used to instantiate a CodeBlock.
-
-    """
     __slots__ = ('body',)
 
     @classmethod

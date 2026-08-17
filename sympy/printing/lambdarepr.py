@@ -2,13 +2,13 @@ from .pycode import (
     PythonCodePrinter,
     MpmathPrinter,
 )
-from .numpy import NumPyPrinter  # NumPyPrinter is imported for backward compatibility
+from .numpy import NumPyPrinter
 from sympy.core.sorting import default_sort_key
 
 
 __all__ = [
     'PythonCodePrinter',
-    'MpmathPrinter',  # MpmathPrinter is published for backward compatibility
+    'MpmathPrinter',
     'NumPyPrinter',
     'LambdaPrinter',
     'NumPyPrinter',
@@ -18,10 +18,6 @@ __all__ = [
 
 
 class LambdaPrinter(PythonCodePrinter):
-    """
-    This printer converts expressions into strings that can be used by
-    lambdify.
-    """
     printmethod = "_lambdacode"
 
 
@@ -65,16 +61,10 @@ class LambdaPrinter(PythonCodePrinter):
         return str(expr)
 
     def _print_Pow(self, expr, **kwargs):
-        # XXX Temporary workaround. Should Python math printer be
-        # isolated from PythonCodePrinter?
         return super(PythonCodePrinter, self)._print_Pow(expr, **kwargs)
 
 
-# numexpr works by altering the string passed to numexpr.evaluate
-# rather than by populating a namespace.  Thus a special printer...
 class NumExprPrinter(LambdaPrinter):
-    # key, value pairs correspond to SymPy name and numexpr name
-    # functions not appearing in this dict will raise a TypeError
     printmethod = "_numexprcode"
 
     _numexpr_functions = {
@@ -108,7 +98,6 @@ class NumExprPrinter(LambdaPrinter):
         return '1j'
 
     def _print_seq(self, seq, delimiter=', '):
-        # simplified _print_seq taken from pretty.py
         s = [self._print(item) for item in seq]
         if s:
             return delimiter.join(s)
@@ -120,7 +109,6 @@ class NumExprPrinter(LambdaPrinter):
 
         nstr = self._numexpr_functions.get(func_name, None)
         if nstr is None:
-            # check for implemented_function
             if hasattr(e, '_imp_'):
                 return "(%s)" % self._print(e._imp_(*e.args))
             else:
@@ -129,13 +117,8 @@ class NumExprPrinter(LambdaPrinter):
         return "%s(%s)" % (nstr, self._print_seq(e.args))
 
     def _print_Piecewise(self, expr):
-        "Piecewise function printer"
         exprs = [self._print(arg.expr) for arg in expr.args]
         conds = [self._print(arg.cond) for arg in expr.args]
-        # If [default_value, True] is a (expr, cond) sequence in a Piecewise object
-        #     it will behave the same as passing the 'default' kwarg to select()
-        #     *as long as* it is the last element in expr.args.
-        # If this is not the case, it may be triggered prematurely.
         ans = []
         parenthesis_count = 0
         is_last_cond_True = False
@@ -148,8 +131,6 @@ class NumExprPrinter(LambdaPrinter):
                 ans.append('where(%s, %s, ' % (cond, expr))
                 parenthesis_count += 1
         if not is_last_cond_True:
-            # simplest way to put a nan but raises
-            # 'RuntimeWarning: invalid value encountered in log'
             ans.append('log(-1)')
         return ''.join(ans) + ')' * parenthesis_count
 
@@ -161,7 +142,6 @@ class NumExprPrinter(LambdaPrinter):
         raise TypeError("numexpr cannot be used with %s" %
                         expr.__class__.__name__)
 
-    # blacklist all Matrix printing
     _print_SparseRepMatrix = \
     _print_MutableSparseMatrix = \
     _print_ImmutableSparseMatrix = \
@@ -171,7 +151,6 @@ class NumExprPrinter(LambdaPrinter):
     _print_ImmutableMatrix = \
     _print_ImmutableDenseMatrix = \
     blacklisted
-    # blacklist some Python expressions
     _print_list = \
     _print_tuple = \
     _print_Tuple = \
@@ -185,7 +164,6 @@ class NumExprPrinter(LambdaPrinter):
 
 
 class IntervalPrinter(MpmathPrinter, LambdaPrinter):
-    """Use ``lambda`` printer but print numbers as ``mpi`` intervals. """
 
     def _print_Integer(self, expr):
         return "mpi('%s')" % super(PythonCodePrinter, self)._print_Integer(expr)
@@ -204,7 +182,4 @@ for k in NumExprPrinter._numexpr_functions:
     setattr(NumExprPrinter, '_print_%s' % k, NumExprPrinter._print_Function)
 
 def lambdarepr(expr, **settings):
-    """
-    Returns a string usable for lambdifying.
-    """
     return LambdaPrinter(settings).doprint(expr)

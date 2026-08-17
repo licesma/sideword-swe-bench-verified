@@ -41,11 +41,9 @@ class Density(HermitianOperator):
     """
     @classmethod
     def _eval_args(cls, args):
-        # call this to qsympify the args
         args = super()._eval_args(args)
 
         for arg in args:
-            # Check if arg is a tuple
             if not (isinstance(arg, Tuple) and len(arg) == 2):
                 raise ValueError("Each argument should be of form [state,prob]"
                                  " or ( state, prob )")
@@ -165,7 +163,7 @@ class Density(HermitianOperator):
 
         terms = []
         for (state, prob) in self.args:
-            state = state.expand()  # needed to break up (a+b)*c
+            state = state.expand()
             if (isinstance(state, Add)):
                 for arg in product(state.args, repeat=2):
                     terms.append(prob*self._generate_outer_prod(arg[0],
@@ -184,8 +182,6 @@ class Density(HermitianOperator):
                              ' Non-commutative instance required'
                              ' for outer product.')
 
-        # Muls of Tensor Products should be expanded
-        # before this function is called
         if (isinstance(nc_part1[0], TensorProduct) and len(nc_part1) == 1
                 and len(nc_part2) == 1):
             op = tensor_product_simp(nc_part1[0]*Dagger(nc_part2[0]))
@@ -208,10 +204,6 @@ class Density(HermitianOperator):
         return Tr(self.doit(), indices).doit()
 
     def entropy(self):
-        """ Compute the entropy of a density matrix.
-
-        Refer to density.entropy() method  for examples.
-        """
         return entropy(self)
 
 
@@ -242,7 +234,7 @@ def entropy(density):
 
     """
     if isinstance(density, Density):
-        density = represent(density)  # represent in Matrix
+        density = represent(density)
 
     if isinstance(density, scipy_sparse_matrix):
         density = to_numpy(density)

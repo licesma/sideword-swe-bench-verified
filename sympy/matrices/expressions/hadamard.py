@@ -84,7 +84,6 @@ class HadamardProduct(MatrixExpr):
 
     def doit(self, **ignored):
         expr = self.func(*[i.doit(**ignored) for i in self.args])
-        # Check for explicit matrices:
         from sympy.matrices.matrices import MatrixBase
         from sympy.matrices.immutable import ImmutableMatrix
         explicit = [i for i in expr.args if isinstance(i, MatrixBase)]
@@ -156,8 +155,6 @@ def validate(*args):
             raise ShapeError("Matrices %s and %s are not aligned" % (A, B))
 
 
-# TODO Implement algorithm for rewriting Hadamard product as diagonal matrix
-# if matmul identy matrix is multiplied.
 def canonicalize(x):
     """Canonicalize the Hadamard product ``x`` with mathematical properties.
 
@@ -240,7 +237,6 @@ def canonicalize(x):
 
     .. [1] https://en.wikipedia.org/wiki/Hadamard_product_(matrices)
     """
-    # Associativity
     rule = condition(
             lambda x: isinstance(x, HadamardProduct),
             flatten
@@ -248,14 +244,12 @@ def canonicalize(x):
     fun = exhaust(rule)
     x = fun(x)
 
-    # Identity
     fun = condition(
             lambda x: isinstance(x, HadamardProduct),
             rm_id(lambda x: isinstance(x, OneMatrix))
         )
     x = fun(x)
 
-    # Absorbing by Zero Matrix
     def absorb(x):
         if any(isinstance(c, ZeroMatrix) for c in x.args):
             return ZeroMatrix(*x.shape)
@@ -267,7 +261,6 @@ def canonicalize(x):
         )
     x = fun(x)
 
-    # Rewriting with HadamardPower
     if isinstance(x, HadamardProduct):
         from collections import Counter
         tally = Counter(x.args)
@@ -281,14 +274,12 @@ def canonicalize(x):
 
         x = HadamardProduct(*new_arg)
 
-    # Commutativity
     fun = condition(
             lambda x: isinstance(x, HadamardProduct),
             sort(default_sort_key)
         )
     x = fun(x)
 
-    # Unpacking
     x = unpack(x)
     return x
 
@@ -306,61 +297,6 @@ def hadamard_power(base, exp):
 
 
 class HadamardPower(MatrixExpr):
-    r"""
-    Elementwise power of matrix expressions
-
-    Parameters
-    ==========
-
-    base : scalar or matrix
-
-    exp : scalar or matrix
-
-    Notes
-    =====
-
-    There are four definitions for the hadamard power which can be used.
-    Let's consider `A, B` as `(m, n)` matrices, and `a, b` as scalars.
-
-    Matrix raised to a scalar exponent:
-
-    .. math::
-        A^{\circ b} = \begin{bmatrix}
-        A_{0, 0}^b   & A_{0, 1}^b   & \cdots & A_{0, n-1}^b   \\
-        A_{1, 0}^b   & A_{1, 1}^b   & \cdots & A_{1, n-1}^b   \\
-        \vdots       & \vdots       & \ddots & \vdots         \\
-        A_{m-1, 0}^b & A_{m-1, 1}^b & \cdots & A_{m-1, n-1}^b
-        \end{bmatrix}
-
-    Scalar raised to a matrix exponent:
-
-    .. math::
-        a^{\circ B} = \begin{bmatrix}
-        a^{B_{0, 0}}   & a^{B_{0, 1}}   & \cdots & a^{B_{0, n-1}}   \\
-        a^{B_{1, 0}}   & a^{B_{1, 1}}   & \cdots & a^{B_{1, n-1}}   \\
-        \vdots         & \vdots         & \ddots & \vdots           \\
-        a^{B_{m-1, 0}} & a^{B_{m-1, 1}} & \cdots & a^{B_{m-1, n-1}}
-        \end{bmatrix}
-
-    Matrix raised to a matrix exponent:
-
-    .. math::
-        A^{\circ B} = \begin{bmatrix}
-        A_{0, 0}^{B_{0, 0}}     & A_{0, 1}^{B_{0, 1}}     &
-        \cdots & A_{0, n-1}^{B_{0, n-1}}     \\
-        A_{1, 0}^{B_{1, 0}}     & A_{1, 1}^{B_{1, 1}}     &
-        \cdots & A_{1, n-1}^{B_{1, n-1}}     \\
-        \vdots                  & \vdots                  &
-        \ddots & \vdots                      \\
-        A_{m-1, 0}^{B_{m-1, 0}} & A_{m-1, 1}^{B_{m-1, 1}} &
-        \cdots & A_{m-1, n-1}^{B_{m-1, n-1}}
-        \end{bmatrix}
-
-    Scalar raised to a scalar exponent:
-
-    .. math::
-        a^{\circ b} = a^b
-    """
 
     def __new__(cls, base, exp):
         base = sympify(base)

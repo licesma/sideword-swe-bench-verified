@@ -17,47 +17,22 @@ from sympy.multipledispatch.dispatcher import (Dispatcher,
 
 
 class AssocOp(Basic):
-    """ Associative operations, can separate noncommutative and
-    commutative parts.
 
-    (a op b) op c == a op (b op c) == a op b op c.
-
-    Base class for Add and Mul.
-
-    This is an abstract base class, concrete derived classes must define
-    the attribute `identity`.
-
-    Parameters
-    ==========
-
-    *args :
-        Arguments which are operated
-
-    evaluate : bool, optional
-        Evaluate the operation. If not passed, refer to ``global_parameters.evaluate``.
-    """
-
-    # for performance reason, we don't let is_commutative go to assumptions,
-    # and keep it right here
     __slots__ = ('is_commutative',)  # type: tTuple[str, ...]
 
     _args_type = None  # type: Type[Basic]
 
     @cacheit
     def __new__(cls, *args, evaluate=None, _sympify=True):
-        # Allow faster processing by passing ``_sympify=False``, if all arguments
-        # are already sympified.
         if _sympify:
             args = list(map(_sympify_, args))
 
-        # Disallow non-Expr args in Add/Mul
         typ = cls._args_type
         if typ is not None:
             from .relational import Relational
             if any(isinstance(arg, Relational) for arg in args):
                 raise TypeError("Relational cannot be used in %s" % cls.__name__)
 
-            # This should raise TypeError once deprecation period is over:
             if not all(isinstance(arg, typ) for arg in args):
                 SymPyDeprecationWarning(
                     feature="Add/Mul with non-Expr args",
@@ -92,10 +67,6 @@ class AssocOp(Basic):
 
     @classmethod
     def _from_args(cls, args, is_commutative=None):
-        """Create new instance with already-processed args.
-        If the args are not in canonical order, then a non-canonical
-        result will be returned, so use with caution. The order of
-        args may change if the sign of the args is changed."""
         if len(args) == 0:
             return cls.identity
         elif len(args) == 1:
@@ -158,20 +129,15 @@ class AssocOp(Basic):
 
     @classmethod
     def flatten(cls, seq):
-        """Return seq so that none of the elements are of type `cls`. This is
-        the vanilla routine that will be used if a class derived from AssocOp
-        does not define its own flatten routine."""
-        # apply associativity, no commutativity property is used
         new_seq = []
         while seq:
             o = seq.pop()
-            if o.__class__ is cls:  # classes must match exactly
+            if o.__class__ is cls:
                 seq.extend(o.args)
             else:
                 new_seq.append(o)
         new_seq.reverse()
 
-        # c_part, nc_part, order_symbols
         return [], new_seq, None
 
     def _matches_commutative(self, expr, repl_dict=None, old=False):
@@ -213,7 +179,6 @@ class AssocOp(Basic):
         equivalent.
 
         """
-        # make sure expr is Expr if pattern is Expr
         from .expr import Expr
         if isinstance(self, Expr) and not isinstance(expr, Expr):
             return None
@@ -221,7 +186,6 @@ class AssocOp(Basic):
         if repl_dict is None:
             repl_dict = dict()
 
-        # handle simple patterns
         if self == expr:
             return repl_dict
 
@@ -229,7 +193,6 @@ class AssocOp(Basic):
         if d is not None:
             return d
 
-        # eliminate exact part from pattern: (2+a+w1+w2).matches(expr) -> (w1+w2).matches(expr-a-2)
         from .function import WildFunction
         from .symbol import Wild
         wild_part, exact_part = sift(self.args, lambda p:
@@ -238,9 +201,6 @@ class AssocOp(Basic):
         if not exact_part:
             wild_part = list(ordered(wild_part))
             if self.is_Add:
-                # in addition to normal ordered keys, impose
-                # sorting on Muls with leading Number to put
-                # them in order
                 wild_part = sorted(wild_part, key=lambda x:
                     x.args[0] if x.is_Mul and x.args[0].is_Number else
                     0)
@@ -248,9 +208,6 @@ class AssocOp(Basic):
             exact = self._new_rawargs(*exact_part)
             free = expr.free_symbols
             if free and (exact.free_symbols - free):
-                # there are symbols in the exact part that are not
-                # in the expr; but if there are no free symbols, let
-                # the matching continue
                 return None
             newexpr = self._combine_inverse(expr, exact)
             if not old and (expr.is_Add or expr.is_Mul):
@@ -259,16 +216,12 @@ class AssocOp(Basic):
             newpattern = self._new_rawargs(*wild_part)
             return newpattern.matches(newexpr, repl_dict)
 
-        # now to real work ;)
         i = 0
         saw = set()
         while expr not in saw:
             saw.add(expr)
             args = tuple(ordered(self.make_args(expr)))
             if self.is_Add and expr.is_Add:
-                # in addition to normal ordered keys, impose
-                # sorting on Muls with leading Number to put
-                # them in order
                 args = tuple(sorted(args, key=lambda x:
                     x.args[0] if x.is_Mul and x.args[0].is_Number else
                     0))
@@ -283,7 +236,6 @@ class AssocOp(Basic):
 
             if i == 0:
                 if self.is_Mul:
-                    # make e**i look like Mul
                     if expr.is_Pow and expr.exp.is_Integer:
                         from .mul import Mul
                         if expr.exp > 0:
@@ -294,7 +246,6 @@ class AssocOp(Basic):
                         continue
 
                 elif self.is_Add:
-                    # make i*e look like Add
                     c, e = expr.as_coeff_Mul()
                     if abs(c) > 1:
                         from .add import Add
@@ -305,7 +256,6 @@ class AssocOp(Basic):
                         i += 1
                         continue
 
-                    # try collection on non-Wild symbols
                     from sympy.simplify.radsimp import collect
                     was = expr
                     did = set()
@@ -319,20 +269,12 @@ class AssocOp(Basic):
                         i += 0
                         continue
 
-                break  # if we didn't continue, there is nothing more to do
+                break
 
         return
 
     def _has_matcher(self):
-        """Helper for .has() that checks for containment of
-        subexpressions within an expr by using sets of args
-        of similar nodes, e.g. x + 1 in x + y + 1 checks
-        to see that {x, 1} & {x, y, 1} == {x, 1}
-        """
         def _ncsplit(expr):
-            # this is not the same as args_cnc because here
-            # we don't assume expr is a Mul -- hence deal with args --
-            # and always return a set.
             cpart, ncpart = sift(expr.args,
                 lambda arg: arg.is_commutative is True, binary=True)
             return set(cpart), ncpart
@@ -356,39 +298,19 @@ class AssocOp(Basic):
         return is_in
 
     def _eval_evalf(self, prec):
-        """
-        Evaluate the parts of self that are numbers; if the whole thing
-        was a number with no functions it would have been evaluated, but
-        it wasn't so we must judiciously extract the numbers and reconstruct
-        the object. This is *not* simply replacing numbers with evaluated
-        numbers. Numbers should be handled in the largest pure-number
-        expression as possible. So the code below separates ``self`` into
-        number and non-number parts and evaluates the number parts and
-        walks the args of the non-number part recursively (doing the same
-        thing).
-        """
         from .add import Add
         from .mul import Mul
         from .symbol import Symbol
         from .function import AppliedUndef
         if isinstance(self, (Mul, Add)):
             x, tail = self.as_independent(Symbol, AppliedUndef)
-            # if x is an AssocOp Function then the _evalf below will
-            # call _eval_evalf (here) so we must break the recursion
             if not (tail is self.identity or
                     isinstance(x, AssocOp) and x.is_Function or
                     x is self.identity and isinstance(tail, AssocOp)):
-                # here, we have a number so we just call to _evalf with prec;
-                # prec is not the same as n, it is the binary precision so
-                # that's why we don't call to evalf.
                 x = x._evalf(prec) if x is not self.identity else self.identity
                 args = []
                 tail_args = tuple(self.func.make_args(tail))
                 for a in tail_args:
-                    # here we call to _eval_evalf since we don't know what we
-                    # are dealing with and all other _eval_evalf routines should
-                    # be doing the same thing (i.e. taking binary prec and
-                    # finding the evalf-able args)
                     newa = a._eval_evalf(prec)
                     if newa is None:
                         args.append(a)
@@ -396,8 +318,6 @@ class AssocOp(Basic):
                         args.append(newa)
                 return self.func(x, *args)
 
-        # this is the same as above, but there were no pure-number args to
-        # deal with
         args = []
         for a in self.args:
             newa = a._eval_evalf(prec)
@@ -486,10 +406,6 @@ class LatticeOp(AssocOp):
         args = (_sympify_(arg) for arg in args)
 
         try:
-            # /!\ args is a generator and _new_args_filter
-            # must be careful to handle as such; this
-            # is done so short-circuiting can be done
-            # without having to sympify all values
             _args = frozenset(cls._new_args_filter(args))
         except ShortCircuit:
             return sympify(cls.zero)
@@ -498,15 +414,12 @@ class LatticeOp(AssocOp):
         elif len(_args) == 1:
             return set(_args).pop()
         else:
-            # XXX in almost every other case for __new__, *_args is
-            # passed along, but the expectation here is for _args
             obj = super(AssocOp, cls).__new__(cls, *ordered(_args))
             obj._argset = _args
             return obj
 
     @classmethod
     def _new_args_filter(cls, arg_sequence, call_cls=None):
-        """Generator filtering args"""
         ncls = call_cls or cls
         for arg in arg_sequence:
             if arg == ncls.zero:
@@ -520,9 +433,6 @@ class LatticeOp(AssocOp):
 
     @classmethod
     def make_args(cls, expr):
-        """
-        Return a set of args such that cls(*arg_set) == expr.
-        """
         if isinstance(expr, cls):
             return expr._argset
         else:
@@ -582,19 +492,6 @@ class AssocOpDispatcher:
         return "<dispatched %s>" % self.name
 
     def register_handlerclass(self, classes, typ, on_ambiguity=ambiguity_register_error_ignore_dup):
-        """
-        Register the handler class for two classes, in both straight and reversed order.
-
-        Paramteters
-        ===========
-
-        classes : tuple of two types
-            Classes who are compared with each other.
-
-        typ:
-            Class which is registered to represent *cls1* and *cls2*.
-            Handler method of *self* must be implemented in this class.
-        """
         if not len(classes) == 2:
             raise RuntimeError(
                 "Only binary dispatch is supported, but got %s types: <%s>." % (
@@ -609,34 +506,21 @@ class AssocOpDispatcher:
 
     @cacheit
     def __call__(self, *args, _sympify=True, **kwargs):
-        """
-        Parameters
-        ==========
-
-        *args :
-            Arguments which are operated
-        """
         if _sympify:
             args = tuple(map(_sympify_, args))
         handlers = frozenset(map(self._handlergetter, args))
 
-        # no need to sympify again
         return self.dispatch(handlers)(*args, _sympify=False, **kwargs)
 
     @cacheit
     def dispatch(self, handlers):
-        """
-        Select the handler class, and return its handler method.
-        """
 
-        # Quick exit for the case where all handlers are same
         if len(handlers) == 1:
             h, = handlers
             if not isinstance(h, type):
                 raise RuntimeError("Handler {!r} is not a type.".format(h))
             return h
 
-        # Recursively select with registered binary priority
         for i, typ in enumerate(handlers):
 
             if not isinstance(typ, type):
@@ -654,7 +538,6 @@ class AssocOpDispatcher:
                         prev_handler, typ, handler
                     ))
 
-        # return handler class
         return handler
 
     @property

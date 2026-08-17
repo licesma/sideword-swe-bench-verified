@@ -282,10 +282,9 @@ _assume_defined = frozenset(_assume_defined)
 
 
 def assumptions(expr, _check=None):
-    """return the T/F assumptions of ``expr``"""
     n = sympify(expr)
     if n.is_Symbol:
-        rv = n.assumptions0  # are any important ones missing?
+        rv = n.assumptions0
         if _check is not None:
             rv = {k: rv[k] for k in set(rv) & set(_check)}
         return rv
@@ -320,14 +319,10 @@ def common_assumptions(exprs, check=None):
     if not check or not exprs:
         return {}
 
-    # get all assumptions for each
     assume = [assumptions(i, _check=check) for i in sympify(exprs)]
-    # focus on those of interest that are True
     for i, e in enumerate(assume):
         assume[i] = {k: e[k] for k in set(e) & check}
-    # what assumptions are in common?
     common = set.intersection(*[set(i) for i in assume])
-    # which ones hold the same value
     a = assume[0]
     return {k: a[k] for k in common if all(a[k] == b[k]
         for b in assume)}
@@ -363,7 +358,7 @@ def failing_assumptions(expr, **assumptions):
         test = getattr(expr, 'is_%s' % k, None)
         if test is not assumptions[k]:
             failed[k] = test
-    return failed  # {} or {assumption: value != desired}
+    return failed
 
 
 def check_assumptions(expr, against=None, **assume):
@@ -442,13 +437,8 @@ def check_assumptions(expr, against=None, **assume):
 
 
 class StdFactKB(FactKB):
-    """A FactKB specialized for the built-in rules
-
-    This is the only kind of FactKB that Basic objects should use.
-    """
     def __init__(self, facts=None):
         super().__init__(_assume_rules)
-        # save a copy of the facts dict
         if not facts:
             self._generator = {}
         elif not isinstance(facts, FactKB):
@@ -467,12 +457,10 @@ class StdFactKB(FactKB):
 
 
 def as_property(fact):
-    """Convert a fact name to the name of the corresponding property"""
     return 'is_%s' % fact
 
 
 def make_property(fact):
-    """Create the automagic property corresponding to a fact."""
 
     def getit(self):
         try:
@@ -487,55 +475,14 @@ def make_property(fact):
 
 
 def _ask(fact, obj):
-    """
-    Find the truth value for a property of an object.
-
-    This function is called when a request is made to see what a fact
-    value is.
-
-    For this we use several techniques:
-
-    First, the fact-evaluation function is tried, if it exists (for
-    example _eval_is_integer). Then we try related facts. For example
-
-        rational   -->   integer
-
-    another example is joined rule:
-
-        integer & !odd  --> even
-
-    so in the latter case if we are looking at what 'even' value is,
-    'integer' and 'odd' facts will be asked.
-
-    In all cases, when we settle on some fact value, its implications are
-    deduced, and the result is cached in ._assumptions.
-    """
     assumptions = obj._assumptions
     handler_map = obj._prop_handler
 
-    # Store None into the assumptions so that recursive attempts at
-    # evaluating the same fact don't trigger infinite recursion.
-    #
-    # Potentially in a multithreaded context it is possible that the
-    # assumptions query for fact was already resolved in another thread. If
-    # that happens and the query was resolved as True or False then
-    # assumptions._tell will raise InconsistentAssumptions because of the
-    # attempt to replace True/False with None. In that case it should be safe
-    # to catch the exception and return the result that was computed in the
-    # other thread.
-    #
-    # XXX: Ideally this call to assumptions._tell would be removed. Its purpose
-    # is to guard against infinite recursion if a query for one fact attempts
-    # to evaluate a related fact for the same object. However really this is
-    # just masking bugs because a query for a fact about obj should only query
-    # the properties of obj.args and not obj itself. This is not easy to change
-    # though because it requires fixing all of the buggy _eval_is_* handlers.
     try:
         assumptions._tell(fact, None)
     except InconsistentAssumptions:
         return assumptions[fact]
 
-    # First try the assumption evaluation function if it exists
     try:
         evaluate = handler_map[fact]
     except KeyError:
@@ -546,7 +493,6 @@ def _ask(fact, obj):
             assumptions.deduce_all_facts(((fact, a),))
             return a
 
-    # Try assumption's prerequisites
     prereq = list(_assume_rules.prereq[fact])
     shuffle(prereq)
     for pk in prereq:
@@ -555,17 +501,14 @@ def _ask(fact, obj):
         if pk in handler_map:
             _ask(pk, obj)
 
-            # we might have found the value of fact
             ret_val = assumptions.get(fact)
             if ret_val is not None:
                 return ret_val
 
-    # Note: the result has already been cached
     return None
 
 
 class ManagedProperties(BasicMeta):
-    """Metaclass for classes with old-style assumptions"""
     def __init__(cls, *args, **kws):
         BasicMeta.__init__(cls, *args, **kws)
 
@@ -594,15 +537,12 @@ class ManagedProperties(BasicMeta):
             if eval_is_meth is not None:
                 cls._prop_handler[k] = eval_is_meth
 
-        # Put definite results directly into the class dict, for speed
         for k, v in cls.default_assumptions.items():
             setattr(cls, as_property(k), v)
 
-        # protection e.g. for Integer.is_even=F <- (Rational.is_integer=F)
         derived_from_bases = set()
         for base in cls.__bases__:
             default_assumptions = getattr(base, 'default_assumptions', None)
-            # is an assumption-aware class
             if default_assumptions is not None:
                 derived_from_bases.update(default_assumptions)
 
@@ -611,7 +551,6 @@ class ManagedProperties(BasicMeta):
             if pname not in cls.__dict__:
                 setattr(cls, pname, make_property(fact))
 
-        # Finally, add any missing automagic property (e.g. for Basic)
         for fact in _assume_defined:
             pname = as_property(fact)
             if not hasattr(cls, pname):

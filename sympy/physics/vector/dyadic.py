@@ -9,32 +9,10 @@ __all__ = ['Dyadic']
 
 
 class Dyadic(Printable, EvalfMixin):
-    """A Dyadic object.
-
-    See:
-    https://en.wikipedia.org/wiki/Dyadic_tensor
-    Kane, T., Levinson, D. Dynamics Theory and Applications. 1985 McGraw-Hill
-
-    A more powerful way to represent a rigid body's inertia. While it is more
-    complex, by choosing Dyadic components to be in body fixed basis vectors,
-    the resulting matrix is equivalent to the inertia tensor.
-
-    """
 
     is_number = False
 
     def __init__(self, inlist):
-        """
-        Just like Vector's init, you shouldn't call this unless creating a
-        zero dyadic.
-
-        zd = Dyadic(0)
-
-        Stores a Dyadic as a list of lists; the inner list has the measure
-        number and the two unit vectors; the outerlist holds each unique
-        unit vector pair.
-
-        """
 
         self.args = []
         if inlist == 0:
@@ -53,7 +31,6 @@ class Dyadic(Printable, EvalfMixin):
                 self.args.append(inlist[0])
                 inlist.remove(inlist[0])
         i = 0
-        # This code is to remove empty parts from the list
         while i < len(self.args):
             if ((self.args[i][0] == 0) | (self.args[i][1] == 0) |
                     (self.args[i][2] == 0)):
@@ -63,11 +40,9 @@ class Dyadic(Printable, EvalfMixin):
 
     @property
     def func(self):
-        """Returns the class Dyadic. """
         return Dyadic
 
     def __add__(self, other):
-        """The add operator for Dyadic. """
         other = _check_dyadic(other)
         return Dyadic(self.args + other.args)
 
@@ -108,15 +83,9 @@ class Dyadic(Printable, EvalfMixin):
         return ol
 
     def __truediv__(self, other):
-        """Divides the Dyadic by a sympifyable expression. """
         return self.__mul__(1 / other)
 
     def __eq__(self, other):
-        """Tests for equality.
-
-        Is currently weak; needs stronger comparison testing
-
-        """
 
         if other == 0:
             other = Dyadic(0)
@@ -160,23 +129,19 @@ class Dyadic(Printable, EvalfMixin):
         return self * -1
 
     def _latex(self, printer):
-        ar = self.args  # just to shorten things
+        ar = self.args
         if len(ar) == 0:
             return str(0)
-        ol = []  # output list, to be concatenated to a string
+        ol = []
         for i, v in enumerate(ar):
-            # if the coef of the dyadic is 1, we skip the 1
             if ar[i][0] == 1:
                 ol.append(' + ' + printer._print(ar[i][1]) + r"\otimes " +
                           printer._print(ar[i][2]))
-            # if the coef of the dyadic is -1, we skip the 1
             elif ar[i][0] == -1:
                 ol.append(' - ' +
                           printer._print(ar[i][1]) +
                           r"\otimes " +
                           printer._print(ar[i][2]))
-            # If the coefficient of the dyadic is not 1 or -1,
-            # we might wrap it in parentheses, for readability.
             elif ar[i][0] != 0:
                 arg_str = printer._print(ar[i][0])
                 if isinstance(ar[i][0], Add):
@@ -202,29 +167,25 @@ class Dyadic(Printable, EvalfMixin):
             baseline = 0
 
             def render(self, *args, **kwargs):
-                ar = e.args  # just to shorten things
+                ar = e.args
                 mpp = printer
                 if len(ar) == 0:
                     return str(0)
                 bar = "\N{CIRCLED TIMES}" if printer._use_unicode else "|"
-                ol = []  # output list, to be concatenated to a string
+                ol = []
                 for i, v in enumerate(ar):
-                    # if the coef of the dyadic is 1, we skip the 1
                     if ar[i][0] == 1:
                         ol.extend([" + ",
                                   mpp.doprint(ar[i][1]),
                                   bar,
                                   mpp.doprint(ar[i][2])])
 
-                    # if the coef of the dyadic is -1, we skip the 1
                     elif ar[i][0] == -1:
                         ol.extend([" - ",
                                   mpp.doprint(ar[i][1]),
                                   bar,
                                   mpp.doprint(ar[i][2])])
 
-                    # If the coefficient of the dyadic is not 1 or -1,
-                    # we might wrap it in parentheses, for readability.
                     elif ar[i][0] != 0:
                         if isinstance(ar[i][0], Add):
                             arg_str = mpp._print(
@@ -309,20 +270,15 @@ class Dyadic(Printable, EvalfMixin):
         return ol
 
     def _sympystr(self, printer):
-        """Printing method. """
-        ar = self.args  # just to shorten things
+        ar = self.args
         if len(ar) == 0:
             return printer._print(0)
-        ol = []  # output list, to be concatenated to a string
+        ol = []
         for i, v in enumerate(ar):
-            # if the coef of the dyadic is 1, we skip the 1
             if ar[i][0] == 1:
                 ol.append(' + (' + printer._print(ar[i][1]) + '|' + printer._print(ar[i][2]) + ')')
-            # if the coef of the dyadic is -1, we skip the 1
             elif ar[i][0] == -1:
                 ol.append(' - (' + printer._print(ar[i][1]) + '|' + printer._print(ar[i][2]) + ')')
-            # If the coefficient of the dyadic is not 1 or -1,
-            # we might wrap it in parentheses, for readability.
             elif ar[i][0] != 0:
                 arg_str = printer._print(ar[i][0])
                 if isinstance(ar[i][0], Add):
@@ -342,7 +298,6 @@ class Dyadic(Printable, EvalfMixin):
         return outstr
 
     def __sub__(self, other):
-        """The subtraction operator. """
         return self.__add__(other * -1)
 
     def __xor__(self, other):
@@ -461,7 +416,6 @@ class Dyadic(Printable, EvalfMixin):
                       second_reference_frame]).reshape(3, 3)
 
     def doit(self, **hints):
-        """Calls .doit() on each term in the Dyadic"""
         return sum([Dyadic([(v[0].doit(**hints), v[1], v[2])])
                     for v in self.args], Dyadic(0))
 
@@ -494,7 +448,6 @@ class Dyadic(Printable, EvalfMixin):
         return time_derivative(self, frame)
 
     def simplify(self):
-        """Returns a simplified Dyadic."""
         out = Dyadic(0)
         for v in self.args:
             out += Dyadic([(v[0].simplify(), v[1], v[2])])
@@ -520,7 +473,6 @@ class Dyadic(Printable, EvalfMixin):
                     for v in self.args], Dyadic(0))
 
     def applyfunc(self, f):
-        """Apply a function to each component of a Dyadic."""
         if not callable(f):
             raise TypeError("`f` must be callable.")
 

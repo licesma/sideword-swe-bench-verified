@@ -41,9 +41,6 @@ class Mod(Function):
     @classmethod
     def eval(cls, p, q):
         def doit(p, q):
-            """Try to return p % q if both are numbers or +/-p is known
-            to be less than or equal q.
-            """
 
             if q.is_zero:
                 raise ZeroDivisionError("Modulo by zero")
@@ -66,7 +63,6 @@ class Mod(Function):
                 if rv is not None:
                     return rv
 
-            # by ratio
             r = p/q
             if r.is_integer:
                 return S.Zero
@@ -81,8 +77,6 @@ class Mod(Function):
                         rv += q
                     return rv
 
-            # by difference
-            # -2|q| < p < 2|q|
             d = abs(p)
             for _ in range(2):
                 d -= abs(q)
@@ -103,39 +97,32 @@ class Mod(Function):
         if rv is not None:
             return rv
 
-        # denest
         if isinstance(p, cls):
             qinner = p.args[1]
             if qinner % q == 0:
                 return cls(p.args[0], q)
             elif (qinner*(q - qinner)).is_nonnegative:
-                # |qinner| < |q| and have same sign
                 return p
         elif isinstance(-p, cls):
             qinner = (-p).args[1]
             if qinner % q == 0:
                 return cls(-(-p).args[0], q)
             elif (qinner*(q + qinner)).is_nonpositive:
-                # |qinner| < |q| and have different sign
                 return p
         elif isinstance(p, Add):
-            # separating into modulus and non modulus
             both_l = non_mod_l, mod_l = [], []
             for arg in p.args:
                 both_l[isinstance(arg, cls)].append(arg)
-            # if q same for all
             if mod_l and all(inner.args[1] == q for inner in mod_l):
                 net = Add(*non_mod_l) + Add(*[i.args[0] for i in mod_l])
                 return cls(net, q)
 
         elif isinstance(p, Mul):
-            # separating into modulus and non modulus
             both_l = non_mod_l, mod_l = [], []
             for arg in p.args:
                 both_l[isinstance(arg, cls)].append(arg)
 
             if mod_l and all(inner.args[1] == q for inner in mod_l):
-                # finding distributive term
                 non_mod_l = [cls(x, q) for x in non_mod_l]
                 mod = []
                 non_mod = []
@@ -161,23 +148,19 @@ class Mod(Function):
 
             p = Mul(*(non_mod_l + mod_l))
 
-        # XXX other possibilities?
 
         from sympy.polys.polyerrors import PolynomialError
         from sympy.polys.polytools import gcd
 
-        # extract gcd; any further simplification should be done by the user
         try:
             G = gcd(p, q)
             if G != 1:
                 p, q = [gcd_terms(i/G, clear=False, fraction=False)
                         for i in (p, q)]
-        except PolynomialError:  # issue 21373
+        except PolynomialError:
             G = S.One
         pwas, qwas = p, q
 
-        # simplify terms
-        # (x + y + 2) % x -> Mod(y + 2, x)
         if p.is_Add:
             args = []
             for i in p.args:
@@ -190,9 +173,6 @@ class Mod(Function):
                 p = Add(*args)
 
         else:
-            # handle coefficients if they are not Rational
-            # since those are not handled by factor_terms
-            # e.g. Mod(.6*x, .3*y) -> 0.3*Mod(2*x, y)
             cp, p = p.as_coeff_Mul()
             cq, q = q.as_coeff_Mul()
             ok = False
@@ -206,16 +186,13 @@ class Mod(Function):
                 p = cp*p
                 q = cq*q
 
-        # simple -1 extraction
         if p.could_extract_minus_sign() and q.could_extract_minus_sign():
             G, p, q = [-i for i in (G, p, q)]
 
-        # check again to see if p and q can now be handled as numbers
         rv = doit(p, q)
         if rv is not None:
             return rv*G
 
-        # put 1.0 from G on inside
         if G.is_Float and G == 1:
             p *= G
             return cls(p, q, evaluate=False)

@@ -104,41 +104,14 @@ class LagrangesMethod(_Methods):
 
     def __init__(self, Lagrangian, qs, forcelist=None, bodies=None, frame=None,
                  hol_coneqs=None, nonhol_coneqs=None):
-        """Supply the following for the initialization of LagrangesMethod.
-
-        Lagrangian : Sympifyable
-
-        qs : array_like
-            The generalized coordinates
-
-        hol_coneqs : array_like, optional
-            The holonomic constraint equations
-
-        nonhol_coneqs : array_like, optional
-            The nonholonomic constraint equations
-
-        forcelist : iterable, optional
-            Takes an iterable of (Point, Vector) or (ReferenceFrame, Vector)
-            tuples which represent the force at a point or torque on a frame.
-            This feature is primarily to account for the nonconservative forces
-            and/or moments.
-
-        bodies : iterable, optional
-            Takes an iterable containing the rigid bodies and particles of the
-            system.
-
-        frame : ReferenceFrame, optional
-            Supply the inertial frame. This is used to determine the
-            generalized forces due to non-conservative forces.
-        """
 
         self._L = Matrix([sympify(Lagrangian)])
         self.eom = None
-        self._m_cd = Matrix()           # Mass Matrix of differentiated coneqs
-        self._m_d = Matrix()            # Mass Matrix of dynamic equations
-        self._f_cd = Matrix()           # Forcing part of the diff coneqs
-        self._f_d = Matrix()            # Forcing part of the dynamic equations
-        self.lam_coeffs = Matrix()      # The coeffecients of the multipliers
+        self._m_cd = Matrix()
+        self._m_d = Matrix()
+        self._f_cd = Matrix()
+        self._f_d = Matrix()
+        self.lam_coeffs = Matrix()
 
         forcelist = forcelist if forcelist else []
         if not iterable(forcelist):
@@ -156,7 +129,6 @@ class LagrangesMethod(_Methods):
         self._term3 = Matrix()
         self._term4 = Matrix()
 
-        # Creating the qs, qdots and qdoubledots
         if not iterable(qs):
             raise TypeError('Generalized coordinates must be an iterable')
         self._q = Matrix(qs)
@@ -171,43 +143,29 @@ class LagrangesMethod(_Methods):
         self._hol_coneqs = hol_coneqs
 
     def form_lagranges_equations(self):
-        """Method to form Lagrange's equations of motion.
-
-        Returns a vector of equations of motion using Lagrange's equations of
-        the second kind.
-        """
 
         qds = self._qdots
         qdd_zero = {i: 0 for i in self._qdoubledots}
         n = len(self.q)
 
-        # Internally we represent the EOM as four terms:
-        # EOM = term1 - term2 - term3 - term4 = 0
 
-        # First term
         self._term1 = self._L.jacobian(qds)
         self._term1 = self._term1.diff(dynamicsymbols._t).T
 
-        # Second term
         self._term2 = self._L.jacobian(self.q).T
 
-        # Third term
         if self.coneqs:
             coneqs = self.coneqs
             m = len(coneqs)
-            # Creating the multipliers
             self.lam_vec = Matrix(dynamicsymbols('lam1:' + str(m + 1)))
             self.lam_coeffs = -coneqs.jacobian(qds)
             self._term3 = self.lam_coeffs.T * self.lam_vec
-            # Extracting the coeffecients of the qdds from the diff coneqs
             diffconeqs = coneqs.diff(dynamicsymbols._t)
             self._m_cd = diffconeqs.jacobian(self._qdoubledots)
-            # The remaining terms i.e. the 'forcing' terms in diff coneqs
             self._f_cd = -diffconeqs.subs(qdd_zero)
         else:
             self._term3 = zeros(n, 1)
 
-        # Fourth term
         if self.forcelist:
             N = self.inertial
             self._term4 = zeros(n, 1)
@@ -217,12 +175,10 @@ class LagrangesMethod(_Methods):
         else:
             self._term4 = zeros(n, 1)
 
-        # Form the dynamic mass and forcing matrices
         without_lam = self._term1 - self._term2 - self._term4
         self._m_d = without_lam.jacobian(self._qdoubledots)
         self._f_d = -without_lam.subs(qdd_zero)
 
-        # Form the EOM
         self.eom = without_lam - self._term3
         return self.eom
 
@@ -231,20 +187,6 @@ class LagrangesMethod(_Methods):
 
     @property
     def mass_matrix(self):
-        """Returns the mass matrix, which is augmented by the Lagrange
-        multipliers, if necessary.
-
-        Explanation
-        ===========
-
-        If the system is described by 'n' generalized coordinates and there are
-        no constraint equations then an n X n matrix is returned.
-
-        If there are 'n' generalized coordinates and 'm' constraint equations
-        have been supplied during initialization then an n X (n+m) matrix is
-        returned. The (n + m - 1)th and (n + m)th columns contain the
-        coefficients of the Lagrange multipliers.
-        """
 
         if self.eom is None:
             raise ValueError('Need to compute the equations of motion first')
@@ -255,7 +197,6 @@ class LagrangesMethod(_Methods):
 
     @property
     def mass_matrix_full(self):
-        """Augments the coefficients of qdots to the mass_matrix."""
 
         if self.eom is None:
             raise ValueError('Need to compute the equations of motion first')
@@ -271,7 +212,6 @@ class LagrangesMethod(_Methods):
 
     @property
     def forcing(self):
-        """Returns the forcing vector from 'lagranges_equations' method."""
 
         if self.eom is None:
             raise ValueError('Need to compute the equations of motion first')
@@ -279,7 +219,6 @@ class LagrangesMethod(_Methods):
 
     @property
     def forcing_full(self):
-        """Augments qdots to the forcing vector above."""
 
         if self.eom is None:
             raise ValueError('Need to compute the equations of motion first')
@@ -289,26 +228,11 @@ class LagrangesMethod(_Methods):
             return self._qdots.col_join(self.forcing)
 
     def to_linearizer(self, q_ind=None, qd_ind=None, q_dep=None, qd_dep=None):
-        """Returns an instance of the Linearizer class, initiated from the
-        data in the LagrangesMethod class. This may be more desirable than using
-        the linearize class method, as the Linearizer object will allow more
-        efficient recalculation (i.e. about varying operating points).
 
-        Parameters
-        ==========
-
-        q_ind, qd_ind : array_like, optional
-            The independent generalized coordinates and speeds.
-        q_dep, qd_dep : array_like, optional
-            The dependent generalized coordinates and speeds.
-        """
-
-        # Compose vectors
         t = dynamicsymbols._t
         q = self.q
         u = self._qdots
         ud = u.diff(t)
-        # Get vector of lagrange multipliers
         lams = self.lam_vec
 
         mat_build = lambda x: Matrix(x) if x else Matrix()
@@ -317,7 +241,6 @@ class LagrangesMethod(_Methods):
         u_i = mat_build(qd_ind)
         u_d = mat_build(qd_dep)
 
-        # Compose general form equations
         f_c = self._hol_coneqs
         f_v = self.coneqs
         f_a = f_v.diff(t)
@@ -327,8 +250,6 @@ class LagrangesMethod(_Methods):
         f_3 = -(self._term2 + self._term4)
         f_4 = -self._term3
 
-        # Check that there are an appropriate number of independent and
-        # dependent coordinates
         if len(q_d) != len(f_c) or len(u_d) != len(f_v):
             raise ValueError(("Must supply {:} dependent coordinates, and " +
                     "{:} dependent speeds").format(len(f_c), len(f_v)))
@@ -339,12 +260,9 @@ class LagrangesMethod(_Methods):
             raise ValueError("Must partition qd into qd_ind and qd_dep, " +
                     "with no extra or missing symbols.")
 
-        # Find all other dynamic symbols, forming the forcing vector r.
-        # Sort r to make it canonical.
         insyms = set(Matrix([q, u, ud, lams]))
         r = list(find_dynamicsymbols(f_3, insyms))
         r.sort(key=default_sort_key)
-        # Check for any derivatives of variables in r that are also found in r.
         for i in r:
             if diff(i, dynamicsymbols._t) in r:
                 raise ValueError('Cannot have derivatives of specified \
@@ -355,60 +273,16 @@ class LagrangesMethod(_Methods):
 
     def linearize(self, q_ind=None, qd_ind=None, q_dep=None, qd_dep=None,
             **kwargs):
-        """Linearize the equations of motion about a symbolic operating point.
-
-        Explanation
-        ===========
-
-        If kwarg A_and_B is False (default), returns M, A, B, r for the
-        linearized form, M*[q', u']^T = A*[q_ind, u_ind]^T + B*r.
-
-        If kwarg A_and_B is True, returns A, B, r for the linearized form
-        dx = A*x + B*r, where x = [q_ind, u_ind]^T. Note that this is
-        computationally intensive if there are many symbolic parameters. For
-        this reason, it may be more desirable to use the default A_and_B=False,
-        returning M, A, and B. Values may then be substituted in to these
-        matrices, and the state space form found as
-        A = P.T*M.inv()*A, B = P.T*M.inv()*B, where P = Linearizer.perm_mat.
-
-        In both cases, r is found as all dynamicsymbols in the equations of
-        motion that are not part of q, u, q', or u'. They are sorted in
-        canonical form.
-
-        The operating points may be also entered using the ``op_point`` kwarg.
-        This takes a dictionary of {symbol: value}, or a an iterable of such
-        dictionaries. The values may be numeric or symbolic. The more values
-        you can specify beforehand, the faster this computation will run.
-
-        For more documentation, please see the ``Linearizer`` class."""
 
         linearizer = self.to_linearizer(q_ind, qd_ind, q_dep, qd_dep)
         result = linearizer.linearize(**kwargs)
         return result + (linearizer.r,)
 
     def solve_multipliers(self, op_point=None, sol_type='dict'):
-        """Solves for the values of the lagrange multipliers symbolically at
-        the specified operating point.
 
-        Parameters
-        ==========
-
-        op_point : dict or iterable of dicts, optional
-            Point at which to solve at. The operating point is specified as
-            a dictionary or iterable of dictionaries of {symbol: value}. The
-            value may be numeric or symbolic itself.
-
-        sol_type : str, optional
-            Solution return type. Valid options are:
-            - 'dict': A dict of {symbol : value} (default)
-            - 'Matrix': An ordered column matrix of the solution
-        """
-
-        # Determine number of multipliers
         k = len(self.lam_vec)
         if k == 0:
             raise ValueError("System has no lagrange multipliers to solve for.")
-        # Compose dict of operating conditions
         if isinstance(op_point, dict):
             op_point_dict = op_point
         elif iterable(op_point):
@@ -420,14 +294,11 @@ class LagrangesMethod(_Methods):
         else:
             raise TypeError("op_point must be either a dictionary or an "
                             "iterable of dictionaries.")
-        # Compose the system to be solved
         mass_matrix = self.mass_matrix.col_join(-self.lam_coeffs.row_join(
                 zeros(k, k)))
         force_matrix = self.forcing.col_join(self._f_cd)
-        # Sub in the operating point
         mass_matrix = msubs(mass_matrix, op_point_dict)
         force_matrix = msubs(force_matrix, op_point_dict)
-        # Solve for the multipliers
         sol_list = mass_matrix.LUsolve(-force_matrix)[-k:]
         if sol_type == 'dict':
             return dict(zip(self.lam_vec, sol_list))
@@ -437,16 +308,6 @@ class LagrangesMethod(_Methods):
             raise ValueError("Unknown sol_type {:}.".format(sol_type))
 
     def rhs(self, inv_method=None, **kwargs):
-        """Returns equations that can be solved numerically.
-
-        Parameters
-        ==========
-
-        inv_method : str
-            The specific sympy inverse matrix calculation method to use. For a
-            list of valid methods, see
-            :meth:`~sympy.matrices.matrices.MatrixBase.inv`
-        """
 
         if inv_method is None:
             self._rhs = self.mass_matrix_full.LUsolve(self.forcing_full)

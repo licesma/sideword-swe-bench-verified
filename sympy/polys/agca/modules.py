@@ -1,21 +1,3 @@
-"""
-Computations with modules over polynomial rings.
-
-This module implements various classes that encapsulate groebner basis
-computations for modules. Most of them should not be instantiated by hand.
-Instead, use the constructing routines on objects you already have.
-
-For example, to construct a free module over ``QQ[x, y]``, call
-``QQ[x, y].free_module(rank)`` instead of the ``FreeModule`` constructor.
-In fact ``FreeModule`` is an abstract base class that should not be
-instantiated, the ``free_module`` method instead returns the implementing class
-``FreeModulePolyRing``.
-
-In general, the abstract base classes implement most functionality in terms of
-a few non-implemented methods. The concrete base classes supply only these
-non-implemented methods. They may also supply new implementations of the
-convenience methods, for example if there are faster algorithms available.
-"""
 
 
 from copy import copy
@@ -28,16 +10,7 @@ from sympy.polys.polyerrors import CoercionFailed
 from sympy.core.basic import _aresame
 from sympy.utilities.iterables import iterable
 
-# TODO
-# - module saturation
-# - module quotient/intersection for quotient rings
-# - free resoltutions / syzygies
-# - finding small/minimal generating sets
-# - ...
 
-##########################################################################
-## Abstract base classes #################################################
-##########################################################################
 
 
 class Module:
@@ -71,21 +44,14 @@ class Module:
         self.ring = ring
 
     def convert(self, elem, M=None):
-        """
-        Convert ``elem`` into internal representation of this module.
-
-        If ``M`` is not None, it should be a module containing it.
-        """
         if not isinstance(elem, self.dtype):
             raise CoercionFailed
         return elem
 
     def submodule(self, *gens):
-        """Generate a submodule."""
         raise NotImplementedError
 
     def quotient_module(self, other):
-        """Generate a quotient module."""
         raise NotImplementedError
 
     def __truediv__(self, e):
@@ -94,7 +60,6 @@ class Module:
         return self.quotient_module(e)
 
     def contains(self, elem):
-        """Return True if ``elem`` is an element of this module."""
         try:
             self.convert(elem)
             return True
@@ -128,17 +93,12 @@ class Module:
         return not (self == other)
 
     def is_zero(self):
-        """Returns True if ``self`` is a zero module."""
         raise NotImplementedError
 
     def is_submodule(self, other):
-        """Returns True if ``other`` is a submodule of ``self``."""
         raise NotImplementedError
 
     def multiply_ideal(self, other):
-        """
-        Multiply ``self`` by the ideal ``other``.
-        """
         raise NotImplementedError
 
     def __mul__(self, e):
@@ -152,49 +112,25 @@ class Module:
     __rmul__ = __mul__
 
     def identity_hom(self):
-        """Return the identity homomorphism on ``self``."""
         raise NotImplementedError
 
 
 class ModuleElement:
-    """
-    Base class for module element wrappers.
-
-    Use this class to wrap primitive data types as module elements. It stores
-    a reference to the containing module, and implements all the arithmetic
-    operators.
-
-    Attributes:
-
-    - module - containing module
-    - data - internal data
-
-    Methods that likely need change in subclasses:
-
-    - add
-    - mul
-    - div
-    - eq
-    """
 
     def __init__(self, module, data):
         self.module = module
         self.data = data
 
     def add(self, d1, d2):
-        """Add data ``d1`` and ``d2``."""
         return d1 + d2
 
     def mul(self, m, d):
-        """Multiply module data ``m`` by coefficient d."""
         return m * d
 
     def div(self, m, d):
-        """Divide module data ``m`` by coefficient d."""
         return m / d
 
     def eq(self, d1, d2):
-        """Return true if d1 and d2 represent the same element."""
         return d1 == d2
 
     def __add__(self, om):
@@ -251,13 +187,9 @@ class ModuleElement:
     def __ne__(self, om):
         return not self == om
 
-##########################################################################
-## Free Modules ##########################################################
-##########################################################################
 
 
 class FreeModuleElement(ModuleElement):
-    """Element of a free module. Data stored as a tuple."""
 
     def add(self, d1, d2):
         return tuple(x + y for x, y in zip(d1, d2))
@@ -280,17 +212,6 @@ class FreeModuleElement(ModuleElement):
 
 
 class FreeModule(Module):
-    """
-    Abstract base class for free modules.
-
-    Additional attributes:
-
-    - rank - rank of the free module
-
-    Non-implemented methods:
-
-    - submodule
-    """
 
     dtype = FreeModuleElement
 
@@ -594,33 +515,9 @@ class FreeModuleQuotientRing(FreeModule):
         """
         return self.convert(elem.data)
 
-##########################################################################
-## Submodules and subquotients ###########################################
-##########################################################################
 
 
 class SubModule(Module):
-    """
-    Base class for submodules.
-
-    Attributes:
-
-    - container - containing module
-    - gens - generators (subset of containing module)
-    - rank - rank of containing module
-
-    Non-implemented methods:
-
-    - _contains
-    - _syzygies
-    - _in_terms_of_generators
-    - _intersect
-    - _module_quotient
-
-    Methods that likely need change in subclasses:
-
-    - reduce_element
-    """
 
     def __init__(self, gens, container):
         Module.__init__(self, container.ring)
@@ -634,16 +531,12 @@ class SubModule(Module):
         return "<" + ", ".join(repr(x) for x in self.gens) + ">"
 
     def _contains(self, other):
-        """Implementation of containment.
-           Other is guaranteed to be FreeModuleElement."""
         raise NotImplementedError
 
     def _syzygies(self):
-        """Implementation of syzygy computation wrt self generators."""
         raise NotImplementedError
 
     def _in_terms_of_generators(self, e):
-        """Implementation of expression in terms of generators."""
         raise NotImplementedError
 
     def convert(self, elem, M=None):
@@ -670,13 +563,9 @@ class SubModule(Module):
         return r
 
     def _intersect(self, other):
-        """Implementation of intersection.
-           Other is guaranteed to be a submodule of same free module."""
         raise NotImplementedError
 
     def _module_quotient(self, other):
-        """Implementation of quotient.
-           Other is guaranteed to be a submodule of same free module."""
         raise NotImplementedError
 
     def intersect(self, other, **options):
@@ -878,9 +767,6 @@ class SubModule(Module):
         True
         """
         F = self.ring.free_module(len(self.gens))
-        # NOTE we filter out zero syzygies. This is for convenience of the
-        # _syzygies function and not meant to replace any real "generating set
-        # reduction" algorithm
         return F.submodule(*[x for x in self._syzygies() if F.convert(x) != 0],
                            **opts)
 
@@ -905,12 +791,6 @@ class SubModule(Module):
         return self._in_terms_of_generators(e)
 
     def reduce_element(self, x):
-        """
-        Reduce the element ``x`` of our ring modulo the ideal ``self``.
-
-        Here "reduce" has no specific meaning, it could return a unique normal
-        form, simplify the expression a bit, or just do nothing.
-        """
         return x
 
     def quotient_module(self, other, **opts):
@@ -1023,8 +903,6 @@ class SubQuotientModule(SubModule):
     def __init__(self, gens, container, **opts):
         SubModule.__init__(self, gens, container)
         self.killed_module = self.container.killed_module
-        # XXX it is important for some code below that the generators of base
-        #     are in this particular order!
         self.base = self.container.base.submodule(
             *[x.data for x in self.gens], **opts).union(self.killed_module)
 
@@ -1032,17 +910,6 @@ class SubQuotientModule(SubModule):
         return self.base.contains(elem.data)
 
     def _syzygies(self):
-        # let N = self.killed_module be generated by e_1, ..., e_r
-        # let F = self.base be generated by f_1, ..., f_s and e_1, ..., e_r
-        # Then self = F/N.
-        # Let phi: R**s --> self be the evident surjection.
-        # Similarly psi: R**(s + r) --> F.
-        # We need to find generators for ker(phi). Let chi: R**s --> F be the
-        # evident lift of phi. For X in R**s, phi(X) = 0 iff chi(X) is
-        # contained in N, iff there exists Y in R**r such that
-        # psi(X, Y) = 0.
-        # Hence if alpha: R**(s + r) --> R**s is the projection map, then
-        # ker(phi) = alpha ker(psi).
         return [X[:len(self.gens)] for X in self.base._syzygies()]
 
     def _in_terms_of_generators(self, e):
@@ -1090,7 +957,6 @@ _subs1 = lambda x: x[1:]
 
 
 class ModuleOrder(ProductOrder):
-    """A product monomial order with a zeroth term as module index."""
 
     def __init__(self, o1, o2, TOP):
         if TOP:
@@ -1116,8 +982,6 @@ class SubModulePolyRing(SubModule):
     - order - monomial order used
     """
 
-    #self._gb - cached groebner basis
-    #self._gbe - cached groebner basis relations
 
     def __init__(self, gens, container, order="lex", TOP=True):
         SubModule.__init__(self, gens, container)
@@ -1134,7 +998,6 @@ class SubModulePolyRing(SubModule):
         return SubModule.__eq__(self, other)
 
     def _groebner(self, extended=False):
-        """Returns a standard basis in sdm form."""
         from sympy.polys.distributedmodules import sdm_groebner, sdm_nf_mora
         if self._gbe is None and extended:
             gb, gbe = sdm_groebner(
@@ -1151,7 +1014,6 @@ class SubModulePolyRing(SubModule):
             return self._gb
 
     def _groebner_vec(self, extended=False):
-        """Returns a standard basis in element form."""
         if not extended:
             return [FreeModuleElement(self,
                         tuple(self.ring._sdm_to_vector(x, self.rank)))
@@ -1168,11 +1030,7 @@ class SubModulePolyRing(SubModule):
             sdm_zero()
 
     def _syzygies(self):
-        """Compute syzygies. See [SCA, algorithm 2.5.4]."""
-        # NOTE if self.gens is a standard basis, this can be done more
-        #      efficiently using Schreyer's theorem
 
-        # First bullet point
         k = len(self.gens)
         r = self.rank
         zero = self.ring.convert(0)
@@ -1187,37 +1045,23 @@ class SubModulePolyRing(SubModule):
                 m[r + i] = one if j == i else zero
             m = FreeModuleElement(Rkr, tuple(m))
             newgens.append(m)
-        # Note: we need *descending* order on module index, and TOP=False to
-        #       get an elimination order
         F = Rkr.submodule(*newgens, order='ilex', TOP=False)
 
-        # Second bullet point: standard basis of F
         G = F._groebner_vec()
 
-        # Third bullet point: G0 = G intersect the new k components
         G0 = [x[r:] for x in G if all(y == zero for y in x[:r])]
 
-        # Fourth and fifth bullet points: we are done
         return G0
 
     def _in_terms_of_generators(self, e):
-        """Expression in terms of generators. See [SCA, 2.8.1]."""
-        # NOTE: if gens is a standard basis, this can be done more efficiently
         M = self.ring.free_module(self.rank).submodule(*((e,) + self.gens))
         S = M.syzygy_module(
-            order="ilex", TOP=False)  # We want decreasing order!
+            order="ilex", TOP=False)
         G = S._groebner_vec()
-        # This list cannot not be empty since e is an element
         e = [x for x in G if self.ring.is_unit(x[0])][0]
         return [-x/e[0] for x in e[1:]]
 
     def reduce_element(self, x, NF=None):
-        """
-        Reduce the element ``x`` of our container modulo ``self``.
-
-        This applies the normal form ``NF`` to ``x``. If ``NF`` is passed
-        as none, the default Mora normal form is used (which is not unique!).
-        """
         from sympy.polys.distributedmodules import sdm_nf_mora
         if NF is None:
             NF = sdm_nf_mora
@@ -1227,7 +1071,6 @@ class SubModulePolyRing(SubModule):
             self.rank))
 
     def _intersect(self, other, relations=False):
-        # See: [SCA, section 2.8.2]
         fi = self.gens
         hi = other.gens
         r = self.rank
@@ -1247,20 +1090,13 @@ class SubModulePolyRing(SubModule):
         return res
 
     def _module_quotient(self, other, relations=False):
-        # See: [SCA, section 2.8.4]
         if relations and len(other.gens) != 1:
             raise NotImplementedError
         if len(other.gens) == 0:
             return self.ring.ideal(1)
         elif len(other.gens) == 1:
-            # We do some trickery. Let f be the (vector!) generating ``other``
-            # and f1, .., fn be the (vectors) generating self.
-            # Consider the submodule of R^{r+1} generated by (f, 1) and
-            # {(fi, 0) | i}. Then the intersection with the last module
-            # component yields the quotient.
             g1 = list(other.gens[0]) + [1]
             gi = [list(x) + [0] for x in self.gens]
-            # NOTE: We *need* to use an elimination order
             M = self.ring.free_module(self.rank + 1).submodule(*([g1] + gi),
                                             order='ilex', TOP=False)
             if not relations:
@@ -1272,9 +1108,6 @@ class SubModulePolyRing(SubModule):
                            all(y == self.ring.zero for y in x[:-1])]
                 return (self.ring.ideal(*[G[i][-1] for i in indices]),
                         [[-x for x in R[i][1:]] for i in indices])
-        # For more generators, we use I : <h1, .., hn> = intersection of
-        #                                    {I : <hi> | i}
-        # TODO this can be done more efficiently
         return reduce(lambda x, y: x.intersect(y),
             (self._module_quotient(self.container.submodule(x)) for x in other.gens))
 
@@ -1316,16 +1149,11 @@ class SubModuleQuotientRing(SubModule):
         return [self.ring.convert(x, self.quot.ring) for x in
             self.quot._in_terms_of_generators(self.container.lift(elem))]
 
-##########################################################################
-## Quotient Modules ######################################################
-##########################################################################
 
 
 class QuotientModuleElement(ModuleElement):
-    """Element of a quotient module."""
 
     def eq(self, d1, d2):
-        """Equality comparison."""
         return self.module.killed_module.contains(d1 - d2)
 
     def __repr__(self):
@@ -1333,18 +1161,6 @@ class QuotientModuleElement(ModuleElement):
 
 
 class QuotientModule(Module):
-    """
-    Class for quotient modules.
-
-    Do not instantiate this directly. For subquotients, see the
-    SubQuotientModule class.
-
-    Attributes:
-
-    - base - the base module we are a quotient of
-    - killed_module - the submodule used to form the quotient
-    - rank of the base
-    """
 
     dtype = QuotientModuleElement
 

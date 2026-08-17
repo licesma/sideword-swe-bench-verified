@@ -20,8 +20,6 @@ def expand_tuples(L):
         return [(item,) + t for t in rest for item in L[0]]
 
 
-# Taken from theano/theano/gof/sched.py
-# Avoids licensing issues because this was written by Matthew Rocklin
 def _toposort(edges):
     """ Topological sort algorithm by Kahn [1] - O(nodes + vertices)
 
@@ -78,8 +76,6 @@ def reverse_dict(d):
     return result
 
 
-# Taken from toolz
-# Avoids licensing issues because this version was authored by Matthew Rocklin
 def groupby(func, seq):
     """ Group a collection by a key function
 

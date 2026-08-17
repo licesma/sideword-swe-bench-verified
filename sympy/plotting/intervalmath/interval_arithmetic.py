@@ -1,36 +1,7 @@
-"""
-Interval Arithmetic for plotting.
-This module does not implement interval arithmetic accurately and
-hence cannot be used for purposes other than plotting. If you want
-to use interval arithmetic, use mpmath's interval arithmetic.
 
-The module implements interval arithmetic using numpy and
-python floating points. The rounding up and down is not handled
-and hence this is not an accurate implementation of interval
-arithmetic.
 
-The module uses numpy for speed which cannot be achieved with mpmath.
-"""
 
-# Q: Why use numpy? Why not simply use mpmath's interval arithmetic?
-# A: mpmath's interval arithmetic simulates a floating point unit
-# and hence is slow, while numpy evaluations are orders of magnitude
-# faster.
 
-# Q: Why create a separate class for intervals? Why not use SymPy's
-# Interval Sets?
-# A: The functionalities that will be required for plotting is quite
-# different from what Interval Sets implement.
-
-# Q: Why is rounding up and down according to IEEE754 not handled?
-# A: It is not possible to do it in both numpy and python. An external
-# library has to used, which defeats the whole purpose i.e., speed. Also
-# rounding is handled for very few functions in those libraries.
-
-# Q Will my plots be affected?
-# A It will not affect most of the plots. The interval arithmetic
-# module based suffers the same problems as that of floating point
-# arithmetic.
 
 from sympy.core.logic import fuzzy_and
 from sympy.simplify.simplify import nsimplify
@@ -39,22 +10,6 @@ from .interval_membership import intervalMembership
 
 
 class interval:
-    """ Represents an interval containing floating points as start and
-    end of the interval
-    The is_valid variable tracks whether the interval obtained as the
-    result of the function is in the domain and is continuous.
-    - True: Represents the interval result of a function is continuous and
-            in the domain of the function.
-    - False: The interval argument of the function was not in the domain of
-             the function, hence the is_valid of the result interval is False
-    - None: The function was not continuous over the interval or
-            the function's argument interval is partly in the domain of the
-            function
-
-    A comparison between an interval and a real number, or a
-    comparison between two intervals may return ``intervalMembership``
-    of two 3-valued logic values.
-    """
 
     def __init__(self, *args, is_valid=True, **kwargs):
         self.is_valid = is_valid
@@ -278,13 +233,10 @@ class interval:
             return NotImplemented
 
     def __truediv__(self, other):
-        # Both None and False are handled
         if not self.is_valid:
-            # Don't divide as the value is not valid
             return interval(-float('inf'), float('inf'), is_valid=self.is_valid)
         if isinstance(other, (int, float)):
             if other == 0:
-                # Divide by zero encountered. valid nowhere
                 return interval(-float('inf'), float('inf'), is_valid=False)
             else:
                 return interval(self.start / other, self.end / other)
@@ -295,18 +247,14 @@ class interval:
             elif other.is_valid is None or self.is_valid is None:
                 return interval(-float('inf'), float('inf'), is_valid=None)
             else:
-               # denominator contains both signs, i.e. being divided by zero
-               # return the whole real line with is_valid = None
                 if 0 in other:
                     return interval(-float('inf'), float('inf'), is_valid=None)
 
-                # denominator negative
                 this = self
                 if other.end < 0:
                     this = -this
                     other = -other
 
-                # denominator positive
                 inters = []
                 inters.append(this.start / other.start)
                 inters.append(this.end / other.start)
@@ -319,7 +267,6 @@ class interval:
             return NotImplemented
 
     def __pow__(self, other):
-        # Implements only power to an integer.
         from .lib_interval import exp, log
         if not self.is_valid:
             return self
@@ -339,7 +286,6 @@ class interval:
     def __rpow__(self, other):
         if isinstance(other, (float, int)):
             if not self.is_valid:
-                #Don't do anything
                 return self
             elif other < 0:
                 if self.width > 0:
@@ -366,7 +312,6 @@ class interval:
 
 
 def _pow_float(inter, power):
-    """Evaluates an interval raised to a floating point."""
     power_rational = nsimplify(power)
     num, denom = power_rational.as_numer_denom()
     if num % 2 == 0:
@@ -399,7 +344,6 @@ def _pow_float(inter, power):
 
 
 def _pow_int(inter, power):
-    """Evaluates an interval raised to an integer power"""
     power = int(power)
     if power & 1:
         return interval(inter.start**power, inter.end**power)

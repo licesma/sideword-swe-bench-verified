@@ -1,9 +1,3 @@
-"""
-The classes used here are for the internal use of assumptions system
-only and should not be used anywhere else as these do not possess the
-signatures common to SymPy objects. For general use of logic constructs
-please refer to sympy.logic classes And, Or, Not, etc.
-"""
 from itertools import combinations, product
 from sympy.core.singleton import S
 from sympy.logic.boolalg import (Equivalent, ITE, Implies, Nand, Nor, Xor)
@@ -78,9 +72,6 @@ class Literal:
 
 
 class OR:
-    """
-    A low-level implementation for Or
-    """
     def __init__(self, *args):
         self._args = args
 
@@ -110,9 +101,6 @@ class OR:
 
 
 class AND:
-    """
-    A low-level implementation for And
-    """
     def __init__(self, *args):
         self._args = args
 
@@ -184,7 +172,7 @@ def to_NNF(expr, composite_map=None):
 
     if isinstance(expr, Not):
         arg = expr.args[0]
-        tmp = to_NNF(arg, composite_map)  # Strategy: negate the NNF of expr
+        tmp = to_NNF(arg, composite_map)
         return ~tmp
 
     if isinstance(expr, Or):
@@ -252,11 +240,6 @@ def to_NNF(expr, composite_map=None):
 
 
 def distribute_AND_over_OR(expr):
-    """
-    Distributes AND over OR in the NNF expression.
-    Returns the result( Conjunctive Normal Form of expression)
-    as a CNF object.
-    """
     if not isinstance(expr, (AND, OR)):
         tmp = set()
         tmp.add(frozenset((expr,)))
@@ -390,10 +373,6 @@ class CNF:
 
     @classmethod
     def CNF_to_cnf(cls, cnf):
-        """
-        Converts CNF object to SymPy's boolean expression
-        retaining the form of expression.
-        """
         def remove_literal(arg):
             return Not(arg.lit) if arg.is_Not else arg.lit
 
@@ -401,9 +380,6 @@ class CNF:
 
 
 class EncodedCNF:
-    """
-    Class for encoding the CNF expression.
-    """
     def __init__(self, data=None, encoding=None):
         if not data and not encoding:
             data = list()

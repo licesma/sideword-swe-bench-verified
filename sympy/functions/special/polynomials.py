@@ -1,10 +1,3 @@
-"""
-This module mainly implements special orthogonal polynomials.
-
-See also functions.combinatorial.numbers which contains some
-combinatorial polynomials.
-
-"""
 
 from sympy.core import Rational
 from sympy.core.function import Function, ArgumentIndexError
@@ -33,8 +26,6 @@ _x = Dummy('x')
 
 
 class OrthogonalPolynomial(Function):
-    """Base class for orthogonal polynomials.
-    """
 
     @classmethod
     def _eval_at_order(cls, n, x):
@@ -44,9 +35,6 @@ class OrthogonalPolynomial(Function):
     def _eval_conjugate(self):
         return self.func(self.args[0], self.args[1].conjugate())
 
-#----------------------------------------------------------------------------
-# Jacobi polynomials
-#
 
 
 class jacobi(OrthogonalPolynomial):
@@ -132,8 +120,6 @@ class jacobi(OrthogonalPolynomial):
 
     @classmethod
     def eval(cls, n, a, b, x):
-        # Simplify to other polynomials
-        # P^{a, a}_n(x)
         if a == b:
             if a == Rational(-1, 2):
                 return RisingFactorial(S.Half, n) / factorial(n) * chebyshevt(n, x)
@@ -144,15 +130,11 @@ class jacobi(OrthogonalPolynomial):
             else:
                 return RisingFactorial(a + 1, n) / RisingFactorial(2*a + 1, n) * gegenbauer(n, a + S.Half, x)
         elif b == -a:
-            # P^{a, -a}_n(x)
             return gamma(n + a + 1) / gamma(n + 1) * (1 + x)**(a/2) / (1 - x)**(a/2) * assoc_legendre(n, -a, x)
 
         if not n.is_Number:
-            # Symbolic result P^{a,b}_n(x)
-            # P^{a,b}_n(-x)  --->  (-1)**n * P^{b,a}_n(-x)
             if x.could_extract_minus_sign():
                 return S.NegativeOne**n * jacobi(n, b, a, -x)
-            # We can evaluate for some special values of x
             if x.is_zero:
                 return (2**(-n) * gamma(a + n + 1) / (gamma(a + 1) * factorial(n)) *
                         hyper([-b - n, -n], [a + 1], -1))
@@ -160,21 +142,17 @@ class jacobi(OrthogonalPolynomial):
                 return RisingFactorial(a + 1, n) / factorial(n)
             elif x is S.Infinity:
                 if n.is_positive:
-                    # Make sure a+b+2*n \notin Z
                     if (a + b + 2*n).is_integer:
                         raise ValueError("Error. a + b + 2*n should not be an integer.")
                     return RisingFactorial(a + b + n + 1, n) * S.Infinity
         else:
-            # n is a given fixed integer, evaluate into polynomial
             return jacobi_poly(n, a, b, x)
 
     def fdiff(self, argindex=4):
         from sympy.concrete.summations import Sum
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt a
             n, a, b, x = self.args
             k = Dummy("k")
             f1 = 1 / (a + b + n + k + 1)
@@ -182,7 +160,6 @@ class jacobi(OrthogonalPolynomial):
                   ((n - k) * RisingFactorial(a + b + k + 1, n - k)))
             return Sum(f1 * (jacobi(n, a, b, x) + f2*jacobi(k, a, b, x)), (k, 0, n - 1))
         elif argindex == 3:
-            # Diff wrt b
             n, a, b, x = self.args
             k = Dummy("k")
             f1 = 1 / (a + b + n + k + 1)
@@ -190,7 +167,6 @@ class jacobi(OrthogonalPolynomial):
                   ((n - k) * RisingFactorial(a + b + k + 1, n - k)))
             return Sum(f1 * (jacobi(n, a, b, x) + f2*jacobi(k, a, b, x)), (k, 0, n - 1))
         elif argindex == 4:
-            # Diff wrt x
             n, a, b, x = self.args
             return S.Half * (a + b + n + 1) * jacobi(n - 1, a + 1, b + 1, x)
         else:
@@ -198,7 +174,6 @@ class jacobi(OrthogonalPolynomial):
 
     def _eval_rewrite_as_polynomial(self, n, a, b, x, **kwargs):
         from sympy.concrete.summations import Sum
-        # Make sure n \in N
         if n.is_negative or n.is_integer is False:
             raise ValueError("Error: n should be a non-negative integer.")
         k = Dummy("k")
@@ -284,9 +259,6 @@ def jacobi_normalized(n, a, b, x):
     return jacobi(n, a, b, x) / sqrt(nfactor)
 
 
-#----------------------------------------------------------------------------
-# Gegenbauer polynomials
-#
 
 
 class gegenbauer(OrthogonalPolynomial):
@@ -359,12 +331,9 @@ class gegenbauer(OrthogonalPolynomial):
 
     @classmethod
     def eval(cls, n, a, x):
-        # For negative n the polynomials vanish
-        # See http://functions.wolfram.com/Polynomials/GegenbauerC3/03/01/03/0012/
         if n.is_negative:
             return S.Zero
 
-        # Some special values for fixed a
         if a == S.Half:
             return legendre(n, x)
         elif a == S.One:
@@ -373,7 +342,6 @@ class gegenbauer(OrthogonalPolynomial):
             return S.Zero
 
         if not n.is_Number:
-            # Handle this before the general sign extraction rule
             if x == S.NegativeOne:
                 if (re(a) > S.Half) == True:
                     return S.ComplexInfinity
@@ -381,11 +349,8 @@ class gegenbauer(OrthogonalPolynomial):
                     return (cos(S.Pi*(a+n)) * sec(S.Pi*a) * gamma(2*a+n) /
                                 (gamma(2*a) * gamma(n+1)))
 
-            # Symbolic result C^a_n(x)
-            # C^a_n(-x)  --->  (-1)**n * C^a_n(x)
             if x.could_extract_minus_sign():
                 return S.NegativeOne**n * gegenbauer(n, a, -x)
-            # We can evaluate for some special values of x
             if x.is_zero:
                 return (2**n * sqrt(S.Pi) * gamma(a + S.Half*n) /
                         (gamma((1 - n)/2) * gamma(n + 1) * gamma(a)) )
@@ -395,16 +360,13 @@ class gegenbauer(OrthogonalPolynomial):
                 if n.is_positive:
                     return RisingFactorial(a, n) * S.Infinity
         else:
-            # n is a given fixed integer, evaluate into polynomial
             return gegenbauer_poly(n, a, x)
 
     def fdiff(self, argindex=3):
         from sympy.concrete.summations import Sum
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt a
             n, a, x = self.args
             k = Dummy("k")
             factor1 = 2 * (1 + (-1)**(n - k)) * (k + a) / ((k +
@@ -414,7 +376,6 @@ class gegenbauer(OrthogonalPolynomial):
             kern = factor1*gegenbauer(k, a, x) + factor2*gegenbauer(n, a, x)
             return Sum(kern, (k, 0, n - 1))
         elif argindex == 3:
-            # Diff wrt x
             n, a, x = self.args
             return 2*a*gegenbauer(n - 1, a + 1, x)
         else:
@@ -431,9 +392,6 @@ class gegenbauer(OrthogonalPolynomial):
         n, a, x = self.args
         return self.func(n, a.conjugate(), x.conjugate())
 
-#----------------------------------------------------------------------------
-# Chebyshev polynomials of first and second kind
-#
 
 
 class chebyshevt(OrthogonalPolynomial):
@@ -508,14 +466,10 @@ class chebyshevt(OrthogonalPolynomial):
     @classmethod
     def eval(cls, n, x):
         if not n.is_Number:
-            # Symbolic result T_n(x)
-            # T_n(-x)  --->  (-1)**n * T_n(x)
             if x.could_extract_minus_sign():
                 return S.NegativeOne**n * chebyshevt(n, -x)
-            # T_{-n}(x)  --->  T_n(x)
             if n.could_extract_minus_sign():
                 return chebyshevt(-n, x)
-            # We can evaluate for some special values of x
             if x.is_zero:
                 return cos(S.Half * S.Pi * n)
             if x == S.One:
@@ -523,19 +477,15 @@ class chebyshevt(OrthogonalPolynomial):
             elif x is S.Infinity:
                 return S.Infinity
         else:
-            # n is a given fixed integer, evaluate into polynomial
             if n.is_negative:
-                # T_{-n}(x) == T_n(x)
                 return cls._eval_at_order(-n, x)
             else:
                 return cls._eval_at_order(n, x)
 
     def fdiff(self, argindex=2):
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt x
             n, x = self.args
             return n * chebyshevu(n - 1, x)
         else:
@@ -620,18 +570,13 @@ class chebyshevu(OrthogonalPolynomial):
     @classmethod
     def eval(cls, n, x):
         if not n.is_Number:
-            # Symbolic result U_n(x)
-            # U_n(-x)  --->  (-1)**n * U_n(x)
             if x.could_extract_minus_sign():
                 return S.NegativeOne**n * chebyshevu(n, -x)
-            # U_{-n}(x)  --->  -U_{n-2}(x)
             if n.could_extract_minus_sign():
                 if n == S.NegativeOne:
-                    # n can not be -1 here
                     return S.Zero
                 elif not (-n - 2).could_extract_minus_sign():
                     return -chebyshevu(-n - 2, x)
-            # We can evaluate for some special values of x
             if x.is_zero:
                 return cos(S.Half * S.Pi * n)
             if x == S.One:
@@ -639,9 +584,7 @@ class chebyshevu(OrthogonalPolynomial):
             elif x is S.Infinity:
                 return S.Infinity
         else:
-            # n is a given fixed integer, evaluate into polynomial
             if n.is_negative:
-                # U_{-n}(x)  --->  -U_{n-2}(x)
                 if n == S.NegativeOne:
                     return S.Zero
                 else:
@@ -651,10 +594,8 @@ class chebyshevu(OrthogonalPolynomial):
 
     def fdiff(self, argindex=2):
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt x
             n, x = self.args
             return ((n + 1) * chebyshevt(n + 1, x) - x * chebyshevu(n, x)) / (x**2 - 1)
         else:
@@ -747,9 +688,6 @@ class chebyshevu_root(Function):
                 "got k = %s and n = %s" % (k, n))
         return cos(S.Pi*(k + 1)/(n + 1))
 
-#----------------------------------------------------------------------------
-# Legendre polynomials and Associated Legendre polynomials
-#
 
 
 class legendre(OrthogonalPolynomial):
@@ -810,14 +748,10 @@ class legendre(OrthogonalPolynomial):
     @classmethod
     def eval(cls, n, x):
         if not n.is_Number:
-            # Symbolic result L_n(x)
-            # L_n(-x)  --->  (-1)**n * L_n(x)
             if x.could_extract_minus_sign():
                 return S.NegativeOne**n * legendre(n, -x)
-            # L_{-n}(x)  --->  L_{n-1}(x)
             if n.could_extract_minus_sign() and not(-n - 1).could_extract_minus_sign():
                 return legendre(-n - S.One, x)
-            # We can evaluate for some special values of x
             if x.is_zero:
                 return sqrt(S.Pi)/(gamma(S.Half - n/2)*gamma(S.One + n/2))
             elif x == S.One:
@@ -825,31 +759,14 @@ class legendre(OrthogonalPolynomial):
             elif x is S.Infinity:
                 return S.Infinity
         else:
-            # n is a given fixed integer, evaluate into polynomial;
-            # L_{-n}(x)  --->  L_{n-1}(x)
             if n.is_negative:
                 n = -n - S.One
             return cls._eval_at_order(n, x)
 
     def fdiff(self, argindex=2):
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt x
-            # Find better formula, this is unsuitable for x = +/-1
-            # http://www.autodiff.org/ad16/Oral/Buecker_Legendre.pdf says
-            # at x = 1:
-            #    n*(n + 1)/2            , m = 0
-            #    oo                     , m = 1
-            #    -(n-1)*n*(n+1)*(n+2)/4 , m = 2
-            #    0                      , m = 3, 4, ..., n
-            #
-            # at x = -1
-            #    (-1)**(n+1)*n*(n + 1)/2       , m = 0
-            #    (-1)**n*oo                    , m = 1
-            #    (-1)**n*(n-1)*n*(n+1)*(n+2)/4 , m = 2
-            #    0                             , m = 3, 4, ..., n
             n, x = self.args
             return n/(x**2 - 1)*(x*legendre(n, x) - legendre(n - 1, x))
         else:
@@ -928,10 +845,8 @@ class assoc_legendre(Function):
     @classmethod
     def eval(cls, n, m, x):
         if m.could_extract_minus_sign():
-            # P^{-m}_n  --->  F * P^m_n
             return S.NegativeOne**(-m) * (factorial(m + n)/factorial(n - m)) * assoc_legendre(n, -m, x)
         if m == 0:
-            # P^0_n  --->  L_n
             return legendre(n, x)
         if x == 0:
             return 2**m*sqrt(S.Pi) / (gamma((1 - m - n)/2)*gamma(1 - (m - n)/2))
@@ -944,14 +859,10 @@ class assoc_legendre(Function):
 
     def fdiff(self, argindex=3):
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt m
             raise ArgumentIndexError(self, argindex)
         elif argindex == 3:
-            # Diff wrt x
-            # Find better formula, this is unsuitable for x = 1
             n, m, x = self.args
             return 1/(x**2 - 1)*(x*n*assoc_legendre(n, m, x) - (m + n)*assoc_legendre(n - 1, m, x))
         else:
@@ -968,9 +879,6 @@ class assoc_legendre(Function):
         n, m, x = self.args
         return self.func(n, m.conjugate(), x.conjugate())
 
-#----------------------------------------------------------------------------
-# Hermite polynomials
-#
 
 
 class hermite(OrthogonalPolynomial):
@@ -1030,17 +938,13 @@ class hermite(OrthogonalPolynomial):
     @classmethod
     def eval(cls, n, x):
         if not n.is_Number:
-            # Symbolic result H_n(x)
-            # H_n(-x)  --->  (-1)**n * H_n(x)
             if x.could_extract_minus_sign():
                 return S.NegativeOne**n * hermite(n, -x)
-            # We can evaluate for some special values of x
             if x.is_zero:
                 return 2**n * sqrt(S.Pi) / gamma((S.One - n)/2)
             elif x is S.Infinity:
                 return S.Infinity
         else:
-            # n is a given fixed integer, evaluate into polynomial
             if n.is_negative:
                 raise ValueError(
                     "The index n must be nonnegative integer (got %r)" % n)
@@ -1049,10 +953,8 @@ class hermite(OrthogonalPolynomial):
 
     def fdiff(self, argindex=2):
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt x
             n, x = self.args
             return 2*n*hermite(n - 1, x)
         else:
@@ -1064,9 +966,6 @@ class hermite(OrthogonalPolynomial):
         kern = S.NegativeOne**k / (factorial(k)*factorial(n - 2*k)) * (2*x)**(n - 2*k)
         return factorial(n)*Sum(kern, (k, 0, floor(n/2)))
 
-#----------------------------------------------------------------------------
-# Laguerre polynomials
-#
 
 
 class laguerre(OrthogonalPolynomial):
@@ -1132,12 +1031,8 @@ class laguerre(OrthogonalPolynomial):
         if n.is_integer is False:
             raise ValueError("Error: n should be an integer.")
         if not n.is_Number:
-            # Symbolic result L_n(x)
-            # L_{n}(-x)  --->  exp(-x) * L_{-n-1}(x)
-            # L_{-n}(x)  --->  exp(x) * L_{n-1}(-x)
             if n.could_extract_minus_sign() and not(-n - 1).could_extract_minus_sign():
                 return exp(x)*laguerre(-n - 1, -x)
-            # We can evaluate for some special values of x
             if x.is_zero:
                 return S.One
             elif x is S.NegativeInfinity:
@@ -1152,10 +1047,8 @@ class laguerre(OrthogonalPolynomial):
 
     def fdiff(self, argindex=2):
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt x
             n, x = self.args
             return -assoc_laguerre(n - 1, 1, x)
         else:
@@ -1163,7 +1056,6 @@ class laguerre(OrthogonalPolynomial):
 
     def _eval_rewrite_as_polynomial(self, n, x, **kwargs):
         from sympy.concrete.summations import Sum
-        # Make sure n \in N_0
         if n.is_negative:
             return exp(x) * self._eval_rewrite_as_polynomial(-n - 1, -x, **kwargs)
         if n.is_integer is False:
@@ -1245,12 +1137,10 @@ class assoc_laguerre(OrthogonalPolynomial):
 
     @classmethod
     def eval(cls, n, alpha, x):
-        # L_{n}^{0}(x)  --->  L_{n}(x)
         if alpha.is_zero:
             return laguerre(n, x)
 
         if not n.is_Number:
-            # We can evaluate for some special values of x
             if x.is_zero:
                 return binomial(n + alpha, alpha)
             elif x is S.Infinity and n > 0:
@@ -1258,7 +1148,6 @@ class assoc_laguerre(OrthogonalPolynomial):
             elif x is S.NegativeInfinity and n > 0:
                 return S.Infinity
         else:
-            # n is a given fixed integer, evaluate into polynomial
             if n.is_negative:
                 raise ValueError(
                     "The index n must be nonnegative integer (got %r)" % n)
@@ -1268,15 +1157,12 @@ class assoc_laguerre(OrthogonalPolynomial):
     def fdiff(self, argindex=3):
         from sympy.concrete.summations import Sum
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt alpha
             n, alpha, x = self.args
             k = Dummy("k")
             return Sum(assoc_laguerre(k, alpha, x) / (n - alpha), (k, 0, n - 1))
         elif argindex == 3:
-            # Diff wrt x
             n, alpha, x = self.args
             return -assoc_laguerre(n - 1, alpha + 1, x)
         else:
@@ -1284,7 +1170,6 @@ class assoc_laguerre(OrthogonalPolynomial):
 
     def _eval_rewrite_as_polynomial(self, n, alpha, x, **kwargs):
         from sympy.concrete.summations import Sum
-        # Make sure n \in N_0
         if n.is_negative or n.is_integer is False:
             raise ValueError("Error: n should be a non-negative integer.")
         k = Dummy("k")

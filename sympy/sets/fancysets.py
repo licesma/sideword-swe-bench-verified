@@ -128,15 +128,6 @@ class Naturals(Set, metaclass=Singleton):
 
 
 class Naturals0(Naturals):
-    """Represents the whole numbers which are all the non-negative integers,
-    inclusive of zero.
-
-    See Also
-    ========
-
-    Naturals : positive integers; does not include 0
-    Integers : also includes the negative integers
-    """
     _inf = S.Zero
 
     def _contains(self, other):
@@ -367,8 +358,6 @@ class ImageSet(Set):
 
     @property
     def base_set(self):
-        # XXX: Maybe deprecate this? It is poorly defined in handling
-        # the multivariate case...
         sets = self.base_sets
         if len(sets) == 1:
             return sets[0]
@@ -387,16 +376,9 @@ class ImageSet(Set):
             sets = set_i.sets
             if len(sig_i) != len(sets):
                 return False
-            # Recurse through the signature for nested tuples:
             return all(cls._check_sig(ts, ps) for ts, ps in zip(sig_i, sets))
         else:
-            # XXX: Need a better way of checking whether a set is a set of
-            # Tuples or not. For example a FiniteSet can contain Tuples
-            # but so can an ImageSet or a ConditionSet. Others like
-            # Integers, Reals etc can not contain Tuples. We could just
-            # list the possibilities here... Current code for e.g.
-            # _contains probably only works for ProductSet.
-            return True # Give the benefit of the doubt
+            return True
 
     def __iter__(self):
         already_seen = set()
@@ -415,7 +397,6 @@ class ImageSet(Set):
         from sympy.solvers.solveset import _solveset_multi
 
         def get_symsetmap(signature, base_sets):
-            '''Attempt to get a map of symbols to base_sets'''
             queue = list(zip(signature, base_sets))
             symsetmap = {}
             for sig, base_set in queue:
@@ -425,17 +406,13 @@ class ImageSet(Set):
                     sets = base_set.sets
                     if len(sig) != len(sets):
                         raise ValueError("Incompatible signature")
-                    # Recurse
                     queue.extend(zip(sig, sets))
                 else:
-                    # If we get here then we have something like sig = (x, y) and
-                    # base_set = {(1, 2), (3, 4)}. For now we give up.
                     return None
 
             return symsetmap
 
         def get_equations(expr, candidate):
-            '''Find the equations relating symbols in expr and candidate.'''
             queue = [(expr, candidate)]
             for e, c in queue:
                 if not isinstance(e, Tuple):
@@ -446,39 +423,30 @@ class ImageSet(Set):
                 else:
                     queue.extend(zip(e, c))
 
-        # Get the basic objects together:
         other = _sympify(other)
         expr = self.lamda.expr
         sig = self.lamda.signature
         variables = self.lamda.variables
         base_sets = self.base_sets
 
-        # Use dummy symbols for ImageSet parameters so they don't match
-        # anything in other
         rep = {v: Dummy(v.name) for v in variables}
         variables = [v.subs(rep) for v in variables]
         sig = sig.subs(rep)
         expr = expr.subs(rep)
 
-        # Map the parts of other to those in the Lambda expr
         equations = []
         for eq in get_equations(expr, other):
-            # Unsatisfiable equation?
             if eq is False:
                 return False
             equations.append(eq)
 
-        # Map the symbols in the signature to the corresponding domains
         symsetmap = get_symsetmap(sig, base_sets)
         if symsetmap is None:
-            # Can't factor the base sets to a ProductSet
             return None
 
-        # Which of the variables in the Lambda signature need to be solved for?
         symss = (eq.free_symbols for eq in equations)
         variables = set(variables) & reduce(set.union, symss, set())
 
-        # Use internal multivariate solveset
         variables = tuple(variables)
         base_sets = [symsetmap[v] for v in variables]
         solnset = _solveset_multi(equations, variables, base_sets)
@@ -592,7 +560,6 @@ class Range(Set):
                 raise TypeError(
                     'use sympify(%s) to convert range to Range' % args[0])
 
-        # expand range
         slc = slice(*args)
 
         if slc.step == 0:
@@ -627,19 +594,19 @@ class Range(Set):
                 from sympy.functions.elementary.integers import floor
                 if dif == 0:
                     null = True
-                else:  # (x, x + 5, 2) or (x, 3*x, x)
+                else:
                     n = floor(n)
                     end = start + n*step
-                    if dif.is_Rational:  # (x, x + 5, 2)
+                    if dif.is_Rational:
                         if (end - stop).is_negative:
                             end += step
-                    else:  # (x, 3*x, x)
+                    else:
                         if (end/stop - 1).is_negative:
                             end += step
             elif n.is_extended_negative:
                 null = True
             else:
-                end = stop  # other methods like sup and reversed must fail
+                end = stop
         elif start.is_infinite:
             span = step*(stop - start)
             if span is S.NaN or span <= 0:
@@ -657,7 +624,7 @@ class Range(Set):
             if n <= 0:
                 null = True
             elif oostep:
-                step = S.One  # make it canonical
+                step = S.One
                 end = start + step
             else:
                 end = start + n*step
@@ -709,7 +676,7 @@ class Range(Set):
             ref = self.start
         elif self.stop.is_finite:
             ref = self.stop
-        else:  # both infinite; step is +/- 1 (enforced by __new__)
+        else:
             return S.true
         if n == 1:
             return Eq(other, self[0])
@@ -719,13 +686,13 @@ class Range(Set):
                 d = Dummy('i')
                 return self.as_relational(d).subs(d, other)
             return And(other >= self.inf, other <= self.sup)
-        elif res.is_Integer:  # off sequence
+        elif res.is_Integer:
             return S.false
-        else:  # symbolic/unsimplified residue modulo step
+        else:
             return None
 
     def __iter__(self):
-        n = self.size  # validate
+        n = self.size
         if not (n.has(S.Infinity) or n.has(S.NegativeInfinity) or n.is_Integer):
             raise TypeError("Cannot iterate over symbolic Range")
         if self.start in [S.NegativeInfinity, S.Infinity]:
@@ -743,7 +710,6 @@ class Range(Set):
 
     @property
     def is_iterable(self):
-        # Check that size can be determined, used by __iter__
         dif = self.stop - self.start
         n = dif/self.step
         if not (n.has(S.Infinity) or n.has(S.NegativeInfinity) or n.is_Integer):
@@ -787,9 +753,6 @@ class Range(Set):
             return None
 
     def __bool__(self):
-        # this only distinguishes between definite null range
-        # and non-null/unknown null; getting True doesn't mean
-        # that it actually is not null
         b = is_eq(self.start, self.stop)
         if b is None:
             raise ValueError('cannot tell if Range is null or not')
@@ -800,13 +763,10 @@ class Range(Set):
         ooslice = "cannot slice from the end with an infinite value"
         zerostep = "slice step cannot be zero"
         infinite = "slicing not possible on range with infinite start"
-        # if we had to take every other element in the following
-        # oo, ..., 6, 4, 2, 0
-        # we might get oo, ..., 4, 0 or oo, ..., 6, 2
         ambiguous = "cannot unambiguously re-stride from the end " + \
             "with an infinite value"
         if isinstance(i, slice):
-            if self.size.is_finite:  # validates, too
+            if self.size.is_finite:
                 if self.start == self.stop:
                     return Range(0)
                 start, stop, step = i.indices(self.size)
@@ -817,94 +777,76 @@ class Range(Set):
                 end = canonical_stop - step
                 ss = step*self.step
                 return Range(self[start], self[end] + ss, ss)
-            else:  # infinite Range
+            else:
                 start = i.start
                 stop = i.stop
                 if i.step == 0:
                     raise ValueError(zerostep)
                 step = i.step or 1
                 ss = step*self.step
-                #---------------------
-                # handle infinite Range
-                #   i.e. Range(-oo, oo) or Range(oo, -oo, -1)
-                # --------------------
                 if self.start.is_infinite and self.stop.is_infinite:
                     raise ValueError(infinite)
-                #---------------------
-                # handle infinite on right
-                #   e.g. Range(0, oo) or Range(0, -oo, -1)
-                # --------------------
                 if self.stop.is_infinite:
-                    # start and stop are not interdependent --
-                    # they only depend on step --so we use the
-                    # equivalent reversed values
                     return self.reversed[
                         stop if stop is None else -stop + 1:
                         start if start is None else -start:
                         step].reversed
-                #---------------------
-                # handle infinite on the left
-                #   e.g. Range(oo, 0, -1) or Range(-oo, 0)
-                # --------------------
-                # consider combinations of
-                # start/stop {== None, < 0, == 0, > 0} and
-                # step {< 0, > 0}
                 if start is None:
                     if stop is None:
                         if step < 0:
                             return Range(self[-1], self.start, ss)
                         elif step > 1:
                             raise ValueError(ambiguous)
-                        else:  # == 1
+                        else:
                             return self
                     elif stop < 0:
                         if step < 0:
                             return Range(self[-1], self[stop], ss)
-                        else:  # > 0
+                        else:
                             return Range(self.start, self[stop], ss)
                     elif stop == 0:
                         if step > 0:
                             return Range(0)
-                        else:  # < 0
+                        else:
                             raise ValueError(ooslice)
                     elif stop == 1:
                         if step > 0:
-                            raise ValueError(ooslice)  # infinite singleton
-                        else:  # < 0
                             raise ValueError(ooslice)
-                    else:  # > 1
+                        else:
+                            raise ValueError(ooslice)
+                    else:
                         raise ValueError(ooslice)
                 elif start < 0:
                     if stop is None:
                         if step < 0:
                             return Range(self[start], self.start, ss)
-                        else:  # > 0
+                        else:
                             return Range(self[start], self.stop, ss)
                     elif stop < 0:
                         return Range(self[start], self[stop], ss)
                     elif stop == 0:
                         if step < 0:
                             raise ValueError(ooslice)
-                        else:  # > 0
+                        else:
                             return Range(0)
                     elif stop > 0:
                         raise ValueError(ooslice)
                 elif start == 0:
                     if stop is None:
                         if step < 0:
-                            raise ValueError(ooslice)  # infinite singleton
+                            raise ValueError(ooslice)
                         elif step > 1:
                             raise ValueError(ambiguous)
-                        else:  # == 1
+                        else:
                             return self
                     elif stop < 0:
                         if step > 1:
                             raise ValueError(ambiguous)
                         elif step == 1:
                             return Range(self.start, self[stop], ss)
-                        else:  # < 0
+                        else:
                             return Range(0)
-                    else:  # >= 0
+                    else:
                         raise ValueError(ooslice)
                 elif start > 0:
                     raise ValueError(ooslice)
@@ -923,7 +865,7 @@ class Range(Set):
                 if self.stop.is_infinite:
                     raise ValueError(ooslice)
                 return self.stop - self.step
-            n = self.size  # must be known for any other index
+            n = self.size
             rv = (self.stop if i < 0 else self.start) + i*self.step
             if rv.is_infinite:
                 raise ValueError(ooslice)
@@ -975,9 +917,8 @@ class Range(Set):
         return self
 
     def as_relational(self, x):
-        """Rewrite a Range in terms of equalities and logic operators. """
         if self.start.is_infinite:
-            assert not self.stop.is_infinite  # by instantiation
+            assert not self.stop.is_infinite
             a = self.reversed.start
         else:
             a = self.start
@@ -1051,7 +992,6 @@ def normalize_theta_set(theta):
 
     if theta.is_Interval:
         interval_len = theta.measure
-        # one complete circle
         if interval_len >= 2*S.Pi:
             if interval_len == 2*S.Pi and theta.left_open and theta.right_open:
                 k = coeff(theta.start)
@@ -1336,10 +1276,8 @@ class ComplexRegion(Set):
         if isTuple and len(other) != 2:
             raise ValueError('expecting Tuple of length 2')
 
-        # If the other is not an Expression, and neither a Tuple
         if not isinstance(other, Expr) and not isinstance(other, Tuple):
             return S.false
-        # self in rectangular form
         if not self.polar:
             re, im = other if isTuple else other.as_real_imag()
             return fuzzy_or(fuzzy_and([
@@ -1347,10 +1285,8 @@ class ComplexRegion(Set):
                 pset.args[1]._contains(im)])
                 for pset in self.psets)
 
-        # self in polar form
         elif self.polar:
             if other.is_zero:
-                # ignore undefined complex argument
                 return fuzzy_or(pset.args[0]._contains(S.Zero)
                     for pset in self.psets)
             if isTuple:
@@ -1358,7 +1294,6 @@ class ComplexRegion(Set):
             else:
                 r, theta = Abs(other), arg(other)
             if theta.is_real and theta.is_number:
-                # angles in psets are normalized to [0, 2pi)
                 theta %= 2*S.Pi
                 return fuzzy_or(fuzzy_and([
                     pset.args[0]._contains(r),
@@ -1400,12 +1335,7 @@ class CartesianComplexRegion(ComplexRegion):
 
         if all(_a.is_FiniteSet for _a in sets.args) and (len(sets.args) == 2):
 
-            # ** ProductSet of FiniteSets in the Complex Plane. **
-            # For Cases like ComplexRegion({2, 4}*{3}), It
-            # would return {2 + 3*I, 4 + 3*I}
 
-            # FIXME: This should probably be handled with something like:
-            # return ImageSet(Lambda((x, y), x+I*y), sets).rewrite(FiniteSet)
             complex_num = []
             for x in sets.args[0]:
                 for y in sets.args[1]:
@@ -1453,14 +1383,11 @@ class PolarComplexRegion(ComplexRegion):
     def __new__(cls, sets):
 
         new_sets = []
-        # sets is Union of ProductSets
         if not sets.is_ProductSet:
             for k in sets.args:
                 new_sets.append(k)
-        # sets is ProductSets
         else:
             new_sets.append(sets)
-        # Normalize input theta
         for k, v in enumerate(new_sets):
             new_sets[k] = ProductSet(v.args[0],
                                      normalize_theta_set(v.args[1]))
@@ -1498,7 +1425,6 @@ class Complexes(CartesianComplexRegion, metaclass=Singleton):
     is_empty = False
     is_finite_set = False
 
-    # Override property from superclass since Complexes has no args
     @property
     def sets(self):
         return ProductSet(S.Reals, S.Reals)

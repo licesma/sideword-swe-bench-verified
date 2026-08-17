@@ -9,36 +9,11 @@ rgen = random.Random()
 
 class SievePolynomial:
     def __init__(self, modified_coeff=(), a=None, b=None):
-        """This class denotes the seive polynomial.
-        If ``g(x) = (a*x + b)**2 - N``. `g(x)` can be expanded
-        to ``a*x**2 + 2*a*b*x + b**2 - N``, so the coefficient
-        is stored in the form `[a**2, 2*a*b, b**2 - N]`. This
-        ensures faster `eval` method because we dont have to
-        perform `a**2, 2*a*b, b**2` every time we call the
-        `eval` method. As multiplication is more expensive
-        than addition, by using modified_coefficient we get
-        a faster seiving process.
-
-        Parameters
-        ==========
-
-        modified_coeff : modified_coefficient of sieve polynomial
-        a : parameter of the sieve polynomial
-        b : parameter of the sieve polynomial
-        """
         self.modified_coeff = modified_coeff
         self.a = a
         self.b = b
 
     def eval(self, x):
-        """
-        Compute the value of the sieve polynomial at point x.
-
-        Parameters
-        ==========
-
-        x : Integer parameter for sieve polynomial
-        """
         ans = 0
         for coeff in self.modified_coeff:
             ans *= x
@@ -47,19 +22,7 @@ class SievePolynomial:
 
 
 class FactorBaseElem:
-    """This class stores an element of the `factor_base`.
-    """
     def __init__(self, prime, tmem_p, log_p):
-        """
-        Initialization of factor_base_elem.
-
-        Parameters
-        ==========
-
-        prime : prime number of the factor_base
-        tmem_p : Integer square root of x**2 = n mod prime
-        log_p : Compute Natural Logarithm of the prime
-        """
         self.prime = prime
         self.tmem_p = tmem_p
         self.log_p = log_p
@@ -70,19 +33,6 @@ class FactorBaseElem:
 
 
 def _generate_factor_base(prime_bound, n):
-    """Generate `factor_base` for Quadratic Sieve. The `factor_base`
-    consists of all the points whose ``legendre_symbol(n, p) == 1``
-    and ``p < num_primes``. Along with the prime `factor_base` also stores
-    natural logarithm of prime and the residue n modulo p.
-    It also returns the of primes numbers in the `factor_base` which are
-    close to 1000 and 5000.
-
-    Parameters
-    ==========
-
-    prime_bound : upper prime bound of the factor_base
-    n : integer to be factored
-    """
     from sympy.ntheory.generate import sieve
     factor_base = []
     idx_1000, idx_5000 = None, None
@@ -99,33 +49,9 @@ def _generate_factor_base(prime_bound, n):
 
 
 def _initialize_first_polynomial(N, M, factor_base, idx_1000, idx_5000, seed=None):
-    """This step is the initialization of the 1st sieve polynomial.
-    Here `a` is selected as a product of several primes of the factor_base
-    such that `a` is about to ``sqrt(2*N) / M``. Other initial values of
-    factor_base elem are also intialized which includes a_inv, b_ainv, soln1,
-    soln2 which are used when the sieve polynomial is changed. The b_ainv
-    is required for fast polynomial change as we do not have to calculate
-    `2*b*mod_inverse(a, prime)` every time.
-    We also ensure that the `factor_base` primes which make `a` are between
-    1000 and 5000.
-
-    Parameters
-    ==========
-
-    N : Number to be factored
-    M : sieve interval
-    factor_base : factor_base primes
-    idx_1000 : index of prime numbe in the factor_base near 1000
-    idx_5000 : index of primenumber in the factor_base near to 5000
-    seed : Generate pseudoprime numbers
-    """
     if seed is not None:
         rgen.seed(seed)
     approx_val = sqrt(2*N) / M
-    # `a` is a parameter of the sieve polynomial and `q` is the prime factors of `a`
-    # randomly search for a combination of primes whose multiplication is close to approx_val
-    # This multiplication of primes will be `a` and the primes will be `q`
-    # `best_a` denotes that `a` is close to approx_val in the random search of combination
     best_a, best_q, best_ratio = None, None, None
     start = 0 if idx_1000 is None else idx_1000
     end = len(factor_base) - 1 if idx_5000 is None else idx_5000
@@ -170,23 +96,6 @@ def _initialize_first_polynomial(N, M, factor_base, idx_1000, idx_5000, seed=Non
 
 
 def _initialize_ith_poly(N, factor_base, i, g, B):
-    """Initialization stage of ith poly. After we finish sieving 1`st polynomial
-    here we quickly change to the next polynomial from which we will again
-    start sieving. Suppose we generated ith sieve polynomial and now we
-    want to generate (i + 1)th polynomial, where ``1 <= i <= 2**(j - 1) - 1``
-    where `j` is the number of prime factors of the coefficient `a`
-    then this function can be used to go to the next polynomial. If
-    ``i = 2**(j - 1) - 1`` then go to _initialize_first_polynomial stage.
-
-    Parameters
-    ==========
-
-    N : number to be factored
-    factor_base : factor_base primes
-    i : integer denoting ith polynomial
-    g : (i - 1)th polynomial
-    B : array that stores a//q_l*gamma
-    """
     from sympy.functions.elementary.integers import ceiling
     v = 1
     j = i
@@ -210,54 +119,26 @@ def _initialize_ith_poly(N, factor_base, i, g, B):
 
 
 def _gen_sieve_array(M, factor_base):
-    """Sieve Stage of the Quadratic Sieve. For every prime in the factor_base
-    that doesn't divide the coefficient `a` we add log_p over the sieve_array
-    such that ``-M <= soln1 + i*p <=  M`` and ``-M <= soln2 + i*p <=  M`` where `i`
-    is an integer. When p = 2 then log_p is only added using
-    ``-M <= soln1 + i*p <=  M``.
-
-    Parameters
-    ==========
-
-    M : sieve interval
-    factor_base : factor_base primes
-    """
     sieve_array = [0]*(2*M + 1)
     for factor in factor_base:
-        if factor.soln1 is None: #The prime does not divides a
+        if factor.soln1 is None:
             continue
         for idx in range((M + factor.soln1) % factor.prime, 2*M, factor.prime):
             sieve_array[idx] += factor.log_p
         if factor.prime == 2:
             continue
-        #if prime is 2 then sieve only with soln_1_p
         for idx in range((M + factor.soln2) % factor.prime, 2*M, factor.prime):
             sieve_array[idx] += factor.log_p
     return sieve_array
 
 
 def _check_smoothness(num, factor_base):
-    """Here we check that if `num` is a smooth number or not. If `a` is a smooth
-    number then it returns a vector of prime exponents modulo 2. For example
-    if a = 2 * 5**2 * 7**3 and the factor base contains {2, 3, 5, 7} then
-    `a` is a smooth number and this function returns ([1, 0, 0, 1], True). If
-    `a` is a partial relation which means that `a` a has one prime factor
-    greater than the `factor_base` then it returns `(a, False)` which denotes `a`
-    is a partial relation.
-
-    Parameters
-    ==========
-
-    a : integer whose smootheness is to be checked
-    factor_base : factor_base primes
-    """
     vec = []
     if num < 0:
         vec.append(1)
         num *= -1
     else:
         vec.append(0)
-     #-1 is not included in factor_base add -1 in vector
     for factor in factor_base:
         if num % factor.prime != 0:
             vec.append(0)
@@ -275,28 +156,6 @@ def _check_smoothness(num, factor_base):
 
 
 def _trial_division_stage(N, M, factor_base, sieve_array, sieve_poly, partial_relations, ERROR_TERM):
-    """Trial division stage. Here we trial divide the values generetated
-    by sieve_poly in the sieve interval and if it is a smooth number then
-    it is stored in `smooth_relations`. Moreover, if we find two partial relations
-    with same large prime then they are combined to form a smooth relation.
-    First we iterate over sieve array and look for values which are greater
-    than accumulated_val, as these values have a high chance of being smooth
-    number. Then using these values we find smooth relations.
-    In general, let ``t**2 = u*p modN`` and ``r**2 = v*p modN`` be two partial relations
-    with the same large prime p. Then they can be combined ``(t*r/p)**2 = u*v modN``
-    to form a smooth relation.
-
-    Parameters
-    ==========
-
-    N : Number to be factored
-    M : sieve interval
-    factor_base : factor_base primes
-    sieve_array : stores log_p values
-    sieve_poly : polynomial from which we find smooth relations
-    partial_relations : stores partial relations with one large prime
-    ERROR_TERM : error term for accumulated_val
-    """
     sqrt_n = sqrt(float(N))
     accumulated_val = log(M * sqrt_n)*2**10 - ERROR_TERM
     smooth_relations = []
@@ -308,14 +167,11 @@ def _trial_division_stage(N, M, factor_base, sieve_array, sieve_poly, partial_re
         x = idx - M
         v = sieve_poly.eval(x)
         vec, is_smooth = _check_smoothness(v, factor_base)
-        if is_smooth is None:#Neither smooth nor partial
+        if is_smooth is None:
             continue
         u = sieve_poly.a*x + sieve_poly.b
-        # Update the partial relation
-        # If 2 partial relation with same large prime is found then generate smooth relation
-        if is_smooth is False:#partial relation found
+        if is_smooth is False:
             large_prime = vec
-            #Consider the large_primes under 128*F
             if large_prime > partial_relation_upper_bound:
                 continue
             if large_prime not in partial_relations:
@@ -326,26 +182,17 @@ def _trial_division_stage(N, M, factor_base, sieve_array, sieve_poly, partial_re
                 partial_relations.pop(large_prime)
                 try:
                     large_prime_inv = mod_inverse(large_prime, N)
-                except ValueError:#if large_prine divides N
+                except ValueError:
                     proper_factor.add(large_prime)
                     continue
                 u = u*u_prev*large_prime_inv
                 v = v*v_prev // (large_prime*large_prime)
                 vec, is_smooth = _check_smoothness(v, factor_base)
-        #assert u*u % N == v % N
         smooth_relations.append((u, v, vec))
     return smooth_relations, proper_factor
 
 
-#LINEAR ALGEBRA STAGE
 def _build_matrix(smooth_relations):
-    """Build a 2D matrix from smooth relations.
-
-    Parameters
-    ==========
-
-    smooth_relations : Stores smooth relations
-    """
     matrix = []
     for s_relation in smooth_relations:
         matrix.append(s_relation[2])
@@ -398,21 +245,6 @@ def _gauss_mod_2(A):
 
 
 def _find_factor(dependent_rows, mark, gauss_matrix, index, smooth_relations, N):
-    """Finds proper factor of N. Here, transform the dependent rows as a
-    combination of independent rows of the gauss_matrix to form the desired
-    relation of the form ``X**2 = Y**2 modN``. After obtaining the desired relation
-    we obtain a proper factor of N by `gcd(X - Y, N)`.
-
-    Parameters
-    ==========
-
-    dependent_rows : denoted dependent rows in the reduced matrix form
-    mark : boolean array to denoted dependent and independent rows
-    gauss_matrix : Reduced form of the smooth relations matrix
-    index : denoted the index of the dependent_rows
-    smooth_relations : Smooth relations vectors matrix
-    N : Number to be factored
-    """
     idx_in_smooth = dependent_rows[index][1]
     independent_u = [smooth_relations[idx_in_smooth][0]]
     independent_v = [smooth_relations[idx_in_smooth][1]]
@@ -432,7 +264,6 @@ def _find_factor(dependent_rows, mark, gauss_matrix, index, smooth_relations, N)
         u *= i
     for i in independent_v:
         v *= i
-    #assert u**2 % N == v % N
     v = integer_nthroot(v, 2)[0]
     return igcd(u - v, N)
 
@@ -490,7 +321,7 @@ def qs(N, prime_bound, M, ERROR_TERM=25, seed=1234):
         else:
             ith_sieve_poly = _initialize_ith_poly(N, factor_base, ith_poly, ith_sieve_poly, B_array)
         ith_poly += 1
-        if ith_poly >= 2**(len(B_array) - 1): # time to start with a new sieve polynomial
+        if ith_poly >= 2**(len(B_array) - 1):
             ith_poly = 0
         sieve_array = _gen_sieve_array(M, factor_base)
         s_rel, p_f = _trial_division_stage(N, M, factor_base, sieve_array, ith_sieve_poly, partial_relations, ERROR_TERM)

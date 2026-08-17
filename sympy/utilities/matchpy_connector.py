@@ -1,7 +1,3 @@
-"""
-The objects in this module allow the usage of the MatchPy pattern matching
-library on SymPy expressions.
-"""
 import re
 from typing import List, Callable
 
@@ -117,8 +113,8 @@ else:
 
 @doctest_depends_on(modules=('matchpy',))
 class _WildAbstract(Wildcard, Symbol):
-    min_length: int # abstract field required in subclasses
-    fixed_size: bool # abstract field required in subclasses
+    min_length: int
+    fixed_size: bool
 
     def __init__(self, variable_name=None, optional=None, **assumptions):
         min_length = self.min_length

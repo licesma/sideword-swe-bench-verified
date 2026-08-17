@@ -77,18 +77,11 @@ def R_nl(n, l, r, Z=1):
     1
 
     """
-    # sympify arguments
     n, l, r, Z = map(S, [n, l, r, Z])
-    # radial quantum number
     n_r = n - l - 1
-    # rescaled "r"
-    a = 1/Z  # Bohr radius
+    a = 1/Z
     r0 = 2 * r / (n * a)
-    # normalization coefficient
     C = sqrt((S(2)/(n*a))**3 * factorial(n_r) / (2*n*factorial(n + l)))
-    # This is an equivalent normalization coefficient, that can be found in
-    # some books. Both coefficients seem to be the same fast:
-    # C =  S(2)/n**2 * sqrt(1/a**3 * factorial(n_r) / (factorial(n+l)))
     return C * r0**l * assoc_laguerre(n_r, 2*l + 1, r0).expand() * exp(-r0/2)
 
 
@@ -147,16 +140,13 @@ def Psi_nlm(n, l, m, r, phi, theta, Z=1):
     1
     """
 
-    # sympify arguments
     n, l, m, r, phi, theta, Z = map(S, [n, l, m, r, phi, theta, Z])
-    # check if values for n,l,m make physically sense
     if n.is_integer and n < 1:
         raise ValueError("'n' must be positive integer")
     if l.is_integer and not (n > l):
         raise ValueError("'n' must be greater than 'l'")
     if m.is_integer and not (abs(m) <= l):
         raise ValueError("|'m'| must be less or equal 'l'")
-    # return the hydrogen wave function
     return R_nl(n, l, r, Z)*Ynm(l, m, theta, phi).expand(func=True)
 
 
@@ -256,7 +246,6 @@ def E_nl_dirac(n, l, spin_up=True, Z=1, c=Float("137.035999037")):
         raise ValueError("'n' must be greater than 'l'")
     if (l == 0 and spin_up is False):
         raise ValueError("Spin must be up for l==0.")
-    # skappa is sign*kappa, where sign contains the correct sign
     if spin_up:
         skappa = -l - 1
     else:

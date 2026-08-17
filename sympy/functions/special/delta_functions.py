@@ -9,9 +9,6 @@ from sympy.utilities.decorator import deprecated
 from sympy.utilities.misc import filldedent
 
 
-###############################################################################
-################################ DELTA FUNCTION ###############################
-###############################################################################
 
 
 class DiracDelta(Function):
@@ -140,7 +137,6 @@ class DiracDelta(Function):
 
         """
         if argindex == 1:
-            #I didn't know if there is a better way to handle default arguments
             k = 0
             if len(self.args) > 1:
                 k = self.args[1]
@@ -224,8 +220,6 @@ class DiracDelta(Function):
                 repr(im(arg)), repr(arg))))
         c, nc = arg.args_cnc()
         if c and c[0] is S.NegativeOne:
-            # keep this fast and simple instead of using
-            # could_extract_minus_sign
             if k.is_odd:
                 return -cls(-arg, k)
             elif k.is_even:
@@ -293,9 +287,6 @@ class DiracDelta(Function):
                 if r.is_real is not False and m == 1:
                     result += self.func(wrt - r)/darg.subs(wrt, r)
                 else:
-                    # don't handle non-real and if m != 1 then
-                    # a polynomial will have a zero in the derivative (darg)
-                    # at r
                     valid = False
                     break
             if valid:
@@ -369,11 +360,6 @@ class DiracDelta(Function):
             return Piecewise((DiracDelta(0), Eq(args[0], 0)), (0, True))
 
     def _eval_rewrite_as_SingularityFunction(self, *args, **kwargs):
-        """
-        Returns the DiracDelta expression written in the form of Singularity
-        Functions.
-
-        """
         from sympy.solvers import solve
         from sympy.functions import SingularityFunction
         if self == DiracDelta(0):
@@ -387,16 +373,11 @@ class DiracDelta(Function):
                 return SingularityFunction(x, solve(args[0], x)[0], -1)
             return SingularityFunction(x, solve(args[0], x)[0], -args[1] - 1)
         else:
-            # I don't know how to handle the case for DiracDelta expressions
-            # having arguments with more than one variable.
             raise TypeError(filldedent('''
                 rewrite(SingularityFunction) doesn't support
                 arguments with more that 1 variable.'''))
 
 
-###############################################################################
-############################## HEAVISIDE FUNCTION #############################
-###############################################################################
 
 
 class Heaviside(Function):
@@ -495,7 +476,6 @@ class Heaviside(Function):
 
     @property
     def pargs(self):
-        """Args without default S.Half"""
         args = self.args
         if args[1] is S.Half:
             args = args[:1]
@@ -654,11 +634,6 @@ class Heaviside(Function):
             return pw2
 
     def _eval_rewrite_as_SingularityFunction(self, args, H0=S.Half, **kwargs):
-        """
-        Returns the Heaviside expression written in the form of Singularity
-        Functions.
-
-        """
         from sympy.solvers import solve
         from sympy.functions import SingularityFunction
         if self == Heaviside(0):
@@ -667,12 +642,7 @@ class Heaviside(Function):
         if len(free) == 1:
             x = (free.pop())
             return SingularityFunction(x, solve(args, x)[0], 0)
-            # TODO
-            # ((x - 5)**3*Heaviside(x - 5)).rewrite(SingularityFunction) should output
-            # SingularityFunction(x, 5, 0) instead of (x - 5)**3*SingularityFunction(x, 5, 0)
         else:
-            # I don't know how to handle the case for Heaviside expressions
-            # having arguments with more than one variable.
             raise TypeError(filldedent('''
                 rewrite(SingularityFunction) doesn't
                 support arguments with more that 1 variable.'''))

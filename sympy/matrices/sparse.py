@@ -113,7 +113,6 @@ class SparseRepMatrix(RepMatrix):
             return rows, cols, smat
 
         smat = {}
-        # autosizing
         if len(args) == 2 and args[0] is None:
             args = [None, None, args[1]]
 
@@ -148,7 +147,6 @@ class SparseRepMatrix(RepMatrix):
 
             elif isinstance(args[2], (dict, Dict)):
                 def update(i, j, v):
-                    # update smat and make sure there are no collisions
                     if v:
                         if (i, j) in smat and v != smat[i, j]:
                             raise ValueError(
@@ -157,7 +155,6 @@ class SparseRepMatrix(RepMatrix):
                             )
                         smat[i, j] = v
 
-                # manual copy, copy.deepcopy() doesn't work
                 for (r, c), v in args[2].items():
                     if isinstance(v, MatrixBase):
                         for (i, j), vv in v.todok().items():
@@ -191,7 +188,7 @@ class SparseRepMatrix(RepMatrix):
                             if value != cls.zero:
                                 smat[i, j] = value
 
-            if rows is None:  # autosizing
+            if rows is None:
                 keys = smat.keys()
                 rows = max([r for r, _ in keys]) + 1 if keys else 0
                 cols = max([c for _, c in keys]) + 1 if keys else 0
@@ -208,7 +205,6 @@ class SparseRepMatrix(RepMatrix):
             return rows, cols, smat
 
         elif len(args) == 1 and isinstance(args[0], (list, tuple)):
-            # list of values or lists
             v = args[0]
             c = 0
             for i, row in enumerate(v):
@@ -223,7 +219,6 @@ class SparseRepMatrix(RepMatrix):
             return rows, cols, smat
 
         else:
-            # handle full matrix forms with _handle_creation_inputs
             rows, cols, mat = super()._handle_creation_inputs(*args)
             for i in range(rows):
                 for j in range(cols):
@@ -270,9 +265,6 @@ class SparseRepMatrix(RepMatrix):
         if not callable(f):
             raise TypeError("`f` must be callable.")
 
-        # XXX: This only applies the function to the nonzero elements of the
-        # matrix so is inconsistent with DenseMatrix.applyfunc e.g.
-        #   zeros(2, 2).applyfunc(lambda x: x + 1)
         dok = {}
         for k, v in self.todok().items():
             fv = f(v)
@@ -282,7 +274,6 @@ class SparseRepMatrix(RepMatrix):
         return self._new(self.rows, self.cols, dok)
 
     def as_immutable(self):
-        """Returns an Immutable version of this Matrix."""
         from .immutable import ImmutableSparseMatrix
         return ImmutableSparseMatrix(self)
 
@@ -326,7 +317,6 @@ class SparseRepMatrix(RepMatrix):
         return [tuple(k + (self[k],)) for k in sorted(list(self.todok().keys()), key=lambda k: list(reversed(k)))]
 
     def nnz(self):
-        """Returns the number of non-zero elements in Matrix."""
         return len(self.todok())
 
     def row_list(self):
@@ -353,7 +343,6 @@ class SparseRepMatrix(RepMatrix):
             sorted(self.todok().keys(), key=list)]
 
     def scalar_multiply(self, scalar):
-        "Scalar element-wise multiplication"
         return scalar * self
 
     def solve_least_squares(self, rhs, method='LDL'):
@@ -414,10 +403,6 @@ class SparseRepMatrix(RepMatrix):
         return (t*self).inv(method=method)*t*rhs
 
     def solve(self, rhs, method='LDL'):
-        """Return solution to self*soln = rhs using given inversion method.
-
-        For a list of possible inversion methods, see the .inv() docstring.
-        """
         if not self.is_square:
             if self.rows < self.cols:
                 raise ValueError('Under-determined system.')

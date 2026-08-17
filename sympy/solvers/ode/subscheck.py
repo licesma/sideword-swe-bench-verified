@@ -151,7 +151,6 @@ def checkodesol(ode, sol, func=None, order='auto', solve_for_func=True):
 
     x = func.args[0]
 
-    # Handle series solutions here
     if sol.has(Order):
         assert sol.lhs == func
         Oterm = sol.rhs.getO()
@@ -175,8 +174,6 @@ def checkodesol(ode, sol, func=None, order='auto', solve_for_func=True):
     testnum = 0
     while s:
         if testnum == 0:
-            # First pass, try substituting a solved solution directly into the
-            # ODE. This has the highest chance of succeeding.
             ode_diff = ode.lhs - ode.rhs
 
             if sol.lhs == func:
@@ -187,34 +184,16 @@ def checkodesol(ode, sol, func=None, order='auto', solve_for_func=True):
                 continue
             ss = simplify(s.rewrite(exp))
             if ss:
-                # with the new numer_denom in power.py, if we do a simple
-                # expansion then testnum == 0 verifies all solutions.
                 s = ss.expand(force=True)
             else:
                 s = 0
             testnum += 1
         elif testnum == 1:
-            # Second pass. If we cannot substitute f, try seeing if the nth
-            # derivative is equal, this will only work for odes that are exact,
-            # by definition.
             s = simplify(
                 trigsimp(diff(sol.lhs, x, order) - diff(sol.rhs, x, order)) -
                 trigsimp(ode.lhs) + trigsimp(ode.rhs))
-            # s2 = simplify(
-            #     diff(sol.lhs, x, order) - diff(sol.rhs, x, order) - \
-            #     ode.lhs + ode.rhs)
             testnum += 1
         elif testnum == 2:
-            # Third pass. Try solving for df/dx and substituting that into the
-            # ODE. Thanks to Chris Smith for suggesting this method.  Many of
-            # the comments below are his, too.
-            # The method:
-            # - Take each of 1..n derivatives of the solution.
-            # - Solve each nth derivative for d^(n)f/dx^(n)
-            #   (the differential of that order)
-            # - Back substitute into the ODE in decreasing order
-            #   (i.e., n, n-1, ...)
-            # - Check the result for zero equivalence
             if sol.lhs == func and not sol.rhs.has(func):
                 diffsols = {0: sol.rhs}
             elif sol.rhs == func and not sol.lhs.has(func):
@@ -223,10 +202,6 @@ def checkodesol(ode, sol, func=None, order='auto', solve_for_func=True):
                 diffsols = {}
             sol = sol.lhs - sol.rhs
             for i in range(1, order + 1):
-                # Differentiation is a linear operator, so there should always
-                # be 1 solution. Nonetheless, we test just to make sure.
-                # We only need to solve once.  After that, we automatically
-                # have the solution to the differential in the order we want.
                 if i == 1:
                     ds = sol.diff(x)
                     try:
@@ -239,19 +214,14 @@ def checkodesol(ode, sol, func=None, order='auto', solve_for_func=True):
                     else:
                         diffsols[i] = sdf[0]
                 else:
-                    # This is what the solution says df/dx should be.
                     diffsols[i] = diffsols[i - 1].diff(x)
 
-            # Make sure the above didn't fail.
             if testnum > 2:
                 continue
             else:
-                # Substitute it into ODE to check for self consistency.
                 lhs, rhs = ode.lhs, ode.rhs
                 for i in range(order, -1, -1):
                     if i == 0 and 0 not in diffsols:
-                        # We can only substitute f(x) if the solution was
-                        # solved for f(x).
                         break
                     lhs = sub_func_doit(lhs, func.diff(x, i), diffsols[i])
                     rhs = sub_func_doit(rhs, func.diff(x, i), diffsols[i])
@@ -264,15 +234,9 @@ def checkodesol(ode, sol, func=None, order='auto', solve_for_func=True):
                     else:
                         lhs = ode_or_bool.lhs
                         rhs = ode_or_bool.rhs
-                # No sense in overworking simplify -- just prove that the
-                # numerator goes to zero
                 num = trigsimp((lhs - rhs).as_numer_denom()[0])
-                # since solutions are obtained using force=True we test
-                # using the same level of assumptions
-                ## replace function with dummy so assumptions will work
                 _func = Dummy('func')
                 num = num.subs(func, _func)
-                ## posify the expression
                 num, reps = posify(num)
                 s = simplify(num).xreplace(reps).xreplace({_func: func})
                 testnum += 1
@@ -281,7 +245,7 @@ def checkodesol(ode, sol, func=None, order='auto', solve_for_func=True):
 
     if not s:
         return (True, s)
-    elif s is True:  # The code above never was able to change s
+    elif s is True:
         raise NotImplementedError("Unable to test if " + str(sol) +
             " is a solution to " + str(ode) + ".")
     else:

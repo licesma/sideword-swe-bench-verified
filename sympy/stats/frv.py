@@ -1,12 +1,3 @@
-"""
-Finite Discrete Random Variables Module
-
-See Also
-========
-sympy.stats.frv_types
-sympy.stats.rv
-sympy.stats.crv
-"""
 from itertools import product
 
 from sympy.concrete.summations import Sum
@@ -34,17 +25,7 @@ from sympy.stats.rv import (RandomDomain, ProductDomain, ConditionalDomain,
 
 
 class FiniteDensity(dict):
-    """
-    A domain with Finite Density.
-    """
     def __call__(self, item):
-        """
-        Make instance of a class callable.
-
-        If item belongs to current instance of a class, return it.
-
-        Otherwise, return 0.
-        """
         item = sympify(item)
         if item in self:
             return self[item]
@@ -53,17 +34,9 @@ class FiniteDensity(dict):
 
     @property
     def dict(self):
-        """
-        Return item as dictionary.
-        """
         return dict(self)
 
 class FiniteDomain(RandomDomain):
-    """
-    A domain with discrete finite support
-
-    Represented using a FiniteSet.
-    """
     is_Finite = True
 
     @property
@@ -89,11 +62,6 @@ class FiniteDomain(RandomDomain):
 
 
 class SingleFiniteDomain(FiniteDomain):
-    """
-    A FiniteDomain over a single symbol/set
-
-    Example: The possibilities of a *single* die roll.
-    """
 
     def __new__(cls, symbol, set):
         if not isinstance(set, FiniteSet) and \
@@ -126,11 +94,6 @@ class SingleFiniteDomain(FiniteDomain):
 
 
 class ProductFiniteDomain(ProductDomain, FiniteDomain):
-    """
-    A Finite domain consisting of several other FiniteDomains
-
-    Example: The possibilities of the rolls of three independent dice
-    """
 
     def __iter__(self):
         proditer = product(*self.domains)
@@ -142,28 +105,14 @@ class ProductFiniteDomain(ProductDomain, FiniteDomain):
 
 
 class ConditionalFiniteDomain(ConditionalDomain, ProductFiniteDomain):
-    """
-    A FiniteDomain that has been restricted by a condition
-
-    Example: The possibilities of a die roll under the condition that the
-    roll is even.
-    """
 
     def __new__(cls, domain, condition):
-        """
-        Create a new instance of ConditionalFiniteDomain class
-        """
         if condition is True:
             return domain
         cond = rv_subs(condition)
         return Basic.__new__(cls, domain, cond)
 
     def _test(self, elem):
-        """
-        Test the value. If value is boolean, return it. If value is equality
-        relational (two objects are equal), return it with left-hand side
-        being equal to right-hand side. Otherwise, raise ValueError exception.
-        """
         val = self.condition.xreplace(dict(elem))
         if val in [True, False]:
             return val
@@ -206,11 +155,11 @@ class SingleFiniteDistribution(Distribution, NamedArgsMixin):
             return Density(self)
         return {k: self.pmf(k) for k in self.set}
 
-    def pmf(self, *args): # to be overridden by specific distribution
+    def pmf(self, *args):
         raise NotImplementedError()
 
     @property
-    def set(self): # to be overridden by specific distribution
+    def set(self):
         raise NotImplementedError()
 
     values = property(lambda self: self.dict.values)
@@ -226,17 +175,9 @@ class SingleFiniteDistribution(Distribution, NamedArgsMixin):
         return other in self.set
 
 
-#=============================================
-#=========  Probability Space  ===============
-#=============================================
 
 
 class FinitePSpace(PSpace):
-    """
-    A Finite Probability Space
-
-    Represents the probabilities of a finite number of events.
-    """
     is_Finite = True
 
     def __new__(cls, domain, density):
@@ -347,35 +288,16 @@ class FinitePSpace(PSpace):
         return FinitePSpace(domain, density)
 
     def sample(self, size=(), library='scipy', seed=None):
-        """
-        Internal sample method
-
-        Returns dictionary mapping RandomSymbol to realization value.
-        """
         return {self.value: self.distribution.sample(size, library, seed)}
 
 
 class SingleFinitePSpace(SinglePSpace, FinitePSpace):
-    """
-    A single finite probability space
-
-    Represents the probabilities of a set of random events that can be
-    attributed to a single variable/symbol.
-
-    This class is implemented by many of the standard FiniteRV types such as
-    Die, Bernoulli, Coin, etc....
-    """
     @property
     def domain(self):
         return SingleFiniteDomain(self.symbol, self.distribution.set)
 
     @property
     def _is_symbolic(self):
-        """
-        Helper property to check if the distribution
-        of the random variable is having symbolic
-        dimension.
-        """
         return self.distribution.is_symbolic
 
     @property
@@ -457,19 +379,12 @@ class SingleFinitePSpace(SinglePSpace, FinitePSpace):
 
     def probability(self, condition):
         if self._is_symbolic:
-            #TODO: Implement the mechanism for handling queries for symbolic sized distributions.
             raise NotImplementedError("Currently, probability queries are not "
             "supported for random variables with symbolic sized distributions.")
         condition = rv_subs(condition)
         return FinitePSpace(self.domain, self.distribution).probability(condition)
 
     def conditional_space(self, condition):
-        """
-        This method is used for transferring the
-        computation to probability method because
-        conditional space of random variables with
-        symbolic dimensions is currently not possible.
-        """
         if self._is_symbolic:
             self
         domain = self.where(condition)
@@ -480,9 +395,6 @@ class SingleFinitePSpace(SinglePSpace, FinitePSpace):
 
 
 class ProductFinitePSpace(IndependentProductPSpace, FinitePSpace):
-    """
-    A collection of several independent finite probability spaces
-    """
     @property
     def domain(self):
         return ProductFiniteDomain(*[space.domain for space in self.spaces])

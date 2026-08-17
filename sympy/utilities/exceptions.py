@@ -1,6 +1,3 @@
-"""
-General SymPy exceptions and warnings.
-"""
 
 import warnings
 
@@ -177,10 +174,6 @@ https://github.com/sympy/sympy/wiki/Deprecating-policy.\
         return '\n%s\n' % filldedent(self.fullMessage)
 
     def warn(self, stacklevel=2):
-        # the next line is what the user would see after the error is printed
-        # if stacklevel was set to 1. If you are writing a wrapper around this,
-        # increase the stacklevel accordingly.
         warnings.warn(self, stacklevel=stacklevel)
 
-# Python by default hides DeprecationWarnings, which we do not want.
 warnings.simplefilter("once", SymPyDeprecationWarning)

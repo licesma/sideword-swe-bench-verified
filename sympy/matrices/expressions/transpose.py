@@ -64,14 +64,13 @@ class Transpose(MatrixExpr):
 
     def _eval_trace(self):
         from .trace import Trace
-        return Trace(self.arg)  # Trace(X.T) => Trace(X)
+        return Trace(self.arg)
 
     def _eval_determinant(self):
         from sympy.matrices.expressions.determinant import det
         return det(self.arg)
 
     def _eval_derivative(self, x):
-        # x is a scalar:
         return self.arg._eval_derivative(x)
 
     def _eval_derivative_matrix_lines(self, x):
@@ -80,7 +79,6 @@ class Transpose(MatrixExpr):
 
 
 def transpose(expr):
-    """Matrix transpose"""
     return Transpose(expr).doit(deep=False)
 
 

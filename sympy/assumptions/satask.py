@@ -1,6 +1,3 @@
-"""
-Module to evaluate the proposition with assumptions using SAT algorithm.
-"""
 
 from sympy.core.singleton import S
 from sympy.core.symbol import Symbol
@@ -98,9 +95,6 @@ def check_satisfiability(prop, _prop, factbase):
         return False
 
     if not can_be_true and not can_be_false:
-        # TODO: Run additional checks to see which combination of the
-        # assumptions, global_assumptions, and relevant_facts are
-        # inconsistent.
         raise ValueError("Inconsistent assumptions")
 
 
@@ -134,7 +128,6 @@ def extract_predargs(proposition, assumptions=None, context=None):
     """
     req_keys = find_symbols(proposition)
     keys = proposition.all_predicates()
-    # XXX: We need this since True/False are not Basic
     lkeys = set()
     if assumptions:
         lkeys |= assumptions.all_predicates()
@@ -162,15 +155,6 @@ def extract_predargs(proposition, assumptions=None, context=None):
     return exprs
 
 def find_symbols(pred):
-    """
-    Find every :obj:`~.Symbol` in *pred*.
-
-    Parameters
-    ==========
-
-    pred : sympy.assumptions.cnf.CNF, or any Expr.
-
-    """
     if isinstance(pred, CNF):
         symbols = set()
         for a in pred.all_predicates():
@@ -312,10 +296,6 @@ def get_all_relevant_facts(proposition, assumptions, context,
     <sympy.assumptions.cnf.EncodedCNF at 0x7f09faa6ccd0>
 
     """
-    # The relevant facts might introduce new keys, e.g., Q.zero(x*y) will
-    # introduce the keys Q.zero(x) and Q.zero(y), so we need to run it until
-    # we stop getting new things. Hopefully this strategy won't lead to an
-    # infinite loop in the future.
     i = 0
     relevant_facts = CNF()
     all_exprs = set()

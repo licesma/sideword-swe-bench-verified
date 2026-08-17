@@ -39,17 +39,10 @@ def _eigenvals_eigenvects_mpmath(M):
             v1 = v2
         prec *= 2
 
-    # we get here because the next step would have taken us
-    # past MAXPREC or because we never took a step; in case
-    # of the latter, we refuse to send back a solution since
-    # it would not have been verified; we also resist taking
-    # a small step to arrive exactly at MAXPREC since then
-    # the two calculations might be artificially close.
     raise PrecisionExhausted
 
 
 def _eigenvals_mpmath(M, multiple=False):
-    """Compute eigenvalues using mpmath"""
     E, _ = _eigenvals_eigenvects_mpmath(M)
     result = [_sympify(x) for x in E]
     if multiple:
@@ -68,7 +61,6 @@ def _eigenvects_mpmath(M):
     return result
 
 
-# This function is a candidate for caching if it gets implemented for matrices.
 def _eigenvals(
     M, error_when_incomplete=True, *, simplify=False, multiple=False,
     rational=False, **flags):
@@ -158,7 +150,6 @@ def _eigenvals(
         raise NonSquareMatrixError("{} must be a square matrix.".format(M))
 
     if M._rep.domain not in (ZZ, QQ):
-        # Skip this check for ZZ/QQ because it can be slow
         if all(x.is_number for x in M) and M.has(Float):
             return _eigenvals_mpmath(M, multiple=multiple)
 
@@ -193,7 +184,6 @@ def _eigenvals_list(
     is_dom = M._rep.domain in (ZZ, QQ)
     for b in iblocks:
 
-        # Fast path for a 1x1 block:
         if is_dom and len(b) == 1:
             index = b[0]
             val = M[index, index]
@@ -237,7 +227,6 @@ def _eigenvals_dict(
     is_dom = M._rep.domain in (ZZ, QQ)
     for b in iblocks:
 
-        # Fast path for a 1x1 block:
         if is_dom and len(b) == 1:
             index = b[0]
             val = M[index, index]
@@ -279,12 +268,9 @@ def _eigenvals_dict(
 
 
 def _eigenspace(M, eigenval, iszerofunc=_iszero, simplify=False):
-    """Get a basis for the eigenspace for a particular eigenvalue"""
     m   = M - M.eye(M.rows) * eigenval
     ret = m.nullspace(iszerofunc=iszerofunc)
 
-    # The nullspace for a real eigenvalue should be non-trivial.
-    # If we didn't find an eigenvector, try once more a little harder
     if len(ret) == 0 and simplify:
         ret = m.nullspace(iszerofunc=iszerofunc, simplify=True)
     if len(ret) == 0:
@@ -310,7 +296,6 @@ def _eigenvects_DOM(M, **kwargs):
 def _eigenvects_sympy(M, iszerofunc, simplify=True, **flags):
     eigenvals = M.eigenvals(rational=False, **flags)
 
-    # Make sure that we have all roots in radical form
     for x in eigenvals:
         if x.has(CRootOf):
             raise MatrixError(
@@ -325,7 +310,6 @@ def _eigenvects_sympy(M, iszerofunc, simplify=True, **flags):
     return ret
 
 
-# This functions is a candidate for caching if it gets implemented for matrices.
 def _eigenvects(M, error_when_incomplete=True, iszerofunc=_iszero, *, chop=False, **flags):
     """Compute eigenvectors of the matrix.
 
@@ -404,8 +388,8 @@ def _eigenvects(M, error_when_incomplete=True, iszerofunc=_iszero, *, chop=False
     """
     simplify = flags.get('simplify', True)
     primitive = flags.get('simplify', False)
-    flags.pop('simplify', None)  # remove this if it's there
-    flags.pop('multiple', None)  # remove this if it's there
+    flags.pop('simplify', None)
+    flags.pop('multiple', None)
 
     if not isinstance(simplify, FunctionType):
         simpfunc = _simplify if simplify else lambda x: x
@@ -421,8 +405,6 @@ def _eigenvects(M, error_when_incomplete=True, iszerofunc=_iszero, *, chop=False
         ret = _eigenvects_sympy(M, iszerofunc, simplify=simplify, **flags)
 
     if primitive:
-        # if the primitive flag is set, get rid of any common
-        # integer denominators
         def denom_clean(l):
             from sympy.polys.polytools import gcd
             return [(v / gcd(list(v))).applyfunc(simpfunc) for v in l]
@@ -430,7 +412,6 @@ def _eigenvects(M, error_when_incomplete=True, iszerofunc=_iszero, *, chop=False
         ret = [(val, mult, denom_clean(es)) for val, mult, es in ret]
 
     if has_floats:
-        # if we had floats to start with, turn the eigenvectors to floats
         ret = [(val.evalf(chop=chop), mult, [v.evalf(chop=chop) for v in es])
                 for val, mult, es in ret]
 
@@ -438,9 +419,6 @@ def _eigenvects(M, error_when_incomplete=True, iszerofunc=_iszero, *, chop=False
 
 
 def _is_diagonalizable_with_eigen(M, reals_only=False):
-    """See _is_diagonalizable. This function returns the bool along with the
-    eigenvectors to avoid calculating them again in functions like
-    ``diagonalize``."""
 
     if not M.is_square:
         return False, []
@@ -448,10 +426,10 @@ def _is_diagonalizable_with_eigen(M, reals_only=False):
     eigenvecs = M.eigenvects(simplify=True)
 
     for val, mult, basis in eigenvecs:
-        if reals_only and not val.is_real: # if we have a complex eigenvalue
+        if reals_only and not val.is_real:
             return False, eigenvecs
 
-        if mult != len(basis): # if the geometric multiplicity doesn't equal the algebraic
+        if mult != len(basis):
             return False, eigenvecs
 
     return True, eigenvecs
@@ -527,7 +505,6 @@ def _is_diagonalizable(M, reals_only=False, **kwargs):
     return _is_diagonalizable_with_eigen(M, reals_only=reals_only)[0]
 
 
-#G&VL, Matrix Computations, Algo 5.4.2
 def _householder_vector(x):
     if not x.cols == 1:
         raise ValueError("Input must be a column matrix")
@@ -589,28 +566,6 @@ def _eval_bidiag_hholder(M):
 
 
 def _bidiagonal_decomposition(M, upper=True):
-    """
-    Returns $(U,B,V.H)$ for
-
-    $$A = UBV^{H}$$
-
-    where $A$ is the input matrix, and $B$ is its Bidiagonalized form
-
-    Note: Bidiagonal Computation can hang for symbolic matrices.
-
-    Parameters
-    ==========
-
-    upper : bool. Whether to do upper bidiagnalization or lower.
-                True for upper and False for lower.
-
-    References
-    ==========
-
-    .. [1] Algorithm 5.4.2, Matrix computations by Golub and Van Loan, 4th edition
-    .. [2] Complex Matrix Bidiagonalization, https://github.com/vslobody/Householder-Bidiagonalization
-
-    """
 
     if not isinstance(upper, bool):
         raise ValueError("upper must be a boolean")
@@ -623,24 +578,6 @@ def _bidiagonal_decomposition(M, upper=True):
 
 
 def _bidiagonalize(M, upper=True):
-    """
-    Returns $B$, the Bidiagonalized form of the input matrix.
-
-    Note: Bidiagonal Computation can hang for symbolic matrices.
-
-    Parameters
-    ==========
-
-    upper : bool. Whether to do upper bidiagnalization or lower.
-                True for upper and False for lower.
-
-    References
-    ==========
-
-    .. [1] Algorithm 5.4.2, Matrix computations by Golub and Van Loan, 4th edition
-    .. [2] Complex Matrix Bidiagonalization : https://github.com/vslobody/Householder-Bidiagonalization
-
-    """
 
     if not isinstance(upper, bool):
         raise ValueError("upper must be a boolean")
@@ -799,8 +736,6 @@ def _is_indefinite(M):
 
 
 def _is_positive_definite_GE(M):
-    """A division-free gaussian elimination method for testing
-    positive-definiteness."""
     M = M.as_mutable()
     size = M.rows
 
@@ -814,15 +749,6 @@ def _is_positive_definite_GE(M):
 
 
 def _is_positive_semidefinite_cholesky(M):
-    """Uses Cholesky factorization with complete pivoting
-
-    References
-    ==========
-
-    .. [1] http://eprints.ma.man.ac.uk/1199/1/covered/MIMS_ep2008_116.pdf
-
-    .. [2] https://www.value-at-risk.net/cholesky-factorization/
-    """
     M = M.as_mutable()
     for k in range(M.rows):
         diags = [M[i, i] for i in range(k, M.rows)]
@@ -1083,17 +1009,11 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
         try:
             max_prec = max(term._prec for term in M.values() if isinstance(term, Float))
         except ValueError:
-            # if no term in the matrix is explicitly a Float calling max()
-            # will throw a error so setting max_prec to default value of 53
             max_prec = 53
 
-        # setting minimum max_dps to 15 to prevent loss of precision in
-        # matrix containing non evaluated expressions
         max_dps = max(prec_to_dps(max_prec), 15)
 
     def restore_floats(*args):
-        """If ``has_floats`` is `True`, cast all ``args`` as
-        matrices of floats."""
 
         if has_floats:
             args = [m.evalf(n=max_dps, chop=chop) for m in args]
@@ -1102,12 +1022,9 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
 
         return args
 
-    # cache calculations for some speedup
     mat_cache = {}
 
     def eig_mat(val, pow):
-        """Cache computations of ``(M - val*I)**pow`` for quick
-        retrieval"""
 
         if (val, pow) in mat_cache:
             return mat_cache[(val, pow)]
@@ -1120,13 +1037,8 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
 
         return mat_cache[(val, pow)]
 
-    # helper functions
     def nullity_chain(val, algebraic_multiplicity):
-        """Calculate the sequence  [0, nullity(E), nullity(E**2), ...]
-        until it is constant where ``E = M - val*I``"""
 
-        # mat.rank() is faster than computing the null space,
-        # so use the rank-nullity theorem
         cols    = M.cols
         ret     = [0]
         nullity = cols - eig_mat(val, 1).rank()
@@ -1141,9 +1053,6 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
             nullity  = cols - eig_mat(val, i).rank()
             i       += 1
 
-            # Due to issues like #7146 and #15872, SymPy sometimes
-            # gives the wrong rank. In this case, raise an error
-            # instead of returning an incorrect matrix
             if nullity < ret[-1] or nullity > algebraic_multiplicity:
                 raise MatrixError(
                     "SymPy had encountered an inconsistent "
@@ -1153,23 +1062,13 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
         return ret
 
     def blocks_from_nullity_chain(d):
-        """Return a list of the size of each Jordan block.
-        If d_n is the nullity of E**n, then the number
-        of Jordan blocks of size n is
 
-            2*d_n - d_(n-1) - d_(n+1)"""
-
-        # d[0] is always the number of columns, so skip past it
         mid = [2*d[n] - d[n - 1] - d[n + 1] for n in range(1, len(d) - 1)]
-        # d is assumed to plateau with "d[ len(d) ] == d[-1]", so
-        # 2*d_n - d_(n-1) - d_(n+1) == d_n - d_(n-1)
         end = [d[-1] - d[-2]] if len(d) > 1 else [d[0]]
 
         return mid + end
 
     def pick_vec(small_basis, big_basis):
-        """Picks a vector from big_basis that isn't in
-        the subspace spanned by small_basis"""
 
         if len(small_basis) == 0:
             return big_basis[0]
@@ -1181,23 +1080,17 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
             if pivots[-1] == len(small_basis):
                 return v
 
-    # roots doesn't like Floats, so replace them with Rationals
     if has_floats:
         mat = mat.applyfunc(lambda x: nsimplify(x, rational=True))
 
-    # first calculate the jordan block structure
     eigs = mat.eigenvals()
 
-    # Make sure that we have all roots in radical form
     for x in eigs:
         if x.has(CRootOf):
             raise MatrixError(
                 "Jordan normal form is not implemented if the matrix have "
                 "eigenvalues in CRootOf form")
 
-    # most matrices have distinct eigenvalues
-    # and so are diagonalizable.  In this case, don't
-    # do extra work!
     if len(eigs.keys()) == mat.cols:
         blocks     = list(sorted(eigs.keys(), key=default_sort_key))
         jordan_mat = mat.diag(*blocks)
@@ -1218,13 +1111,8 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
         chain = nullity_chain(eig, algebraic_multiplicity)
         block_sizes = blocks_from_nullity_chain(chain)
 
-        # if block_sizes =       = [a, b, c, ...], then the number of
-        # Jordan blocks of size 1 is a, of size 2 is b, etc.
-        # create an array that has (eig, block_size) with one
-        # entry for each block
         size_nums = [(i+1, num) for i, num in enumerate(block_sizes)]
 
-        # we expect larger Jordan blocks to come earlier
         size_nums.reverse()
 
         block_structure.extend(
@@ -1243,17 +1131,6 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
     if not calc_transform:
         return restore_floats(jordan_mat)
 
-    # For each generalized eigenspace, calculate a basis.
-    # We start by looking for a vector in null( (A - eig*I)**n )
-    # which isn't in null( (A - eig*I)**(n-1) ) where n is
-    # the size of the Jordan block
-    #
-    # Ideally we'd just loop through block_structure and
-    # compute each generalized eigenspace.  However, this
-    # causes a lot of unneeded computation.  Instead, we
-    # go through the eigenvalues separately, since we know
-    # their generalized eigenspaces must have bases that
-    # are linearly independent.
     jordan_basis = []
 
     for eig in sorted(eigs.keys(), key=default_sort_key):
@@ -1266,10 +1143,6 @@ def _jordan_form(M, calc_transform=True, *, chop=False):
             null_big   = (eig_mat(eig, size)).nullspace()
             null_small = (eig_mat(eig, size - 1)).nullspace()
 
-            # we want to pick something that is in the big basis
-            # and not the small, but also something that is independent
-            # of any other generalized eigenvectors from a different
-            # generalized eigenspace sharing the same eigenvalue.
             vec      = pick_vec(null_small + eig_basis, null_big)
             new_vecs = [eig_mat(eig, i).multiply(vec, dotprodsimp=None)
                     for i in range(size)]
@@ -1340,18 +1213,14 @@ def _singular_values(M):
     else:
         valmultpairs = M.multiply(M.H).eigenvals()
 
-    # Expands result from eigenvals into a simple list
     vals = []
 
     for k, v in valmultpairs.items():
-        vals += [sqrt(k)] * v  # dangerous! same k in several spots!
+        vals += [sqrt(k)] * v
 
-    # Pad with zeros if singular values are computed in reverse way,
-    # to give consistent format.
     if len(vals) < M.cols:
         vals += [M.zero] * (M.cols - len(vals))
 
-    # sort them in descending order
     vals.sort(reverse=True, key=default_sort_key)
 
     return vals

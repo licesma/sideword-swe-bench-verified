@@ -52,7 +52,6 @@ def R_nl(n, l, nu, r):
     """
     n, l, nu, r = map(S, [n, l, nu, r])
 
-    # formula uses n >= 1 (instead of nodal n >= 0)
     n = n + 1
     C = sqrt(
             ((2*nu)**(l + Rational(3, 2))*2**(n + l + 1)*factorial(n - 1))/

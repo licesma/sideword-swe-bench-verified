@@ -54,7 +54,6 @@ class MatrixSet(Set):
 
     @classmethod
     def _check_dim(cls, dim):
-        """Helper function to check invalid matrix dimensions"""
         ok = check_assumptions(dim, integer=True, nonnegative=True)
         if ok is False:
             raise ValueError(

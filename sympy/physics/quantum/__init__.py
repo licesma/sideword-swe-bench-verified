@@ -1,4 +1,3 @@
-# Names exposed by 'from sympy.physics.quantum import *'
 
 __all__ = [
     'AntiCommutator',

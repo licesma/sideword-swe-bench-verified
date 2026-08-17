@@ -1,9 +1,5 @@
 #!/usr/bin/env python
 
-"""print_gtk example
-
-Demonstrates printing with gtkmathview using mathml
-"""
 
 from sympy import Integral, Limit, print_gtk, sin, Symbol
 

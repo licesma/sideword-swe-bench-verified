@@ -1,24 +1,3 @@
-"""The definition of the base geometrical entity with attributes common to
-all derived geometrical entities.
-
-Contains
-========
-
-GeometryEntity
-GeometricSet
-
-Notes
-=====
-
-A GeometryEntity is any object that has special geometric properties.
-A GeometrySet is a superclass of any GeometryEntity that can also
-be viewed as a sympy.sets.Set.  In particular, points are the only
-GeometryEntity not considered a Set.
-
-Rn is a GeometrySet representing n-dimensional Euclidean space. R2 and
-R3 are currently the only ambient spaces implemented.
-
-"""
 
 from sympy.core.basic import Basic
 from sympy.core.containers import Tuple
@@ -36,7 +15,6 @@ from sympy.utilities.misc import func_name
 from sympy.utilities.iterables import is_sequence
 
 
-# How entities are ordered; used by __cmp__ in GeometryEntity
 ordering_of_classes = [
     "Point2D",
     "Point3D",
@@ -62,15 +40,8 @@ ordering_of_classes = [
 
 
 class GeometryEntity(Basic, EvalfMixin):
-    """The base class for all geometrical entities.
-
-    This class doesn't represent any particular geometric entity, it only
-    provides the implementation of some methods common to all subclasses.
-
-    """
 
     def __cmp__(self, other):
-        """Comparison of two GeometryEntities."""
         n1 = self.__class__.__name__
         n2 = other.__class__.__name__
         c = (n1 > n2) - (n1 < n2)
@@ -100,24 +71,18 @@ class GeometryEntity(Basic, EvalfMixin):
         return (i1 > i2) - (i1 < i2)
 
     def __contains__(self, other):
-        """Subclasses should implement this method for anything more complex than equality."""
         if type(self) == type(other):
             return self == other
         raise NotImplementedError()
 
     def __getnewargs__(self):
-        """Returns a tuple that will be passed to __new__ on unpickling."""
         return tuple(self.args)
 
     def __ne__(self, o):
-        """Test inequality of two geometrical entities."""
         return not self == o
 
     def __new__(cls, *args, **kwargs):
-        # Points are sequences, but they should not
-        # be converted to Tuples, so use this detection function instead.
         def is_seq_and_not_point(a):
-            # we cannot use isinstance(a, Point) since we cannot import Point
             if hasattr(a, 'is_Point') and a.is_Point:
                 return False
             return is_sequence(a)
@@ -126,28 +91,21 @@ class GeometryEntity(Basic, EvalfMixin):
         return Basic.__new__(cls, *args)
 
     def __radd__(self, a):
-        """Implementation of reverse add method."""
         return a.__add__(self)
 
     def __rtruediv__(self, a):
-        """Implementation of reverse division method."""
         return a.__truediv__(self)
 
     def __repr__(self):
-        """String representation of a GeometryEntity that can be evaluated
-        by sympy."""
         return type(self).__name__ + repr(self.args)
 
     def __rmul__(self, a):
-        """Implementation of reverse multiplication method."""
         return a.__mul__(self)
 
     def __rsub__(self, a):
-        """Implementation of reverse subtraction method."""
         return a.__sub__(self)
 
     def __str__(self):
-        """String representation of a GeometryEntity."""
         from sympy.printing import sstr
         return type(self).__name__ + sstr(self.args)
 
@@ -163,13 +121,10 @@ class GeometryEntity(Basic, EvalfMixin):
             return  self._subs(old, new)
 
     def _repr_svg_(self):
-        """SVG representation of a GeometryEntity suitable for IPython"""
 
         try:
             bounds = self.bounds
         except (NotImplementedError, TypeError):
-            # if we have no SVG representation, return None so IPython
-            # will fall back to the next representation
             return None
 
         if not all(x.is_number and x.is_finite for x in bounds):
@@ -194,14 +149,11 @@ class GeometryEntity(Basic, EvalfMixin):
                 </marker>
             </defs>'''
 
-        # Establish SVG canvas that will fit all the data + small space
         xmin, ymin, xmax, ymax = map(N, bounds)
         if xmin == xmax and ymin == ymax:
-            # This is a point; buffer using an arbitrary size
             xmin, ymin, xmax, ymax = xmin - .5, ymin -.5, xmax + .5, ymax + .5
         else:
-            # Expand bounds by a fraction of the data ranges
-            expand = 0.1  # or 10%; this keeps arrowheads in view (R plots use 4%)
+            expand = 0.1
             widest_part = max([xmax - xmin, ymax - ymin])
             expand_amount = widest_part * expand
             xmin -= expand_amount
@@ -217,8 +169,6 @@ class GeometryEntity(Basic, EvalfMixin):
         try:
             svg = self._svg(scale_factor)
         except (NotImplementedError, TypeError):
-            # if we have no SVG representation, return None so IPython
-            # will fall back to the next representation
             return None
 
         view_box = "{} {} {} {}".format(xmin, ymin, dx, dy)
@@ -230,16 +180,6 @@ class GeometryEntity(Basic, EvalfMixin):
             ).format(transform, svg)
 
     def _svg(self, scale_factor=1., fill_color="#66cc99"):
-        """Returns SVG path element for the GeometryEntity.
-
-        Parameters
-        ==========
-
-        scale_factor : float
-            Multiplication factor for the SVG stroke-width.  Default is 1.
-        fill_color : str, optional
-            Hex string for fill color. Default is "#66cc99".
-        """
         raise NotImplementedError()
 
     def _sympy_(self):
@@ -247,15 +187,10 @@ class GeometryEntity(Basic, EvalfMixin):
 
     @property
     def ambient_dimension(self):
-        """What is the dimension of the space that the object is contained in?"""
         raise NotImplementedError()
 
     @property
     def bounds(self):
-        """Return a tuple (xmin, ymin, xmax, ymax) representing the bounding
-        rectangle for the geometric figure.
-
-        """
 
         raise NotImplementedError()
 
@@ -312,47 +247,9 @@ class GeometryEntity(Basic, EvalfMixin):
         return self == o
 
     def intersection(self, o):
-        """
-        Returns a list of all of the intersections of self with o.
-
-        Notes
-        =====
-
-        An entity is not required to implement this method.
-
-        If two different types of entities can intersect, the item with
-        higher index in ordering_of_classes should implement
-        intersections with anything having a lower index.
-
-        See Also
-        ========
-
-        sympy.geometry.util.intersection
-
-        """
         raise NotImplementedError()
 
     def is_similar(self, other):
-        """Is this geometrical entity similar to another geometrical entity?
-
-        Two entities are similar if a uniform scaling (enlarging or
-        shrinking) of one of the entities will allow one to obtain the other.
-
-        Notes
-        =====
-
-        This method is not intended to be used directly but rather
-        through the `are_similar` function found in util.py.
-        An entity is not required to implement this method.
-        If two different types of entities can be similar, it is only
-        required that one of them be able to determine this.
-
-        See Also
-        ========
-
-        scale
-
-        """
         raise NotImplementedError()
 
     def reflect(self, line):
@@ -389,12 +286,12 @@ class GeometryEntity(Basic, EvalfMixin):
         o = Point(0, 0)
         if l.slope.is_zero:
             y = l.args[0].y
-            if not y:  # x-axis
+            if not y:
                 return g.scale(y=-1)
             reps = [(p, p.translate(y=2*(y - p.y))) for p in g.atoms(Point)]
         elif l.slope is oo:
             x = l.args[0].x
-            if not x:  # y-axis
+            if not x:
                 return g.scale(x=-1)
             reps = [(p, p.translate(x=2*(x - p.x))) for p in g.atoms(Point)]
         else:
@@ -404,13 +301,11 @@ class GeometryEntity(Basic, EvalfMixin):
                     'reflect undefined or non-Point args in %s' % g)
             a = atan(l.slope)
             c = l.coefficients
-            d = -c[-1]/c[1]  # y-intercept
-            # apply the transform to a single point
+            d = -c[-1]/c[1]
             x, y = Dummy(), Dummy()
             xf = Point(x, y)
             xf = xf.translate(y=-d).rotate(-a, o).scale(y=-1
                 ).rotate(a, o).translate(y=d)
-            # replace every point using that transform
             reps = [(p, xf.xreplace({x: p.x, y: p.y})) for p in g.atoms(Point)]
         return g.xreplace(dict(reps))
 
@@ -471,7 +366,7 @@ class GeometryEntity(Basic, EvalfMixin):
         if pt:
             pt = Point(pt, dim=2)
             return self.translate(*(-pt).args).scale(x, y).translate(*pt.args)
-        return type(self)(*[a.scale(x, y) for a in self.args])  # if this fails, override this class
+        return type(self)(*[a.scale(x, y) for a in self.args])
 
     def translate(self, x=0, y=0):
         """Shift the object by adding to the x,y-coordinates the values x and y.
@@ -533,11 +428,7 @@ class GeometryEntity(Basic, EvalfMixin):
 
 
 class GeometrySet(GeometryEntity, Set):
-    """Parent class of all GeometryEntity that are also Sets
-    (compatible with sympy.sets)
-    """
     def _contains(self, other):
-        """sympy.sets uses the _contains method, so include it for compatibility."""
 
         if isinstance(other, Set) and other.is_FiniteSet:
             return all(self.__contains__(i) for i in other)
@@ -546,12 +437,8 @@ class GeometrySet(GeometryEntity, Set):
 
 @dispatch(GeometrySet, Set)  # type:ignore # noqa:F811
 def union_sets(self, o): # noqa:F811
-    """ Returns the union of self and o
-    for use with sympy.sets.Set, if possible. """
 
 
-    # if its a FiniteSet, merge any points
-    # we contain and return a union with the rest
     if o.is_FiniteSet:
         other_points = [p for p in o if not self._contains(p)]
         if len(other_points) == len(o):
@@ -564,31 +451,23 @@ def union_sets(self, o): # noqa:F811
 
 @dispatch(GeometrySet, Set)  # type: ignore # noqa:F811
 def intersection_sets(self, o): # noqa:F811
-    """ Returns a sympy.sets.Set of intersection objects,
-    if possible. """
 
     from sympy.geometry import Point
 
     try:
-        # if o is a FiniteSet, find the intersection directly
-        # to avoid infinite recursion
         if o.is_FiniteSet:
             inter = FiniteSet(*(p for p in o if self.contains(p)))
         else:
             inter = self.intersection(o)
     except NotImplementedError:
-        # sympy.sets.Set.reduce expects None if an object
-        # doesn't know how to simplify
         return None
 
-    # put the points in a FiniteSet
     points = FiniteSet(*[p for p in inter if isinstance(p, Point)])
     non_points = [p for p in inter if not isinstance(p, Point)]
 
     return Union(*(non_points + [points]))
 
 def translate(x, y):
-    """Return the matrix to translate a 2-D point by x and y."""
     rv = eye(3)
     rv[2, 0] = x
     rv[2, 1] = y
@@ -596,9 +475,6 @@ def translate(x, y):
 
 
 def scale(x, y, pt=None):
-    """Return the matrix to multiply a 2-D point's coordinates by x and y.
-
-    If pt is given, the scaling is done relative to that point."""
     rv = eye(3)
     rv[0, 0] = x
     rv[1, 1] = y

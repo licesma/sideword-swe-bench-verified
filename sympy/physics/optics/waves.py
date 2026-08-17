@@ -1,10 +1,3 @@
-"""
-This module has all the classes and functions related to waves in optics.
-
-**Contains**
-
-* TWave
-"""
 
 __all__ = ['TWave']
 
@@ -188,9 +181,6 @@ class TWave(Expr):
 
     @property
     def n(self):
-        """
-        Returns the refractive index of the medium
-        """
         return self.args[4]
 
     @property
@@ -269,17 +259,12 @@ class TWave(Expr):
         return 2*pi/self.wavelength
 
     def __str__(self):
-        """String representation of a TWave."""
         from sympy.printing import sstr
         return type(self).__name__ + sstr(self.args)
 
     __repr__ = __str__
 
     def __add__(self, other):
-        """
-        Addition of two waves will result in their superposition.
-        The type of interference will depend on their phase angles.
-        """
         if isinstance(other, TWave):
             if self.frequency == other.frequency and self.wavelength == other.wavelength:
                 return TWave(sqrt(self.amplitude**2 + other.amplitude**2 + 2 *
@@ -298,9 +283,6 @@ class TWave(Expr):
             raise TypeError(type(other).__name__ + " and TWave objects cannot be added.")
 
     def __mul__(self, other):
-        """
-        Multiplying a wave by a scalar rescales the amplitude of the wave.
-        """
         other = sympify(other)
         if isinstance(other, Number):
             return TWave(self.amplitude*other, *self.args[1:])

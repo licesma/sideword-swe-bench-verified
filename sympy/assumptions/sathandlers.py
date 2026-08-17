@@ -7,10 +7,8 @@ from sympy.functions.elementary.complexes import Abs
 from sympy.logic.boolalg import (Equivalent, And, Or, Implies)
 from sympy.matrices.expressions import MatMul
 
-# APIs here may be subject to change
 
 
-### Helper functions ###
 
 def allargs(symbol, fact, expr):
     """
@@ -99,7 +97,6 @@ def exactlyonearg(symbol, fact, expr):
     return res
 
 
-### Fact registry ###
 
 class ClassFactRegistry:
     """
@@ -194,11 +191,9 @@ class_fact_registry = ClassFactRegistry()
 
 
 
-### Class fact registration ###
 
 x = Symbol('x')
 
-## Abs ##
 
 @class_fact_registry.multiregister(Abs) # type: ignore
 def _(expr):
@@ -211,7 +206,6 @@ def _(expr):
             ]
 
 
-### Add ##
 
 @class_fact_registry.multiregister(Add) # type: ignore
 def _(expr):
@@ -230,7 +224,6 @@ def _(expr):
     return Implies(allargs_real, Implies(onearg_irrational, Q.irrational(expr)))
 
 
-### Mul ###
 
 @class_fact_registry.multiregister(Mul) # type: ignore
 def _(expr):
@@ -245,16 +238,11 @@ def _(expr):
 
 @class_fact_registry.register(Mul) # type: ignore
 def _(expr):
-    # Implicitly assumes Mul has more than one arg
-    # Would be allargs(x, Q.prime(x) | Q.composite(x)) except 1 is composite
-    # More advanced prime assumptions will require inequalities, as 1 provides
-    # a corner case.
     allargs_prime = allargs(x, Q.prime(x), expr)
     return Implies(allargs_prime, ~Q.prime(expr))
 
 @class_fact_registry.register(Mul) # type: ignore
 def _(expr):
-    # General Case: Odd number of imaginary args implies mul is imaginary(To be implemented)
     allargs_imag_or_real = allargs(x, Q.imaginary(x) | Q.real(x), expr)
     onearg_imaginary = exactlyonearg(x, Q.imaginary(x), expr)
     return Implies(allargs_imag_or_real, Implies(onearg_imaginary, Q.imaginary(expr)))
@@ -267,15 +255,11 @@ def _(expr):
 
 @class_fact_registry.register(Mul) # type: ignore
 def _(expr):
-    # Including the integer qualification means we don't need to add any facts
-    # for odd, since the assumptions already know that every integer is
-    # exactly one of even or odd.
     allargs_integer = allargs(x, Q.integer(x), expr)
     anyarg_even = anyarg(x, Q.even(x), expr)
     return Implies(allargs_integer, Equivalent(anyarg_even, Q.even(expr)))
 
 
-### MatMul ###
 
 @class_fact_registry.register(MatMul) # type: ignore
 def _(expr):
@@ -284,7 +268,6 @@ def _(expr):
     return Implies(allargs_square, Equivalent(Q.invertible(expr), allargs_invertible))
 
 
-### Pow ###
 
 @class_fact_registry.multiregister(Pow) # type: ignore
 def _(expr):
@@ -297,7 +280,6 @@ def _(expr):
     ]
 
 
-### Numbers ###
 
 _old_assump_getters = {
     Q.positive: lambda o: o.is_positive,

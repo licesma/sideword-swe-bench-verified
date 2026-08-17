@@ -1,11 +1,3 @@
-"""
-This module implements some special functions that commonly appear in
-combinatorial contexts (e.g. in power series); in particular,
-sequences of rational numbers such as Bernoulli and Fibonacci numbers.
-
-Factorials, binomial coefficients and related functions are located in
-the separate 'factorials' module.
-"""
 
 from typing import Callable, Dict as tDict, Tuple as tTuple
 
@@ -44,15 +36,9 @@ def _product(a, b):
 
 
 
-# Dummy symbol used for computing polynomial sequences
 _sym = Symbol('x')
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                           Carmichael numbers                               #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class carmichael(Function):
@@ -128,7 +114,6 @@ class carmichael(Function):
 
             divisors = list([1, n])
 
-            # get divisors
             for i in range(3, n // 2 + 1, 2):
                 if n % i == 0:
                     divisors.append(i)
@@ -169,11 +154,6 @@ class carmichael(Function):
         return carmichaels
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                           Fibonacci numbers                                #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class fibonacci(Function):
@@ -252,11 +232,6 @@ class fibonacci(Function):
         return (S.GoldenRatio**n - 1/(-S.GoldenRatio)**n)/(2*S.GoldenRatio-1)
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                               Lucas numbers                                #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class lucas(Function):
@@ -303,11 +278,6 @@ class lucas(Function):
         return 2**(-n)*((1 + sqrt(5))**n + (-sqrt(5) + 1)**n)
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                             Tribonacci numbers                             #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class tribonacci(Function):
@@ -390,11 +360,6 @@ class tribonacci(Function):
         return floor(Tn + S.Half)
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                           Bernoulli numbers                                #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class bernoulli(Function):
@@ -465,14 +430,12 @@ class bernoulli(Function):
 
     args: tTuple[Integer]
 
-    # Calculates B_n for positive even n
     @staticmethod
     def _calc_bernoulli(n):
         s = 0
         a = int(binomial(n + 3, n - 6))
         for j in range(1, n//6 + 1):
             s += a * bernoulli(n - 6*j)
-            # Avoid computing each binomial coefficient from scratch
             a *= _product(n - 6 - 6*j + 1, n - 6*j)
             a //= _product(6*j + 4, 6*j + 9)
         if n % 6 == 4:
@@ -481,8 +444,6 @@ class bernoulli(Function):
             s = Rational(n + 3, 3) - s
         return s / binomial(n + 3, n)
 
-    # We implement a specialized memoization scheme to handle each
-    # case modulo 6 separately
     _cache = {0: S.One, 2: Rational(1, 6), 4: Rational(-1, 30)}
     _highest = {0: 0, 2: 2, 4: 4}
 
@@ -497,12 +458,10 @@ class bernoulli(Function):
                         return Rational(-1, 2)
                     else:
                         return sym - S.Half
-                # Bernoulli numbers
                 elif sym is None:
                     if n.is_odd:
                         return S.Zero
                     n = int(n)
-                    # Use mpmath for enormous Bernoulli numbers
                     if n > 500:
                         p, q = bernfrac(n)
                         return Rational(int(p), int(q))
@@ -510,15 +469,11 @@ class bernoulli(Function):
                     highest_cached = cls._highest[case]
                     if n <= highest_cached:
                         return cls._cache[n]
-                    # To avoid excessive recursion when, say, bernoulli(1000) is
-                    # requested, calculate and cache the entire sequence ... B_988,
-                    # B_994, B_1000 in increasing order
                     for i in range(highest_cached + 6, n + 6, 6):
                         b = cls._calc_bernoulli(i)
                         cls._cache[i] = b
                         cls._highest[case] = i
                     return b
-                # Bernoulli polynomials
                 else:
                     n, result = int(n), []
                     for k in range(n + 1):
@@ -533,11 +488,6 @@ class bernoulli(Function):
                 return S.Zero
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                                Bell numbers                                #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class bell(Function):
@@ -627,21 +577,6 @@ class bell(Function):
 
     @staticmethod
     def _bell_incomplete_poly(n, k, symbols):
-        r"""
-        The second kind of Bell polynomials (incomplete Bell polynomials).
-
-        Calculated by recurrence formula:
-
-        .. math:: B_{n,k}(x_1, x_2, \dotsc, x_{n-k+1}) =
-                \sum_{m=1}^{n-k+1}
-                \x_m \binom{n-1}{m-1} B_{n-m,k-1}(x_1, x_2, \dotsc, x_{n-m-k})
-
-        where
-            `B_{0,0} = 1;`
-            `B_{n,0} = 0; for n \ge 1`
-            `B_{0,k} = 0; for k \ge 1`
-
-        """
         if (n == 0) and (k == 0):
             return S.One
         elif (n == 0) or (k == 0):
@@ -679,18 +614,12 @@ class bell(Function):
         if (k_sym is not None) or (symbols is not None):
             return self
 
-        # Dobinski's formula
         if not n.is_nonnegative:
             return self
         k = Dummy('k', integer=True, nonnegative=True)
         return 1 / E * Sum(k**n / factorial(k), (k, 0, S.Infinity))
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                              Harmonic numbers                              #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class harmonic(Function):
@@ -819,8 +748,6 @@ class harmonic(Function):
 
     """
 
-    # Generate one memoized Harmonic number-generating function for each
-    # order and store it in a dictionary
     _functions = {}  # type: tDict[Integer, Callable[[int], Rational]]
 
     @classmethod
@@ -891,8 +818,6 @@ class harmonic(Function):
                     return Add(*result)
 
             if n.is_Rational:
-                # Expansions for harmonic numbers at general rational arguments (u + p/q)
-                # Split n as u + p/q with p < q
                 p, q = n.as_numer_denom()
                 u = p // q
                 p = p - u * q
@@ -917,11 +842,6 @@ class harmonic(Function):
             return self.rewrite(polygamma)._eval_evalf(prec)
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                           Euler numbers                                    #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class euler(Function):
@@ -1000,7 +920,6 @@ class euler(Function):
     def eval(cls, m, sym=None):
         if m.is_Number:
             if m.is_Integer and m.is_nonnegative:
-                # Euler numbers
                 if sym is None:
                     if m.is_odd:
                         return S.Zero
@@ -1008,20 +927,16 @@ class euler(Function):
                     m = m._to_mpmath(mp.prec)
                     res = mp.eulernum(m, exact=True)
                     return Integer(res)
-                # Euler polynomial
                 else:
                     reim = pure_complex(sym, or_real=True)
-                    # Evaluate polynomial numerically using mpmath
                     if reim and all(a.is_Float or a.is_Integer for a in reim) \
                             and any(a.is_Float for a in reim):
                         from mpmath import mp
                         m = int(m)
-                        # XXX ComplexFloat (#12192) would be nice here, above
                         prec = min([a._prec for a in reim if a.is_Float])
                         with workprec(prec):
                             res = mp.eulerpoly(m, sym)
                         return Expr._from_mpmath(res, prec)
-                    # Construct polynomial symbolically from definition
                     m, result = int(m), []
                     for k in range(m + 1):
                         result.append(binomial(m, k)*cls(k)/(2**k)*(sym - S.Half)**(m - k))
@@ -1064,11 +979,6 @@ class euler(Function):
                 res = mp.eulerpoly(m, x)
             return Expr._from_mpmath(res, prec)
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                              Catalan numbers                               #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class catalan(Function):
@@ -1177,7 +1087,6 @@ class catalan(Function):
 
     def _eval_rewrite_as_gamma(self, n, piecewise=True, **kwargs):
         from sympy.functions.special.gamma_functions import gamma
-        # The gamma function allows to generalize Catalan numbers to complex n
         return 4**n*gamma(n + S.Half)/(gamma(S.Half)*gamma(n + 2))
 
     def _eval_rewrite_as_hyper(self, n, **kwargs):
@@ -1210,11 +1119,6 @@ class catalan(Function):
 
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                           Genocchi numbers                                 #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class genocchi(Function):
@@ -1301,17 +1205,9 @@ class genocchi(Function):
 
     def _eval_is_prime(self):
         n = self.args[0]
-        # only G_6 = -3 and G_8 = 17 are prime,
-        # but SymPy does not consider negatives as prime
-        # so only n=8 is tested
         return (n - 8).is_zero
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                           Partition numbers                                #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 _npartition = [1, 1]
 class partition(Function):
@@ -1352,16 +1248,15 @@ class partition(Function):
         L = len(_npartition)
         if n < L:
             return _npartition[n]
-        # lengthen cache
         for _n in range(L, n + 1):
             v, p, i = 0, 0, 0
             while 1:
                 s = 0
-                p += 3*i + 1  # p = pentagonal number: 1, 5, 12, ...
+                p += 3*i + 1
                 if _n >= p:
                     s += _npartition[_n - p]
                 i += 1
-                gp = p + i  # gp = generalized pentagonal: 2, 7, 15, ...
+                gp = p + i
                 if _n >= gp:
                     s += _npartition[_n - gp]
                 if s == 0:
@@ -1402,11 +1297,6 @@ class partition(Function):
             return True
 
 
-#######################################################################
-###
-### Functions for enumerating partitions, permutations and combinations
-###
-#######################################################################
 
 
 class _MultisetHistogram(tuple):
@@ -1419,14 +1309,7 @@ _M = slice(None, _ITEMS)
 
 
 def _multiset_histogram(n):
-    """Return tuple used in permutation and combination counting. Input
-    is a dictionary giving items with counts as values or a sequence of
-    items (which need not be sorted).
-
-    The data is stored in a class deriving from tuple so it is easily
-    recognized and so it can be converted easily to a list.
-    """
-    if isinstance(n, dict):  # item: count
+    if isinstance(n, dict):
         if not all(isinstance(v, int) and v >= 0 for v in n.values()):
             raise ValueError
         tot = sum(n.values())
@@ -1518,8 +1401,7 @@ def _nP(n, k=None, replacement=False):
 
     if k == 0:
         return 1
-    if isinstance(n, SYMPY_INTS):  # n different items
-        # assert n >= 0
+    if isinstance(n, SYMPY_INTS):
         if k is None:
             return sum(_nP(n, i, replacement) for i in range(n + 1))
         elif replacement:
@@ -1531,7 +1413,6 @@ def _nP(n, k=None, replacement=False):
         elif k == 1:
             return n
         else:
-            # assert k >= 0
             return _product(n - k + 1, n)
     elif isinstance(n, _MultisetHistogram):
         if k is None:
@@ -1545,7 +1426,6 @@ def _nP(n, k=None, replacement=False):
         elif k == 1:
             return n[_ITEMS]
         else:
-            # assert k >= 0
             tot = 0
             n = list(n)
             for i in range(len(n[_M])):
@@ -1703,7 +1583,6 @@ def nC(n, k=None, replacement=False):
             return sum(nC(n, i, replacement) for i in range(N + 1))
         elif replacement:
             return nC(n[_ITEMS], k, replacement)
-        # assert k >= 0
         elif k in (1, N - 1):
             return n[_ITEMS]
         elif k in (0, N):
@@ -1719,7 +1598,6 @@ def _eval_stirling1(n, k):
     if 0 in (n, k):
         return S.Zero
 
-    # some special values
     if n == k:
         return S.One
     elif k == n - 1:
@@ -1734,7 +1612,7 @@ def _eval_stirling1(n, k):
 
 @cacheit
 def _stirling1(n, k):
-    row = [0, 1]+[0]*(k-1) # for n = 1
+    row = [0, 1]+[0]*(k-1)
     for i in range(2, n+1):
         for j in range(min(k,i), 0, -1):
             row[j] = (i-1) * row[j] + row[j-1]
@@ -1747,7 +1625,6 @@ def _eval_stirling2(n, k):
     if 0 in (n, k):
         return S.Zero
 
-    # some special values
     if n == k:
         return S.One
     elif k == n - 1:
@@ -1762,7 +1639,7 @@ def _eval_stirling2(n, k):
 
 @cacheit
 def _stirling2(n, k):
-    row = [0, 1]+[0]*(k-1) # for n = 1
+    row = [0, 1]+[0]*(k-1)
     for i in range(2, n+1):
         for j in range(min(k,i), 0, -1):
             row[j] = j * row[j] + row[j-1]
@@ -1853,7 +1730,6 @@ def stirling(n, k, d=None, kind=2, signed=False):
     .. [2] https://en.wikipedia.org/wiki/Stirling_numbers_of_the_second_kind
 
     """
-    # TODO: make this a class like bell()
 
     n = as_int(n)
     k = as_int(k)
@@ -1862,11 +1738,8 @@ def stirling(n, k, d=None, kind=2, signed=False):
     if k > n:
         return S.Zero
     if d:
-        # assert k >= d
-        # kind is ignored -- only kind=2 is supported
         return _eval_stirling2(n - d + 1, k - d + 1)
     elif signed:
-        # kind is ignored -- only kind=1 is supported
         return S.NegativeOne**(n - k)*_eval_stirling1(n, k)
 
     if kind == 1:
@@ -1879,45 +1752,27 @@ def stirling(n, k, d=None, kind=2, signed=False):
 
 @cacheit
 def _nT(n, k):
-    """Return the partitions of ``n`` items into ``k`` parts. This
-    is used by ``nT`` for the case when ``n`` is an integer."""
-    # really quick exits
     if k > n or k < 0:
         return 0
     if k in (1, n):
         return 1
     if k == 0:
         return 0
-    # exits that could be done below but this is quicker
     if k == 2:
         return n//2
     d = n - k
     if d <= 3:
         return d
-    # quick exit
-    if 3*k >= n:  # or, equivalently, 2*k >= d
-        # all the information needed in this case
-        # will be in the cache needed to calculate
-        # partition(d), so...
-        # update cache
+    if 3*k >= n:
         tot = partition._partition(d)
-        # and correct for values not needed
         if d - k > 0:
             tot -= sum(_npartition[:d - k])
         return tot
-    # regular exit
-    # nT(n, k) = Sum(nT(n - k, m), (m, 1, k));
-    # calculate needed nT(i, j) values
     p = [1]*d
     for i in range(2, k + 1):
         for m  in range(i + 1, d):
             p[m] += p[m - i]
         d -= 1
-    # if p[0] were appended to the end of p then the last
-    # k values of p are the nT(n, j) values for 0 < j < k in reverse
-    # order p[-1] = nT(n, 1), p[-2] = nT(n, 2), etc.... Instead of
-    # putting the 1 from p[0] there, however, it is simply added to
-    # the sum below which is valid for 1 < k <= n//2
     return (1 + sum(p[1 - k:]))
 
 
@@ -1995,7 +1850,6 @@ def nT(n, k=None):
     """
 
     if isinstance(n, SYMPY_INTS):
-        # n identical items
         if k is None:
             return partition(n)
         if isinstance(k, SYMPY_INTS):
@@ -2004,8 +1858,6 @@ def nT(n, k=None):
             return Integer(_nT(n, k))
     if not isinstance(n, _MultisetHistogram):
         try:
-            # if n contains hashable items there is some
-            # quick handling that can be done
             u = len(set(n))
             if u <= 1:
                 return nT(len(n), k)
@@ -2025,29 +1877,21 @@ def nT(n, k=None):
         if not r:
             rv -= nC(n, m)//2
         if k is None:
-            rv += 1  # for k == 1
+            rv += 1
         return rv
     if N == n[_ITEMS]:
-        # all distinct
         if k is None:
             return bell(N)
         return stirling(N, k)
     m = MultisetPartitionTraverser()
     if k is None:
         return m.count_partitions(n[_M])
-    # MultisetPartitionTraverser does not have a range-limited count
-    # method, so need to enumerate and count
     tot = 0
     for discard in m.enum_range(n[_M], k-1, k):
         tot += 1
     return tot
 
 
-#-----------------------------------------------------------------------------#
-#                                                                             #
-#                          Motzkin numbers                                    #
-#                                                                             #
-#-----------------------------------------------------------------------------#
 
 
 class motzkin(Function):
@@ -2270,18 +2114,17 @@ def nD(i=None, brute=None, *, n=None, m=None):
         nkey = sum(counts.values())
         s = None
     big = int(max(counts))
-    if big == 1:  # no repetition
+    if big == 1:
         return subfactorial(nkey)
     nval = len(counts)
     if big*2 > N:
         return S.Zero
     if big*2 == N:
         if nkey == 2 and nval == 1:
-            return S.One  # aaabbb
-        if nkey - 1 == big:  # one element repeated
-            return factorial(big)  # e.g. abc part of abcddd
+            return S.One
+        if nkey - 1 == big:
+            return factorial(big)
     if N < 9 and brute is None or brute:
-        # for all possibilities, this was found to be faster
         if s is None:
             s = []
             i = 0

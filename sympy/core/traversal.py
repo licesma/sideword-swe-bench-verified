@@ -30,7 +30,7 @@ def iterargs(expr):
         try:
             args.extend(i.args)
         except TypeError:
-            pass  # for cases like f being an arg
+            pass
 
 
 def iterfreeargs(expr, _first=True):
@@ -63,7 +63,7 @@ def iterfreeargs(expr, _first=True):
         try:
             args.extend(i.args)
         except TypeError:
-            pass  # for cases like f being an arg
+            pass
 
 
 
@@ -124,8 +124,6 @@ class preorder_traversal:
             return
         if isinstance(node, Basic):
             if not keys and hasattr(node, '_argset'):
-                # LatticeOp keeps args as a set. We should use this if we
-                # don't care about the order, to prevent unnecessary sorting.
                 args = node._argset
             else:
                 args = node.args
@@ -231,10 +229,6 @@ def walk(e, *target):
 
 
 def bottom_up(rv, F, atoms=False, nonbasic=False):
-    """Apply ``F`` to all expressions in an expression tree from the
-    bottom up. If ``atoms`` is True, apply ``F`` even if there are no args;
-    if ``nonbasic`` is True, try to apply ``F`` to non-Basic objects.
-    """
     args = getattr(rv, 'args', None)
     if args is not None:
         if args:

@@ -1,4 +1,3 @@
-"""Inference in propositional logic"""
 
 from sympy.logic.boolalg import And, Not, conjuncts, to_cnf, BooleanFunction
 from sympy.core.sorting import ordered
@@ -84,8 +83,6 @@ def satisfiable(expr, algorithm=None, all_models=False, minimal=False):
         else:
             if algorithm == "pycosat":
                 raise ImportError("pycosat module is not present")
-            # Silently fall back to dpll2 if pycosat
-            # is not installed
             algorithm = "dpll2"
 
     if algorithm=="minisat22":
@@ -239,7 +236,6 @@ def entails(expr, formula_set=None):
 
 
 class KB:
-    """Base class for all knowledge bases"""
     def __init__(self, sentence=None):
         self.clauses_ = set()
         if sentence:
@@ -260,7 +256,6 @@ class KB:
 
 
 class PropKB(KB):
-    """A KB for Propositional Logic.  Inefficient, with no indexing."""
 
     def tell(self, sentence):
         """Add the sentence's clauses to the KB

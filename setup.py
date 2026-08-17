@@ -1,33 +1,4 @@
 #!/usr/bin/env python
-"""Distutils based setup script for SymPy.
-
-This uses Distutils (https://python.org/sigs/distutils-sig/) the standard
-python mechanism for installing packages. Optionally, you can use
-Setuptools (https://setuptools.readthedocs.io/en/latest/)
-to automatically handle dependencies. For the easiest installation
-just type the command (you'll probably need root privileges for that):
-
-    python setup.py install
-
-This will install the library in the default location. For instructions on
-how to customize the install procedure read the output of:
-
-    python setup.py --help install
-
-In addition, there are some other commands:
-
-    python setup.py clean -> will clean all trash (*.pyc and stuff)
-    python setup.py test  -> will run the complete test suite
-    python setup.py bench -> will run the complete benchmark suite
-    python setup.py audit -> will run pyflakes checker on source code
-
-To get a full list of available commands, read the output of:
-
-    python setup.py --help-commands
-
-Or, if all else fails, feel free to write to the sympy list at
-sympy@googlegroups.com and ask for help.
-"""
 
 import sys
 import os
@@ -40,7 +11,6 @@ from distutils.command.sdist import sdist
 
 min_mpmath_version = '0.19'
 
-# This directory
 dir_setup = os.path.dirname(os.path.realpath(__file__))
 
 extra_kwargs = {}
@@ -58,7 +28,6 @@ except ImportError:
 
     extra_kwargs['scripts'] = ['bin/isympy']
 
-    # handle mpmath deps in the hard way:
     from sympy.external.importtools import version_tuple
     try:
         import mpmath
@@ -74,8 +43,6 @@ if sys.version_info < (3, 7):
           % sys.version_info[:2])
     sys.exit(-1)
 
-# Check that this list is uptodate against the result of the command:
-# python bin/generate_module_list.py
 modules = [
     'sympy.algebras',
     'sympy.assumptions',
@@ -173,10 +140,6 @@ modules = [
 ]
 
 class audit(Command):
-    """Audits SymPy's source code for following issues:
-        - Names which are used but not defined or used before they are defined.
-        - Names which are redefined without having been used.
-    """
 
     description = "Audit SymPy source with PyFlakes"
     user_options = []
@@ -204,9 +167,6 @@ class audit(Command):
 
 
 class clean(Command):
-    """Cleans *.pyc and debian trashs, so you should get the same copy as
-    is in the VCS.
-    """
 
     description = "remove build files"
     user_options = [("all", "a", "the same")]
@@ -243,20 +203,18 @@ class clean(Command):
 
 
 class test_sympy(Command):
-    """Runs all tests under the sympy/ folder
-    """
 
     description = "run all tests and doctests; also see bin/test and bin/doctest"
-    user_options = []  # distutils complains if this is not here.
+    user_options = []
 
     def __init__(self, *args):
-        self.args = args[0]  # so we can pass it to other classes
+        self.args = args[0]
         Command.__init__(self, *args)
 
-    def initialize_options(self):  # distutils wants this
+    def initialize_options(self):
         pass
 
-    def finalize_options(self):    # this too
+    def finalize_options(self):
         pass
 
     def run(self):
@@ -265,46 +223,37 @@ class test_sympy(Command):
 
 
 class run_benchmarks(Command):
-    """Runs all SymPy benchmarks"""
 
     description = "run all benchmarks"
-    user_options = []  # distutils complains if this is not here.
+    user_options = []
 
     def __init__(self, *args):
-        self.args = args[0]  # so we can pass it to other classes
+        self.args = args[0]
         Command.__init__(self, *args)
 
-    def initialize_options(self):  # distutils wants this
+    def initialize_options(self):
         pass
 
-    def finalize_options(self):    # this too
+    def finalize_options(self):
         pass
 
-    # we use py.test like architecture:
-    #
-    # o collector   -- collects benchmarks
-    # o runner      -- executes benchmarks
-    # o presenter   -- displays benchmarks results
-    #
-    # this is done in sympy.utilities.benchmarking on top of py.test
     def run(self):
         from sympy.utilities import benchmarking
         benchmarking.main(['sympy'])
 
 
 class antlr(Command):
-    """Generate code with antlr4"""
     description = "generate parser code from antlr grammars"
-    user_options = []  # distutils complains if this is not here.
+    user_options = []
 
     def __init__(self, *args):
-        self.args = args[0]  # so we can pass it to other classes
+        self.args = args[0]
         Command.__init__(self, *args)
 
-    def initialize_options(self):  # distutils wants this
+    def initialize_options(self):
         pass
 
-    def finalize_options(self):    # this too
+    def finalize_options(self):
         pass
 
     def run(self):
@@ -315,8 +264,6 @@ class antlr(Command):
 
 class sdist_sympy(sdist):
     def run(self):
-        # Fetch git commit hash and write down to commit_hash.txt before
-        # shipped in tarball.
         commit_hash = None
         commit_hash_filepath = 'doc/commit_hash.txt'
         try:
@@ -344,8 +291,6 @@ class sdist_sympy(sdist):
             print("Error deleting %s - %s." % (e.filename, e.strerror))
 
 
-# Check that this list is uptodate against the result of the command:
-# python bin/generate_test_list.py
 tests = [
     'sympy.algebras.tests',
     'sympy.assumptions.tests',
@@ -418,7 +363,6 @@ tests = [
 
 
 with open(os.path.join(dir_setup, 'sympy', 'release.py')) as f:
-    # Defines __version__
     exec(f.read())
 
 

@@ -1,4 +1,3 @@
-# conceal the implicit import from the code quality tester
 from sympy.core.numbers import (oo, pi)
 from sympy.core.symbol import (Symbol, symbols)
 from sympy.functions.elementary.exponential import exp
@@ -106,7 +105,6 @@ bench = [
     'MT(besseli(b, sqrt(x))*besselk(a, sqrt(x)), x, s)',
     'MT(exp(-x/2)*besselk(a, x/2), x, s)',
 
-    # later: ILT, IMT
 
     'LT((t-apos)**bpos*exp(-cpos*(t-apos))*Heaviside(t-apos), t, s)',
     'LT(t**apos, t, s)',

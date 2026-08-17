@@ -15,7 +15,6 @@ from sympy.printing.precedence import precedence, PRECEDENCE
 
 
 class requires:
-    """ Decorator for registering requirements on print methods. """
     def __init__(self, **kwargs):
         self._req = kwargs
 
@@ -28,9 +27,6 @@ class requires:
 
 
 class AssignmentError(Exception):
-    """
-    Raised if an assignment variable for a loop is missing.
-    """
     pass
 
 
@@ -45,9 +41,6 @@ def _convert_python_lists(arg):
 
 
 class CodePrinter(StrPrinter):
-    """
-    The base class for code-printing subclasses.
-    """
 
     _operators = {
         'and': '&&',
@@ -65,9 +58,6 @@ class CodePrinter(StrPrinter):
         'allow_unknown_functions': False,
     }  # type: tDict[str, Any]
 
-    # Functions which are "simple" to rewrite to other functions that
-    # may be supported
-    # function_to_rewrite : (function_to_rewrite_to, iterable_with_other_functions_required)
     _rewriteable_functions = {
             'catalan': ('gamma', []),
             'fibonacci': ('sqrt', []),
@@ -104,18 +94,6 @@ class CodePrinter(StrPrinter):
             arg, UnevaluatedExpr) and arg.args[0].is_real else re(arg))
 
     def doprint(self, expr, assign_to=None):
-        """
-        Print the expression as code.
-
-        Parameters
-        ----------
-        expr : Expression
-            The expression to be printed.
-
-        assign_to : Symbol, string, MatrixSymbol, list of strings or Symbols (optional)
-            If provided, the printed code will set the expression to a variable or multiple variables
-            with the name or names given in ``assign_to``.
-        """
         from sympy.matrices.expressions.matexpr import MatrixSymbol
         from sympy.codegen.ast import CodeBlock, Assignment
 
@@ -139,17 +117,13 @@ class CodePrinter(StrPrinter):
         expr = _convert_python_lists(expr)
         expr = _handle_assign_to(expr, assign_to)
 
-        # Remove re(...) nodes due to UnevaluatedExpr.is_real always is None:
         expr = self._handle_UnevaluatedExpr(expr)
 
-        # keep a set of expressions that are not strictly translatable to Code
-        # and number constants that must be declared and initialized
         self._not_supported = set()
         self._number_symbols = set()  # type: tSet[tTuple[Expr, Float]]
 
         lines = self._print(expr).splitlines()
 
-        # format the output
         if self._settings["human"]:
             frontlines = []
             if self._not_supported:
@@ -171,30 +145,21 @@ class CodePrinter(StrPrinter):
         return result
 
     def _doprint_loops(self, expr, assign_to=None):
-        # Here we print an expression that contains Indexed objects, they
-        # correspond to arrays in the generated code.  The low-level implementation
-        # involves looping over array elements and possibly storing results in temporary
-        # variables or accumulate it in the assign_to object.
 
         if self._settings.get('contract', True):
             from sympy.tensor import get_contraction_structure
-            # Setup loops over non-dummy indices  --  all terms need these
             indices = self._get_expression_indices(expr, assign_to)
-            # Setup loops over dummy indices  --  each term needs separate treatment
             dummies = get_contraction_structure(expr)
         else:
             indices = []
             dummies = {None: (expr,)}
         openloop, closeloop = self._get_loop_opening_ending(indices)
 
-        # terms with no summations first
         if None in dummies:
             text = StrPrinter.doprint(self, Add(*dummies[None]))
         else:
-            # If all terms have summations we must initialize array to Zero
             text = StrPrinter.doprint(self, 0)
 
-        # skip redundant assignments (where lhs == rhs)
         lhs_printed = self._print(assign_to)
         lines = []
         if text != lhs_printed:
@@ -204,7 +169,6 @@ class CodePrinter(StrPrinter):
             lines.append(text)
             lines.extend(closeloop)
 
-        # then terms with summations
         for d in dummies:
             if isinstance(d, tuple):
                 indices = self._sort_optimized(d, expr)
@@ -214,24 +178,10 @@ class CodePrinter(StrPrinter):
                 for term in dummies[d]:
                     if term in dummies and not ([list(f.keys()) for f in dummies[term]]
                             == [[None] for f in dummies[term]]):
-                        # If one factor in the term has it's own internal
-                        # contractions, those must be computed first.
-                        # (temporary variables?)
                         raise NotImplementedError(
                             "FIXME: no support for contractions in factor yet")
                     else:
 
-                        # We need the lhs expression as an accumulator for
-                        # the loops, i.e
-                        #
-                        # for (int d=0; d < dim; d++){
-                        #    lhs[] = lhs[] + term[][d]
-                        # }           ^.................. the accumulator
-                        #
-                        # We check if the expression already contains the
-                        # lhs, and raise an exception if it does, as that
-                        # syntax is currently undefined.  FIXME: What would be
-                        # a good interpretation?
                         if assign_to is None:
                             raise AssignmentError(
                                 "need assignment variable for loops")
@@ -254,7 +204,6 @@ class CodePrinter(StrPrinter):
         rinds, junk = get_indices(expr)
         linds, junk = get_indices(assign_to)
 
-        # support broadcast of scalar
         if linds and not rinds:
             rinds = linds
         if rinds != linds:
@@ -270,8 +219,6 @@ class CodePrinter(StrPrinter):
         if not indices:
             return []
 
-        # determine optimized loop order by giving a score to each index
-        # the index with the highest score are put in the innermost loop.
         score_table = {}
         for i in indices:
             score_table[i] = 0
@@ -287,39 +234,26 @@ class CodePrinter(StrPrinter):
         return sorted(indices, key=lambda x: score_table[x])
 
     def _rate_index_position(self, p):
-        """function to calculate score based on position among indices
-
-        This method is used to sort loops in an optimized order, see
-        CodePrinter._sort_optimized()
-        """
         raise NotImplementedError("This function must be implemented by "
                                   "subclass of CodePrinter.")
 
     def _get_statement(self, codestring):
-        """Formats a codestring with the proper line ending."""
         raise NotImplementedError("This function must be implemented by "
                                   "subclass of CodePrinter.")
 
     def _get_comment(self, text):
-        """Formats a text string as a comment."""
         raise NotImplementedError("This function must be implemented by "
                                   "subclass of CodePrinter.")
 
     def _declare_number_const(self, name, value):
-        """Declare a numeric constant at the top of a function"""
         raise NotImplementedError("This function must be implemented by "
                                   "subclass of CodePrinter.")
 
     def _format_code(self, lines):
-        """Take in a list of lines of code, and format them accordingly.
-
-        This may include indenting, wrapping long lines, etc..."""
         raise NotImplementedError("This function must be implemented by "
                                   "subclass of CodePrinter.")
 
     def _get_loop_opening_ending(self, indices):
-        """Returns a tuple (open_lines, close_lines) containing lists
-        of codelines"""
         raise NotImplementedError("This function must be implemented by "
                                   "subclass of CodePrinter.")
 
@@ -348,10 +282,7 @@ class CodePrinter(StrPrinter):
         from sympy.tensor.indexed import IndexedBase
         lhs = expr.lhs
         rhs = expr.rhs
-        # We special case assignments that take multiple lines
         if isinstance(expr.rhs, Piecewise):
-            # Here we modify Piecewise so each expression is now
-            # an Assignment, and then continue on the print.
             expressions = []
             conditions = []
             for (e, c) in rhs.args:
@@ -360,8 +291,6 @@ class CodePrinter(StrPrinter):
             temp = Piecewise(*zip(expressions, conditions))
             return self._print(temp)
         elif isinstance(lhs, MatrixSymbol):
-            # Here we form an Assignment for each element in the array,
-            # printing each one.
             lines = []
             for (i, j) in self._traverse_matrix_indices(lhs):
                 temp = Assignment(lhs[i, j], rhs[i, j])
@@ -370,8 +299,6 @@ class CodePrinter(StrPrinter):
             return "\n".join(lines)
         elif self._settings.get("contract", False) and (lhs.has(IndexedBase) or
                 rhs.has(IndexedBase)):
-            # Here we check if there is looping to be done, and if so
-            # print the required loops.
             return self._doprint_loops(rhs, lhs)
         else:
             lhs_code = self._print(lhs)
@@ -408,8 +335,6 @@ class CodePrinter(StrPrinter):
             return name
 
     def _can_print(self, name):
-        """ Check if function ``name`` is either a known function or has its own
-            printing method. Used to check if rewriting is possible."""
         return name in self.known_functions or getattr(self, '_print_{}'.format(name), False)
 
     def _print_Function(self, expr):
@@ -428,10 +353,8 @@ class CodePrinter(StrPrinter):
                 except TypeError:
                     return "%s(%s)" % (func, self.stringify(expr.args, ", "))
         elif hasattr(expr, '_imp_') and isinstance(expr._imp_, Lambda):
-            # inlined function
             return self._print(expr._imp_(*expr.args))
         elif expr.func.__name__ in self._rewriteable_functions:
-            # Simple rewrite to supported function possible
             target_f, required_fs = self._rewriteable_functions[expr.func.__name__]
             if self._can_print(target_f) and all(self._can_print(f) for f in required_fs):
                 return self._print(expr.rewrite(target_f))
@@ -442,15 +365,12 @@ class CodePrinter(StrPrinter):
 
     _print_Expr = _print_Function
 
-    # Don't inherit the str-printer method for Heaviside to the code printers
     _print_Heaviside = None
 
     def _print_NumberSymbol(self, expr):
         if self._settings.get("inline", False):
             return self._print(Float(expr.evalf(self._settings["precision"])))
         else:
-            # A Number symbol that is not implemented here or with _printmethod
-            # is registered and evaluated
             self._number_symbols.add((expr,
                 Float(expr.evalf(self._settings["precision"]))))
             return str(expr)
@@ -510,24 +430,22 @@ class CodePrinter(StrPrinter):
         else:
             sign = ""
 
-        a = []  # items in the numerator
-        b = []  # items that are in the denominator (if any)
+        a = []
+        b = []
 
-        pow_paren = []  # Will collect all pow with more than one base element and exp = -1
+        pow_paren = []
 
         if self.order not in ('old', 'none'):
             args = expr.as_ordered_factors()
         else:
-            # use make_args in case expr was something like -x -> x
             args = Mul.make_args(expr)
 
-        # Gather args for numerator/denominator
         for item in args:
             if item.is_commutative and item.is_Pow and item.exp.is_Rational and item.exp.is_negative:
                 if item.exp != -1:
                     b.append(Pow(item.base, -item.exp, evaluate=False))
                 else:
-                    if len(item.args[0].args) != 1 and isinstance(item.base, Mul):   # To avoid situations like #14160
+                    if len(item.args[0].args) != 1 and isinstance(item.base, Mul):
                         pow_paren.append(item)
                     b.append(Pow(item.base, -item.exp))
             else:
@@ -536,16 +454,11 @@ class CodePrinter(StrPrinter):
         a = a or [S.One]
 
         if len(a) == 1 and sign == "-":
-            # Unary minus does not have a SymPy class, and hence there's no
-            # precedence weight associated with it, Python's unary minus has
-            # an operator precedence between multiplication and exponentiation,
-            # so we use this to compute a weight.
             a_str = [self.parenthesize(a[0], 0.5*(PRECEDENCE["Pow"]+PRECEDENCE["Mul"]))]
         else:
             a_str = [self.parenthesize(x, prec) for x in a]
         b_str = [self.parenthesize(x, prec) for x in b]
 
-        # To parenthesize Pow with exp = -1 and having more than one Symbol
         for item in pow_paren:
             if item.base in b:
                 b_str[b.index(item.base)] = "(%s)" % b_str[b.index(item.base)]
@@ -561,11 +474,9 @@ class CodePrinter(StrPrinter):
         try:
             self._not_supported.add(expr)
         except TypeError:
-            # not hashable
             pass
         return self.emptyPrinter(expr)
 
-    # The following can not be simply translated into C or Fortran
     _print_Basic = _print_not_supported
     _print_ComplexInfinity = _print_not_supported
     _print_Derivative = _print_not_supported
@@ -591,9 +502,6 @@ class CodePrinter(StrPrinter):
     _print_Relational = _print_not_supported
 
 
-# Code printer functions. These are included in this file so that they can be
-# imported in the top-level __init__.py without importing the sympy.codegen
-# module.
 
 def ccode(expr, assign_to=None, standard='c99', **settings):
     """Converts an expr to a string of c code
@@ -729,7 +637,6 @@ def ccode(expr, assign_to=None, standard='c99', **settings):
     return c_code_printers[standard.lower()](settings).doprint(expr, assign_to)
 
 def print_ccode(expr, **settings):
-    """Prints C representation of the given expression."""
     print(ccode(expr, **settings))
 
 def fcode(expr, assign_to=None, **settings):
@@ -853,13 +760,8 @@ def fcode(expr, assign_to=None, **settings):
 
 
 def print_fcode(expr, **settings):
-    """Prints the Fortran representation of the given expression.
-
-       See fcode for the meaning of the optional arguments.
-    """
     print(fcode(expr, **settings))
 
 def cxxcode(expr, assign_to=None, standard='c++11', **settings):
-    """ C++ equivalent of :func:`~.ccode`. """
     from sympy.printing.cxx import cxx_code_printers
     return cxx_code_printers[standard.lower()](settings).doprint(expr, assign_to)

@@ -201,7 +201,6 @@ def _af_pow(a, n):
     elif n == 4:
         b = [a[a[a[i]]] for i in a]
     else:
-        # use binary multiplication
         b = list(range(len(a)))
         while 1:
             if n & 1:
@@ -315,7 +314,6 @@ class Cycle(dict):
     Permutation
     """
     def __missing__(self, arg):
-        """Enter arg into dictionary and return arg."""
         return as_int(arg)
 
     def __iter__(self):
@@ -940,27 +938,20 @@ class Permutation(Atom):
         if size is not None:
             size = int(size)
 
-        #a) ()
-        #b) (1) = identity
-        #c) (1, 2) = cycle
-        #d) ([1, 2, 3]) = array form
-        #e) ([[1, 2]]) = cyclic form
-        #f) (Cycle) = conversion to permutation
-        #g) (Permutation) = adjust size or return copy
         ok = True
-        if not args:  # a
+        if not args:
             return cls._af_new(list(range(size or 0)))
-        elif len(args) > 1:  # c
+        elif len(args) > 1:
             return cls._af_new(Cycle(*args).list(size))
         if len(args) == 1:
             a = args[0]
-            if isinstance(a, cls):  # g
+            if isinstance(a, cls):
                 if size is None or size == a.size:
                     return a
                 return cls(a.array_form, size=size)
-            if isinstance(a, Cycle):  # f
+            if isinstance(a, Cycle):
                 return cls._af_new(a.list(size))
-            if not is_sequence(a):  # b
+            if not is_sequence(a):
                 if size is not None and a + 1 > size:
                     raise ValueError('size is too small when max is %s' % a)
                 return cls._af_new(list(range(a + 1)))
@@ -972,20 +963,14 @@ class Permutation(Atom):
             raise ValueError("Permutation argument must be a list of ints, "
                              "a list of lists, Permutation or Cycle.")
 
-        # safe to assume args are valid; this also makes a copy
-        # of the args
         args = list(args[0])
 
         is_cycle = args and is_sequence(args[0])
-        if is_cycle:  # e
+        if is_cycle:
             args = [[int(i) for i in c] for c in args]
-        else:  # d
+        else:
             args = [int(i) for i in args]
 
-        # if there are n elements present, 0, 1, ..., n-1 should be present
-        # unless a cycle notation has been provided. A 0 will be added
-        # for convenience in case one wants to enter permutations where
-        # counting starts from 1.
 
         temp = flatten(args)
         if has_dups(temp) and not is_cycle:
@@ -1000,8 +985,6 @@ class Permutation(Atom):
                 raise ValueError('max element should not exceed %s' % (size - 1))
 
         if is_cycle:
-            # it's not necessarily canonical so we won't store
-            # it -- use the array form instead
             c = Cycle()
             for ci in args:
                 c = c(*ci)
@@ -1009,9 +992,6 @@ class Permutation(Atom):
         else:
             aform = list(args)
         if size and size > len(aform):
-            # don't allow for truncation of permutation which
-            # might split a cycle and lead to an invalid aform
-            # but do allow the permutation size to be increased
             aform.extend(list(range(len(aform), size)))
 
         return cls._af_new(aform)
@@ -1043,8 +1023,6 @@ class Permutation(Atom):
         return p
 
     def _hashable_content(self):
-        # the array_form (a list) is the Permutation arg, so we need to
-        # return a tuple, instead
         return tuple(self.array_form)
 
     @property
@@ -1098,7 +1076,6 @@ class Permutation(Atom):
             if size > self.size:
                 rv.extend(list(range(self.size, size)))
             else:
-                # find first value from rhs where rv[i] != i
                 i = self.size - 1
                 while rv:
                     if rv[-1] != i:
@@ -1228,13 +1205,6 @@ class Permutation(Atom):
         return rv
 
     def __sub__(self, other):
-        """Return the permutation that is other lower in rank than self.
-
-        See Also
-        ========
-
-        __add__
-        """
         return self.__add__(-other)
 
     @staticmethod
@@ -1284,24 +1254,16 @@ class Permutation(Atom):
 
     @classmethod
     def rmul_with_af(cls, *args):
-        """
-        same as rmul, but the elements of args are Permutation objects
-        which have _array_form
-        """
         a = [x._array_form for x in args]
         rv = cls._af_new(_af_rmuln(*a))
         return rv
 
     def mul_inv(self, other):
-        """
-        other*~self, self and other have _array_form
-        """
         a = _af_invert(self._array_form)
         b = other._array_form
         return self._af_new(_af_rmul(a, b))
 
     def __rmul__(self, other):
-        """This is needed to coerce other to Permutation in rmul."""
         cls = type(self)
         return cls(other)*self
 
@@ -1361,7 +1323,6 @@ class Permutation(Atom):
         if isinstance(other, PermutationGroup):
             return Coset(self, other, dir='-')
         a = self.array_form
-        # __rmul__ makes sure the other is a Permutation
         b = other.array_form
         if not b:
             perm = a
@@ -1633,9 +1594,6 @@ class Permutation(Atom):
         >>> p([x, 1, 0, x**2])
         [0, x**2, x, 1]
         """
-        # list indices can be Integer or int; leave this
-        # as it is (don't test or convert it) because this
-        # gets called a lot and should be fast
         if len(i) == 1:
             i = i[0]
             if not isinstance(i, Iterable):
@@ -1645,12 +1603,10 @@ class Permutation(Atom):
                         "{} should be an integer between 0 and {}"
                         .format(i, self.size-1))
                 return self._array_form[i]
-            # P([a, b, c])
             if len(i) != self.size:
                 raise TypeError(
                     "{} should have the length {}.".format(i, self.size))
             return [i[j] for j in self._array_form]
-        # P(1, 2, 3)
         return self*Permutation(Cycle(*i), size=self.size)
 
     def atoms(self):
@@ -1669,41 +1625,6 @@ class Permutation(Atom):
         return set(self.array_form)
 
     def apply(self, i):
-        r"""Apply the permutation to an expression.
-
-        Parameters
-        ==========
-
-        i : Expr
-            It should be an integer between $0$ and $n-1$ where $n$
-            is the size of the permutation.
-
-            If it is a symbol or a symbolic expression that can
-            have integer values, an ``AppliedPermutation`` object
-            will be returned which can represent an unevaluated
-            function.
-
-        Notes
-        =====
-
-        Any permutation can be defined as a bijective function
-        $\sigma : \{ 0, 1, \dots, n-1 \} \rightarrow \{ 0, 1, \dots, n-1 \}$
-        where $n$ denotes the size of the permutation.
-
-        The definition may even be extended for any set with distinctive
-        elements, such that the permutation can even be applied for
-        real numbers or such, however, it is not implemented for now for
-        computational reasons and the integrity with the group theory
-        module.
-
-        This function is similar to the ``__call__`` magic, however,
-        ``__call__`` magic already has some other applications like
-        permuting an array or attatching new cycles, which would
-        not always be mathematically consistent.
-
-        This also guarantees that the return type is a SymPy integer,
-        which guarantees the safety to use assumptions.
-        """
         i = _sympify(i)
         if i.is_integer is False:
             raise NotImplementedError("{} should be an integer.".format(i))
@@ -2374,7 +2295,7 @@ class Permutation(Atom):
             if singletons:
                 rv[1] = singletons
             self._cycle_structure = rv
-        return dict(rv)  # make a copy
+        return dict(rv)
 
     @property
     def cycles(self):
@@ -3015,17 +2936,10 @@ class Permutation(Atom):
 
         return self
 
-    # XXX Deprecated flag
     print_cyclic = None
 
 
 def _merge(arr, temp, left, mid, right):
-    """
-    Merges two sorted arrays and calculates the inversion count.
-
-    Helper function for calculating inversions. This method is
-    for internal use only.
-    """
     i = k = left
     j = mid
     inv_count = 0

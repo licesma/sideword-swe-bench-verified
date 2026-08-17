@@ -14,11 +14,6 @@ from sympy.stats.frv_types import FiniteDistributionHandmade
 
 
 class CompoundPSpace(PSpace):
-    """
-    A temporary Probability Space for the Compound Distribution. After
-    Marginalization, this returns the corresponding Probability Space of the
-    parent distribution.
-    """
 
     def __new__(cls, s, distribution):
         s = _symbol_converter(s)
@@ -80,10 +75,6 @@ class CompoundPSpace(PSpace):
         raise NotImplementedError(message)
 
     def _transform_pspace(self, sym, dist, pdf):
-        """
-        This function returns the new pspace of the distribution using handmade
-        Distributions and their corresponding pspace.
-        """
         pdf = Lambda(sym, pdf(sym))
         _set = dist.set
         if isinstance(dist, ContinuousDistribution):
@@ -212,9 +203,6 @@ class CompoundDistribution(Distribution, NamedArgsMixin):
 
     @classmethod
     def _compound_check(self, dist):
-        """
-        Checks if the given distribution contains random parameters.
-        """
         randoms = []
         for arg in dist.args:
             randoms.extend(random_symbols(arg))

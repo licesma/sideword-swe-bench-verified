@@ -50,17 +50,6 @@ from sympy.utilities.iterables import sift
 
 
 class Optimization:
-    """ Abstract base class for rewriting optimization.
-
-    Subclasses should implement ``__call__`` taking an expression
-    as argument.
-
-    Parameters
-    ==========
-    cost_function : callable returning number
-    priority : number
-
-    """
     def __init__(self, cost_function=None, priority=1):
         self.cost_function = cost_function
         self.priority=priority
@@ -161,9 +150,9 @@ sinc_opt2 = ReplaceOptim(
 sinc_opts = (sinc_opt1, sinc_opt2)
 
 log2_opt = ReplaceOptim(_v*log(_w)/log(2), _v*log2(_w), cost_function=lambda expr: expr.count(
-    lambda e: (  # division & eval of transcendentals are expensive floating point operations...
-        e.is_Pow and e.exp.is_negative  # division
-        or (isinstance(e, (log, log2)) and not e.args[0].is_number))  # transcendental
+    lambda e: (
+        e.is_Pow and e.exp.is_negative
+        or (isinstance(e, (log, log2)) and not e.args[0].is_number))
     )
 )
 
@@ -221,7 +210,7 @@ class FuncMinusOneOptim(ReplaceOptim):
     """
 
     def __init__(self, func, func_m_1, opportunistic=True):
-        weight = 10  # <-- this is an arbitrary number (heuristic)
+        weight = 10
         super().__init__(lambda e: e.is_Add, self.replace_in_Add,
                          cost_function=lambda expr: expr.count_ops() - weight*expr.count(func_m_1))
         self.func = func
@@ -235,7 +224,6 @@ class FuncMinusOneOptim(ReplaceOptim):
         return numsum, terms_with_func, other
 
     def replace_in_Add(self, e):
-        """ passed as second argument to Basic.replace(...) """
         numsum, terms_with_func, other_non_num_terms = self._group_Add_terms(e)
         if numsum == 0:
             return e
@@ -258,7 +246,7 @@ class FuncMinusOneOptim(ReplaceOptim):
                 else:
                     do_substitute = coeff+numsum == 0
 
-                if do_substitute:  # advantageous substitution
+                if do_substitute:
                     numsum += coeff
                     substituted.append(coeff*self.func_m_1(*func.args))
                     continue
@@ -324,9 +312,7 @@ def create_expand_pow_optimization(limit, *, base_req=lambda b: b.is_symbol):
             1/UnevaluatedExpr(Mul(*([p.base]*-p.exp), evaluate=False))
         ))
 
-# Optimization procedures for turning A**(-1) * x into MatrixSolve(A, x)
 def _matinv_predicate(expr):
-    # TODO: We should be able to support more than 2 elements
     if expr.is_MatMul and len(expr.args) == 2:
         left, right = expr.args
         if left.is_Inverse and right.shape[1] == 1:
@@ -348,7 +334,6 @@ matinv_opt = ReplaceOptim(_matinv_predicate, _matinv_transform)
 logaddexp_opt = ReplaceOptim(log(exp(_v)+exp(_w)), logaddexp(_v, _w))
 logaddexp2_opt = ReplaceOptim(log(Pow(2, _v)+Pow(2, _w)), logaddexp2(_v, _w)*log(2))
 
-# Collections of optimizations:
 optims_c99 = (expm1_opt, log1p_opt, exp2_opt, log2_opt, log2const_opt)
 
 optims_numpy = optims_c99 + (logaddexp_opt, logaddexp2_opt,) + sinc_opts

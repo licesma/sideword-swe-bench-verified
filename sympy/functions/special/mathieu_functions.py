@@ -1,5 +1,3 @@
-""" This module contains the Mathieu functions.
-"""
 
 from sympy.core.function import Function, ArgumentIndexError
 from sympy.functions.elementary.miscellaneous import sqrt
@@ -7,12 +5,6 @@ from sympy.functions.elementary.trigonometric import sin, cos
 
 
 class MathieuBase(Function):
-    """
-    Abstract base class for Mathieu functions.
-
-    This class is meant to reduce code duplication.
-
-    """
 
     unbranched = True
 
@@ -78,7 +70,6 @@ class mathieus(MathieuBase):
     def eval(cls, a, q, z):
         if q.is_Number and q.is_zero:
             return sin(sqrt(a)*z)
-        # Try to pull out factors of -1
         if z.could_extract_minus_sign():
             return -cls(a, q, -z)
 
@@ -140,7 +131,6 @@ class mathieuc(MathieuBase):
     def eval(cls, a, q, z):
         if q.is_Number and q.is_zero:
             return cos(sqrt(a)*z)
-        # Try to pull out factors of -1
         if z.could_extract_minus_sign():
             return cls(a, q, -z)
 
@@ -202,7 +192,6 @@ class mathieusprime(MathieuBase):
     def eval(cls, a, q, z):
         if q.is_Number and q.is_zero:
             return sqrt(a)*cos(sqrt(a)*z)
-        # Try to pull out factors of -1
         if z.could_extract_minus_sign():
             return cls(a, q, -z)
 
@@ -264,6 +253,5 @@ class mathieucprime(MathieuBase):
     def eval(cls, a, q, z):
         if q.is_Number and q.is_zero:
             return -sqrt(a)*sin(sqrt(a)*z)
-        # Try to pull out factors of -1
         if z.could_extract_minus_sign():
             return -cls(a, q, -z)

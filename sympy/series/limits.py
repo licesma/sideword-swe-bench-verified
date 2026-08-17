@@ -68,12 +68,6 @@ def limit(e, z, z0, dir="+"):
 
 
 def heuristics(e, z, z0, dir):
-    """Computes the limit of an expression term-wise.
-    Parameters are the same as for the ``limit`` function.
-    Works with the arguments of expression ``e`` one by one, computing
-    the limit of each and then combining the results. This approach
-    works only for simple limits, but it is fast.
-    """
 
     rv = None
     if abs(z0) is S.Infinity:
@@ -87,9 +81,9 @@ def heuristics(e, z, z0, dir):
             if l.has(S.Infinity) and l.is_finite is None:
                 if isinstance(e, Add):
                     m = factor_terms(e)
-                    if not isinstance(m, Mul): # try together
+                    if not isinstance(m, Mul):
                         m = together(m)
-                    if not isinstance(m, Mul): # try factor if the previous methods failed
+                    if not isinstance(m, Mul):
                         m = factor(e)
                     if isinstance(m, Mul):
                         return heuristics(m, z, z0, dir)
@@ -198,18 +192,6 @@ class Limit(Expr):
 
 
     def doit(self, **hints):
-        """Evaluates the limit.
-
-        Parameters
-        ==========
-
-        deep : bool, optional (default: True)
-            Invoke the ``doit`` method of the expressions involved before
-            taking the limit.
-
-        hints : optional keyword arguments
-            To be passed to ``doit`` methods; only used if deep is True.
-        """
 
         e, z, z0, dir = self.args
 
@@ -263,10 +245,6 @@ class Limit(Expr):
             return expr
 
         if e.has(Float):
-            # Convert floats like 0.5 to exact SymPy numbers like S.Half, to
-            # prevent rounding errors which can lead to unexpected execution
-            # of conditional blocks that work on comparisons
-            # Also see comments in https://github.com/sympy/sympy/issues/19453
             e = nsimplify(e)
         e = set_signs(e)
 
@@ -274,7 +252,6 @@ class Limit(Expr):
         if e.is_meromorphic(z, z0):
             if abs(z0) is S.Infinity:
                 newe = e.subs(z, 1/z)
-                # cdir changes sign as oo- should become 0+
                 cdir = -cdir
             else:
                 newe = e.subs(z, z + z0)
@@ -298,14 +275,12 @@ class Limit(Expr):
             if e.is_Mul:
                 e = factor_terms(e)
             newe = e.subs(z, 1/z)
-            # cdir changes sign as oo- should become 0+
             cdir = -cdir
         else:
             newe = e.subs(z, z + z0)
         try:
             coeff, ex = newe.leadterm(z, cdir=cdir)
         except (ValueError, NotImplementedError, PoleError):
-            # The NotImplementedError catching is for custom functions
             e = powsimp(e)
             if e.is_Pow:
                 r = self.pow_heuristics(e)
@@ -335,10 +310,6 @@ class Limit(Expr):
                         else:
                             return S.ComplexInfinity
 
-        # gruntz fails on factorials but works with the gamma function
-        # If no factorial term is present, e should remain unchanged.
-        # factorial is defined to be zero for negative inputs (which
-        # differs from gamma) so only rewrite for positive z0.
         if z0.is_extended_positive:
             e = e.rewrite(factorial, gamma)
 

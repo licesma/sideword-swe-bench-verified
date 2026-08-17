@@ -1,4 +1,3 @@
-"""Computing integral bases for number fields. """
 
 from sympy.polys.polytools import Poly
 from sympy.polys.domains.integerring import ZZ
@@ -10,10 +9,6 @@ from .utilities import extract_fundamental_discriminant
 
 
 def _apply_Dedekind_criterion(T, p):
-    r"""
-    Apply the "Dedekind criterion" to test whether the order needs to be
-    enlarged relative to a given prime *p*.
-    """
     x = T.gen
     T_bar = Poly(T, modulus=p)
     lc, fl = T_bar.factor_list()
@@ -35,38 +30,6 @@ def _apply_Dedekind_criterion(T, p):
 
 
 def nilradical_mod_p(H, p, q=None):
-    r"""
-    Compute the nilradical mod *p* for a given order *H*, and prime *p*.
-
-    Explanation
-    ===========
-
-    This is the ideal $I$ in $H/pH$ consisting of all elements some positive
-    power of which is zero in this quotient ring, i.e. is a multiple of *p*.
-
-    Parameters
-    ==========
-
-    H : :py:class:`~.Submodule`
-        The given order.
-    p : int
-        The rational prime.
-    q : int, optional
-        If known, the smallest power of *p* that is $>=$ the dimension of *H*.
-        If not provided, we compute it here.
-
-    Returns
-    =======
-
-    :py:class:`~.Module` representing the nilradical mod *p* in *H*.
-
-    References
-    ==========
-
-    .. [1] Cohen, H. *A Course in Computational Algebraic Number Theory*.
-    (See Lemma 6.1.6.)
-
-    """
     n = H.n
     if q is None:
         q = p
@@ -77,9 +40,6 @@ def nilradical_mod_p(H, p, q=None):
 
 
 def _second_enlargement(H, p, q):
-    r"""
-    Perform the second enlargement in the Round Two algorithm.
-    """
     Ip = nilradical_mod_p(H, p, q=q)
     B = H.parent.submodule_from_matrix(H.matrix * Ip.matrix, denom=H.denom)
     C = B + p*H
@@ -186,7 +146,7 @@ def round_two(T, radicals=None):
         try:
             T = Poly(T, domain=ZZ)
         except CoercionFailed:
-            pass  # Let the error be raised by the next clause.
+            pass
     if (   not T.is_univariate
         or not T.is_irreducible
         or not T.is_monic
@@ -195,30 +155,19 @@ def round_two(T, radicals=None):
     n = T.degree()
     D = T.discriminant()
     D_modulus = ZZ.from_sympy(abs(D))
-    # D must be 0 or 1 mod 4 (see Cohen Sec 4.4), which ensures we can write
-    # it in the form D = D_0 * F**2, where D_0 is 1 or a fundamental discriminant.
     _, F = extract_fundamental_discriminant(D)
     Ztheta = PowerBasis(T)
     H = Ztheta.whole_submodule()
     nilrad = None
     while F:
-        # Next prime:
         p, e = F.popitem()
         U_bar, m = _apply_Dedekind_criterion(T, p)
         if m == 0:
             continue
-        # For a given prime p, the first enlargement of the order spanned by
-        # the current basis can be done in a simple way:
         U = Ztheta.element_from_poly(Poly(U_bar, domain=ZZ))
-        # TODO:
-        #  Theory says only first m columns of the U//p*H term below are needed.
-        #  Could be slightly more efficient to use only those. Maybe `Submodule`
-        #  class should support a slice operator?
         H = H.add(U // p * H, hnf_modulus=D_modulus)
         if e <= m:
             continue
-        # A second, and possibly more, enlargements for p will be needed.
-        # These enlargements require a more involved procedure.
         q = p
         while q < n:
             q *= p
@@ -226,17 +175,9 @@ def round_two(T, radicals=None):
         while H1 != H:
             H = H1
             H1, nilrad = _second_enlargement(H, p, q)
-    # Note: We do not store all nilradicals mod p, only the very last. This is
-    # because, unless computed against the entire integral basis, it might not
-    # be accurate. (In other words, if H was not already equal to ZK when we
-    # passed it to `_second_enlargement`, then we can't trust the nilradical
-    # so computed.) Example: if T(x) = x ** 3 + 15 * x ** 2 - 9 * x + 13, then
-    # F is divisible by 2, 3, and 7, and the nilradical mod 2 as computed above
-    # will not be accurate for the full, maximal order ZK.
     if nilrad is not None and isinstance(radicals, dict):
         radicals[p] = nilrad
     ZK = H
-    # Pre-set expensive boolean properties which we already know to be true:
     ZK._starts_with_unity = True
     ZK._is_sq_maxrank_HNF = True
     dK = (D * ZK.matrix.det() ** 2) // ZK.denom ** (2 * n)

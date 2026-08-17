@@ -1,4 +1,3 @@
-"""Ground types for various mathematical domains in SymPy. """
 
 import builtins
 from sympy.external.gmpy import HAS_GMPY, factorial, sqrt

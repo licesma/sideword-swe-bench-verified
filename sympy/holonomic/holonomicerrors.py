@@ -1,4 +1,3 @@
-""" Common Exceptions for `holonomic` module. """
 
 class BaseHolonomicError(Exception):
 

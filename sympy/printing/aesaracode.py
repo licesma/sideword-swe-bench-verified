@@ -51,15 +51,14 @@ if aesara:
             sympy.StrictLessThan: aet.lt,
             sympy.LessThan: aet.le,
             sympy.GreaterThan: aet.ge,
-            sympy.And: aet.and_,  # bitwise
-            sympy.Or: aet.or_,  # bitwise
-            sympy.Not: aet.invert,  # bitwise
-            sympy.Xor: aet.xor,  # bitwise
-            sympy.Max: aet.maximum,  # Sympy accept >2 inputs, Aesara only 2
-            sympy.Min: aet.minimum,  # Sympy accept >2 inputs, Aesara only 2
+            sympy.And: aet.and_,
+            sympy.Or: aet.or_,
+            sympy.Not: aet.invert,
+            sympy.Xor: aet.xor,
+            sympy.Max: aet.maximum,
+            sympy.Min: aet.minimum,
             sympy.conjugate: aet.conj,
             sympy.core.numbers.ImaginaryUnit: lambda:aet.complex(0,1),
-            # Matrices
             sympy.MatAdd: Elemwise(aes.add),
             sympy.HadamardProduct: Elemwise(aes.mul),
             sympy.Trace: nlinalg.trace,
@@ -70,32 +69,6 @@ if aesara:
 
 
 class AesaraPrinter(Printer):
-    """ Code printer which creates Aesara symbolic expression graphs.
-
-    Parameters
-    ==========
-
-    cache : dict
-        Cache dictionary to use. If None (default) will use
-        the global cache. To create a printer which does not depend on or alter
-        global state pass an empty dictionary. Note: the dictionary is not
-        copied on initialization of the printer and will be updated in-place,
-        so using the same dict object when creating multiple printers or making
-        multiple calls to :func:`.aesara_code` or :func:`.aesara_function` means
-        the cache is shared between all these applications.
-
-    Attributes
-    ==========
-
-    cache : dict
-        A cache of Aesara variables which have been created for SymPy
-        symbol-like objects (e.g. :class:`sympy.core.symbol.Symbol` or
-        :class:`sympy.matrices.expressions.MatrixSymbol`). This is used to
-        ensure that all references to a given symbol in an expression (or
-        multiple expressions) are printed as the same Aesara variable, which is
-        created only once. Symbols are differentiated only by name and type. The
-        format of the cache's contents should be considered opaque to the user.
-    """
     printmethod = "_aesara"
 
     def __init__(self, *args, **kwargs):
@@ -103,17 +76,6 @@ class AesaraPrinter(Printer):
         super().__init__(*args, **kwargs)
 
     def _get_key(self, s, name=None, dtype=None, broadcastable=None):
-        """ Get the cache key for a SymPy object.
-
-        Parameters
-        ==========
-
-        s : sympy.core.basic.Basic
-            SymPy object to get key for.
-
-        name : str
-            Name of object, if it does not have a ``name`` attribute.
-        """
 
         if name is None:
             name = s.name
@@ -121,12 +83,7 @@ class AesaraPrinter(Printer):
         return (name, type(s), s.args, dtype, broadcastable)
 
     def _get_or_create(self, s, name=None, dtype=None, broadcastable=None):
-        """
-        Get the Aesara variable for a SymPy symbol from the cache, or create it
-        if it does not exist.
-        """
 
-        # Defaults
         if name is None:
             name = s.name
         if dtype is None:
@@ -160,7 +117,6 @@ class AesaraPrinter(Printer):
         return op(*children)
 
     def _print_Number(self, n, **kwargs):
-        # Integers already taken care of below, interpret as float
         return float(n.evalf())
 
     def _print_MatrixSymbol(self, X, **kwargs):
@@ -221,18 +177,14 @@ class AesaraPrinter(Printer):
 
     def _print_Piecewise(self, expr, **kwargs):
         import numpy as np
-        e, cond = expr.args[0].args  # First condition and corresponding value
+        e, cond = expr.args[0].args
 
-        # Print conditional expression and value for first condition
         p_cond = self._print(cond, **kwargs)
         p_e = self._print(e, **kwargs)
 
-        # One condition only
         if len(expr.args) == 1:
-            # Return value if condition else NaN
             return aet.switch(p_cond, p_e, np.nan)
 
-        # Return value_1 if condition_1 else evaluate remaining conditions
         p_remaining = self._print(sympy.Piecewise(*expr.args[1:]), **kwargs)
         return aet.switch(p_cond, p_e, p_remaining)
 
@@ -259,45 +211,6 @@ class AesaraPrinter(Printer):
         return expr
 
     def doprint(self, expr, dtypes=None, broadcastables=None):
-        """ Convert a SymPy expression to a Aesara graph variable.
-
-        The ``dtypes`` and ``broadcastables`` arguments are used to specify the
-        data type, dimension, and broadcasting behavior of the Aesara variables
-        corresponding to the free symbols in ``expr``. Each is a mapping from
-        SymPy symbols to the value of the corresponding argument to
-        ``aesara.tensor.var.TensorVariable``.
-
-        See the corresponding `documentation page`__ for more information on
-        broadcasting in Aesara.
-
-        .. __: https://aesara.readthedocs.io/en/latest/tutorial/broadcasting.html
-
-        Parameters
-        ==========
-
-        expr : sympy.core.expr.Expr
-            SymPy expression to print.
-
-        dtypes : dict
-            Mapping from SymPy symbols to Aesara datatypes to use when creating
-            new Aesara variables for those symbols. Corresponds to the ``dtype``
-            argument to ``aesara.tensor.var.TensorVariable``. Defaults to ``'floatX'``
-            for symbols not included in the mapping.
-
-        broadcastables : dict
-            Mapping from SymPy symbols to the value of the ``broadcastable``
-            argument to ``aesara.tensor.var.TensorVariable`` to use when creating Aesara
-            variables for those symbols. Defaults to the empty tuple for symbols
-            not included in the mapping (resulting in a scalar).
-
-        Returns
-        =======
-
-        aesara.graph.basic.Variable
-            A variable corresponding to the expression's value in a Aesara
-            symbolic expression graph.
-
-        """
         if dtypes is None:
             dtypes = {}
         if broadcastables is None:
@@ -310,33 +223,6 @@ global_cache = {}  # type: tDict[Any, Any]
 
 
 def aesara_code(expr, cache=None, **kwargs):
-    """
-    Convert a SymPy expression into a Aesara graph variable.
-
-    Parameters
-    ==========
-
-    expr : sympy.core.expr.Expr
-        SymPy expression object to convert.
-
-    cache : dict
-        Cached Aesara variables (see :class:`AesaraPrinter.cache
-        <AesaraPrinter>`). Defaults to the module-level global cache.
-
-    dtypes : dict
-        Passed to :meth:`.AesaraPrinter.doprint`.
-
-    broadcastables : dict
-        Passed to :meth:`.AesaraPrinter.doprint`.
-
-    Returns
-    =======
-
-    aesara.graph.basic.Variable
-        A variable corresponding to the expression's value in a Aesara symbolic
-        expression graph.
-
-    """
     if not aesara:
         raise ImportError("aesara is required for aesara_code")
 
@@ -347,36 +233,6 @@ def aesara_code(expr, cache=None, **kwargs):
 
 
 def dim_handling(inputs, dim=None, dims=None, broadcastables=None):
-    r"""
-    Get value of ``broadcastables`` argument to :func:`.aesara_code` from
-    keyword arguments to :func:`.aesara_function`.
-
-    Included for backwards compatibility.
-
-    Parameters
-    ==========
-
-    inputs
-        Sequence of input symbols.
-
-    dim : int
-        Common number of dimensions for all inputs. Overrides other arguments
-        if given.
-
-    dims : dict
-        Mapping from input symbols to number of dimensions. Overrides
-        ``broadcastables`` argument if given.
-
-    broadcastables : dict
-        Explicit value of ``broadcastables`` argument to
-        :meth:`.AesaraPrinter.doprint`. If not None function will return this value unchanged.
-
-    Returns
-    =======
-    dict
-        Dictionary mapping elements of ``inputs`` to their "broadcastable"
-        values (tuple of ``bool``\ s).
-    """
     if dim is not None:
         return {s: (False,) * dim for s in inputs}
 
@@ -485,7 +341,6 @@ def aesara_function(inputs, outputs, scalar=False, *,
     if not aesara:
         raise ImportError("Aesara is required for aesara_function")
 
-    # Pop off non-aesara keyword args
     cache = kwargs.pop('cache', {})
     dtypes = kwargs.pop('dtypes', {})
 
@@ -493,32 +348,26 @@ def aesara_function(inputs, outputs, scalar=False, *,
         inputs, dim=dim, dims=dims, broadcastables=broadcastables,
     )
 
-    # Print inputs/outputs
     code = partial(aesara_code, cache=cache, dtypes=dtypes,
                    broadcastables=broadcastables)
     tinputs = list(map(code, inputs))
     toutputs = list(map(code, outputs))
 
-    #fix constant expressions as variables
     toutputs = [output if isinstance(output, aesara.graph.basic.Variable) else aet.as_tensor_variable(output) for output in toutputs]
 
     if len(toutputs) == 1:
         toutputs = toutputs[0]
 
-    # Compile aesara func
     func = aesara.function(tinputs, toutputs, **kwargs)
 
     is_0d = [len(o.variable.broadcastable) == 0 for o in func.outputs]
 
-    # No wrapper required
     if not scalar or not any(is_0d):
         func.aesara_function = func
         return func
 
-    # Create wrapper to convert 0-dimensional outputs to scalars
     def wrapper(*args):
         out = func(*args)
-        # out can be array(1.0) or [array(1.0), array(2.0)]
 
         if is_sequence(out):
             return [o[()] if is_0d[i] else o for i, o in enumerate(out)]

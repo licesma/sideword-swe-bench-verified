@@ -1,4 +1,3 @@
-"""Module for querying SymPy objects about assumptions."""
 
 from sympy.assumptions.assume import (global_assumptions, Predicate,
         AppliedPredicate)
@@ -11,21 +10,10 @@ from sympy.utilities.decorator import memoize_property
 from sympy.utilities.exceptions import SymPyDeprecationWarning
 
 
-# Memoization is necessary for the properties of AssumptionKeys to
-# ensure that only one object of Predicate objects are created.
-# This is because assumption handlers are registered on those objects.
 
 
 class AssumptionKeys:
-    """
-    This class contains all the supported keys by ``ask``.
-    It should be accessed via the instance ``sympy.Q``.
 
-    """
-
-    # DO NOT add methods or properties other than predicate keys.
-    # SAT solver checks the properties of Q and use them to compute the
-    # fact system. Non-predicate attributes will break this.
 
     @memoize_property
     def hermitian(self):
@@ -342,10 +330,8 @@ def _extract_all_facts(assump, exprs):
         for literal in clause:
             if isinstance(literal.lit, AppliedPredicate) and len(literal.lit.arguments) == 1:
                 if literal.lit.arg in exprs:
-                    # Add literal if it has matching in it
                     args.append(Literal(literal.lit.function, literal.is_Not))
                 else:
-                    # If any of the literals doesn't have matching expr don't add the whole clause.
                     break
         else:
             if args:
@@ -462,34 +448,27 @@ def ask(proposition, assumptions=True, context=global_assumptions):
     else:
         key, args = Q.is_true, (proposition,)
 
-    # convert local and global assumptions to CNF
     assump_cnf = CNF.from_prop(assumptions)
     assump_cnf.extend(context)
 
-    # extract the relevant facts from assumptions with respect to args
     local_facts = _extract_all_facts(assump_cnf, args)
 
-    # convert default facts and assumed facts to encoded CNF
     known_facts_cnf = get_all_known_facts()
     enc_cnf = EncodedCNF()
     enc_cnf.from_cnf(CNF(known_facts_cnf))
     enc_cnf.add_from_cnf(local_facts)
 
-    # check the satisfiability of given assumptions
     if local_facts.clauses and satisfiable(enc_cnf) is False:
         raise ValueError("inconsistent assumptions %s" % assumptions)
 
-    # quick computation for single fact
     res = _ask_single_fact(key, local_facts)
     if res is not None:
         return res
 
-    # direct resolution method, no logic
     res = key(*args)._eval_ask(assumptions)
     if res is not None:
         return bool(res)
 
-    # using satask (still costly)
     res = satask(proposition, assumptions=assumptions, context=context)
     return res
 
@@ -556,7 +535,6 @@ def _ask_single_fact(key, local_facts):
                 prop_facts = known_facts_dict.get(key, None)
                 prop_req = prop_facts[0] if prop_facts is not None else set()
                 if f.is_Not and f.arg in prop_req:
-                    # the prerequisite of proposition is rejected
                     return False
 
         for clause in local_facts.clauses:
@@ -568,24 +546,14 @@ def _ask_single_fact(key, local_facts):
 
                 prop_req, prop_rej = prop_facts
                 if key in prop_req:
-                    # assumption implies the proposition
                     return True
                 elif key in prop_rej:
-                    # proposition rejects the assumption
                     return False
 
     return None
 
 
 def register_handler(key, handler):
-    """
-    Register a handler in the ask system. key must be a string and handler a
-    class inheriting from AskHandler.
-
-    .. deprecated:: 1.8.
-        Use multipledispatch handler instead. See :obj:`~.Predicate`.
-
-    """
     SymPyDeprecationWarning(
         feature="register_handler() function",
         useinstead="multipledispatch handler of Predicate",
@@ -602,13 +570,6 @@ def register_handler(key, handler):
 
 
 def remove_handler(key, handler):
-    """
-    Removes a handler from the ask system. Same syntax as register_handler
-
-    .. deprecated:: 1.8.
-        Use multipledispatch handler instead. See :obj:`~.Predicate`.
-
-    """
     SymPyDeprecationWarning(
         feature="remove_handler() function",
         useinstead="multipledispatch handler of Predicate",

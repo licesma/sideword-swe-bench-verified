@@ -6,7 +6,6 @@ import math
 
 
 def is_valid(x):
-    """Check if a floating point number is valid"""
     if x is None:
         return False
     if isinstance(x, complex):
@@ -15,9 +14,6 @@ def is_valid(x):
 
 
 def rescale(y, W, H, mi, ma):
-    """Rescale the given array `y` to fit into the integer values
-    between `0` and `H-1` for the values between ``mi`` and ``ma``.
-    """
     y_new = list()
 
     norm = ma - mi
@@ -42,7 +38,6 @@ def linspace(start, stop, num):
 
 
 def textplot_str(expr, a, b, W=55, H=21):
-    """Generator for the lines of the plot"""
     free = expr.free_symbols
     if len(free) > 1:
         raise ValueError(
@@ -53,17 +48,14 @@ def textplot_str(expr, a, b, W=55, H=21):
     a = float(a)
     b = float(b)
 
-    # Calculate function values
     x = linspace(a, b, W)
     y = list()
     for val in x:
         try:
             y.append(f(val))
-        # Not sure what exceptions to catch here or why...
         except (ValueError, TypeError, ZeroDivisionError):
             y.append(None)
 
-    # Normalize height to screen space
     y_valid = list(filter(is_valid, y))
     if y_valid:
         ma = max(y_valid)
@@ -84,7 +76,6 @@ def textplot_str(expr, a, b, W=55, H=21):
 
     y_bins = linspace(mi, ma, H)
 
-    # Draw plot
     margin = 7
     for h in range(H - 1, -1, -1):
         s = [' '] * W
@@ -101,7 +92,6 @@ def textplot_str(expr, a, b, W=55, H=21):
             for i in range(W):
                 s[i] = '_'
 
-        # Print y values
         if h in (0, H//2, H - 1):
             prefix = ("%g" % y_bins[h]).rjust(margin)[:margin]
         else:
@@ -111,7 +101,6 @@ def textplot_str(expr, a, b, W=55, H=21):
             s = s.replace(" ", "-")
         yield prefix + " |" + s
 
-    # Print x values
     bottom = " " * (margin + 2)
     bottom += ("%g" % x[0]).ljust(W//2)
     if W % 2 == 1:

@@ -1,4 +1,3 @@
-"""Bosonic quantum operators."""
 
 from sympy.core.mul import Mul
 from sympy.core.numbers import Integer
@@ -69,12 +68,10 @@ class BosonOp(Operator):
 
     def _eval_commutator_BosonOp(self, other, **hints):
         if self.name == other.name:
-            # [a^\dagger, a] = -1
             if not self.is_annihilation and other.is_annihilation:
                 return S.NegativeOne
 
         elif 'independent' in hints and hints['independent']:
-            # [a, b] = 0
             return S.Zero
 
         return None
@@ -84,7 +81,6 @@ class BosonOp(Operator):
 
     def _eval_anticommutator_BosonOp(self, other, **hints):
         if 'independent' in hints and hints['independent']:
-            # {a, b} = 2 * a * b, because [a, b] = 0
             return 2 * self * other
 
         return None
@@ -129,15 +125,6 @@ class BosonOp(Operator):
 
 
 class BosonFockKet(Ket):
-    """Fock state ket for a bosonic mode.
-
-    Parameters
-    ==========
-
-    n : Number
-        The Fock state number.
-
-    """
 
     def __new__(cls, n):
         return Ket.__new__(cls, n)
@@ -165,15 +152,6 @@ class BosonFockKet(Ket):
 
 
 class BosonFockBra(Bra):
-    """Fock state bra for a bosonic mode.
-
-    Parameters
-    ==========
-
-    n : Number
-        The Fock state number.
-
-    """
 
     def __new__(cls, n):
         return Bra.__new__(cls, n)
@@ -192,15 +170,6 @@ class BosonFockBra(Bra):
 
 
 class BosonCoherentKet(Ket):
-    """Coherent state ket for a bosonic mode.
-
-    Parameters
-    ==========
-
-    alpha : Number, Symbol
-        The complex amplitude of the coherent state.
-
-    """
 
     def __new__(cls, alpha):
         return Ket.__new__(cls, alpha)
@@ -231,15 +200,6 @@ class BosonCoherentKet(Ket):
 
 
 class BosonCoherentBra(Bra):
-    """Coherent state bra for a bosonic mode.
-
-    Parameters
-    ==========
-
-    alpha : Number, Symbol
-        The complex amplitude of the coherent state.
-
-    """
 
     def __new__(cls, alpha):
         return Bra.__new__(cls, alpha)

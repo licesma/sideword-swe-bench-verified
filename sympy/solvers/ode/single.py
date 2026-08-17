@@ -1,6 +1,3 @@
-#
-# This is the module for ODE solver classes for single ODEs.
-#
 
 import typing
 if typing.TYPE_CHECKING:
@@ -36,12 +33,10 @@ from .lie_group import _ode_lie_group
 
 
 class ODEMatchError(NotImplementedError):
-    """Raised if a SingleODESolver is asked to solve an ODE it does not match"""
     pass
 
 
 def cached_property(func):
-    '''Decorator to cache property method'''
     attrname = '_' + func.__name__
     def propfunc(self):
         val = getattr(self, attrname, None)
@@ -82,7 +77,6 @@ class SingleODEProblem:
     x
     """
 
-    # Instance attributes:
     eq = None  # type: Expr
     func = None  # type: AppliedUndef
     sym = None  # type: Symbol
@@ -114,7 +108,6 @@ class SingleODEProblem:
     def eq_high_order_free(self) -> Expr:
         a = Wild('a', exclude=[self.func])
         c1 = Wild('c1', exclude=[self.sym])
-        # Precondition to try remove f(x) from highest order derivative
         reduced_eq = None
         if self.eq.is_Add:
             deriv_coef = self.eq.coeff(self.func.diff(self.sym, self.order))
@@ -141,19 +134,11 @@ class SingleODEProblem:
         return process_eq
 
     def get_numbered_constants(self, num=1, start=1, prefix='C') -> List[Symbol]:
-        """
-        Returns a list of constants that do not occur
-        in eq already.
-        """
         ncs = self.iter_numbered_constants(start, prefix)
         Cs = [next(ncs) for i in range(num)]
         return Cs
 
     def iter_numbered_constants(self, start=1, prefix='C') -> Iterator[Symbol]:
-        """
-        Returns an iterator of constants that do not occur
-        in eq already.
-        """
         atom_set = self.eq.free_symbols
         func_set = self.eq.atoms(Function)
         if func_set:
@@ -214,11 +199,6 @@ class SingleODEProblem:
         terms[-1] = rhs
         return terms
 
-    # TODO: Add methods that can be used by many ODE solvers:
-    # order
-    # is_linear()
-    # get_linear_coefficients()
-    # eq_prepared (the ODE in prepared form)
 
 
 class SingleODESolver:
@@ -259,22 +239,14 @@ class SingleODESolver:
     Eq(f(x), C1 + C2*x)
     """
 
-    # Subclasses should store the hint name (the argument to dsolve) in this
-    # attribute
     hint = None  # type: ClassVar[str]
 
-    # Subclasses should define this to indicate if they support an _Integral
-    # hint.
     has_integral = None  # type: ClassVar[bool]
 
-    # The ODE to be solved
     ode_problem = None  # type: SingleODEProblem
 
-    # Cache whether or not the equation has matched the method
     _matched = None  # type: Optional[bool]
 
-    # Subclasses should store in this attribute the list of order(s) of ODE
-    # that subclass can solve or leave it to None if not specific to any order
     order = None  # type: Optional[list]
 
     def __init__(self, ode_problem):
@@ -305,7 +277,6 @@ class SingleODESolver:
 
 
 class SinglePatternODESolver(SingleODESolver):
-    '''Superclass for ODE solvers based on pattern matching'''
 
     def wilds(self):
         prob = self.ode_problem
@@ -375,24 +346,15 @@ class NthAlgebraic(SingleODESolver):
     """
 
     hint = 'nth_algebraic'
-    has_integral = True  # nth_algebraic_Integral hint
+    has_integral = True
 
     def _matches(self):
-        r"""
-        Matches any differential equation that nth_algebraic can solve. Uses
-        `sympy.solve` but teaches it how to integrate derivatives.
-
-        This involves calling `sympy.solve` and does most of the work of finding a
-        solution (apart from evaluating the integrals).
-        """
         eq = self.ode_problem.eq
         func = self.ode_problem.func
         var = self.ode_problem.sym
 
-        # Derivative that solve can handle:
         diffx = self._get_diffx(var)
 
-        # Replace derivatives wrt the independent variable with diffx
         def replace(eq, var):
             def expand_diffx(*args):
                 differand, diffs = args[0], args[1:]
@@ -406,15 +368,11 @@ class NthAlgebraic(SingleODESolver):
                 return toreplace
             return eq.replace(Derivative, expand_diffx)
 
-        # Restore derivatives in solution afterwards
         def unreplace(eq, var):
             return eq.replace(diffx, lambda e: Derivative(e, var))
 
         subs_eqn = replace(eq, var)
         try:
-            # turn off simplification to protect Integrals that have
-            # _t instead of fx in them and would otherwise factor
-            # as t_*Integral(1, x)
             solns = solve(subs_eqn, func, simplify=False)
         except NotImplementedError:
             solns = []
@@ -428,11 +386,6 @@ class NthAlgebraic(SingleODESolver):
     def _get_general_solution(self, *, simplify_flag: bool = True):
         return self.solutions
 
-    # This needs to produce an invertible function but the inverse depends
-    # which variable we are integrating with respect to. Since the class can
-    # be stored in cached results we need to ensure that we always get the
-    # same class back for each particular integration variable so we store these
-    # classes in a global dict:
     _diffx_stored = {}  # type: tDict[Symbol, Type[Function]]
 
     @staticmethod
@@ -440,12 +393,8 @@ class NthAlgebraic(SingleODESolver):
         diffcls = NthAlgebraic._diffx_stored.get(var, None)
 
         if diffcls is None:
-            # A class that behaves like Derivative wrt var but is "invertible".
             class diffx(Function):
                 def inverse(self):
-                    # don't use integrate here because fx has been replaced by _t
-                    # in the equation; integrals will not be correct while solve
-                    # is at work.
                     return lambda expr: Integral(expr, var) + Dummy('C')
 
             diffcls = NthAlgebraic._diffx_stored.setdefault(var, diffx)
@@ -534,30 +483,18 @@ class FirstExact(SinglePatternODESolver):
         numerator = cancel(m.diff(y) - n.diff(x))
 
         if numerator.is_zero:
-            # Is exact
             return True
         else:
-            # The following few conditions try to convert a non-exact
-            # differential equation into an exact one.
-            # References:
-            # 1. Differential equations with applications
-            # and historical notes - George E. Simmons
-            # 2. https://math.okstate.edu/people/binegar/2233-S99/2233-l12.pdf
 
             factor_n = cancel(numerator/n)
             factor_m = cancel(-numerator/m)
             if y not in factor_n.free_symbols:
-                # If (dP/dy - dQ/dx) / Q = f(x)
-                # then exp(integral(f(x))*equation becomes exact
                 factor = factor_n
                 integration_variable = x
             elif x not in factor_m.free_symbols:
-                # If (dP/dy - dQ/dx) / -P = f(y)
-                # then exp(integral(f(y))*equation becomes exact
                 factor = factor_m
                 integration_variable = y
             else:
-                # Couldn't convert to exact
                 return False
 
             factor = exp(Integral(factor, integration_variable))
@@ -720,15 +657,11 @@ class AlmostLinear(SinglePatternODESolver):
     def _verify(self, fx):
         a, b = self.wilds_match()
         c, b = b.as_independent(fx) if b.is_Add else (S.Zero, b)
-        # a, b and c are the function a(x), b(x) and c(x) respectively.
-        # c(x) is obtained by separating out b as terms with and without fx i.e, l(y)
-        # The following conditions checks if the given equation is an almost-linear differential equation using the fact that
-        # a(x)*(l(y))' / l(y)' is independent of l(y)
 
         if b.diff(fx) != 0 and not simplify(b.diff(fx)/a).has(fx):
-            self.ly = factor_terms(b).as_independent(fx, as_Add=False)[1] # Gives the term containing fx i.e., l(y)
+            self.ly = factor_terms(b).as_independent(fx, as_Add=False)[1]
             self.ax = a / self.ly.diff(fx)
-            self.cx = -c  # cx is taken as -c(x) to simplify expression in the solution integral
+            self.cx = -c
             self.bx = factor_terms(b) / self.ly
             return True
 
@@ -893,7 +826,6 @@ class Factorable(SingleODESolver):
         roots = solve(eq, df)
         if len(roots)>0:
             self.eqs = [(df - root) for root in roots]
-            # Avoid infinite recursion
             matches = self.eqs != [eq_orig]
             return matches
         for i in factors:
@@ -1051,7 +983,6 @@ class RationalRiccati(SinglePatternODESolver):
         return True
 
     def _get_general_solution(self, *, simplify_flag: bool = True):
-        # Match the equation
         b0, b1, b2 = self.wilds_match()
         fx = self.ode_problem.func
         x = self.ode_problem.sym
@@ -1187,10 +1118,6 @@ class Liouville(SinglePatternODESolver):
         return d, e, k
 
     def _equation(self, fx, x, order):
-        # Liouville ODE in the form
-        # f(x).diff(x, 2) + g(f(x))*(f(x).diff(x))**2 + h(x)*f(x).diff(x)
-        # See Goldstein and Braun, "Advanced Methods for the Solution of
-        # Differential Equations", pg. 98
         d, e, k = self.wilds()
         return d*fx.diff(x, 2) + e*fx.diff(x)**2 + k*fx.diff(x)
 
@@ -1289,7 +1216,6 @@ class Separable(SinglePatternODESolver):
         x = self.ode_problem.sym
         d = separatevars(d.subs(fx, self.y))
         e = separatevars(e.subs(fx, self.y))
-        # m1[coeff]*m1[x]*m1[y] + m2[coeff]*m2[x]*m2[y]*y'
         self.m1 = separatevars(d, dict=True, symbols=(x, self.y))
         self.m2 = separatevars(e, dict=True, symbols=(x, self.y))
         if self.m1 and self.m2:
@@ -1378,10 +1304,6 @@ class SeparableReduced(Separable):
     order = [1]
 
     def _degree(self, expr, x):
-        # Made this function to calculate the degree of
-        # x in an expression. If expr will be of form
-        # x**p*y, (wheare p can be variables/rationals) then it
-        # will return p.
         for val in expr:
             if val.has(x):
                 if isinstance(val, Pow) and val.as_base_exp()[0] == x:
@@ -1393,8 +1315,6 @@ class SeparableReduced(Separable):
         return 0
 
     def _powers(self, expr):
-        # this function will return all the different relative power of x w.r.t f(x).
-        # expr = x**p * f(x)**q then it will return {p/q}.
         pows = set()
         fx = self.ode_problem.func
         x = self.ode_problem.sym
@@ -1419,9 +1339,6 @@ class SeparableReduced(Separable):
         num, den = self.wilds_match()
         x = self.ode_problem.sym
         factor = simplify(x/fx*num/den)
-        # Try representing factor in terms of x^n*y
-        # where n is lowest power of x in factor;
-        # first remove terms like sqrt(2)*3 from factor.atoms(Mul)
         num, dem = factor.as_numer_denom()
         num = expand(num)
         dem = expand(dem)
@@ -1751,9 +1668,6 @@ class HomogeneousCoeffBest(HomogeneousCoeffSubsIndepDivDep, HomogeneousCoeffSubs
         return False
 
     def _get_general_solution(self, *, simplify_flag: bool = True):
-        # There are two substitutions that solve the equation, u1=y/x and u2=x/y
-        # # They produce different integrals, so try them both and see which
-        # # one is easier
         sol1 = HomogeneousCoeffSubsIndepDivDep._get_general_solution(self)
         sol2 = HomogeneousCoeffSubsDepDivIndep._get_general_solution(self)
         fx = self.ode_problem.func
@@ -1838,11 +1752,9 @@ class LinearCoefficients(HomogeneousCoeffBest):
             u = Dummy('u')
             t = Dummy('t')
             self.y = Dummy('y')
-            # Dummy substitution for df and f(x).
             dummy_eq = self.ode_problem.eq.subs(((fx.diff(x), t), (fx, u)))
             reps = ((x, x + self.xarg), (u, u + self.yarg), (t, fx.diff(x)), (u, fx))
             dummy_eq = simplify(dummy_eq.subs(reps))
-            # get the re-cast values for e and d
             r2 = collect(expand(dummy_eq), [fx.diff(x), fx]).match(a*fx.diff(x) + b)
             if r2:
                 self.d, self.e = r2[b], r2[a]
@@ -1896,11 +1808,6 @@ class LinearCoefficients(HomogeneousCoeffBest):
         f = func.func
         x = func.args[0]
         def abc(eq):
-            r'''
-            Internal function of _linear_coeff_match
-            that returns Rationals a, b, c
-            if eq is a*x + b*f(x) + c, else None.
-            '''
             eq = _mexpand(eq)
             c = eq.as_independent(x, f(x), as_Add=True)[0]
             if not c.is_Rational:
@@ -1915,12 +1822,6 @@ class LinearCoefficients(HomogeneousCoeffBest):
                 return a, b, c
 
         def match(arg):
-            r'''
-            Internal function of _linear_coeff_match that returns Rationals a1,
-            b1, c1, a2, b2, c2 and a2*b1 - a1*b2 of the expression (a1*x + b1*f(x)
-            + c1)/(a2*x + b2*f(x) + c2) if one of c1 or c2 and a2*b1 - a1*b2 is
-            non-zero, else None.
-            '''
             n, d = arg.together().as_numer_denom()
             m = abc(n)
             if m is not None:
@@ -1975,10 +1876,6 @@ class NthOrderReducible(SingleODESolver):
     has_integral = False
 
     def _matches(self):
-        # Any ODE that can be solved with a substitution and
-        # repeated integration e.g.:
-        # `d^2/dx^2(y) + x*d/dx(y) = constant
-        #f'(x) must be finite for this to work
         eq = self.ode_problem.eq_preprocessed
         func = self.ode_problem.func
         x = self.ode_problem.sym
@@ -1987,7 +1884,6 @@ class NthOrderReducible(SingleODESolver):
         order. Only derivatives of ``func`` alone, wrt a single variable,
         are considered, and only in them should ``func`` appear.
         """
-        # ODE only handles functions of 1 variable so this affirms that state
         assert len(func.args) == 1
         vc = [d.variable_count[0] for d in eq.atoms(Derivative)
             if d.expr == func and len(d.variable_count) == 1]
@@ -1995,7 +1891,6 @@ class NthOrderReducible(SingleODESolver):
         if len(ords) < 2:
             return False
         self.smallest = min(ords)
-        # make sure func does not appear outside of derivatives
         D = Dummy()
         if eq.subs(func.diff(x, self.smallest), D).has(func):
             return False
@@ -2006,7 +1901,6 @@ class NthOrderReducible(SingleODESolver):
         f = self.ode_problem.func.func
         x = self.ode_problem.sym
         n = self.smallest
-        # get a unique function name for g
         names = [a.name for a in eq.atoms(AppliedUndef)]
         while True:
             name = Dummy().name
@@ -2020,10 +1914,9 @@ class NthOrderReducible(SingleODESolver):
         if not isinstance(gsol, list):
             gsol = [gsol]
 
-        # Might be multiple solutions to the reduced ODE:
         fsol = []
         for gsoli in gsol:
-            fsoli = dsolve(gsoli.subs(g(x), w), f(x))  # or do integration n times
+            fsoli = dsolve(gsoli.subs(g(x), w), f(x))
             fsol.append(fsoli)
 
         return fsol
@@ -2100,7 +1993,6 @@ class SecondHypergeometric(SingleODESolver):
                     self.match_object = match_2nd_2F1_hypergeometric(d['I0'], d['k'], d['sing_point'], func)
                     if self.match_object is not None:
                         self.match_object.update({'A':A, 'B':B})
-            # We can extend it for 1F1 and 0F1 type also.
         return self.match_object is not None
 
     def _get_general_solution(self, *, simplify_flag: bool = True):
@@ -2199,7 +2091,6 @@ class NthLinearConstantCoeffHomogeneous(SingleODESolver):
         fx = self.ode_problem.func
         order = self.ode_problem.order
         roots, collectterms = _get_const_characteristic_eq_sols(self.r, fx, order)
-        # A generator of constants
         constants = self.ode_problem.get_numbered_constants(num=len(roots))
         gsol = Add(*[i*j for (i, j) in zip(constants, roots)])
         gsol = Eq(fx, gsol)
@@ -2301,7 +2192,6 @@ class NthLinearConstantCoeffVariationOfParameters(SingleODESolver):
         x = self.ode_problem.sym
         order = self.ode_problem.order
         roots, collectterms = _get_const_characteristic_eq_sols(self.r, f(x), order)
-        # A generator of constants
         constants = self.ode_problem.get_numbered_constants(num=len(roots))
         homogen_sol = Add(*[i*j for (i, j) in zip(constants, roots)])
         homogen_sol = Eq(f(x), homogen_sol)
@@ -2393,7 +2283,6 @@ class NthLinearConstantCoeffUndeterminedCoefficients(SingleODESolver):
         x = self.ode_problem.sym
         order = self.ode_problem.order
         roots, collectterms = _get_const_characteristic_eq_sols(self.r, f(x), order)
-        # A generator of constants
         constants = self.ode_problem.get_numbered_constants(num=len(roots))
         homogen_sol = Add(*[i*j for (i, j) in zip(constants, roots)])
         homogen_sol = Eq(f(x), homogen_sol)
@@ -2745,11 +2634,9 @@ class SecondLinearBessel(SingleODESolver):
                     [f.diff(x, 2), df, f]).match(deq)
 
         if r and r[a3] != 0:
-            # leading coeff of f(x).diff(x, 2)
             coeff = factor(r[a3]).match(a4*(x-b)**b4)
 
             if coeff:
-            # if coeff[b4] = 0 means constant coefficient
                 if coeff[b4] == 0:
                     return False
                 point = coeff[b]
@@ -2761,21 +2648,15 @@ class SecondLinearBessel(SingleODESolver):
                 r[b3] = simplify(r[b3].subs(x, x+point))
                 r[c3] = simplify(r[c3].subs(x, x+point))
 
-            # making a3 in the form of x**2
             r[a3] = cancel(r[a3]/(coeff[a4]*(x)**(-2+coeff[b4])))
             r[b3] = cancel(r[b3]/(coeff[a4]*(x)**(-2+coeff[b4])))
             r[c3] = cancel(r[c3]/(coeff[a4]*(x)**(-2+coeff[b4])))
-            # checking if b3 is of form c*(x-b)
             coeff1 = factor(r[b3]).match(a4*(x))
             if coeff1 is None:
                 return False
-            # c3 maybe of very complex form so I am simply checking (a - b) form
-            # if yes later I will match with the standerd form of bessel in a and b
-            # a, b are wild variable defined above.
             _coeff2 = r[c3].match(a - b)
             if _coeff2 is None:
                 return False
-            # matching with standerd form for c3
             coeff2 = factor(_coeff2[a]).match(c4**2*(x)**(2*a4))
             if coeff2 is None:
                 return False
@@ -2994,5 +2875,4 @@ solver_map = {
     'lie_group': LieGroup,
     }
 
-# Avoid circular import:
 from .ode import dsolve, ode_sol_simplicity, odesimp, homogeneous_order

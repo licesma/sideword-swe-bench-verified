@@ -1,6 +1,3 @@
-"""
-Integer factorization
-"""
 
 from collections import defaultdict
 import random
@@ -24,23 +21,19 @@ from sympy.utilities.iterables import flatten
 from sympy.utilities.misc import as_int, filldedent
 from .ecm import _ecm_one_factor
 
-# Note: This list should be updated whenever new Mersenne primes are found.
-# Refer: https://www.mersenne.org/
 MERSENNE_PRIME_EXPONENTS = (2, 3, 5, 7, 13, 17, 19, 31, 61, 89, 107, 127, 521, 607, 1279, 2203,
  2281, 3217, 4253, 4423, 9689, 9941, 11213, 19937, 21701, 23209, 44497, 86243, 110503, 132049,
  216091, 756839, 859433, 1257787, 1398269, 2976221, 3021377, 6972593, 13466917, 20996011, 24036583,
  25964951, 30402457, 32582657, 37156667, 42643801, 43112609, 57885161, 74207281, 77232917, 82589933)
 
-# compute more when needed for i in Mersenne prime exponents
-PERFECT = [6]  # 2**(i-1)*(2**i-1)
-MERSENNES = [3]  # 2**i - 1
+PERFECT = [6]
+MERSENNES = [3]
 
 
 def _ismersenneprime(n):
     global MERSENNES
     j = len(MERSENNES)
     while n > MERSENNES[-1] and j < len(MERSENNE_PRIME_EXPONENTS):
-        # conservatively grow the list
         MERSENNES.append(2**MERSENNE_PRIME_EXPONENTS[j] - 1)
         j += 1
     return n in MERSENNES
@@ -51,7 +44,6 @@ def _isperfect(n):
     if n % 2 == 0:
         j = len(PERFECT)
         while n > PERFECT[-1] and j < len(MERSENNE_PRIME_EXPONENTS):
-            # conservatively grow the list
             t = 2**(MERSENNE_PRIME_EXPONENTS[j] - 1)
             PERFECT.append(t*(2*t - 1))
             j += 1
@@ -88,7 +80,7 @@ def smoothness(n):
     """
 
     if n == 1:
-        return (1, 1)  # not prime, but otherwise this causes headaches
+        return (1, 1)
     facs = factorint(n)
     return max(facs), max(m**facs[m] for m in facs)
 
@@ -153,7 +145,6 @@ def smoothness_p(n, m=-1, power=0, visual=None):
     factorint, smoothness
     """
 
-    # visual must be True, False or other (stored as None)
     if visual in (1, 0):
         visual = bool(visual)
     elif visual not in (True, False):
@@ -216,14 +207,12 @@ def trailing(n):
     if low_byte:
         return small_trailing[low_byte]
 
-    # 2**m is quick for z up through 2**30
     z = bitcount(n) - 1
     if isinstance(z, SYMPY_INTS):
         if n == 1 << z:
             return z
 
     if z < 300:
-        # fixed 8-byte reduction
         t = 8
         n >>= 8
         while not n & 0xff:
@@ -231,8 +220,6 @@ def trailing(n):
             t += 8
         return t + small_trailing[n & 0xff]
 
-    # binary reduction important when there might be a large
-    # number of trailing 0s
     t = 0
     p = 8
     while not n & 1:
@@ -315,8 +302,6 @@ def multiplicity(p, n):
     while not rem:
         m += 1
         if m > 5:
-            # The multiplicity could be very large. Better
-            # to increment in powers of two
             e = 2
             while 1:
                 ppow = p**e
@@ -372,26 +357,17 @@ def multiplicity_in_factorial(p, n):
 
     factors = factorint(p)
 
-    # keep only the largest of a given multiplicity since those
-    # of a given multiplicity will be goverened by the behavior
-    # of the largest factor
     test = defaultdict(int)
     for k, v in factors.items():
         test[v] = max(k, test[v])
     keep = set(test.values())
-    # remove others from factors
     for k in list(factors.keys()):
         if k not in keep:
             factors.pop(k)
 
     mp = S.Infinity
     for i in factors:
-        # multiplicity of i in n! is
         mi = (n - (sum(digits(n, i)) - i))//(i - 1)
-        # multiplicity of p in n! depends on multiplicity
-        # of prime `i` in p, so we floor divide by factors[i]
-        # and keep it if smaller than the multiplicity of p
-        # seen so far
         mp = min(mp, mi//factors[i])
 
     return mp
@@ -492,12 +468,10 @@ def perfect_power(n, candidates=None, big=True, factor=True):
         return False
 
     if n <= 3:
-        # no unique exponent for 0, 1
-        # 2 and 3 have exponents of 1
         return False
     logn = math.log(n, 2)
-    max_possible = int(logn) + 2  # only check values less than this
-    not_square = n % 10 in [2, 3, 7, 8]  # squares cannot end in 2, 3, 7, 8
+    max_possible = int(logn) + 2
+    not_square = n % 10 in [2, 3, 7, 8]
     min_possible = 2 + not_square
     if not candidates:
         candidates = primerange(min_possible, max_possible)
@@ -522,25 +496,16 @@ def perfect_power(n, candidates=None, big=True, factor=True):
             rv = nextprime(rv)
 
     for fac, e in zip(_factors(), candidates):
-        # see if there is a factor present
         if factor and n % fac == 0:
-            # find what the potential power is
             if fac == 2:
                 e = trailing(n)
             else:
                 e = multiplicity(fac, n)
-            # if it's a trivial power we are done
             if e == 1:
                 return False
 
-            # maybe the e-th root of n is exact
             r, exact = integer_nthroot(n, e)
             if not exact:
-                # Having a factor, we know that e is the maximal
-                # possible value for a root of n.
-                # If n = fac**e*m can be written as a perfect
-                # power then see if m can be written as r**E where
-                # gcd(e, E) != 1 so n = (fac**(e//E)*r)**E
                 m = n//fac**e
                 rE = perfect_power(m, candidates=divisors(e, generator=True))
                 if not rE:
@@ -554,13 +519,11 @@ def perfect_power(n, candidates=None, big=True, factor=True):
                     r, e = r**(e//e0[0]), e0[0]
             return r, e
 
-        # Weed out downright impossible candidates
         if logn/e < 40:
             b = 2.0**(logn/e)
             if abs(int(b + 0.5) - b) > 0.01:
                 continue
 
-        # now see if the plausible e makes a perfect power
         r, exact = integer_nthroot(n, e)
         if exact:
             if big:
@@ -674,7 +637,7 @@ def pollard_rho(n, s=2, a=1, retries=5, seed=1234, max_steps=None, F=None):
                 break
             j += 1
             U = F(U)
-            V = F(F(V))  # V is 2x further along than U
+            V = F(F(V))
             g = igcd(U - V, n)
             if g == 1:
                 continue
@@ -682,7 +645,7 @@ def pollard_rho(n, s=2, a=1, retries=5, seed=1234, max_steps=None, F=None):
                 break
             return int(g)
         V = prng.randint(0, n - 1)
-        a = prng.randint(1, n - 3)  # for x**2 + a, a%n should not be 0 or -2
+        a = prng.randint(1, n - 3)
         F = None
     return None
 
@@ -821,9 +784,6 @@ def pollard_pm1(n, B=10, a=2, retries=0, seed=1234):
         raise ValueError('pollard_pm1 should receive n > 3 and B > 2')
     prng = random.Random(seed + B)
 
-    # computing a**lcm(1,2,3,..B) % n for B > 2
-    # it looks weird, but it's right: primes run [2, B]
-    # and the answer's not right until the loop is done.
     for i in range(retries + 1):
         aM = a
         for p in sieve.primerange(2, B + 1):
@@ -833,21 +793,10 @@ def pollard_pm1(n, B=10, a=2, retries=0, seed=1234):
         if 1 < g < n:
             return int(g)
 
-        # get a new a:
-        # since the exponent, lcm(1..B), is even, if we allow 'a' to be 'n-1'
-        # then (n - 1)**even % n will be 1 which will give a g of 0 and 1 will
-        # give a zero, too, so we set the range as [2, n-2]. Some references
-        # say 'a' should be coprime to n, but either will detect factors.
         a = prng.randint(2, n - 2)
 
 
 def _trial(factors, n, candidates, verbose=False):
-    """
-    Helper function for integer factorization. Trial factors ``n`
-    against all integers given in the sequence ``candidates``
-    and updates the dict ``factors`` in-place. Returns the reduced
-    value of ``n`` and a flag indicating whether any factors were found.
-    """
     if verbose:
         factors0 = list(factors.keys())
     nfactors = len(factors)
@@ -864,17 +813,10 @@ def _trial(factors, n, candidates, verbose=False):
 
 def _check_termination(factors, n, limitp1, use_trial, use_rho, use_pm1,
                        verbose):
-    """
-    Helper function for integer factorization. Checks if ``n``
-    is a prime or a perfect power, and in those cases updates
-    the factorization and raises ``StopIteration``.
-    """
 
     if verbose:
         print('Check for termination')
 
-    # since we've already been factoring there is no need to do
-    # simultaneous factoring with the power check
     p = perfect_power(n, factor=False)
     if p is not False:
         base, exp = p
@@ -908,23 +850,8 @@ complete_msg = 'Factorization is complete.'
 
 
 def _factorint_small(factors, n, limit, fail_max):
-    """
-    Return the value of n and either a 0 (indicating that factorization up
-    to the limit was complete) or else the next near-prime that would have
-    been tested.
-
-    Factoring stops if there are fail_max unsuccessful tests in a row.
-
-    If factors of n were found they will be in the factors dictionary as
-    {factor: multiplicity} and the returned value of n will have had those
-    factors removed. The factors dictionary is modified in-place.
-
-    """
 
     def done(n, d):
-        """return n, d if the sqrt(n) wasn't reached yet, else
-           n, 0 indicating that factoring is done.
-        """
         if d*d <= n:
             return n, d
         return n, 0
@@ -939,7 +866,6 @@ def _factorint_small(factors, n, limit, fail_max):
         if n > 1:
             factors[n] = 1
         return done(n, d)
-    # reduce
     m = 0
     while n % d == 0:
         n //= d
@@ -952,8 +878,6 @@ def _factorint_small(factors, n, limit, fail_max):
     if m:
         factors[d] = m
 
-    # when d*d exceeds maxx or n we are done; if limit**2 is greater
-    # than n then maxx is set to zero so the value of n will flag the finish
     if limit*limit > n:
         maxx = 0
     else:
@@ -965,8 +889,6 @@ def _factorint_small(factors, n, limit, fail_max):
     while fails < fail_max:
         if d*d > dd:
             break
-        # d = 6*i - 1
-        # reduce
         m = 0
         while n % d == 0:
             n //= d
@@ -985,8 +907,6 @@ def _factorint_small(factors, n, limit, fail_max):
         d += 2
         if d*d > dd:
             break
-        # d = 6*i - 1
-        # reduce
         m = 0
         while n % d == 0:
             n //= d
@@ -1002,7 +922,6 @@ def _factorint_small(factors, n, limit, fail_max):
             fails = 0
         else:
             fails += 1
-        # d = 6*(i + 1) - 1
         d += 4
 
     return done(n, d)
@@ -1178,7 +1097,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
     elif isinstance(n, dict):
         factordict = n
     if factordict and isinstance(n, (Mul, dict)):
-        # check it
         for key in list(factordict.keys()):
             if isprime(key):
                 continue
@@ -1213,7 +1131,7 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
         x = as_int(n.args[0])
         if x >= 20:
             factors = {}
-            m = 2 # to initialize the if condition below
+            m = 2
             for p in sieve.primerange(2, x + 1):
                 if m > 1:
                     m, q = 0, x // p
@@ -1228,8 +1146,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
                 print(complete_msg)
             return factors
         else:
-            # if n < 20!, direct computation is faster
-            # since it uses a lookup table
             n = n.func(x)
 
     n = as_int(n)
@@ -1237,7 +1153,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
         limit = int(limit)
         use_ecm = False
 
-    # special cases
     if n < 0:
         factors = factorint(
             -n, limit=limit, use_trial=use_trial, use_rho=use_rho,
@@ -1250,14 +1165,11 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
             return {}
         return {n: 1}
     elif n < 10:
-        # doing this we are assured of getting a limit > 2
-        # when we have to compute it later
         return [{0: 1}, {}, {2: 1}, {3: 1}, {2: 2}, {5: 1},
                 {2: 1, 3: 1}, {7: 1}, {2: 3}, {3: 2}][n]
 
     factors = {}
 
-    # do simplistic factorization
     if verbose:
         sn = str(n)
         if len(sn) > 50:
@@ -1267,7 +1179,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
             print('Factoring', n)
 
     if use_trial:
-        # this is the preliminary factorization for small factors
         small = 2**15
         fail_max = 600
         small = min(small, limit or small)
@@ -1286,11 +1197,7 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
             print(complete_msg)
         return factors
 
-    # continue with more advanced factorization methods
 
-    # first check if the simplistic run didn't finish
-    # because of the limit and check for a perfect
-    # power before exiting
     try:
         if limit and next_p > limit:
             if verbose:
@@ -1303,12 +1210,7 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
                 factors[int(n)] = 1
             return factors
         else:
-            # Before quitting (or continuing on)...
 
-            # ...do a Fermat test since it's so easy and we need the
-            # square root anyway. Finding 2 factors is easy if they are
-            # "close enough." This is the big root equivalent of dividing by
-            # 2, 3, 5.
             sqrt_n = integer_nthroot(n, 2)[0]
             a = sqrt_n + 1
             a2 = a**2
@@ -1317,7 +1219,7 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
                 b, fermat = integer_nthroot(b2, 2)
                 if fermat:
                     break
-                b2 += 2*a + 1  # equiv to (a + 1)**2 - n
+                b2 += 2*a + 1
                 a += 1
             if fermat:
                 if verbose:
@@ -1332,7 +1234,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
                         factors[k] = factors.get(k, 0) + v
                 raise StopIteration
 
-            # ...see if factorization can be terminated
             _check_termination(factors, n, limit, use_trial, use_rho, use_pm1,
                                verbose)
 
@@ -1341,12 +1242,9 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
             print(complete_msg)
         return factors
 
-    # these are the limits for trial division which will
-    # be attempted in parallel with pollard methods
     low, high = next_p, 2*next_p
 
     limit = limit or sqrt_n
-    # add 1 to make sure limit is reached in primerange calls
     limit += 1
     iteration = 0
     while 1:
@@ -1356,7 +1254,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
             if limit < high_:
                 high_ = limit
 
-            # Trial division
             if use_trial:
                 if verbose:
                     print(trial_msg % (low, high_))
@@ -1375,18 +1272,15 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
                     factors[int(n)] = 1
                 raise StopIteration
 
-            # Only used advanced methods when no small factors were found
             if not found_trial:
                 if (use_pm1 or use_rho):
                     high_root = max(int(math.log(high_**0.7)), low, 3)
 
-                    # Pollard p-1
                     if use_pm1:
                         if verbose:
                             print(pm1_msg % (high_root, high_))
                         c = pollard_pm1(n, B=high_root, seed=high_)
                         if c:
-                            # factor it and let _trial do the update
                             ps = factorint(c, limit=limit - 1,
                                            use_trial=use_trial,
                                            use_rho=use_rho,
@@ -1397,7 +1291,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
                             _check_termination(factors, n, limit, use_trial,
                                                use_rho, use_pm1, verbose)
 
-                    # Pollard rho
                     if use_rho:
                         max_steps = high_root
                         if verbose:
@@ -1405,7 +1298,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
                         c = pollard_rho(n, retries=1, max_steps=max_steps,
                                         seed=high_)
                         if c:
-                            # factor it and let _trial do the update
                             ps = factorint(c, limit=limit - 1,
                                            use_trial=use_trial,
                                            use_rho=use_rho,
@@ -1420,9 +1312,6 @@ def factorint(n, limit=None, use_trial=True, use_rho=True, use_pm1=True,
             if verbose:
                 print(complete_msg)
             return factors
-        #Use subexponential algorithms if use_ecm
-        #Use pollard algorithms for finding small factors for 3 iterations
-        #if after small factors the number of digits of n is >= 20 then use ecm
         iteration += 1
         if use_ecm and iteration >= 3 and len(str(n)) >= 25:
             break
@@ -1559,7 +1448,6 @@ def primefactors(n, limit=None, verbose=False):
 
 
 def _divisors(n, proper=False):
-    """Helper function for divisors which generates the divisors."""
 
     factordict = factorint(n)
     ps = sorted(factordict.keys())
@@ -1719,7 +1607,6 @@ def proper_divisor_count(n, modulus=1):
 
 
 def _udivisors(n):
-    """Helper function for udivisors which generates the unitary divisors."""
 
     factorpows = [p**e for p, e in factorint(n).items()]
     for i in range(2**len(factorpows)):
@@ -1813,7 +1700,6 @@ def udivisor_count(n):
 
 
 def _antidivisors(n):
-    """Helper function for antidivisors which generates the antidivisors."""
 
     for d in _divisors(n):
         y = 2*d
@@ -2024,8 +1910,6 @@ class reduced_totient(Function):
 
     @classmethod
     def _from_factors(self, factors):
-        """Subroutine to compute totient from already-computed factors
-        """
         t = 1
         for p, k in factors.items():
             if p == 2 and k > 2:
@@ -2036,9 +1920,6 @@ class reduced_totient(Function):
 
     @classmethod
     def _from_distinct_primes(self, *args):
-        """Subroutine to compute totient from the list of assumed
-        distinct primes
-        """
         args = [p - 1 for p in args]
         return ilcm(*args)
 
@@ -2122,7 +2003,7 @@ class divisor_sigma(Function):
                 return Mul(*[(p**(k*(e + 1)) - 1)/(p**k - 1) if k != 0
                            else e + 1 for p, e in factorint(n).items()])
 
-        if n.is_integer:  # symbolic case
+        if n.is_integer:
             args = []
             for p, e in (_.as_base_exp() for _ in Mul.make_args(n)):
                 if p.is_prime and e.is_positive:
@@ -2406,13 +2287,8 @@ def is_perfect(n):
     if _isperfect(n):
         return True
 
-    # all perfect numbers for Mersenne primes with exponents
-    # less than or equal to 43112609 are known
     iknow = MERSENNE_PRIME_EXPONENTS.index(43112609)
     if iknow <= len(PERFECT) - 1 and n <= PERFECT[iknow]:
-        # there may be gaps between this and larger known values
-        # so only conclude in the range for which all values
-        # are known
         return False
     if n%2 == 0:
         last2 = n % 100
@@ -2428,18 +2304,12 @@ def is_perfect(n):
         if not b:
             return False
     else:
-        if n < 10**2000:  # http://www.lirmm.fr/~ochem/opn/
+        if n < 10**2000:
             return False
-        if n % 105 == 0:  # not divis by 105
+        if n % 105 == 0:
             return False
         if not any(n%m == r for m, r in [(12, 1), (468, 117), (324, 81)]):
             return False
-        # there are many criteria that the factor structure of n
-        # must meet; since we will have to factor it to test the
-        # structure we will have the factors and can then check
-        # to see whether it is a perfect number or not. So we
-        # skip the structure checks and go straight to the final
-        # test below.
     rv = divisor_sigma(n) - n
     if rv == n:
         if n%2 == 0:

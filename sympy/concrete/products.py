@@ -215,7 +215,6 @@ class Product(ExprWithIntLimits):
         if z is True:
             return True
         if self.has_finite_limits:
-            # A Product is zero only if its term is zero assuming finite limits.
             return z
 
     def _eval_is_extended_real(self):
@@ -251,8 +250,6 @@ class Product(ExprWithIntLimits):
             return True
 
     def doit(self, **hints):
-        # first make sure any definite limits have product
-        # variables with matching assumptions
         reps = {}
         for xab in self.limits:
             d = _dummy_with_inherited_properties_concrete(xab)
@@ -261,7 +258,7 @@ class Product(ExprWithIntLimits):
         if reps:
             undo = {v: k for k, v in reps.items()}
             did = self.xreplace(reps).doit(**hints)
-            if isinstance(did, tuple):  # when separate=True
+            if isinstance(did, tuple):
                 did = tuple([i.xreplace(undo) for i in did])
             else:
                 did = did.xreplace(undo)
@@ -340,11 +337,9 @@ class Product(ExprWithIntLimits):
                 return self._eval_product(factored, (k, a, n))
 
         elif term.is_Mul:
-            # Factor in part without the summation variable and part with
             without_k, with_k = term.as_coeff_mul(k)
 
             if len(with_k) >= 2:
-                # More than one term including k, so still a multiplication
                 exclude, include = [], []
                 for t in with_k:
                     p = self._eval_product(t, (k, a, n))
@@ -362,7 +357,6 @@ class Product(ExprWithIntLimits):
                     B = self.func(arg, (k, a, n)).doit()
                     return without_k**(n - a + 1)*A * B
             else:
-                # Just a single term
                 p = self._eval_product(with_k[0], (k, a, n))
                 if p is None:
                     p = self.func(with_k[0], (k, a, n)).doit()

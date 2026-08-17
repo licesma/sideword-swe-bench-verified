@@ -1,6 +1,3 @@
-"""
-Unit system for physical quantities; include definition of constants.
-"""
 
 from typing import Dict as tDict
 
@@ -17,14 +14,6 @@ from .dimensions import Dimension
 
 
 class UnitSystem(_QuantityMapper):
-    """
-    UnitSystem represents a coherent set of units.
-
-    A unit system is basically a dimension system with notions of scales. Many
-    of the methods are defined in the same way.
-
-    It is much better if all base units have a symbol.
-    """
 
     _unit_systems = {}  # type: tDict[str, UnitSystem]
 
@@ -43,12 +32,6 @@ class UnitSystem(_QuantityMapper):
         super().__init__()
 
     def __str__(self):
-        """
-        Return the name of the system.
-
-        If it does not exist, then it makes a list of symbols (or names) of
-        the base dimensions.
-        """
 
         if self.name != "":
             return self.name
@@ -60,12 +43,6 @@ class UnitSystem(_QuantityMapper):
         return '<UnitSystem: %s>' % repr(self._base_units)
 
     def extend(self, base, units=(), name="", description="", dimension_system=None):
-        """Extend the current system into a new one.
-
-        Take the base and normal units of the current system to merge
-        them to the base and normal units given in argument.
-        If not provided, name and description are overridden by empty strings.
-        """
 
         base = self._base_units + tuple(base)
         units = self._units + tuple(units)
@@ -73,15 +50,6 @@ class UnitSystem(_QuantityMapper):
         return UnitSystem(base, units, name, description, dimension_system)
 
     def print_unit_base(self, unit):
-        """
-        Useless method.
-
-        DO NOT USE, use instead ``convert_to``.
-
-        Give the string expression of a unit in term of the basis.
-
-        Units are displayed by decreasing power.
-        """
         SymPyDeprecationWarning(
             deprecated_since_version="1.2",
             issue=13336,
@@ -127,19 +95,10 @@ class UnitSystem(_QuantityMapper):
 
     @property
     def dim(self):
-        """
-        Give the dimension of the system.
-
-        That is return the number of units forming the basis.
-        """
         return len(self._base_units)
 
     @property
     def is_consistent(self):
-        """
-        Check if the underlying dimension system is consistent.
-        """
-        # test is performed in DimensionSystem
         return self.get_dimension_system().is_consistent
 
     def get_dimensional_expr(self, expr):
@@ -165,9 +124,6 @@ class UnitSystem(_QuantityMapper):
         return S.One
 
     def _collect_factor_and_dimension(self, expr):
-        """
-        Return tuple with scale factor expression and dimension expression.
-        """
         from sympy.physics.units import Quantity
         if isinstance(expr, Quantity):
             return expr.scale_factor, expr.dimension
